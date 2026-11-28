@@ -97,6 +97,9 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    // Profile redesign 2026-11-28: taller rows, Log out sits lower.
+    await tester.ensureVisible(find.text('Log out'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Log out'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Log out'));
@@ -145,6 +148,9 @@ void main() {
     );
     await tester.tap(find.text('Open profile'));
     await tester.pumpAndSettle();
+    // Profile redesign 2026-11-28: taller rows, Log out sits lower.
+    await tester.ensureVisible(find.text('Log out'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Log out'));
     await tester.pumpAndSettle();
     final stay = tester
@@ -189,6 +195,9 @@ void main() {
         ),
       );
       await tester.tap(find.text('Open profile'));
+      await tester.pumpAndSettle();
+      // Profile redesign 2026-11-28: taller rows, Log out sits lower.
+      await tester.ensureVisible(find.text('Log out'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Log out'));
       await tester.pumpAndSettle();
