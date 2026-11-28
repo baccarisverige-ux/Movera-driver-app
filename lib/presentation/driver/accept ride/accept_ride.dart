@@ -1015,7 +1015,7 @@ class _AcceptRideState extends State<AcceptRide>
                 widget.sessionController ??
                 const AlwaysStoppedAnimation<double>(0),
             builder: (_, __) => DriverSideMenu(
-              // v0.18.177 (owner 2026-11-28): online until the trip ends,
+              // v0.18.181 (owner 2026-11-28): online until the trip ends,
               // also while he goes offline after it.
               isOnline: widget.sessionController?.isOnline ?? true,
               dispatchRepository: widget.dispatchRepository,

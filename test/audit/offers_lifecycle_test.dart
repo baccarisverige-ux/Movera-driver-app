@@ -495,7 +495,11 @@ void main() {
       scaffold.openDrawer();
       await tester.pump(const Duration(milliseconds: 400));
       menu = tester.widget<DriverSideMenu>(find.byType(DriverSideMenu));
-      expect(menu.isOnline, isFalse);
+      // v0.18.181 (owner 2026-11-28 "menu says online until the trip
+      // ends"): the pill stays online during the trip; the trip end is
+      // offline (availableAfterTrip false).
+      expect(menu.isOnline, isTrue);
+      expect(session.availableAfterTrip, isFalse);
       await _unmount(tester, location);
     });
 

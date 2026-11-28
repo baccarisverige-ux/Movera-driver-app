@@ -459,7 +459,7 @@ class LivePresence {
     // Owner phone test 2026-11-11: the app follows the server's plan.
     if (failed == null && onTrip) {
       _session?.setOnline(true);
-      // v0.18.177 (owner 2026-11-28): Ångra on a trip = holding the trip
+      // v0.18.181 (owner 2026-11-28): Ångra on a trip = holding the trip
       // radar again; the server cleared next trips off with the plan.
       NextTripsSwitch.off.value = false;
     }
@@ -470,7 +470,7 @@ class LivePresence {
   /// offers on the server too ([NextTripsSwitch]). In order of the taps,
   /// in a queue of its own: it never waits behind going online.
   ///
-  /// v0.18.177 (`contract.json#nextTripsSwitch.tripRadarHold`, owner
+  /// v0.18.181 (`contract.json#nextTripsSwitch.tripRadarHold`, owner
   /// 2026-11-28): on a trip, off also means offline after this trip and on
   /// cancels that plan (whatever set it). The app shows it at once (the
   /// banner, the session's trip end) and follows the server's answer; if

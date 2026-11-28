@@ -206,7 +206,7 @@ extension _AcceptRideTrip on _AcceptRideState {
   void _restoreQueuedNextFromSnapshot() {
     // driver-u68: offers the driver held off stay off.
     // v0.18.65 §86: or the server says so (Driver.nextTripsOff, live).
-    // v0.18.177: going offline after this trip shows the radar OFF too.
+    // v0.18.181: going offline after this trip shows the radar OFF too.
     if (widget.restoredSnapshot?.nextOffersStopped == true ||
         (LiveDriverServices.active && OfflineAfterTrips.pending.value) ||
         (widget.restoredSnapshot != null &&
@@ -1200,7 +1200,7 @@ extension _AcceptRideTrip on _AcceptRideState {
       return;
     }
     _onTripRadarDeclined = false;
-    // v0.18.177 (owner 2026-11-28 "hold again"): ON also cancels going
+    // v0.18.181 (owner 2026-11-28 "hold again"): ON also cancels going
     // offline after this trip (the hold's or Trip settings'); never locked.
     // The switch is told first: it clears the plan before the radar starts.
     final told = _serverNext.tellSwitch(on: true);

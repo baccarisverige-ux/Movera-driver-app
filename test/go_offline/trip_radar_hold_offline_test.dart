@@ -1,4 +1,4 @@
-// v0.18.177 (contract.json#nextTripsSwitch.tripRadarHold; owner 2026-11-28,
+// v0.18.181 (contract.json#nextTripsSwitch.tripRadarHold; owner 2026-11-28,
 // Rules decisions/session-2026-11-06.md end): trip radar hold OFF = stop new
 // trips AND offline after the trip; hold again (ON) or the banner Ångra =
 // trips back on AND the offline plan cancelled (the radar is never locked);

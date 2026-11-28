@@ -30,7 +30,7 @@ abstract final class NextTripsSwitch {
     try {
       final driver = await api.post(path, body: {'on': on});
       observe(driver);
-      // v0.18.177: the answer also says whether he goes offline after the
+      // v0.18.181: the answer also says whether he goes offline after the
       // trip (Driver.offlineAfterTrip), set or cleared by this switch.
       OfflineAfterTrips.observe(driver);
       return null;

@@ -120,7 +120,7 @@ class _ServerNextOffers {
     s._hideRideSheetForOffer();
   }
 
-  /// v0.18.177 (`contract.json#nextTripsSwitch.tripRadarHold`, owner
+  /// v0.18.181 (`contract.json#nextTripsSwitch.tripRadarHold`, owner
   /// 2026-11-28): going offline after this trip (the radar hold or Trip
   /// settings) shows the radar OFF; the banner's Ångra (the server turns
   /// next trips back on with it) shows it ON again. No new text.
