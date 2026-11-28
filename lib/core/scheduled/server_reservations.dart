@@ -30,7 +30,12 @@ class ServerReservation {
     this.driveSeconds,
     this.riderFirstName = '',
     this.inPreferredArea = false,
+    this.routePolyline,
   });
+
+  /// v0.18.179 (contract.json#reservationRouteLine): the trip's stored
+  /// Google route; null when the server has none (or is older).
+  final String? routePolyline;
 
   /// v0.18.172 (`contract.json#preferredAreas.order`): the pickup lies in
   /// one of the driver's preferred areas ("I ditt område"). The order of
@@ -158,6 +163,11 @@ class ServerReservation {
           ? (json['riderFirstName'] as String).trim()
           : '',
       inPreferredArea: json['inPreferredArea'] == true,
+      routePolyline:
+          json['routePolyline'] is String &&
+              (json['routePolyline'] as String).isNotEmpty
+          ? json['routePolyline'] as String
+          : null,
     );
   }
 
@@ -189,6 +199,7 @@ class ServerReservation {
       currency: earnings.currency,
       scheduledAt: scheduledAt.toLocal(),
       riderName: riderFirstName,
+      routePolyline: routePolyline,
     );
   }
 }

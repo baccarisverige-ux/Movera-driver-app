@@ -12,6 +12,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:movera/core/admin/driver_home_admin_content.dart';
 import 'package:movera/core/geo/geo_point.dart';
 import 'package:movera/core/geo/geo_point_maps.dart';
+import 'package:movera/core/routing/offer_routes.dart';
 import 'package:movera/core/routing/road_route_service.dart';
 import 'package:movera/core/routing/route_repository.dart';
 import 'package:movera/core/session/driver_runtime_config.dart';
@@ -28,6 +29,19 @@ List<GeoPoint> reservationWaypoints(ReservationRequestPreview request) => [
   for (final stop in request.stops) stop.point,
   request.dropoff,
 ];
+
+/// v0.18.179 (contract.json#reservationRouteLine, owner 2026-11-28): the
+/// booked ride's stored Google route (`DriverReservation.routePolyline`),
+/// decoded; empty when it has none or it does not decode. A booked ride
+/// never asks GET /routes/driving (it answers a straight line for a ride
+/// that is not the active trip): empty = the two pins only, never a line.
+List<GeoPoint> bookedRoutePoints(ReservationRequestPreview request) {
+  final encoded = request.routePolyline;
+  if (encoded == null || encoded.isEmpty) return const <GeoPoint>[];
+  final points = decodeGooglePolyline(encoded);
+  if (points == null || points.length < 2) return const <GeoPoint>[];
+  return List<GeoPoint>.unmodifiable(points);
+}
 
 /// Road route through every waypoint, one leg at a time. Falls back to
 /// straight lines between the waypoints when routing is off or fails.
@@ -103,8 +117,13 @@ class ReservationRouteMap extends StatefulWidget {
     this.fitPadding = 28,
     this.interactive = false,
     this.markerIcon,
+    this.markerAnchor,
     this.tilt = 0,
   });
+
+  /// Anchor of every mark when [markerIcon] draws pins (tip on the point);
+  /// null keeps the default.
+  final Offset? markerAnchor;
 
   final ReservationRequestPreview request;
   final List<GeoPoint> route;
@@ -184,9 +203,11 @@ class _ReservationRouteMapState extends State<ReservationRouteMap> {
           markerId: MarkerId(id),
           position: point.toLatLng(),
           icon: icon,
-          anchor: labelled
-              ? RouteMarkPins.labelledAnchor(title, time)
-              : const Offset(0.5, 0.5),
+          anchor:
+              widget.markerAnchor ??
+              (labelled
+                  ? RouteMarkPins.labelledAnchor(title, time)
+                  : const Offset(0.5, 0.5)),
           zIndexInt: kind == RouteMarkKind.stop ? 1 : 2,
         ),
       );
@@ -298,11 +319,15 @@ class _ReservationRouteMapState extends State<ReservationRouteMap> {
         tilt: widget.tilt,
       ),
       markers: _markers,
-      polylines: DriverRouteStyle.polylines(
-        id: 'reservation-route',
-        points: [for (final p in widget.route) p.toLatLng()],
-        zoom: _routeZoomStep,
-      ),
+      // v0.18.179: fewer than two points (a booked ride with no stored
+      // route) draws no line at all, only the marks.
+      polylines: widget.route.length < 2
+          ? const <Polyline>{}
+          : DriverRouteStyle.polylines(
+              id: 'reservation-route',
+              points: [for (final p in widget.route) p.toLatLng()],
+              zoom: _routeZoomStep,
+            ),
       padding: widget.padding,
       myLocationEnabled: false,
       scrollGesturesEnabled: widget.interactive,

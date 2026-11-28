@@ -115,7 +115,7 @@ class _ScheduledRideDetailsScreen extends StatelessWidget {
                     button: true,
                     child: InkWell(
                       key: const ValueKey<String>('scheduled-route-open'),
-                      onTap: () => openReservationRoute(context, route),
+                      onTap: () => _openBookedRoute(context, route),
                     ),
                   ),
                 ),
@@ -133,7 +133,7 @@ class _ScheduledRideDetailsScreen extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            CustomPaint(painter: _RoutePreviewPainter(accepted: ride.accepted)),
+            CustomPaint(painter: _BookedRoutePreviewPainter.of(ride.route)),
             Positioned(
               left: 14,
               right: 66,
@@ -297,7 +297,7 @@ class _ScheduledRideDetailsScreen extends StatelessWidget {
                     button: true,
                     child: InkWell(
                       key: const ValueKey<String>('scheduled-route-open'),
-                      onTap: () => openReservationRoute(context, route),
+                      onTap: () => _openBookedRoute(context, route),
                     ),
                   ),
                 ),
@@ -467,14 +467,7 @@ class _ScheduledRideDetailsScreen extends StatelessWidget {
                 width: 28,
                 child: Column(
                   children: [
-                    Container(
-                      height: 14,
-                      width: 14,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(color: _green, width: 3),
-                      ),
-                    ),
+                    const BookedRouteMarkIcon(RouteMarkKind.pickup),
                     Container(
                       width: 2,
                       height: 58,
@@ -484,11 +477,7 @@ class _ScheduledRideDetailsScreen extends StatelessWidget {
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
-                    _solar(
-                      AppAssets.solarMapPoint,
-                      const Color(0xFFDF5A62),
-                      19,
-                    ),
+                    const BookedRouteMarkIcon(RouteMarkKind.dropoff),
                   ],
                 ),
               ),
@@ -838,4 +827,18 @@ class _PlanRow extends StatelessWidget {
       ],
     );
   }
+}
+
+/// v0.18.179: the full route screen of a booked ride draws its stored
+/// route (or the two pins only), never a route request and never a
+/// straight line, not even for the first frame.
+void _openBookedRoute(BuildContext context, ReservationRequestPreview route) {
+  final points = bookedRoutePoints(route);
+  openReservationRoute(
+    context,
+    route,
+    route: Future<List<GeoPoint>>.value(points),
+    mapBuilder: (_, _) =>
+        bookedRouteMap(route, points, fitPadding: 64, interactive: true),
+  );
 }
