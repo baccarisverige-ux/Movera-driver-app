@@ -881,16 +881,38 @@ extension _AcceptRidePanel on _AcceptRideState {
       );
     }
 
-    return _SlideRideAction(
+    // Contract v0.18.175 (contract.json#pinPerZone.driver; owner 2026-11-28
+    // "the driver must enter the PIN ON THE TRIP SHEET, Start is impossible
+    // without it"): the code field sits above the slide, which stays locked
+    // until POST /pin/verify said yes. The pop-up stays for a 409.
+    final pinFirst =
+        _stage == ActiveRideStage.waitingForRider &&
+        (_liveTrips?.needsPin(widget.tripId) ?? false);
+    final slide = _SlideRideAction(
       key: const ValueKey<String>('active-ride-slide-action'),
       semanticsKey: const ValueKey<String>('active-ride-primary-action'),
-      label: _slideLabel,
+      label: pinFirst ? tr.pinTypeCodeFirst : _slideLabel,
       confirmedLabel: _slideConfirmedLabel,
       accent: accent,
+      enabled: !pinFirst,
       onConfirmed: () async {
         _setMapGesturesBlocked(false);
         await _AcceptRideTrip(this)._advanceRide();
       },
+    );
+    if (!pinFirst) return slide;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        PickupPinField(
+          inline: true,
+          submit: (pin) => _AcceptRideLive(this)._verifyPinInline(pin),
+          onDone: () => _rebuild(() {}),
+        ),
+        const SizedBox(height: 12),
+        slide,
+      ],
     );
   }
 }

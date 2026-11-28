@@ -56,5 +56,6 @@
   "safetySosContactsSmsNotConnected": "Sms till dina nödkontakter är inte anslutet än.",
   "safetySosContactsSmsFailed": "Sms till dina nödkontakter kunde inte skickas.",
   "emergencyContactsSosSmsOn": "När du trycker på SOS under en resa får de ett sms med din position.",
-  "emergencyContactsSosSmsOff": "Sms till nödkontakter vid SOS är inte på än. Ring dem från den här sidan."
+  "emergencyContactsSosSmsOff": "Sms till nödkontakter vid SOS är inte på än. Ring dem från den här sidan.",
+  "pinTypeCodeFirst": "Skriv resenärens kod först"
 }

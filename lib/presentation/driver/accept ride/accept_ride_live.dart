@@ -141,6 +141,26 @@ extension _AcceptRideLive on _AcceptRideState {
     return false;
   }
 
+  /// Contract v0.18.175 (contract.json#pinPerZone.driver): the inline field
+  /// on the waiting sheet checks the code only (`POST /pin/verify`); once
+  /// right, `needsPin` is false and the Start slide boards and starts.
+  Future<PickupPinOutcome> _verifyPinInline(String pin) async {
+    final trips = _liveTrips;
+    if (trips == null) return const PickupPinOutcome.ok();
+    final LiveTripOutcome outcome;
+    try {
+      outcome = await trips.verifyPin(widget.tripId, pin);
+    } catch (error, stack) {
+      DriverLog.error('Trip step failed', error, stack);
+      return PickupPinOutcome(
+        PickupPinResult.failed,
+        message: liveTripErrorMessage(error),
+      );
+    }
+    if (outcome.ok) return const PickupPinOutcome.ok();
+    return PickupPinOutcome.fromError(outcome.error, fallback: outcome.message);
+  }
+
   Future<bool> _startWithPin(
     LiveTripCommands trips, {
     PickupPinOutcome? first,

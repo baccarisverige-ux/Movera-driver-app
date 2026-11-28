@@ -383,7 +383,11 @@ extension _AcceptRideStateGetters on _AcceptRideState {
     }
     return switch (_stage) {
       ActiveRideStage.headingToPickup => tr.waiting,
-      ActiveRideStage.waitingForRider => tr.tripStarted,
+      // Contract v0.18.175 (audits/impact/driver-pin-entry-2026-11-28.md):
+      // the slide no longer claims "Resan har startat" while the server is
+      // still asked (a PIN pop-up, a refusal); it keeps its own words, and
+      // the sheet changes to the trip once it really started.
+      ActiveRideStage.waitingForRider => _slideLabel,
       ActiveRideStage.onTrip => tr.tripCompleted,
     };
   }

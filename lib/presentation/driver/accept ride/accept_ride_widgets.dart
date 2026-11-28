@@ -228,9 +228,15 @@ class _SlideRideAction extends StatefulWidget {
     required this.confirmedLabel,
     required this.accent,
     required this.onConfirmed,
+    this.enabled = true,
   });
 
   final Key semanticsKey;
+
+  /// Contract v0.18.175 (contract.json#pinPerZone.driver): false while the
+  /// rider's code is not verified; the slide is grey, does not move, and
+  /// [label] is the hint ("Skriv resenärens kod först").
+  final bool enabled;
   final String label;
   final String confirmedLabel;
 
@@ -270,7 +276,7 @@ class _SlideRideActionState extends State<_SlideRideAction> {
   }
 
   void _update(double delta, double maxTravel) {
-    if (_confirmed || _confirming || maxTravel <= 0) {
+    if (!widget.enabled || _confirmed || _confirming || maxTravel <= 0) {
       return;
     }
     final next = (_fraction + (delta / maxTravel)).clamp(0.0, 1.0);
@@ -327,7 +333,7 @@ class _SlideRideActionState extends State<_SlideRideAction> {
   }
 
   Future<void> _accessibleConfirm() async {
-    if (_confirming) {
+    if (_confirming || !widget.enabled) {
       return;
     }
     final confirmed = await showMoveraConfirm(
@@ -355,12 +361,12 @@ class _SlideRideActionState extends State<_SlideRideAction> {
 
           return Semantics(
             button: true,
-            enabled: !_confirming,
+            enabled: widget.enabled && !_confirming,
             excludeSemantics: true, // u63: read once
             label: _confirmed
                 ? widget.confirmedLabel
                 : widget.label.replaceFirst('Slide to ', ''),
-            onTap: _confirming ? null : _accessibleConfirm,
+            onTap: _confirming || !widget.enabled ? null : _accessibleConfirm,
             child: FocusableActionDetector(
               shortcuts: const <ShortcutActivator, Intent>{
                 SingleActivator(LogicalKeyboardKey.enter): ActivateIntent(),
@@ -427,7 +433,9 @@ class _SlideRideActionState extends State<_SlideRideAction> {
                             style: TextStyle(
                               color: _confirmed
                                   ? Colors.white
-                                  : const Color(0xFF111614),
+                                  : widget.enabled
+                                  ? const Color(0xFF111614)
+                                  : const Color(0xFF7D898F),
                               fontSize: 17,
                               fontWeight: FontWeight.w600,
                               letterSpacing: -0.2,
@@ -446,14 +454,18 @@ class _SlideRideActionState extends State<_SlideRideAction> {
                           width: _thumb,
                           height: _thumb,
                           decoration: BoxDecoration(
-                            color: const Color(0xFF111614),
+                            color: widget.enabled
+                                ? const Color(0xFF111614)
+                                : const Color(0xFFC9CED2),
                             borderRadius: BorderRadius.circular(10),
                           ),
                           alignment: Alignment.center,
                           child: Icon(
                             _confirmed
                                 ? Icons.check_rounded
-                                : Icons.arrow_forward_rounded,
+                                : widget.enabled
+                                ? Icons.arrow_forward_rounded
+                                : Icons.lock_outline_rounded,
                             color: Colors.white,
                             size: 26,
                           ),
