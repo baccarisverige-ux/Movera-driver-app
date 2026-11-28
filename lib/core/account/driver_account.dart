@@ -925,7 +925,14 @@ class NewVehicle {
     required this.seats,
     required this.categoryIds,
     this.fuel,
+    this.makeId,
+    this.modelId,
   });
+
+  /// v0.18.178 (contract.json#carCatalogue.vehicleIds): the catalogue rows
+  /// picked; null = typed by hand (Annat).
+  final String? makeId;
+  final String? modelId;
 
   final String make;
   final String model;
@@ -947,5 +954,7 @@ class NewVehicle {
     'seats': seats,
     'categoryIds': categoryIds,
     if (fuel != null) 'fuel': fuel,
+    if (makeId != null) 'makeId': makeId,
+    if (makeId != null && modelId != null) 'modelId': modelId,
   };
 }

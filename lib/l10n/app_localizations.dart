@@ -2290,6 +2290,90 @@ abstract class AppLocalizations {
   /// **'You ended the trip early'**
   String get driverEndedEarlyCollect;
 
+  /// v0.18.178 contract.json#carCatalogue (owner 2026-11-28 car make/model picker; owner OK of the 14 texts pending): Title of the make picker sheet (Lägg till bil / Lägg till fordon, Märke field).
+  ///
+  /// In en, this message translates to:
+  /// **'Choose make'**
+  String get carPickMake;
+
+  /// v0.18.178 contract.json#carCatalogue (owner 2026-11-28 car make/model picker; owner OK of the 14 texts pending): Title of the model picker sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose model'**
+  String get carPickModel;
+
+  /// v0.18.178 contract.json#carCatalogue (owner 2026-11-28 car make/model picker; owner OK of the 14 texts pending): Search field hint in the make picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Search make'**
+  String get carSearchMake;
+
+  /// v0.18.178 contract.json#carCatalogue (owner 2026-11-28 car make/model picker; owner OK of the 14 texts pending): Search field hint in the model picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Search model'**
+  String get carSearchModel;
+
+  /// v0.18.178 contract.json#carCatalogue (owner 2026-11-28 car make/model picker; owner OK of the 14 texts pending): Header above the A-Z list of makes.
+  ///
+  /// In en, this message translates to:
+  /// **'Makes'**
+  String get carMakesHeader;
+
+  /// v0.18.178 contract.json#carCatalogue (owner 2026-11-28 car make/model picker; owner OK of the 14 texts pending): Header above the list of models.
+  ///
+  /// In en, this message translates to:
+  /// **'Models'**
+  String get carModelsHeader;
+
+  /// v0.18.178 contract.json#carCatalogue (owner 2026-11-28 car make/model picker; owner OK of the 14 texts pending): Bottom row of every list when the search is empty: the driver types the make/model himself.
+  ///
+  /// In en, this message translates to:
+  /// **'Other – type it'**
+  String get carOtherTypeIt;
+
+  /// v0.18.178 contract.json#carCatalogue (owner 2026-11-28 car make/model picker; owner OK of the 14 texts pending): Line under the Other row in the make picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t find your car? Type the make.'**
+  String get carOtherMakeHelp;
+
+  /// v0.18.178 contract.json#carCatalogue (owner 2026-11-28 car make/model picker; owner OK of the 14 texts pending): Line under the Other row in the model picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t find your model? Type the model.'**
+  String get carOtherModelHelp;
+
+  /// v0.18.178 contract.json#carCatalogue (owner 2026-11-28 car make/model picker; owner OK of the 14 texts pending): The search finds no make.
+  ///
+  /// In en, this message translates to:
+  /// **'No make found for \"{query}\".'**
+  String carNoMakeMatch(String query);
+
+  /// v0.18.178 contract.json#carCatalogue (owner 2026-11-28 car make/model picker; owner OK of the 14 texts pending): The search finds no model.
+  ///
+  /// In en, this message translates to:
+  /// **'No model found for \"{query}\".'**
+  String carNoModelMatch(String query);
+
+  /// v0.18.178 contract.json#carCatalogue (owner 2026-11-28 car make/model picker; owner OK of the 14 texts pending): Bottom row when the search has text: save the typed text as is (optional; closing also saves it when nothing matches).
+  ///
+  /// In en, this message translates to:
+  /// **'Use \"{query}\"'**
+  String carUseTyped(String query);
+
+  /// v0.18.178 contract.json#carCatalogue (owner 2026-11-28 car make/model picker; owner OK of the 14 texts pending): Line under the Use row.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved as you typed it.'**
+  String get carSavedAsTyped;
+
+  /// v0.18.178 contract.json#carCatalogue (owner 2026-11-28 car make/model picker; owner OK of the 14 texts pending): Link under a typed make/model field: back to the picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick from the list'**
+  String get carBackToList;
+
   /// v0.18.56 §78 G9 part 2 chat (owner Q79–Q85, 2026-11-10).
   ///
   /// In en, this message translates to:

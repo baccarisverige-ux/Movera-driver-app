@@ -7,7 +7,8 @@ import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/presentation/driver/account/account_style.dart';
 import 'package:movera/core/onboarding/onboarding_settings.dart';
 import 'package:movera/presentation/driver/account/car_photos_screen.dart';
-import 'package:movera/presentation/driver/auth/widgets/auth_style.dart';
+import 'package:movera/presentation/driver/account/car_picker.dart';
+import 'package:movera/core/vehicle/car_catalogue.dart';
 import 'package:movera/presentation/driver/documents/onboarding_refresh.dart';
 import 'package:movera/widgets/navigation_transition.dart';
 import 'package:movera/widgets/owned_route_exit.dart';
@@ -19,6 +20,9 @@ import 'package:movera/widgets/keep_above_keyboard.dart';
 /// rules of the driver's country (`GET /driver/onboarding/settings`) say
 /// which car types the car fits (year, seats, fuel); only those are
 /// offered. After the car is added the app asks its four photos.
+/// v0.18.178 (contract.json#carCatalogue): Märke / Modell open the car
+/// picker (makeId / modelId sent; typed = null) and the whole screen is
+/// black and white (owner 2026-11-28).
 class AddCarScreen extends StatefulWidget {
   const AddCarScreen({super.key, required this.account, this.onAdded});
 
@@ -36,6 +40,9 @@ class _AddCarScreenState extends State<AddCarScreen> {
   final _color = TextEditingController();
   final _plate = TextEditingController();
   final _seats = TextEditingController(text: '4');
+  final _makeId = ValueNotifier<String?>(null);
+  final _modelId = ValueNotifier<String?>(null);
+  CarCatalogue? _catalogue = CarCatalogueStore.instance.cached;
   String? _fuel;
   bool _busy = false;
   String? _error;
@@ -47,6 +54,31 @@ class _AddCarScreenState extends State<AddCarScreen> {
     super.initState();
     _rules = OnboardingSettingsStore.instance.settings;
     _loadRules();
+    _loadCatalogue();
+    _makeId.addListener(_makeChanged);
+  }
+
+  /// v0.18.178: the list to pick from; when it cannot be read the fields
+  /// stay plain text (never blocks adding a car).
+  Future<void> _loadCatalogue() async {
+    if (_catalogue != null) return;
+    final c = await CarCatalogueStore.instance.load(
+      widget.account.repository.api,
+    );
+    if (mounted && c != null) setState(() => _catalogue = c);
+  }
+
+  String? _lastMakeId;
+  void _makeChanged() {
+    // Another make: the model of the old one no longer fits.
+    if (_makeId.value != _lastMakeId) {
+      if (_lastMakeId != null || _makeId.value != null) {
+        _model.clear();
+        _modelId.value = null;
+      }
+      _lastMakeId = _makeId.value;
+    }
+    if (mounted) setState(() {});
   }
 
   /// The country's car rules (base year, the four photos asked after).
@@ -64,6 +96,8 @@ class _AddCarScreenState extends State<AddCarScreen> {
     for (final c in [_make, _model, _year, _color, _plate, _seats]) {
       c.dispose();
     }
+    _makeId.dispose();
+    _modelId.dispose();
     super.dispose();
   }
 
@@ -92,6 +126,8 @@ class _AddCarScreenState extends State<AddCarScreen> {
         NewVehicle(
           make: _make.text,
           model: _model.text,
+          makeId: _makeId.value,
+          modelId: _modelId.value,
           year: int.parse(_year.text.trim()),
           color: _color.text,
           plate: _plate.text,
@@ -143,6 +179,8 @@ class _AddCarScreenState extends State<AddCarScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final catalogue = _catalogue;
+    final modelOptions = catalogue?.makeById(_makeId.value)?.models;
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AccountStyle.appBar(
@@ -163,17 +201,39 @@ class _AddCarScreenState extends State<AddCarScreen> {
           builder: (context, _) => ListView(
             padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
             children: [
-              _field(
-                'car-make',
+              _labelled(
                 tr.make,
-                _make,
-                capitalization: TextCapitalization.words,
+                CarNameField(
+                  fieldKey: 'car-make',
+                  kind: CarPickKind.make,
+                  controller: _make,
+                  id: _makeId,
+                  options: catalogue?.makes,
+                  attribution: catalogue?.attribution,
+                  enabled: !_busy,
+                ),
               ),
-              _field(
-                'car-model',
+              _labelled(
                 tr.model,
-                _model,
-                capitalization: TextCapitalization.words,
+                CarNameField(
+                  fieldKey: 'car-model',
+                  kind: CarPickKind.model,
+                  controller: _model,
+                  id: _modelId,
+                  // Typed make (Annat): Modell is a plain text field. With
+                  // the list and no make yet: the picker look, off.
+                  options: catalogue == null
+                      ? null
+                      : _make.text.trim().isEmpty
+                      ? const <CarOption>[]
+                      : (modelOptions == null || modelOptions.isEmpty
+                            ? null
+                            : modelOptions),
+                  // With the list: Modell waits for a make.
+                  enabled:
+                      !_busy &&
+                      (catalogue == null || _make.text.trim().isNotEmpty),
+                ),
               ),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -218,27 +278,21 @@ class _AddCarScreenState extends State<AddCarScreen> {
                 capitalization: TextCapitalization.characters,
               ),
               Padding(
-                padding: const EdgeInsets.only(bottom: 6),
-                child: Text(tr.carFuel, style: AccountStyle.label()),
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text(tr.carFuel, style: CarFormStyle.label()),
               ),
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
                 children: [
                   for (final fuel in OnboardingSettings.fuels)
-                    ChoiceChip(
+                    CarFuelChip(
                       key: ValueKey('car-fuel-$fuel'),
-                      label: Text(fuelLabel(fuel)),
+                      label: fuelLabel(fuel),
                       selected: _fuel == fuel,
                       onSelected: _busy
                           ? null
                           : (on) => setState(() => _fuel = on ? fuel : null),
-                      selectedColor: const Color(0xFFE2EEE6),
-                      labelStyle: AuthText.urbanist(
-                        size: 13,
-                        weight: FontWeight.w600,
-                      ),
-                      side: const BorderSide(color: AccountStyle.line),
                     ),
                 ],
               ),
@@ -247,14 +301,14 @@ class _AddCarScreenState extends State<AddCarScreen> {
               Text(
                 tr.carTypesByMovera,
                 key: const ValueKey('car-types-by-movera'),
-                style: AccountStyle.hint(),
+                style: CarFormStyle.hintText(),
               ),
               const SizedBox(height: 12),
-              Text(tr.vehDocumentsOnDocs, style: AccountStyle.hint()),
+              Text(tr.vehDocumentsOnDocs, style: CarFormStyle.hintText()),
               if (_error != null) AccountErrorLine(_error!),
               const SizedBox(height: 20),
               KeepAboveKeyboard(
-                child: AccountButton(
+                child: CarFormButton(
                   key: const ValueKey('car-save'),
                   label: tr.fleetAddCar,
                   busy: _busy,
@@ -268,6 +322,20 @@ class _AddCarScreenState extends State<AddCarScreen> {
     );
   }
 
+  Widget _labelled(String label, Widget child) => Padding(
+    padding: const EdgeInsets.only(bottom: 16),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(bottom: 6),
+          child: Text(label, style: CarFormStyle.label()),
+        ),
+        child,
+      ],
+    ),
+  );
+
   Widget _field(
     String key,
     String label,
@@ -276,27 +344,18 @@ class _AddCarScreenState extends State<AddCarScreen> {
     TextCapitalization capitalization = TextCapitalization.none,
     List<TextInputFormatter>? formatters,
   }) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(bottom: 6),
-            child: Text(label, style: AccountStyle.label()),
-          ),
-          TextField(
-            key: ValueKey(key),
-            controller: controller,
-            enabled: !_busy,
-            keyboardType: keyboard,
-            textCapitalization: capitalization,
-            inputFormatters: formatters,
-            style: AuthText.urbanist(size: 15),
-            cursorColor: AccountStyle.ink,
-            decoration: AccountStyle.decoration(),
-          ),
-        ],
+    return _labelled(
+      label,
+      TextField(
+        key: ValueKey(key),
+        controller: controller,
+        enabled: !_busy,
+        keyboardType: keyboard,
+        textCapitalization: capitalization,
+        inputFormatters: formatters,
+        style: CarFormStyle.text(),
+        cursorColor: CarFormStyle.ink,
+        decoration: CarFormStyle.decoration(),
       ),
     );
   }

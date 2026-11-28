@@ -1287,6 +1287,54 @@ class AppLocalizationsEn extends AppLocalizations {
   String get driverEndedEarlyCollect => 'You ended the trip early';
 
   @override
+  String get carPickMake => 'Choose make';
+
+  @override
+  String get carPickModel => 'Choose model';
+
+  @override
+  String get carSearchMake => 'Search make';
+
+  @override
+  String get carSearchModel => 'Search model';
+
+  @override
+  String get carMakesHeader => 'Makes';
+
+  @override
+  String get carModelsHeader => 'Models';
+
+  @override
+  String get carOtherTypeIt => 'Other – type it';
+
+  @override
+  String get carOtherMakeHelp => 'Can\'t find your car? Type the make.';
+
+  @override
+  String get carOtherModelHelp => 'Can\'t find your model? Type the model.';
+
+  @override
+  String carNoMakeMatch(String query) {
+    return 'No make found for \"$query\".';
+  }
+
+  @override
+  String carNoModelMatch(String query) {
+    return 'No model found for \"$query\".';
+  }
+
+  @override
+  String carUseTyped(String query) {
+    return 'Use \"$query\"';
+  }
+
+  @override
+  String get carSavedAsTyped => 'Saved as you typed it.';
+
+  @override
+  String get carBackToList => 'Pick from the list';
+
+  @override
   String get chatHeaderLine => 'Problem? Use Support or SOS';
 
   @override

@@ -1,0 +1,16 @@
+{
+  "carPickMake": "Välj märke",
+  "carPickModel": "Välj modell",
+  "carSearchMake": "Sök märke",
+  "carSearchModel": "Sök modell",
+  "carMakesHeader": "Märken",
+  "carModelsHeader": "Modeller",
+  "carOtherTypeIt": "Annat – skriv själv",
+  "carOtherMakeHelp": "Hittar du inte din bil? Skriv märket.",
+  "carOtherModelHelp": "Hittar du inte din modell? Skriv modellen.",
+  "carNoMakeMatch": "Inget märke hittades för ”{query}”.",
+  "carNoModelMatch": "Ingen modell hittades för ”{query}”.",
+  "carUseTyped": "Använd ”{query}”",
+  "carSavedAsTyped": "Sparas som du skrev det.",
+  "carBackToList": "Välj från listan"
+}
