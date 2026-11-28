@@ -199,6 +199,8 @@ extension _HomeMapPanels on _DriverHomeState {
       tapHint: false,
       ownHaptics: false,
       onTap: offer ? _openRideOffers : null,
+      onHoldStart: _offerPauseOn,
+      onHoldEnd: _offerPauseOff,
       semanticsLabel: tr.tapToGoOffline,
       onConfirmed: () => unawaited(_confirmGoOffline()),
       child: orb,
@@ -217,6 +219,8 @@ extension _HomeMapPanels on _DriverHomeState {
       // Same as sheet down (owner 2026-11-28): trips found, a tap opens
       // the trip list; otherwise a tap does nothing.
       onTap: _radarTripsFound ? () => unawaited(_openTripsFromSheet()) : null,
+      onHoldStart: _offerPauseOn,
+      onHoldEnd: _offerPauseOff,
       semanticsLabel: tr.tapToGoOffline,
       onConfirmed: () => unawaited(_confirmGoOffline()),
       child: AnimatedBuilder(

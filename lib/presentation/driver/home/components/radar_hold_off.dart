@@ -55,7 +55,19 @@ class RadarHoldOff extends StatefulWidget {
     this.tapHint = true,
     this.onTap,
     this.tapMax = const Duration(milliseconds: 500),
+    this.onHoldStart,
+    this.onHoldEnd,
   });
+
+  /// Job 0.18.176 (owner 2026-11-28): the finger is down and the ring
+  /// starts. Home parks new offers on the phone until [onHoldEnd].
+  final VoidCallback? onHoldStart;
+
+  /// Called exactly once after each [onHoldStart]: true when the hold
+  /// filled (before [onConfirmed]), false when it was let go early,
+  /// cancelled (finger moved off, app to background), disposed, or a
+  /// watchdog ran out ([holdFor] + 500 ms). Never a stuck pause.
+  final ValueChanged<bool>? onHoldEnd;
 
   /// How long after touching a finger-up still counts as a tap for
   /// [onTap] (owner 2026-11-28: 0.5 s).
@@ -95,7 +107,22 @@ class RadarHoldOff extends StatefulWidget {
 }
 
 class _RadarHoldOffState extends State<RadarHoldOff>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  // Job 0.18.176: to the background mid-hold ends it (never stuck).
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused && _holding && !_fired) {
+      _holdEnd(false);
+      _hold.reverse();
+    }
+  }
+
   late final AnimationController _hold = AnimationController(
     vsync: this,
     duration: widget.holdFor,
@@ -105,6 +132,27 @@ class _RadarHoldOffState extends State<RadarHoldOff>
   bool _fired = false;
   bool _tapOver = false;
   Timer? _tapTimer;
+  bool _holding = false;
+  Timer? _holdWatchdog;
+
+  void _holdStart() {
+    if (_holding) _holdEnd(false);
+    _holding = true;
+    _holdWatchdog?.cancel();
+    _holdWatchdog = Timer(
+      widget.holdFor + const Duration(milliseconds: 500),
+      () => _holdEnd(false),
+    );
+    widget.onHoldStart?.call();
+  }
+
+  void _holdEnd(bool completed) {
+    _holdWatchdog?.cancel();
+    _holdWatchdog = null;
+    if (!_holding) return;
+    _holding = false;
+    widget.onHoldEnd?.call(completed);
+  }
 
   void _down() {
     _tapOver = false;
@@ -118,12 +166,14 @@ class _RadarHoldOffState extends State<RadarHoldOff>
     }
     _fired = true;
     if (widget.ownHaptics) HapticFeedback.heavyImpact();
+    _holdEnd(true);
     widget.onConfirmed();
   }
 
   void _press() {
     _fired = false;
     if (widget.ownHaptics) HapticFeedback.selectionClick();
+    _holdStart();
     _hold.forward();
   }
 
@@ -132,6 +182,7 @@ class _RadarHoldOffState extends State<RadarHoldOff>
   // Owner 2026-11-10: a tap (let go before the hold fills) shows a short
   // "Hold to go offline" hint so drivers know how to go offline.
   void _release() {
+    if (!_fired) _holdEnd(false);
     if (!_fired) {
       if (widget.onTap != null) {
         // A tap is a finger up within [tapMax] of touching (owner
@@ -167,6 +218,8 @@ class _RadarHoldOffState extends State<RadarHoldOff>
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _holdEnd(false);
     _tapTimer?.cancel();
     _hold.dispose();
     super.dispose();
@@ -186,7 +239,10 @@ class _RadarHoldOffState extends State<RadarHoldOff>
           behavior: HitTestBehavior.opaque,
           onTapDown: (_) => _press(),
           onTapUp: (_) => _release(),
-          onTapCancel: () => _hold.reverse(),
+          onTapCancel: () {
+            if (!_fired) _holdEnd(false);
+            _hold.reverse();
+          },
           child: SizedBox.square(
             dimension: widget.size,
             child: Stack(

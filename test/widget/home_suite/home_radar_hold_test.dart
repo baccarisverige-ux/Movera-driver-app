@@ -75,4 +75,100 @@ void main() {
     expect(hint, findsNothing);
     expectNoException(tester);
   });
+
+  // Job 0.18.176: start/end callbacks (the Home offer pause), never stuck.
+  group('RadarHoldOff hold start/end', () {
+    late List<String> log;
+    Future<void> pumpHold(WidgetTester tester, {bool show = true}) async {
+      log = [];
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Center(
+            child: show
+                ? RadarHoldOff(
+                    tapHint: false, // as on Home (no Scaffold here)
+                    onConfirmed: () => log.add('confirmed'),
+                    onHoldStart: () => log.add('start'),
+                    onHoldEnd: (done) => log.add('end:$done'),
+                    child: const SizedBox.square(dimension: 104),
+                  )
+                : const SizedBox.shrink(),
+          ),
+        ),
+      );
+    }
+
+    final hold = find.byKey(const ValueKey<String>('home-radar-hold-off'));
+
+    testWidgets('full hold: start, end:true before confirmed', (tester) async {
+      await pumpHold(tester);
+      final g = await tester.startGesture(tester.getCenter(hold));
+      await tester.pump(const Duration(milliseconds: 150));
+      await tester.pump(const Duration(milliseconds: 1100));
+      await g.up();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(log, ['start', 'end:true', 'confirmed']);
+    });
+
+    testWidgets('early release: end:false, no confirm', (tester) async {
+      await pumpHold(tester);
+      final g = await tester.startGesture(tester.getCenter(hold));
+      await tester.pump(const Duration(milliseconds: 500));
+      await g.up();
+      await tester.pump(const Duration(seconds: 2));
+      expect(log, ['start', 'end:false']);
+    });
+
+    testWidgets('finger moves off: end:false', (tester) async {
+      await pumpHold(tester);
+      final g = await tester.startGesture(tester.getCenter(hold));
+      await tester.pump(const Duration(milliseconds: 300));
+      await g.moveBy(const Offset(0, 300));
+      await tester.pump(const Duration(seconds: 2));
+      await g.up();
+      expect(log, ['start', 'end:false']);
+    });
+
+    testWidgets('watchdog ends a hold whose ring never completes', (
+      tester,
+    ) async {
+      await pumpHold(tester);
+      final g = await tester.startGesture(tester.getCenter(hold));
+      await tester.pump(const Duration(milliseconds: 150));
+      expect(log, ['start']);
+      // Tickers stopped (e.g. app hidden): the ring cannot fill.
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Center(
+            child: TickerMode(
+              enabled: false,
+              child: RadarHoldOff(
+                tapHint: false,
+                onConfirmed: () => log.add('confirmed'),
+                onHoldStart: () => log.add('start'),
+                onHoldEnd: (done) => log.add('end:$done'),
+                child: const SizedBox.square(dimension: 104),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 1600));
+      expect(log, ['start', 'end:false']);
+      await g.up();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(log, ['start', 'end:false']);
+    });
+
+    testWidgets('disposed mid-hold: end:false', (tester) async {
+      await pumpHold(tester);
+      final g = await tester.startGesture(tester.getCenter(hold));
+      await tester.pump(const Duration(milliseconds: 300));
+      await pumpHold(tester, show: false);
+      expect(log, [
+        'end:false',
+      ]); // log reset by pumpHold, then dispose ended it
+      await g.up();
+    });
+  });
 }

@@ -294,6 +294,12 @@ extension _HomeOfferRadar on _DriverHomeState {
     _HomeDirectOffer offer, {
     int held = 0,
   }) async {
+    // Job 0.18.176: the radar hold is down: parked, not shown (and the
+    // sheet is not closed under the finger, H-3 below).
+    if (_offlineHoldActive) {
+      _parkDuringHold(offer, outside: true);
+      return;
+    }
     // The reservation up on the dock holds the offer back, but not longer
     // than it would have lasted on screen: then it has expired.
     const wait = Duration(seconds: 2);
@@ -474,6 +480,10 @@ extension _HomeOfferRadar on _DriverHomeState {
   );
 
   void _showRadarHomeOffer(_HomeDirectOffer offer) {
+    if (_offlineHoldActive) {
+      _parkDuringHold(offer, outside: false);
+      return;
+    }
     if (!mounted ||
         !_isOnline ||
         !_HomeScheduled(this)._fitsSchedule(offer) ||

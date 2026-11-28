@@ -170,6 +170,7 @@ part 'home_live.dart';
 part 'home_radar_motion.dart';
 part 'home_updates.dart';
 part 'home_online_gate.dart';
+part 'home_offline_hold.dart';
 
 class DriverHome extends StatefulWidget {
   const DriverHome({
