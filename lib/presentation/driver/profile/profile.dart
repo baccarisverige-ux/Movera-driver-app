@@ -6,7 +6,9 @@ export 'package:movera/presentation/driver/signup/signup_entry.dart';
 import 'package:movera/presentation/driver/deferred_screens.dart';
 import 'package:movera/widgets/initials_avatar.dart';
 import 'package:movera/widgets/movera_dialog_theme.dart';
+
 import 'dart:async';
+
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/contracts/status_words.g.dart';
 import 'package:movera/widgets/owned_route_exit.dart';
@@ -34,6 +36,7 @@ import 'package:movera/core/live/live_public_profile.dart';
 import 'package:movera/core/l10n/profile_l10n.dart';
 import 'package:movera/presentation/driver/vehicles/vehicles.dart';
 import 'package:movera/widgets/navigation_transition.dart';
+import 'package:movera/presentation/driver/profile/profile_solar_icons.dart';
 
 class DriverProfile extends StatefulWidget {
   const DriverProfile({super.key});
@@ -155,9 +158,16 @@ class _DriverProfileState extends State<DriverProfile> {
     }
   }
 
-  static const Color _ink = Color(0xFF252E3A);
-  static const Color _muted = Color(0xFF7D898F);
-  static const Color _line = Color(0xFFE6E8EA);
+  // Profile redesign (owner 2026-11-28, mockup v1): white, black text,
+  // cards with a 1 px #ECECEC border and 16 px corners.
+  static const Color _ink = Colors.black;
+  static const Color _muted = Color(0xFF8A8A8A);
+  static const Color _line = Color(0xFFECECEC);
+  static const Color _divider = Color(0xFFF2F2F2);
+  static const Color _chevron = Color(0xFFC4C4C4);
+
+  /// Owner 2026-11-28: the dot before an active status is Movera green.
+  static const Color _activeDot = Color(0xFF2FBF5B);
 
   /// Round 4: the live account session, when the build requires one.
   DriverAccountSession? get _liveSession =>
@@ -172,7 +182,7 @@ class _DriverProfileState extends State<DriverProfile> {
     return PopScope(
       canPop: !_logoutBusy,
       child: Scaffold(
-        backgroundColor: const Color(0xFFF4F6F7),
+        backgroundColor: Colors.white,
         appBar: AppBar(
           automaticallyImplyLeading: false,
           backgroundColor: Colors.white,
@@ -181,16 +191,15 @@ class _DriverProfileState extends State<DriverProfile> {
           leading: IconButton(
             tooltip: tr.back,
             onPressed: _logoutBusy ? null : () => maybePopOwned(context),
-            icon: const Icon(Icons.arrow_back_rounded, color: _ink),
+            icon: const ProfileSolarIcon(ProfileSolar.back, size: 22),
           ),
-          titleSpacing: 0,
+          centerTitle: true,
           title: Text(
             tr.profile,
-            style: TextStyle(
+            style: const TextStyle(
               color: _ink,
-              fontSize: 18,
-              fontWeight: FontWeight.w800,
-              letterSpacing: -0.3,
+              fontSize: 17,
+              fontWeight: FontWeight.w600,
             ),
           ),
           actions: [
@@ -199,20 +208,15 @@ class _DriverProfileState extends State<DriverProfile> {
               onPressed: _logoutBusy
                   ? null
                   : () => _openPage(context, settingsScreen()),
-              icon: const Icon(Icons.tune_rounded, color: _ink, size: 22),
+              icon: const ProfileSolarIcon(ProfileSolar.settings, size: 22),
             ),
           ],
         ),
         body: ListView(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
           children: [
-            Container(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: _line),
-              ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(6, 6, 6, 20),
               child: Row(
                 children: [
                   // L-a Q1 (owner 2026-11-06): initials, no stock photo.
@@ -220,8 +224,9 @@ class _DriverProfileState extends State<DriverProfile> {
                     key: const ValueKey('profile-header-initials'),
                     name: _liveAccount?.fullName ?? '',
                     radius: 28,
+                    background: Colors.black,
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: 14),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -229,21 +234,39 @@ class _DriverProfileState extends State<DriverProfile> {
                         Text(
                           _headerName,
                           key: const ValueKey('profile-header-name'),
-                          style: TextStyle(
+                          style: const TextStyle(
                             color: _ink,
-                            fontSize: 17,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        SizedBox(height: 2),
-                        Text(
-                          _headerStatus,
-                          key: const ValueKey('profile-header-status'),
-                          style: TextStyle(
-                            color: _muted,
-                            fontSize: 12,
+                            fontSize: 19,
                             fontWeight: FontWeight.w600,
                           ),
+                        ),
+                        const SizedBox(height: 2),
+                        Row(
+                          children: [
+                            Container(
+                              key: const ValueKey('profile-header-dot'),
+                              width: 7,
+                              height: 7,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: _liveAccount?.isActive == true
+                                    ? _activeDot
+                                    : _muted,
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Flexible(
+                              child: Text(
+                                _headerStatus,
+                                key: const ValueKey('profile-header-status'),
+                                style: const TextStyle(
+                                  color: Color(0xFF6B6B6B),
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w400,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
@@ -251,12 +274,11 @@ class _DriverProfileState extends State<DriverProfile> {
                 ],
               ),
             ),
-            const SizedBox(height: 12),
             FutureBuilder<({String vehicle, String plate})?>(
               future: _identity,
               builder: (context, snapshot) => _link(
                 context,
-                icon: Icons.directions_car_outlined,
+                icon: ProfileSolar.car,
                 title: tr.vehicles,
                 // driver-81: blank while reading; "unavailable" only when the
                 // read ended without a vehicle.
@@ -272,13 +294,13 @@ class _DriverProfileState extends State<DriverProfile> {
                 refreshVehicle: true,
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 14),
             _group(context, [
               // Round 4b: the details may be changed while Movera still
               // checks the account (a resend replaces them).
               if (_liveAccount?.canSendDetails == true)
                 _item(
-                  Icons.badge_outlined,
+                  ProfileSolar.details,
                   ptr.acctDetailsTitle,
                   // v0.18.166 (signupV2, review 2026-11-26): the new
                   // "Vos informations" + checklist, which send the address
@@ -298,7 +320,7 @@ class _DriverProfileState extends State<DriverProfile> {
                 ),
               if (_liveSession != null) ...[
                 _item(
-                  Icons.phone_outlined,
+                  ProfileSolar.phone,
                   tr.contactChangePhone,
                   ContactChangeScreen(
                     account: _liveSession!,
@@ -309,7 +331,7 @@ class _DriverProfileState extends State<DriverProfile> {
               ],
               if (_liveSession != null)
                 _item(
-                  Icons.groups_outlined,
+                  ProfileSolar.fleet,
                   tr.myFleet,
                   MyFleetScreen(account: _liveSession!),
                   badge: _liveAccount?.pendingFleetInvitations ?? 0,
@@ -318,42 +340,38 @@ class _DriverProfileState extends State<DriverProfile> {
               // riders see when they tap the driver card.
               if (LiveDriverServices.instance case final live?)
                 _item(
-                  Icons.person_pin_outlined,
+                  ProfileSolar.publicProfile,
                   ptr.mppTitle,
                   // Built here (Profile loads on first open) so the first web
                   // download stays under its gzip limit.
                   MyPublicProfileScreen(api: LivePublicProfile(api: live.api)),
                 ),
-              _item(Icons.insights_outlined, tr.analytics, const Analytics()),
-              _item(Icons.account_balance_outlined, tr.myBank, const MyBank()),
+              _item(ProfileSolar.analytics, tr.analytics, const Analytics()),
+              _item(ProfileSolar.bank, tr.myBank, const MyBank()),
               _item(
-                Icons.description_outlined,
+                ProfileSolar.documents,
                 tr.documents,
                 driverDocumentsScreen(),
               ),
             ]),
-            const SizedBox(height: 12),
+            const SizedBox(height: 14),
             _group(context, [
               _item(
-                Icons.privacy_tip_outlined,
+                ProfileSolar.privacy,
                 tr.privacyPolicyTitle,
                 LegalDocumentScreen.privacy,
               ),
               _item(
-                Icons.article_outlined,
+                ProfileSolar.terms,
                 tr.termsOfService,
                 LegalDocumentScreen.terms,
               ),
-              _item(
-                Icons.help_outline_rounded,
-                ptr.helpCenter,
-                supportScreen(),
-              ),
+              _item(ProfileSolar.help, ptr.helpCenter, supportScreen()),
               // v0.18.134 (contract.json#accountDeletion.driver): a confirm
               // step, then the request; 202 signs out and wipes the phone.
               if (_liveSession != null)
                 _item(
-                  Icons.delete_outline_rounded,
+                  ProfileSolar.delete,
                   ptr.acctDeleteTitle,
                   DeleteAccountScreen(
                     account: _liveSession!,
@@ -364,39 +382,14 @@ class _DriverProfileState extends State<DriverProfile> {
                 ),
             ]),
             const SizedBox(height: 12),
-            Material(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(18),
-              child: InkWell(
+            _card(
+              InkWell(
+                key: const ValueKey('profile-logout'),
                 onTap: _logoutBusy ? null : () => _confirmLogout(context),
-                borderRadius: BorderRadius.circular(18),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 14,
-                  ),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: _line),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.logout_rounded,
-                        color: Color(0xFFB84F3D),
-                        size: 18,
-                      ),
-                      SizedBox(width: 10),
-                      Text(
-                        tr.logOut,
-                        style: TextStyle(
-                          color: Color(0xFFB84F3D),
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
-                  ),
+                child: _row(
+                  icon: ProfileSolar.logout,
+                  title: tr.logOut,
+                  chevron: false,
                 ),
               ),
             ),
@@ -407,33 +400,50 @@ class _DriverProfileState extends State<DriverProfile> {
     );
   }
 
-  Widget _link(
-    BuildContext context, {
-    required IconData icon,
+  /// A white card with the 1 px #ECECEC border and 16 px corners.
+  Widget _card(Widget child) {
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: _line),
+      ),
+      child: Material(color: Colors.white, child: child),
+    );
+  }
+
+  /// One row: the icon on a 34 px white square with a thin border, the
+  /// title (and a second line), a badge and a small grey chevron.
+  Widget _row({
+    required ProfileSolar icon,
     required String title,
-    required String detail,
-    required Widget page,
-    bool refreshVehicle = false,
+    String? detail,
+    Color? detailColor,
+    FontWeight detailWeight = FontWeight.w400,
+    int badge = 0,
+    bool chevron = true,
   }) {
-    return Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(18),
-      child: InkWell(
-        onTap: _logoutBusy
-            ? null
-            : () => _openPage(context, page, refreshVehicle: refreshVehicle),
-        borderRadius: BorderRadius.circular(18),
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(14, 14, 12, 14),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: _line),
-          ),
-          child: Row(
-            children: [
-              Icon(icon, color: _ink, size: 20),
-              const SizedBox(width: 12),
-              Expanded(
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 56),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        child: Row(
+          children: [
+            Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: _line),
+              ),
+              child: ProfileSolarIcon(icon),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 10),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -442,95 +452,88 @@ class _DriverProfileState extends State<DriverProfile> {
                       style: const TextStyle(
                         color: _ink,
                         fontSize: 15,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      detail,
-                      style: const TextStyle(
-                        color: _muted,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
+                    if (detail != null && detail.isNotEmpty) ...[
+                      const SizedBox(height: 1),
+                      Text(
+                        detail,
+                        style: TextStyle(
+                          color: detailColor ?? _muted,
+                          fontSize: 12,
+                          fontWeight: detailWeight,
+                        ),
                       ),
-                    ),
+                    ],
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right_rounded, color: Color(0xFFB0B8BC)),
-            ],
-          ),
+            ),
+            if (badge > 0)
+              Padding(
+                padding: const EdgeInsets.only(right: 6),
+                child: InvitationBadge(badge, small: true),
+              ),
+            if (chevron)
+              const ProfileSolarIcon(
+                ProfileSolar.chevron,
+                size: 16,
+                color: _chevron,
+              ),
+          ],
         ),
       ),
     );
   }
 
-  Widget _group(BuildContext context, List<_ProfileItem> items) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: _line),
+  Widget _link(
+    BuildContext context, {
+    required ProfileSolar icon,
+    required String title,
+    required String detail,
+    required Widget page,
+    bool refreshVehicle = false,
+  }) {
+    return _card(
+      InkWell(
+        onTap: _logoutBusy
+            ? null
+            : () => _openPage(context, page, refreshVehicle: refreshVehicle),
+        child: _row(icon: icon, title: title, detail: detail),
       ),
-      child: Column(
+    );
+  }
+
+  Widget _group(BuildContext context, List<_ProfileItem> items) {
+    return _card(
+      Column(
         children: [
-          for (final item in items)
+          for (final (index, item) in items.indexed) ...[
+            if (index > 0)
+              const Divider(height: 1, thickness: 1, color: _divider),
             InkWell(
               key: item.key,
               onTap: _logoutBusy ? null : () => _openPage(context, item.page),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(14, 13, 12, 13),
-                child: Row(
-                  children: [
-                    Icon(item.icon, color: _ink, size: 18),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            item.title,
-                            style: const TextStyle(
-                              color: _ink,
-                              fontSize: 15,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          if (item.detail case final detail?) ...[
-                            const SizedBox(height: 2),
-                            Text(
-                              detail,
-                              style: TextStyle(
-                                color: item.detailColor ?? _muted,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                    if (item.badge > 0)
-                      Padding(
-                        padding: const EdgeInsets.only(right: 6),
-                        child: InvitationBadge(item.badge, small: true),
-                      ),
-                    const Icon(
-                      Icons.chevron_right_rounded,
-                      color: Color(0xFFB0B8BC),
-                      size: 20,
-                    ),
-                  ],
-                ),
+              child: _row(
+                icon: item.icon,
+                title: item.title,
+                detail: item.detail,
+                detailColor: item.detailColor,
+                detailWeight: item.detailColor == null
+                    ? FontWeight.w400
+                    : FontWeight.w500,
+                badge: item.badge,
               ),
             ),
+          ],
         ],
       ),
     );
   }
 
   _ProfileItem _item(
-    IconData icon,
+    ProfileSolar icon,
     String title,
     Widget page, {
     int badge = 0,
@@ -547,7 +550,7 @@ class _DriverProfileState extends State<DriverProfile> {
     final email = account?.email;
     final verified = account?.emailVerified == true;
     return _ProfileItem(
-      Icons.alternate_email_rounded,
+      ProfileSolar.email,
       tr.acctEmail,
       ContactChangeScreen(
         account: session,
@@ -564,8 +567,9 @@ class _DriverProfileState extends State<DriverProfile> {
     );
   }
 
-  /// G30: the "Not verified" detail (the reminders' orange).
-  static const Color _notVerified = Color(0xFFE08A00);
+  /// G30: the "Not verified" detail. Profile redesign (owner 2026-11-28):
+  /// black (medium weight) instead of the reminders' orange.
+  static const Color _notVerified = Colors.black;
 
   Future<void> _confirmLogout(BuildContext context) async {
     if (_logoutBusy || !mounted || ModalRoute.of(context)?.isCurrent == false) {
@@ -642,7 +646,7 @@ class _ProfileItem {
     this.detail,
     this.detailColor,
   });
-  final IconData icon;
+  final ProfileSolar icon;
   final String title;
   final Widget page;
 
