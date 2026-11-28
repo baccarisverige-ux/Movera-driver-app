@@ -520,6 +520,80 @@ void main() {
       await _end(tester);
     });
 
+    // Owner 2026-11-28: the tap cut-off is 0.5 s, same sheet up/down.
+    testWidgets('a release at 0.45 s is a tap: opens the list', (tester) async {
+      await tapForAll(tester);
+      final g = await tester.startGesture(
+        tester.getCenter(find.text('Tap for all')),
+      );
+      await tester.pump(const Duration(milliseconds: 450));
+      await g.up();
+      await _frames(tester, const Duration(seconds: 1));
+      expect(find.byType(RideRequests), findsOneWidget);
+      expect(find.text('Tap to scan'), findsNothing);
+      await _end(tester);
+    });
+
+    testWidgets('a release at 0.55 s is not a tap: nothing', (tester) async {
+      await tapForAll(tester);
+      final g = await tester.startGesture(
+        tester.getCenter(find.text('Tap for all')),
+      );
+      await tester.pump(const Duration(milliseconds: 550));
+      await g.up();
+      await _frames(tester, const Duration(seconds: 1));
+      expect(find.byType(RideRequests), findsNothing);
+      expect(find.text('Tap to scan'), findsNothing);
+      await _end(tester);
+    });
+
+    Future<Finder> openSheet(WidgetTester tester) async {
+      tester
+          .widget<SlidingUpPanel>(find.byType(SlidingUpPanel).first)
+          .controller!
+          .open();
+      await _frames(tester, const Duration(seconds: 1));
+      final radar = find.byKey(const ValueKey<String>('home-radar-hold-off'));
+      expect(radar, findsOneWidget);
+      // Sheet up keeps its texts: Hold · OFF.
+      expect(find.text('Hold'), findsOneWidget);
+      return radar;
+    }
+
+    testWidgets('sheet up, trips found: a tap opens the list', (tester) async {
+      await tapForAll(tester);
+      final radar = await openSheet(tester);
+      await tester.tap(radar);
+      await _frames(tester, const Duration(seconds: 1));
+      expect(find.byType(RideRequests), findsOneWidget);
+      expect(find.text('Tap to scan'), findsNothing);
+      await _end(tester);
+    });
+
+    testWidgets('sheet up, trips found: 0.6 s stays, 1 s goes offline', (
+      tester,
+    ) async {
+      await tapForAll(tester);
+      final radar = await openSheet(tester);
+      var g = await tester.startGesture(tester.getCenter(radar));
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      await g.up();
+      await _frames(tester, const Duration(seconds: 1));
+      expect(find.byType(RideRequests), findsNothing);
+      expect(find.text('Tap to scan'), findsNothing);
+      g = await tester.startGesture(tester.getCenter(radar));
+      for (var i = 0; i < 13; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      await g.up();
+      await _frames(tester, const Duration(seconds: 1));
+      expect(find.text('Tap to scan'), findsOneWidget);
+      expect(find.byType(RideRequests), findsNothing);
+      await _end(tester);
+    });
+
     testWidgets('a tap opens the list, stays online', (tester) async {
       await tapForAll(tester);
       await tester.tap(find.text('Tap for all'));

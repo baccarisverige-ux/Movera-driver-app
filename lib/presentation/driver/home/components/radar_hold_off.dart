@@ -1,6 +1,7 @@
 import 'package:movera/widgets/movera_dialog_theme.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -53,9 +54,14 @@ class RadarHoldOff extends StatefulWidget {
     this.ownHaptics = true,
     this.tapHint = true,
     this.onTap,
+    this.tapMax = const Duration(milliseconds: 500),
   });
 
-  /// Called on a short tap (let go before 0.3 s of the hold), when set: the
+  /// How long after touching a finger-up still counts as a tap for
+  /// [onTap] (owner 2026-11-28: 0.5 s).
+  final Duration tapMax;
+
+  /// Called on a tap (finger up within [tapMax]), when set: the
   /// sheet-down "Trip found · Tap for all" face opens the trip list
   /// (owner 2026-11-28). Null: [tapGoes] / [tapHint] decide.
   final VoidCallback? onTap;
@@ -97,6 +103,14 @@ class _RadarHoldOffState extends State<RadarHoldOff>
   )..addStatusListener(_onStatus);
 
   bool _fired = false;
+  bool _tapOver = false;
+  Timer? _tapTimer;
+
+  void _down() {
+    _tapOver = false;
+    _tapTimer?.cancel();
+    _tapTimer = Timer(widget.tapMax, () => _tapOver = true);
+  }
 
   void _onStatus(AnimationStatus status) {
     if (status != AnimationStatus.completed || _fired) {
@@ -120,9 +134,10 @@ class _RadarHoldOffState extends State<RadarHoldOff>
   void _release() {
     if (!_fired) {
       if (widget.onTap != null) {
-        // A tap, not a hold given up: a hold let go after 0.3 s (ring
-        // under 30 %) opens nothing and stays online.
-        if (_hold.value < 0.3) widget.onTap!();
+        // A tap is a finger up within [tapMax] of touching (owner
+        // 2026-11-28: 0.5 s, same sheet up and down); a hold given up
+        // later opens nothing and stays online.
+        if (!_tapOver) widget.onTap!();
       } else if (widget.tapGoes) {
         _fired = true;
         widget.onConfirmed();
@@ -152,6 +167,7 @@ class _RadarHoldOffState extends State<RadarHoldOff>
 
   @override
   void dispose() {
+    _tapTimer?.cancel();
     _hold.dispose();
     super.dispose();
   }
@@ -163,31 +179,34 @@ class _RadarHoldOffState extends State<RadarHoldOff>
       label: widget.semanticsLabel ?? tr.holdToGoOffline,
       onLongPress: widget.onConfirmed,
       onTap: widget.onTap,
-      child: GestureDetector(
-        key: widget.holdKey,
-        behavior: HitTestBehavior.opaque,
-        onTapDown: (_) => _press(),
-        onTapUp: (_) => _release(),
-        onTapCancel: () => _hold.reverse(),
-        child: SizedBox.square(
-          dimension: widget.size,
-          child: Stack(
-            alignment: Alignment.center,
-            clipBehavior: Clip.none,
-            children: [
-              widget.child,
-              IgnorePointer(
-                child: AnimatedBuilder(
-                  animation: _hold,
-                  builder: (context, _) => _hold.value == 0
-                      ? const SizedBox.shrink()
-                      : CustomPaint(
-                          size: Size.square(widget.size + 8),
-                          painter: _HoldRingPainter(_hold.value),
-                        ),
+      child: Listener(
+        onPointerDown: (_) => _down(),
+        child: GestureDetector(
+          key: widget.holdKey,
+          behavior: HitTestBehavior.opaque,
+          onTapDown: (_) => _press(),
+          onTapUp: (_) => _release(),
+          onTapCancel: () => _hold.reverse(),
+          child: SizedBox.square(
+            dimension: widget.size,
+            child: Stack(
+              alignment: Alignment.center,
+              clipBehavior: Clip.none,
+              children: [
+                widget.child,
+                IgnorePointer(
+                  child: AnimatedBuilder(
+                    animation: _hold,
+                    builder: (context, _) => _hold.value == 0
+                        ? const SizedBox.shrink()
+                        : CustomPaint(
+                            size: Size.square(widget.size + 8),
+                            painter: _HoldRingPainter(_hold.value),
+                          ),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
