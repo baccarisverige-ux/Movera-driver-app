@@ -14,6 +14,7 @@ import 'package:movera/core/routing/offer_routes.dart';
 import 'package:movera/core/scheduled/server_reservations.dart';
 import 'package:movera/presentation/driver/home/components/reservation_route_map.dart';
 import 'package:movera/presentation/driver/scheduled%20rides/scheduled_rides.dart';
+import 'package:movera/widgets/booked_route_marks.dart';
 import 'package:movera/widgets/custom_google_map.dart';
 
 import '../../integration_test/headless_map_platform.dart';
@@ -183,6 +184,39 @@ void main() {
       );
       expect(map.route, isEmpty);
       expect(map.markerIcon, isNotNull, reason: 'black and white pins');
+      expect(_asked.where((p) => p.contains('/routes/')), isEmpty);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+
+  testWidgets(
+    'full route screen from Bokningsdetaljer: stored line, B/W address marks',
+    (tester) async {
+      await _sync(tester, polyline: _line);
+      await _openList(tester);
+      await tester.tap(find.textContaining('Ängsgatan 5').first);
+      await tester.pumpAndSettle(const Duration(milliseconds: 100));
+      await tester.tap(
+        find.byKey(const ValueKey<String>('scheduled-route-open')),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      final page = tester.widget<ReservationRouteMapPage>(
+        find.byType(ReservationRouteMapPage),
+      );
+      expect(page.bookedMarks, isTrue);
+      final details = find.byKey(const ValueKey('reservation-route-details'));
+      expect(
+        find.descendant(
+          of: details,
+          matching: find.byType(BookedRouteMarkIcon),
+        ),
+        findsNWidgets(2),
+      );
+      final maps = tester.widgetList<ReservationRouteMap>(
+        find.byType(ReservationRouteMap),
+      );
+      expect(maps.last.route, decodeGooglePolyline(_line));
       expect(_asked.where((p) => p.contains('/routes/')), isEmpty);
       await tester.pumpWidget(const SizedBox());
     },

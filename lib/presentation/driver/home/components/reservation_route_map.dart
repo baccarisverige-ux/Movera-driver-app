@@ -20,6 +20,7 @@ import 'package:movera/widgets/custom_google_map.dart';
 import 'package:movera/widgets/single_route_entry.dart';
 import 'package:movera/widgets/driver_route_style.dart';
 import 'package:movera/widgets/map_control_button.dart';
+import 'package:movera/widgets/booked_route_marks.dart';
 import 'package:movera/widgets/route_mark_pins.dart';
 import 'package:movera/core/geo/driver_distance.dart';
 
@@ -79,6 +80,7 @@ void openReservationRoute(
   ReservationRequestPreview request, {
   Future<List<GeoPoint>>? route,
   Widget Function(BuildContext context, List<GeoPoint> route)? mapBuilder,
+  bool bookedMarks = false,
 }) {
   if (!context.mounted || ModalRoute.of(context)?.isCurrent != true) return;
   var roadRoute = route;
@@ -99,6 +101,7 @@ void openReservationRoute(
         request: request,
         route: opened,
         mapBuilder: mapBuilder,
+        bookedMarks: bookedMarks,
       ),
     ),
   );
@@ -354,7 +357,12 @@ class ReservationRouteMapPage extends StatelessWidget {
     required this.request,
     required this.route,
     this.mapBuilder,
+    this.bookedMarks = false,
   });
+
+  /// v0.18.179 (owner 2026-11-28): a booked ride's address rows use the
+  /// black and white marks of its map pins ([BookedRouteMarkIcon]).
+  final bool bookedMarks;
 
   final ReservationRequestPreview request;
   final Future<List<GeoPoint>> route;
@@ -509,11 +517,13 @@ class ReservationRouteMapPage extends StatelessWidget {
   Widget _row(RouteMarkKind kind, String label, String address, String? time) {
     return Row(
       children: [
-        SizedBox(
-          width: 18,
-          height: 18,
-          child: CustomPaint(painter: _MarkPainter(kind)),
-        ),
+        bookedMarks
+            ? BookedRouteMarkIcon(kind)
+            : SizedBox(
+                width: 18,
+                height: 18,
+                child: CustomPaint(painter: _MarkPainter(kind)),
+              ),
         const SizedBox(width: 12),
         Expanded(
           child: Column(
