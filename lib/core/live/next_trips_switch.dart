@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:movera/core/api/api_client.dart';
 import 'package:movera/core/api/api_error.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
+import 'package:movera/core/live/offline_after_trips.dart';
 
 /// Contract v0.18.65 §86 (`contract.json#nextTripsSwitch`, owner phone test
 /// 2026-11-11 "if he turn radar off while on trip do offers stop or not"):
@@ -27,7 +28,11 @@ abstract final class NextTripsSwitch {
   /// One POST. Null when done; else what to tell the driver.
   static Future<String?> request(ApiClient api, {required bool on}) async {
     try {
-      observe(await api.post(path, body: {'on': on}));
+      final driver = await api.post(path, body: {'on': on});
+      observe(driver);
+      // v0.18.177: the answer also says whether he goes offline after the
+      // trip (Driver.offlineAfterTrip), set or cleared by this switch.
+      OfflineAfterTrips.observe(driver);
       return null;
     } on ApiError catch (error) {
       if (error.neverReachedServer) return tr.authErrOffline;

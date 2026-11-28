@@ -35,6 +35,7 @@ class _ServerNextOffers {
   void start() {
     final dispatch = _dispatch;
     if (dispatch == null || _subs.isNotEmpty) return;
+    OfflineAfterTrips.pending.addListener(_onOfflinePlan);
     _subs
       ..add(
         dispatch.watchNearbyOffers().listen((offers) {
@@ -52,6 +53,7 @@ class _ServerNextOffers {
   }
 
   void dispose() {
+    OfflineAfterTrips.pending.removeListener(_onOfflinePlan);
     for (final sub in _subs) {
       unawaited(sub.cancel());
     }
@@ -116,6 +118,26 @@ class _ServerNextOffers {
     s._nextTripOfferDeadline = _now.add(left);
     s._armOnTripOfferExpiry(left: left);
     s._hideRideSheetForOffer();
+  }
+
+  /// v0.18.177 (`contract.json#nextTripsSwitch.tripRadarHold`, owner
+  /// 2026-11-28): going offline after this trip (the radar hold or Trip
+  /// settings) shows the radar OFF; the banner's Ångra (the server turns
+  /// next trips back on with it) shows it ON again. No new text.
+  void _onOfflinePlan() {
+    final s = _s;
+    if (!s.mounted || s._stage != ActiveRideStage.onTrip) return;
+    if (OfflineAfterTrips.pending.value) {
+      if (s._onTripRadarOn) _AcceptRideTripNext(s)._stopOnTripRadar();
+      return;
+    }
+    if (s._onTripRadarState != _OnTripRadarState.stopped ||
+        LiveDriverServices.instance?.presence.onTrip != true) {
+      return;
+    }
+    s._onTripRadarDeclined = false;
+    s._rebuild(() => s._onTripRadarState = _OnTripRadarState.off);
+    _AcceptRideTripNext(s)._startOnTripRadar();
   }
 
   /// v0.18.65 §86 (owner phone test 2026-11-11): the trip radar's stop /
