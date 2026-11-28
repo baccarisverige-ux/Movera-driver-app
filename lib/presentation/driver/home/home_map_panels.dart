@@ -167,6 +167,44 @@ extension _HomeMapPanels on _DriverHomeState {
     child: radar,
   );
 
+  /// Trips found for the Home radar, sheet up or down: the same test the
+  /// sheet-down face uses for "Trip found · Tap for all".
+  bool get _radarTripsFound =>
+      _hasRideOffers ||
+      _pendingRadarHomeOffers.isNotEmpty ||
+      _radarHomeOffers.any(
+        (offer) =>
+            _homeRadarMatchStates[offer.id] !=
+            _HomeRadarMatchState.claimedElsewhere,
+      );
+
+  /// Sheet up: the trip list opens over Home with the sheet down, as it
+  /// does from the sheet-down radar.
+  Future<void> _openTripsFromSheet() async {
+    await _HomeMapSheet(this)._radarSheetDown();
+    if (mounted) _openRideOffers();
+  }
+
+  /// The online radar with the sheet closed (owner correction,
+  /// session-2026-11-06 end, 2026-11-28): works like sheet up, only a
+  /// 1 s hold (ring) goes offline, no hint. Scanning: a short tap does
+  /// nothing. A trip found ("Tap for all", owner 2026-11-28): a tap
+  /// still opens the list. Texts stay as they are.
+  Widget _sheetDownRadar(Widget orb, {required bool offer}) {
+    return RadarHoldOff(
+      holdKey: ValueKey<String>(
+        offer ? 'home-radar-trip-found-hold' : 'home-radar-sheet-down-hold',
+      ),
+      tapGoes: false,
+      tapHint: false,
+      ownHaptics: false,
+      onTap: offer ? _openRideOffers : null,
+      semanticsLabel: tr.tapToGoOffline,
+      onConfirmed: () => unawaited(_confirmGoOffline()),
+      child: orb,
+    );
+  }
+
   /// The online radar with the sheet open: "Hold · OFF · Go offline",
   /// like the trip radar. Only a 1 s hold (green ring) goes offline; a
   /// short tap does nothing and shows no hint (owner 2026-11-28,
@@ -176,6 +214,9 @@ extension _HomeMapPanels on _DriverHomeState {
       tapGoes: false,
       tapHint: false,
       ownHaptics: false,
+      // Same as sheet down (owner 2026-11-28): trips found, a tap opens
+      // the trip list; otherwise a tap does nothing.
+      onTap: _radarTripsFound ? () => unawaited(_openTripsFromSheet()) : null,
       semanticsLabel: tr.tapToGoOffline,
       onConfirmed: () => unawaited(_confirmGoOffline()),
       child: AnimatedBuilder(

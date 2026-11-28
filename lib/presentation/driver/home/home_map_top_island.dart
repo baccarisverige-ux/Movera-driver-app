@@ -507,11 +507,9 @@ extension _HomeMapTopIsland on _DriverHomeState {
                   child: _isOnline
                       ? (holdOff
                             ? _holdOffRadar()
-                            : _radarLongPressOff(
-                                front != null
-                                    ? _acceptRadar(front)
-                                    : _buildTripRadarButton(),
-                              ))
+                            : front != null
+                            ? _radarLongPressOff(_acceptRadar(front))
+                            : _buildTripRadarButton())
                       : _isGoingOnline
                       ? _buildGoingOnlineButton()
                       : _buildGoOnlineButton(),
