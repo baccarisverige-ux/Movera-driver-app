@@ -1276,7 +1276,7 @@ class _DriverHomeState extends State<DriverHome>
     // Until a Radar trip reaches Home the button keeps scanning.
     final hasRadarOffer = _hasRideOffers || homeTrips > 0;
     final totalTrips = hasRadarOffer ? math.max(radarTrips, homeTrips) : 0;
-    return AnimatedBuilder(
+    final orb = AnimatedBuilder(
       animation: Listenable.merge([
         _goOnlinePulseController,
         _radarSweepController,
@@ -1297,12 +1297,12 @@ class _DriverHomeState extends State<DriverHome>
           sweep: _radarSweepController.value,
           wedge: _radarWedge(found: hasRadarOffer),
           statusPulse: hasRadarOffer ? _matchPulse : 0,
-          onTap: hasRadarOffer
-              ? _openRideOffers
-              : () => unawaited(_confirmGoOffline()),
+          // Scanning: no tap, the 1 s hold around it goes offline.
+          onTap: hasRadarOffer ? _openRideOffers : null,
         );
       },
     );
+    return _sheetDownRadar(orb, offer: hasRadarOffer);
   }
 
   Widget _buildRadarOrb({

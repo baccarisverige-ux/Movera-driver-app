@@ -104,7 +104,8 @@ void main() {
     expectNoException(tester);
   });
 
-  testWidgets('Home: sheet down, tap → offline, the sheet stays down', (
+  // Owner correction 2026-11-28: sheet down, a 1 s hold (not a tap).
+  testWidgets('Home: sheet down, 1 s hold → offline, the sheet stays down', (
     tester,
   ) async {
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -113,7 +114,11 @@ void main() {
     await tester.pump(const Duration(milliseconds: 1550));
     final panel = tester.widget<SlidingUpPanel>(find.byType(SlidingUpPanel));
     expect(panel.controller!.panelPosition, closeTo(0, 0.02));
-    await tester.tap(find.text('LIVE'));
+    final hold = await tester.startGesture(tester.getCenter(find.text('LIVE')));
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 250));
+    }
+    await hold.up();
     await advanceAnimation(tester, const Duration(milliseconds: 520));
     expect(find.text('Go offline?'), findsNothing);
     expect(find.text('Tap to scan'), findsOneWidget);

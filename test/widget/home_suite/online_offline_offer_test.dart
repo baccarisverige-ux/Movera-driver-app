@@ -47,30 +47,38 @@ void main() {
     expectNoException(tester);
   });
 
-  testWidgets(
-    '2026-11-26: a long press on the radar goes offline, no question',
-    (WidgetTester tester) async {
-      addTearDown(() => tester.binding.setSurfaceSize(null));
-      await pumpHome(tester, const Size(375, 812));
-      await tester.tap(find.text('OFF'));
-      await tester.pump(const Duration(milliseconds: 1550));
-      expect(find.text('LIVE'), findsOneWidget);
+  testWidgets('2026-11-28: a 1 s hold on the radar goes offline, no question', (
+    WidgetTester tester,
+  ) async {
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await pumpHome(tester, const Size(375, 812));
+    await tester.tap(find.text('OFF'));
+    await tester.pump(const Duration(milliseconds: 1550));
+    expect(find.text('LIVE'), findsOneWidget);
 
-      // The sheet is closed: the radar button at the bottom.
-      final radar = find.byKey(const ValueKey<String>('home-radar-long-press'));
-      await tester.longPress(radar);
-      await advanceAnimation(tester, const Duration(milliseconds: 520));
-      expect(find.text('Go offline?'), findsNothing);
-      expect(find.text('Tap to scan'), findsOneWidget);
-      // Offline, a long press on the radar asks nothing.
-      await tester.longPress(find.text('OFF'));
-      await advanceAnimation(tester, const Duration(milliseconds: 320));
-      expect(find.text('Go offline?'), findsNothing);
-      expectNoException(tester);
-    },
-  );
+    // The sheet is closed: the radar button at the bottom. Owner
+    // correction 2026-11-28: only the 1 s hold (ring) goes offline.
+    final radar = find.byKey(
+      const ValueKey<String>('home-radar-sheet-down-hold'),
+    );
+    final hold = await tester.startGesture(tester.getCenter(radar));
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 250));
+    }
+    await hold.up();
+    await advanceAnimation(tester, const Duration(milliseconds: 520));
+    expect(find.text('Go offline?'), findsNothing);
+    expect(find.text('Tap to scan'), findsOneWidget);
+    // Offline, a long press on the radar asks nothing.
+    await tester.longPress(find.text('OFF'));
+    await advanceAnimation(tester, const Duration(milliseconds: 320));
+    expect(find.text('Go offline?'), findsNothing);
+    expectNoException(tester);
+  });
 
-  testWidgets('2026-11-26: a tap on the scanning radar goes offline', (
+  // Owner correction 2026-11-28 (replaces 2026-11-26 tap-goes-offline):
+  // sheet down, a tap on the scanning radar does nothing.
+  testWidgets('2026-11-28: a tap on the scanning radar stays online', (
     WidgetTester tester,
   ) async {
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -81,7 +89,8 @@ void main() {
     await tester.tap(find.text('LIVE'));
     await advanceAnimation(tester, const Duration(milliseconds: 520));
     expect(find.text('Go offline?'), findsNothing);
-    expect(find.text('Tap to scan'), findsOneWidget);
+    expect(find.text('Tap to scan'), findsNothing);
+    expect(find.text('LIVE'), findsOneWidget);
     expectNoException(tester);
   });
 
