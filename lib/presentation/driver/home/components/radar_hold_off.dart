@@ -52,7 +52,13 @@ class RadarHoldOff extends StatefulWidget {
     this.tapGoes = false,
     this.ownHaptics = true,
     this.tapHint = true,
+    this.onTap,
   });
+
+  /// Called on a short tap (let go before 0.3 s of the hold), when set: the
+  /// sheet-down "Trip found · Tap for all" face opens the trip list
+  /// (owner 2026-11-28). Null: [tapGoes] / [tapHint] decide.
+  final VoidCallback? onTap;
 
   /// False: a short tap (let go before the hold fills) does nothing at
   /// all, no hint (Home with the sheet up, owner 2026-11-28). True (the
@@ -113,7 +119,11 @@ class _RadarHoldOffState extends State<RadarHoldOff>
   // "Hold to go offline" hint so drivers know how to go offline.
   void _release() {
     if (!_fired) {
-      if (widget.tapGoes) {
+      if (widget.onTap != null) {
+        // A tap, not a hold given up: a hold let go after 0.3 s (ring
+        // under 30 %) opens nothing and stays online.
+        if (_hold.value < 0.3) widget.onTap!();
+      } else if (widget.tapGoes) {
         _fired = true;
         widget.onConfirmed();
       } else if (widget.tapHint) {
@@ -152,6 +162,7 @@ class _RadarHoldOffState extends State<RadarHoldOff>
       button: true,
       label: widget.semanticsLabel ?? tr.holdToGoOffline,
       onLongPress: widget.onConfirmed,
+      onTap: widget.onTap,
       child: GestureDetector(
         key: widget.holdKey,
         behavior: HitTestBehavior.opaque,

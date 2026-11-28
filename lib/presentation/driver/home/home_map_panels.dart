@@ -167,20 +167,20 @@ extension _HomeMapPanels on _DriverHomeState {
     child: radar,
   );
 
-  /// The online radar with the sheet closed. A trip found ("Tap for
-  /// all"): unchanged, a tap opens the list. Scanning: owner correction
-  /// (session-2026-11-06 end, 2026-11-28) — works like sheet up: only a
-  /// 1 s hold (ring) goes offline, a short tap does nothing and shows no
-  /// hint. Its texts stay as they are.
+  /// The online radar with the sheet closed (owner correction,
+  /// session-2026-11-06 end, 2026-11-28): works like sheet up, only a
+  /// 1 s hold (ring) goes offline, no hint. Scanning: a short tap does
+  /// nothing. A trip found ("Tap for all", owner 2026-11-28): a tap
+  /// still opens the list. Texts stay as they are.
   Widget _sheetDownRadar(Widget orb, {required bool offer}) {
-    if (offer) {
-      return _radarLongPressOff(orb);
-    }
     return RadarHoldOff(
-      holdKey: const ValueKey<String>('home-radar-sheet-down-hold'),
+      holdKey: ValueKey<String>(
+        offer ? 'home-radar-trip-found-hold' : 'home-radar-sheet-down-hold',
+      ),
       tapGoes: false,
       tapHint: false,
       ownHaptics: false,
+      onTap: offer ? _openRideOffers : null,
       semanticsLabel: tr.tapToGoOffline,
       onConfirmed: () => unawaited(_confirmGoOffline()),
       child: orb,

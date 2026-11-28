@@ -187,10 +187,17 @@ void main() {
     await _mount(tester, dispatch);
     await _match(tester, 'first');
     await _frames(tester);
-    // The radar face is switching: hold the one coming in.
-    await tester.longPress(
-      find.byKey(const ValueKey<String>('home-radar-long-press')).last,
+    // The radar face is switching: hold the one coming in for 1 s (the
+    // ring, owner 2026-11-28; was the phone long press).
+    final hold = await tester.startGesture(
+      tester.getCenter(
+        find.byKey(const ValueKey<String>('home-radar-trip-found-hold')).last,
+      ),
     );
+    for (var i = 0; i < 13; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await hold.up();
     await _frames(tester);
     final yes = find.byKey(const ValueKey<String>('go-offline-yes'));
     if (yes.evaluate().isNotEmpty) {

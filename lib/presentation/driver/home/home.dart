@@ -1297,8 +1297,8 @@ class _DriverHomeState extends State<DriverHome>
           sweep: _radarSweepController.value,
           wedge: _radarWedge(found: hasRadarOffer),
           statusPulse: hasRadarOffer ? _matchPulse : 0,
-          // Scanning: no tap, the 1 s hold around it goes offline.
-          onTap: hasRadarOffer ? _openRideOffers : null,
+          // The 1 s hold around it goes offline; its tap is there.
+          onTap: null,
         );
       },
     );
