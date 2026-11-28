@@ -46,13 +46,17 @@ void main() {
   test('drawn maps use the Home palette, route line and pins', () {
     final preview = _painter(
       'lib/presentation/driver/scheduled rides/scheduled_rides_cards.dart',
-      '_RoutePreviewPainter',
+      '_BookedRoutePreviewPainter',
     );
     final area = _painter(
       'lib/presentation/driver/notifications/driver_notifications_screen.dart',
       '_AreaMapPainter',
     );
-    for (final painter in [preview, area]) {
+    // v0.18.179 (owner 2026-11-28): the booked-ride preview draws the REAL
+    // stored route on the Home land colour, no made-up streets or curve.
+    expect(preview, contains('MoveraMapPalette.land'));
+    expect(preview, isNot(contains('cubicTo')));
+    for (final painter in [area]) {
       for (final use in [
         'MoveraMapPalette.land',
         'MoveraMapPalette.water',
