@@ -36,6 +36,8 @@ const _pop =
 final _out = Platform.environment['PIN_OUT'] ?? '';
 
 Future<void> _fonts() async {
+  // Only for the screenshots (PIN_OUT): the font folder is on the builder's machine.
+  if (_out.isEmpty) return;
   ByteData b(String p) => ByteData.sublistView(File(p).readAsBytesSync());
   for (final fam in ['Roboto', 'Poppins']) {
     final l = FontLoader(fam);
