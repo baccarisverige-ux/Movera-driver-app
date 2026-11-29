@@ -326,40 +326,38 @@ class _CancelConfirmationSheet extends StatelessWidget {
   }
 }
 
-/// The real map of a live booking: the road route loads once, the waypoints
-/// show meanwhile (and when routing is off or fails).
-class _RealReservationMap extends StatefulWidget {
+/// The real map of a live booking (v0.18.179, owner 2026-11-28): the
+/// ride's stored Google route (`DriverReservation.routePolyline`) in the
+/// app's route style, with the black and white pickup and drop-off pins.
+/// No route request (GET /routes/driving answers a straight line for a
+/// ride that is not the active trip): with no stored route, the two pins
+/// only, never a line.
+class _RealReservationMap extends StatelessWidget {
   const _RealReservationMap({required this.request});
 
   final ReservationRequestPreview request;
 
   @override
-  State<_RealReservationMap> createState() => _RealReservationMapState();
+  Widget build(BuildContext context) =>
+      bookedRouteMap(request, bookedRoutePoints(request), fitPadding: 36);
 }
 
-class _RealReservationMapState extends State<_RealReservationMap> {
-  late final Future<List<GeoPoint>> _route = _load();
-
-  Future<List<GeoPoint>> _load() {
-    final routes = DriverRuntimeConfig.current.externalRouting
-        ? RoadRouteService(api: LiveDriverServices.instance?.api)
-        : null;
-    final loaded = loadReservationRoute(widget.request, routes);
-    if (routes != null) unawaited(loaded.whenComplete(routes.dispose));
-    return loaded;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return FutureBuilder<List<GeoPoint>>(
-      future: _route,
-      initialData: reservationWaypoints(widget.request),
-      builder: (context, snapshot) => ReservationRouteMap(
-        request: widget.request,
-        route: snapshot.data ?? reservationWaypoints(widget.request),
-        labelled: true,
-        fitPadding: 36,
-      ),
-    );
-  }
-}
+/// The booked ride's map: [route] (stored, or empty) and black and white
+/// pins. Shared by Bokningsdetaljer, its full route screen and the cancel
+/// sheet.
+Widget bookedRouteMap(
+  ReservationRequestPreview request,
+  List<GeoPoint> route, {
+  double fitPadding = 36,
+  bool interactive = false,
+  EdgeInsets padding = EdgeInsets.zero,
+}) => ReservationRouteMap(
+  key: const ValueKey<String>('booked-route-map'),
+  request: request,
+  route: route,
+  fitPadding: fitPadding,
+  interactive: interactive,
+  padding: padding,
+  markerIcon: (kind, _, _) => BookedRouteMarks.pin(kind),
+  markerAnchor: BookedRouteMarks.pinAnchor,
+);

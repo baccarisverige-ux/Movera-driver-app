@@ -254,7 +254,14 @@ class ReservationRequestPreview {
     this.scheduledAt,
     this.earnings,
     this.driverTotal,
+    this.routePolyline,
   });
+
+  /// v0.18.179 (contract.json#reservationRouteLine): the trip's stored
+  /// Google route (`DriverReservation.routePolyline`, encoded, precision
+  /// 5). The Bokade resor card and Bokningsdetaljer draw it; null = the
+  /// pickup and drop-off pins only, never a line.
+  final String? routePolyline;
 
   /// Dispatch id; claiming it decides which driver gets the reservation.
   /// Empty for sample rides that are not open to take.
