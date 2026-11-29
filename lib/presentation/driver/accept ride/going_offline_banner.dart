@@ -14,8 +14,12 @@ import 'package:movera/core/live/offline_after_trips.dart';
 class GoingOfflineBanner extends StatelessWidget {
   const GoingOfflineBanner({super.key});
 
-  static const _amber = Color(0xFF8A5A00);
-  static const _amberBg = Color(0xFFFFF4DC);
+  // Owner design 2026-11-29 (Rules plan/screens-2026-11-28/radar-on-trip/
+  // banner-simple-sv-fr-en.png): a thin white box, red power icon (the Log
+  // out red), black text, black underlined Undo. No amber, no blue.
+  static const red = Color(0xFFB84F3D);
+  static const border = Color(0xFFE8E8E8);
+  static const ink = Color(0xFF000000);
 
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<bool>(
@@ -29,29 +33,31 @@ class GoingOfflineBanner extends StatelessWidget {
           width: double.infinity,
           padding: const EdgeInsets.fromLTRB(14, 0, 4, 0),
           decoration: BoxDecoration(
-            color: _amberBg,
+            color: Colors.white,
             borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: border),
           ),
           child: Row(
             children: [
               const Icon(
                 Icons.power_settings_new_rounded,
                 size: 18,
-                color: _amber,
+                color: red,
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 10),
               Expanded(
                 child: Text(
                   tr.goingOfflineAfterTrip,
                   style: const TextStyle(
-                    color: _amber,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
+                    color: ink,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
               ),
               UndoButton(
                 key: const ValueKey('trip-bar-going-offline-undo'),
+                plain: true,
                 onPressed: () =>
                     unawaited(_undo(context, OfflineAfterTrips.undoAction)),
               ),
@@ -66,13 +72,17 @@ class GoingOfflineBanner extends StatelessWidget {
 /// Undo of "Going offline after this trip": a real button (accent colour,
 /// at least 48 × 48 px to tap).
 class UndoButton extends StatelessWidget {
-  const UndoButton({super.key, required this.onPressed});
+  const UndoButton({super.key, required this.onPressed, this.plain = false});
   final VoidCallback onPressed;
+
+  /// The trip-sheet banner's look (owner 2026-11-29): black, semibold,
+  /// underlined. The Trip settings row keeps the accent button.
+  final bool plain;
 
   @override
   Widget build(BuildContext context) => TextButton(
     style: TextButton.styleFrom(
-      foregroundColor: AppColor.primary,
+      foregroundColor: plain ? GoingOfflineBanner.ink : AppColor.primary,
       minimumSize: const Size(48, 48),
       padding: const EdgeInsets.symmetric(horizontal: 12),
     ),
@@ -80,7 +90,15 @@ class UndoButton extends StatelessWidget {
     // Weight on the Text (merged with the theme font), not styleFrom textStyle (it drops the font family).
     child: Text(
       tr.goingOfflineUndo,
-      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+      style: plain
+          ? const TextStyle(
+              color: GoingOfflineBanner.ink,
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              decoration: TextDecoration.underline,
+              decorationColor: GoingOfflineBanner.ink,
+            )
+          : const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
     ),
   );
 }

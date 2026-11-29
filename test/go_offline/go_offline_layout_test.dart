@@ -22,7 +22,7 @@ Future<void> _at390(WidgetTester tester, Widget child) async {
   await tester.pump();
 }
 
-void _realUndo(WidgetTester tester, Finder key) {
+void _realUndo(WidgetTester tester, Finder key, {Color? colour}) {
   final undo = find.descendant(
     of: key,
     matching: find.byType(TextButton),
@@ -31,7 +31,8 @@ void _realUndo(WidgetTester tester, Finder key) {
   expect(undo, findsOneWidget, reason: 'Undo is a TextButton');
   final button = tester.widget<TextButton>(undo);
   final fg = button.style?.foregroundColor?.resolve(<WidgetState>{});
-  expect(fg, AppColor.primary, reason: 'Undo uses the accent colour');
+  // The trip-sheet banner's Undo is black (owner design 2026-11-29).
+  expect(fg, colour ?? AppColor.primary, reason: 'Undo colour');
   final size = tester.getSize(undo);
   expect(size.height, greaterThanOrEqualTo(48), reason: '48 px tap target');
   expect(size.width, greaterThanOrEqualTo(48), reason: '48 px tap target');
@@ -78,6 +79,7 @@ void main() {
       _realUndo(
         tester,
         find.byKey(const ValueKey('trip-bar-going-offline-undo')),
+        colour: const Color(0xFF000000),
       );
     },
   );
