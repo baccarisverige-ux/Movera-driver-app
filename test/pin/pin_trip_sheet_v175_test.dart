@@ -20,6 +20,9 @@ import 'package:movera/core/realtime/driver_realtime.dart';
 import 'package:movera/core/ride/active_ride_repository.dart';
 import 'package:movera/core/session/driver_runtime_scope.dart';
 import 'package:movera/core/session/driver_session_controller.dart';
+import 'package:movera/core/sound/offer_alert.dart';
+import 'package:movera/core/sound/online_switch_sound.dart';
+import 'package:movera/core/sound/phone_sound.dart';
 import 'package:movera/core/waybill/waybill.dart';
 import 'package:movera/presentation/driver/accept%20ride/accept_ride.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -87,7 +90,12 @@ void main() {
     if (pinKnown) 'pinVerified': verified,
   };
 
+  late List<String> sounds;
   setUp(() {
+    sounds = [];
+    OnlineSwitchSound.debugReset();
+    OnlineSwitchSound.debugAlert = sounds.add;
+    PhoneSoundCheck.debugRead = () async => PhoneSound.on;
     SharedPreferences.setMockInitialValues({});
     InMemoryWaybillRepository.instance.reset();
     requests = [];
@@ -168,6 +176,8 @@ void main() {
     LiveDriverServices.instance = live;
   });
   tearDown(() async {
+    OnlineSwitchSound.debugReset();
+    PhoneSoundCheck.debugRead = null;
     realtime.dispose();
     LiveDriverServices.instance = null;
     await live.dispose();
@@ -269,6 +279,27 @@ void main() {
     expect(find.text('Starta resan'), findsOneWidget);
     expect(posts(), isNot(contains('POST /api/v1/trips/live-trip/board')));
   }
+
+  const chime = 'sound:sounds/ride_start_a.mp3';
+
+  testWidgets('owner 2026-11-29: the ride-start chime plays once when the '
+      'right PIN started the ride', (tester) async {
+    await open(tester);
+    await slideStart(tester);
+    await type(tester, '0420');
+    expect(posts().last, 'POST /api/v1/trips/live-trip/start');
+    expect(sounds.where((s) => s == chime), hasLength(1));
+    await close(tester);
+  });
+
+  testWidgets('no chime on a wrong PIN, nor before the start', (tester) async {
+    await open(tester);
+    await slideStart(tester);
+    expect(sounds.where((s) => s == chime), isEmpty);
+    await type(tester, '1111');
+    expect(sounds.where((s) => s == chime), isEmpty);
+    await close(tester);
+  });
 
   testWidgets('the waiting sheet shows the tappable "PIN krävs" chip; a tap '
       'opens the PIN entry (4 boxes, no button)', (tester) async {

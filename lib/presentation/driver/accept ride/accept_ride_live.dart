@@ -162,6 +162,8 @@ extension _AcceptRideLive on _AcceptRideState {
         }
         if (outcome.ok) {
           _applyKnown(trips);
+          // Owner 2026-11-29: the ride-start chime, once, after start.
+          unawaited(OnlineSwitchSound.rideStarted());
           return const PickupPinOutcome.ok();
         }
         return PickupPinOutcome.fromError(
