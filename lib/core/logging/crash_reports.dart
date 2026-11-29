@@ -76,6 +76,11 @@ class CrashReportSink {
 
   static const path = '/api/v1/telemetry/crashes';
 
+  /// v0.18.187 (`contract.json#diagnosticTrace.send`): a body of kind
+  /// `trace` goes here instead, through the same outbox.
+  static const tracePath = '/api/v1/telemetry/traces';
+  static const traceSwitchPath = '/api/v1/telemetry/trace-switch';
+
   final List<_Report> _pending = [];
   final Map<String, DateTime> _recent = {};
   bool _inFlight = false;
@@ -189,8 +194,60 @@ class CrashReportSink {
         _dropped += 1;
       }
       _drain();
+      // v0.18.187: a crash or error report also sends the trace.
+      onReported?.call();
     } catch (_) {
       // A crash report must never crash the app.
+    }
+  }
+
+  /// v0.18.187 (`contract.json#diagnosticTrace.triggers.error`): called after
+  /// every report that is sent (the trace log's onErrorReported).
+  void Function()? onReported;
+
+  /// v0.18.187: one trace body (kind `trace`), kept in the outbox like a
+  /// crash report and sent to [tracePath]. The trace log rate-limits it.
+  void sendTrace(Map<String, Object?> body) {
+    if (_disposed) return;
+    try {
+      String? id;
+      try {
+        id = outbox?.add(body);
+      } catch (_) {
+        // Never shown and never fatal.
+      }
+      _pending.add(_Report(body, outboxId: id));
+      while (_pending.length > queueLimit) {
+        _pending.removeAt(0);
+        _dropped += 1;
+      }
+      _drain();
+    } catch (_) {
+      // A trace must never crash the app.
+    }
+  }
+
+  /// v0.18.187 (`contract.json#diagnosticTrace.switchRead`): GET
+  /// /telemetry/trace-switch with the signed-in token; null when not signed
+  /// in or the server did not answer.
+  Future<Map<String, Object?>?> readTraceSwitch() async {
+    try {
+      final token = await accessToken?.call();
+      if (token == null || token.isEmpty) return null;
+      final response = await _client
+          .get(
+            baseUri.resolve(traceSwitchPath),
+            headers: {
+              'Accept': 'application/json',
+              'Authorization': 'Bearer $token',
+            },
+          )
+          .timeout(const Duration(seconds: 10));
+      if (response.statusCode != 200) return null;
+      final map = jsonDecode(response.body);
+      return map is Map ? Map<String, Object?>.from(map) : null;
+    } catch (_) {
+      return null;
     }
   }
 
@@ -234,7 +291,7 @@ class CrashReportSink {
     }
     return _client
         .post(
-          baseUri.resolve(path),
+          baseUri.resolve(report.body['kind'] == 'trace' ? tracePath : path),
           headers: {
             'Accept': 'application/json',
             'Content-Type': 'application/json',

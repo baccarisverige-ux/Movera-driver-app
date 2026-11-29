@@ -7,6 +7,7 @@ import 'package:movera/core/settings/settings_repository.dart';
 import 'package:movera/core/sound/app_tones.dart';
 import 'package:movera/core/sound/offer_alert.dart';
 import 'package:movera/core/sound/phone_sound.dart';
+import 'package:movera/core/logging/trace_log.dart';
 
 /// Owner 2026-11-26: a short sound when the driver goes online
 /// (`assets/sounds/radar_on_clean.mp3`) and offline
@@ -42,6 +43,9 @@ abstract final class OnlineSwitchSound {
   static Future<void> wentOffline() => _play(offline);
 
   static Future<void> _play(String asset) async {
+    // v0.18.187 (contract.json#diagnosticTrace): every play request, with
+    // its caller, before any quiet rule (the radar_on detector reads it).
+    TraceLog.instance.sound('play', asset, caller: 'OnlineSwitchSound');
     if (OfferAlertSettings.vibrate.value) {
       _do('haptic', () => unawaited(HapticFeedback.lightImpact()));
     }

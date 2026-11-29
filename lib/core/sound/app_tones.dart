@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
+import 'package:movera/core/logging/trace_log.dart';
 
 /// The app's own short sounds (made for Movera, no outside files):
 /// `assets/sounds/chat_message.wav` for a new chat message (§78
@@ -58,14 +59,32 @@ class AudioTonePlayer implements TonePlayer {
   Future<void> _then(Future<void> Function(AudioPlayer a) op) {
     final next = _queue.then((_) async {
       if (_closed) return;
-      await op(_audio ??= _create());
+      await op(_audio ??= _watch(_create()));
     });
     _queue = next.catchError((Object _) {});
     return _queue;
   }
 
+  String _asset = '';
+
+  /// v0.18.187 (contract.json#diagnosticTrace, area sound): every player
+  /// state change is traced, so a native play Dart never asked for shows.
+  AudioPlayer _watch(AudioPlayer a) {
+    try {
+      a.onPlayerStateChanged.listen(
+        (s) => TraceLog.instance.sound('player_state', _asset, state: s.name),
+        onError: (Object _) {},
+      );
+    } catch (_) {
+      // A fake player in tests has no stream.
+    }
+    return a;
+  }
+
   @override
   Future<void> playOnce(String asset) => _then((a) async {
+    _asset = asset;
+    TraceLog.instance.sound('play', asset, caller: 'AppTones');
     await a.stop();
     await a.setReleaseMode(ReleaseMode.stop);
     await a.play(AssetSource(asset));
@@ -73,6 +92,8 @@ class AudioTonePlayer implements TonePlayer {
 
   @override
   Future<void> loop(String asset) => _then((a) async {
+    _asset = asset;
+    TraceLog.instance.sound('loop', asset, caller: 'AppTones');
     await a.setReleaseMode(ReleaseMode.loop);
     await a.play(AssetSource(asset));
   });

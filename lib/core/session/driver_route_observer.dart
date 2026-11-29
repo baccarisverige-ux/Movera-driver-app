@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:movera/core/logging/crash_breadcrumbs.dart';
 import 'package:movera/core/logging/crash_reports.dart';
 import 'package:movera/core/logging/restart_watch.dart';
+import 'package:movera/core/logging/trace_log.dart';
 
 /// The app's route observer. Subscribers hear about every modal route,
 /// dialogs and bottom sheets included; [pages] only about full screens,
@@ -43,6 +44,12 @@ class DriverRouteObserver extends RouteObserver<ModalRoute<void>> {
     if (route != null) CrashReports.currentScreen = route.settings.name;
     // v0.18.158: the screen change is a breadcrumb (contract.json#crashCatcher).
     if (route != null) CrashBreadcrumbs.instance.route(route.settings.name);
+    // v0.18.187 (contract.json#diagnosticTrace, area screen).
+    if (route != null) {
+      TraceLog.instance.screen(
+        CrashBreadcrumbs.withoutIds(route.settings.name ?? ''),
+      );
+    }
     RestartWatch.touch();
   }
 }

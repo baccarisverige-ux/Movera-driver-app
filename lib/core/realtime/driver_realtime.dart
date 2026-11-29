@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:movera/core/contracts/trip_status.dart';
 import 'package:movera/core/money/money.dart';
 import 'package:movera/core/ride/trip_live_details.dart';
+import 'package:movera/core/logging/trace_log.dart';
 
 /// The words the rider app sends with [DriverRealtimeKind.riderOnTheWay];
 /// the driver reads its own translated line instead.
@@ -360,6 +361,12 @@ class DriverRealtimeSequenceGate {
   final Set<String> _terminalTrips = <String>{};
 
   DriverRealtimeDisposition evaluate(DriverRealtimeEvent event) {
+    // v0.18.187 (contract.json#diagnosticTrace, area realtime): the kind.
+    TraceLog.instance.record('realtime', 'event', {
+      'type': event.kind.name,
+      'tripId': event.tripId,
+      'index': event.sequence,
+    });
     if (event.sequence < 1 || event.tripId.trim().isEmpty) {
       return DriverRealtimeDisposition.invalid;
     }
