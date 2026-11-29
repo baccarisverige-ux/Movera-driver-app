@@ -10,7 +10,6 @@ import 'package:google_maps_flutter_platform_interface/google_maps_flutter_platf
 import 'package:movera/core/content/driver_app_texts.dart';
 import 'package:movera/core/contracts/trip_status.dart';
 import 'package:movera/core/dispatch/offer_rules.dart';
-import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/core/realtime/driver_realtime.dart';
 import 'package:movera/core/ride/active_ride_repository.dart';
 import 'package:movera/core/ride/completion_journal.dart';
@@ -26,7 +25,7 @@ import '../../integration_test/headless_map_platform.dart';
 
 /// v0.18.186 screenshots (contract.json#cancelScreens): the driver's cancel
 /// sheets in the new look, real AcceptRide, Swedish, Poppins, map stand-in.
-/// Opt-in: CANCEL_SHOTS=<dir> POPPINS=<dir> flutter test <this>. Harness
+/// Opt-in: `CANCEL_SHOTS=<dir> POPPINS=<dir> flutter test <this>`. Harness
 /// copied from booked_no_show_proof_test.dart:
 /// Proof for contract v0.18.51 §73 items 3 and 4 (`bookedRide0_18_51.noShow`
 /// and `.fees`, owner 2026-11-07 "Late arrival" and "Booked fees"):
@@ -214,7 +213,10 @@ void main() {
     await _frames(tester, 10);
     if (find.text('Close').evaluate().isNotEmpty) await _closeSheet(tester);
     // At pickup: the reasons, with Resenären kom inte and its chip.
-    tester.widget<SlidingUpPanel>(find.byType(SlidingUpPanel)).controller!.open();
+    tester
+        .widget<SlidingUpPanel>(find.byType(SlidingUpPanel))
+        .controller!
+        .open();
     await _frames(tester, 17);
     await tester.tap(find.byKey(const ValueKey('current-trip-more')).first);
     await _frames(tester, 8);
