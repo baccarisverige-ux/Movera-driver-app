@@ -155,6 +155,15 @@ void main() {
     expect((dot.decoration! as BoxDecoration).color, const Color(0xFF2FBF5B));
   });
 
+  // Owner 2026-11-29: "Logga ut" stays red (#B84F3D) as before. Red (hue
+  // about 9) is outside the orange band of the colour scan above.
+  testWidgets('"Log out" stays red #B84F3D', (tester) async {
+    await pump(tester, _session('active'));
+    final text = tester.widget<Text>(find.text(tr.logOut));
+    expect(text.style?.color, const Color(0xFFB84F3D));
+    expect(_orangeOrBlue(text.style?.color), isFalse);
+  });
+
   testWidgets('every row is still there, in order, and tappable', (
     tester,
   ) async {

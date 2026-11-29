@@ -389,6 +389,8 @@ class _DriverProfileState extends State<DriverProfile> {
                 child: _row(
                   icon: ProfileSolar.logout,
                   title: tr.logOut,
+                  // Owner 2026-11-29: "Logga ut" stays red as before.
+                  titleColor: const Color(0xFFB84F3D),
                   chevron: false,
                 ),
               ),
@@ -418,6 +420,7 @@ class _DriverProfileState extends State<DriverProfile> {
   Widget _row({
     required ProfileSolar icon,
     required String title,
+    Color titleColor = _ink,
     String? detail,
     Color? detailColor,
     FontWeight detailWeight = FontWeight.w400,
@@ -449,8 +452,8 @@ class _DriverProfileState extends State<DriverProfile> {
                   children: [
                     Text(
                       title,
-                      style: const TextStyle(
-                        color: _ink,
+                      style: TextStyle(
+                        color: titleColor,
                         fontSize: 15,
                         fontWeight: FontWeight.w500,
                       ),
