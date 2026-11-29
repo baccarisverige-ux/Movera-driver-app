@@ -53,5 +53,6 @@
   "profDemoNoVerified": "Démo — aucun compte vérifié",
   "contactEmailVerified": "{email} · Vérifié",
   "contactEmailNotVerified": "{email} · Non vérifié",
-  "contactEmailNone": "Aucun e-mail"
+  "contactEmailNone": "Aucun e-mail",
+  "mppLanguagesCount": "{count} sur 6"
 }

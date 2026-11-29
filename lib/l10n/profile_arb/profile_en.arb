@@ -233,5 +233,14 @@
   "contactEmailNone": "No e-mail",
   "@contactEmailNone": {
     "description": "G30 (contract v0.18.76 emailVerified, owner 2026-11-12): the Account e-mail row without an address."
+  },
+  "mppLanguagesCount": "{count} of 6",
+  "@mppLanguagesCount": {
+    "description": "Min profil design A (owner 2026-11-29): how many languages are picked, at the right of the title.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

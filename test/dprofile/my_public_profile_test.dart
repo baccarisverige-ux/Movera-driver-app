@@ -78,19 +78,20 @@ OwnPublicProfile _start() => const OwnPublicProfile(
 );
 
 void main() {
-  testWidgets('compliments as emoji text tiles, reviews with their status', (
+  // Design A (owner 2026-11-29): Solar icons in the tiles, no image files.
+  testWidgets('compliments as Solar icon tiles, reviews with their status', (
     tester,
   ) async {
     final api = _Fake(_start());
     await tester.pumpWidget(MaterialApp(home: MyPublicProfileScreen(api: api)));
     await tester.pumpAndSettle();
-    expect(find.text('⭐'), findsOneWidget);
+    expect(find.byKey(const ValueKey('solar-star')), findsOneWidget);
     expect(find.text('42'), findsOneWidget);
-    expect(find.text('✨'), findsOneWidget);
+    expect(find.byKey(const ValueKey('solar-sparkle')), findsOneWidget);
     expect(
       find.byType(Image),
       findsNothing,
-      reason: 'no image files for the emoji',
+      reason: 'no image files for the icons',
     );
     await tester.scrollUntilVisible(find.text('“Trevlig.”'), 200);
     expect(find.text('Waiting for approval'), findsOneWidget);
@@ -115,6 +116,10 @@ void main() {
         find.byKey(const ValueKey('mpp-view-as-rider')),
         200,
       );
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('mpp-view-as-rider')),
+      );
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('mpp-view-as-rider')));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('mpp-preview')), findsOneWidget);
@@ -144,7 +149,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Movera driver since 3/2026'), findsOneWidget);
+    expect(find.text('Movera driver since March 2026'), findsOneWidget);
     expect(find.text('Years'), findsNothing);
     expect(
       find.byKey(const ValueKey('mpp-milestone-trips_1000')),

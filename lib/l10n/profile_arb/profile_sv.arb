@@ -53,5 +53,6 @@
   "profDemoNoVerified": "Demo – inget verifierat konto",
   "contactEmailVerified": "{email} · Verifierad",
   "contactEmailNotVerified": "{email} · Inte verifierad",
-  "contactEmailNone": "Ingen e-post"
+  "contactEmailNone": "Ingen e-post",
+  "mppLanguagesCount": "{count} av 6"
 }

@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations_profile.dart';
 
 // ignore_for_file: type=lint
@@ -188,4 +189,9 @@ class ProfileLocalizationsSv extends ProfileLocalizations {
 
   @override
   String get contactEmailNone => 'Ingen e-post';
+
+  @override
+  String mppLanguagesCount(int count) {
+    return '$count av 6';
+  }
 }
