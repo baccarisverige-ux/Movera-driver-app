@@ -124,7 +124,7 @@ class ProfileLocalizationsFr extends ProfileLocalizations {
 
   @override
   String get acctDeleteBody =>
-      'Votre compte est fermé tout de suite : vous êtes déconnecté et ne pouvez plus vous connecter ni conduire avec. Après 30 jours, vos données personnelles sont effacées.';
+      'Votre compte est fermé tout de suite et vous êtes déconnecté. Si vous changez d’avis, reconnectez-vous avec votre numéro dans les 30 jours et votre compte est rouvert. Après 30 jours, vos données personnelles sont effacées.';
 
   @override
   String get acctDeleteKept =>
@@ -135,7 +135,7 @@ class ProfileLocalizationsFr extends ProfileLocalizations {
 
   @override
   String get acctDeleteConfirmBody =>
-      'Action irréversible. Votre compte est fermé maintenant.';
+      'Votre compte est fermé maintenant. Vous pouvez annuler en vous reconnectant dans les 30 jours.';
 
   @override
   String get acctDeleteConfirm => 'Supprimer le compte';
@@ -191,4 +191,8 @@ class ProfileLocalizationsFr extends ProfileLocalizations {
 
   @override
   String get contactEmailNone => 'Aucun e-mail';
+
+  @override
+  String get acctReactivatedWelcome =>
+      'Bon retour ! Votre compte est de nouveau actif.';
 }

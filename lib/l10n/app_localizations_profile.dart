@@ -322,7 +322,7 @@ abstract class ProfileLocalizations {
   /// v0.18.134 (contract.json#accountDeletion.driver, owner button 2026-11-20 "Accept, keep debt (Rec.)"): Profile > Delete my account. what happens.
   ///
   /// In en, this message translates to:
-  /// **'Your account closes at once: you are signed out and cannot sign in or drive with it again. After 30 days your personal data is erased.'**
+  /// **'Your account closes at once and you are signed out. If you change your mind, sign in again with your number within 30 days and your account opens again. After 30 days your personal data is erased.'**
   String get acctDeleteBody;
 
   /// v0.18.134 (contract.json#accountDeletion.driver, owner button 2026-11-20 "Accept, keep debt (Rec.)"): Profile > Delete my account. what is kept.
@@ -340,7 +340,7 @@ abstract class ProfileLocalizations {
   /// v0.18.134 (contract.json#accountDeletion.driver, owner button 2026-11-20 "Accept, keep debt (Rec.)"): Profile > Delete my account. confirm dialog text.
   ///
   /// In en, this message translates to:
-  /// **'This cannot be undone. Your account closes now.'**
+  /// **'Your account closes now. You can undo this by signing in again within 30 days.'**
   String get acctDeleteConfirmBody;
 
   /// v0.18.134 (contract.json#accountDeletion.driver, owner button 2026-11-20 "Accept, keep debt (Rec.)"): Profile > Delete my account. confirm button.
@@ -432,6 +432,12 @@ abstract class ProfileLocalizations {
   /// In en, this message translates to:
   /// **'No e-mail'**
   String get contactEmailNone;
+
+  /// v0.18.188 (contract.json#deletionFollowUp.reactivation, owner 2026-11-29; PROPOSED, waiting for the owner OK): one-time message after a sign-in that reactivated a deleted account within 30 days.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back! Your account is active again.'**
+  String get acctReactivatedWelcome;
 }
 
 class _ProfileLocalizationsDelegate

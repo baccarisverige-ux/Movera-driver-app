@@ -121,7 +121,7 @@ class ProfileLocalizationsEn extends ProfileLocalizations {
 
   @override
   String get acctDeleteBody =>
-      'Your account closes at once: you are signed out and cannot sign in or drive with it again. After 30 days your personal data is erased.';
+      'Your account closes at once and you are signed out. If you change your mind, sign in again with your number within 30 days and your account opens again. After 30 days your personal data is erased.';
 
   @override
   String get acctDeleteKept =>
@@ -132,7 +132,7 @@ class ProfileLocalizationsEn extends ProfileLocalizations {
 
   @override
   String get acctDeleteConfirmBody =>
-      'This cannot be undone. Your account closes now.';
+      'Your account closes now. You can undo this by signing in again within 30 days.';
 
   @override
   String get acctDeleteConfirm => 'Delete account';
@@ -185,4 +185,8 @@ class ProfileLocalizationsEn extends ProfileLocalizations {
 
   @override
   String get contactEmailNone => 'No e-mail';
+
+  @override
+  String get acctReactivatedWelcome =>
+      'Welcome back! Your account is active again.';
 }

@@ -123,7 +123,7 @@ class ProfileLocalizationsSv extends ProfileLocalizations {
 
   @override
   String get acctDeleteBody =>
-      'Ditt konto stängs direkt: du loggas ut och kan inte logga in eller köra med det igen. Efter 30 dagar raderas dina personuppgifter.';
+      'Ditt konto stängs direkt och du loggas ut. Ångrar du dig kan du logga in igen med ditt nummer inom 30 dagar, så öppnas kontot igen. Efter 30 dagar raderas dina personuppgifter.';
 
   @override
   String get acctDeleteKept =>
@@ -134,7 +134,7 @@ class ProfileLocalizationsSv extends ProfileLocalizations {
 
   @override
   String get acctDeleteConfirmBody =>
-      'Det går inte att ångra. Ditt konto stängs nu.';
+      'Ditt konto stängs nu. Du kan ångra det genom att logga in igen inom 30 dagar.';
 
   @override
   String get acctDeleteConfirm => 'Radera konto';
@@ -188,4 +188,8 @@ class ProfileLocalizationsSv extends ProfileLocalizations {
 
   @override
   String get contactEmailNone => 'Ingen e-post';
+
+  @override
+  String get acctReactivatedWelcome =>
+      'Välkommen tillbaka! Ditt konto är aktivt igen.';
 }
