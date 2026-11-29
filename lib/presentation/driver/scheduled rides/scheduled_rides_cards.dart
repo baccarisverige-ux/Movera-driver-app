@@ -160,7 +160,7 @@ class _ScheduledRideCard extends StatelessWidget {
                 ],
               ),
             ),
-            _RoutePreview(accepted: ride.accepted),
+            _RoutePreview(ride: ride),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 15, 16, 17),
               child: Row(
@@ -170,30 +170,15 @@ class _ScheduledRideCard extends StatelessWidget {
                     width: 24,
                     child: Column(
                       children: [
-                        Container(
-                          height: 14,
-                          width: 14,
-                          margin: const EdgeInsets.all(1),
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: const Color(0xFF2FBE7B),
-                              width: 3,
-                            ),
-                          ),
-                        ),
+                        const BookedRouteMarkIcon(RouteMarkKind.pickup),
                         const SizedBox(
-                          height: 27,
+                          height: 23,
                           child: VerticalDivider(
                             color: Color(0xFFCAD2D6),
                             thickness: 1.4,
                           ),
                         ),
-                        _solar(
-                          AppAssets.solarMapPoint,
-                          const Color(0xFFDF5A62),
-                          18,
-                        ),
+                        const BookedRouteMarkIcon(RouteMarkKind.dropoff),
                       ],
                     ),
                   ),
@@ -261,134 +246,147 @@ class _RideMeta extends StatelessWidget {
 }
 
 class _RoutePreview extends StatelessWidget {
-  const _RoutePreview({required this.accepted});
+  const _RoutePreview({required this.ride});
 
-  final bool accepted;
+  final _ScheduledRide ride;
 
   @override
   Widget build(BuildContext context) {
+    final accepted = ride.accepted;
     return SizedBox(
+      key: const ValueKey<String>('scheduled-card-route'),
       height: 118,
       width: double.infinity,
-      child: CustomPaint(
-        painter: _RoutePreviewPainter(accepted: accepted),
-        child: Center(
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
-            decoration: BoxDecoration(
-              color: accepted
-                  ? const Color(0xFF252E3A)
-                  : const Color(0xFF19865C),
-              borderRadius: BorderRadius.circular(12),
-              boxShadow: [
-                BoxShadow(
-                  color: const Color(0xFF1A2730).withValues(alpha: 0.16),
-                  blurRadius: 10,
-                  offset: const Offset(0, 4),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          CustomPaint(painter: _BookedRoutePreviewPainter.of(ride.route)),
+          Positioned(
+            left: 12,
+            top: 10,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+              decoration: BoxDecoration(
+                color: accepted
+                    ? const Color(0xFF252E3A)
+                    : const Color(0xFF19865C),
+                borderRadius: BorderRadius.circular(12),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF1A2730).withValues(alpha: 0.16),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: Text(
+                accepted ? tr.schedAcceptedBadge : tr.scheduled,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
                 ),
-              ],
-            ),
-            child: Text(
-              accepted ? tr.schedAcceptedBadge : tr.scheduled,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
               ),
             ),
           ),
-        ),
+        ],
       ),
     );
   }
 }
 
-class _RoutePreviewPainter extends CustomPainter {
-  const _RoutePreviewPainter({required this.accepted});
+/// v0.18.179 (contract.json#reservationRouteLine, owner 2026-11-28): the
+/// booked ride's REAL road route as a drawn preview (no Google map per
+/// card): the stored Google line ([points], decoded
+/// `DriverReservation.routePolyline`) in the app's route style
+/// ([DriverRouteStyle.paintOn]) and the black and white pickup and
+/// drop-off pins. No stored route: the two pins only, never a line.
+class _BookedRoutePreviewPainter extends CustomPainter {
+  const _BookedRoutePreviewPainter({
+    required this.points,
+    required this.pickup,
+    required this.dropoff,
+  });
 
-  final bool accepted;
+  factory _BookedRoutePreviewPainter.of(ReservationRequestPreview? route) =>
+      _BookedRoutePreviewPainter(
+        points: route == null ? const <GeoPoint>[] : bookedRoutePoints(route),
+        pickup: route?.pickup,
+        dropoff: route?.dropoff,
+      );
+
+  /// The stored road line; empty = no line.
+  final List<GeoPoint> points;
+  final GeoPoint? pickup;
+  final GeoPoint? dropoff;
+
+  static const double _pinScale = 0.8;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-    // Movera map colours (MoveraMapPalette): near-white land, grey blocks,
-    // a park with a path, water in the corner, grey streets and one darker
-    // highway.
     canvas.drawRect(Offset.zero & size, Paint()..color = MoveraMapPalette.land);
-    final blocks = Paint()..color = MoveraMapPalette.building;
-    for (final block in [
-      Rect.fromLTWH(w * 0.03, h * 0.42, w * 0.1, h * 0.18),
-      Rect.fromLTWH(w * 0.42, h * 0.12, w * 0.1, h * 0.16),
-      Rect.fromLTWH(w * 0.66, h * 0.6, w * 0.12, h * 0.2),
-    ]) {
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(block, const Radius.circular(2)),
-        blocks,
-      );
+    final pickup = this.pickup;
+    final dropoff = this.dropoff;
+    if (pickup == null || dropoff == null) return;
+    final all = [...points, pickup, dropoff];
+    var south = all.first.latitude, north = south;
+    var west = all.first.longitude, east = west;
+    for (final p in all) {
+      if (p.latitude < south) south = p.latitude;
+      if (p.latitude > north) north = p.latitude;
+      if (p.longitude < west) west = p.longitude;
+      if (p.longitude > east) east = p.longitude;
     }
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromLTWH(w * 0.42, h * 0.56, w * 0.2, h * 0.5),
-        const Radius.circular(10),
-      ),
-      Paint()..color = MoveraMapPalette.park,
+    // Equirectangular: a longitude degree is cos(lat) of a latitude one.
+    final k = math.cos((south + north) / 2 * math.pi / 180);
+    final spanX = math.max((east - west) * k, 1e-6);
+    final spanY = math.max(north - south, 1e-6);
+    // Room for the pins above their points and the badge on the left.
+    final box = Rect.fromLTRB(
+      size.width * 0.2,
+      BookedRouteMarks.pinSize.height * _pinScale + 4,
+      size.width * 0.8,
+      size.height - 12,
     );
-    canvas.drawLine(
-      Offset(w * 0.45, h * 0.62),
-      Offset(w * 0.6, h * 0.98),
-      MoveraMapPalette.footpath(1.5),
+    final scale = math.min(box.width / spanX, box.height / spanY);
+    final ox = box.center.dx - (west + (east - west) / 2 - west) * k * scale;
+    final oy = box.center.dy;
+    final midLat = (south + north) / 2;
+    Offset at(GeoPoint p) => Offset(
+      ox + (p.longitude - west) * k * scale,
+      oy - (p.latitude - midLat) * scale,
     );
-    canvas.drawPath(
-      Path()
-        ..moveTo(w * 0.86, -2)
-        ..quadraticBezierTo(w * 0.9, h * 0.45, w + 2, h * 0.62)
-        ..lineTo(w + 2, -2)
-        ..close(),
-      Paint()..color = MoveraMapPalette.water,
-    );
-
-    final street = MoveraMapPalette.street(3);
-    canvas
-      ..drawLine(Offset(w * 0.18, -5), Offset(w * 0.36, h + 5), street)
-      ..drawLine(Offset(w * 0.72, -5), Offset(w * 0.58, h + 5), street)
-      ..drawLine(
-        Offset(-5, h * 0.72),
-        Offset(w + 5, h * 0.88),
-        MoveraMapPalette.mainStreet(3),
-      );
-    MoveraMapPalette.drawHighway(
-      canvas,
-      Path()
-        ..moveTo(-10, h * 0.28)
-        ..quadraticBezierTo(w * 0.28, h * 0.05, w * 0.58, h * 0.38)
-        ..quadraticBezierTo(w * 0.78, h * 0.58, w + 12, h * 0.22),
-      4,
-    );
-
-    final pickup = Offset(w * 0.19, h * 0.70);
-    final dropoff = Offset(w * 0.82, h * 0.31);
-    DriverRouteStyle.paintOn(
-      canvas,
-      Path()
-        ..moveTo(pickup.dx, pickup.dy)
-        ..cubicTo(
-          w * 0.30,
-          h * 0.22,
-          w * 0.64,
-          h * 0.82,
-          dropoff.dx,
-          dropoff.dy,
-        ),
-    );
-    RouteMarkPins.paintMark(canvas, pickup, RouteMarkKind.pickup);
-    RouteMarkPins.paintMark(canvas, dropoff, RouteMarkKind.dropoff);
+    if (points.length >= 2) {
+      final path = Path()..moveTo(at(points.first).dx, at(points.first).dy);
+      for (final p in points.skip(1)) {
+        final o = at(p);
+        path.lineTo(o.dx, o.dy);
+      }
+      DriverRouteStyle.paintOn(canvas, path);
+    }
+    for (final (point, kind) in [
+      (pickup, RouteMarkKind.pickup),
+      (dropoff, RouteMarkKind.dropoff),
+    ]) {
+      final tip = at(point);
+      const pin = BookedRouteMarks.pinSize;
+      canvas
+        ..save()
+        ..translate(
+          tip.dx - pin.width * _pinScale * BookedRouteMarks.pinAnchor.dx,
+          tip.dy - pin.height * _pinScale * BookedRouteMarks.pinAnchor.dy,
+        )
+        ..scale(_pinScale);
+      BookedRouteMarks.paintPin(canvas, pin, kind);
+      canvas.restore();
+    }
   }
 
   @override
-  bool shouldRepaint(covariant _RoutePreviewPainter oldDelegate) {
-    return oldDelegate.accepted != accepted;
-  }
+  bool shouldRepaint(covariant _BookedRoutePreviewPainter old) =>
+      !listEquals(old.points, points) ||
+      old.pickup != pickup ||
+      old.dropoff != dropoff;
 }
 
 class _ScheduledRide {
