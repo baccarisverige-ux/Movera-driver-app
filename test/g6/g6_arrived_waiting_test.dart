@@ -395,22 +395,18 @@ void main() {
             : const PickupPinOutcome(PickupPinResult.wrong, attemptsLeft: 3);
       });
       expect(find.text('Ask the rider for the 4-digit code'), findsOneWidget);
-      final confirm = find.byKey(const ValueKey('pickup-pin-confirm'));
-      expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
+      // v0.18.175 owner FINAL PIN UX: no button, the 4th digit sends.
+      expect(find.byKey(const ValueKey('pickup-pin-confirm')), findsNothing);
       await tester.enterText(
         find.byKey(const ValueKey('pickup-pin-field')),
         '1111',
       );
-      await tester.pump();
-      await tester.tap(confirm);
       await tester.pumpAndSettle();
       expect(find.text('Wrong code. 3 tries left'), findsOneWidget);
       await tester.enterText(
         find.byKey(const ValueKey('pickup-pin-field')),
         '0420',
       );
-      await tester.pump();
-      await tester.tap(confirm);
       await tester.pumpAndSettle();
       expect(sent, ['1111', '0420']);
       expect(await result, isTrue);

@@ -4510,6 +4510,10 @@
   "@pinTypeCodeFirst": {
     "description": "Contract v0.18.175 (contract.json#pinPerZone.texts.driverTypeCodeFirst): the locked Start slide on the waiting sheet while the rider's PIN is not verified. WAITS FOR OWNER OK."
   },
+  "pinRequiredChip": "PIN required",
+  "@pinRequiredChip": {
+    "description": "Contract v0.18.175 (owner FINAL PIN UX 2026-11-29): tappable chip with a lock on the waiting sheet when the trip needs the rider's PIN. WAITS FOR OWNER OK."
+  },
   "waitingPausedAtStop": "Waiting paused: you are more than {leave} m from the stop. Drive back within {arrive} m to continue.",
   "@waitingPausedAtStop": {"description": "Contract v0.18.108 (contract.json#autoArrive.stops.texts.driverStopPaused, job C9b): wait line at a middle stop while the server stopped the stop wait (stops[i].away); leave = terms.leaveMeters, arrive = terms.autoArriveMeters.", "placeholders": {"leave": {"type": "int"}, "arrive": {"type": "int"}}},
   "waitingBackAtStop": "I'm back at the stop",

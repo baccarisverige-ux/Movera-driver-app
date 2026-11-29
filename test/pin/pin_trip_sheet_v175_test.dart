@@ -28,8 +28,8 @@ import 'package:sliding_up_panel/sliding_up_panel.dart';
 /// Contract v0.18.175 (contract.json#pinPerZone.driver; owner 2026-11-28
 /// "the driver must enter the PIN ON THE TRIP SHEET, Start is impossible
 /// without it"; Rules audits/impact/driver-pin-entry-2026-11-28.md "smallest
-/// change"): the inline PIN field on the waiting sheet, the Start slide
-/// locked until the code is verified, the pop-up kept for a 409.
+/// change"): owner change 2026-11-29: slide "Starta resan", the PIN entry
+/// appears, the 4th right digit starts the ride (verify, board, start).
 /// `PIN_OUT=dir` also writes the sv screenshots.
 const _pop =
     '/tmp/claude-0/-home-user-Rules/d060db8a-999b-50ab-b1f5-d1356b0c784a/scratchpad/poppins';
@@ -237,13 +237,13 @@ void main() {
     await frames(tester, 16);
   }
 
-  final inlineField = find.byKey(const ValueKey('inline-pickup-pin-field'));
-  final inlineConfirm = find.byKey(const ValueKey('inline-pickup-pin-confirm'));
-  final sheetField = find.byKey(const ValueKey('pickup-pin-field'));
+  final field = find.byKey(const ValueKey('pickup-pin-field'));
+  final entry = find.byKey(const ValueKey('pickup-pin-screen'));
+  final closeX = find.byKey(const ValueKey('pickup-pin-close'));
+  final chip = find.byKey(const ValueKey('pin-required-chip'));
   final slide = find.byKey(
     const ValueKey<String>('active-ride-primary-action'),
   );
-  final hint = find.text('Skriv resenärens kod först');
 
   Future<void> slideStart(WidgetTester tester) async {
     await tester.ensureVisible(slide);
@@ -251,11 +251,9 @@ void main() {
     await frames(tester, 16);
   }
 
-  Future<void> typeInline(WidgetTester tester, String pin) async {
-    await tester.ensureVisible(inlineField);
-    await tester.enterText(inlineField, pin);
-    await tester.pump();
-    await tester.tap(inlineConfirm);
+  /// Types digits only: no button, the 4th digit sends the code.
+  Future<void> type(WidgetTester tester, String pin) async {
+    await tester.enterText(field, pin);
     await frames(tester, 16);
   }
 
@@ -266,106 +264,197 @@ void main() {
 
   List<String> posts() => requests.where((r) => r.startsWith('POST')).toList();
 
-  testWidgets('the PIN field is ON the waiting sheet before any slide; the '
-      'slide is locked with the hint; a drag posts nothing', (tester) async {
+  void stillWaiting() {
+    expect(entry, findsNothing);
+    expect(find.text('Starta resan'), findsOneWidget);
+    expect(posts(), isNot(contains('POST /api/v1/trips/live-trip/board')));
+  }
+
+  testWidgets('the waiting sheet shows the tappable "PIN krävs" chip; a tap '
+      'opens the PIN entry (4 boxes, no button)', (tester) async {
     await open(tester);
-    expect(inlineField, findsOneWidget, reason: 'PIN field on the sheet');
-    expect(hint, findsOneWidget, reason: 'locked slide hint');
-    expect(find.text('Starta resan'), findsNothing);
-    expect(
-      tester.widget<FilledButton>(inlineConfirm).onPressed,
-      isNull,
-      reason: 'confirm off until 4 digits',
-    );
-    await _shot(tester, 'sv-1-waiting-inline-pin-start-locked');
-    await slideStart(tester);
-    expect(posts(), isEmpty, reason: 'the locked slide does nothing');
-    expect(sheetField, findsNothing, reason: 'no pop-up while inline');
-    expect(find.text('Resan har startat'), findsNothing);
+    expect(chip, findsOneWidget);
+    expect(find.text('PIN krävs'), findsOneWidget);
+    expect(find.text('Starta resan'), findsOneWidget);
+    await _shot(tester, 'sv-1-waiting-chip');
+    await tester.tap(chip);
+    await frames(tester, 16);
+    expect(entry, findsOneWidget);
+    expect(find.byKey(const ValueKey('pickup-pin-confirm')), findsNothing);
+    for (var i = 0; i < 4; i++) {
+      expect(find.byKey(ValueKey('pickup-pin-box-$i')), findsOneWidget);
+    }
+    expect(posts(), isEmpty);
     await close(tester);
   });
 
-  testWidgets('wrong PIN inline: the error, the field cleared, still locked, '
-      'no board', (tester) async {
+  testWidgets('no chip when the trip needs no PIN', (tester) async {
+    pinKnown = false;
     await open(tester);
-    await typeInline(tester, '1111');
-    expect(find.text('Fel kod. 2 försök kvar'), findsOneWidget);
-    expect(tester.widget<TextField>(inlineField).controller!.text, isEmpty);
-    expect(hint, findsOneWidget);
-    expect(posts(), ['POST /api/v1/trips/live-trip/pin/verify']);
-    await _shot(tester, 'sv-2-wrong-pin');
-    await slideStart(tester);
-    expect(posts(), ['POST /api/v1/trips/live-trip/pin/verify']);
+    expect(chip, findsNothing);
     await close(tester);
   });
 
-  testWidgets('right PIN inline: verify only, the field goes, the slide opens '
-      '("Starta resan"); the slide then boards and starts once', (
+  testWidgets('the slide opens the full PIN entry; nothing posted yet', (
     tester,
   ) async {
     await open(tester);
-    await typeInline(tester, '0420');
-    expect(posts(), ['POST /api/v1/trips/live-trip/pin/verify']);
-    expect(inlineField, findsNothing);
-    expect(hint, findsNothing);
-    expect(find.text('Starta resan'), findsOneWidget);
-    await _shot(tester, 'sv-3-after-right-pin-start-open');
     await slideStart(tester);
+    expect(entry, findsOneWidget);
+    expect(posts(), isEmpty);
+    expect(find.text('Resan har startat'), findsNothing);
+    await _shot(tester, 'sv-2-pin-entry');
+    await close(tester);
+  });
+
+  testWidgets('right 4 digits start the ride at once: verify, board, start '
+      '(3 digits send nothing)', (tester) async {
+    await open(tester);
+    await slideStart(tester);
+    await type(tester, '042');
+    expect(posts(), isEmpty);
+    await type(tester, '0420');
     expect(posts(), [
       'POST /api/v1/trips/live-trip/pin/verify',
       'POST /api/v1/trips/live-trip/board',
       'POST /api/v1/trips/live-trip/start',
     ]);
-    expect(sheetField, findsNothing);
+    expect(entry, findsNothing);
     await frames(tester, 20);
     await _shot(tester, 'sv-4-trip-started');
     await close(tester);
   });
 
-  testWidgets('lock inline: field and button off with the wait message', (
+  testWidgets('the chip path also starts the ride on the right digits', (
     tester,
   ) async {
     await open(tester);
-    await typeInline(tester, '2222');
-    expect(tester.widget<TextField>(inlineField).enabled, isFalse);
-    expect(tester.widget<FilledButton>(inlineConfirm).onPressed, isNull);
-    expect(find.textContaining('För många försök'), findsOneWidget);
-    expect(hint, findsOneWidget);
+    await tester.tap(chip);
+    await frames(tester, 16);
+    await type(tester, '0420');
+    expect(posts().last, 'POST /api/v1/trips/live-trip/start');
     await close(tester);
   });
 
-  testWidgets('no network inline: the field stays with an error; not started', (
+  testWidgets('wrong digits: "Fel kod. 2 försök kvar", cleared, no start, '
+      'he can retry', (tester) async {
+    await open(tester);
+    await slideStart(tester);
+    await type(tester, '1111');
+    expect(find.text('Fel kod. 2 försök kvar'), findsOneWidget);
+    expect(tester.widget<TextField>(field).controller!.text, isEmpty);
+    expect(posts(), ['POST /api/v1/trips/live-trip/pin/verify']);
+    await frames(tester, 4);
+    await _shot(tester, 'sv-3-wrong-pin');
+    await type(tester, '0420');
+    expect(posts().last, 'POST /api/v1/trips/live-trip/start');
+    await close(tester);
+  });
+
+  testWidgets('lock: the field closes with the wait message', (tester) async {
+    await open(tester);
+    await slideStart(tester);
+    await type(tester, '2222');
+    expect(tester.widget<TextField>(field).enabled, isFalse);
+    expect(find.textContaining('För många försök'), findsOneWidget);
+    expect(posts(), isNot(contains('POST /api/v1/trips/live-trip/board')));
+    await close(tester);
+  });
+
+  testWidgets('no network: the entry stays usable; not started', (
     tester,
   ) async {
     await open(tester);
+    await slideStart(tester);
     offline = true;
-    await typeInline(tester, '0420');
-    expect(inlineField, findsOneWidget);
-    expect(tester.widget<TextField>(inlineField).enabled, isTrue);
-    expect(hint, findsOneWidget);
+    await type(tester, '0420');
+    expect(entry, findsOneWidget);
+    expect(tester.widget<TextField>(field).enabled, isTrue);
     expect(requests, isNot(contains('POST /api/v1/trips/live-trip/board')));
     await close(tester);
   });
 
+  testWidgets('✕ closes the entry: back on the waiting sheet, still waiting', (
+    tester,
+  ) async {
+    await open(tester);
+    await slideStart(tester);
+    await tester.tap(closeX);
+    await frames(tester, 16);
+    stillWaiting();
+    await close(tester);
+  });
+
+  testWidgets('system back closes the entry: still waiting', (tester) async {
+    await open(tester);
+    await slideStart(tester);
+    await tester.binding.handlePopRoute();
+    await frames(tester, 16);
+    stillWaiting();
+    await close(tester);
+  });
+
+  testWidgets('swipe down closes the entry: still waiting', (tester) async {
+    await open(tester);
+    await slideStart(tester);
+    await tester.fling(
+      find.byKey(const ValueKey('pickup-pin-handle')),
+      const Offset(0, 400),
+      1500,
+    );
+    await frames(tester, 16);
+    stillWaiting();
+    await close(tester);
+  });
+
   testWidgets(
-    '409 fallback: a trip the phone does not know needs a PIN has no '
-    'inline field; the slide posts board, 409 pin_required opens the pop-up',
+    'after closing, cancel trip is reachable from the waiting sheet',
     (tester) async {
-      pinKnown = false;
       await open(tester);
-      expect(inlineField, findsNothing);
-      expect(find.text('Starta resan'), findsOneWidget);
       await slideStart(tester);
-      expect(requests, contains('POST /api/v1/trips/live-trip/board'));
-      expect(sheetField, findsOneWidget);
+      await tester.tap(closeX);
+      await frames(tester, 16);
+      tester
+          .widget<SlidingUpPanel>(find.byType(SlidingUpPanel))
+          .controller!
+          .open();
+      await frames(tester, 16);
+      final more = find.byKey(const ValueKey<String>('current-trip-more'));
+      await tester.ensureVisible(more);
+      await tester.tap(more);
+      await frames(tester, 16);
       expect(
-        find.text('Resan har startat'),
-        findsNothing,
-        reason: 'the slide does not claim a start while the pop-up asks',
+        find.byKey(const ValueKey<String>('active-ride-cancel-option')),
+        findsOneWidget,
       );
       await close(tester);
     },
   );
+
+  testWidgets('409 fallback: the phone did not know; board 409 opens the same '
+      'entry; right digits start', (tester) async {
+    pinKnown = false;
+    await open(tester);
+    await slideStart(tester);
+    expect(requests, contains('POST /api/v1/trips/live-trip/board'));
+    expect(entry, findsOneWidget);
+    expect(find.text('Resan har startat'), findsNothing);
+    await type(tester, '0420');
+    expect(posts().last, 'POST /api/v1/trips/live-trip/start');
+    await close(tester);
+  });
+  testWidgets('screenshots only: frames of the chip-tap transition for a GIF', (
+    tester,
+  ) async {
+    await open(tester);
+    await tester.tap(chip);
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 40));
+      await _shot(tester, 'gif-${i.toString().padLeft(2, '0')}');
+    }
+    await frames(tester, 8);
+    await close(tester);
+  }, skip: _out.isEmpty);
 }
 
 class _NoGps implements DriverLocationRepository {

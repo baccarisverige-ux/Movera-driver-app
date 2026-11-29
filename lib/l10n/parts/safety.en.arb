@@ -113,5 +113,9 @@
   "pinTypeCodeFirst": "Enter the rider's code first",
   "@pinTypeCodeFirst": {
     "description": "Contract v0.18.175 (contract.json#pinPerZone.texts.driverTypeCodeFirst): the locked Start slide on the waiting sheet while the rider's PIN is not verified. WAITS FOR OWNER OK."
+  },
+  "pinRequiredChip": "PIN required",
+  "@pinRequiredChip": {
+    "description": "Contract v0.18.175 (owner FINAL PIN UX 2026-11-29): tappable chip with a lock on the waiting sheet when the trip needs the rider's PIN. WAITS FOR OWNER OK."
   }
 }

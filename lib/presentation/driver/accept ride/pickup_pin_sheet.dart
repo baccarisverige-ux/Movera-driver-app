@@ -1,26 +1,50 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/ride/pickup_pin.dart';
-import 'package:movera/widgets/movera_modal_sheet.dart';
 
-/// Contract v0.18.8 (owner G6 decision 2): before "Start trip" on a trip
-/// with `pinRequired`, the driver types the rider's 4-digit code. [submit]
-/// sends it (with `board`); the sheet closes with true once it was right.
-/// The driver never sees the code itself. [first] is a refusal already
-/// known (a lock, a `pin_required` from the slide).
+/// Contract v0.18.8 (owner G6 decision 2) and v0.18.175 (owner FINAL PIN UX
+/// 2026-11-29, decisions/session-2026-11-06.md end): before "Start trip" on
+/// a trip with `pinRequired`, the whole sheet slides up into the PIN entry:
+/// 4 large boxes and the number keyboard. The 4th digit sends the code
+/// ([submit] = verify, board, start); the entry closes with true once it was
+/// right. A wrong code shakes, clears and lets him retry. ✕, a swipe down
+/// and the system back always close it (false): he is back on the waiting
+/// sheet, nothing started. [first] is a refusal already known (a lock, a
+/// `pin_required` from the slide). The driver never sees the code itself.
 Future<bool> showPickupPinSheet(
   BuildContext context, {
   required Future<PickupPinOutcome> Function(String pin) submit,
   PickupPinOutcome? first,
 }) async {
-  final done = await showMoveraModalSheet<bool>(
+  final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+  final done = await showGeneralDialog<bool>(
     context: context,
-    fitContent: true,
-    heightFactor: 0.9,
-    builder: (_) => PickupPinSheet(submit: submit, first: first),
+    barrierDismissible: true,
+    barrierLabel: tr.cancel,
+    barrierColor: const Color(0x59000000),
+    transitionDuration: reduce
+        ? Duration.zero
+        : const Duration(milliseconds: 320),
+    pageBuilder: (sheetContext, _, _) =>
+        PickupPinSheet(submit: submit, first: first),
+    transitionBuilder: (context, animation, _, child) {
+      final curve = CurvedAnimation(
+        parent: animation,
+        curve: Curves.easeOutCubic,
+        reverseCurve: Curves.easeInCubic,
+      );
+      return SlideTransition(
+        position: Tween(
+          begin: const Offset(0, 1),
+          end: Offset.zero,
+        ).animate(curve),
+        child: child,
+      );
+    },
   );
   return done ?? false;
 }
@@ -31,45 +55,70 @@ class PickupPinSheet extends StatelessWidget {
   final Future<PickupPinOutcome> Function(String pin) submit;
   final PickupPinOutcome? first;
 
+  void _close(BuildContext context) => Navigator.of(context).pop(false);
+
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.white,
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-      child: SafeArea(
-        top: false,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFE6E8EA),
-                    borderRadius: BorderRadius.circular(2),
+    final media = MediaQuery.of(context);
+    return Align(
+      alignment: Alignment.bottomCenter,
+      child: GestureDetector(
+        // Swipe down anywhere on the entry closes it.
+        onVerticalDragEnd: (details) {
+          if ((details.primaryVelocity ?? 0) > 250) _close(context);
+        },
+        child: Material(
+          key: const ValueKey('pickup-pin-screen'),
+          color: Colors.white,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          child: SizedBox(
+            width: double.infinity,
+            height: media.size.height * 0.92,
+            child: SafeArea(
+              top: false,
+              child: Padding(
+                padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(20, 8, 12, 20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        children: [
+                          const Spacer(),
+                          Container(
+                            key: const ValueKey('pickup-pin-handle'),
+                            width: 40,
+                            height: 4,
+                            margin: const EdgeInsets.only(left: 48),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFE6E8EA),
+                              borderRadius: BorderRadius.circular(2),
+                            ),
+                          ),
+                          const Spacer(),
+                          IconButton(
+                            key: const ValueKey('pickup-pin-close'),
+                            tooltip: tr.cancel,
+                            onPressed: () => _close(context),
+                            icon: const Icon(Icons.close_rounded, size: 26),
+                          ),
+                        ],
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: PickupPinField(
+                          submit: submit,
+                          first: first,
+                          autofocus: true,
+                          onDone: () => Navigator.of(context).pop(true),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
-              const SizedBox(height: 16),
-              PickupPinField(
-                submit: submit,
-                first: first,
-                autofocus: true,
-                onDone: () => Navigator.of(context).pop(true),
-              ),
-              const SizedBox(height: 8),
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(false),
-                child: Text(
-                  tr.cancel,
-                  style: const TextStyle(color: PickupPinField.muted),
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),
@@ -77,12 +126,8 @@ class PickupPinSheet extends StatelessWidget {
   }
 }
 
-/// Contract v0.18.175 (contract.json#pinPerZone.driver; owner 2026-11-28
-/// "the driver must enter the PIN ON THE TRIP SHEET"): the rider's code
-/// field with its error line and confirm button, used inline on the
-/// waiting sheet ([inline], keys prefixed `inline-`) and in the 409
-/// fallback sheet above. [submit] sends the code; [onDone] runs once it
-/// was right. The driver never sees the code itself.
+/// The rider's code: 4 large boxes over a hidden number field, the error
+/// line under them. The 4th digit sends [submit]; [onDone] runs once right.
 class PickupPinField extends StatefulWidget {
   const PickupPinField({
     super.key,
@@ -90,7 +135,6 @@ class PickupPinField extends StatefulWidget {
     required this.onDone,
     this.first,
     this.autofocus = false,
-    this.inline = false,
   });
 
   static const ink = Color(0xFF1C242C);
@@ -102,38 +146,42 @@ class PickupPinField extends StatefulWidget {
   final PickupPinOutcome? first;
   final bool autofocus;
 
-  /// On the trip sheet: smaller title, the button only checks the code
-  /// ("Bekräfta"); the Start slide below then starts the trip.
-  final bool inline;
-
   @override
   State<PickupPinField> createState() => _PickupPinFieldState();
 }
 
-class _PickupPinFieldState extends State<PickupPinField> {
+class _PickupPinFieldState extends State<PickupPinField>
+    with SingleTickerProviderStateMixin {
   static const _ink = PickupPinField.ink;
   static const _muted = PickupPinField.muted;
   static const _red = PickupPinField.red;
 
   final _field = TextEditingController();
   final _focus = FocusNode();
+  late final AnimationController _shake = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 360),
+  );
   PickupPinOutcome? _outcome;
   bool _sending = false;
   DateTime? _lockedUntil;
   Timer? _unlock;
 
-  String get _prefix => widget.inline ? 'inline-' : '';
-
   @override
   void initState() {
     super.initState();
     _show(widget.first);
-    _field.addListener(() => setState(() {}));
+    _field.addListener(() {
+      setState(() {});
+      // Owner 2026-11-29: the ride starts as soon as 4 digits are typed.
+      if (PickupPinOutcome.valid(_field.text)) _send();
+    });
   }
 
   @override
   void dispose() {
     _unlock?.cancel();
+    _shake.dispose();
     _field.dispose();
     _focus.dispose();
     super.dispose();
@@ -179,103 +227,144 @@ class _PickupPinFieldState extends State<PickupPinField> {
       _field.clear();
       _show(outcome);
     });
+    if (outcome.result == PickupPinResult.wrong &&
+        !(MediaQuery.maybeDisableAnimationsOf(context) ?? false)) {
+      HapticFeedback.heavyImpact();
+      unawaited(_shake.forward(from: 0));
+    }
+    if (!_locked) _focus.requestFocus();
+  }
+
+  Widget _box(int i) {
+    final text = _field.text;
+    final filled = i < text.length;
+    final current = i == text.length && _focus.hasFocus && !_locked;
+    final error = _outcome?.result == PickupPinResult.wrong;
+    return Container(
+      key: ValueKey('pickup-pin-box-$i'),
+      width: 64,
+      height: 76,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: const Color(0xFFF6F7F8),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: error
+              ? _red
+              : current
+              ? _ink
+              : const Color(0xFFE6E8EA),
+          width: current || error ? 2 : 1,
+        ),
+      ),
+      child: Text(
+        filled ? '•' : '',
+        style: const TextStyle(
+          color: _ink,
+          fontSize: 34,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final error = _outcome?.text;
-    final canSend =
-        !_sending && !_locked && PickupPinOutcome.valid(_field.text);
+    final hasError = error != null && error.isNotEmpty;
     return Column(
-      key: ValueKey('${_prefix}pickup-pin-block'),
+      key: const ValueKey('pickup-pin-block'),
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
           tr.g6PinTitle,
-          style: TextStyle(
+          style: const TextStyle(
             color: _ink,
-            fontSize: widget.inline ? 17 : 20,
+            fontSize: 22,
             fontWeight: FontWeight.w700,
           ),
         ),
-        const SizedBox(height: 4),
-        Text(
-          tr.g6PinAsk,
-          style: TextStyle(color: _muted, fontSize: widget.inline ? 14 : 15),
-        ),
-        SizedBox(height: widget.inline ? 10 : 18),
-        TextField(
-          key: ValueKey('${_prefix}pickup-pin-field'),
-          controller: _field,
-          focusNode: _focus,
-          autofocus: widget.autofocus,
-          enabled: !_locked && !_sending,
-          keyboardType: TextInputType.number,
-          textAlign: TextAlign.center,
-          maxLength: 4,
-          obscureText: false,
-          inputFormatters: [
-            FilteringTextInputFormatter.digitsOnly,
-            LengthLimitingTextInputFormatter(4),
-          ],
-          style: TextStyle(
-            color: _ink,
-            fontSize: widget.inline ? 26 : 32,
-            letterSpacing: 16,
-            fontWeight: FontWeight.w700,
+        const SizedBox(height: 6),
+        Text(tr.g6PinAsk, style: const TextStyle(color: _muted, fontSize: 15)),
+        const SizedBox(height: 28),
+        AnimatedBuilder(
+          animation: _shake,
+          builder: (context, child) => Transform.translate(
+            offset: Offset(
+              math.sin(_shake.value * math.pi * 6) * 10 * (1 - _shake.value),
+              0,
+            ),
+            child: child,
           ),
-          decoration: InputDecoration(
-            counterText: '',
-            hintText: '••••',
-            isDense: widget.inline,
-            helperText: error == null || error.isEmpty
-                ? tr.g6PinFourDigits
-                : null,
-            errorText: error == null || error.isEmpty ? null : error,
-            errorMaxLines: 3,
-            filled: true,
-            fillColor: const Color(0xFFF6F7F8),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-              borderSide: BorderSide.none,
-            ),
-            errorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(color: _red),
-            ),
-          ),
-          onSubmitted: (_) => _send(),
-        ),
-        SizedBox(height: widget.inline ? 10 : 16),
-        SizedBox(
-          height: widget.inline ? 48 : 54,
-          child: FilledButton(
-            key: ValueKey('${_prefix}pickup-pin-confirm'),
-            onPressed: canSend ? _send : null,
-            style: FilledButton.styleFrom(
-              backgroundColor: _ink,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(widget.inline ? 10 : 16),
-              ),
-            ),
-            child: _sending
-                ? const SizedBox(
-                    width: 22,
-                    height: 22,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2.4,
-                      color: Colors.white,
-                    ),
-                  )
-                : Text(
-                    widget.inline ? tr.confirm : tr.g6PinConfirm,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: _locked ? null : _focus.requestFocus,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                // The real field: invisible, it brings the number keyboard.
+                Opacity(
+                  opacity: 0,
+                  child: SizedBox(
+                    height: 76,
+                    child: TextField(
+                      key: const ValueKey('pickup-pin-field'),
+                      controller: _field,
+                      focusNode: _focus,
+                      autofocus: widget.autofocus,
+                      enabled: !_locked && !_sending,
+                      keyboardType: TextInputType.number,
+                      maxLength: 4,
+                      showCursor: false,
+                      enableInteractiveSelection: false,
+                      inputFormatters: [
+                        FilteringTextInputFormatter.digitsOnly,
+                        LengthLimitingTextInputFormatter(4),
+                      ],
+                      decoration: const InputDecoration(
+                        counterText: '',
+                        border: InputBorder.none,
+                      ),
                     ),
                   ),
+                ),
+                IgnorePointer(
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      for (var i = 0; i < 4; i++) ...[
+                        if (i > 0) const SizedBox(width: 12),
+                        _box(i),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
+        ),
+        const SizedBox(height: 14),
+        SizedBox(
+          height: 44,
+          child: _sending
+              ? const Center(
+                  child: SizedBox(
+                    width: 22,
+                    height: 22,
+                    child: CircularProgressIndicator(strokeWidth: 2.4),
+                  ),
+                )
+              : Text(
+                  hasError ? error : tr.g6PinFourDigits,
+                  textAlign: TextAlign.center,
+                  maxLines: 3,
+                  style: TextStyle(
+                    color: hasError ? _red : _muted,
+                    fontSize: 15,
+                    fontWeight: hasError ? FontWeight.w600 : FontWeight.w400,
+                  ),
+                ),
         ),
       ],
     );

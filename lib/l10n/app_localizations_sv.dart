@@ -5534,6 +5534,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get pinTypeCodeFirst => 'Skriv resenärens kod först';
 
   @override
+  String get pinRequiredChip => 'PIN krävs';
+
+  @override
   String waitingPausedAtStop(int leave, int arrive) {
     return 'Väntetiden är pausad: du är mer än $leave m från stoppet. Kör tillbaka inom $arrive m för att fortsätta.';
   }

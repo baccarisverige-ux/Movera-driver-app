@@ -5626,6 +5626,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get pinTypeCodeFirst => 'Saisissez d\'abord le code du passager';
 
   @override
+  String get pinRequiredChip => 'Code PIN requis';
+
+  @override
   String waitingPausedAtStop(int leave, int arrive) {
     return 'Attente en pause : vous êtes à plus de $leave m de l’arrêt. Revenez à moins de $arrive m pour continuer.';
   }
