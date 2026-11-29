@@ -457,18 +457,46 @@ class LivePresence {
   Future<String?> undoGoOffline() => _serial(() async {
     final failed = await OfflineAfterTrips.request(_api, offline: false);
     // Owner phone test 2026-11-11: the app follows the server's plan.
-    if (failed == null && onTrip) _session?.setOnline(true);
+    if (failed == null && onTrip) {
+      _session?.setOnline(true);
+      // v0.18.181 (owner 2026-11-28): Ångra on a trip = holding the trip
+      // radar again; the server cleared next trips off with the plan.
+      NextTripsSwitch.off.value = false;
+    }
     return failed;
   });
 
   /// v0.18.65 §86: the trip sheet's radar stops (or starts) next-trip
   /// offers on the server too ([NextTripsSwitch]). In order of the taps,
   /// in a queue of its own: it never waits behind going online.
+  ///
+  /// v0.18.181 (`contract.json#nextTripsSwitch.tripRadarHold`, owner
+  /// 2026-11-28): on a trip, off also means offline after this trip and on
+  /// cancels that plan (whatever set it). The app shows it at once (the
+  /// banner, the session's trip end) and follows the server's answer; if
+  /// the server did not hear it, the plan goes back to what it was.
   Future<String?> setNextTrips({required bool on}) {
+    final tripNow = onTrip;
+    final pendingBefore = OfflineAfterTrips.pending.value;
+    final availableBefore = _session?.availableAfterTrip;
+    if (tripNow) {
+      OfflineAfterTrips.pending.value = !on;
+      _session?.setOnline(on);
+    }
+    Future<String?> send() async {
+      final failed = await NextTripsSwitch.request(_api, on: on);
+      if (!tripNow || !onTrip) return failed;
+      if (failed != null) {
+        OfflineAfterTrips.pending.value = pendingBefore;
+        if (availableBefore != null) _session?.setOnline(availableBefore);
+      } else {
+        _session?.setOnline(!OfflineAfterTrips.pending.value);
+      }
+      return failed;
+    }
+
     final before = _nextTrips;
-    final result = before == null
-        ? NextTripsSwitch.request(_api, on: on)
-        : before.then((_) => NextTripsSwitch.request(_api, on: on));
+    final result = before == null ? send() : before.then((_) => send());
     _nextTrips = result.then((_) {}, onError: (Object _) {});
     return result;
   }

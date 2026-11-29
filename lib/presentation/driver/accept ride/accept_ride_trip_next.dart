@@ -74,6 +74,12 @@ extension _AcceptRideTripNext on _AcceptRideState {
     if (_onTripRadarState == _OnTripRadarState.stopped) {
       return;
     }
+    // v0.18.181: while he goes offline after this trip the radar is OFF
+    // (a hold turns it ON: the switch clears the plan first).
+    if (LiveDriverServices.active && OfflineAfterTrips.pending.value) {
+      _stopOnTripRadar();
+      return;
+    }
     _nextTripRadarDemoTimer?.cancel();
     _nextTripRadarMatchTimer?.cancel();
 

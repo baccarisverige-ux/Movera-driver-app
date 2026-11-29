@@ -53,6 +53,7 @@ import 'package:movera/core/ride/active_ride_repository.dart';
 import 'package:movera/core/realtime/driver_realtime.dart';
 import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/core/live/next_trips_switch.dart';
+import 'package:movera/core/live/offline_after_trips.dart';
 import 'package:movera/presentation/driver/accept%20ride/trip_chat_card.dart';
 import 'package:movera/core/chat/chat_message_alert.dart';
 import 'package:movera/core/live/live_trip_chat.dart';
@@ -1014,7 +1015,9 @@ class _AcceptRideState extends State<AcceptRide>
                 widget.sessionController ??
                 const AlwaysStoppedAnimation<double>(0),
             builder: (_, __) => DriverSideMenu(
-              isOnline: widget.sessionController?.availableAfterTrip ?? true,
+              // v0.18.181 (owner 2026-11-28): online until the trip ends,
+              // also while he goes offline after it.
+              isOnline: widget.sessionController?.isOnline ?? true,
               dispatchRepository: widget.dispatchRepository,
             ),
           ),
