@@ -256,31 +256,29 @@ void main() {
     });
   });
 
-  group('Q23: cash rides on or off', () {
-    testWidgets('the switch is in the Home sheet when it is up', (
-      tester,
-    ) async {
+  group('0.18.185: cash rides always on (no switch)', () {
+    testWidgets('the Home sheet has no Cash rides switch', (tester) async {
       await _pumpHome(tester, _Dispatch());
       final panel = tester.widget<SlidingUpPanel>(find.byType(SlidingUpPanel));
       panel.controller!.open();
       await _frames(tester, const Duration(milliseconds: 800));
-      final cash = find.byKey(const ValueKey<String>('home-sheet-cash'));
-      expect(cash, findsOneWidget);
-      expect(find.text('Cash rides'), findsOneWidget);
-      expect(DriverOfferPreferences.acceptsCash.value, isTrue);
-      await tester.tap(
-        find.byKey(const ValueKey<String>('home-sheet-cash-switch')),
+      expect(
+        find.byKey(const ValueKey<String>('home-sheet-cash')),
+        findsNothing,
       );
-      await _frames(tester, const Duration(milliseconds: 300));
-      expect(DriverOfferPreferences.acceptsCash.value, isFalse);
-      expect(_said, contains('Cash rides off'));
+      expect(
+        find.byKey(const ValueKey<String>('home-sheet-cash-switch')),
+        findsNothing,
+      );
+      expect(find.text('Cash rides'), findsNothing);
+      expect(DriverOfferPreferences.acceptsCash.value, isTrue);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
     });
 
-    testWidgets('off: no cash trips on Home or in the Live list', (
-      tester,
-    ) async {
+    testWidgets('an old off value hides no cash trip on Home or in the '
+        'Live list', (tester) async {
+      addTearDown(() => DriverOfferPreferences.acceptsCash.value = true);
       DriverOfferPreferences.acceptsCash.value = false;
       final dispatch = _Dispatch()
         ..publish([_trip('cash-trip', payment: 'Cash'), _trip('card-trip')]);
@@ -295,7 +293,7 @@ void main() {
       final deck = tester.widget<RadarOfferDeck>(
         find.byKey(const ValueKey<String>('radar-home-deck')),
       );
-      expect(deck.ids, ['card-trip']);
+      expect(deck.ids, containsAll(<String>['cash-trip', 'card-trip']));
       // Owner N1: the island's middle ("N offers · radar") opens the list.
       await tester.tap(
         find.byKey(const ValueKey<String>('island-radar-offers')),
@@ -308,7 +306,7 @@ void main() {
       );
       expect(
         find.byKey(const ValueKey<String>('radar-offer-card-cash-trip')),
-        findsNothing,
+        findsOneWidget,
       );
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());

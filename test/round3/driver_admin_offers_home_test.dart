@@ -8,6 +8,7 @@ import 'package:movera/core/admin/driver_home_admin_content.dart';
 import 'package:movera/core/dispatch/demo_dispatch_repository.dart';
 import 'package:movera/core/dispatch/dispatch_repository.dart';
 import 'package:movera/core/dispatch/offer_rules.dart';
+import 'package:movera/core/vehicle/ride_categories.dart';
 import 'package:movera/core/geo/geo_point.dart';
 import 'package:movera/core/money/money.dart';
 import 'package:movera/core/session/driver_session_controller.dart';
@@ -574,8 +575,47 @@ void main() {
     );
     const cardKey = ValueKey<String>('radar-offer-priority-auto-card');
 
-    testWidgets('an Exclusive offer that is not shown (a cash ride while '
-        'cash is off) never hides the Radar cards', (tester) async {
+    testWidgets('an Exclusive offer that is not shown (a category the '
+        'driver switched off) never hides the Radar cards', (tester) async {
+      // 0.18.185: cash is always on, so a switched-off category is the
+      // offer that is not shown now.
+      DriverCategoryChoice.off.value = const {'Premium'};
+      addTearDown(DriverCategoryChoice.reset);
+      const cash = RideOffer(
+        id: 'cash-1',
+        tripId: 'trip-cash',
+        riderName: 'Karim',
+        riderTrips: 64,
+        category: 'Premium',
+        fare: Money(minorUnits: 12860, currency: 'SEK'),
+        payment: 'Cash',
+        source: OfferSource.admin,
+        rating: '4.88',
+        pickupMinutes: 3,
+        pickupKm: 0.8,
+        tripMinutes: 14,
+        tripKm: 7.9,
+        pickup: 'Tegnérgatan 8, Stockholm',
+        dropoff: 'Hammarby sjöstad, Stockholm',
+        pickupPosition: GeoPoint(59.3378, 18.0570),
+        dropoffPosition: GeoPoint(59.3030, 18.1000),
+        isNearby: true,
+        followsDestination: false,
+      );
+      final dispatch = await _online(tester, [card]);
+      await _until(tester, find.byKey(cardKey));
+      dispatch.publish([card, cash]);
+      await _frames(tester, const Duration(milliseconds: 800));
+      expect(
+        find.byKey(const ValueKey<String>('exclusive-offer-card-cash-1')),
+        findsNothing,
+      );
+      expect(find.byKey(cardKey), findsOneWidget);
+      await _leave(tester);
+    });
+
+    testWidgets('0.18.185: a cash Exclusive offer shows even with an old '
+        'cash-off value (cash always on)', (tester) async {
       DriverOfferPreferences.acceptsCash.value = false;
       addTearDown(() => DriverOfferPreferences.acceptsCash.value = true);
       const cash = RideOffer(
@@ -605,9 +645,8 @@ void main() {
       await _frames(tester, const Duration(milliseconds: 800));
       expect(
         find.byKey(const ValueKey<String>('exclusive-offer-card-cash-1')),
-        findsNothing,
+        findsOneWidget,
       );
-      expect(find.byKey(cardKey), findsOneWidget);
       await _leave(tester);
     });
 

@@ -330,6 +330,7 @@ class HomeIslandNotices {
   );
 
   /// Q23: the driver's Cash switch in the Home sheet.
+  /// Unused since contract 0.18.185 (cash always on); kept (Rule 21).
   static IslandMessage get cashOn => IslandMessage(
     title: driverText(DriverTexts.islandCashOn),
     tone: IslandTone.success,

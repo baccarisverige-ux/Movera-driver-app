@@ -58,8 +58,8 @@ class RideRequests extends StatefulWidget {
   final ActiveRideRepository? activeRideRepository;
 
   /// Trips this driver gets now: before an accepted scheduled ride only
-  /// the ones that leave time for it and head toward its pickup; with
-  /// cash rides off, no cash trips.
+  /// the ones that leave time for it and head toward its pickup (cash
+  /// is always on since contract 0.18.185).
   final bool Function(RideOffer offer)? offerFilter;
 
   /// R13-9: Home's on-the-way filter in Destination mode; without it the

@@ -271,7 +271,9 @@ const List<ExclusiveReasonRule> defaultExclusiveReasons = [
 class DriverOfferPreferences {
   const DriverOfferPreferences._();
 
-  /// Q23: cash rides on or off, from the Home sheet. Off: no cash offers.
+  /// Q23, since contract 0.18.185 (job 0.18.180): cash rides are always
+  /// on. Kept (Rule 21, RULE D: hidden, not switched off in the system),
+  /// always true; no offer filter reads it any more.
   static final ValueNotifier<bool> acceptsCash = ValueNotifier<bool>(true);
 
   static void reset() {
