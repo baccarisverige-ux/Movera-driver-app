@@ -1287,6 +1287,48 @@ class AppLocalizationsSv extends AppLocalizations {
   String get driverEndedEarlyCollect => 'Du avslutade resan tidigare';
 
   @override
+  String get csDriverWhySub => 'Välj det skäl som passar bäst.';
+
+  @override
+  String get csDriverContinue => 'Fortsätt';
+
+  @override
+  String get csDriverCancelThisQ => 'Avboka den här resan?';
+
+  @override
+  String csDriverReasonLine(String reason) {
+    return 'Orsak: $reason';
+  }
+
+  @override
+  String get csDriverSentToOther => 'Resan skickas till en annan förare.';
+
+  @override
+  String csDriverWaitedSub(String minutes) {
+    return 'Du har väntat $minutes min vid upphämtningen.';
+  }
+
+  @override
+  String get csDriverNoShowQ => 'Markera som utebliven kund?';
+
+  @override
+  String get csDriverNoShowFee => 'Avgift för utebliven kund';
+
+  @override
+  String get csDriverNoShowNotCounted => 'Räknas inte mot din avbokningsgrad.';
+
+  @override
+  String get csDriverMarkNoShow => 'Markera utebliven';
+
+  @override
+  String get csDriverWaitMore => 'Vänta lite till';
+
+  @override
+  String csDriverScheduledNote(String window) {
+    return 'Gratis avbokning fram till $window före upphämtning. Under $window före räknas avbokningen som sen och kan ge en paus.';
+  }
+
+  @override
   String get carPickMake => 'Välj märke';
 
   @override

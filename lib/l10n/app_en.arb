@@ -1001,6 +1001,69 @@
   "@driverEndedEarlyCollect": {
     "description": "Finder L8 (owner 2026-11-07): subtitle of the cash sheet when the driver ended the trip with the rider on board (End trip early)."
   },
+  "csDriverWhySub": "Choose the reason that fits best.",
+  "@csDriverWhySub": {
+    "description": "v0.18.186 contract.json#upgradeWhileSearching.texts.driverWhySub (cancel screens, owner 2026-11-29 mockup-v1)."
+  },
+  "csDriverContinue": "Continue",
+  "@csDriverContinue": {
+    "description": "v0.18.186 contract.json#upgradeWhileSearching.texts.driverContinue (cancel screens, owner 2026-11-29 mockup-v1)."
+  },
+  "csDriverCancelThisQ": "Cancel this ride?",
+  "@csDriverCancelThisQ": {
+    "description": "v0.18.186 contract.json#upgradeWhileSearching.texts.driverCancelThisQ (cancel screens, owner 2026-11-29 mockup-v1)."
+  },
+  "csDriverReasonLine": "Reason: {reason}",
+  "@csDriverReasonLine": {
+    "description": "v0.18.186 contract.json#upgradeWhileSearching.texts.driverReasonLine (cancel screens, owner 2026-11-29 mockup-v1).",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "csDriverSentToOther": "The ride is sent to another driver.",
+  "@csDriverSentToOther": {
+    "description": "v0.18.186 contract.json#upgradeWhileSearching.texts.driverSentToOther (cancel screens, owner 2026-11-29 mockup-v1)."
+  },
+  "csDriverWaitedSub": "You have waited {minutes} min at the pickup.",
+  "@csDriverWaitedSub": {
+    "description": "v0.18.186 contract.json#upgradeWhileSearching.texts.driverWaitedSub (cancel screens, owner 2026-11-29 mockup-v1).",
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "csDriverNoShowQ": "Mark as no-show?",
+  "@csDriverNoShowQ": {
+    "description": "v0.18.186 contract.json#upgradeWhileSearching.texts.driverNoShowQ (cancel screens, owner 2026-11-29 mockup-v1)."
+  },
+  "csDriverNoShowFee": "No-show fee",
+  "@csDriverNoShowFee": {
+    "description": "v0.18.186 contract.json#upgradeWhileSearching.texts.driverNoShowFee (cancel screens, owner 2026-11-29 mockup-v1)."
+  },
+  "csDriverNoShowNotCounted": "Does not count on your cancellation rate.",
+  "@csDriverNoShowNotCounted": {
+    "description": "v0.18.186 contract.json#upgradeWhileSearching.texts.driverNoShowNotCounted (cancel screens, owner 2026-11-29 mockup-v1)."
+  },
+  "csDriverMarkNoShow": "Mark no-show",
+  "@csDriverMarkNoShow": {
+    "description": "v0.18.186 contract.json#upgradeWhileSearching.texts.driverMarkNoShow (cancel screens, owner 2026-11-29 mockup-v1)."
+  },
+  "csDriverWaitMore": "Wait a little longer",
+  "@csDriverWaitMore": {
+    "description": "v0.18.186 contract.json#upgradeWhileSearching.texts.driverWaitMore (cancel screens, owner 2026-11-29 mockup-v1)."
+  },
+  "csDriverScheduledNote": "Free cancellation until {window} before pickup. Less than {window} before, the cancellation is late and can lead to a pause.",
+  "@csDriverScheduledNote": {
+    "description": "v0.18.186 contract.json#upgradeWhileSearching.texts.driverScheduledNote (cancel screens, owner 2026-11-29 mockup-v1).",
+    "placeholders": {
+      "window": {
+        "type": "String"
+      }
+    }
+  },
   "carPickMake": "Choose make",
   "@carPickMake": {
     "description": "v0.18.178 contract.json#carCatalogue (owner 2026-11-28 car make/model picker; owner OK of the 14 texts pending): Title of the make picker sheet (Lägg till bil / Lägg till fordon, Märke field)."

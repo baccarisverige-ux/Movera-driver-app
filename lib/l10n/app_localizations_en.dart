@@ -1287,6 +1287,49 @@ class AppLocalizationsEn extends AppLocalizations {
   String get driverEndedEarlyCollect => 'You ended the trip early';
 
   @override
+  String get csDriverWhySub => 'Choose the reason that fits best.';
+
+  @override
+  String get csDriverContinue => 'Continue';
+
+  @override
+  String get csDriverCancelThisQ => 'Cancel this ride?';
+
+  @override
+  String csDriverReasonLine(String reason) {
+    return 'Reason: $reason';
+  }
+
+  @override
+  String get csDriverSentToOther => 'The ride is sent to another driver.';
+
+  @override
+  String csDriverWaitedSub(String minutes) {
+    return 'You have waited $minutes min at the pickup.';
+  }
+
+  @override
+  String get csDriverNoShowQ => 'Mark as no-show?';
+
+  @override
+  String get csDriverNoShowFee => 'No-show fee';
+
+  @override
+  String get csDriverNoShowNotCounted =>
+      'Does not count on your cancellation rate.';
+
+  @override
+  String get csDriverMarkNoShow => 'Mark no-show';
+
+  @override
+  String get csDriverWaitMore => 'Wait a little longer';
+
+  @override
+  String csDriverScheduledNote(String window) {
+    return 'Free cancellation until $window before pickup. Less than $window before, the cancellation is late and can lead to a pause.';
+  }
+
+  @override
   String get carPickMake => 'Choose make';
 
   @override

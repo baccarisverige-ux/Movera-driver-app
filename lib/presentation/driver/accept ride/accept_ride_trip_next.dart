@@ -354,16 +354,6 @@ extension _AcceptRideTripNext on _AcceptRideState {
           ? _waitTerms.driverNoShowFee
           : null);
 
-  /// "Mark as no-show? You get 52 kr" / "… No fee"; no amount the phone
-  /// does not know (no server terms).
-  String get _noShowConfirmTitle {
-    final share = _noShowDriverShare;
-    if (share == null) return tr.cancelThisTripQuestion;
-    return share.isZero
-        ? tr.noShowConfirmNoFee
-        : tr.noShowConfirmYouGet(share.formattedShort);
-  }
-
   /// A no-show's earnings for the driver: their share of the no-show fee
   /// plus their share of the paid wait (the waiting sheet's words). Live:
   /// the server's share only, and only while no paid wait ran (the
