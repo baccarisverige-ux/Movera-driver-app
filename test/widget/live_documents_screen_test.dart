@@ -141,7 +141,7 @@ class _Server {
 }
 
 Future<_Server> _pump(WidgetTester tester, _FakePicker picker) async {
-  tester.view.physicalSize = const Size(390, 1400);
+  tester.view.physicalSize = const Size(390, 1800);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
