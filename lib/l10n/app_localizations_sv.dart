@@ -1287,6 +1287,54 @@ class AppLocalizationsSv extends AppLocalizations {
   String get driverEndedEarlyCollect => 'Du avslutade resan tidigare';
 
   @override
+  String get carPickMake => 'Välj märke';
+
+  @override
+  String get carPickModel => 'Välj modell';
+
+  @override
+  String get carSearchMake => 'Sök märke';
+
+  @override
+  String get carSearchModel => 'Sök modell';
+
+  @override
+  String get carMakesHeader => 'Märken';
+
+  @override
+  String get carModelsHeader => 'Modeller';
+
+  @override
+  String get carOtherTypeIt => 'Annat – skriv själv';
+
+  @override
+  String get carOtherMakeHelp => 'Hittar du inte din bil? Skriv märket.';
+
+  @override
+  String get carOtherModelHelp => 'Hittar du inte din modell? Skriv modellen.';
+
+  @override
+  String carNoMakeMatch(String query) {
+    return 'Inget märke hittades för ”$query”.';
+  }
+
+  @override
+  String carNoModelMatch(String query) {
+    return 'Ingen modell hittades för ”$query”.';
+  }
+
+  @override
+  String carUseTyped(String query) {
+    return 'Använd ”$query”';
+  }
+
+  @override
+  String get carSavedAsTyped => 'Sparas som du skrev det.';
+
+  @override
+  String get carBackToList => 'Välj från listan';
+
+  @override
   String get chatHeaderLine => 'Problem? Använd Support eller SOS';
 
   @override

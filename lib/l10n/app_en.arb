@@ -1001,6 +1001,77 @@
   "@driverEndedEarlyCollect": {
     "description": "Finder L8 (owner 2026-11-07): subtitle of the cash sheet when the driver ended the trip with the rider on board (End trip early)."
   },
+  "carPickMake": "Choose make",
+  "@carPickMake": {
+    "description": "v0.18.178 contract.json#carCatalogue (owner 2026-11-28 car make/model picker; owner OK of the 14 texts pending): Title of the make picker sheet (Lägg till bil / Lägg till fordon, Märke field)."
+  },
+  "carPickModel": "Choose model",
+  "@carPickModel": {
+    "description": "v0.18.178 contract.json#carCatalogue (owner 2026-11-28 car make/model picker; owner OK of the 14 texts pending): Title of the model picker sheet."
+  },
+  "carSearchMake": "Search make",
+  "@carSearchMake": {
+    "description": "v0.18.178 contract.json#carCatalogue (owner 2026-11-28 car make/model picker; owner OK of the 14 texts pending): Search field hint in the make picker."
+  },
+  "carSearchModel": "Search model",
+  "@carSearchModel": {
+    "description": "v0.18.178 contract.json#carCatalogue (owner 2026-11-28 car make/model picker; owner OK of the 14 texts pending): Search field hint in the model picker."
+  },
+  "carMakesHeader": "Makes",
+  "@carMakesHeader": {
+    "description": "v0.18.178 contract.json#carCatalogue (owner 2026-11-28 car make/model picker; owner OK of the 14 texts pending): Header above the A-Z list of makes."
+  },
+  "carModelsHeader": "Models",
+  "@carModelsHeader": {
+    "description": "v0.18.178 contract.json#carCatalogue (owner 2026-11-28 car make/model picker; owner OK of the 14 texts pending): Header above the list of models."
+  },
+  "carOtherTypeIt": "Other – type it",
+  "@carOtherTypeIt": {
+    "description": "v0.18.178 contract.json#carCatalogue (owner 2026-11-28 car make/model picker; owner OK of the 14 texts pending): Bottom row of every list when the search is empty: the driver types the make/model himself."
+  },
+  "carOtherMakeHelp": "Can't find your car? Type the make.",
+  "@carOtherMakeHelp": {
+    "description": "v0.18.178 contract.json#carCatalogue (owner 2026-11-28 car make/model picker; owner OK of the 14 texts pending): Line under the Other row in the make picker."
+  },
+  "carOtherModelHelp": "Can't find your model? Type the model.",
+  "@carOtherModelHelp": {
+    "description": "v0.18.178 contract.json#carCatalogue (owner 2026-11-28 car make/model picker; owner OK of the 14 texts pending): Line under the Other row in the model picker."
+  },
+  "carNoMakeMatch": "No make found for \"{query}\".",
+  "@carNoMakeMatch": {
+    "description": "v0.18.178 contract.json#carCatalogue (owner 2026-11-28 car make/model picker; owner OK of the 14 texts pending): The search finds no make.",
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "carNoModelMatch": "No model found for \"{query}\".",
+  "@carNoModelMatch": {
+    "description": "v0.18.178 contract.json#carCatalogue (owner 2026-11-28 car make/model picker; owner OK of the 14 texts pending): The search finds no model.",
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "carUseTyped": "Use \"{query}\"",
+  "@carUseTyped": {
+    "description": "v0.18.178 contract.json#carCatalogue (owner 2026-11-28 car make/model picker; owner OK of the 14 texts pending): Bottom row when the search has text: save the typed text as is (optional; closing also saves it when nothing matches).",
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "carSavedAsTyped": "Saved as you typed it.",
+  "@carSavedAsTyped": {
+    "description": "v0.18.178 contract.json#carCatalogue (owner 2026-11-28 car make/model picker; owner OK of the 14 texts pending): Line under the Use row."
+  },
+  "carBackToList": "Pick from the list",
+  "@carBackToList": {
+    "description": "v0.18.178 contract.json#carCatalogue (owner 2026-11-28 car make/model picker; owner OK of the 14 texts pending): Link under a typed make/model field: back to the picker."
+  },
   "chatHeaderLine": "Problem? Use Support or SOS",
   "@chatHeaderLine": {
     "description": "v0.18.56 §78 G9 part 2 chat (owner Q79–Q85, 2026-11-10)."

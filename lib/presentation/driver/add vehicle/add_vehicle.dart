@@ -9,6 +9,9 @@ import 'dart:typed_data';
 
 import 'package:movera/core/vehicle/local_vehicle_store.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:movera/core/live/live_driver_services.dart';
+import 'package:movera/core/vehicle/car_catalogue.dart';
+import 'package:movera/presentation/driver/account/car_picker.dart';
 
 // Mounted routes can still be closing or covered by another route.
 void _popVehicleRoute<T>(BuildContext context, [T? result]) {
@@ -18,20 +21,32 @@ void _popVehicleRoute<T>(BuildContext context, [T? result]) {
   Navigator.of(context).pop<T>(result);
 }
 
+/// Onboarding "Lägg till fordon". v0.18.178 (contract.json#carCatalogue):
+/// Märke / Modell open the car picker; the draft keeps makeId / modelId
+/// (null = typed, Annat) and hands them on (GM condition 5). Black and
+/// white like the fleet screen (owner 2026-11-28).
 class AddVehicle extends StatefulWidget {
-  const AddVehicle({super.key, this.store});
+  const AddVehicle({super.key, this.store, this.catalogue});
 
   final LocalVehicleStore? store;
+
+  /// Tests: the list to pick from (else read with the live session).
+  final CarCatalogue? catalogue;
 
   @override
   State<AddVehicle> createState() => _AddVehicleState();
 }
 
 class _AddVehicleState extends State<AddVehicle> {
-  static const Color _ink = Color(0xFF252E3A);
-  static const Color _muted = Color(0xFF7D898F);
-  static const Color _line = Color(0xFFE6E8EA);
+  static const Color _ink = CarFormStyle.ink;
+  static const Color _muted = CarFormStyle.hint;
+  static const Color _line = CarFormStyle.border;
 
+  final _makeId = ValueNotifier<String?>(null);
+  final _modelId = ValueNotifier<String?>(null);
+  late CarCatalogue? _catalogue =
+      widget.catalogue ?? CarCatalogueStore.instance.cached;
+  String? _lastMakeId;
   final TextEditingController _make = TextEditingController();
   final TextEditingController _model = TextEditingController();
   final TextEditingController _plate = TextEditingController();
@@ -50,6 +65,26 @@ class _AddVehicleState extends State<AddVehicle> {
     _make.addListener(_refresh);
     _model.addListener(_refresh);
     _plate.addListener(_refresh);
+    _makeId.addListener(_makeChanged);
+    _loadCatalogue();
+  }
+
+  Future<void> _loadCatalogue() async {
+    final api = LiveDriverServices.instance?.api;
+    if (_catalogue != null || api == null) return;
+    final c = await CarCatalogueStore.instance.load(api);
+    if (mounted && c != null) setState(() => _catalogue = c);
+  }
+
+  void _makeChanged() {
+    if (_makeId.value != _lastMakeId) {
+      if (_lastMakeId != null || _makeId.value != null) {
+        _model.clear();
+        _modelId.value = null;
+      }
+      _lastMakeId = _makeId.value;
+    }
+    _refresh();
   }
 
   void _refresh() {
@@ -63,6 +98,8 @@ class _AddVehicleState extends State<AddVehicle> {
     _make.dispose();
     _model.dispose();
     _plate.dispose();
+    _makeId.dispose();
+    _modelId.dispose();
     super.dispose();
   }
 
@@ -82,6 +119,9 @@ class _AddVehicleState extends State<AddVehicle> {
       'model': _model.text.trim(),
       'year': _year!,
       'plate': _plate.text.trim(),
+      // v0.18.178: the catalogue rows picked; null = typed (Annat).
+      'makeId': _makeId.value,
+      'modelId': _makeId.value == null ? null : _modelId.value,
     };
     setState(() => _saving = true);
     try {
@@ -166,6 +206,11 @@ class _AddVehicleState extends State<AddVehicle> {
     setState(() => _year = picked);
   }
 
+  List<CarOption>? get _modelOptions {
+    final models = _catalogue?.makeById(_makeId.value)?.models;
+    return models == null || models.isEmpty ? null : models;
+  }
+
   @override
   Widget build(BuildContext context) {
     final showModel = _make.text.trim().isNotEmpty;
@@ -222,20 +267,32 @@ class _AddVehicleState extends State<AddVehicle> {
                 const SizedBox(height: 18),
                 _field(
                   label: tr.make,
-                  child: TextField(
+                  child: CarNameField(
+                    fieldKey: 'veh-make',
+                    kind: CarPickKind.make,
                     controller: _make,
-                    textCapitalization: TextCapitalization.characters,
-                    decoration: _input(tr.searchByMake),
+                    id: _makeId,
+                    options: _catalogue?.makes,
+                    attribution: _catalogue?.attribution,
+                    hint: tr.searchByMake,
+                    capitalization: TextCapitalization.characters,
                   ),
                 ),
                 if (showModel) ...[
                   const SizedBox(height: 16),
                   _field(
                     label: tr.model,
-                    child: TextField(
+                    child: CarNameField(
+                      fieldKey: 'veh-model',
+                      kind: CarPickKind.model,
                       controller: _model,
-                      textCapitalization: TextCapitalization.characters,
-                      decoration: _input(tr.searchByModel),
+                      id: _modelId,
+                      options: _modelOptions,
+                      // GM 2026-11-28: the catalogue's attribution shows on the model sheet
+                      // too (the models come from the same EEA list).
+                      attribution: _catalogue?.attribution,
+                      hint: tr.searchByModel,
+                      capitalization: TextCapitalization.characters,
                     ),
                   ),
                 ],
@@ -302,8 +359,8 @@ class _AddVehicleState extends State<AddVehicle> {
                 onPressed: _ready && !_saving ? _save : null,
                 style: FilledButton.styleFrom(
                   backgroundColor: _ink,
-                  disabledBackgroundColor: const Color(0xFFE8EAEC),
-                  disabledForegroundColor: const Color(0xFFB0B6BA),
+                  disabledBackgroundColor: CarFormStyle.disabled,
+                  disabledForegroundColor: CarFormStyle.disabledText,
                   foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
@@ -352,7 +409,7 @@ class _AddVehicleState extends State<AddVehicle> {
       hintText: hint.isEmpty ? null : hint,
       hintStyle: const TextStyle(color: _muted, fontWeight: FontWeight.w500),
       filled: true,
-      fillColor: const Color(0xFFF4F6F7),
+      fillColor: Colors.white,
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),

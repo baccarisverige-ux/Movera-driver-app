@@ -1316,6 +1316,56 @@ class AppLocalizationsFr extends AppLocalizations {
   String get driverEndedEarlyCollect => 'Vous avez terminé la course plus tôt';
 
   @override
+  String get carPickMake => 'Choisir la marque';
+
+  @override
+  String get carPickModel => 'Choisir le modèle';
+
+  @override
+  String get carSearchMake => 'Rechercher une marque';
+
+  @override
+  String get carSearchModel => 'Rechercher un modèle';
+
+  @override
+  String get carMakesHeader => 'Marques';
+
+  @override
+  String get carModelsHeader => 'Modèles';
+
+  @override
+  String get carOtherTypeIt => 'Autre – saisir moi-même';
+
+  @override
+  String get carOtherMakeHelp =>
+      'Vous ne trouvez pas votre voiture ? Saisissez la marque.';
+
+  @override
+  String get carOtherModelHelp =>
+      'Vous ne trouvez pas votre modèle ? Saisissez le modèle.';
+
+  @override
+  String carNoMakeMatch(String query) {
+    return 'Aucune marque trouvée pour « $query ».';
+  }
+
+  @override
+  String carNoModelMatch(String query) {
+    return 'Aucun modèle trouvé pour « $query ».';
+  }
+
+  @override
+  String carUseTyped(String query) {
+    return 'Utiliser « $query »';
+  }
+
+  @override
+  String get carSavedAsTyped => 'Enregistré tel que saisi.';
+
+  @override
+  String get carBackToList => 'Choisir dans la liste';
+
+  @override
   String get chatHeaderLine => 'Un problème ? Utilisez Support ou SOS';
 
   @override

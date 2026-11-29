@@ -1,0 +1,16 @@
+{
+  "carPickMake": "Choisir la marque",
+  "carPickModel": "Choisir le modèle",
+  "carSearchMake": "Rechercher une marque",
+  "carSearchModel": "Rechercher un modèle",
+  "carMakesHeader": "Marques",
+  "carModelsHeader": "Modèles",
+  "carOtherTypeIt": "Autre – saisir moi-même",
+  "carOtherMakeHelp": "Vous ne trouvez pas votre voiture ? Saisissez la marque.",
+  "carOtherModelHelp": "Vous ne trouvez pas votre modèle ? Saisissez le modèle.",
+  "carNoMakeMatch": "Aucune marque trouvée pour « {query} ».",
+  "carNoModelMatch": "Aucun modèle trouvé pour « {query} ».",
+  "carUseTyped": "Utiliser « {query} »",
+  "carSavedAsTyped": "Enregistré tel que saisi.",
+  "carBackToList": "Choisir dans la liste"
+}
