@@ -20,7 +20,27 @@ class DriverAccountRepository {
   /// v0.18.166: the address suggestions of the sign-up use the same client.
   ApiClient get api => _api;
 
+  /// Owner 2026-11-29 (Profile): the photo the driver added at sign-up
+  /// (`signupV2.profilePhoto`, file type profile_photo), as bytes for the
+  /// Profile avatar; null when he has none (or it was rejected) or the file
+  /// cannot be read now (the avatar then shows the initials).
+  Future<Uint8List?> profilePhotoBytes(DriverAccount? account) async {
+    for (final document in account?.documents ?? const <DocumentSummary>[]) {
+      if (document.type != 'profile_photo' || document.isRenewal) continue;
+      if (document.status == 'rejected' || document.status == 'missing') {
+        continue;
+      }
+      if (document.documentId.isEmpty) continue;
+      return _api.getBytes(documentFilePath(document.documentId));
+    }
+    return null;
+  }
+
   static const profilePath = '/api/v1/driver/profile';
+
+  /// GET /driver/documents/{documentId}/file (the owner's own file).
+  static String documentFilePath(String documentId) =>
+      '/api/v1/driver/documents/${Uri.encodeComponent(documentId)}/file';
   static const onboardingPath = '/api/v1/driver/onboarding';
   static const countryPath = '/api/v1/driver/country';
   static const fleetPath = '/api/v1/driver/fleet';

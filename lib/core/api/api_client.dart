@@ -181,6 +181,51 @@ class ApiClient {
 
   /// [path] under the base; a `?query` on it stays a query (a path's `?`
   /// would be escaped).
+  /// `GET path` of a file (the driver's own document file): the raw bytes,
+  /// or null when there is no file, no session, no network or a refusal.
+  /// A 401 renews the access token once, like [get]; a failed renewal is
+  /// left to the next JSON call (a picture never ends the session).
+  Future<Uint8List?> getBytes(String path) async {
+    if (_preview.active) return null;
+    final uri = uriFor(path);
+    final headers = <String, String>{
+      'X-Request-Id': _requestId(),
+      'X-Api-Version': apiVersion,
+      'X-Contract-Version': contractVersion,
+      ...MinAppVersion.headers,
+    };
+    try {
+      final access = await _tokens.readAccess();
+      if (access == null || access.isEmpty) return null;
+      var response = await _request(
+        'GET',
+        uri,
+        {...headers, 'Authorization': 'Bearer $access'},
+        null,
+        null,
+      );
+      if (response.statusCode == 401) {
+        final replacement = (await _refreshAccess(access)).access;
+        if (replacement == null) return null;
+        response = await _request(
+          'GET',
+          uri,
+          {...headers, 'Authorization': 'Bearer $replacement'},
+          null,
+          null,
+        );
+      }
+      if (response.statusCode != 200 || response.bodyBytes.isEmpty) {
+        return null;
+      }
+      return response.bodyBytes;
+    } on TimeoutException {
+      return null;
+    } on http.ClientException {
+      return null;
+    }
+  }
+
   Uri uriFor(String path) {
     final split = path.indexOf('?');
     final plain = split < 0 ? path : path.substring(0, split);

@@ -77,6 +77,9 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: DriverProfile()));
     await tester.pumpAndSettle();
     _useScheduledRides();
+    // Profile redesign 2026-11-28: taller rows, Log out sits lower.
+    await tester.ensureVisible(find.text('Log out'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Log out'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Log out'));

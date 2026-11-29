@@ -38,6 +38,9 @@ void main() {
     session.beginTrip('trp_1');
     final logouts = await _pumpProfile(tester, session);
 
+    // Profile redesign 2026-11-28: taller rows, Log out sits lower.
+    await tester.ensureVisible(find.text('Log out'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Log out'));
     await tester.pumpAndSettle();
 
@@ -55,6 +58,9 @@ void main() {
     session.endTrip();
     final logouts = await _pumpProfile(tester, session);
 
+    // Profile redesign 2026-11-28: taller rows, Log out sits lower.
+    await tester.ensureVisible(find.text('Log out'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Log out'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Log out'));
