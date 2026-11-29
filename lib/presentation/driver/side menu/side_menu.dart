@@ -1,3 +1,7 @@
+import 'dart:async';
+import 'dart:typed_data';
+
+import 'package:movera/core/account/driver_account.dart';
 import 'package:movera/widgets/initials_avatar.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/widgets/single_route_entry.dart';
@@ -295,20 +299,25 @@ class DriverSideMenu extends StatelessWidget {
                       ),
                     ],
                   ),
-                  child: Container(
-                    decoration: const BoxDecoration(
-                      color: Color(0xFF1C2421),
-                      shape: BoxShape.circle,
-                    ),
-                    alignment: Alignment.center,
-                    child: Text(
-                      _initials(session),
-                      key: const ValueKey<String>('menu-profile-initials'),
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: compact ? 19 : 22,
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: 0.6,
+                  // Owner 2026-11-29: the driver's own sign-up photo when he
+                  // added one; else his initials (also while it loads).
+                  child: _MenuPhoto(
+                    session: session,
+                    initials: Container(
+                      decoration: const BoxDecoration(
+                        color: Color(0xFF1C2421),
+                        shape: BoxShape.circle,
+                      ),
+                      alignment: Alignment.center,
+                      child: Text(
+                        _initials(session),
+                        key: const ValueKey<String>('menu-profile-initials'),
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: compact ? 19 : 22,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 0.6,
+                        ),
                       ),
                     ),
                   ),
@@ -742,6 +751,70 @@ class _DriverMenuRoute extends ModalRoute<void> {
         end: Offset.zero,
       ).animate(curved),
       child: child,
+    );
+  }
+}
+
+/// The menu header's photo: the sign-up photo through the same loader and
+/// cache as Profile ([DriverAccountRepository.profilePhotoBytes]), else
+/// [initials] (no photo, rejected, still loading, or the demo).
+class _MenuPhoto extends StatefulWidget {
+  const _MenuPhoto({required this.session, required this.initials});
+
+  final DriverAccountSession? session;
+  final Widget initials;
+
+  @override
+  State<_MenuPhoto> createState() => _MenuPhotoState();
+}
+
+class _MenuPhotoState extends State<_MenuPhoto> {
+  Uint8List? _photo;
+  String? _photoFor;
+
+  @override
+  void initState() {
+    super.initState();
+    _read();
+  }
+
+  @override
+  void didUpdateWidget(_MenuPhoto old) {
+    super.didUpdateWidget(old);
+    _read();
+  }
+
+  void _read() {
+    final live = widget.session;
+    if (live == null) return;
+    final key = [
+      for (final d in live.account?.documents ?? const <DocumentSummary>[])
+        if (d.type == 'profile_photo') '${d.documentId}:${d.status}',
+    ].join(',');
+    if (key == _photoFor) return;
+    _photoFor = key;
+    if (key.isEmpty) {
+      _photo = null;
+      return;
+    }
+    unawaited(
+      live.repository.profilePhotoBytes(live.account).then((bytes) {
+        if (mounted && _photoFor == key) setState(() => _photo = bytes);
+      }, onError: (_) {}),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final photo = _photo;
+    if (photo == null) return widget.initials;
+    return Container(
+      key: const ValueKey<String>('menu-profile-photo'),
+      decoration: BoxDecoration(
+        color: const Color(0xFF1C2421),
+        shape: BoxShape.circle,
+        image: DecorationImage(image: MemoryImage(photo), fit: BoxFit.cover),
+      ),
     );
   }
 }
