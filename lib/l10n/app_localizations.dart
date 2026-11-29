@@ -1648,6 +1648,114 @@ abstract class AppLocalizations {
   /// **'Too many wrong codes today. Try again later.'**
   String get authErrLockedToday;
 
+  /// v0.18.189 contract.json#biometricSignIn.texts (driver app).
+  ///
+  /// In en, this message translates to:
+  /// **'Use {method} next time?'**
+  String bioOptInTitle(String method);
+
+  /// v0.18.189 contract.json#biometricSignIn.texts (driver app).
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in without an SMS code.'**
+  String get bioOptInBody;
+
+  /// v0.18.189 contract.json#biometricSignIn.texts (driver app).
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get bioYes;
+
+  /// v0.18.189 contract.json#biometricSignIn.texts (driver app).
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get bioNotNow;
+
+  /// v0.18.189 contract.json#biometricSignIn.texts (driver app).
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock Movera'**
+  String get bioUnlockTitle;
+
+  /// v0.18.189 contract.json#biometricSignIn.texts (driver app).
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with {method}.'**
+  String bioUnlockBody(String method);
+
+  /// v0.18.189 contract.json#biometricSignIn.texts (driver app).
+  ///
+  /// In en, this message translates to:
+  /// **'Use {method}'**
+  String bioUnlockButton(String method);
+
+  /// v0.18.189 contract.json#biometricSignIn.texts (driver app).
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with SMS'**
+  String get bioUseSms;
+
+  /// v0.18.189 contract.json#biometricSignIn.texts (driver app).
+  ///
+  /// In en, this message translates to:
+  /// **'{method} not recognised'**
+  String bioFailTitle(String method);
+
+  /// v0.18.189 contract.json#biometricSignIn.texts (driver app).
+  ///
+  /// In en, this message translates to:
+  /// **'Try again or use SMS.'**
+  String get bioFailBody;
+
+  /// v0.18.189 contract.json#biometricSignIn.texts (driver app).
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get bioRetry;
+
+  /// v0.18.189 contract.json#biometricSignIn.texts (driver app).
+  ///
+  /// In en, this message translates to:
+  /// **'{method} changed on this phone. Sign in with SMS once to turn it on again.'**
+  String bioChangedBody(String method);
+
+  /// v0.18.189 contract.json#biometricSignIn.texts (driver app).
+  ///
+  /// In en, this message translates to:
+  /// **'{method} sign-in is turned off for this account. Sign in with SMS.'**
+  String bioRevokedBody(String method);
+
+  /// v0.18.189 contract.json#biometricSignIn.texts (driver app).
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with {method}'**
+  String bioSettingRow(String method);
+
+  /// v0.18.189 contract.json#biometricSignIn.texts (driver app).
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to Movera'**
+  String get bioSystemReason;
+
+  /// v0.18.189 contract.json#biometricSignIn.texts (driver app).
+  ///
+  /// In en, this message translates to:
+  /// **'fingerprint'**
+  String get bioMethodFingerprint;
+
+  /// v0.18.189 contract.json#biometricSignIn.texts (driver app).
+  ///
+  /// In en, this message translates to:
+  /// **'face unlock'**
+  String get bioMethodFaceUnlock;
+
+  /// v0.18.189 contract.json#biometricSignIn.texts (driver app).
+  ///
+  /// In en, this message translates to:
+  /// **'biometrics'**
+  String get bioMethodBiometrics;
+
   /// v0.18.43 §64 (fix job 10): tick on the rating screen at a low rating. The rider is never told.
   ///
   /// In en, this message translates to:

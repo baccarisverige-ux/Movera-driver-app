@@ -161,6 +161,12 @@ class AuthRepository {
     return ProviderSignedIn(await _saveSession(response));
   }
 
+  /// v0.18.189 (contract.json#biometricSignIn.refresh): the session a
+  /// biometric unlock opened, saved exactly as an SMS sign-in's.
+  Future<DriverSignInResult> saveBiometricSession(
+    Map<String, dynamic> response,
+  ) => _saveSession(response);
+
   Future<DriverSignInResult> _saveSession(Map<String, dynamic> response) async {
     final access = response['accessToken'];
     final refresh = response['refreshToken'];

@@ -5,6 +5,7 @@ import 'package:movera/widgets/single_route_entry.dart';
 import 'package:flutter/material.dart';
 import 'package:movera/core/l10n/driver_language.dart';
 import 'package:movera/core/settings/settings_repository.dart';
+import 'package:movera/presentation/driver/auth/biometric/biometric_screens.dart';
 import 'package:movera/presentation/driver/pin%20verification/pin_verification.dart';
 import 'package:movera/presentation/driver/safety%20toolkits/safety_toolkits.dart';
 import 'package:movera/presentation/driver/settings/accessibility/accessibility.dart';
@@ -120,6 +121,9 @@ class _SettingsState extends State<Settings> {
               title: tr.safety,
               onTap: () => showSafetyToolKitSheet(context),
             ),
+            // v0.18.189 (contract.json#biometricSignIn.apps.switch): hidden
+            // on the web, in the demo and without biometrics.
+            const BiometricSettingRow(),
           ]),
         ],
       ),

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:movera/core/auth/auth_repository.dart';
+import 'package:movera/core/auth/biometric/biometric_sign_in.dart';
 import 'package:movera/core/auth/otp_challenge.dart';
 import 'package:movera/core/auth/provider_token_source.dart';
 import 'package:movera/core/auth/signed_out_notice.dart';
@@ -105,6 +106,28 @@ class AuthController {
 
   Future<bool> hasSession() => _auth.hasSession();
 
+  /// v0.18.189 (contract.json#biometricSignIn): the phone's scan instead of
+  /// an SMS code. On success the session is saved as an SMS sign-in's and
+  /// [onSignedIn] runs; anything else leaves the phone signed out.
+  Future<BiometricUnlock> unlockWithBiometrics(
+    BiometricSignIn biometrics, {
+    required String reason,
+  }) async {
+    final result = await biometrics.unlock(
+      reason: reason,
+      save: _auth.saveBiometricSession,
+    );
+    if (result.state == BiometricUnlockState.ok) {
+      final session = result.session;
+      signInResult = session is DriverSignInResult ? session : null;
+      lastChallenge = null;
+      providerLink = null;
+      signedInPhone = null;
+      await onSignedIn?.call();
+    }
+    return result;
+  }
+
   /// A session this phone must not keep: the tokens go first, then the
   /// server ends it ([AuthRepository.endSessionHereFirst]).
   Future<void> endSessionHereFirst({String? session}) =>
@@ -140,6 +163,9 @@ class AuthController {
     OfferRoutes.clear();
     // Checker HIGH 2: the next account on this phone is asked on its own.
     await DriverLegal.instance.signedOut();
+    // v0.18.189 (contract.json#biometricSignIn.revokedWhen): the server ended
+    // this phone's Face ID with the session; the token goes here too.
+    await BiometricSignIn.instance?.forget();
     if (_auth.signInCount != signIns) return;
     signInResult = null;
     lastChallenge = null;

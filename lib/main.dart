@@ -13,7 +13,7 @@ import 'package:movera/core/logging/crash_reports.dart';
 import 'package:movera/core/logging/restart_watch.dart';
 import 'package:movera/core/logging/driver_log.dart';
 
-import 'package:flutter/foundation.dart' show kReleaseMode;
+import 'package:flutter/foundation.dart' show kIsWeb, kReleaseMode;
 import 'package:flutter/material.dart';
 import 'package:movera/presentation/driver/content/driver_content_gate.dart';
 import 'package:movera/presentation/driver/content/driver_online_strip.dart';
@@ -90,6 +90,9 @@ import 'package:movera/core/platform/safe_area_insets.dart';
 import 'package:movera/core/web/web_splash.dart';
 import 'package:movera/core/preview/preview_mode.dart';
 import 'package:movera/core/movera_scroll_behavior.dart';
+import 'package:movera/core/auth/biometric/biometric_platform.dart';
+import 'package:movera/core/auth/biometric/biometric_sign_in.dart';
+import 'package:movera/presentation/driver/auth/biometric/biometric_screens.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -229,6 +232,19 @@ class _MoveraAppState extends State<MoveraApp> {
       tokens: _tokens,
       onSessionExpired: _sessionExpired,
     );
+    // v0.18.189 (contract.json#biometricSignIn): Face ID sign-in on a live
+    // iPhone / Android build (never the web, the demo or an admin preview).
+    if (DriverRuntimeConfig.current.authRequired &&
+        !preview.active &&
+        !kIsWeb) {
+      BiometricSignIn.instance ??= BiometricSignIn(
+        api: _api,
+        device: LocalAuthDevice(),
+        vault: SecureBiometricVault(),
+        prefs: SecureBiometricPrefs(),
+        accessToken: _tokens.readAccess,
+      );
+    }
     // Contract v0.16.0 (owner 2026-10-29, "Add automatic and add this in
     // term and condition"): a live build sends crashes and reported errors
     // on its own, scrubbed, with the driver's token when signed in. The
@@ -577,7 +593,12 @@ class _MoveraAppState extends State<MoveraApp> {
         )
       : _home();
 
-  Widget _signIn() => DriverSignIn(controller: _auth);
+  // v0.18.189 (contract.json#biometricSignIn.apps.open): with a kept
+  // biometric token the phone's scan starts at once; else the SMS sign-in.
+  Widget _signIn() => BiometricUnlockGate(
+    auth: _auth,
+    signIn: () => DriverSignIn(controller: _auth),
+  );
 
   /// Contract v0.18.3 R7: the explanation before the system asks, once the
   /// app has a screen to show it on.

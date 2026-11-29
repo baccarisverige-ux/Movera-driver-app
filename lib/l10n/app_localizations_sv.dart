@@ -915,6 +915,74 @@ class AppLocalizationsSv extends AppLocalizations {
       'För många fel koder i dag. Försök igen senare.';
 
   @override
+  String bioOptInTitle(String method) {
+    return 'Använd $method nästa gång?';
+  }
+
+  @override
+  String get bioOptInBody => 'Logga in utan SMS-kod.';
+
+  @override
+  String get bioYes => 'Ja';
+
+  @override
+  String get bioNotNow => 'Inte nu';
+
+  @override
+  String get bioUnlockTitle => 'Lås upp Movera';
+
+  @override
+  String bioUnlockBody(String method) {
+    return 'Logga in med $method.';
+  }
+
+  @override
+  String bioUnlockButton(String method) {
+    return 'Använd $method';
+  }
+
+  @override
+  String get bioUseSms => 'Logga in med SMS';
+
+  @override
+  String bioFailTitle(String method) {
+    return '$method kändes inte igen';
+  }
+
+  @override
+  String get bioFailBody => 'Försök igen eller använd SMS.';
+
+  @override
+  String get bioRetry => 'Försök igen';
+
+  @override
+  String bioChangedBody(String method) {
+    return '$method har ändrats på telefonen. Logga in med SMS en gång för att slå på det igen.';
+  }
+
+  @override
+  String bioRevokedBody(String method) {
+    return 'Inloggning med $method är avstängd för det här kontot. Logga in med SMS.';
+  }
+
+  @override
+  String bioSettingRow(String method) {
+    return 'Logga in med $method';
+  }
+
+  @override
+  String get bioSystemReason => 'Logga in på Movera';
+
+  @override
+  String get bioMethodFingerprint => 'fingeravtryck';
+
+  @override
+  String get bioMethodFaceUnlock => 'ansiktsupplåsning';
+
+  @override
+  String get bioMethodBiometrics => 'biometri';
+
+  @override
   String get dontMatchRiderAgain => 'Matcha mig inte med den här kunden igen';
 
   @override

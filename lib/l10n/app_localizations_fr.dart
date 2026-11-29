@@ -931,6 +931,74 @@ class AppLocalizationsFr extends AppLocalizations {
       'Trop de codes erronés aujourd’hui. Réessayez plus tard.';
 
   @override
+  String bioOptInTitle(String method) {
+    return 'Utiliser $method la prochaine fois ?';
+  }
+
+  @override
+  String get bioOptInBody => 'Connectez-vous sans code SMS.';
+
+  @override
+  String get bioYes => 'Oui';
+
+  @override
+  String get bioNotNow => 'Pas maintenant';
+
+  @override
+  String get bioUnlockTitle => 'Déverrouiller Movera';
+
+  @override
+  String bioUnlockBody(String method) {
+    return 'Connectez-vous avec $method.';
+  }
+
+  @override
+  String bioUnlockButton(String method) {
+    return 'Utiliser $method';
+  }
+
+  @override
+  String get bioUseSms => 'Se connecter par SMS';
+
+  @override
+  String bioFailTitle(String method) {
+    return '$method non reconnu';
+  }
+
+  @override
+  String get bioFailBody => 'Réessayez ou utilisez le SMS.';
+
+  @override
+  String get bioRetry => 'Réessayer';
+
+  @override
+  String bioChangedBody(String method) {
+    return '$method a changé sur ce téléphone. Connectez-vous une fois par SMS pour le réactiver.';
+  }
+
+  @override
+  String bioRevokedBody(String method) {
+    return 'La connexion avec $method est désactivée pour ce compte. Connectez-vous par SMS.';
+  }
+
+  @override
+  String bioSettingRow(String method) {
+    return 'Se connecter avec $method';
+  }
+
+  @override
+  String get bioSystemReason => 'Se connecter à Movera';
+
+  @override
+  String get bioMethodFingerprint => 'empreinte digitale';
+
+  @override
+  String get bioMethodFaceUnlock => 'reconnaissance faciale';
+
+  @override
+  String get bioMethodBiometrics => 'biométrie';
+
+  @override
   String get dontMatchRiderAgain => 'Ne plus me proposer ce client';
 
   @override

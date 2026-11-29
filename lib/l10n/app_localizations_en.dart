@@ -915,6 +915,74 @@ class AppLocalizationsEn extends AppLocalizations {
       'Too many wrong codes today. Try again later.';
 
   @override
+  String bioOptInTitle(String method) {
+    return 'Use $method next time?';
+  }
+
+  @override
+  String get bioOptInBody => 'Sign in without an SMS code.';
+
+  @override
+  String get bioYes => 'Yes';
+
+  @override
+  String get bioNotNow => 'Not now';
+
+  @override
+  String get bioUnlockTitle => 'Unlock Movera';
+
+  @override
+  String bioUnlockBody(String method) {
+    return 'Sign in with $method.';
+  }
+
+  @override
+  String bioUnlockButton(String method) {
+    return 'Use $method';
+  }
+
+  @override
+  String get bioUseSms => 'Sign in with SMS';
+
+  @override
+  String bioFailTitle(String method) {
+    return '$method not recognised';
+  }
+
+  @override
+  String get bioFailBody => 'Try again or use SMS.';
+
+  @override
+  String get bioRetry => 'Try again';
+
+  @override
+  String bioChangedBody(String method) {
+    return '$method changed on this phone. Sign in with SMS once to turn it on again.';
+  }
+
+  @override
+  String bioRevokedBody(String method) {
+    return '$method sign-in is turned off for this account. Sign in with SMS.';
+  }
+
+  @override
+  String bioSettingRow(String method) {
+    return 'Sign in with $method';
+  }
+
+  @override
+  String get bioSystemReason => 'Sign in to Movera';
+
+  @override
+  String get bioMethodFingerprint => 'fingerprint';
+
+  @override
+  String get bioMethodFaceUnlock => 'face unlock';
+
+  @override
+  String get bioMethodBiometrics => 'biometrics';
+
+  @override
   String get dontMatchRiderAgain => 'Don\'t match me with this rider again';
 
   @override
