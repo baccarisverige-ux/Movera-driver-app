@@ -5,6 +5,8 @@
 // and opens its page.
 //
 // No real name or address: only example.test.
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -27,11 +29,28 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 const _email = 'namn@example.test';
 
-DriverAccountSession _session(String status) =>
+// A 1x1 white PNG: the photo the driver added at sign-up.
+final _png = base64Decode(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4//8/AAX+Av4N70a4AAAAAElFTkSuQmCC',
+);
+
+DriverAccountSession _session(
+  String status, {
+  List<Map<String, dynamic>> documents = const [],
+}) =>
     DriverAccountSession(
       repository: DriverAccountRepository(
         ApiClient(
-          client: MockClient((_) async => http.Response('{}', 404)),
+          client: MockClient((request) async {
+            if (request.url.path == '/api/v1/driver/documents/doc-photo/file') {
+              return http.Response.bytes(
+                _png,
+                200,
+                headers: {'content-type': 'image/png'},
+              );
+            }
+            return http.Response('{}', 404);
+          }),
           baseUri: Uri.parse('https://api.test.movera.se'),
           tokens: MemoryTokenStore()..save(access: 'a', refresh: 'r'),
         ),
@@ -45,6 +64,7 @@ DriverAccountSession _session(String status) =>
         'version': 1,
         'country': 'SE',
         'email': _email,
+        'documents': documents,
       }),
     );
 
@@ -198,5 +218,63 @@ void main() {
     }
     // Each row has its Solar icon on a 34 px square.
     expect(find.byType(ProfileSolarIcon), findsWidgets);
+  });
+
+  // Owner 2026-11-29: the avatar is the driver's real sign-up photo when he
+  // added one; his initials only when there is none.
+  testWidgets('the avatar shows the sign-up photo when there is one', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      _session(
+        'active',
+        documents: [
+          {
+            'documentId': 'doc-photo',
+            'type': 'profile_photo',
+            'status': 'approved',
+          },
+        ],
+      ),
+    );
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
+    await tester.pump();
+    final photo = find.byKey(const ValueKey('profile-header-photo'));
+    expect(photo, findsOneWidget);
+    expect(
+      (tester.widget<CircleAvatar>(photo).backgroundImage! as MemoryImage)
+          .bytes,
+      _png,
+    );
+    expect(find.byKey(const ValueKey('profile-header-initials')), findsNothing);
+  });
+
+  testWidgets('no photo (or a rejected one): the initials', (tester) async {
+    await pump(
+      tester,
+      _session(
+        'active',
+        documents: [
+          {
+            'documentId': 'doc-photo',
+            'type': 'profile_photo',
+            'status': 'rejected',
+          },
+        ],
+      ),
+    );
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
+    await tester.pump();
+    expect(find.byKey(const ValueKey('profile-header-photo')), findsNothing);
+    expect(
+      find.byKey(const ValueKey('profile-header-initials')),
+      findsOneWidget,
+    );
+    expect(find.text('FE'), findsOneWidget);
   });
 }

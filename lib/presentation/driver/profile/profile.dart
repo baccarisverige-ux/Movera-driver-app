@@ -8,6 +8,7 @@ import 'package:movera/widgets/initials_avatar.dart';
 import 'package:movera/widgets/movera_dialog_theme.dart';
 
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/contracts/status_words.g.dart';
@@ -52,6 +53,10 @@ class _DriverProfileState extends State<DriverProfile> {
 
   bool _liveRead = false;
 
+  /// Owner 2026-11-29: the sign-up photo in the avatar (null = initials).
+  Uint8List? _photo;
+  String? _photoFor;
+
   /// The session listened to; dispose may not look it up again (the
   /// tree is gone by then).
   DriverAccountSession? _listened;
@@ -75,6 +80,7 @@ class _DriverProfileState extends State<DriverProfile> {
       // The header follows the account; a session opened without a profile
       // read yet (a restored token) reads it now.
       _listened = live..addListener(_accountChanged);
+      _readPhoto();
       if (live.account == null) {
         unawaited(
           live.refresh().then((_) => _vehicleChanged(), onError: (_) {}),
@@ -85,6 +91,28 @@ class _DriverProfileState extends State<DriverProfile> {
 
   void _accountChanged() {
     if (mounted) setState(() {});
+    _readPhoto();
+  }
+
+  /// Reads the sign-up photo once per photo document; initials meanwhile.
+  void _readPhoto() {
+    final live = _liveSession;
+    if (live == null) return;
+    final key = [
+      for (final d in live.account?.documents ?? const <DocumentSummary>[])
+        if (d.type == 'profile_photo') '${d.documentId}:${d.status}',
+    ].join(',');
+    if (key == _photoFor) return;
+    _photoFor = key;
+    if (key.isEmpty) {
+      if (_photo != null && mounted) setState(() => _photo = null);
+      return;
+    }
+    unawaited(
+      live.repository.profilePhotoBytes(live.account).then((bytes) {
+        if (mounted && _photoFor == key) setState(() => _photo = bytes);
+      }, onError: (_) {}),
+    );
   }
 
   Future<({String vehicle, String plate})?> _readIdentity() {
@@ -219,13 +247,22 @@ class _DriverProfileState extends State<DriverProfile> {
               padding: const EdgeInsets.fromLTRB(6, 6, 6, 20),
               child: Row(
                 children: [
-                  // L-a Q1 (owner 2026-11-06): initials, no stock photo.
-                  InitialsAvatar(
-                    key: const ValueKey('profile-header-initials'),
-                    name: _liveAccount?.fullName ?? '',
-                    radius: 28,
-                    background: Colors.black,
-                  ),
+                  // Owner 2026-11-29: the driver's own sign-up photo when he
+                  // added one; else his initials (L-a Q1, no stock photo).
+                  if (_photo case final photo?)
+                    CircleAvatar(
+                      key: const ValueKey('profile-header-photo'),
+                      radius: 28,
+                      backgroundColor: Colors.black,
+                      backgroundImage: MemoryImage(photo),
+                    )
+                  else
+                    InitialsAvatar(
+                      key: const ValueKey('profile-header-initials'),
+                      name: _liveAccount?.fullName ?? '',
+                      radius: 28,
+                      background: Colors.black,
+                    ),
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(
