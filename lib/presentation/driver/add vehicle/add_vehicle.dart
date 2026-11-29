@@ -288,6 +288,9 @@ class _AddVehicleState extends State<AddVehicle> {
                       controller: _model,
                       id: _modelId,
                       options: _modelOptions,
+                      // GM 2026-11-28: the catalogue's attribution shows on the model sheet
+                      // too (the models come from the same EEA list).
+                      attribution: _catalogue?.attribution,
                       hint: tr.searchByModel,
                       capitalization: TextCapitalization.characters,
                     ),

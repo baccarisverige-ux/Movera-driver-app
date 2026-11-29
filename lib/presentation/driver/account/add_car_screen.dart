@@ -229,6 +229,9 @@ class _AddCarScreenState extends State<AddCarScreen> {
                       : (modelOptions == null || modelOptions.isEmpty
                             ? null
                             : modelOptions),
+                  // GM 2026-11-28: the catalogue's attribution shows on the model sheet
+                  // too (the models come from the same EEA list).
+                  attribution: catalogue?.attribution,
                   // With the list: Modell waits for a make.
                   enabled:
                       !_busy &&

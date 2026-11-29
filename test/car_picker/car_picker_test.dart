@@ -222,6 +222,9 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('car-option-volvo')));
       await tester.pumpAndSettle();
       await openPicker(tester, 'car-model');
+      // GM 2026-11-28: the attribution is drawn on the model sheet too.
+      expect(find.byKey(const ValueKey('car-attribution')), findsOneWidget);
+      expect(find.textContaining('CC BY 4.0'), findsOneWidget);
       await search(tester, 'EX30');
       expect(find.text('Ingen modell hittades för ”EX30”.'), findsOneWidget);
       await tester.testTextInput.receiveAction(TextInputAction.done);
@@ -381,6 +384,8 @@ void main() {
         ),
       );
       await openPicker(tester, 'veh-make');
+      // GM 2026-11-28: the attribution is drawn in the onboarding picker too.
+      expect(find.byKey(const ValueKey('car-attribution')), findsOneWidget);
       if (pick) {
         await tester.tap(find.byKey(const ValueKey('car-option-skoda')));
       } else {
@@ -390,6 +395,7 @@ void main() {
       await tester.pumpAndSettle();
       if (pick) {
         await openPicker(tester, 'veh-model');
+        expect(find.byKey(const ValueKey('car-attribution')), findsOneWidget);
         await tester.tap(
           find.byKey(const ValueKey('car-option-skoda.octavia')),
         );
