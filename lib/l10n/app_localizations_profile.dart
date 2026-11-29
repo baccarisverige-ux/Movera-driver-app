@@ -432,6 +432,12 @@ abstract class ProfileLocalizations {
   /// In en, this message translates to:
   /// **'No e-mail'**
   String get contactEmailNone;
+
+  /// Min profil design A (owner 2026-11-29): how many languages are picked, at the right of the title.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of 6'**
+  String mppLanguagesCount(int count);
 }
 
 class _ProfileLocalizationsDelegate
