@@ -374,24 +374,8 @@ extension _HomeMapPanels on _DriverHomeState {
               running: _isOnline && DrivingTimeClock.instance.running,
               onTap: _openDrivingTime,
             ),
-            // Q23: cash rides on or off. Off: no cash offers. One node,
-            // so the switch is read with its label (UI-12).
-            MergeSemantics(
-              child: _sheetRow(
-                key: const ValueKey<String>('home-sheet-cash'),
-                icon: _solarIcon(AppAssets.solarWadOfMoney),
-                label: tr.cashRides,
-                trailing: Switch.adaptive(
-                  key: const ValueKey<String>('home-sheet-cash-switch'),
-                  value: DriverOfferPreferences.acceptsCash.value,
-                  activeTrackColor: const Color(0xFF1C6B45),
-                  onChanged: _HomeOfferRules(this)._setAcceptsCash,
-                ),
-                onTap: () => _HomeOfferRules(
-                  this,
-                )._setAcceptsCash(!DriverOfferPreferences.acceptsCash.value),
-              ),
-            ),
+            // Contract 0.18.185: no Cash rides switch here any more; cash
+            // is always on (locked row in Ride preferences).
             if (showPerformance)
               _sheetRow(
                 key: const ValueKey<String>('home-sheet-performance'),

@@ -252,6 +252,8 @@ class _PreferencesState extends State<Preferences> {
                 padding: EdgeInsets.symmetric(horizontal: side),
                 children: [
                   _buildHeader(context),
+                  _buildCashLocked(),
+                  const SizedBox(height: 16),
                   for (final index in _visible)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 16),
@@ -269,25 +271,58 @@ class _PreferencesState extends State<Preferences> {
                   Expanded(
                     child: LayoutBuilder(
                       builder: (context, constraints) {
-                        // Shrink the cards so all rows fit on screen.
+                        // Shrink the cards so all rows fit on screen,
+                        // under the locked cash row (0.18.185); on a short
+                        // screen the row scrolls with the grid.
                         final visible = _visible;
                         final rows = (visible.length / 2).ceil().clamp(1, 4);
+                        final cashRow = _cashRowHeight(context) + 12;
+                        // Too short for the row and one card: a plain list.
+                        if (constraints.maxHeight - cashRow < 100 + 8) {
+                          return ListView(
+                            padding: EdgeInsets.fromLTRB(side, 0, side, 12),
+                            children: [
+                              _buildCashLocked(),
+                              const SizedBox(height: 12),
+                              for (final index in visible)
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 16),
+                                  child: _buildCategory(index),
+                                ),
+                            ],
+                          );
+                        }
                         final extent =
-                            ((constraints.maxHeight - 8 - (rows - 1) * 12) /
+                            ((constraints.maxHeight -
+                                        8 -
+                                        cashRow -
+                                        (rows - 1) * 12) /
                                     rows)
                                 .clamp(100.0, 137.0);
-                        return GridView.builder(
-                          padding: EdgeInsets.fromLTRB(side, 0, side, 8),
-                          gridDelegate:
-                              SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: 2,
-                                mainAxisSpacing: 12,
-                                crossAxisSpacing: 14,
-                                mainAxisExtent: extent,
+                        return CustomScrollView(
+                          slivers: [
+                            SliverPadding(
+                              padding: EdgeInsets.fromLTRB(side, 0, side, 12),
+                              sliver: SliverToBoxAdapter(
+                                child: _buildCashLocked(),
                               ),
-                          itemCount: visible.length,
-                          itemBuilder: (context, i) =>
-                              _buildCategory(visible[i], extent: extent),
+                            ),
+                            SliverPadding(
+                              padding: EdgeInsets.fromLTRB(side, 0, side, 8),
+                              sliver: SliverGrid.builder(
+                                gridDelegate:
+                                    SliverGridDelegateWithFixedCrossAxisCount(
+                                      crossAxisCount: 2,
+                                      mainAxisSpacing: 12,
+                                      crossAxisSpacing: 14,
+                                      mainAxisExtent: extent,
+                                    ),
+                                itemCount: visible.length,
+                                itemBuilder: (context, i) =>
+                                    _buildCategory(visible[i], extent: extent),
+                              ),
+                            ),
+                          ],
                         );
                       },
                     ),
@@ -371,6 +406,72 @@ class _PreferencesState extends State<Preferences> {
         ),
         const SizedBox(height: 12),
       ],
+    );
+  }
+
+  /// Contract 0.18.185 (job 0.18.180, owner "Remove accept cash and put
+  /// in cathegories but allways on cannot change off", "Write nothing only
+  /// keep it on cant turn it off"): pay in car is always on. A locked row
+  /// with the existing title only; not a ride type, so not counted.
+  double _cashRowHeight(BuildContext context) => math.max(
+    52.0,
+    MediaQuery.textScalerOf(context).scale(17) * 1.25 + 16 + 2.2,
+  );
+
+  Widget _buildCashLocked() {
+    final radius = BorderRadius.circular(11);
+    return Semantics(
+      key: const ValueKey<String>('preferences-cash-locked'),
+      container: true,
+      excludeSemantics: true,
+      label: tr.cashRides,
+      checked: true,
+      enabled: false,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 52),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: radius,
+          border: Border.all(color: _border, width: 1.1),
+        ),
+        child: Row(
+          children: [
+            SvgPicture.asset(
+              AppAssets.solarWadOfMoney,
+              width: 26,
+              height: 26,
+              colorFilter: const ColorFilter.mode(_ink, BlendMode.srcIn),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                tr.cashRides,
+                style: const TextStyle(
+                  color: _heading,
+                  fontSize: 17,
+                  height: 1.25,
+                  fontWeight: FontWeight.w500,
+                  letterSpacing: -0.4,
+                ),
+              ),
+            ),
+            const Icon(Icons.lock_rounded, size: 18, color: _boxInk),
+            const SizedBox(width: 10),
+            // Same look as a ticked ride-type box, never animated.
+            Container(
+              width: _boxSize,
+              height: _boxSize,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(5),
+                border: Border.all(color: _boxInk, width: 1.8),
+              ),
+              child: const Icon(Icons.check_rounded, size: 15, color: _boxInk),
+            ),
+          ],
+        ),
+      ),
     );
   }
 

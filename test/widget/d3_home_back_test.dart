@@ -258,18 +258,16 @@ void main() {
       await _end(tester);
     });
 
-    testWidgets('UI-12 the Cash rides switch is read with its label at $at', (
+    testWidgets('0.18.185 the Home sheet has no Cash rides switch at $at', (
       tester,
     ) async {
-      final semantics = tester.ensureSemantics();
       await _pumpHome(tester, size);
       _panel(tester).open();
       await _frames(tester, const Duration(milliseconds: 700));
-      final cash = find.byKey(const ValueKey<String>('home-sheet-cash-switch'));
-      await tester.ensureVisible(cash);
-      await tester.pump(const Duration(milliseconds: 100));
-      expect(tester.getSemantics(cash).label, contains('Cash rides'));
-      semantics.dispose();
+      expect(
+        find.byKey(const ValueKey<String>('home-sheet-cash-switch')),
+        findsNothing,
+      );
       await _end(tester);
     });
 
