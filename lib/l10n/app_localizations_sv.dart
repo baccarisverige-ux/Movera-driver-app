@@ -5531,6 +5531,12 @@ class AppLocalizationsSv extends AppLocalizations {
       'Sms till nödkontakter vid SOS är inte på än. Ring dem från den här sidan.';
 
   @override
+  String get pinTypeCodeFirst => 'Skriv resenärens kod först';
+
+  @override
+  String get pinRequiredChip => 'PIN krävs';
+
+  @override
   String waitingPausedAtStop(int leave, int arrive) {
     return 'Väntetiden är pausad: du är mer än $leave m från stoppet. Kör tillbaka inom $arrive m för att fortsätta.';
   }

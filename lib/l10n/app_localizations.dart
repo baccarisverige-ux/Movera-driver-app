@@ -9454,6 +9454,18 @@ abstract class AppLocalizations {
   /// **'SMS to emergency contacts on SOS is not on yet. Call them from this page.'**
   String get emergencyContactsSosSmsOff;
 
+  /// Contract v0.18.175 (contract.json#pinPerZone.texts.driverTypeCodeFirst): the locked Start slide on the waiting sheet while the rider's PIN is not verified. WAITS FOR OWNER OK.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the rider\'s code first'**
+  String get pinTypeCodeFirst;
+
+  /// Contract v0.18.175 (owner FINAL PIN UX 2026-11-29): tappable chip with a lock on the waiting sheet when the trip needs the rider's PIN. WAITS FOR OWNER OK.
+  ///
+  /// In en, this message translates to:
+  /// **'PIN required'**
+  String get pinRequiredChip;
+
   /// Contract v0.18.108 (contract.json#autoArrive.stops.texts.driverStopPaused, job C9b): wait line at a middle stop while the server stopped the stop wait (stops[i].away); leave = terms.leaveMeters, arrive = terms.autoArriveMeters.
   ///
   /// In en, this message translates to:

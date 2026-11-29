@@ -5532,6 +5532,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'SMS to emergency contacts on SOS is not on yet. Call them from this page.';
 
   @override
+  String get pinTypeCodeFirst => 'Enter the rider\'s code first';
+
+  @override
+  String get pinRequiredChip => 'PIN required';
+
+  @override
   String waitingPausedAtStop(int leave, int arrive) {
     return 'Waiting paused: you are more than $leave m from the stop. Drive back within $arrive m to continue.';
   }

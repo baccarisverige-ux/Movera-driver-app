@@ -5623,6 +5623,12 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le SMS aux contacts d’urgence lors d’un SOS n’est pas encore actif. Appelez-les depuis cette page.';
 
   @override
+  String get pinTypeCodeFirst => 'Saisissez d\'abord le code du passager';
+
+  @override
+  String get pinRequiredChip => 'Code PIN requis';
+
+  @override
   String waitingPausedAtStop(int leave, int arrive) {
     return 'Attente en pause : vous êtes à plus de $leave m de l’arrêt. Revenez à moins de $arrive m pour continuer.';
   }

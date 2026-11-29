@@ -881,7 +881,11 @@ extension _AcceptRidePanel on _AcceptRideState {
       );
     }
 
-    return _SlideRideAction(
+    // Contract v0.18.175 (contract.json#pinPerZone.driver; owner change
+    // 2026-11-29): the slide is the normal "Starta resan"; it opens the PIN
+    // entry, whose right 4th digit starts the ride. Before the slide a small
+    // line with a lock says the trip needs the rider's code.
+    final slide = _SlideRideAction(
       key: const ValueKey<String>('active-ride-slide-action'),
       semanticsKey: const ValueKey<String>('active-ride-primary-action'),
       label: _slideLabel,
@@ -891,6 +895,60 @@ extension _AcceptRidePanel on _AcceptRideState {
         _setMapGesturesBlocked(false);
         await _AcceptRideTrip(this)._advanceRide();
       },
+    );
+    final pinNeeded =
+        _stage == ActiveRideStage.waitingForRider &&
+        (_liveTrips?.needsPin(widget.tripId) ?? false);
+    if (!pinNeeded) return slide;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // Owner FINAL PIN UX 2026-11-29: the chip is tappable; it opens the
+        // same PIN entry as the slide (the right 4th digit starts the ride).
+        Align(
+          alignment: Alignment.centerLeft,
+          child: Material(
+            color: const Color(0xFFF1F2F4),
+            shape: const StadiumBorder(),
+            child: InkWell(
+              key: const ValueKey<String>('pin-required-chip'),
+              customBorder: const StadiumBorder(),
+              onTap: () {
+                _setMapGesturesBlocked(false);
+                unawaited(_AcceptRideTrip(this)._advanceRide());
+              },
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 10,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.lock_outline_rounded,
+                      size: 18,
+                      color: Color(0xFF1C242C),
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      tr.pinRequiredChip,
+                      style: const TextStyle(
+                        color: Color(0xFF1C242C),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        slide,
+      ],
     );
   }
 }

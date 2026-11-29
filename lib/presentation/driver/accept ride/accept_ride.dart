@@ -20,6 +20,7 @@ import 'package:movera/core/ride/open_trip_screens.dart';
 import 'package:movera/core/content/driver_app_texts.dart';
 
 import 'dart:async';
+import 'package:movera/core/sound/online_switch_sound.dart';
 
 import 'package:movera/core/navigation/driver_camera_controller.dart';
 import 'package:movera/core/navigation/driver_map_zoom_change_detector.dart';

@@ -31,7 +31,14 @@ abstract final class OnlineSwitchSound {
 
   static TonePlayer? _player;
 
+  /// Owner 2026-11-29 (driver PIN, contract v0.18.175/182): a short rising
+  /// Movera chime once the right PIN started the ride (after `start`, never
+  /// on verify alone). Candidate A, synthesised for Movera (no third-party
+  /// audio); same quiet rules as the radar sounds.
+  static const String rideStart = 'sounds/ride_start_a.mp3';
+
   static Future<void> wentOnline() => _play(online);
+  static Future<void> rideStarted() => _play(rideStart);
   static Future<void> wentOffline() => _play(offline);
 
   static Future<void> _play(String asset) async {
