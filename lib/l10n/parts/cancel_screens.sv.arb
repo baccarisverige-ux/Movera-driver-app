@@ -1,0 +1,14 @@
+{
+  "csDriverWhySub": "Välj det skäl som passar bäst.",
+  "csDriverContinue": "Fortsätt",
+  "csDriverCancelThisQ": "Avboka den här resan?",
+  "csDriverReasonLine": "Orsak: {reason}",
+  "csDriverSentToOther": "Resan skickas till en annan förare.",
+  "csDriverWaitedSub": "Du har väntat {minutes} min vid upphämtningen.",
+  "csDriverNoShowQ": "Markera som utebliven kund?",
+  "csDriverNoShowFee": "Avgift för utebliven kund",
+  "csDriverNoShowNotCounted": "Räknas inte mot din avbokningsgrad.",
+  "csDriverMarkNoShow": "Markera utebliven",
+  "csDriverWaitMore": "Vänta lite till",
+  "csDriverScheduledNote": "Gratis avbokning fram till {window} före upphämtning. Under {window} före räknas avbokningen som sen och kan ge en paus."
+}

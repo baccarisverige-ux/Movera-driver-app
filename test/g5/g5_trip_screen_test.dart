@@ -475,7 +475,8 @@ void main() {
       find.byKey(const ValueKey<String>('trip-cancellation-confirmation')),
       findsOneWidget,
     );
-    expect(find.text('Mark as no-show? You get 4,92 €'), findsOneWidget);
+    expect(find.text('Mark as no-show?'), findsOneWidget);
+    expect(find.text('4,92 €'), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 

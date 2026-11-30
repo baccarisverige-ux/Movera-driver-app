@@ -2290,6 +2290,78 @@ abstract class AppLocalizations {
   /// **'You ended the trip early'**
   String get driverEndedEarlyCollect;
 
+  /// v0.18.186 contract.json#upgradeWhileSearching.texts.driverWhySub (cancel screens, owner 2026-11-29 mockup-v1).
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the reason that fits best.'**
+  String get csDriverWhySub;
+
+  /// v0.18.186 contract.json#upgradeWhileSearching.texts.driverContinue (cancel screens, owner 2026-11-29 mockup-v1).
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get csDriverContinue;
+
+  /// v0.18.186 contract.json#upgradeWhileSearching.texts.driverCancelThisQ (cancel screens, owner 2026-11-29 mockup-v1).
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this ride?'**
+  String get csDriverCancelThisQ;
+
+  /// v0.18.186 contract.json#upgradeWhileSearching.texts.driverReasonLine (cancel screens, owner 2026-11-29 mockup-v1).
+  ///
+  /// In en, this message translates to:
+  /// **'Reason: {reason}'**
+  String csDriverReasonLine(String reason);
+
+  /// v0.18.186 contract.json#upgradeWhileSearching.texts.driverSentToOther (cancel screens, owner 2026-11-29 mockup-v1).
+  ///
+  /// In en, this message translates to:
+  /// **'The ride is sent to another driver.'**
+  String get csDriverSentToOther;
+
+  /// v0.18.186 contract.json#upgradeWhileSearching.texts.driverWaitedSub (cancel screens, owner 2026-11-29 mockup-v1).
+  ///
+  /// In en, this message translates to:
+  /// **'You have waited {minutes} min at the pickup.'**
+  String csDriverWaitedSub(String minutes);
+
+  /// v0.18.186 contract.json#upgradeWhileSearching.texts.driverNoShowQ (cancel screens, owner 2026-11-29 mockup-v1).
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as no-show?'**
+  String get csDriverNoShowQ;
+
+  /// v0.18.186 contract.json#upgradeWhileSearching.texts.driverNoShowFee (cancel screens, owner 2026-11-29 mockup-v1).
+  ///
+  /// In en, this message translates to:
+  /// **'No-show fee'**
+  String get csDriverNoShowFee;
+
+  /// v0.18.186 contract.json#upgradeWhileSearching.texts.driverNoShowNotCounted (cancel screens, owner 2026-11-29 mockup-v1).
+  ///
+  /// In en, this message translates to:
+  /// **'Does not count on your cancellation rate.'**
+  String get csDriverNoShowNotCounted;
+
+  /// v0.18.186 contract.json#upgradeWhileSearching.texts.driverMarkNoShow (cancel screens, owner 2026-11-29 mockup-v1).
+  ///
+  /// In en, this message translates to:
+  /// **'Mark no-show'**
+  String get csDriverMarkNoShow;
+
+  /// v0.18.186 contract.json#upgradeWhileSearching.texts.driverWaitMore (cancel screens, owner 2026-11-29 mockup-v1).
+  ///
+  /// In en, this message translates to:
+  /// **'Wait a little longer'**
+  String get csDriverWaitMore;
+
+  /// v0.18.186 contract.json#upgradeWhileSearching.texts.driverScheduledNote (cancel screens, owner 2026-11-29 mockup-v1).
+  ///
+  /// In en, this message translates to:
+  /// **'Free cancellation until {window} before pickup. Less than {window} before, the cancellation is late and can lead to a pause.'**
+  String csDriverScheduledNote(String window);
+
   /// v0.18.178 contract.json#carCatalogue (owner 2026-11-28 car make/model picker; owner OK of the 14 texts pending): Title of the make picker sheet (Lägg till bil / Lägg till fordon, Märke field).
   ///
   /// In en, this message translates to:

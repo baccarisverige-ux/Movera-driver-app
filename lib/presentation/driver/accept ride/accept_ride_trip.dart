@@ -1335,78 +1335,12 @@ extension _AcceptRideTrip on _AcceptRideState {
       heightFactor: 0.7,
       fitContent: true,
       builder: (sheetContext) {
-        return _CleanSheet(
-          key: const ValueKey<String>('trip-cancellation-confirmation'),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                nextTrip
-                    ? tr.cancelNextTripQuestion
-                    : noShow
-                    ? _noShowConfirmTitle
-                    : isOnTrip
-                    ? tr.endThisTripEarlyQuestion
-                    : tr.cancelThisTripQuestion,
-                style: _CleanSheet.title,
-              ),
-              const SizedBox(height: 6),
-              Text(tr.reasonTitle(reason.title), style: _CleanSheet.note),
-              if (nextTrip) ...[
-                const SizedBox(height: 6),
-                Text(
-                  tr.yourCurrentTripContinuesNextTrip,
-                  style: _CleanSheet.note,
-                ),
-              ],
-              if (isOnTrip) ...[
-                const SizedBox(height: 6),
-                Text(tr.onlyEndTripAfterYouHave, style: _CleanSheet.note),
-              ],
-              const SizedBox(height: 26),
-              SizedBox(
-                height: 52,
-                child: FilledButton(
-                  key: const ValueKey<String>('confirm-trip-cancellation'),
-                  onPressed: () => popOwned(sheetContext, true),
-                  style: FilledButton.styleFrom(
-                    elevation: 0,
-                    backgroundColor: const Color(0xFFC2453A),
-                    foregroundColor: Colors.white,
-                    shape: const StadiumBorder(),
-                  ),
-                  child: Text(
-                    nextTrip
-                        ? tr.cancelNextTrip
-                        : isOnTrip
-                        ? tr.endTripEarly
-                        : tr.cancelTrip,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 10),
-              SizedBox(
-                height: 52,
-                child: OutlinedButton(
-                  onPressed: () => popOwned(sheetContext, false),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: const Color(0xFF111614),
-                    side: const BorderSide(color: Color(0xFFDADEDC)),
-                    shape: const StadiumBorder(),
-                  ),
-                  child: Text(
-                    tr.keepTrip,
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-                  ),
-                ),
-              ),
-            ],
-          ),
+        return _cancelConfirmSheet(
+          sheetContext,
+          reason: reason,
+          nextTrip: nextTrip,
+          isOnTrip: isOnTrip,
+          noShow: noShow,
         );
       },
     );
