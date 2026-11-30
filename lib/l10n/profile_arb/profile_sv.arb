@@ -35,10 +35,10 @@
   "mppSince": "Movera-förare sedan {month}",
   "mppLanguagesMax": "Du har valt 6. Ta bort ett för att välja ett annat.",
   "acctDeleteTitle": "Radera mitt konto",
-  "acctDeleteBody": "Ditt konto stängs direkt: du loggas ut och kan inte logga in eller köra med det igen. Efter 30 dagar raderas dina personuppgifter.",
+  "acctDeleteBody": "Ditt konto stängs direkt och du loggas ut. Ångrar du dig kan du logga in igen med ditt nummer inom 30 dagar, så öppnas kontot igen. Efter 30 dagar raderas dina personuppgifter.",
   "acctDeleteKept": "Sparas: dina resor, intäkter och utbetalningar enligt bokföringslagen, och om du är skyldig Movera ditt namn, nummer och beloppet tills det är betalt.",
   "acctDeleteConfirmQ": "Radera ditt konto?",
-  "acctDeleteConfirmBody": "Det går inte att ångra. Ditt konto stängs nu.",
+  "acctDeleteConfirmBody": "Ditt konto stängs nu. Du kan ångra det genom att logga in igen inom 30 dagar.",
   "acctDeleteConfirm": "Radera konto",
   "acctDeleteOpenTrip": "Avsluta eller avbryt din resa först och radera sedan kontot.",
   "acctDeleteFailed": "Kontot kunde inte raderas. Försök igen.",
@@ -54,5 +54,6 @@
   "contactEmailVerified": "{email} · Verifierad",
   "contactEmailNotVerified": "{email} · Inte verifierad",
   "contactEmailNone": "Ingen e-post",
+  "acctReactivatedWelcome": "Välkommen tillbaka! Ditt konto är aktivt igen.",
   "mppLanguagesCount": "{count} av 6"
 }
