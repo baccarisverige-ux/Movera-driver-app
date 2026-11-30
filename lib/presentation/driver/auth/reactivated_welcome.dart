@@ -10,7 +10,11 @@ void showReactivatedWelcome(BuildContext context) {
   messenger.showSnackBar(
     SnackBar(
       key: const ValueKey('reactivated-welcome'),
-      content: Text(ptr.acctReactivatedWelcome),
+      backgroundColor: Colors.black,
+      content: Text(
+        ptr.acctReactivatedWelcome,
+        style: const TextStyle(color: Colors.white),
+      ),
       duration: const Duration(seconds: 6),
     ),
   );
