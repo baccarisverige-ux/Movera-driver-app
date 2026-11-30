@@ -253,20 +253,37 @@ extension _AcceptRideTripOptions on _AcceptRideState {
                       ? tr.yourCurrentTripContinues
                       : isOnTrip
                       ? tr.stopInSafePlaceFirst
+                      : _stage == ActiveRideStage.waitingForRider
+                      ? tr.csDriverWaitedSub('${_waitSeconds ~/ 60}')
                       : tr.pickReasonThatFitsBest,
                   style: _CleanSheet.note,
                 ),
                 const SizedBox(height: 8),
+                // v0.18.186 (contract.json#cancelScreens, mockup-v1).
                 for (var i = 0; i < reasons.length; i++)
-                  _CleanRow(
+                  _CancelReasonRow(
                     key: ValueKey<String>(
                       'trip-cancel-reason-${reasons[i].code}',
                     ),
-                    title: reasons[i].title,
-                    subtitle: reasons[i].detail,
-                    last: i == reasons.length - 1,
+                    reason: reasons[i],
                     onTap: () => popOwned(sheetContext, reasons[i]),
                   ),
+                const SizedBox(height: 10),
+                TextButton(
+                  key: const ValueKey<String>('trip-cancel-keep'),
+                  onPressed: () => popOwned(sheetContext, null),
+                  style: TextButton.styleFrom(
+                    foregroundColor: const Color(0xFF111111),
+                    minimumSize: const Size.fromHeight(46),
+                  ),
+                  child: Text(
+                    tr.keepTrip,
+                    style: const TextStyle(
+                      fontSize: 15.5,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
               ],
             ),
           ),

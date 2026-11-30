@@ -54,5 +54,6 @@
   "contactEmailVerified": "{email} · Verifierad",
   "contactEmailNotVerified": "{email} · Inte verifierad",
   "contactEmailNone": "Ingen e-post",
-  "acctReactivatedWelcome": "Välkommen tillbaka! Ditt konto är aktivt igen."
+  "acctReactivatedWelcome": "Välkommen tillbaka! Ditt konto är aktivt igen.",
+  "mppLanguagesCount": "{count} av 6"
 }

@@ -46,6 +46,8 @@ const _dataFiles = {
   'lib/presentation/driver/signup/solar_icons.dart',
   // Profile redesign 2026-11-28: Solar SVG path data, not words.
   'lib/presentation/driver/profile/profile_solar_icons.dart',
+  // Owner 2026-11-29 Min profil design A: SVG path data, not words.
+  'lib/presentation/driver/profile/card_solar_icons.dart',
 };
 
 const _allowed = <String, Set<String>>{

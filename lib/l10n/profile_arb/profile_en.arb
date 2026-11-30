@@ -237,5 +237,14 @@
   "acctReactivatedWelcome": "Welcome back! Your account is active again.",
   "@acctReactivatedWelcome": {
     "description": "v0.18.188 (contract.json#deletionFollowUp.reactivation, owner 2026-11-29; PROPOSED, waiting for the owner OK): one-time message after a sign-in that reactivated a deleted account within 30 days."
+  },
+  "mppLanguagesCount": "{count} of 6",
+  "@mppLanguagesCount": {
+    "description": "Min profil design A (owner 2026-11-29): how many languages are picked, at the right of the title.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

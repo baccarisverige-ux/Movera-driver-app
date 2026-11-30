@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations_profile.dart';
 
 // ignore_for_file: type=lint
@@ -192,4 +193,8 @@ class ProfileLocalizationsSv extends ProfileLocalizations {
   @override
   String get acctReactivatedWelcome =>
       'Välkommen tillbaka! Ditt konto är aktivt igen.';
+
+  String mppLanguagesCount(int count) {
+    return '$count av 6';
+  }
 }

@@ -220,7 +220,10 @@ void main() {
       find.byKey(const ValueKey<String>('trip-cancellation-confirmation')),
       findsOneWidget,
     );
-    expect(find.text('Mark as no-show? You get 120,00 kr'), findsOneWidget);
+    // v0.18.186 (contract.json#cancelScreens): title, then the server's
+    // driver share on the "You get" row.
+    expect(find.text('Mark as no-show?'), findsOneWidget);
+    expect(find.text('120,00 kr'), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
@@ -243,7 +246,9 @@ void main() {
     await tester.scrollUntilVisible(_noShowButton, 120, scrollable: list.first);
     await tester.tap(_noShowButton);
     await _frames(tester, 8);
-    expect(find.text('Mark as no-show? No fee'), findsOneWidget);
+    // v0.18.186: the server's 0 share reads 0 on the "You get" row.
+    expect(find.text('Mark as no-show?'), findsOneWidget);
+    expect(find.text('0,00 kr'), findsWidgets);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 }

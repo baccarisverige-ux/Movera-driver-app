@@ -54,5 +54,6 @@
   "contactEmailVerified": "{email} · Vérifié",
   "contactEmailNotVerified": "{email} · Non vérifié",
   "contactEmailNone": "Aucun e-mail",
-  "acctReactivatedWelcome": "Bon retour ! Votre compte est de nouveau actif."
+  "acctReactivatedWelcome": "Bon retour ! Votre compte est de nouveau actif.",
+  "mppLanguagesCount": "{count} sur 6"
 }
