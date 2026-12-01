@@ -26,7 +26,7 @@ void main() {
     expected.forEach((zoom, width) {
       final lines = DriverRouteStyle.polylines(
         id: 'r',
-        points: const [LatLng(0, 0), LatLng(1, 1)],
+        points: const [LatLng(0, 0), LatLng(0.5, 0.5), LatLng(1, 1)],
         zoom: zoom,
       );
       final first = lines.firstWhere((l) => l.polylineId.value == 'r');
@@ -41,7 +41,10 @@ void main() {
         expect(piece.width, width, reason: 'zoom $zoom');
       }
       final resized = DriverRouteStyle.sized(
-        DriverRouteStyle.polylines(id: 'r', points: first.points),
+        DriverRouteStyle.polylines(
+          id: 'r',
+          points: const [LatLng(0, 0), LatLng(0.5, 0.5), LatLng(1, 1)],
+        ),
         zoom,
       );
       expect(
@@ -118,19 +121,26 @@ void main() {
     expect(pieces[1].polylineId.value, 'r-g1');
   });
 
-  test('a route of one point or no length is one piece', () {
-    final one = DriverRouteStyle.gradientPieces(
-      id: 'r',
-      points: const [LatLng(1, 1)],
-      width: 4,
+  // route-eta-2026-12-01 (owner 2026-12-01: never a straight line): a
+  // route of two points or fewer is the straight estimate and draws nothing
+  // (was: one piece in the plain colour).
+  test('a route of one or two points draws nothing', () {
+    expect(
+      DriverRouteStyle.gradientPieces(
+        id: 'r',
+        points: const [LatLng(1, 1)],
+        width: 4,
+      ),
+      isEmpty,
     );
-    expect(one, hasLength(1));
-    final flat = DriverRouteStyle.gradientPieces(
-      id: 'r',
-      points: const [LatLng(1, 1), LatLng(1, 1)],
-      width: 4,
+    expect(
+      DriverRouteStyle.gradientPieces(
+        id: 'r',
+        points: const [LatLng(1, 1), LatLng(1, 1)],
+        width: 4,
+      ),
+      isEmpty,
     );
-    expect(flat.single.color, DriverRouteStyle.color);
     expect(DriverRouteStyle.color, DriverRouteStyle.at(0.5));
   });
 }
