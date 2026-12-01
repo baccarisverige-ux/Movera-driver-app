@@ -1074,6 +1074,7 @@ class _DriverHomeState extends State<DriverHome>
   }
 
   void _goOnline() {
+    TraceLog.instance.online('go_online_tap', 'tap'); // v0.18.193
     if (_driverSession.isSuspended) {
       IslandMessages.show(HomeIslandNotices.accountOnHold);
       unawaited(showDriverSuspendedSheet(context));
@@ -1103,7 +1104,6 @@ class _DriverHomeState extends State<DriverHome>
     if (_HomeOnlineGate(this)._blocksOnline()) {
       return;
     }
-
     _onlineTransitionTimer?.cancel();
     _offerSimulationTimer?.cancel();
     _directOfferTimer?.cancel();

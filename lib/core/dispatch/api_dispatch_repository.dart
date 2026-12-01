@@ -18,6 +18,7 @@ import 'package:movera/core/geo/geo_point.dart';
 import 'package:movera/core/logging/driver_log.dart';
 import 'package:movera/core/money/money.dart';
 import 'package:movera/core/routing/offer_routes.dart';
+import 'package:movera/core/logging/trace_log.dart';
 
 part 'one_stream_backup.dart';
 
@@ -39,6 +40,12 @@ abstract final class OfferWire {
 
   /// Throws [FormatException] when a required field is missing or wrong.
   static RideOffer parse(Map<String, dynamic> json) {
+    // v0.18.193 (contract.json#diagnosticTrace, area ride): an offer came.
+    TraceLog.instance.record('ride', 'offer_shown', {
+      'offerId': json['offerId'],
+      'tripId': json['tripId'],
+      'type': json['mode'] ?? json['kind'],
+    });
     String text(String key) {
       final value = json[key];
       if (value is! String || value.trim().isEmpty) {

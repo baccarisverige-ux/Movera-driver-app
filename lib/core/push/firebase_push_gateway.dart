@@ -1,6 +1,7 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:movera/core/logging/trace_log.dart';
 import 'package:movera/core/push/native_push_platform.dart';
 import 'package:movera/core/push/push_config.dart';
 import 'package:movera/core/push/push_platform.dart';
@@ -21,6 +22,18 @@ class FirebasePushGateway implements NativePushGateway {
         projectId: settings.projectId,
         iosBundleId: settings.iosBundleId,
       ),
+    );
+    // v0.18.193 (contract.json#diagnosticTrace, area push): every push that
+    // comes while the app is open (type and sound name only).
+    FirebaseMessaging.onMessage.listen(
+      (m) => TraceLog.instance.push(
+        'received',
+        type: _kind(m),
+        sound:
+            m.notification?.apple?.sound?.name ??
+            m.notification?.android?.sound,
+      ),
+      onError: (Object _) {},
     );
     if (_isIos) {
       // v0.18.156: a push that comes while the app is open is not shown
@@ -53,7 +66,12 @@ class FirebasePushGateway implements NativePushGateway {
     // iOS: alert, sound and badge (the defaults); Android 13+: the system
     // notification permission.
     final settings = await _messaging.requestPermission();
-    return _status(settings.authorizationStatus) == 'granted';
+    final granted = _status(settings.authorizationStatus) == 'granted';
+    TraceLog.instance.record('perm', 'permission', {
+      'type': 'push',
+      'granted': granted,
+    });
+    return granted;
   }
 
   static String _status(AuthorizationStatus status) => switch (status) {
@@ -77,8 +95,18 @@ class FirebasePushGateway implements NativePushGateway {
     return message == null ? null : _open(message);
   }
 
+  /// The push kind from its data (`kind` or `type`), for the trace only.
+  static String? _kind(RemoteMessage m) {
+    final kind = m.data['kind'] ?? m.data['type'];
+    return kind is String ? kind : null;
+  }
+
   @override
   Stream<PushOpen> get onOpened => FirebaseMessaging.onMessageOpenedApp
+      .map((m) {
+        TraceLog.instance.push('opened', type: _kind(m));
+        return m;
+      })
       .map(_open)
       .where((open) => open != null)
       .cast<PushOpen>();

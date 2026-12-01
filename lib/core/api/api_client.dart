@@ -8,6 +8,7 @@ import 'package:http_parser/http_parser.dart' show MediaType;
 import 'package:movera/core/app_update/min_app_version.dart';
 import 'package:movera/core/api/api_error.dart';
 import 'package:movera/core/logging/crash_breadcrumbs.dart';
+import 'package:movera/core/logging/trace_log.dart';
 import 'package:movera/core/auth/signed_out_notice.dart';
 import 'package:movera/core/auth/token_store.dart';
 import 'package:movera/core/logging/driver_log.dart';
@@ -49,7 +50,7 @@ class ApiClient {
   /// `arrivedWaiting.pin.compat`): without it the server skips the PIN.
   /// G30 (v0.18.76): `GET /driver/reminders` sends the line
   /// `email_not_verified` only to apps at 0.18.76 or later.
-  static const contractVersion = '0.18.188';
+  static const contractVersion = '0.18.193';
 
   /// The longest a request waits for the server's answer.
   static const requestTimeout = Duration(seconds: 15);
@@ -362,7 +363,53 @@ class ApiClient {
     }
   }
 
+  /// v0.18.193 (contract.json#diagnosticTrace, area net): every call is
+  /// traced as method, route template, status and ms (never a body).
   Future<http.Response> _request(
+    String method,
+    Uri uri,
+    Map<String, String> headers,
+    Map<String, dynamic>? body,
+    http.BaseRequest Function(Uri uri)? build, {
+    Duration? timeout,
+  }) async {
+    final watch = Stopwatch()..start();
+    try {
+      final response = await _requestRaw(
+        method,
+        uri,
+        headers,
+        body,
+        build,
+        timeout: timeout,
+      );
+      TraceLog.instance.net(
+        method,
+        uri.path,
+        response.statusCode,
+        watch.elapsedMilliseconds,
+      );
+      return response;
+    } on TimeoutException {
+      TraceLog.instance.net(
+        method,
+        uri.path,
+        'timeout',
+        watch.elapsedMilliseconds,
+      );
+      rethrow;
+    } catch (_) {
+      TraceLog.instance.net(
+        method,
+        uri.path,
+        'offline',
+        watch.elapsedMilliseconds,
+      );
+      rethrow;
+    }
+  }
+
+  Future<http.Response> _requestRaw(
     String method,
     Uri uri,
     Map<String, String> headers,
