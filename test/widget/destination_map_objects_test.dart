@@ -33,8 +33,6 @@ void main() {
       final map = tester.widget<CustomGoogleMap>(find.byType(CustomGoogleMap));
       Marker marker(String id) =>
           map.markers!.firstWhere((m) => m.markerId.value == id);
-      Polyline line(String id) =>
-          map.polylines!.firstWhere((p) => p.polylineId.value == id);
 
       expect(marker('destination-confirm-car').position, _driver);
       expect(marker('destination-confirm-pin').position, _kista);
