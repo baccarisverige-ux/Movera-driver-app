@@ -3,7 +3,7 @@ import 'package:movera/core/dispatch/offer_rules.dart';
 import 'package:movera/core/session/driver_session_repository.dart';
 import 'package:movera/core/logging/trace_log.dart';
 
-// v0.18.187: Home traces the go-online tap through this import.
+// v0.18.193: Home traces the go-online tap through this import.
 export 'package:movera/core/logging/trace_log.dart' show TraceLog;
 
 /// Canonical driver availability (P1 / D10).
@@ -141,7 +141,7 @@ class DriverSessionController extends ChangeNotifier {
       return;
     }
     _status = DriverOnlineStatus.goingOnline;
-    TraceLog.instance.online('going_online', 'tap'); // v0.18.187
+    TraceLog.instance.online('going_online', 'tap'); // v0.18.193
     notifyListeners();
     _save(() => _repository.saveOnline(false));
   }
@@ -152,7 +152,7 @@ class DriverSessionController extends ChangeNotifier {
     }
     _revision++;
     _status = DriverOnlineStatus.online;
-    TraceLog.instance.online('online', 'timer'); // v0.18.187
+    TraceLog.instance.online('online', 'timer'); // v0.18.193
     notifyListeners();
     _save(() => _repository.saveOnline(true));
   }

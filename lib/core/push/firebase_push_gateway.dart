@@ -23,7 +23,7 @@ class FirebasePushGateway implements NativePushGateway {
         iosBundleId: settings.iosBundleId,
       ),
     );
-    // v0.18.187 (contract.json#diagnosticTrace, area push): every push that
+    // v0.18.193 (contract.json#diagnosticTrace, area push): every push that
     // comes while the app is open (type and sound name only).
     FirebaseMessaging.onMessage.listen(
       (m) => TraceLog.instance.push(

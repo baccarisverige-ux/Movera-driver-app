@@ -48,6 +48,8 @@ enum TripCommand {
   request('request'),
   startSearch('start_search'),
   raisePrice('raise_price'),
+  // v0.18.186 (contract.json#upgradeWhileSearching): the rider's category switch.
+  upgradeCategory('upgrade_category'),
   // v0.18.143 (contract.json#onTrip.routeChange.whileSearching).
   changeRoute('change_route'),
   sendOffer('send_offer'),
@@ -131,7 +133,7 @@ class InvalidTripTransition implements Exception {
 }
 
 abstract final class TripTransitions {
-  static const String contractVersion = '0.18.187';
+  static const String contractVersion = '0.18.193';
 
   static const List<TripTransition> table = [
     TripTransition(TripCommand.quote, TripActor.system, [
@@ -145,6 +147,11 @@ abstract final class TripTransitions {
     ], TripStatus.searching),
     // v0.5.5 §3.6: the rider raises their offer; a new search starts.
     TripTransition(TripCommand.raisePrice, TripActor.rider, [
+      TripStatus.searching,
+      TripStatus.offered,
+    ], TripStatus.searching),
+    // v0.18.186: the rider switches category while searching; a new search.
+    TripTransition(TripCommand.upgradeCategory, TripActor.rider, [
       TripStatus.searching,
       TripStatus.offered,
     ], TripStatus.searching),

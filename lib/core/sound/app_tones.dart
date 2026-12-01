@@ -67,7 +67,7 @@ class AudioTonePlayer implements TonePlayer {
 
   String _asset = '';
 
-  /// v0.18.187 (contract.json#diagnosticTrace, area sound): every player
+  /// v0.18.193 (contract.json#diagnosticTrace, area sound): every player
   /// state change is traced, so a native play Dart never asked for shows.
   AudioPlayer _watch(AudioPlayer a) {
     try {

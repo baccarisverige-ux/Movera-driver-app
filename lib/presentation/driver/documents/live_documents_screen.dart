@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:movera/constants/appassets.dart';
 import 'package:movera/core/account/account_error_message.dart';
 import 'package:movera/core/account/driver_account.dart';
 import 'package:movera/core/account/driver_account_session.dart';
@@ -239,7 +241,7 @@ class _LiveDocumentsScreenState extends State<LiveDocumentsScreen>
           color: AccountStyle.ink,
           onRefresh: _load,
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
             children: [
               if (_loading)
                 const LinearProgressIndicator(color: AccountStyle.ink),
@@ -255,30 +257,56 @@ class _LiveDocumentsScreenState extends State<LiveDocumentsScreen>
               if (me != null) ...[
                 _section(tr.docYou),
                 if (me.requiredDocuments.isEmpty)
-                  Text(tr.docNoneYet, style: AccountStyle.hint()),
-                for (final type in me.requiredDocuments)
-                  _row(me.driverId, type, me.documents, language, isCar: false),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    child: Text(tr.docNoneYet, style: AccountStyle.hint()),
+                  )
+                else
+                  DocumentCard(
+                    key: const ValueKey('doc-card-you'),
+                    children: [
+                      for (final type in me.requiredDocuments)
+                        _row(
+                          me.driverId,
+                          type,
+                          me.documents,
+                          language,
+                          isCar: false,
+                        ),
+                    ],
+                  ),
                 if (me.requiredFleetDocuments.isNotEmpty) ...[
                   _section(tr.docCompany),
-                  for (final type in me.requiredFleetDocuments)
-                    _row(
-                      me.driverId,
-                      type,
-                      me.documents,
-                      language,
-                      isCar: false,
-                    ),
+                  DocumentCard(
+                    key: const ValueKey('doc-card-company'),
+                    children: [
+                      for (final type in me.requiredFleetDocuments)
+                        _row(
+                          me.driverId,
+                          type,
+                          me.documents,
+                          language,
+                          isCar: false,
+                        ),
+                    ],
+                  ),
                 ],
+                // The fleet owner's "Car PLATE" sections, the same style.
                 for (final car in cars) ...[
                   _section(tr.docCar(car.plate)),
-                  for (final type in car.requiredDocuments)
-                    _row(
-                      car.vehicleId,
-                      type,
-                      car.documents,
-                      language,
-                      isCar: true,
-                    ),
+                  DocumentCard(
+                    key: ValueKey('doc-card-${car.vehicleId}'),
+                    children: [
+                      for (final type in car.requiredDocuments)
+                        _row(
+                          car.vehicleId,
+                          type,
+                          car.documents,
+                          language,
+                          isCar: true,
+                        ),
+                    ],
+                  ),
                 ],
               ],
             ],
@@ -289,8 +317,16 @@ class _LiveDocumentsScreenState extends State<LiveDocumentsScreen>
   }
 
   Widget _section(String title) => Padding(
-    padding: const EdgeInsets.fromLTRB(0, 22, 0, 6),
-    child: Text(title.toUpperCase(), style: AccountStyle.section()),
+    padding: const EdgeInsets.fromLTRB(6, 22, 4, 8),
+    child: Text(
+      title.toUpperCase(),
+      style: AuthText.urbanist(
+        size: 12,
+        weight: FontWeight.w500,
+        letterSpacing: 0.8,
+        color: DocumentRow.grey,
+      ),
+    ),
   );
 
   Widget _row(
@@ -328,6 +364,8 @@ class _LiveDocumentsScreenState extends State<LiveDocumentsScreen>
       key: ValueKey('doc-row-$ownerId-$type'),
       title: settings.nameOf(type, language),
       status: status,
+      icon: documentIconOf(type),
+      inCard: true,
       note: photoLocked
           ? st('photoLocked')
           : kind == DocumentKind.adminCheck
@@ -338,7 +376,8 @@ class _LiveDocumentsScreenState extends State<LiveDocumentsScreen>
           ? doc?.reviewNote
           : expiresAt != null && status != 'needed'
           ? tr.docExpiresOnNote(DriverDates.dayMonthYear(expiresAt.toLocal()))
-          : doc?.fileName,
+          // Owner 2026-11-29 (Dokument redesign): no file name here.
+          : null,
       onTap: opens ? () => _open(ownerId, type, isCar, status) : null,
     );
     final renewal = _renewal(ownerId, type);
@@ -355,7 +394,7 @@ class _LiveDocumentsScreenState extends State<LiveDocumentsScreen>
         row,
         Padding(
           key: ValueKey('doc-renewal-$ownerId-$type'),
-          padding: const EdgeInsets.fromLTRB(14, 0, 0, 10),
+          padding: const EdgeInsets.fromLTRB(60, 0, 14, 12),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -364,7 +403,7 @@ class _LiveDocumentsScreenState extends State<LiveDocumentsScreen>
                     ? Icons.error_outline_rounded
                     : Icons.hourglass_top_rounded,
                 size: 16,
-                color: rejected ? const Color(0xFFCB424B) : AuthColors.muted,
+                color: rejected ? DocumentRow.red : DocumentRow.grey,
               ),
               const SizedBox(width: 6),
               Expanded(
@@ -375,7 +414,7 @@ class _LiveDocumentsScreenState extends State<LiveDocumentsScreen>
                             : '${tr.docRenewalRejected}: $note')
                       : tr.docRenewalWaiting,
                   style: AccountStyle.hint().copyWith(
-                    color: rejected ? const Color(0xFFCB424B) : null,
+                    color: rejected ? DocumentRow.red : null,
                   ),
                 ),
               ),
@@ -403,8 +442,61 @@ class _LiveDocumentsScreenState extends State<LiveDocumentsScreen>
   }
 }
 
-/// One document line: its name, the status chip (and the rejection note),
-/// a progress bar while its file goes up.
+/// Owner 2026-11-29 "Yes, build" (Dokument redesign): the Solar line icon
+/// of a document type; a type without its own icon (car documents, a type
+/// the admin made) shows the document icon.
+String documentIconOf(String type) => switch (type) {
+  'terms' => AppAssets.solarDocumentText,
+  'info_session' => AppAssets.solarVideocameraRecord,
+  'driving_license' => AppAssets.solarCard,
+  'profile_photo' => AppAssets.solarUserCircle,
+  'taxi_driver_license' => AppAssets.solarUserId,
+  'company_registration' => AppAssets.solarBuildings2,
+  'taxi_traffic_permit' => AppAssets.solarClipboardCheck,
+  'tax_settings' => AppAssets.solarBillList,
+  _ => AppAssets.solarDocumentText,
+};
+
+/// One section of the Dokument screen: a white card with a 1 px border
+/// and 16 px corners, a line between its rows.
+class DocumentCard extends StatelessWidget {
+  const DocumentCard({super.key, required this.children});
+
+  final List<Widget> children;
+
+  static const border = Color(0xFFECECEC);
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      foregroundDecoration: BoxDecoration(
+        border: Border.all(color: border),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Material(
+        color: Colors.white,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var i = 0; i < children.length; i++) ...[
+              if (i > 0) const Divider(height: 1, thickness: 1, color: border),
+              children[i],
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One document line: its name, the status (and the rejection note),
+/// a progress bar while its file goes up. In a [DocumentCard] ([inCard])
+/// it has its Solar icon and the status is a small label with a dot.
 class DocumentRow extends StatelessWidget {
   const DocumentRow({
     super.key,
@@ -413,6 +505,8 @@ class DocumentRow extends StatelessWidget {
     this.note,
     this.uploading = false,
     this.onTap,
+    this.icon,
+    this.inCard = false,
   });
 
   final String title;
@@ -420,6 +514,18 @@ class DocumentRow extends StatelessWidget {
   final String? note;
   final bool uploading;
   final VoidCallback? onTap;
+
+  /// The Solar asset drawn on the 34 px square (in a card).
+  final String? icon;
+  final bool inCard;
+
+  // The approved mockup's colours (2026-11-29).
+  static const green = Color(0xFF1F9D55);
+  static const grey = Color(0xFF8A8A8A);
+  static const greyDot = Color(0xFFB5B5B5);
+  static const black = Color(0xFF111111);
+  static const red = Color(0xFFC8372D);
+  static const chevron = Color(0xFFB0B0B0);
 
   static (String, Color) chipOf(String status) => switch (status) {
     // v0.10.4: contract words (statusWords documentStatus).
@@ -437,8 +543,143 @@ class DocumentRow extends StatelessWidget {
     _ => (tr.swDocumentStatusNeeded, AccountStyle.error),
   };
 
+  /// The small label's text and dot colours: approved green; in review
+  /// and waiting grey; expiring and needed black; rejected and expired red.
+  static (Color, Color) labelColorsOf(String status) => switch (status) {
+    'approved' => (green, green),
+    'in_review' || 'waiting_for_movera' => (grey, greyDot),
+    'rejected' || 'expired' => (red, red),
+    _ => (black, black),
+  };
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      inCard ? _carded(context) : _plain(context);
+
+  Widget _progress() => Padding(
+    padding: const EdgeInsets.only(top: 8),
+    child: Row(
+      children: [
+        const Expanded(
+          child: LinearProgressIndicator(
+            key: ValueKey('doc-progress'),
+            color: AccountStyle.ink,
+            minHeight: 3,
+          ),
+        ),
+        const SizedBox(width: 10),
+        Text(tr.docUploading, style: AccountStyle.hint()),
+      ],
+    ),
+  );
+
+  Widget _carded(BuildContext context) {
+    final (label, _) = chipOf(status);
+    final (text, dot) = labelColorsOf(status);
+    final shown = status == 'missing' ? 'needed' : status;
+    final red = status == 'rejected';
+    return InkWell(
+      onTap: uploading ? null : onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 34,
+                  height: 34,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    border: Border.all(color: DocumentCard.border),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: SvgPicture.asset(
+                    icon ?? AppAssets.solarDocumentText,
+                    width: 20,
+                    height: 20,
+                    colorFilter: const ColorFilter.mode(black, BlendMode.srcIn),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: AuthText.urbanist(
+                          size: 15,
+                          weight: FontWeight.w500,
+                          height: 1.3,
+                          color: black,
+                        ),
+                      ),
+                      if (note != null && note!.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 2),
+                          child: Text(
+                            note!,
+                            style: AuthText.urbanist(
+                              size: 12.5,
+                              height: 1.35,
+                              weight: FontWeight.w400,
+                              color: red ? DocumentRow.red : grey,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Container(
+                  key: ValueKey('doc-dot-$shown'),
+                  width: 6,
+                  height: 6,
+                  decoration: BoxDecoration(
+                    color: dot,
+                    borderRadius: BorderRadius.circular(3),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                // A long label (French) wraps instead of overflowing.
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 128),
+                  child: Text(
+                    label,
+                    key: ValueKey('doc-status-$shown'),
+                    textAlign: TextAlign.end,
+                    style: AuthText.urbanist(
+                      size: 12,
+                      weight: FontWeight.w500,
+                      color: text,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                if (onTap != null && !uploading)
+                  SvgPicture.asset(
+                    AppAssets.solarAltArrowRight,
+                    width: 16,
+                    height: 16,
+                    colorFilter: const ColorFilter.mode(
+                      chevron,
+                      BlendMode.srcIn,
+                    ),
+                  )
+                else
+                  const SizedBox(width: 16),
+              ],
+            ),
+            if (uploading) _progress(),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _plain(BuildContext context) {
     final (label, color) = chipOf(status);
     return InkWell(
       onTap: uploading ? null : onTap,
@@ -486,23 +727,7 @@ class DocumentRow extends StatelessWidget {
                 ],
               ],
             ),
-            if (uploading)
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Row(
-                  children: [
-                    const Expanded(
-                      child: LinearProgressIndicator(
-                        key: ValueKey('doc-progress'),
-                        color: AccountStyle.ink,
-                        minHeight: 3,
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Text(tr.docUploading, style: AccountStyle.hint()),
-                  ],
-                ),
-              ),
+            if (uploading) _progress(),
           ],
         ),
       ),

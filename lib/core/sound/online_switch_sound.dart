@@ -43,7 +43,7 @@ abstract final class OnlineSwitchSound {
   static Future<void> wentOffline() => _play(offline);
 
   static Future<void> _play(String asset) async {
-    // v0.18.187 (contract.json#diagnosticTrace): every play request, with
+    // v0.18.193 (contract.json#diagnosticTrace): every play request, with
     // its caller, before any quiet rule (the radar_on detector reads it).
     TraceLog.instance.sound('play', asset, caller: 'OnlineSwitchSound');
     if (OfferAlertSettings.vibrate.value) {

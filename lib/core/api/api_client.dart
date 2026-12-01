@@ -50,7 +50,7 @@ class ApiClient {
   /// `arrivedWaiting.pin.compat`): without it the server skips the PIN.
   /// G30 (v0.18.76): `GET /driver/reminders` sends the line
   /// `email_not_verified` only to apps at 0.18.76 or later.
-  static const contractVersion = '0.18.187';
+  static const contractVersion = '0.18.193';
 
   /// The longest a request waits for the server's answer.
   static const requestTimeout = Duration(seconds: 15);
@@ -363,7 +363,7 @@ class ApiClient {
     }
   }
 
-  /// v0.18.187 (contract.json#diagnosticTrace, area net): every call is
+  /// v0.18.193 (contract.json#diagnosticTrace, area net): every call is
   /// traced as method, route template, status and ms (never a body).
   Future<http.Response> _request(
     String method,

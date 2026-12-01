@@ -33,11 +33,14 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
     final yes = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.transparent,
         title: Text(ptr.acctDeleteConfirmQ),
         content: Text(ptr.acctDeleteConfirmBody),
         actions: [
           TextButton(
             key: const ValueKey('delete-account-cancel'),
+            style: TextButton.styleFrom(foregroundColor: Colors.black),
             onPressed: () => Navigator.of(dialogContext).pop(false),
             child: Text(tr.stay),
           ),
@@ -79,7 +82,14 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(ptr.acctDeleteTitle)),
+      backgroundColor: Colors.white,
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        title: Text(ptr.acctDeleteTitle),
+      ),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(20),

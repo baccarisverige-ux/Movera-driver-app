@@ -29,7 +29,7 @@ class _CancelReasonSheetState extends State<_CancelReasonSheet> {
           maxHeight: MediaQuery.sizeOf(context).height * 0.84,
         ),
         decoration: const BoxDecoration(
-          color: Color(0xFFF7F8F8),
+          color: Colors.white,
           borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
         ),
         child: SingleChildScrollView(
@@ -56,9 +56,9 @@ class _CancelReasonSheetState extends State<_CancelReasonSheet> {
                           Text(
                             tr.whyAreYouCancellingQuestion,
                             style: TextStyle(
-                              color: Color(0xFF252E3A),
+                              color: Color(0xFF111111),
                               fontSize: 21,
-                              fontWeight: FontWeight.w900,
+                              fontWeight: FontWeight.w600,
                               letterSpacing: -0.4,
                             ),
                           ),
@@ -100,7 +100,7 @@ class _CancelReasonSheetState extends State<_CancelReasonSheet> {
                   final reason = _reasons[index];
                   final selected = reason == _selected;
                   return Material(
-                    color: selected ? Colors.white : const Color(0xFFF0F2F3),
+                    color: Colors.white,
                     borderRadius: BorderRadius.circular(17),
                     child: InkWell(
                       borderRadius: BorderRadius.circular(17),
@@ -113,9 +113,11 @@ class _CancelReasonSheetState extends State<_CancelReasonSheet> {
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(17),
                           border: Border.all(
+                            // v0.18.186 (contract.json#cancelScreens): B&W.
                             color: selected
-                                ? const Color(0xFF8AB7A3)
-                                : Colors.transparent,
+                                ? const Color(0xFF111111)
+                                : const Color(0xFFEDEEF0),
+                            width: 1.5,
                           ),
                         ),
                         child: Row(
@@ -126,11 +128,11 @@ class _CancelReasonSheetState extends State<_CancelReasonSheet> {
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
                                 color: selected
-                                    ? const Color(0xFF19865C)
+                                    ? const Color(0xFF111111)
                                     : Colors.transparent,
                                 border: Border.all(
                                   color: selected
-                                      ? const Color(0xFF19865C)
+                                      ? const Color(0xFF111111)
                                       : const Color(0xFFAFB8BD),
                                   width: 1.5,
                                 ),
@@ -179,7 +181,7 @@ class _CancelReasonSheetState extends State<_CancelReasonSheet> {
                         ? null
                         : () => _popScheduledRoute(context, _selected),
                     style: FilledButton.styleFrom(
-                      backgroundColor: const Color(0xFF252E3A),
+                      backgroundColor: const Color(0xFF111111),
                       disabledBackgroundColor: const Color(0xFFDCE1E3),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(17),

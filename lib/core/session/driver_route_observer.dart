@@ -44,7 +44,7 @@ class DriverRouteObserver extends RouteObserver<ModalRoute<void>> {
     if (route != null) CrashReports.currentScreen = route.settings.name;
     // v0.18.158: the screen change is a breadcrumb (contract.json#crashCatcher).
     if (route != null) CrashBreadcrumbs.instance.route(route.settings.name);
-    // v0.18.187 (contract.json#diagnosticTrace, area screen).
+    // v0.18.193 (contract.json#diagnosticTrace, area screen).
     if (route != null) {
       TraceLog.instance.screen(
         CrashBreadcrumbs.withoutIds(route.settings.name ?? ''),

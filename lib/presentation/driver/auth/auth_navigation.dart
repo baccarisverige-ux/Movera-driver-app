@@ -3,6 +3,7 @@ import 'package:movera/core/account/driver_account_session.dart';
 import 'package:movera/core/auth/auth_controller.dart';
 import 'package:movera/core/session/driver_runtime_config.dart';
 import 'package:movera/core/session/driver_runtime_scope.dart';
+import 'package:movera/presentation/driver/auth/reactivated_welcome.dart';
 import 'package:movera/presentation/driver/deferred_screens.dart';
 
 /// The sign-in flow's controller for [context]: the one the app root put
@@ -23,6 +24,11 @@ DriverAccountSession? accountSessionOf(BuildContext context) =>
 /// shows the hold while the account is not active.
 Future<void> enterDriverApp(BuildContext context) async {
   final scope = DriverRuntimeScope.maybeOf(context);
+  // v0.18.188 (contract.json#deletionFollowUp.reactivation): a sign-in that
+  // reactivated a deleted account says welcome back once.
+  if (scope?.auth?.signInResult?.reactivated ?? false) {
+    showReactivatedWelcome(context);
+  }
   final home = scope?.homeBuilder;
   final navigator = Navigator.of(context, rootNavigator: true);
   if (home == null) {

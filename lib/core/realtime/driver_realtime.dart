@@ -361,7 +361,7 @@ class DriverRealtimeSequenceGate {
   final Set<String> _terminalTrips = <String>{};
 
   DriverRealtimeDisposition evaluate(DriverRealtimeEvent event) {
-    // v0.18.187 (contract.json#diagnosticTrace, area realtime): the kind.
+    // v0.18.193 (contract.json#diagnosticTrace, area realtime): the kind.
     TraceLog.instance.record('realtime', 'event', {
       'type': event.kind.name,
       'tripId': event.tripId,

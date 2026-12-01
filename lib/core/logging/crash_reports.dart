@@ -76,7 +76,7 @@ class CrashReportSink {
 
   static const path = '/api/v1/telemetry/crashes';
 
-  /// v0.18.187 (`contract.json#diagnosticTrace.send`): a body of kind
+  /// v0.18.193 (`contract.json#diagnosticTrace.send`): a body of kind
   /// `trace` goes here instead, through the same outbox.
   static const tracePath = '/api/v1/telemetry/traces';
   static const traceSwitchPath = '/api/v1/telemetry/trace-switch';
@@ -194,18 +194,18 @@ class CrashReportSink {
         _dropped += 1;
       }
       _drain();
-      // v0.18.187: a crash or error report also sends the trace.
+      // v0.18.193: a crash or error report also sends the trace.
       onReported?.call();
     } catch (_) {
       // A crash report must never crash the app.
     }
   }
 
-  /// v0.18.187 (`contract.json#diagnosticTrace.triggers.error`): called after
+  /// v0.18.193 (`contract.json#diagnosticTrace.triggers.error`): called after
   /// every report that is sent (the trace log's onErrorReported).
   void Function()? onReported;
 
-  /// v0.18.187: one trace body (kind `trace`), kept in the outbox like a
+  /// v0.18.193: one trace body (kind `trace`), kept in the outbox like a
   /// crash report and sent to [tracePath]. The trace log rate-limits it.
   void sendTrace(Map<String, Object?> body) {
     if (_disposed) return;
@@ -227,7 +227,7 @@ class CrashReportSink {
     }
   }
 
-  /// v0.18.187 (`contract.json#diagnosticTrace.switchRead`): GET
+  /// v0.18.193 (`contract.json#diagnosticTrace.switchRead`): GET
   /// /telemetry/trace-switch with the signed-in token; null when not signed
   /// in or the server did not answer.
   Future<Map<String, Object?>?> readTraceSwitch() async {

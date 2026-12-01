@@ -56,9 +56,14 @@ class DriverSignInResult {
     required this.isNewDriver,
     this.actor,
     this.expiresIn,
+    this.reactivated = false,
   });
 
   final bool isNewDriver;
+
+  /// Contract v0.18.188 (`contract.json#deletionFollowUp.reactivation`): this
+  /// sign-in restored a deleted account within the 30 days (true once).
+  final bool reactivated;
 
   /// The server's `actor` object, as sent.
   final Map<String, dynamic>? actor;

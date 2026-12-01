@@ -126,3 +126,173 @@ class _CleanRow extends StatelessWidget {
     );
   }
 }
+
+/// v0.18.186 (contract.json#cancelScreens; owner 2026-11-29 mockup-v1): one
+/// cancel reason as a bordered row: icon box, title, detail line, radio.
+/// "Räknas inte" only on the no-show: every give-back counts (L-c, owner
+/// 2026-11-06), a no-show is not a cancel on the driver's record.
+class _CancelReasonRow extends StatelessWidget {
+  const _CancelReasonRow({
+    super.key,
+    required this.reason,
+    required this.onTap,
+  });
+
+  final _TripCancellationReason reason;
+  final VoidCallback onTap;
+
+  /// Tap = this reason (the confirm sheet follows), so no row is preselected.
+  static const bool selected = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final noShow = reason.code == CancelReasons.current.noShow.code;
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Material(
+        color: Colors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(
+            color: selected ? const Color(0xFF111111) : const Color(0xFFEDEEF0),
+            width: 1.5,
+          ),
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 36,
+                  height: 36,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF4F5F6),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: MoveraLineIcon(
+                    mark: reason.icon,
+                    size: 19,
+                    color: const Color(0xFF111111),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Wrap(
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 6,
+                        children: [
+                          Text(
+                            reason.title,
+                            style: const TextStyle(
+                              color: Color(0xFF111111),
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                          if (noShow)
+                            Container(
+                              key: const ValueKey<String>(
+                                'cancel-reason-not-counted',
+                              ),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFF4F5F6),
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                              child: Text(
+                                tr.doesnTCount,
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w600,
+                                  color: Color(0xFF111111),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                      if (reason.detail.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 1),
+                          child: Text(
+                            reason.detail,
+                            style: const TextStyle(
+                              color: Color(0xFF7A8085),
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                Container(
+                  width: 20,
+                  height: 20,
+                  margin: const EdgeInsets.only(top: 8),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: selected
+                          ? const Color(0xFF111111)
+                          : const Color(0xFFC9CDD1),
+                      width: selected ? 6 : 1.5,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// v0.18.186: the grey info note of the cancel sheets.
+class _CancelNoteBox extends StatelessWidget {
+  const _CancelNoteBox({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF6F7F8),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(
+            Icons.info_outline_rounded,
+            size: 18,
+            color: Color(0xFF3C4146),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              text,
+              style: const TextStyle(
+                fontSize: 12.8,
+                height: 1.45,
+                color: Color(0xFF3C4146),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

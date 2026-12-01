@@ -37,7 +37,7 @@ Future<void> startDriverCrashCatcher(CrashReportSink reports) async {
         },
       ),
     );
-    // v0.18.187 (contract.json#diagnosticTrace): the bug log keeps its file
+    // v0.18.193 (contract.json#diagnosticTrace): the bug log keeps its file
     // next to the crash files and sends through the same outbox.
     startTrace(reports, files);
     CrashCatcher.instance = catcher;
@@ -54,7 +54,7 @@ Future<void> startDriverCrashCatcher(CrashReportSink reports) async {
   }
 }
 
-/// v0.18.187 (contract.json#diagnosticTrace): starts the bug log of a live
+/// v0.18.193 (contract.json#diagnosticTrace): starts the bug log of a live
 /// build: its file, the sender (the crash outbox), the error trigger and
 /// the server switch (read at start, on resume and every 30 min).
 void startTrace(

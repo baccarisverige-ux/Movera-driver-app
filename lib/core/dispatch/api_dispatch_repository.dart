@@ -40,7 +40,7 @@ abstract final class OfferWire {
 
   /// Throws [FormatException] when a required field is missing or wrong.
   static RideOffer parse(Map<String, dynamic> json) {
-    // v0.18.187 (contract.json#diagnosticTrace, area ride): an offer came.
+    // v0.18.193 (contract.json#diagnosticTrace, area ride): an offer came.
     TraceLog.instance.record('ride', 'offer_shown', {
       'offerId': json['offerId'],
       'tripId': json['tripId'],

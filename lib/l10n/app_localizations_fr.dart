@@ -1316,6 +1316,50 @@ class AppLocalizationsFr extends AppLocalizations {
   String get driverEndedEarlyCollect => 'Vous avez terminé la course plus tôt';
 
   @override
+  String get csDriverWhySub => 'Choisissez le motif qui convient le mieux.';
+
+  @override
+  String get csDriverContinue => 'Continuer';
+
+  @override
+  String get csDriverCancelThisQ => 'Annuler cette course ?';
+
+  @override
+  String csDriverReasonLine(String reason) {
+    return 'Motif : $reason';
+  }
+
+  @override
+  String get csDriverSentToOther =>
+      'La course est envoyée à un autre chauffeur.';
+
+  @override
+  String csDriverWaitedSub(String minutes) {
+    return 'Vous attendez depuis $minutes min au point de prise en charge.';
+  }
+
+  @override
+  String get csDriverNoShowQ => 'Signaler l’absence du passager ?';
+
+  @override
+  String get csDriverNoShowFee => 'Frais de non-présentation du passager';
+
+  @override
+  String get csDriverNoShowNotCounted =>
+      'Ne compte pas dans votre taux d’annulation.';
+
+  @override
+  String get csDriverMarkNoShow => 'Signaler l’absence';
+
+  @override
+  String get csDriverWaitMore => 'Attendre encore un peu';
+
+  @override
+  String csDriverScheduledNote(String window) {
+    return 'Annulation gratuite jusqu’à $window avant la prise en charge. À moins de $window, l’annulation est tardive et peut entraîner une pause.';
+  }
+
+  @override
   String get carPickMake => 'Choisir la marque';
 
   @override
