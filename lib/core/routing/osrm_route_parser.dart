@@ -16,8 +16,25 @@ class OsrmRouteParser {
     }
 
     final coordinatesJson = geometry['coordinates'];
-    if (coordinatesJson is! List || coordinatesJson.length < 2) {
+    if (coordinatesJson is! List) {
       throw const FormatException('Route geometry is empty.');
+    }
+    // route-eta-2026-12-01 (review round 2): the server answers NO geometry
+    // when it has no road line (never a straight line). That is not an
+    // error: a route with no points; the screen keeps its last road line.
+    if (coordinatesJson.length < 2) {
+      final distance = route['distance'];
+      final duration = route['duration'];
+      return RoadRoute(
+        points: const <GeoPoint>[],
+        distanceMeters: distance is num && distance.isFinite && distance >= 0
+            ? distance.toDouble()
+            : 0,
+        durationSeconds: duration is num && duration.isFinite && duration >= 0
+            ? duration.toDouble()
+            : 0,
+        approximate: true,
+      );
     }
 
     final points = <GeoPoint>[];

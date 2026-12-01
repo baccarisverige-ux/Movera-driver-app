@@ -25,7 +25,8 @@ abstract final class OfferRoutes {
   }) {
     if (waypoints.length < 2 || encoded == null || encoded.isEmpty) return;
     final points = decodeGooglePolyline(encoded);
-    if (points == null || points.length < 2) return;
+    // route-eta-2026-12-01 (review round 2): a 2-point polyline is no road.
+    if (points == null || points.length <= 2) return;
     if (_meters(points.first, waypoints.first) > 500 ||
         _meters(points.last, waypoints.last) > 500) {
       return;

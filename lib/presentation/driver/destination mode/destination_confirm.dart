@@ -80,12 +80,10 @@ class _DestinationConfirmScreenState extends State<DestinationConfirmScreen>
   @override
   void initState() {
     super.initState();
-    // Until the road route answers: straight line x1.3 at ~40 km/h.
-    final straight = GeoPointMaps.fromLatLng(
-      widget.origin,
-    ).distanceMetersTo(GeoPointMaps.fromLatLng(widget.destination.position));
-    _meters = straight * 1.3;
-    _seconds = _meters / (40 / 3.6);
+    // route-eta-2026-12-01 (review round 2): no guessed time or distance
+    // (was: straight line x1.3 at 40 km/h); only the road route's numbers.
+    _meters = 0;
+    _seconds = 0;
     unawaited(_loadRoute());
     unawaited(_loadIcons());
     _draw.addListener(_grow);
@@ -352,7 +350,7 @@ class _DestinationConfirmScreenState extends State<DestinationConfirmScreen>
           ),
           const SizedBox(height: 3),
           Text(
-            destinationDistanceTimeLabel(_meters, _seconds),
+            _seconds > 0 ? destinationDistanceTimeLabel(_meters, _seconds) : '',
             key: const ValueKey<String>('destination-confirm-summary'),
             style: const TextStyle(
               color: _muted,
@@ -412,7 +410,7 @@ class _DestinationConfirmScreenState extends State<DestinationConfirmScreen>
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  tr.destArriveBy(arrive),
+                  _seconds > 0 ? tr.destArriveBy(arrive) : '',
                   key: const ValueKey<String>('destination-confirm-arrive'),
                   style: const TextStyle(
                     color: _ink,

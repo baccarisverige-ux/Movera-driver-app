@@ -500,6 +500,18 @@ class NavigationController extends ChangeNotifier {
       if (_disposed || token != _routeRequestToken) {
         return;
       }
+      // route-eta-2026-12-01 (review round 2): no geometry from the server
+      // (no road line right now) keeps the last road line, with no
+      // "Route unavailable" banner and never a straight line.
+      if (route.points.isEmpty) {
+        if (kept == null) {
+          _routeState = RouteLoadState.failed;
+          _route = null;
+          _status = null;
+          _rebuildBanner();
+        }
+        return;
+      }
       if (route.points.length < 2 ||
           route.points.any((point) => !point.isValid) ||
           route.instructions.any(

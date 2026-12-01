@@ -408,6 +408,21 @@ class TripEta {
   /// route-eta-2026-12-01: the next stop's time along the route.
   final NextStopEta? nextStop;
 
+  /// route-eta-2026-12-01 (review round 2): this ETA as the time to stop
+  /// [index] (its [nextStop] when it is that stop), else null.
+  TripEta? forNextStop(int index) {
+    final stop = nextStop;
+    if (stop == null || stop.index != index) return null;
+    return TripEta(
+      etaSeconds: stop.etaSeconds,
+      distanceMeters: stop.distanceMeters,
+      target: target,
+      at: at,
+      source: source,
+      legVersion: legVersion,
+    );
+  }
+
   /// route-eta-2026-12-01: the server seconds aged by the time since its
   /// tick ([at]): the same number the rider and admin show.
   int secondsAt(DateTime now) {

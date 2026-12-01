@@ -26,7 +26,13 @@ extension _AcceptRidePickup on _AcceptRideState {
       ActiveRideStage.headingToPickup => eta.toPickup ? eta : null,
       ActiveRideStage.waitingForRider => null,
       ActiveRideStage.onTrip =>
-        !eta.toPickup && _stopCursor >= _stopAddresses.length ? eta : null,
+        eta.toPickup
+            ? null
+            : _stopCursor >= _stopAddresses.length
+            ? eta
+            // route-eta-2026-12-01 (review round 2): to a middle stop, the
+            // server's next-stop ETA (TripEta.nextStop) for that stop.
+            : eta.forNextStop(_stopCursor),
     };
   }
 

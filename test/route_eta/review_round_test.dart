@@ -55,4 +55,15 @@ void main() {
     expect(eta.nextStop!.etaSeconds, 120);
     expect(eta.secondsAt(DateTime.utc(2026, 12, 1, 12, 0, 30)), 270);
   });
+
+  test('round 2: to a middle stop the island uses the next-stop ETA', () {
+    final eta = TripEta.tryParse({
+      'etaSeconds': 900,
+      'distanceMeters': 6000,
+      'target': 'dropoff',
+      'nextStop': {'index': 1, 'etaSeconds': 240, 'distanceMeters': 1500},
+    })!;
+    expect(eta.forNextStop(1)!.etaSeconds, 240);
+    expect(eta.forNextStop(0), isNull);
+  });
 }
