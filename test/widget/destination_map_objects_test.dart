@@ -38,7 +38,14 @@ void main() {
 
       expect(marker('destination-confirm-car').position, _driver);
       expect(marker('destination-confirm-pin').position, _kista);
-      expect(line('destination-straight').points, [_driver, _kista]);
+      // route-eta-2026-12-01 (review: never a straight line): no straight
+      // line under the arc any more.
+      expect(
+        map.polylines!.where(
+          (p) => p.polylineId.value == 'destination-straight',
+        ),
+        isEmpty,
+      );
       // Owner round 4: the arc is drawn in the Movera route colours, as
       // gradient pieces whose first piece keeps the id; no casing.
       expect(

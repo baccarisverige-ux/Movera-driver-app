@@ -105,6 +105,12 @@ extension _HomeOfferRoute on _DriverHomeState {
           destination: GeoPointMaps.fromLatLng(via[i]),
         ),
     ]);
+    // route-eta-2026-12-01 (review): any leg without real road geometry
+    // (approximate / two points) means no line at all, never the stops
+    // joined straight.
+    if (legs.any((leg) => leg.approximate || leg.points.length <= 2)) {
+      return const <LatLng>[];
+    }
     final road = <LatLng>[];
     for (final leg in legs) {
       final points = leg.latLngPoints;

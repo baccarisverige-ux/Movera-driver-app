@@ -393,6 +393,10 @@ extension _AcceptRideTrip on _AcceptRideState {
     }
     // Contract v0.18.7: the projection's rider, terms, ETA, waiting and
     // pickup; the ETA tick rides on a location event (Q4, every 30 s).
+    // route-eta-2026-12-01: a new server leg version re-asks the route now.
+    _navigation.onLegVersion(
+      event.eta?.legVersion ?? event.live?.eta?.legVersion,
+    );
     if (event.live case final live?) {
       _applyLive(live.withEta(event.eta));
     } else if (event.eta case final eta?) {

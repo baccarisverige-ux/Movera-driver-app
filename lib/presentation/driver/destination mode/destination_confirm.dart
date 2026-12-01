@@ -185,16 +185,10 @@ class _DestinationConfirmScreenState extends State<DestinationConfirmScreen>
     }
   }
 
-  /// Faint straight line under the black arc, grown to [_arcShown] points.
+  /// The arc grown to [_arcShown] points. route-eta-2026-12-01 (review:
+  /// never a straight line): the faint straight line under it is gone.
   @visibleForTesting
   Set<Polyline> get polylines => {
-    Polyline(
-      polylineId: const PolylineId('destination-straight'),
-      points: [widget.origin, widget.destination.position],
-      color: const Color(0x55888E94),
-      width: 3,
-      zIndex: 1,
-    ),
     // Owner round 4: the arc in the Movera route colours (white casing,
     // pickup green to destination blue), grown piece by piece.
     if (_arcShown >= 2)

@@ -235,6 +235,24 @@ class NavigationController extends ChangeNotifier {
     );
   }
 
+  int? _legVersion;
+
+  /// route-eta-2026-12-01 (single source): the server's leg version from
+  /// the ETA on its location events. A new version (a re-route the server
+  /// stored, for this driver or after his off-route ask) re-asks the route
+  /// at once instead of waiting for the 90 s silent refresh. True when it
+  /// asked.
+  bool onLegVersion(int? version) {
+    if (version == null || version <= 0 || version == _legVersion) {
+      return false;
+    }
+    final first = _legVersion == null;
+    _legVersion = version;
+    if (first || _destination == null || _disposed) return false;
+    unawaited(retryRoute());
+    return true;
+  }
+
   NavigationSnapshot get snapshot => _snapshot;
   RoadRoute? get route => _route;
 
