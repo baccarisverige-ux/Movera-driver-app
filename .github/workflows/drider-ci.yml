@@ -29,6 +29,8 @@ env:
   FLUTTER_VERSION: 3.47.6
 
 jobs:
+  # CI all-tests job (2026-12-02, coordinator): test jobs run on draft PRs too
+  # (all PRs stay draft until review); only release/signing/deploy jobs skip drafts.
   # CI cost cut (owner 2026-11-06): docs-only pull requests and drafts skip the
   # heavy jobs. paths-ignore is not used on pull_request here because the
   # required checks would then never report and the PR would wait forever; a
@@ -60,7 +62,7 @@ jobs:
   verify:
     name: Analyze, test and build web
     needs: [changes]
-    if: needs.changes.outputs.code == 'true' && github.event.pull_request.draft != true
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 40
 
@@ -179,7 +181,7 @@ jobs:
   live-web:
     name: Build live web (MOVERA_AUTH_REQUIRED=true)
     needs: [changes]
-    if: needs.changes.outputs.code == 'true' && github.event.pull_request.draft != true
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -308,7 +310,7 @@ jobs:
   android-unit:
     name: Android unit tests (testDebugUnitTest)
     needs: [changes]
-    if: needs.changes.outputs.code == 'true' && github.event.pull_request.draft != true
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
@@ -391,7 +393,8 @@ jobs:
           for job, result in needs.items():
               if result == "success":
                   continue
-              planned = result == "skipped" and job not in ("changes", "secret-scan") and skip_all
+              planned = result == "skipped" and job not in ("changes", "secret-scan") and (
+                  os.environ["CODE"] != "true" or (job == "android-release" and os.environ["DRAFT"] == "true"))
               print(job, result, "planned skip" if planned else "FAIL")
               ok = ok and planned
           sys.exit(0 if ok else 1)
