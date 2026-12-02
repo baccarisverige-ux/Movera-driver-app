@@ -1067,6 +1067,24 @@ class AppLocalizationsFr extends AppLocalizations {
   String get bioSignInError => 'La connexion a échoué. Réessayez.';
 
   @override
+  String bioSwitchFailed(String method) {
+    return 'Impossible d\'activer $method. Réessayez.';
+  }
+
+  @override
+  String bioScanLocked(String method) {
+    return '$method est verrouillé. Réessayez plus tard ou choisissez Autre méthode.';
+  }
+
+  @override
+  String bioScanUnavailable(String method) {
+    return '$method ne fonctionne pas pour le moment. Choisissez Autre méthode.';
+  }
+
+  @override
+  String get bioEnableReason => 'Activer la connexion rapide à Movera';
+
+  @override
   String get dontMatchRiderAgain => 'Ne plus me proposer ce client';
 
   @override

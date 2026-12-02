@@ -250,7 +250,7 @@ Future<void> showBiometricChoice(
       fullscreenDialog: true,
       builder: (_) => BiometricChoiceScreen(
         method: method,
-        onUse: () => bio.enable(reason: tr.bioSystemReason),
+        onUse: () => bio.enable(reason: tr.bioEnableReason),
       ),
     ),
   );
@@ -687,8 +687,9 @@ class _BiometricUnlockGateState extends State<BiometricUnlockGate> {
   /// the older one stale (its answer only keeps the next token).
   int _runId = 0;
 
-  /// The last Face ID sign-in got no answer or a server error.
-  bool _error = false;
+  /// The line under the block: no answer or a server error, a lockout,
+  /// broken hardware (Fable round 3 item 24); null: none.
+  String? _errorText;
 
   /// The automatic scan ran (or is waiting) for this showing.
   bool _autoTried = false;
@@ -778,7 +779,7 @@ class _BiometricUnlockGateState extends State<BiometricUnlockGate> {
       _busy = true;
       _scanning = true;
       _signingIn = false;
-      _error = false;
+      _errorText = null;
     });
     final BiometricUnlock result;
     try {
@@ -811,12 +812,19 @@ class _BiometricUnlockGateState extends State<BiometricUnlockGate> {
         await (widget.onSignedIn ?? enterDriverApp)(context);
       case BiometricUnlockState.off:
         setState(() => _phase = _Phase.sms);
-      // A cancel or a failed scan: stay on this screen.
+      // A cancel or a failed scan: stay on this screen; a lockout or broken
+      // hardware stays too, with a line (Fable round 3 item 24).
       case BiometricUnlockState.cancelled:
-        break;
+        final name = biometricMethodName(_method);
+        final line = switch (result.reason) {
+          'lockout' => tr.bioScanLocked(name),
+          'unavailable' => tr.bioScanUnavailable(name),
+          _ => null,
+        };
+        if (line != null) setState(() => _errorText = line);
       // No answer or a server error: stay, with a short line.
       case BiometricUnlockState.offline:
-        setState(() => _error = true);
+        setState(() => _errorText = tr.bioSignInError);
       case BiometricUnlockState.changed:
         setState(() => _phase = _Phase.changed);
       case BiometricUnlockState.refused:
@@ -859,7 +867,12 @@ class _BiometricUnlockGateState extends State<BiometricUnlockGate> {
       // Reading the phone's store (a frame or two): the block's room only.
       null => widget.signIn(
         BiometricQuick(
-          block: (_) => const SizedBox(height: 220),
+          // Fable round 3 (item 27): a spinner while the store is read.
+          block: (_) => const SizedBox(
+            key: ValueKey('bio-quick-loading'),
+            height: 220,
+            child: Center(child: CircularProgressIndicator(strokeWidth: 2.5)),
+          ),
           back: (_) => const SizedBox.shrink(),
         ),
       ),
@@ -872,7 +885,7 @@ class _BiometricUnlockGateState extends State<BiometricUnlockGate> {
                     method: _method,
                     maskedPhone: _phone,
                     busy: _busy,
-                    error: _error ? tr.bioSignInError : null,
+                    error: _errorText,
                     onUnlock: () => unawaited(_unlock()),
                     onOtherMethod: onOtherMethod,
                   ),
@@ -1095,7 +1108,8 @@ class BiometricBackLink extends StatelessWidget {
 
 /// v0.18.195 (owner 2026-12-02 "Yes, build this", `apps.askSignedIn`): a
 /// person already signed in who was never asked gets the Face ID choice
-/// screen ONCE on the next app open; never again after it.
+/// screen ONCE on the next app open; after it only askAgain (once more after
+/// askAgainDays) applies; never over another screen.
 Future<void> askBiometricOnOpen(
   BuildContext context, {
   BiometricSignIn? service,
@@ -1107,6 +1121,9 @@ Future<void> askBiometricOnOpen(
   final askScreen = await bio.reportStatus();
   if (!askScreen || !await bio.shouldAskOnOpen()) return;
   if (!context.mounted) return;
+  // Fable round 3 (item 29): never over another screen (an active trip);
+  // not used up, so it comes on a later open on Home.
+  if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
   await bio.askedOnOpen();
   if (!context.mounted) return;
   await showBiometricChoice(context, bio);
@@ -1170,6 +1187,9 @@ class _BiometricSettingRowState extends State<BiometricSettingRow> {
   BiometricMethod? _method;
   bool _on = false;
   bool _ready = false;
+
+  /// Fable round 3 (item 28): hidden when the country has Face ID off.
+  bool _countryOn = true;
   bool _busy = false;
 
   @override
@@ -1183,8 +1203,10 @@ class _BiometricSettingRowState extends State<BiometricSettingRow> {
     if (bio == null) return;
     final method = await bio.method();
     final on = await bio.isOn();
+    final countryOn = await bio.countryOn();
     if (!mounted) return;
     setState(() {
+      _countryOn = countryOn;
       _method = method;
       _on = on;
       _ready = true;
@@ -1196,7 +1218,15 @@ class _BiometricSettingRowState extends State<BiometricSettingRow> {
     if (bio == null || _busy) return;
     setState(() => _busy = true);
     if (value) {
-      await bio.enable(reason: tr.bioSystemReason);
+      final ok = await bio.enable(reason: tr.bioEnableReason);
+      // Fable round 3 (item 28): a failed turn-on says so.
+      if (!ok && mounted) {
+        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+          SnackBar(
+            content: Text(tr.bioSwitchFailed(biometricMethodName(_method))),
+          ),
+        );
+      }
     } else {
       await bio.disable();
     }
@@ -1210,7 +1240,7 @@ class _BiometricSettingRowState extends State<BiometricSettingRow> {
 
   @override
   Widget build(BuildContext context) {
-    if (_bio == null || !_ready || _method == null) {
+    if (_bio == null || !_ready || _method == null || !_countryOn) {
       return const SizedBox.shrink();
     }
     return Padding(
@@ -1234,6 +1264,17 @@ class _BiometricSettingRowState extends State<BiometricSettingRow> {
               ),
             ),
           ),
+          // Fable round 3 (item 27): a spinner while it turns on or off.
+          if (_busy)
+            const Padding(
+              padding: EdgeInsets.only(right: 6),
+              child: SizedBox(
+                key: ValueKey('settings-biometric-busy'),
+                width: 18,
+                height: 18,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+            ),
           Switch(
             key: const ValueKey('settings-biometric-switch'),
             value: _on,

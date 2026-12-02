@@ -1049,6 +1049,24 @@ class AppLocalizationsSv extends AppLocalizations {
   String get bioSignInError => 'Det gick inte att logga in. Försök igen.';
 
   @override
+  String bioSwitchFailed(String method) {
+    return 'Det gick inte att slå på $method. Försök igen.';
+  }
+
+  @override
+  String bioScanLocked(String method) {
+    return '$method är låst. Försök igen om en stund eller välj Annan metod.';
+  }
+
+  @override
+  String bioScanUnavailable(String method) {
+    return '$method fungerar inte just nu. Välj Annan metod.';
+  }
+
+  @override
+  String get bioEnableReason => 'Slå på snabb inloggning i Movera';
+
+  @override
   String get dontMatchRiderAgain => 'Matcha mig inte med den här kunden igen';
 
   @override

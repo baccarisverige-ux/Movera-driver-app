@@ -1864,6 +1864,30 @@ abstract class AppLocalizations {
   /// **'Could not sign in. Try again.'**
   String get bioSignInError;
 
+  /// Fable round 3: the settings switch could not turn Face ID on (contract texts.switchFailed).
+  ///
+  /// In en, this message translates to:
+  /// **'Could not turn on {method}. Try again.'**
+  String bioSwitchFailed(String method);
+
+  /// Fable round 3: the scan is locked after too many tries (contract texts.scanLocked).
+  ///
+  /// In en, this message translates to:
+  /// **'{method} is locked. Try again later or choose Another method.'**
+  String bioScanLocked(String method);
+
+  /// Fable round 3: the phone's biometrics do not work right now (contract texts.scanUnavailable).
+  ///
+  /// In en, this message translates to:
+  /// **'{method} is not working right now. Choose Another method.'**
+  String bioScanUnavailable(String method);
+
+  /// Fable round 3 (item 30): the system prompt's reason when Face ID is turned on (iOS localizedReason, Android title).
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on quick sign-in to Movera'**
+  String get bioEnableReason;
+
   /// v0.18.43 §64 (fix job 10): tick on the rating screen at a low rating. The rider is never told.
   ///
   /// In en, this message translates to:
