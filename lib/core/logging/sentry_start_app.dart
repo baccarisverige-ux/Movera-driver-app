@@ -10,14 +10,13 @@ import 'package:sentry_flutter/sentry_flutter.dart';
 /// server answering on. Sentry gets the internal id and the tag role=driver
 /// only, on the scope too (native crashes); the id is read again at send
 /// time, on every return to the front and every minute (sign-in, sign-out,
-/// account switch). On return to the front the switch is read again: off
-/// closes Sentry at once.
+/// account switch). On return to the front and every minute the switch is
+/// read again: off closes Sentry at once.
 Future<void> startDriverSentry(CrashReportSink reports) async {
   final version = [reports.appVersion ?? 'dev', ?reports.build].join('+');
   if (sentryDsn.isEmpty) return;
   Future<String?> userId() async =>
       tokenSubject(await reports.accessToken?.call());
-  Timer? sync;
   final starter = SentryStarter(
     dsn: sentryDsn,
     readSwitch: reports.readSentrySwitch,
@@ -32,17 +31,15 @@ Future<void> startDriverSentry(CrashReportSink reports) async {
         ),
       );
       await applySentryIdentity(await userId(), 'driver');
-      sync = Timer.periodic(
-        const Duration(minutes: 1),
-        (_) async => applySentryIdentity(await userId(), 'driver'),
-      );
     },
-    close: () async {
-      sync?.cancel();
-      await Sentry.close();
-    },
+    close: Sentry.close,
   );
   await starter.check();
+  // Every minute: the switch again (off closes at once) and the signed-in id.
+  Timer.periodic(const Duration(minutes: 1), (_) async {
+    await starter.check();
+    if (starter.started) await applySentryIdentity(await userId(), 'driver');
+  });
   WidgetsBinding.instance.addObserver(
     _SentryResume(() async {
       await starter.check();
