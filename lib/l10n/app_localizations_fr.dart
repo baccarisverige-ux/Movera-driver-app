@@ -1047,6 +1047,26 @@ class AppLocalizationsFr extends AppLocalizations {
       'Movera ne voit jamais votre visage ni votre empreinte. Le téléphone les compare lui-même et déverrouille seulement une clé aléatoire qui n\'existe que sur ce téléphone. Movera garde seulement une empreinte de la clé, le type de téléphone et les heures.';
 
   @override
+  String get bioDoneTitle => 'C\'est fait !';
+
+  @override
+  String get bioDoneBodyFace =>
+      'Vous vous connectez maintenant avec votre visage.';
+
+  @override
+  String get bioDoneBodyFinger =>
+      'Vous vous connectez maintenant avec votre empreinte.';
+
+  @override
+  String get bioSigningIn => 'Connexion…';
+
+  @override
+  String get bioSigningInCancel => 'Annuler';
+
+  @override
+  String get bioSignInError => 'La connexion a échoué. Réessayez.';
+
+  @override
   String get dontMatchRiderAgain => 'Ne plus me proposer ce client';
 
   @override

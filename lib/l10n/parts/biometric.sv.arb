@@ -28,5 +28,11 @@
   "bioChoiceNoTitle": "Använd inte {method}",
   "bioChoiceNoLine": "Du kan aktivera det senare i Inställningar.",
   "bioChoiceLater": "Ställ in senare i Inställningar",
-  "bioPrivacyText": "Movera ser aldrig ditt ansikte eller fingeravtryck. Telefonen jämför dem själv och låser bara upp en slumpmässig nyckel som bara finns på den här telefonen. Movera sparar bara en kontrollsumma av nyckeln, telefonens typ och tider."
+  "bioPrivacyText": "Movera ser aldrig ditt ansikte eller fingeravtryck. Telefonen jämför dem själv och låser bara upp en slumpmässig nyckel som bara finns på den här telefonen. Movera sparar bara en kontrollsumma av nyckeln, telefonens typ och tider.",
+  "bioDoneTitle": "Klart!",
+  "bioDoneBodyFace": "Nu loggar du in med bara ditt ansikte.",
+  "bioDoneBodyFinger": "Nu loggar du in med bara ditt fingeravtryck.",
+  "bioSigningIn": "Loggar in…",
+  "bioSigningInCancel": "Avbryt",
+  "bioSignInError": "Det gick inte att logga in. Försök igen."
 }

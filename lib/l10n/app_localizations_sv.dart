@@ -1030,6 +1030,25 @@ class AppLocalizationsSv extends AppLocalizations {
       'Movera ser aldrig ditt ansikte eller fingeravtryck. Telefonen jämför dem själv och låser bara upp en slumpmässig nyckel som bara finns på den här telefonen. Movera sparar bara en kontrollsumma av nyckeln, telefonens typ och tider.';
 
   @override
+  String get bioDoneTitle => 'Klart!';
+
+  @override
+  String get bioDoneBodyFace => 'Nu loggar du in med bara ditt ansikte.';
+
+  @override
+  String get bioDoneBodyFinger =>
+      'Nu loggar du in med bara ditt fingeravtryck.';
+
+  @override
+  String get bioSigningIn => 'Loggar in…';
+
+  @override
+  String get bioSigningInCancel => 'Avbryt';
+
+  @override
+  String get bioSignInError => 'Det gick inte att logga in. Försök igen.';
+
+  @override
   String get dontMatchRiderAgain => 'Matcha mig inte med den här kunden igen';
 
   @override

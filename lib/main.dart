@@ -243,7 +243,14 @@ class _MoveraAppState extends State<MoveraApp> {
         vault: SecureBiometricVault(),
         prefs: SecureBiometricPrefs(),
         accessToken: _tokens.readAccess,
+        // Fable review 2026-12-02 (A6): the masked number on every enrol.
+        currentPhone: () async {
+          final phone = (await _api.get('/api/v1/driver/profile'))['phone'];
+          return phone is String ? phone : null;
+        },
       );
+      // The install id goes on the next SMS / Apple / Google sign-in (S1).
+      unawaited(BiometricSignIn.instance!.installId());
     }
     // Contract v0.16.0 (owner 2026-10-29, "Add automatic and add this in
     // term and condition"): a live build sends crashes and reported errors

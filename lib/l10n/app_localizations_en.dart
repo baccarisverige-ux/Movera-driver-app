@@ -1030,6 +1030,24 @@ class AppLocalizationsEn extends AppLocalizations {
       'Movera never sees your face or fingerprint. The phone compares them itself and only unlocks a random key that exists only on this phone. Movera keeps only a checksum of the key, the phone type and the times.';
 
   @override
+  String get bioDoneTitle => 'Done!';
+
+  @override
+  String get bioDoneBodyFace => 'Now you sign in with just your face.';
+
+  @override
+  String get bioDoneBodyFinger => 'Now you sign in with just your fingerprint.';
+
+  @override
+  String get bioSigningIn => 'Signing in…';
+
+  @override
+  String get bioSigningInCancel => 'Cancel';
+
+  @override
+  String get bioSignInError => 'Could not sign in. Try again.';
+
+  @override
   String get dontMatchRiderAgain => 'Don\'t match me with this rider again';
 
   @override

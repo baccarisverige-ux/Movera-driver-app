@@ -1828,6 +1828,42 @@ abstract class AppLocalizations {
   /// **'Movera never sees your face or fingerprint. The phone compares them itself and only unlocks a random key that exists only on this phone. Movera keeps only a checksum of the key, the phone type and the times.'**
   String get bioPrivacyText;
 
+  /// Owner 2026-12-02: the choice screen after a successful scan, in place of the glyph (bold, black), about 1.5 s.
+  ///
+  /// In en, this message translates to:
+  /// **'Done!'**
+  String get bioDoneTitle;
+
+  /// Owner 2026-12-02: the green line under bioDoneTitle (face method).
+  ///
+  /// In en, this message translates to:
+  /// **'Now you sign in with just your face.'**
+  String get bioDoneBodyFace;
+
+  /// The green line under bioDoneTitle on a fingerprint phone (the face line would be wrong there).
+  ///
+  /// In en, this message translates to:
+  /// **'Now you sign in with just your fingerprint.'**
+  String get bioDoneBodyFinger;
+
+  /// Owner 2026-12-02 (mockup-faceid-login-flow-wait.png): under the green spinner while the server signs in after the scan.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing in…'**
+  String get bioSigningIn;
+
+  /// The white button under "Signing in…" (back to the sign-in screen); also the cancel button of the Android biometric prompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get bioSigningInCancel;
+
+  /// The short line on the sign-in screen when the Face ID sign-in got no answer or a server error.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not sign in. Try again.'**
+  String get bioSignInError;
+
   /// v0.18.43 §64 (fix job 10): tick on the rating screen at a low rating. The rider is never told.
   ///
   /// In en, this message translates to:

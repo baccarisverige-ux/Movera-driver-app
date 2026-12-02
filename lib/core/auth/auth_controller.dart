@@ -89,6 +89,8 @@ class AuthController {
     );
     switch (result) {
       case ProviderSignedIn(:final result):
+        // Fable review 2026-12-02 (A4): the shared-phone guard, as after SMS.
+        await afterProviderSignIn();
         providerLink = null;
         signInResult = result;
         signedInPhone = null;
@@ -97,6 +99,13 @@ class AuthController {
         providerLink = link;
     }
     return result;
+  }
+
+  /// Fable review 2026-12-02 (A4): after an Apple / Google sign-in, a Face ID
+  /// token kept for ANOTHER account on this phone is forgotten (a shared
+  /// phone), exactly as after an SMS sign-in.
+  Future<void> afterProviderSignIn() async {
+    await BiometricSignIn.instance?.afterSmsSignIn();
   }
 
   /// Back from the phone step to step 1: the provider identity is let go.
@@ -112,10 +121,14 @@ class AuthController {
   Future<BiometricUnlock> unlockWithBiometrics(
     BiometricSignIn biometrics, {
     required String reason,
+    void Function()? onScanned,
+    bool Function()? cancelled,
   }) async {
     final result = await biometrics.unlock(
       reason: reason,
       save: _auth.saveBiometricSession,
+      onScanned: onScanned,
+      cancelled: cancelled,
     );
     if (result.state == BiometricUnlockState.ok) {
       final session = result.session;
