@@ -30,6 +30,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
+  # v0.18.196 (contract.json#sentry.dsn): the app's Sentry DSN from the repository secret SENTRY_DSN; empty = no Sentry.
+  SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
   FLUTTER_VERSION: 3.47.6
 
 jobs:
@@ -129,6 +131,7 @@ jobs:
           flutter build ios --release --no-codesign \
             --dart-define=MOVERA_GOOGLE_MAP_ID="${DRIVER_MAP_ID:-}" \
             --dart-define=MOVERA_APP_VERSION="$(sh tool/app_version.sh "${GITHUB_RUN_NUMBER:-}")" \
+            --dart-define=SENTRY_DSN="${SENTRY_DSN:-}" \
             --dart-define=GOOGLE_CLIENT_ID_WEB="${GOOGLE_CLIENT_ID_WEB:-}" \
             --dart-define=GOOGLE_CLIENT_ID_IOS="${GOOGLE_CLIENT_ID_IOS:-}" \
             --dart-define=GOOGLE_SERVER_CLIENT_ID="${GOOGLE_SERVER_CLIENT_ID:-}" \

@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:movera/core/logging/crash_breadcrumbs.dart';
 import 'package:movera/core/logging/crash_catcher.dart';
 import 'package:movera/core/logging/crash_files.dart';
 import 'package:movera/core/logging/crash_reports.dart';
 import 'package:movera/core/logging/driver_log.dart';
+import 'package:movera/core/logging/sentry_start_app.dart';
 import 'package:movera/core/logging/trace_log.dart';
 
 /// Owner 2026-11-24 "Add to admin all kind of crash" (contract v0.18.158
@@ -49,6 +52,9 @@ Future<void> startDriverCrashCatcher(CrashReportSink reports) async {
       (error, stack) => DriverLog.crash('Uncaught isolate error', error, stack),
     );
     CrashBreadcrumbs.instance.add('lifecycle', 'start');
+    // v0.18.196 (contract.json#sentry): Sentry next to the crash catcher;
+    // never awaited, never fatal.
+    unawaited(startDriverSentry(reports).catchError((Object _) {}));
   } catch (_) {
     // The catcher must never stop the app.
   }
