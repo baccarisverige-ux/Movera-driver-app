@@ -77,12 +77,13 @@ extension _AcceptRideLateEta on _AcceptRideState {
       final left = seconds * (1 - (_navigation.routeFraction ?? 0));
       return Duration(seconds: math.max(0, left.ceil()));
     }
-    return Duration(
-      minutes: SmartGap.driveMinutes(
-        GeoPointMaps.fromLatLng(_driverPosition),
-        GeoPointMaps.fromLatLng(_pickupPosition),
-      ),
-    );
+    // Review round 3 (route-eta-2026-12-01): the server's ETA to the pickup
+    // (aged), never the straight x1.35 guess; none = no late check now.
+    final server = _live?.eta;
+    if (server != null && server.toPickup && !server.isStale) {
+      return Duration(seconds: server.secondsAt(DateTime.now()));
+    }
+    return null;
   }
 
   Future<void> _checkLateEta() async {

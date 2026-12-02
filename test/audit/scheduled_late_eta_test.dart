@@ -107,6 +107,31 @@ class _Route implements RouteRepository {
   );
 }
 
+/// Review round 3 (route-eta-2026-12-01): the late check reads a road route
+/// (or the server's ETA), never the old straight-line guess; this road route
+/// takes as long as its length at 30 km/h.
+class _RoadBySpeed implements RouteRepository {
+  @override
+  Future<RoadRoute> drivingRoute({
+    required GeoPoint origin,
+    required GeoPoint destination,
+  }) async {
+    final meters = origin.distanceMetersTo(destination);
+    return RoadRoute(
+      points: [
+        origin,
+        GeoPoint(
+          (origin.latitude + destination.latitude) / 2 + 0.001,
+          (origin.longitude + destination.longitude) / 2,
+        ),
+        destination,
+      ],
+      distanceMeters: meters,
+      durationSeconds: meters / (30 / 3.6),
+    );
+  }
+}
+
 /// Dispatch with no offers of its own.
 class _Dispatch implements DispatchRepository {
   @override
@@ -271,6 +296,15 @@ void main() {
       'an ETA past pickup + tolerance gives the ride to another driver: '
       'the trip leaves, the ride is marked reassigned, the driver is told',
       (tester) async {
+        DriverRuntimeConfig.current = const DriverRuntimeConfig(
+          simulatedArrival: true,
+          externalRouting: true,
+          skipAccountActivation: true,
+          liveMapTicker: false,
+          reservationPopup: false,
+          islandHint: false,
+          radarSound: false,
+        );
         final gps = _Gps(_far);
         addTearDown(gps.close);
         final repository = MemoryActiveRideRepository();
@@ -279,6 +313,7 @@ void main() {
           gps: gps,
           realtime: realtime,
           scheduledPickupAt: _pickupAt,
+          routes: _RoadBySpeed(),
           repository: repository,
         );
         await _frames(tester, const Duration(seconds: 1));
@@ -368,6 +403,15 @@ void main() {
       'driver-fixrev-4: a rider cancel during the exit after a late-ETA '
       'reassign is not journalled',
       (tester) async {
+        DriverRuntimeConfig.current = const DriverRuntimeConfig(
+          simulatedArrival: true,
+          externalRouting: true,
+          skipAccountActivation: true,
+          liveMapTicker: false,
+          reservationPopup: false,
+          islandHint: false,
+          radarSound: false,
+        );
         final gps = _Gps(_far);
         addTearDown(gps.close);
         // The rider cancels just as the ride goes to another driver, while
@@ -394,6 +438,7 @@ void main() {
           gps: gps,
           realtime: realtime,
           scheduledPickupAt: _pickupAt,
+          routes: _RoadBySpeed(),
         );
         expect(emitted, isTrue);
         expect(ScheduledRideStore.reassigned, hasLength(1));
@@ -430,6 +475,15 @@ void main() {
     testWidgets('on time, then far away: a later check reassigns', (
       tester,
     ) async {
+      DriverRuntimeConfig.current = const DriverRuntimeConfig(
+        simulatedArrival: true,
+        externalRouting: true,
+        skipAccountActivation: true,
+        liveMapTicker: false,
+        reservationPopup: false,
+        islandHint: false,
+        radarSound: false,
+      );
       final gps = _Gps(_near);
       addTearDown(gps.close);
       await _pumpTrip(
@@ -437,6 +491,7 @@ void main() {
         gps: gps,
         realtime: realtime,
         scheduledPickupAt: _pickupAt,
+        routes: _RoadBySpeed(),
       );
       await _frames(tester, const Duration(seconds: 3));
       expect(find.byType(AcceptRide), findsOneWidget);

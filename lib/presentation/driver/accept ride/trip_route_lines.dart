@@ -85,6 +85,8 @@ class TripRouteLines extends ValueNotifier<Set<Polyline>> {
           id: 'active-road-route',
           points: remaining,
           zoom: zoom,
+          // Review round 3: the full route was checked as a road line above.
+          roadSlice: true,
         ),
     };
   }

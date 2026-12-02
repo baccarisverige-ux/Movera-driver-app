@@ -47,4 +47,22 @@ void main() {
       }
     },
   );
+
+  // Review round 3: along the WHOLE route the remaining road line is drawn,
+  // the last stretch ([car, end]) included; 0 m only was not enough.
+  test('navigation: the remaining road line draws all the way to the end', () {
+    final geo = [for (final p in road) GeoPoint(p.latitude, p.longitude)];
+    var total = 0.0;
+    for (var i = 1; i < geo.length; i++) {
+      total += geo[i - 1].distanceMetersTo(geo[i]);
+    }
+    for (var m = 0.0; m < total - 5; m += total / 20) {
+      final lines = TripRouteLines()..sync(geo, m, 14);
+      expect(
+        lines.value.where((l) => l.polylineId.value != 'traveled-road-route'),
+        isNotEmpty,
+        reason: 'at $m m of $total m',
+      );
+    }
+  });
 }

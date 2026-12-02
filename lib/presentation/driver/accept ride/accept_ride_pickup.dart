@@ -19,9 +19,9 @@ extension _AcceptRidePickup on _AcceptRideState {
   TripEta? get _serverEta {
     final eta = _live?.eta;
     if (eta == null || _countingWait) return null;
-    // Checker round 1: a `stale` ETA (no driver position for 2 min) gives
-    // way to the phone's own route time when the phone has one.
-    if (eta.isStale && _routeDurationSeconds != null) return null;
+    // Review round 3 (route-eta-2026-12-01): a `stale` server ETA is kept and
+    // shown as "last known" (the same number the rider and admin see), never
+    // silently replaced by the phone's own route time.
     return switch (_stage) {
       ActiveRideStage.headingToPickup => eta.toPickup ? eta : null,
       ActiveRideStage.waitingForRider => null,

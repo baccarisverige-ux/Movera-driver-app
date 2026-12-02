@@ -147,6 +147,8 @@ class _DestinationConfirmScreenState extends State<DestinationConfirmScreen>
       setState(() {
         _meters = route.distanceMeters;
         _seconds = route.durationSeconds;
+        // Review round 3: the road line itself (no stylised arc).
+        _roadPoints = [for (final p in route.points) p.toLatLng()];
       });
     } catch (_) {
       // Keep the estimate.
@@ -187,15 +189,18 @@ class _DestinationConfirmScreenState extends State<DestinationConfirmScreen>
   /// never a straight line): the faint straight line under it is gone.
   @visibleForTesting
   Set<Polyline> get polylines => {
-    // Owner round 4: the arc in the Movera route colours (white casing,
-    // pickup green to destination blue), grown piece by piece.
-    if (_arcShown >= 2)
-      ...DriverRouteStyle.polylines(
-        id: 'destination-arc',
-        points: _arc.sublist(0, _arcShown),
-        zoom: 15,
-      ),
+    // Review round 3 (route-eta-2026-12-01; owner OK): the stylised 48-point
+    // arc is not a road and is no longer drawn; only the road route, once it
+    // answers (DriverRouteStyle draws nothing for a non-road line).
+    ...DriverRouteStyle.polylines(
+      id: 'destination-road',
+      points: _roadPoints,
+      zoom: 15,
+    ),
   };
+
+  /// Review round 3: the road route's points (empty until it answers).
+  List<LatLng> _roadPoints = const <LatLng>[];
 
   /// The car on the driver's position, the blue pin and its name chip on
   /// the destination.

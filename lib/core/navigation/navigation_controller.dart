@@ -224,9 +224,17 @@ class NavigationController extends ChangeNotifier {
   /// instructions stay on screen while it loads.
   static const silentRefreshInterval = Duration(seconds: 90);
 
+  /// Review round 3: a leg version that came while a request was on its way;
+  /// the route is asked again as soon as that request ends.
+  bool _legRefetchPending = false;
+
   Future<void> retryRoute() async {
     final destination = _destination;
-    if (destination == null || _disposed || _routeInFlight) return;
+    if (destination == null || _disposed) return;
+    if (_routeInFlight) {
+      _legRefetchPending = true;
+      return;
+    }
     await ensureRoute(
       origin: _snapshot.vehicle,
       destination: destination,
@@ -505,9 +513,11 @@ class NavigationController extends ChangeNotifier {
       // "Route unavailable" banner and never a straight line.
       if (route.points.isEmpty) {
         if (kept == null) {
-          _routeState = RouteLoadState.failed;
+          // Review round 3: a neutral waiting state (no "Route unavailable"):
+          // the server has no road line yet; a new leg version brings it.
+          _routeState = RouteLoadState.loading;
           _route = null;
-          _status = null;
+          _status = NavigationRouteStatus.updating;
           _rebuildBanner();
         }
         return;
@@ -574,6 +584,10 @@ class NavigationController extends ChangeNotifier {
     } finally {
       if (token == _routeRequestToken) {
         _routeInFlight = false;
+        if (_legRefetchPending && !_disposed) {
+          _legRefetchPending = false;
+          unawaited(retryRoute());
+        }
         // A fix may have moved off the returned route during the fetch.
         // Banner rebuild could not queue a reroute while the lane was busy.
         if (!_disposed &&

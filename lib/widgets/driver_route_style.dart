@@ -103,11 +103,13 @@ abstract final class DriverRouteStyle {
     required List<LatLng> points,
     bool geodesic = false,
     double zoom = defaultZoom,
+    bool roadSlice = false,
   }) => gradientPieces(
     id: id,
     points: points,
     width: widthAt(zoom),
     geodesic: geodesic,
+    roadSlice: roadSlice,
   );
 
   /// [points] split by distance into [gradientSteps] pieces coloured from
@@ -118,6 +120,7 @@ abstract final class DriverRouteStyle {
     required List<LatLng> points,
     required int width,
     bool geodesic = false,
+    bool roadSlice = false,
   }) {
     Polyline piece(int index, List<LatLng> part, Color colour) => Polyline(
       polylineId: PolylineId(pieceId(id, index)),
@@ -134,7 +137,11 @@ abstract final class DriverRouteStyle {
     // real road route, never a straight line"): two points or fewer is the
     // straight estimate, never a road. Every map in the app draws through
     // here, so nothing is drawn until the road line is there.
-    if (!isRoadLine(points)) return const <Polyline>{};
+    // Review round 3: [roadSlice] = the remaining part of a line that WAS a
+    // road line (it may be [car, end] on the last stretch); it is drawn.
+    if (!isRoadLine(points) && !(roadSlice && points.length >= 2)) {
+      return const <Polyline>{};
+    }
     final cumulative = <double>[0];
     for (var i = 1; i < points.length; i++) {
       final a = points[i - 1];
