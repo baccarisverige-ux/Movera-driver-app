@@ -715,14 +715,73 @@
   "@bioMethodBiometrics": {
     "description": "v0.18.189 contract.json#biometricSignIn.texts (driver app)."
   },
-  "bioAskTitle": "Use {method}?",
-  "@bioAskTitle": {
-    "description": "v0.18.195 contract.json#biometricSignIn.texts.askTitle (owner 2026-11-30): the short question, once on app open, for a driver already signed in. Title only, no body.",
+  "bioWelcomeBack": "Welcome back",
+  "@bioWelcomeBack": {
+    "description": "v0.18.195 contract.json#biometricSignIn.texts (owner 2026-12-02 sign-in block, Nordea style)."
+  },
+  "bioQuickButton": "Sign in with {method}",
+  "@bioQuickButton": {
+    "description": "v0.18.195 contract.json#biometricSignIn.texts (owner 2026-12-02 sign-in block, Nordea style).",
     "placeholders": {
       "method": {
         "type": "String"
       }
     }
+  },
+  "bioOtherMethod": "Other method",
+  "@bioOtherMethod": {
+    "description": "v0.18.195 contract.json#biometricSignIn.texts (owner 2026-12-02 final Face ID design, mockups v3 / v2)."
+  },
+  "bioChoiceBack": "Back",
+  "@bioChoiceBack": {
+    "description": "v0.18.195 contract.json#biometricSignIn.texts (owner 2026-12-02 Face ID choice screen, driver app)."
+  },
+  "bioChoiceBodyFace": "Sign in to Movera faster and more securely, without an SMS code. Your face is never stored by Movera, it stays on the phone.",
+  "@bioChoiceBodyFace": {
+    "description": "v0.18.195 contract.json#biometricSignIn.texts (owner 2026-12-02 Face ID choice screen, driver app)."
+  },
+  "bioChoiceBodyFinger": "Sign in to Movera faster and more securely, without an SMS code. Your fingerprint is never stored by Movera, it stays on the phone.",
+  "@bioChoiceBodyFinger": {
+    "description": "v0.18.195 contract.json#biometricSignIn.texts (owner 2026-12-02 Face ID choice screen, driver app)."
+  },
+  "bioChoicePrivacyLink": "About {method} and privacy…",
+  "@bioChoicePrivacyLink": {
+    "description": "v0.18.195 contract.json#biometricSignIn.texts (owner 2026-12-02 Face ID choice screen, driver app).",
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "bioChoiceUseTitle": "Use {method}",
+  "@bioChoiceUseTitle": {
+    "description": "v0.18.195 contract.json#biometricSignIn.texts (owner 2026-12-02 Face ID choice screen, driver app).",
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "bioChoiceNoTitle": "Don't use {method}",
+  "@bioChoiceNoTitle": {
+    "description": "v0.18.195 contract.json#biometricSignIn.texts (owner 2026-12-02 Face ID choice screen, driver app).",
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "bioChoiceNoLine": "You can turn it on later in Settings.",
+  "@bioChoiceNoLine": {
+    "description": "v0.18.195 contract.json#biometricSignIn.texts (owner 2026-12-02 Face ID choice screen, driver app)."
+  },
+  "bioChoiceLater": "Set up later in Settings",
+  "@bioChoiceLater": {
+    "description": "v0.18.195 contract.json#biometricSignIn.texts (owner 2026-12-02 Face ID choice screen, driver app)."
+  },
+  "bioPrivacyText": "Movera never sees your face or fingerprint. The phone compares them itself and only unlocks a random key that exists only on this phone. Movera keeps only a checksum of the key, the phone type and the times.",
+  "@bioPrivacyText": {
+    "description": "v0.18.195 contract.json#biometricSignIn.texts (owner 2026-12-02 Face ID choice screen, driver app)."
   },
   "dontMatchRiderAgain": "Don't match me with this rider again",
   "@dontMatchRiderAgain": {

@@ -983,9 +983,51 @@ class AppLocalizationsSv extends AppLocalizations {
   String get bioMethodBiometrics => 'biometri';
 
   @override
-  String bioAskTitle(String method) {
-    return 'Använd $method?';
+  String get bioWelcomeBack => 'Välkommen tillbaka';
+
+  @override
+  String bioQuickButton(String method) {
+    return 'Logga in med $method';
   }
+
+  @override
+  String get bioOtherMethod => 'Annan metod';
+
+  @override
+  String get bioChoiceBack => 'Tillbaka';
+
+  @override
+  String get bioChoiceBodyFace =>
+      'Logga in i Movera snabbare och säkrare, utan SMS-kod. Ditt ansikte sparas aldrig hos Movera, det stannar på telefonen.';
+
+  @override
+  String get bioChoiceBodyFinger =>
+      'Logga in i Movera snabbare och säkrare, utan SMS-kod. Ditt fingeravtryck sparas aldrig hos Movera, det stannar på telefonen.';
+
+  @override
+  String bioChoicePrivacyLink(String method) {
+    return 'Om $method och integritet…';
+  }
+
+  @override
+  String bioChoiceUseTitle(String method) {
+    return 'Använd $method';
+  }
+
+  @override
+  String bioChoiceNoTitle(String method) {
+    return 'Använd inte $method';
+  }
+
+  @override
+  String get bioChoiceNoLine => 'Du kan aktivera det senare i Inställningar.';
+
+  @override
+  String get bioChoiceLater => 'Ställ in senare i Inställningar';
+
+  @override
+  String get bioPrivacyText =>
+      'Movera ser aldrig ditt ansikte eller fingeravtryck. Telefonen jämför dem själv och låser bara upp en slumpmässig nyckel som bara finns på den här telefonen. Movera sparar bara en kontrollsumma av nyckeln, telefonens typ och tider.';
 
   @override
   String get dontMatchRiderAgain => 'Matcha mig inte med den här kunden igen';

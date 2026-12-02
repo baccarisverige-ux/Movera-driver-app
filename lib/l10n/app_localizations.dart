@@ -1756,11 +1756,77 @@ abstract class AppLocalizations {
   /// **'biometrics'**
   String get bioMethodBiometrics;
 
-  /// v0.18.195 contract.json#biometricSignIn.texts.askTitle (owner 2026-11-30): the short question, once on app open, for a driver already signed in. Title only, no body.
+  /// v0.18.195 contract.json#biometricSignIn.texts (owner 2026-12-02 sign-in block, Nordea style).
   ///
   /// In en, this message translates to:
-  /// **'Use {method}?'**
-  String bioAskTitle(String method);
+  /// **'Welcome back'**
+  String get bioWelcomeBack;
+
+  /// v0.18.195 contract.json#biometricSignIn.texts (owner 2026-12-02 sign-in block, Nordea style).
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with {method}'**
+  String bioQuickButton(String method);
+
+  /// v0.18.195 contract.json#biometricSignIn.texts (owner 2026-12-02 final Face ID design, mockups v3 / v2).
+  ///
+  /// In en, this message translates to:
+  /// **'Other method'**
+  String get bioOtherMethod;
+
+  /// v0.18.195 contract.json#biometricSignIn.texts (owner 2026-12-02 Face ID choice screen, driver app).
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get bioChoiceBack;
+
+  /// v0.18.195 contract.json#biometricSignIn.texts (owner 2026-12-02 Face ID choice screen, driver app).
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to Movera faster and more securely, without an SMS code. Your face is never stored by Movera, it stays on the phone.'**
+  String get bioChoiceBodyFace;
+
+  /// v0.18.195 contract.json#biometricSignIn.texts (owner 2026-12-02 Face ID choice screen, driver app).
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to Movera faster and more securely, without an SMS code. Your fingerprint is never stored by Movera, it stays on the phone.'**
+  String get bioChoiceBodyFinger;
+
+  /// v0.18.195 contract.json#biometricSignIn.texts (owner 2026-12-02 Face ID choice screen, driver app).
+  ///
+  /// In en, this message translates to:
+  /// **'About {method} and privacy…'**
+  String bioChoicePrivacyLink(String method);
+
+  /// v0.18.195 contract.json#biometricSignIn.texts (owner 2026-12-02 Face ID choice screen, driver app).
+  ///
+  /// In en, this message translates to:
+  /// **'Use {method}'**
+  String bioChoiceUseTitle(String method);
+
+  /// v0.18.195 contract.json#biometricSignIn.texts (owner 2026-12-02 Face ID choice screen, driver app).
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t use {method}'**
+  String bioChoiceNoTitle(String method);
+
+  /// v0.18.195 contract.json#biometricSignIn.texts (owner 2026-12-02 Face ID choice screen, driver app).
+  ///
+  /// In en, this message translates to:
+  /// **'You can turn it on later in Settings.'**
+  String get bioChoiceNoLine;
+
+  /// v0.18.195 contract.json#biometricSignIn.texts (owner 2026-12-02 Face ID choice screen, driver app).
+  ///
+  /// In en, this message translates to:
+  /// **'Set up later in Settings'**
+  String get bioChoiceLater;
+
+  /// v0.18.195 contract.json#biometricSignIn.texts (owner 2026-12-02 Face ID choice screen, driver app).
+  ///
+  /// In en, this message translates to:
+  /// **'Movera never sees your face or fingerprint. The phone compares them itself and only unlocks a random key that exists only on this phone. Movera keeps only a checksum of the key, the phone type and the times.'**
+  String get bioPrivacyText;
 
   /// v0.18.43 §64 (fix job 10): tick on the rating screen at a low rating. The rider is never told.
   ///

@@ -999,9 +999,52 @@ class AppLocalizationsFr extends AppLocalizations {
   String get bioMethodBiometrics => 'biométrie';
 
   @override
-  String bioAskTitle(String method) {
-    return 'Utiliser $method ?';
+  String get bioWelcomeBack => 'Bon retour';
+
+  @override
+  String bioQuickButton(String method) {
+    return 'Se connecter avec $method';
   }
+
+  @override
+  String get bioOtherMethod => 'Autre méthode';
+
+  @override
+  String get bioChoiceBack => 'Retour';
+
+  @override
+  String get bioChoiceBodyFace =>
+      'Connectez-vous à Movera plus vite et en toute sécurité, sans code SMS. Votre visage n\'est jamais enregistré chez Movera, il reste sur le téléphone.';
+
+  @override
+  String get bioChoiceBodyFinger =>
+      'Connectez-vous à Movera plus vite et en toute sécurité, sans code SMS. Votre empreinte n\'est jamais enregistrée chez Movera, elle reste sur le téléphone.';
+
+  @override
+  String bioChoicePrivacyLink(String method) {
+    return 'À propos de $method et de la confidentialité…';
+  }
+
+  @override
+  String bioChoiceUseTitle(String method) {
+    return 'Utiliser $method';
+  }
+
+  @override
+  String bioChoiceNoTitle(String method) {
+    return 'Ne pas utiliser $method';
+  }
+
+  @override
+  String get bioChoiceNoLine =>
+      'Vous pourrez l\'activer plus tard dans Réglages.';
+
+  @override
+  String get bioChoiceLater => 'Configurer plus tard dans Réglages';
+
+  @override
+  String get bioPrivacyText =>
+      'Movera ne voit jamais votre visage ni votre empreinte. Le téléphone les compare lui-même et déverrouille seulement une clé aléatoire qui n\'existe que sur ce téléphone. Movera garde seulement une empreinte de la clé, le type de téléphone et les heures.';
 
   @override
   String get dontMatchRiderAgain => 'Ne plus me proposer ce client';

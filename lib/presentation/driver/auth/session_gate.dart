@@ -166,8 +166,8 @@ class _DriverSessionGateState extends State<DriverSessionGate> {
           );
         }
         return switch (snapshot.data) {
-          // v0.18.195 (owner 2026-11-30): already signed in, the short
-          // "Använd Face ID?" once on open (at most 2 offers per phone).
+          // v0.18.195 (owner 2026-12-02): already signed in and never
+          // asked: the "Aktivera Face ID?" card once on open.
           _Root.home => BiometricAskOnOpen(child: widget.homeBuilder()),
           // v0.18.166 (signupV2): the country step and the details form
           // are now ONE "Vos informations" screen, then the checklist; it

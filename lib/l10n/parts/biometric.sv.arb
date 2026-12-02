@@ -17,5 +17,16 @@
   "bioMethodFingerprint": "fingeravtryck",
   "bioMethodFaceUnlock": "ansiktsupplåsning",
   "bioMethodBiometrics": "biometri",
-  "bioAskTitle": "Använd {method}?"
+  "bioWelcomeBack": "Välkommen tillbaka",
+  "bioQuickButton": "Logga in med {method}",
+  "bioOtherMethod": "Annan metod",
+  "bioChoiceBack": "Tillbaka",
+  "bioChoiceBodyFace": "Logga in i Movera snabbare och säkrare, utan SMS-kod. Ditt ansikte sparas aldrig hos Movera, det stannar på telefonen.",
+  "bioChoiceBodyFinger": "Logga in i Movera snabbare och säkrare, utan SMS-kod. Ditt fingeravtryck sparas aldrig hos Movera, det stannar på telefonen.",
+  "bioChoicePrivacyLink": "Om {method} och integritet…",
+  "bioChoiceUseTitle": "Använd {method}",
+  "bioChoiceNoTitle": "Använd inte {method}",
+  "bioChoiceNoLine": "Du kan aktivera det senare i Inställningar.",
+  "bioChoiceLater": "Ställ in senare i Inställningar",
+  "bioPrivacyText": "Movera ser aldrig ditt ansikte eller fingeravtryck. Telefonen jämför dem själv och låser bara upp en slumpmässig nyckel som bara finns på den här telefonen. Movera sparar bara en kontrollsumma av nyckeln, telefonens typ och tider."
 }

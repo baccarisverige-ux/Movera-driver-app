@@ -206,7 +206,7 @@ class _DriverPhoneVerificationState extends State<DriverPhoneVerification> {
       _ticker?.cancel();
       // v0.18.189 (contract.json#biometricSignIn.apps.offer): after an SMS
       // sign-in, "Använd Face ID nästa gång?" (at most twice per phone).
-      await offerBiometricSignIn(context);
+      await offerBiometricSignIn(context, phone: challenge.phone);
       if (!mounted) return;
       // enterDriverApp decides: the details screen for a new or still
       // pending driver, else Home.

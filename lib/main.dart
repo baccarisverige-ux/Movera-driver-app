@@ -597,7 +597,7 @@ class _MoveraAppState extends State<MoveraApp> {
   // biometric token the phone's scan starts at once; else the SMS sign-in.
   Widget _signIn() => BiometricUnlockGate(
     auth: _auth,
-    signIn: () => DriverSignIn(controller: _auth),
+    signIn: (quick) => DriverSignIn(controller: _auth, quick: quick),
   );
 
   /// Contract v0.18.3 R7: the explanation before the system asks, once the
@@ -635,6 +635,12 @@ class _MoveraAppState extends State<MoveraApp> {
     // v0.18.56 §78 (owner Q79): an incoming-call push is a trip push.
     if ((open.routeChangeTripId ?? open.callTripId) case final tripId?
         when openTripPush(tripId, activeTripId: _session.activeTripId)) {
+      return;
+    }
+    // v0.18.195 (owner 2026-12-02): the one-time Face ID push opens the
+    // Face ID choice screen.
+    if (open.faceIdInvite) {
+      unawaited(openBiometricChoiceFromPush(navigator.context));
       return;
     }
     // Contract v0.18.53 §75 (owner Q39): a support answer push opens the

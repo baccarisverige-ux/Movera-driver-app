@@ -983,9 +983,51 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bioMethodBiometrics => 'biometrics';
 
   @override
-  String bioAskTitle(String method) {
-    return 'Use $method?';
+  String get bioWelcomeBack => 'Welcome back';
+
+  @override
+  String bioQuickButton(String method) {
+    return 'Sign in with $method';
   }
+
+  @override
+  String get bioOtherMethod => 'Other method';
+
+  @override
+  String get bioChoiceBack => 'Back';
+
+  @override
+  String get bioChoiceBodyFace =>
+      'Sign in to Movera faster and more securely, without an SMS code. Your face is never stored by Movera, it stays on the phone.';
+
+  @override
+  String get bioChoiceBodyFinger =>
+      'Sign in to Movera faster and more securely, without an SMS code. Your fingerprint is never stored by Movera, it stays on the phone.';
+
+  @override
+  String bioChoicePrivacyLink(String method) {
+    return 'About $method and privacy…';
+  }
+
+  @override
+  String bioChoiceUseTitle(String method) {
+    return 'Use $method';
+  }
+
+  @override
+  String bioChoiceNoTitle(String method) {
+    return 'Don\'t use $method';
+  }
+
+  @override
+  String get bioChoiceNoLine => 'You can turn it on later in Settings.';
+
+  @override
+  String get bioChoiceLater => 'Set up later in Settings';
+
+  @override
+  String get bioPrivacyText =>
+      'Movera never sees your face or fingerprint. The phone compares them itself and only unlocks a random key that exists only on this phone. Movera keeps only a checksum of the key, the phone type and the times.';
 
   @override
   String get dontMatchRiderAgain => 'Don\'t match me with this rider again';
