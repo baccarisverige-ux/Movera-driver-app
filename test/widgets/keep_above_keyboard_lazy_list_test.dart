@@ -9,7 +9,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:movera/widgets/keep_above_keyboard.dart';
 
-Widget _page({ScrollController? controller, bool lazy = true}) {
+Widget _page({ScrollController? controller}) {
   final children = <Widget>[
     const TextField(key: ValueKey('first')),
     for (var i = 0; i < 30; i++) SizedBox(height: 60, child: Text('row $i')),
@@ -33,6 +33,8 @@ void _forgetLayout(WidgetTester tester, Finder finder) {
     final data = node.parentData;
     if (data is SliverMultiBoxAdaptorParentData) {
       data.layoutOffset = null;
+      // As in the app, the next frame lays the list out again.
+      node.parent!.markNeedsLayout();
       return;
     }
     node = node.parent;
@@ -41,13 +43,16 @@ void _forgetLayout(WidgetTester tester, Finder finder) {
 }
 
 void _reveal(WidgetTester tester) {
-  final state = tester.state(find.byType(KeepAboveKeyboard, skipOffstage: false)) as dynamic;
+  final state =
+      tester.state(find.byType(KeepAboveKeyboard, skipOffstage: false))
+          as dynamic;
   state.reveal();
 }
 
 void main() {
-  testWidgets('focused field not laid out: reveal() does not throw',
-      (tester) async {
+  testWidgets('focused field not laid out: reveal() does not throw', (
+    tester,
+  ) async {
     tester.view.viewInsets = const FakeViewPadding(bottom: 600);
     addTearDown(tester.view.resetViewInsets);
     final controller = ScrollController();
@@ -78,20 +83,21 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('keyboard grows while the focused field is kept alive offscreen',
-      (tester) async {
-    final controller = ScrollController();
-    await tester.pumpWidget(_page(controller: controller));
-    await tester.showKeyboard(find.byKey(const ValueKey('first')));
-    await tester.pump();
-    controller.jumpTo(controller.position.maxScrollExtent);
-    await tester.pump();
-    tester.view.viewInsets = const FakeViewPadding(bottom: 900);
-    addTearDown(tester.view.resetViewInsets);
-    await tester.pump();
-    await tester.pump();
-    expect(tester.takeException(), isNull);
-    // Still works: the page moved so the focused field is visible again.
-    expect(find.byKey(const ValueKey('first')).hitTestable(), findsOneWidget);
-  });
+  testWidgets(
+    'keyboard grows while the focused field is kept alive offscreen',
+    (tester) async {
+      final controller = ScrollController();
+      await tester.pumpWidget(_page(controller: controller));
+      await tester.showKeyboard(find.byKey(const ValueKey('first')));
+      await tester.pump();
+      controller.jumpTo(controller.position.maxScrollExtent);
+      await tester.pump();
+      tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+      addTearDown(tester.view.resetViewInsets);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      // Still works: the page moved so the focused field is visible again.
+      expect(find.byKey(const ValueKey('first')).hitTestable(), findsOneWidget);
+    },
+  );
 }

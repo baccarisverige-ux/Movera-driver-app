@@ -9,30 +9,34 @@ class _Form extends StatelessWidget {
   const _Form();
   @override
   Widget build(BuildContext context) => Scaffold(
-        body: ListView(
-          children: [
-            const TextField(key: ValueKey('field')),
-            for (var i = 0; i < 5; i++) SizedBox(height: 60, child: Text('$i')),
-            KeepAboveKeyboard(
-              child: ElevatedButton(onPressed: () {}, child: const Text('Go')),
-            ),
-          ],
+    body: ListView(
+      children: [
+        const TextField(key: ValueKey('field')),
+        for (var i = 0; i < 5; i++) SizedBox(height: 60, child: Text('$i')),
+        KeepAboveKeyboard(
+          child: ElevatedButton(onPressed: () {}, child: const Text('Go')),
         ),
-      );
+      ],
+    ),
+  );
 }
 
 void main() {
   testWidgets('page removed between the two reveal frames', (tester) async {
     final show = ValueNotifier(true);
-    await tester.pumpWidget(MaterialApp(
-      home: ValueListenableBuilder<bool>(
-        valueListenable: show,
-        builder: (_, on, __) => on ? const _Form() : const SizedBox(),
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ValueListenableBuilder<bool>(
+          valueListenable: show,
+          builder: (_, on, __) => on ? const _Form() : const SizedBox(),
+        ),
       ),
-    ));
+    );
     await tester.showKeyboard(find.byKey(const ValueKey('field')));
     await tester.pump();
-    final state = tester.state(find.byType(KeepAboveKeyboard, skipOffstage: false)) as dynamic;
+    final state =
+        tester.state(find.byType(KeepAboveKeyboard, skipOffstage: false))
+            as dynamic;
     state.reveal(); // first step now, second step queued for next frame
     show.value = false; // the screen leaves before that frame
     await tester.pump();
@@ -42,11 +46,15 @@ void main() {
 
   testWidgets('screen popped while the keyboard animates', (tester) async {
     final nav = GlobalKey<NavigatorState>();
-    await tester.pumpWidget(MaterialApp(
-      navigatorKey: nav,
-      home: const Scaffold(body: Text('home')),
-    ));
-    nav.currentState!.push(MaterialPageRoute<void>(builder: (_) => const _Form()));
+    await tester.pumpWidget(
+      MaterialApp(
+        navigatorKey: nav,
+        home: const Scaffold(body: Text('home')),
+      ),
+    );
+    nav.currentState!.push(
+      MaterialPageRoute<void>(builder: (_) => const _Form()),
+    );
     await tester.pumpAndSettle();
     await tester.showKeyboard(find.byKey(const ValueKey('field')));
     addTearDown(tester.view.resetViewInsets);

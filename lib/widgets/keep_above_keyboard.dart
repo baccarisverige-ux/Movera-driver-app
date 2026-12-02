@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 /// Owner 2026-10-30 (screen video, sign-in on iPhone): "When clic on any box
@@ -88,6 +89,13 @@ class _KeepAboveKeyboardState extends State<KeepAboveKeyboard>
   }
 
   /// Moves the page so the button and the focused field are both visible.
+  ///
+  /// Job C (2026-12-01, driver crash "Null check" in
+  /// RenderSliverMultiBoxAdaptor.childMainAxisPosition): this never throws.
+  /// Each step runs only on a laid-out, attached box, and the field step
+  /// runs on the NEXT frame, after the button step is laid out (a lazy list
+  /// may have recycled children in between). A page that leaves while the
+  /// keyboard animates simply skips the step.
   void reveal() {
     if (!mounted) return;
     final focused = FocusManager.instance.primaryFocus?.context;
@@ -95,16 +103,49 @@ class _KeepAboveKeyboardState extends State<KeepAboveKeyboard>
     if (focused == null || area == null) return;
     final page = Scrollable.maybeOf(area);
     if (page == null || !_inside(focused, page.context)) return;
-    // The button at the bottom edge of what is visible, then the field
-    // back in view if that pushed it off the top.
-    Scrollable.ensureVisible(
-      area,
-      alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
-    );
-    Scrollable.ensureVisible(
-      focused,
-      alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtStart,
-    );
+    // The button at the bottom edge of what is visible ...
+    _show(area, ScrollPositionAlignmentPolicy.keepVisibleAtEnd);
+    // ... then, once that move is laid out, the field back in view if it
+    // was pushed off the top. Focus may have moved meanwhile: read it again.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final now = FocusManager.instance.primaryFocus?.context;
+      final area = _area.currentContext;
+      if (now == null || area == null) return;
+      final page = Scrollable.maybeOf(area);
+      if (page == null || !_inside(now, page.context)) return;
+      _show(now, ScrollPositionAlignmentPolicy.keepVisibleAtStart);
+    });
+    WidgetsBinding.instance.scheduleFrame();
+  }
+
+  static void _show(BuildContext target, ScrollPositionAlignmentPolicy policy) {
+    if (!target.mounted || !_laidOut(target.findRenderObject())) return;
+    try {
+      Scrollable.ensureVisible(target, alignmentPolicy: policy);
+    } catch (error) {
+      // Last guard: moving the page is a comfort, never worth a crash.
+      debugPrint('KeepAboveKeyboard: reveal skipped ($error)');
+    }
+  }
+
+  /// True when [node] and every list child above it, up to its viewport,
+  /// were laid out in the last pass (what ensureVisible reads).
+  static bool _laidOut(RenderObject? node) {
+    if (node == null || !node.attached) return false;
+    if (node is RenderBox && !node.hasSize) return false;
+    RenderObject? at = node;
+    while (at != null && at is! RenderAbstractViewport) {
+      if (!at.attached) return false;
+      final data = at.parentData;
+      if (data is SliverMultiBoxAdaptorParentData &&
+          data.layoutOffset == null) {
+        return false;
+      }
+      if (at is RenderSliver && at.geometry == null) return false;
+      at = at.parent;
+    }
+    return at != null;
   }
 
   static bool _inside(BuildContext child, BuildContext ancestor) {
