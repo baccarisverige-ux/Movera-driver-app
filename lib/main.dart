@@ -13,7 +13,8 @@ import 'package:movera/core/logging/crash_reports.dart';
 import 'package:movera/core/logging/restart_watch.dart';
 import 'package:movera/core/logging/driver_log.dart';
 
-import 'package:flutter/foundation.dart' show kIsWeb, kReleaseMode;
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform, kIsWeb, kReleaseMode;
 import 'package:flutter/material.dart';
 import 'package:movera/presentation/driver/content/driver_content_gate.dart';
 import 'package:movera/presentation/driver/content/driver_online_strip.dart';
@@ -240,7 +241,10 @@ class _MoveraAppState extends State<MoveraApp> {
       BiometricSignIn.instance ??= BiometricSignIn(
         api: _api,
         device: LocalAuthDevice(),
-        vault: SecureBiometricVault(),
+        // Fable review 2026-12-02 (A1): Android behind a per-use Keystore key.
+        vault: defaultTargetPlatform == TargetPlatform.android
+            ? AndroidKeystoreVault()
+            : SecureBiometricVault(),
         prefs: SecureBiometricPrefs(),
         accessToken: _tokens.readAccess,
         // Fable review 2026-12-02 (A6): the masked number on every enrol.
@@ -251,6 +255,13 @@ class _MoveraAppState extends State<MoveraApp> {
       );
       // The install id goes on the next SMS / Apple / Google sign-in (S1).
       unawaited(BiometricSignIn.instance!.installId());
+      if (defaultTargetPlatform == TargetPlatform.android) {
+        unawaited(
+          BiometricSignIn.instance!.migrateVault(
+            dropLegacy: AndroidKeystoreVault.dropLegacy,
+          ),
+        );
+      }
     }
     // Contract v0.16.0 (owner 2026-10-29, "Add automatic and add this in
     // term and condition"): a live build sends crashes and reported errors
