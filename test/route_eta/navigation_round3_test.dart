@@ -1,3 +1,4 @@
+// ignore_for_file: depend_on_referenced_packages
 // Review round 3 (route-eta-2026-12-01): a leg version that arrives while a
 // route request is on its way is not lost; a first "no road line" answer is
 // a neutral waiting state, never "Route unavailable".
