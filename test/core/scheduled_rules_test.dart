@@ -35,6 +35,8 @@ ReservationRequestPreview _ride({
 );
 
 void main() {
+  // Read now (a top-level final would be read lazily, after a test set it).
+  final defaultLive = SmartGap.liveBackend;
   group('reservation steps follow the admin minutes', () {
     test('defaults mirror Dispatch › Reservations', () {
       expect(_rules.homePopupAfterMinutes, 10);
@@ -103,7 +105,7 @@ void main() {
     });
     tearDown(() {
       SmartGap.resetRoadTimes();
-      SmartGap.liveBackend = () => false;
+      SmartGap.liveBackend = defaultLive;
     });
 
     test('no road time between two rides: unknown, never a clash', () {

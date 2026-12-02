@@ -10,6 +10,7 @@ import 'package:movera/core/geo/geo_point.dart';
 import 'package:movera/core/navigation/navigation_controller.dart';
 import 'package:movera/core/routing/route_repository.dart';
 import 'package:movera/core/scheduled/smart_gap.dart';
+import 'package:movera/core/session/driver_runtime_config.dart';
 
 class _Routes implements RouteRepository {
   final responses = <Completer<RoadRoute>>[];
@@ -31,6 +32,8 @@ RoadRoute _road(GeoPoint to) => RoadRoute(
 );
 
 void main() {
+  // Read now (a top-level final would be read lazily, after a test set it).
+  final defaultLive = SmartGap.liveBackend;
   const origin = GeoPoint(59.3, 18);
   const to = GeoPoint(59.31, 18);
 
@@ -134,7 +137,7 @@ void main() {
   test('a road route is remembered for SmartGap; an estimate is not', () {
     fakeAsync((async) {
       SmartGap.liveBackend = () => true;
-      addTearDown(() => SmartGap.liveBackend = () => false);
+      addTearDown(() => SmartGap.liveBackend = defaultLive);
       SmartGap.resetRoadTimes();
       final repo = _Routes();
       final nav = NavigationController(routeRepository: repo);
@@ -159,5 +162,54 @@ void main() {
       expect(SmartGap.driveMinutes(origin, to), isNull);
       nav2.dispose();
     });
+  });
+
+  // Fable round 5: a 20 s re-ask that throws ends the escalation; the next
+  // empty answer is a fresh "updating", not an instant retry banner.
+  test('a failed 20 s re-ask resets the escalation', () {
+    fakeAsync((async) {
+      const empty = RoadRoute(
+        points: <GeoPoint>[],
+        distanceMeters: 0,
+        durationSeconds: 0,
+        approximate: true,
+      );
+      final repo = _Routes();
+      final nav = NavigationController(routeRepository: repo);
+      unawaited(nav.ensureRoute(origin: origin, destination: to));
+      repo.responses.single.complete(empty);
+      async.flushMicrotasks();
+      async.elapse(const Duration(seconds: 21));
+      repo.responses.last.completeError(StateError('offline'));
+      async.flushMicrotasks();
+      unawaited(nav.retryRoute());
+      async.flushMicrotasks();
+      repo.responses.last.complete(empty);
+      async.flushMicrotasks();
+      expect(nav.routeState, RouteLoadState.loading);
+      expect(nav.status, NavigationRouteStatus.updating.text);
+      nav.dispose();
+    });
+  });
+
+  // Fable round 5: a live build (sign-in required) never uses the demo
+  // drive table, even before the server services exist.
+  test('authRequired: no demo drive time', () {
+    final previous = DriverRuntimeConfig.current;
+    DriverRuntimeConfig.current = const DriverRuntimeConfig(
+      simulatedArrival: true,
+      externalRouting: false,
+      skipAccountActivation: true,
+      authRequired: true,
+    );
+    addTearDown(() => DriverRuntimeConfig.current = previous);
+    SmartGap.resetRoadTimes();
+    expect(SmartGap.driveMinutes(origin, to), isNull);
+    DriverRuntimeConfig.current = const DriverRuntimeConfig(
+      simulatedArrival: true,
+      externalRouting: false,
+      skipAccountActivation: true,
+    );
+    expect(SmartGap.driveMinutes(origin, to), isNotNull, reason: 'demo');
   });
 }

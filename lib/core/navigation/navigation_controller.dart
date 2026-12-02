@@ -607,6 +607,9 @@ class NavigationController extends ChangeNotifier {
       _status = null;
       _rebuildBanner();
     } catch (_) {
+      // Fable round 5: a failed 20 s re-ask ends the escalation (the error
+      // path below shows the retry); a later empty answer starts afresh.
+      _updatingEscalated = false;
       if (_disposed || token != _routeRequestToken) {
         return;
       }

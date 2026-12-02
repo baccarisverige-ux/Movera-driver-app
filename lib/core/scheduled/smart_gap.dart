@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:movera/core/admin/driver_home_admin_content.dart';
 import 'package:movera/core/geo/geo_point.dart';
 import 'package:movera/core/live/live_driver_services.dart';
+import 'package:movera/core/session/driver_runtime_config.dart';
 import 'package:movera/core/routing/route_repository.dart';
 import 'package:movera/core/scheduled/scheduled_ride_rules.dart';
 
@@ -47,9 +48,11 @@ class SmartGap {
   @visibleForTesting
   static void resetRoadTimes() => _roadSeconds.clear();
 
-  /// Whether the app talks to the Movera server (a live build). Only the
+  /// Whether this is a live build (Fable round 5: signs in to the Movera
+  /// server, DriverRuntimeConfig.authRequired, or already talks to it). Only the
   /// demo build (no server, no road times at all) uses [demoDriveMinutes].
   static bool Function() liveBackend = () =>
+      DriverRuntimeConfig.current.authRequired ||
       LiveDriverServices.instance != null;
 
   /// Minutes to drive from [from] to [to] by a known road time; at least 1.
