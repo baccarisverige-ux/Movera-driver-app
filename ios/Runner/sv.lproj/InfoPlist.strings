@@ -1,2 +1,2 @@
 /* Fable review 2026-12-02: the Face ID permission text in the app's languages. */
-"NSFaceIDUsageDescription" = "Movera Driver använder Face ID så att du kan logga in utan SMS-kod. Ditt ansikte lämnar aldrig telefonen. Face ID kan också användas för att bekräfta en betalning.";
+"NSFaceIDUsageDescription" = "Movera Driver använder Face ID så att du kan logga in utan SMS-kod. Ditt ansikte lämnar aldrig telefonen.";

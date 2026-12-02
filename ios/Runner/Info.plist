@@ -88,6 +88,6 @@
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>Movera Driver may use Bluetooth only to connect audio headsets during in-app calls with your rider.</string>
 	<key>NSFaceIDUsageDescription</key>
-	<string>Movera Driver uses Face ID so you can sign in without an SMS code. Your face never leaves your phone. Face ID can also be used to confirm a payment.</string>
+	<string>Movera Driver uses Face ID so you can sign in without an SMS code. Your face never leaves your phone.</string>
 </dict>
 </plist>
