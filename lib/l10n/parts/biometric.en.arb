@@ -105,5 +105,14 @@
   "bioMethodBiometrics": "biometrics",
   "@bioMethodBiometrics": {
     "description": "v0.18.189 contract.json#biometricSignIn.texts (driver app)."
+  },
+  "bioAskTitle": "Use {method}?",
+  "@bioAskTitle": {
+    "description": "v0.18.195 contract.json#biometricSignIn.texts.askTitle (owner 2026-11-30): the short question, once on app open, for a driver already signed in. Title only, no body.",
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
   }
 }

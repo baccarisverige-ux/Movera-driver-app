@@ -16,5 +16,6 @@
   "bioSystemReason": "Se connecter à Movera",
   "bioMethodFingerprint": "empreinte digitale",
   "bioMethodFaceUnlock": "reconnaissance faciale",
-  "bioMethodBiometrics": "biométrie"
+  "bioMethodBiometrics": "biométrie",
+  "bioAskTitle": "Utiliser {method} ?"
 }

@@ -35,8 +35,16 @@ abstract final class SignedOutNotice {
   /// null shows nothing.
   static final ValueNotifier<String?> kind = ValueNotifier<String?>(null);
 
+  /// v0.18.195 revoke fix 2 (`contract.json#biometricSignIn.apps.endedByMovera`):
+  /// the last refresh refusal's 401 reason, until a sign-in or the driver's
+  /// own sign-out; [refused] is false when there was none.
+  static bool refused = false;
+  static String? refusedReason;
+
   /// The refresh was refused with this 401 [reason].
   static void sessionRefused(String? reason) {
+    refused = true;
+    refusedReason = reason;
     kind.value = switch (reason) {
       'signed_in_elsewhere' => elsewhere,
       'signed_out_by_movera' => byMovera,
@@ -45,5 +53,9 @@ abstract final class SignedOutNotice {
   }
 
   /// The driver's own Sign out, or a new sign-in: nothing to say.
-  static void clear() => kind.value = null;
+  static void clear() {
+    kind.value = null;
+    refused = false;
+    refusedReason = null;
+  }
 }

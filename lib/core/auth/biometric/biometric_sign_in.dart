@@ -48,7 +48,20 @@ class BiometricSignIn {
   /// at most this many times per phone, each after an SMS sign-in.
   static const offersMax = 2;
 
+  /// v0.18.195 revoke fix 2 (`contract.json#biometricSignIn.apps.endedByMovera`):
+  /// the refresh answers that delete the kept token; any other answer keeps it.
+  static const finalRefusals = {401, 403, 404, 410};
+
+  /// v0.18.195 revoke fix 2 (`apps.endedByMovera`): a session the server
+  /// ended with a 401 reason other than `session_expired` (Movera signed the
+  /// phone out, another phone, a revoke, a reused token): no scan, the token
+  /// goes and the SMS sign-in opens. Null: the app opened with no session or
+  /// the driver signed out himself.
+  static bool scanAllowedAfter({required bool refused, String? reason}) =>
+      !refused || reason == 'session_expired';
+
   static const _deviceIdKey = 'movera_bio_device_id';
+  static const _askedOnOpenKey = 'movera_bio_asked_on_open';
   static const _onKey = 'movera_bio_on';
   static const _offersKey = 'movera_bio_offers';
   static const _subjectKey = 'movera_bio_subject';
@@ -60,6 +73,9 @@ class BiometricSignIn {
   final Future<String?> Function() _accessToken;
   final TargetPlatform _platform;
   final bool _web;
+
+  /// An SMS sign-in happened since the app started (no question on open).
+  bool _smsThisRun = false;
 
   bool get _mobile =>
       !_web &&
@@ -92,10 +108,30 @@ class BiometricSignIn {
     return await method() != null;
   }
 
+  /// v0.18.195 (owner 2026-11-30, `contract.json#biometricSignIn.apps.askSignedIn`):
+  /// a driver ALREADY signed in (no new SMS sign-in) is asked once on app
+  /// open, "Använd Face ID?" with Ja / Inte nu. It is one of the
+  /// [offersMax] offers and is asked at most once this way per phone.
+  Future<bool> shouldAskOnOpen() async {
+    // Never right after an SMS sign-in in this run: that one had its sheet.
+    if (!_mobile || _smsThisRun || await isOn()) return false;
+    if (await _prefs.read(_askedOnOpenKey) == '1') return false;
+    final offers = int.tryParse(await _prefs.read(_offersKey) ?? '') ?? 0;
+    if (offers >= offersMax) return false;
+    return await method() != null;
+  }
+
+  /// The question on open was shown: never again on open, and one offer.
+  Future<void> askedOnOpen() async {
+    await _prefs.write(_askedOnOpenKey, '1');
+    await offered();
+  }
+
   /// After an SMS sign-in: a token kept for ANOTHER account on this phone
   /// (a shared phone) is forgotten, so Face ID never opens someone else's
   /// account. The same account keeps it.
   Future<void> afterSmsSignIn() async {
+    _smsThisRun = true;
     if (!await isOn()) return;
     final mine = subjectOf(await _accessToken());
     if (mine == null || await _prefs.read(_subjectKey) != mine) await forget();
@@ -213,11 +249,13 @@ class BiometricSignIn {
       );
     } on ApiError catch (error) {
       final status = error.statusCode ?? 0;
-      if (status >= 400 && status < 500) {
-        // Any refusal is final for this token (contract biometricSignIn.refresh).
+      if (finalRefusals.contains(status)) {
+        // A refusal is final for this token (contract biometricSignIn.refresh).
         await forget();
         return BiometricUnlock.refused(error.reason ?? error.code);
       }
+      // v0.18.195 revoke fix 2 (`apps.endedByMovera`): 408, 429 and 5xx are
+      // not a refusal; the token stays (Försök igen / Logga in med SMS).
       return const BiometricUnlock.offline();
     } catch (_) {
       return const BiometricUnlock.offline();

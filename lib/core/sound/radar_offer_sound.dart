@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
 import 'package:movera/core/session/driver_runtime_config.dart';
+import 'package:movera/core/logging/trace_log.dart';
 
 // Home reads the offer alert (G4-E6) and the phone's sound (decision 2)
 // through this file.
@@ -157,6 +158,11 @@ class AudioRadarSound implements RadarSoundPlayer {
 
   @override
   Future<void> startLoop() => _then((audio) async {
+    TraceLog.instance.sound(
+      'loop',
+      'radar_offer.mp3',
+      caller: 'AudioRadarSound',
+    );
     await audio.setReleaseMode(ReleaseMode.loop);
     await audio.play(_sound);
   });
@@ -166,6 +172,11 @@ class AudioRadarSound implements RadarSoundPlayer {
 
   @override
   Future<void> prime() => _then((audio) async {
+    TraceLog.instance.sound(
+      'prime',
+      'radar_offer.mp3',
+      caller: 'AudioRadarSound',
+    );
     await audio.setVolume(0);
     try {
       await audio.play(_sound);

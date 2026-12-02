@@ -85,6 +85,14 @@ class AppAssets {
       'assets/icons/solar_document_text.svg';
   static const String solarUploadMinimalistic =
       'assets/icons/solar_upload_minimalistic.svg';
+  // Solar (CC BY 4.0) — the Dokument screen's document icons (2026-11-29).
+  static const String solarVideocameraRecord =
+      'assets/icons/solar_videocamera_record.svg';
+  static const String solarUserCircle = 'assets/icons/solar_user_circle.svg';
+  static const String solarUserId = 'assets/icons/solar_user_id.svg';
+  static const String solarBuildings2 = 'assets/icons/solar_buildings_2.svg';
+  static const String solarClipboardCheck =
+      'assets/icons/solar_clipboard_check.svg';
   // Solar (CC BY 4.0) — the trip cards' ••• button.
   static const String solarMenuDots = 'assets/icons/solar_menu_dots.svg';
   static const String navScheduledRide = 'assets/icons/nav_scheduled_ride.png';

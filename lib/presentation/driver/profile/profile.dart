@@ -381,7 +381,11 @@ class _DriverProfileState extends State<DriverProfile> {
                   ptr.mppTitle,
                   // Built here (Profile loads on first open) so the first web
                   // download stays under its gzip limit.
-                  MyPublicProfileScreen(api: LivePublicProfile(api: live.api)),
+                  MyPublicProfileScreen(
+                    api: LivePublicProfile(api: live.api),
+                    // The photo this page already read: no second fetch.
+                    photo: _photo,
+                  ),
                 ),
               _item(ProfileSolar.analytics, tr.analytics, const Analytics()),
               _item(ProfileSolar.bank, tr.myBank, const MyBank()),

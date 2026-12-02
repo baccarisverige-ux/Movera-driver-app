@@ -148,6 +148,7 @@ part 'accept_ride_server_next_check.dart';
 part 'accept_ride_trip_cover.dart';
 part 'accept_ride_panel.dart';
 part 'accept_ride_panel_clean.dart';
+part 'accept_ride_cancel_confirm.dart';
 part 'accept_ride_offer_card.dart';
 part 'accept_ride_trip_options.dart';
 part 'accept_ride_sheet.dart';

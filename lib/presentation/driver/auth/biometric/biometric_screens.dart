@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:movera/core/auth/auth_controller.dart';
 import 'package:movera/core/auth/biometric/biometric_sign_in.dart';
+import 'package:movera/core/auth/signed_out_notice.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/presentation/driver/auth/auth_navigation.dart';
 
@@ -289,6 +290,88 @@ Future<void> offerBiometricSignIn(
   if (yes == true) await bio.enable(reason: tr.bioSystemReason);
 }
 
+/// v0.18.195 (owner 2026-11-30 "Använd Face ID?", `apps.askSignedIn`): a
+/// driver who is ALREADY signed in, with no new SMS sign-in, gets the short
+/// question once when the app opens: the title, Ja and Inte nu, NO body text.
+/// It is one of the 2 offers per phone ([BiometricSignIn.offersMax]).
+Future<void> askBiometricOnOpen(
+  BuildContext context, {
+  BiometricSignIn? service,
+}) async {
+  final bio = service ?? BiometricSignIn.instance;
+  if (bio == null || !await bio.shouldAskOnOpen()) return;
+  final method = await bio.method();
+  if (!context.mounted) return;
+  await bio.askedOnOpen();
+  if (!context.mounted) return;
+  final yes = await showModalBottomSheet<bool>(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: Colors.white,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+    ),
+    builder: (context) => SafeArea(
+      child: Padding(
+        key: const ValueKey('bio-ask-on-open'),
+        padding: const EdgeInsets.fromLTRB(24, 40, 24, 20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            BiometricGlyph(method: method),
+            const SizedBox(height: 36),
+            Text(
+              tr.bioAskTitle(biometricMethodName(method)),
+              textAlign: TextAlign.center,
+              style: _title(),
+            ),
+            const SizedBox(height: 40),
+            _BlackButton(
+              key: const ValueKey('bio-ask-yes'),
+              label: tr.bioYes,
+              onPressed: () => Navigator.of(context).pop(true),
+            ),
+            const SizedBox(height: 8),
+            _Link(
+              key: const ValueKey('bio-ask-not-now'),
+              label: tr.bioNotNow,
+              onPressed: () => Navigator.of(context).pop(false),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+  if (yes == true) await bio.enable(reason: tr.bioSystemReason);
+}
+
+/// Home when the app opened with a kept session: asks [askBiometricOnOpen]
+/// once, after the first frame.
+class BiometricAskOnOpen extends StatefulWidget {
+  const BiometricAskOnOpen({super.key, required this.child, this.service});
+  final Widget child;
+  final BiometricSignIn? service;
+
+  @override
+  State<BiometricAskOnOpen> createState() => _BiometricAskOnOpenState();
+}
+
+class _BiometricAskOnOpenState extends State<BiometricAskOnOpen> {
+  @override
+  void initState() {
+    super.initState();
+    if ((widget.service ?? BiometricSignIn.instance) == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        unawaited(askBiometricOnOpen(context, service: widget.service));
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
 enum _Phase { scanning, failed, changed, refused, sms }
 
 /// The app's Sign in when the phone keeps a biometric token: the phone's
@@ -329,6 +412,15 @@ class _BiometricUnlockGateState extends State<BiometricUnlockGate> {
 
   Future<void> _start() async {
     final bio = _bio!;
+    // v0.18.195 revoke fix 2 (`apps.endedByMovera`): a session the server
+    // ended (not by its own expiry) never starts a scan; the token goes.
+    final refused = SignedOutNotice.refused;
+    final reason = SignedOutNotice.refusedReason;
+    SignedOutNotice.refused = false;
+    SignedOutNotice.refusedReason = null;
+    if (!BiometricSignIn.scanAllowedAfter(refused: refused, reason: reason)) {
+      await bio.forget();
+    }
     if (!await bio.isOn()) {
       if (mounted) setState(() => _phase = _Phase.sms);
       return;

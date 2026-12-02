@@ -183,6 +183,7 @@ class AuthRepository {
     final expiresIn = response['expiresIn'];
     return DriverSignInResult(
       isNewDriver: response['isNewDriver'] == true,
+      reactivated: response['reactivated'] == true,
       actor: actor is Map ? Map<String, dynamic>.from(actor) : null,
       expiresIn: expiresIn is num ? Duration(seconds: expiresIn.toInt()) : null,
     );

@@ -148,7 +148,7 @@
   "@acctDeleteTitle": {
     "description": "v0.18.134 (contract.json#accountDeletion.driver, owner button 2026-11-20 \"Accept, keep debt (Rec.)\"): Profile > Delete my account. row and screen title."
   },
-  "acctDeleteBody": "Your account closes at once: you are signed out and cannot sign in or drive with it again. After 30 days your personal data is erased.",
+  "acctDeleteBody": "Your account closes at once and you are signed out. If you change your mind, sign in again with your number within 30 days and your account opens again. After 30 days your personal data is erased.",
   "@acctDeleteBody": {
     "description": "v0.18.134 (contract.json#accountDeletion.driver, owner button 2026-11-20 \"Accept, keep debt (Rec.)\"): Profile > Delete my account. what happens."
   },
@@ -160,7 +160,7 @@
   "@acctDeleteConfirmQ": {
     "description": "v0.18.134 (contract.json#accountDeletion.driver, owner button 2026-11-20 \"Accept, keep debt (Rec.)\"): Profile > Delete my account. confirm dialog title."
   },
-  "acctDeleteConfirmBody": "This cannot be undone. Your account closes now.",
+  "acctDeleteConfirmBody": "Your account closes now. You can undo this by signing in again within 30 days.",
   "@acctDeleteConfirmBody": {
     "description": "v0.18.134 (contract.json#accountDeletion.driver, owner button 2026-11-20 \"Accept, keep debt (Rec.)\"): Profile > Delete my account. confirm dialog text."
   },
@@ -233,5 +233,18 @@
   "contactEmailNone": "No e-mail",
   "@contactEmailNone": {
     "description": "G30 (contract v0.18.76 emailVerified, owner 2026-11-12): the Account e-mail row without an address."
+  },
+  "acctReactivatedWelcome": "Welcome back! Your account is active again.",
+  "@acctReactivatedWelcome": {
+    "description": "v0.18.188 (contract.json#deletionFollowUp.reactivation, owner 2026-11-29; PROPOSED, waiting for the owner OK): one-time message after a sign-in that reactivated a deleted account within 30 days."
+  },
+  "mppLanguagesCount": "{count} of 6",
+  "@mppLanguagesCount": {
+    "description": "Min profil design A (owner 2026-11-29): how many languages are picked, at the right of the title.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

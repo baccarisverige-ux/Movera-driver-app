@@ -24,6 +24,10 @@ class DriverAccountRepository {
   /// (`signupV2.profilePhoto`, file type profile_photo), as bytes for the
   /// Profile avatar; null when he has none (or it was rejected) or the file
   /// cannot be read now (the avatar then shows the initials).
+  ///
+  /// Owner 2026-11-29 (menu header): Profile and the side menu share this
+  /// read; one fetch per photo document and status (a failed read is
+  /// forgotten, so the next caller tries again).
   Future<Uint8List?> profilePhotoBytes(DriverAccount? account) async {
     for (final document in account?.documents ?? const <DocumentSummary>[]) {
       if (document.type != 'profile_photo' || document.isRenewal) continue;
@@ -31,10 +35,22 @@ class DriverAccountRepository {
         continue;
       }
       if (document.documentId.isEmpty) continue;
-      return _api.getBytes(documentFilePath(document.documentId));
+      final key = '${document.documentId}:${document.status}';
+      final cached = _photoCache[key];
+      if (cached != null) return cached;
+      final read = _api.getBytes(documentFilePath(document.documentId));
+      _photoCache[key] = read;
+      try {
+        return await read;
+      } catch (_) {
+        if (identical(_photoCache[key], read)) _photoCache.remove(key);
+        rethrow;
+      }
     }
     return null;
   }
+
+  final Map<String, Future<Uint8List?>> _photoCache = {};
 
   static const profilePath = '/api/v1/driver/profile';
 

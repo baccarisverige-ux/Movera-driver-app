@@ -50,6 +50,9 @@ dependencies:
   google_maps_flutter_platform_interface: 2.14.0
   geolocator: ^14.0.2
   shared_preferences: ^2.5.3
+  # v0.18.187 (contract.json#diagnosticTrace): the trace hashes ids (sha-256);
+  # also test/contract/contract_copy_test.dart.
+  crypto: ^3.0.6
   http: ^1.5.0
   url_launcher: ^6.3.2
   pointer_interceptor: ^0.10.1+2
@@ -88,8 +91,6 @@ dev_dependencies:
   shared_preferences_platform_interface: ^2.4.1
   flutter_test:
     sdk: flutter
-  # test/contract/contract_copy_test.dart: sha256 of contracts/ files.
-  crypto: ^3.0.6
 
   # The "flutter_lints" package below contains a set of recommended lints to
   # encourage good coding practices. The lint set provided by the package is

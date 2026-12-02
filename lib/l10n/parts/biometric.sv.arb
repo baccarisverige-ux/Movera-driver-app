@@ -16,5 +16,6 @@
   "bioSystemReason": "Logga in på Movera",
   "bioMethodFingerprint": "fingeravtryck",
   "bioMethodFaceUnlock": "ansiktsupplåsning",
-  "bioMethodBiometrics": "biometri"
+  "bioMethodBiometrics": "biometri",
+  "bioAskTitle": "Använd {method}?"
 }

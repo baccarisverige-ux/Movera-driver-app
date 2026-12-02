@@ -85,6 +85,12 @@ abstract final class DriverDates {
       ? '${at.day}/${at.month}/${at.year}'
       : DateFormat.yMd(_locale).format(at);
 
+  /// "October 2026" · "octobre 2026" · "oktober 2026": the month by name in
+  /// every language, as the rider's driver sheet shows it (design A, owner
+  /// 2026-11-29).
+  static String monthNameYear(DateTime at) =>
+      DateFormat.yMMMM(_locale).format(at);
+
   /// "10/2026" in English (as before), "octobre 2026", "oktober 2026".
   static String monthYear(DateTime at) => _english
       ? '${at.month}/${at.year}'
