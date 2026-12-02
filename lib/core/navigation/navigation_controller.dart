@@ -239,7 +239,7 @@ class NavigationController extends ChangeNotifier {
   void _armUpdatingEscalation() {
     _updatingEscalation ??= Timer(updatingEscalateAfter, () {
       _updatingEscalation = null;
-      if (_disposed || _route != null) return;
+      if (_disposed || _route != null || _destination == null) return;
       _updatingEscalated = true;
       unawaited(retryRoute());
     });
@@ -607,12 +607,14 @@ class NavigationController extends ChangeNotifier {
       _status = null;
       _rebuildBanner();
     } catch (_) {
+      if (_disposed || token != _routeRequestToken) {
+        // Fable round 6: an OLD request failing never touches the current
+        // one's escalation (the reset comes after this check).
+        return;
+      }
       // Fable round 5: a failed 20 s re-ask ends the escalation (the error
       // path below shows the retry); a later empty answer starts afresh.
       _updatingEscalated = false;
-      if (_disposed || token != _routeRequestToken) {
-        return;
-      }
       if (kept != null && (silent || !_snapshot.offRoute)) {
         // The route on screen still leads there: keep following it.
         return;

@@ -192,6 +192,37 @@ void main() {
     });
   });
 
+  // Fable round 6 (risk 5): the 20 s re-ask (R2) is overtaken by a newer
+  // ask (R3); R2 failing late must not reset the escalation, so R3's empty
+  // answer offers the retry.
+  test('an old request failing keeps the current escalation', () {
+    fakeAsync((async) {
+      const empty = RoadRoute(
+        points: <GeoPoint>[],
+        distanceMeters: 0,
+        durationSeconds: 0,
+        approximate: true,
+      );
+      final repo = _Routes();
+      final nav = NavigationController(routeRepository: repo);
+      unawaited(nav.ensureRoute(origin: origin, destination: to));
+      repo.responses.single.complete(empty);
+      async.flushMicrotasks();
+      async.elapse(const Duration(seconds: 21));
+      expect(repo.responses, hasLength(2), reason: 'R2: the 20 s re-ask');
+      final r2 = repo.responses[1];
+      unawaited(nav.ensureRoute(origin: origin, destination: to, force: true));
+      async.flushMicrotasks();
+      expect(repo.responses, hasLength(3), reason: 'R3: a newer ask');
+      r2.completeError(StateError('late failure'));
+      async.flushMicrotasks();
+      repo.responses[2].complete(empty);
+      async.flushMicrotasks();
+      expect(nav.status, NavigationRouteStatus.unavailableRetry.text);
+      nav.dispose();
+    });
+  });
+
   // Fable round 5: a live build (sign-in required) never uses the demo
   // drive table, even before the server services exist.
   test('authRequired: no demo drive time', () {
