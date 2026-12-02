@@ -157,6 +157,7 @@ jobs:
             --dart-define=MOVERA_AUTH_REQUIRED=true \
             --dart-define=MOVERA_APP_VERSION="$name+$GITHUB_RUN_NUMBER" \
             --dart-define=SENTRY_DSN="${SENTRY_DSN:-}" \
+            --dart-define=SENTRY_ENVIRONMENT=production \
             --dart-define=MOVERA_GOOGLE_MAP_ID="${MAP_ID:-}" \
             --dart-define=GOOGLE_CLIENT_ID_WEB="${GOOGLE_CLIENT_ID_WEB:-}" \
             --dart-define=GOOGLE_CLIENT_ID_IOS="${GOOGLE_CLIENT_ID_IOS:-}" \
