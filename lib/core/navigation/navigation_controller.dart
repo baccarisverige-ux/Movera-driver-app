@@ -9,6 +9,7 @@ import 'package:movera/core/navigation/route_progress.dart';
 import 'package:movera/core/ride/active_ride_repository.dart';
 import 'package:movera/core/routing/route_instruction.dart';
 import 'package:movera/core/routing/route_repository.dart';
+import 'package:movera/core/scheduled/smart_gap.dart';
 
 enum RouteLoadState { idle, loading, ready, failed }
 
@@ -227,6 +228,28 @@ class NavigationController extends ChangeNotifier {
   /// Review round 3: a leg version that came while a request was on its way;
   /// the route is asked again as soon as that request ends.
   bool _legRefetchPending = false;
+
+  /// Fable round 4: "Route updating…" never waits forever. After this long
+  /// with no road line the route is asked again; if that answer still has
+  /// no road line the banner turns into "Route unavailable — retry".
+  static const Duration updatingEscalateAfter = Duration(seconds: 20);
+  Timer? _updatingEscalation;
+  bool _updatingEscalated = false;
+
+  void _armUpdatingEscalation() {
+    _updatingEscalation ??= Timer(updatingEscalateAfter, () {
+      _updatingEscalation = null;
+      if (_disposed || _route != null) return;
+      _updatingEscalated = true;
+      unawaited(retryRoute());
+    });
+  }
+
+  void _clearUpdatingEscalation() {
+    _updatingEscalation?.cancel();
+    _updatingEscalation = null;
+    _updatingEscalated = false;
+  }
 
   Future<void> retryRoute() async {
     final destination = _destination;
@@ -515,9 +538,17 @@ class NavigationController extends ChangeNotifier {
         if (kept == null) {
           // Review round 3: a neutral waiting state (no "Route unavailable"):
           // the server has no road line yet; a new leg version brings it.
-          _routeState = RouteLoadState.loading;
           _route = null;
-          _status = NavigationRouteStatus.updating;
+          if (_updatingEscalated) {
+            // Asked again after 20 s and still no road line: offer a retry.
+            _updatingEscalated = false;
+            _routeState = RouteLoadState.failed;
+            _status = NavigationRouteStatus.unavailableRetry;
+          } else {
+            _routeState = RouteLoadState.loading;
+            _status = NavigationRouteStatus.updating;
+            _armUpdatingEscalation();
+          }
           _rebuildBanner();
         }
         return;
@@ -537,6 +568,12 @@ class NavigationController extends ChangeNotifier {
         throw const FormatException('Invalid route');
       }
       _routeState = RouteLoadState.ready;
+      _clearUpdatingEscalation();
+      // Fable round 4: a real road time is remembered for the scheduled
+      // rides' gap checks (SmartGap), never an estimate.
+      if (lateEtaTrustsRoute(route)) {
+        SmartGap.recordRoadTime(origin, destination, route.durationSeconds);
+      }
       // The provider may reuse its lists. Own a snapshot so projection's
       // cached geometry and the displayed polyline cannot diverge later.
       _route = RoadRoute(
@@ -842,6 +879,7 @@ class NavigationController extends ChangeNotifier {
 
   @override
   void dispose() {
+    _clearUpdatingEscalation();
     _disposed = true;
     _routeRequestToken++;
     _rerouteDebounce?.cancel();

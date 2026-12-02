@@ -255,7 +255,15 @@ class ReservationRequestPreview {
     this.earnings,
     this.driverTotal,
     this.routePolyline,
+    this.leaveAt,
+    this.driveSeconds,
   });
+
+  /// Fable round 4: the server's time to leave and drive time to the
+  /// pickup (`ReservationInfo.leaveAt` / `driveSeconds`, its road ETA);
+  /// null on a demo ride or before the server knows.
+  final DateTime? leaveAt;
+  final int? driveSeconds;
 
   /// v0.18.179 (contract.json#reservationRouteLine): the trip's stored
   /// Google route (`DriverReservation.routePolyline`, encoded, precision

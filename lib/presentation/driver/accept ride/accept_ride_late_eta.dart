@@ -73,14 +73,23 @@ extension _AcceptRideLateEta on _AcceptRideState {
       return null;
     }
     final seconds = _routeDurationSeconds;
-    if (seconds != null && _navigation.route != null && _routeFromLiveFix) {
+    final road = _navigation.route;
+    // Fable round 4: a ride is never taken back on an estimate (no road
+    // line: source estimate, or an approximate line).
+    if (seconds != null &&
+        road != null &&
+        _routeFromLiveFix &&
+        lateEtaTrustsRoute(road)) {
       final left = seconds * (1 - (_navigation.routeFraction ?? 0));
       return Duration(seconds: math.max(0, left.ceil()));
     }
     // Review round 3 (route-eta-2026-12-01): the server's ETA to the pickup
     // (aged), never the straight x1.35 guess; none = no late check now.
     final server = _live?.eta;
-    if (server != null && server.toPickup && !server.isStale) {
+    if (server != null &&
+        server.toPickup &&
+        !server.isStale &&
+        server.source != 'estimate') {
       return Duration(seconds: server.secondsAt(DateTime.now()));
     }
     return null;

@@ -51,25 +51,14 @@ class DestinationConfirmScreen extends StatefulWidget {
       _DestinationConfirmScreenState();
 }
 
-class _DestinationConfirmScreenState extends State<DestinationConfirmScreen>
-    with SingleTickerProviderStateMixin {
+class _DestinationConfirmScreenState extends State<DestinationConfirmScreen> {
   static const Color _ink = Color(0xFF111315);
   static const Color _muted = Color(0xFF5D646C);
   static const double _sheetOverlap = 300;
 
-  late final AnimationController _draw = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1100),
-  );
-  late final List<LatLng> _arc = destinationArcPoints(
-    widget.origin,
-    widget.destination.position,
-  );
-  int _arcShown = 0; // Points of [_arc] drawn so far.
   BitmapDescriptor? _carIcon;
   BitmapDescriptor? _pinIcon = MoveraDestinationMarker.cachedPin;
   BitmapDescriptor? _chipIcon;
-  Timer? _drawStart;
   late double _meters;
   late double _seconds;
   bool _done = false;
@@ -86,9 +75,7 @@ class _DestinationConfirmScreenState extends State<DestinationConfirmScreen>
     _seconds = 0;
     unawaited(_loadRoute());
     unawaited(_loadIcons());
-    _draw.addListener(_grow);
-    // Draw once the map is up, or shortly anyway.
-    _drawStart = Timer(const Duration(milliseconds: 700), _startDraw);
+    // Fable round 4: the arc animation is gone with the arc (no road).
   }
 
   Future<void> _loadIcons() async {
@@ -107,26 +94,6 @@ class _DestinationConfirmScreenState extends State<DestinationConfirmScreen>
         _chipIcon = icons[2];
       });
     } catch (_) {}
-  }
-
-  void _startDraw() {
-    _drawStart?.cancel();
-    if (!mounted || _draw.isAnimating || _draw.value > 0) {
-      return;
-    }
-    if (MediaQuery.disableAnimationsOf(context)) {
-      _draw.value = 1;
-    } else {
-      unawaited(_draw.forward(from: 0));
-    }
-  }
-
-  void _grow() {
-    final t = Curves.easeInOutCubic.transform(_draw.value);
-    final shown = (t * _arc.length).ceil().clamp(0, _arc.length);
-    if (shown != _arcShown) {
-      setState(() => _arcShown = shown);
-    }
   }
 
   Future<void> _loadRoute() async {
@@ -155,17 +122,11 @@ class _DestinationConfirmScreenState extends State<DestinationConfirmScreen>
     }
   }
 
-  @override
-  void dispose() {
-    _drawStart?.cancel();
-    _draw.dispose();
-    super.dispose();
-  }
-
-  /// The arc and both ends, so the bulge and the chip fit too.
+  /// Both ends and the road route (once it answered), so the chip fits too.
   LatLngBounds get _bounds {
-    final lats = _arc.map((p) => p.latitude);
-    final lngs = _arc.map((p) => p.longitude);
+    final all = [widget.origin, widget.destination.position, ..._roadPoints];
+    final lats = all.map((p) => p.latitude);
+    final lngs = all.map((p) => p.longitude);
     return LatLngBounds(
       southwest: LatLng(lats.reduce(math.min), lngs.reduce(math.min)),
       northeast: LatLng(lats.reduce(math.max), lngs.reduce(math.max)),
@@ -180,13 +141,10 @@ class _DestinationConfirmScreenState extends State<DestinationConfirmScreen>
     try {
       await controller.moveCamera(CameraUpdate.newLatLngBounds(_bounds, 80));
     } catch (_) {}
-    if (mounted) {
-      _startDraw();
-    }
   }
 
-  /// The arc grown to [_arcShown] points. route-eta-2026-12-01 (review:
-  /// never a straight line): the faint straight line under it is gone.
+  /// The road route only. route-eta-2026-12-01 (review: never a straight
+  /// line, no stylised arc).
   @visibleForTesting
   Set<Polyline> get polylines => {
     // Review round 3 (route-eta-2026-12-01; owner OK): the stylised 48-point
