@@ -915,6 +915,163 @@ class AppLocalizationsSv extends AppLocalizations {
       'För många fel koder i dag. Försök igen senare.';
 
   @override
+  String bioOptInTitle(String method) {
+    return 'Använd $method nästa gång?';
+  }
+
+  @override
+  String get bioOptInBody => 'Logga in utan SMS-kod.';
+
+  @override
+  String get bioYes => 'Ja';
+
+  @override
+  String get bioNotNow => 'Inte nu';
+
+  @override
+  String get bioUnlockTitle => 'Lås upp Movera';
+
+  @override
+  String bioUnlockBody(String method) {
+    return 'Logga in med $method.';
+  }
+
+  @override
+  String bioUnlockButton(String method) {
+    return 'Använd $method';
+  }
+
+  @override
+  String get bioUseSms => 'Logga in med SMS';
+
+  @override
+  String bioFailTitle(String method) {
+    return '$method kändes inte igen';
+  }
+
+  @override
+  String get bioFailBody => 'Försök igen eller använd SMS.';
+
+  @override
+  String get bioRetry => 'Försök igen';
+
+  @override
+  String bioChangedBody(String method) {
+    return '$method har ändrats på telefonen. Logga in med SMS en gång för att slå på det igen.';
+  }
+
+  @override
+  String bioRevokedBody(String method) {
+    return 'Inloggning med $method är avstängd för det här kontot. Logga in med SMS.';
+  }
+
+  @override
+  String bioSettingRow(String method) {
+    return 'Logga in med $method';
+  }
+
+  @override
+  String get bioSystemReason => 'Logga in på Movera';
+
+  @override
+  String get bioMethodFingerprint => 'fingeravtryck';
+
+  @override
+  String get bioMethodFaceUnlock => 'ansiktsupplåsning';
+
+  @override
+  String get bioMethodBiometrics => 'biometri';
+
+  @override
+  String get bioWelcomeBack => 'Välkommen tillbaka';
+
+  @override
+  String bioQuickButton(String method) {
+    return 'Logga in med $method';
+  }
+
+  @override
+  String get bioOtherMethod => 'Annan metod';
+
+  @override
+  String get bioChoiceBack => 'Tillbaka';
+
+  @override
+  String get bioChoiceBodyFace =>
+      'Logga in i Movera snabbare och säkrare, utan SMS-kod. Ditt ansikte sparas aldrig hos Movera, det stannar på telefonen.';
+
+  @override
+  String get bioChoiceBodyFinger =>
+      'Logga in i Movera snabbare och säkrare, utan SMS-kod. Ditt fingeravtryck sparas aldrig hos Movera, det stannar på telefonen.';
+
+  @override
+  String bioChoicePrivacyLink(String method) {
+    return 'Om $method och integritet…';
+  }
+
+  @override
+  String bioChoiceUseTitle(String method) {
+    return 'Använd $method';
+  }
+
+  @override
+  String bioChoiceNoTitle(String method) {
+    return 'Använd inte $method';
+  }
+
+  @override
+  String get bioChoiceNoLine => 'Du kan aktivera det senare i Inställningar.';
+
+  @override
+  String get bioChoiceLater => 'Ställ in senare i Inställningar';
+
+  @override
+  String get bioPrivacyText =>
+      'Movera ser aldrig ditt ansikte eller fingeravtryck. Telefonen jämför dem själv och låser bara upp en slumpmässig nyckel som bara finns på den här telefonen. Movera sparar bara en kontrollsumma av nyckeln, telefonens typ och tider.';
+
+  @override
+  String get bioDoneTitle => 'Klart!';
+
+  @override
+  String get bioDoneBodyFace => 'Nu loggar du in med bara ditt ansikte.';
+
+  @override
+  String get bioDoneBodyFinger =>
+      'Nu loggar du in med bara ditt fingeravtryck.';
+
+  @override
+  String get bioSigningIn => 'Loggar in…';
+
+  @override
+  String get bioSigningInCancel => 'Avbryt';
+
+  @override
+  String get bioSignInError => 'Det gick inte att logga in. Försök igen.';
+
+  @override
+  String bioSwitchFailed(String method) {
+    return 'Det gick inte att slå på $method. Försök igen.';
+  }
+
+  @override
+  String bioScanLocked(String method) {
+    return '$method är låst. Försök igen om en stund eller välj Annan metod.';
+  }
+
+  @override
+  String bioScanUnavailable(String method) {
+    return '$method fungerar inte just nu. Välj Annan metod.';
+  }
+
+  @override
+  String get bioEnableReason => 'Slå på snabb inloggning i Movera';
+
+  @override
+  String bioScanFailed(String method) {
+    return 'Det gick inte att öppna $method. Försök igen eller välj Annan metod.';
+  }
+
+  @override
   String get dontMatchRiderAgain => 'Matcha mig inte med den här kunden igen';
 
   @override

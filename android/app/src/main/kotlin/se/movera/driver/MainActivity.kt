@@ -65,6 +65,8 @@ class MainActivity : FlutterFragmentActivity() {
     // notice; Go online asks once (lib/core/push/notification_permission.dart).
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        // Fable review 2026-12-02 (A1, A3): the Face ID token behind a per-use Keystore key.
+        BiometricVault.register(flutterEngine, this)
         // Audit 2026-11-20 item 2: the screen stays on during an active trip
         // (lib/core/device/screen_awake.dart); a window flag, no permission.
         MethodChannel(

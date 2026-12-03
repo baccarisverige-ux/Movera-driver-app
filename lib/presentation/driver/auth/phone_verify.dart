@@ -1,4 +1,5 @@
 import 'package:movera/core/api/api_error.dart';
+import 'package:movera/presentation/driver/auth/biometric/biometric_screens.dart';
 import 'dart:async';
 import 'dart:math';
 
@@ -203,6 +204,10 @@ class _DriverPhoneVerificationState extends State<DriverPhoneVerification> {
       await auth.verify(challenge: challenge, code: code);
       if (!mounted) return;
       _ticker?.cancel();
+      // v0.18.189 (contract.json#biometricSignIn.apps.offer): after an SMS
+      // sign-in, "Använd Face ID nästa gång?" (at most twice per phone).
+      await offerBiometricSignIn(context, phone: challenge.phone);
+      if (!mounted) return;
       // enterDriverApp decides: the details screen for a new or still
       // pending driver, else Home.
       await enterDriverApp(context);
