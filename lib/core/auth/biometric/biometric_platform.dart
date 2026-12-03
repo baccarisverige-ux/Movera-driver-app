@@ -205,7 +205,11 @@ class SecureBiometricPrefs implements BiometricPrefs {
           storage ?? const FlutterSecureStorage(aOptions: prefsAndroidOptions);
 
   /// flutter_secure_storage 10 defaults to resetOnError: true; never here.
-  static const prefsAndroidOptions = AndroidOptions(resetOnError: false);
+  static const prefsAndroidOptions = AndroidOptions(
+    resetOnError: false,
+    // Fable round 5: a backup before a migration, as the rider's options.
+    migrateWithBackup: true,
+  );
 
   final FlutterSecureStorage _storage;
 

@@ -8,5 +8,6 @@ void main() {
     final options = SecureBiometricPrefs().storage.aOptions.toMap();
     expect(options['resetOnError'], 'false');
     expect(options['migrateOnAlgorithmChange'], 'true');
+    expect(options['migrateWithBackup'], 'true');
   });
 }
