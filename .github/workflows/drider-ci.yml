@@ -25,6 +25,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
+  # v0.18.196 (contract.json#sentry.dsn): the app's Sentry DSN from the repository secret SENTRY_DSN; empty = no Sentry.
+  SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
   # The one Flutter version CI, the deploy workflow and the format check use.
   FLUTTER_VERSION: 3.47.6
 
@@ -218,7 +220,8 @@ jobs:
           flutter build web --release --wasm --base-href "/Movera-driver-app/live/" \
             --dart-define=MOVERA_AUTH_REQUIRED=true \
             --dart-define=MOVERA_API_BASE_URL="$LIVE_API" \
-            --dart-define=MOVERA_APP_VERSION="$app_version"
+            --dart-define=MOVERA_APP_VERSION="$app_version" \
+            --dart-define=SENTRY_DSN="${SENTRY_DSN:-}"
           # B9: the wasm build keeps the JS fallback next to it.
           test -f build/web/main.dart.wasm
           test -f build/web/main.dart.js
@@ -301,7 +304,8 @@ jobs:
           # v0.18.154 P16c: the build knows its version (minimum app version check).
           MOVERA_ALLOW_DEBUG_SIGNED_PREVIEW=true flutter build apk --release \
             --dart-define=MOVERA_GOOGLE_MAP_ID="${DRIVER_MAP_ID:-}" \
-            --dart-define=MOVERA_APP_VERSION="$(sh tool/app_version.sh "${GITHUB_RUN_NUMBER:-}")"
+            --dart-define=MOVERA_APP_VERSION="$(sh tool/app_version.sh "${GITHUB_RUN_NUMBER:-}")" \
+            --dart-define=SENTRY_DSN="${SENTRY_DSN:-}"
 
   # CI all-tests job (2026-12-02): the Android JVM unit tests
   # (android/app/src/test, e.g. the Face ID VaultBlobTest) on EVERY pull
