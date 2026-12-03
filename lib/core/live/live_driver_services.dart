@@ -579,6 +579,26 @@ class LivePresence {
   /// Goes online on the server. Null when done; else what to tell the
   /// driver (no car, fleet not approved, no connection…).
   Future<String?> goOnline() {
+    final resuming = _resumePending;
+    final answer = _goOnline();
+    if (!resuming) return answer;
+    // v0.18.198 (Fable NO-GO 2026-12-03): the Go online a quick reopen
+    // started was refused (no fix, location off, terms, no answer): the
+    // server still holds him online from before and [goOffline] sends
+    // nothing (serverOnline was never set), so offline + the restart card
+    // here, as decision 3.
+    return answer.then((failed) async {
+      _resumePending = false;
+      if (failed != null) await settleOfflineNow();
+      return failed;
+    });
+  }
+
+  /// v0.18.198: [settleAfterStart] offered a resume and its Go online has
+  /// not answered yet.
+  bool _resumePending = false;
+
+  Future<String?> _goOnline() {
     _wantOnline = true;
     // Contract §19: until the new terms are accepted the driver cannot go
     // online (the server refuses too); the terms screen shows again.
@@ -706,8 +726,10 @@ class LivePresence {
   /// v0.18.198: the resume [settleAfterStart] offered could not be done on
   /// the phone (location off, terms, a saved trip): offline + the restart
   /// card, as decision 3.
-  Future<void> settleOfflineNow() =>
-      _serial(() => _settleOffline(resume: false));
+  Future<void> settleOfflineNow() {
+    _resumePending = false;
+    return _serial(() => _settleOffline(resume: false));
+  }
 
   /// D11 / W2: a server that still holds this driver `online` while the
   /// app is offline (and was not asked online) is set offline; with
@@ -724,6 +746,7 @@ class LivePresence {
           'reopened within the grace: resume online',
           name: 'live',
         );
+        _resumePending = true;
         return true;
       }
       for (var attempt = 0; attempt < 3; attempt++) {

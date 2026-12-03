@@ -59,6 +59,14 @@ extension _HomeLive on _DriverHomeState {
       return;
     }
     if (_driverSession.isOnline || _driverSession.isGoingOnline) return;
+    // Fable 2026-12-03: a saved trip restored by this start pushes its screen
+    // in the same synchronous step that resolves the check
+    // ([_restoreActiveRideIfNeeded]), before this loop's next timer can run;
+    // Home is then no longer the current route, and the trip owns the state.
+    if (_driverSession.activeTripId != null ||
+        ModalRoute.of(context)?.isCurrent == false) {
+      return;
+    }
     TraceLog.instance.online('reopen_resume', 'grace'); // v0.18.198
     _goOnline();
     if (!_driverSession.isGoingOnline) await presence.settleOfflineNow();

@@ -22,7 +22,11 @@ void main() {
 
   /// The server as the first process left it: online, version 7, with or
   /// without resumeOnline (an older server sends none).
-  void start({bool? resumeOnline}) {
+  void start({
+    bool? resumeOnline,
+    bool noFix = false,
+    Future<Object?> Function()? locationBlock,
+  }) {
     requests = [];
     final client = ApiClient(
       client: MockClient((r) async {
@@ -48,13 +52,14 @@ void main() {
     // no memory of being online.
     reporter = LiveLocationReporter(
       api: client,
-      location: _Loc(),
+      location: _Loc(fails: noFix),
       every: const Duration(hours: 1),
     );
     presence = LivePresence(
       api: client,
       dispatch: _Dispatch(),
       reporter: reporter,
+      locationBlock: locationBlock,
     );
     DriverSetOfflineNotice.instance.clear();
   }
@@ -111,17 +116,65 @@ void main() {
       DriverOfflineReason.appRestart,
     );
   });
+
+  // Fable NO-GO 2026-12-03: the resume's Go online refused later (async)
+  // must still set the server offline (it held him online from before).
+  for (final (name, noFix, block) in [
+    ('no fix within the wait', true, null),
+    ('location blocked on the phone', false, 'location_off'),
+  ]) {
+    test('resume refused ($name): POST offline, the server ends offline, '
+        'the card shows', () async {
+      start(
+        resumeOnline: true,
+        noFix: noFix,
+        locationBlock: block == null ? null : () async => block,
+      );
+      expect(await presence.settleAfterStart(), isTrue);
+      final refused = await presence.goOnline();
+      await pumpEventQueue();
+      // ignore: avoid_print
+      print(
+        'resume refused ($name): refused=${refused != null} posts=${posts()}',
+      );
+      expect(refused, isNotNull);
+      expect(posts(), [
+        '/api/v1/driver/availability {"expectedVersion":7,"onlineStatus":"offline"}',
+      ]);
+      expect(DriverSetOfflineNotice.instance.value, isTrue);
+      expect(
+        DriverSetOfflineNotice.instance.reason,
+        DriverOfflineReason.appRestart,
+      );
+    });
+  }
+
+  test(
+    'a normal Go online refused (no resume offered) sends nothing extra',
+    () async {
+      start(resumeOnline: false, noFix: true);
+      await presence.goOnline();
+      await pumpEventQueue();
+      expect(posts(), isEmpty);
+    },
+  );
 }
 
 class _Loc implements DriverLocationRepository {
+  _Loc({this.fails = false});
+
+  final bool fails;
+
   @override
-  Future<DriverLocation> getCurrentPosition() async => DriverLocation(
-    point: const GeoPoint(59.33, 18.06),
-    headingDegrees: 0,
-    speedMetersPerSecond: 0,
-    accuracyMeters: 8,
-    measuredAt: DateTime.utc(2026, 12, 3),
-  );
+  Future<DriverLocation> getCurrentPosition() async => fails
+      ? throw StateError('no fix')
+      : DriverLocation(
+          point: const GeoPoint(59.33, 18.06),
+          headingDegrees: 0,
+          speedMetersPerSecond: 0,
+          accuracyMeters: 8,
+          measuredAt: DateTime.utc(2026, 12, 3),
+        );
   @override
   Stream<DriverLocation> watchPosition({int distanceFilterMeters = 8}) =>
       const Stream<DriverLocation>.empty();
