@@ -200,6 +200,9 @@ class ServerReservation {
       scheduledAt: scheduledAt.toLocal(),
       riderName: riderFirstName,
       routePolyline: routePolyline,
+      // Fable round 4: the server's road time to leave (SmartGap.leaveAt).
+      leaveAt: leaveAt?.toLocal(),
+      driveSeconds: driveSeconds,
     );
   }
 }

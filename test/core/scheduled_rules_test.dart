@@ -35,6 +35,8 @@ ReservationRequestPreview _ride({
 );
 
 void main() {
+  // Read now (a top-level final would be read lazily, after a test set it).
+  final defaultLive = SmartGap.liveBackend;
   group('reservation steps follow the admin minutes', () {
     test('defaults mirror Dispatch › Reservations', () {
       expect(_rules.homePopupAfterMinutes, 10);
@@ -88,6 +90,69 @@ void main() {
   });
 
   group('smart gap (Q9/Q10)', () {
+    // Fable round 4: drives are road times (server / road route), never the
+    // straight-line guess. These are the road times the checks below use.
+    const home = GeoPoint(59.3362, 18.0714);
+    const sundbyberg = GeoPoint(59.3603, 18.0009);
+    const lidingo = GeoPoint(59.3584, 18.1567);
+    setUp(() {
+      // A live build: road times only (the demo build has its own table).
+      SmartGap.liveBackend = () => true;
+      SmartGap.resetRoadTimes();
+      SmartGap.recordRoadTime(sundbyberg, lidingo, 23 * 60);
+      SmartGap.recordRoadTime(sundbyberg, home, 12 * 60);
+      SmartGap.recordRoadTime(const GeoPoint(59.3380, 18.0700), home, 60);
+    });
+    tearDown(() {
+      SmartGap.resetRoadTimes();
+      SmartGap.liveBackend = defaultLive;
+    });
+
+    test('no road time between two rides: unknown, never a clash', () {
+      SmartGap.resetRoadTimes();
+      final first = _ride(time: '07:40', tripMinutes: 19);
+      final other = _ride(time: '07:41', pickup: lidingo);
+      expect(SmartGap.clash(first, other, now: _seven, rules: _rules), isFalse);
+      expect(SmartGap.driveMinutes(sundbyberg, lidingo), isNull);
+    });
+
+    test('the server\'s leave time and drive time come first', () {
+      final ride = ReservationRequestPreview(
+        id: 'r1',
+        category: 'Movera',
+        fare: '100 kr',
+        pickupLabel: 'Pickup today at 07:40',
+        pickupAddress: 'A',
+        dropoffAddress: 'B',
+        pickupTime: '07:40',
+        pickupDay: 'Today',
+        tripMinutes: 10,
+        tripKm: 5,
+        pickup: home,
+        dropoff: sundbyberg,
+        leaveAt: DateTime(2026, 10, 15, 7, 2),
+      );
+      expect(
+        SmartGap.leaveAt(ride, driver: lidingo, now: _seven, rules: _rules),
+        DateTime(2026, 10, 15, 7, 2),
+      );
+    });
+
+    test('an offer is not refused on a guess when no road time is known', () {
+      SmartGap.resetRoadTimes();
+      expect(
+        SmartGap.offerFits(
+          offerPickupMinutes: 3,
+          offerTripMinutes: 30,
+          offerDropoff: lidingo,
+          ride: _ride(time: '07:40'),
+          now: _seven,
+          rules: _rules,
+        ),
+        isTrue,
+      );
+    });
+
     test('kind of ride: airport, long trip, Comfort/Premium, normal', () {
       expect(
         SmartGap.kindOf(
@@ -184,8 +249,15 @@ void main() {
     test('leave now = pickup − drive − spare, from where the driver is', () {
       final ride = _ride(time: '07:40');
       const far = GeoPoint(59.2705, 18.0515);
-      final drive = SmartGap.driveMinutes(far, ride.pickup);
-      expect(drive, greaterThan(10));
+      // Fable round 4: no road time: no "leave now" on a guess.
+      SmartGap.resetRoadTimes();
+      expect(
+        SmartGap.leaveAt(ride, driver: far, now: _seven, rules: _rules),
+        isNull,
+      );
+      SmartGap.recordRoadTime(far, ride.pickup, 18 * 60);
+      final drive = SmartGap.driveMinutes(far, ride.pickup)!;
+      expect(drive, 18);
       expect(
         SmartGap.leaveAt(ride, driver: far, now: _seven, rules: _rules),
         DateTime(2026, 10, 15, 7, 40).subtract(Duration(minutes: drive + 15)),

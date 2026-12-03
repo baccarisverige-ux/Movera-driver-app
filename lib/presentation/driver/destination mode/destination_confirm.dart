@@ -51,25 +51,14 @@ class DestinationConfirmScreen extends StatefulWidget {
       _DestinationConfirmScreenState();
 }
 
-class _DestinationConfirmScreenState extends State<DestinationConfirmScreen>
-    with SingleTickerProviderStateMixin {
+class _DestinationConfirmScreenState extends State<DestinationConfirmScreen> {
   static const Color _ink = Color(0xFF111315);
   static const Color _muted = Color(0xFF5D646C);
   static const double _sheetOverlap = 300;
 
-  late final AnimationController _draw = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1100),
-  );
-  late final List<LatLng> _arc = destinationArcPoints(
-    widget.origin,
-    widget.destination.position,
-  );
-  int _arcShown = 0; // Points of [_arc] drawn so far.
   BitmapDescriptor? _carIcon;
   BitmapDescriptor? _pinIcon = MoveraDestinationMarker.cachedPin;
   BitmapDescriptor? _chipIcon;
-  Timer? _drawStart;
   late double _meters;
   late double _seconds;
   bool _done = false;
@@ -80,17 +69,13 @@ class _DestinationConfirmScreenState extends State<DestinationConfirmScreen>
   @override
   void initState() {
     super.initState();
-    // Until the road route answers: straight line x1.3 at ~40 km/h.
-    final straight = GeoPointMaps.fromLatLng(
-      widget.origin,
-    ).distanceMetersTo(GeoPointMaps.fromLatLng(widget.destination.position));
-    _meters = straight * 1.3;
-    _seconds = _meters / (40 / 3.6);
+    // route-eta-2026-12-01 (review round 2): no guessed time or distance
+    // (was: straight line x1.3 at 40 km/h); only the road route's numbers.
+    _meters = 0;
+    _seconds = 0;
     unawaited(_loadRoute());
     unawaited(_loadIcons());
-    _draw.addListener(_grow);
-    // Draw once the map is up, or shortly anyway.
-    _drawStart = Timer(const Duration(milliseconds: 700), _startDraw);
+    // Fable round 4: the arc animation is gone with the arc (no road).
   }
 
   Future<void> _loadIcons() async {
@@ -111,26 +96,6 @@ class _DestinationConfirmScreenState extends State<DestinationConfirmScreen>
     } catch (_) {}
   }
 
-  void _startDraw() {
-    _drawStart?.cancel();
-    if (!mounted || _draw.isAnimating || _draw.value > 0) {
-      return;
-    }
-    if (MediaQuery.disableAnimationsOf(context)) {
-      _draw.value = 1;
-    } else {
-      unawaited(_draw.forward(from: 0));
-    }
-  }
-
-  void _grow() {
-    final t = Curves.easeInOutCubic.transform(_draw.value);
-    final shown = (t * _arc.length).ceil().clamp(0, _arc.length);
-    if (shown != _arcShown) {
-      setState(() => _arcShown = shown);
-    }
-  }
-
   Future<void> _loadRoute() async {
     final repo = widget.routeRepository;
     if (repo == null) {
@@ -149,23 +114,19 @@ class _DestinationConfirmScreenState extends State<DestinationConfirmScreen>
       setState(() {
         _meters = route.distanceMeters;
         _seconds = route.durationSeconds;
+        // Review round 3: the road line itself (no stylised arc).
+        _roadPoints = [for (final p in route.points) p.toLatLng()];
       });
     } catch (_) {
       // Keep the estimate.
     }
   }
 
-  @override
-  void dispose() {
-    _drawStart?.cancel();
-    _draw.dispose();
-    super.dispose();
-  }
-
-  /// The arc and both ends, so the bulge and the chip fit too.
+  /// Both ends and the road route (once it answered), so the chip fits too.
   LatLngBounds get _bounds {
-    final lats = _arc.map((p) => p.latitude);
-    final lngs = _arc.map((p) => p.longitude);
+    final all = [widget.origin, widget.destination.position, ..._roadPoints];
+    final lats = all.map((p) => p.latitude);
+    final lngs = all.map((p) => p.longitude);
     return LatLngBounds(
       southwest: LatLng(lats.reduce(math.min), lngs.reduce(math.min)),
       northeast: LatLng(lats.reduce(math.max), lngs.reduce(math.max)),
@@ -180,30 +141,24 @@ class _DestinationConfirmScreenState extends State<DestinationConfirmScreen>
     try {
       await controller.moveCamera(CameraUpdate.newLatLngBounds(_bounds, 80));
     } catch (_) {}
-    if (mounted) {
-      _startDraw();
-    }
   }
 
-  /// Faint straight line under the black arc, grown to [_arcShown] points.
+  /// The road route only. route-eta-2026-12-01 (review: never a straight
+  /// line, no stylised arc).
   @visibleForTesting
   Set<Polyline> get polylines => {
-    Polyline(
-      polylineId: const PolylineId('destination-straight'),
-      points: [widget.origin, widget.destination.position],
-      color: const Color(0x55888E94),
-      width: 3,
-      zIndex: 1,
+    // Review round 3 (route-eta-2026-12-01; owner OK): the stylised 48-point
+    // arc is not a road and is no longer drawn; only the road route, once it
+    // answers (DriverRouteStyle draws nothing for a non-road line).
+    ...DriverRouteStyle.polylines(
+      id: 'destination-road',
+      points: _roadPoints,
+      zoom: 15,
     ),
-    // Owner round 4: the arc in the Movera route colours (white casing,
-    // pickup green to destination blue), grown piece by piece.
-    if (_arcShown >= 2)
-      ...DriverRouteStyle.polylines(
-        id: 'destination-arc',
-        points: _arc.sublist(0, _arcShown),
-        zoom: 15,
-      ),
   };
+
+  /// Review round 3: the road route's points (empty until it answers).
+  List<LatLng> _roadPoints = const <LatLng>[];
 
   /// The car on the driver's position, the blue pin and its name chip on
   /// the destination.
@@ -358,7 +313,7 @@ class _DestinationConfirmScreenState extends State<DestinationConfirmScreen>
           ),
           const SizedBox(height: 3),
           Text(
-            destinationDistanceTimeLabel(_meters, _seconds),
+            _seconds > 0 ? destinationDistanceTimeLabel(_meters, _seconds) : '',
             key: const ValueKey<String>('destination-confirm-summary'),
             style: const TextStyle(
               color: _muted,
@@ -418,7 +373,7 @@ class _DestinationConfirmScreenState extends State<DestinationConfirmScreen>
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  tr.destArriveBy(arrive),
+                  _seconds > 0 ? tr.destArriveBy(arrive) : '',
                   key: const ValueKey<String>('destination-confirm-arrive'),
                   style: const TextStyle(
                     color: _ink,

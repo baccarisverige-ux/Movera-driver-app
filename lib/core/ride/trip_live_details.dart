@@ -371,6 +371,8 @@ class TripEta {
     required this.target,
     this.at,
     this.source = 'estimate',
+    this.legVersion,
+    this.nextStop,
   });
 
   static TripEta? tryParse(Object? json) {
@@ -391,7 +393,47 @@ class TripEta {
       target: target,
       at: at is String ? DateTime.tryParse(at)?.toUtc() : null,
       source: source is String ? source : 'estimate',
+      legVersion: switch (json['legVersion']) {
+        final num v when v.isFinite && v >= 0 => v.toInt(),
+        _ => null,
+      },
+      nextStop: NextStopEta.tryParse(json['nextStop']),
     );
+  }
+
+  /// route-eta-2026-12-01 (single source): the version of the server's leg
+  /// (TripProjection.leg) this ETA follows; a change re-asks the route.
+  final int? legVersion;
+
+  /// route-eta-2026-12-01: the next stop's time along the route.
+  final NextStopEta? nextStop;
+
+  /// route-eta-2026-12-01 (review round 2): this ETA as the time to stop
+  /// [index] (its [nextStop] when it is that stop), else null.
+  TripEta? forNextStop(int index) {
+    final stop = nextStop;
+    if (stop == null || stop.index != index) return null;
+    return TripEta(
+      etaSeconds: stop.etaSeconds,
+      distanceMeters: stop.distanceMeters,
+      target: target,
+      at: at,
+      source: source,
+      legVersion: legVersion,
+    );
+  }
+
+  /// route-eta-2026-12-01: the server seconds aged by the time since its
+  /// tick ([at]): the same number the rider and admin show.
+  int secondsAt(DateTime now) {
+    final tick = at;
+    if (tick == null) return etaSeconds;
+    // Aged only within the 2 min the ETA stays fresh; an older tick (or a
+    // phone clock far off) shows the server number as sent (it is marked
+    // stale by the server then).
+    final age = now.toUtc().difference(tick).inSeconds;
+    if (age <= 0 || age > 120) return etaSeconds;
+    return math.max(0, etaSeconds - age);
   }
 
   final int etaSeconds;
@@ -410,8 +452,8 @@ class TripEta {
   /// because the driver sent no position for 2 min.
   bool get isStale => source == 'stale';
 
-  /// Whole minutes rounded up, at least 1.
-  int get minutes => math.max(1, (etaSeconds / 60).ceil());
+  /// Whole minutes rounded up, at least 1 (route-eta-2026-12-01: aged).
+  int get minutes => math.max(1, (secondsAt(DateTime.now()) / 60).ceil());
 
   /// "4 min": what the island's strip reads.
   String get minutesLabel => '$minutes min';
@@ -852,3 +894,29 @@ int? _percent(Object? value) =>
     value is num && value.isFinite && value >= 0 && value <= 100
     ? value.round()
     : null;
+
+/// route-eta-2026-12-01: `TripEta.nextStop` {index, etaSeconds, distanceMeters}.
+class NextStopEta {
+  const NextStopEta({
+    required this.index,
+    required this.etaSeconds,
+    required this.distanceMeters,
+  });
+
+  static NextStopEta? tryParse(Object? json) {
+    if (json is! Map) return null;
+    final index = json['index'];
+    final seconds = json['etaSeconds'];
+    final meters = json['distanceMeters'];
+    if (index is! num || seconds is! num || meters is! num) return null;
+    return NextStopEta(
+      index: index.toInt(),
+      etaSeconds: seconds.toInt(),
+      distanceMeters: meters.toInt(),
+    );
+  }
+
+  final int index;
+  final int etaSeconds;
+  final int distanceMeters;
+}

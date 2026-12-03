@@ -11,7 +11,7 @@ const _kista = LatLng(59.4032, 17.9448);
 
 void main() {
   testWidgets(
-    'confirm map: arc, car and pin sit on the driver and destination',
+    'confirm map: car and pin sit on the driver and destination; no arc',
     (tester) async {
       await tester.binding.setSurfaceSize(const Size(390, 844));
       addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -33,48 +33,27 @@ void main() {
       final map = tester.widget<CustomGoogleMap>(find.byType(CustomGoogleMap));
       Marker marker(String id) =>
           map.markers!.firstWhere((m) => m.markerId.value == id);
-      Polyline line(String id) =>
-          map.polylines!.firstWhere((p) => p.polylineId.value == id);
 
       expect(marker('destination-confirm-car').position, _driver);
       expect(marker('destination-confirm-pin').position, _kista);
-      expect(line('destination-straight').points, [_driver, _kista]);
-      // Owner round 4: the arc is drawn in the Movera route colours, as
-      // gradient pieces whose first piece keeps the id; no casing.
+      // route-eta-2026-12-01 (review: never a straight line): no straight
+      // line under the arc any more.
       expect(
         map.polylines!.where(
-          (p) => p.polylineId.value == 'destination-arc-casing',
+          (p) => p.polylineId.value == 'destination-straight',
         ),
         isEmpty,
       );
-      final pieces =
-          map.polylines!
-              .where(
-                (p) =>
-                    p.polylineId.value == 'destination-arc' ||
-                    p.polylineId.value.startsWith('destination-arc-g'),
-              )
-              .toList()
-            ..sort(
-              (a, b) => a.polylineId.value == 'destination-arc'
-                  ? -1
-                  : b.polylineId.value == 'destination-arc'
-                  ? 1
-                  : int.parse(
-                      a.polylineId.value.split('-g').last,
-                    ).compareTo(int.parse(b.polylineId.value.split('-g').last)),
-            );
-      expect(pieces, hasLength(12));
-      final arc = [for (final p in pieces) ...p.points];
-      expect(arc.length, greaterThanOrEqualTo(48));
-      expect(arc.first, _driver);
-      expect(arc.last, _kista);
-      // Curved, not the straight line: the middle bulges off the chord.
-      final mid = arc[arc.length ~/ 2];
+      // Review round 3 (route-eta-2026-12-01; owner "Yes, OK" to reversing
+      // old tests): the stylised arc is not a road and is gone; with no road
+      // route answered yet nothing is drawn, never a 2-point line.
       expect(
-        (mid.latitude - (_driver.latitude + _kista.latitude) / 2).abs(),
-        greaterThan(0.002),
+        map.polylines!.where(
+          (p) => p.polylineId.value.startsWith('destination-arc'),
+        ),
+        isEmpty,
       );
+      expect(map.polylines!.where((p) => p.points.length <= 2), isEmpty);
     },
   );
 
