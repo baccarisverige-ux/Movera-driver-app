@@ -22,7 +22,10 @@ class _Form extends StatelessWidget {
 }
 
 void main() {
-  testWidgets('page removed between the two reveal frames', (tester) async {
+  // Regression guard: passes on the old code too (not a failing-first test).
+  testWidgets('guard: page removed between the two reveal frames', (
+    tester,
+  ) async {
     final show = ValueNotifier(true);
     await tester.pumpWidget(
       MaterialApp(
@@ -44,7 +47,10 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('screen popped while the keyboard animates', (tester) async {
+  // Regression guard: passes on the old code too (not a failing-first test).
+  testWidgets('guard: screen popped while the keyboard animates', (
+    tester,
+  ) async {
     final nav = GlobalKey<NavigatorState>();
     await tester.pumpWidget(
       MaterialApp(

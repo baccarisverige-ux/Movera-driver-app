@@ -3,7 +3,8 @@
 // KeepAboveKeyboard.reveal() -> Scrollable.ensureVisible on a lazy list
 // (audits/driver-sliver-crash-2026-12-01.md). The crash needs a list child
 // that was not laid out in the last pass (layoutOffset == null); the tests
-// put the list in exactly that state, then let reveal() run.
+// put the list in exactly that state BY HAND (they force it; a real
+// keyboard is not needed), then let reveal() run.
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -83,8 +84,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  // Regression guard: passes on the old code too (not a failing-first test).
   testWidgets(
-    'keyboard grows while the focused field is kept alive offscreen',
+    'guard: keyboard grows while the focused field is kept alive offscreen',
     (tester) async {
       final controller = ScrollController();
       await tester.pumpWidget(_page(controller: controller));

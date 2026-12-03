@@ -2,6 +2,8 @@
 // account forms with a KeepAboveKeyboard button must not hold their text
 // fields in a LAZY list. A lazy list recycles off-screen fields (typed text
 // lost) and leaves children without a layout, which crashed reveal().
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -12,7 +14,13 @@ import 'package:movera/core/account/driver_account_repository.dart';
 import 'package:movera/core/account/driver_account_session.dart';
 import 'package:movera/core/api/api_client.dart';
 import 'package:movera/core/auth/token_store.dart';
+import 'package:movera/core/support/server_support_tickets.dart';
 import 'package:movera/presentation/driver/account/add_car_screen.dart';
+import 'package:movera/presentation/driver/account/contact_change_screen.dart';
+import 'package:movera/presentation/driver/add vehicle/add_vehicle.dart';
+import 'package:movera/presentation/driver/destination mode/destination_picker.dart';
+import 'package:movera/presentation/driver/my bank/add new account/add_new_account.dart';
+import 'package:movera/presentation/driver/support/live_support_inbox.dart';
 import 'package:movera/presentation/driver/account/driver_details_screen.dart';
 import 'package:movera/presentation/driver/account/join_fleet_screen.dart';
 import 'package:movera/presentation/driver/account/start_company_screen.dart';
@@ -60,6 +68,12 @@ void main() {
       onDone: (_) {},
       clock: () => DateTime(2026, 12, 1),
     ),
+    // Fable review 2026-12-02: the other driver forms with a text field.
+    'add bank account': () => const AddNewAccount(),
+    'contact change': () =>
+        ContactChangeScreen(account: _session(), kind: ContactKind.email),
+    'add vehicle': () => const AddVehicle(),
+    'destination picker': () => const DriverDestinationPicker(),
   };
 
   for (final entry in screens.entries) {
@@ -97,4 +111,66 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets(
+    'guard: live support ticket: the closed-ticket comment box is not in a '
+    'lazy list',
+    (tester) async {
+      Map<String, Object> ticket() => {
+        'ticketId': 'tkt_1',
+        'openedBy': 'driver',
+        'driverId': 'd1',
+        'category': 'payment',
+        'subject': 'Utbetalning',
+        'status': 'closed',
+        'priority': 'normal',
+        'createdAt': '2026-10-27T08:00:00Z',
+        'updatedAt': '2026-10-27T09:00:00Z',
+        'lastMessageAt': '2026-10-27T09:00:00Z',
+        'messages': [
+          {
+            'messageId': 'm1',
+            'from': 'driver',
+            'text': 'Var är veckan?',
+            'at': '2026-10-27T08:00:00Z',
+          },
+        ],
+      };
+      final tickets = ServerSupportTickets(
+        api: ApiClient(
+          client: MockClient((request) async {
+            final body = request.url.path.endsWith('/tkt_1')
+                ? ticket()
+                : {
+                    'items': [ticket()],
+                    'nextCursor': null,
+                  };
+            return http.Response(
+              jsonEncode(body),
+              200,
+              headers: {'content-type': 'application/json'},
+            );
+          }),
+          baseUri: Uri.parse('https://api.test.movera.se'),
+          tokens: MemoryTokenStore()..save(access: 'a', refresh: 'r'),
+        ),
+      );
+      await tester.pumpWidget(
+        MaterialApp(home: LiveSupportInbox(tickets: tickets)),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('live-ticket-tkt_1')));
+      await tester.pumpAndSettle();
+      // Regression guard (passes on the old code too): the message list is
+      // lazy, but every text field (reply, closed-ticket comment) sits BELOW
+      // it, outside the list. Checked with a closed ticket, which shows the
+      // comment field.
+      expect(find.byKey(const ValueKey('live-ticket-comment')), findsOneWidget);
+      final fields = find.byType(EditableText, skipOffstage: false);
+      for (final e in fields.evaluate()) {
+        expect(_inLazyList(e), isFalse);
+      }
+      expect(tester.takeException(), isNull);
+    },
+  );
 }
