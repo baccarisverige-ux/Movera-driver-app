@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
@@ -91,8 +93,10 @@ class _KeepAboveKeyboardState extends State<KeepAboveKeyboard>
   /// Moves the page so the button and the focused field are both visible.
   ///
   /// Job C (2026-12-01, driver crash "Null check" in
-  /// RenderSliverMultiBoxAdaptor.childMainAxisPosition): this never throws.
-  /// Each step runs only on a laid-out, attached box, and the field step
+  /// RenderSliverMultiBoxAdaptor.childMainAxisPosition): no error escapes
+  /// it. Each step runs only when the box and every lazy-list child above
+  /// it, up to the root, are laid out; the move awaits each scroll level's
+  /// Future inside a try/catch (see [_show]), and the field step
   /// runs on the NEXT frame, after the button step is laid out (a lazy list
   /// may have recycled children in between). A page that leaves while the
   /// keyboard animates simply skips the step.
@@ -104,7 +108,7 @@ class _KeepAboveKeyboardState extends State<KeepAboveKeyboard>
     final page = Scrollable.maybeOf(area);
     if (page == null || !_inside(focused, page.context)) return;
     // The button at the bottom edge of what is visible ...
-    _show(area, ScrollPositionAlignmentPolicy.keepVisibleAtEnd);
+    unawaited(_show(area, ScrollPositionAlignmentPolicy.keepVisibleAtEnd));
     // ... then, once that move is laid out, the field back in view if it
     // was pushed off the top. Focus may have moved meanwhile: read it again.
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -114,28 +118,48 @@ class _KeepAboveKeyboardState extends State<KeepAboveKeyboard>
       if (now == null || area == null) return;
       final page = Scrollable.maybeOf(area);
       if (page == null || !_inside(now, page.context)) return;
-      _show(now, ScrollPositionAlignmentPolicy.keepVisibleAtStart);
+      unawaited(_show(now, ScrollPositionAlignmentPolicy.keepVisibleAtStart));
     });
     WidgetsBinding.instance.scheduleFrame();
   }
 
-  static void _show(BuildContext target, ScrollPositionAlignmentPolicy policy) {
-    if (!target.mounted || !_laidOut(target.findRenderObject())) return;
+  /// Moves every scroll view above [target], innermost first, like
+  /// Scrollable.ensureVisible, but each level's Future is awaited here so
+  /// an error lands in this try/catch instead of escaping as an unhandled
+  /// async error (Scrollable.ensureVisible is async in Flutter 3.47 and its
+  /// Future was dropped, so a try/catch around it caught nothing).
+  static Future<void> _show(
+    BuildContext target,
+    ScrollPositionAlignmentPolicy policy,
+  ) async {
     try {
-      Scrollable.ensureVisible(target, alignmentPolicy: policy);
+      if (!target.mounted) return;
+      RenderObject? object = target.findRenderObject();
+      ScrollableState? scrollable = Scrollable.maybeOf(target);
+      while (scrollable != null && scrollable.mounted) {
+        // Checked again at every level: the move below may relayout.
+        if (!_laidOut(object)) return;
+        await scrollable.position.ensureVisible(
+          object!,
+          alignmentPolicy: policy,
+        );
+        if (!scrollable.mounted) return;
+        object = scrollable.context.findRenderObject();
+        scrollable = Scrollable.maybeOf(scrollable.context);
+      }
     } catch (error) {
       // Last guard: moving the page is a comfort, never worth a crash.
       debugPrint('KeepAboveKeyboard: reveal skipped ($error)');
     }
   }
 
-  /// True when [node] and every list child above it, up to its viewport,
-  /// were laid out in the last pass (what ensureVisible reads).
+  /// True when [node] and every list child above it, through EVERY
+  /// viewport up to the root, were laid out in the last pass (what
+  /// ensureVisible reads at each level).
   static bool _laidOut(RenderObject? node) {
     if (node == null || !node.attached) return false;
     if (node is RenderBox && !node.hasSize) return false;
-    RenderObject? at = node;
-    while (at != null && at is! RenderAbstractViewport) {
+    for (RenderObject? at = node; at != null; at = at.parent) {
       if (!at.attached) return false;
       final data = at.parentData;
       if (data is SliverMultiBoxAdaptorParentData &&
@@ -143,9 +167,9 @@ class _KeepAboveKeyboardState extends State<KeepAboveKeyboard>
         return false;
       }
       if (at is RenderSliver && at.geometry == null) return false;
-      at = at.parent;
+      if (at is RenderBox && !at.hasSize) return false;
     }
-    return at != null;
+    return true;
   }
 
   static bool _inside(BuildContext child, BuildContext ancestor) {

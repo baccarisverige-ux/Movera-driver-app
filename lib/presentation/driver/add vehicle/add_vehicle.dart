@@ -232,122 +232,125 @@ class _AddVehicleState extends State<AddVehicle> {
       body: Column(
         children: [
           Expanded(
-            child: ListView(
+            child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
-              children: [
-                Text(
-                  tr.vehRequirements,
-                  style: TextStyle(
-                    color: _ink,
-                    fontSize: 28,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: -0.6,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    tr.vehRequirements,
+                    style: TextStyle(
+                      color: _ink,
+                      fontSize: 28,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: -0.6,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  tr.vehRequirementsBody,
-                  style: TextStyle(
-                    color: _ink,
-                    fontSize: 16,
-                    height: 1.35,
-                    fontWeight: FontWeight.w500,
+                  const SizedBox(height: 12),
+                  Text(
+                    tr.vehRequirementsBody,
+                    style: TextStyle(
+                      color: _ink,
+                      fontSize: 16,
+                      height: 1.35,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 28),
-                Text(
-                  tr.vehEnterInformation,
-                  style: TextStyle(
-                    color: _ink,
-                    fontSize: 20,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.3,
+                  const SizedBox(height: 28),
+                  Text(
+                    tr.vehEnterInformation,
+                    style: TextStyle(
+                      color: _ink,
+                      fontSize: 20,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.3,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 18),
-                _field(
-                  label: tr.make,
-                  child: CarNameField(
-                    fieldKey: 'veh-make',
-                    kind: CarPickKind.make,
-                    controller: _make,
-                    id: _makeId,
-                    options: _catalogue?.makes,
-                    attribution: _catalogue?.attribution,
-                    hint: tr.searchByMake,
-                    capitalization: TextCapitalization.characters,
-                  ),
-                ),
-                if (showModel) ...[
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 18),
                   _field(
-                    label: tr.model,
+                    label: tr.make,
                     child: CarNameField(
-                      fieldKey: 'veh-model',
-                      kind: CarPickKind.model,
-                      controller: _model,
-                      id: _modelId,
-                      options: _modelOptions,
-                      // GM 2026-11-28: the catalogue's attribution shows on the model sheet
-                      // too (the models come from the same EEA list).
+                      fieldKey: 'veh-make',
+                      kind: CarPickKind.make,
+                      controller: _make,
+                      id: _makeId,
+                      options: _catalogue?.makes,
                       attribution: _catalogue?.attribution,
-                      hint: tr.searchByModel,
+                      hint: tr.searchByMake,
                       capitalization: TextCapitalization.characters,
                     ),
                   ),
-                ],
-                if (showYear) ...[
-                  const SizedBox(height: 16),
-                  _field(
-                    label: tr.year,
-                    child: InkWell(
-                      onTap: _pickYear,
-                      borderRadius: BorderRadius.circular(12),
-                      child: InputDecorator(
-                        decoration: _input(tr.selectEllipsis),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                _year ?? tr.selectEllipsis,
-                                style: TextStyle(
-                                  color: _year == null ? _muted : _ink,
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w600,
+                  if (showModel) ...[
+                    const SizedBox(height: 16),
+                    _field(
+                      label: tr.model,
+                      child: CarNameField(
+                        fieldKey: 'veh-model',
+                        kind: CarPickKind.model,
+                        controller: _model,
+                        id: _modelId,
+                        options: _modelOptions,
+                        // GM 2026-11-28: the catalogue's attribution shows on the model sheet
+                        // too (the models come from the same EEA list).
+                        attribution: _catalogue?.attribution,
+                        hint: tr.searchByModel,
+                        capitalization: TextCapitalization.characters,
+                      ),
+                    ),
+                  ],
+                  if (showYear) ...[
+                    const SizedBox(height: 16),
+                    _field(
+                      label: tr.year,
+                      child: InkWell(
+                        onTap: _pickYear,
+                        borderRadius: BorderRadius.circular(12),
+                        child: InputDecorator(
+                          decoration: _input(tr.selectEllipsis),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  _year ?? tr.selectEllipsis,
+                                  style: TextStyle(
+                                    color: _year == null ? _muted : _ink,
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w600,
+                                  ),
                                 ),
                               ),
-                            ),
-                            const Icon(
-                              Icons.keyboard_arrow_down_rounded,
-                              color: _muted,
-                            ),
-                          ],
+                              const Icon(
+                                Icons.keyboard_arrow_down_rounded,
+                                color: _muted,
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ],
-                if (showPlate) ...[
+                  ],
+                  if (showPlate) ...[
+                    const SizedBox(height: 16),
+                    _field(
+                      label: tr.licensePlateNumber,
+                      child: TextField(
+                        controller: _plate,
+                        textCapitalization: TextCapitalization.characters,
+                        decoration: _input(''),
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 16),
-                  _field(
-                    label: tr.licensePlateNumber,
-                    child: TextField(
-                      controller: _plate,
-                      textCapitalization: TextCapitalization.characters,
-                      decoration: _input(''),
+                  Text(
+                    tr.requiredMark,
+                    style: TextStyle(
+                      color: Color(0xFFB84F3D),
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ],
-                const SizedBox(height: 16),
-                Text(
-                  tr.requiredMark,
-                  style: TextStyle(
-                    color: Color(0xFFB84F3D),
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
           Padding(
