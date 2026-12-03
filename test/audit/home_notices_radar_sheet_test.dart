@@ -143,7 +143,16 @@ class _HeldRoads implements RouteRepository {
       if (!road.isCompleted) {
         road.complete(
           RoadRoute(
-            points: [from, to],
+            // route-eta-2026-12-01: a road has more than two points (a
+            // two-point line is the straight estimate and is never drawn).
+            points: [
+              from,
+              GeoPoint(
+                (from.latitude + to.latitude) / 2,
+                (from.longitude + to.longitude) / 2 + 0.001,
+              ),
+              to,
+            ],
             distanceMeters: 900,
             durationSeconds: 120,
           ),

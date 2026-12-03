@@ -21,6 +21,12 @@
 	</array>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>fr</string>
+		<string>sv</string>
+	</array>
 	<key>CFBundleDisplayName</key>
 	<string>Movera Driver</string>
 	<key>CFBundleExecutable</key>
@@ -82,6 +88,6 @@
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>Movera Driver may use Bluetooth only to connect audio headsets during in-app calls with your rider.</string>
 	<key>NSFaceIDUsageDescription</key>
-	<string>Movera Driver does not use Face ID to sign you in. A payment component it includes can ask for Face ID, and only when you choose to confirm a payment with it.</string>
+	<string>Movera Driver uses Face ID so you can sign in without an SMS code. Your face never leaves your phone.</string>
 </dict>
 </plist>

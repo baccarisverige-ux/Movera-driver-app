@@ -72,4 +72,30 @@ void main() {
     expect(route.source, isNull);
     expect(route.approximate, isFalse);
   });
+
+  // route-eta-2026-12-01 (review round 2): the server's "no road line"
+  // answer (no geometry) is a route with no points, never an error and never
+  // a straight line.
+  test('no geometry: an approximate route with no points, no error', () async {
+    final route =
+        await RoadRouteService(
+          client: _Client({
+            'code': 'Ok',
+            'source': 'estimate',
+            'routes': [
+              {
+                'distance': 2300.0,
+                'duration': 240.0,
+                'geometry': {'type': 'LineString', 'coordinates': <Object>[]},
+                'legs': <Object>[],
+              },
+            ],
+          }),
+        ).drivingRoute(
+          origin: const GeoPoint(59.33, 18.06),
+          destination: const GeoPoint(59.31, 18.07),
+        );
+    expect(route.points, isEmpty);
+    expect(route.approximate, isTrue);
+  });
 }

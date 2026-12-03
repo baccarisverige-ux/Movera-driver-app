@@ -15,6 +15,7 @@ import 'package:movera/core/notifications/driver_notifications.dart';
 import 'package:movera/core/realtime/driver_realtime.dart';
 import 'package:movera/core/ride/active_ride_repository.dart';
 import 'package:movera/core/ride/completion_journal.dart';
+import 'package:movera/core/ride/trip_live_details.dart';
 import 'package:movera/core/routing/route_repository.dart';
 import 'package:movera/core/scheduled/scheduled_clock.dart';
 import 'package:movera/core/scheduled/scheduled_ride_rules.dart';
@@ -104,6 +105,49 @@ class _Route implements RouteRepository {
     points: [origin, destination],
     distanceMeters: origin.distanceMetersTo(destination),
     durationSeconds: seconds,
+  );
+}
+
+/// Review round 3 (route-eta-2026-12-01): the late check reads a road route
+/// (or the server's ETA), never the old straight-line guess; this road route
+/// takes as long as its length at 30 km/h.
+class _RoadBySpeed implements RouteRepository {
+  @override
+  Future<RoadRoute> drivingRoute({
+    required GeoPoint origin,
+    required GeoPoint destination,
+  }) async {
+    final meters = origin.distanceMetersTo(destination);
+    return RoadRoute(
+      points: [
+        origin,
+        GeoPoint(
+          (origin.latitude + destination.latitude) / 2 + 0.001,
+          (origin.longitude + destination.longitude) / 2,
+        ),
+        destination,
+      ],
+      distanceMeters: meters,
+      durationSeconds: meters / (30 / 3.6),
+    );
+  }
+}
+
+/// Fable round 4: a route the server marks as an estimate (no road line).
+class _EstimateRoute implements RouteRepository {
+  @override
+  Future<RoadRoute> drivingRoute({
+    required GeoPoint origin,
+    required GeoPoint destination,
+  }) async => RoadRoute(
+    points: [
+      origin,
+      GeoPoint(origin.latitude + 0.001, origin.longitude),
+      destination,
+    ],
+    distanceMeters: 1000,
+    durationSeconds: 90 * 60,
+    source: 'estimate',
   );
 }
 
@@ -245,6 +289,16 @@ Future<void> _end(WidgetTester tester) async {
   await tester.pump(const Duration(seconds: 1));
 }
 
+const _routing = DriverRuntimeConfig(
+  simulatedArrival: true,
+  externalRouting: true,
+  skipAccountActivation: true,
+  liveMapTicker: false,
+  reservationPopup: false,
+  islandHint: false,
+  radarSound: false,
+);
+
 void main() {
   late MemoryDriverRealtime realtime;
 
@@ -267,10 +321,97 @@ void main() {
   });
 
   group('late ETA on a scheduled trip heading to pickup', () {
+    // Fable round 4: tests that FAIL if the late check goes back to the
+    // straight-line guess, trusts an estimate, or ignores the server's ETA.
+    testWidgets('far in a straight line, but the road is quick: kept', (
+      tester,
+    ) async {
+      DriverRuntimeConfig.current = _routing;
+      final gps = _Gps(_far);
+      addTearDown(gps.close);
+      await _pumpTrip(
+        tester,
+        gps: gps,
+        realtime: realtime,
+        scheduledPickupAt: _pickupAt,
+        routes: _Route(5 * 60),
+      );
+      await _frames(tester, const Duration(seconds: 4));
+      expect(find.byType(AcceptRide), findsOneWidget);
+      expect(ScheduledRideStore.reassigned, isEmpty);
+      await _end(tester);
+    });
+
+    testWidgets('an estimate (no road line) never takes the ride back', (
+      tester,
+    ) async {
+      DriverRuntimeConfig.current = _routing;
+      final gps = _Gps(_near);
+      addTearDown(gps.close);
+      await _pumpTrip(
+        tester,
+        gps: gps,
+        realtime: realtime,
+        scheduledPickupAt: _pickupAt,
+        routes: _EstimateRoute(),
+      );
+      await _frames(tester, const Duration(seconds: 4));
+      expect(find.byType(AcceptRide), findsOneWidget);
+      expect(ScheduledRideStore.reassigned, isEmpty);
+      await _end(tester);
+    });
+
+    for (final source in ['google', 'estimate']) {
+      testWidgets('no road route: the server ETA ($source) decides', (
+        tester,
+      ) async {
+        final gps = _Gps(_near);
+        addTearDown(gps.close);
+        await _pumpTrip(
+          tester,
+          gps: gps,
+          realtime: realtime,
+          scheduledPickupAt: _pickupAt,
+        );
+        realtime.publish(
+          DriverRealtimeEvent(
+            tripId: 'late-eta-trip',
+            kind: DriverRealtimeKind.location,
+            sequence: 50,
+            at: DateTime.now(),
+            eta: TripEta(
+              etaSeconds: 90 * 60,
+              distanceMeters: 60000,
+              target: 'pickup',
+              at: DateTime.now(),
+              source: source,
+            ),
+          ),
+        );
+        await _frames(tester, const Duration(seconds: 4));
+        if (source == 'google') {
+          expect(ScheduledRideStore.reassigned, hasLength(1));
+        } else {
+          expect(find.byType(AcceptRide), findsOneWidget);
+          expect(ScheduledRideStore.reassigned, isEmpty);
+        }
+        await _end(tester);
+      });
+    }
+
     testWidgets(
       'an ETA past pickup + tolerance gives the ride to another driver: '
       'the trip leaves, the ride is marked reassigned, the driver is told',
       (tester) async {
+        DriverRuntimeConfig.current = const DriverRuntimeConfig(
+          simulatedArrival: true,
+          externalRouting: true,
+          skipAccountActivation: true,
+          liveMapTicker: false,
+          reservationPopup: false,
+          islandHint: false,
+          radarSound: false,
+        );
         final gps = _Gps(_far);
         addTearDown(gps.close);
         final repository = MemoryActiveRideRepository();
@@ -279,6 +420,7 @@ void main() {
           gps: gps,
           realtime: realtime,
           scheduledPickupAt: _pickupAt,
+          routes: _RoadBySpeed(),
           repository: repository,
         );
         await _frames(tester, const Duration(seconds: 1));
@@ -368,6 +510,15 @@ void main() {
       'driver-fixrev-4: a rider cancel during the exit after a late-ETA '
       'reassign is not journalled',
       (tester) async {
+        DriverRuntimeConfig.current = const DriverRuntimeConfig(
+          simulatedArrival: true,
+          externalRouting: true,
+          skipAccountActivation: true,
+          liveMapTicker: false,
+          reservationPopup: false,
+          islandHint: false,
+          radarSound: false,
+        );
         final gps = _Gps(_far);
         addTearDown(gps.close);
         // The rider cancels just as the ride goes to another driver, while
@@ -394,6 +545,7 @@ void main() {
           gps: gps,
           realtime: realtime,
           scheduledPickupAt: _pickupAt,
+          routes: _RoadBySpeed(),
         );
         expect(emitted, isTrue);
         expect(ScheduledRideStore.reassigned, hasLength(1));
@@ -430,6 +582,15 @@ void main() {
     testWidgets('on time, then far away: a later check reassigns', (
       tester,
     ) async {
+      DriverRuntimeConfig.current = const DriverRuntimeConfig(
+        simulatedArrival: true,
+        externalRouting: true,
+        skipAccountActivation: true,
+        liveMapTicker: false,
+        reservationPopup: false,
+        islandHint: false,
+        radarSound: false,
+      );
       final gps = _Gps(_near);
       addTearDown(gps.close);
       await _pumpTrip(
@@ -437,6 +598,7 @@ void main() {
         gps: gps,
         realtime: realtime,
         scheduledPickupAt: _pickupAt,
+        routes: _RoadBySpeed(),
       );
       await _frames(tester, const Duration(seconds: 3));
       expect(find.byType(AcceptRide), findsOneWidget);

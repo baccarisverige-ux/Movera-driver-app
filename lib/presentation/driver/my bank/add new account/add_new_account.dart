@@ -243,125 +243,130 @@ class _AddNewAccountState extends State<AddNewAccount> {
           ),
         ),
       ),
-      body: ListView(
+      body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 14, 20, 30),
-        children: [
-          _tabs(),
-          const SizedBox(height: 26),
-          Padding(
-            padding: const EdgeInsets.only(left: 4, bottom: 8),
-            child: Text(
-              tr.bankAccountSection,
-              style: const TextStyle(
-                color: _muted,
-                fontSize: 11.5,
-                fontWeight: FontWeight.w600,
-                letterSpacing: 1.2,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _tabs(),
+            const SizedBox(height: 26),
+            Padding(
+              padding: const EdgeInsets.only(left: 4, bottom: 8),
+              child: Text(
+                tr.bankAccountSection,
+                style: const TextStyle(
+                  color: _muted,
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 1.2,
+                ),
               ),
             ),
-          ),
-          Container(
-            decoration: BoxDecoration(
-              border: Border.all(color: _line),
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Column(
-              children: [
-                _row(
-                  tr.bankHolder,
-                  controller: _holder,
-                  hint: tr.fullName,
-                  caps: TextCapitalization.words,
-                ),
-                _row(foreignIban ? tr.country : tr.bank, value: bank),
-                if (!_international) ...[
+            Container(
+              decoration: BoxDecoration(
+                border: Border.all(color: _line),
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Column(
+                children: [
                   _row(
-                    tr.clearing,
-                    controller: _clearing,
-                    hint: '8327-9',
-                    ok: bank != null,
-                    keyboard: TextInputType.number,
+                    tr.bankHolder,
+                    controller: _holder,
+                    hint: tr.fullName,
+                    caps: TextCapitalization.words,
                   ),
-                  _row(
-                    tr.account,
-                    controller: _account,
-                    hint: '123 456 789-0',
-                    ok: BankAccountRules.validAccount(_account.text),
-                    keyboard: TextInputType.number,
-                    last: true,
-                  ),
-                ] else ...[
-                  _row(
-                    'IBAN',
-                    controller: _iban,
-                    hint: 'SE45 5000 0000 …',
-                    ok: BankAccountRules.validIban(_iban.text),
-                    caps: TextCapitalization.characters,
-                    // 24+ characters: wraps rather than scrolling out of sight.
-                    maxLines: 2,
-                  ),
-                  _row(
-                    'BIC',
-                    controller: _bic,
-                    hint: 'ESSESESS',
-                    ok: BankAccountRules.validBic(_bic.text),
-                    caps: TextCapitalization.characters,
-                    last: true,
-                  ),
+                  _row(foreignIban ? tr.country : tr.bank, value: bank),
+                  if (!_international) ...[
+                    _row(
+                      tr.clearing,
+                      controller: _clearing,
+                      hint: '8327-9',
+                      ok: bank != null,
+                      keyboard: TextInputType.number,
+                    ),
+                    _row(
+                      tr.account,
+                      controller: _account,
+                      hint: '123 456 789-0',
+                      ok: BankAccountRules.validAccount(_account.text),
+                      keyboard: TextInputType.number,
+                      last: true,
+                    ),
+                  ] else ...[
+                    _row(
+                      'IBAN',
+                      controller: _iban,
+                      hint: 'SE45 5000 0000 …',
+                      ok: BankAccountRules.validIban(_iban.text),
+                      caps: TextCapitalization.characters,
+                      // 24+ characters: wraps rather than scrolling out of sight.
+                      maxLines: 2,
+                    ),
+                    _row(
+                      'BIC',
+                      controller: _bic,
+                      hint: 'ESSESESS',
+                      ok: BankAccountRules.validBic(_bic.text),
+                      caps: TextCapitalization.characters,
+                      last: true,
+                    ),
+                  ],
                 ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(4, 10, 4, 0),
+              child: Text(
+                problem ??
+                    (_international
+                        ? tr.bankUseIban
+                        : tr.bankFoundFromClearing),
+                key: const ValueKey<String>('bank-note'),
+                style: TextStyle(
+                  color: problem == null ? _muted : _red,
+                  fontSize: 12.5,
+                  height: 1.35,
+                ),
+              ),
+            ),
+            const SizedBox(height: 30),
+            KeepAboveKeyboard(
+              child: SizedBox(
+                height: 52,
+                child: FilledButton(
+                  key: const ValueKey<String>('bank-save'),
+                  onPressed: _save,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: _ink,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(26),
+                    ),
+                  ),
+                  child: Text(
+                    tr.checkDetails,
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(Icons.lock_outline_rounded, size: 14, color: _muted),
+                SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    tr.bankDemoNotSaved,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: _muted, fontSize: 12.5),
+                  ),
+                ),
               ],
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(4, 10, 4, 0),
-            child: Text(
-              problem ??
-                  (_international ? tr.bankUseIban : tr.bankFoundFromClearing),
-              key: const ValueKey<String>('bank-note'),
-              style: TextStyle(
-                color: problem == null ? _muted : _red,
-                fontSize: 12.5,
-                height: 1.35,
-              ),
-            ),
-          ),
-          const SizedBox(height: 30),
-          KeepAboveKeyboard(
-            child: SizedBox(
-              height: 52,
-              child: FilledButton(
-                key: const ValueKey<String>('bank-save'),
-                onPressed: _save,
-                style: FilledButton.styleFrom(
-                  backgroundColor: _ink,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(26),
-                  ),
-                ),
-                child: Text(
-                  tr.checkDetails,
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 12),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(Icons.lock_outline_rounded, size: 14, color: _muted),
-              SizedBox(width: 6),
-              Flexible(
-                child: Text(
-                  tr.bankDemoNotSaved,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: _muted, fontSize: 12.5),
-                ),
-              ),
-            ],
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

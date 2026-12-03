@@ -44,15 +44,16 @@ List<GeoPoint> bookedRoutePoints(ReservationRequestPreview request) {
   return List<GeoPoint>.unmodifiable(points);
 }
 
-/// Road route through every waypoint, one leg at a time. Falls back to
-/// straight lines between the waypoints when routing is off or fails.
+/// Road route through every waypoint, one leg at a time.
+/// route-eta-2026-12-01 (review: never a straight join): with routing off,
+/// a leg without road geometry or a failure there is NO line (empty).
 Future<List<GeoPoint>> loadReservationRoute(
   ReservationRequestPreview request,
   RouteRepository? routes,
 ) async {
   final waypoints = reservationWaypoints(request);
   if (routes == null || !DriverRuntimeConfig.current.externalRouting) {
-    return waypoints;
+    return const <GeoPoint>[];
   }
   try {
     final points = <GeoPoint>[];
@@ -61,14 +62,14 @@ Future<List<GeoPoint>> loadReservationRoute(
         origin: waypoints[i],
         destination: waypoints[i + 1],
       );
-      if (leg.points.length < 2) {
-        return waypoints;
+      if (leg.points.length <= 2 || leg.approximate) {
+        return const <GeoPoint>[];
       }
       points.addAll(i == 0 ? leg.points : leg.points.skip(1));
     }
     return points;
   } catch (_) {
-    return waypoints;
+    return const <GeoPoint>[];
   }
 }
 

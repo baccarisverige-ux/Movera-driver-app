@@ -93,17 +93,23 @@ abstract final class DriverRouteStyle {
   static bool isPiece(Polyline line) =>
       line.zIndex == 2 && gradientColors.contains(line.color);
 
+  /// route-eta-2026-12-01: a line is a road line only with more than two
+  /// points; a two-point line is the straight estimate and is never drawn.
+  static bool isRoadLine(List<LatLng> points) => points.length > 2;
+
   /// The pieces of one route. The first piece keeps [id] (see [pieceId]).
   static Set<Polyline> polylines({
     required String id,
     required List<LatLng> points,
     bool geodesic = false,
     double zoom = defaultZoom,
+    bool roadSlice = false,
   }) => gradientPieces(
     id: id,
     points: points,
     width: widthAt(zoom),
     geodesic: geodesic,
+    roadSlice: roadSlice,
   );
 
   /// [points] split by distance into [gradientSteps] pieces coloured from
@@ -114,6 +120,7 @@ abstract final class DriverRouteStyle {
     required List<LatLng> points,
     required int width,
     bool geodesic = false,
+    bool roadSlice = false,
   }) {
     Polyline piece(int index, List<LatLng> part, Color colour) => Polyline(
       polylineId: PolylineId(pieceId(id, index)),
@@ -126,7 +133,15 @@ abstract final class DriverRouteStyle {
       startCap: Cap.roundCap,
       endCap: Cap.roundCap,
     );
-    if (points.length < 2) return {piece(0, points, color)};
+    // route-eta-2026-12-01 (owner 2026-12-01 "the route must ALWAYS be a
+    // real road route, never a straight line"): two points or fewer is the
+    // straight estimate, never a road. Every map in the app draws through
+    // here, so nothing is drawn until the road line is there.
+    // Review round 3: [roadSlice] = the remaining part of a line that WAS a
+    // road line (it may be [car, end] on the last stretch); it is drawn.
+    if (!isRoadLine(points) && !(roadSlice && points.length >= 2)) {
+      return const <Polyline>{};
+    }
     final cumulative = <double>[0];
     for (var i = 1; i < points.length; i++) {
       final a = points[i - 1];

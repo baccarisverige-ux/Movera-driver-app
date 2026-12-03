@@ -931,6 +931,165 @@ class AppLocalizationsFr extends AppLocalizations {
       'Trop de codes erronés aujourd’hui. Réessayez plus tard.';
 
   @override
+  String bioOptInTitle(String method) {
+    return 'Utiliser $method la prochaine fois ?';
+  }
+
+  @override
+  String get bioOptInBody => 'Connectez-vous sans code SMS.';
+
+  @override
+  String get bioYes => 'Oui';
+
+  @override
+  String get bioNotNow => 'Pas maintenant';
+
+  @override
+  String get bioUnlockTitle => 'Déverrouiller Movera';
+
+  @override
+  String bioUnlockBody(String method) {
+    return 'Connectez-vous avec $method.';
+  }
+
+  @override
+  String bioUnlockButton(String method) {
+    return 'Utiliser $method';
+  }
+
+  @override
+  String get bioUseSms => 'Se connecter par SMS';
+
+  @override
+  String bioFailTitle(String method) {
+    return '$method non reconnu';
+  }
+
+  @override
+  String get bioFailBody => 'Réessayez ou utilisez le SMS.';
+
+  @override
+  String get bioRetry => 'Réessayer';
+
+  @override
+  String bioChangedBody(String method) {
+    return '$method a changé sur ce téléphone. Connectez-vous une fois par SMS pour le réactiver.';
+  }
+
+  @override
+  String bioRevokedBody(String method) {
+    return 'La connexion avec $method est désactivée pour ce compte. Connectez-vous par SMS.';
+  }
+
+  @override
+  String bioSettingRow(String method) {
+    return 'Se connecter avec $method';
+  }
+
+  @override
+  String get bioSystemReason => 'Se connecter à Movera';
+
+  @override
+  String get bioMethodFingerprint => 'empreinte digitale';
+
+  @override
+  String get bioMethodFaceUnlock => 'reconnaissance faciale';
+
+  @override
+  String get bioMethodBiometrics => 'biométrie';
+
+  @override
+  String get bioWelcomeBack => 'Bon retour';
+
+  @override
+  String bioQuickButton(String method) {
+    return 'Se connecter avec $method';
+  }
+
+  @override
+  String get bioOtherMethod => 'Autre méthode';
+
+  @override
+  String get bioChoiceBack => 'Retour';
+
+  @override
+  String get bioChoiceBodyFace =>
+      'Connectez-vous à Movera plus vite et en toute sécurité, sans code SMS. Votre visage n\'est jamais enregistré chez Movera, il reste sur le téléphone.';
+
+  @override
+  String get bioChoiceBodyFinger =>
+      'Connectez-vous à Movera plus vite et en toute sécurité, sans code SMS. Votre empreinte n\'est jamais enregistrée chez Movera, elle reste sur le téléphone.';
+
+  @override
+  String bioChoicePrivacyLink(String method) {
+    return 'À propos de $method et de la confidentialité…';
+  }
+
+  @override
+  String bioChoiceUseTitle(String method) {
+    return 'Utiliser $method';
+  }
+
+  @override
+  String bioChoiceNoTitle(String method) {
+    return 'Ne pas utiliser $method';
+  }
+
+  @override
+  String get bioChoiceNoLine =>
+      'Vous pourrez l\'activer plus tard dans Réglages.';
+
+  @override
+  String get bioChoiceLater => 'Configurer plus tard dans Réglages';
+
+  @override
+  String get bioPrivacyText =>
+      'Movera ne voit jamais votre visage ni votre empreinte. Le téléphone les compare lui-même et déverrouille seulement une clé aléatoire qui n\'existe que sur ce téléphone. Movera garde seulement une empreinte de la clé, le type de téléphone et les heures.';
+
+  @override
+  String get bioDoneTitle => 'C\'est fait !';
+
+  @override
+  String get bioDoneBodyFace =>
+      'Vous vous connectez maintenant avec votre visage.';
+
+  @override
+  String get bioDoneBodyFinger =>
+      'Vous vous connectez maintenant avec votre empreinte.';
+
+  @override
+  String get bioSigningIn => 'Connexion…';
+
+  @override
+  String get bioSigningInCancel => 'Annuler';
+
+  @override
+  String get bioSignInError => 'La connexion a échoué. Réessayez.';
+
+  @override
+  String bioSwitchFailed(String method) {
+    return 'Impossible d\'activer $method. Réessayez.';
+  }
+
+  @override
+  String bioScanLocked(String method) {
+    return '$method est verrouillé. Réessayez plus tard ou choisissez Autre méthode.';
+  }
+
+  @override
+  String bioScanUnavailable(String method) {
+    return '$method ne fonctionne pas pour le moment. Choisissez Autre méthode.';
+  }
+
+  @override
+  String get bioEnableReason => 'Activer la connexion rapide à Movera';
+
+  @override
+  String bioScanFailed(String method) {
+    return 'Impossible d\'ouvrir $method. Réessayez ou choisissez Autre méthode.';
+  }
+
+  @override
   String get dontMatchRiderAgain => 'Ne plus me proposer ce client';
 
   @override

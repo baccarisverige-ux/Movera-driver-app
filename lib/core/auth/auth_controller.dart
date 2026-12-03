@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:movera/core/auth/auth_repository.dart';
+import 'package:movera/core/auth/biometric/biometric_sign_in.dart';
 import 'package:movera/core/auth/otp_challenge.dart';
 import 'package:movera/core/auth/provider_token_source.dart';
 import 'package:movera/core/auth/signed_out_notice.dart';
@@ -88,6 +89,8 @@ class AuthController {
     );
     switch (result) {
       case ProviderSignedIn(:final result):
+        // Fable review 2026-12-02 (A4): the shared-phone guard, as after SMS.
+        await afterProviderSignIn();
         providerLink = null;
         signInResult = result;
         signedInPhone = null;
@@ -98,12 +101,45 @@ class AuthController {
     return result;
   }
 
+  /// Fable review 2026-12-02 (A4): after an Apple / Google sign-in, a Face ID
+  /// token kept for ANOTHER account on this phone is forgotten (a shared
+  /// phone), exactly as after an SMS sign-in.
+  Future<void> afterProviderSignIn() async {
+    await BiometricSignIn.instance?.afterSmsSignIn();
+  }
+
   /// Back from the phone step to step 1: the provider identity is let go.
   void forgetProvider() {
     providerLink = null;
   }
 
   Future<bool> hasSession() => _auth.hasSession();
+
+  /// v0.18.189 (contract.json#biometricSignIn): the phone's scan instead of
+  /// an SMS code. On success the session is saved as an SMS sign-in's and
+  /// [onSignedIn] runs; anything else leaves the phone signed out.
+  Future<BiometricUnlock> unlockWithBiometrics(
+    BiometricSignIn biometrics, {
+    required String reason,
+    void Function()? onScanned,
+    bool Function()? cancelled,
+  }) async {
+    final result = await biometrics.unlock(
+      reason: reason,
+      save: _auth.saveBiometricSession,
+      onScanned: onScanned,
+      cancelled: cancelled,
+    );
+    if (result.state == BiometricUnlockState.ok) {
+      final session = result.session;
+      signInResult = session is DriverSignInResult ? session : null;
+      lastChallenge = null;
+      providerLink = null;
+      signedInPhone = null;
+      await onSignedIn?.call();
+    }
+    return result;
+  }
 
   /// A session this phone must not keep: the tokens go first, then the
   /// server ends it ([AuthRepository.endSessionHereFirst]).
@@ -140,6 +176,9 @@ class AuthController {
     OfferRoutes.clear();
     // Checker HIGH 2: the next account on this phone is asked on its own.
     await DriverLegal.instance.signedOut();
+    // v0.18.189 (contract.json#biometricSignIn.revokedWhen): the server ended
+    // this phone's Face ID with the session; the token goes here too.
+    await BiometricSignIn.instance?.forget();
     if (_auth.signInCount != signIns) return;
     signInResult = null;
     lastChallenge = null;

@@ -190,15 +190,22 @@ extension _HomeScheduled on _DriverHomeState {
     }
     final now = _clock.now();
     final pickupAt = ride.pickupAt(now);
-    final leave = SmartGap.leaveAt(
+    final serverOrRoadLeave = SmartGap.leaveAt(
       ride,
       driver: _driverPoint,
       now: now,
       rules: _rules,
     );
-    if (pickupAt == null || leave == null) {
+    if (pickupAt == null) {
       return;
     }
+    // Fable round 4: with no server or road drive time (never a straight
+    // guess), the latest moment to set off is the admin's "be online" time.
+    final leave =
+        serverOrRoadLeave ??
+        pickupAt.subtract(
+          Duration(minutes: SmartGap.ruleOf(ride, _rules).onlineBeforeMinutes),
+        );
     // A pickup that has passed never lands as the trip by itself. A ride
     // that became the next one after its time (accepted late, or an
     // assignment answered late) leaves Accepted for a backup driver:

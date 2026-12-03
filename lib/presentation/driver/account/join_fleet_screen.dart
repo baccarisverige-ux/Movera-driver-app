@@ -31,15 +31,18 @@ class JoinFleetScreen extends StatelessWidget {
         onBack: () => maybePopOwned(context),
       ),
       body: SafeArea(
-        child: ListView(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
-          children: [
-            JoinFleetForm(
-              account: account,
-              onRequested:
-                  onRequested ?? (context, _) => maybePopOwned(context),
-            ),
-          ],
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              JoinFleetForm(
+                account: account,
+                onRequested:
+                    onRequested ?? (context, _) => maybePopOwned(context),
+              ),
+            ],
+          ),
         ),
       ),
     );

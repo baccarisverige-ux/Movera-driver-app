@@ -9,6 +9,7 @@ import 'package:movera/core/navigation/route_progress.dart';
 import 'package:movera/core/ride/active_ride_repository.dart';
 import 'package:movera/core/routing/route_instruction.dart';
 import 'package:movera/core/routing/route_repository.dart';
+import 'package:movera/core/scheduled/smart_gap.dart';
 
 enum RouteLoadState { idle, loading, ready, failed }
 
@@ -224,15 +225,63 @@ class NavigationController extends ChangeNotifier {
   /// instructions stay on screen while it loads.
   static const silentRefreshInterval = Duration(seconds: 90);
 
+  /// Review round 3: a leg version that came while a request was on its way;
+  /// the route is asked again as soon as that request ends.
+  bool _legRefetchPending = false;
+
+  /// Fable round 4: "Route updating…" never waits forever. After this long
+  /// with no road line the route is asked again; if that answer still has
+  /// no road line the banner turns into "Route unavailable — retry".
+  static const Duration updatingEscalateAfter = Duration(seconds: 20);
+  Timer? _updatingEscalation;
+  bool _updatingEscalated = false;
+
+  void _armUpdatingEscalation() {
+    _updatingEscalation ??= Timer(updatingEscalateAfter, () {
+      _updatingEscalation = null;
+      if (_disposed || _route != null || _destination == null) return;
+      _updatingEscalated = true;
+      unawaited(retryRoute());
+    });
+  }
+
+  void _clearUpdatingEscalation() {
+    _updatingEscalation?.cancel();
+    _updatingEscalation = null;
+    _updatingEscalated = false;
+  }
+
   Future<void> retryRoute() async {
     final destination = _destination;
-    if (destination == null || _disposed || _routeInFlight) return;
+    if (destination == null || _disposed) return;
+    if (_routeInFlight) {
+      _legRefetchPending = true;
+      return;
+    }
     await ensureRoute(
       origin: _snapshot.vehicle,
       destination: destination,
       force: true,
       targetLabel: _targetLabel,
     );
+  }
+
+  int? _legVersion;
+
+  /// route-eta-2026-12-01 (single source): the server's leg version from
+  /// the ETA on its location events. A new version (a re-route the server
+  /// stored, for this driver or after his off-route ask) re-asks the route
+  /// at once instead of waiting for the 90 s silent refresh. True when it
+  /// asked.
+  bool onLegVersion(int? version) {
+    if (version == null || version <= 0 || version == _legVersion) {
+      return false;
+    }
+    final first = _legVersion == null;
+    _legVersion = version;
+    if (first || _destination == null || _disposed) return false;
+    unawaited(retryRoute());
+    return true;
   }
 
   NavigationSnapshot get snapshot => _snapshot;
@@ -482,6 +531,28 @@ class NavigationController extends ChangeNotifier {
       if (_disposed || token != _routeRequestToken) {
         return;
       }
+      // route-eta-2026-12-01 (review round 2): no geometry from the server
+      // (no road line right now) keeps the last road line, with no
+      // "Route unavailable" banner and never a straight line.
+      if (route.points.isEmpty) {
+        if (kept == null) {
+          // Review round 3: a neutral waiting state (no "Route unavailable"):
+          // the server has no road line yet; a new leg version brings it.
+          _route = null;
+          if (_updatingEscalated) {
+            // Asked again after 20 s and still no road line: offer a retry.
+            _updatingEscalated = false;
+            _routeState = RouteLoadState.failed;
+            _status = NavigationRouteStatus.unavailableRetry;
+          } else {
+            _routeState = RouteLoadState.loading;
+            _status = NavigationRouteStatus.updating;
+            _armUpdatingEscalation();
+          }
+          _rebuildBanner();
+        }
+        return;
+      }
       if (route.points.length < 2 ||
           route.points.any((point) => !point.isValid) ||
           route.instructions.any(
@@ -497,6 +568,12 @@ class NavigationController extends ChangeNotifier {
         throw const FormatException('Invalid route');
       }
       _routeState = RouteLoadState.ready;
+      _clearUpdatingEscalation();
+      // Fable round 4: a real road time is remembered for the scheduled
+      // rides' gap checks (SmartGap), never an estimate.
+      if (lateEtaTrustsRoute(route)) {
+        SmartGap.recordRoadTime(origin, destination, route.durationSeconds);
+      }
       // The provider may reuse its lists. Own a snapshot so projection's
       // cached geometry and the displayed polyline cannot diverge later.
       _route = RoadRoute(
@@ -531,8 +608,13 @@ class NavigationController extends ChangeNotifier {
       _rebuildBanner();
     } catch (_) {
       if (_disposed || token != _routeRequestToken) {
+        // Fable round 6: an OLD request failing never touches the current
+        // one's escalation (the reset comes after this check).
         return;
       }
+      // Fable round 5: a failed 20 s re-ask ends the escalation (the error
+      // path below shows the retry); a later empty answer starts afresh.
+      _updatingEscalated = false;
       if (kept != null && (silent || !_snapshot.offRoute)) {
         // The route on screen still leads there: keep following it.
         return;
@@ -544,6 +626,10 @@ class NavigationController extends ChangeNotifier {
     } finally {
       if (token == _routeRequestToken) {
         _routeInFlight = false;
+        if (_legRefetchPending && !_disposed) {
+          _legRefetchPending = false;
+          unawaited(retryRoute());
+        }
         // A fix may have moved off the returned route during the fetch.
         // Banner rebuild could not queue a reroute while the lane was busy.
         if (!_disposed &&
@@ -798,6 +884,7 @@ class NavigationController extends ChangeNotifier {
 
   @override
   void dispose() {
+    _clearUpdatingEscalation();
     _disposed = true;
     _routeRequestToken++;
     _rerouteDebounce?.cancel();

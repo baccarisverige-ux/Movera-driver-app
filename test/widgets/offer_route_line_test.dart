@@ -63,6 +63,7 @@ void main() {
   test('the line itself is the dark gradient, no outline, 5 / 7 px', () {
     final lines = OfferRouteLine.polylines(const [
       LatLng(59.3, 18.0),
+      LatLng(59.35, 18.001),
       LatLng(59.4, 18.0),
     ]);
     expect(lines, hasLength(DriverRouteStyle.gradientSteps));

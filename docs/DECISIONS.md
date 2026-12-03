@@ -24,6 +24,8 @@ Terminal:
 `completed` · `cancelled_by_rider` · `cancelled_by_driver` · `cancelled_by_admin` · `cancelled_by_system` · `no_show` · `expired` · `failed`
 
 The source of truth is now `contracts/contract.json` (v0.18.196, Sentry crash reporting; copied byte-for-byte from the `movera-contracts` repository).
+The source of truth is now `contracts/contract.json` (v0.18.195, job 0.18.189 biometric sign-in, renumbered 2026-12-02 + the 2 revoke fixes + the short Face ID question; copied byte-for-byte from the `movera-contracts` repository).
+The source of truth is now `contracts/contract.json` (v0.18.193, job 0.18.187 diagnostic trace (bug log); copied byte-for-byte from the `movera-contracts` repository).
 The source of truth is now `contracts/contract.json` (v0.18.188, account deletion follow-up + reactivation within 30 days; copied byte-for-byte from the `movera-contracts` repository).
 The source of truth is now `contracts/contract.json` (v0.18.186, cancel screens + upgrade while searching; copied byte-for-byte from the `movera-contracts` repository).
 The source of truth is now `contracts/contract.json` (v0.18.183, job 0.18.178 car catalogue; copied byte-for-byte from the `movera-contracts` repository).

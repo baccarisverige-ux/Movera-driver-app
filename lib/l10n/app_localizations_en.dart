@@ -915,6 +915,162 @@ class AppLocalizationsEn extends AppLocalizations {
       'Too many wrong codes today. Try again later.';
 
   @override
+  String bioOptInTitle(String method) {
+    return 'Use $method next time?';
+  }
+
+  @override
+  String get bioOptInBody => 'Sign in without an SMS code.';
+
+  @override
+  String get bioYes => 'Yes';
+
+  @override
+  String get bioNotNow => 'Not now';
+
+  @override
+  String get bioUnlockTitle => 'Unlock Movera';
+
+  @override
+  String bioUnlockBody(String method) {
+    return 'Sign in with $method.';
+  }
+
+  @override
+  String bioUnlockButton(String method) {
+    return 'Use $method';
+  }
+
+  @override
+  String get bioUseSms => 'Sign in with SMS';
+
+  @override
+  String bioFailTitle(String method) {
+    return '$method not recognised';
+  }
+
+  @override
+  String get bioFailBody => 'Try again or use SMS.';
+
+  @override
+  String get bioRetry => 'Try again';
+
+  @override
+  String bioChangedBody(String method) {
+    return '$method changed on this phone. Sign in with SMS once to turn it on again.';
+  }
+
+  @override
+  String bioRevokedBody(String method) {
+    return '$method sign-in is turned off for this account. Sign in with SMS.';
+  }
+
+  @override
+  String bioSettingRow(String method) {
+    return 'Sign in with $method';
+  }
+
+  @override
+  String get bioSystemReason => 'Sign in to Movera';
+
+  @override
+  String get bioMethodFingerprint => 'fingerprint';
+
+  @override
+  String get bioMethodFaceUnlock => 'face unlock';
+
+  @override
+  String get bioMethodBiometrics => 'biometrics';
+
+  @override
+  String get bioWelcomeBack => 'Welcome back';
+
+  @override
+  String bioQuickButton(String method) {
+    return 'Sign in with $method';
+  }
+
+  @override
+  String get bioOtherMethod => 'Other method';
+
+  @override
+  String get bioChoiceBack => 'Back';
+
+  @override
+  String get bioChoiceBodyFace =>
+      'Sign in to Movera faster and more securely, without an SMS code. Your face is never stored by Movera, it stays on the phone.';
+
+  @override
+  String get bioChoiceBodyFinger =>
+      'Sign in to Movera faster and more securely, without an SMS code. Your fingerprint is never stored by Movera, it stays on the phone.';
+
+  @override
+  String bioChoicePrivacyLink(String method) {
+    return 'About $method and privacy…';
+  }
+
+  @override
+  String bioChoiceUseTitle(String method) {
+    return 'Use $method';
+  }
+
+  @override
+  String bioChoiceNoTitle(String method) {
+    return 'Don\'t use $method';
+  }
+
+  @override
+  String get bioChoiceNoLine => 'You can turn it on later in Settings.';
+
+  @override
+  String get bioChoiceLater => 'Set up later in Settings';
+
+  @override
+  String get bioPrivacyText =>
+      'Movera never sees your face or fingerprint. The phone compares them itself and only unlocks a random key that exists only on this phone. Movera keeps only a checksum of the key, the phone type and the times.';
+
+  @override
+  String get bioDoneTitle => 'Done!';
+
+  @override
+  String get bioDoneBodyFace => 'Now you sign in with just your face.';
+
+  @override
+  String get bioDoneBodyFinger => 'Now you sign in with just your fingerprint.';
+
+  @override
+  String get bioSigningIn => 'Signing in…';
+
+  @override
+  String get bioSigningInCancel => 'Cancel';
+
+  @override
+  String get bioSignInError => 'Could not sign in. Try again.';
+
+  @override
+  String bioSwitchFailed(String method) {
+    return 'Could not turn on $method. Try again.';
+  }
+
+  @override
+  String bioScanLocked(String method) {
+    return '$method is locked. Try again later or choose Another method.';
+  }
+
+  @override
+  String bioScanUnavailable(String method) {
+    return '$method is not working right now. Choose Another method.';
+  }
+
+  @override
+  String get bioEnableReason => 'Turn on quick sign-in to Movera';
+
+  @override
+  String bioScanFailed(String method) {
+    return 'Could not open $method. Try again or choose Another method.';
+  }
+
+  @override
   String get dontMatchRiderAgain => 'Don\'t match me with this rider again';
 
   @override

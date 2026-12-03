@@ -13,7 +13,8 @@ import 'package:movera/core/logging/crash_reports.dart';
 import 'package:movera/core/logging/restart_watch.dart';
 import 'package:movera/core/logging/driver_log.dart';
 
-import 'package:flutter/foundation.dart' show kReleaseMode;
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform, kIsWeb, kReleaseMode;
 import 'package:flutter/material.dart';
 import 'package:movera/presentation/driver/content/driver_content_gate.dart';
 import 'package:movera/presentation/driver/content/driver_online_strip.dart';
@@ -90,6 +91,9 @@ import 'package:movera/core/platform/safe_area_insets.dart';
 import 'package:movera/core/web/web_splash.dart';
 import 'package:movera/core/preview/preview_mode.dart';
 import 'package:movera/core/movera_scroll_behavior.dart';
+import 'package:movera/core/auth/biometric/biometric_platform.dart';
+import 'package:movera/core/auth/biometric/biometric_sign_in.dart';
+import 'package:movera/presentation/driver/auth/biometric/biometric_screens.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -229,6 +233,36 @@ class _MoveraAppState extends State<MoveraApp> {
       tokens: _tokens,
       onSessionExpired: _sessionExpired,
     );
+    // v0.18.189 (contract.json#biometricSignIn): Face ID sign-in on a live
+    // iPhone / Android build (never the web, the demo or an admin preview).
+    if (DriverRuntimeConfig.current.authRequired &&
+        !preview.active &&
+        !kIsWeb) {
+      BiometricSignIn.instance ??= BiometricSignIn(
+        api: _api,
+        device: LocalAuthDevice(),
+        // Fable review 2026-12-02 (A1): Android behind a per-use Keystore key.
+        vault: defaultTargetPlatform == TargetPlatform.android
+            ? AndroidKeystoreVault()
+            : SecureBiometricVault(),
+        prefs: SecureBiometricPrefs(),
+        accessToken: _tokens.readAccess,
+        // Fable review 2026-12-02 (A6): the masked number on every enrol.
+        currentPhone: () async {
+          final phone = (await _api.get('/api/v1/driver/profile'))['phone'];
+          return phone is String ? phone : null;
+        },
+      );
+      // The install id goes on the next SMS / Apple / Google sign-in (S1).
+      unawaited(BiometricSignIn.instance!.installId());
+      if (defaultTargetPlatform == TargetPlatform.android) {
+        unawaited(
+          BiometricSignIn.instance!.migrateVault(
+            dropLegacy: AndroidKeystoreVault.dropLegacy,
+          ),
+        );
+      }
+    }
     // Contract v0.16.0 (owner 2026-10-29, "Add automatic and add this in
     // term and condition"): a live build sends crashes and reported errors
     // on its own, scrubbed, with the driver's token when signed in. The
@@ -577,7 +611,12 @@ class _MoveraAppState extends State<MoveraApp> {
         )
       : _home();
 
-  Widget _signIn() => DriverSignIn(controller: _auth);
+  // v0.18.189 (contract.json#biometricSignIn.apps.open): with a kept
+  // biometric token the phone's scan starts at once; else the SMS sign-in.
+  Widget _signIn() => BiometricUnlockGate(
+    auth: _auth,
+    signIn: (quick) => DriverSignIn(controller: _auth, quick: quick),
+  );
 
   /// Contract v0.18.3 R7: the explanation before the system asks, once the
   /// app has a screen to show it on.
@@ -614,6 +653,12 @@ class _MoveraAppState extends State<MoveraApp> {
     // v0.18.56 §78 (owner Q79): an incoming-call push is a trip push.
     if ((open.routeChangeTripId ?? open.callTripId) case final tripId?
         when openTripPush(tripId, activeTripId: _session.activeTripId)) {
+      return;
+    }
+    // v0.18.195 (owner 2026-12-02): the one-time Face ID push opens the
+    // Face ID choice screen.
+    if (open.faceIdInvite) {
+      unawaited(openBiometricChoiceFromPush(navigator.context));
       return;
     }
     // Contract v0.18.53 §75 (owner Q39): a support answer push opens the
