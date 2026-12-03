@@ -5,7 +5,8 @@ import 'package:movera/core/logging/crash_catcher.dart';
 import 'package:movera/core/logging/crash_files.dart';
 import 'package:movera/core/logging/crash_reports.dart';
 import 'package:movera/core/logging/driver_log.dart';
-import 'package:movera/core/logging/sentry_start_app.dart';
+import 'package:movera/core/logging/sentry_start_app.dart'
+    deferred as sentry_app;
 import 'package:movera/core/logging/trace_log.dart';
 
 /// Owner 2026-11-24 "Add to admin all kind of crash" (contract v0.18.158
@@ -54,7 +55,7 @@ Future<void> startDriverCrashCatcher(CrashReportSink reports) async {
     CrashBreadcrumbs.instance.add('lifecycle', 'start');
     // v0.18.196 (contract.json#sentry): Sentry next to the crash catcher;
     // never awaited, never fatal.
-    unawaited(startDriverSentry(reports).catchError((Object _) {}));
+    unawaited(_startSentry(reports).catchError((Object _) {}));
   } catch (_) {
     // The catcher must never stop the app.
   }
@@ -77,4 +78,17 @@ void startTrace(
   reports.onReported = trace.onErrorReported;
   trace.lifecycle('start');
   TraceSwitchReader(reports.readTraceSwitch, trace).start();
+}
+
+/// v0.18.196 Sentry, loaded on demand (owner/coordinator 2026-12-03 "Go with
+/// (b)"): the Sentry SDK (about 78 KB gzip on web) is a deferred library, so
+/// the web build's main.dart.js stays inside its budget; it is only fetched
+/// when the build has a SENTRY_DSN. On iOS / Android loadLibrary completes at
+/// once (one AOT program): the start is the same as before.
+const _sentryDsnDefined = String.fromEnvironment('SENTRY_DSN') != '';
+
+Future<void> _startSentry(CrashReportSink reports) async {
+  if (!_sentryDsnDefined) return;
+  await sentry_app.loadLibrary();
+  await sentry_app.startDriverSentry(reports);
 }

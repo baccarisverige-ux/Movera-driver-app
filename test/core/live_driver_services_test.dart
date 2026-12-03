@@ -287,6 +287,23 @@ void main() {
       expect(dispatch.connects, 0);
     });
 
+    test('D11 + v0.18.198: resumeOnline false is still turned offline; '
+        'resumeOnline true is left online, once per start', () async {
+      answers.add(
+        (_) => json(200, {
+          'onlineStatus': 'online',
+          'version': 7,
+          'resumeOnline': true,
+        }),
+      );
+      expect(await presence.settleAfterStart(), isTrue);
+      expect(await presence.settleAfterStart(), isFalse);
+      expect(requests.map((r) => '${r.method} ${r.url.path}'), [
+        'GET /api/v1/driver/profile',
+      ]);
+      expect(dispatch.connects, 0);
+    });
+
     test('D11: a trip under way, or a server already offline, is left '
         'alone', () async {
       answers.add((_) => json(200, {'onlineStatus': 'on_trip', 'version': 3}));
