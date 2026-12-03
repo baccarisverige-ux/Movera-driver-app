@@ -47,6 +47,7 @@ import 'package:movera/core/events/driver_events.dart';
 import 'package:movera/core/legal/driver_legal.dart';
 
 export 'package:movera/core/live/live_trip_money.dart' show LiveTripMoney;
+export 'package:movera/core/live/reopen_resume.dart';
 
 /// A live build's link to movera-server (`MOVERA_AUTH_REQUIRED=true`):
 /// dispatch over the offer endpoints, the driver's availability and
