@@ -603,6 +603,22 @@ void main() {
       );
     });
 
+    test('decision 3 amended (v0.18.198, owner 2026-12-03 "Stay online if '
+        'quick"): within the server\'s reopen grace nothing is sent and the '
+        'app resumes online', () async {
+      DriverSetOfflineNotice.instance.clear();
+      answers.add(
+        (_) => json(200, {
+          'onlineStatus': 'online',
+          'version': 7,
+          'resumeOnline': true,
+        }),
+      );
+      expect(await presence.settleAfterStart(), isTrue);
+      expect(requests.map((r) => r.method), ['GET']);
+      expect(DriverSetOfflineNotice.instance.value, isFalse);
+    });
+
     test('G3-R1: a later profile with onlineStatus offline is the server\'s '
         'set offline; the going-online answer itself is not', () async {
       answers
