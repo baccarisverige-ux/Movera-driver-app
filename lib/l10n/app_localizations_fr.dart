@@ -1085,6 +1085,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get bioEnableReason => 'Activer la connexion rapide à Movera';
 
   @override
+  String bioScanFailed(String method) {
+    return 'Impossible d\'ouvrir $method. Réessayez ou choisissez Autre méthode.';
+  }
+
+  @override
   String get dontMatchRiderAgain => 'Ne plus me proposer ce client';
 
   @override

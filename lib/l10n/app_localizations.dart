@@ -1888,6 +1888,12 @@ abstract class AppLocalizations {
   /// **'Turn on quick sign-in to Movera'**
   String get bioEnableReason;
 
+  /// Fable round 4: the phone could not open the Face ID key (an error that is not a cancel, a lockout or broken hardware); contract texts.scanFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open {method}. Try again or choose Another method.'**
+  String bioScanFailed(String method);
+
   /// v0.18.43 §64 (fix job 10): tick on the rating screen at a low rating. The rider is never told.
   ///
   /// In en, this message translates to:

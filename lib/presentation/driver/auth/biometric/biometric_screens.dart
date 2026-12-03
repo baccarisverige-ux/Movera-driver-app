@@ -771,7 +771,11 @@ class _BiometricUnlockGateState extends State<BiometricUnlockGate> {
     final myRun = ++_runId;
     // A cancelled run still finishing keeps the next token first (S2).
     final previous = _inFlight;
-    if (previous != null) await previous;
+    if (previous != null) {
+      // Fable round 4: a spinner while the cancelled one finishes.
+      setState(() => _signingIn = true);
+      await previous;
+    }
     if (!mounted || myRun != _runId) return;
     final run = Completer<void>();
     _inFlight = run.future;
@@ -819,9 +823,10 @@ class _BiometricUnlockGateState extends State<BiometricUnlockGate> {
         final line = switch (result.reason) {
           'lockout' => tr.bioScanLocked(name),
           'unavailable' => tr.bioScanUnavailable(name),
+          'failed' => tr.bioScanFailed(name),
           _ => null,
         };
-        if (line != null) setState(() => _errorText = line);
+        if (line != null && mounted) setState(() => _errorText = line);
       // No answer or a server error: stay, with a short line.
       case BiometricUnlockState.offline:
         setState(() => _errorText = tr.bioSignInError);

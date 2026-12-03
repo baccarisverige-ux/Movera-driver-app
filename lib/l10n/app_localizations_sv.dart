@@ -1067,6 +1067,11 @@ class AppLocalizationsSv extends AppLocalizations {
   String get bioEnableReason => 'Slå på snabb inloggning i Movera';
 
   @override
+  String bioScanFailed(String method) {
+    return 'Det gick inte att öppna $method. Försök igen eller välj Annan metod.';
+  }
+
+  @override
   String get dontMatchRiderAgain => 'Matcha mig inte med den här kunden igen';
 
   @override
