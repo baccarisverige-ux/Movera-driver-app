@@ -121,6 +121,30 @@ extension _HomeMapPanels on _DriverHomeState {
     );
   }
 
+  /// Owner 2026-12-03: height of the dead strip at the very bottom of the
+  /// Home sheet (8 pt ≈ 2 mm), measured from the bottom screen edge.
+  static const double sheetDeadZone = 8;
+
+  /// Owner 2026-12-03: the bottom 8 pt (~2 mm) of the Home sheet is dead
+  /// to touch. A pointer that starts there (the iOS home-indicator swipe)
+  /// reaches neither the sheet's drag nor the dock buttons. Nothing else
+  /// changes from 8 pt up.
+  Widget _sheetDeadZoneLayer() {
+    if (_homeSheetInactive) return const SizedBox.shrink();
+    return Positioned(
+      left: 0,
+      right: 0,
+      bottom: 0,
+      height: sheetDeadZone,
+      child: PointerInterceptor(
+        child: const AbsorbPointer(
+          key: ValueKey<String>('home-sheet-dead-zone'),
+          child: SizedBox.expand(),
+        ),
+      ),
+    );
+  }
+
   Widget _sheetPointer(Widget child) {
     return PointerInterceptor(
       child: Listener(
