@@ -689,20 +689,45 @@ class LivePresence {
   /// feed and no location. Once per start, before the driver goes online,
   /// such a server state is turned offline. A trip under way (`on_trip`)
   /// is left alone.
-  Future<void> settleAfterStart() {
-    if (_settled) return Future<void>.value();
+  ///
+  /// v0.18.198 (`contract.json#reopenGrace`, owner 2026-12-03 "Stay online
+  /// if quick", decision 3 amended): when the server says
+  /// `resumeOnline` (he was heard within the zone's reopenGraceSeconds, the
+  /// server's clock), nothing is sent and true is returned: Home resumes
+  /// online (the feed and location start again); if Home cannot, it calls
+  /// [settleOfflineNow]. False: nothing to resume (offline was sent, or
+  /// nothing was needed).
+  Future<bool> settleAfterStart() {
+    if (_settled) return Future<bool>.value(false);
     _settled = true;
-    return _serial(_settleOffline);
+    return _serial(() => _settleOffline(resume: true));
   }
 
+  /// v0.18.198: the resume [settleAfterStart] offered could not be done on
+  /// the phone (location off, terms, a saved trip): offline + the restart
+  /// card, as decision 3.
+  Future<void> settleOfflineNow() =>
+      _serial(() => _settleOffline(resume: false));
+
   /// D11 / W2: a server that still holds this driver `online` while the
-  /// app is offline (and was not asked online) is set offline.
-  Future<void> _settleOffline() async {
-    if (_wantOnline || serverOnline) return;
+  /// app is offline (and was not asked online) is set offline; with
+  /// [resume], a server that says `resumeOnline` is left online (true).
+  Future<bool> _settleOffline({bool resume = false}) async {
+    if (_wantOnline || serverOnline) return false;
     try {
       var profile = await _api.get(profilePath);
+      if (resume &&
+          !_wantOnline &&
+          profile['onlineStatus'] == 'online' &&
+          profile['resumeOnline'] == true) {
+        DriverLog.info(
+          'reopened within the grace: resume online',
+          name: 'live',
+        );
+        return true;
+      }
       for (var attempt = 0; attempt < 3; attempt++) {
-        if (_wantOnline || profile['onlineStatus'] != 'online') return;
+        if (_wantOnline || profile['onlineStatus'] != 'online') return false;
         try {
           profile = await _api.post(
             availabilityPath,
@@ -726,6 +751,7 @@ class LivePresence {
     } catch (error) {
       DriverLog.warn('start offline refused: ${_detail(error)}', name: 'live');
     }
+    return false;
   }
 
   /// Goes offline on the server; the feed and location stop at once.

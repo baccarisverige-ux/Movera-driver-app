@@ -1,5 +1,10 @@
 part of 'home.dart';
 
+/// v0.18.198 (`contract.json#reopenGrace`): how long a resume after a quick
+/// reopen waits for this start's saved-trip check before it gives up
+/// (offline + the restart card, as decision 3).
+const _resumeWaitsForTripCheck = Duration(seconds: 30);
+
 /// A live build (`MOVERA_AUTH_REQUIRED`): Home's switch is the server's
 /// availability (`POST /driver/availability`). The demo has no
 /// [LiveDriverServices]; nothing here runs there.
@@ -25,10 +30,38 @@ extension _HomeLive on _DriverHomeState {
 
   /// D11 on the server too: a driver the server still holds online from
   /// before this start is set offline, as Home shows (once per start).
+  /// v0.18.198 (`contract.json#reopenGrace`, owner 2026-12-03 "Stay online
+  /// if quick"): reopened within the zone's grace (the server says
+  /// resumeOnline), Home goes online again as a Go online does with the
+  /// server already online (the feed and location start again, no offline
+  /// card). A resume Home cannot start (on hold, a saved trip, not
+  /// activated…) is offline + the restart card, as before; a resume the
+  /// server or the phone refuses goes offline through [_serverAgreed].
   void _settleServerAfterStart() {
     final presence = LiveDriverServices.instance?.presence;
     if (presence == null || _driverSession.isOnline) return;
-    unawaited(presence.settleAfterStart());
+    unawaited(
+      presence.settleAfterStart().then((resume) {
+        if (resume) return _resumeAfterReopen(presence);
+      }),
+    );
+  }
+
+  /// v0.18.198: the resume waits for the saved-trip check of this start
+  /// (at most [_resumeWaitsForTripCheck]); then the usual Go online.
+  Future<void> _resumeAfterReopen(LivePresence presence) async {
+    final until = DateTime.now().add(_resumeWaitsForTripCheck);
+    while (mounted && !_recoveryResolved && DateTime.now().isBefore(until)) {
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    }
+    if (!mounted || !_recoveryResolved) {
+      await presence.settleOfflineNow();
+      return;
+    }
+    if (_driverSession.isOnline || _driverSession.isGoingOnline) return;
+    TraceLog.instance.online('reopen_resume', 'grace'); // v0.18.198
+    _goOnline();
+    if (!_driverSession.isGoingOnline) await presence.settleOfflineNow();
   }
 
   /// D-3: the trip the server holds for this driver when the device has
