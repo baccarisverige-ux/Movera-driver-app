@@ -159,9 +159,17 @@ class AuthController {
   /// Ends the session on the server and on this device.
   Future<void> signOut() async {
     final signIns = _auth.signInCount;
+    // Fable round 1 (v0.18.199): marked BEFORE the server is called, so a
+    // background 401 during this sign-out is never "ended by Movera".
+    SignedOutNotice.beginOwnSignOut();
     // v0.18.49 §71 (owner Q8): the server first; a refusal (a current trip,
     // [SignOutOnTrip]) changes nothing on this phone.
-    await _auth.signOut();
+    try {
+      await _auth.signOut();
+    } on SignOutOnTrip {
+      SignedOutNotice.signedIn();
+      rethrow;
+    }
     // Review #683: a newer sign-in came while this one was still running
     // (the details screen stopped waiting): leave the new session alone.
     if (_auth.signInCount != signIns) return;
@@ -176,9 +184,10 @@ class AuthController {
     OfferRoutes.clear();
     // Checker HIGH 2: the next account on this phone is asked on its own.
     await DriverLegal.instance.signedOut();
-    // v0.18.189 (contract.json#biometricSignIn.revokedWhen): the server ended
-    // this phone's Face ID with the session; the token goes here too.
-    await BiometricSignIn.instance?.forget();
+    // v0.18.199 (contract.json#biometricSignIn.apps.signedOut): the token
+    // stays while the country keeps Face ID after a sign-out (default on);
+    // off, the server ended this phone's Face ID and the token goes too.
+    await BiometricSignIn.instance?.afterSignOut();
     if (_auth.signInCount != signIns) return;
     signInResult = null;
     lastChallenge = null;
