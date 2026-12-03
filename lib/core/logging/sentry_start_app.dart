@@ -1,0 +1,61 @@
+import 'dart:async';
+
+import 'package:flutter/widgets.dart';
+import 'package:movera/core/logging/crash_reports.dart';
+import 'package:movera/core/logging/sentry_start.dart';
+import 'package:sentry_flutter/sentry_flutter.dart';
+
+/// v0.18.196 (`contract.json#sentry`; owner 2026-12-02): starts Sentry (EU)
+/// next to the crash catcher, only with the SENTRY_DSN define and the
+/// server answering on. Sentry gets the internal id and the tag role=driver
+/// only, on the scope too (native crashes); the id is read again at send
+/// time, on every return to the front and every minute (sign-in, sign-out,
+/// account switch). On return to the front and every minute the switch is
+/// read again: off closes Sentry at once.
+Future<void> startDriverSentry(CrashReportSink reports) async {
+  final version = [reports.appVersion ?? 'dev', ?reports.build].join('+');
+  if (sentryDsn.isEmpty) return;
+  Future<String?> userId() async =>
+      tokenSubject(await reports.accessToken?.call());
+  final starter = SentryStarter(
+    dsn: sentryDsn,
+    readSwitch: reports.readSentrySwitch,
+    init: () async {
+      await SentryFlutter.init(
+        (o) => configureSentryOptions(
+          o,
+          dsn: sentryDsn,
+          release: 'movera-driver@$version',
+          role: 'driver',
+          userId: userId,
+        ),
+      );
+      await applySentryIdentity(await userId(), 'driver');
+    },
+    close: Sentry.close,
+  );
+  await starter.check();
+  // Every minute: the switch again (off closes at once) and the signed-in id.
+  Timer.periodic(const Duration(minutes: 1), (_) async {
+    await starter.check();
+    if (starter.started) await applySentryIdentity(await userId(), 'driver');
+  });
+  WidgetsBinding.instance.addObserver(
+    _SentryResume(() async {
+      await starter.check();
+      if (starter.started) await applySentryIdentity(await userId(), 'driver');
+    }),
+  );
+}
+
+class _SentryResume with WidgetsBindingObserver {
+  _SentryResume(this.onResume);
+  final Future<void> Function() onResume;
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      unawaited(onResume().catchError((Object _) {}));
+    }
+  }
+}
