@@ -12,6 +12,9 @@ import 'package:movera/core/api/api_client.dart';
 import 'package:movera/core/auth/token_store.dart';
 import 'package:movera/core/l10n/profile_l10n.dart';
 import 'package:movera/presentation/driver/profile/delete_account.dart';
+import 'package:movera/core/auth/biometric/biometric_sign_in.dart';
+
+import '../auth/biometric_sign_in_v0_18_189_test.dart' show World;
 
 /// Contract v0.18.134 (`contract.json#accountDeletion.driver`; owner button
 /// 2026-11-20 "Accept, keep debt (Rec.)"): Profile > Delete my account. A
@@ -108,6 +111,37 @@ void main() {
       1,
     );
     expect(deleted, 1);
+  });
+
+  // Fable round 2 (v0.18.199): a deleted account never keeps Face ID, even
+  // though a plain Logga ut now keeps it (keepAfterSignOut): SMS next time.
+  testWidgets('202: the Face ID token is forgotten before the sign-out', (
+    tester,
+  ) async {
+    final w = World();
+    await tester.runAsync(() async {
+      await w.bio.rememberPhone('+46701234567');
+      expect(await w.bio.enable(reason: 'x'), isTrue);
+    });
+    BiometricSignIn.instance = w.bio;
+    addTearDown(() => BiometricSignIn.instance = null);
+    answer = (_) => json(202, {'status': 'requested'});
+    var onBioAtDelete = true;
+    await host(
+      tester,
+      session(),
+      onDeleted: () => unawaited(w.bio.isOn().then((on) => onBioAtDelete = on)),
+    );
+    await tester.tap(find.byKey(const ValueKey('delete-account-button')));
+    await tester.pumpAndSettle();
+    await tester.runAsync(() async {
+      await tester.tap(find.byKey(const ValueKey('delete-account-confirm')));
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    });
+    await tester.pumpAndSettle();
+    expect(await tester.runAsync(w.bio.isOn), isFalse);
+    expect(w.vault.token, isNull);
+    expect(onBioAtDelete, isFalse, reason: 'gone before onDeleted signs out');
   });
 
   testWidgets(

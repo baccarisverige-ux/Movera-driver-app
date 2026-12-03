@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:movera/core/account/driver_account_session.dart';
 import 'package:movera/core/api/api_error.dart';
+import 'package:movera/core/auth/biometric/biometric_sign_in.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/l10n/profile_l10n.dart';
 
@@ -62,6 +63,10 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
     });
     try {
       await widget.account.repository.requestAccountDeletion();
+      // v0.18.199 (Fable round 2; contract biometricSignIn.smsAskedWhen "the
+      // account is being deleted"): the Face ID token goes before the sign-out,
+      // which would otherwise keep it (keepAfterSignOut).
+      await BiometricSignIn.instance?.forget();
       if (!mounted) return;
       await widget.onDeleted(context);
     } on ApiError catch (error) {

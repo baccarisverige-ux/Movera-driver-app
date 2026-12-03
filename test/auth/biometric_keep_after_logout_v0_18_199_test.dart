@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:movera/core/auth/auth_repository.dart';
 import 'package:movera/core/auth/biometric/biometric_sign_in.dart';
 import 'package:movera/core/auth/signed_out_notice.dart';
 import 'package:movera/core/content/driver_app_texts.dart';
@@ -267,9 +268,16 @@ void main() {
     testWidgets('cold start later (a new app run): autoScan works as before', (
       tester,
     ) async {
-      final w = await loggedOut(tester);
-      // The app is opened again later: a new process, no own sign-out in it.
-      SignedOutNotice.signedIn();
+      // Fable round 2: a cold start is a new app run with the kept token and
+      // no own sign-out in it (no signedIn() call here).
+      final w = World();
+      await tester.runAsync(() async {
+        BiometricSignIn.instance = w.bio;
+        await w.bio.rememberPhone('+46701234567');
+        expect(await w.bio.enable(reason: 'x'), isTrue);
+      });
+      expect(SignedOutNotice.ownSignOut, isFalse);
+      w.vault.reads = 0;
       w.vault.readError = const BiometricCancelled();
       await tester.pumpWidget(host(gate(w)));
       await settle(tester);
@@ -303,6 +311,42 @@ void main() {
         expect(find.byKey(const ValueKey('bio-quick')), findsOneWidget);
         expect(await tester.runAsync(w.bio.isOn), isTrue);
         expect(w.vault.token, 'bt_first');
+        // Fable round 2: no "you were signed out" message after the own Logga ut.
+        expect(SignedOutNotice.kind.value, isNull);
+      },
+    );
+
+    testWidgets(
+      'the own sign-out flag is cleared by a real sign-in (Face ID)',
+      (tester) async {
+        final w = await loggedOut(tester);
+        expect(SignedOutNotice.ownSignOut, isTrue);
+        await tester.pumpWidget(
+          host(
+            BiometricUnlockGate(
+              auth: w.auth,
+              service: w.bio,
+              signIn: (quick) =>
+                  Scaffold(body: quick?.block(() {}) ?? const SizedBox()),
+              onSignedIn: (_) async {},
+            ),
+          ),
+        );
+        await settle(tester);
+        await tapUnlock(tester);
+        expect(w.sentTokens, ['bt_first']);
+        expect(SignedOutNotice.ownSignOut, isFalse);
+      },
+    );
+
+    test(
+      'the own sign-out flag is cleared when the sign-out is refused (a current trip)',
+      () async {
+        final w = World()..signOutStatus = 409;
+        BiometricSignIn.instance = w.bio;
+        await w.tokens.save(access: 'a.b.c', refresh: 'rt_1');
+        await expectLater(w.auth.signOut(), throwsA(isA<SignOutOnTrip>()));
+        expect(SignedOutNotice.ownSignOut, isFalse);
       },
     );
   });

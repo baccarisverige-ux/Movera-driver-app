@@ -100,6 +100,7 @@ class World {
   // sign-out runs; its refresh says session_ended.
   Future<void> Function()? onSignOut;
   bool refreshEnded = false;
+  int signOutStatus = 200;
   Completer<void>? refreshHold;
   final headers = <String, Map<String, String>>{};
   final sentTokens = <String>[];
@@ -121,6 +122,17 @@ class World {
       Map<String, dynamic> body = {};
       var status = 200;
       if (path.endsWith('/auth/sign-out')) await onSignOut?.call();
+      if (signOutStatus != 200 && path.endsWith('/auth/sign-out')) {
+        return http.Response(
+          jsonEncode({
+            'code': 'conflict',
+            'reason': 'sign_out_on_trip',
+            'message': 'Finish the trip first.',
+          }),
+          signOutStatus,
+          headers: {'content-type': 'application/json'},
+        );
+      }
       if (path.endsWith('/race')) {
         return http.Response(
           jsonEncode({'code': 'unauthenticated', 'reason': 'session_ended'}),
