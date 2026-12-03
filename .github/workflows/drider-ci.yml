@@ -31,7 +31,7 @@ env:
 jobs:
   # CI all-tests job (2026-12-02, coordinator): test jobs run on draft PRs too
   # (all PRs stay draft until review); only release/signing/deploy jobs skip drafts.
-  # CI cost cut (owner 2026-11-06): docs-only pull requests and drafts skip the
+  # CI cost cut (owner 2026-11-06): docs-only pull requests skip the
   # heavy jobs. paths-ignore is not used on pull_request here because the
   # required checks would then never report and the PR would wait forever; a
   # skipped job reports as passed, so branch protection still works.
@@ -353,7 +353,12 @@ jobs:
       - name: testDebugUnitTest
         if: steps.has.outputs.tests == 'true'
         working-directory: android
-        run: ./gradlew --no-daemon :app:testDebugUnitTest
+        run: |
+          ./gradlew --no-daemon :app:testDebugUnitTest
+          # The folder exists, so a pass with no result file means nothing ran.
+          n=$(find ../build/app/test-results/testDebugUnitTest app/build/test-results/testDebugUnitTest -name 'TEST-*.xml' 2>/dev/null | wc -l)
+          echo "result files: $n"
+          [ "$n" -gt 0 ] || { echo "::error::android/app/src/test exists but no test result file was produced"; exit 1; }
       - name: Upload Android test report
         if: failure()
         uses: actions/upload-artifact@v4
@@ -369,8 +374,8 @@ jobs:
   # only when every job of this workflow passed or was skipped on purpose, so a
   # branch ruleset can require exactly one check name ("gate"). Same rule as the
   # rider app's gate: changes and secret-scan must always pass; the other jobs
-  # may be skipped only on a draft or a docs-only change (CI cost cut, owner
-  # 2026-11-06).
+  # may be skipped only on a docs-only change (CI cost cut, owner 2026-11-06);
+  # android-release (signing) also skips on drafts.
   gate:
     name: gate
     if: always()
@@ -382,19 +387,18 @@ jobs:
         env:
           RESULTS: ${{ toJSON(needs) }}
           CODE: ${{ needs.changes.outputs.code }}
-          DRAFT: ${{ github.event.pull_request.draft == true }}
+          IS_DRAFT: ${{ github.event.pull_request.draft == true }}
         run: |
           echo "$RESULTS"
           echo "$RESULTS" | python3 -c '
           import json, os, sys
           needs = {k: v["result"] for k, v in json.load(sys.stdin).items()}
-          skip_all = os.environ["CODE"] != "true" or os.environ["DRAFT"] == "true"
           ok = bool(needs)
           for job, result in needs.items():
               if result == "success":
                   continue
               planned = result == "skipped" and job not in ("changes", "secret-scan") and (
-                  os.environ["CODE"] != "true" or (job == "android-release" and os.environ["DRAFT"] == "true"))
+                  os.environ["CODE"] != "true" or (job == "android-release" and os.environ["IS_DRAFT"] == "true"))
               print(job, result, "planned skip" if planned else "FAIL")
               ok = ok and planned
           sys.exit(0 if ok else 1)
