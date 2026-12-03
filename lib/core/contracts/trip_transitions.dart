@@ -133,7 +133,7 @@ class InvalidTripTransition implements Exception {
 }
 
 abstract final class TripTransitions {
-  static const String contractVersion = '0.18.195';
+  static const String contractVersion = '0.18.199';
 
   static const List<TripTransition> table = [
     TripTransition(TripCommand.quote, TripActor.system, [
