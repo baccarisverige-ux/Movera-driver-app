@@ -214,7 +214,9 @@ void main() {
       final now = ScheduledClock.instance.now();
       const pickup = GeoPoint(59.50, 18.07);
       final rule = ScheduledRideRules.current.ruleFor(ScheduledRideKind.normal);
-      final drive = SmartGap.driveMinutes(_placeholder, pickup);
+      // Fable round 4: the road time (server / road route), never a guess.
+      SmartGap.recordRoadTime(_placeholder, pickup, 70 * 60);
+      final drive = SmartGap.driveMinutes(_placeholder, pickup)!;
       final leave = DateTime(now.year, now.month, now.day, 7, 30);
       final at = leave.add(Duration(minutes: drive + rule.spareMinutes));
       expect(

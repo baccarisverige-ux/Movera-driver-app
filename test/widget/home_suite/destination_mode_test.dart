@@ -52,7 +52,9 @@ void main() {
       find.textContaining('those heading your way are marked'),
       findsOneWidget,
     );
-    expect(find.textContaining('Arrive by '), findsOneWidget);
+    // route-eta-2026-12-01 (review round 2): no guessed arrival; with no
+    // road route answered (none in this harness) no "Arrive by" is shown.
+    expect(find.textContaining('Arrive by '), findsNothing);
     await tester.tap(find.byKey(const ValueKey<String>('destination-confirm')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 420));

@@ -356,7 +356,9 @@ class _BookedRoutePreviewPainter extends CustomPainter {
       ox + (p.longitude - west) * k * scale,
       oy - (p.latitude - midLat) * scale,
     );
-    if (points.length >= 2) {
+    // route-eta-2026-12-01 (review round 2): two points is a straight line,
+    // never drawn.
+    if (points.length > 2) {
       final path = Path()..moveTo(at(points.first).dx, at(points.first).dy);
       for (final p in points.skip(1)) {
         final o = at(p);

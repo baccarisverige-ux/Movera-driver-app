@@ -28,7 +28,11 @@ class TripRouteLines extends ValueNotifier<Set<Polyline>> {
     double zoom, {
     bool approximate = false,
   }) {
-    if (points.length < 2) {
+    // route-eta-2026-12-01 (owner 2026-12-01: never a straight 2-point line;
+    // keep the last real route marked approximate, or no line): two points or
+    // fewer is the straight estimate and is never drawn; a road-shaped line
+    // marked approximate stays drawn dashed.
+    if (points.length <= 2) {
       _points = points;
       _geometry = null;
       if (value.isNotEmpty) value = const <Polyline>{};
@@ -81,6 +85,8 @@ class TripRouteLines extends ValueNotifier<Set<Polyline>> {
           id: 'active-road-route',
           points: remaining,
           zoom: zoom,
+          // Review round 3: the full route was checked as a road line above.
+          roadSlice: true,
         ),
     };
   }
