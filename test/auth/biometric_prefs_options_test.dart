@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:movera/core/auth/biometric/biometric_platform.dart';
+import 'package:movera/core/auth/biometric/biometric_platform_io.dart';
 
 /// Fable round 4 (R-B1): the Face ID prefs share the app's secure storage. flutter_secure_storage 10 defaults to
 /// resetOnError: true, so a plugin error there could wipe the whole store (the session, the ride PIN). Never reset.

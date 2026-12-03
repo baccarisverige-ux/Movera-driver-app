@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:movera/core/auth/biometric/biometric_platform.dart';
+import 'package:movera/core/auth/biometric/biometric_platform_io.dart';
 import 'package:movera/core/auth/biometric/biometric_sign_in.dart';
 import 'package:movera/core/content/driver_app_texts.dart';
 

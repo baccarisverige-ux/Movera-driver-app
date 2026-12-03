@@ -10,12 +10,12 @@ import 'package:http/testing.dart';
 import 'package:movera/core/api/api_client.dart';
 import 'package:movera/core/auth/auth_controller.dart';
 import 'package:movera/core/auth/auth_repository.dart';
-import 'package:movera/core/auth/biometric/biometric_platform.dart';
+import 'package:movera/core/auth/biometric/biometric_platform_io.dart';
 import 'package:movera/core/auth/biometric/biometric_sign_in.dart';
 import 'package:movera/core/auth/token_store.dart';
 import 'package:movera/core/content/driver_app_texts.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
-import 'package:movera/presentation/driver/auth/biometric/biometric_screens.dart';
+import 'package:movera/presentation/driver/auth/biometric/biometric_screens_io.dart';
 
 /// Contract v0.18.189 (`contract.json#biometricSignIn`; owner 2026-11-29
 /// "Build now", "SMS only the first time to sign in. After Face ID is

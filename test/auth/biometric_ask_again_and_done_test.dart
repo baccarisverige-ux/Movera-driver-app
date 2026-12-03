@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:movera/core/content/driver_app_texts.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
-import 'package:movera/presentation/driver/auth/biometric/biometric_screens.dart';
+import 'package:movera/presentation/driver/auth/biometric/biometric_screens_io.dart';
 
 import 'biometric_sign_in_v0_18_189_test.dart' show World;
 

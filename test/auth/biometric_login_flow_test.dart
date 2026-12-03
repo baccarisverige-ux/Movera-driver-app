@@ -4,12 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:movera/core/api/api_client.dart';
-import 'package:movera/core/auth/biometric/biometric_platform.dart';
+import 'package:movera/core/auth/biometric/biometric_platform_io.dart';
 import 'package:movera/core/auth/biometric/biometric_sign_in.dart';
 import 'package:movera/core/auth/signed_out_notice.dart';
 import 'package:movera/core/content/driver_app_texts.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
-import 'package:movera/presentation/driver/auth/biometric/biometric_screens.dart';
+import 'package:movera/presentation/driver/auth/biometric/biometric_screens_io.dart';
 
 import 'biometric_sign_in_v0_18_189_test.dart' show World;
 
