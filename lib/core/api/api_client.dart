@@ -25,6 +25,21 @@ import 'package:movera/core/preview/preview_mode.dart';
 /// Error answers become an [ApiError]; so do no answer at all
 /// ([ApiError.network]) and a late one ([ApiError.timeout]).
 class ApiClient {
+  /// Fable review 2026-12-02 (S1, contract.json#biometricSignIn.deviceHeader):
+  /// the install id, set by BiometricSignIn. Sent as `X-Movera-Device` on the
+  /// SMS and Apple / Google sign-in only, so the server keeps this phone's
+  /// Face ID and ends the other phones'.
+  static String? installId;
+
+  static Map<String, String> installHeader(String path) {
+    final id = installId;
+    if (id == null) return const {};
+    final bare = path.split('?').first;
+    return bare.endsWith('/auth/otp/verify') || bare.endsWith('/auth/provider')
+        ? {'X-Movera-Device': id}
+        : const {};
+  }
+
   ApiClient({
     required http.Client client,
     required Uri baseUri,
@@ -50,7 +65,7 @@ class ApiClient {
   /// `arrivedWaiting.pin.compat`): without it the server skips the PIN.
   /// G30 (v0.18.76): `GET /driver/reminders` sends the line
   /// `email_not_verified` only to apps at 0.18.76 or later.
-  static const contractVersion = '0.18.194';
+  static const contractVersion = '0.18.195';
 
   /// The longest a request waits for the server's answer.
   static const requestTimeout = Duration(seconds: 15);
@@ -270,6 +285,7 @@ class ApiClient {
         'X-Request-Id': requestId,
         'X-Api-Version': apiVersion,
         'X-Contract-Version': contractVersion,
+        ...installHeader(path),
         // v0.18.154 P16c: X-App-Version + X-App-Platform (Android / iOS).
         ...MinAppVersion.headers,
         if (access != null && access.isNotEmpty)

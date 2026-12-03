@@ -52,6 +52,10 @@ class PushOpen {
     return id == null || id.isEmpty ? null : id;
   }
 
+  /// v0.18.195 (`contract.json#biometricSignIn.invitePush`): the one-time
+  /// Face ID push (`movera-driver://face-id`) opens the Face ID screen.
+  bool get faceIdInvite => deepLink?.trim() == 'movera-driver://face-id';
+
   static final RegExp _supportLink = RegExp(
     r'^movera-driver://support/([^/?#]+)$',
   );

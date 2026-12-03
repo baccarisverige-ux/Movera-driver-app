@@ -11,6 +11,7 @@ import 'package:movera/core/auth/signed_out_notice.dart';
 import 'package:movera/core/content/driver_app_texts.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/presentation/driver/auth/auth_navigation.dart';
+import 'package:movera/presentation/driver/auth/biometric/biometric_screens.dart';
 import 'package:movera/presentation/driver/auth/phone_verify.dart';
 import 'package:movera/presentation/driver/auth/widgets/auth_controls.dart';
 import 'package:movera/presentation/driver/auth/widgets/auth_scaffold.dart';
@@ -27,10 +28,16 @@ import 'package:movera/widgets/single_route_entry.dart';
 /// drivers, the consent tick and Continue, then Apple and Google (round
 /// 4b). The rider app's sign-in with "Driver" under the wordmark.
 class DriverSignIn extends StatefulWidget {
-  const DriverSignIn({super.key, this.controller});
+  const DriverSignIn({super.key, this.controller, this.quick});
 
   /// Null: the app root's controller ([DriverRuntimeScope.auth]).
   final AuthController? controller;
+
+  /// v0.18.195 (owner 2026-12-02, `biometricSignIn.apps.quickSignIn`): with
+  /// a kept Face ID token, the bottom block ("Välkommen tillbaka", Logga in
+  /// med Face ID, Annan metod); "Annan metod" shows today's block with a small
+  /// "Logga in med Face ID" at the very bottom.
+  final BiometricQuick? quick;
 
   @override
   State<DriverSignIn> createState() => _DriverSignInState();
@@ -48,6 +55,9 @@ class _DriverSignInState extends State<DriverSignIn>
 
   final _phone = TextEditingController();
   final _phoneFocus = FocusNode();
+
+  /// "Annan metod" was tapped: today's block instead of the Face ID block.
+  bool _otherMethod = false;
 
   /// The driver's market at first (Sweden in the demo), until they pick
   /// another country.
@@ -267,201 +277,216 @@ class _DriverSignInState extends State<DriverSignIn>
         sceneKey: _sceneKey,
         wordmarkKey: _wordmarkKey,
       ),
-      card: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const SignedOutLine(),
-          Text(tr.authEnterPhone, style: AuthText.cardTitle()),
-          const SizedBox(height: 2),
-          Text(
-            // After Apple / Google: the phone is confirmed once.
-            link == null
-                ? tr.authTextFourDigitCode
-                : tr.authProviderPhoneOnce(link.providerLabel),
-            key: ValueKey(link == null ? 'auth-sub-phone' : 'auth-sub-link'),
-            style: AuthText.cardSub(),
-          ),
-          const SizedBox(height: 14),
-          AuthPhoneField(
-            controller: _phone,
-            focusNode: _phoneFocus,
-            country: _country,
-            onCountryChanged: _pickCountry,
-            hasError: _phoneError != null,
-            onSubmitted: (_) => _continue(),
-          ),
-          if (_phoneError != null) AuthErrorText(_phoneError!),
-          if (_restrictedNumber != null) _waitlistRow(),
-          const SizedBox(height: 16),
-          // The driver must tick the box before Continue works (stores
-          // expect an explicit consent).
-          // Owner G1-B6: the tick is one checkbox for a screen reader, and
-          // Terms and Privacy policy are two separate links (not hidden
-          // inside the checkbox's label).
-          GestureDetector(
-            key: const ValueKey('auth-consent'),
-            behavior: HitTestBehavior.opaque,
-            onTap: _toggleAgreed,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+      card: widget.quick != null && !_otherMethod
+          ? widget.quick!.block(() => setState(() => _otherMethod = true))
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Semantics(
-                  key: const ValueKey('auth-consent-box'),
-                  checked: _agreed,
-                  label: tr.authConsentLabel,
+                const SignedOutLine(),
+                Text(tr.authEnterPhone, style: AuthText.cardTitle()),
+                const SizedBox(height: 2),
+                Text(
+                  // After Apple / Google: the phone is confirmed once.
+                  link == null
+                      ? tr.authTextFourDigitCode
+                      : tr.authProviderPhoneOnce(link.providerLabel),
+                  key: ValueKey(
+                    link == null ? 'auth-sub-phone' : 'auth-sub-link',
+                  ),
+                  style: AuthText.cardSub(),
+                ),
+                const SizedBox(height: 14),
+                AuthPhoneField(
+                  controller: _phone,
+                  focusNode: _phoneFocus,
+                  country: _country,
+                  onCountryChanged: _pickCountry,
+                  hasError: _phoneError != null,
+                  onSubmitted: (_) => _continue(),
+                ),
+                if (_phoneError != null) AuthErrorText(_phoneError!),
+                if (_restrictedNumber != null) _waitlistRow(),
+                const SizedBox(height: 16),
+                // The driver must tick the box before Continue works (stores
+                // expect an explicit consent).
+                // Owner G1-B6: the tick is one checkbox for a screen reader, and
+                // Terms and Privacy policy are two separate links (not hidden
+                // inside the checkbox's label).
+                GestureDetector(
+                  key: const ValueKey('auth-consent'),
+                  behavior: HitTestBehavior.opaque,
                   onTap: _toggleAgreed,
-                  excludeSemantics: true,
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 160),
-                    width: 24,
-                    height: 24,
-                    decoration: BoxDecoration(
-                      color: _agreed ? AuthColors.ink : Colors.white,
-                      borderRadius: BorderRadius.circular(6),
-                      border: Border.all(
-                        color: _agreed
-                            ? AuthColors.ink
-                            : const Color(0xFFB8C4BC),
-                        width: 1.5,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Semantics(
+                        key: const ValueKey('auth-consent-box'),
+                        checked: _agreed,
+                        label: tr.authConsentLabel,
+                        onTap: _toggleAgreed,
+                        excludeSemantics: true,
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 160),
+                          width: 24,
+                          height: 24,
+                          decoration: BoxDecoration(
+                            color: _agreed ? AuthColors.ink : Colors.white,
+                            borderRadius: BorderRadius.circular(6),
+                            border: Border.all(
+                              color: _agreed
+                                  ? AuthColors.ink
+                                  : const Color(0xFFB8C4BC),
+                              width: 1.5,
+                            ),
+                          ),
+                          child: _agreed
+                              ? const Icon(
+                                  Icons.check_rounded,
+                                  size: 17,
+                                  color: Colors.white,
+                                )
+                              : null,
+                        ),
                       ),
-                    ),
-                    child: _agreed
-                        ? const Icon(
-                            Icons.check_rounded,
-                            size: 17,
-                            color: Colors.white,
-                          )
-                        : null,
+                      const SizedBox(width: 12),
+                      Expanded(
+                        // Owner G1-B5 ("Same in both"): "By continuing you accept
+                        // the terms and privacy policy", as the rider app.
+                        child: Text.rich(
+                          TextSpan(
+                            text: tr.authConsentPrefix,
+                            children: [
+                              TextSpan(
+                                text: tr.authConsentTerms,
+                                recognizer: _termsTap,
+                                mouseCursor: SystemMouseCursors.click,
+                                semanticsLabel: tr.authConsentTerms,
+                                style: _linkStyle,
+                              ),
+                              TextSpan(text: tr.authAnd),
+                              TextSpan(
+                                text: tr.authConsentPrivacy,
+                                recognizer: _privacyTap,
+                                mouseCursor: SystemMouseCursors.click,
+                                semanticsLabel: tr.authConsentPrivacy,
+                                style: _linkStyle,
+                              ),
+                            ],
+                          ),
+                          style: AuthText.small().copyWith(
+                            fontSize: 13,
+                            height: 1.4,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  // Owner G1-B5 ("Same in both"): "By continuing you accept
-                  // the terms and privacy policy", as the rider app.
-                  child: Text.rich(
-                    TextSpan(
-                      text: tr.authConsentPrefix,
-                      children: [
-                        TextSpan(
-                          text: tr.authConsentTerms,
-                          recognizer: _termsTap,
-                          mouseCursor: SystemMouseCursors.click,
-                          semanticsLabel: tr.authConsentTerms,
-                          style: _linkStyle,
+                if (_consentNudge)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Semantics(
+                      liveRegion: true,
+                      child: Text(
+                        tr.authConsentTickFirst,
+                        style: AuthText.small().copyWith(
+                          color: AuthColors.error,
                         ),
-                        TextSpan(text: tr.authAnd),
-                        TextSpan(
-                          text: tr.authConsentPrivacy,
-                          recognizer: _privacyTap,
-                          mouseCursor: SystemMouseCursors.click,
-                          semanticsLabel: tr.authConsentPrivacy,
-                          style: _linkStyle,
+                      ),
+                    ),
+                  ),
+                const SizedBox(height: 18),
+                // Owner 2026-10-30 (keyboard video): the phone field, the terms
+                // tick and Continue stay visible just above the keyboard.
+                KeepAboveKeyboard(
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: _agreed ? null : _nudgeConsent,
+                    child: AuthPrimaryButton(
+                      key: const ValueKey('auth-continue'),
+                      label: tr.authContinue,
+                      busy: _busy,
+                      onPressed: idle ? _continue : null,
+                    ),
+                  ),
+                ),
+                SlowServerNote(
+                  busy: _busy || _providerBusy != null || _waitlistBusy,
+                ),
+                if (link == null) ...[
+                  const SizedBox(height: 14),
+                  const AuthOrDivider(),
+                  const SizedBox(height: 10),
+                  GestureDetector(
+                    behavior: HitTestBehavior.translucent,
+                    onTap: _agreed ? null : _nudgeConsent,
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: AuthProviderButton(
+                            key: const ValueKey('auth-apple'),
+                            label: 'Apple',
+                            leading: const Icon(
+                              Icons.apple,
+                              color: AuthColors.ink,
+                              size: 20,
+                            ),
+                            busy: _providerBusy == 'apple',
+                            comingSoon: _providerSoon.contains('apple'),
+                            onPressed: idle ? () => _provider('apple') : null,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: AuthProviderButton(
+                            key: const ValueKey('auth-google'),
+                            label: 'Google',
+                            leading: Image.asset('assets/images/google.png'),
+                            busy: _providerBusy == 'google',
+                            comingSoon: _providerSoon.contains('google'),
+                            onPressed: idle ? () => _provider('google') : null,
+                          ),
                         ),
                       ],
                     ),
-                    style: AuthText.small().copyWith(fontSize: 13, height: 1.4),
                   ),
+                  if (_providerError != null) AuthErrorText(_providerError!),
+                ] else
+                  Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: Semantics(
+                      button: true,
+                      label: tr.authUsePhoneInstead,
+                      onTap: () => setState(_auth!.forgetProvider),
+                      excludeSemantics: true,
+                      child: TextButton(
+                        key: const ValueKey('auth-forget-provider'),
+                        onPressed: () => setState(_auth!.forgetProvider),
+                        style: TextButton.styleFrom(
+                          foregroundColor: AuthColors.muted,
+                          minimumSize: const Size(0, 36),
+                        ),
+                        child: Text(
+                          tr.authUsePhoneInstead,
+                          style: AuthText.urbanist(
+                            size: 13,
+                            weight: FontWeight.w600,
+                            color: AuthColors.muted,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: const NeedHelpLink(),
                 ),
+                if (widget.quick != null)
+                  widget.quick!.back(
+                    () => setState(() => _otherMethod = false),
+                  ),
               ],
             ),
-          ),
-          if (_consentNudge)
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Semantics(
-                liveRegion: true,
-                child: Text(
-                  tr.authConsentTickFirst,
-                  style: AuthText.small().copyWith(color: AuthColors.error),
-                ),
-              ),
-            ),
-          const SizedBox(height: 18),
-          // Owner 2026-10-30 (keyboard video): the phone field, the terms
-          // tick and Continue stay visible just above the keyboard.
-          KeepAboveKeyboard(
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: _agreed ? null : _nudgeConsent,
-              child: AuthPrimaryButton(
-                key: const ValueKey('auth-continue'),
-                label: tr.authContinue,
-                busy: _busy,
-                onPressed: idle ? _continue : null,
-              ),
-            ),
-          ),
-          SlowServerNote(busy: _busy || _providerBusy != null || _waitlistBusy),
-          if (link == null) ...[
-            const SizedBox(height: 14),
-            const AuthOrDivider(),
-            const SizedBox(height: 10),
-            GestureDetector(
-              behavior: HitTestBehavior.translucent,
-              onTap: _agreed ? null : _nudgeConsent,
-              child: Row(
-                children: [
-                  Expanded(
-                    child: AuthProviderButton(
-                      key: const ValueKey('auth-apple'),
-                      label: 'Apple',
-                      leading: const Icon(
-                        Icons.apple,
-                        color: AuthColors.ink,
-                        size: 20,
-                      ),
-                      busy: _providerBusy == 'apple',
-                      comingSoon: _providerSoon.contains('apple'),
-                      onPressed: idle ? () => _provider('apple') : null,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: AuthProviderButton(
-                      key: const ValueKey('auth-google'),
-                      label: 'Google',
-                      leading: Image.asset('assets/images/google.png'),
-                      busy: _providerBusy == 'google',
-                      comingSoon: _providerSoon.contains('google'),
-                      onPressed: idle ? () => _provider('google') : null,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            if (_providerError != null) AuthErrorText(_providerError!),
-          ] else
-            Padding(
-              padding: const EdgeInsets.only(top: 12),
-              child: Semantics(
-                button: true,
-                label: tr.authUsePhoneInstead,
-                onTap: () => setState(_auth!.forgetProvider),
-                excludeSemantics: true,
-                child: TextButton(
-                  key: const ValueKey('auth-forget-provider'),
-                  onPressed: () => setState(_auth!.forgetProvider),
-                  style: TextButton.styleFrom(
-                    foregroundColor: AuthColors.muted,
-                    minimumSize: const Size(0, 36),
-                  ),
-                  child: Text(
-                    tr.authUsePhoneInstead,
-                    style: AuthText.urbanist(
-                      size: 13,
-                      weight: FontWeight.w600,
-                      color: AuthColors.muted,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: const NeedHelpLink(),
-          ),
-        ],
-      ),
     );
   }
 

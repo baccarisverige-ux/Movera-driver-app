@@ -1648,6 +1648,252 @@ abstract class AppLocalizations {
   /// **'Too many wrong codes today. Try again later.'**
   String get authErrLockedToday;
 
+  /// v0.18.189 contract.json#biometricSignIn.texts (driver app).
+  ///
+  /// In en, this message translates to:
+  /// **'Use {method} next time?'**
+  String bioOptInTitle(String method);
+
+  /// v0.18.189 contract.json#biometricSignIn.texts (driver app).
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in without an SMS code.'**
+  String get bioOptInBody;
+
+  /// v0.18.189 contract.json#biometricSignIn.texts (driver app).
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get bioYes;
+
+  /// v0.18.189 contract.json#biometricSignIn.texts (driver app).
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get bioNotNow;
+
+  /// v0.18.189 contract.json#biometricSignIn.texts (driver app).
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock Movera'**
+  String get bioUnlockTitle;
+
+  /// v0.18.189 contract.json#biometricSignIn.texts (driver app).
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with {method}.'**
+  String bioUnlockBody(String method);
+
+  /// v0.18.189 contract.json#biometricSignIn.texts (driver app).
+  ///
+  /// In en, this message translates to:
+  /// **'Use {method}'**
+  String bioUnlockButton(String method);
+
+  /// v0.18.189 contract.json#biometricSignIn.texts (driver app).
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with SMS'**
+  String get bioUseSms;
+
+  /// v0.18.189 contract.json#biometricSignIn.texts (driver app).
+  ///
+  /// In en, this message translates to:
+  /// **'{method} not recognised'**
+  String bioFailTitle(String method);
+
+  /// v0.18.189 contract.json#biometricSignIn.texts (driver app).
+  ///
+  /// In en, this message translates to:
+  /// **'Try again or use SMS.'**
+  String get bioFailBody;
+
+  /// v0.18.189 contract.json#biometricSignIn.texts (driver app).
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get bioRetry;
+
+  /// v0.18.189 contract.json#biometricSignIn.texts (driver app).
+  ///
+  /// In en, this message translates to:
+  /// **'{method} changed on this phone. Sign in with SMS once to turn it on again.'**
+  String bioChangedBody(String method);
+
+  /// v0.18.189 contract.json#biometricSignIn.texts (driver app).
+  ///
+  /// In en, this message translates to:
+  /// **'{method} sign-in is turned off for this account. Sign in with SMS.'**
+  String bioRevokedBody(String method);
+
+  /// v0.18.189 contract.json#biometricSignIn.texts (driver app).
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with {method}'**
+  String bioSettingRow(String method);
+
+  /// v0.18.189 contract.json#biometricSignIn.texts (driver app).
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to Movera'**
+  String get bioSystemReason;
+
+  /// v0.18.189 contract.json#biometricSignIn.texts (driver app).
+  ///
+  /// In en, this message translates to:
+  /// **'fingerprint'**
+  String get bioMethodFingerprint;
+
+  /// v0.18.189 contract.json#biometricSignIn.texts (driver app).
+  ///
+  /// In en, this message translates to:
+  /// **'face unlock'**
+  String get bioMethodFaceUnlock;
+
+  /// v0.18.189 contract.json#biometricSignIn.texts (driver app).
+  ///
+  /// In en, this message translates to:
+  /// **'biometrics'**
+  String get bioMethodBiometrics;
+
+  /// v0.18.195 contract.json#biometricSignIn.texts (owner 2026-12-02 sign-in block, Nordea style).
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back'**
+  String get bioWelcomeBack;
+
+  /// v0.18.195 contract.json#biometricSignIn.texts (owner 2026-12-02 sign-in block, Nordea style).
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with {method}'**
+  String bioQuickButton(String method);
+
+  /// v0.18.195 contract.json#biometricSignIn.texts (owner 2026-12-02 final Face ID design, mockups v3 / v2).
+  ///
+  /// In en, this message translates to:
+  /// **'Other method'**
+  String get bioOtherMethod;
+
+  /// v0.18.195 contract.json#biometricSignIn.texts (owner 2026-12-02 Face ID choice screen, driver app).
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get bioChoiceBack;
+
+  /// v0.18.195 contract.json#biometricSignIn.texts (owner 2026-12-02 Face ID choice screen, driver app).
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to Movera faster and more securely, without an SMS code. Your face is never stored by Movera, it stays on the phone.'**
+  String get bioChoiceBodyFace;
+
+  /// v0.18.195 contract.json#biometricSignIn.texts (owner 2026-12-02 Face ID choice screen, driver app).
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to Movera faster and more securely, without an SMS code. Your fingerprint is never stored by Movera, it stays on the phone.'**
+  String get bioChoiceBodyFinger;
+
+  /// v0.18.195 contract.json#biometricSignIn.texts (owner 2026-12-02 Face ID choice screen, driver app).
+  ///
+  /// In en, this message translates to:
+  /// **'About {method} and privacy…'**
+  String bioChoicePrivacyLink(String method);
+
+  /// v0.18.195 contract.json#biometricSignIn.texts (owner 2026-12-02 Face ID choice screen, driver app).
+  ///
+  /// In en, this message translates to:
+  /// **'Use {method}'**
+  String bioChoiceUseTitle(String method);
+
+  /// v0.18.195 contract.json#biometricSignIn.texts (owner 2026-12-02 Face ID choice screen, driver app).
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t use {method}'**
+  String bioChoiceNoTitle(String method);
+
+  /// v0.18.195 contract.json#biometricSignIn.texts (owner 2026-12-02 Face ID choice screen, driver app).
+  ///
+  /// In en, this message translates to:
+  /// **'You can turn it on later in Settings.'**
+  String get bioChoiceNoLine;
+
+  /// v0.18.195 contract.json#biometricSignIn.texts (owner 2026-12-02 Face ID choice screen, driver app).
+  ///
+  /// In en, this message translates to:
+  /// **'Set up later in Settings'**
+  String get bioChoiceLater;
+
+  /// v0.18.195 contract.json#biometricSignIn.texts (owner 2026-12-02 Face ID choice screen, driver app).
+  ///
+  /// In en, this message translates to:
+  /// **'Movera never sees your face or fingerprint. The phone compares them itself and only unlocks a random key that exists only on this phone. Movera keeps only a checksum of the key, the phone type and the times.'**
+  String get bioPrivacyText;
+
+  /// Owner 2026-12-02: the choice screen after a successful scan, in place of the glyph (bold, black), about 1.5 s.
+  ///
+  /// In en, this message translates to:
+  /// **'Done!'**
+  String get bioDoneTitle;
+
+  /// Owner 2026-12-02: the green line under bioDoneTitle (face method).
+  ///
+  /// In en, this message translates to:
+  /// **'Now you sign in with just your face.'**
+  String get bioDoneBodyFace;
+
+  /// The green line under bioDoneTitle on a fingerprint phone (the face line would be wrong there).
+  ///
+  /// In en, this message translates to:
+  /// **'Now you sign in with just your fingerprint.'**
+  String get bioDoneBodyFinger;
+
+  /// Owner 2026-12-02 (mockup-faceid-login-flow-wait.png): under the green spinner while the server signs in after the scan.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing in…'**
+  String get bioSigningIn;
+
+  /// The white button under "Signing in…" (back to the sign-in screen); also the cancel button of the Android biometric prompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get bioSigningInCancel;
+
+  /// The short line on the sign-in screen when the Face ID sign-in got no answer or a server error.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not sign in. Try again.'**
+  String get bioSignInError;
+
+  /// Fable round 3: the settings switch could not turn Face ID on (contract texts.switchFailed).
+  ///
+  /// In en, this message translates to:
+  /// **'Could not turn on {method}. Try again.'**
+  String bioSwitchFailed(String method);
+
+  /// Fable round 3: the scan is locked after too many tries (contract texts.scanLocked).
+  ///
+  /// In en, this message translates to:
+  /// **'{method} is locked. Try again later or choose Another method.'**
+  String bioScanLocked(String method);
+
+  /// Fable round 3: the phone's biometrics do not work right now (contract texts.scanUnavailable).
+  ///
+  /// In en, this message translates to:
+  /// **'{method} is not working right now. Choose Another method.'**
+  String bioScanUnavailable(String method);
+
+  /// Fable round 3 (item 30): the system prompt's reason when Face ID is turned on (iOS localizedReason, Android title).
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on quick sign-in to Movera'**
+  String get bioEnableReason;
+
+  /// Fable round 4: the phone could not open the Face ID key (an error that is not a cancel, a lockout or broken hardware); contract texts.scanFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open {method}. Try again or choose Another method.'**
+  String bioScanFailed(String method);
+
   /// v0.18.43 §64 (fix job 10): tick on the rating screen at a low rating. The rider is never told.
   ///
   /// In en, this message translates to:

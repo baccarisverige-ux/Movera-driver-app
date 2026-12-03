@@ -51,6 +51,9 @@ const _dataFiles = {
 };
 
 const _allowed = <String, Set<String>>{
+  // v0.18.189 (contract.json#biometricSignIn.methodNames): Apple's product
+  // names, the same in every app language.
+  'Apple product names (v0.18.189)': {'Face ID', 'Touch ID'},
   // v0.18.155 My profile: each language in its own language (endonyms, the
   // same in every app language; contract.json#driverProfile.languages).
   'language endonyms (v0.18.155)': {

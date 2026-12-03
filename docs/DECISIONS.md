@@ -23,7 +23,8 @@ Terminal:
 
 `completed` · `cancelled_by_rider` · `cancelled_by_driver` · `cancelled_by_admin` · `cancelled_by_system` · `no_show` · `expired` · `failed`
 
-The source of truth is now `contracts/contract.json` (v0.18.194, route + ETA everywhere; copied byte-for-byte from the `movera-contracts` repository).
+The source of truth is now `contracts/contract.json` (v0.18.195, job 0.18.189 biometric sign-in, renumbered 2026-12-02 + the 2 revoke fixes + the short Face ID question; copied byte-for-byte from the `movera-contracts` repository).
+The source of truth is now `contracts/contract.json` (v0.18.193, job 0.18.187 diagnostic trace (bug log); copied byte-for-byte from the `movera-contracts` repository).
 The source of truth is now `contracts/contract.json` (v0.18.188, account deletion follow-up + reactivation within 30 days; copied byte-for-byte from the `movera-contracts` repository).
 The source of truth is now `contracts/contract.json` (v0.18.186, cancel screens + upgrade while searching; copied byte-for-byte from the `movera-contracts` repository).
 The source of truth is now `contracts/contract.json` (v0.18.183, job 0.18.178 car catalogue; copied byte-for-byte from the `movera-contracts` repository).
@@ -106,7 +107,7 @@ Fix (no UX change, no lifecycle change):
 
 ## Contract v0.4 (October 2026)
 
-`contracts/` now holds the shared Movera contract v0.18.194 (from the `movera-contracts` repository, `tool/sync_contract.sh <commit>`); `test/contract/contract_copy_test.dart` pins that version and `TripTransitions.contractVersion`. The 0.4 line is additive to v0.3 below; `contracts/CONTRACT.md` has the full notes:
+`contracts/` now holds the shared Movera contract v0.18.195 (from the `movera-contracts` repository, `tool/sync_contract.sh <commit>`); `test/contract/contract_copy_test.dart` pins that version and `TripTransitions.contractVersion`. The 0.4 line is additive to v0.3 below; `contracts/CONTRACT.md` has the full notes:
 
 - v0.4.0: per-zone config fields (languages, tips, payment methods, waiting by category, auto-offline, driver bonus limits), `TripProjection.acceptedAt`, whole-star ratings and admin dispatch (direct assign, radar group, lock after accept).
 - v0.4.1: `DriverAppConfig.reservations` carries the reservation timings and the running-late ETA watch.
