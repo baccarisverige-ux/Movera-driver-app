@@ -59,6 +59,14 @@ abstract final class SignedOutNotice {
   /// refused (a current trip): back to normal.
   static void signedIn() => ownSignOut = false;
 
+  /// Tests only: the state a NEW app run starts with (a process start resets
+  /// every static: no own sign-out, nothing refused, no notice).
+  @visibleForTesting
+  static void resetForNewRun() {
+    ownSignOut = false;
+    clear();
+  }
+
   /// The refresh was refused with this 401 [reason].
   static void sessionRefused(String? reason) {
     // Fable round 1: never "ended by Movera" during or after the own sign-out.
