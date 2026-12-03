@@ -202,6 +202,10 @@ class DriverHome extends StatefulWidget {
 
 class _DriverHomeState extends State<DriverHome>
     with TickerProviderStateMixin, WidgetsBindingObserver, RouteAware {
+  /// Owner 2026-12-03: height of the dead strip at the very bottom of the
+  /// Home sheet (8 pt ≈ 2 mm), measured from the bottom screen edge.
+  static const double sheetDeadZone = 8;
+
   bool _routeVisible = true;
   bool _foreground = true;
   int _locationEpoch = 0;
@@ -1058,6 +1062,24 @@ class _DriverHomeState extends State<DriverHome>
                           ],
                         ),
                       ),
+                      // Owner 2026-12-03: the bottom 8 pt (~2 mm) of the
+                      // Home sheet is dead to touch. A pointer that starts
+                      // there (the iOS home-indicator swipe) reaches
+                      // neither the sheet's drag nor the dock buttons.
+                      // Nothing else changes from 8 pt up.
+                      if (!_homeSheetInactive)
+                        Positioned(
+                          left: 0,
+                          right: 0,
+                          bottom: 0,
+                          height: _DriverHomeState.sheetDeadZone,
+                          child: PointerInterceptor(
+                            child: const AbsorbPointer(
+                              key: ValueKey<String>('home-sheet-dead-zone'),
+                              child: SizedBox.expand(),
+                            ),
+                          ),
+                        ),
                       _HomeOnlineGate(this)._reasonLayer(), // over radar
                       _HomeMapTopIsland(this)._homeRadarLayer(),
                       // A reservation request: its sheet over the dock, its orb on top.
