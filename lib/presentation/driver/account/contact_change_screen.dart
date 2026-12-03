@@ -194,72 +194,75 @@ class _ContactChangeScreenState extends State<ContactChangeScreen> {
         ),
       ),
       body: SafeArea(
-        child: ListView(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
-          children: [
-            TextField(
-              key: const ValueKey('contact-value'),
-              controller: _value,
-              enabled: !sent && !_busy,
-              readOnly: _verifyCurrent,
-              keyboardType: _phone
-                  ? TextInputType.phone
-                  : TextInputType.emailAddress,
-              decoration: InputDecoration(
-                labelText: _phone
-                    ? tr.contactNewPhone
-                    : _verifyCurrent
-                    ? tr.acctEmail
-                    : tr.contactNewEmail,
-              ),
-            ),
-            if (_verifyCurrent && !sent)
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: TextButton(
-                  key: const ValueKey('contact-change-instead'),
-                  onPressed: _busy ? null : _changeInstead,
-                  child: Text(tr.contactChangeEmail),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TextField(
+                key: const ValueKey('contact-value'),
+                controller: _value,
+                enabled: !sent && !_busy,
+                readOnly: _verifyCurrent,
+                keyboardType: _phone
+                    ? TextInputType.phone
+                    : TextInputType.emailAddress,
+                decoration: InputDecoration(
+                  labelText: _phone
+                      ? tr.contactNewPhone
+                      : _verifyCurrent
+                      ? tr.acctEmail
+                      : tr.contactNewEmail,
                 ),
               ),
-            if (_notSent && !sent) ...[
-              const SizedBox(height: 12),
-              Text(
-                tr.contactCodeNotSentYet,
-                key: const ValueKey('contact-not-sent'),
+              if (_verifyCurrent && !sent)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton(
+                    key: const ValueKey('contact-change-instead'),
+                    onPressed: _busy ? null : _changeInstead,
+                    child: Text(tr.contactChangeEmail),
+                  ),
+                ),
+              if (_notSent && !sent) ...[
+                const SizedBox(height: 12),
+                Text(
+                  tr.contactCodeNotSentYet,
+                  key: const ValueKey('contact-not-sent'),
+                ),
+              ],
+              if (sent) ...[
+                const SizedBox(height: 12),
+                Text(
+                  _phone
+                      ? tr.contactCodeSentPhone
+                      : tr.contactCodeSentTo(_value.text.trim()),
+                ),
+                const SizedBox(height: 8),
+                TextField(
+                  key: const ValueKey('contact-code'),
+                  controller: _code,
+                  enabled: !_busy,
+                  keyboardType: TextInputType.number,
+                  decoration: InputDecoration(labelText: tr.contactCode),
+                ),
+              ],
+              if (_error != null) ...[
+                const SizedBox(height: 12),
+                Text(
+                  _error!,
+                  key: const ValueKey('contact-error'),
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+              ],
+              const SizedBox(height: 16),
+              FilledButton(
+                key: const ValueKey('contact-submit'),
+                onPressed: _busy ? null : (sent ? _verify : _send),
+                child: Text(sent ? tr.contactSave : tr.contactSendCode),
               ),
             ],
-            if (sent) ...[
-              const SizedBox(height: 12),
-              Text(
-                _phone
-                    ? tr.contactCodeSentPhone
-                    : tr.contactCodeSentTo(_value.text.trim()),
-              ),
-              const SizedBox(height: 8),
-              TextField(
-                key: const ValueKey('contact-code'),
-                controller: _code,
-                enabled: !_busy,
-                keyboardType: TextInputType.number,
-                decoration: InputDecoration(labelText: tr.contactCode),
-              ),
-            ],
-            if (_error != null) ...[
-              const SizedBox(height: 12),
-              Text(
-                _error!,
-                key: const ValueKey('contact-error'),
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              ),
-            ],
-            const SizedBox(height: 16),
-            FilledButton(
-              key: const ValueKey('contact-submit'),
-              onPressed: _busy ? null : (sent ? _verify : _send),
-              child: Text(sent ? tr.contactSave : tr.contactSendCode),
-            ),
-          ],
+          ),
         ),
       ),
     );

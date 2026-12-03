@@ -115,58 +115,61 @@ class _StartCompanyScreenState extends State<StartCompanyScreen> {
       body: SafeArea(
         child: ListenableBuilder(
           listenable: Listenable.merge([_name, _orgNumber, _address]),
-          builder: (context, _) => ListView(
+          builder: (context, _) => SingleChildScrollView(
             key: const ValueKey('start-company'),
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
-            children: [
-              Text(tr.startCompanyIntro, style: AccountStyle.body()),
-              if (fleet != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: 10),
-                  child: Text(
-                    tr.startCompanyLeavesFleet(fleet.name),
-                    style: AccountStyle.hint(),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(tr.startCompanyIntro, style: AccountStyle.body()),
+                if (fleet != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 10),
+                    child: Text(
+                      tr.startCompanyLeavesFleet(fleet.name),
+                      style: AccountStyle.hint(),
+                    ),
+                  ),
+                const SizedBox(height: 20),
+                _field(
+                  'start-company-name',
+                  tr.acctCompanyName,
+                  _name,
+                  capitalization: TextCapitalization.words,
+                ),
+                _field(
+                  'start-company-org',
+                  _country == 'FR' ? tr.acctOrgNumberFr : tr.acctOrgNumberSe,
+                  _orgNumber,
+                  hint: OrgNumber.hintFor(_country),
+                  error: orgError,
+                  keyboard: TextInputType.number,
+                  formatters: [
+                    FilteringTextInputFormatter.allow(RegExp(r'[0-9 \-]')),
+                    LengthLimitingTextInputFormatter(
+                      OrgNumber.maxLengthFor(_country),
+                    ),
+                  ],
+                ),
+                _field(
+                  'start-company-address',
+                  tr.acctCompanyAddress,
+                  _address,
+                  hint: tr.acctCompanyAddressHint,
+                  capitalization: TextCapitalization.sentences,
+                ),
+                if (_error != null) AccountErrorLine(_error!),
+                const SizedBox(height: 16),
+                KeepAboveKeyboard(
+                  child: AccountButton(
+                    key: const ValueKey('start-company-send'),
+                    label: tr.startCompanySend,
+                    busy: _busy,
+                    onPressed: _complete ? _send : null,
                   ),
                 ),
-              const SizedBox(height: 20),
-              _field(
-                'start-company-name',
-                tr.acctCompanyName,
-                _name,
-                capitalization: TextCapitalization.words,
-              ),
-              _field(
-                'start-company-org',
-                _country == 'FR' ? tr.acctOrgNumberFr : tr.acctOrgNumberSe,
-                _orgNumber,
-                hint: OrgNumber.hintFor(_country),
-                error: orgError,
-                keyboard: TextInputType.number,
-                formatters: [
-                  FilteringTextInputFormatter.allow(RegExp(r'[0-9 \-]')),
-                  LengthLimitingTextInputFormatter(
-                    OrgNumber.maxLengthFor(_country),
-                  ),
-                ],
-              ),
-              _field(
-                'start-company-address',
-                tr.acctCompanyAddress,
-                _address,
-                hint: tr.acctCompanyAddressHint,
-                capitalization: TextCapitalization.sentences,
-              ),
-              if (_error != null) AccountErrorLine(_error!),
-              const SizedBox(height: 16),
-              KeepAboveKeyboard(
-                child: AccountButton(
-                  key: const ValueKey('start-company-send'),
-                  label: tr.startCompanySend,
-                  busy: _busy,
-                  onPressed: _complete ? _send : null,
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

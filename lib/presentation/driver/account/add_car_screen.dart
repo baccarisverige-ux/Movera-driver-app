@@ -198,127 +198,130 @@ class _AddCarScreenState extends State<AddCarScreen> {
             _plate,
             _seats,
           ]),
-          builder: (context, _) => ListView(
+          builder: (context, _) => SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
-            children: [
-              _labelled(
-                tr.make,
-                CarNameField(
-                  fieldKey: 'car-make',
-                  kind: CarPickKind.make,
-                  controller: _make,
-                  id: _makeId,
-                  options: catalogue?.makes,
-                  attribution: catalogue?.attribution,
-                  enabled: !_busy,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _labelled(
+                  tr.make,
+                  CarNameField(
+                    fieldKey: 'car-make',
+                    kind: CarPickKind.make,
+                    controller: _make,
+                    id: _makeId,
+                    options: catalogue?.makes,
+                    attribution: catalogue?.attribution,
+                    enabled: !_busy,
+                  ),
                 ),
-              ),
-              _labelled(
-                tr.model,
-                CarNameField(
-                  fieldKey: 'car-model',
-                  kind: CarPickKind.model,
-                  controller: _model,
-                  id: _modelId,
-                  // Typed make (Annat): Modell is a plain text field. With
-                  // the list and no make yet: the picker look, off.
-                  options: catalogue == null
-                      ? null
-                      : _make.text.trim().isEmpty
-                      ? const <CarOption>[]
-                      : (modelOptions == null || modelOptions.isEmpty
+                _labelled(
+                  tr.model,
+                  CarNameField(
+                    fieldKey: 'car-model',
+                    kind: CarPickKind.model,
+                    controller: _model,
+                    id: _modelId,
+                    // Typed make (Annat): Modell is a plain text field. With
+                    // the list and no make yet: the picker look, off.
+                    options: catalogue == null
+                        ? null
+                        : _make.text.trim().isEmpty
+                        ? const <CarOption>[]
+                        : (modelOptions == null || modelOptions.isEmpty
+                              ? null
+                              : modelOptions),
+                    // GM 2026-11-28: the catalogue's attribution shows on the model sheet
+                    // too (the models come from the same EEA list).
+                    attribution: catalogue?.attribution,
+                    // With the list: Modell waits for a make.
+                    enabled:
+                        !_busy &&
+                        (catalogue == null || _make.text.trim().isNotEmpty),
+                  ),
+                ),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: _field(
+                        'car-year',
+                        tr.year,
+                        _year,
+                        keyboard: TextInputType.number,
+                        formatters: [
+                          FilteringTextInputFormatter.digitsOnly,
+                          LengthLimitingTextInputFormatter(4),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _field(
+                        'car-seats',
+                        tr.fleetSeats,
+                        _seats,
+                        keyboard: TextInputType.number,
+                        formatters: [
+                          FilteringTextInputFormatter.digitsOnly,
+                          LengthLimitingTextInputFormatter(2),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                _field(
+                  'car-color',
+                  tr.fleetColour,
+                  _color,
+                  capitalization: TextCapitalization.words,
+                ),
+                _field(
+                  'car-plate',
+                  tr.fleetPlate,
+                  _plate,
+                  capitalization: TextCapitalization.characters,
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Text(tr.carFuel, style: CarFormStyle.label()),
+                ),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final fuel in OnboardingSettings.fuels)
+                      CarFuelChip(
+                        key: ValueKey('car-fuel-$fuel'),
+                        label: fuelLabel(fuel),
+                        selected: _fuel == fuel,
+                        onSelected: _busy
                             ? null
-                            : modelOptions),
-                  // GM 2026-11-28: the catalogue's attribution shows on the model sheet
-                  // too (the models come from the same EEA list).
-                  attribution: catalogue?.attribution,
-                  // With the list: Modell waits for a make.
-                  enabled:
-                      !_busy &&
-                      (catalogue == null || _make.text.trim().isNotEmpty),
+                            : (on) => setState(() => _fuel = on ? fuel : null),
+                      ),
+                  ],
                 ),
-              ),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: _field(
-                      'car-year',
-                      tr.year,
-                      _year,
-                      keyboard: TextInputType.number,
-                      formatters: [
-                        FilteringTextInputFormatter.digitsOnly,
-                        LengthLimitingTextInputFormatter(4),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _field(
-                      'car-seats',
-                      tr.fleetSeats,
-                      _seats,
-                      keyboard: TextInputType.number,
-                      formatters: [
-                        FilteringTextInputFormatter.digitsOnly,
-                        LengthLimitingTextInputFormatter(2),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              _field(
-                'car-color',
-                tr.fleetColour,
-                _color,
-                capitalization: TextCapitalization.words,
-              ),
-              _field(
-                'car-plate',
-                tr.fleetPlate,
-                _plate,
-                capitalization: TextCapitalization.characters,
-              ),
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Text(tr.carFuel, style: CarFormStyle.label()),
-              ),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final fuel in OnboardingSettings.fuels)
-                    CarFuelChip(
-                      key: ValueKey('car-fuel-$fuel'),
-                      label: fuelLabel(fuel),
-                      selected: _fuel == fuel,
-                      onSelected: _busy
-                          ? null
-                          : (on) => setState(() => _fuel = on ? fuel : null),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              // Contract v0.18.5 (G2-D5.3): no ride-type choice here.
-              Text(
-                tr.carTypesByMovera,
-                key: const ValueKey('car-types-by-movera'),
-                style: CarFormStyle.hintText(),
-              ),
-              const SizedBox(height: 12),
-              Text(tr.vehDocumentsOnDocs, style: CarFormStyle.hintText()),
-              if (_error != null) AccountErrorLine(_error!),
-              const SizedBox(height: 20),
-              KeepAboveKeyboard(
-                child: CarFormButton(
-                  key: const ValueKey('car-save'),
-                  label: tr.fleetAddCar,
-                  busy: _busy,
-                  onPressed: _complete ? _save : null,
+                const SizedBox(height: 16),
+                // Contract v0.18.5 (G2-D5.3): no ride-type choice here.
+                Text(
+                  tr.carTypesByMovera,
+                  key: const ValueKey('car-types-by-movera'),
+                  style: CarFormStyle.hintText(),
                 ),
-              ),
-            ],
+                const SizedBox(height: 12),
+                Text(tr.vehDocumentsOnDocs, style: CarFormStyle.hintText()),
+                if (_error != null) AccountErrorLine(_error!),
+                const SizedBox(height: 20),
+                KeepAboveKeyboard(
+                  child: CarFormButton(
+                    key: const ValueKey('car-save'),
+                    label: tr.fleetAddCar,
+                    busy: _busy,
+                    onPressed: _complete ? _save : null,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
