@@ -1292,6 +1292,23 @@ extension _HomeMapSheet on _DriverHomeState {
     );
   }
 
+  /// How far "Idag" sits above the centre of its header row.
+  static const double _todayLift = 10;
+
+  /// The sheet position from which "Idag" starts to fade in: before it,
+  /// its line would still be behind the fixed radar orb (top at
+  /// collapsedHeight - 50 + 104 from the bottom). Closed, the text's
+  /// bottom sits 54 pt (+ the lift) above the screen bottom; 4 pt gap.
+  double _todayShowFrom(BuildContext context) {
+    const orbTop = MoveraSheetMetrics.collapsedHeight - 50 + 104;
+    const todayBottom = 54 + _todayLift;
+    final range =
+        _homeExpandedHeight(context) - MoveraSheetMetrics.collapsedHeight;
+    if (range <= 0) return 0.02;
+    final clear = (orbTop + 4 - todayBottom) / range;
+    return clear > 0.02 ? clear : 0.02;
+  }
+
   static const Color _sheetInk = Color(0xFF121619);
   static const Color _sheetText = Color(0xFF3A4247);
   static const Color _sheetSub = Color(0xFF80888E);
@@ -1390,9 +1407,16 @@ extension _HomeMapSheet on _DriverHomeState {
                   // down beside the radar; only once it is raised.
                   child: ValueListenableBuilder<double>(
                     valueListenable: _panelSlidePosition,
-                    builder: (context, position, child) => Opacity(
-                      opacity: ((position - 0.02) / 0.1).clamp(0.0, 1.0),
-                      child: child,
+                    // Owner 2026-12-03: "Idag" sits a little higher and
+                    // only shows once it is fully above the radar orb,
+                    // with a small gap (never half behind it).
+                    builder: (context, position, child) => Transform.translate(
+                      offset: const Offset(0, -_todayLift),
+                      child: Opacity(
+                        opacity: ((position - _todayShowFrom(context)) / 0.1)
+                            .clamp(0.0, 1.0),
+                        child: child,
+                      ),
                     ),
                     child: Text(
                       tr.today,
