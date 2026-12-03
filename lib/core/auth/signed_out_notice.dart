@@ -41,8 +41,36 @@ abstract final class SignedOutNotice {
   static bool refused = false;
   static String? refusedReason;
 
+  /// Fable round 1 (v0.18.199, `biometricSignIn.apps.signedOut`): the
+  /// person's own "Logga ut" started in this app run and no sign-in came
+  /// after it. While true, a refresh refusal (a background request answered
+  /// 401 during or after that sign-out) is never read as "ended by Movera",
+  /// and (owner 2026-12-03 "Wait for a tap") the Face ID scan does not start
+  /// by itself. A new app run starts with it false (a cold start).
+  static bool ownSignOut = false;
+
+  /// The person's own "Logga ut" starts: set BEFORE the server is called.
+  static void beginOwnSignOut() {
+    ownSignOut = true;
+    clear();
+  }
+
+  /// A sign-in (SMS, Apple / Google, Face ID), or the own sign-out was
+  /// refused (a current trip): back to normal.
+  static void signedIn() => ownSignOut = false;
+
+  /// Tests only: the state a NEW app run starts with (a process start resets
+  /// every static: no own sign-out, nothing refused, no notice).
+  @visibleForTesting
+  static void resetForNewRun() {
+    ownSignOut = false;
+    clear();
+  }
+
   /// The refresh was refused with this 401 [reason].
   static void sessionRefused(String? reason) {
+    // Fable round 1: never "ended by Movera" during or after the own sign-out.
+    if (ownSignOut) return;
     refused = true;
     refusedReason = reason;
     kind.value = switch (reason) {

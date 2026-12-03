@@ -2,6 +2,7 @@ import 'package:movera/core/api/api_client.dart';
 import 'package:movera/core/api/api_error.dart';
 import 'package:movera/core/auth/otp_challenge.dart';
 import 'package:movera/core/auth/token_store.dart';
+import 'package:movera/core/auth/signed_out_notice.dart';
 import 'package:movera/core/content/driver_app_texts.dart';
 import 'package:movera/core/logging/driver_log.dart';
 
@@ -178,6 +179,8 @@ class AuthRepository {
     }
     // Counted before the save, so a late sign-out never clears it mid-save.
     _signIns++;
+    // Fable round 1 (v0.18.199): a sign-in ends the own sign-out state.
+    SignedOutNotice.signedIn();
     await _tokens.save(access: access, refresh: refresh);
     final actor = response['actor'];
     final expiresIn = response['expiresIn'];
