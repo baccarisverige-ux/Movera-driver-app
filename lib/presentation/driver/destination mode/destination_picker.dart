@@ -240,92 +240,52 @@ class _DriverDestinationPickerState extends State<DriverDestinationPicker> {
       backgroundColor: const Color(0xFFFBFCFB),
       body: SafeArea(
         bottom: false,
-        child: ListView(
+        child: SingleChildScrollView(
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
-              child: Row(
-                children: [
-                  Material(
-                    color: Colors.white,
-                    elevation: 1,
-                    shadowColor: Colors.black.withValues(alpha: 0.08),
-                    shape: const CircleBorder(),
-                    child: IconButton(
-                      tooltip: tr.back,
-                      key: const ValueKey<String>('destination-picker-back'),
-                      onPressed: () => popOwned(context),
-                      icon: const Icon(
-                        Icons.arrow_back_ios_new_rounded,
-                        size: 17,
-                        color: _ink,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 13),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          tr.destination,
-                          style: TextStyle(
-                            color: _ink,
-                            fontSize: 22,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: -0.5,
-                          ),
-                        ),
-                        SizedBox(height: 1),
-                        Text(
-                          tr.destChooseOneAddress,
-                          style: TextStyle(
-                            color: _muted,
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 18),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Container(
-                padding: const EdgeInsets.fromLTRB(12, 11, 12, 11),
-                decoration: BoxDecoration(
-                  color: _softGreen,
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: const Color(0xFFDDEAE2)),
-                ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
                 child: Row(
                   children: [
-                    _DirectionBadge(),
-                    SizedBox(width: 11),
+                    Material(
+                      color: Colors.white,
+                      elevation: 1,
+                      shadowColor: Colors.black.withValues(alpha: 0.08),
+                      shape: const CircleBorder(),
+                      child: IconButton(
+                        tooltip: tr.back,
+                        key: const ValueKey<String>('destination-picker-back'),
+                        onPressed: () => popOwned(context),
+                        icon: const Icon(
+                          Icons.arrow_back_ios_new_rounded,
+                          size: 17,
+                          color: _ink,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 13),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            tr.destTripsInYourDirection,
+                            tr.destination,
                             style: TextStyle(
                               color: _ink,
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w800,
+                              fontSize: 22,
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: -0.5,
                             ),
                           ),
-                          SizedBox(height: 2),
+                          SizedBox(height: 1),
                           Text(
-                            tr.destMoveraPrioritizes,
+                            tr.destChooseOneAddress,
                             style: TextStyle(
                               color: _muted,
-                              fontSize: 10.5,
-                              height: 1.3,
-                              fontWeight: FontWeight.w500,
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ],
@@ -334,158 +294,210 @@ class _DriverDestinationPickerState extends State<DriverDestinationPicker> {
                   ],
                 ),
               ),
-            ),
-            const SizedBox(height: 15),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Material(
-                color: Colors.white,
-                elevation: 2,
-                shadowColor: Colors.black.withValues(alpha: 0.08),
-                borderRadius: BorderRadius.circular(20),
-                child: TextField(
-                  key: const ValueKey<String>('destination-search'),
-                  controller: _searchController,
-                  focusNode: _searchFocus,
-                  onChanged: (_) => _onQueryChanged(),
-                  textInputAction: TextInputAction.search,
-                  style: const TextStyle(
-                    color: _ink,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
+              const SizedBox(height: 18),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Container(
+                  padding: const EdgeInsets.fromLTRB(12, 11, 12, 11),
+                  decoration: BoxDecoration(
+                    color: _softGreen,
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: const Color(0xFFDDEAE2)),
                   ),
-                  decoration: InputDecoration(
-                    hintText: tr.destAddAddress,
-                    hintStyle: const TextStyle(
-                      color: Color(0xFF9BA4A8),
-                      fontWeight: FontWeight.w600,
-                    ),
-                    prefixIcon: const Padding(
-                      padding: EdgeInsets.only(left: 3),
-                      child: Icon(Icons.search_rounded, color: _ink, size: 22),
-                    ),
-                    suffixIcon: _searchController.text.isEmpty
-                        ? null
-                        : IconButton(
-                            tooltip: tr.close,
-                            key: const ValueKey<String>(
-                              'destination-search-clear',
+                  child: Row(
+                    children: [
+                      _DirectionBadge(),
+                      SizedBox(width: 11),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              tr.destTripsInYourDirection,
+                              style: TextStyle(
+                                color: _ink,
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w800,
+                              ),
                             ),
-                            onPressed: () {
-                              _searchController.clear();
-                              _onQueryChanged();
-                            },
-                            icon: const Icon(
-                              Icons.close_rounded,
-                              size: 19,
-                              color: _muted,
+                            SizedBox(height: 2),
+                            Text(
+                              tr.destMoveraPrioritizes,
+                              style: TextStyle(
+                                color: _muted,
+                                fontSize: 10.5,
+                                height: 1.3,
+                                fontWeight: FontWeight.w500,
+                              ),
                             ),
-                          ),
-                    filled: true,
-                    fillColor: Colors.white,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(20),
-                      borderSide: BorderSide.none,
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(20),
-                      borderSide: const BorderSide(color: Color(0xFFE6EAE8)),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(20),
-                      borderSide: const BorderSide(
-                        color: Color(0xFFBFD1C6),
-                        width: 1.4,
+                          ],
+                        ),
                       ),
-                    ),
-                    contentPadding: const EdgeInsets.symmetric(vertical: 17),
+                    ],
                   ),
                 ),
               ),
-            ),
-            const SizedBox(height: 19),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      _query.isNotEmpty
-                          ? tr.destResults
-                          : _recent.isNotEmpty
-                          ? tr.destRecentAddresses
-                          : tr.destSuggestedAddresses,
-                      style: const TextStyle(
-                        color: _ink,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w800,
-                      ),
+              const SizedBox(height: 15),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Material(
+                  color: Colors.white,
+                  elevation: 2,
+                  shadowColor: Colors.black.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(20),
+                  child: TextField(
+                    key: const ValueKey<String>('destination-search'),
+                    controller: _searchController,
+                    focusNode: _searchFocus,
+                    onChanged: (_) => _onQueryChanged(),
+                    textInputAction: TextInputAction.search,
+                    style: const TextStyle(
+                      color: _ink,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  if (_query.isNotEmpty && !_searching)
-                    Text(
-                      tr.destResultsFound(results.length),
-                      style: const TextStyle(
-                        color: _muted,
-                        fontSize: 10.5,
+                    decoration: InputDecoration(
+                      hintText: tr.destAddAddress,
+                      hintStyle: const TextStyle(
+                        color: Color(0xFF9BA4A8),
                         fontWeight: FontWeight.w600,
                       ),
-                    ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 8),
-            SizedBox(
-              child: _searching && results.isEmpty
-                  ? const Padding(
-                      padding: EdgeInsets.all(24),
-                      child: Center(
-                        child: SizedBox.square(
-                          dimension: 22,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2.4,
-                            color: _ink,
-                          ),
+                      prefixIcon: const Padding(
+                        padding: EdgeInsets.only(left: 3),
+                        child: Icon(
+                          Icons.search_rounded,
+                          color: _ink,
+                          size: 22,
                         ),
                       ),
-                    )
-                  : _searchFailed
-                  ? _NoDestinationResults(
-                      title: tr.destSearchUnavailable,
-                      body: tr.destSearchTryAgain,
-                    )
-                  : results.isEmpty && _query.isEmpty
-                  ? _NoDestinationResults(
-                      icon: Icons.search_rounded,
-                      title: tr.destSearchStart,
-                      body: tr.destSearchStartBody,
-                    )
-                  : results.isEmpty
-                  ? const _NoDestinationResults()
-                  : ListView.separated(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      keyboardDismissBehavior:
-                          ScrollViewKeyboardDismissBehavior.onDrag,
-                      padding: EdgeInsets.fromLTRB(12, 0, 12, 18 + bottomInset),
-                      itemCount: results.length,
-                      separatorBuilder: (_, __) => const Divider(
-                        height: 1,
-                        indent: 66,
-                        endIndent: 10,
-                        color: _line,
+                      suffixIcon: _searchController.text.isEmpty
+                          ? null
+                          : IconButton(
+                              tooltip: tr.close,
+                              key: const ValueKey<String>(
+                                'destination-search-clear',
+                              ),
+                              onPressed: () {
+                                _searchController.clear();
+                                _onQueryChanged();
+                              },
+                              icon: const Icon(
+                                Icons.close_rounded,
+                                size: 19,
+                                color: _muted,
+                              ),
+                            ),
+                      filled: true,
+                      fillColor: Colors.white,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(20),
+                        borderSide: BorderSide.none,
                       ),
-                      itemBuilder: (context, index) {
-                        final place = results[index];
-                        return _DestinationRow(
-                          place: place,
-                          onTap: () => unawaited(_select(place)),
-                        );
-                      },
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(20),
+                        borderSide: const BorderSide(color: Color(0xFFE6EAE8)),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(20),
+                        borderSide: const BorderSide(
+                          color: Color(0xFFBFD1C6),
+                          width: 1.4,
+                        ),
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(vertical: 17),
                     ),
-            ),
-          ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 19),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        _query.isNotEmpty
+                            ? tr.destResults
+                            : _recent.isNotEmpty
+                            ? tr.destRecentAddresses
+                            : tr.destSuggestedAddresses,
+                        style: const TextStyle(
+                          color: _ink,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    if (_query.isNotEmpty && !_searching)
+                      Text(
+                        tr.destResultsFound(results.length),
+                        style: const TextStyle(
+                          color: _muted,
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 8),
+              SizedBox(
+                child: _searching && results.isEmpty
+                    ? const Padding(
+                        padding: EdgeInsets.all(24),
+                        child: Center(
+                          child: SizedBox.square(
+                            dimension: 22,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.4,
+                              color: _ink,
+                            ),
+                          ),
+                        ),
+                      )
+                    : _searchFailed
+                    ? _NoDestinationResults(
+                        title: tr.destSearchUnavailable,
+                        body: tr.destSearchTryAgain,
+                      )
+                    : results.isEmpty && _query.isEmpty
+                    ? _NoDestinationResults(
+                        icon: Icons.search_rounded,
+                        title: tr.destSearchStart,
+                        body: tr.destSearchStartBody,
+                      )
+                    : results.isEmpty
+                    ? const _NoDestinationResults()
+                    : ListView.separated(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        keyboardDismissBehavior:
+                            ScrollViewKeyboardDismissBehavior.onDrag,
+                        padding: EdgeInsets.fromLTRB(
+                          12,
+                          0,
+                          12,
+                          18 + bottomInset,
+                        ),
+                        itemCount: results.length,
+                        separatorBuilder: (_, __) => const Divider(
+                          height: 1,
+                          indent: 66,
+                          endIndent: 10,
+                          color: _line,
+                        ),
+                        itemBuilder: (context, index) {
+                          final place = results[index];
+                          return _DestinationRow(
+                            place: place,
+                            onTap: () => unawaited(_select(place)),
+                          );
+                        },
+                      ),
+              ),
+            ],
+          ),
         ),
       ),
     );
