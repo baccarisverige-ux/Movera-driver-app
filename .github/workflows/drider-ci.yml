@@ -9,11 +9,10 @@ on:
     paths-ignore:
       - '**.md'
       - 'docs/**'
+  # CI all-tests job (2026-12-02): every pull request, whatever its base branch
+  # (before: only PRs into main or audit/phase-*).
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
-    branches:
-      - main
-      - 'audit/phase-*'
   workflow_dispatch:
 
 permissions:
@@ -30,7 +29,9 @@ env:
   FLUTTER_VERSION: 3.47.6
 
 jobs:
-  # CI cost cut (owner 2026-11-06): docs-only pull requests and drafts skip the
+  # CI all-tests job (2026-12-02, coordinator): test jobs run on draft PRs too
+  # (all PRs stay draft until review); only release/signing/deploy jobs skip drafts.
+  # CI cost cut (owner 2026-11-06): docs-only pull requests skip the
   # heavy jobs. paths-ignore is not used on pull_request here because the
   # required checks would then never report and the PR would wait forever; a
   # skipped job reports as passed, so branch protection still works.
@@ -61,7 +62,7 @@ jobs:
   verify:
     name: Analyze, test and build web
     needs: [changes]
-    if: needs.changes.outputs.code == 'true' && github.event.pull_request.draft != true
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 40
 
@@ -109,6 +110,21 @@ jobs:
       - name: Coverage floor for lib/core
         # 91.8 % on main at the Phase 2 audit (baseline-2026-10.md section 5).
         run: python3 tool/check_coverage.py coverage/lcov.info lib/core/ 91.5
+
+      # CI all-tests job (2026-12-02): the tests that read the device clock run
+      # again under a zone with daylight saving on each side of UTC (the rider
+      # app has done this since architecture-gates).
+      - name: Time-zone reruns (Europe/Stockholm, America/New_York)
+        run: |
+          for tz in Europe/Stockholm America/New_York; do
+            TZ=$tz flutter test \
+              test/history/live_history_totals_test.dart \
+              test/audit/state_time_d54_test.dart \
+              test/audit/clock_change_test.dart \
+              test/g5/g5_trip_screen_test.dart \
+              test/widget/live_trip_screen_test.dart \
+              test/widget/reservation_request_popup_test.dart
+          done
 
       - name: Upload coverage
         if: always()
@@ -165,7 +181,7 @@ jobs:
   live-web:
     name: Build live web (MOVERA_AUTH_REQUIRED=true)
     needs: [changes]
-    if: needs.changes.outputs.code == 'true' && github.event.pull_request.draft != true
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -287,6 +303,70 @@ jobs:
             --dart-define=MOVERA_GOOGLE_MAP_ID="${DRIVER_MAP_ID:-}" \
             --dart-define=MOVERA_APP_VERSION="$(sh tool/app_version.sh "${GITHUB_RUN_NUMBER:-}")"
 
+  # CI all-tests job (2026-12-02): the Android JVM unit tests
+  # (android/app/src/test, e.g. the Face ID VaultBlobTest) on EVERY pull
+  # request, not only when android/ changes. No device, no signing key.
+  # Until a branch adds android/app/src/test the job passes with a notice.
+  android-unit:
+    name: Android unit tests (testDebugUnitTest)
+    needs: [changes]
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - name: Checkout Drider
+        uses: actions/checkout@v4
+      - id: has
+        run: |
+          if [ -d android/app/src/test ]; then echo "tests=true" >> "$GITHUB_OUTPUT"; else
+            echo "tests=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::No android/app/src/test on this commit; nothing to run."
+          fi
+      - name: Set up Java
+        if: steps.has.outputs.tests == 'true'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+      - name: Set up Flutter
+        if: steps.has.outputs.tests == 'true'
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - name: Cache pub packages
+        if: steps.has.outputs.tests == 'true'
+        uses: actions/cache@v4
+        with:
+          path: ~/.pub-cache
+          key: pub-${{ runner.os }}-${{ env.FLUTTER_VERSION }}-${{ hashFiles('pubspec.lock') }}
+          restore-keys: pub-${{ runner.os }}-${{ env.FLUTTER_VERSION }}-
+      - name: Resolve dependencies
+        if: steps.has.outputs.tests == 'true'
+        run: flutter pub get --enforce-lockfile
+      # Writes android/local.properties and the Gradle wrapper without building an APK.
+      - name: Gradle config only
+        if: steps.has.outputs.tests == 'true'
+        run: flutter build apk --debug --config-only --dart-define=MOVERA_APP_VERSION="$(sh tool/app_version.sh)"
+      - name: testDebugUnitTest
+        if: steps.has.outputs.tests == 'true'
+        working-directory: android
+        run: |
+          ./gradlew --no-daemon :app:testDebugUnitTest
+          # The folder exists, so a pass with no result file means nothing ran.
+          n=$(find ../build/app/test-results/testDebugUnitTest app/build/test-results/testDebugUnitTest -name 'TEST-*.xml' 2>/dev/null | wc -l)
+          echo "result files: $n"
+          [ "$n" -gt 0 ] || { echo "::error::android/app/src/test exists but no test result file was produced"; exit 1; }
+      - name: Upload Android test report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-unit-report
+          path: build/app/reports/tests/
+          if-no-files-found: ignore
+
   # The iOS release compile preflight (macOS, billed 10x) moved to
   # drider-ios.yml with the same job name (CI cost cut, owner 2026-11-06).
 
@@ -294,12 +374,12 @@ jobs:
   # only when every job of this workflow passed or was skipped on purpose, so a
   # branch ruleset can require exactly one check name ("gate"). Same rule as the
   # rider app's gate: changes and secret-scan must always pass; the other jobs
-  # may be skipped only on a draft or a docs-only change (CI cost cut, owner
-  # 2026-11-06).
+  # may be skipped only on a docs-only change (CI cost cut, owner 2026-11-06);
+  # android-release (signing) also skips on drafts.
   gate:
     name: gate
     if: always()
-    needs: [changes, verify, secret-scan, live-web, android-release]
+    needs: [changes, verify, secret-scan, live-web, android-release, android-unit]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -307,18 +387,18 @@ jobs:
         env:
           RESULTS: ${{ toJSON(needs) }}
           CODE: ${{ needs.changes.outputs.code }}
-          DRAFT: ${{ github.event.pull_request.draft == true }}
+          IS_DRAFT: ${{ github.event.pull_request.draft == true }}
         run: |
           echo "$RESULTS"
           echo "$RESULTS" | python3 -c '
           import json, os, sys
           needs = {k: v["result"] for k, v in json.load(sys.stdin).items()}
-          skip_all = os.environ["CODE"] != "true" or os.environ["DRAFT"] == "true"
           ok = bool(needs)
           for job, result in needs.items():
               if result == "success":
                   continue
-              planned = result == "skipped" and job not in ("changes", "secret-scan") and skip_all
+              planned = result == "skipped" and job not in ("changes", "secret-scan") and (
+                  os.environ["CODE"] != "true" or (job == "android-release" and os.environ["IS_DRAFT"] == "true"))
               print(job, result, "planned skip" if planned else "FAIL")
               ok = ok and planned
           sys.exit(0 if ok else 1)
