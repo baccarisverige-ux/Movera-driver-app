@@ -49,7 +49,10 @@ void main() {
     });
 
     test('PROOF: a gap while HIDDEN or PAUSED is NOT a freeze today', () {
-      for (final state in [AppLifecycleState.hidden, AppLifecycleState.paused]) {
+      for (final state in [
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+      ]) {
         final events = <CrashEvent>[];
         final c = catcherWith(MemoryCrashFiles(), events)..start();
         c.lifecycle(AppLifecycleState.inactive);
@@ -84,7 +87,8 @@ void main() {
       final first = catcherWith(files, [])..start();
       first.crumbs.route('/');
       first.lifecycle(AppLifecycleState.inactive);
-      first.stop(); // the process is gone: no hidden / paused / detached handled
+      first
+          .stop(); // the process is gone: no hidden / paused / detached handled
       final events = <CrashEvent>[];
       catcherWith(files, events).start();
       // ignore: avoid_print
@@ -98,7 +102,10 @@ void main() {
 
     test('PROOF: killed by the OS after reaching the background (paused or '
         'hidden) is NOT reported today', () {
-      for (final state in [AppLifecycleState.hidden, AppLifecycleState.paused]) {
+      for (final state in [
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+      ]) {
         final files = MemoryCrashFiles();
         final first = catcherWith(files, [])..start();
         first.crumbs.route('/');
