@@ -1292,6 +1292,44 @@ extension _HomeMapSheet on _DriverHomeState {
     );
   }
 
+  /// How far "Idag" sits above the centre of its header row.
+  static const double _todayLift = 10;
+
+  static const TextStyle _todayStyle = TextStyle(
+    color: _sheetInk,
+    fontSize: 18,
+    fontWeight: FontWeight.w700,
+    letterSpacing: -0.3,
+  );
+
+  /// The sheet position from which "Idag" starts to fade in: before it,
+  /// its line would still be behind the fixed radar orb (top at
+  /// collapsedHeight - 50 + 104 from the bottom); 4 pt gap. Closed, the
+  /// text's bottom sits 54 pt (+ the lift) above the screen bottom at
+  /// normal text size (same as before); large accessibility text is
+  /// measured, so it never shows behind the orb either.
+  double _todayShowFrom(BuildContext context) {
+    const orbTop = MoveraSheetMetrics.collapsedHeight - 50 + 104;
+    double measure(TextScaler scaler) => (TextPainter(
+      text: TextSpan(text: tr.today, style: _todayStyle),
+      textDirection: Directionality.of(context),
+      textScaler: scaler,
+      maxLines: 1,
+    )..layout()).height;
+    // Normal text: exactly 54 pt as before. Larger text sits lower by half
+    // of what it grew, so the fade starts later by that much.
+    final grown =
+        // The phone's own text-size setting (not the app's layout scaling).
+        measure(MediaQueryData.fromView(View.of(context)).textScaler) -
+        measure(TextScaler.noScaling);
+    final todayBottom = 54 + _todayLift - (grown > 0 ? grown / 2 : 0);
+    final range =
+        _homeExpandedHeight(context) - MoveraSheetMetrics.collapsedHeight;
+    if (range <= 0) return 0.02;
+    final clear = (orbTop + 4 - todayBottom) / range;
+    return clear > 0.02 ? clear : 0.02;
+  }
+
   static const Color _sheetInk = Color(0xFF121619);
   static const Color _sheetText = Color(0xFF3A4247);
   static const Color _sheetSub = Color(0xFF80888E);
@@ -1390,20 +1428,22 @@ extension _HomeMapSheet on _DriverHomeState {
                   // down beside the radar; only once it is raised.
                   child: ValueListenableBuilder<double>(
                     valueListenable: _panelSlidePosition,
-                    builder: (context, position, child) => Opacity(
-                      opacity: ((position - 0.02) / 0.1).clamp(0.0, 1.0),
-                      child: child,
+                    // Owner 2026-12-03: "Idag" sits a little higher and
+                    // only shows once it is fully above the radar orb,
+                    // with a small gap (never half behind it).
+                    builder: (context, position, child) => Transform.translate(
+                      offset: const Offset(0, -_todayLift),
+                      child: Opacity(
+                        opacity: ((position - _todayShowFrom(context)) / 0.1)
+                            .clamp(0.0, 1.0),
+                        child: child,
+                      ),
                     ),
                     child: Text(
                       tr.today,
                       key: ValueKey<String>('home-sheet-today'),
                       textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: _sheetInk,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: -0.3,
-                      ),
+                      style: _todayStyle,
                     ),
                   ),
                 ),

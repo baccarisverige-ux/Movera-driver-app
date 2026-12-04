@@ -1058,6 +1058,7 @@ class _DriverHomeState extends State<DriverHome>
                           ],
                         ),
                       ),
+                      _HomeMapPanels(this)._sheetDeadZoneLayer(),
                       _HomeOnlineGate(this)._reasonLayer(), // over radar
                       _HomeMapTopIsland(this)._homeRadarLayer(),
                       // A reservation request: its sheet over the dock, its orb on top.

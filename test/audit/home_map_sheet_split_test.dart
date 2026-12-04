@@ -23,7 +23,8 @@ void main() {
     expect(sheet, isNot(contains('setState(')));
     // Phase 2: was < 1200 before `dart format` (tall style); same code
     // measured 1198 → 1407 lines, so the limit scales by the same factor.
-    expect(home.split('\n').length, lessThan(1410));
+    // +1 (owner 2026-12-03): the Home sheet dead-strip layer call.
+    expect(home.split('\n').length, lessThan(1411));
   });
 
   test('Job 9 split: top island sits in its own part, every part < 1500', () {
