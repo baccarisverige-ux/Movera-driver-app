@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:movera/core/api/api_error.dart';
 import 'package:movera/core/logging/crash_catcher.dart';
 import 'package:movera/core/logging/driver_log.dart';
+import 'package:movera/core/logging/sentry_extras.dart';
 
 /// The running build's version (`pubspec` `version`, e.g. `1.0.0+1`), passed
 /// by the live build with `--dart-define=MOVERA_APP_VERSION=...`; `dev` in
@@ -256,7 +257,12 @@ class CrashReportSink {
 
   /// v0.18.196 (`contract.json#sentry.init`): GET /telemetry/sentry-switch
   /// (no sign-in needed); null when the server did not answer.
-  Future<bool?> readSentrySwitch() async {
+  Future<bool?> readSentrySwitch() async =>
+      (await readSentrySwitchAnswer())?.on;
+
+  /// v0.18.201 (`contract.json#sentryTest.switch`): the full answer
+  /// { on, netErrors?, testId? }; null when the server did not answer.
+  Future<SentrySwitchAnswer?> readSentrySwitchAnswer() async {
     try {
       final response = await _client
           .get(
@@ -265,8 +271,7 @@ class CrashReportSink {
           )
           .timeout(const Duration(seconds: 10));
       if (response.statusCode != 200) return null;
-      final map = jsonDecode(response.body);
-      return map is Map ? map['on'] == true : null;
+      return SentrySwitchAnswer.fromJson(jsonDecode(response.body));
     } catch (_) {
       return null;
     }
