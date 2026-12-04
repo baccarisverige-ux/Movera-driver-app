@@ -23,7 +23,7 @@ Terminal:
 
 `completed` · `cancelled_by_rider` · `cancelled_by_driver` · `cancelled_by_admin` · `cancelled_by_system` · `no_show` · `expired` · `failed`
 
-The source of truth is now `contracts/contract.json` (v0.18.200, busy category on the rider's Choose your ride, driver copy only; copied byte-for-byte from the `movera-contracts` repository).
+The source of truth is now `contracts/contract.json` (v0.18.201, Sentry test event + opt-in network errors + release DSN check; copied byte-for-byte from the `movera-contracts` repository).
 The source of truth is now `contracts/contract.json` (v0.18.199, Face ID kept after "Logga ut" (keepAfterSignOut); v0.18.195 job 0.18.189 biometric sign-in before it; copied byte-for-byte from the `movera-contracts` repository).
 The source of truth is now `contracts/contract.json` (v0.18.198, reopen grace: a driver who reopens the app within the zone's reopenGraceSeconds stays online; copied byte-for-byte from the `movera-contracts` repository).
 The source of truth is now `contracts/contract.json` (v0.18.196, Sentry crash reporting; copied byte-for-byte from the `movera-contracts` repository).
