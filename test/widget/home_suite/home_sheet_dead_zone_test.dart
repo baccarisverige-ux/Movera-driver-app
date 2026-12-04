@@ -160,4 +160,30 @@ void main() {
       },
     );
   }
+
+  testWidgets('normal text: "Idag" fade starts exactly where it did before', (
+    t,
+  ) async {
+    addTearDown(() => t.binding.setSurfaceSize(null));
+    await pumpHome(t, _size);
+    final today = find.byKey(const ValueKey<String>('home-sheet-today'));
+    final c = t.widget<SlidingUpPanel>(find.byType(SlidingUpPanel)).controller!;
+    // Opacity of "Idag" at these sheet positions, measured on 222ebc1
+    // (before the text-size change): normal text must match exactly.
+    const before = [
+      (0.14858695652173914, 0.06128855963079938),
+      (0.18858695652173912, 0.4612885596307992),
+      (0.22858695652173913, 0.8612885596307992),
+    ];
+    for (final e in before) {
+      c.panelPosition = e.$1;
+      await t.pump();
+      final shown = t
+          .widget<Opacity>(
+            find.ancestor(of: today, matching: find.byType(Opacity)).first,
+          )
+          .opacity;
+      expect(shown, closeTo(e.$2, 1e-12), reason: 'at ${e.$1}');
+    }
+  });
 }

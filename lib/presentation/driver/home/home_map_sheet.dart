@@ -1305,24 +1305,24 @@ extension _HomeMapSheet on _DriverHomeState {
   /// The sheet position from which "Idag" starts to fade in: before it,
   /// its line would still be behind the fixed radar orb (top at
   /// collapsedHeight - 50 + 104 from the bottom); 4 pt gap. Closed, the
-  /// text is centred in its 56 pt row (13 pt under the sheet's top, which
-  /// sits collapsedHeight above the bottom), lifted [_todayLift]. The
-  /// text's height is measured with the phone's text size, so large
-  /// accessibility text never shows behind the orb either.
+  /// text's bottom sits 54 pt (+ the lift) above the screen bottom at
+  /// normal text size (same as before); large accessibility text is
+  /// measured, so it never shows behind the orb either.
   double _todayShowFrom(BuildContext context) {
     const orbTop = MoveraSheetMetrics.collapsedHeight - 50 + 104;
-    final textHeight = (TextPainter(
+    double measure(TextScaler scaler) => (TextPainter(
       text: TextSpan(text: tr.today, style: _todayStyle),
       textDirection: Directionality.of(context),
-      textScaler: MediaQuery.textScalerOf(context),
+      textScaler: scaler,
       maxLines: 1,
     )..layout()).height;
-    final todayBottom =
-        MoveraSheetMetrics.collapsedHeight -
-        13 -
-        28 -
-        textHeight / 2 +
-        _todayLift;
+    // Normal text: exactly 54 pt as before. Larger text sits lower by half
+    // of what it grew, so the fade starts later by that much.
+    final grown =
+        // The phone's own text-size setting (not the app's layout scaling).
+        measure(MediaQueryData.fromView(View.of(context)).textScaler) -
+        measure(TextScaler.noScaling);
+    final todayBottom = 54 + _todayLift - (grown > 0 ? grown / 2 : 0);
     final range =
         _homeExpandedHeight(context) - MoveraSheetMetrics.collapsedHeight;
     if (range <= 0) return 0.02;
