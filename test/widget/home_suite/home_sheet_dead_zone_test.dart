@@ -52,15 +52,23 @@ void main() {
   testWidgets('a tap in the bottom 8 pt fires no dock button', (t) async {
     addTearDown(() => t.binding.setSurfaceSize(null));
     await pumpHome(t, _size);
-    final wallet = t.getCenter(find.byTooltip('Wallet').first);
-    for (final fromBottom in [0.5, 4.0, 7.9]) {
-      await t.tapAt(Offset(wallet.dx, _size.height - fromBottom));
-      await _settle(t);
-      expect(find.byType(WalletScreen), findsNothing);
-      expect(_pos(t), 0);
+    final before = find.byType(Scaffold).evaluate().length;
+    for (final tip in ['Ride preferences', 'Wallet', 'Inbox', 'Scheduled']) {
+      final x = t.getCenter(find.byTooltip(tip).first).dx;
+      for (final fromBottom in [0.5, 4.0, 7.9]) {
+        await t.tapAt(Offset(x, _size.height - fromBottom));
+        await _settle(t);
+        expect(find.byType(WalletScreen), findsNothing, reason: tip);
+        expect(
+          find.byType(Scaffold).evaluate().length,
+          before,
+          reason: '$tip: no screen opened',
+        );
+        expect(_pos(t), 0, reason: tip);
+      }
     }
     // No dock button sits inside the dead strip.
-    for (final tip in ['Wallet', 'Inbox']) {
+    for (final tip in ['Ride preferences', 'Wallet', 'Inbox', 'Scheduled']) {
       final r = t.getRect(find.byTooltip(tip).first);
       expect(r.bottom, lessThanOrEqualTo(_size.height - 8), reason: tip);
     }
@@ -102,34 +110,54 @@ void main() {
     expect(_pos(t), 0);
   });
 
-  testWidgets('"Idag" never overlaps the radar orb, collapsed or mid-drag', (
-    t,
-  ) async {
-    addTearDown(() => t.binding.setSurfaceSize(null));
-    await pumpHome(t, _size);
-    final today = find.byKey(const ValueKey<String>('home-sheet-today'));
-    final orb = find.byKey(const ValueKey<String>('radar-offline'));
-    expect(orb, findsOneWidget);
-    void check(String at) {
-      final shown = t
-          .widget<Opacity>(
-            find.ancestor(of: today, matching: find.byType(Opacity)).first,
-          )
-          .opacity;
-      if (shown == 0) return; // not drawn: cannot hide behind the orb
-      final a = t.getRect(today);
-      final b = t.getRect(orb);
-      expect(a.bottom + 2 <= b.top, isTrue, reason: '$at: Idag $a vs radar $b');
-    }
+  for (final scale in [1.0, 1.3, 1.6, 2.0]) {
+    testWidgets(
+      '"Idag" never overlaps the radar orb, collapsed or mid-drag (text x$scale)',
+      (t) async {
+        addTearDown(() => t.binding.setSurfaceSize(null));
+        t.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+        await pumpHome(t, _size);
+        final today = find.byKey(const ValueKey<String>('home-sheet-today'));
+        final orb = find.byKey(const ValueKey<String>('radar-offline'));
+        expect(orb, findsOneWidget);
+        void check(String at) {
+          final shown = t
+              .widget<Opacity>(
+                find.ancestor(of: today, matching: find.byType(Opacity)).first,
+              )
+              .opacity;
+          if (shown == 0) return; // not drawn: cannot hide behind the orb
+          final a = t.getRect(today);
+          final b = t.getRect(orb);
+          expect(
+            a.bottom + 2 <= b.top,
+            isTrue,
+            reason: '$at: Idag $a vs radar $b',
+          );
+        }
 
-    check('collapsed');
-    final g = await t.startGesture(Offset(40, _size.height - 60));
-    for (var i = 0; i < 40; i++) {
-      await g.moveBy(const Offset(0, -4));
-      await t.pump(const Duration(milliseconds: 16));
-      check('mid-drag step $i (pos ${_pos(t).toStringAsFixed(3)})');
-    }
-    await g.up();
-    await _settle(t);
-  });
+        check('collapsed');
+        final g = await t.startGesture(Offset(40, _size.height - 60));
+        for (var i = 0; i < 60; i++) {
+          await g.moveBy(const Offset(0, -4));
+          await t.pump(const Duration(milliseconds: 16));
+          check('mid-drag step $i (pos ${_pos(t).toStringAsFixed(3)})');
+        }
+        await g.up();
+        await _settle(t);
+        // Every sheet position on the way up, 0.002 apart.
+        final c = t
+            .widget<SlidingUpPanel>(find.byType(SlidingUpPanel))
+            .controller!;
+        c.panelPosition = 0;
+        await t.pump();
+        for (var p = 0.0; p <= 0.5; p += 0.002) {
+          c.panelPosition = p;
+          await t.pump();
+          check('position ${p.toStringAsFixed(3)}');
+        }
+      },
+    );
+  }
 }

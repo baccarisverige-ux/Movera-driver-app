@@ -1295,13 +1295,34 @@ extension _HomeMapSheet on _DriverHomeState {
   /// How far "Idag" sits above the centre of its header row.
   static const double _todayLift = 10;
 
+  static const TextStyle _todayStyle = TextStyle(
+    color: _sheetInk,
+    fontSize: 18,
+    fontWeight: FontWeight.w700,
+    letterSpacing: -0.3,
+  );
+
   /// The sheet position from which "Idag" starts to fade in: before it,
   /// its line would still be behind the fixed radar orb (top at
-  /// collapsedHeight - 50 + 104 from the bottom). Closed, the text's
-  /// bottom sits 54 pt (+ the lift) above the screen bottom; 4 pt gap.
+  /// collapsedHeight - 50 + 104 from the bottom); 4 pt gap. Closed, the
+  /// text is centred in its 56 pt row (13 pt under the sheet's top, which
+  /// sits collapsedHeight above the bottom), lifted [_todayLift]. The
+  /// text's height is measured with the phone's text size, so large
+  /// accessibility text never shows behind the orb either.
   double _todayShowFrom(BuildContext context) {
     const orbTop = MoveraSheetMetrics.collapsedHeight - 50 + 104;
-    const todayBottom = 54 + _todayLift;
+    final textHeight = (TextPainter(
+      text: TextSpan(text: tr.today, style: _todayStyle),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout()).height;
+    final todayBottom =
+        MoveraSheetMetrics.collapsedHeight -
+        13 -
+        28 -
+        textHeight / 2 +
+        _todayLift;
     final range =
         _homeExpandedHeight(context) - MoveraSheetMetrics.collapsedHeight;
     if (range <= 0) return 0.02;
@@ -1422,12 +1443,7 @@ extension _HomeMapSheet on _DriverHomeState {
                       tr.today,
                       key: ValueKey<String>('home-sheet-today'),
                       textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: _sheetInk,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: -0.3,
-                      ),
+                      style: _todayStyle,
                     ),
                   ),
                 ),
