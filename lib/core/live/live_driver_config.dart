@@ -593,6 +593,13 @@ class LiveDriverConfig extends ChangeNotifier {
       // airport queue too.
       onReservationsChanged?.call();
       onAirportQueueChanged?.call();
+      // Those reads may replace this stream (a sign-out): then it is closed
+      // at once, never kept open beside the next one.
+      if (stale()) {
+        _openedAt = null;
+        unawaited(response.stream.listen(null).cancel());
+        return;
+      }
       // D12-5: only a received line shows the stream is alive.
       _lastLine = null;
       // L20 fix: never two open: one kept before is closed first.
@@ -614,7 +621,8 @@ class LiveDriverConfig extends ChangeNotifier {
                 final event = jsonDecode(raw);
                 // A real event: the stream is connected (owner R3).
                 if (event is Map && !stale()) _failures = 0;
-                if (event is Map) _event(event);
+                // An event of a replaced stream is not handled.
+                if (event is Map && !stale()) _event(event);
               } on FormatException {
                 // A broken event is skipped; the next one or a restart fixes it.
               }
