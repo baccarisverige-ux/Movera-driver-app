@@ -143,6 +143,57 @@ void main() {
       expect(open, 0, reason: 'the replaced stream is closed');
     });
 
+    for (final hook in ['onReservationsChanged', 'onAirportQueueChanged']) {
+      test('stop() from $hook during a connect: 0 open streams, no event '
+          'handled', () async {
+        final bodies = <StreamController<List<int>>>[];
+        var open = 0;
+        var contents = 0;
+        late final LiveDriverConfig config;
+        void stopOnce() {
+          if (bodies.isNotEmpty && config.onOneStream == false) config.stop();
+        }
+
+        config = LiveDriverConfig(
+          client: MockClient.streaming((request, _) async {
+            if (request.url.path.endsWith('/stream')) {
+              final body = StreamController<List<int>>(
+                onListen: () => open++,
+                onCancel: () => open--,
+              );
+              bodies.add(body);
+              return http.StreamedResponse(body.stream, 200);
+            }
+            return _json(document(4));
+          }),
+          apiBase: base,
+          accessToken: () async => 'token-1',
+          cache: MemoryDriverConfigCache(),
+          onContentPublished: () => contents++,
+          onReservationsChanged: hook == 'onReservationsChanged'
+              ? stopOnce
+              : null,
+          onAirportQueueChanged: hook == 'onAirportQueueChanged'
+              ? stopOnce
+              : null,
+        );
+        addTearDown(config.dispose);
+        await config.start();
+        unawaited(config.watch());
+        await _settle();
+        expect(bodies, hasLength(1));
+        // The server sends an event on that connection anyway.
+        bodies.single.add(
+          utf8.encode(
+            'data: ${jsonEncode({'kind': 'config_published', 'doc': 'content'})}\n\n',
+          ),
+        );
+        await _settle();
+        expect(open, 0, reason: 'the stopped stream is closed');
+        expect(contents, 0);
+      });
+    }
+
     test('five quick resumes during a pending open: one open stream', () async {
       final server = _GatedStreams((u) => u.path.endsWith('/config/stream'));
       final config = LiveDriverConfig(
