@@ -191,7 +191,7 @@ void main() {
       // Job 4 (contract v0.18.202): the counts endpoint drives the badge.
       routes['GET $path/unread-counts'] = (_) => json(200, {
         'total': read ? 0 : 1,
-        'important': 0,
+        'important': read ? 0 : 1,
         'byGroup': {'trips': 0, 'money': 0, 'account': 0, 'messages': 0},
         'ungrouped': read ? 0 : 1,
       });
