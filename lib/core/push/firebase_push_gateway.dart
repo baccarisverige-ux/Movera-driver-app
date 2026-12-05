@@ -1,5 +1,6 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
+import 'package:movera/core/notifications/foreground_notices.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:movera/core/logging/trace_log.dart';
 import 'package:movera/core/push/native_push_platform.dart';
@@ -25,16 +26,18 @@ class FirebasePushGateway implements NativePushGateway {
     );
     // v0.18.193 (contract.json#diagnosticTrace, area push): every push that
     // comes while the app is open (type and sound name only).
-    FirebaseMessaging.onMessage.listen(
-      (m) => TraceLog.instance.push(
+    FirebaseMessaging.onMessage.listen((m) {
+      TraceLog.instance.push(
         'received',
         type: _kind(m),
         sound:
             m.notification?.apple?.sound?.name ??
             m.notification?.android?.sound,
-      ),
-      onError: (Object _) {},
-    );
+      );
+      // Job 4 step 6c/6d: the bell reads its count again (and an important
+      // notice plays its short tone).
+      ForegroundNotices.instance.received(m.data);
+    }, onError: (Object _) {});
     if (_isIos) {
       // v0.18.156: a push that comes while the app is open is not shown
       // (the offer stream and the bell list show it), as on Android.

@@ -19,6 +19,9 @@ import '../onboarding/g2_fixtures.dart';
 /// an older server's 404 falls back to the four.
 void main() {
   late List<String> sent;
+  // Job 4 step 6c: the bell's count comes from its own counts call.
+  var countsAsked = 0;
+  var important = 2;
 
   final reminder = {
     'kind': 'document_expiring',
@@ -40,6 +43,15 @@ void main() {
     repository: DriverAccountRepository(
       ApiClient(
         client: MockClient((request) async {
+          if (request.url.path == '/api/v1/notifications/unread-counts') {
+            countsAsked++;
+            return jsonResponse(200, {
+              'total': important,
+              'important': important,
+              'byGroup': {'trips': 0, 'money': 0, 'account': 0, 'messages': 0},
+              'ungrouped': important,
+            });
+          }
           sent.add(request.url.path);
           return answer(request.url.path);
         }),
@@ -73,6 +85,8 @@ void main() {
 
   setUp(() {
     sent = [];
+    countsAsked = 0;
+    important = 2;
     homeBadgesMissing = false;
     DriverRemindersStore.instance = DriverRemindersStore();
     OnboardingSettingsStore.instance = OnboardingSettingsStore();
@@ -101,6 +115,7 @@ void main() {
     expect(after, 1);
     expect(session.account?.country, 'FR');
     expect(session.unreadNotifications.value, 2);
+    expect(countsAsked, 1);
     expect(DriverRemindersStore.instance.items, hasLength(1));
     expect(OnboardingSettingsStore.instance.settings, isNotNull);
     expect(OnboardingSettingsStore.instance.country, 'FR');
@@ -124,13 +139,13 @@ void main() {
 
   test('an older server (404): the four reads, and home-badges is not '
       'asked again', () async {
+    important = 1;
     final session = sessionWith(oldServer);
     var after = 0;
     await refreshHomeBadges(session, afterProfile: () => after++);
     expect(sent.first, '/api/v1/driver/home-badges');
     expect(sent.skip(1).toSet(), {
       '/api/v1/driver/profile',
-      '/api/v1/notifications',
       '/api/v1/driver/reminders',
       '/api/v1/driver/onboarding/settings',
     });
@@ -140,7 +155,8 @@ void main() {
     sent.clear();
     await refreshHomeBadges(session);
     expect(sent, isNot(contains('/api/v1/driver/home-badges')));
-    expect(sent, hasLength(4));
+    // Job 4 step 6c: the bell is the counts call, not the list.
+    expect(sent, hasLength(3));
   });
 
   test(
@@ -163,8 +179,8 @@ void main() {
     },
   );
 
-  test('the answer reads as the four reads read: hidden kinds are not '
-      'counted', () async {
+  test('the answer reads as the four reads read: every kind the server '
+      'sends is listed (job 4 5a)', () async {
     final hidden = {
       ...notice,
       'notificationId': 'ntf_2',
@@ -182,7 +198,8 @@ void main() {
       }),
     );
     final badges = await session.repository.homeBadges();
-    expect(badges.unread.map((n) => n.notificationId), ['ntf_1']);
+    // Job 4 step 5a: the server hides those kinds; the app lists all.
+    expect(badges.unread.map((n) => n.notificationId), ['ntf_1', 'ntf_2']);
     expect(jsonEncode(badges.profile.driverId), '"drv_1"');
     expect(
       DriverAccountRepository.homeBadgesPath,

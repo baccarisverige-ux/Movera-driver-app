@@ -7,6 +7,8 @@ import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart' show MediaType;
 import 'package:movera/core/app_update/min_app_version.dart';
 import 'package:movera/core/api/api_error.dart';
+import 'package:movera/core/api/client_os_version.dart';
+import 'package:movera/core/logging/crash_reports.dart' show driverAppVersion;
 import 'package:movera/core/logging/crash_breadcrumbs.dart';
 import 'package:movera/core/logging/trace_log.dart';
 import 'package:movera/core/auth/signed_out_notice.dart';
@@ -40,6 +42,43 @@ class ApiClient {
         : const {};
   }
 
+  /// Contract v0.18.202 (`X-Movera-Client`, movera-contracts#237): on iOS
+  /// and Android every request names the app and the phone's system, e.g.
+  /// `MoveraDriver/1.4.0 (iOS 26.1)`, so the server can say "iPhone" or
+  /// "Android phone" in a signed-in-elsewhere notice. Built only from the
+  /// platform and the app version: nothing personal. Null on the web.
+  static String? moveraClient = clientHeaderValue(
+    platform: MinAppVersion.platform,
+    appVersion: driverAppVersion,
+    osVersion: clientOsVersion(),
+  );
+
+  static Map<String, String> get clientHeader {
+    final value = moveraClient;
+    return value == null ? const {} : {'X-Movera-Client': value};
+  }
+
+  /// The header's value (contract form; at most 120 characters), or null.
+  static String? clientHeaderValue({
+    required String? platform,
+    required String appVersion,
+    required String? osVersion,
+  }) {
+    final system = switch (platform) {
+      'ios' => 'iOS',
+      'android' => 'Android',
+      _ => null,
+    };
+    if (system == null) return null;
+    final core = appVersion.trim().split('+').first;
+    final version = RegExp(r'^\d+\.\d+\.\d+$').hasMatch(core) ? core : 'dev';
+    final os = osVersion == null
+        ? null
+        : RegExp(r'\d+(\.\d+){0,2}').firstMatch(osVersion)?.group(0);
+    final value = 'MoveraDriver/$version ($system${os == null ? '' : ' $os'})';
+    return value.length <= 120 ? value : null;
+  }
+
   ApiClient({
     required http.Client client,
     required Uri baseUri,
@@ -65,7 +104,7 @@ class ApiClient {
   /// `arrivedWaiting.pin.compat`): without it the server skips the PIN.
   /// G30 (v0.18.76): `GET /driver/reminders` sends the line
   /// `email_not_verified` only to apps at 0.18.76 or later.
-  static const contractVersion = '0.18.201';
+  static const contractVersion = '0.18.202';
 
   /// The longest a request waits for the server's answer.
   static const requestTimeout = Duration(seconds: 15);
@@ -208,6 +247,7 @@ class ApiClient {
       'X-Request-Id': _requestId(),
       'X-Api-Version': apiVersion,
       'X-Contract-Version': contractVersion,
+      ...clientHeader,
       ...MinAppVersion.headers,
     };
     try {
@@ -285,6 +325,7 @@ class ApiClient {
         'X-Request-Id': requestId,
         'X-Api-Version': apiVersion,
         'X-Contract-Version': contractVersion,
+        ...clientHeader,
         ...installHeader(path),
         // v0.18.154 P16c: X-App-Version + X-App-Platform (Android / iOS).
         ...MinAppVersion.headers,
@@ -541,6 +582,7 @@ class ApiClient {
                 'X-Request-Id': _requestId(),
                 'X-Api-Version': apiVersion,
                 'X-Contract-Version': contractVersion,
+                ...clientHeader,
               },
               body: jsonEncode({'refreshToken': refresh}),
             )

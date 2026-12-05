@@ -9,6 +9,9 @@ import 'package:movera/core/api/api_error.dart';
 import 'package:movera/core/onboarding/document_upload.dart';
 import 'package:movera/core/onboarding/driver_reminders.dart';
 import 'package:movera/core/onboarding/onboarding_settings.dart';
+import 'package:movera/core/notifications/notice_groups.dart';
+
+export 'package:movera/core/notifications/notice_groups.dart';
 
 /// The driver's account over the contract's v0.5.3 §14 endpoints: profile
 /// and details, fleet, cars and documents.
@@ -300,15 +303,50 @@ class DriverAccountRepository {
     await _api.post(invitationActionPath(invitationId, action)),
   );
 
-  /// `GET /notifications?limit&unreadOnly`: newest first.
+  /// `GET /notifications?limit&unreadOnly&group|excludeGroup&cursor`:
+  /// newest first (contract v0.18.202 filters; both at once is refused
+  /// here, before any request, as the server would answer 400).
   Future<List<ServerNotification>> notifications({
     int limit = 50,
     bool unreadOnly = false,
+    List<NoticeGroup> group = const [],
+    List<NoticeGroup> excludeGroup = const [],
+    String? cursor,
+  }) async => (await notificationsPage(
+    limit: limit,
+    unreadOnly: unreadOnly,
+    group: group,
+    excludeGroup: excludeGroup,
+    cursor: cursor,
+  )).items;
+
+  /// One page of [notifications] with the server's `nextCursor` (null on
+  /// the last page). The server hides `surge_started`; a chat row is
+  /// dropped here all the same ([chatKind]).
+  Future<NoticePage> notificationsPage({
+    int limit = 50,
+    bool unreadOnly = false,
+    List<NoticeGroup> group = const [],
+    List<NoticeGroup> excludeGroup = const [],
+    String? cursor,
   }) async {
-    final page = await _api.get(
-      '$notificationsPath?limit=$limit${unreadOnly ? '&unreadOnly=true' : ''}',
+    if (group.isNotEmpty && excludeGroup.isNotEmpty) {
+      throw ArgumentError('group and excludeGroup cannot be sent together');
+    }
+    final query = <String>[
+      'limit=$limit',
+      if (unreadOnly) 'unreadOnly=true',
+      for (final g in group) 'group=${g.name}',
+      for (final g in excludeGroup) 'excludeGroup=${g.name}',
+      if (cursor != null && cursor.isNotEmpty)
+        'cursor=${Uri.encodeQueryComponent(cursor)}',
+    ];
+    final page = await _api.get('$notificationsPath?${query.join('&')}');
+    final next = page['nextCursor'];
+    return NoticePage(
+      items: _notificationsFrom(page),
+      nextCursor: next is String && next.isNotEmpty ? next : null,
     );
-    return _notificationsFrom(page);
   }
 
   List<ServerNotification> _notificationsFrom(Map<String, dynamic> page) {
@@ -316,19 +354,22 @@ class DriverAccountRepository {
     return [
       if (items is List)
         for (final item in items)
-          if (item is Map && !hiddenKinds.contains(item['kind']))
+          if (item is Map && item['kind'] != chatKind)
             ServerNotification.fromJson(Map<String, dynamic>.from(item)),
     ];
   }
 
-  /// Contract v0.7.2 (contract.json, no notice on surges): drivers get no surge notice,
-  /// so an old one the server still holds is never listed or counted.
-  static const hiddenKind = 'surge_started';
+  /// Owner rule (v0.18.5 `chat.appStorage.noBellNotice`, "Never store
+  /// messages between rider or driver in driver app"): a chat row is
+  /// dropped here, at the boundary, even if an older server still sends
+  /// one; it is never shown, counted from a list or cached.
+  static const chatKind = 'trip_message';
 
-  /// Never listed: [hiddenKind], and (v0.18.5 `chat.appStorage.noBellNotice`,
-  /// owner "Never store messages between rider or driver in driver app")
-  /// a chat message, should an old server still send one.
-  static const hiddenKinds = <String>{hiddenKind, 'trip_message'};
+  /// Contract v0.18.202: `GET /notifications/unread-counts`.
+  static const unreadCountsPath = '$notificationsPath/unread-counts';
+
+  Future<NoticeUnreadCounts> unreadCounts() async =>
+      NoticeUnreadCounts.fromJson(await _api.get(unreadCountsPath));
 
   /// `POST /notifications/{id}/read`.
   Future<ServerNotification> markNotificationRead(

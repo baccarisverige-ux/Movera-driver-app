@@ -84,7 +84,6 @@ import 'package:movera/core/push/offer_push.dart';
 import 'package:movera/core/sound/offer_alert.dart';
 import 'package:movera/core/phone/phone_checks.dart';
 import 'package:movera/presentation/driver/deferred_screens.dart';
-import 'package:movera/presentation/driver/notifications/server_notifications_screen.dart';
 import 'package:movera/presentation/driver/push/push_explanation.dart';
 import 'package:movera/core/legal/driver_legal.dart';
 import 'package:movera/core/platform/safe_area_insets.dart';
@@ -676,7 +675,7 @@ class _MoveraAppState extends State<MoveraApp> {
     unawaited(
       navigator.push(
         MaterialPageRoute<void>(
-          builder: (_) => ServerNotificationsScreen(
+          builder: (_) => notificationsScreen(
             account: _account,
             openNotificationId: open.notificationId,
           ),

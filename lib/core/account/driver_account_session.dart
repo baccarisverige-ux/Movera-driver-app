@@ -20,9 +20,15 @@ class DriverAccountSession extends ChangeNotifier {
   DriverAccount? _account;
   Future<DriverAccount>? _loading;
 
-  /// Round 4b: unread server notifications (the bell on Home). Read with
+  /// The bell's count on Home and in the side menu: the unread important
+  /// notices (job 4 step 6c, `NoticeUnreadCounts.important`). Read with
   /// [refreshUnread]; a failed read keeps the last count.
   final ValueNotifier<int> unreadNotifications = ValueNotifier<int>(0);
+
+  /// Contract v0.18.202: the last `GET /notifications/unread-counts`
+  /// (null before the first read); the notifications screen's chip badges.
+  final ValueNotifier<NoticeUnreadCounts?> unreadCounts =
+      ValueNotifier<NoticeUnreadCounts?>(null);
 
   DriverAccountRepository get repository => _repository;
 
@@ -80,8 +86,9 @@ class DriverAccountSession extends ChangeNotifier {
     return pending;
   }
 
-  /// Round 4b: `GET /notifications?unreadOnly=true`, counted; quiet on
-  /// failure (the bell keeps its last count). G27: one request at a time
+  /// Job 4 step 6c (contract v0.18.202): the bell's count, `important`
+  /// from `GET /notifications/unread-counts` (one call, no list counted);
+  /// quiet on failure (the bell keeps its last count). G27: one request at a time
   /// (a second caller while one is out shares its answer); the next call
   /// after it answered asks again.
   Future<int> refreshUnread() {
@@ -99,12 +106,21 @@ class DriverAccountSession extends ChangeNotifier {
 
   Future<int> _readUnread() async {
     try {
-      final unread = await _repository.notifications(unreadOnly: true);
-      unreadNotifications.value = unread.length;
+      await refreshCounts();
     } catch (_) {
       // Offline or a server fault: the count stays.
     }
     return unreadNotifications.value;
+  }
+
+  /// Contract v0.18.202: `GET /notifications/unread-counts` into
+  /// [unreadCounts]; a failed read throws and keeps the last counts.
+  Future<NoticeUnreadCounts> refreshCounts() async {
+    final counts = await _repository.unreadCounts();
+    unreadCounts.value = counts;
+    // Step 6c: the bell (Home, side menu) counts the important rows only.
+    unreadNotifications.value = counts.important;
+    return counts;
   }
 
   /// Round 4b: the profile (the invitation badge) and the unread count,
@@ -191,6 +207,7 @@ class DriverAccountSession extends ChangeNotifier {
     _account = null;
     _languageSynced = null;
     unreadNotifications.value = 0;
+    unreadCounts.value = null;
     DriverPerformanceConfig.live.value = null;
     notifyListeners();
   }

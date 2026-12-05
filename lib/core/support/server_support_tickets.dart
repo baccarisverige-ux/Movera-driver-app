@@ -40,9 +40,17 @@ class ServerTicket {
     required this.status,
     this.messages = const <ServerTicketMessage>[],
     this.feedback,
+    this.origin = 'person',
   });
 
   final String id;
+
+  /// Contract v0.18.202 `SupportTicket.origin`: `movera` = a message from
+  /// Movera (a ticket Movera opened), `person` = opened by the driver (the
+  /// default and every older ticket).
+  final String origin;
+
+  bool get fromMovera => origin == 'movera';
   final String subject;
   final String category;
 
@@ -60,6 +68,7 @@ class ServerTicket {
     category: json['category']?.toString() ?? '',
     status: json['status']?.toString() ?? 'open',
     feedback: (json['feedback'] as Map?)?['text']?.toString(),
+    origin: json['origin'] == 'movera' ? 'movera' : 'person',
     messages: [
       for (final item in (json['messages'] as List? ?? const []))
         if (item is Map)

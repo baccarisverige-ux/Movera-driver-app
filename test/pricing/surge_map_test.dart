@@ -307,49 +307,45 @@ void main() {
     });
   });
 
-  test(
-    'surge_started notices are hidden from the list and the count',
-    () async {
-      final api = ApiClient(
-        client: MockClient(
-          (request) async => http.Response(
-            jsonEncode({
-              'items': [
-                {
-                  'notificationId': 'n2',
-                  'kind': 'surge_started',
-                  'title': 'Högre priser nu',
-                  'body': 'Prishöjning ×2.0',
-                  'at': '2026-10-27T10:00:00Z',
-                  'read': false,
-                },
-                {
-                  'notificationId': 'n1',
-                  'kind': 'fleet_invitation',
-                  'title': 'Inbjudan',
-                  'body': 'x',
-                  'at': '2026-10-26T10:00:00Z',
-                  'read': false,
-                },
-              ],
-              'nextCursor': null,
-            }),
-            200,
-            headers: {'content-type': 'application/json'},
-          ),
+  test('surge_started is no longer filtered by the app: the server hides it '
+      '(contract v0.18.202 driverNoticeGroups, job 4 step 5a)', () async {
+    final api = ApiClient(
+      client: MockClient(
+        (request) async => http.Response(
+          jsonEncode({
+            'items': [
+              {
+                'notificationId': 'n2',
+                'kind': 'surge_started',
+                'title': 'Högre priser nu',
+                'body': 'Prishöjning ×2.0',
+                'at': '2026-10-27T10:00:00Z',
+                'read': false,
+              },
+              {
+                'notificationId': 'n1',
+                'kind': 'fleet_invitation',
+                'title': 'Inbjudan',
+                'body': 'x',
+                'at': '2026-10-26T10:00:00Z',
+                'read': false,
+              },
+            ],
+            'nextCursor': null,
+          }),
+          200,
+          headers: {'content-type': 'application/json'},
         ),
-        baseUri: Uri.parse('https://api.test.movera.se'),
-        tokens: MemoryTokenStore()..save(access: 'a1', refresh: 'r1'),
-      );
-      final session = DriverAccountSession(
-        repository: DriverAccountRepository(api),
-      );
-      final list = await session.repository.notifications();
-      expect(list.map((n) => n.notificationId), ['n1']);
-      await session.refreshUnread();
-      expect(session.unreadNotifications.value, 1);
-    },
-  );
+      ),
+      baseUri: Uri.parse('https://api.test.movera.se'),
+      tokens: MemoryTokenStore()..save(access: 'a1', refresh: 'r1'),
+    );
+    final session = DriverAccountSession(
+      repository: DriverAccountRepository(api),
+    );
+    final list = await session.repository.notifications();
+    expect(list.map((n) => n.notificationId), ['n2', 'n1']);
+  });
 
   test('no surge notice remains in the driver app', () {
     final offenders = <String>[];
@@ -364,8 +360,9 @@ void main() {
       }
       var text = entity.readAsStringSync();
       if (entity.path.endsWith('driver_account_repository.dart')) {
-        // The one place it may appear: the kind the list hides.
-        text = text.replaceFirst("hiddenKind = 'surge_started'", '');
+        // The one place it may appear: the doc line saying the server
+        // hides it (job 4 step 5a).
+        text = text.replaceFirst('`surge_started`', '');
       }
       if (banned.hasMatch(text)) {
         offenders.add(entity.path);

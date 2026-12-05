@@ -42,12 +42,14 @@ What runs in each state (the code the harness drives):
 | offline | `GET /api/v1/driver/content` | 0 | 0.00 | 1 |
 | offline | `GET /api/v1/driver/events` | 0 | 0.00 | 1 |
 | offline | `GET /api/v1/driver/home-badges` | 1.0 | 1.00 | 1 |
+| offline | `GET /api/v1/notifications/unread-counts` | 1.0 | 1.00 | 1 |
 | offline | `GET /api/v1/driver/zones` | 0 | 0.00 | 1 |
 | onlineIdle | `GET /api/v1/driver/config` | 0 | 0.00 | 1 |
 | onlineIdle | `GET /api/v1/driver/config/stream (SSE open)` | 0 | 0.00 | 1 |
 | onlineIdle | `GET /api/v1/driver/content` | 0 | 0.00 | 1 |
 | onlineIdle | `GET /api/v1/driver/events` | 0 | 0.00 | 1 |
 | onlineIdle | `GET /api/v1/driver/home-badges` | 1.0 | 1.00 | 1 |
+| onlineIdle | `GET /api/v1/notifications/unread-counts` | 1.0 | 1.00 | 1 |
 | onlineIdle | `GET /api/v1/driver/offers` | 0 | 0.00 | 1 |
 | onlineIdle | `GET /api/v1/driver/offers/stream (SSE open)` | 0 | 0.00 | 1 |
 | onlineIdle | `GET /api/v1/driver/profile` | 0 | 0.00 | 1 |
@@ -59,6 +61,7 @@ What runs in each state (the code the harness drives):
 | offerShown | `GET /api/v1/driver/content` | 0 | 0.00 | 1 |
 | offerShown | `GET /api/v1/driver/events` | 0 | 0.00 | 1 |
 | offerShown | `GET /api/v1/driver/home-badges` | 1.0 | 1.00 | 1 |
+| offerShown | `GET /api/v1/notifications/unread-counts` | 1.0 | 1.00 | 1 |
 | offerShown | `GET /api/v1/driver/offers` | 0 | 0.00 | 1 |
 | offerShown | `GET /api/v1/driver/offers/stream (SSE open)` | 0 | 0.00 | 1 |
 | offerShown | `GET /api/v1/driver/profile` | 0 | 0.00 | 1 |
@@ -124,12 +127,14 @@ What runs in each state (the code the harness drives):
 | offlineConfigStreamDown | `GET /api/v1/driver/content` | 0 | 0.00 | 1 |
 | offlineConfigStreamDown | `GET /api/v1/driver/events` | 0 | 0.00 | 1 |
 | offlineConfigStreamDown | `GET /api/v1/driver/home-badges` | 1.0 | 1.00 | 1 |
+| offlineConfigStreamDown | `GET /api/v1/notifications/unread-counts` | 1.0 | 1.00 | 1 |
 | offlineConfigStreamDown | `GET /api/v1/driver/zones` | 0 | 0.00 | 1 |
 | onlineOffersStreamDown | `GET /api/v1/driver/config` | 0 | 0.00 | 1 |
 | onlineOffersStreamDown | `GET /api/v1/driver/config/stream (SSE open)` | 0 | 0.00 | 1 |
 | onlineOffersStreamDown | `GET /api/v1/driver/content` | 0 | 0.00 | 1 |
 | onlineOffersStreamDown | `GET /api/v1/driver/events` | 0 | 0.00 | 1 |
 | onlineOffersStreamDown | `GET /api/v1/driver/home-badges` | 1.0 | 1.00 | 1 |
+| onlineOffersStreamDown | `GET /api/v1/notifications/unread-counts` | 1.0 | 1.00 | 1 |
 | onlineOffersStreamDown | `GET /api/v1/driver/offers` | 0 | 0.00 | 1 |
 | onlineOffersStreamDown | `GET /api/v1/driver/offers/stream (SSE open)` | 2.0 | 2.00 | 2 |
 | onlineOffersStreamDown | `GET /api/v1/driver/profile` | 0 | 0.00 | 1 |

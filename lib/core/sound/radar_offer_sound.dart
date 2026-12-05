@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
+import 'package:movera/core/sound/app_tones.dart';
 import 'package:movera/core/session/driver_runtime_config.dart';
 import 'package:movera/core/logging/trace_log.dart';
 
@@ -109,6 +110,8 @@ class RadarOfferSound {
       return;
     }
     _playing = on;
+    // Job 4 step 6d: no notice tone over the offer sound.
+    AppTones.busy(this, on);
     unawaited(
       (on ? _player.startLoop() : _player.stop()).catchError((Object _) {}),
     );

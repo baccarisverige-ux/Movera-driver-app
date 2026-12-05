@@ -15,16 +15,25 @@ const Map<DriverState, Map<String, double>> budgets = {
   DriverState.offline: {
     // v0.18.145 (`loadCut.homeBadges`): the four badge reads in one.
     'GET /api/v1/driver/home-badges': 1.0,
+    // Job 4 step 6c (contract v0.18.202): the bell's count, one call with
+    // each badges read (the list of 50 is no longer counted).
+    'GET /api/v1/notifications/unread-counts': 1.0,
   },
   DriverState.onlineIdle: {
     // v0.18.145 (`loadCut.homeBadges`): the four badge reads in one.
     'GET /api/v1/driver/home-badges': 1.0,
+    // Job 4 step 6c (contract v0.18.202): the bell's count, one call with
+    // each badges read (the list of 50 is no longer counted).
+    'GET /api/v1/notifications/unread-counts': 1.0,
     'POST /api/v1/driver/location': 6.0,
     'GET /api/v1/driver/surge-map': 1.0,
   },
   DriverState.offerShown: {
     // v0.18.145 (`loadCut.homeBadges`): the four badge reads in one.
     'GET /api/v1/driver/home-badges': 1.0,
+    // Job 4 step 6c (contract v0.18.202): the bell's count, one call with
+    // each badges read (the list of 50 is no longer counted).
+    'GET /api/v1/notifications/unread-counts': 1.0,
     'POST /api/v1/driver/location': 6.0,
     'GET /api/v1/driver/surge-map': 1.0,
   },
@@ -42,12 +51,18 @@ const Map<DriverState, Map<String, double>> budgets = {
   DriverState.offlineConfigStreamDown: {
     // v0.18.145 (`loadCut.homeBadges`): the four badge reads in one.
     'GET /api/v1/driver/home-badges': 1.0,
+    // Job 4 step 6c (contract v0.18.202): the bell's count, one call with
+    // each badges read (the list of 50 is no longer counted).
+    'GET /api/v1/notifications/unread-counts': 1.0,
     'GET /api/v1/driver/config': 1.1,
     'GET /api/v1/driver/config/stream (SSE open)': 1.1,
   },
   DriverState.onlineOffersStreamDown: {
     // v0.18.145 (`loadCut.homeBadges`): the four badge reads in one.
     'GET /api/v1/driver/home-badges': 1.0,
+    // Job 4 step 6c (contract v0.18.202): the bell's count, one call with
+    // each badges read (the list of 50 is no longer counted).
+    'GET /api/v1/notifications/unread-counts': 1.0,
     'POST /api/v1/driver/location': 6.0,
     'GET /api/v1/driver/surge-map': 1.0,
     'GET /api/v1/driver/offers/stream (SSE open)': 2.0,

@@ -22,7 +22,7 @@ import 'package:movera/presentation/driver/documents/documents.dart';
 import 'package:movera/presentation/driver/driving%20logs/driving_logs.dart';
 import 'package:movera/presentation/driver/my%20bank/add%20new%20account/add_new_account.dart';
 import 'package:movera/presentation/driver/my%20bank/my_bank.dart';
-import 'package:movera/presentation/driver/notifications/driver_notifications_screen.dart';
+import 'package:movera/presentation/driver/notifications/server_notifications_screen.dart';
 import 'package:movera/presentation/driver/pin%20verification/pin_verification.dart';
 import 'package:movera/presentation/driver/preferences/preferences.dart';
 import 'package:movera/presentation/driver/profile/legal_document.dart';
@@ -162,8 +162,8 @@ void main() {
         ),
         'Profile': (() => const DriverProfile(), () => ptr.profDemoNoVerified),
         'Notifications': (
-          () => const DriverNotificationsScreen(),
-          () => tr.noNotificationsYet,
+          () => ServerNotificationsScreen(source: DemoNoticeSource()),
+          () => tr.notifNone,
         ),
         'Safety': (() => const SafetyToolKits(), () => tr.safetyTools),
         'Destination': (

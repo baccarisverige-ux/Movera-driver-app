@@ -424,70 +424,26 @@ extension _HomeAccount on _DriverHomeState {
     pushSingle(
       context,
       MaterialPageRoute<void>(
-        builder: (_) =>
-            DriverNotificationsScreen(dispatchRepository: _dispatch),
+        // Job 4 step 5d: the same screen as a live build, over the demo's
+        // own notices.
+        builder: (_) => notificationsScreen(dispatchRepository: _dispatch),
       ),
     );
   }
 
   // Round 4b (live): the server's notifications and the invitation badge.
 
-  /// The bell on the map: the unread count from `GET /notifications`.
+  /// The bell on the map (job 4 step 6c): the important unread count from
+  /// `GET /notifications/unread-counts`.
   Widget _buildNotificationsBell() {
     final session = accountSessionOf(context);
     if (session == null) {
       return const SizedBox.shrink();
     }
-    return ValueListenableBuilder<int>(
-      valueListenable: session.unreadNotifications,
-      builder: (context, unread, _) => Stack(
-        clipBehavior: Clip.none,
-        children: [
-          MapControlButton(
-            key: const ValueKey<String>('home-notifications-bell'),
-            tooltip: unread > 0
-                ? '${tr.notifications} · $unread'
-                : tr.notifications,
-            size: _homeMapButtonSize,
-            onTap: () => _openServerNotifications(session),
-            child: const Icon(
-              Icons.notifications_none_rounded,
-              color: Color(0xFF172027),
-              size: 24,
-            ),
-          ),
-          if (unread > 0)
-            Positioned(
-              right: -4,
-              top: -4,
-              child: IgnorePointer(
-                child: Container(
-                  key: const ValueKey<String>('home-notifications-count'),
-                  constraints: const BoxConstraints(
-                    minWidth: 20,
-                    minHeight: 20,
-                  ),
-                  padding: const EdgeInsets.symmetric(horizontal: 5),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFD03A2B),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: Colors.white, width: 2),
-                  ),
-                  alignment: Alignment.center,
-                  child: Text(
-                    unread > 99 ? '99+' : '$unread',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w800,
-                      height: 1,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-        ],
-      ),
+    return NotificationsBell(
+      session: session,
+      size: _homeMapButtonSize,
+      onTap: () => _openServerNotifications(session),
     );
   }
 
@@ -498,7 +454,7 @@ extension _HomeAccount on _DriverHomeState {
     await pushSingle(
       context,
       MaterialPageRoute<void>(
-        builder: (_) => ServerNotificationsScreen(account: session),
+        builder: (_) => notificationsScreen(account: session),
       ),
     );
     _refreshLiveBadges();

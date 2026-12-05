@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -96,7 +97,7 @@ void main() {
       expect(
         find.descendant(
           of: row,
-          matching: find.byIcon(Icons.warning_amber_rounded),
+          matching: find.byType(SvgPicture), // job 4 5b: danger mark
         ),
         findsOneWidget,
       );

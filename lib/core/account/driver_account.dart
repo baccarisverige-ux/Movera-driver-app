@@ -3,6 +3,7 @@
 library;
 
 import 'package:movera/core/admin/driver_home_admin_content.dart';
+import 'package:movera/core/notifications/notice_groups.dart';
 
 String? _text(Object? value) =>
     value is String && value.isNotEmpty ? value : null;
@@ -675,6 +676,10 @@ class ServerNotification {
     required this.read,
     this.tripId,
     this.deepLink,
+    this.group,
+    this.important = false,
+    this.ticketId,
+    this.deviceName,
   });
 
   factory ServerNotification.fromJson(Map<String, dynamic> json) =>
@@ -687,9 +692,33 @@ class ServerNotification {
         read: json['read'] == true,
         tripId: _text(json['tripId']),
         deepLink: _text(json['deepLink']),
+        group: NoticeGroup.parse(json['group']),
+        important: json['important'] == true,
+        ticketId: json['data'] is Map
+            ? _text((json['data'] as Map)['ticketId'])
+            : null,
+        deviceName: json['data'] is Map
+            ? _text((json['data'] as Map)['deviceName'])
+            : null,
       );
 
   final String notificationId;
+
+  /// Contract v0.18.202 `Notification.group` (set by the server from
+  /// `fixtures/notice_groups.json`); null = ungrouped (All only).
+  final NoticeGroup? group;
+
+  /// Contract v0.18.202 `Notification.important`: bold with the red mark,
+  /// counted in the bell's badge; false when absent.
+  final bool important;
+
+  /// Contract v0.18.202 `Notification.data.ticketId`: the support ticket a
+  /// `support_reply` / `movera_message` row opens.
+  final String? ticketId;
+
+  /// Contract v0.18.202 `data.deviceName` (signed_in_elsewhere): the other
+  /// phone, e.g. "iPhone"; null when unknown.
+  final String? deviceName;
 
   /// `fleet_invitation`, …
   final String kind;
@@ -770,15 +799,31 @@ class ServerNotification {
       kind == 'document_rejected' ||
       documentLink != null;
 
-  ServerNotification asRead() => ServerNotification(
+  /// Contract v0.18.202: a Meddelanden row (a support reply or a message
+  /// from Movera); it opens its ticket's chat.
+  bool get isMessage =>
+      group == NoticeGroup.messages ||
+      kind == 'support_reply' ||
+      kind == 'movera_message';
+
+  ServerNotification asRead() => _withRead(true);
+
+  /// Step 6a: a collapsed ticket row with an unread notice in it.
+  ServerNotification asUnread() => _withRead(false);
+
+  ServerNotification _withRead(bool read) => ServerNotification(
     notificationId: notificationId,
     kind: kind,
     title: title,
     body: body,
     at: at,
-    read: true,
+    read: read,
     tripId: tripId,
     deepLink: deepLink,
+    group: group,
+    important: important,
+    ticketId: ticketId,
+    deviceName: deviceName,
   );
 }
 

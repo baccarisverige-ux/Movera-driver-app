@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:movera/core/api/api_error.dart';
 import 'package:movera/core/contracts/status_words.g.dart';
 import 'package:movera/core/content/driver_content_store.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
@@ -186,6 +187,10 @@ class _LiveTicketState extends State<_LiveTicket> {
   bool _sending = false;
   String? _error;
 
+  /// Step 6b: the server said the ticket is closed (409 ticket_closed or
+  /// ticket_solved) while the driver wrote; what he typed stays shown.
+  bool _closedOnSend = false;
+
   @override
   void dispose() {
     _reply.dispose();
@@ -205,6 +210,15 @@ class _LiveTicketState extends State<_LiveTicket> {
       setState(() {
         _ticket = Future.value(next);
         _sending = false;
+      });
+    } on ApiError catch (error) {
+      final closed =
+          error.statusCode == 409 &&
+          (error.reason == 'ticket_closed' || error.reason == 'ticket_solved');
+      setState(() {
+        _sending = false;
+        _closedOnSend = closed;
+        _error = closed ? null : tr.supportReplyFailed;
       });
     } catch (_) {
       setState(() {
@@ -284,7 +298,9 @@ class _LiveTicketState extends State<_LiveTicket> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            if (message.fromSupport)
+                            if (message.fromSupport && ticket.fromMovera)
+                              const MoveraSenderLine()
+                            else if (message.fromSupport)
                               Text(
                                 supportSenderLine(message),
                                 style: const TextStyle(
@@ -307,9 +323,18 @@ class _LiveTicketState extends State<_LiveTicket> {
                 ],
               ),
             ),
+            // Step 6b: a message from Movera that Movera closed (or a send
+            // the server refused as closed) ends with one line, no box.
+            if (ticket.fromMovera &&
+                (_closedOnSend ||
+                    ticket.status == 'closed' ||
+                    ticket.status == 'resolved'))
+              MoveraClosedLine(unsent: _reply.text.trim())
             // Owner 2026-11-02 "Can't write": solved and closed tickets take no
             // more messages; the driver opens a new ticket.
-            if (ticket.status == 'closed' || ticket.status == 'resolved')
+            else if (_closedOnSend ||
+                ticket.status == 'closed' ||
+                ticket.status == 'resolved')
               Padding(
                 key: const ValueKey<String>('live-ticket-closed'),
                 padding: const EdgeInsets.all(16),
@@ -395,6 +420,82 @@ class _LiveTicketState extends State<_LiveTicket> {
           ],
         );
       },
+    ),
+  );
+}
+
+/// Step 6b: the sender of a message from Movera: Movera's green "M" and
+/// "Movera" (mockup 2026-12-04).
+class MoveraSenderLine extends StatelessWidget {
+  const MoveraSenderLine({super.key});
+
+  static const Color green = Color(0xFF1C6B45);
+
+  @override
+  Widget build(BuildContext context) => Row(
+    key: const ValueKey<String>('live-ticket-sender-movera'),
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Container(
+        width: 18,
+        height: 18,
+        alignment: Alignment.center,
+        decoration: const BoxDecoration(
+          color: Color(0xFFEAF5EF),
+          shape: BoxShape.circle,
+        ),
+        child: const Text(
+          'M',
+          style: TextStyle(
+            color: green,
+            fontSize: 11,
+            fontWeight: FontWeight.w900,
+          ),
+        ),
+      ),
+      const SizedBox(width: 6),
+      const Text(
+        'Movera',
+        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+      ),
+    ],
+  );
+}
+
+/// Step 6b: "Closed by Movera" in place of the reply box; [unsent] (what
+/// the driver typed when the server said closed) stays visible.
+class MoveraClosedLine extends StatelessWidget {
+  const MoveraClosedLine({super.key, this.unsent = ''});
+
+  final String unsent;
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+    key: const ValueKey<String>('live-ticket-closed-by-movera'),
+    top: false,
+    child: Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (unsent.isNotEmpty)
+            Container(
+              key: const ValueKey<String>('live-ticket-unsent'),
+              margin: const EdgeInsets.only(bottom: 10),
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF1F2F4),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: SelectableText(unsent),
+            ),
+          Text(
+            tr.supportClosedByMovera,
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: Color(0xFF6F7A80)),
+          ),
+        ],
+      ),
     ),
   );
 }

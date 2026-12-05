@@ -51,6 +51,25 @@ const _dataFiles = {
 };
 
 const _allowed = <String, Set<String>>{
+  // Contract v0.18.202 fixtures/notice_groups.json#labels: the notice tab
+  // labels in sv / fr / en, copied from the contract table (job 4 step 5c).
+  // Contract v0.18.202 X-Movera-Client: a request header, never shown.
+  'X-Movera-Client header value (v0.18.202)': {
+    'MoveraDriver/ ( {os == null ? :',
+  },
+  'contract table notice group labels (v0.18.202)': {
+    'Resor',
+    'Courses',
+    'Trips',
+    'Pengar',
+    'Argent',
+    'Money',
+    'Konto',
+    'Compte',
+    'Account',
+    'Meddelanden',
+    'Messages',
+  },
   // v0.18.201 (contract.json#sentryTest): never shown to users; the fixed
   // Sentry test and network-error texts (allow.messages).
   'never shown to users; Sentry test and network errors (v0.18.201)': {
