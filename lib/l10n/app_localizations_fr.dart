@@ -4121,6 +4121,18 @@ class AppLocalizationsFr extends AppLocalizations {
       'Pas encore de notification. Les invitations de flotte et les réponses s’affichent ici.';
 
   @override
+  String get notifTitle => 'Notifications';
+
+  @override
+  String get notifSectionNew => 'Nouveau';
+
+  @override
+  String get notifSectionEarlier => 'Plus tôt';
+
+  @override
+  String get notifYesterday => 'Hier';
+
+  @override
   String get notifEmptyTrips => 'Pas encore de notification de course.';
 
   @override

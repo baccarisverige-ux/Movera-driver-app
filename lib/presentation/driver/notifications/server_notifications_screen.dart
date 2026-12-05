@@ -67,6 +67,9 @@ class ServerNotificationsScreen extends StatefulWidget {
       _ServerNotificationsScreenState();
 }
 
+/// The two list sections of the mockup.
+enum _Section { fresh, earlier }
+
 /// One chip's list: its rows, the next page's cursor, its own state.
 class _TabList {
   List<ServerNotification> items = const [];
@@ -362,16 +365,48 @@ class _ServerNotificationsScreenState extends State<ServerNotificationsScreen>
 
   @override
   Widget build(BuildContext context) {
+    // Owner-approved mockup 2026-12-04: no app bar, a big "Notiser"
+    // title; a small back arrow above it is the way out (the mockup draws
+    // none).
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: AccountStyle.appBar(
-        context,
-        tr.notifications,
-        onBack: () => maybePopOwned(context),
-      ),
       body: SafeArea(
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
+              child: IconButton(
+                key: const ValueKey('notifications-back'),
+                tooltip: tr.back,
+                onPressed: () => maybePopOwned(context),
+                icon: const Icon(
+                  Icons.arrow_back_rounded,
+                  color: NoticeTile.ink,
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 6, 24, 6),
+              child: Semantics(
+                header: true,
+                // One line: shrinks on a small phone with large text.
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    tr.notifTitle,
+                    key: const ValueKey('notifications-title'),
+                    maxLines: 1,
+                    style: const TextStyle(
+                      fontSize: 34,
+                      fontWeight: FontWeight.w800,
+                      color: NoticeTile.ink,
+                    ),
+                  ),
+                ),
+              ),
+            ),
             NoticeChips(selected: _tab, counts: _counts, onSelect: _select),
             Expanded(child: _body()),
           ],
@@ -433,8 +468,23 @@ class _ServerNotificationsScreenState extends State<ServerNotificationsScreen>
     final rows = _tab == NoticeTab.messages
         ? collapseByTicket(list.items)
         : list.items;
-    final extra = (error == null ? 0 : 1);
-    final tail = list.pageFailed || list.loadingMore ? 1 : 0;
+    // Mockup: "Nytt" (unread) above "Tidigare" (read), newest first in each.
+    final fresh = [
+      for (final n in rows)
+        if (!n.read) n,
+    ];
+    final earlier = [
+      for (final n in rows)
+        if (n.read) n,
+    ];
+    final entries = <Object>[
+      if (error != null) error,
+      if (fresh.isNotEmpty) _Section.fresh,
+      ...fresh,
+      if (earlier.isNotEmpty) _Section.earlier,
+      ...earlier,
+      if (list.pageFailed || list.loadingMore) list,
+    ];
     return RefreshIndicator(
       color: AccountStyle.ink,
       onRefresh: _reload,
@@ -447,30 +497,43 @@ class _ServerNotificationsScreenState extends State<ServerNotificationsScreen>
           }
           return false;
         },
-        child: ListView.separated(
+        child: ListView.builder(
           key: key,
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(4, 4, 4, 28),
-          itemCount: rows.length + extra + tail,
-          separatorBuilder: (_, _) => const Padding(
-            padding: EdgeInsets.only(left: 74),
-            child: Divider(height: 1, color: AccountStyle.line),
-          ),
-          itemBuilder: (context, i) {
-            if (error != null && i == 0) return AccountErrorLine(error);
-            final index = i - extra;
-            if (index >= rows.length) return _pageTail(list);
-            final notice = rows[index];
-            return NoticeTile(
+          padding: const EdgeInsets.only(bottom: 28),
+          itemCount: entries.length,
+          itemBuilder: (context, i) => switch (entries[i]) {
+            final String line => AccountErrorLine(line),
+            final _Section section => _sectionHeader(section),
+            final _TabList tail => _pageTail(tail),
+            final ServerNotification notice => NoticeTile(
               data: _source.tile(notice),
               now: now,
               onTap: () => _open(notice),
-            );
+            ),
+            _ => const SizedBox.shrink(),
           },
         ),
       ),
     );
   }
+
+  Widget _sectionHeader(_Section section) => Padding(
+    padding: const EdgeInsets.fromLTRB(24, 18, 24, 4),
+    child: Text(
+      section == _Section.fresh ? tr.notifSectionNew : tr.notifSectionEarlier,
+      key: ValueKey(
+        section == _Section.fresh
+            ? 'notifications-section-new'
+            : 'notifications-section-earlier',
+      ),
+      style: const TextStyle(
+        fontSize: 14,
+        color: NoticeTile.grey,
+        fontWeight: FontWeight.w500,
+      ),
+    ),
+  );
 
   Widget _pageTail(_TabList list) {
     if (!list.pageFailed) {

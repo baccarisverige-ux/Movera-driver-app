@@ -7000,6 +7000,30 @@ abstract class AppLocalizations {
   /// **'No notifications yet. Fleet invitations and answers show here.'**
   String get notifNone;
 
+  /// No description provided for @notifTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notifTitle;
+
+  /// No description provided for @notifSectionNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get notifSectionNew;
+
+  /// No description provided for @notifSectionEarlier.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier'**
+  String get notifSectionEarlier;
+
+  /// No description provided for @notifYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get notifYesterday;
+
   /// No description provided for @notifEmptyTrips.
   ///
   /// In en, this message translates to:

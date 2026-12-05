@@ -679,6 +679,7 @@ class ServerNotification {
     this.group,
     this.important = false,
     this.ticketId,
+    this.deviceName,
   });
 
   factory ServerNotification.fromJson(Map<String, dynamic> json) =>
@@ -696,6 +697,9 @@ class ServerNotification {
         ticketId: json['data'] is Map
             ? _text((json['data'] as Map)['ticketId'])
             : null,
+        deviceName: json['data'] is Map
+            ? _text((json['data'] as Map)['deviceName'])
+            : null,
       );
 
   final String notificationId;
@@ -711,6 +715,10 @@ class ServerNotification {
   /// Contract v0.18.202 `Notification.data.ticketId`: the support ticket a
   /// `support_reply` / `movera_message` row opens.
   final String? ticketId;
+
+  /// Contract v0.18.202 `data.deviceName` (signed_in_elsewhere): the other
+  /// phone, e.g. "iPhone"; null when unknown.
+  final String? deviceName;
 
   /// `fleet_invitation`, …
   final String kind;
@@ -815,6 +823,7 @@ class ServerNotification {
     group: group,
     important: important,
     ticketId: ticketId,
+    deviceName: deviceName,
   );
 }
 

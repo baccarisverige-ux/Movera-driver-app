@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:movera/core/content/driver_app_texts.dart';
+import 'package:movera/presentation/driver/notifications/notice_tile.dart';
 import 'package:movera/presentation/driver/notifications/server_notifications_screen.dart';
 import 'package:movera/presentation/driver/support/support_inbox.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -112,7 +113,7 @@ void main() {
       matching: find.text('M'),
     );
     expect(m, findsOneWidget);
-    expect(tester.widget<Text>(m).style!.color, const Color(0xFF1C6B45));
+    expect(tester.widget<Text>(m).style!.color, NoticeTile.green);
     expect(
       find.descendant(
         of: find.byKey(const ValueKey('notification-s1')),

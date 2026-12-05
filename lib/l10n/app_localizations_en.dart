@@ -4047,6 +4047,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'No notifications yet. Fleet invitations and answers show here.';
 
   @override
+  String get notifTitle => 'Notifications';
+
+  @override
+  String get notifSectionNew => 'New';
+
+  @override
+  String get notifSectionEarlier => 'Earlier';
+
+  @override
+  String get notifYesterday => 'Yesterday';
+
+  @override
   String get notifEmptyTrips => 'No trip notices yet.';
 
   @override

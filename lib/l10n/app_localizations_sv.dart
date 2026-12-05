@@ -4044,6 +4044,18 @@ class AppLocalizationsSv extends AppLocalizations {
       'Inga aviseringar än. Inbjudningar från åkerier och svar visas här.';
 
   @override
+  String get notifTitle => 'Notiser';
+
+  @override
+  String get notifSectionNew => 'Nytt';
+
+  @override
+  String get notifSectionEarlier => 'Tidigare';
+
+  @override
+  String get notifYesterday => 'Igår';
+
+  @override
   String get notifEmptyTrips => 'Inga notiser om resor än.';
 
   @override

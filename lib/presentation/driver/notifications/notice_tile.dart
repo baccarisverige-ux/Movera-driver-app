@@ -8,7 +8,6 @@ import 'package:movera/core/notifications/notice_groups.dart';
 import 'package:movera/styles/movera_map_palette.dart';
 
 const Color _ink = Color(0xFF111614);
-const Color _muted = Color(0xFF6F7A80);
 const Color _green = Color(0xFF1C6B45);
 
 /// The round mark of a notice: a Solar icon, or a letter (Movera's green
@@ -94,6 +93,7 @@ bool _warning(String kind) =>
     kind == 'trip_taken_back';
 
 String _tripIcon(String kind) => switch (kind) {
+  _ when kind.contains('cancel') => AppAssets.solarClose,
   'reservation_reminder' => AppAssets.solarAlarm,
   'reservation_leave_now' => AppAssets.solarRouting2,
   _ => AppAssets.solarCalendarMark,
@@ -122,6 +122,14 @@ NoticeTone _demoTone(DriverNoticeKind kind) => switch (kind.group) {
         : _greenTone,
 };
 
+/// Contract v0.18.202 `data.deviceName` (signed_in_elsewhere): the other
+/// phone before the server's text, unless the text names it already.
+String _withDevice(ServerNotification notice) {
+  final device = notice.deviceName;
+  if (device == null || notice.body.contains(device)) return notice.body;
+  return notice.body.isEmpty ? device : '$device · ${notice.body}';
+}
+
 /// What one notice row shows (job 4 step 5b): the same tile for the
 /// server's rows and the demo's.
 @immutable
@@ -147,7 +155,7 @@ class NoticeTileData {
         : notice.title,
     body: notice.body.isEmpty && notice.isRefundTaken
         ? tr.noticeRefundTakenBody
-        : notice.body,
+        : _withDevice(notice),
     at: notice.at,
     unread: !notice.read,
     important: notice.important,
@@ -249,9 +257,34 @@ String noticeIcon(DriverNoticeKind kind) => switch (kind) {
   DriverNoticeKind.bonusProgress => AppAssets.solarMedalRibbonStar,
 };
 
-/// One notice row (job 4 step 5b): the mark, the title (bold with a dot
-/// while unread; the dot is red when important), the text, the time, and
-/// the demo's area map and button.
+/// The time on the right (owner-approved mockup 2026-12-04): the clock
+/// time today, "Igår" yesterday, the short weekday ("Mån") within the last
+/// days, else the date ("28 nov").
+String noticeClockLabel(DateTime at, DateTime now) {
+  final days = DateTime.utc(
+    now.year,
+    now.month,
+    now.day,
+  ).difference(DateTime.utc(at.year, at.month, at.day)).inDays;
+  if (days <= 0) return DriverDates.time(at);
+  if (days == 1) return tr.notifYesterday;
+  String clean(String text) {
+    final bare = text.endsWith('.') ? text.substring(0, text.length - 1) : text;
+    return bare;
+  }
+
+  if (days < 6) {
+    final day = clean(DriverDates.weekdayShort(at));
+    return day.isEmpty ? day : day[0].toUpperCase() + day.substring(1);
+  }
+  return clean(DriverDates.dayMonth(at));
+}
+
+/// One notice row as the owner-approved mockup draws it (2026-12-04): a
+/// monochrome mark on a light-grey circle (Movera's "M" green), the title
+/// (bold ink while unread, grey once read), the dot (red when important,
+/// green otherwise) and the time on the right, the text below; the demo's
+/// area map and button under it.
 class NoticeTile extends StatelessWidget {
   const NoticeTile({
     super.key,
@@ -266,14 +299,18 @@ class NoticeTile extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback? onAction;
 
-  static const Color dotNormal = _green;
+  static const Color ink = Color(0xFF111214);
+  static const Color grey = Color(0xFF8A9096);
+  static const Color green = Color(0xFF147A50);
+  static const Color markTint = Color(0xFFF1F4F2);
+  static const Color dotNormal = green;
   static const Color dotImportant = Color(0xFFE0474C);
 
   @override
   Widget build(BuildContext context) {
-    final tone = data.tone;
     final area = data.area;
-    final when = noticeTimeLabel(data.at, now);
+    final when = noticeClockLabel(data.at, now);
+    final titleColor = data.unread ? ink : grey;
     return Semantics(
       key: ValueKey<String>('notice-${data.id}'),
       button: true,
@@ -283,40 +320,41 @@ class NoticeTile extends StatelessWidget {
         key: ValueKey<String>('notification-${data.id}'),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+          padding: const EdgeInsets.fromLTRB(24, 14, 24, 14),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                width: 42,
-                height: 42,
-                decoration: BoxDecoration(
-                  color: tone.tint,
+                key: ValueKey<String>('notification-mark-${data.id}'),
+                width: 44,
+                height: 44,
+                decoration: const BoxDecoration(
+                  color: markTint,
                   shape: BoxShape.circle,
                 ),
                 alignment: Alignment.center,
                 child: data.mark.asset != null
                     ? SvgPicture.asset(
                         data.mark.asset!,
-                        width: 21,
-                        height: 21,
-                        colorFilter: ColorFilter.mode(
-                          tone.ink,
+                        width: 22,
+                        height: 22,
+                        colorFilter: const ColorFilter.mode(
+                          ink,
                           BlendMode.srcIn,
                         ),
                       )
                     : ExcludeSemantics(
                         child: Text(
                           data.mark.monogram!,
-                          style: TextStyle(
-                            color: tone.ink,
+                          style: const TextStyle(
+                            color: green,
                             fontSize: 20,
-                            fontWeight: FontWeight.w900,
+                            fontWeight: FontWeight.w800,
                           ),
                         ),
                       ),
               ),
-              const SizedBox(width: 14),
+              const SizedBox(width: 16),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -328,8 +366,8 @@ class NoticeTile extends StatelessWidget {
                           child: Text(
                             data.title,
                             style: TextStyle(
-                              color: _ink,
-                              fontSize: 15.5,
+                              color: titleColor,
+                              fontSize: 17,
                               fontWeight: data.unread
                                   ? FontWeight.w800
                                   : FontWeight.w600,
@@ -342,31 +380,44 @@ class NoticeTile extends StatelessWidget {
                             key: ValueKey<String>(
                               'notification-unread-${data.id}',
                             ),
-                            margin: const EdgeInsets.only(left: 8, top: 6),
-                            width: 8,
-                            height: 8,
+                            margin: const EdgeInsets.only(
+                              left: 8,
+                              right: 6,
+                              top: 7,
+                            ),
+                            width: 7,
+                            height: 7,
                             decoration: BoxDecoration(
                               color: data.important ? dotImportant : dotNormal,
                               shape: BoxShape.circle,
                             ),
+                          )
+                        else
+                          const SizedBox(width: 8),
+                        Padding(
+                          padding: const EdgeInsets.only(top: 2),
+                          child: Text(
+                            when,
+                            key: ValueKey<String>(
+                              'notification-time-${data.id}',
+                            ),
+                            style: const TextStyle(
+                              color: grey,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w500,
+                            ),
                           ),
+                        ),
                       ],
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      data.body,
-                      style: const TextStyle(
-                        color: _muted,
-                        fontSize: 13.5,
-                        height: 1.35,
-                      ),
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      when,
+                      data.body,
                       style: const TextStyle(
-                        color: Color(0xFF9AA3A8),
-                        fontSize: 12,
+                        color: grey,
+                        fontSize: 15,
+                        height: 1.35,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
                     if (area != null) ...[
@@ -379,7 +430,7 @@ class NoticeTile extends StatelessWidget {
                         key: ValueKey<String>('notice-action-${data.id}'),
                         onPressed: onAction ?? onTap,
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: _ink,
+                          foregroundColor: ink,
                           side: const BorderSide(color: Color(0xFFD5D9DB)),
                           visualDensity: VisualDensity.compact,
                         ),

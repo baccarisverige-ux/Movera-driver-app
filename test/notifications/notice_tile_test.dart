@@ -61,7 +61,7 @@ void main() {
       tester.widget<SvgPicture>(find.byType(SvgPicture)).bytesLoader,
       demoIcon.bytesLoader,
     );
-    expect(find.text('3 h ago'), findsOneWidget);
+    expect(find.text(noticeClockLabel(at, now)), findsOneWidget);
   });
 
   test('the icon is picked by group first, then by kind', () {
@@ -72,6 +72,11 @@ void main() {
     expect(
       noticeMark(group: NoticeGroup.trips, kind: 'reservation_new').asset,
       AppAssets.solarCalendarMark,
+    );
+    // Mockup: a cancelled ride shows an X.
+    expect(
+      noticeMark(group: NoticeGroup.trips, kind: 'reservation_cancelled').asset,
+      AppAssets.solarClose,
     );
     expect(
       noticeMark(group: NoticeGroup.messages, kind: 'support_reply').asset,
