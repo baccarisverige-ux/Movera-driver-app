@@ -19,6 +19,9 @@ import 'package:movera/presentation/driver/settings/settings.dart'
     deferred as settings;
 import 'package:movera/presentation/driver/support/support_inbox.dart'
     deferred as support;
+import 'package:movera/presentation/driver/notifications/server_notifications_screen.dart'
+    deferred as notices;
+import 'package:movera/core/dispatch/dispatch_repository.dart';
 import 'package:movera/core/account/driver_account.dart';
 import 'package:movera/core/auth/otp_challenge.dart';
 import 'package:movera/core/account/driver_account_session.dart';
@@ -166,5 +169,21 @@ Widget driverDetailsScreen({
     onDone: onDone,
     phone: phone,
     prefill: prefill,
+  ),
+);
+
+/// Job 4 (web budget): the notifications screen, loaded when it opens.
+/// [account] null = a demo build: the same screen over the demo's notices.
+Widget notificationsScreen({
+  DriverAccountSession? account,
+  String? openNotificationId,
+  DispatchRepository? dispatchRepository,
+}) => DeferredScreen(
+  load: notices.loadLibrary,
+  builder: (_) => notices.ServerNotificationsScreen(
+    account: account,
+    source: account == null ? notices.DemoNoticeSource() : null,
+    openNotificationId: openNotificationId,
+    dispatchRepository: dispatchRepository,
   ),
 );

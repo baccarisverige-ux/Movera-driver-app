@@ -13,8 +13,6 @@ import 'package:movera/constants/appassets.dart';
 import 'package:movera/core/dispatch/dispatch_repository.dart';
 import 'package:movera/core/notifications/driver_notifications.dart';
 import 'package:movera/presentation/driver/deferred_screens.dart';
-import 'package:movera/presentation/driver/notifications/notice_source.dart';
-import 'package:movera/presentation/driver/notifications/server_notifications_screen.dart';
 import 'package:movera/presentation/driver/auth/auth_navigation.dart';
 import 'package:movera/core/account/driver_account_session.dart';
 import 'package:movera/core/live/live_driver_services.dart';
@@ -68,17 +66,11 @@ class DriverSideMenu extends StatelessWidget {
   /// the same screen as the Home bell; the demo keeps its own list.
   void _openNotifications(BuildContext context, DriverAccountSession? session) {
     if (session != null) {
-      _open(context, ServerNotificationsScreen(account: session));
+      _open(context, notificationsScreen(account: session));
       return;
     }
     // Job 4 step 5d: the same screen, filled with the demo's notices.
-    _open(
-      context,
-      ServerNotificationsScreen(
-        source: DemoNoticeSource(),
-        dispatchRepository: dispatchRepository,
-      ),
-    );
+    _open(context, notificationsScreen(dispatchRepository: dispatchRepository));
   }
 
   /// L-a Q1 (owner 2026-11-06): a live build shows the driver's own first

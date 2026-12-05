@@ -5,7 +5,6 @@ import 'package:movera/core/notifications/driver_notifications.dart';
 import 'package:movera/core/vehicle/ride_categories.dart';
 import 'package:movera/presentation/driver/documents/documents.dart';
 import 'package:movera/presentation/driver/home/components/reservation_request_sheet.dart';
-import 'package:movera/presentation/driver/notifications/notice_source.dart';
 import 'package:movera/presentation/driver/notifications/notice_tile.dart';
 import 'package:movera/presentation/driver/notifications/server_notifications_screen.dart';
 import 'package:movera/presentation/driver/preferences/preferences.dart';

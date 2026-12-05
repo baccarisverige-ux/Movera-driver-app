@@ -426,10 +426,7 @@ extension _HomeAccount on _DriverHomeState {
       MaterialPageRoute<void>(
         // Job 4 step 5d: the same screen as a live build, over the demo's
         // own notices.
-        builder: (_) => ServerNotificationsScreen(
-          source: DemoNoticeSource(),
-          dispatchRepository: _dispatch,
-        ),
+        builder: (_) => notificationsScreen(dispatchRepository: _dispatch),
       ),
     );
   }
@@ -457,7 +454,7 @@ extension _HomeAccount on _DriverHomeState {
     await pushSingle(
       context,
       MaterialPageRoute<void>(
-        builder: (_) => ServerNotificationsScreen(account: session),
+        builder: (_) => notificationsScreen(account: session),
       ),
     );
     _refreshLiveBadges();

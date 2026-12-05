@@ -25,6 +25,9 @@ import 'package:movera/widgets/navigation_transition.dart';
 import 'package:movera/widgets/owned_route_exit.dart';
 import 'package:movera/widgets/single_route_entry.dart';
 
+export 'package:movera/presentation/driver/notifications/notice_source.dart'
+    show DemoNoticeSource;
+
 /// Round 4b: the server's notifications (`GET /notifications`, newest
 /// first). Job 4 step 5c (contract v0.18.202): chips Alla / Resor / Pengar /
 /// Konto / Meddelanden, one list per chip (Alla sends
