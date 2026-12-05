@@ -49,7 +49,7 @@ void main() {
       '_BookedRoutePreviewPainter',
     );
     final area = _painter(
-      'lib/presentation/driver/notifications/driver_notifications_screen.dart',
+      'lib/presentation/driver/notifications/notice_tile.dart',
       '_AreaMapPainter',
     );
     // v0.18.179 (owner 2026-11-28): the booked-ride preview draws the REAL

@@ -5,7 +5,9 @@ import 'package:movera/core/notifications/driver_notifications.dart';
 import 'package:movera/core/vehicle/ride_categories.dart';
 import 'package:movera/presentation/driver/documents/documents.dart';
 import 'package:movera/presentation/driver/home/components/reservation_request_sheet.dart';
-import 'package:movera/presentation/driver/notifications/driver_notifications_screen.dart';
+import 'package:movera/presentation/driver/notifications/notice_source.dart';
+import 'package:movera/presentation/driver/notifications/notice_tile.dart';
+import 'package:movera/presentation/driver/notifications/server_notifications_screen.dart';
 import 'package:movera/presentation/driver/preferences/preferences.dart';
 import 'package:movera/presentation/driver/side%20menu/side_menu.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -86,7 +88,11 @@ void main() {
           ),
         );
       expect(feed.unread, 5);
-      await _show(tester, const DriverNotificationsScreen(), height: 1400);
+      await _show(
+        tester,
+        ServerNotificationsScreen(source: DemoNoticeSource()),
+        height: 1400,
+      );
       expect(feed.unread, 0);
       expect(find.text('Insurance letter expires in 7 days'), findsOneWidget);
       expect(find.text('High demand in Stockholm City'), findsOneWidget);
@@ -95,14 +101,15 @@ void main() {
       expect(find.text('Bonus progress'), findsOneWidget);
       expect(find.text('New scheduled ride'), findsOneWidget);
 
+      // Job 4 step 5d: the server's chips; demand has no group (All only).
       await tester.tap(
-        find.byKey(const ValueKey<String>('notifications-filter-demand')),
+        find.byKey(const ValueKey<String>('notifications-chip-money')),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Payout sent'), findsNothing);
-      expect(find.text('High demand in Stockholm City'), findsOneWidget);
+      expect(find.text('Payout sent'), findsOneWidget);
+      expect(find.text('High demand in Stockholm City'), findsNothing);
       final account = find.byKey(
-        const ValueKey<String>('notifications-filter-account'),
+        const ValueKey<String>('notifications-chip-account'),
       );
       await tester.ensureVisible(account);
       await tester.pumpAndSettle();

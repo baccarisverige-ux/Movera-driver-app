@@ -13,7 +13,7 @@ import 'package:movera/constants/appassets.dart';
 import 'package:movera/core/dispatch/dispatch_repository.dart';
 import 'package:movera/core/notifications/driver_notifications.dart';
 import 'package:movera/presentation/driver/deferred_screens.dart';
-import 'package:movera/presentation/driver/notifications/driver_notifications_screen.dart';
+import 'package:movera/presentation/driver/notifications/notice_source.dart';
 import 'package:movera/presentation/driver/notifications/server_notifications_screen.dart';
 import 'package:movera/presentation/driver/auth/auth_navigation.dart';
 import 'package:movera/core/account/driver_account_session.dart';
@@ -71,9 +71,13 @@ class DriverSideMenu extends StatelessWidget {
       _open(context, ServerNotificationsScreen(account: session));
       return;
     }
+    // Job 4 step 5d: the same screen, filled with the demo's notices.
     _open(
       context,
-      DriverNotificationsScreen(dispatchRepository: dispatchRepository),
+      ServerNotificationsScreen(
+        source: DemoNoticeSource(),
+        dispatchRepository: dispatchRepository,
+      ),
     );
   }
 

@@ -17,7 +17,8 @@ import 'package:movera/presentation/driver/ride%20completed/ride_completed.dart'
 import 'package:movera/presentation/driver/ride%20history/history%20detail/history_detail.dart';
 import 'package:movera/presentation/driver/ride%20history/ride_history.dart';
 import 'package:movera/presentation/driver/ride%20requests/ride_requests.dart';
-import 'package:movera/presentation/driver/notifications/driver_notifications_screen.dart';
+import 'package:movera/presentation/driver/notifications/notice_source.dart';
+import 'package:movera/presentation/driver/notifications/server_notifications_screen.dart';
 import 'package:movera/presentation/driver/safety%20toolkits/safety_toolkits.dart';
 import 'package:movera/presentation/driver/scheduled%20rides/scheduled_rides.dart';
 import 'package:movera/widgets/offer_route_marks.dart';
@@ -145,7 +146,11 @@ void main() {
       ),
     );
     for (final (code, today) in [('sv', 'Idag'), ('fr', 'Aujourd’hui')]) {
-      await show(tester, code, const DriverNotificationsScreen());
+      await show(
+        tester,
+        code,
+        ServerNotificationsScreen(source: DemoNoticeSource()),
+      );
       expect(words('$today 09:30'), findsOneWidget, reason: code);
       expect(words('Today 09:30'), findsNothing);
     }

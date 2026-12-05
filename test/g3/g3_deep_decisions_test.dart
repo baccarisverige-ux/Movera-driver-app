@@ -20,7 +20,6 @@ import 'package:movera/core/session/driver_session_controller.dart';
 import 'package:movera/presentation/driver/analytics/analytics.dart';
 import 'package:movera/presentation/driver/destination%20mode/destination_picker.dart';
 import 'package:movera/presentation/driver/home/components/radar_hold_off.dart';
-import 'package:movera/presentation/driver/notifications/driver_notifications_screen.dart';
 import 'package:movera/presentation/driver/notifications/server_notifications_screen.dart';
 import 'package:movera/presentation/driver/promotions/promotions_badge.dart';
 import 'package:movera/presentation/driver/side%20menu/side_menu.dart';
@@ -137,7 +136,16 @@ void main() {
       await tester.tap(find.text('Notifications'));
       await tester.pumpAndSettle();
       expect(find.byType(ServerNotificationsScreen), findsOneWidget);
-      expect(find.byType(DriverNotificationsScreen), findsNothing);
+      // Job 4 step 5d: one screen; a live build reads the server, never
+      // the demo's list.
+      expect(
+        tester
+            .widget<ServerNotificationsScreen>(
+              find.byType(ServerNotificationsScreen),
+            )
+            .source,
+        isNull,
+      );
       expect(
         seen.where((r) => r.url.path == '/api/v1/notifications'),
         isNotEmpty,

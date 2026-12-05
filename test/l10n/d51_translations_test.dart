@@ -39,7 +39,8 @@ import 'package:movera/presentation/driver/waybill/waybill_sheet.dart';
 import 'package:movera/presentation/driver/analytics/cancelation%20rate/cancelation_rate.dart';
 import 'package:movera/presentation/driver/documents/documents.dart';
 import 'package:movera/presentation/driver/driving%20logs/driving_logs.dart';
-import 'package:movera/presentation/driver/notifications/driver_notifications_screen.dart';
+import 'package:movera/presentation/driver/notifications/notice_source.dart';
+import 'package:movera/presentation/driver/notifications/server_notifications_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sliding_up_panel/sliding_up_panel.dart';
 
@@ -518,7 +519,11 @@ void main() {
       );
     final swedish = tr.exclusiveOffer;
     speak('fr');
-    await show(tester, 'fr', const DriverNotificationsScreen());
+    await show(
+      tester,
+      'fr',
+      ServerNotificationsScreen(source: DemoNoticeSource()),
+    );
     expect(words(tr.exclusiveOffer), findsWidgets);
     expect(words(tr.leaveNowForPickupTimePickup('14:00')), findsOneWidget);
     expect(words(swedish), findsNothing);
@@ -530,7 +535,11 @@ void main() {
       DriverNotificationFeed.instance
         ..reset()
         ..arrivals = const [];
-      await show(tester, code, const DriverNotificationsScreen());
+      await show(
+        tester,
+        code,
+        ServerNotificationsScreen(source: DemoNoticeSource()),
+      );
       expect(words(tr.noticeBonusProgressTitle), findsOneWidget);
       expect(words(tr.noticePayoutSentTitle), findsOneWidget);
       expect(

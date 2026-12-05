@@ -668,38 +668,44 @@ void main() {
       expect(chat.thread('t2').closed, isTrue);
     });
 
-    test('no chat message is ever listed in Notifications', () async {
-      final repository = DriverAccountRepository(
-        ApiClient(
-          client: MockClient(
-            (_) async => _json(200, {
-              'items': [
-                {
-                  'notificationId': 'n1',
-                  'kind': 'trip_message',
-                  'title': 'Message from your rider',
-                  'body': 'hi',
-                  'at': '2026-10-30T10:00:00Z',
-                  'read': false,
-                },
-                {
-                  'notificationId': 'n2',
-                  'kind': 'document_approved',
-                  'title': 'Approved',
-                  'body': 'ok',
-                  'at': '2026-10-30T10:00:00Z',
-                  'read': false,
-                },
-              ],
-            }),
+    // Job 4 step 5a (contract v0.18.202): the server hides chat messages
+    // (v0.18.5 noBellNotice: no row is written, old rows were deleted);
+    // the app shows what the server lists.
+    test(
+      'the app lists what the server sends (no chat row is written)',
+      () async {
+        final repository = DriverAccountRepository(
+          ApiClient(
+            client: MockClient(
+              (_) async => _json(200, {
+                'items': [
+                  {
+                    'notificationId': 'n1',
+                    'kind': 'trip_message',
+                    'title': 'Message from your rider',
+                    'body': 'hi',
+                    'at': '2026-10-30T10:00:00Z',
+                    'read': false,
+                  },
+                  {
+                    'notificationId': 'n2',
+                    'kind': 'document_approved',
+                    'title': 'Approved',
+                    'body': 'ok',
+                    'at': '2026-10-30T10:00:00Z',
+                    'read': false,
+                  },
+                ],
+              }),
+            ),
+            baseUri: _origin,
+            tokens: MemoryTokenStore(),
           ),
-          baseUri: _origin,
-          tokens: MemoryTokenStore(),
-        ),
-      );
-      final items = await repository.notifications();
-      expect(items.map((n) => n.kind), ['document_approved']);
-    });
+        );
+        final items = await repository.notifications();
+        expect(items.map((n) => n.kind), ['trip_message', 'document_approved']);
+      },
+    );
 
     test('Notifications title and dates follow the app language', () {
       final at = DateTime(2026, 10, 30, 14, 5);

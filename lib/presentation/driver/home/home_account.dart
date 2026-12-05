@@ -424,8 +424,12 @@ extension _HomeAccount on _DriverHomeState {
     pushSingle(
       context,
       MaterialPageRoute<void>(
-        builder: (_) =>
-            DriverNotificationsScreen(dispatchRepository: _dispatch),
+        // Job 4 step 5d: the same screen as a live build, over the demo's
+        // own notices.
+        builder: (_) => ServerNotificationsScreen(
+          source: DemoNoticeSource(),
+          dispatchRepository: _dispatch,
+        ),
       ),
     );
   }

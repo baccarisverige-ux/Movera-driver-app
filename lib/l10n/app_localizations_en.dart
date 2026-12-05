@@ -4047,6 +4047,25 @@ class AppLocalizationsEn extends AppLocalizations {
       'No notifications yet. Fleet invitations and answers show here.';
 
   @override
+  String get notifEmptyTrips => 'No trip notices yet.';
+
+  @override
+  String get notifEmptyMoney => 'Nothing about your money today.';
+
+  @override
+  String get notifEmptyAccount => 'No notices about your account.';
+
+  @override
+  String get notifEmptyMessages => 'No messages from Movera yet.';
+
+  @override
+  String get notifPageFailed => 'Couldn’t load more notifications.';
+
+  @override
+  String get supportClosedByMovera =>
+      'Closed by Movera. You can’t reply here any more.';
+
+  @override
   String get message => 'Message';
 
   @override

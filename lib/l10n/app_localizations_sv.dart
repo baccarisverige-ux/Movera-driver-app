@@ -4044,6 +4044,25 @@ class AppLocalizationsSv extends AppLocalizations {
       'Inga aviseringar än. Inbjudningar från åkerier och svar visas här.';
 
   @override
+  String get notifEmptyTrips => 'Inga notiser om resor än.';
+
+  @override
+  String get notifEmptyMoney => 'Inget om dina pengar idag.';
+
+  @override
+  String get notifEmptyAccount => 'Inga notiser om ditt konto.';
+
+  @override
+  String get notifEmptyMessages => 'Inga meddelanden från Movera än.';
+
+  @override
+  String get notifPageFailed => 'Det gick inte att läsa in fler aviseringar.';
+
+  @override
+  String get supportClosedByMovera =>
+      'Stängt av Movera. Du kan inte svara här längre.';
+
+  @override
   String get message => 'Meddelande';
 
   @override

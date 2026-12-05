@@ -7000,6 +7000,42 @@ abstract class AppLocalizations {
   /// **'No notifications yet. Fleet invitations and answers show here.'**
   String get notifNone;
 
+  /// No description provided for @notifEmptyTrips.
+  ///
+  /// In en, this message translates to:
+  /// **'No trip notices yet.'**
+  String get notifEmptyTrips;
+
+  /// No description provided for @notifEmptyMoney.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing about your money today.'**
+  String get notifEmptyMoney;
+
+  /// No description provided for @notifEmptyAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'No notices about your account.'**
+  String get notifEmptyAccount;
+
+  /// No description provided for @notifEmptyMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'No messages from Movera yet.'**
+  String get notifEmptyMessages;
+
+  /// No description provided for @notifPageFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t load more notifications.'**
+  String get notifPageFailed;
+
+  /// No description provided for @supportClosedByMovera.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed by Movera. You can’t reply here any more.'**
+  String get supportClosedByMovera;
+
   /// No description provided for @message.
   ///
   /// In en, this message translates to:

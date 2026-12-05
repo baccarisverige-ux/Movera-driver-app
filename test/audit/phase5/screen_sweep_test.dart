@@ -11,7 +11,8 @@ import 'package:movera/presentation/driver/earning%20stats/earning_stats.dart';
 import 'package:movera/presentation/driver/my%20bank/add%20new%20account/add_new_account.dart';
 import 'package:movera/presentation/driver/my%20bank/my_bank.dart';
 import 'package:movera/presentation/driver/my%20wallet/wallet.dart';
-import 'package:movera/presentation/driver/notifications/driver_notifications_screen.dart';
+import 'package:movera/presentation/driver/notifications/notice_source.dart';
+import 'package:movera/presentation/driver/notifications/server_notifications_screen.dart';
 import 'package:movera/presentation/driver/pin%20verification/pin_verification.dart';
 import 'package:movera/presentation/driver/preferences/preferences.dart';
 import 'package:movera/presentation/driver/promotions/promotions.dart';
@@ -45,7 +46,8 @@ void main() {
     'SoundAndVoice': () => const SoundAndVoice(),
     'EmergencyContacts': () => const EmergencyContactsScreen(),
     'PinVerification': () => const PinVerification(),
-    'Notifications': () => const DriverNotificationsScreen(),
+    'Notifications': () =>
+        ServerNotificationsScreen(source: DemoNoticeSource()),
     'RideHistory': () => DriverRideHistory(loadHistory: () async => const []),
     'Documents': () => const DriverDocuments(),
     'Vehicles': () => const DriverVehicles(),

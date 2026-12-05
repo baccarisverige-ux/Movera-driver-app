@@ -1,4 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:movera/core/dispatch/dispatch_repository.dart';
+import 'package:movera/core/notifications/notice_groups.dart';
+import 'package:movera/presentation/driver/notifications/notice_source.dart';
+import 'package:movera/presentation/driver/notifications/notice_tile.dart';
 import 'package:movera/presentation/driver/scheduled rides/scheduled_rides.dart';
 import 'package:movera/core/account/account_error_message.dart';
 import 'package:movera/core/account/driver_account.dart';
@@ -14,23 +20,33 @@ import 'package:movera/presentation/driver/documents/upload_guide_screen.dart';
 import 'package:movera/presentation/driver/pay_movera/pay_movera.dart';
 import 'package:movera/presentation/driver/deferred_screens.dart';
 import 'package:movera/presentation/driver/auth/widgets/auth_style.dart';
+import 'package:movera/presentation/driver/notifications/notice_chips.dart';
 import 'package:movera/widgets/navigation_transition.dart';
 import 'package:movera/widgets/owned_route_exit.dart';
 import 'package:movera/widgets/single_route_entry.dart';
 
 /// Round 4b: the server's notifications (`GET /notifications`, newest
-/// first): a fleet invitation, an answer to one, later more. A tap marks
-/// the row read (`POST /notifications/{id}/read`); a `fleet_invitation`
-/// opens My fleet, where the invitations are answered.
+/// first). Job 4 step 5c (contract v0.18.202): chips Alla / Resor / Pengar /
+/// Konto / Meddelanden, one list per chip (Alla sends
+/// `excludeGroup=messages`, a chip its own `group`), paged with the cursor.
+/// A tap marks the row read (`POST /notifications/{id}/read`) and opens
+/// what the row is about. Step 5d: a demo build opens this same screen over
+/// the demo's list ([DemoNoticeSource]).
 class ServerNotificationsScreen extends StatefulWidget {
   const ServerNotificationsScreen({
     super.key,
-    required this.account,
+    this.account,
+    this.source,
     this.openNotificationId,
     this.loadHistory,
-  });
+    this.dispatchRepository,
+  }) : assert(account != null || source != null);
 
-  final DriverAccountSession account;
+  /// The live account; null in a demo build.
+  final DriverAccountSession? account;
+
+  /// Where the rows come from: the server for [account] by default.
+  final NoticeSource? source;
 
   /// Job A7: the rides on this phone, to open the trip of a
   /// `driver_refund_taken` notice ([PrefsTripHistoryRepository] by default).
@@ -40,107 +56,241 @@ class ServerNotificationsScreen extends StatefulWidget {
   /// opens like a tap on its row once the list is read.
   final String? openNotificationId;
 
+  /// Demo builds: "View" on a booked ride.
+  final DispatchRepository? dispatchRepository;
+
   @override
   State<ServerNotificationsScreen> createState() =>
       _ServerNotificationsScreenState();
 }
 
+/// One chip's list: its rows, the next page's cursor, its own state.
+class _TabList {
+  List<ServerNotification> items = const [];
+  String? cursor;
+  bool loaded = false;
+  bool loading = false;
+  bool loadingMore = false;
+  String? error;
+  bool pageFailed = false;
+}
+
 class _ServerNotificationsScreenState extends State<ServerNotificationsScreen>
     with WidgetsBindingObserver {
-  List<ServerNotification> _items = const [];
+  late final NoticeSource _source =
+      widget.source ?? LiveNoticeSource(widget.account!);
+  final Map<NoticeTab, _TabList> _tabs = {
+    for (final tab in noticeTabs) tab: _TabList(),
+  };
+  NoticeTab _tab = noticeTabs.first;
+  NoticeUnreadCounts? _counts;
   late String? _pendingOpen = widget.openNotificationId;
-  bool _loading = true;
-  String? _error;
+  Listenable? _changes;
+
+  _TabList get _list => _tabs[_tab]!;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _load();
+    _counts = widget.account?.unreadCounts.value;
+    _changes = _source.changes?..addListener(_onChanged);
+    _reload();
   }
 
   @override
   void dispose() {
+    _changes?.removeListener(_onChanged);
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
 
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) _load();
+  void _onChanged() {
+    if (mounted) unawaited(_load(_tab));
   }
 
-  Future<void> _load() async {
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _reload();
+  }
+
+  /// The list of the chip shown and the counts (pull to refresh, resume,
+  /// back from a screen a row opened).
+  Future<void> _reload() => Future.wait([_load(_tab), _loadCounts()]);
+
+  Future<void> _loadCounts() async {
+    try {
+      final counts = await _source.counts();
+      if (mounted) setState(() => _counts = counts);
+    } catch (_) {
+      // The badges keep their last numbers.
+    }
+  }
+
+  void _select(NoticeTab tab) {
+    if (tab == _tab) return;
+    setState(() => _tab = tab);
+    // The cached rows show at once; the first page is read again.
+    unawaited(_load(tab));
+  }
+
+  /// The first page of [tab]; rows of later pages already read stay.
+  Future<void> _load(NoticeTab tab) async {
+    final list = _tabs[tab]!;
+    if (list.loading) return;
     setState(() {
-      _loading = true;
-      _error = null;
+      list.loading = true;
+      list.error = null;
     });
     try {
-      final items = await widget.account.repository.notifications();
+      final page = await _source.page(
+        group: tab.group,
+        excludeGroup: tab.excludeGroup,
+      );
       if (!mounted) return;
-      setState(() => _items = items);
-      widget.account.unreadNotifications.value = items
-          .where((n) => !n.read)
-          .length;
-      final pushed = _pendingOpen;
-      _pendingOpen = null;
-      if (pushed != null) {
-        for (final notice in items) {
-          if (notice.notificationId == pushed) {
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (mounted) _open(notice);
-            });
-            break;
-          }
-        }
-      }
+      setState(() {
+        final fresh = page.items;
+        final ids = {for (final n in fresh) n.notificationId};
+        final older = list.loaded && page.nextCursor != null
+            ? [
+                for (final n in list.items)
+                  if (!ids.contains(n.notificationId) &&
+                      n.at.isBefore(fresh.last.at))
+                    n,
+              ]
+            : const <ServerNotification>[];
+        list.items = [...fresh, ...older];
+        if (older.isEmpty) list.cursor = page.nextCursor;
+        list.loaded = true;
+        list.pageFailed = false;
+      });
+      _openPushed(list.items);
     } catch (error) {
       if (!mounted) return;
       setState(
-        () =>
-            _error = accountErrorMessage(error, fallback: tr.notifCouldNotLoad),
+        () => list.error = accountErrorMessage(
+          error,
+          fallback: tr.notifCouldNotLoad,
+        ),
       );
     } finally {
-      if (mounted) setState(() => _loading = false);
+      if (mounted) setState(() => list.loading = false);
+    }
+  }
+
+  /// The next page of the chip shown, by its cursor; no row twice.
+  Future<void> _more() async {
+    final tab = _tab;
+    final list = _tabs[tab]!;
+    final cursor = list.cursor;
+    if (cursor == null || list.loadingMore || list.pageFailed) return;
+    setState(() => list.loadingMore = true);
+    try {
+      final page = await _source.page(
+        group: tab.group,
+        excludeGroup: tab.excludeGroup,
+        cursor: cursor,
+      );
+      if (!mounted) return;
+      setState(() {
+        final ids = {for (final n in list.items) n.notificationId};
+        list.items = [
+          ...list.items,
+          for (final n in page.items)
+            if (ids.add(n.notificationId)) n,
+        ];
+        list.cursor = page.nextCursor;
+      });
+    } catch (_) {
+      if (mounted) setState(() => list.pageFailed = true);
+    } finally {
+      if (mounted) setState(() => list.loadingMore = false);
+    }
+  }
+
+  void _retryPage() {
+    setState(() => _list.pageFailed = false);
+    unawaited(_more());
+  }
+
+  void _openPushed(List<ServerNotification> items) {
+    final pushed = _pendingOpen;
+    if (pushed == null) return;
+    _pendingOpen = null;
+    for (final notice in items) {
+      if (notice.notificationId == pushed) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _open(notice);
+        });
+        break;
+      }
+    }
+  }
+
+  /// Demo builds: a booked ride opens Booked rides, a document Documents.
+  Future<void> _openDemo(ServerNotification notice) async {
+    if (notice.kind.startsWith('reservation_')) {
+      await pushSingle(
+        context,
+        MaterialPageRoute<void>(
+          builder: (_) => ScheduledRidesScreen(
+            dispatchRepository: widget.dispatchRepository,
+          ),
+        ),
+      );
+    } else if (notice.opensDocuments) {
+      await pushSingle(
+        context,
+        MaterialPageRoute<void>(builder: (_) => driverDocumentsScreen()),
+      );
     }
   }
 
   Future<void> _open(ServerNotification notice) async {
     if (!notice.read) {
       setState(() {
-        _items = [
-          for (final item in _items)
-            item.notificationId == notice.notificationId ? item.asRead() : item,
-        ];
+        for (final tab in _tabs.values) {
+          tab.items = [
+            for (final item in tab.items)
+              item.notificationId == notice.notificationId
+                  ? item.asRead()
+                  : item,
+          ];
+        }
       });
-      widget.account.unreadNotifications.value = _items
-          .where((n) => !n.read)
-          .length;
+      final account = widget.account;
+      if (account != null && account.unreadNotifications.value > 0) {
+        account.unreadNotifications.value--;
+      }
       try {
-        await widget.account.repository.markNotificationRead(
-          notice.notificationId,
-        );
+        await _source.markRead(notice.notificationId);
       } catch (_) {
         // Read again next time; the row already shows as read.
       }
+      unawaited(_loadCounts());
     }
     if (!mounted) return;
+    final account = widget.account;
+    if (account == null) {
+      await _openDemo(notice);
+      return;
+    }
     if (notice.opensFleet) {
       await pushSingle(
         context,
-        RightToLeftTransition(MyFleetScreen(account: widget.account)),
+        RightToLeftTransition(MyFleetScreen(account: account)),
       );
-      if (mounted) await _load();
+      if (mounted) await _reload();
     } else if (notice.kind == 'document_rejected' &&
         notice.documentLink != null) {
       // R6: a rejected document opens its upload guide (a new one).
       final link = notice.documentLink!;
-      final me = widget.account.account;
+      final me = account.account;
       await pushSingle(
         context,
         RightToLeftTransition(
           UploadGuideScreen(
-            account: widget.account,
+            account: account,
             type: link.type,
             ownerId: link.vehicleId ?? me?.driverId ?? '',
             isCar: link.vehicleId != null,
@@ -149,7 +299,7 @@ class _ServerNotificationsScreenState extends State<ServerNotificationsScreen>
           ),
         ),
       );
-      if (mounted) await _load();
+      if (mounted) await _reload();
     } else if (notice.kind.startsWith('reservation_')) {
       // Live test HIGH 2: a booked-ride notice opens Booked rides, which
       // reads the server's list and asks "Keep it at the new time?" there.
@@ -157,7 +307,7 @@ class _ServerNotificationsScreenState extends State<ServerNotificationsScreen>
         context,
         RightToLeftTransition(const ScheduledRidesScreen()),
       );
-      if (mounted) await _load();
+      if (mounted) await _reload();
     } else if (notice.isRefundTaken) {
       // Job A7 (contract v0.18.91 deep link movera-driver://trips/{tripId}):
       // the trip the refund was taken from; Ride history when it is not
@@ -175,18 +325,18 @@ class _ServerNotificationsScreenState extends State<ServerNotificationsScreen>
               : rideHistoryScreen(loadHistory: widget.loadHistory),
         ),
       );
-      if (mounted) await _load();
+      if (mounted) await _reload();
     } else if (notice.opensPayMovera) {
       // Contract v0.18.139 (owner 2026-11-20): the monthly pay request
       // opens Pay Movera (the amount is read again from the server there).
       await pushSingle(context, RightToLeftTransition(const PayMoveraScreen()));
-      if (mounted) await _load();
+      if (mounted) await _reload();
     } else if (notice.opensDocuments) {
       await pushSingle(
         context,
-        RightToLeftTransition(LiveDocumentsScreen(account: widget.account)),
+        RightToLeftTransition(LiveDocumentsScreen(account: account)),
       );
-      if (mounted) await _load();
+      if (mounted) await _reload();
     }
   }
 
@@ -199,180 +349,134 @@ class _ServerNotificationsScreenState extends State<ServerNotificationsScreen>
         tr.notifications,
         onBack: () => maybePopOwned(context),
       ),
-      body: SafeArea(child: _body()),
+      body: SafeArea(
+        child: Column(
+          children: [
+            NoticeChips(selected: _tab, counts: _counts, onSelect: _select),
+            Expanded(child: _body()),
+          ],
+        ),
+      ),
     );
   }
 
   Widget _body() {
-    if (_loading && _items.isEmpty && _error == null) {
+    final list = _list;
+    final key = PageStorageKey<String>('notifications-list-${_tab.name}');
+    if (!list.loaded && list.loading && list.error == null) {
       return const Center(
         child: CircularProgressIndicator(color: AccountStyle.ink),
       );
     }
-    if (_items.isEmpty) {
+    if (list.items.isEmpty) {
+      final error = list.error;
       return RefreshIndicator(
         color: AccountStyle.ink,
-        onRefresh: _load,
+        onRefresh: _reload,
         child: ListView(
+          key: key,
           padding: const EdgeInsets.all(24),
           children: [
             const SizedBox(height: 40),
             Icon(
-              Icons.notifications_none_rounded,
+              _tab == NoticeTab.messages
+                  ? Icons.chat_bubble_outline_rounded
+                  : Icons.notifications_none_rounded,
               size: 40,
               color: AuthColors.muted.withValues(alpha: 0.6),
             ),
             const SizedBox(height: 12),
             Text(
-              _error ?? tr.notifNone,
-              key: const ValueKey('notifications-empty'),
+              error ?? _tab.emptyText,
+              key: ValueKey(
+                error == null
+                    ? 'notifications-empty-${_tab.name}'
+                    : 'notifications-empty',
+              ),
               textAlign: TextAlign.center,
               style: AccountStyle.body(),
             ),
-            if (_error != null) ...[
+            if (error != null) ...[
               const SizedBox(height: 16),
-              AccountButton(label: tr.retry, outlined: true, onPressed: _load),
+              AccountButton(
+                label: tr.retry,
+                outlined: true,
+                onPressed: _reload,
+              ),
             ],
           ],
         ),
       );
     }
+    final error = list.error;
+    final now = DateTime.now();
+    final extra = (error == null ? 0 : 1);
+    final tail = list.pageFailed || list.loadingMore ? 1 : 0;
     return RefreshIndicator(
       color: AccountStyle.ink,
-      onRefresh: _load,
-      child: ListView.separated(
-        padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
-        itemCount: _items.length + (_error == null ? 0 : 1),
-        separatorBuilder: (_, __) =>
-            const Divider(height: 1, color: AccountStyle.line),
-        itemBuilder: (context, i) {
-          if (_error != null && i == 0) return AccountErrorLine(_error!);
-          final notice = _items[_error == null ? i : i - 1];
-          return _NotificationRow(notice: notice, onTap: () => _open(notice));
+      onRefresh: _reload,
+      child: NotificationListener<ScrollNotification>(
+        onNotification: (n) {
+          if (n.metrics.axis == Axis.vertical &&
+              n.metrics.extentAfter < 400 &&
+              list.cursor != null) {
+            unawaited(_more());
+          }
+          return false;
         },
+        child: ListView.separated(
+          key: key,
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(4, 4, 4, 28),
+          itemCount: list.items.length + extra + tail,
+          separatorBuilder: (_, _) => const Padding(
+            padding: EdgeInsets.only(left: 74),
+            child: Divider(height: 1, color: AccountStyle.line),
+          ),
+          itemBuilder: (context, i) {
+            if (error != null && i == 0) return AccountErrorLine(error);
+            final index = i - extra;
+            if (index >= list.items.length) return _pageTail(list);
+            final notice = list.items[index];
+            return NoticeTile(
+              data: _source.tile(notice),
+              now: now,
+              onTap: () => _open(notice),
+            );
+          },
+        ),
       ),
     );
   }
-}
 
-class _NotificationRow extends StatelessWidget {
-  const _NotificationRow({required this.notice, required this.onTap});
-
-  final ServerNotification notice;
-  final VoidCallback onTap;
-
-  /// The server's words; job A7: built-in sv / fr / en texts for a
-  /// `driver_refund_taken` row that came without them.
-  String get _title => notice.title.isEmpty && notice.isRefundTaken
-      ? tr.noticeRefundTakenTitle
-      : notice.title;
-  String get _body => notice.body.isEmpty && notice.isRefundTaken
-      ? tr.noticeRefundTakenBody
-      : notice.body;
-
-  @override
-  Widget build(BuildContext context) {
-    final at = notice.at.toLocal();
-    final when = '${DriverDates.weekdayDayMonth(at)} · ${DriverDates.time(at)}';
-    return Semantics(
-      button: true,
-      label: '$_title. $_body. $when',
-      hint: notice.opensFleet
-          ? tr.myFleet
-          : notice.opensDocuments
-          ? tr.documents
-          : null,
-      onTap: onTap,
-      excludeSemantics: true,
-      child: InkWell(
-        key: ValueKey('notification-${notice.notificationId}'),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 14),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(
-                  color: notice.read
-                      ? AccountStyle.field
-                      : const Color(0xFFE6F2EC),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(
-                  notice.isTripWarning
-                      ? Icons.warning_amber_rounded
-                      : notice.isRefundTaken
-                      ? Icons.payments_outlined
-                      : notice.opensFleet
-                      ? Icons.groups_outlined
-                      : notice.opensDocuments
-                      ? Icons.description_outlined
-                      : Icons.notifications_none_rounded,
-                  size: 20,
-                  color: notice.read ? AuthColors.muted : AuthColors.green,
-                ),
+  Widget _pageTail(_TabList list) {
+    if (!list.pageFailed) {
+      return const Padding(
+        padding: EdgeInsets.all(16),
+        child: Center(
+          child: CircularProgressIndicator(color: AccountStyle.ink),
+        ),
+      );
+    }
+    return InkWell(
+      key: const ValueKey('notifications-page-retry'),
+      onTap: _retryPage,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(tr.notifPageFailed, style: AccountStyle.body()),
+            ),
+            Text(
+              tr.retry,
+              style: AuthText.urbanist(
+                size: 14.5,
+                weight: FontWeight.w700,
+                color: AuthColors.green,
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            _title,
-                            style: AuthText.urbanist(
-                              size: 15.5,
-                              weight: notice.read
-                                  ? FontWeight.w600
-                                  : FontWeight.w800,
-                            ),
-                          ),
-                        ),
-                        if (!notice.read)
-                          Container(
-                            key: ValueKey(
-                              'notification-unread-${notice.notificationId}',
-                            ),
-                            width: 8,
-                            height: 8,
-                            margin: const EdgeInsets.only(left: 8),
-                            decoration: const BoxDecoration(
-                              color: AuthColors.green,
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 2),
-                    Text(_body, style: AccountStyle.body()),
-                    const SizedBox(height: 4),
-                    Text(
-                      when,
-                      style: AuthText.urbanist(
-                        size: 12,
-                        color: AuthColors.muted,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              if (notice.opensFleet ||
-                  notice.opensDocuments ||
-                  notice.isRefundTaken)
-                const Padding(
-                  padding: EdgeInsets.only(left: 6, top: 8),
-                  child: Icon(
-                    Icons.chevron_right_rounded,
-                    color: AuthColors.muted,
-                  ),
-                ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

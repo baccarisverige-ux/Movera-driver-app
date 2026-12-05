@@ -24,6 +24,11 @@ class DriverAccountSession extends ChangeNotifier {
   /// [refreshUnread]; a failed read keeps the last count.
   final ValueNotifier<int> unreadNotifications = ValueNotifier<int>(0);
 
+  /// Contract v0.18.202: the last `GET /notifications/unread-counts`
+  /// (null before the first read); the notifications screen's chip badges.
+  final ValueNotifier<NoticeUnreadCounts?> unreadCounts =
+      ValueNotifier<NoticeUnreadCounts?>(null);
+
   DriverAccountRepository get repository => _repository;
 
   /// The last profile the server sent, or null before the first read.
@@ -105,6 +110,14 @@ class DriverAccountSession extends ChangeNotifier {
       // Offline or a server fault: the count stays.
     }
     return unreadNotifications.value;
+  }
+
+  /// Contract v0.18.202: `GET /notifications/unread-counts` into
+  /// [unreadCounts]; a failed read throws and keeps the last counts.
+  Future<NoticeUnreadCounts> refreshCounts() async {
+    final counts = await _repository.unreadCounts();
+    unreadCounts.value = counts;
+    return counts;
   }
 
   /// Round 4b: the profile (the invitation badge) and the unread count,
@@ -191,6 +204,7 @@ class DriverAccountSession extends ChangeNotifier {
     _account = null;
     _languageSynced = null;
     unreadNotifications.value = 0;
+    unreadCounts.value = null;
     DriverPerformanceConfig.live.value = null;
     notifyListeners();
   }

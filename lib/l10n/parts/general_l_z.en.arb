@@ -599,6 +599,12 @@
   "myFleet": "My fleet",
   "notifCouldNotLoad": "Couldn’t load your notifications.",
   "notifNone": "No notifications yet. Fleet invitations and answers show here.",
+  "notifEmptyTrips": "No trip notices yet.",
+  "notifEmptyMoney": "Nothing about your money today.",
+  "notifEmptyAccount": "No notices about your account.",
+  "notifEmptyMessages": "No messages from Movera yet.",
+  "notifPageFailed": "Couldn’t load more notifications.",
+  "supportClosedByMovera": "Closed by Movera. You can’t reply here any more.",
   "message": "Message",
   "swTripStatusDraft": "Draft",
   "@swTripStatusDraft": {
