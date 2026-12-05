@@ -190,7 +190,14 @@ class ApiDriverRealtime implements DriverRealtime {
       return;
     }
     if (generation != _generation || _disposed) {
-      unawaited(response.stream.drain<void>().catchError((_) {}));
+      // A stale answer is closed at once: draining a 200 event stream never
+      // ends, so the orphan connection would stay open beside the new one
+      // (and count against the server's per-session limit).
+      if (response.statusCode == 200) {
+        unawaited(response.stream.listen(null).cancel());
+      } else {
+        unawaited(response.stream.drain<void>().catchError((_) {}));
+      }
       return;
     }
     if (response.statusCode != 200) {

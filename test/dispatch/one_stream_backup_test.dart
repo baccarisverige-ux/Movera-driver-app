@@ -102,6 +102,9 @@ class _Server {
 
   /// When set, cancelling an old offer feed waits for it (a slow cancel).
   Completer<void>? slowCancel;
+
+  /// When set, an ok GET /driver/stream answers only once it completes.
+  Completer<void>? oneGate;
   final asked = <http.BaseRequest>[];
   final open = <String, int>{};
   final feeds = <String, List<StreamController<List<int>>>>{};
@@ -142,6 +145,8 @@ class _Server {
           case _One.closeAtOnce:
             return http.StreamedResponse(const Stream.empty(), 200);
           case _One.ok:
+            final gate = oneGate;
+            if (gate != null) await gate.future;
             break;
         }
       }
@@ -780,5 +785,29 @@ void main() {
       const OneStreamFallback(),
     );
     expect(OneStreamFallback.fromJson('x'), const OneStreamFallback());
+  });
+
+  test('five quick return tries during a pending one-stream open leave one '
+      'open one stream (one_stream_backup _openReturn)', () async {
+    final server = _Server(
+      fallback: {'failuresInARow': 2, 'retryOneAfterMinutes': 15},
+    )..one = _One.busy;
+    final timers = _Timers();
+    var now = DateTime.utc(2026, 11, 21, 9);
+    final p = await phone(server, () => now, timers: timers);
+    expect(p.dispatch.oneStreamBackup, isTrue);
+    server
+      ..one = _One.ok
+      ..oneGate = Completer<void>();
+    final timer = timers.last!;
+    for (var i = 0; i < 5; i++) {
+      timer.fire();
+      await Future<void>.delayed(Duration.zero);
+    }
+    server.oneGate!.complete();
+    await _settle();
+    expect(server.open['/driver/stream'], 1, reason: '${server.open}');
+    await p.dispatch.disconnect();
+    p.config.dispose();
   });
 }
