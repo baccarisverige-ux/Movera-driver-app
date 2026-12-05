@@ -117,6 +117,8 @@ jobs:
       - name: Resolve dependencies
         run: flutter pub get --enforce-lockfile
 
+      - name: Check SENTRY_DSN (v0.18.201, contract.json#sentryTest.dsnCheck; trimmed, never printed)
+        run: sh tool/check_sentry_dsn.sh release
       - name: Compile iOS release without codesign
         env:
           # Same Map ID as the web deploy and the Android APK (empty: no Map ID).
@@ -131,7 +133,7 @@ jobs:
           flutter build ios --release --no-codesign \
             --dart-define=MOVERA_GOOGLE_MAP_ID="${DRIVER_MAP_ID:-}" \
             --dart-define=MOVERA_APP_VERSION="$(sh tool/app_version.sh "${GITHUB_RUN_NUMBER:-}")" \
-            --dart-define=SENTRY_DSN="${SENTRY_DSN:-}" \
+            --dart-define=SENTRY_DSN="$(printf '%s' "${SENTRY_DSN:-}" | tr -d '[:space:]')" \
             --dart-define=GOOGLE_CLIENT_ID_WEB="${GOOGLE_CLIENT_ID_WEB:-}" \
             --dart-define=GOOGLE_CLIENT_ID_IOS="${GOOGLE_CLIENT_ID_IOS:-}" \
             --dart-define=GOOGLE_SERVER_CLIENT_ID="${GOOGLE_SERVER_CLIENT_ID:-}" \

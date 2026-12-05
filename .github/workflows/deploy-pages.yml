@@ -125,6 +125,8 @@ jobs:
       # (free-arrival demo define at the Pages root) is no longer built or
       # published; only the live driver app at /live/ is. The old workflow is
       # kept in the Rules repo (archive/demo/driver/.github/workflows/).
+      - name: Check SENTRY_DSN (v0.18.201, contract.json#sentryTest.dsnCheck; trimmed, never printed)
+        run: sh tool/check_sentry_dsn.sh release
       - name: Build live Drider web
         env:
           LIVE_API: ${{ vars.MOVERA_LIVE_API_URL }}
@@ -141,7 +143,7 @@ jobs:
             --dart-define=MOVERA_AUTH_REQUIRED=true \
             --dart-define=MOVERA_API_BASE_URL="$LIVE_API" \
             --dart-define=MOVERA_APP_VERSION="$app_version" \
-            --dart-define=SENTRY_DSN="${SENTRY_DSN:-}" \
+            --dart-define=SENTRY_DSN="$(printf '%s' "${SENTRY_DSN:-}" | tr -d '[:space:]')" \
             --dart-define=GOOGLE_CLIENT_ID_WEB="${GOOGLE_CLIENT_ID_WEB:-}" \
             --dart-define=GOOGLE_CLIENT_ID_IOS="${GOOGLE_CLIENT_ID_IOS:-}" \
             --dart-define=GOOGLE_SERVER_CLIENT_ID="${GOOGLE_SERVER_CLIENT_ID:-}" \
@@ -170,6 +172,8 @@ jobs:
       # /Movera-driver-app/app/, in the same Pages deploy. Built only when the repository variable
       # MOVERA_PROD_API_URL is set; while it is not set this step is skipped and the site is exactly as before.
       # It runs after "Assemble the site", so /live/ (the test app) is already copied and never changes here.
+      - name: Check SENTRY_DSN (v0.18.201, contract.json#sentryTest.dsnCheck; trimmed, never printed)
+        run: sh tool/check_sentry_dsn.sh release
       - name: Build and add the real driver web (new real server)
         if: ${{ vars.MOVERA_PROD_API_URL != '' }}
         env:
@@ -191,7 +195,7 @@ jobs:
             --dart-define=MOVERA_AUTH_REQUIRED=true \
             --dart-define=MOVERA_API_BASE_URL="$PROD_API" \
             --dart-define=MOVERA_APP_VERSION="$app_version" \
-            --dart-define=SENTRY_DSN="${SENTRY_DSN:-}" \
+            --dart-define=SENTRY_DSN="$(printf '%s' "${SENTRY_DSN:-}" | tr -d '[:space:]')" \
             --dart-define=GOOGLE_CLIENT_ID_WEB="${GOOGLE_CLIENT_ID_WEB:-}" \
             --dart-define=GOOGLE_CLIENT_ID_IOS="${GOOGLE_CLIENT_ID_IOS:-}" \
             --dart-define=GOOGLE_SERVER_CLIENT_ID="${GOOGLE_SERVER_CLIENT_ID:-}" \

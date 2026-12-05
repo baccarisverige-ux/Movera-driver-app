@@ -209,6 +209,8 @@ jobs:
 
       # The same flags as the deploy workflow's live build, so a live-only
       # compile break fails the pull request, not the deploy after merge.
+      - name: Check SENTRY_DSN (v0.18.201, contract.json#sentryTest.dsnCheck; trimmed, never printed)
+        run: sh tool/check_sentry_dsn.sh test
       - name: Build live web
         env:
           LIVE_API: ${{ vars.MOVERA_LIVE_API_URL || 'https://movera-server.onrender.com' }}
@@ -221,7 +223,7 @@ jobs:
             --dart-define=MOVERA_AUTH_REQUIRED=true \
             --dart-define=MOVERA_API_BASE_URL="$LIVE_API" \
             --dart-define=MOVERA_APP_VERSION="$app_version" \
-            --dart-define=SENTRY_DSN="${SENTRY_DSN:-}"
+            --dart-define=SENTRY_DSN="$(printf '%s' "${SENTRY_DSN:-}" | tr -d '[:space:]')"
           # B9: the wasm build keeps the JS fallback next to it.
           test -f build/web/main.dart.wasm
           test -f build/web/main.dart.js
@@ -291,6 +293,8 @@ jobs:
           fi
           grep -q "Native release requires GOOGLE_MAPS_API_KEY" /tmp/movera-maps.txt
 
+      - name: Check SENTRY_DSN (v0.18.201, contract.json#sentryTest.dsnCheck; trimmed, never printed)
+        run: sh tool/check_sentry_dsn.sh test
       - name: Explicit internal preview build
         env:
           # Same Map ID as the web deploy and the test APK (empty: no Map ID).
@@ -305,7 +309,7 @@ jobs:
           MOVERA_ALLOW_DEBUG_SIGNED_PREVIEW=true flutter build apk --release \
             --dart-define=MOVERA_GOOGLE_MAP_ID="${DRIVER_MAP_ID:-}" \
             --dart-define=MOVERA_APP_VERSION="$(sh tool/app_version.sh "${GITHUB_RUN_NUMBER:-}")" \
-            --dart-define=SENTRY_DSN="${SENTRY_DSN:-}"
+            --dart-define=SENTRY_DSN="$(printf '%s' "${SENTRY_DSN:-}" | tr -d '[:space:]')"
 
   # CI all-tests job (2026-12-02): the Android JVM unit tests
   # (android/app/src/test, e.g. the Face ID VaultBlobTest) on EVERY pull
