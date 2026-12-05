@@ -247,27 +247,44 @@ class _ServerNotificationsScreenState extends State<ServerNotificationsScreen>
   }
 
   Future<void> _open(ServerNotification notice) async {
-    if (!notice.read) {
+    // Step 6a: a Meddelanden row stands for its whole ticket.
+    final ticket = notice.isMessage ? notice.ticketId : null;
+    final unread = <String>{
+      if (!notice.read) notice.notificationId,
+      if (ticket != null)
+        for (final tab in _tabs.values)
+          for (final item in tab.items)
+            if (!item.read && item.ticketId == ticket) item.notificationId,
+    };
+    if (unread.isNotEmpty) {
       setState(() {
         for (final tab in _tabs.values) {
           tab.items = [
             for (final item in tab.items)
-              item.notificationId == notice.notificationId
-                  ? item.asRead()
-                  : item,
+              unread.contains(item.notificationId) ? item.asRead() : item,
           ];
         }
       });
-      final account = widget.account;
-      if (account != null && account.unreadNotifications.value > 0) {
-        account.unreadNotifications.value--;
-      }
-      try {
-        await _source.markRead(notice.notificationId);
-      } catch (_) {
-        // Read again next time; the row already shows as read.
+      for (final id in unread) {
+        try {
+          await _source.markRead(id);
+        } catch (_) {
+          // Read again next time; the row already shows as read.
+        }
       }
       unawaited(_loadCounts());
+    }
+    if (!mounted) return;
+    if (notice.isMessage) {
+      // Step 6a: the ticket's chat, by the route a support push takes
+      // (live_support_inbox.dart openTicketId); no ticket, nothing opens.
+      if (ticket == null) return;
+      await pushSingle(
+        context,
+        RightToLeftTransition(supportScreen(openTicketId: ticket)),
+      );
+      if (mounted) await _reload();
+      return;
     }
     if (!mounted) return;
     final account = widget.account;
@@ -410,6 +427,9 @@ class _ServerNotificationsScreenState extends State<ServerNotificationsScreen>
     }
     final error = list.error;
     final now = DateTime.now();
+    final rows = _tab == NoticeTab.messages
+        ? collapseByTicket(list.items)
+        : list.items;
     final extra = (error == null ? 0 : 1);
     final tail = list.pageFailed || list.loadingMore ? 1 : 0;
     return RefreshIndicator(
@@ -428,7 +448,7 @@ class _ServerNotificationsScreenState extends State<ServerNotificationsScreen>
           key: key,
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(4, 4, 4, 28),
-          itemCount: list.items.length + extra + tail,
+          itemCount: rows.length + extra + tail,
           separatorBuilder: (_, _) => const Padding(
             padding: EdgeInsets.only(left: 74),
             child: Divider(height: 1, color: AccountStyle.line),
@@ -436,8 +456,8 @@ class _ServerNotificationsScreenState extends State<ServerNotificationsScreen>
           itemBuilder: (context, i) {
             if (error != null && i == 0) return AccountErrorLine(error);
             final index = i - extra;
-            if (index >= list.items.length) return _pageTail(list);
-            final notice = list.items[index];
+            if (index >= rows.length) return _pageTail(list);
+            final notice = rows[index];
             return NoticeTile(
               data: _source.tile(notice),
               now: now,
@@ -481,4 +501,22 @@ class _ServerNotificationsScreenState extends State<ServerNotificationsScreen>
       ),
     );
   }
+}
+
+/// Step 6a: the notices of one ticket as one row (the newest, in its
+/// place), unread when any of them is; rows without a ticket stay as they
+/// are.
+List<ServerNotification> collapseByTicket(List<ServerNotification> items) {
+  final unread = <String>{
+    for (final n in items)
+      if (!n.read && n.ticketId != null) n.ticketId!,
+  };
+  final seen = <String>{};
+  return [
+    for (final n in items)
+      if (n.ticketId == null)
+        n
+      else if (seen.add(n.ticketId!))
+        unread.contains(n.ticketId) && n.read ? n.asUnread() : n,
+  ];
 }

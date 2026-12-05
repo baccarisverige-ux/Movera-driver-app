@@ -25,6 +25,10 @@ abstract final class AppTones {
   static const String chatMessage = 'sounds/chat_message.wav';
   static const String callRing = 'sounds/call_ring.wav';
 
+  /// Job 4 step 6d (owner 2026-12-03 "short soft sound 1", 0.3 s): an
+  /// important notice that comes while the app is open.
+  static const String notice = 'sounds/sound-option-1.wav';
+
   /// Tests put a fake here; else a new [AudioTonePlayer].
   @visibleForTesting
   static TonePlayer Function()? debugCreate;
@@ -43,7 +47,86 @@ abstract final class AppTones {
   }
 
   @visibleForTesting
-  static void debugReset() => _chat = null;
+  static void debugReset() {
+    _chat = null;
+    _notice = null;
+    _lastNotice = null;
+    _busy.clear();
+    _restore?.cancel();
+    _restore = null;
+  }
+
+  // Job 4 step 6d: the notice tone.
+
+  static TonePlayer? _notice;
+  static DateTime? _lastNotice;
+  static final Set<Object> _busy = <Object>{};
+  static Timer? _restore;
+
+  @visibleForTesting
+  static DateTime Function()? debugClock;
+
+  @visibleForTesting
+  static Future<void> Function(AudioContext context)? debugSetContext;
+
+  /// The notice's sound: on iOS `ambient` (muted by the silent switch,
+  /// follows the volume, mixes with the driver's music); on Android the
+  /// notification stream (the ringer mode and its volume), no focus taken.
+  /// AppTones' other sounds keep audioplayers' default (iOS `playback`).
+  static final AudioContext noticeContext = AudioContext(
+    iOS: AudioContextIOS(category: AVAudioSessionCategory.ambient),
+    android: const AudioContextAndroid(
+      contentType: AndroidContentType.sonification,
+      usageType: AndroidUsageType.notificationEvent,
+      audioFocus: AndroidAudioFocus.none,
+    ),
+  );
+
+  /// A call ring or the offer sound is on ([owner]); no notice tone then.
+  static void busy(Object owner, bool on) {
+    if (on) {
+      _busy.add(owner);
+      // A ring must not start under the notice's (silent-switch) session.
+      if (_restore != null) debugRestoreNow();
+    } else {
+      _busy.remove(owner);
+    }
+  }
+
+  static Future<void> _setContext(AudioContext context) =>
+      (debugSetContext ?? AudioPlayer.global.setAudioContext)(context);
+
+  /// Plays the notice tone once; quiet during a ring or an offer sound and
+  /// within 2 s of the last one. True when it played.
+  static Future<bool> playNotice() async {
+    if (_busy.isNotEmpty) return false;
+    final now = (debugClock ?? DateTime.now)();
+    final last = _lastNotice;
+    if (last != null && now.difference(last) < const Duration(seconds: 2)) {
+      return false;
+    }
+    _lastNotice = now;
+    try {
+      // iOS has one audio session for the whole app: the notice's, then
+      // the default again so a call still rings in silent mode.
+      await _setContext(noticeContext);
+      await (_notice ??= create()).playOnce(notice);
+      _restore?.cancel();
+      _restore = Timer(const Duration(milliseconds: 600), debugRestoreNow);
+      return true;
+    } catch (_) {
+      // No audio: the bell still shows the notice.
+      return false;
+    }
+  }
+
+  /// The default audio context again (the timer after the tone).
+  @visibleForTesting
+  static void debugRestoreNow() {
+    _restore?.cancel();
+    _restore = null;
+    unawaited(_setContext(AudioContext()).catchError((Object _) {}));
+  }
 }
 
 /// [TonePlayer] on `audioplayers`; calls run one after the other.
@@ -129,6 +212,7 @@ class CallRingtone {
   void update(bool ringing) {
     if (_closed || ringing == _on) return;
     _on = ringing;
+    AppTones.busy(this, ringing);
     unawaited(
       (ringing ? _player.loop(AppTones.callRing) : _player.stop()).catchError(
         (Object _) {},

@@ -791,13 +791,25 @@ class ServerNotification {
       kind == 'document_rejected' ||
       documentLink != null;
 
-  ServerNotification asRead() => ServerNotification(
+  /// Contract v0.18.202: a Meddelanden row (a support reply or a message
+  /// from Movera); it opens its ticket's chat.
+  bool get isMessage =>
+      group == NoticeGroup.messages ||
+      kind == 'support_reply' ||
+      kind == 'movera_message';
+
+  ServerNotification asRead() => _withRead(true);
+
+  /// Step 6a: a collapsed ticket row with an unread notice in it.
+  ServerNotification asUnread() => _withRead(false);
+
+  ServerNotification _withRead(bool read) => ServerNotification(
     notificationId: notificationId,
     kind: kind,
     title: title,
     body: body,
     at: at,
-    read: true,
+    read: read,
     tripId: tripId,
     deepLink: deepLink,
     group: group,

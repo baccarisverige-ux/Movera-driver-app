@@ -96,8 +96,10 @@ Future<void> _readHomeBadges(
         session.repository.homeBadges,
         (b) => b.profile,
       );
-      session.unreadNotifications.value = badges.unread.length;
       afterProfile?.call();
+      // Job 4 step 6c: the bell is the important unread count of
+      // `GET /notifications/unread-counts`, not the list counted.
+      await session.refreshUnread();
       await _quiet(
         DriverRemindersStore.instance.refresh(
           () async => _forViewer(session, badges.reminders),
