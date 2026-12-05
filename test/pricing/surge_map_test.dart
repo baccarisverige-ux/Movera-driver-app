@@ -362,7 +362,7 @@ void main() {
       if (entity.path.endsWith('driver_account_repository.dart')) {
         // The one place it may appear: the doc line saying the server
         // hides it (job 4 step 5a).
-        text = text.replaceFirst('(`surge_started`;', '');
+        text = text.replaceFirst('`surge_started`', '');
       }
       if (banned.hasMatch(text)) {
         offenders.add(entity.path);

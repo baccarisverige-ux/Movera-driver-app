@@ -24,10 +24,12 @@ class _Tones implements TonePlayer {
 }
 
 class _Radar implements RadarSoundPlayer {
+  int started = 0;
+  int stopped = 0;
   @override
-  Future<void> startLoop() async {}
+  Future<void> startLoop() async => started++;
   @override
-  Future<void> stop() async {}
+  Future<void> stop() async => stopped++;
   @override
   Future<void> prime() async {}
   @override
@@ -125,6 +127,60 @@ void main() {
     AppTones.debugRestoreNow();
     await Future<void>.delayed(Duration.zero);
     expect(contexts.last, 'default');
+  });
+
+  test('mixes with other audio: the driver\'s music or navigation keeps '
+      'playing', () {
+    // iOS ambient always mixes; no option may ask to interrupt others.
+    expect(AppTones.noticeContext.iOS.category, AVAudioSessionCategory.ambient);
+    expect(
+      AppTones.noticeContext.iOS.options,
+      isNot(contains(AVAudioSessionOptions.duckOthers)),
+    );
+    // Android: no audio focus taken, so music / navigation is not paused.
+    expect(AppTones.noticeContext.android.audioFocus, AndroidAudioFocus.none);
+  });
+
+  test('Android: the notification stream, so the ringer\'s silent and '
+      'vibrate modes mute it', () {
+    final android = AppTones.noticeContext.android;
+    expect(android.usageType, isNot(AndroidUsageType.media));
+    expect(android.usageType, AndroidUsageType.notificationEvent);
+  });
+
+  test('the audio mode is never touched while a ring or the offer sound '
+      'plays', () async {
+    final ring = CallRingtone(player: _Tones());
+    ring.update(true);
+    for (var i = 0; i < 3; i++) {
+      now = now.add(const Duration(seconds: 3));
+      await push({'important': 'true'});
+    }
+    expect(contexts, isEmpty);
+    ring.dispose();
+    final offer = RadarOfferSound(player: _Radar());
+    offer.sync(['o1']);
+    now = now.add(const Duration(seconds: 3));
+    await push({'important': 'true'});
+    expect(contexts, isEmpty);
+    expect(tones.played, isEmpty);
+    offer.dispose();
+  });
+
+  test('an offer sound right after the tone plays in full', () async {
+    await push({'important': 'true'});
+    expect(contexts, ['notice']);
+    final radar = _Radar();
+    final offer = RadarOfferSound(player: radar);
+    offer.sync(['o1']);
+    // The default mode is back before the offer loops, once, and nothing
+    // changes it (or stops the offer) afterwards.
+    expect(contexts, ['notice', 'default']);
+    await Future<void>.delayed(const Duration(milliseconds: 800));
+    expect(contexts, ['notice', 'default']);
+    expect(radar.started, 1);
+    expect(radar.stopped, 0);
+    offer.dispose();
   });
 
   test('the sound file is at most 0.3 s long', () {

@@ -143,6 +143,28 @@ void main() {
     );
   });
 
+  // Owner rule (v0.18.5 chat.appStorage.noBellNotice, "Never store
+  // messages between rider or driver in driver app"): even an older server
+  // that still sends a chat row never reaches the screen or a cache.
+  test(
+    'a trip_message row is dropped at the repository, on every read',
+    () async {
+      final chat = {...row('c1'), 'kind': 'trip_message'};
+      answer = {
+        'items': [chat, row('n1')],
+        'nextCursor': null,
+      };
+      final repo = repository();
+      expect((await repo.notifications()).map((n) => n.notificationId), ['n1']);
+      expect(
+        (await repo.notificationsPage(
+          group: const [NoticeGroup.trips],
+        )).items.map((n) => n.notificationId),
+        ['n1'],
+      );
+    },
+  );
+
   group('GET /notifications/unread-counts', () {
     test('parses total, important, the four groups and ungrouped', () async {
       answer = {

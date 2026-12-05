@@ -109,12 +109,59 @@ void main() {
     );
   });
 
+  testWidgets('a row moves from Nytt to Tidigare when it is read (a tap), '
+      'and only then', (tester) async {
+    server.rows.addAll([
+      FakeNoticeServer.row(
+        'u1',
+        kind: 'other',
+        group: 'account',
+        at: now.toUtc(),
+      ),
+      FakeNoticeServer.row(
+        'u2',
+        kind: 'other',
+        group: 'account',
+        at: now.toUtc().subtract(const Duration(minutes: 1)),
+      ),
+    ]);
+    await open(tester);
+    final tidigare = find.byKey(
+      const ValueKey('notifications-section-earlier'),
+    );
+    expect(tidigare, findsNothing);
+    // Opening the screen or switching tabs reads nothing.
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('notifications-chip-account')),
+    );
+    await tester.tap(find.byKey(const ValueKey('notifications-chip-account')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('notifications-chip-all')));
+    await tester.pumpAndSettle();
+    expect(tidigare, findsNothing);
+    await tester.tap(find.byKey(const ValueKey('notification-u2')));
+    await tester.pumpAndSettle();
+    expect(tidigare, findsOneWidget);
+    double y(Finder f) => tester.getTopLeft(f).dy;
+    expect(
+      y(find.byKey(const ValueKey('notification-u1'))),
+      lessThan(y(tidigare)),
+    );
+    expect(
+      y(tidigare),
+      lessThan(y(find.byKey(const ValueKey('notification-u2')))),
+    );
+  });
+
   test('the time on the right: clock today, Igår, weekday, date', () {
     final at = DateTime(2026, 12, 4, 21, 44);
     expect(noticeClockLabel(DateTime(2026, 12, 4, 21, 42), at), '21:42');
     expect(noticeClockLabel(DateTime(2026, 12, 3, 9), at), 'Igår');
     expect(noticeClockLabel(DateTime(2026, 11, 30, 9), at), 'Mån');
     expect(noticeClockLabel(DateTime(2026, 11, 28, 9), at), '28 nov');
+    // The boundary: a weekday up to 5 days back, then the date.
+    expect(noticeClockLabel(DateTime(2026, 11, 29, 23, 59), at), 'Sön');
+    expect(noticeClockLabel(DateTime(2026, 11, 28, 23, 59), at), '28 nov');
   });
 
   testWidgets('the dot before the time: red when important, green otherwise; '

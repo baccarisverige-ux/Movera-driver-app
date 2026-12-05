@@ -321,9 +321,8 @@ class DriverAccountRepository {
   )).items;
 
   /// One page of [notifications] with the server's `nextCursor` (null on
-  /// the last page). The server hides the kinds the app never lists
-  /// (`surge_started`; `trip_message` rows were deleted, v0.18.5), so
-  /// every row is kept here.
+  /// the last page). The server hides `surge_started`; a chat row is
+  /// dropped here all the same ([chatKind]).
   Future<NoticePage> notificationsPage({
     int limit = 50,
     bool unreadOnly = false,
@@ -355,10 +354,16 @@ class DriverAccountRepository {
     return [
       if (items is List)
         for (final item in items)
-          if (item is Map)
+          if (item is Map && item['kind'] != chatKind)
             ServerNotification.fromJson(Map<String, dynamic>.from(item)),
     ];
   }
+
+  /// Owner rule (v0.18.5 `chat.appStorage.noBellNotice`, "Never store
+  /// messages between rider or driver in driver app"): a chat row is
+  /// dropped here, at the boundary, even if an older server still sends
+  /// one; it is never shown, counted from a list or cached.
+  static const chatKind = 'trip_message';
 
   /// Contract v0.18.202: `GET /notifications/unread-counts`.
   static const unreadCountsPath = '$notificationsPath/unread-counts';
