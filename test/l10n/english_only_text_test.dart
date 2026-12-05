@@ -51,6 +51,21 @@ const _dataFiles = {
 };
 
 const _allowed = <String, Set<String>>{
+  // Contract v0.18.202 fixtures/notice_groups.json#labels: the notice tab
+  // labels in sv / fr / en, copied from the contract table (job 4 step 5c).
+  'contract table notice group labels (v0.18.202)': {
+    'Resor',
+    'Courses',
+    'Trips',
+    'Pengar',
+    'Argent',
+    'Money',
+    'Konto',
+    'Compte',
+    'Account',
+    'Meddelanden',
+    'Messages',
+  },
   // v0.18.196 (contract.json#sentry.allow): never shown to users; Sentry
   // allowlist (fixed safe error texts and OS / browser names).
   'never shown to users; Sentry allowlist (v0.18.196)': {

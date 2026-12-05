@@ -164,7 +164,7 @@ void main() {
         'Profile': (() => const DriverProfile(), () => ptr.profDemoNoVerified),
         'Notifications': (
           () => ServerNotificationsScreen(source: DemoNoticeSource()),
-          () => tr.noNotificationsYet,
+          () => tr.notifNone,
         ),
         'Safety': (() => const SafetyToolKits(), () => tr.safetyTools),
         'Destination': (

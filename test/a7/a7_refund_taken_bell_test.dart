@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_maps_flutter_platform_interface/google_maps_flutter_platform_interface.dart';
@@ -131,7 +132,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byKey(const ValueKey('notification-ntf_1')),
-          matching: find.byIcon(Icons.payments_outlined),
+          matching: find.byType(SvgPicture), // job 4 5b: Solar wallet mark
         ),
         findsOneWidget,
       );

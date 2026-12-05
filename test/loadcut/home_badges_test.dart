@@ -163,8 +163,8 @@ void main() {
     },
   );
 
-  test('the answer reads as the four reads read: hidden kinds are not '
-      'counted', () async {
+  test('the answer reads as the four reads read: every kind the server '
+      'sends is listed (job 4 5a)', () async {
     final hidden = {
       ...notice,
       'notificationId': 'ntf_2',
@@ -182,7 +182,8 @@ void main() {
       }),
     );
     final badges = await session.repository.homeBadges();
-    expect(badges.unread.map((n) => n.notificationId), ['ntf_1']);
+    // Job 4 step 5a: the server hides those kinds; the app lists all.
+    expect(badges.unread.map((n) => n.notificationId), ['ntf_1', 'ntf_2']);
     expect(jsonEncode(badges.profile.driverId), '"drv_1"');
     expect(
       DriverAccountRepository.homeBadgesPath,

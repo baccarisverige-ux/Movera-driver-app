@@ -117,6 +117,7 @@ class DriverAccountSession extends ChangeNotifier {
   Future<NoticeUnreadCounts> refreshCounts() async {
     final counts = await _repository.unreadCounts();
     unreadCounts.value = counts;
+    unreadNotifications.value = counts.total;
     return counts;
   }
 
