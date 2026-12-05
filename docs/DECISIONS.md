@@ -23,7 +23,7 @@ Terminal:
 
 `completed` · `cancelled_by_rider` · `cancelled_by_driver` · `cancelled_by_admin` · `cancelled_by_system` · `no_show` · `expired` · `failed`
 
-The source of truth is now `contracts/contract.json` (v0.18.201, Sentry test event + opt-in network errors + release DSN check; copied byte-for-byte from the `movera-contracts` repository).
+The source of truth is now `contracts/contract.json` (v0.18.202, driver notice groups + unread counts + Movera messages; copied byte-for-byte from the `movera-contracts` repository).
 The source of truth is now `contracts/contract.json` (v0.18.199, Face ID kept after "Logga ut" (keepAfterSignOut); v0.18.195 job 0.18.189 biometric sign-in before it; copied byte-for-byte from the `movera-contracts` repository).
 The source of truth is now `contracts/contract.json` (v0.18.198, reopen grace: a driver who reopens the app within the zone's reopenGraceSeconds stays online; copied byte-for-byte from the `movera-contracts` repository).
 The source of truth is now `contracts/contract.json` (v0.18.196, Sentry crash reporting; copied byte-for-byte from the `movera-contracts` repository).
@@ -112,7 +112,7 @@ Fix (no UX change, no lifecycle change):
 
 ## Contract v0.4 (October 2026)
 
-`contracts/` now holds the shared Movera contract v0.18.201 (from the `movera-contracts` repository, `tool/sync_contract.sh <commit>`); `test/contract/contract_copy_test.dart` pins that version and `TripTransitions.contractVersion`. The 0.4 line is additive to v0.3 below; `contracts/CONTRACT.md` has the full notes:
+`contracts/` now holds the shared Movera contract v0.18.202 (from the `movera-contracts` repository, `tool/sync_contract.sh <commit>`); `test/contract/contract_copy_test.dart` pins that version and `TripTransitions.contractVersion`. The 0.4 line is additive to v0.3 below; `contracts/CONTRACT.md` has the full notes:
 
 - v0.4.0: per-zone config fields (languages, tips, payment methods, waiting by category, auto-offline, driver bonus limits), `TripProjection.acceptedAt`, whole-star ratings and admin dispatch (direct assign, radar group, lock after accept).
 - v0.4.1: `DriverAppConfig.reservations` carries the reservation timings and the running-late ETA watch.

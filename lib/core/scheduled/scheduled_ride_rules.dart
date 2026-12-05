@@ -419,6 +419,7 @@ class BookLaterRules {
     this.noDriverStopAfterMin = 15,
     this.maxOpenPerRider = 3,
     this.preferredAreasMax = 10,
+    this.noticeWithoutPreferredAreas = true,
   });
 
   /// FIX JOB 4 (contract v0.18.35 §59, owner Q2): the server takes a held
@@ -445,6 +446,11 @@ class BookLaterRules {
   /// preferred areas he may keep (1-30, default 10). The server enforces it
   /// (400 too_many_areas); the app reads it so the document round-trips.
   final int preferredAreasMax;
+
+  /// Contract v0.18.202 (`driverNoticeGroups.preferredAreaNotice`): whether
+  /// a driver with no preferred areas gets the booked-ride notice. The
+  /// server applies it; the app only reads it with the zone document.
+  final bool noticeWithoutPreferredAreas;
 
   final int dispatchBeforeMin;
   final double listHomeKm;
@@ -564,6 +570,9 @@ class BookLaterRules {
           _intIn(json['maxOpenPerRider'], 1, 50) ?? seed.maxOpenPerRider,
       preferredAreasMax:
           _intIn(json['preferredAreasMax'], 1, 30) ?? seed.preferredAreasMax,
+      noticeWithoutPreferredAreas:
+          _bool(json['noticeWithoutPreferredAreas']) ??
+          seed.noticeWithoutPreferredAreas,
     );
   }
 
@@ -601,5 +610,6 @@ class BookLaterRules {
     'noDriverStopAfterMin': noDriverStopAfterMin,
     'maxOpenPerRider': maxOpenPerRider,
     'preferredAreasMax': preferredAreasMax,
+    'noticeWithoutPreferredAreas': noticeWithoutPreferredAreas,
   };
 }
