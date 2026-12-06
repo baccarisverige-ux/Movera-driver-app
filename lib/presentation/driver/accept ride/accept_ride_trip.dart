@@ -924,7 +924,7 @@ extension _AcceptRideTrip on _AcceptRideState {
       cash: preview?.cashDue.formatted ?? _cashToCollect,
       // v0.18.89 §90: the balance with Movera is the server's only.
       owedToMovera: _AcceptRideStateGetters(this)._serverOwedToMovera,
-      riderName: _riderName,
+      riderName: _passengerName,
       category: widget.category,
       recalculated: preview?.earlyEnd ?? false,
       earlyEndNote: _earlyEndNote(preview),

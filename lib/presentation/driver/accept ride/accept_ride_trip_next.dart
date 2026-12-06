@@ -536,7 +536,7 @@ extension _AcceptRideTripNext on _AcceptRideState {
         fare: money.driverPay?.formatted ?? '—',
         cash: cash.formatted,
         owedToMovera: money.owedToMovera,
-        riderName: _riderName,
+        riderName: _passengerName,
         category: widget.category,
         breakdown: money.earningsBreakdown,
         driverEnded: true,

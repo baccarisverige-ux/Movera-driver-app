@@ -235,9 +235,11 @@ void main() {
       src('accept_ride_live_location.dart'),
       contains('riderName: _riderName'),
     );
+    // "<name> cancelled" stays the holder (the cash sheet names the guest,
+    // owner 2026-12-06).
     expect(
       src('accept_ride_trip_outcome.dart'),
-      isNot(contains('_passengerName')),
+      contains('riderName: _riderName,\n      wasOnTrip'),
     );
     expect(
       src('accept_ride_trip_options.dart'),

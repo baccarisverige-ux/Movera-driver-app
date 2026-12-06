@@ -16,6 +16,7 @@ import 'package:movera/core/waybill/waybill.dart';
 import 'package:movera/l10n/app_localizations.dart';
 import 'package:movera/presentation/common/chat/chat.dart';
 import 'package:movera/presentation/driver/accept%20ride/accept_ride.dart';
+import 'package:movera/presentation/driver/accept%20ride/cash_collect_sheet.dart';
 import 'package:movera/presentation/driver/home/components/digital_island.dart';
 import 'package:movera/presentation/driver/home/components/home_island_notices.dart';
 import 'package:movera/presentation/driver/home/components/island_messages.dart';
@@ -316,6 +317,28 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       expect(find.text('Passenger'), findsOneWidget);
       await save(tester, '07-waybill-$name-en');
+    });
+  }
+
+  for (final (name, who) in [('guest', 'Ali Omar'), ('ordinary', 'Maria')]) {
+    testWidgets('cash sheet $name', (tester) async {
+      await pumpApp(
+        tester,
+        'en',
+        Scaffold(
+          backgroundColor: const Color(0xFF9AA3A8),
+          body: Align(
+            alignment: Alignment.bottomCenter,
+            child: CashCollectSheet(
+              fare: '128,40 kr',
+              cash: '150,00 kr',
+              riderName: who,
+              category: 'Movera',
+            ),
+          ),
+        ),
+      );
+      await save(tester, '08-cash-sheet-$name-en');
     });
   }
 }
