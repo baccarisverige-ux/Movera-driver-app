@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:movera/presentation/driver/accept%20ride/guest_name_block.dart';
 import 'package:movera/core/geo/compact_address.dart';
 import 'package:movera/core/contracts/category_name_text.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
@@ -561,6 +562,38 @@ class _DriverRideHistoryDetailState extends State<DriverRideHistoryDetail> {
     final completed = _ride.status == TripStatus.completed;
     return Column(
       children: [
+        // D6 (v0.18.205): the guest picked up, with "Guest of <holder>".
+        if (_ride.guestName case final guest?) ...[
+          Row(
+            key: const ValueKey<String>('history-guest-row'),
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: TextWidget(
+                  text: tr.passenger,
+                  color: AppColor.subtitle,
+                  fontSize: 16,
+                  fontWeight: fwBold,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: GuestNameBlock(
+                  guestName: guest,
+                  holderName: _ride.riderName,
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  textAlign: TextAlign.end,
+                  nameStyle: TextStyle(
+                    color: AppColor.title,
+                    fontSize: 16,
+                    fontWeight: fwBold,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          16.height,
+        ],
         // The driver's own money (owner decision 2026-10-26), or a cancel
         // or no-show fee the driver earned (driver-r5-13).
         _detailRow(

@@ -299,6 +299,9 @@ class ReservationRequestPreview {
   /// v0.18.205 (`guestBooking`): the guest of an accepted booked ride;
   /// null for a ride for the account holder ([riderName]).
   final String? guestName;
+
+  /// D4: who the driver picks up: [guestName], else [riderName].
+  String get passengerName => guestName ?? riderName;
   final int riderTrips;
 
   /// Admin raised the fare because no driver was near the pickup, e.g.

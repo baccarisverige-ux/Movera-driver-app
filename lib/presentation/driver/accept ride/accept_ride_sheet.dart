@@ -124,7 +124,7 @@ extension _AcceptRideSheet on _AcceptRideState {
         fare: _fare,
         points: points,
         footer:
-            '${categoryNameText(widget.category)} · ${_riderName.split(' ').first}',
+            '${categoryNameText(widget.category)} · ${_passengerName.split(' ').first}',
         moreKey: const ValueKey<String>('current-trip-more'),
         onMore: _AcceptRideTripOptions(this)._showTripOptions,
         waybillKey: const ValueKey<String>('current-waybill-shortcut'),

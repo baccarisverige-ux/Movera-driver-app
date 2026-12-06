@@ -426,13 +426,14 @@ extension _HomeScheduled on _DriverHomeState {
     IslandMessages.show(
       HomeIslandNotices.leaveNow(
         ride.pickupTime,
-        riderName: ride.riderName,
+        riderName: ride.passengerName,
       ).forRide(ride.id),
     );
     _noteRideAlert(
-      () => ride.riderName.isEmpty
+      // D4 (v0.18.205): the guest, else the rider's first name.
+      () => ride.passengerName.isEmpty
           ? tr.leaveNowForPickupTimePickup(ride.pickupTime)
-          : tr.leaveNowTimeToDriveName(ride.riderName),
+          : tr.leaveNowTimeToDriveName(ride.passengerName),
       ride.pickupAddress,
       leaveNow: true,
     );

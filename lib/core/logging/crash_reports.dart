@@ -464,9 +464,10 @@ abstract final class CrashReports {
   );
   static final _coordinate = RegExp(r'(?<![\w.])-?\d{1,3}\.\d{4,}(?![\w.])');
 
-  /// Keys whose values are never sent (`riderName`, `pickupAddress`, ...).
+  /// Keys whose values are never sent (`riderName`, `guestName`, `guest`,
+  /// `pickupAddress`, ...). v0.18.205: a guest's name is never sent.
   static final _personalKey = RegExp(
-    r'name|phone|e-?mail|address|street|^lat|^lng|^lon|coord|token|password|'
+    r'name|guest|phone|e-?mail|address|street|^lat|^lng|^lon|coord|token|password|'
     r'^(?:pin|otp|code)$',
     caseSensitive: false,
   );

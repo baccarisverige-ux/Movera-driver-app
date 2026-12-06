@@ -21,6 +21,7 @@ import 'package:movera/presentation/driver/home/components/home_offer_sheet.dart
 import 'package:movera/presentation/driver/home/home.dart';
 import 'package:movera/presentation/driver/content/driver_online_strip.dart';
 import 'package:movera/presentation/driver/waybill/waybill_sheet.dart';
+import 'package:movera/presentation/driver/accept%20ride/guest_name_block.dart';
 import 'package:movera/widgets/navigation_transition.dart';
 
 /// Ride completed: a plain white page. Check, fare, rating, route, a few
@@ -214,6 +215,10 @@ class _DriverRideCompletedState extends State<DriverRideCompleted> {
   Widget build(BuildContext context) {
     final record = _record;
     final rider = record?.riderName ?? tr.rider;
+    // D2 (v0.18.205): the person picked up (the guest, else the rider);
+    // the rating and the call stay with the account holder ([rider]).
+    final guest = record?.guestName;
+    final passenger = guest ?? rider;
     final issued = record?.issuedAt;
     final when = issued == null
         ? tr.justNow
@@ -269,11 +274,26 @@ class _DriverRideCompletedState extends State<DriverRideCompleted> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      '$rider · $when',
+                      '$passenger · $when',
                       key: const ValueKey<String>('ride-completed-subtitle'),
                       textAlign: TextAlign.center,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(color: _muted, fontSize: 14),
                     ),
+                    if (guest != null)
+                      Text(
+                        tr.guestOfName(GuestNameBlock.firstOf(rider)),
+                        key: const ValueKey<String>('ride-completed-guest-of'),
+                        textAlign: TextAlign.center,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: GuestNameBlock.grey,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                     if (record?.endedEarlyBy case final by?) ...[
                       const SizedBox(height: 8),
                       Text(
