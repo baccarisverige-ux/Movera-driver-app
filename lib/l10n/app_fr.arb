@@ -1251,6 +1251,8 @@
   "goingOfflineUndo": "Annuler",
   "offlineReasonAfterTrip": "Vous êtes passé hors ligne après votre course",
   "nextTripsSwitchFailed": "Impossible de modifier les courses suivantes. Réessayez.",
+  "guestOfName": "Invité de {name}",
+  "guestSpokenLabel": "{guest}, invité de {name}",
   "liveShareSwitch": "Partager ma position",
   "liveDriverShareBody": "{rider} vous voit sur la carte.",
   "liveDriverPrivacyNote": "Votre position est envoyée uniquement à votre passager jusqu'à la prise en charge et n'est pas enregistrée.",

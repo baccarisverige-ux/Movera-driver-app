@@ -6,6 +6,7 @@ import 'package:movera/core/geo/geo_point.dart';
 import 'package:movera/core/logging/driver_log.dart';
 import 'package:movera/core/money/money.dart';
 import 'package:movera/core/ride/active_ride_repository.dart';
+import 'package:movera/core/ride/guest_name.dart';
 import 'package:movera/core/ride/trip_live_details.dart';
 
 /// D-3 (audit Phase 5): the server's own trip for this driver.
@@ -142,6 +143,9 @@ class LiveActiveTrip {
       riderName: riderName is String && riderName.trim().isNotEmpty
           ? riderName.trim()
           : null,
+      // v0.18.205: the guest the driver picks up (riderName stays the
+      // account holder).
+      guestName: guestNameOf(trip['guestName']),
       riderRating:
           riderRating is num &&
               riderRating.isFinite &&

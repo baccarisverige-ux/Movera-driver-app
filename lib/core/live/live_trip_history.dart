@@ -1,3 +1,4 @@
+import 'package:movera/core/ride/guest_name.dart';
 import 'package:movera/core/api/api_client.dart';
 import 'package:movera/core/contracts/category_catalog.dart';
 import 'package:movera/core/contracts/trip_status.dart';
@@ -88,6 +89,7 @@ class LiveTripHistory {
     return TripHistoryRecord(
       tripId: '${json['tripId']}',
       riderName: rider is Map ? '${rider['firstName'] ?? '—'}' : '—',
+      guestName: guestNameOf(json['guestName']),
       whenLabel: '',
       pickup: address(pickup),
       dropoff: address(dropoff),

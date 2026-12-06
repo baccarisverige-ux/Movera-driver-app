@@ -16,6 +16,8 @@ import 'package:movera/widgets/single_route_entry.dart';
 import 'package:movera/presentation/driver/sheets/sheet_trace.dart';
 import 'package:movera/core/location/location_freshness.dart';
 import 'package:movera/core/ride/completion_journal.dart';
+import 'package:movera/core/ride/guest_name.dart';
+import 'package:movera/presentation/driver/accept%20ride/guest_name_block.dart';
 import 'package:movera/core/ride/open_trip_screens.dart';
 import 'package:movera/core/content/driver_app_texts.dart';
 
@@ -168,6 +170,7 @@ class AcceptRide extends StatefulWidget {
     // G4 decision 3: no made-up rating; none shows "New".
     this.riderRating,
     this.riderTrips = 0,
+    this.guestName,
     this.fare = '—',
     this.paidByCash = false,
     this.cashToCollect,
@@ -250,6 +253,10 @@ class AcceptRide extends StatefulWidget {
   final double? riderRating;
   final int riderTrips;
 
+  /// v0.18.205 (`guestBooking`): the guest the driver picks up; null for a
+  /// ride for the account holder ([riderName]).
+  final String? guestName;
+
   /// The driver's own money for the trip, e.g. "83,26 kr": the offer's
   /// `driverPay` with the card's pickup pay in it (owner decision
   /// 2026-10-26, "price must be after commission that show to driver").
@@ -311,6 +318,7 @@ class AcceptRide extends StatefulWidget {
       key: key,
       tripId: record.tripId,
       riderName: record.riderName,
+      guestName: record.guestName,
       fare: record.fare,
       riderFare: record.riderFare,
       category: record.service,
@@ -350,6 +358,7 @@ class AcceptRide extends StatefulWidget {
       riderName: snapshot.riderName ?? tr.riderDataUnavailable,
       riderRating: snapshot.riderRating,
       riderTrips: snapshot.riderTrips ?? 0,
+      guestName: snapshot.guestName,
       fare: snapshot.fare ?? '—',
       paidByCash: snapshot.paidByCash,
       cashToCollect: snapshot.cashToCollect,

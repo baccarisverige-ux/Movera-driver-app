@@ -248,6 +248,7 @@ class ReservationRequestPreview {
     this.cashToCollect,
     this.rating = '',
     this.riderName = '',
+    this.guestName,
     this.riderTrips = 0,
     this.fareBoost,
     this.kind,
@@ -294,6 +295,13 @@ class ReservationRequestPreview {
 
   /// The rider's first name and trip count; empty / 0 when not known.
   final String riderName;
+
+  /// v0.18.205 (`guestBooking`): the guest of an accepted booked ride;
+  /// null for a ride for the account holder ([riderName]).
+  final String? guestName;
+
+  /// D4: who the driver picks up: [guestName], else [riderName].
+  String get passengerName => guestName ?? riderName;
   final int riderTrips;
 
   /// Admin raised the fare because no driver was near the pickup, e.g.
@@ -470,6 +478,7 @@ class ReservationRequestPreview {
         cashToCollect: cashToCollect,
         rating: rating,
         riderName: riderName,
+        guestName: guestName,
         riderTrips: riderTrips,
         fareBoost: fareBoost,
         kind: kind,

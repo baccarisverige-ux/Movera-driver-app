@@ -129,7 +129,7 @@ extension _AcceptRideTripChat on _AcceptRideState {
           event.message?.trim().isNotEmpty == true &&
                   event.message!.trim() != riderOnTheWayMessage
               ? event.message!
-              : tr.riderNameIsOnWay(_riderName),
+              : tr.riderNameIsOnWay(_passengerName),
         ),
         backgroundColor: _AcceptRideState._ink,
         behavior: SnackBarBehavior.floating,

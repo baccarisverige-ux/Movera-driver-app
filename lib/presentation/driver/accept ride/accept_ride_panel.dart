@@ -189,7 +189,7 @@ extension _AcceptRidePanel on _AcceptRideState {
 
   /// The trip's step on the island, e.g. "Waiting for Angelica".
   String get _islandStatus {
-    final first = _riderName.split(' ').first;
+    final first = _passengerName.split(' ').first;
     return switch (_stage) {
       ActiveRideStage.headingToPickup => tr.headingToPickup,
       ActiveRideStage.waitingForRider => tr.waitingForFirst(first),
@@ -697,6 +697,12 @@ extension _AcceptRidePanel on _AcceptRideState {
 
   /// Rider row of the middle and full sheet: the name (opens the profile)
   /// on the left, plain call and message icons on the right.
+  static const _riderRowNameStyle = TextStyle(
+    color: _AcceptRideState._ink,
+    fontSize: 18,
+    fontWeight: FontWeight.w700,
+  );
+
   Widget _buildRiderRow() {
     return Padding(
       key: const ValueKey<String>('active-ride-rider-card'),
@@ -712,16 +718,21 @@ extension _AcceptRidePanel on _AcceptRideState {
                 child: Row(
                   children: [
                     Flexible(
-                      child: Text(
-                        _riderName,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: _AcceptRideState._ink,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
+                      // D3 (v0.18.205): a guest ride shows the guest big
+                      // and a grey "Guest of <holder>"; an ordinary ride
+                      // keeps the one name as before.
+                      child: _guestName != null
+                          ? GuestNameBlock(
+                              guestName: _guestName!,
+                              holderName: _riderName,
+                              nameStyle: _riderRowNameStyle,
+                            )
+                          : Text(
+                              _riderName,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: _riderRowNameStyle,
+                            ),
                     ),
                     // Q1 (contract v0.18.7 `riderSummary`): the rider's
                     // rating in the G4 offer card's chip, one decimal and a

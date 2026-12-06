@@ -1,3 +1,4 @@
+import 'package:movera/core/ride/guest_name.dart';
 import 'package:movera/core/contracts/trip_status.dart';
 import 'package:movera/core/contracts/trip_transitions.dart';
 import 'package:movera/core/money/money.dart';
@@ -46,6 +47,7 @@ class PrefsTripHistoryRepository {
           (data) => TripHistoryRecord(
             tripId: data['tripId'] as String,
             riderName: data['riderName'] as String,
+            guestName: guestNameOf(data['guestName']),
             whenLabel: data['whenLabel'] as String,
             pickup: data['pickup'] as String,
             dropoff: data['dropoff'] as String,
@@ -254,6 +256,7 @@ class PrefsTripHistoryRepository {
       rows.insert(0, <String, dynamic>{
         'tripId': record.tripId,
         'riderName': record.riderName,
+        if (record.guestName != null) 'guestName': record.guestName,
         'whenLabel':
             '${at.day}/${at.month}/${at.year}, ${at.hour.toString().padLeft(2, '0')}:${at.minute.toString().padLeft(2, '0')}',
         'pickup': record.pickup,

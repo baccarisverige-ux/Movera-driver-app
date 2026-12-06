@@ -8,6 +8,15 @@ extension _AcceptRidePickup on _AcceptRideState {
   /// the offer's name before (the demo's sample name).
   String get _riderName => _live?.rider?.firstName ?? widget.riderName;
 
+  /// v0.18.205 (`guestBooking`): the guest from the server's projection,
+  /// else the one the trip opened with; null for an ordinary ride.
+  String? get _guestName => _live?.guestName ?? widget.guestName;
+
+  /// D2: who the driver picks up (pickup words, trip card); calls, chat
+  /// and the rider profile keep [_riderName] (the account holder).
+  String get _passengerName =>
+      passengerNameOf(guestName: _guestName, riderName: _riderName);
+
   /// Q1: the rider's rating as the server sends it (only while the zone's
   /// `offers.offerCard.riderRating` is on); none → no chip, never 4.9.
   double? get _riderRating => _live?.rider?.rating ?? widget.riderRating;
@@ -124,14 +133,14 @@ extension _AcceptRidePickup on _AcceptRideState {
     }
     switch (_stage) {
       case ActiveRideStage.headingToPickup:
-        return tr.pickUpRiderName(_riderName);
+        return tr.pickUpRiderName(_passengerName);
       case ActiveRideStage.waitingForRider:
         return _riderOnTheWay
-            ? tr.riderNameIsOnWay(_riderName)
-            : tr.holdForRiderName(_riderName);
+            ? tr.riderNameIsOnWay(_passengerName)
+            : tr.holdForRiderName(_passengerName);
       case ActiveRideStage.onTrip:
         if (_stopAddresses.isEmpty) {
-          return _riderName;
+          return _passengerName;
         }
         if (_stopAddresses.length == 1) {
           return tr.thenDropOff;

@@ -4362,6 +4362,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'Next trips could not be changed. Try again.';
 
   @override
+  String guestOfName(String name) {
+    return 'Guest of $name';
+  }
+
+  @override
+  String guestSpokenLabel(String guest, String name) {
+    return '$guest, guest of $name';
+  }
+
+  @override
   String get liveShareSwitch => 'Share my location';
 
   @override

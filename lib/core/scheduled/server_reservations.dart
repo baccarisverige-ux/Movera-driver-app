@@ -3,6 +3,7 @@ import 'package:movera/core/admin/driver_home_admin_content.dart';
 import 'package:movera/core/contracts/category_catalog.dart';
 import 'package:movera/core/geo/geo_point.dart';
 import 'package:movera/core/money/money.dart';
+import 'package:movera/core/ride/guest_name.dart';
 
 /// Contract v0.18.17 Book later (`contract.json#bookLater.driver`): one
 /// booked ride of `GET /driver/reservations` (`DriverReservation`).
@@ -29,6 +30,7 @@ class ServerReservation {
     this.leaveAt,
     this.driveSeconds,
     this.riderFirstName = '',
+    this.guestName,
     this.inPreferredArea = false,
     this.routePolyline,
   });
@@ -45,6 +47,11 @@ class ServerReservation {
   /// v0.18.32 (contract.json#bookedRideSeen.leaveNowName): the rider's
   /// first name on his own accepted rides, for the leave-now popup.
   final String riderFirstName;
+
+  /// v0.18.205 (`guestBooking.reservationGate`): the guest of a ride this
+  /// driver holds (scope accepted only); null otherwise. [riderFirstName]
+  /// stays the account holder.
+  final String? guestName;
 
   /// Owner 2026-11-03 leave on time (v0.18.19): when to start towards the
   /// pickup, from the server's live road-route ETA; null until known.
@@ -162,6 +169,7 @@ class ServerReservation {
       riderFirstName: json['riderFirstName'] is String
           ? (json['riderFirstName'] as String).trim()
           : '',
+      guestName: guestNameOf(json['guestName']),
       inPreferredArea: json['inPreferredArea'] == true,
       routePolyline:
           json['routePolyline'] is String &&
@@ -199,6 +207,7 @@ class ServerReservation {
       currency: earnings.currency,
       scheduledAt: scheduledAt.toLocal(),
       riderName: riderFirstName,
+      guestName: guestName,
       routePolyline: routePolyline,
       // Fable round 4: the server's road time to leave (SmartGap.leaveAt).
       leaveAt: leaveAt?.toLocal(),

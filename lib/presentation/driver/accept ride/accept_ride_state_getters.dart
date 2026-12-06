@@ -152,15 +152,15 @@ extension _AcceptRideStateGetters on _AcceptRideState {
   String get _tripBarStatus {
     switch (_stage) {
       case ActiveRideStage.headingToPickup:
-        return tr.pickingUpRiderName(_riderName);
+        return tr.pickingUpRiderName(_passengerName);
       case ActiveRideStage.waitingForRider:
         // v0.18.93 (contract.json#autoArrive.texts.driverPaused).
         if (_AcceptRidePickup(this)._waitPausedAway) {
           return _AcceptRidePickup(this)._waitPausedText;
         }
         return _riderOnTheWay
-            ? tr.riderNameIsOnWay(_riderName)
-            : tr.waitingForRiderName(_riderName);
+            ? tr.riderNameIsOnWay(_passengerName)
+            : tr.waitingForRiderName(_passengerName);
       case ActiveRideStage.onTrip:
         if (_paidStopWait) {
           // v0.18.108 (contract.json#autoArrive.stops.texts.driverStopPaused).
@@ -172,7 +172,7 @@ extension _AcceptRideStateGetters on _AcceptRideState {
         if (_stopCursor < _stopAddresses.length) {
           return tr.headingToStopNumber(_stopCursor + 1);
         }
-        return tr.droppingOffRiderName(_riderName);
+        return tr.droppingOffRiderName(_passengerName);
     }
   }
 
@@ -180,15 +180,15 @@ extension _AcceptRideStateGetters on _AcceptRideState {
   String get _tripBarInstruction {
     switch (_stage) {
       case ActiveRideStage.headingToPickup:
-        return tr.pickUpRiderName(_riderName);
+        return tr.pickUpRiderName(_passengerName);
       case ActiveRideStage.waitingForRider:
         // v0.18.93 (contract.json#autoArrive.texts.driverPaused).
         if (_AcceptRidePickup(this)._waitPausedAway) {
           return _AcceptRidePickup(this)._waitPausedText;
         }
         return _riderOnTheWay
-            ? tr.riderNameIsOnWay(_riderName)
-            : tr.waitingForRiderName(_riderName);
+            ? tr.riderNameIsOnWay(_passengerName)
+            : tr.waitingForRiderName(_passengerName);
       case ActiveRideStage.onTrip:
         if (_paidStopWait) {
           // v0.18.108 (contract.json#autoArrive.stops.texts.driverStopPaused).
@@ -200,7 +200,7 @@ extension _AcceptRideStateGetters on _AcceptRideState {
         if (_stopCursor < _stopAddresses.length) {
           return tr.driveToStopNumber(_stopCursor + 1);
         }
-        return tr.dropOffRiderName(_riderName);
+        return tr.dropOffRiderName(_passengerName);
     }
   }
 

@@ -7618,6 +7618,18 @@ abstract class AppLocalizations {
   /// **'Next trips could not be changed. Try again.'**
   String get nextTripsSwitchFailed;
 
+  /// v0.18.205 guest booking: grey line under the guest's name on a trip card; name = the account holder's first name.
+  ///
+  /// In en, this message translates to:
+  /// **'Guest of {name}'**
+  String guestOfName(String name);
+
+  /// v0.18.205 screen reader label of the guest name block: guest name, then the account holder's first name.
+  ///
+  /// In en, this message translates to:
+  /// **'{guest}, guest of {name}'**
+  String guestSpokenLabel(String guest, String name);
+
   /// Share my location switch on the trip sheet (v0.18.144, owner OK pending).
   ///
   /// In en, this message translates to:

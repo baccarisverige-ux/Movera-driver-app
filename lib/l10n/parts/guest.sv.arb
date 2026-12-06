@@ -1,0 +1,4 @@
+{
+  "guestOfName": "Gäst till {name}",
+  "guestSpokenLabel": "{guest}, gäst till {name}"
+}

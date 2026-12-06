@@ -186,7 +186,7 @@ class _NextTripCardState extends State<NextTripCard> {
     final title = next.booked && at != null
         ? tr.nextBookedRideAt(ServerReservation.clockOf(at))
         : tr.nextTripAfterThis(
-            next.riderName.isEmpty ? tr.rider : next.riderName,
+            next.passengerName.isEmpty ? tr.rider : next.passengerName,
           );
     return Padding(
       padding: const EdgeInsets.only(top: 12),
@@ -289,7 +289,7 @@ class _NextTripPopupHostState extends State<NextTripPopupHost> {
             next.pickupAddress,
           )
         : tr.nextTripPopupLive(
-            next.riderName.isEmpty ? tr.rider : next.riderName,
+            next.passengerName.isEmpty ? tr.rider : next.passengerName,
             next.pickupAddress,
           );
     await showDialog<void>(
