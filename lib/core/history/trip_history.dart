@@ -45,6 +45,7 @@ class TripHistoryRecord {
   const TripHistoryRecord({
     required this.tripId,
     required this.riderName,
+    this.guestName,
     required this.whenLabel,
     required this.pickup,
     required this.dropoff,
@@ -76,6 +77,10 @@ class TripHistoryRecord {
   final GeoPoint? pickupPoint;
   final GeoPoint? dropoffPoint;
   final String riderName;
+
+  /// v0.18.205 (`guestBooking.history`): the guest the driver picked up;
+  /// null for a ride for the account holder ([riderName]).
+  final String? guestName;
   final String whenLabel;
   final String pickup;
   final String dropoff;

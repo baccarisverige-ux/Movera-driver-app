@@ -4445,6 +4445,19 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible de modifier les courses suivantes. Réessayez.';
 
   @override
+  String guestOfName(String name) {
+    return 'Invité de $name';
+  }
+
+  @override
+  String guestSpokenLabel(String guest, String name) {
+    return '$guest, invité de $name';
+  }
+
+  @override
+  String get waybillGuest => 'Invité';
+
+  @override
   String get liveShareSwitch => 'Partager ma position';
 
   @override

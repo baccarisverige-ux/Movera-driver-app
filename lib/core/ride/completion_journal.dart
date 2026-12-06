@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import 'dart:convert';
 
+import 'package:movera/core/ride/guest_name.dart';
 import 'package:movera/core/storage/local_write_session.dart';
 
 import 'package:shared_preferences/shared_preferences.dart';
@@ -115,6 +116,7 @@ class CompletionJournal {
       'record': {
         'tripId': record.tripId,
         'riderName': record.riderName,
+        if (record.guestName != null) 'guestName': record.guestName,
         'fare': record.fare,
         'service': record.service,
         'pickup': record.pickup,
@@ -212,6 +214,7 @@ class CompletionJournal {
           fare: row['fare'] as String,
           service: row['service'] as String,
           riderName: row['riderName'] as String,
+          guestName: guestNameOf(row['guestName']),
           pickup: row['pickup'] as String,
           dropoff: row['dropoff'] as String,
           source: _text(row['source']) ?? _fallbackSource,

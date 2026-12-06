@@ -3,6 +3,7 @@ import 'package:movera/core/contracts/trip_status.dart';
 import 'package:movera/core/geo/geo_point.dart';
 import 'package:movera/core/dispatch/pickup_pay.dart';
 import 'package:movera/core/logging/driver_log.dart';
+import 'package:movera/core/ride/guest_name.dart';
 import 'package:movera/core/money/money.dart';
 import 'package:movera/core/waybill/waybill.dart';
 
@@ -198,6 +199,7 @@ class PersistedActiveRide {
     this.startedAt,
     this.savedAt,
     this.riderName,
+    this.guestName,
     this.riderRating,
     this.riderTrips,
     this.fare,
@@ -245,6 +247,10 @@ class PersistedActiveRide {
   final DateTime? startedAt;
   final DateTime? savedAt;
   final String? riderName;
+
+  /// v0.18.205 (`guestBooking`): the guest the driver picks up; null for a
+  /// ride for the account holder ([riderName]). Wiped with it at sign-out.
+  final String? guestName;
   final double? riderRating;
   final int? riderTrips;
 
@@ -358,6 +364,7 @@ class PersistedActiveRide {
       startedAt: startedAt,
       savedAt: at ?? DateTime.now(),
       riderName: riderName,
+      guestName: guestName,
       riderRating: riderRating,
       riderTrips: riderTrips,
       fare: fare,
@@ -409,6 +416,7 @@ class PersistedActiveRide {
     if (startedAt != null) 'startedAt': startedAt!.toUtc().toIso8601String(),
     if (savedAt != null) 'savedAt': savedAt!.toUtc().toIso8601String(),
     if (riderName != null) 'riderName': riderName,
+    if (guestName != null) 'guestName': guestName,
     if (riderRating != null) 'riderRating': riderRating,
     if (riderTrips != null) 'riderTrips': riderTrips,
     if (fare != null) 'fare': fare,
@@ -570,6 +578,7 @@ class PersistedActiveRide {
       )?.toLocal(),
       savedAt: DateTime.tryParse(json['savedAt'] as String? ?? '')?.toLocal(),
       riderName: json['riderName'] as String?,
+      guestName: guestNameOf(json['guestName']),
       riderRating: (json['riderRating'] as num?)?.toDouble(),
       riderTrips: (json['riderTrips'] as num?)?.toInt(),
       fare: json['fare'] as String?,

@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/core/ride/active_ride_repository.dart';
+import 'package:movera/core/ride/guest_name.dart';
 import 'package:movera/core/scheduled/next_booked_ride.dart';
 import 'package:movera/core/scheduled/server_reservations.dart';
 
@@ -14,6 +15,7 @@ class NextTrip {
     required this.tripId,
     required this.riderName,
     required this.pickupAddress,
+    this.guestName,
     this.pickupAt,
     this.booked = false,
   });
@@ -21,6 +23,14 @@ class NextTrip {
   final String tripId;
   final String riderName;
   final String pickupAddress;
+
+  /// v0.18.205 (`guestBooking`): the guest the driver picks up; null for a
+  /// ride for the account holder.
+  final String? guestName;
+
+  /// Who the driver picks up: [guestName], else [riderName].
+  String get passengerName =>
+      passengerNameOf(guestName: guestName, riderName: riderName);
 
   /// A booked ride's pickup time; null for a queued live trip.
   final DateTime? pickupAt;
@@ -37,6 +47,7 @@ class NextTrip {
       riderName: rider is Map && rider['firstName'] is String
           ? rider['firstName'] as String
           : '',
+      guestName: guestNameOf(projection['guestName']),
       pickupAddress: pickup is Map && pickup['address'] is String
           ? pickup['address'] as String
           : '',
@@ -46,6 +57,7 @@ class NextTrip {
   static NextTrip fromBooked(ServerReservation ride) => NextTrip(
     tripId: ride.tripId,
     riderName: '',
+    guestName: ride.guestName,
     pickupAddress: ride.pickupAddress,
     pickupAt: ride.scheduledAt,
     booked: true,
@@ -121,6 +133,7 @@ NextTrip? nextTripOfProjection(
   return NextTrip(
     tripId: id,
     riderName: '',
+    guestName: guestNameOf(projection['guestName']),
     pickupAddress: pickup is Map && pickup['address'] is String
         ? pickup['address'] as String
         : '',

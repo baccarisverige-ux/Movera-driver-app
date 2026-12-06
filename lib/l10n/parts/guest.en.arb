@@ -1,0 +1,27 @@
+{
+  "guestOfName": "Guest of {name}",
+  "@guestOfName": {
+    "description": "v0.18.205 guest booking: grey line under the guest's name on a trip card; name = the account holder's first name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "guestSpokenLabel": "{guest}, guest of {name}",
+  "@guestSpokenLabel": {
+    "description": "v0.18.205 screen reader label of the guest name block: guest name, then the account holder's first name.",
+    "placeholders": {
+      "guest": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "waybillGuest": "Guest",
+  "@waybillGuest": {
+    "description": "v0.18.205 waybill row label: the guest the account holder booked for (row 'Guest: <name>')."
+  }
+}

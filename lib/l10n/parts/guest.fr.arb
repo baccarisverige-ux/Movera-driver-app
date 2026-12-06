@@ -1,0 +1,5 @@
+{
+  "guestOfName": "Invité de {name}",
+  "guestSpokenLabel": "{guest}, invité de {name}",
+  "waybillGuest": "Invité"
+}

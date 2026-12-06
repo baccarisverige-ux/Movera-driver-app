@@ -12,6 +12,7 @@ class WaybillRecord {
     required this.fare,
     required this.service,
     required this.riderName,
+    this.guestName,
     required this.pickup,
     required this.dropoff,
     required this.source,
@@ -44,6 +45,11 @@ class WaybillRecord {
   final String fare;
   final String service;
   final String riderName;
+
+  /// v0.18.205 (`guestBooking`): the guest the driver picked up; the
+  /// waybill keeps Passenger = the account holder ([riderName]) and adds a
+  /// "Guest" row. Null for a ride for the account holder.
+  final String? guestName;
   final String pickup;
   final String dropoff;
   final String source;
@@ -268,6 +274,7 @@ class WaybillRecord {
       fare: fare ?? this.fare,
       service: service,
       riderName: riderName,
+      guestName: guestName,
       pickup: pickup ?? this.pickup,
       dropoff: dropoff ?? this.dropoff,
       source: source,
@@ -307,6 +314,7 @@ class WaybillRecord {
         fare: fare,
         service: service,
         riderName: riderName,
+        guestName: guestName,
         pickup: pickup,
         dropoff: dropoff,
         source: source,

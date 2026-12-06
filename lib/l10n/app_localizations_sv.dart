@@ -4361,6 +4361,19 @@ class AppLocalizationsSv extends AppLocalizations {
       'Nästa resor kunde inte ändras. Försök igen.';
 
   @override
+  String guestOfName(String name) {
+    return 'Gäst till $name';
+  }
+
+  @override
+  String guestSpokenLabel(String guest, String name) {
+    return '$guest, gäst till $name';
+  }
+
+  @override
+  String get waybillGuest => 'Gäst';
+
+  @override
   String get liveShareSwitch => 'Dela min plats';
 
   @override

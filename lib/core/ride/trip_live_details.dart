@@ -1,3 +1,4 @@
+import 'package:movera/core/ride/guest_name.dart';
 import 'dart:math' as math;
 
 import 'package:movera/core/contracts/zone_settings.dart';
@@ -26,6 +27,7 @@ class TripLiveDetails {
     this.status,
     this.version,
     this.rider,
+    this.guestName,
     this.terms,
     this.eta,
     this.waiting,
@@ -46,6 +48,7 @@ class TripLiveDetails {
       status: status is String ? status : null,
       version: version is num ? version.toInt() : null,
       rider: TripRiderSummary.tryParse(json['rider']),
+      guestName: guestNameOf(json['guestName']),
       terms: TripTerms.tryParse(json['terms']),
       eta: TripEta.tryParse(json['eta']),
       waiting: TripWaitingNow.tryParse(
@@ -70,6 +73,10 @@ class TripLiveDetails {
   final String? status;
   final int? version;
   final TripRiderSummary? rider;
+
+  /// v0.18.205 (`guestBooking`): the guest the driver picks up; null for a
+  /// ride for the account holder. [rider] stays the account holder.
+  final String? guestName;
   final TripTerms? terms;
   final TripEta? eta;
   final TripWaitingNow? waiting;
@@ -131,6 +138,7 @@ class TripLiveDetails {
           status: status ?? older.status,
           version: version ?? older.version,
           rider: rider ?? older.rider,
+          guestName: guestName ?? older.guestName,
           terms: terms ?? older.terms,
           eta: eta ?? older.eta,
           waiting: waiting ?? older.waiting,
@@ -146,6 +154,7 @@ class TripLiveDetails {
     status: status,
     version: version,
     rider: rider,
+    guestName: guestName,
     terms: terms,
     eta: eta ?? this.eta,
     waiting: waiting,
