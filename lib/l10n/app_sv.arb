@@ -1253,7 +1253,6 @@
   "nextTripsSwitchFailed": "Nästa resor kunde inte ändras. Försök igen.",
   "guestOfName": "Gäst till {name}",
   "guestSpokenLabel": "{guest}, gäst till {name}",
-  "waybillGuest": "Gäst",
   "liveShareSwitch": "Dela min plats",
   "liveDriverShareBody": "{rider} ser dig på kartan.",
   "liveDriverPrivacyNote": "Din plats skickas bara till din kund fram till upphämtningen och sparas inte.",

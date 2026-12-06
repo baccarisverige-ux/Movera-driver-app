@@ -19,9 +19,5 @@
         "type": "String"
       }
     }
-  },
-  "waybillGuest": "Guest",
-  "@waybillGuest": {
-    "description": "v0.18.205 waybill row label: the guest the account holder booked for (row 'Guest: <name>')."
   }
 }

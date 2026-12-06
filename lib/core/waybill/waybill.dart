@@ -47,8 +47,8 @@ class WaybillRecord {
   final String riderName;
 
   /// v0.18.205 (`guestBooking`): the guest the driver picked up; the
-  /// waybill keeps Passenger = the account holder ([riderName]) and adds a
-  /// "Guest" row. Null for a ride for the account holder.
+  /// waybill sheet shows only the account holder ([riderName]; owner
+  /// 2026-12-06); this field feeds the journal and History. Null for a ride for the account holder.
   final String? guestName;
   final String pickup;
   final String dropoff;

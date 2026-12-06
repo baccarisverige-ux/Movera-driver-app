@@ -7630,12 +7630,6 @@ abstract class AppLocalizations {
   /// **'{guest}, guest of {name}'**
   String guestSpokenLabel(String guest, String name);
 
-  /// v0.18.205 waybill row label: the guest the account holder booked for (row 'Guest: <name>').
-  ///
-  /// In en, this message translates to:
-  /// **'Guest'**
-  String get waybillGuest;
-
   /// Share my location switch on the trip sheet (v0.18.144, owner OK pending).
   ///
   /// In en, this message translates to:

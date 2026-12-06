@@ -4371,9 +4371,6 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get waybillGuest => 'Gäst';
-
-  @override
   String get liveShareSwitch => 'Dela min plats';
 
   @override

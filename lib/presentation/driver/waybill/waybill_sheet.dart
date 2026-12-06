@@ -80,9 +80,6 @@ List<Widget> _rows(WaybillRecord record) {
     _Row(tr.trip, record.tripId),
     _Row(tr.time, formatWaybillTime(record.issuedAt)),
     _Row(tr.passenger, record.riderNameText),
-    // D6 (v0.18.205): Passenger stays the account holder; a guest ride
-    // adds "Guest: <name>".
-    if (record.guestName case final guest?) _Row(tr.waybillGuest, guest),
     _Row(tr.via, record.sourceText),
     _Row(tr.from, record.pickup),
     _Row(tr.to2, record.dropoff),

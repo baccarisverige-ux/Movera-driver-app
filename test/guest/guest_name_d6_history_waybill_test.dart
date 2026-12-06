@@ -12,8 +12,8 @@ import '../../integration_test/headless_map_platform.dart';
 import '_guest_fixtures.dart';
 
 /// D6 (guest booking, v0.18.205 `guestBooking.history`): History shows the
-/// guest with "Guest of `holder`"; the waybill keeps Passenger = the account
-/// holder and adds a "Guest" row.
+/// guest with "Guest of `holder`"; the waybill shows only the account holder
+/// (owner decision 2026-12-06).
 void main() {
   setUp(() => DriverAppTexts.language = 'en');
 
@@ -87,18 +87,16 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('Waybill: Passenger stays Maria, adds "Guest: Ali Omar"', (
+  // Owner decision 2026-12-06 (overrides plan D6 waybill part): the
+  // waybill shows ONLY the account holder; no guest row, no guest name.
+  testWidgets('Waybill of a guest ride: the holder only, no guest name', (
     tester,
   ) async {
     await waybill(tester, guestWaybill());
     expect(find.text('Passenger'), findsOneWidget);
     expect(find.text('Maria'), findsOneWidget);
-    expect(find.text('Guest'), findsOneWidget);
-    expect(find.text('Ali Omar'), findsOneWidget);
-    // The Guest row comes right after Passenger.
-    final passengerY = tester.getTopLeft(find.text('Passenger')).dy;
-    final guestY = tester.getTopLeft(find.text('Guest')).dy;
-    expect(guestY, greaterThan(passengerY));
+    expect(find.textContaining('Ali'), findsNothing);
+    expect(find.textContaining('Guest'), findsNothing);
   });
 
   testWidgets('Waybill, ordinary ride: no Guest row', (tester) async {

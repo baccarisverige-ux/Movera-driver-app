@@ -4372,9 +4372,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get waybillGuest => 'Guest';
-
-  @override
   String get liveShareSwitch => 'Share my location';
 
   @override
