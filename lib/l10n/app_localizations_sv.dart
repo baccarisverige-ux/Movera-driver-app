@@ -5050,7 +5050,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get carFeatureWheelchairRampHint =>
-      'Passageraren kan rulla in med rullstol';
+      'Resenären kan rulla in med rullstol';
 
   @override
   String get carFeatureBoosterSeat => 'Bältesstol';

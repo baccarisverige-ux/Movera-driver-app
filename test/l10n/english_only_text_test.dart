@@ -36,6 +36,9 @@ const _dataFiles = {
   'lib/core/auth/phone_country_list.dart',
   'lib/core/content/driver_app_texts.dart',
   'lib/core/history/trip_history.dart',
+  // NEWCAT D-4: the fixture API's demo car (make, model, plate) until
+  // contract 0.18.212 serves the driver's own car.
+  'lib/core/vehicle/vehicle_features.dart',
   // v0.18.162 driver country first: the screen's texts are written in en, sv
   // and fr in the file itself, so they load with the deferred screen and the
   // first web download does not grow (web budget).
