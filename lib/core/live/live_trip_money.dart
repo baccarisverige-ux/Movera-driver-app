@@ -1,3 +1,4 @@
+import 'package:movera/core/live/live_trip_commands.dart';
 import 'package:movera/core/live/trip_finish.dart';
 import 'package:movera/core/money/money.dart';
 
@@ -26,6 +27,7 @@ class LiveTripMoney {
     this.finish,
     this.commission,
     this.moveraKeepsNow,
+    this.moveraCredit,
   }) : _cashToCollect = cashToCollect;
 
   /// The projection's money, or null without a `fare` and
@@ -64,6 +66,10 @@ class LiveTripMoney {
     final commission = money(projection['commission']);
     final keepsNow = money(projection['moveraKeepsNow']);
     return LiveTripMoney(
+      // v0.18.209 (contract.json#moveraCredit.cashDue): pay in the car only.
+      moveraCredit: projection['paymentMethod'] == 'cash'
+          ? positiveMoveraCredit(projection['moveraCredit'], fare.currency)
+          : null,
       commission: commission?.currency == fare.currency ? commission : null,
       moveraKeepsNow: keepsNow?.currency == fare.currency ? keepsNow : null,
       driverTotal: total != null && total.currency == earnings.currency
@@ -146,6 +152,38 @@ class LiveTripMoney {
   /// show only this; null (row hidden) when the server does not send it —
   /// never [commission] as a fallback.
   final Money? moveraKeepsNow;
+
+  /// Contract v0.18.209 `moveraCredit.fixedAtStart`: the discount Movera
+  /// pays the driver, fixed and stored on the trip when it started
+  /// (`TripProjection.moveraCredit`); null for none, a card trip or an
+  /// older server.
+  final Money? moveraCredit;
+
+  /// The cash to collect stored on the trip when it has a Movera credit:
+  /// the server's `cashToCollect` (fare − wallet part) − [moveraCredit],
+  /// never below 0 (contract `moveraCredit.fixedAtStart`: at the paid end
+  /// the credit is min(credit, fare − wallet)). Shown only offline at the
+  /// trip end; the trip is completed with the server's CompletePreview.
+  /// Null without a credit or the server's `cashToCollect`.
+  Money? get storedCollectWithCredit {
+    final credit = moveraCredit;
+    final cash = _cashToCollect;
+    if (credit == null || cash == null || cash.currency != credit.currency) {
+      return null;
+    }
+    final left = cash - credit;
+    return left.minorUnits < 0
+        ? Money(minorUnits: 0, currency: cash.currency)
+        : left;
+  }
+
+  /// The credit beside [storedCollectWithCredit]: [moveraCredit], at most
+  /// the server's `cashToCollect`.
+  Money? get storedCreditAtEnd {
+    final collect = storedCollectWithCredit;
+    final cash = _cashToCollect;
+    return collect == null || cash == null ? null : cash - collect;
+  }
 
   /// The driver's own money for the trip ("You get"): earnings plus
   /// pickup pay plus bonus, so `fare − commission` is exactly this.

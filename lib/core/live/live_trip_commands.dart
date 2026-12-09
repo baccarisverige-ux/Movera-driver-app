@@ -39,6 +39,7 @@ class CompletePreview {
     this.distanceToDropoffMeters,
     this.cashDueRide,
     this.cashDueOutstandingFee,
+    this.moveraCredit,
   });
 
   /// The answer's money, or null when it is not a `CompletePreview`.
@@ -76,6 +77,10 @@ class CompletePreview {
         distanceToDropoffMeters: distance is num ? distance.round() : null,
         cashDueRide: split?.$1,
         cashDueOutstandingFee: split?.$2,
+        moveraCredit: positiveMoveraCredit(
+          json['moveraCredit'],
+          Money.fromJson(Map<String, dynamic>.from(cash)).currency,
+        ),
       );
       return parsed.cashDue.currency == parsed.total.currency ? parsed : null;
     } on FormatException {
@@ -126,6 +131,16 @@ class CompletePreview {
   final Money? cashDueRide;
   final Money? cashDueOutstandingFee;
 
+  /// Contract v0.18.209 `moveraCredit.cashDue`: the discount Movera pays
+  /// the driver on this pay-in-car trip (cashDue + moveraCredit + wallet
+  /// part = total); null for none or from an older server.
+  final Money? moveraCredit;
+
+  /// True when [other] asks the driver for the same cash and credit: a
+  /// fresh preview of the same fare version.
+  bool sameCollectAs(CompletePreview other) =>
+      cashDue == other.cashDue && moveraCredit == other.moveraCredit;
+
   /// v0.18.58 §80: the meters for "You are {m} m from the destination",
   /// only when the server says the trip ends early.
   int? get farFromDropoffMeters => earlyEnd ? distanceToDropoffMeters : null;
@@ -133,6 +148,18 @@ class CompletePreview {
   /// The driver's money for the sheet: [driverTotal], else the older
   /// [driverEarnings].
   Money? get yourShare => driverTotal ?? driverEarnings;
+}
+
+/// Contract v0.18.209 `moveraCredit.views`: a Movera credit as the server
+/// sent it, only above 0 and in [currency]; else null (absent = none).
+Money? positiveMoveraCredit(Object? raw, String currency) {
+  if (raw is! Map) return null;
+  try {
+    final credit = Money.fromJson(Map<String, dynamic>.from(raw));
+    return credit.currency == currency && credit.minorUnits > 0 ? credit : null;
+  } on FormatException {
+    return null;
+  }
 }
 
 /// A device fix as the contract's `GeoFix` (`{lat, lng, accuracy,
@@ -192,6 +219,13 @@ class LiveTripCommands {
   final Map<String, CompletePreview> _previews = {};
   final Map<String, CompletePreview> _changed = {};
   final Set<String> _unsupported = {};
+  final Set<String> _offline = {};
+
+  /// Contract v0.18.209 `moveraCredit.fixedAtStart`: true when the last
+  /// [previewComplete] of [tripId] never reached the server (no network),
+  /// so the sheet may show the amount fixed at trip start; it never
+  /// completes with it.
+  bool previewOffline(String tripId) => _offline.contains(tripId);
 
   /// True when the server has no complete-preview (`404` without
   /// `trip_not_found`: a server before contract v0.18.1). The app then
@@ -489,6 +523,7 @@ class LiveTripCommands {
   /// with one; see [previewUnsupported].
   Future<CompletePreview?> previewComplete(String tripId) async {
     _unsupported.remove(tripId);
+    _offline.remove(tripId);
     try {
       final answer = await _api.get(
         '/api/v1/driver/trips/${Uri.encodeComponent(tripId)}/complete-preview',
@@ -504,6 +539,7 @@ class LiveTripCommands {
       final projection = error.projection;
       if (projection != null) observe({'tripId': tripId, ...projection});
       _previews.remove(tripId);
+      if (error.neverReachedServer) _offline.add(tripId);
       if (error.statusCode == 404 && error.reason != 'trip_not_found') {
         _unsupported.add(tripId);
       }

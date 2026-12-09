@@ -240,6 +240,7 @@ class EarningsWeek {
     this.currencies = const [],
     this.cashCollected,
     this.moveraBalance,
+    this.moveraCredit,
   });
 
   factory EarningsWeek.of(Map<String, dynamic> report, DateTime now) {
@@ -250,6 +251,7 @@ class EarningsWeek {
     return EarningsWeek(
       net: LiveEarnings.todayOf(report, now),
       cashCollected: _cashOf(report, now, currency),
+      moveraCredit: _creditOf(report, now, currency),
       // Only a balance in the report's own currency is shown next to it
       // (never "kr" under the € tab).
       moveraBalance: MoveraBalance.tryParse(
@@ -279,6 +281,30 @@ class EarningsWeek {
   /// now, or Movera owes him, as the server counts it; null from an older
   /// server. Never worked out here (never net − cash, never a sum of trips).
   final MoveraBalance? moveraBalance;
+
+  /// Contract v0.18.209 `moveraCredit.earnings`: the period's
+  /// `EarningsPeriod.moveraCredit` (Σ movera_credit entries, already in
+  /// [net]; a reversal makes it negative), in the report's currency; null
+  /// when the period has none or from an older server.
+  final Money? moveraCredit;
+
+  static Money? _creditOf(
+    Map<String, dynamic> report,
+    DateTime now,
+    String? currency,
+  ) {
+    final credit = LiveEarnings.periodOf(report, now)?['moveraCredit'];
+    if (credit is! Map) return null;
+    try {
+      final money = Money.fromJson(Map<String, dynamic>.from(credit));
+      return money.minorUnits != 0 &&
+              (currency == null || money.currency == currency)
+          ? money
+          : null;
+    } on FormatException {
+      return null;
+    }
+  }
 
   /// Every currency earned in during the range; two or more → the switch.
   final List<String> currencies;

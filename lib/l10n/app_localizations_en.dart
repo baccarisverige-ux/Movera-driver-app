@@ -4394,6 +4394,38 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String creditCollectLine(String cash, String credit) {
+    return 'Collect $cash. Movera credits you $credit.';
+  }
+
+  @override
+  String get creditYouEarn => 'You earn';
+
+  @override
+  String get creditCollectedInCar => 'Collected in car';
+
+  @override
+  String get creditFromMovera => 'Credit from Movera';
+
+  @override
+  String creditPaidInWeeklyPayout(String credit) {
+    return 'Movera pays the $credit credit in your weekly payout.';
+  }
+
+  @override
+  String get creditOfflineFixed => 'Offline · amount fixed at trip start';
+
+  @override
+  String get creditNeedsServer =>
+      'No connection. The server must confirm the amount before the trip is finished.';
+
+  @override
+  String get creditLineDiscount => 'Credit from Movera (discount)';
+
+  @override
+  String get creditWalletPaidOut => 'Paid in your weekly payout.';
+
+  @override
   String islandRadarOffers(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

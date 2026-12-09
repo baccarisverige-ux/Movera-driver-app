@@ -880,6 +880,9 @@ extension _AcceptRideTrip on _AcceptRideState {
     // early end; the server decides, never a fixed distance here.
     final trips = _AcceptRideLive(this)._liveTrips;
     CompletePreview? preview = changed;
+    // v0.18.209 (moveraCredit.fixedAtStart): offline, the amount stored at
+    // trip start; never completed with (see _confirmOfflineCollect).
+    _StoredCollect? stored;
     if (trips != null && preview == null) {
       _stageTransitioning = true;
       try {
@@ -895,8 +898,11 @@ extension _AcceptRideTrip on _AcceptRideState {
       // A server before the preview (404): the old finish, so a cash trip
       // is never stuck.
       if (preview == null && !trips.previewUnsupported(widget.tripId)) {
-        _AcceptRideLive(this)._showServerRefusal(liveTripErrorMessage(null));
-        return;
+        stored = _AcceptRideCredit(this)._offlineStoredCollect(trips);
+        if (stored == null) {
+          _AcceptRideLive(this)._showServerRefusal(liveTripErrorMessage(null));
+          return;
+        }
       }
     }
     // Owner 2026-11-21 14:40 (3): the collect sheet shows only the one
@@ -920,8 +926,13 @@ extension _AcceptRideTrip on _AcceptRideState {
       // taken off it again.
       // v0.18.10 (owner G8 Q3): "Din andel" = driverTotal, the same
       // number as the finished screen.
-      fare: preview?.yourShare?.formatted ?? _fareWithWaiting,
-      cash: preview?.cashDue.formatted ?? _cashToCollect,
+      fare: stored?.fare ?? preview?.yourShare?.formatted ?? _fareWithWaiting,
+      cash:
+          stored?.cash.formatted ??
+          preview?.cashDue.formatted ??
+          _cashToCollect,
+      moveraCredit: stored?.credit ?? preview?.moveraCredit,
+      offline: stored != null,
       // v0.18.89 §90: the balance with Movera is the server's only.
       owedToMovera: _AcceptRideStateGetters(this)._serverOwedToMovera,
       riderName: _passengerName,
@@ -931,6 +942,13 @@ extension _AcceptRideTrip on _AcceptRideState {
       breakdown: preview?.earningsBreakdown ?? const [],
     );
     if (!complete || !mounted || !_collectsCashNow) {
+      return;
+    }
+    if (stored != null &&
+        (trips == null ||
+            !await _AcceptRideCredit(
+              this,
+            )._confirmOfflineCollect(trips, stored))) {
       return;
     }
     await _advanceRide();

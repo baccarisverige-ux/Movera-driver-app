@@ -25,6 +25,8 @@ Future<bool> showCashCollectSheet(
   bool riderEnded = false,
   bool driverEnded = false,
   Money? owedToMovera,
+  Money? moveraCredit,
+  bool offline = false,
 }) async {
   final ended = riderEnded || driverEnded;
   final done = await showModalBottomSheet<bool>(
@@ -43,6 +45,8 @@ Future<bool> showCashCollectSheet(
       riderEnded: riderEnded,
       driverEnded: driverEnded,
       owedToMovera: owedToMovera,
+      moveraCredit: moveraCredit,
+      offline: offline,
     ),
     isDismissible: !ended,
     enableDrag: !ended,
@@ -64,8 +68,11 @@ class CashCollectSheet extends StatelessWidget {
     this.driverEnded = false,
     this.owedToMovera,
     this.showEarnings = false,
+    Money? moveraCredit,
+    this.offline = false,
     bool? live,
-  }) : cash = cash ?? fare,
+  }) : _moveraCredit = moveraCredit,
+       cash = cash ?? fare,
        _live = live;
 
   /// The driver's own money for the trip, after Movera's commission
@@ -117,6 +124,24 @@ class CashCollectSheet extends StatelessWidget {
   /// collected, the balance with Movera) and Din andel on Ride completed.
   /// The trip flow never sets this.
   final bool showEarnings;
+
+  /// Contract v0.18.209 `moveraCredit` (Rules plan/LANE-B-JOB1-STEPS-S2.md
+  /// D-4, approved mockup lane-b-driver-trip-end.png): the discount Movera
+  /// pays the driver on this pay-in-car trip. With it the sheet says
+  /// "Collect {cash}. Movera credits you {credit}." and shows You earn
+  /// ([fare]), Collected in car ([cash]) and Credit from Movera, paid in
+  /// the weekly payout. Null (an older server, no discount, the switch
+  /// OFF): today's sheet.
+  Money? get moveraCredit {
+    final credit = _moveraCredit;
+    return credit != null && credit.minorUnits > 0 ? credit : null;
+  }
+
+  final Money? _moveraCredit;
+
+  /// The phone has no connection: the amounts are the ones fixed at trip
+  /// start (contract `moveraCredit.fixedAtStart`), marked as such.
+  final bool offline;
 
   /// Against a live server (default: [LiveDriverServices.active]) the
   /// balance line needs [owedToMovera]; the demo still works it out.
@@ -220,7 +245,12 @@ class CashCollectSheet extends StatelessWidget {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        riderEnded
+                        moveraCredit != null && !_ended
+                            ? tr.creditCollectLine(
+                                amount,
+                                moveraCredit!.formatted,
+                              )
+                            : riderEnded
                             ? tr.g8RiderEndedCollect(amount)
                             : driverEnded
                             ? tr.driverEndedEarlyCollect
@@ -241,6 +271,14 @@ class CashCollectSheet extends StatelessWidget {
                         const SizedBox(height: 14),
                       ],
                       _cashCase(amount),
+                      if (offline) ...[
+                        const SizedBox(height: 12),
+                        _offlineChip(),
+                      ],
+                      if (moveraCredit != null) ...[
+                        const SizedBox(height: 14),
+                        _creditCard(amount, moveraCredit!),
+                      ],
                       // Live: the share and the cash always; the line
                       // with Movera only with the server's number.
                       if (showEarnings &&
@@ -472,6 +510,99 @@ class CashCollectSheet extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+
+  /// v0.18.209: "Offline · amount fixed at trip start".
+  Widget _offlineChip() => Align(
+    alignment: Alignment.centerLeft,
+    child: Container(
+      key: const ValueKey<String>('cash-collect-offline'),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF1F2F3),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.cloud_off_outlined, size: 15, color: _muted),
+          const SizedBox(width: 7),
+          Flexible(
+            child: Text(
+              tr.creditOfflineFixed,
+              style: const TextStyle(
+                color: _ink,
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+
+  /// v0.18.209 (approved mockup): You earn, Collected in car, Credit from
+  /// Movera (+, green), then that Movera pays the credit in the weekly
+  /// payout. Every amount is the server's; nothing is added here.
+  Widget _creditCard(String collected, Money credit) {
+    Widget row(
+      String label,
+      String value, {
+      Color color = _ink,
+      bool strong = false,
+    }) => Semantics(
+      container: true,
+      label: '$label $value',
+      excludeSemantics: true,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 9),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                label,
+                style: TextStyle(
+                  color: color,
+                  fontSize: 14.5,
+                  fontWeight: strong ? FontWeight.w800 : FontWeight.w600,
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Text(
+              value,
+              style: TextStyle(
+                color: color,
+                fontSize: 15,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    return Column(
+      key: const ValueKey<String>('cash-collect-credit'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        row(tr.creditYouEarn, _short(fare), strong: true),
+        const Divider(height: 1, color: _line),
+        row(tr.creditCollectedInCar, collected),
+        const Divider(height: 1, color: _line),
+        row(tr.creditFromMovera, '+${credit.formatted}', color: _due),
+        const SizedBox(height: 4),
+        Text(
+          tr.creditPaidInWeeklyPayout(credit.formatted),
+          style: const TextStyle(
+            color: _muted,
+            fontSize: 13,
+            height: 1.4,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+      ],
     );
   }
 

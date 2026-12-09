@@ -7660,6 +7660,60 @@ abstract class AppLocalizations {
   /// **'{rider} · live'**
   String liveRiderLive(String rider);
 
+  /// Contract v0.18.209 moveraCredit (Lane B job 1): trip end subtitle of the collect sheet when Movera pays a discount; cash = what the rider pays in the car, credit = Movera's credit (contract texts.driverCollect).
+  ///
+  /// In en, this message translates to:
+  /// **'Collect {cash}. Movera credits you {credit}.'**
+  String creditCollectLine(String cash, String credit);
+
+  /// Contract v0.18.209 moveraCredit (Lane B job 1): collect sheet row: the driver's money for the trip, on the full price.
+  ///
+  /// In en, this message translates to:
+  /// **'You earn'**
+  String get creditYouEarn;
+
+  /// Contract v0.18.209 moveraCredit (Lane B job 1): collect sheet row: the cash the rider pays in the car (fr without « dans la voiture », owner Q13).
+  ///
+  /// In en, this message translates to:
+  /// **'Collected in car'**
+  String get creditCollectedInCar;
+
+  /// Contract v0.18.209 moveraCredit (Lane B job 1): collect sheet row: the discount Movera pays the driver.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit from Movera'**
+  String get creditFromMovera;
+
+  /// Contract v0.18.209 moveraCredit (Lane B job 1): collect sheet note under the credit row.
+  ///
+  /// In en, this message translates to:
+  /// **'Movera pays the {credit} credit in your weekly payout.'**
+  String creditPaidInWeeklyPayout(String credit);
+
+  /// Contract v0.18.209 moveraCredit (Lane B job 1): collect sheet chip when the phone has no connection and the amount stored at trip start is shown.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline · amount fixed at trip start'**
+  String get creditOfflineFixed;
+
+  /// Contract v0.18.209 moveraCredit (Lane B job 1): shown when Payment collected is tapped offline: a route change may have made a new amount.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection. The server must confirm the amount before the trip is finished.'**
+  String get creditNeedsServer;
+
+  /// Contract v0.18.209 moveraCredit (Lane B job 1): wallet week and year statement line: the sum of the movera_credit entries (contract texts.line).
+  ///
+  /// In en, this message translates to:
+  /// **'Credit from Movera (discount)'**
+  String get creditLineDiscount;
+
+  /// Contract v0.18.209 moveraCredit (Lane B job 1): wallet note under the credit line.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid in your weekly payout.'**
+  String get creditWalletPaidOut;
+
   /// No description provided for @islandRadarOffers.
   ///
   /// In en, this message translates to:

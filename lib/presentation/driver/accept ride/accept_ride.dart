@@ -140,6 +140,7 @@ import 'package:pointer_interceptor/pointer_interceptor.dart';
 import 'package:sliding_up_panel/sliding_up_panel.dart';
 
 part 'accept_ride_trip.dart';
+part 'accept_ride_credit.dart';
 part 'accept_ride_trip_chat.dart';
 part 'accept_ride_live_location.dart';
 part 'accept_ride_trip_outcome.dart';

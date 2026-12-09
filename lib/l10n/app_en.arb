@@ -3549,6 +3549,55 @@
       }
     }
   },
+  "creditCollectLine": "Collect {cash}. Movera credits you {credit}.",
+  "@creditCollectLine": {
+    "description": "Contract v0.18.209 moveraCredit (Lane B job 1): trip end subtitle of the collect sheet when Movera pays a discount; cash = what the rider pays in the car, credit = Movera's credit (contract texts.driverCollect).",
+    "placeholders": {
+      "cash": {
+        "type": "String"
+      },
+      "credit": {
+        "type": "String"
+      }
+    }
+  },
+  "creditYouEarn": "You earn",
+  "@creditYouEarn": {
+    "description": "Contract v0.18.209 moveraCredit (Lane B job 1): collect sheet row: the driver's money for the trip, on the full price."
+  },
+  "creditCollectedInCar": "Collected in car",
+  "@creditCollectedInCar": {
+    "description": "Contract v0.18.209 moveraCredit (Lane B job 1): collect sheet row: the cash the rider pays in the car (fr without « dans la voiture », owner Q13)."
+  },
+  "creditFromMovera": "Credit from Movera",
+  "@creditFromMovera": {
+    "description": "Contract v0.18.209 moveraCredit (Lane B job 1): collect sheet row: the discount Movera pays the driver."
+  },
+  "creditPaidInWeeklyPayout": "Movera pays the {credit} credit in your weekly payout.",
+  "@creditPaidInWeeklyPayout": {
+    "description": "Contract v0.18.209 moveraCredit (Lane B job 1): collect sheet note under the credit row.",
+    "placeholders": {
+      "credit": {
+        "type": "String"
+      }
+    }
+  },
+  "creditOfflineFixed": "Offline · amount fixed at trip start",
+  "@creditOfflineFixed": {
+    "description": "Contract v0.18.209 moveraCredit (Lane B job 1): collect sheet chip when the phone has no connection and the amount stored at trip start is shown."
+  },
+  "creditNeedsServer": "No connection. The server must confirm the amount before the trip is finished.",
+  "@creditNeedsServer": {
+    "description": "Contract v0.18.209 moveraCredit (Lane B job 1): shown when Payment collected is tapped offline: a route change may have made a new amount."
+  },
+  "creditLineDiscount": "Credit from Movera (discount)",
+  "@creditLineDiscount": {
+    "description": "Contract v0.18.209 moveraCredit (Lane B job 1): wallet week and year statement line: the sum of the movera_credit entries (contract texts.line)."
+  },
+  "creditWalletPaidOut": "Paid in your weekly payout.",
+  "@creditWalletPaidOut": {
+    "description": "Contract v0.18.209 moveraCredit (Lane B job 1): wallet note under the credit line."
+  },
   "islandRadarOffers": "{count, plural, =1{1 offer · radar} other{{count} offers · radar}}",
   "@islandRadarOffers": {
     "placeholders": {

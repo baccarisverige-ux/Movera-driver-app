@@ -7,6 +7,7 @@ import 'package:movera/core/live/live_trip_commands.dart';
 import 'package:movera/core/live/live_trip_money.dart';
 import 'package:movera/core/money/money.dart';
 import 'package:movera/presentation/driver/accept%20ride/cash_collect_sheet.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '_credit_harness.dart';
 
@@ -168,6 +169,7 @@ void main() {
     ),
   ]) {
     testWidgets('$lang texts', (tester) async {
+      SharedPreferences.setMockInitialValues({});
       await tester.runAsync(() => DriverLanguage.choose(lang));
       DriverAppTexts.language = lang;
       addTearDown(DriverLanguage.resetForTest);

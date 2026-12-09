@@ -1,0 +1,11 @@
+{
+  "creditCollectLine": "Ta betalt {cash}. Movera krediterar dig {credit}.",
+  "creditYouEarn": "Du tjänar",
+  "creditCollectedInCar": "Betalt i bilen",
+  "creditFromMovera": "Kredit från Movera",
+  "creditPaidInWeeklyPayout": "Movera betalar krediten på {credit} i din veckoutbetalning.",
+  "creditOfflineFixed": "Offline · beloppet låstes vid resans start",
+  "creditNeedsServer": "Ingen anslutning. Servern måste bekräfta beloppet innan resan avslutas.",
+  "creditLineDiscount": "Kredit från Movera (rabatt)",
+  "creditWalletPaidOut": "Betalas i din veckoutbetalning."
+}

@@ -31,6 +31,22 @@ String yearStatementError(Object? error) =>
     ? tr.yearStatementTooBig
     : tr.yearStatementUnavailable;
 
+/// The totals' lines (Rules plan/LANE-B-JOB1-STEPS-S2.md D-4): v0.18.209
+/// `moveraCredit.dac7` puts Movera's credit right under Earnings, which
+/// already holds it; absent (an older server), today's lines.
+List<String> yearStatementTotalLines(IncomeTotals t) => [
+  tr.yearStatementRides(t.rides),
+  '${tr.yearStatementEarnings}: ${t.netEarnings.formatted}',
+  if (t.moveraCredit case final credit?)
+    '${tr.creditLineDiscount}: ${credit.formatted}',
+  '${tr.yearStatementFares}: ${t.grossFares.formatted}',
+  '${tr.yearStatementCommission}: ${t.moveraCommission.formatted}',
+  '${tr.yearStatementTips}: ${t.tips.formatted}',
+  '${tr.yearStatementBonuses}: ${t.bonuses.formatted}',
+  '${tr.yearStatementCash}: ${t.cash.formatted}',
+  '${tr.yearStatementPaidOut}: ${t.paidOut.formatted}',
+];
+
 /// A trip line's label (existing texts only): a payout is "Paid out by
 /// Movera"; a credit says what it holds (tip, bonus, a change by Movera);
 /// a trip line names its trip.
@@ -98,16 +114,7 @@ class _YearStatementScreenState extends State<YearStatementScreen> {
     return lines.join('\n');
   }
 
-  static List<String> _totalLines(IncomeTotals t) => [
-    tr.yearStatementRides(t.rides),
-    '${tr.yearStatementEarnings}: ${t.netEarnings.formatted}',
-    '${tr.yearStatementFares}: ${t.grossFares.formatted}',
-    '${tr.yearStatementCommission}: ${t.moveraCommission.formatted}',
-    '${tr.yearStatementTips}: ${t.tips.formatted}',
-    '${tr.yearStatementBonuses}: ${t.bonuses.formatted}',
-    '${tr.yearStatementCash}: ${t.cash.formatted}',
-    '${tr.yearStatementPaidOut}: ${t.paidOut.formatted}',
-  ];
+  static List<String> _totalLines(IncomeTotals t) => yearStatementTotalLines(t);
 
   @override
   Widget build(BuildContext context) {

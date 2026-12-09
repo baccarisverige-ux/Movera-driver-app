@@ -1,0 +1,11 @@
+{
+  "creditCollectLine": "Encaissez {cash}. Movera vous crédite {credit}.",
+  "creditYouEarn": "Vous gagnez",
+  "creditCollectedInCar": "Encaissé",
+  "creditFromMovera": "Crédit de Movera",
+  "creditPaidInWeeklyPayout": "Movera paie le crédit de {credit} dans votre virement hebdomadaire.",
+  "creditOfflineFixed": "Hors ligne · montant fixé au début de la course",
+  "creditNeedsServer": "Pas de connexion. Le serveur doit confirmer le montant avant de terminer la course.",
+  "creditLineDiscount": "Crédit de Movera (remise)",
+  "creditWalletPaidOut": "Payé dans votre virement hebdomadaire."
+}
