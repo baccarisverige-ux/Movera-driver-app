@@ -18,7 +18,9 @@ import 'package:movera/presentation/driver/vehicles/car_features_screen.dart';
 /// is the fixture test/fixtures/vehicle/vehicle_features.json.
 Map<String, dynamic> _fixture() =>
     jsonDecode(
-          File('test/fixtures/vehicle/vehicle_features.json').readAsStringSync(),
+          File(
+            'test/fixtures/vehicle/vehicle_features.json',
+          ).readAsStringSync(),
         )
         as Map<String, dynamic>;
 
@@ -44,9 +46,14 @@ void main() {
     test('parses the four features and their admin status', () {
       final car = CarFeatures.fromJson(_fixture());
       expect(car.vehicleLine, 'Volvo XC40 Recharge · ABC 123');
-      expect(car.features.map((f) => f.feature).toList(), VehicleFeature.values);
-      expect(car.of(VehicleFeature.wheelchairRamp).status,
-          FeatureStatus.pending);
+      expect(
+        car.features.map((f) => f.feature).toList(),
+        VehicleFeature.values,
+      );
+      expect(
+        car.of(VehicleFeature.wheelchairRamp).status,
+        FeatureStatus.pending,
+      );
       expect(car.of(VehicleFeature.boosterSeat).status, FeatureStatus.approved);
       expect(car.of(VehicleFeature.petsAllowed).on, isFalse);
       expect(car.of(VehicleFeature.fullyElectric).on, isTrue);
@@ -54,14 +61,17 @@ void main() {
 
     test('booster seat reuses the child_seat key (no new category)', () {
       expect(VehicleFeature.boosterSeat.key, 'child_seat');
-      expect(VehicleFeature.values.map((f) => f.key),
-          ['wheelchair_space', 'child_seat', 'pets_ok', 'premium_electric']);
+      expect(VehicleFeature.values.map((f) => f.key), [
+        'wheelchair_space',
+        'child_seat',
+        'pets_ok',
+        'premium_electric',
+      ]);
     });
 
     test('rides with a feature only after approval', () {
       final car = CarFeatures.fromJson(_fixture());
-      expect(car.approvedForRides,
-          {VehicleFeature.boosterSeat});
+      expect(car.approvedForRides, {VehicleFeature.boosterSeat});
     });
 
     test('unknown keys and statuses never crash', () {
@@ -77,13 +87,11 @@ void main() {
     });
 
     test('switching a feature on asks admin again; off clears it', () {
-      final car = CarFeatures.fromJson(_fixture()).withOn({
-        VehicleFeature.boosterSeat,
-        VehicleFeature.petsAllowed,
-      });
+      final car = CarFeatures.fromJson(
+        _fixture(),
+      ).withOn({VehicleFeature.boosterSeat, VehicleFeature.petsAllowed});
       expect(car.of(VehicleFeature.petsAllowed).status, FeatureStatus.pending);
-      expect(car.of(VehicleFeature.boosterSeat).status,
-          FeatureStatus.approved);
+      expect(car.of(VehicleFeature.boosterSeat).status, FeatureStatus.approved);
       expect(car.of(VehicleFeature.wheelchairRamp).on, isFalse);
       expect(car.of(VehicleFeature.wheelchairRamp).status, FeatureStatus.none);
     });
@@ -133,7 +141,6 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('car-feature-pets_ok')));
     await tester.pumpAndSettle();
     expect(find.text('Waiting for admin'), findsNWidgets(3));
-    await tester.ensureVisible(find.byKey(const ValueKey('car-features-save')));
     await tester.tap(find.byKey(const ValueKey('car-features-save')));
     await tester.pumpAndSettle();
     expect(repo.saved.single, {

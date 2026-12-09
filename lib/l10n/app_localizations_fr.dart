@@ -5126,6 +5126,59 @@ class AppLocalizationsFr extends AppLocalizations {
   String get categoryTransport => 'Transport';
 
   @override
+  String get carFeaturesTitle => 'Équipements de ma voiture';
+
+  @override
+  String get carFeatureWheelchairRamp => 'Rampe pour fauteuil roulant';
+
+  @override
+  String get carFeatureWheelchairRampHint =>
+      'Le passager peut monter en fauteuil roulant';
+
+  @override
+  String get carFeatureBoosterSeat => 'Rehausseur';
+
+  @override
+  String get carFeatureBoosterSeatHint => 'Siège enfant pour un enfant';
+
+  @override
+  String get carFeaturePetsAllowed => 'Animaux acceptés';
+
+  @override
+  String get carFeaturePetsAllowedHint =>
+      'Petits animaux en caisse ou sur une couverture';
+
+  @override
+  String get carFeatureFullyElectric => '100 % électrique (Premium)';
+
+  @override
+  String get carFeatureFullyElectricHint =>
+      'Courses Premium Électrique, la voiture doit être éligible';
+
+  @override
+  String get carFeatureWaitingForAdmin => 'En attente de l’admin';
+
+  @override
+  String get carFeatureApproved => 'Approuvé';
+
+  @override
+  String get carFeaturesAdminTitle => 'L’admin approuve chaque équipement';
+
+  @override
+  String get carFeaturesAdminBody =>
+      'Envoyez une photo si on vous la demande. Vous recevez des courses avec cet équipement seulement après approbation.';
+
+  @override
+  String get carFeaturesSave => 'Enregistrer';
+
+  @override
+  String get carFeaturesSaved =>
+      'Enregistré. L’admin va vérifier votre voiture.';
+
+  @override
+  String get carFeaturesOpen => 'Équipements de ma voiture';
+
+  @override
   String get payMoveraTitle => 'Payer Movera';
 
   @override

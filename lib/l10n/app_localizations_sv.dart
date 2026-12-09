@@ -5043,6 +5043,57 @@ class AppLocalizationsSv extends AppLocalizations {
   String get categoryTransport => 'Transport';
 
   @override
+  String get carFeaturesTitle => 'Min bils funktioner';
+
+  @override
+  String get carFeatureWheelchairRamp => 'Rullstolsramp';
+
+  @override
+  String get carFeatureWheelchairRampHint =>
+      'Passageraren kan rulla in med rullstol';
+
+  @override
+  String get carFeatureBoosterSeat => 'Bältesstol';
+
+  @override
+  String get carFeatureBoosterSeatHint => 'Barnstol för ett barn';
+
+  @override
+  String get carFeaturePetsAllowed => 'Husdjur tillåtna';
+
+  @override
+  String get carFeaturePetsAllowedHint => 'Små djur i bur eller på en filt';
+
+  @override
+  String get carFeatureFullyElectric => 'Helt elektrisk (Premium)';
+
+  @override
+  String get carFeatureFullyElectricHint =>
+      'Premium El-resor, bilen måste uppfylla kraven';
+
+  @override
+  String get carFeatureWaitingForAdmin => 'Väntar på admin';
+
+  @override
+  String get carFeatureApproved => 'Godkänd';
+
+  @override
+  String get carFeaturesAdminTitle => 'Admin godkänner varje funktion';
+
+  @override
+  String get carFeaturesAdminBody =>
+      'Ladda upp ett foto när du blir ombedd. Du får resor med funktionen först efter godkännande.';
+
+  @override
+  String get carFeaturesSave => 'Spara';
+
+  @override
+  String get carFeaturesSaved => 'Sparat. Admin kontrollerar din bil.';
+
+  @override
+  String get carFeaturesOpen => 'Min bils funktioner';
+
+  @override
   String get payMoveraTitle => 'Betala Movera';
 
   @override
