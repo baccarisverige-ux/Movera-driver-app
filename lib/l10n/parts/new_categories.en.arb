@@ -1,0 +1,30 @@
+{
+  "categoryWheelchair": "Wheelchair",
+  "@categoryWheelchair": {
+    "description": "New categories (Rules plan/NEWCAT-STEPS-S1.md DRIVER-1, section F, owner 2026-12-09): name of the wheelchair category (key wheelchair)."
+  },
+  "categoryBoosterSeatForChildren": "Booster seat for children",
+  "@categoryBoosterSeatForChildren": {
+    "description": "New categories (Rules plan/NEWCAT-STEPS-S1.md DRIVER-1, section F, owner 2026-12-09): driver text of the Booster seat row: the existing child_seat extra (section E, no new key)."
+  },
+  "categoryPet": "Pet",
+  "@categoryPet": {
+    "description": "New categories (Rules plan/NEWCAT-STEPS-S1.md DRIVER-1, section F, owner 2026-12-09): name of the Pet category (v36 label; the key pet is unchanged)."
+  },
+  "categoryPremiumElectric": "Premium Electric",
+  "@categoryPremiumElectric": {
+    "description": "New categories (Rules plan/NEWCAT-STEPS-S1.md DRIVER-1, section F, owner 2026-12-09): name of the premium_electric category (premium + electric cars)."
+  },
+  "categoryWomenForWomen": "Women for women",
+  "@categoryWomenForWomen": {
+    "description": "New categories (Rules plan/NEWCAT-STEPS-S1.md DRIVER-1, section F, owner 2026-12-09): name of the women_for_women category (ships OFF; the owner turns it on)."
+  },
+  "categoryCourier": "Courier",
+  "@categoryCourier": {
+    "description": "New categories (Rules plan/NEWCAT-STEPS-S1.md DRIVER-1, section F, owner 2026-12-09): name of the courier category (ships OFF)."
+  },
+  "categoryTransport": "Transport",
+  "@categoryTransport": {
+    "description": "New categories (Rules plan/NEWCAT-STEPS-S1.md DRIVER-1, section F, owner 2026-12-09): name of the transport category (ships OFF)."
+  }
+}

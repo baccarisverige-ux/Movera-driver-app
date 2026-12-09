@@ -225,6 +225,9 @@ const _allowed = <String, Set<String>>{
   },
   'stored or sent in English, translated where shown (checked below)': {
     'Comfort', 'Priority', 'Electric', 'Booster Seat', 'Comfort · 21:42',
+    // Rules plan/NEWCAT-STEPS-S1.md F: new category names (categoryNameText).
+    'Wheelchair', 'Premium Electric', 'Women for women', 'Courier',
+    'Transport',
     'Cash', 'Card', 'Wallet', 'Black', 'This week',
     // Waybill status, source and stand-ins (WaybillRecord.*Text).
     'Current trip', 'Next trip secured', 'Completed', 'Exclusive offer',
@@ -408,7 +411,17 @@ Map<String, String> _shownLabels() {
     passengerCapacity: 0,
   );
   return {
-    for (final name in ['Comfort', 'Priority', 'Electric', 'Booster Seat'])
+    for (final name in [
+      'Comfort',
+      'Priority',
+      'Electric',
+      'Booster Seat',
+      // NEWCAT F ("Transport" is the same word in sv and fr).
+      'Wheelchair',
+      'Premium Electric',
+      'Women for women',
+      'Courier',
+    ])
       'category $name': categoryNameText(name),
     for (final group in CancelReasonGroup.values)
       for (final reason in reasons.of(group)) ...{

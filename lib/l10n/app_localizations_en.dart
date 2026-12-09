@@ -5019,6 +5019,27 @@ class AppLocalizationsEn extends AppLocalizations {
       'Type a street, a place or a city. Your last 5 destinations show here.';
 
   @override
+  String get categoryWheelchair => 'Wheelchair';
+
+  @override
+  String get categoryBoosterSeatForChildren => 'Booster seat for children';
+
+  @override
+  String get categoryPet => 'Pet';
+
+  @override
+  String get categoryPremiumElectric => 'Premium Electric';
+
+  @override
+  String get categoryWomenForWomen => 'Women for women';
+
+  @override
+  String get categoryCourier => 'Courier';
+
+  @override
+  String get categoryTransport => 'Transport';
+
+  @override
   String get payMoveraTitle => 'Pay Movera';
 
   @override

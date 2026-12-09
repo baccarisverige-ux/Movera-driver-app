@@ -8680,6 +8680,48 @@ abstract class AppLocalizations {
   /// **'Type a street, a place or a city. Your last 5 destinations show here.'**
   String get destSearchStartBody;
 
+  /// New categories (Rules plan/NEWCAT-STEPS-S1.md DRIVER-1, section F, owner 2026-12-09): name of the wheelchair category (key wheelchair).
+  ///
+  /// In en, this message translates to:
+  /// **'Wheelchair'**
+  String get categoryWheelchair;
+
+  /// New categories (Rules plan/NEWCAT-STEPS-S1.md DRIVER-1, section F, owner 2026-12-09): driver text of the Booster seat row: the existing child_seat extra (section E, no new key).
+  ///
+  /// In en, this message translates to:
+  /// **'Booster seat for children'**
+  String get categoryBoosterSeatForChildren;
+
+  /// New categories (Rules plan/NEWCAT-STEPS-S1.md DRIVER-1, section F, owner 2026-12-09): name of the Pet category (v36 label; the key pet is unchanged).
+  ///
+  /// In en, this message translates to:
+  /// **'Pet'**
+  String get categoryPet;
+
+  /// New categories (Rules plan/NEWCAT-STEPS-S1.md DRIVER-1, section F, owner 2026-12-09): name of the premium_electric category (premium + electric cars).
+  ///
+  /// In en, this message translates to:
+  /// **'Premium Electric'**
+  String get categoryPremiumElectric;
+
+  /// New categories (Rules plan/NEWCAT-STEPS-S1.md DRIVER-1, section F, owner 2026-12-09): name of the women_for_women category (ships OFF; the owner turns it on).
+  ///
+  /// In en, this message translates to:
+  /// **'Women for women'**
+  String get categoryWomenForWomen;
+
+  /// New categories (Rules plan/NEWCAT-STEPS-S1.md DRIVER-1, section F, owner 2026-12-09): name of the courier category (ships OFF).
+  ///
+  /// In en, this message translates to:
+  /// **'Courier'**
+  String get categoryCourier;
+
+  /// New categories (Rules plan/NEWCAT-STEPS-S1.md DRIVER-1, section F, owner 2026-12-09): name of the transport category (ships OFF).
+  ///
+  /// In en, this message translates to:
+  /// **'Transport'**
+  String get categoryTransport;
+
   /// Pay Movera screen title and its pay button (contract v0.18.139 driverPayRequest; owner 2026-11-20 temporary monthly pay request).
   ///
   /// In en, this message translates to:

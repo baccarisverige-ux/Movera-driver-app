@@ -5022,6 +5022,27 @@ class AppLocalizationsSv extends AppLocalizations {
       'Skriv en gata, en plats eller en stad. Dina 5 senaste destinationer visas här.';
 
   @override
+  String get categoryWheelchair => 'Rullstol';
+
+  @override
+  String get categoryBoosterSeatForChildren => 'Bältesstol för barn';
+
+  @override
+  String get categoryPet => 'Husdjur';
+
+  @override
+  String get categoryPremiumElectric => 'Premium El';
+
+  @override
+  String get categoryWomenForWomen => 'Kvinnor för kvinnor';
+
+  @override
+  String get categoryCourier => 'Bud';
+
+  @override
+  String get categoryTransport => 'Transport';
+
+  @override
   String get payMoveraTitle => 'Betala Movera';
 
   @override

@@ -5105,6 +5105,27 @@ class AppLocalizationsFr extends AppLocalizations {
       'Saisissez une rue, un lieu ou une ville. Vos 5 dernières destinations s’affichent ici.';
 
   @override
+  String get categoryWheelchair => 'Fauteuil roulant';
+
+  @override
+  String get categoryBoosterSeatForChildren => 'Rehausseur pour enfants';
+
+  @override
+  String get categoryPet => 'Animaux';
+
+  @override
+  String get categoryPremiumElectric => 'Premium Électrique';
+
+  @override
+  String get categoryWomenForWomen => 'Femmes pour femmes';
+
+  @override
+  String get categoryCourier => 'Coursier';
+
+  @override
+  String get categoryTransport => 'Transport';
+
+  @override
   String get payMoveraTitle => 'Payer Movera';
 
   @override
