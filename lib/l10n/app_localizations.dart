@@ -8680,6 +8680,144 @@ abstract class AppLocalizations {
   /// **'Type a street, a place or a city. Your last 5 destinations show here.'**
   String get destSearchStartBody;
 
+  /// New categories (Rules plan/NEWCAT-STEPS-S1.md DRIVER-1, section F, owner 2026-12-09): name of the wheelchair category (key wheelchair).
+  ///
+  /// In en, this message translates to:
+  /// **'Wheelchair'**
+  String get categoryWheelchair;
+
+  /// New categories (Rules plan/NEWCAT-STEPS-S1.md DRIVER-1, section F, owner 2026-12-09): driver text of the Booster seat row: the existing child_seat extra (section E, no new key).
+  ///
+  /// In en, this message translates to:
+  /// **'Booster seat for children'**
+  String get categoryBoosterSeatForChildren;
+
+  /// New categories (Rules plan/NEWCAT-STEPS-S1.md DRIVER-1, section F, owner 2026-12-09): name of the Pet category (v36 label; the key pet is unchanged).
+  ///
+  /// In en, this message translates to:
+  /// **'Pet'**
+  String get categoryPet;
+
+  /// New categories (Rules plan/NEWCAT-STEPS-S1.md DRIVER-1, section F, owner 2026-12-09): name of the premium_electric category (premium + electric cars).
+  ///
+  /// In en, this message translates to:
+  /// **'Premium Electric'**
+  String get categoryPremiumElectric;
+
+  /// New categories (Rules plan/NEWCAT-STEPS-S1.md DRIVER-1, section F, owner 2026-12-09): name of the women_for_women category (ships OFF; the owner turns it on).
+  ///
+  /// In en, this message translates to:
+  /// **'Women for women'**
+  String get categoryWomenForWomen;
+
+  /// New categories (Rules plan/NEWCAT-STEPS-S1.md DRIVER-1, section F, owner 2026-12-09): name of the courier category (ships OFF).
+  ///
+  /// In en, this message translates to:
+  /// **'Courier'**
+  String get categoryCourier;
+
+  /// New categories (Rules plan/NEWCAT-STEPS-S1.md DRIVER-1, section F, owner 2026-12-09): name of the transport category (ships OFF).
+  ///
+  /// In en, this message translates to:
+  /// **'Transport'**
+  String get categoryTransport;
+
+  /// New categories (Rules plan/NEWCAT-STEPS-S1.md D-4 DRIVER, mockup newcat-driver-vehicle-features.png): title of the My car features screen.
+  ///
+  /// In en, this message translates to:
+  /// **'My car features'**
+  String get carFeaturesTitle;
+
+  /// New categories (Rules plan/NEWCAT-STEPS-S1.md D-4 DRIVER, mockup newcat-driver-vehicle-features.png): feature row: the car has a wheelchair ramp or lift.
+  ///
+  /// In en, this message translates to:
+  /// **'Wheelchair ramp'**
+  String get carFeatureWheelchairRamp;
+
+  /// New categories (Rules plan/NEWCAT-STEPS-S1.md D-4 DRIVER, mockup newcat-driver-vehicle-features.png): one-line text under Wheelchair ramp.
+  ///
+  /// In en, this message translates to:
+  /// **'Rider can roll in with a wheelchair'**
+  String get carFeatureWheelchairRampHint;
+
+  /// New categories (Rules plan/NEWCAT-STEPS-S1.md D-4 DRIVER, mockup newcat-driver-vehicle-features.png): feature row: booster seat for children (the child_seat extra).
+  ///
+  /// In en, this message translates to:
+  /// **'Booster seat'**
+  String get carFeatureBoosterSeat;
+
+  /// New categories (Rules plan/NEWCAT-STEPS-S1.md D-4 DRIVER, mockup newcat-driver-vehicle-features.png): one-line text under Booster seat.
+  ///
+  /// In en, this message translates to:
+  /// **'Child seat extra for one child'**
+  String get carFeatureBoosterSeatHint;
+
+  /// New categories (Rules plan/NEWCAT-STEPS-S1.md D-4 DRIVER, mockup newcat-driver-vehicle-features.png): feature row: pets are allowed in the car.
+  ///
+  /// In en, this message translates to:
+  /// **'Pets allowed'**
+  String get carFeaturePetsAllowed;
+
+  /// New categories (Rules plan/NEWCAT-STEPS-S1.md D-4 DRIVER, mockup newcat-driver-vehicle-features.png): one-line text under Pets allowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Small pets in a carrier or on a blanket'**
+  String get carFeaturePetsAllowedHint;
+
+  /// New categories (Rules plan/NEWCAT-STEPS-S1.md D-4 DRIVER, mockup newcat-driver-vehicle-features.png): feature row: the car is fully electric (Premium Electric rides).
+  ///
+  /// In en, this message translates to:
+  /// **'Fully electric (Premium)'**
+  String get carFeatureFullyElectric;
+
+  /// New categories (Rules plan/NEWCAT-STEPS-S1.md D-4 DRIVER, mockup newcat-driver-vehicle-features.png): one-line text under Fully electric.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium Electric rides, car must qualify'**
+  String get carFeatureFullyElectricHint;
+
+  /// New categories (Rules plan/NEWCAT-STEPS-S1.md D-4 DRIVER, mockup newcat-driver-vehicle-features.png): status of a feature switched on that admin has not approved yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for admin'**
+  String get carFeatureWaitingForAdmin;
+
+  /// New categories (Rules plan/NEWCAT-STEPS-S1.md D-4 DRIVER, mockup newcat-driver-vehicle-features.png): status of a feature admin approved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get carFeatureApproved;
+
+  /// New categories (Rules plan/NEWCAT-STEPS-S1.md D-4 DRIVER, mockup newcat-driver-vehicle-features.png): title of the info box.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin approves every feature'**
+  String get carFeaturesAdminTitle;
+
+  /// New categories (Rules plan/NEWCAT-STEPS-S1.md D-4 DRIVER, mockup newcat-driver-vehicle-features.png): text of the info box.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload a photo when asked. You get rides with this feature only after approval.'**
+  String get carFeaturesAdminBody;
+
+  /// New categories (Rules plan/NEWCAT-STEPS-S1.md D-4 DRIVER, mockup newcat-driver-vehicle-features.png): button that saves the car features.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get carFeaturesSave;
+
+  /// New categories (Rules plan/NEWCAT-STEPS-S1.md D-4 DRIVER, mockup newcat-driver-vehicle-features.png): message after saving.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved. Admin will check your car.'**
+  String get carFeaturesSaved;
+
+  /// New categories (Rules plan/NEWCAT-STEPS-S1.md D-4 DRIVER, mockup newcat-driver-vehicle-features.png): button on Vehicles that opens My car features.
+  ///
+  /// In en, this message translates to:
+  /// **'My car features'**
+  String get carFeaturesOpen;
+
   /// Pay Movera screen title and its pay button (contract v0.18.139 driverPayRequest; owner 2026-11-20 temporary monthly pay request).
   ///
   /// In en, this message translates to:

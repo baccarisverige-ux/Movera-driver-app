@@ -1,0 +1,12 @@
+{
+  "vehicleId": "veh_fixture_1",
+  "make": "Volvo",
+  "model": "XC40 Recharge",
+  "plate": "ABC 123",
+  "features": [
+    { "key": "wheelchair_space", "on": true, "status": "pending" },
+    { "key": "child_seat", "on": true, "status": "approved" },
+    { "key": "pets_ok", "on": false, "status": "none" },
+    { "key": "premium_electric", "on": true, "status": "pending" }
+  ]
+}

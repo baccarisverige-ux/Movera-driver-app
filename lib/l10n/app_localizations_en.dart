@@ -5019,6 +5019,79 @@ class AppLocalizationsEn extends AppLocalizations {
       'Type a street, a place or a city. Your last 5 destinations show here.';
 
   @override
+  String get categoryWheelchair => 'Wheelchair';
+
+  @override
+  String get categoryBoosterSeatForChildren => 'Booster seat for children';
+
+  @override
+  String get categoryPet => 'Pet';
+
+  @override
+  String get categoryPremiumElectric => 'Premium Electric';
+
+  @override
+  String get categoryWomenForWomen => 'Women for women';
+
+  @override
+  String get categoryCourier => 'Courier';
+
+  @override
+  String get categoryTransport => 'Transport';
+
+  @override
+  String get carFeaturesTitle => 'My car features';
+
+  @override
+  String get carFeatureWheelchairRamp => 'Wheelchair ramp';
+
+  @override
+  String get carFeatureWheelchairRampHint =>
+      'Rider can roll in with a wheelchair';
+
+  @override
+  String get carFeatureBoosterSeat => 'Booster seat';
+
+  @override
+  String get carFeatureBoosterSeatHint => 'Child seat extra for one child';
+
+  @override
+  String get carFeaturePetsAllowed => 'Pets allowed';
+
+  @override
+  String get carFeaturePetsAllowedHint =>
+      'Small pets in a carrier or on a blanket';
+
+  @override
+  String get carFeatureFullyElectric => 'Fully electric (Premium)';
+
+  @override
+  String get carFeatureFullyElectricHint =>
+      'Premium Electric rides, car must qualify';
+
+  @override
+  String get carFeatureWaitingForAdmin => 'Waiting for admin';
+
+  @override
+  String get carFeatureApproved => 'Approved';
+
+  @override
+  String get carFeaturesAdminTitle => 'Admin approves every feature';
+
+  @override
+  String get carFeaturesAdminBody =>
+      'Upload a photo when asked. You get rides with this feature only after approval.';
+
+  @override
+  String get carFeaturesSave => 'Save';
+
+  @override
+  String get carFeaturesSaved => 'Saved. Admin will check your car.';
+
+  @override
+  String get carFeaturesOpen => 'My car features';
+
+  @override
   String get payMoveraTitle => 'Pay Movera';
 
   @override

@@ -36,6 +36,9 @@ const _dataFiles = {
   'lib/core/auth/phone_country_list.dart',
   'lib/core/content/driver_app_texts.dart',
   'lib/core/history/trip_history.dart',
+  // NEWCAT D-4: the fixture API's demo car (make, model, plate) until
+  // contract 0.18.212 serves the driver's own car.
+  'lib/core/vehicle/vehicle_features.dart',
   // v0.18.162 driver country first: the screen's texts are written in en, sv
   // and fr in the file itself, so they load with the deferred screen and the
   // first web download does not grow (web budget).
@@ -225,6 +228,9 @@ const _allowed = <String, Set<String>>{
   },
   'stored or sent in English, translated where shown (checked below)': {
     'Comfort', 'Priority', 'Electric', 'Booster Seat', 'Comfort · 21:42',
+    // Rules plan/NEWCAT-STEPS-S1.md F: new category names (categoryNameText).
+    'Wheelchair', 'Premium Electric', 'Women for women', 'Courier',
+    'Transport',
     'Cash', 'Card', 'Wallet', 'Black', 'This week',
     // Waybill status, source and stand-ins (WaybillRecord.*Text).
     'Current trip', 'Next trip secured', 'Completed', 'Exclusive offer',
@@ -408,7 +414,17 @@ Map<String, String> _shownLabels() {
     passengerCapacity: 0,
   );
   return {
-    for (final name in ['Comfort', 'Priority', 'Electric', 'Booster Seat'])
+    for (final name in [
+      'Comfort',
+      'Priority',
+      'Electric',
+      'Booster Seat',
+      // NEWCAT F ("Transport" is the same word in sv and fr).
+      'Wheelchair',
+      'Premium Electric',
+      'Women for women',
+      'Courier',
+    ])
       'category $name': categoryNameText(name),
     for (final group in CancelReasonGroup.values)
       for (final reason in reasons.of(group)) ...{

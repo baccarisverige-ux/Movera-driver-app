@@ -8,6 +8,7 @@ import 'package:movera/presentation/driver/account/add_car_screen.dart';
 import 'package:movera/presentation/driver/account/fleet_actions.dart';
 import 'package:movera/presentation/driver/account/fleet_car_card.dart';
 import 'package:movera/presentation/driver/account/join_fleet_screen.dart';
+import 'package:movera/presentation/driver/vehicles/car_features_screen.dart';
 import 'package:movera/widgets/navigation_transition.dart';
 import 'package:movera/widgets/owned_route_exit.dart';
 import 'package:movera/widgets/single_route_entry.dart';
@@ -100,6 +101,10 @@ class _LiveVehiclesScreenState extends State<LiveVehiclesScreen> {
     if (mounted) await _load();
   }
 
+  // Rules plan/NEWCAT-STEPS-S1.md D-4 DRIVER: the new-category features.
+  Future<void> _features() =>
+      pushSingle(context, RightToLeftTransition(CarFeaturesScreen()));
+
   @override
   Widget build(BuildContext context) {
     final me = widget.account.account;
@@ -168,6 +173,15 @@ class _LiveVehiclesScreenState extends State<LiveVehiclesScreen> {
                   onPick: () => _pick(car),
                 ),
                 const SizedBox(height: 10),
+              ],
+              if (_cars.isNotEmpty) ...[
+                const SizedBox(height: 6),
+                AccountButton(
+                  key: const ValueKey('vehicles-car-features'),
+                  label: tr.carFeaturesOpen,
+                  outlined: true,
+                  onPressed: _features,
+                ),
               ],
             ],
           ),

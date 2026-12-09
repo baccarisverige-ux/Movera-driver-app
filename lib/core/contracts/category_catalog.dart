@@ -37,6 +37,17 @@ abstract final class CategoryCatalog {
     'child_seat': 'Booster Seat',
   };
 
+  /// Rules plan/NEWCAT-STEPS-S1.md section F (owner 2026-12-09): the
+  /// driver names of the new rows of the admin catalog. Not seed ids (the
+  /// contract's seed is unchanged; the rows ship OFF per country).
+  static const Map<String, String> newRowLabels = <String, String>{
+    'wheelchair': 'Wheelchair',
+    'premium_electric': 'Premium Electric',
+    'women_for_women': 'Women for women',
+    'courier': 'Courier',
+    'transport': 'Transport',
+  };
+
   /// Short names some offers use.
   static const Map<String, String> _shortLabels = <String, String>{'XL': 'xl'};
 
@@ -53,7 +64,7 @@ abstract final class CategoryCatalog {
   /// Display name for [id]: the driver label, else the id itself.
   static String labelOf(String id) {
     final canonical = canonicalId(id) ?? id;
-    return driverLabels[canonical] ?? canonical;
+    return driverLabels[canonical] ?? newRowLabels[canonical] ?? canonical;
   }
 
   /// The id behind a driver display name, or null when the name is not a
@@ -61,7 +72,7 @@ abstract final class CategoryCatalog {
   static String? idForLabel(String label) {
     final short = _shortLabels[label];
     if (short != null) return short;
-    for (final entry in driverLabels.entries) {
+    for (final entry in [...driverLabels.entries, ...newRowLabels.entries]) {
       if (entry.value == label) return entry.key;
     }
     final id = canonicalId(label.toLowerCase());

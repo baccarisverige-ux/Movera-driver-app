@@ -10,6 +10,13 @@ String categoryNameText(String name) => switch (name.trim()) {
   'Priority' => tr.categoryPriority,
   'Electric' => tr.categoryElectric,
   'Booster Seat' => tr.categoryBoosterSeat,
+  // Rules plan/NEWCAT-STEPS-S1.md DRIVER-1 + section F (owner 2026-12-09).
+  'Wheelchair' => tr.categoryWheelchair,
+  'Pet' => tr.categoryPet,
+  'Premium Electric' => tr.categoryPremiumElectric,
+  'Women for women' => tr.categoryWomenForWomen,
+  'Courier' => tr.categoryCourier,
+  'Transport' => tr.categoryTransport,
   'XL' => 'Movera XL',
   _ => name,
 };

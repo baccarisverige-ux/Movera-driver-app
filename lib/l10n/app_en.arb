@@ -4161,6 +4161,98 @@
   "destSearchTryAgain": "Check your connection and try again.",
   "destSearchStart": "Search for an address",
   "destSearchStartBody": "Type a street, a place or a city. Your last 5 destinations show here.",
+  "categoryWheelchair": "Wheelchair",
+  "@categoryWheelchair": {
+    "description": "New categories (Rules plan/NEWCAT-STEPS-S1.md DRIVER-1, section F, owner 2026-12-09): name of the wheelchair category (key wheelchair)."
+  },
+  "categoryBoosterSeatForChildren": "Booster seat for children",
+  "@categoryBoosterSeatForChildren": {
+    "description": "New categories (Rules plan/NEWCAT-STEPS-S1.md DRIVER-1, section F, owner 2026-12-09): driver text of the Booster seat row: the existing child_seat extra (section E, no new key)."
+  },
+  "categoryPet": "Pet",
+  "@categoryPet": {
+    "description": "New categories (Rules plan/NEWCAT-STEPS-S1.md DRIVER-1, section F, owner 2026-12-09): name of the Pet category (v36 label; the key pet is unchanged)."
+  },
+  "categoryPremiumElectric": "Premium Electric",
+  "@categoryPremiumElectric": {
+    "description": "New categories (Rules plan/NEWCAT-STEPS-S1.md DRIVER-1, section F, owner 2026-12-09): name of the premium_electric category (premium + electric cars)."
+  },
+  "categoryWomenForWomen": "Women for women",
+  "@categoryWomenForWomen": {
+    "description": "New categories (Rules plan/NEWCAT-STEPS-S1.md DRIVER-1, section F, owner 2026-12-09): name of the women_for_women category (ships OFF; the owner turns it on)."
+  },
+  "categoryCourier": "Courier",
+  "@categoryCourier": {
+    "description": "New categories (Rules plan/NEWCAT-STEPS-S1.md DRIVER-1, section F, owner 2026-12-09): name of the courier category (ships OFF)."
+  },
+  "categoryTransport": "Transport",
+  "@categoryTransport": {
+    "description": "New categories (Rules plan/NEWCAT-STEPS-S1.md DRIVER-1, section F, owner 2026-12-09): name of the transport category (ships OFF)."
+  },
+  "carFeaturesTitle": "My car features",
+  "@carFeaturesTitle": {
+    "description": "New categories (Rules plan/NEWCAT-STEPS-S1.md D-4 DRIVER, mockup newcat-driver-vehicle-features.png): title of the My car features screen."
+  },
+  "carFeatureWheelchairRamp": "Wheelchair ramp",
+  "@carFeatureWheelchairRamp": {
+    "description": "New categories (Rules plan/NEWCAT-STEPS-S1.md D-4 DRIVER, mockup newcat-driver-vehicle-features.png): feature row: the car has a wheelchair ramp or lift."
+  },
+  "carFeatureWheelchairRampHint": "Rider can roll in with a wheelchair",
+  "@carFeatureWheelchairRampHint": {
+    "description": "New categories (Rules plan/NEWCAT-STEPS-S1.md D-4 DRIVER, mockup newcat-driver-vehicle-features.png): one-line text under Wheelchair ramp."
+  },
+  "carFeatureBoosterSeat": "Booster seat",
+  "@carFeatureBoosterSeat": {
+    "description": "New categories (Rules plan/NEWCAT-STEPS-S1.md D-4 DRIVER, mockup newcat-driver-vehicle-features.png): feature row: booster seat for children (the child_seat extra)."
+  },
+  "carFeatureBoosterSeatHint": "Child seat extra for one child",
+  "@carFeatureBoosterSeatHint": {
+    "description": "New categories (Rules plan/NEWCAT-STEPS-S1.md D-4 DRIVER, mockup newcat-driver-vehicle-features.png): one-line text under Booster seat."
+  },
+  "carFeaturePetsAllowed": "Pets allowed",
+  "@carFeaturePetsAllowed": {
+    "description": "New categories (Rules plan/NEWCAT-STEPS-S1.md D-4 DRIVER, mockup newcat-driver-vehicle-features.png): feature row: pets are allowed in the car."
+  },
+  "carFeaturePetsAllowedHint": "Small pets in a carrier or on a blanket",
+  "@carFeaturePetsAllowedHint": {
+    "description": "New categories (Rules plan/NEWCAT-STEPS-S1.md D-4 DRIVER, mockup newcat-driver-vehicle-features.png): one-line text under Pets allowed."
+  },
+  "carFeatureFullyElectric": "Fully electric (Premium)",
+  "@carFeatureFullyElectric": {
+    "description": "New categories (Rules plan/NEWCAT-STEPS-S1.md D-4 DRIVER, mockup newcat-driver-vehicle-features.png): feature row: the car is fully electric (Premium Electric rides)."
+  },
+  "carFeatureFullyElectricHint": "Premium Electric rides, car must qualify",
+  "@carFeatureFullyElectricHint": {
+    "description": "New categories (Rules plan/NEWCAT-STEPS-S1.md D-4 DRIVER, mockup newcat-driver-vehicle-features.png): one-line text under Fully electric."
+  },
+  "carFeatureWaitingForAdmin": "Waiting for admin",
+  "@carFeatureWaitingForAdmin": {
+    "description": "New categories (Rules plan/NEWCAT-STEPS-S1.md D-4 DRIVER, mockup newcat-driver-vehicle-features.png): status of a feature switched on that admin has not approved yet."
+  },
+  "carFeatureApproved": "Approved",
+  "@carFeatureApproved": {
+    "description": "New categories (Rules plan/NEWCAT-STEPS-S1.md D-4 DRIVER, mockup newcat-driver-vehicle-features.png): status of a feature admin approved."
+  },
+  "carFeaturesAdminTitle": "Admin approves every feature",
+  "@carFeaturesAdminTitle": {
+    "description": "New categories (Rules plan/NEWCAT-STEPS-S1.md D-4 DRIVER, mockup newcat-driver-vehicle-features.png): title of the info box."
+  },
+  "carFeaturesAdminBody": "Upload a photo when asked. You get rides with this feature only after approval.",
+  "@carFeaturesAdminBody": {
+    "description": "New categories (Rules plan/NEWCAT-STEPS-S1.md D-4 DRIVER, mockup newcat-driver-vehicle-features.png): text of the info box."
+  },
+  "carFeaturesSave": "Save",
+  "@carFeaturesSave": {
+    "description": "New categories (Rules plan/NEWCAT-STEPS-S1.md D-4 DRIVER, mockup newcat-driver-vehicle-features.png): button that saves the car features."
+  },
+  "carFeaturesSaved": "Saved. Admin will check your car.",
+  "@carFeaturesSaved": {
+    "description": "New categories (Rules plan/NEWCAT-STEPS-S1.md D-4 DRIVER, mockup newcat-driver-vehicle-features.png): message after saving."
+  },
+  "carFeaturesOpen": "My car features",
+  "@carFeaturesOpen": {
+    "description": "New categories (Rules plan/NEWCAT-STEPS-S1.md D-4 DRIVER, mockup newcat-driver-vehicle-features.png): button on Vehicles that opens My car features."
+  },
   "payMoveraTitle": "Pay Movera",
   "@payMoveraTitle": {
     "description": "Pay Movera screen title and its pay button (contract v0.18.139 driverPayRequest; owner 2026-11-20 temporary monthly pay request)."
