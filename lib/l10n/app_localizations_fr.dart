@@ -5923,6 +5923,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get pinRequiredChip => 'Code PIN requis';
 
   @override
+  String get staleFixBanner => 'Votre position est ancienne — ouvrez Movera';
+
+  @override
+  String get staleFixTitle => 'Votre position est ancienne';
+
+  @override
+  String get staleFixBody =>
+      'Ouvrez Movera pour continuer à recevoir des courses.';
+
+  @override
   String waitingPausedAtStop(int leave, int arrive) {
     return 'Attente en pause : vous êtes à plus de $leave m de l’arrêt. Revenez à moins de $arrive m pour continuer.';
   }

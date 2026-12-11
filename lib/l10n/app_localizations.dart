@@ -9940,6 +9940,24 @@ abstract class AppLocalizations {
   /// **'PIN required'**
   String get pinRequiredChip;
 
+  /// Banner under the online strip when the driver's last sent position nears the server's limit and the driver would soon be dropped from dispatch (stale standing fix, 2026-12-11).
+  ///
+  /// In en, this message translates to:
+  /// **'Your position is old — open Movera'**
+  String get staleFixBanner;
+
+  /// Local notification title in the background when the driver's position is about to be dropped (stale standing fix).
+  ///
+  /// In en, this message translates to:
+  /// **'Your position is old'**
+  String get staleFixTitle;
+
+  /// Local notification text in the background when the driver's position is about to be dropped (stale standing fix).
+  ///
+  /// In en, this message translates to:
+  /// **'Open Movera so you keep getting trips.'**
+  String get staleFixBody;
+
   /// Contract v0.18.108 (contract.json#autoArrive.stops.texts.driverStopPaused, job C9b): wait line at a middle stop while the server stopped the stop wait (stops[i].away); leave = terms.leaveMeters, arrive = terms.autoArriveMeters.
   ///
   /// In en, this message translates to:
