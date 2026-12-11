@@ -7660,6 +7660,72 @@ abstract class AppLocalizations {
   /// **'{rider} · live'**
   String liveRiderLive(String rider);
 
+  /// Contract v0.18.209 moveraCredit (Lane B job 1): trip end subtitle of the collect sheet when Movera pays part of the fare; cash = what the rider pays in the car (the server's cashDue), credit = Movera's part (the server's moveraCredit). Verbatim contract texts.driverCollect.
+  ///
+  /// In en, this message translates to:
+  /// **'Collect {cash}. Movera pays {credit} of the fare for the rider.'**
+  String creditCollectLine(String cash, String credit);
+
+  /// Contract v0.18.209 moveraCredit (Lane B job 1): trip summary row: the full fare incl. VAT (the server's total). Verbatim contract texts.receiptFare.
+  ///
+  /// In en, this message translates to:
+  /// **'Fare incl. VAT'**
+  String get creditReceiptFare;
+
+  /// Contract v0.18.209 moveraCredit (Lane B job 1): short form of Movera's part of the fare: trip summary row, wallet week line and year statement line. Verbatim contract texts.line.
+  ///
+  /// In en, this message translates to:
+  /// **'Movera promotion'**
+  String get creditPromotionLine;
+
+  /// Contract v0.18.209 moveraCredit (Lane B job 1): trip summary row: the cash the rider pays the driver (the server's cashDue). Verbatim contract texts.receiptPaidToDriver.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid to driver'**
+  String get creditReceiptPaidToDriver;
+
+  /// Contract v0.18.209 moveraCredit (Lane B job 1): the full label of Movera's part of the fare of one trip (collect sheet note, year statement trip line). Verbatim contract texts.ledgerLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Promotion paid by Movera on behalf of the rider, part of the fare for trip {trip}'**
+  String creditLedgerLine(String trip);
+
+  /// Contract v0.18.209 moveraCredit (Lane B job 1): trip summary row: the wallet part of the fare (the server's walletApplied), on its own row.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid from the rider\'s wallet'**
+  String get creditWalletPart;
+
+  /// Contract v0.18.209 moveraCredit (Lane B job 1): collect sheet row: the driver's money for the trip (the server's driverTotal), worked out by the server on the full fare.
+  ///
+  /// In en, this message translates to:
+  /// **'You earn'**
+  String get creditYouEarn;
+
+  /// Contract v0.18.209 moveraCredit (Lane B job 1): collect sheet note under the summary rows: Movera's part is settled in the weekly payout.
+  ///
+  /// In en, this message translates to:
+  /// **'Movera settles the {credit} in your weekly payout.'**
+  String creditPaidInWeeklyPayout(String credit);
+
+  /// Contract v0.18.209 moveraCredit (Lane B job 1): collect sheet chip when the phone has no connection and the amount stored at trip start is shown.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline · amount fixed at trip start'**
+  String get creditOfflineFixed;
+
+  /// Contract v0.18.209 moveraCredit (Lane B job 1): shown when Payment collected is tapped offline: a route change may have made a new amount.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection. The server must confirm the amount before the trip is finished.'**
+  String get creditNeedsServer;
+
+  /// Contract v0.18.209 moveraCredit (Lane B job 1): wallet note under the Movera promotion line.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid in your weekly payout.'**
+  String get creditWalletPaidOut;
+
   /// No description provided for @islandRadarOffers.
   ///
   /// In en, this message translates to:
@@ -10880,6 +10946,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Money was taken from your next payout because the rider got money back for a trip.'**
   String get noticeRefundTakenBody;
+
+  /// Contract v0.18.209 moveraCredit.taximeter (owner 2026-12-11, full fare as a fixed price): the full fare keyed in the taximeter as a fixed price (the server's taximeter.fixedPrice). Verbatim contract moveraCredit.taximeter.texts.taximeterFixed.
+  ///
+  /// In en, this message translates to:
+  /// **'Taximeter: {fare} (fixed price)'**
+  String taximeterFixed(String fare);
+
+  /// Contract v0.18.209 moveraCredit.taximeter (owner 2026-12-11, full fare as a fixed price): what the rider pays in the car (the server's taximeter.collectFromRider). Verbatim contract texts.collectFromRider.
+  ///
+  /// In en, this message translates to:
+  /// **'Collect from the rider: {cash}'**
+  String taximeterCollect(String cash);
+
+  /// Contract v0.18.209 moveraCredit.taximeter (owner 2026-12-11, full fare as a fixed price): the Movera part, "faktura/kredit Movera" (the server's taximeter.moveraPart). Verbatim contract texts.moveraPart.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice/credit Movera: {credit}'**
+  String taximeterMoveraPart(String credit);
+
+  /// Contract v0.18.209 moveraCredit.taximeter (owner 2026-12-11, full fare as a fixed price): the taximeter's discount button is never used. Verbatim contract texts.neverDiscountButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Never use the taximeter\'s discount button.'**
+  String get taximeterNeverDiscount;
+
+  /// Contract v0.18.209 moveraCredit.taximeter (owner 2026-12-11, full fare as a fixed price): a route change made a new fare: the driver keys the new fixed price before completion. Verbatim contract texts.rekey.
+  ///
+  /// In en, this message translates to:
+  /// **'The price has changed. New fixed price in the taximeter: {fare}.'**
+  String taximeterRekey(String fare);
+
+  /// Contract v0.18.209 moveraCredit.taximeter (owner 2026-12-11, full fare as a fixed price): shown while taximeter.final is false (before boarding). Verbatim contract texts.lockedAtStart.
+  ///
+  /// In en, this message translates to:
+  /// **'The amount is locked when the trip starts.'**
+  String get taximeterLockedAtStart;
+
+  /// Contract v0.18.209 moveraCredit.taximeter (owner 2026-12-11, full fare as a fixed price): heading of the weekly payout's list of Movera parts (Payout.moveraParts). Verbatim contract moveraCredit.payoutParts.texts.title.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice/credit Movera per trip'**
+  String get payoutMoveraPartsTitle;
+
+  /// Contract v0.18.209 moveraCredit.taximeter (owner 2026-12-11, full fare as a fixed price): label of the receipt number (CC-YYYY-NNNNNN) on the trip end and the payout list. Verbatim contract moveraCredit.receiptNumber.texts.label.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt number'**
+  String get receiptNumberLabel;
+
+  /// Contract v0.18.209 moveraCredit.taximeter (Fable review): shown instead of the Movera line when the Movera part is 0 (weekly cap used up, discount removed at boarding): the driver collects the full fare. Verbatim contract texts.noMoveraPart.
+  ///
+  /// In en, this message translates to:
+  /// **'No Movera part on this trip.'**
+  String get taximeterNoMoveraPart;
+
+  /// Contract v0.18.209 moveraCredit.taximeter.earlierFee (second Fable review S1): an earlier trip's unpaid fee, collected in cash outside the taximeter (the server's taximeter.earlierFee). Verbatim contract texts.earlierFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier unpaid fee (outside the taximeter): {fee}'**
+  String taximeterEarlierFee(String fee);
+
+  /// Contract v0.18.209 moveraCredit.taximeter.texts.rekeyDone (supervisor final round): the button under the re-key line; the driver confirms he keyed the new fixed price and the line goes away. Verbatim contract text.
+  ///
+  /// In en, this message translates to:
+  /// **'New price keyed in'**
+  String get taximeterRekeyDone;
 
   /// No description provided for @tripMinutesMinTrip.
   ///

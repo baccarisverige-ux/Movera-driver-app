@@ -374,6 +374,7 @@ extension _AcceptRideTripOutcome on _AcceptRideState {
           nextRide: nextRide,
           paidByCash: widget.paidByCash,
           ratingAllowed: finish.ratingAllowed,
+          receiptNumber: finish.receiptNumber,
         ),
       ),
     );

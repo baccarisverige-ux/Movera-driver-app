@@ -4393,6 +4393,46 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String creditCollectLine(String cash, String credit) {
+    return 'Ta betalt $cash. Movera betalar $credit av priset åt resenären.';
+  }
+
+  @override
+  String get creditReceiptFare => 'Pris inkl. moms';
+
+  @override
+  String get creditPromotionLine => 'Movera-kampanj';
+
+  @override
+  String get creditReceiptPaidToDriver => 'Betalt till föraren';
+
+  @override
+  String creditLedgerLine(String trip) {
+    return 'Kampanj betald av Movera för resenärens räkning, del av priset för resa $trip';
+  }
+
+  @override
+  String get creditWalletPart => 'Betalt från resenärens plånbok';
+
+  @override
+  String get creditYouEarn => 'Du tjänar';
+
+  @override
+  String creditPaidInWeeklyPayout(String credit) {
+    return 'Movera reglerar $credit i din veckoutbetalning.';
+  }
+
+  @override
+  String get creditOfflineFixed => 'Offline · beloppet låstes vid resans start';
+
+  @override
+  String get creditNeedsServer =>
+      'Ingen anslutning. Servern måste bekräfta beloppet innan resan avslutas.';
+
+  @override
+  String get creditWalletPaidOut => 'Betalas i din veckoutbetalning.';
+
+  @override
   String islandRadarOffers(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -6373,6 +6413,49 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get noticeRefundTakenBody =>
       'Pengar drogs från din nästa utbetalning eftersom resenären fick pengar tillbaka för en resa.';
+
+  @override
+  String taximeterFixed(String fare) {
+    return 'Taxameter: $fare (fast pris)';
+  }
+
+  @override
+  String taximeterCollect(String cash) {
+    return 'Ta betalt av resenären: $cash';
+  }
+
+  @override
+  String taximeterMoveraPart(String credit) {
+    return 'Faktura/kredit Movera: $credit';
+  }
+
+  @override
+  String get taximeterNeverDiscount => 'Använd aldrig taxameterns rabattknapp.';
+
+  @override
+  String taximeterRekey(String fare) {
+    return 'Priset har ändrats. Nytt fast pris i taxametern: $fare.';
+  }
+
+  @override
+  String get taximeterLockedAtStart => 'Beloppet låses när resan startar.';
+
+  @override
+  String get payoutMoveraPartsTitle => 'Faktura/kredit Movera per resa';
+
+  @override
+  String get receiptNumberLabel => 'Kvittonummer';
+
+  @override
+  String get taximeterNoMoveraPart => 'Ingen Movera-del på den här resan.';
+
+  @override
+  String taximeterEarlierFee(String fee) {
+    return 'Tidigare obetald avgift (utanför taxametern): $fee';
+  }
+
+  @override
+  String get taximeterRekeyDone => 'Nytt pris inslaget';
 
   @override
   String tripMinutesMinTrip(Object tripMinutes) {
