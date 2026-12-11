@@ -1,0 +1,10 @@
+{
+  "taximeterFixed": "Taxameter: {fare} (fast pris)",
+  "taximeterCollect": "Ta betalt av resenären: {cash}",
+  "taximeterMoveraPart": "Faktura/kredit Movera: {credit}",
+  "taximeterNeverDiscount": "Använd aldrig taxameterns rabattknapp.",
+  "taximeterRekey": "Priset har ändrats. Nytt fast pris i taxametern: {fare}.",
+  "taximeterLockedAtStart": "Beloppet låses när resan startar.",
+  "payoutMoveraPartsTitle": "Faktura/kredit Movera per resa",
+  "receiptNumberLabel": "Kvittonummer"
+}

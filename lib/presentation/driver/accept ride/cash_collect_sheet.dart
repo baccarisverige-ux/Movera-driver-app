@@ -5,8 +5,10 @@ import 'package:movera/constants/appassets.dart';
 import 'package:movera/core/content/driver_app_texts.dart';
 import 'package:movera/core/earnings/cash_balance.dart';
 import 'package:movera/core/live/live_driver_services.dart';
+import 'package:movera/core/live/taximeter_split.dart';
 import 'package:movera/core/live/trip_finish.dart';
 import 'package:movera/core/money/money.dart';
+import 'package:movera/presentation/driver/accept%20ride/taximeter_card.dart';
 import 'package:movera/widgets/owned_route_exit.dart';
 
 /// Q24 / R8-4: at the drop-off of a cash trip the driver taps "Collect
@@ -30,6 +32,8 @@ Future<bool> showCashCollectSheet(
   Money? walletApplied,
   String? tripId,
   bool offline = false,
+  TaximeterSplit? taximeter,
+  Money? taximeterRekey,
 }) async {
   final ended = riderEnded || driverEnded;
   final done = await showModalBottomSheet<bool>(
@@ -53,6 +57,8 @@ Future<bool> showCashCollectSheet(
       walletApplied: walletApplied,
       tripId: tripId,
       offline: offline,
+      taximeter: taximeter,
+      taximeterRekey: taximeterRekey,
     ),
     isDismissible: !ended,
     enableDrag: !ended,
@@ -79,6 +85,8 @@ class CashCollectSheet extends StatelessWidget {
     this.walletApplied,
     this.tripId,
     this.offline = false,
+    this.taximeter,
+    this.taximeterRekey,
     bool? live,
   }) : _moveraCredit = moveraCredit,
        cash = cash ?? fare,
@@ -165,6 +173,15 @@ class CashCollectSheet extends StatelessWidget {
   /// The phone has no connection: the amounts are the ones fixed at trip
   /// start (contract `moveraCredit.fixedAtStart`), marked as such.
   final bool offline;
+
+  /// Contract v0.18.209 `moveraCredit.taximeter` (owner 2026-12-11): the
+  /// fixed price in the taximeter and the split, the same three lines at
+  /// the top of the sheet (the server's CompletePreview.taximeter, offline
+  /// the latest final split); null = today's sheet.
+  final TaximeterSplit? taximeter;
+
+  /// A route change gave a new fixed price to key before completion.
+  final Money? taximeterRekey;
 
   /// Against a live server (default: [LiveDriverServices.active]) the
   /// balance line needs [owedToMovera]; the demo still works it out.
@@ -256,6 +273,14 @@ class CashCollectSheet extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 18),
+                      if (taximeter != null) ...[
+                        TaximeterCard(
+                          split: taximeter!,
+                          rekeyTo: taximeterRekey,
+                          compact: true,
+                        ),
+                        const SizedBox(height: 14),
+                      ],
                       Text(
                         driverText(DriverTexts.tripCollectCash),
                         style: const TextStyle(

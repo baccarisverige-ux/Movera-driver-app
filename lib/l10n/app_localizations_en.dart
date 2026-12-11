@@ -6410,6 +6410,40 @@ class AppLocalizationsEn extends AppLocalizations {
       'Money was taken from your next payout because the rider got money back for a trip.';
 
   @override
+  String taximeterFixed(String fare) {
+    return 'Taximeter: $fare (fixed price)';
+  }
+
+  @override
+  String taximeterCollect(String cash) {
+    return 'Collect from the rider: $cash';
+  }
+
+  @override
+  String taximeterMoveraPart(String credit) {
+    return 'Invoice/credit Movera: $credit';
+  }
+
+  @override
+  String get taximeterNeverDiscount =>
+      'Never use the taximeter\'s discount button.';
+
+  @override
+  String taximeterRekey(String fare) {
+    return 'The price has changed. New fixed price in the taximeter: $fare.';
+  }
+
+  @override
+  String get taximeterLockedAtStart =>
+      'The amount is locked when the trip starts.';
+
+  @override
+  String get payoutMoveraPartsTitle => 'Invoice/credit Movera per trip';
+
+  @override
+  String get receiptNumberLabel => 'Receipt number';
+
+  @override
   String tripMinutesMinTrip(Object tripMinutes) {
     return '$tripMinutes min trip';
   }

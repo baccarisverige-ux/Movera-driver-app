@@ -37,6 +37,7 @@ class DriverRideCompleted extends StatefulWidget {
     this.paidByCash,
     this.ratingSender,
     this.ratingAllowed = true,
+    this.receiptNumber,
   });
 
   final WaybillRepository? waybillRepository;
@@ -58,6 +59,11 @@ class DriverRideCompleted extends StatefulWidget {
 
   /// v0.18.10 `finish.ratingAllowed`: false hides the stars.
   final bool ratingAllowed;
+
+  /// Contract v0.18.209 `moveraCredit.receiptNumber` (owner 2026-12-11):
+  /// the running receipt number of this paid end (`finish.receiptNumber`),
+  /// printed on the trip end; null hides the row (older trip or server).
+  final String? receiptNumber;
 
   @override
   State<DriverRideCompleted> createState() => _DriverRideCompletedState();
@@ -373,6 +379,17 @@ class _DriverRideCompletedState extends State<DriverRideCompleted> {
                         style: _value,
                       ),
                     ),
+                    if (widget.receiptNumber case final number?)
+                      _row(
+                        tr.receiptNumberLabel,
+                        Text(
+                          number,
+                          key: const ValueKey<String>(
+                            'ride-completed-receipt-number',
+                          ),
+                          style: _value,
+                        ),
+                      ),
                   ],
                 ),
               ),

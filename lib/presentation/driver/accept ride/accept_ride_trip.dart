@@ -940,6 +940,17 @@ extension _AcceptRideTrip on _AcceptRideState {
           _AcceptRideStateGetters(this)._serverMoney?.walletApplied,
       tripId: widget.tripId,
       offline: stored != null,
+      // v0.18.209 (moveraCredit.taximeter): the preview's final split;
+      // offline the latest final split the phone kept.
+      taximeter: stored != null
+          ? _AcceptRideTaximeter(this)._taximeter
+          : preview?.taximeter,
+      taximeterRekey: TaximeterMemory.rekeyTo(
+        widget.tripId,
+        stored != null
+            ? _AcceptRideTaximeter(this)._taximeter
+            : preview?.taximeter,
+      ),
       // v0.18.89 §90: the balance with Movera is the server's only.
       owedToMovera: _AcceptRideStateGetters(this)._serverOwedToMovera,
       riderName: _passengerName,
@@ -1203,6 +1214,9 @@ extension _AcceptRideTrip on _AcceptRideState {
           nextRide: nextRide,
           nextRideLater: nextRideLater,
           paidByCash: widget.paidByCash,
+          receiptNumber: _AcceptRideStateGetters(
+            this,
+          )._serverMoney?.finish?.receiptNumber,
         ),
       ),
     );

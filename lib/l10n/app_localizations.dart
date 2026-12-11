@@ -10947,6 +10947,54 @@ abstract class AppLocalizations {
   /// **'Money was taken from your next payout because the rider got money back for a trip.'**
   String get noticeRefundTakenBody;
 
+  /// Contract v0.18.209 moveraCredit.taximeter (owner 2026-12-11, full fare as a fixed price): the full fare keyed in the taximeter as a fixed price (the server's taximeter.fixedPrice). Verbatim contract moveraCredit.taximeter.texts.taximeterFixed.
+  ///
+  /// In en, this message translates to:
+  /// **'Taximeter: {fare} (fixed price)'**
+  String taximeterFixed(String fare);
+
+  /// Contract v0.18.209 moveraCredit.taximeter (owner 2026-12-11, full fare as a fixed price): what the rider pays in the car (the server's taximeter.collectFromRider). Verbatim contract texts.collectFromRider.
+  ///
+  /// In en, this message translates to:
+  /// **'Collect from the rider: {cash}'**
+  String taximeterCollect(String cash);
+
+  /// Contract v0.18.209 moveraCredit.taximeter (owner 2026-12-11, full fare as a fixed price): the Movera part, "faktura/kredit Movera" (the server's taximeter.moveraPart). Verbatim contract texts.moveraPart.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice/credit Movera: {credit}'**
+  String taximeterMoveraPart(String credit);
+
+  /// Contract v0.18.209 moveraCredit.taximeter (owner 2026-12-11, full fare as a fixed price): the taximeter's discount button is never used. Verbatim contract texts.neverDiscountButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Never use the taximeter\'s discount button.'**
+  String get taximeterNeverDiscount;
+
+  /// Contract v0.18.209 moveraCredit.taximeter (owner 2026-12-11, full fare as a fixed price): a route change made a new fare: the driver keys the new fixed price before completion. Verbatim contract texts.rekey.
+  ///
+  /// In en, this message translates to:
+  /// **'The price has changed. New fixed price in the taximeter: {fare}.'**
+  String taximeterRekey(String fare);
+
+  /// Contract v0.18.209 moveraCredit.taximeter (owner 2026-12-11, full fare as a fixed price): shown while taximeter.final is false (before boarding). Verbatim contract texts.lockedAtStart.
+  ///
+  /// In en, this message translates to:
+  /// **'The amount is locked when the trip starts.'**
+  String get taximeterLockedAtStart;
+
+  /// Contract v0.18.209 moveraCredit.taximeter (owner 2026-12-11, full fare as a fixed price): heading of the weekly payout's list of Movera parts (Payout.moveraParts). Verbatim contract moveraCredit.payoutParts.texts.title.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice/credit Movera per trip'**
+  String get payoutMoveraPartsTitle;
+
+  /// Contract v0.18.209 moveraCredit.taximeter (owner 2026-12-11, full fare as a fixed price): label of the receipt number (CC-YYYY-NNNNNN) on the trip end and the payout list. Verbatim contract moveraCredit.receiptNumber.texts.label.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt number'**
+  String get receiptNumberLabel;
+
   /// No description provided for @tripMinutesMinTrip.
   ///
   /// In en, this message translates to:

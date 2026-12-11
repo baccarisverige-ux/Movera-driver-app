@@ -6529,6 +6529,40 @@ class AppLocalizationsFr extends AppLocalizations {
       'Une somme a été retenue sur votre prochain versement car le passager a été remboursé pour une course.';
 
   @override
+  String taximeterFixed(String fare) {
+    return 'Taximètre : $fare (prix fixe)';
+  }
+
+  @override
+  String taximeterCollect(String cash) {
+    return 'Encaissez auprès du passager : $cash';
+  }
+
+  @override
+  String taximeterMoveraPart(String credit) {
+    return 'Facture/crédit Movera : $credit';
+  }
+
+  @override
+  String get taximeterNeverDiscount =>
+      'N\'utilisez jamais le bouton de remise du taximètre.';
+
+  @override
+  String taximeterRekey(String fare) {
+    return 'Le prix a changé. Nouveau prix fixe dans le taximètre : $fare.';
+  }
+
+  @override
+  String get taximeterLockedAtStart =>
+      'Le montant est fixé au début de la course.';
+
+  @override
+  String get payoutMoveraPartsTitle => 'Facture/crédit Movera par course';
+
+  @override
+  String get receiptNumberLabel => 'Numéro de reçu';
+
+  @override
   String tripMinutesMinTrip(Object tripMinutes) {
     return 'Durée de la course : $tripMinutes min';
   }

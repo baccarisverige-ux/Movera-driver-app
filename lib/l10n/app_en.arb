@@ -5292,6 +5292,58 @@
   "@noticeRefundTakenBody": {
     "description": "Job A7: bell body fallback for driver_refund_taken."
   },
+  "taximeterFixed": "Taximeter: {fare} (fixed price)",
+  "@taximeterFixed": {
+    "description": "Contract v0.18.209 moveraCredit.taximeter (owner 2026-12-11, full fare as a fixed price): the full fare keyed in the taximeter as a fixed price (the server's taximeter.fixedPrice). Verbatim contract moveraCredit.taximeter.texts.taximeterFixed.",
+    "placeholders": {
+      "fare": {
+        "type": "String"
+      }
+    }
+  },
+  "taximeterCollect": "Collect from the rider: {cash}",
+  "@taximeterCollect": {
+    "description": "Contract v0.18.209 moveraCredit.taximeter (owner 2026-12-11, full fare as a fixed price): what the rider pays in the car (the server's taximeter.collectFromRider). Verbatim contract texts.collectFromRider.",
+    "placeholders": {
+      "cash": {
+        "type": "String"
+      }
+    }
+  },
+  "taximeterMoveraPart": "Invoice/credit Movera: {credit}",
+  "@taximeterMoveraPart": {
+    "description": "Contract v0.18.209 moveraCredit.taximeter (owner 2026-12-11, full fare as a fixed price): the Movera part, \"faktura/kredit Movera\" (the server's taximeter.moveraPart). Verbatim contract texts.moveraPart.",
+    "placeholders": {
+      "credit": {
+        "type": "String"
+      }
+    }
+  },
+  "taximeterNeverDiscount": "Never use the taximeter's discount button.",
+  "@taximeterNeverDiscount": {
+    "description": "Contract v0.18.209 moveraCredit.taximeter (owner 2026-12-11, full fare as a fixed price): the taximeter's discount button is never used. Verbatim contract texts.neverDiscountButton."
+  },
+  "taximeterRekey": "The price has changed. New fixed price in the taximeter: {fare}.",
+  "@taximeterRekey": {
+    "description": "Contract v0.18.209 moveraCredit.taximeter (owner 2026-12-11, full fare as a fixed price): a route change made a new fare: the driver keys the new fixed price before completion. Verbatim contract texts.rekey.",
+    "placeholders": {
+      "fare": {
+        "type": "String"
+      }
+    }
+  },
+  "taximeterLockedAtStart": "The amount is locked when the trip starts.",
+  "@taximeterLockedAtStart": {
+    "description": "Contract v0.18.209 moveraCredit.taximeter (owner 2026-12-11, full fare as a fixed price): shown while taximeter.final is false (before boarding). Verbatim contract texts.lockedAtStart."
+  },
+  "payoutMoveraPartsTitle": "Invoice/credit Movera per trip",
+  "@payoutMoveraPartsTitle": {
+    "description": "Contract v0.18.209 moveraCredit.taximeter (owner 2026-12-11, full fare as a fixed price): heading of the weekly payout's list of Movera parts (Payout.moveraParts). Verbatim contract moveraCredit.payoutParts.texts.title."
+  },
+  "receiptNumberLabel": "Receipt number",
+  "@receiptNumberLabel": {
+    "description": "Contract v0.18.209 moveraCredit.taximeter (owner 2026-12-11, full fare as a fixed price): label of the receipt number (CC-YYYY-NNNNNN) on the trip end and the payout list. Verbatim contract moveraCredit.receiptNumber.texts.label."
+  },
   "tripMinutesMinTrip": "{tripMinutes} min trip",
   "@tripMinutesMinTrip": {
     "placeholders": {

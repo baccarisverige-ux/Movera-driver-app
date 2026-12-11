@@ -18,6 +18,8 @@ import 'package:movera/core/location/location_freshness.dart';
 import 'package:movera/core/ride/completion_journal.dart';
 import 'package:movera/core/ride/guest_name.dart';
 import 'package:movera/presentation/driver/accept%20ride/guest_name_block.dart';
+import 'package:movera/presentation/driver/accept%20ride/taximeter_card.dart';
+import 'package:movera/core/live/taximeter_split.dart';
 import 'package:movera/core/ride/open_trip_screens.dart';
 import 'package:movera/core/content/driver_app_texts.dart';
 
@@ -142,6 +144,7 @@ import 'package:sliding_up_panel/sliding_up_panel.dart';
 part 'accept_ride_trip.dart';
 part 'accept_ride_trip_radar.dart';
 part 'accept_ride_credit.dart';
+part 'accept_ride_taximeter.dart';
 part 'accept_ride_trip_chat.dart';
 part 'accept_ride_live_location.dart';
 part 'accept_ride_trip_outcome.dart';

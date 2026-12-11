@@ -599,6 +599,9 @@ extension _AcceptRidePanel on _AcceptRideState {
                         ),
                         const SizedBox(height: 8),
                       ],
+                      // v0.18.209 (moveraCredit.taximeter): the fixed price
+                      // and the split before the trip (and a re-key).
+                      ..._AcceptRideTaximeter(this)._taximeterBlock(),
                       _buildPrimaryAction(),
                     ],
                   ),

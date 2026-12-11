@@ -1,0 +1,113 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:movera/core/live/taximeter_split.dart';
+import 'package:movera/core/ride/active_ride_repository.dart';
+
+import '../_credit_harness.dart';
+import '_taximeter_harness.dart';
+
+/// Contract v0.18.209 `moveraCredit.taximeter` (owner 2026-12-11, Sweden):
+/// the full fare keyed in the taximeter as a fixed price before the trip,
+/// the payment split rider + "faktura/kredit Movera"; never the discount
+/// button. Texts verbatim from the contract (en in tests).
+void main() {
+  late CreditHarness h;
+  setUp(() {
+    TaximeterMemory.clearForTest();
+    h = CreditHarness();
+  });
+  tearDown(() => h.dispose());
+
+  for (final stage in [
+    ActiveRideStage.headingToPickup,
+    ActiveRideStage.waitingForRider,
+  ]) {
+    testWidgets('before the trip (${stage.name}): the three lines, the '
+        'never-discount line and "locked when the trip starts" while not '
+        'final', (tester) async {
+      h.trip = {
+        ...h.trip,
+        'status': stage == ActiveRideStage.headingToPickup
+            ? 'driver_to_pickup'
+            : 'arrived',
+        'cashToCollect': sek(20000),
+        'taximeter': taximeter(
+          fixed: 25000,
+          collect: 20000,
+          movera: 5000,
+          isFinal: false,
+        ),
+      };
+      await openTripAt(tester, h, stage);
+      expect(find.byKey(const ValueKey('taximeter-card')), findsOneWidget);
+      expect(
+        inCard('taximeter-card', 'Taximeter: 250,00 kr (fixed price)'),
+        findsOneWidget,
+      );
+      expect(
+        inCard('taximeter-card', 'Collect from the rider: 200,00 kr'),
+        findsOneWidget,
+      );
+      expect(
+        inCard('taximeter-card', 'Invoice/credit Movera: 50,00 kr'),
+        findsOneWidget,
+      );
+      expect(
+        inCard('taximeter-card', "Never use the taximeter's discount button."),
+        findsOneWidget,
+      );
+      expect(
+        inCard('taximeter-card', 'The amount is locked when the trip starts.'),
+        findsOneWidget,
+      );
+      await CreditHarness.close(tester);
+    });
+  }
+
+  testWidgets('at Start trip with a final split: no "locked" line', (
+    tester,
+  ) async {
+    h.trip = {
+      ...h.trip,
+      'status': 'arrived',
+      'taximeter': taximeter(
+        fixed: 25000,
+        collect: 20000,
+        movera: 5000,
+        isFinal: true,
+      ),
+    };
+    await openTripAt(tester, h, ActiveRideStage.waitingForRider);
+    expect(find.byKey(const ValueKey('taximeter-card')), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('taximeter-locked-at-start')),
+      findsNothing,
+    );
+    await CreditHarness.close(tester);
+  });
+
+  testWidgets('field absent = today\'s screen (no card)', (tester) async {
+    h.trip = {...h.trip, 'status': 'arrived'}..remove('taximeter');
+    await openTripAt(tester, h, ActiveRideStage.waitingForRider);
+    expect(find.byKey(const ValueKey('taximeter-card')), findsNothing);
+    expect(find.textContaining('Taximeter'), findsNothing);
+    await CreditHarness.close(tester);
+  });
+
+  testWidgets('on board without a route change: no card (it was keyed)', (
+    tester,
+  ) async {
+    h.trip = {
+      ...h.trip,
+      'taximeter': taximeter(
+        fixed: 25000,
+        collect: 20000,
+        movera: 5000,
+        isFinal: true,
+      ),
+    };
+    await openTripAt(tester, h, ActiveRideStage.onTrip);
+    expect(find.byKey(const ValueKey('taximeter-card')), findsNothing);
+    await CreditHarness.close(tester);
+  });
+}

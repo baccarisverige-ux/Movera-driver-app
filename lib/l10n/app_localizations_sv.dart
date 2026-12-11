@@ -6415,6 +6415,38 @@ class AppLocalizationsSv extends AppLocalizations {
       'Pengar drogs från din nästa utbetalning eftersom resenären fick pengar tillbaka för en resa.';
 
   @override
+  String taximeterFixed(String fare) {
+    return 'Taxameter: $fare (fast pris)';
+  }
+
+  @override
+  String taximeterCollect(String cash) {
+    return 'Ta betalt av resenären: $cash';
+  }
+
+  @override
+  String taximeterMoveraPart(String credit) {
+    return 'Faktura/kredit Movera: $credit';
+  }
+
+  @override
+  String get taximeterNeverDiscount => 'Använd aldrig taxameterns rabattknapp.';
+
+  @override
+  String taximeterRekey(String fare) {
+    return 'Priset har ändrats. Nytt fast pris i taxametern: $fare.';
+  }
+
+  @override
+  String get taximeterLockedAtStart => 'Beloppet låses när resan startar.';
+
+  @override
+  String get payoutMoveraPartsTitle => 'Faktura/kredit Movera per resa';
+
+  @override
+  String get receiptNumberLabel => 'Kvittonummer';
+
+  @override
   String tripMinutesMinTrip(Object tripMinutes) {
     return '$tripMinutes min resa';
   }
