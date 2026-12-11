@@ -37,14 +37,14 @@ enum FixSource {
 
 /// Build flags of the stale-fix work. Both are off by default.
 abstract final class FixFreshnessFlags {
-  /// The contract field that marks a re-sent fix on `GeoFix`. A
-  /// placeholder until the server's contract names it: change this one
-  /// constant then.
-  static const resentFixField = 'resent';
+  /// The contract field that marks a re-sent fix on `GeoFix` (planned
+  /// contract v0.18.218): the ISO time the held fix was sent again;
+  /// `measuredAt` stays the real GPS time.
+  static const resentFixField = 'resentAt';
 
   /// `--dart-define=MOVERA_MARK_RESENT_FIX=true`: a re-sent fix carries
-  /// [resentFixField] `true`. Off until the server takes the field (an
-  /// unknown key could be refused by a strict server).
+  /// [resentFixField] (the send time). Off until contract v0.18.218 lands
+  /// (an unknown key could be refused by a strict server).
   static const markResent = bool.fromEnvironment('MOVERA_MARK_RESENT_FIX');
 
   /// `--dart-define=MOVERA_ANDROID_GPS_STREAM=true`: the online position

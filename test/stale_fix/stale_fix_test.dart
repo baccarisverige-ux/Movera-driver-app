@@ -318,7 +318,12 @@ void main() {
 
     test('on: the re-sent fix carries the field, its time unchanged', () async {
       final fix = await resent(mark: true);
-      expect(fix[FixFreshnessFlags.resentFixField], isTrue);
+      expect(FixFreshnessFlags.resentFixField, 'resentAt');
+      expect(
+        fix[FixFreshnessFlags.resentFixField],
+        '2026-12-11T12:00:40.000Z',
+        reason: 'the send time',
+      );
       expect(fix['measuredAt'], '2026-12-11T12:00:00.000Z');
     });
   });

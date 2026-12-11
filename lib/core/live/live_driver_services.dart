@@ -1244,7 +1244,12 @@ class LiveLocationReporter {
           _source = FixSource.resent;
           // Item 3: marked as re-sent once the contract has the field.
           if (_markResent) {
-            fix = {...fix, FixFreshnessFlags.resentFixField: true};
+            fix = {
+              ...fix,
+              FixFreshnessFlags.resentFixField: _now()
+                  .toUtc()
+                  .toIso8601String(),
+            };
           }
         }
       }
