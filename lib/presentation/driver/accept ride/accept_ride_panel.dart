@@ -255,7 +255,7 @@ extension _AcceptRidePanel on _AcceptRideState {
               if (_waitSeconds < _noShowWaitSeconds || !mounted) {
                 return;
               }
-              _AcceptRideTrip(
+              _AcceptRideTripRadar(
                 this,
               )._confirmCancellationReason(_AcceptRideState._noShowReason);
             },
