@@ -55,6 +55,7 @@ class DriverAppConfig {
     this.missedExclusiveBeforeOffline =
         ZoneDefaults.missedExclusiveBeforeOffline,
     this.noFixMinutes = defaultNoFixMinutes,
+    this.staleFixMaxMinutes,
     this.restMinutes = DrivingRestRule.defaultBreakMinutes,
     this.driverBonus,
     this.reservations = const ScheduledRideRules(),
@@ -104,6 +105,13 @@ class DriverAppConfig {
   /// `offers.autoOffline.noFixMinutes` (G3-R1): the server sets the driver
   /// offline after this many minutes without a position (0 = never).
   final int noFixMinutes;
+
+  /// Stale standing fix (planned contract v0.18.218, a country setting):
+  /// how many minutes the server keeps a re-sent standing fix (`resentAt`)
+  /// valid. Null when the server does not send it (the app uses
+  /// `FixAgeLimits.serverDropResentDefault`, 20 min). Read at the top level
+  /// or under `offers.autoOffline`, 1 to 120.
+  final int? staleFixMaxMinutes;
 
   /// SV: `drivingLimits.restMinutes`, the break length the app shows
   /// (admin per country, contract default 30; not enforced by the server).
@@ -156,6 +164,9 @@ class DriverAppConfig {
     final autoOffline = _map(_map(json['offers'])?['autoOffline']);
     final missed = _int(autoOffline?['missedExclusive']);
     final noFix = _int(autoOffline?['noFixMinutes']);
+    final staleFix =
+        _int(json['staleFixMaxMinutes']) ??
+        _int(autoOffline?['staleFixMaxMinutes']);
     final breakMinutes = _int(_map(json['drivingLimits'])?['restMinutes']);
     return DriverAppConfig(
       version: _int(json['version']) ?? seed.version,
@@ -199,6 +210,9 @@ class DriverAppConfig {
           ? missed
           : seed.missedExclusiveBeforeOffline,
       noFixMinutes: noFix != null && noFix >= 0 ? noFix : seed.noFixMinutes,
+      staleFixMaxMinutes: staleFix != null && staleFix >= 1 && staleFix <= 120
+          ? staleFix
+          : null,
       restMinutes: breakMinutes != null && breakMinutes >= 0
           ? breakMinutes
           : seed.restMinutes,

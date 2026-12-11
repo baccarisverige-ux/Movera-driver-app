@@ -895,6 +895,7 @@ class LiveLocationReporter {
     bool? markResent,
     bool Function()? inFront,
     Future<DriverLocation> Function()? recoveryRead,
+    int? Function()? staleFixMaxMinutes,
   }) : _api = api,
        _location = location,
        _now = now ?? DateTime.now,
@@ -909,7 +910,14 @@ class LiveLocationReporter {
            (location is DriverLocationService
                ? location.getRecoveryPosition
                : location.getCurrentPosition),
-       _recovery = FixRecovery(now: now);
+       _recovery = FixRecovery(now: now),
+       _staleFixMaxMinutes =
+           staleFixMaxMinutes ??
+           (() =>
+               LiveDriverServices.instance?.config.current?.staleFixMaxMinutes);
+
+  /// The server's `staleFixMaxMinutes` (country setting), null when unsent.
+  final int? Function() _staleFixMaxMinutes;
 
   // Stale standing fix (lib/core/live/fix_freshness.dart).
   final FixTelemetry _telemetry;
@@ -1316,7 +1324,10 @@ class LiveLocationReporter {
       if (since == null) return;
       _warning.update(
         now.difference(since) >=
-            FixAgeLimits.warnAfter(markResent: _markResent),
+            FixAgeLimits.warnAfter(
+              markResent: _markResent,
+              serverMinutes: _staleFixMaxMinutes(),
+            ),
         inFront: inFront,
       );
     } catch (error) {

@@ -10,6 +10,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:movera/core/api/api_client.dart';
 import 'package:movera/core/auth/token_store.dart';
+import 'package:movera/core/contracts/driver_app_config.dart';
 import 'package:movera/core/geo/geo_point.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/live/fix_freshness.dart';
@@ -329,15 +330,84 @@ void main() {
   });
 
   group('item 4: the driver is warned before the server drops him', () {
-    test('warn at 3 min (5 min limit), 28 min with the field', () {
+    test('warn at 3 min (5 min limit); with the field 18 min (20 min '
+        'default) or 2 min before the server staleFixMaxMinutes', () {
       expect(
         FixAgeLimits.warnAfter(markResent: false),
         const Duration(minutes: 3),
       );
       expect(
-        FixAgeLimits.warnAfter(markResent: true),
-        const Duration(minutes: 28),
+        FixAgeLimits.warnAfter(markResent: false, serverMinutes: 30),
+        const Duration(minutes: 3),
+        reason: 'the server setting is for re-sent fixes only',
       );
+      expect(
+        FixAgeLimits.warnAfter(markResent: true),
+        const Duration(minutes: 18),
+      );
+      expect(
+        FixAgeLimits.warnAfter(markResent: true, serverMinutes: 15),
+        const Duration(minutes: 13),
+      );
+      expect(
+        FixAgeLimits.warnAfter(markResent: true, serverMinutes: 2),
+        const Duration(minutes: 1),
+      );
+    });
+
+    test('staleFixMaxMinutes is read from the zone config, else null', () {
+      expect(DriverAppConfig.fromJson({}).staleFixMaxMinutes, isNull);
+      expect(
+        DriverAppConfig.fromJson({'staleFixMaxMinutes': 25}).staleFixMaxMinutes,
+        25,
+      );
+      expect(
+        DriverAppConfig.fromJson({
+          'offers': {
+            'autoOffline': {'staleFixMaxMinutes': 12},
+          },
+        }).staleFixMaxMinutes,
+        12,
+      );
+      expect(
+        DriverAppConfig.fromJson({'staleFixMaxMinutes': 0}).staleFixMaxMinutes,
+        isNull,
+      );
+      expect(
+        DriverAppConfig.fromJson({
+          'staleFixMaxMinutes': '20',
+        }).staleFixMaxMinutes,
+        anyOf(isNull, 20),
+      );
+    });
+
+    test('with the field on, the server limit moves the warning', () async {
+      final c = _Clock(DateTime.utc(2026, 12, 11, 12));
+      final gps = _QuietGps(c)..recovers = false;
+      final reporter = LiveLocationReporter(
+        api: api(),
+        location: gps,
+        every: const Duration(hours: 1),
+        now: c.call,
+        restampHeldFix: false,
+        telemetry: FixTelemetry(sink: (_, _, _) {}, now: c.call),
+        warning: warning,
+        markResent: true,
+        inFront: () => true,
+        recoveryRead: gps.recoveryRead,
+        staleFixMaxMinutes: () => 10,
+      );
+      reporter.start();
+      await pumpEventQueue();
+      gps.emit();
+      await pumpEventQueue();
+      c.advance(const Duration(minutes: 7, seconds: 50));
+      await reporter.sendNow();
+      expect(warning.stale.value, isFalse);
+      c.advance(const Duration(seconds: 10));
+      await reporter.sendNow();
+      expect(warning.stale.value, isTrue, reason: '8 min = 10 - 2');
+      reporter.stop();
     });
 
     test('banner and one notification in the background, cleared when '

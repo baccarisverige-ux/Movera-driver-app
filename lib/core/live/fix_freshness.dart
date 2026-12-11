@@ -64,15 +64,24 @@ abstract final class FixAgeLimits {
   static const serverDrop = Duration(minutes: 5);
 
   /// With [FixFreshnessFlags.markResent] the server keeps a re-sent
-  /// standing fix for up to this long.
-  static const serverDropResent = Duration(minutes: 30);
+  /// standing fix for up to this long (owner: 20 min) unless its country
+  /// setting `staleFixMaxMinutes` says otherwise.
+  static const serverDropResentDefault = Duration(minutes: 20);
 
   /// How long before the server's limit the driver is warned.
   static const warnMargin = Duration(minutes: 2);
 
-  /// The fix age at which the driver is warned.
-  static Duration warnAfter({required bool markResent}) =>
-      (markResent ? serverDropResent : serverDrop) - warnMargin;
+  /// The fix age at which the driver is warned. [serverMinutes]: the
+  /// server's `staleFixMaxMinutes` (used only with [markResent]). A limit
+  /// of 2 min or less is warned at half of it.
+  static Duration warnAfter({required bool markResent, int? serverMinutes}) {
+    final limit = !markResent
+        ? serverDrop
+        : serverMinutes != null && serverMinutes > 0
+        ? Duration(minutes: serverMinutes)
+        : serverDropResentDefault;
+    return limit > warnMargin ? limit - warnMargin : limit ~/ 2;
+  }
 }
 
 /// One trace event of the tick telemetry; the area and name are already in
