@@ -22,10 +22,16 @@ and again when FCM changes it. `MainActivity.kt` makes the offer channels `mover
 named in sv / fr / en (`res/values*/strings.xml`). Gap: the in-app Vibrate setting cannot change a system notice; the
 channel decides (the driver can change it in Android settings).
 
-iOS: push is off (`UnsupportedPushPlatform`). It needs the Apple Developer account, an APNs auth key (.p8) uploaded to
-Firebase (Project settings › Cloud Messaging), the Push Notifications and Background Modes (remote notifications)
-capabilities, `movera_offer.caf`, and an iOS deployment target of at least 15 for the Firebase SDK (today 12.0). The
-server answers `platform=ios` with `enabled: false` until then.
+iOS (contract v0.18.156, server #325): on. `push_platform_io.dart` uses `NativePushPlatform(platform: 'ios')`;
+Firebase starts from `GET /push/config?app=driver&platform=ios` (`iosConfig`, an `:ios:` app id, no
+GoogleService-Info.plist), the FCM token is asked once APNs gave its own (up to 5 s, else again on resume) and is
+registered after sign-in with `platform: ios`. A push in the open app is not shown (the offer stream shows the offer);
+a tap opens the offer (`onOpen` / `takeLaunchOpen`). Files: `movera_offer.caf` in the bundle, `UIBackgroundModes`
+`remote-notification`, deployment target 15.0, and the entitlements `aps-environment` plus
+`com.apple.developer.usernotifications.time-sensitive` (the server marks Exclusive and hand-sent offers
+time-sensitive). `Runner.entitlements` (Debug) has `aps-environment` `development`; `RunnerRelease.entitlements`
+(Release and Profile) has `production`. `ios-testflight.yml` signs the archive with `RunnerRelease.entitlements` and
+fails when the signed app has no `aps-environment` `production`.
 
 ## New-offer push (contract v0.18.6, driver group 4 decision 1 + E6)
 
