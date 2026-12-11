@@ -1268,7 +1268,8 @@ class LiveLocationReporter {
         body: {'fixes': _batchWith(fix)},
       );
       _unsent.clear();
-      lastFix = fix;
+      // A resentAt belongs to this one send only (contract v0.18.218).
+      lastFix = Map.of(fix)..remove(FixFreshnessFlags.resentFixField);
       onSent?.call();
       // G3-R2: "You are not eligible to drive in this area" once per entry.
       DriverAreaWatch.instance.observe(ack);
@@ -1382,7 +1383,12 @@ class LiveLocationReporter {
     final at = timeOf(candidate);
     if (candidate == null || at == null) return null;
     final age = _now().difference(at);
-    if (age > maxResendAge || age < -gpsClockSkewTolerance) return null;
+    // Contract v0.18.218: a fix marked resentAt counts up to the country's
+    // staleFixMaxMinutes (default 20), so re-sending goes on that long.
+    final limit = _markResent
+        ? FixAgeLimits.resentLimit(serverMinutes: _staleFixMaxMinutes())
+        : maxResendAge;
+    if (age > limit || age < -gpsClockSkewTolerance) return null;
     return candidate;
   }
 

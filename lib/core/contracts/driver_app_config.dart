@@ -106,7 +106,7 @@ class DriverAppConfig {
   /// offline after this many minutes without a position (0 = never).
   final int noFixMinutes;
 
-  /// Stale standing fix (planned contract v0.18.218, a country setting):
+  /// Stale standing fix (contract v0.18.218, `CountryRules`):
   /// how many minutes the server keeps a re-sent standing fix (`resentAt`)
   /// valid. Null when the server does not send it (the app uses
   /// `FixAgeLimits.serverDropResentDefault`, 20 min). Read at the top level

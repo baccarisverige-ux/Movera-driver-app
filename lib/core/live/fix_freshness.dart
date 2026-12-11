@@ -37,9 +37,13 @@ enum FixSource {
 
 /// Build flags of the stale-fix work. Both are off by default.
 abstract final class FixFreshnessFlags {
-  /// The contract field that marks a re-sent fix on `GeoFix` (planned
-  /// contract v0.18.218): the ISO time the held fix was sent again;
-  /// `measuredAt` stays the real GPS time.
+  /// The contract field that marks a re-sent fix on `GeoFix` (contract
+  /// v0.18.218): RFC 3339 UTC, the phone clock when the last fix is sent
+  /// again unchanged (`measuredAt` stays the real GPS time, `moving` the
+  /// real judgement). A new fix goes without it. The server ignores one
+  /// before `measuredAt`, over 60 s ahead or over 10 min old, and stops
+  /// counting a position after 120 s with nothing received (the reporter
+  /// sends every 10 s).
   static const resentFixField = 'resentAt';
 
   /// `--dart-define=MOVERA_MARK_RESENT_FIX=true`: a re-sent fix carries
@@ -77,11 +81,16 @@ abstract final class FixAgeLimits {
   static Duration warnAfter({required bool markResent, int? serverMinutes}) {
     final limit = !markResent
         ? serverDrop
-        : serverMinutes != null && serverMinutes > 0
-        ? Duration(minutes: serverMinutes)
-        : serverDropResentDefault;
+        : resentLimit(serverMinutes: serverMinutes);
     return limit > warnMargin ? limit - warnMargin : limit ~/ 2;
   }
+
+  /// Contract v0.18.218: how long the server keeps a re-sent standing fix
+  /// (`CountryRules.staleFixMaxMinutes`, default 20 min).
+  static Duration resentLimit({int? serverMinutes}) =>
+      serverMinutes != null && serverMinutes > 0
+      ? Duration(minutes: serverMinutes)
+      : serverDropResentDefault;
 }
 
 /// One trace event of the tick telemetry; the area and name are already in

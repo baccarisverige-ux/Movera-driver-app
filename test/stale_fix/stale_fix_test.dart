@@ -329,6 +329,89 @@ void main() {
     });
   });
 
+  group('contract v0.18.218: resentAt on POST /driver/location', () {
+    test('a re-sent fix is the last one unchanged plus resentAt (now, UTC); '
+        'a new fix has none; moving is the real judgement', () async {
+      final t = build(markResent: true);
+      t.reporter.start();
+      await pumpEventQueue();
+      t.gps.emit(speed: 0.2);
+      await pumpEventQueue();
+      t.clock.advance(const Duration(seconds: 10));
+      await t.reporter.sendNow();
+      final fresh = lastSent();
+      expect(fresh.containsKey('resentAt'), isFalse, reason: 'a new fix');
+      t.gps.recovers = false;
+      t.clock.advance(const Duration(seconds: 30));
+      await t.reporter.sendNow();
+      final resent = lastSent();
+      expect(resent['resentAt'], '2026-12-11T12:00:40.000Z');
+      expect(
+        Map.of(resent)..remove('resentAt'),
+        fresh,
+        reason:
+            'lat, lng, accuracy, heading, speedMps, moving, measuredAt '
+            'unchanged',
+      );
+      expect(resent['moving'], isFalse);
+      expect(
+        t.reporter.lastFix!.containsKey('resentAt'),
+        isFalse,
+        reason: 'the trip commands never reuse an old resentAt',
+      );
+      t.clock.advance(const Duration(seconds: 10));
+      await t.reporter.sendNow();
+      expect(lastSent()['resentAt'], '2026-12-11T12:00:50.000Z');
+      t.reporter.stop();
+    });
+
+    for (final (limit, minutes) in [(null, 20), (15, 15)]) {
+      test('re-sent every tick up to staleFixMaxMinutes ($minutes min), '
+          'not stopped at 10', () async {
+        final c = _Clock(DateTime.utc(2026, 12, 11, 12));
+        final gps = _QuietGps(c)..recovers = false;
+        final reporter = LiveLocationReporter(
+          api: api(),
+          location: gps,
+          every: const Duration(hours: 1),
+          now: c.call,
+          restampHeldFix: false,
+          telemetry: FixTelemetry(sink: (_, _, _) {}, now: c.call),
+          warning: warning,
+          markResent: true,
+          inFront: () => false,
+          recoveryRead: gps.recoveryRead,
+          staleFixMaxMinutes: () => limit,
+        );
+        reporter.start();
+        await pumpEventQueue();
+        gps.emit();
+        await pumpEventQueue();
+        c.advance(Duration(minutes: minutes) - const Duration(seconds: 10));
+        bodies.clear();
+        expect(await reporter.sendNow(), isTrue);
+        expect(lastSent()['resentAt'], isNotNull);
+        c.advance(const Duration(seconds: 20));
+        bodies.clear();
+        expect(await reporter.sendNow(), isFalse, reason: 'past the limit');
+        expect(bodies, isEmpty);
+        reporter.stop();
+      });
+    }
+
+    test('flag off: re-sending stops at 10 min as before', () async {
+      final t = build();
+      t.reporter.start();
+      await pumpEventQueue();
+      t.gps.emit();
+      await pumpEventQueue();
+      t.gps.recovers = false;
+      t.clock.advance(const Duration(minutes: 10, seconds: 10));
+      expect(await t.reporter.sendNow(), isFalse);
+      t.reporter.stop();
+    });
+  });
+
   group('item 4: the driver is warned before the server drops him', () {
     test('warn at 3 min (5 min limit); with the field 18 min (20 min '
         'default) or 2 min before the server staleFixMaxMinutes', () {
@@ -527,9 +610,19 @@ class _QuietGps implements DriverLocationRepository {
     measuredAt: clock.now,
   );
 
-  void emit() {
+  void emit({double? speed}) {
     for (final s in _streams) {
-      if (s.hasListener) s.add(_fix());
+      if (s.hasListener) {
+        s.add(
+          DriverLocation(
+            point: const GeoPoint(59.3326, 18.0649),
+            accuracyMeters: 5,
+            headingDegrees: 90,
+            speedMetersPerSecond: speed,
+            measuredAt: clock.now,
+          ),
+        );
+      }
     }
   }
 
