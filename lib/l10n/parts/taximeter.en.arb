@@ -63,5 +63,9 @@
         "type": "String"
       }
     }
+  },
+  "taximeterRekeyDone": "New price keyed in",
+  "@taximeterRekeyDone": {
+    "description": "Contract v0.18.209 moveraCredit.taximeter.texts.rekeyDone (supervisor final round): the button under the re-key line; the driver confirms he keyed the new fixed price and the line goes away. Verbatim contract text."
   }
 }

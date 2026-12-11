@@ -8,5 +8,6 @@
   "payoutMoveraPartsTitle": "Faktura/kredit Movera per resa",
   "receiptNumberLabel": "Kvittonummer",
   "taximeterNoMoveraPart": "Ingen Movera-del på den här resan.",
-  "taximeterEarlierFee": "Tidigare obetald avgift (utanför taxametern): {fee}"
+  "taximeterEarlierFee": "Tidigare obetald avgift (utanför taxametern): {fee}",
+  "taximeterRekeyDone": "Nytt pris inslaget"
 }

@@ -188,6 +188,9 @@ void main() {
       'keyedPrice': sek(25000),
     });
     expect(TaximeterMemory.rekeyTo('fresh-app', same), isNull);
+    // The price the driver confirmed wins over the server's keyedPrice.
+    TaximeterMemory.keyed('fresh-app', kr(28000));
+    expect(TaximeterMemory.rekeyTo('fresh-app', split), isNull);
     expect(
       TaximeterSplit.tryParse({
         ...taximeter(fixed: 100, collect: 100, movera: 0, isFinal: true),
@@ -310,6 +313,7 @@ void main() {
       expect(l.taximeterLockedAtStart, c('lockedAtStart', lang));
       expect(l.taximeterNoMoveraPart, c('noMoveraPart', lang));
       expect(l.taximeterEarlierFee('{fee}'), c('earlierFee', lang));
+      expect(l.taximeterRekeyDone, c('rekeyDone', lang));
       expect(
         l.receiptNumberLabel,
         ((mc['receiptNumber'] as Map)['texts'] as Map)['label'][lang],

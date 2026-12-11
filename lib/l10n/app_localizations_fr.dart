@@ -6571,6 +6571,9 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get taximeterRekeyDone => 'Nouveau prix saisi';
+
+  @override
   String tripMinutesMinTrip(Object tripMinutes) {
     return 'Durée de la course : $tripMinutes min';
   }

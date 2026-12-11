@@ -6452,6 +6452,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get taximeterRekeyDone => 'New price keyed in';
+
+  @override
   String tripMinutesMinTrip(Object tripMinutes) {
     return '$tripMinutes min trip';
   }

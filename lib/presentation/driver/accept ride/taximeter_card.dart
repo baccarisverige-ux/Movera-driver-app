@@ -14,13 +14,18 @@ import 'package:movera/core/money/money.dart';
 /// new fixed price ([rekeyTo]). Shown on the accepted / to-pickup /
 /// arrived screens and at Start trip; [compact] is the same three lines
 /// at the top of the collect sheet.
-class TaximeterCard extends StatelessWidget {
+class TaximeterCard extends StatefulWidget {
   const TaximeterCard({
     super.key,
     required this.split,
     this.rekeyTo,
     this.compact = false,
+    this.tripId,
   });
+
+  /// The trip whose re-key the driver confirms (texts.rekeyDone); without
+  /// it the re-key line has no button.
+  final String? tripId;
 
   final TaximeterSplit split;
 
@@ -30,6 +35,17 @@ class TaximeterCard extends StatelessWidget {
   /// The collect sheet's top block: the three lines, the never-discount
   /// line and a re-key line (the split is final there).
   final bool compact;
+
+  @override
+  State<TaximeterCard> createState() => _TaximeterCardState();
+}
+
+class _TaximeterCardState extends State<TaximeterCard> {
+  /// The price the driver confirmed he keyed on this card.
+  Money? _done;
+
+  TaximeterSplit get split => widget.split;
+  bool get compact => widget.compact;
 
   static const Color _ink = Color(0xFF12201C);
   static const Color _muted = Color(0xFF6B7470);
@@ -66,7 +82,8 @@ class TaximeterCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final rekey = rekeyTo;
+    final rekey = widget.rekeyTo == _done ? null : widget.rekeyTo;
+    final tripId = widget.tripId;
     return Container(
       key: ValueKey<String>(
         compact ? 'taximeter-card-compact' : 'taximeter-card',
@@ -94,6 +111,18 @@ class TaximeterCard extends StatelessWidget {
                   height: 1.3,
                   fontWeight: FontWeight.w800,
                 ),
+              ),
+            ),
+          if (rekey != null && tripId != null)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton(
+                key: const ValueKey<String>('taximeter-rekey-done'),
+                onPressed: () {
+                  TaximeterMemory.keyed(tripId, rekey);
+                  setState(() => _done = rekey);
+                },
+                child: Text(tr.taximeterRekeyDone),
               ),
             ),
           _row(
