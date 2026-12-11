@@ -27,7 +27,7 @@ extension _AcceptRideTaximeter on _AcceptRideState {
         _stage == ActiveRideStage.waitingForRider;
     if (!beforeTrip && rekey == null) return const [];
     return [
-      TaximeterCard(split: split, rekeyTo: rekey),
+      TaximeterCard(split: split, rekeyTo: rekey, tripId: widget.tripId),
       const SizedBox(height: 10),
     ];
   }

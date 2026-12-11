@@ -132,6 +132,7 @@ class TaximeterMemory {
 
   static final Map<String, Money> _keyedPrices = {};
   static final Map<String, TaximeterSplit> _lastFinal = {};
+  static final Map<String, Money> _acknowledged = {};
 
   /// Takes in the split the server sent for [tripId] (null: nothing kept).
   static void observe(String tripId, TaximeterSplit? split) {
@@ -150,24 +151,32 @@ class TaximeterMemory {
   static Money? rekeyTo(String tripId, TaximeterSplit? split) {
     // D1: before boarding too (a route change before the trip).
     if (split == null) return null;
-    // The server's keyedPrice first (survives an app restart); else memory.
-    final keyed = split.keyedPrice ?? _keyedPrices[tripId];
+    // The price the driver confirmed he keyed wins; then the server's
+    // keyedPrice (survives an app restart); else memory.
+    final keyed =
+        _acknowledged[tripId] ?? split.keyedPrice ?? _keyedPrices[tripId];
     if (keyed == null) return null;
     return split.fixedPrice == keyed ? null : split.fixedPrice;
   }
 
-  /// The driver keyed [fixedPrice] (the re-key line is gone from then on).
-  static void keyed(String tripId, Money fixedPrice) =>
-      _keyedPrices[tripId] = fixedPrice;
+  /// The driver confirmed he keyed [fixedPrice] (contract texts.rekeyDone):
+  /// the re-key line is gone until the fixed price changes again; this
+  /// price wins over the server's keyedPrice.
+  static void keyed(String tripId, Money fixedPrice) {
+    _keyedPrices[tripId] = fixedPrice;
+    _acknowledged[tripId] = fixedPrice;
+  }
 
   /// Forgets a trip (it ended, or for a test).
   static void forget(String tripId) {
     _keyedPrices.remove(tripId);
     _lastFinal.remove(tripId);
+    _acknowledged.remove(tripId);
   }
 
   static void clearForTest() {
     _keyedPrices.clear();
     _lastFinal.clear();
+    _acknowledged.clear();
   }
 }

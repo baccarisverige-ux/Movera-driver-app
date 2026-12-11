@@ -11007,6 +11007,12 @@ abstract class AppLocalizations {
   /// **'Earlier unpaid fee (outside the taximeter): {fee}'**
   String taximeterEarlierFee(String fee);
 
+  /// Contract v0.18.209 moveraCredit.taximeter.texts.rekeyDone (supervisor final round): the button under the re-key line; the driver confirms he keyed the new fixed price and the line goes away. Verbatim contract text.
+  ///
+  /// In en, this message translates to:
+  /// **'New price keyed in'**
+  String get taximeterRekeyDone;
+
   /// No description provided for @tripMinutesMinTrip.
   ///
   /// In en, this message translates to:

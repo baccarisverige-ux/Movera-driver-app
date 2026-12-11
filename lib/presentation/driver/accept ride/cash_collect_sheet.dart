@@ -278,6 +278,7 @@ class CashCollectSheet extends StatelessWidget {
                           split: taximeter!,
                           rekeyTo: taximeterRekey,
                           compact: true,
+                          tripId: tripId,
                         ),
                         const SizedBox(height: 14),
                       ],

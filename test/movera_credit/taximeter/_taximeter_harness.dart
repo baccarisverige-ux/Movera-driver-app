@@ -78,7 +78,9 @@ Future<void> openTripAt(
   await CreditHarness.frames(tester, 16);
 }
 
+/// [text] inside the first card with [key] (the trip screen builds the
+/// card in the middle sheet and in the full sheet).
 Finder inCard(String key, String text) => find.descendant(
-  of: find.byKey(ValueKey<String>(key)),
+  of: find.byKey(ValueKey<String>(key)).first,
   matching: find.text(text),
 );

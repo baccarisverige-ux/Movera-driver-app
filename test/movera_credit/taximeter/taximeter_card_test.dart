@@ -39,7 +39,7 @@ void main() {
         ),
       };
       await openTripAt(tester, h, stage);
-      expect(find.byKey(const ValueKey('taximeter-card')), findsOneWidget);
+      expect(find.byKey(const ValueKey('taximeter-card')), findsWidgets);
       expect(
         inCard('taximeter-card', 'Taximeter: 250,00 kr (fixed price)'),
         findsOneWidget,
@@ -78,7 +78,7 @@ void main() {
       ),
     };
     await openTripAt(tester, h, ActiveRideStage.waitingForRider);
-    expect(find.byKey(const ValueKey('taximeter-card')), findsOneWidget);
+    expect(find.byKey(const ValueKey('taximeter-card')), findsWidgets);
     expect(
       find.byKey(const ValueKey('taximeter-locked-at-start')),
       findsNothing,
@@ -160,13 +160,42 @@ void main() {
       },
     };
     await openTripAt(tester, h, ActiveRideStage.onTrip);
-    expect(find.byKey(const ValueKey('taximeter-card')), findsOneWidget);
+    expect(find.byKey(const ValueKey('taximeter-card')), findsWidgets);
     expect(
       find.text(
         'The price has changed. New fixed price in the taximeter: 280,00 kr.',
       ),
-      findsOneWidget,
+      findsWidgets,
     );
+    await CreditHarness.close(tester);
+  });
+
+  testWidgets('the driver confirms he keyed the new price: the re-key line '
+      'goes away and stays away (wins over the server\'s keyedPrice)', (
+    tester,
+  ) async {
+    TaximeterMemory.clearForTest();
+    h.trip = {
+      ...h.trip,
+      'status': 'arrived',
+      'taximeter': {
+        ...taximeter(fixed: 28000, collect: 23000, movera: 5000, isFinal: true),
+        'keyedPrice': sek(25000),
+      },
+    };
+    await openTripAt(tester, h, ActiveRideStage.waitingForRider);
+    expect(find.byKey(const ValueKey('taximeter-rekey')), findsWidgets);
+    final done = find.byKey(const ValueKey('taximeter-rekey-done')).first;
+    expect(find.text('New price keyed in'), findsWidgets);
+    expect(find.byKey(const ValueKey('taximeter-card')), findsWidgets);
+    await tester.tap(done);
+    await CreditHarness.frames(tester, 4);
+    expect(find.byKey(const ValueKey('taximeter-rekey')), findsNothing);
+    expect(find.byKey(const ValueKey('taximeter-rekey-done')), findsNothing);
+    // The confirmed price is kept for the trip: every later build (also after
+    // the sheet moves) keeps the line away until the price changes again.
+    final split = TaximeterSplit.tryParse(h.trip['taximeter']);
+    expect(TaximeterMemory.rekeyTo('live-trip', split), isNull);
     await CreditHarness.close(tester);
   });
 }
