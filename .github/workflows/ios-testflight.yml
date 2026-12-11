@@ -233,10 +233,11 @@ jobs:
           PLIST
           # iOS push (contract v0.18.156): the archive is built with --no-codesign, so it carries no entitlements and
           # the exported app had no aps-environment (APNs refused every token). Sign the archived app ad hoc with
-          # Runner.entitlements (aps-environment production for TestFlight / App Store) so the export keeps them.
+          # RunnerRelease.entitlements (aps-environment production for TestFlight / App Store; the Release and
+          # Profile configs use it too) so the export keeps them. The Set below stays as a guard.
           app=build/ios/archive/Runner.xcarchive/Products/Applications/Runner.app
           ent="$RUNNER_TEMP/Runner.entitlements"
-          cp ios/Runner/Runner.entitlements "$ent"
+          cp ios/Runner/RunnerRelease.entitlements "$ent"
           /usr/libexec/PlistBuddy -c 'Set :aps-environment production' "$ent"
           find "$app/Frameworks" -maxdepth 1 \( -name '*.framework' -o -name '*.dylib' \) -exec codesign --force --sign - --timestamp=none {} \;
           codesign --force --sign - --timestamp=none --entitlements "$ent" "$app"
