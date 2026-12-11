@@ -4478,21 +4478,32 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String creditCollectLine(String cash, String credit) {
-    return 'Encaissez $cash. Movera vous crédite $credit.';
+    return 'Encaissez $cash. Movera paie $credit du prix pour le passager.';
   }
+
+  @override
+  String get creditReceiptFare => 'Prix TTC';
+
+  @override
+  String get creditPromotionLine => 'Promotion Movera';
+
+  @override
+  String get creditReceiptPaidToDriver => 'Payé au chauffeur';
+
+  @override
+  String creditLedgerLine(String trip) {
+    return 'Promotion payée par Movera pour le compte du passager, partie du prix de la course $trip';
+  }
+
+  @override
+  String get creditWalletPart => 'Payé par le portefeuille du passager';
 
   @override
   String get creditYouEarn => 'Vous gagnez';
 
   @override
-  String get creditCollectedInCar => 'Encaissé';
-
-  @override
-  String get creditFromMovera => 'Crédit de Movera';
-
-  @override
   String creditPaidInWeeklyPayout(String credit) {
-    return 'Movera paie le crédit de $credit dans votre virement hebdomadaire.';
+    return 'Movera règle $credit dans votre virement hebdomadaire.';
   }
 
   @override
@@ -4502,9 +4513,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get creditNeedsServer =>
       'Pas de connexion. Le serveur doit confirmer le montant avant de terminer la course.';
-
-  @override
-  String get creditLineDiscount => 'Crédit de Movera (remise)';
 
   @override
   String get creditWalletPaidOut => 'Payé dans votre virement hebdomadaire.';

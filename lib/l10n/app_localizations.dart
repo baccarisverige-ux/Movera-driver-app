@@ -7660,34 +7660,52 @@ abstract class AppLocalizations {
   /// **'{rider} · live'**
   String liveRiderLive(String rider);
 
-  /// Contract v0.18.209 moveraCredit (Lane B job 1): trip end subtitle of the collect sheet when Movera pays a discount; cash = what the rider pays in the car, credit = Movera's credit (contract texts.driverCollect).
+  /// Contract v0.18.209 moveraCredit (Lane B job 1): trip end subtitle of the collect sheet when Movera pays part of the fare; cash = what the rider pays in the car (the server's cashDue), credit = Movera's part (the server's moveraCredit). Verbatim contract texts.driverCollect.
   ///
   /// In en, this message translates to:
-  /// **'Collect {cash}. Movera credits you {credit}.'**
+  /// **'Collect {cash}. Movera pays {credit} of the fare for the rider.'**
   String creditCollectLine(String cash, String credit);
 
-  /// Contract v0.18.209 moveraCredit (Lane B job 1): collect sheet row: the driver's money for the trip, on the full price.
+  /// Contract v0.18.209 moveraCredit (Lane B job 1): trip summary row: the full fare incl. VAT (the server's total). Verbatim contract texts.receiptFare.
+  ///
+  /// In en, this message translates to:
+  /// **'Fare incl. VAT'**
+  String get creditReceiptFare;
+
+  /// Contract v0.18.209 moveraCredit (Lane B job 1): short form of Movera's part of the fare: trip summary row, wallet week line and year statement line. Verbatim contract texts.line.
+  ///
+  /// In en, this message translates to:
+  /// **'Movera promotion'**
+  String get creditPromotionLine;
+
+  /// Contract v0.18.209 moveraCredit (Lane B job 1): trip summary row: the cash the rider pays the driver (the server's cashDue). Verbatim contract texts.receiptPaidToDriver.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid to driver'**
+  String get creditReceiptPaidToDriver;
+
+  /// Contract v0.18.209 moveraCredit (Lane B job 1): the full label of Movera's part of the fare of one trip (collect sheet note, year statement trip line). Verbatim contract texts.ledgerLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Promotion paid by Movera on behalf of the rider, part of the fare for trip {trip}'**
+  String creditLedgerLine(String trip);
+
+  /// Contract v0.18.209 moveraCredit (Lane B job 1): trip summary row: the wallet part of the fare (the server's walletApplied), on its own row.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid from the rider\'s wallet'**
+  String get creditWalletPart;
+
+  /// Contract v0.18.209 moveraCredit (Lane B job 1): collect sheet row: the driver's money for the trip (the server's driverTotal), worked out by the server on the full fare.
   ///
   /// In en, this message translates to:
   /// **'You earn'**
   String get creditYouEarn;
 
-  /// Contract v0.18.209 moveraCredit (Lane B job 1): collect sheet row: the cash the rider pays in the car (fr without « dans la voiture », owner Q13).
+  /// Contract v0.18.209 moveraCredit (Lane B job 1): collect sheet note under the summary rows: Movera's part is settled in the weekly payout.
   ///
   /// In en, this message translates to:
-  /// **'Collected in car'**
-  String get creditCollectedInCar;
-
-  /// Contract v0.18.209 moveraCredit (Lane B job 1): collect sheet row: the discount Movera pays the driver.
-  ///
-  /// In en, this message translates to:
-  /// **'Credit from Movera'**
-  String get creditFromMovera;
-
-  /// Contract v0.18.209 moveraCredit (Lane B job 1): collect sheet note under the credit row.
-  ///
-  /// In en, this message translates to:
-  /// **'Movera pays the {credit} credit in your weekly payout.'**
+  /// **'Movera settles the {credit} in your weekly payout.'**
   String creditPaidInWeeklyPayout(String credit);
 
   /// Contract v0.18.209 moveraCredit (Lane B job 1): collect sheet chip when the phone has no connection and the amount stored at trip start is shown.
@@ -7702,13 +7720,7 @@ abstract class AppLocalizations {
   /// **'No connection. The server must confirm the amount before the trip is finished.'**
   String get creditNeedsServer;
 
-  /// Contract v0.18.209 moveraCredit (Lane B job 1): wallet week and year statement line: the sum of the movera_credit entries (contract texts.line).
-  ///
-  /// In en, this message translates to:
-  /// **'Credit from Movera (discount)'**
-  String get creditLineDiscount;
-
-  /// Contract v0.18.209 moveraCredit (Lane B job 1): wallet note under the credit line.
+  /// Contract v0.18.209 moveraCredit (Lane B job 1): wallet note under the Movera promotion line.
   ///
   /// In en, this message translates to:
   /// **'Paid in your weekly payout.'**

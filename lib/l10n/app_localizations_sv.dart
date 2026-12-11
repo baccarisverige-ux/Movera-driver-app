@@ -4394,21 +4394,32 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String creditCollectLine(String cash, String credit) {
-    return 'Ta betalt $cash. Movera krediterar dig $credit.';
+    return 'Ta betalt $cash. Movera betalar $credit av priset åt resenären.';
   }
+
+  @override
+  String get creditReceiptFare => 'Pris inkl. moms';
+
+  @override
+  String get creditPromotionLine => 'Movera-kampanj';
+
+  @override
+  String get creditReceiptPaidToDriver => 'Betalt till föraren';
+
+  @override
+  String creditLedgerLine(String trip) {
+    return 'Kampanj betald av Movera för resenärens räkning, del av priset för resa $trip';
+  }
+
+  @override
+  String get creditWalletPart => 'Betalt från resenärens plånbok';
 
   @override
   String get creditYouEarn => 'Du tjänar';
 
   @override
-  String get creditCollectedInCar => 'Betalt i bilen';
-
-  @override
-  String get creditFromMovera => 'Kredit från Movera';
-
-  @override
   String creditPaidInWeeklyPayout(String credit) {
-    return 'Movera betalar krediten på $credit i din veckoutbetalning.';
+    return 'Movera reglerar $credit i din veckoutbetalning.';
   }
 
   @override
@@ -4417,9 +4428,6 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get creditNeedsServer =>
       'Ingen anslutning. Servern måste bekräfta beloppet innan resan avslutas.';
-
-  @override
-  String get creditLineDiscount => 'Kredit från Movera (rabatt)';
 
   @override
   String get creditWalletPaidOut => 'Betalas i din veckoutbetalning.';

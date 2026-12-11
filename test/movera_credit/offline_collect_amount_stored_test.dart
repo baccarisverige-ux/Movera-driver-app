@@ -22,7 +22,7 @@ void main() {
       findsOneWidget,
     );
     expect(CreditHarness.inCase('200,00 kr'), findsOneWidget);
-    expect(CreditHarness.inCredit('+50,00 kr'), findsOneWidget);
+    expect(CreditHarness.inCredit('−50,00 kr'), findsOneWidget);
     expect(
       find.byKey(const ValueKey<String>('cash-collect-offline')),
       findsOneWidget,

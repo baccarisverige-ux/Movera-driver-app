@@ -4395,21 +4395,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String creditCollectLine(String cash, String credit) {
-    return 'Collect $cash. Movera credits you $credit.';
+    return 'Collect $cash. Movera pays $credit of the fare for the rider.';
   }
+
+  @override
+  String get creditReceiptFare => 'Fare incl. VAT';
+
+  @override
+  String get creditPromotionLine => 'Movera promotion';
+
+  @override
+  String get creditReceiptPaidToDriver => 'Paid to driver';
+
+  @override
+  String creditLedgerLine(String trip) {
+    return 'Promotion paid by Movera on behalf of the rider, part of the fare for trip $trip';
+  }
+
+  @override
+  String get creditWalletPart => 'Paid from the rider\'s wallet';
 
   @override
   String get creditYouEarn => 'You earn';
 
   @override
-  String get creditCollectedInCar => 'Collected in car';
-
-  @override
-  String get creditFromMovera => 'Credit from Movera';
-
-  @override
   String creditPaidInWeeklyPayout(String credit) {
-    return 'Movera pays the $credit credit in your weekly payout.';
+    return 'Movera settles the $credit in your weekly payout.';
   }
 
   @override
@@ -4418,9 +4429,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get creditNeedsServer =>
       'No connection. The server must confirm the amount before the trip is finished.';
-
-  @override
-  String get creditLineDiscount => 'Credit from Movera (discount)';
 
   @override
   String get creditWalletPaidOut => 'Paid in your weekly payout.';

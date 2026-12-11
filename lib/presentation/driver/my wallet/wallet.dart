@@ -630,13 +630,14 @@ class _WalletCashBalance extends StatelessWidget {
           children: [
             if (cash != null)
               _line('wallet-cash-collected', tr.cashCollected, cash.formatted),
-            // v0.18.209 (contract.json#moveraCredit.earnings): Movera's
-            // credit for its discounts this week, paid in the payout.
+            // v0.18.209 (contract.json#moveraCredit.earnings, .labels):
+            // the week's Movera promotions (the part of fares Movera paid
+            // for riders; never a bonus), paid in the payout.
             if (credit != null) ...[
               const SizedBox(height: 8),
               _line(
                 'wallet-movera-credit',
-                tr.creditLineDiscount,
+                tr.creditPromotionLine,
                 credit.minorUnits > 0
                     ? '+${credit.formatted}'
                     : credit.formatted,

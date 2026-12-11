@@ -932,6 +932,13 @@ extension _AcceptRideTrip on _AcceptRideState {
           preview?.cashDue.formatted ??
           _cashToCollect,
       moveraCredit: stored?.credit ?? preview?.moveraCredit,
+      // v0.18.209 (moveraCredit.labels): the summary rows are the
+      // server's numbers only: its total, its credit, its wallet part.
+      fullFare: stored?.total ?? preview?.total,
+      walletApplied:
+          stored?.wallet ??
+          _AcceptRideStateGetters(this)._serverMoney?.walletApplied,
+      tripId: widget.tripId,
       offline: stored != null,
       // v0.18.89 §90: the balance with Movera is the server's only.
       owedToMovera: _AcceptRideStateGetters(this)._serverOwedToMovera,

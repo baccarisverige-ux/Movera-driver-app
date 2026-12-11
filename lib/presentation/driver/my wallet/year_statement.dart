@@ -32,13 +32,15 @@ String yearStatementError(Object? error) =>
     : tr.yearStatementUnavailable;
 
 /// The totals' lines (Rules plan/LANE-B-JOB1-STEPS-S2.md D-4): v0.18.209
-/// `moveraCredit.dac7` puts Movera's credit right under Earnings, which
-/// already holds it; absent (an older server), today's lines.
+/// `moveraCredit.dac7` puts Movera's part of the fares ("Movera promotion",
+/// `moveraCredit.texts.line`; never a bonus) right under Earnings, which
+/// already holds it; absent (an older server), today's lines. Fares and
+/// commission stay the server's numbers on the full fare.
 List<String> yearStatementTotalLines(IncomeTotals t) => [
   tr.yearStatementRides(t.rides),
   '${tr.yearStatementEarnings}: ${t.netEarnings.formatted}',
   if (t.moveraCredit case final credit?)
-    '${tr.creditLineDiscount}: ${credit.formatted}',
+    '${tr.creditPromotionLine}: ${credit.formatted}',
   '${tr.yearStatementFares}: ${t.grossFares.formatted}',
   '${tr.yearStatementCommission}: ${t.moveraCommission.formatted}',
   '${tr.yearStatementTips}: ${t.tips.formatted}',
@@ -64,6 +66,18 @@ String tripLineLabel(IncomeTripLine t) {
     return tr.yearStatementEarnings;
   }
   return t.tripId ?? tr.yearStatementBonusLine;
+}
+
+/// v0.18.209 (`moveraCredit.labels`): a trip line with a Movera promotion
+/// says so in full, "Promotion paid by Movera on behalf of the rider, part
+/// of the fare for trip X: amount" (`texts.ledgerLine`); null without one.
+String? tripLineCreditNote(IncomeTripLine t) {
+  final credit = t.totals.moveraCredit;
+  final trip = t.tripId;
+  if (credit == null || credit.minorUnits == 0) return null;
+  return trip == null
+      ? '${tr.creditPromotionLine}: ${credit.formatted}'
+      : '${tr.creditLedgerLine(trip)}: ${credit.formatted}';
 }
 
 /// The amount a line shows: what Movera paid out for a payout line, else
@@ -280,7 +294,7 @@ class _YearStatementScreenState extends State<YearStatementScreen> {
               subtitle: t.lineKind != 'trip'
                   ? null
                   : Text(
-                      '${tr.yearStatementFares} ${t.totals.grossFares.formatted} · ${tr.yearStatementCommission} ${t.totals.moveraCommission.formatted}${t.paymentMethod == 'cash' ? ' · ${tr.yearStatementCash} ${t.totals.cash.formatted}' : ''}',
+                      '${tr.yearStatementFares} ${t.totals.grossFares.formatted} · ${tr.yearStatementCommission} ${t.totals.moveraCommission.formatted}${t.paymentMethod == 'cash' ? ' · ${tr.yearStatementCash} ${t.totals.cash.formatted}' : ''}${tripLineCreditNote(t) == null ? '' : '\n${tripLineCreditNote(t)}'}',
                     ),
               trailing: Text(tripLineAmount(t).formatted),
             ),
