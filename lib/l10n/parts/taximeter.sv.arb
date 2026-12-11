@@ -6,5 +6,6 @@
   "taximeterRekey": "Priset har ändrats. Nytt fast pris i taxametern: {fare}.",
   "taximeterLockedAtStart": "Beloppet låses när resan startar.",
   "payoutMoveraPartsTitle": "Faktura/kredit Movera per resa",
-  "receiptNumberLabel": "Kvittonummer"
+  "receiptNumberLabel": "Kvittonummer",
+  "taximeterNoMoveraPart": "Ingen Movera-del på den här resan."
 }

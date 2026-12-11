@@ -5344,6 +5344,10 @@
   "@receiptNumberLabel": {
     "description": "Contract v0.18.209 moveraCredit.taximeter (owner 2026-12-11, full fare as a fixed price): label of the receipt number (CC-YYYY-NNNNNN) on the trip end and the payout list. Verbatim contract moveraCredit.receiptNumber.texts.label."
   },
+  "taximeterNoMoveraPart": "No Movera part on this trip.",
+  "@taximeterNoMoveraPart": {
+    "description": "Contract v0.18.209 moveraCredit.taximeter (Fable review): shown instead of the Movera line when the Movera part is 0 (weekly cap used up, discount removed at boarding): the driver collects the full fare. Verbatim contract texts.noMoveraPart."
+  },
   "tripMinutesMinTrip": "{tripMinutes} min trip",
   "@tripMinutesMinTrip": {
     "placeholders": {

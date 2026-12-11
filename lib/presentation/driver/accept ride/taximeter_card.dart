@@ -105,10 +105,15 @@ class TaximeterCard extends StatelessWidget {
             'taximeter-collect',
             tr.taximeterCollect(split.collectFromRider.formatted),
           ),
-          _row(
-            'taximeter-movera-part',
-            tr.taximeterMoveraPart(split.moveraPart.formatted),
-          ),
+          // Fable review: a Movera part of 0 (weekly cap used up, discount
+          // removed at boarding) is never shown as "Faktura/kredit Movera 0".
+          if (split.noMoveraPart)
+            _row('taximeter-no-movera-part', tr.taximeterNoMoveraPart)
+          else
+            _row(
+              'taximeter-movera-part',
+              tr.taximeterMoveraPart(split.moveraPart.formatted),
+            ),
           _note('taximeter-never-discount', tr.taximeterNeverDiscount),
           if (!split.isFinal && !compact)
             _note('taximeter-locked-at-start', tr.taximeterLockedAtStart),

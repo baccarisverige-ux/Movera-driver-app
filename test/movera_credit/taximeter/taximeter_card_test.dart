@@ -110,4 +110,63 @@ void main() {
     expect(find.byKey(const ValueKey('taximeter-card')), findsNothing);
     await CreditHarness.close(tester);
   });
+
+  testWidgets('Fable review: a Movera part of 0 at boarding keeps the card: '
+      'the full collect and "No Movera part", never "Movera 0"', (
+    tester,
+  ) async {
+    h.trip = {
+      ...h.trip,
+      'cashToCollect': sek(25000),
+      'taximeter': taximeter(
+        fixed: 25000,
+        collect: 25000,
+        movera: 0,
+        isFinal: true,
+      ),
+    };
+    h.preview = () => jsonAnswer(200, {
+      ...creditPreview(
+        id: 'cpv_0',
+        total: 25000,
+        credit: 0,
+        driverTotal: 25000,
+      ),
+      'taximeter': taximeter(
+        fixed: 25000,
+        collect: 25000,
+        movera: 0,
+        isFinal: true,
+      ),
+    });
+    await h.openCashSheet(tester);
+    const card = 'taximeter-card-compact';
+    expect(inCard(card, 'Collect from the rider: 250,00 kr'), findsOneWidget);
+    expect(inCard(card, 'No Movera part on this trip.'), findsOneWidget);
+    expect(find.textContaining('Invoice/credit Movera'), findsNothing);
+    await CreditHarness.finish(tester);
+    expect(h.completeBodies.single['cashCollected'], sek(25000));
+    await CreditHarness.close(tester);
+  });
+
+  testWidgets('a route change after an app restart: the re-key line from the '
+      'server\'s keyedPrice', (tester) async {
+    TaximeterMemory.clearForTest(); // a fresh app: nothing kept
+    h.trip = {
+      ...h.trip,
+      'taximeter': {
+        ...taximeter(fixed: 28000, collect: 23000, movera: 5000, isFinal: true),
+        'keyedPrice': sek(25000),
+      },
+    };
+    await openTripAt(tester, h, ActiveRideStage.onTrip);
+    expect(find.byKey(const ValueKey('taximeter-card')), findsOneWidget);
+    expect(
+      find.text(
+        'The price has changed. New fixed price in the taximeter: 280,00 kr.',
+      ),
+      findsOneWidget,
+    );
+    await CreditHarness.close(tester);
+  });
 }

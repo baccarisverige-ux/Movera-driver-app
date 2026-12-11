@@ -6,5 +6,6 @@
   "taximeterRekey": "Le prix a changé. Nouveau prix fixe dans le taximètre : {fare}.",
   "taximeterLockedAtStart": "Le montant est fixé au début de la course.",
   "payoutMoveraPartsTitle": "Facture/crédit Movera par course",
-  "receiptNumberLabel": "Numéro de reçu"
+  "receiptNumberLabel": "Numéro de reçu",
+  "taximeterNoMoveraPart": "Pas de part Movera sur cette course."
 }

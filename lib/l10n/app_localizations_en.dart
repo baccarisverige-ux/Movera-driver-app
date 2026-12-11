@@ -6444,6 +6444,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get receiptNumberLabel => 'Receipt number';
 
   @override
+  String get taximeterNoMoveraPart => 'No Movera part on this trip.';
+
+  @override
   String tripMinutesMinTrip(Object tripMinutes) {
     return '$tripMinutes min trip';
   }
