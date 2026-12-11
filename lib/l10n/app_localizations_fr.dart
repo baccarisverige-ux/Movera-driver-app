@@ -6566,6 +6566,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get taximeterNoMoveraPart => 'Pas de part Movera sur cette course.';
 
   @override
+  String taximeterEarlierFee(String fee) {
+    return 'Frais impayés antérieurs (hors taximètre) : $fee';
+  }
+
+  @override
   String tripMinutesMinTrip(Object tripMinutes) {
     return 'Durée de la course : $tripMinutes min';
   }

@@ -1814,6 +1814,7 @@
   "payoutMoveraPartsTitle": "Facture/crédit Movera par course",
   "receiptNumberLabel": "Numéro de reçu",
   "taximeterNoMoveraPart": "Pas de part Movera sur cette course.",
+  "taximeterEarlierFee": "Frais impayés antérieurs (hors taximètre) : {fee}",
   "tripMinutesMinTrip": "Durée de la course : {tripMinutes} min",
   "pickupWhenLabel": "Prise en charge prévue {whenLabel}",
   "exclusive": "Offre exclusive",

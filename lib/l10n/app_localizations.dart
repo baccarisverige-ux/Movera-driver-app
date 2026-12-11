@@ -11001,6 +11001,12 @@ abstract class AppLocalizations {
   /// **'No Movera part on this trip.'**
   String get taximeterNoMoveraPart;
 
+  /// Contract v0.18.209 moveraCredit.taximeter.earlierFee (second Fable review S1): an earlier trip's unpaid fee, collected in cash outside the taximeter (the server's taximeter.earlierFee). Verbatim contract texts.earlierFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier unpaid fee (outside the taximeter): {fee}'**
+  String taximeterEarlierFee(String fee);
+
   /// No description provided for @tripMinutesMinTrip.
   ///
   /// In en, this message translates to:

@@ -103,4 +103,31 @@ void main() {
     );
     await CreditHarness.close(tester);
   });
+
+  testWidgets('second review S1: an earlier unpaid fee is its own line, the '
+      'taximeter keeps this ride\'s fare', (tester) async {
+    h.preview = () => jsonAnswer(200, {
+      ...creditPreview(
+        id: 'cpv_fee',
+        total: 27000,
+        credit: 5000,
+        driverTotal: 25000,
+      ),
+      'cashDueRide': sek(20000),
+      'cashDueOutstandingFee': sek(2000),
+      'taximeter': {
+        ...taximeter(fixed: 25000, collect: 20000, movera: 5000, isFinal: true),
+        'earlierFee': sek(2000),
+      },
+    });
+    await h.openCashSheet(tester);
+    const card = 'taximeter-card-compact';
+    expect(inCard(card, 'Taximeter: 250,00 kr (fixed price)'), findsOneWidget);
+    expect(inCard(card, 'Collect from the rider: 200,00 kr'), findsOneWidget);
+    expect(
+      inCard(card, 'Earlier unpaid fee (outside the taximeter): 20,00 kr'),
+      findsOneWidget,
+    );
+    await CreditHarness.close(tester);
+  });
 }

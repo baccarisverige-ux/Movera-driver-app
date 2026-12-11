@@ -114,6 +114,13 @@ class TaximeterCard extends StatelessWidget {
               'taximeter-movera-part',
               tr.taximeterMoveraPart(split.moveraPart.formatted),
             ),
+          // Second Fable review S1: an earlier unpaid fee is collected
+          // outside the taximeter, on its own line.
+          if (split.earlierFee case final fee?)
+            _row(
+              'taximeter-earlier-fee',
+              tr.taximeterEarlierFee(fee.formatted),
+            ),
           _note('taximeter-never-discount', tr.taximeterNeverDiscount),
           if (!split.isFinal && !compact)
             _note('taximeter-locked-at-start', tr.taximeterLockedAtStart),

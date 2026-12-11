@@ -17,6 +17,7 @@ class TaximeterSplit {
     required this.moveraPart,
     required this.isFinal,
     this.keyedPrice,
+    this.earlierFee,
   });
 
   /// The full fare keyed as the taximeter's fixed price.
@@ -36,6 +37,11 @@ class TaximeterSplit {
   /// the server (`keyedPrice`); [fixedPrice] other than it = re-key. Null
   /// before boarding or from an older server.
   final Money? keyedPrice;
+
+  /// An earlier trip's unpaid fee collected in cash OUTSIDE the taximeter
+  /// (`earlierFee`, contract `moveraCredit.taximeter.earlierFee`): its own
+  /// collect line; never in [fixedPrice]. Null when none.
+  final Money? earlierFee;
 
   /// The Movera part is 0 (weekly cap used up, discount removed at
   /// boarding): the driver collects the full fare, no Movera line.
@@ -63,9 +69,14 @@ class TaximeterSplit {
         moveraPart: Money.fromJson(Map<String, dynamic>.from(movera)),
         isFinal: isFinal,
         keyedPrice: _keyed(raw['keyedPrice']),
+        earlierFee: _keyed(raw['earlierFee']),
       );
       final currency = split.fixedPrice.currency;
       if (split.keyedPrice case final keyed? when keyed.currency != currency) {
+        return null;
+      }
+      if (split.earlierFee case final fee?
+          when fee.currency != currency || fee.minorUnits < 0) {
         return null;
       }
       if (split.collectFromRider.currency != currency ||
@@ -98,7 +109,8 @@ class TaximeterSplit {
       other.collectFromRider == collectFromRider &&
       other.moveraPart == moveraPart &&
       other.isFinal == isFinal &&
-      other.keyedPrice == keyedPrice;
+      other.keyedPrice == keyedPrice &&
+      other.earlierFee == earlierFee;
 
   @override
   int get hashCode => Object.hash(
@@ -123,9 +135,11 @@ class TaximeterMemory {
 
   /// Takes in the split the server sent for [tripId] (null: nothing kept).
   static void observe(String tripId, TaximeterSplit? split) {
-    if (split == null || !split.isFinal) return;
+    if (split == null) return;
+    // Second Fable review D1: the first fixed price shown on this trip,
+    // final or not (the driver keys it before the trip).
     _keyedPrices.putIfAbsent(tripId, () => split.fixedPrice);
-    _lastFinal[tripId] = split;
+    if (split.isFinal) _lastFinal[tripId] = split;
   }
 
   /// The latest final split of [tripId], for the offline screens.
@@ -134,7 +148,8 @@ class TaximeterMemory {
   /// The new fixed price to key when [split] differs from the one keyed at
   /// boarding (a route change made a new fare version); else null.
   static Money? rekeyTo(String tripId, TaximeterSplit? split) {
-    if (split == null || !split.isFinal) return null;
+    // D1: before boarding too (a route change before the trip).
+    if (split == null) return null;
     // The server's keyedPrice first (survives an app restart); else memory.
     final keyed = split.keyedPrice ?? _keyedPrices[tripId];
     if (keyed == null) return null;
