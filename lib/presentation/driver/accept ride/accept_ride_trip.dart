@@ -940,7 +940,7 @@ extension _AcceptRideTrip on _AcceptRideState {
           _AcceptRideStateGetters(this)._serverMoney?.walletApplied,
       tripId: widget.tripId,
       offline: stored != null,
-      // v0.18.209 (moveraCredit.taximeter): the preview's final split;
+      // v0.18.209 (moveraCredit.taximeter): the preview's final split,
       // offline the latest final split the phone kept.
       taximeter: stored != null
           ? _AcceptRideTaximeter(this)._taximeter
