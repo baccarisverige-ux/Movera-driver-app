@@ -1,7 +1,7 @@
 {
-  "creditCollectLine": "Collect {cash}. Movera credits you {credit}.",
+  "creditCollectLine": "Collect {cash}. Movera pays {credit} of the fare for the rider.",
   "@creditCollectLine": {
-    "description": "Contract v0.18.209 moveraCredit (Lane B job 1): trip end subtitle of the collect sheet when Movera pays a discount; cash = what the rider pays in the car, credit = Movera's credit (contract texts.driverCollect).",
+    "description": "Contract v0.18.209 moveraCredit (Lane B job 1): trip end subtitle of the collect sheet when Movera pays part of the fare; cash = what the rider pays in the car (the server's cashDue), credit = Movera's part (the server's moveraCredit). Verbatim contract texts.driverCollect.",
     "placeholders": {
       "cash": {
         "type": "String"
@@ -11,21 +11,38 @@
       }
     }
   },
+  "creditReceiptFare": "Fare incl. VAT",
+  "@creditReceiptFare": {
+    "description": "Contract v0.18.209 moveraCredit (Lane B job 1): trip summary row: the full fare incl. VAT (the server's total). Verbatim contract texts.receiptFare."
+  },
+  "creditPromotionLine": "Movera promotion",
+  "@creditPromotionLine": {
+    "description": "Contract v0.18.209 moveraCredit (Lane B job 1): short form of Movera's part of the fare: trip summary row, wallet week line and year statement line. Verbatim contract texts.line."
+  },
+  "creditReceiptPaidToDriver": "Paid to driver",
+  "@creditReceiptPaidToDriver": {
+    "description": "Contract v0.18.209 moveraCredit (Lane B job 1): trip summary row: the cash the rider pays the driver (the server's cashDue). Verbatim contract texts.receiptPaidToDriver."
+  },
+  "creditLedgerLine": "Promotion paid by Movera on behalf of the rider, part of the fare for trip {trip}",
+  "@creditLedgerLine": {
+    "description": "Contract v0.18.209 moveraCredit (Lane B job 1): the full label of Movera's part of the fare of one trip (collect sheet note, year statement trip line). Verbatim contract texts.ledgerLine.",
+    "placeholders": {
+      "trip": {
+        "type": "String"
+      }
+    }
+  },
+  "creditWalletPart": "Paid from the rider's wallet",
+  "@creditWalletPart": {
+    "description": "Contract v0.18.209 moveraCredit (Lane B job 1): trip summary row: the wallet part of the fare (the server's walletApplied), on its own row."
+  },
   "creditYouEarn": "You earn",
   "@creditYouEarn": {
-    "description": "Contract v0.18.209 moveraCredit (Lane B job 1): collect sheet row: the driver's money for the trip, on the full price."
+    "description": "Contract v0.18.209 moveraCredit (Lane B job 1): collect sheet row: the driver's money for the trip (the server's driverTotal), worked out by the server on the full fare."
   },
-  "creditCollectedInCar": "Collected in car",
-  "@creditCollectedInCar": {
-    "description": "Contract v0.18.209 moveraCredit (Lane B job 1): collect sheet row: the cash the rider pays in the car (fr without « dans la voiture », owner Q13)."
-  },
-  "creditFromMovera": "Credit from Movera",
-  "@creditFromMovera": {
-    "description": "Contract v0.18.209 moveraCredit (Lane B job 1): collect sheet row: the discount Movera pays the driver."
-  },
-  "creditPaidInWeeklyPayout": "Movera pays the {credit} credit in your weekly payout.",
+  "creditPaidInWeeklyPayout": "Movera settles the {credit} in your weekly payout.",
   "@creditPaidInWeeklyPayout": {
-    "description": "Contract v0.18.209 moveraCredit (Lane B job 1): collect sheet note under the credit row.",
+    "description": "Contract v0.18.209 moveraCredit (Lane B job 1): collect sheet note under the summary rows: Movera's part is settled in the weekly payout.",
     "placeholders": {
       "credit": {
         "type": "String"
@@ -40,12 +57,8 @@
   "@creditNeedsServer": {
     "description": "Contract v0.18.209 moveraCredit (Lane B job 1): shown when Payment collected is tapped offline: a route change may have made a new amount."
   },
-  "creditLineDiscount": "Credit from Movera (discount)",
-  "@creditLineDiscount": {
-    "description": "Contract v0.18.209 moveraCredit (Lane B job 1): wallet week and year statement line: the sum of the movera_credit entries (contract texts.line)."
-  },
   "creditWalletPaidOut": "Paid in your weekly payout.",
   "@creditWalletPaidOut": {
-    "description": "Contract v0.18.209 moveraCredit (Lane B job 1): wallet note under the credit line."
+    "description": "Contract v0.18.209 moveraCredit (Lane B job 1): wallet note under the Movera promotion line."
   }
 }

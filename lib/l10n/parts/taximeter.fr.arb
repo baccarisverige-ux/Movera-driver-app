@@ -1,0 +1,10 @@
+{
+  "taximeterFixed": "Taximètre : {fare} (prix fixe)",
+  "taximeterCollect": "Encaissez auprès du passager : {cash}",
+  "taximeterMoveraPart": "Facture/crédit Movera : {credit}",
+  "taximeterNeverDiscount": "N'utilisez jamais le bouton de remise du taximètre.",
+  "taximeterRekey": "Le prix a changé. Nouveau prix fixe dans le taximètre : {fare}.",
+  "taximeterLockedAtStart": "Le montant est fixé au début de la course.",
+  "payoutMoveraPartsTitle": "Facture/crédit Movera par course",
+  "receiptNumberLabel": "Numéro de reçu"
+}

@@ -1,11 +1,13 @@
 {
-  "creditCollectLine": "Ta betalt {cash}. Movera krediterar dig {credit}.",
+  "creditCollectLine": "Ta betalt {cash}. Movera betalar {credit} av priset åt resenären.",
+  "creditReceiptFare": "Pris inkl. moms",
+  "creditPromotionLine": "Movera-kampanj",
+  "creditReceiptPaidToDriver": "Betalt till föraren",
+  "creditLedgerLine": "Kampanj betald av Movera för resenärens räkning, del av priset för resa {trip}",
+  "creditWalletPart": "Betalt från resenärens plånbok",
   "creditYouEarn": "Du tjänar",
-  "creditCollectedInCar": "Betalt i bilen",
-  "creditFromMovera": "Kredit från Movera",
-  "creditPaidInWeeklyPayout": "Movera betalar krediten på {credit} i din veckoutbetalning.",
+  "creditPaidInWeeklyPayout": "Movera reglerar {credit} i din veckoutbetalning.",
   "creditOfflineFixed": "Offline · beloppet låstes vid resans start",
   "creditNeedsServer": "Ingen anslutning. Servern måste bekräfta beloppet innan resan avslutas.",
-  "creditLineDiscount": "Kredit från Movera (rabatt)",
   "creditWalletPaidOut": "Betalas i din veckoutbetalning."
 }

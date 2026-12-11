@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:movera/core/api/api_client.dart';
 import 'package:movera/core/api/api_error.dart';
 import 'package:movera/core/live/live_error_message.dart';
+import 'package:movera/core/live/taximeter_split.dart';
 import 'package:movera/core/live/trip_finish.dart';
 import 'package:movera/core/logging/driver_log.dart';
 import 'package:movera/core/money/money.dart';
@@ -40,6 +41,7 @@ class CompletePreview {
     this.cashDueRide,
     this.cashDueOutstandingFee,
     this.moveraCredit,
+    this.taximeter,
   });
 
   /// The answer's money, or null when it is not a `CompletePreview`.
@@ -81,6 +83,7 @@ class CompletePreview {
           json['moveraCredit'],
           Money.fromJson(Map<String, dynamic>.from(cash)).currency,
         ),
+        taximeter: TaximeterSplit.tryParse(json['taximeter']),
       );
       return parsed.cashDue.currency == parsed.total.currency ? parsed : null;
     } on FormatException {
@@ -135,6 +138,11 @@ class CompletePreview {
   /// the driver on this pay-in-car trip (cashDue + moveraCredit + wallet
   /// part = total); null for none or from an older server.
   final Money? moveraCredit;
+
+  /// Contract v0.18.209 `moveraCredit.taximeter.completePreview`: the full
+  /// fare as the taximeter's fixed price and the split, final; null with
+  /// the taximeter line off (today's sheet) or from an older server.
+  final TaximeterSplit? taximeter;
 
   /// True when [other] asks the driver for the same cash and credit: a
   /// fresh preview of the same fare version.

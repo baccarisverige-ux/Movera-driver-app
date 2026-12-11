@@ -1,4 +1,5 @@
 import 'package:movera/core/api/api_client.dart';
+import 'package:movera/core/live/trip_finish.dart';
 import 'package:movera/core/logging/driver_log.dart';
 import 'package:movera/core/money/money.dart';
 import 'package:movera/core/payments/stripe_keys.dart';
@@ -172,9 +173,16 @@ class DriverPayout {
     required this.periodEnd,
     required this.tripCount,
     this.summary,
+    this.moveraParts = const [],
   });
 
   final Money amount;
+
+  /// Contract v0.18.209 `moveraCredit.payoutParts`: each Movera part of
+  /// the payout (date and time of the trip end, receipt number, signed
+  /// amount: a reversal is its own negative row), as the server sent them;
+  /// empty when it sent none (a payout without credits, an older server).
+  final List<PayoutMoveraPart> moveraParts;
 
   /// v0.18.92 (BQ-M22, contract.json#priceDisplay.payoutSummary): the
   /// server's two numbers for this payout, his view; null from an older
@@ -198,6 +206,51 @@ class DriverPayout {
         periodEnd: end,
         tripCount: (json['tripCount'] as num?)?.toInt() ?? 0,
         summary: PayoutSummary.tryParse(json['summary']),
+        moveraParts: PayoutMoveraPart.parseList(json['moveraParts']),
+      );
+    } on FormatException {
+      return null;
+    }
+  }
+}
+
+/// One row of `Payout.moveraParts` (contract v0.18.209
+/// `PayoutMoveraPart`): `{ tripId, endedAt, receiptNumber?, amount }`.
+class PayoutMoveraPart {
+  const PayoutMoveraPart({
+    required this.tripId,
+    required this.endedAt,
+    required this.amount,
+    this.receiptNumber,
+  });
+
+  final String tripId;
+  final DateTime endedAt;
+  final String? receiptNumber;
+
+  /// Signed: the credit (+) or its reversal (−).
+  final Money amount;
+
+  /// The rows as sent; a row that is not a valid part is left out.
+  static List<PayoutMoveraPart> parseList(Object? raw) => [
+    if (raw is List)
+      for (final row in raw)
+        if (row is Map) ?tryParse(Map<String, dynamic>.from(row)),
+  ];
+
+  static PayoutMoveraPart? tryParse(Map<String, dynamic> json) {
+    final trip = json['tripId'];
+    final ended = DateTime.tryParse('${json['endedAt']}');
+    final amount = json['amount'];
+    if (trip is! String || trip.isEmpty || ended == null || amount is! Map) {
+      return null;
+    }
+    try {
+      return PayoutMoveraPart(
+        tripId: trip,
+        endedAt: ended,
+        receiptNumber: receiptNumberOf(json['receiptNumber']),
+        amount: Money.fromJson(Map<String, dynamic>.from(amount)),
       );
     } on FormatException {
       return null;

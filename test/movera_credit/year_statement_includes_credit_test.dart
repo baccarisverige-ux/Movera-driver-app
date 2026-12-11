@@ -31,10 +31,10 @@ void main() {
     expect(t.netEarnings.formatted, '250,00 kr');
     final lines = yearStatementTotalLines(t);
     expect(lines, contains('Earnings: 250,00 kr'));
-    expect(lines, contains('Credit from Movera (discount): 50,00 kr'));
+    expect(lines, contains('Movera promotion: 50,00 kr'));
     // The credit is inside Earnings: the line comes right after it.
     expect(
-      lines.indexOf('Credit from Movera (discount): 50,00 kr'),
+      lines.indexOf('Movera promotion: 50,00 kr'),
       lines.indexOf('Earnings: 250,00 kr') + 1,
     );
   });
@@ -43,7 +43,7 @@ void main() {
     final t = IncomeTotals.of(_totals(), 'SEK');
     expect(t.moveraCredit, isNull);
     expect(
-      yearStatementTotalLines(t).where((l) => l.contains('Credit from Movera')),
+      yearStatementTotalLines(t).where((l) => l.contains('Movera promotion')),
       isEmpty,
     );
   });

@@ -105,13 +105,13 @@ void main() {
         .map((t) => t.data ?? '')
         .join(' ');
 
-    testWidgets('wallet_credit_line: the week shows Credit from Movera '
-        '(discount) +50,00 kr, paid in the weekly payout', (tester) async {
+    testWidgets('wallet_credit_line: the week shows Movera promotion '
+        '+50,00 kr, paid in the weekly payout', (tester) async {
       serve(report(credit: 5000, owesYou: 5000));
       await open(tester);
       expect(
         textOf(tester, 'wallet-movera-credit'),
-        'Credit from Movera (discount) +50,00 kr',
+        'Movera promotion +50,00 kr',
       );
       expect(
         find.byKey(const ValueKey<String>('wallet-credit-paid-out')),
@@ -142,7 +142,7 @@ void main() {
       await open(tester);
       expect(
         textOf(tester, 'wallet-movera-credit'),
-        'Credit from Movera (discount) −50,00 kr',
+        'Movera promotion −50,00 kr',
       );
     });
   });

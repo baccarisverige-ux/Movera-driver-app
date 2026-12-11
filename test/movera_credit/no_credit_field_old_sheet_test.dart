@@ -50,7 +50,8 @@ void main() {
       find.byKey(const ValueKey<String>('cash-collect-offline')),
       findsNothing,
     );
-    expect(find.textContaining('Movera credits you'), findsNothing);
+    expect(find.textContaining('Movera pays'), findsNothing);
+    expect(find.textContaining('Movera promotion'), findsNothing);
     expect(find.text('Take the cash before you finish.'), findsNothing);
     expect(find.textContaining('Houssem'), findsOneWidget);
   });

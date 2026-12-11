@@ -5,8 +5,10 @@ import 'package:movera/constants/appassets.dart';
 import 'package:movera/core/content/driver_app_texts.dart';
 import 'package:movera/core/earnings/cash_balance.dart';
 import 'package:movera/core/live/live_driver_services.dart';
+import 'package:movera/core/live/taximeter_split.dart';
 import 'package:movera/core/live/trip_finish.dart';
 import 'package:movera/core/money/money.dart';
+import 'package:movera/presentation/driver/accept%20ride/taximeter_card.dart';
 import 'package:movera/widgets/owned_route_exit.dart';
 
 /// Q24 / R8-4: at the drop-off of a cash trip the driver taps "Collect
@@ -26,7 +28,12 @@ Future<bool> showCashCollectSheet(
   bool driverEnded = false,
   Money? owedToMovera,
   Money? moveraCredit,
+  Money? fullFare,
+  Money? walletApplied,
+  String? tripId,
   bool offline = false,
+  TaximeterSplit? taximeter,
+  Money? taximeterRekey,
 }) async {
   final ended = riderEnded || driverEnded;
   final done = await showModalBottomSheet<bool>(
@@ -46,7 +53,12 @@ Future<bool> showCashCollectSheet(
       driverEnded: driverEnded,
       owedToMovera: owedToMovera,
       moveraCredit: moveraCredit,
+      fullFare: fullFare,
+      walletApplied: walletApplied,
+      tripId: tripId,
       offline: offline,
+      taximeter: taximeter,
+      taximeterRekey: taximeterRekey,
     ),
     isDismissible: !ended,
     enableDrag: !ended,
@@ -69,7 +81,12 @@ class CashCollectSheet extends StatelessWidget {
     this.owedToMovera,
     this.showEarnings = false,
     Money? moveraCredit,
+    this.fullFare,
+    this.walletApplied,
+    this.tripId,
     this.offline = false,
+    this.taximeter,
+    this.taximeterRekey,
     bool? live,
   }) : _moveraCredit = moveraCredit,
        cash = cash ?? fare,
@@ -126,12 +143,14 @@ class CashCollectSheet extends StatelessWidget {
   final bool showEarnings;
 
   /// Contract v0.18.209 `moveraCredit` (Rules plan/LANE-B-JOB1-STEPS-S2.md
-  /// D-4, approved mockup lane-b-driver-trip-end.png): the discount Movera
-  /// pays the driver on this pay-in-car trip. With it the sheet says
-  /// "Collect {cash}. Movera credits you {credit}." and shows You earn
-  /// ([fare]), Collected in car ([cash]) and Credit from Movera, paid in
-  /// the weekly payout. Null (an older server, no discount, the switch
-  /// OFF): today's sheet.
+  /// D-4; `moveraCredit.labels`, tax research 2026-12-11): the part of the
+  /// fare Movera pays for the rider on this pay-in-car trip. With it the
+  /// sheet says "Collect {cash}. Movera pays {credit} of the fare for the
+  /// rider." and shows the summary in the driver's name: Fare incl. VAT
+  /// ([fullFare]), Movera promotion (−credit), the wallet part
+  /// ([walletApplied]) and Paid to driver ([cash]). It is never called a
+  /// bonus. Null or 0 (an older server, no discount, the switch OFF, the
+  /// weekly cap used up): today's sheet.
   Money? get moveraCredit {
     final credit = _moveraCredit;
     return credit != null && credit.minorUnits > 0 ? credit : null;
@@ -139,9 +158,30 @@ class CashCollectSheet extends StatelessWidget {
 
   final Money? _moveraCredit;
 
+  /// v0.18.209: the full fare incl. VAT the driver earns on (the server's
+  /// `CompletePreview.total`, offline `TripProjection.fare`).
+  final Money? fullFare;
+
+  /// v0.18.209 (owner D4, wallet first): the wallet part of the fare, the
+  /// server's `TripProjection.walletApplied`; null for none.
+  final Money? walletApplied;
+
+  /// v0.18.209: the trip named in the promotion's full label
+  /// (`moveraCredit.texts.ledgerLine`).
+  final String? tripId;
+
   /// The phone has no connection: the amounts are the ones fixed at trip
   /// start (contract `moveraCredit.fixedAtStart`), marked as such.
   final bool offline;
+
+  /// Contract v0.18.209 `moveraCredit.taximeter` (owner 2026-12-11): the
+  /// fixed price in the taximeter and the split, the same three lines at
+  /// the top of the sheet (the server's CompletePreview.taximeter, offline
+  /// the latest final split); null = today's sheet.
+  final TaximeterSplit? taximeter;
+
+  /// A route change gave a new fixed price to key before completion.
+  final Money? taximeterRekey;
 
   /// Against a live server (default: [LiveDriverServices.active]) the
   /// balance line needs [owedToMovera]; the demo still works it out.
@@ -233,6 +273,14 @@ class CashCollectSheet extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 18),
+                      if (taximeter != null) ...[
+                        TaximeterCard(
+                          split: taximeter!,
+                          rekeyTo: taximeterRekey,
+                          compact: true,
+                        ),
+                        const SizedBox(height: 14),
+                      ],
                       Text(
                         driverText(DriverTexts.tripCollectCash),
                         style: const TextStyle(
@@ -543,10 +591,27 @@ class CashCollectSheet extends StatelessWidget {
     ),
   );
 
-  /// v0.18.209 (approved mockup): You earn, Collected in car, Credit from
-  /// Movera (+, green), then that Movera pays the credit in the weekly
-  /// payout. Every amount is the server's; nothing is added here.
+  /// v0.18.209 (`moveraCredit.labels`): the summary in the driver's name.
+  /// Fare incl. VAT (the full fare), Movera promotion (−credit), the
+  /// wallet part on its own row, Paid to driver (the cash); then You earn
+  /// (the server's driverTotal, on the full fare). Every amount is the
+  /// server's; nothing is worked out here. The fare and wallet rows show
+  /// only when the server's numbers add up as shown
+  /// ([moveraCreditAddsUp]).
   Widget _creditCard(String collected, Money credit) {
+    final total = fullFare;
+    final wallet = walletApplied;
+    final paid = Money.parseLabel(cash, currency: credit.currency);
+    final addsUp =
+        total != null &&
+        paid != null &&
+        moveraCreditAddsUp(
+          total: total,
+          credit: credit,
+          wallet: wallet,
+          cash: paid,
+        );
+    final trip = tripId;
     Widget row(
       String label,
       String value, {
@@ -587,14 +652,27 @@ class CashCollectSheet extends StatelessWidget {
       key: const ValueKey<String>('cash-collect-credit'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        row(tr.creditYouEarn, _short(fare), strong: true),
+        if (addsUp) ...[
+          row(tr.creditReceiptFare, total.formatted, strong: true),
+          const Divider(height: 1, color: _line),
+        ],
+        row(tr.creditPromotionLine, '−${credit.formatted}', color: _due),
         const Divider(height: 1, color: _line),
-        row(tr.creditCollectedInCar, collected),
+        if (addsUp && wallet != null && wallet.minorUnits > 0) ...[
+          row(tr.creditWalletPart, '−${wallet.formatted}'),
+          const Divider(height: 1, color: _line),
+        ],
+        row(tr.creditReceiptPaidToDriver, collected, strong: true),
         const Divider(height: 1, color: _line),
-        row(tr.creditFromMovera, '+${credit.formatted}', color: _due),
+        row(tr.creditYouEarn, _short(fare)),
         const SizedBox(height: 4),
         Text(
-          tr.creditPaidInWeeklyPayout(credit.formatted),
+          [
+            if (trip != null && trip.isNotEmpty)
+              '${tr.creditLedgerLine(trip)}.',
+            tr.creditPaidInWeeklyPayout(credit.formatted),
+          ].join(' '),
+          key: const ValueKey<String>('cash-collect-credit-note'),
           style: const TextStyle(
             color: _muted,
             fontSize: 13,
@@ -757,4 +835,21 @@ class _InsetTrayPainter extends CustomPainter {
   @override
   bool shouldRepaint(_InsetTrayPainter oldDelegate) =>
       oldDelegate.radius != radius;
+}
+
+/// Contract v0.18.209 `moveraCredit.cashDue`: true when the server's own
+/// numbers say cashDue + moveraCredit + wallet part = total exactly, in one
+/// currency. A check of what is shown, never a way to make an amount.
+bool moveraCreditAddsUp({
+  required Money total,
+  required Money credit,
+  required Money? wallet,
+  required Money cash,
+}) {
+  if (credit.currency != total.currency || cash.currency != total.currency) {
+    return false;
+  }
+  if (wallet != null && wallet.currency != total.currency) return false;
+  return cash.minorUnits + credit.minorUnits + (wallet?.minorUnits ?? 0) ==
+      total.minorUnits;
 }

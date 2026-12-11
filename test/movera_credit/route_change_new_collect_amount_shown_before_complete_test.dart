@@ -31,15 +31,16 @@ void main() {
     );
     await h.openCashSheet(tester);
     expect(CreditHarness.inCase('200,00 kr'), findsOneWidget);
-    expect(CreditHarness.inCredit('+50,00 kr'), findsOneWidget);
+    expect(CreditHarness.inCredit('−50,00 kr'), findsOneWidget);
 
     await CreditHarness.finish(tester);
     // Not completed: the sheet is back with the new fare version's amount.
     expect(CreditHarness.inCase('230,00 kr'), findsOneWidget);
     expect(CreditHarness.inCase('200,00 kr'), findsNothing);
-    expect(CreditHarness.inCredit('280,00 kr'), findsOneWidget);
+    // Fare incl. VAT and You earn: both the new fare version's 280 kr.
+    expect(CreditHarness.inCredit('280,00 kr'), findsNWidgets(2));
     expect(CreditHarness.inCredit('230,00 kr'), findsOneWidget);
-    expect(CreditHarness.inCredit('+50,00 kr'), findsOneWidget);
+    expect(CreditHarness.inCredit('−50,00 kr'), findsOneWidget);
     expect(h.completeBodies, hasLength(1));
 
     await CreditHarness.finish(tester);
@@ -57,7 +58,7 @@ void main() {
       'with the stored one', (tester) async {
     h.preview = CreditHarness.offline;
     await h.openCashSheet(tester);
-    // Offline: the amount fixed at trip start (250 − 50).
+    // Offline: the server's amount fixed at trip start.
     expect(CreditHarness.inCase('200,00 kr'), findsOneWidget);
     // Back online; the route had changed (new fare version).
     h.preview = () => jsonAnswer(

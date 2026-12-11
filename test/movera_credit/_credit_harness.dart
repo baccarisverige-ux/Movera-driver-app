@@ -38,17 +38,21 @@ http.Response jsonAnswer(int status, Object body) => http.Response(
 );
 
 /// The CompletePreview of the server branch claude/lane-b-credit-s
-/// (finish.ts previewBody): cashDue = total − moveraCredit − wallet part.
+/// (finish.ts previewBody): cashDue = total − moveraCredit − wallet part
+/// (the SERVER's sum; [cashDue] sets another answer). The app only shows
+/// these numbers.
 Map<String, dynamic> creditPreview({
   required String id,
   required int total,
   required int credit,
   required int driverTotal,
+  int wallet = 0,
+  int? cashDue,
 }) => {
   'previewId': id,
   'tripId': 'live-trip',
   'total': sek(total),
-  'cashDue': sek(total - credit),
+  'cashDue': sek(cashDue ?? total - credit - wallet),
   'driverEarnings': sek(driverTotal),
   'driverTotal': sek(driverTotal),
   'earlyEnd': false,
@@ -124,7 +128,8 @@ class CreditHarness {
 
   /// The trip as the server keeps it: the credit was fixed at Start trip
   /// (`trips.movera_credit_minor`, contract `moveraCredit.fixedAtStart`);
-  /// the in-trip `cashToCollect` is fare − wallet (server projection.ts).
+  /// the in-trip `cashToCollect` is the server's fare − wallet − credit
+  /// (server projection.ts), shown as sent.
   Map<String, dynamic> trip = {
     'tripId': 'live-trip',
     'status': 'in_trip',
@@ -132,7 +137,7 @@ class CreditHarness {
     'paymentMethod': 'cash',
     'fare': sek(25000),
     'driverEarnings': sek(25000),
-    'cashToCollect': sek(25000),
+    'cashToCollect': sek(20000),
     'moveraCredit': sek(5000),
   };
 

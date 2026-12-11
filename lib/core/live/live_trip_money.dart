@@ -1,4 +1,5 @@
 import 'package:movera/core/live/live_trip_commands.dart';
+import 'package:movera/core/live/taximeter_split.dart';
 import 'package:movera/core/live/trip_finish.dart';
 import 'package:movera/core/money/money.dart';
 
@@ -28,6 +29,8 @@ class LiveTripMoney {
     this.commission,
     this.moveraKeepsNow,
     this.moveraCredit,
+    this.walletApplied,
+    this.taximeter,
   }) : _cashToCollect = cashToCollect;
 
   /// The projection's money, or null without a `fare` and
@@ -65,10 +68,22 @@ class LiveTripMoney {
     final debt = money(projection['debtCollected']);
     final commission = money(projection['commission']);
     final keepsNow = money(projection['moveraKeepsNow']);
+    final wallet = money(projection['walletApplied']);
     return LiveTripMoney(
+      // v0.18.209 (contract.json#moveraCredit.taximeter): driver view only,
+      // pay in the car only; as sent, never worked out here.
+      taximeter: projection['paymentMethod'] == 'cash'
+          ? TaximeterSplit.tryParse(projection['taximeter'])
+          : null,
       // v0.18.209 (contract.json#moveraCredit.cashDue): pay in the car only.
       moveraCredit: projection['paymentMethod'] == 'cash'
           ? positiveMoveraCredit(projection['moveraCredit'], fare.currency)
+          : null,
+      walletApplied:
+          wallet != null &&
+              wallet.currency == fare.currency &&
+              wallet.minorUnits > 0
+          ? wallet
           : null,
       commission: commission?.currency == fare.currency ? commission : null,
       moveraKeepsNow: keepsNow?.currency == fare.currency ? keepsNow : null,
@@ -159,30 +174,30 @@ class LiveTripMoney {
   /// older server.
   final Money? moveraCredit;
 
+  /// Contract v0.18.209 `moveraCredit.order` (owner D4, wallet first):
+  /// the wallet part of the fare as the server sent it
+  /// (`TripProjection.walletApplied`); null for none or another currency.
+  final Money? walletApplied;
+
+  /// Contract v0.18.209 `moveraCredit.taximeter` (owner 2026-12-11): the
+  /// full fare as the taximeter's fixed price and the split rider +
+  /// "faktura/kredit Movera" (`TripProjection.taximeter`); null when the
+  /// server sends none (the setting off: today's screens).
+  final TaximeterSplit? taximeter;
+
   /// The cash to collect stored on the trip when it has a Movera credit:
-  /// the server's `cashToCollect` (fare − wallet part) − [moveraCredit],
-  /// never below 0 (contract `moveraCredit.fixedAtStart`: at the paid end
-  /// the credit is min(credit, fare − wallet)). Shown only offline at the
-  /// trip end; the trip is completed with the server's CompletePreview.
-  /// Null without a credit or the server's `cashToCollect`.
+  /// the server's `TripProjection.cashToCollect` exactly as sent (the
+  /// server already took the wallet part and the credit off the fare,
+  /// contract `moveraCredit.cashDue`). The phone never works it out.
+  /// Shown only offline at the trip end; the trip is completed with the
+  /// server's CompletePreview. Null without a credit or the server's
+  /// `cashToCollect`.
   Money? get storedCollectWithCredit {
     final credit = moveraCredit;
     final cash = _cashToCollect;
-    if (credit == null || cash == null || cash.currency != credit.currency) {
-      return null;
-    }
-    final left = cash - credit;
-    return left.minorUnits < 0
-        ? Money(minorUnits: 0, currency: cash.currency)
-        : left;
-  }
-
-  /// The credit beside [storedCollectWithCredit]: [moveraCredit], at most
-  /// the server's `cashToCollect`.
-  Money? get storedCreditAtEnd {
-    final collect = storedCollectWithCredit;
-    final cash = _cashToCollect;
-    return collect == null || cash == null ? null : cash - collect;
+    return credit == null || cash == null || cash.currency != credit.currency
+        ? null
+        : cash;
   }
 
   /// The driver's own money for the trip ("You get"): earnings plus

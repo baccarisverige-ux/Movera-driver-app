@@ -13,9 +13,10 @@ import '_credit_harness.dart';
 
 /// Contract v0.18.209 `moveraCredit` (Rules plan/LANE-B-JOB1-STEPS-S2.md
 /// D-4, approved mockup plan/mockups/lane-b-driver-trip-end.png): the trip
-/// end shows "Collect 200 kr", then You earn 250 kr, Collected in car
-/// 200 kr, Credit from Movera +50 kr, and that Movera pays the credit in
-/// the weekly payout.
+/// end shows "Collect 200 kr. Movera pays 50 kr of the fare for the rider."
+/// and the summary in the driver's name (`moveraCredit.labels`): Fare incl.
+/// VAT 250 kr, Movera promotion −50 kr, Paid to driver 200 kr, then You
+/// earn 250 kr and the promotion's full label.
 const _credit = Money(minorUnits: 5000, currency: 'SEK');
 
 Future<void> _open(
@@ -44,6 +45,8 @@ Future<void> _open(
                 cash: '200,00 kr',
                 riderName: 'Houssem B',
                 moveraCredit: credit,
+                fullFare: const Money(minorUnits: 25000, currency: 'SEK'),
+                tripId: 'trp_1',
                 offline: offline,
               ),
               child: const Text('open'),
@@ -89,17 +92,19 @@ void main() {
       expect(euro.moveraCredit, isNull);
     });
 
-    test('TripProjection.moveraCredit and the stored amount to collect '
-        '(cashToCollect − credit, fixed at trip start)', () {
+    test('TripProjection.moveraCredit and the stored amount to collect: '
+        'the server\'s cashToCollect as sent, nothing taken off on the '
+        'phone', () {
       final money = LiveTripMoney.tryParse({
         'paymentMethod': 'cash',
         'fare': sek(25000),
         'driverEarnings': sek(25000),
-        'cashToCollect': sek(25000),
+        'cashToCollect': sek(20000),
         'moveraCredit': sek(5000),
       })!;
       expect(money.moveraCredit, _credit);
       expect(money.storedCollectWithCredit?.formatted, '200,00 kr');
+      expect(money.walletApplied, isNull);
       final noCredit = LiveTripMoney.tryParse({
         'paymentMethod': 'cash',
         'fare': sek(25000),
@@ -120,22 +125,32 @@ void main() {
     });
   });
 
-  testWidgets('cash_collect_shows_credit_line: Collect 200 kr; You earn, '
-      'Collected in car, Credit from Movera +50 kr; paid in the weekly '
-      'payout', (tester) async {
+  testWidgets('cash_collect_shows_credit_line: Collect 200 kr; Fare incl. '
+      'VAT, Movera promotion −50 kr, Paid to driver; You earn; the full '
+      'label', (tester) async {
     await _open(tester);
     expect(CreditHarness.inCase('200,00 kr'), findsOneWidget);
     expect(
-      find.text('Collect 200,00 kr. Movera credits you 50,00 kr.'),
+      find.text(
+        'Collect 200,00 kr. Movera pays 50,00 kr of the fare for the rider.',
+      ),
       findsOneWidget,
     );
     final rows = _textOf(tester, 'cash-collect-credit');
-    expect(rows, contains('You earn | 250,00 kr'));
-    expect(rows, contains('Collected in car | 200,00 kr'));
-    expect(rows, contains('Credit from Movera | +50,00 kr'));
     expect(
       rows,
-      contains('Movera pays the 50,00 kr credit in your weekly payout.'),
+      startsWith(
+        'Fare incl. VAT | 250,00 kr | Movera promotion | −50,00 kr | '
+        'Paid to driver | 200,00 kr | You earn | 250,00 kr | ',
+      ),
+    );
+    expect(
+      rows,
+      contains(
+        'Promotion paid by Movera on behalf of the rider, part of the '
+        'fare for trip trp_1. Movera settles the 50,00 kr in your weekly '
+        'payout.',
+      ),
     );
     expect(
       find.byKey(const ValueKey<String>('cash-collect-offline')),
@@ -157,15 +172,20 @@ void main() {
   for (final (lang, collect, credit, payout) in const [
     (
       'sv',
-      'Ta betalt 200,00 kr. Movera krediterar dig 50,00 kr.',
-      'Kredit från Movera',
-      'Movera betalar krediten på 50,00 kr i din veckoutbetalning.',
+      'Ta betalt 200,00 kr. Movera betalar 50,00 kr av priset åt resenären.',
+      'Pris inkl. moms | 250,00 kr | Movera-kampanj | −50,00 kr | '
+          'Betalt till föraren | 200,00 kr',
+      'Kampanj betald av Movera för resenärens räkning, del av priset för '
+          'resa trp_1. Movera reglerar 50,00 kr i din veckoutbetalning.',
     ),
     (
       'fr',
-      'Encaissez 200,00 kr. Movera vous crédite 50,00 kr.',
-      'Crédit de Movera',
-      'Movera paie le crédit de 50,00 kr dans votre virement hebdomadaire.',
+      'Encaissez 200,00 kr. Movera paie 50,00 kr du prix pour le passager.',
+      'Prix TTC | 250,00 kr | Promotion Movera | −50,00 kr | '
+          'Payé au chauffeur | 200,00 kr',
+      'Promotion payée par Movera pour le compte du passager, partie du '
+          'prix de la course trp_1. Movera règle 50,00 kr dans votre '
+          'virement hebdomadaire.',
     ),
   ]) {
     testWidgets('$lang texts', (tester) async {

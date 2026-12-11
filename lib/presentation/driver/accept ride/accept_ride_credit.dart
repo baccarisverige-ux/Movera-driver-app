@@ -1,7 +1,15 @@
 part of 'accept_ride.dart';
 
-/// The collect amounts the sheet shows while the phone is offline.
-typedef _StoredCollect = ({Money cash, Money credit, String fare});
+/// The collect amounts the sheet shows while the phone is offline: every
+/// number is the server's own field of the trip (`TripProjection`), none
+/// is worked out on the phone.
+typedef _StoredCollect = ({
+  Money cash,
+  Money credit,
+  String fare,
+  Money total,
+  Money? wallet,
+});
 
 /// Contract v0.18.209 `moveraCredit` (Rules plan/LANE-B-JOB1-STEPS-S2.md
 /// D-4, Fable round 3 fix 5 and note): on a pay-in-car trip with a Movera
@@ -19,12 +27,27 @@ extension _AcceptRideCredit on _AcceptRideState {
     if (!trips.previewOffline(widget.tripId)) return null;
     final money = _AcceptRideStateGetters(this)._serverMoney;
     final cash = money?.storedCollectWithCredit;
-    final credit = money?.storedCreditAtEnd;
+    final credit = money?.moveraCredit;
     if (money == null || cash == null || credit == null) return null;
+    final total = money.riderFare;
+    final wallet = money.walletApplied;
+    // v0.18.209 (moveraCredit.cashDue): cashDue + moveraCredit + wallet
+    // part = total exactly. Stored numbers that do not say so are not
+    // shown (then today's rule: the server's preview only).
+    if (!moveraCreditAddsUp(
+      total: total,
+      credit: credit,
+      wallet: wallet,
+      cash: cash,
+    )) {
+      return null;
+    }
     return (
       cash: cash,
       credit: credit,
       fare: money.driverPay?.formatted ?? _fareWithWaiting,
+      total: total,
+      wallet: wallet,
     );
   }
 
