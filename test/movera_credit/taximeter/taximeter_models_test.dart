@@ -125,27 +125,55 @@ void main() {
     );
   });
 
-  test('TaximeterMemory: re-key only after a final split changed', () {
+  test('TaximeterMemory: re-key whenever the fixed price differs from the '
+      'first one shown, before boarding too (second review D1)', () {
     TaximeterMemory.clearForTest();
-    final first = TaximeterSplit.tryParse(
-      taximeter(fixed: 25000, collect: 20000, movera: 5000, isFinal: true),
-    );
-    final expected = TaximeterSplit.tryParse(
-      taximeter(fixed: 24000, collect: 19000, movera: 5000, isFinal: false),
-    );
-    TaximeterMemory.observe('t', expected);
+    TaximeterSplit split(int fixed, {required bool isFinal}) =>
+        TaximeterSplit.tryParse(
+          taximeter(
+            fixed: fixed,
+            collect: fixed - 5000,
+            movera: 5000,
+            isFinal: isFinal,
+          ),
+        )!;
+    final shown = split(25000, isFinal: false);
+    TaximeterMemory.observe('t', shown);
     expect(TaximeterMemory.lastFinal('t'), isNull);
-    TaximeterMemory.observe('t', first);
-    expect(TaximeterMemory.rekeyTo('t', first), isNull);
-    final changed = TaximeterSplit.tryParse(
-      taximeter(fixed: 28000, collect: 23000, movera: 5000, isFinal: true),
+    expect(TaximeterMemory.rekeyTo('t', shown), isNull);
+    // A route change before boarding (final=false): re-key.
+    expect(
+      TaximeterMemory.rekeyTo('t', split(26000, isFinal: false)),
+      kr(26000),
     );
+    final boarded = split(25000, isFinal: true);
+    TaximeterMemory.observe('t', boarded);
+    expect(TaximeterMemory.lastFinal('t'), boarded);
+    expect(TaximeterMemory.rekeyTo('t', boarded), isNull);
+    final changed = split(28000, isFinal: true);
     expect(TaximeterMemory.rekeyTo('t', changed), kr(28000));
-    TaximeterMemory.observe('t', changed);
-    expect(TaximeterMemory.lastFinal('t'), changed);
     TaximeterMemory.keyed('t', kr(28000));
     expect(TaximeterMemory.rekeyTo('t', changed), isNull);
   });
+
+  test(
+    'earlierFee: its own line, never in the fixed price (second review S1)',
+    () {
+      final split = TaximeterSplit.tryParse({
+        ...taximeter(fixed: 20000, collect: 17000, movera: 3000, isFinal: true),
+        'earlierFee': sek(2000),
+      })!;
+      expect(split.earlierFee, kr(2000));
+      expect(split.fixedPrice, kr(20000));
+      expect(
+        TaximeterSplit.tryParse({
+          ...taximeter(fixed: 100, collect: 100, movera: 0, isFinal: true),
+          'earlierFee': {'amountMinor': 1, 'currency': 'EUR'},
+        }),
+        isNull,
+      );
+    },
+  );
 
   test('keyedPrice: the server\'s re-key (no phone memory needed)', () {
     TaximeterMemory.clearForTest();
@@ -281,6 +309,7 @@ void main() {
       expect(l.taximeterRekey('{fare}'), c('rekey', lang));
       expect(l.taximeterLockedAtStart, c('lockedAtStart', lang));
       expect(l.taximeterNoMoveraPart, c('noMoveraPart', lang));
+      expect(l.taximeterEarlierFee('{fee}'), c('earlierFee', lang));
       expect(
         l.receiptNumberLabel,
         ((mc['receiptNumber'] as Map)['texts'] as Map)['label'][lang],

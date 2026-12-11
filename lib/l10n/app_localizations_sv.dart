@@ -6450,6 +6450,11 @@ class AppLocalizationsSv extends AppLocalizations {
   String get taximeterNoMoveraPart => 'Ingen Movera-del på den här resan.';
 
   @override
+  String taximeterEarlierFee(String fee) {
+    return 'Tidigare obetald avgift (utanför taxametern): $fee';
+  }
+
+  @override
   String tripMinutesMinTrip(Object tripMinutes) {
     return '$tripMinutes min resa';
   }

@@ -1814,6 +1814,7 @@
   "payoutMoveraPartsTitle": "Faktura/kredit Movera per resa",
   "receiptNumberLabel": "Kvittonummer",
   "taximeterNoMoveraPart": "Ingen Movera-del på den här resan.",
+  "taximeterEarlierFee": "Tidigare obetald avgift (utanför taxametern): {fee}",
   "tripMinutesMinTrip": "{tripMinutes} min resa",
   "pickupWhenLabel": "Upphämtning {whenLabel}",
   "exclusive": "Exklusiv",

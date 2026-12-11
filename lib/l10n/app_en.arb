@@ -5348,6 +5348,15 @@
   "@taximeterNoMoveraPart": {
     "description": "Contract v0.18.209 moveraCredit.taximeter (Fable review): shown instead of the Movera line when the Movera part is 0 (weekly cap used up, discount removed at boarding): the driver collects the full fare. Verbatim contract texts.noMoveraPart."
   },
+  "taximeterEarlierFee": "Earlier unpaid fee (outside the taximeter): {fee}",
+  "@taximeterEarlierFee": {
+    "description": "Contract v0.18.209 moveraCredit.taximeter.earlierFee (second Fable review S1): an earlier trip's unpaid fee, collected in cash outside the taximeter (the server's taximeter.earlierFee). Verbatim contract texts.earlierFee.",
+    "placeholders": {
+      "fee": {
+        "type": "String"
+      }
+    }
+  },
   "tripMinutesMinTrip": "{tripMinutes} min trip",
   "@tripMinutesMinTrip": {
     "placeholders": {

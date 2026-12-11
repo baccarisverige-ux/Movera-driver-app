@@ -7,5 +7,6 @@
   "taximeterLockedAtStart": "Le montant est fixé au début de la course.",
   "payoutMoveraPartsTitle": "Facture/crédit Movera par course",
   "receiptNumberLabel": "Numéro de reçu",
-  "taximeterNoMoveraPart": "Pas de part Movera sur cette course."
+  "taximeterNoMoveraPart": "Pas de part Movera sur cette course.",
+  "taximeterEarlierFee": "Frais impayés antérieurs (hors taximètre) : {fee}"
 }
