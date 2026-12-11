@@ -38,21 +38,21 @@ void main() {
         'paymentMethod': 'cash',
         'fare': sek(25000),
         'driverEarnings': sek(25000),
-        'cashToCollect': sek(25000),
+        'cashToCollect': sek(20000),
         'fareLines': _promotionFareLines(),
         'moveraCredit': sek(5000),
       });
       expect(withPromotion, isNotNull);
       expect(withPromotion!.moveraCredit, _promotionCredit);
       expect(withPromotion.storedCollectWithCredit?.formatted, '200,00 kr');
-      expect(withPromotion.storedCreditAtEnd, _promotionCredit);
+      expect(withPromotion.moveraCredit, _promotionCredit);
 
       // The same trip as batch 1 sends it (no `source`): the same money.
       final batch1 = LiveTripMoney.tryParse({
         'paymentMethod': 'cash',
         'fare': sek(25000),
         'driverEarnings': sek(25000),
-        'cashToCollect': sek(25000),
+        'cashToCollect': sek(20000),
         'fareLines': [
           {'code': 'base', 'amount': sek(25000)},
           {'code': 'discount', 'amount': sek(-5000), 'paidBy': 'movera'},
@@ -153,9 +153,7 @@ void main() {
     tearDown(() => h.dispose());
 
     testWidgets('a promotion discount shows batch 1\'s lines: Collect '
-        '200 kr, Movera credits you 50 kr; and completes with 200 kr', (
-      tester,
-    ) async {
+        '200 kr, Movera pays 50 kr; and completes with 200 kr', (tester) async {
       h.trip = {...h.trip, 'fareLines': _promotionFareLines()};
       h.preview = () => jsonAnswer(200, {
         ...creditPreview(
@@ -168,22 +166,19 @@ void main() {
       });
       await h.openCashSheet(tester);
       expect(CreditHarness.inCase('200,00 kr'), findsOneWidget);
+      // #746 head (tax labels, 2026-12-11): batch 1's lines are the contract's
+      // texts.driverCollect, Fare incl. VAT, Movera promotion, Paid to driver.
       expect(
-        find.text('Collect 200,00 kr. Movera credits you 50,00 kr.'),
-        findsOneWidget,
-      );
-      expect(CreditHarness.inCredit('You earn'), findsOneWidget);
-      expect(CreditHarness.inCredit('250,00 kr'), findsOneWidget);
-      expect(CreditHarness.inCredit('Collected in car'), findsOneWidget);
-      expect(CreditHarness.inCredit('200,00 kr'), findsOneWidget);
-      expect(CreditHarness.inCredit('Credit from Movera'), findsOneWidget);
-      expect(CreditHarness.inCredit('+50,00 kr'), findsOneWidget);
-      expect(
-        CreditHarness.inCredit(
-          'Movera pays the 50,00 kr credit in your weekly payout.',
+        find.text(
+          'Collect 200,00 kr. Movera pays 50,00 kr of the fare for the rider.',
         ),
         findsOneWidget,
       );
+      expect(CreditHarness.inCredit('Fare incl. VAT'), findsOneWidget);
+      expect(CreditHarness.inCredit('Movera promotion'), findsOneWidget);
+      expect(CreditHarness.inCredit('−50,00 kr'), findsOneWidget);
+      expect(CreditHarness.inCredit('Paid to driver'), findsOneWidget);
+      expect(CreditHarness.inCredit('200,00 kr'), findsOneWidget);
       expect(
         find.byKey(const ValueKey<String>('cash-collect-offline')),
         findsNothing,
@@ -253,8 +248,8 @@ void main() {
         find.byKey(const ValueKey<String>('cash-collect-offline')),
         findsNothing,
       );
-      expect(find.textContaining('Movera credits you'), findsNothing);
-      expect(find.textContaining('Credit from Movera'), findsNothing);
+      expect(find.textContaining('Movera pays'), findsNothing);
+      expect(find.textContaining('Movera promotion'), findsNothing);
 
       await CreditHarness.finish(tester);
       expect(h.completeBodies, hasLength(1));
