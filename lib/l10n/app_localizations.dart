@@ -10995,6 +10995,12 @@ abstract class AppLocalizations {
   /// **'Receipt number'**
   String get receiptNumberLabel;
 
+  /// Contract v0.18.209 moveraCredit.taximeter (Fable review): shown instead of the Movera line when the Movera part is 0 (weekly cap used up, discount removed at boarding): the driver collects the full fare. Verbatim contract texts.noMoveraPart.
+  ///
+  /// In en, this message translates to:
+  /// **'No Movera part on this trip.'**
+  String get taximeterNoMoveraPart;
+
   /// No description provided for @tripMinutesMinTrip.
   ///
   /// In en, this message translates to:

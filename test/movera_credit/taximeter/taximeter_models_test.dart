@@ -147,6 +147,34 @@ void main() {
     expect(TaximeterMemory.rekeyTo('t', changed), isNull);
   });
 
+  test('keyedPrice: the server\'s re-key (no phone memory needed)', () {
+    TaximeterMemory.clearForTest();
+    final split = TaximeterSplit.tryParse({
+      ...taximeter(fixed: 28000, collect: 23000, movera: 5000, isFinal: true),
+      'keyedPrice': sek(25000),
+    })!;
+    expect(split.keyedPrice, kr(25000));
+    expect(TaximeterMemory.rekeyTo('fresh-app', split), kr(28000));
+    final same = TaximeterSplit.tryParse({
+      ...taximeter(fixed: 25000, collect: 20000, movera: 5000, isFinal: true),
+      'keyedPrice': sek(25000),
+    });
+    expect(TaximeterMemory.rekeyTo('fresh-app', same), isNull);
+    expect(
+      TaximeterSplit.tryParse({
+        ...taximeter(fixed: 100, collect: 100, movera: 0, isFinal: true),
+        'keyedPrice': {'amountMinor': 100, 'currency': 'EUR'},
+      }),
+      isNull,
+    );
+    expect(
+      TaximeterSplit.tryParse(
+        taximeter(fixed: 25000, collect: 25000, movera: 0, isFinal: true),
+      )!.noMoveraPart,
+      isTrue,
+    );
+  });
+
   test('receipt number: the contract form only', () {
     final pattern = RegExp(
       (mc['receiptNumber'] as Map<String, dynamic>)['pattern'] as String,
@@ -252,6 +280,7 @@ void main() {
       expect(l.taximeterNeverDiscount, c('neverDiscountButton', lang));
       expect(l.taximeterRekey('{fare}'), c('rekey', lang));
       expect(l.taximeterLockedAtStart, c('lockedAtStart', lang));
+      expect(l.taximeterNoMoveraPart, c('noMoveraPart', lang));
       expect(
         l.receiptNumberLabel,
         ((mc['receiptNumber'] as Map)['texts'] as Map)['label'][lang],

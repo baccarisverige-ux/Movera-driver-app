@@ -16,6 +16,7 @@ class TaximeterSplit {
     required this.collectFromRider,
     required this.moveraPart,
     required this.isFinal,
+    this.keyedPrice,
   });
 
   /// The full fare keyed as the taximeter's fixed price.
@@ -30,6 +31,15 @@ class TaximeterSplit {
   /// False before boarding (the expected split, may still change: "The
   /// amount is locked when the trip starts."), true from boarding.
   final bool isFinal;
+
+  /// From boarding: the fixed price the driver keyed at boarding, kept on
+  /// the server (`keyedPrice`); [fixedPrice] other than it = re-key. Null
+  /// before boarding or from an older server.
+  final Money? keyedPrice;
+
+  /// The Movera part is 0 (weekly cap used up, discount removed at
+  /// boarding): the driver collects the full fare, no Movera line.
+  bool get noMoveraPart => moveraPart.minorUnits == 0;
 
   /// The server's object, or null when absent or not a valid split: three
   /// amounts in one currency, none below 0, the two parts not above the
@@ -52,8 +62,12 @@ class TaximeterSplit {
         collectFromRider: Money.fromJson(Map<String, dynamic>.from(collect)),
         moveraPart: Money.fromJson(Map<String, dynamic>.from(movera)),
         isFinal: isFinal,
+        keyedPrice: _keyed(raw['keyedPrice']),
       );
       final currency = split.fixedPrice.currency;
+      if (split.keyedPrice case final keyed? when keyed.currency != currency) {
+        return null;
+      }
       if (split.collectFromRider.currency != currency ||
           split.moveraPart.currency != currency ||
           split.collectFromRider.minorUnits < 0 ||
@@ -68,17 +82,32 @@ class TaximeterSplit {
     }
   }
 
+  static Money? _keyed(Object? raw) {
+    if (raw is! Map) return null;
+    try {
+      return Money.fromJson(Map<String, dynamic>.from(raw));
+    } on FormatException {
+      return null;
+    }
+  }
+
   @override
   bool operator ==(Object other) =>
       other is TaximeterSplit &&
       other.fixedPrice == fixedPrice &&
       other.collectFromRider == collectFromRider &&
       other.moveraPart == moveraPart &&
-      other.isFinal == isFinal;
+      other.isFinal == isFinal &&
+      other.keyedPrice == keyedPrice;
 
   @override
-  int get hashCode =>
-      Object.hash(fixedPrice, collectFromRider, moveraPart, isFinal);
+  int get hashCode => Object.hash(
+    fixedPrice,
+    collectFromRider,
+    moveraPart,
+    isFinal,
+    keyedPrice,
+  );
 }
 
 /// What the phone keeps of a trip's taximeter (contract
@@ -89,13 +118,13 @@ class TaximeterSplit {
 class TaximeterMemory {
   TaximeterMemory._();
 
-  static final Map<String, Money> _keyed = {};
+  static final Map<String, Money> _keyedPrices = {};
   static final Map<String, TaximeterSplit> _lastFinal = {};
 
   /// Takes in the split the server sent for [tripId] (null: nothing kept).
   static void observe(String tripId, TaximeterSplit? split) {
     if (split == null || !split.isFinal) return;
-    _keyed.putIfAbsent(tripId, () => split.fixedPrice);
+    _keyedPrices.putIfAbsent(tripId, () => split.fixedPrice);
     _lastFinal[tripId] = split;
   }
 
@@ -105,23 +134,25 @@ class TaximeterMemory {
   /// The new fixed price to key when [split] differs from the one keyed at
   /// boarding (a route change made a new fare version); else null.
   static Money? rekeyTo(String tripId, TaximeterSplit? split) {
-    final keyed = _keyed[tripId];
-    if (split == null || !split.isFinal || keyed == null) return null;
+    if (split == null || !split.isFinal) return null;
+    // The server's keyedPrice first (survives an app restart); else memory.
+    final keyed = split.keyedPrice ?? _keyedPrices[tripId];
+    if (keyed == null) return null;
     return split.fixedPrice == keyed ? null : split.fixedPrice;
   }
 
   /// The driver keyed [fixedPrice] (the re-key line is gone from then on).
   static void keyed(String tripId, Money fixedPrice) =>
-      _keyed[tripId] = fixedPrice;
+      _keyedPrices[tripId] = fixedPrice;
 
   /// Forgets a trip (it ended, or for a test).
   static void forget(String tripId) {
-    _keyed.remove(tripId);
+    _keyedPrices.remove(tripId);
     _lastFinal.remove(tripId);
   }
 
   static void clearForTest() {
-    _keyed.clear();
+    _keyedPrices.clear();
     _lastFinal.clear();
   }
 }
