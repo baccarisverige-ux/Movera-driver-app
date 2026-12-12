@@ -8,6 +8,12 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../integration_test/staging/driver_steps.dart';
 import '../widget/home_suite/_helpers.dart';
 
+/// pumpUntil's timeout is wall-clock time: under a loaded full-suite run a
+/// few pumps of Home took the whole 2 s it had, so the menu's animation had
+/// no time to finish (flaky in the full run, green alone). The wait still
+/// ends as soon as the menu shows; only a real failure waits this long.
+const _budget = Duration(seconds: 30);
+
 void main() {
   registerCommonSetUp();
 
@@ -29,10 +35,7 @@ void main() {
     await tester.pump(const Duration(seconds: 3));
     expect(menu, findsNothing);
 
-    expect(
-      await homeMenuTappable(tester, menu, timeout: const Duration(seconds: 2)),
-      isTrue,
-    );
+    expect(await homeMenuTappable(tester, menu, timeout: _budget), isTrue);
     expect(menu, findsOneWidget);
     await advanceAnimation(tester, const Duration(milliseconds: 520));
     expect(find.text('Finding trips'), findsNothing);
@@ -52,10 +55,7 @@ void main() {
     await pumpHome(tester, const Size(375, 812));
     await wakeIsland(tester);
     final menu = find.byTooltip('Menu').hitTestable();
-    expect(
-      await homeMenuTappable(tester, menu, timeout: const Duration(seconds: 2)),
-      isTrue,
-    );
+    expect(await homeMenuTappable(tester, menu, timeout: _budget), isTrue);
     expect(find.text('•••• kr'), findsOneWidget);
     expectNoException(tester);
   });

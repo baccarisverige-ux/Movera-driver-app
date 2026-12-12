@@ -1,0 +1,14 @@
+{
+  "staleFixBanner": "Your position is old — open Movera",
+  "@staleFixBanner": {
+    "description": "Banner under the online strip when the driver's last sent position nears the server's limit and the driver would soon be dropped from dispatch (stale standing fix, 2026-12-11)."
+  },
+  "staleFixTitle": "Your position is old",
+  "@staleFixTitle": {
+    "description": "Local notification title in the background when the driver's position is about to be dropped (stale standing fix)."
+  },
+  "staleFixBody": "Open Movera so you keep getting trips.",
+  "@staleFixBody": {
+    "description": "Local notification text in the background when the driver's position is about to be dropped (stale standing fix)."
+  }
+}

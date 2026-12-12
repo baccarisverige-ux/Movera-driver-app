@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:movera/core/geo/geo_point.dart';
+import 'package:movera/core/live/fix_freshness.dart' show FixFreshnessFlags;
 import 'package:movera/core/location/driver_location_repository.dart';
 import 'package:movera/core/logging/driver_log.dart';
 import 'package:movera/core/push/notification_permission.dart';
@@ -163,6 +164,41 @@ class DriverLocationService implements DriverLocationRepository {
     }
   }
 
+  /// Stale standing fix item 2 (lib/core/live/fix_freshness.dart): one new
+  /// fix for a position stream that went quiet. On Android it asks the GPS
+  /// provider itself ([recoverySettings]): the fused provider of a still
+  /// phone answers from its cache with the old time. Elsewhere it is
+  /// [getCurrentPosition]. The last-known fallback applies as there.
+  Future<DriverLocation> getRecoveryPosition() async {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) {
+      return getCurrentPosition();
+    }
+    await _ensurePermission();
+    try {
+      final position = await Geolocator.getCurrentPosition(
+        locationSettings: recoverySettings(),
+      ).timeout(oneShotLimit);
+      return _toDriverLocation(position);
+    } catch (error) {
+      DriverLog.warn('GPS recovery read failed: ${error.runtimeType}');
+      final last = vetCachedFix(switch (await _lastKnown()) {
+        final p? => _toDriverLocation(p),
+        null => null,
+      }, DateTime.now());
+      if (last != null) return last;
+      rethrow;
+    }
+  }
+
+  /// The Android recovery read: the GPS provider (LocationManager), not the
+  /// fused provider.
+  @visibleForTesting
+  static AndroidSettings recoverySettings() => AndroidSettings(
+    accuracy: LocationAccuracy.high,
+    forceLocationManager: true,
+    timeLimit: oneShotLimit,
+  );
+
   /// A GPS read that failed the way phones do (timeout, no signal,
   /// location off, not allowed), not through an app fault.
   @visibleForTesting
@@ -221,6 +257,9 @@ class DriverLocationService implements DriverLocationRepository {
   /// re-opened by [handleAppLifecycle] on resume. Tests replace it.
   @visibleForTesting
   static bool Function() appResumed = _bindingResumed;
+
+  /// Whether the app is on screen now (no binding: true).
+  static bool inFront() => appResumed();
 
   static bool _bindingResumed() {
     try {
@@ -391,6 +430,7 @@ class DriverLocationService implements DriverLocationRepository {
     required String notificationTitle,
     required String notificationText,
     bool navigation = false,
+    bool androidGpsStream = FixFreshnessFlags.androidGpsStream,
   }) {
     if (platform == null) {
       return WebSettings(
@@ -405,6 +445,10 @@ class DriverLocationService implements DriverLocationRepository {
             : LocationAccuracy.high,
         distanceFilter: 0,
         intervalDuration: Duration(seconds: navigation ? 1 : 5),
+        // Stale standing fix: the GPS provider keeps reporting on a still
+        // phone where the fused one goes quiet (behind a flag, see
+        // FixFreshnessFlags.androidGpsStream). Navigation keeps fused.
+        forceLocationManager: androidGpsStream && !navigation,
         foregroundNotificationConfig: ForegroundNotificationConfig(
           notificationTitle: notificationTitle,
           notificationText: notificationText,

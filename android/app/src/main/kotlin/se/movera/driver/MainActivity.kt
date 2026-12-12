@@ -3,9 +3,12 @@ package se.movera.driver
 import android.Manifest
 import android.app.ActivityManager
 import android.app.ApplicationExitInfo
+import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.media.AudioAttributes
 import android.net.Uri
@@ -88,6 +91,18 @@ class MainActivity : FlutterFragmentActivity() {
             flutterEngine.dartExecutor.binaryMessenger,
             "se.movera.driver/notifications",
         ).setMethodCallHandler { call, result ->
+            // Stale standing fix (lib/core/live/fix_freshness.dart): "Your
+            // position is old" while Movera is in the background.
+            if (call.method == "staleFix") {
+                showStaleFix(call.argument<String>("title"), call.argument<String>("body"))
+                result.success(null)
+                return@setMethodCallHandler
+            }
+            if (call.method == "staleFixClear") {
+                getSystemService(NotificationManager::class.java)?.cancel(STALE_FIX_ID)
+                result.success(null)
+                return@setMethodCallHandler
+            }
             if (call.method != "request") {
                 result.notImplemented()
                 return@setMethodCallHandler
@@ -122,8 +137,56 @@ class MainActivity : FlutterFragmentActivity() {
         pending = null
     }
 
+    private fun showStaleFix(title: String?, body: String?) {
+        try {
+            val manager = getSystemService(NotificationManager::class.java) ?: return
+            if (Build.VERSION.SDK_INT >= 33 &&
+                checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
+                PackageManager.PERMISSION_GRANTED
+            ) {
+                return
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                manager.createNotificationChannel(
+                    NotificationChannel(
+                        STALE_FIX_CHANNEL,
+                        getString(R.string.position_channel),
+                        NotificationManager.IMPORTANCE_HIGH,
+                    ),
+                )
+            }
+            val open = PendingIntent.getActivity(
+                this,
+                STALE_FIX_ID,
+                Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
+            @Suppress("DEPRECATION")
+            val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                Notification.Builder(this, STALE_FIX_CHANNEL)
+            } else {
+                Notification.Builder(this).setPriority(Notification.PRIORITY_HIGH)
+            }
+            manager.notify(
+                STALE_FIX_ID,
+                builder
+                    .setSmallIcon(R.drawable.ic_stat_online)
+                    .setContentTitle(title ?: "")
+                    .setContentText(body ?: "")
+                    .setContentIntent(open)
+                    .setAutoCancel(true)
+                    .setCategory(Notification.CATEGORY_STATUS)
+                    .build(),
+            )
+        } catch (_: Throwable) {
+            // A notice must never crash the app; the banner shows on return.
+        }
+    }
+
     private companion object {
         const val ASK = 7914
+        const val STALE_FIX_ID = 7915
+        const val STALE_FIX_CHANNEL = "movera_position"
     }
 }
 

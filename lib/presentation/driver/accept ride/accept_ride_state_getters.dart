@@ -357,7 +357,7 @@ extension _AcceptRideStateGetters on _AcceptRideState {
       final next = _stopCursor + 2;
       if (next <= _stopAddresses.length) {
         return driverText(DriverTexts.tripGoToStop, {
-          'stop': _AcceptRideTrip(this)._stopWord(next),
+          'stop': _AcceptRideTripRadar(this)._stopWord(next),
         });
       }
       return driverText(DriverTexts.tripGoToDropoff);

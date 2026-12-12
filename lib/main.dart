@@ -18,6 +18,7 @@ import 'package:flutter/foundation.dart'
 import 'package:flutter/material.dart';
 import 'package:movera/presentation/driver/content/driver_content_gate.dart';
 import 'package:movera/presentation/driver/content/driver_online_strip.dart';
+import 'package:movera/presentation/driver/content/stale_position_banner.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:http/http.dart' as http;
 import 'package:movera/core/account/driver_account_repository.dart';
@@ -571,6 +572,9 @@ class _MoveraAppState extends State<MoveraApp> {
                               )
                             else
                               const DemoModeBanner(),
+                            // Stale standing fix: "Your position is old".
+                            if (DriverRuntimeConfig.current.authRequired)
+                              const StalePositionBanner(),
                             // The banner took the status-bar inset: the
                             // screens below must not pad for it again.
                             Expanded(

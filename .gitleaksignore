@@ -1,0 +1,25 @@
+# gitleaks findings checked by hand and accepted: none is a credential.
+# Fingerprint = file:rule:line (gitleaks `dir` mode). CI scans the tree mounted
+# at /repo (drider-ci.yml "Secret scan"), so each line is there twice: as CI
+# sees it and as a local `gitleaks dir .` sees it.
+# contract copy 0.18.209 (fixture of v0.18.208 map cars): made-up 12-hex item
+# keys of nearby cars, not credentials. contracts/ is copied byte for byte and
+# is never edited here.
+/repo/contracts/fixtures/map_cars.json:generic-api-key:7
+contracts/fixtures/map_cars.json:generic-api-key:7
+/repo/contracts/fixtures/map_cars.json:generic-api-key:8
+contracts/fixtures/map_cars.json:generic-api-key:8
+/repo/contracts/fixtures/map_cars.json:generic-api-key:16
+contracts/fixtures/map_cars.json:generic-api-key:16
+/repo/contracts/fixtures/map_cars.json:generic-api-key:20
+contracts/fixtures/map_cars.json:generic-api-key:20
+/repo/contracts/fixtures/map_cars.json:generic-api-key:21
+contracts/fixtures/map_cars.json:generic-api-key:21
+/repo/contracts/fixtures/map_cars.json:generic-api-key:22
+contracts/fixtures/map_cars.json:generic-api-key:22
+/repo/contracts/fixtures/map_cars.json:generic-api-key:23
+contracts/fixtures/map_cars.json:generic-api-key:23
+/repo/contracts/fixtures/map_cars.json:generic-api-key:24
+contracts/fixtures/map_cars.json:generic-api-key:24
+/repo/contracts/fixtures/map_cars.json:generic-api-key:25
+contracts/fixtures/map_cars.json:generic-api-key:25

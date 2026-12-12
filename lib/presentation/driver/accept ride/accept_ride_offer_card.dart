@@ -250,7 +250,7 @@ extension _AcceptRideOfferCard on _AcceptRideState {
                 Expanded(
                   child: OutlinedButton(
                     key: const ValueKey<String>('on-trip-radar-deny'),
-                    onPressed: _AcceptRideTrip(this)._denyNextTripRadar,
+                    onPressed: _AcceptRideTripRadar(this)._denyNextTripRadar,
                     style: OutlinedButton.styleFrom(
                       foregroundColor: _AcceptRideState._ink,
                       side: const BorderSide(color: Color(0xFFD5DCDF)),
@@ -272,7 +272,7 @@ extension _AcceptRideOfferCard on _AcceptRideState {
                 Expanded(
                   child: FilledButton(
                     key: const ValueKey<String>('on-trip-radar-match-next'),
-                    onPressed: _AcceptRideTrip(this)._acceptNextTripRadar,
+                    onPressed: _AcceptRideTripRadar(this)._acceptNextTripRadar,
                     style: FilledButton.styleFrom(
                       elevation: 0,
                       backgroundColor: const Color(0xFF252E3A),

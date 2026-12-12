@@ -323,7 +323,9 @@ extension _AcceptRideRouteChange on _AcceptRideState {
     }
     unawaited(_rideLifecycle.persistNow());
     if (_stage == ActiveRideStage.onTrip) {
-      unawaited(_AcceptRideTrip(this)._refreshOnTripRoute(fitCamera: true));
+      unawaited(
+        _AcceptRideTripRadar(this)._refreshOnTripRoute(fitCamera: true),
+      );
     }
   }
 

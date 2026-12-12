@@ -294,7 +294,7 @@ extension _AcceptRideTripOptions on _AcceptRideState {
     if (!mounted || reason == null) {
       return;
     }
-    await _AcceptRideTrip(
+    await _AcceptRideTripRadar(
       this,
     )._confirmCancellationReason(reason, nextTrip: nextTrip);
   }

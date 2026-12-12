@@ -1,5 +1,6 @@
 import Flutter
 import UIKit
+import UserNotifications
 import GoogleMaps
 
 @main
@@ -52,6 +53,37 @@ import GoogleMaps
         }
         UIApplication.shared.isIdleTimerDisabled = (call.arguments as? Bool) == true
         result(nil)
+      }
+    }
+    // Stale standing fix (lib/core/live/fix_freshness.dart): "Your position
+    // is old" while Movera is in the background. Shown only when the driver
+    // already allowed notifications; never asks.
+    if let registrar = self.registrar(forPlugin: "MoveraStaleFix") {
+      let notices = FlutterMethodChannel(
+        name: "se.movera.driver/notifications", binaryMessenger: registrar.messenger())
+      notices.setMethodCallHandler { call, result in
+        let center = UNUserNotificationCenter.current()
+        switch call.method {
+        case "staleFix":
+          let arguments = call.arguments as? [String: Any]
+          center.getNotificationSettings { settings in
+            guard settings.authorizationStatus == .authorized ||
+                  settings.authorizationStatus == .provisional else { return }
+            let content = UNMutableNotificationContent()
+            content.title = arguments?["title"] as? String ?? ""
+            content.body = arguments?["body"] as? String ?? ""
+            content.sound = .default
+            center.add(UNNotificationRequest(
+              identifier: "movera_stale_fix", content: content, trigger: nil))
+          }
+          result(nil)
+        case "staleFixClear":
+          center.removeDeliveredNotifications(withIdentifiers: ["movera_stale_fix"])
+          center.removePendingNotificationRequests(withIdentifiers: ["movera_stale_fix"])
+          result(nil)
+        default:
+          result(FlutterMethodNotImplemented)
+        }
       }
     }
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)

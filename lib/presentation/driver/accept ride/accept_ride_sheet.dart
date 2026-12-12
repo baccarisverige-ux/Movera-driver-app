@@ -214,7 +214,7 @@ extension _AcceptRideSheet on _AcceptRideState {
         width: double.infinity,
         child: TripRadarDock(
           on: _onTripRadarOn,
-          onToggle: _AcceptRideTrip(this)._toggleOnTripRadar,
+          onToggle: _AcceptRideTripRadar(this)._toggleOnTripRadar,
         ),
       ),
     );

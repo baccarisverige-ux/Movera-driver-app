@@ -30,7 +30,19 @@ void main() {
       ]) {
         expect(arb.containsKey(key), isFalse, reason: key);
       }
-      for (final text in arb.values.whereType<String>()) {
+      for (final entry in arb.entries) {
+        final text = entry.value;
+        if (text is! String) continue;
+        // Contract v0.18.209 `moveraCredit.labels` (owner 2026-12-11): the
+        // one text that must say it is `moveraCredit.texts.ledgerLine`,
+        // "Promotion paid by Movera on behalf of the rider, part of the
+        // fare for trip X". It names a part of the rider's fare, not the
+        // pickup pay, and is checked word for word against the contract in
+        // test/movera_credit/server_numbers_wallet_first_cap_labels_test.dart.
+        if (entry.key == 'creditLedgerLine') {
+          expect(text.toLowerCase(), isNot(contains('pickup pay')));
+          continue;
+        }
         final lower = text.toLowerCase();
         expect(lower, isNot(contains('paid by movera')));
         expect(lower, isNot(contains('betalt av movera')));
