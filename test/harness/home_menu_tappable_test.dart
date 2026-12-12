@@ -35,10 +35,7 @@ void main() {
     await tester.pump(const Duration(seconds: 3));
     expect(menu, findsNothing);
 
-    expect(
-      await homeMenuTappable(tester, menu, timeout: _budget),
-      isTrue,
-    );
+    expect(await homeMenuTappable(tester, menu, timeout: _budget), isTrue);
     expect(menu, findsOneWidget);
     await advanceAnimation(tester, const Duration(milliseconds: 520));
     expect(find.text('Finding trips'), findsNothing);
@@ -58,10 +55,7 @@ void main() {
     await pumpHome(tester, const Size(375, 812));
     await wakeIsland(tester);
     final menu = find.byTooltip('Menu').hitTestable();
-    expect(
-      await homeMenuTappable(tester, menu, timeout: _budget),
-      isTrue,
-    );
+    expect(await homeMenuTappable(tester, menu, timeout: _budget), isTrue);
     expect(find.text('•••• kr'), findsOneWidget);
     expectNoException(tester);
   });
