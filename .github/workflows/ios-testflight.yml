@@ -277,6 +277,50 @@ jobs:
         working-directory: ios
         run: fastlane ios upload
 
+      # Sentry MOVERA-DRIVER-4 (2026-12-12, app hang, one "Runner" frame with no function): native and app-hang stacks
+      # need the archive's dSYMs (Runner, App.framework with the Dart AOT code, plugins) in Sentry (contract.json
+      # #sentry.nativeSymbols). Same step as the rider (#794, proven on rider build 116): after the TestFlight upload, so
+      # nothing here can delay or disturb the build; the CLI is installed with the token removed and no install scripts;
+      # never red (every failure is a warning, exit 0). EU region, org houssem-baccari, project movera-driver. The
+      # token is only the GitHub secret SENTRY_AUTH_TOKEN (masked, never printed). The release is the one the app
+      # reports: movera-driver@<name>+<run> (MOVERA_APP_VERSION above, lib/core/logging/sentry_start_app.dart).
+      - name: Upload debug symbols (dSYMs) to Sentry
+        continue-on-error: true
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_URL: https://de.sentry.io
+          SENTRY_ORG: houssem-baccari
+          SENTRY_PROJECT: movera-driver
+          SENTRY_CLI_VERSION: 2.58.6
+        run: |
+          set +x
+          token="$(printf '%s' "${SENTRY_AUTH_TOKEN:-}" | tr -d '[:space:][:cntrl:]')"
+          if [ -z "$token" ]; then
+            echo "::notice::SENTRY_AUTH_TOKEN is not set: debug symbols were NOT uploaded to Sentry (native and app-hang stacks stay unsymbolicated). The build goes on."
+            exit 0
+          fi
+          echo "::add-mask::$token"
+          dsyms=build/ios/archive/Runner.xcarchive/dSYMs
+          if [ ! -d "$dsyms" ]; then
+            echo "::warning::No dSYMs folder in the archive ($dsyms); nothing uploaded."
+            exit 0
+          fi
+          echo "dSYMs in the archive:"; find "$dsyms" -maxdepth 1 -name '*.dSYM' -exec basename {} \;
+          if ! env -u SENTRY_AUTH_TOKEN npm install --global --ignore-scripts --no-audit --no-fund "@sentry/cli@$SENTRY_CLI_VERSION"; then
+            echo "::warning::sentry-cli $SENTRY_CLI_VERSION could not be installed; debug symbols not uploaded."
+            exit 0
+          fi
+          export SENTRY_AUTH_TOKEN="$token"
+          name="$(sed -n 's/^version: *//p' pubspec.yaml)"; name="${name%%+*}"
+          release="movera-driver@$name+$GITHUB_RUN_NUMBER"
+          sentry-cli releases new "$release" || echo "::warning::Sentry release $release not created (the upload goes on)."
+          if ! sentry-cli debug-files upload --type dsym --wait "$dsyms"; then
+            echo "::warning::Sentry debug-files upload failed; native stacks of this build stay unsymbolicated."
+            exit 0
+          fi
+          sentry-cli debug-files check "$dsyms/App.framework.dSYM" || true
+          echo "Sentry release $release: debug symbols uploaded (see the counts above)."
+
       - name: Builds App Store Connect knows (wait up to 15 min for this run's build)
         if: ${{ inputs.upload }}
         working-directory: ios
