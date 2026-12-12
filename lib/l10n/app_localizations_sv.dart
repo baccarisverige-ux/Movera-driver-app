@@ -5825,6 +5825,15 @@ class AppLocalizationsSv extends AppLocalizations {
   String get pinRequiredChip => 'PIN krävs';
 
   @override
+  String get staleFixBanner => 'Din position är gammal — öppna Movera';
+
+  @override
+  String get staleFixTitle => 'Din position är gammal';
+
+  @override
+  String get staleFixBody => 'Öppna Movera så att du fortsätter få resor.';
+
+  @override
   String waitingPausedAtStop(int leave, int arrive) {
     return 'Väntetiden är pausad: du är mer än $leave m från stoppet. Kör tillbaka inom $arrive m för att fortsätta.';
   }
