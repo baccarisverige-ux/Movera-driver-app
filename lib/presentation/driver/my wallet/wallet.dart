@@ -6,6 +6,7 @@ import 'package:movera/core/money/money.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:movera/constants/appassets.dart';
 import 'package:movera/presentation/driver/my%20bank/my_bank.dart';
+import 'package:movera/presentation/driver/my%20wallet/payout_movera_parts.dart';
 import 'package:movera/presentation/driver/my%20wallet/year_statement.dart';
 import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/core/live/live_earnings.dart';
@@ -590,7 +591,10 @@ class _WalletCashBalance extends StatelessWidget {
   Widget build(BuildContext context) {
     final cash = report.cashCollected;
     final balance = report.moveraBalance;
-    if (cash == null && balance == null) return const SizedBox.shrink();
+    final credit = report.moveraCredit;
+    if (cash == null && balance == null && credit == null) {
+      return const SizedBox.shrink();
+    }
     final Widget? owes = balance == null
         ? null
         : _line(
@@ -627,6 +631,30 @@ class _WalletCashBalance extends StatelessWidget {
           children: [
             if (cash != null)
               _line('wallet-cash-collected', tr.cashCollected, cash.formatted),
+            // v0.18.209 (contract.json#moveraCredit.earnings, .labels):
+            // the week's Movera promotions (the part of fares Movera paid
+            // for riders; never a bonus), paid in the payout.
+            if (credit != null) ...[
+              const SizedBox(height: 8),
+              _line(
+                'wallet-movera-credit',
+                tr.creditPromotionLine,
+                credit.minorUnits > 0
+                    ? '+${credit.formatted}'
+                    : credit.formatted,
+                color: credit.minorUnits > 0 ? _due : _owe,
+              ),
+              if (credit.minorUnits > 0)
+                Text(
+                  tr.creditWalletPaidOut,
+                  key: const ValueKey<String>('wallet-credit-paid-out'),
+                  style: const TextStyle(
+                    color: WalletScreen._muted,
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+            ],
             if (cash != null && owes != null) const SizedBox(height: 8),
             if (owes != null && balance!.driverOwes)
               // What he owes opens Pay Movera (the amount, the reference
@@ -849,6 +877,12 @@ class _LivePayoutsState extends State<_LivePayouts> {
                       if (payout.summary != null) ...[
                         const SizedBox(height: 6),
                         _PayoutSummaryLines(summary: payout.summary!),
+                      ],
+                      // v0.18.209 (moveraCredit.payoutParts): each Movera
+                      // part of the week, as the server sent it.
+                      if (payout.moveraParts.isNotEmpty) ...[
+                        const SizedBox(height: 8),
+                        PayoutMoveraParts(parts: payout.moveraParts),
                       ],
                     ],
                   ),

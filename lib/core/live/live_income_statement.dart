@@ -42,6 +42,7 @@ class IncomeTotals {
     this.adjustments,
     required this.cash,
     required this.paidOut,
+    this.moveraCredit,
   });
 
   final int rides;
@@ -55,6 +56,11 @@ class IncomeTotals {
   final Money? adjustments;
   final Money cash;
   final Money paidOut;
+
+  /// Contract v0.18.209 `moveraCredit.dac7`: `DriverIncomeTotals.moveraCredit`
+  /// (Σ movera_credit entries, already in [netEarnings]); null when absent
+  /// (an older server, none).
+  final Money? moveraCredit;
 
   static Money _money(Object? value, String currency) => value is Map
       ? Money.fromJson(Map<String, dynamic>.from(value))
@@ -71,6 +77,9 @@ class IncomeTotals {
         adjustments: _money(json['adjustments'], currency),
         cash: _money(json['cashCollectedByDriver'], currency),
         paidOut: _money(json['paidOutByMovera'], currency),
+        moveraCredit: json['moveraCredit'] is Map
+            ? _money(json['moveraCredit'], currency)
+            : null,
       );
 }
 

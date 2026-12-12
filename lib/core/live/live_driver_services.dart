@@ -28,6 +28,7 @@ import 'package:movera/core/live/live_bonuses.dart';
 import 'package:movera/core/live/live_earnings.dart';
 import 'package:movera/core/live/live_income_statement.dart';
 import 'package:movera/core/live/live_trip_history.dart';
+import 'package:movera/core/live/fix_freshness.dart';
 import 'package:movera/core/live/live_error_message.dart';
 import 'package:movera/core/live/live_trip_calls.dart';
 import 'package:movera/core/live/live_trip_chat.dart';
@@ -889,11 +890,51 @@ class LiveLocationReporter {
     bool? restampHeldFix,
     PageVisibility? visibility,
     this.onRunning,
+    FixTelemetry? telemetry,
+    StalePositionWarning? warning,
+    bool? markResent,
+    bool Function()? inFront,
+    Future<DriverLocation> Function()? recoveryRead,
+    int? Function()? staleFixMaxMinutes,
   }) : _api = api,
        _location = location,
        _now = now ?? DateTime.now,
        _restamp = restampHeldFix ?? kIsWeb,
-       _visibility = visibility ?? PageVisibility.platform();
+       _visibility = visibility ?? PageVisibility.platform(),
+       _telemetry = telemetry ?? FixTelemetry(now: now),
+       _warning = warning ?? StalePositionWarning.instance,
+       _markResent = markResent ?? FixFreshnessFlags.markResent,
+       _inFront = inFront ?? DriverLocationService.inFront,
+       _recoveryRead =
+           recoveryRead ??
+           (location is DriverLocationService
+               ? location.getRecoveryPosition
+               : location.getCurrentPosition),
+       _recovery = FixRecovery(now: now),
+       _staleFixMaxMinutes =
+           staleFixMaxMinutes ??
+           (() =>
+               LiveDriverServices.instance?.config.current?.staleFixMaxMinutes);
+
+  /// The server's `staleFixMaxMinutes` (country setting), null when unsent.
+  final int? Function() _staleFixMaxMinutes;
+
+  // Stale standing fix (lib/core/live/fix_freshness.dart).
+  final FixTelemetry _telemetry;
+  final StalePositionWarning _warning;
+  final bool _markResent;
+  final bool Function() _inFront;
+  final Future<DriverLocation> Function() _recoveryRead;
+  final FixRecovery _recovery;
+
+  /// When the position stream was last (re)opened.
+  DateTime? _watchOpenedAt;
+
+  /// When sending started (the warning's clock before any fix went out).
+  DateTime? _startedAt;
+
+  /// Where this tick's fix came from (telemetry).
+  FixSource _source = FixSource.none;
 
   static const defaultEvery = Duration(seconds: 10);
 
@@ -1031,6 +1072,7 @@ class LiveLocationReporter {
   /// [every] whether the position changed or not.
   void start({LiveFix? first}) {
     if (_timer != null) return;
+    _startedAt = _now();
     _timer = Timer.periodic(every, (_) => unawaited(sendNow()));
     onRunning?.call(true);
     _openWatch();
@@ -1052,10 +1094,15 @@ class LiveLocationReporter {
     // G5 live re-test round 2: the web keeps its last real position, so a
     // Go online from a still laptop (Chromium gives nothing new) takes it.
     if (!_restamp) _forgetHeld();
+    _startedAt = null;
+    _telemetry.reset();
+    _recovery.reset();
+    _warning.clear();
     onRunning?.call(false);
   }
 
   void _openWatch() {
+    _watchOpenedAt = _now();
     _watch = _location
         .watchPosition(distanceFilterMeters: 0)
         .listen(
@@ -1076,6 +1123,7 @@ class LiveLocationReporter {
   void _hold(DriverLocation location) {
     _held = location;
     _heldAt = location.measuredAt ?? _now();
+    _recovery.reset();
   }
 
   void _forgetHeld() {
@@ -1107,11 +1155,13 @@ class LiveLocationReporter {
     final at = held.measuredAt;
     final age = at == null ? null : _now().difference(at);
     if (age != null && age <= heldFresh && age >= -gpsClockSkewTolerance) {
+      _source = FixSource.fresh;
       return _wire(held);
     }
     if (!_restamp || !_pageVisible || !_heldWithin(restampLimit)) {
       return null;
     }
+    _source = FixSource.resent;
     // G5 live re-test round 2: a visible tab keeps sending its held fix
     // stamped now on every tick for [restampLimit] after the real fix
     // (the old noFixMinutes limit set a still laptop offline at 5 min).
@@ -1155,9 +1205,12 @@ class LiveLocationReporter {
     return _wire(read, measuredAt: _restamp && stale ? _now() : null);
   }
 
-  Future<DriverLocation?> _readOnce() async {
+  /// [recover]: the stream is quiet; the read asks the GPS itself
+  /// ([DriverLocationService.getRecoveryPosition]).
+  Future<DriverLocation?> _readOnce({bool recover = false}) async {
     try {
-      return await _location.getCurrentPosition().timeout(readTimeout);
+      final read = recover ? _recoveryRead() : _location.getCurrentPosition();
+      return await read.timeout(readTimeout);
     } catch (_) {
       return null;
     }
@@ -1172,13 +1225,20 @@ class LiveLocationReporter {
     final paused = _pausedUntil;
     if (paused != null && _now().isBefore(paused)) return false;
     _sending = true;
+    _source = first != null ? FixSource.readOnce : FixSource.none;
     LiveFix? tried;
     try {
       var fix = first ?? (fresh ? null : _heldFix());
       if (fix == null) {
-        final read = await _readOnce();
+        // Stale standing fix item 2: a stream quiet for 25 s is restarted
+        // (in front) and the GPS asked for a new fix, with back-off.
+        final recover =
+            !_restamp && first == null && _recovery.due(_streamQuietFor());
+        if (recover) _restartQuietStream();
+        final read = await _readOnce(recover: recover);
         if (read != null && _restamp) _hold(read);
         fix = read == null ? null : _wire(read);
+        if (fix != null) _source = FixSource.readOnce;
       }
       // G5 live re-test: a phone standing still (no stream event, no
       // one-shot answer) sends its last OS fix again, with the OS's own
@@ -1186,7 +1246,21 @@ class LiveLocationReporter {
       // the driver is not stale after 120 s. Never re-stamped on a phone;
       // older than [maxResendAge] the server drops it anyway.
       // A [fresh] ask (the tab shows again, a resume) wants a new read only.
-      if (fix == null && !_restamp && !fresh) fix = _lastOsFix();
+      if (fix == null && !_restamp && !fresh) {
+        fix = _lastOsFix();
+        if (fix != null) {
+          _source = FixSource.resent;
+          // Item 3: marked as re-sent once the contract has the field.
+          if (_markResent) {
+            fix = {
+              ...fix,
+              FixFreshnessFlags.resentFixField: _now()
+                  .toUtc()
+                  .toIso8601String(),
+            };
+          }
+        }
+      }
       if (fix == null) return false;
       tried = fix;
       final ack = await _api.post(
@@ -1194,7 +1268,8 @@ class LiveLocationReporter {
         body: {'fixes': _batchWith(fix)},
       );
       _unsent.clear();
-      lastFix = fix;
+      // A resentAt belongs to this one send only (contract v0.18.218).
+      lastFix = Map.of(fix)..remove(FixFreshnessFlags.resentFixField);
       onSent?.call();
       // G3-R2: "You are not eligible to drive in this area" once per entry.
       DriverAreaWatch.instance.observe(ack);
@@ -1226,7 +1301,68 @@ class LiveLocationReporter {
       return false;
     } finally {
       _sending = false;
+      _afterTick(tried);
     }
+  }
+
+  DateTime? _measuredAt(LiveFix? fix) =>
+      DateTime.tryParse('${fix?['measuredAt'] ?? ''}');
+
+  /// Items 1 and 4 after every tick: the telemetry, and the driver warning
+  /// when the fix the server holds nears its limit.
+  void _afterTick(LiveFix? tried) {
+    try {
+      final now = _now();
+      final inFront = _inFront();
+      final triedAt = _measuredAt(tried);
+      _telemetry.tick(
+        _source,
+        triedAt == null ? null : now.difference(triedAt),
+        inFront: inFront,
+      );
+      if (!running) return;
+      final since = _measuredAt(lastFix) ?? _startedAt;
+      if (since == null) return;
+      _warning.update(
+        now.difference(since) >=
+            FixAgeLimits.warnAfter(
+              markResent: _markResent,
+              serverMinutes: _staleFixMaxMinutes(),
+              moving: lastFix?['moving'] == true,
+            ),
+        inFront: inFront,
+      );
+    } catch (error) {
+      DriverLog.warn('fix telemetry: ${error.runtimeType}', name: 'live');
+    }
+  }
+
+  /// How long the position stream has given nothing fresh: since its last
+  /// fix or its (re)start, whichever is later.
+  Duration _streamQuietFor() {
+    final now = _now();
+    final opened = _watchOpenedAt;
+    final heldAt = _held == null ? null : _heldAt;
+    final last = opened == null
+        ? heldAt
+        : heldAt == null || opened.isAfter(heldAt)
+        ? opened
+        : heldAt;
+    return last == null ? const Duration(days: 1) : now.difference(last);
+  }
+
+  /// Item 2: a quiet stream is closed and opened again, only while the app
+  /// is in front. In the background Android may not start the location
+  /// service again and iOS may not start updates under When In Use, so
+  /// the running stream is never closed there; the recovery read alone
+  /// asks for a new fix.
+  void _restartQuietStream() {
+    if (!running || _watch == null || !_inFront()) return;
+    DriverLog.info('position stream quiet: restarted', name: 'live');
+    final old = _watch;
+    _watch = null;
+    unawaited(old?.cancel());
+    _openWatch();
   }
 
   /// The server drops a fix measured longer ago than this (10 min).
@@ -1248,7 +1384,13 @@ class LiveLocationReporter {
     final at = timeOf(candidate);
     if (candidate == null || at == null) return null;
     final age = _now().difference(at);
-    if (age > maxResendAge || age < -gpsClockSkewTolerance) return null;
+    // Contract v0.18.218: a fix marked resentAt counts up to the country's
+    // staleFixMaxMinutes (default 20) and is stored up to max(10, it), so
+    // re-sending goes on that long.
+    final limit = _markResent
+        ? FixAgeLimits.resendFor(serverMinutes: _staleFixMaxMinutes())
+        : maxResendAge;
+    if (age > limit || age < -gpsClockSkewTolerance) return null;
     return candidate;
   }
 

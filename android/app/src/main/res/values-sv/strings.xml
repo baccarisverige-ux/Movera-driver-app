@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- BQ-V43: the names of the offer push channels in Android settings. -->
 <resources>
+    <string name="position_channel">Din position</string>
     <string name="offer_channel">Resor till dig</string>
     <string name="offer_quiet_channel">Resor i närheten (Radar, tyst)</string>
 </resources>
