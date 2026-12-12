@@ -434,8 +434,56 @@ void main() {
       );
       expect(
         FixAgeLimits.warnAfter(markResent: true, serverMinutes: 2),
-        const Duration(minutes: 1),
+        const Duration(minutes: 18),
+        reason: 'out of 5 to 60 reads as 20',
       );
+      expect(
+        FixAgeLimits.warnAfter(markResent: true, serverMinutes: 61),
+        const Duration(minutes: 18),
+      );
+      expect(
+        FixAgeLimits.warnAfter(markResent: true, moving: true),
+        const Duration(minutes: 3),
+        reason: 'moving: true keeps the 5 min rule',
+      );
+    });
+
+    test('the server stores a re-sent fix up to max(10, limit) minutes', () {
+      expect(FixAgeLimits.resendFor(), const Duration(minutes: 20));
+      expect(
+        FixAgeLimits.resendFor(serverMinutes: 5),
+        const Duration(minutes: 10),
+      );
+      expect(
+        FixAgeLimits.resendFor(serverMinutes: 45),
+        const Duration(minutes: 45),
+      );
+    });
+
+    test('with the field on, a moving car is warned at 3 min', () async {
+      final c = _Clock(DateTime.utc(2026, 12, 11, 12));
+      final gps = _QuietGps(c)..recovers = false;
+      final reporter = LiveLocationReporter(
+        api: api(),
+        location: gps,
+        every: const Duration(hours: 1),
+        now: c.call,
+        restampHeldFix: false,
+        telemetry: FixTelemetry(sink: (_, _, _) {}, now: c.call),
+        warning: warning,
+        markResent: true,
+        inFront: () => true,
+        recoveryRead: gps.recoveryRead,
+      );
+      reporter.start();
+      await pumpEventQueue();
+      gps.emit(speed: 8);
+      await pumpEventQueue();
+      c.advance(const Duration(minutes: 3));
+      await reporter.sendNow();
+      expect(lastSent()['moving'], isTrue);
+      expect(warning.stale.value, isTrue);
+      reporter.stop();
     });
 
     test('staleFixMaxMinutes is read from the zone config, else null', () {
@@ -454,6 +502,15 @@ void main() {
       );
       expect(
         DriverAppConfig.fromJson({'staleFixMaxMinutes': 0}).staleFixMaxMinutes,
+        isNull,
+      );
+      expect(
+        DriverAppConfig.fromJson({'staleFixMaxMinutes': 4}).staleFixMaxMinutes,
+        isNull,
+        reason: 'contract range 5 to 60',
+      );
+      expect(
+        DriverAppConfig.fromJson({'staleFixMaxMinutes': 61}).staleFixMaxMinutes,
         isNull,
       );
       expect(

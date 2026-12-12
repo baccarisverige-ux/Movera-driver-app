@@ -76,21 +76,37 @@ abstract final class FixAgeLimits {
   static const warnMargin = Duration(minutes: 2);
 
   /// The fix age at which the driver is warned. [serverMinutes]: the
-  /// server's `staleFixMaxMinutes` (used only with [markResent]). A limit
-  /// of 2 min or less is warned at half of it.
-  static Duration warnAfter({required bool markResent, int? serverMinutes}) {
-    final limit = !markResent
+  /// server's `staleFixMaxMinutes` (used only with [markResent]).
+  /// Contract v0.18.218 (`contract.json#staleFix.moving`): a fix whose
+  /// `moving` is true never gets the longer limit, so [moving] keeps the
+  /// 5 min rule.
+  static Duration warnAfter({
+    required bool markResent,
+    int? serverMinutes,
+    bool moving = false,
+  }) {
+    final limit = !markResent || moving
         ? serverDrop
         : resentLimit(serverMinutes: serverMinutes);
-    return limit > warnMargin ? limit - warnMargin : limit ~/ 2;
+    return limit - warnMargin;
   }
 
-  /// Contract v0.18.218: how long the server keeps a re-sent standing fix
-  /// (`CountryRules.staleFixMaxMinutes`, default 20 min).
+  /// Contract v0.18.218 (`contract.json#staleFix.setting`): how long the
+  /// server counts a re-sent standing fix, `CountryRules.staleFixMaxMinutes`
+  /// (5 to 60; missing or out of range reads as 20).
   static Duration resentLimit({int? serverMinutes}) =>
-      serverMinutes != null && serverMinutes > 0
+      serverMinutes != null && serverMinutes >= 5 && serverMinutes <= 60
       ? Duration(minutes: serverMinutes)
       : serverDropResentDefault;
+
+  /// Contract v0.18.218 (`contract.json#staleFix.server`): the server stores
+  /// a fix with `resentAt` while it was measured at most
+  /// max(10, staleFixMaxMinutes) minutes ago; the app re-sends that long.
+  static Duration resendFor({int? serverMinutes}) {
+    final limit = resentLimit(serverMinutes: serverMinutes);
+    const stored = Duration(minutes: 10);
+    return limit > stored ? limit : stored;
+  }
 }
 
 /// One trace event of the tick telemetry; the area and name are already in

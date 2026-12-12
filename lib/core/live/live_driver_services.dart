@@ -1328,6 +1328,7 @@ class LiveLocationReporter {
             FixAgeLimits.warnAfter(
               markResent: _markResent,
               serverMinutes: _staleFixMaxMinutes(),
+              moving: lastFix?['moving'] == true,
             ),
         inFront: inFront,
       );
@@ -1384,9 +1385,10 @@ class LiveLocationReporter {
     if (candidate == null || at == null) return null;
     final age = _now().difference(at);
     // Contract v0.18.218: a fix marked resentAt counts up to the country's
-    // staleFixMaxMinutes (default 20), so re-sending goes on that long.
+    // staleFixMaxMinutes (default 20) and is stored up to max(10, it), so
+    // re-sending goes on that long.
     final limit = _markResent
-        ? FixAgeLimits.resentLimit(serverMinutes: _staleFixMaxMinutes())
+        ? FixAgeLimits.resendFor(serverMinutes: _staleFixMaxMinutes())
         : maxResendAge;
     if (age > limit || age < -gpsClockSkewTolerance) return null;
     return candidate;
