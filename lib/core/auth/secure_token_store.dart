@@ -121,57 +121,81 @@ SecureKeyValue sessionKeychain() => MigratingSecureKeyValue(
   legacy: const _FlutterSecureKeyValue(FlutterSecureStorage()),
 );
 
-/// Reads [primary] first; an entry only [legacy] has (the old Keychain
-/// accessibility, invisible to a query with the new one) is written to
-/// [primary] and removed from [legacy], so nobody is signed out by the
-/// update. A legacy read on a locked phone throws as before; the move then
-/// happens at the next read with the phone unlocked. Android ignores the iOS
-/// options: both are the same Keystore entry there.
+/// The new entry lives under a NEW key name (`<key>_v2`), written only by
+/// this code and only through [primary] ([sessionKeychainOptions]), so:
+///  * the upgrade is certain: flutter_secure_storage_darwin 0.3.2 puts
+///    kSecAttrAccessible in its read query (FlutterSecureStorage.swift
+///    baseQuery, lines 216-220), but even a plugin that did not filter on it
+///    could never hand back the old "when unlocked" item under the new name;
+///  * the move is write-then-delete: the new item is written first (another
+///    account, so no duplicate-item clash with the old one), the old one is
+///    deleted after. A process that dies between the two leaves both; the
+///    new one wins and the old one is deleted on a later read. The plugin's
+///    delete removes every accessibility variant of a key, so a same-name
+///    move could only be delete-then-write, which a kill can lose.
+/// A legacy read on a locked phone (before the first unlocked read after the
+/// update) throws as before; nothing is written or deleted then.
+/// Android ignores the iOS options: [primary] and [legacy] are the same
+/// Keystore, the entry is copied to the new name once.
 class MigratingSecureKeyValue implements SecureKeyValue {
   MigratingSecureKeyValue({required this.primary, required this.legacy});
 
   final SecureKeyValue primary;
   final SecureKeyValue legacy;
 
+  /// The new entry's name for [key].
+  static String newKey(String key) => '${key}_v2';
+
+  /// Keys whose old entry is known gone in this process.
+  final Set<String> _legacyGone = <String>{};
+
   @override
   Future<String?> read(String key) async {
-    final value = await primary.read(key);
-    if (value != null) return value;
+    final value = await primary.read(newKey(key));
+    if (value != null) {
+      await _dropLegacy(key);
+      return value;
+    }
     final old = await legacy.read(key);
-    if (old == null) return null;
+    if (old == null) {
+      _legacyGone.add(key);
+      return null;
+    }
     try {
-      await legacy.delete(key);
-      await primary.write(key, old);
+      await primary.write(newKey(key), old);
     } catch (error) {
       DriverLog.warn(
-        'keychain move failed: ${error.runtimeType}',
+        'keychain move not written: ${error.runtimeType}',
         name: 'auth.tokens',
       );
-      // Never lose the session: put it back where it was.
-      try {
-        if (await primary.read(key) == null) await legacy.write(key, old);
-      } catch (_) {}
+      return old; // The old entry stays; the move is tried again later.
     }
+    await _dropLegacy(key);
     return old;
+  }
+
+  Future<void> _dropLegacy(String key) async {
+    if (_legacyGone.contains(key)) return;
+    try {
+      await legacy.delete(key);
+      _legacyGone.add(key);
+    } catch (_) {
+      // A locked phone: tried again at a later read.
+    }
   }
 
   @override
   Future<void> write(String key, String value) async {
-    try {
-      await primary.write(key, value);
-    } catch (_) {
-      // An entry with the old accessibility blocks the add: remove it first.
-      await legacy.delete(key);
-      await primary.write(key, value);
-    }
+    await primary.write(newKey(key), value);
+    await _dropLegacy(key);
   }
 
   @override
   Future<void> delete(String key) async {
-    await primary.delete(key);
-    try {
-      await legacy.delete(key);
-    } catch (_) {}
+    await primary.delete(newKey(key));
+    _legacyGone.remove(key);
+    await legacy.delete(key);
+    _legacyGone.add(key);
   }
 }
 

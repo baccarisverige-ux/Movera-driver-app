@@ -19,6 +19,23 @@ const sentryNetErrorMessages = <String, String>{
   'other': 'Network error: other',
 };
 
+/// D-B (Fable review 2026-12-12): failures held in the background are not
+/// invisible. When the app is next on screen (or right before the next event
+/// in front) one fixed message says how many, by bucket. Needs the matching
+/// note in contract.json#sentryTest.netErrors and sentry.allow.messages.
+const sentryNetHeldMessages = <String>[
+  'Network errors held in background: 1-9',
+  'Network errors held in background: 10-99',
+  'Network errors held in background: 100+',
+];
+
+/// The fixed text for [count] held failures.
+String sentryNetHeldMessage(int count) => count >= 100
+    ? sentryNetHeldMessages[2]
+    : count >= 10
+    ? sentryNetHeldMessages[1]
+    : sentryNetHeldMessages[0];
+
 final _testId = RegExp(r'^[0-9a-f]{16}$');
 
 /// GET /telemetry/sentry-switch: { on, netErrors?, testId? }.
@@ -138,6 +155,13 @@ class SentryNetErrorReporter {
   /// network was there and is still sent; so is every failure in front.
   int heldInBackground = 0;
 
+  /// When the first failure of [heldInBackground] was held.
+  DateTime? heldSince;
+
+  /// The last held call (method, route template) for the summary's one
+  /// breadcrumb.
+  ({String method, String route})? _heldLast;
+
   static const _noAnswer = {'connection', 'timeout'};
 
   /// On only while Sentry is started AND the switch answered netErrors true.
@@ -157,15 +181,17 @@ class SentryNetErrorReporter {
     if (kind == null) return false;
     if (_noAnswer.contains(kind) && !_inFront()) {
       heldInBackground++;
+      heldSince ??= _clock();
+      _heldLast = (
+        method: method.toUpperCase(),
+        route: route.split('?').first.split('#').first,
+      );
       return false;
     }
+    // In front: the held summary goes first (rate-limited like the rest).
+    flushHeld();
     final now = _clock();
-    final last = _lastByKind[kind];
-    if (last != null && now.difference(last) < perKind) return false;
-    _sent.removeWhere((t) => now.difference(t) >= const Duration(hours: 1));
-    if (_sent.length >= perHour) return false;
-    _lastByKind[kind] = now;
-    _sent.add(now);
+    if (!_allow(kind, now)) return false;
     final path = route.split('?').first.split('#').first;
     unawaited(
       send(
@@ -173,6 +199,40 @@ class SentryNetErrorReporter {
         method.toUpperCase(),
         path,
         status is int ? status : null,
+      ).catchError((Object _) {}),
+    );
+    return true;
+  }
+
+  /// The client-side limits of contract.json#sentryTest.netErrors.rateLimit.
+  bool _allow(String kind, DateTime now) {
+    final last = _lastByKind[kind];
+    if (last != null && now.difference(last) < perKind) return false;
+    _sent.removeWhere((t) => now.difference(t) >= const Duration(hours: 1));
+    if (_sent.length >= perHour) return false;
+    _lastByKind[kind] = now;
+    _sent.add(now);
+    return true;
+  }
+
+  /// The app is on screen: one fixed message for the failures held in the
+  /// background ([sentryNetHeldMessage], one http breadcrumb of the last
+  /// held call), within the same limits. True when it was sent; the count
+  /// then starts again. Over the limit the count keeps growing.
+  bool flushHeld() {
+    final count = heldInBackground;
+    final last = _heldLast;
+    if (!enabled || count == 0 || last == null || !_inFront()) return false;
+    if (!_allow('held', _clock())) return false;
+    heldInBackground = 0;
+    heldSince = null;
+    _heldLast = null;
+    unawaited(
+      send(
+        sentryNetHeldMessage(count),
+        last.method,
+        last.route,
+        null,
       ).catchError((Object _) {}),
     );
     return true;

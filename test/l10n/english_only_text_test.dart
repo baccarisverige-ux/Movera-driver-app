@@ -79,6 +79,10 @@ const _allowed = <String, Set<String>>{
     'Network error: tls',
     'Network error: server',
     'Network error: other',
+    // D-B (2026-12-12): the summary of failures held in the background.
+    'Network errors held in background: 1-9',
+    'Network errors held in background: 10-99',
+    'Network errors held in background: 100+',
   },
   // v0.18.196 (contract.json#sentry.allow): never shown to users; Sentry
   // allowlist (fixed safe error texts and OS / browser names).
