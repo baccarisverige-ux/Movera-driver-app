@@ -157,6 +157,7 @@ jobs:
             --build-name="$name" --build-number="$GITHUB_RUN_NUMBER" \
             --dart-define=MOVERA_API_BASE_URL="$PROD_API" \
             --dart-define=MOVERA_AUTH_REQUIRED=true \
+            --dart-define=MOVERA_MARK_RESENT_FIX=true \
             --dart-define=MOVERA_APP_VERSION="$name+$GITHUB_RUN_NUMBER" \
             --dart-define=SENTRY_DSN="$(printf '%s' "${SENTRY_DSN:-}" | tr -d '[:space:]')" \
             --dart-define=SENTRY_ENVIRONMENT=production \

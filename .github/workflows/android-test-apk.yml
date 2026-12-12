@@ -178,6 +178,7 @@ jobs:
               -t lib/main.dart \
               --build-number="$number" \
               --dart-define=MOVERA_AUTH_REQUIRED=true \
+              --dart-define=MOVERA_MARK_RESENT_FIX=true \
               --dart-define=MOVERA_API_BASE_URL="$LIVE_API" \
               --dart-define=MOVERA_APP_VERSION="$app_version" \
               --dart-define=SENTRY_DSN="$(printf '%s' "${SENTRY_DSN:-}" | tr -d '[:space:]')" \
@@ -211,6 +212,7 @@ jobs:
             -t lib/main.dart \
             --build-number=100001 \
             --dart-define=MOVERA_AUTH_REQUIRED=true \
+            --dart-define=MOVERA_MARK_RESENT_FIX=true \
             --dart-define=MOVERA_API_BASE_URL="$LIVE_API" \
             --dart-define=MOVERA_APP_VERSION="$app_version" \
             --dart-define=SENTRY_DSN="$(printf '%s' "${SENTRY_DSN:-}" | tr -d '[:space:]')" \
