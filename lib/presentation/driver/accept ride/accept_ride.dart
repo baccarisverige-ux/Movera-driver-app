@@ -18,6 +18,8 @@ import 'package:movera/core/location/location_freshness.dart';
 import 'package:movera/core/ride/completion_journal.dart';
 import 'package:movera/core/ride/guest_name.dart';
 import 'package:movera/presentation/driver/accept%20ride/guest_name_block.dart';
+import 'package:movera/presentation/driver/accept%20ride/taximeter_card.dart';
+import 'package:movera/core/live/taximeter_split.dart';
 import 'package:movera/core/ride/open_trip_screens.dart';
 import 'package:movera/core/content/driver_app_texts.dart';
 
@@ -140,6 +142,9 @@ import 'package:pointer_interceptor/pointer_interceptor.dart';
 import 'package:sliding_up_panel/sliding_up_panel.dart';
 
 part 'accept_ride_trip.dart';
+part 'accept_ride_trip_radar.dart';
+part 'accept_ride_credit.dart';
+part 'accept_ride_taximeter.dart';
 part 'accept_ride_trip_chat.dart';
 part 'accept_ride_live_location.dart';
 part 'accept_ride_trip_outcome.dart';
@@ -592,7 +597,7 @@ class _AcceptRideState extends State<AcceptRide>
   late final VoidCallback _onNavigationChangedListener = _AcceptRideTrip(
     this,
   )._onNavigationChanged;
-  late final VoidCallback _onRideCheckGateListener = _AcceptRideTrip(
+  late final VoidCallback _onRideCheckGateListener = _AcceptRideTripRadar(
     this,
   )._onRideCheckGate;
   late final VoidCallback _syncNavigationStageListener = _AcceptRideTrip(
@@ -877,14 +882,14 @@ class _AcceptRideState extends State<AcceptRide>
       _rideCheck = RideCheckController(
         services: services,
         tripId: widget.tripId,
-        tripDetails: _AcceptRideTrip(this)._safetyAlertTrip,
+        tripDetails: _AcceptRideTripRadar(this)._safetyAlertTrip,
       );
       _rideCheckTicker = Timer.periodic(
         const Duration(seconds: 20),
-        (_) => _AcceptRideTrip(this)._rideCheckTick(),
+        (_) => _AcceptRideTripRadar(this)._rideCheckTick(),
       );
       _hardStops = services.hardStops?.listen(
-        _AcceptRideTrip(this)._rideCheckHardStop,
+        _AcceptRideTripRadar(this)._rideCheckHardStop,
       );
     }
     if (MediaQuery.disableAnimationsOf(context)) {
@@ -1326,7 +1331,7 @@ class _AcceptRideState extends State<AcceptRide>
                                         _onTripRadarState !=
                                             _OnTripRadarState.secured,
                                     radarOn: _onTripRadarOn,
-                                    onRadar: _AcceptRideTrip(
+                                    onRadar: _AcceptRideTripRadar(
                                       this,
                                     )._toggleOnTripRadar,
                                     onMenu: () => _rideScaffoldKey.currentState
@@ -1350,7 +1355,7 @@ class _AcceptRideState extends State<AcceptRide>
                                     )._openWaitingTime,
                                     rideCheck: _rideCheck.active,
                                     onRideCheckDemo: driverDemoFeatures
-                                        ? _AcceptRideTrip(
+                                        ? _AcceptRideTripRadar(
                                             this,
                                           )._openRideCheckDemo
                                         : null,

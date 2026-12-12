@@ -4477,6 +4477,47 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String creditCollectLine(String cash, String credit) {
+    return 'Encaissez $cash. Movera paie $credit du prix pour le passager.';
+  }
+
+  @override
+  String get creditReceiptFare => 'Prix TTC';
+
+  @override
+  String get creditPromotionLine => 'Promotion Movera';
+
+  @override
+  String get creditReceiptPaidToDriver => 'Payé au chauffeur';
+
+  @override
+  String creditLedgerLine(String trip) {
+    return 'Promotion payée par Movera pour le compte du passager, partie du prix de la course $trip';
+  }
+
+  @override
+  String get creditWalletPart => 'Payé par le portefeuille du passager';
+
+  @override
+  String get creditYouEarn => 'Vous gagnez';
+
+  @override
+  String creditPaidInWeeklyPayout(String credit) {
+    return 'Movera règle $credit dans votre virement hebdomadaire.';
+  }
+
+  @override
+  String get creditOfflineFixed =>
+      'Hors ligne · montant fixé au début de la course';
+
+  @override
+  String get creditNeedsServer =>
+      'Pas de connexion. Le serveur doit confirmer le montant avant de terminer la course.';
+
+  @override
+  String get creditWalletPaidOut => 'Payé dans votre virement hebdomadaire.';
+
+  @override
   String islandRadarOffers(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -6486,6 +6527,51 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get noticeRefundTakenBody =>
       'Une somme a été retenue sur votre prochain versement car le passager a été remboursé pour une course.';
+
+  @override
+  String taximeterFixed(String fare) {
+    return 'Taximètre : $fare (prix fixe)';
+  }
+
+  @override
+  String taximeterCollect(String cash) {
+    return 'Encaissez auprès du passager : $cash';
+  }
+
+  @override
+  String taximeterMoveraPart(String credit) {
+    return 'Facture/crédit Movera : $credit';
+  }
+
+  @override
+  String get taximeterNeverDiscount =>
+      'N\'utilisez jamais le bouton de remise du taximètre.';
+
+  @override
+  String taximeterRekey(String fare) {
+    return 'Le prix a changé. Nouveau prix fixe dans le taximètre : $fare.';
+  }
+
+  @override
+  String get taximeterLockedAtStart =>
+      'Le montant est fixé au début de la course.';
+
+  @override
+  String get payoutMoveraPartsTitle => 'Facture/crédit Movera par course';
+
+  @override
+  String get receiptNumberLabel => 'Numéro de reçu';
+
+  @override
+  String get taximeterNoMoveraPart => 'Pas de part Movera sur cette course.';
+
+  @override
+  String taximeterEarlierFee(String fee) {
+    return 'Frais impayés antérieurs (hors taximètre) : $fee';
+  }
+
+  @override
+  String get taximeterRekeyDone => 'Nouveau prix saisi';
 
   @override
   String tripMinutesMinTrip(Object tripMinutes) {

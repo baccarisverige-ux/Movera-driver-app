@@ -89,6 +89,7 @@ class TripFinishInfo {
     this.earningsBreakdown = const [],
     this.ratingAllowed = false,
     this.owedToMovera,
+    this.receiptNumber,
   });
 
   final bool endedEarly;
@@ -108,6 +109,11 @@ class TripFinishInfo {
   /// owes Movera, below 0 Movera owes him, 0 settled; null when not sent
   /// (the balance line is then hidden, never worked out on the phone).
   final Money? owedToMovera;
+
+  /// Contract v0.18.209 `moveraCredit.receiptNumber` (owner 2026-12-11):
+  /// the running receipt number of the paid end (`SE-2027-000123`), printed
+  /// on the driver's trip end; null on an older trip or server.
+  final String? receiptNumber;
 
   /// Owner G8 Q1: the rider ended the trip on board; the driver gets the
   /// cash sheet with this amount, then the rating.
@@ -135,6 +141,14 @@ class TripFinishInfo {
       ),
       ratingAllowed: raw['ratingAllowed'] == true,
       owedToMovera: _money(raw['owedToMovera']),
+      receiptNumber: receiptNumberOf(raw['receiptNumber']),
     );
   }
 }
+
+/// Contract v0.18.209 `moveraCredit.receiptNumber.pattern`: the number as
+/// sent when it has the contract's form (`SE-2027-000123`), else null.
+String? receiptNumberOf(Object? raw) =>
+    raw is String && _receiptNumber.hasMatch(raw) ? raw : null;
+
+final RegExp _receiptNumber = RegExp(r'^[A-Z]{2}-[0-9]{4}-[0-9]{6,}$');

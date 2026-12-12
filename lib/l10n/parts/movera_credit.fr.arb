@@ -1,0 +1,13 @@
+{
+  "creditCollectLine": "Encaissez {cash}. Movera paie {credit} du prix pour le passager.",
+  "creditReceiptFare": "Prix TTC",
+  "creditPromotionLine": "Promotion Movera",
+  "creditReceiptPaidToDriver": "Payé au chauffeur",
+  "creditLedgerLine": "Promotion payée par Movera pour le compte du passager, partie du prix de la course {trip}",
+  "creditWalletPart": "Payé par le portefeuille du passager",
+  "creditYouEarn": "Vous gagnez",
+  "creditPaidInWeeklyPayout": "Movera règle {credit} dans votre virement hebdomadaire.",
+  "creditOfflineFixed": "Hors ligne · montant fixé au début de la course",
+  "creditNeedsServer": "Pas de connexion. Le serveur doit confirmer le montant avant de terminer la course.",
+  "creditWalletPaidOut": "Payé dans votre virement hebdomadaire."
+}
