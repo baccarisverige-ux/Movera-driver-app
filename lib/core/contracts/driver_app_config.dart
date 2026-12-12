@@ -109,8 +109,10 @@ class DriverAppConfig {
   /// Stale standing fix (contract v0.18.218, `CountryRules`):
   /// how many minutes the server keeps a re-sent standing fix (`resentAt`)
   /// valid. Null when the server does not send it (the app uses
-  /// `FixAgeLimits.serverDropResentDefault`, 20 min). Read at the top level
-  /// or under `offers.autoOffline`, 1 to 120.
+  /// `FixAgeLimits.serverDropResentDefault`, 20 min). Contract v0.18.218
+  /// defines it on `CountryRules` (5 to 60), which the driver config does
+  /// not carry yet; read here at the top level or under
+  /// `offers.autoOffline` once the server sends it.
   final int? staleFixMaxMinutes;
 
   /// SV: `drivingLimits.restMinutes`, the break length the app shows
@@ -210,7 +212,7 @@ class DriverAppConfig {
           ? missed
           : seed.missedExclusiveBeforeOffline,
       noFixMinutes: noFix != null && noFix >= 0 ? noFix : seed.noFixMinutes,
-      staleFixMaxMinutes: staleFix != null && staleFix >= 1 && staleFix <= 120
+      staleFixMaxMinutes: staleFix != null && staleFix >= 5 && staleFix <= 60
           ? staleFix
           : null,
       restMinutes: breakMinutes != null && breakMinutes >= 0
