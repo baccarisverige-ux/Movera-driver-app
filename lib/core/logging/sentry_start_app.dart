@@ -26,6 +26,8 @@ Future<void> startDriverSentry(CrashReportSink reports) async {
     (message) => Sentry.captureMessage(message, level: SentryLevel.info),
   );
   final netErrors = SentryNetErrorReporter(
+    // D-B: no-answer failures in the background are counted, not sent.
+    inFront: appOnScreen,
     send: (msg, method, route, code) async {
       await Sentry.addBreadcrumb(
         Breadcrumb.http(

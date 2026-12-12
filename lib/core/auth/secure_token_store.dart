@@ -37,9 +37,7 @@ class SecureTokenStore implements TokenStore {
     final web = _web;
     if (web != null) return web;
     if (!_nativeSecure) return _memory;
-    return NativeSecureTokenStore(
-      _native ?? const _FlutterSecureKeyValue(FlutterSecureStorage()),
-    );
+    return NativeSecureTokenStore(_native ?? sessionKeychain());
   }();
 
   @override
@@ -101,6 +99,80 @@ abstract class SecureKeyValue {
   Future<String?> read(String key);
   Future<void> write(String key, String value);
   Future<void> delete(String key);
+}
+
+/// D-B (Sentry MOVERA-DRIVER-1/-3, server 401 every 10 s on
+/// POST /driver/location, 2026-12-12): the session entry used the plugin's
+/// default iOS accessibility, readable only while the phone is unlocked. A
+/// locked iPhone kept running in the background (location), every read
+/// failed, the calls went out without a token (401, no refresh possible) and
+/// Sentry events had no user id. The session now lives in an item readable
+/// after the first unlock, on this device only (never in a backup).
+const sessionKeychainOptions = IOSOptions(
+  accessibility: KeychainAccessibility.first_unlock_this_device,
+);
+
+/// The session entry's store: [sessionKeychainOptions], moving an entry the
+/// app wrote before with the default options on first read.
+SecureKeyValue sessionKeychain() => MigratingSecureKeyValue(
+  primary: const _FlutterSecureKeyValue(
+    FlutterSecureStorage(iOptions: sessionKeychainOptions),
+  ),
+  legacy: const _FlutterSecureKeyValue(FlutterSecureStorage()),
+);
+
+/// Reads [primary] first; an entry only [legacy] has (the old Keychain
+/// accessibility, invisible to a query with the new one) is written to
+/// [primary] and removed from [legacy], so nobody is signed out by the
+/// update. A legacy read on a locked phone throws as before; the move then
+/// happens at the next read with the phone unlocked. Android ignores the iOS
+/// options: both are the same Keystore entry there.
+class MigratingSecureKeyValue implements SecureKeyValue {
+  MigratingSecureKeyValue({required this.primary, required this.legacy});
+
+  final SecureKeyValue primary;
+  final SecureKeyValue legacy;
+
+  @override
+  Future<String?> read(String key) async {
+    final value = await primary.read(key);
+    if (value != null) return value;
+    final old = await legacy.read(key);
+    if (old == null) return null;
+    try {
+      await legacy.delete(key);
+      await primary.write(key, old);
+    } catch (error) {
+      DriverLog.warn(
+        'keychain move failed: ${error.runtimeType}',
+        name: 'auth.tokens',
+      );
+      // Never lose the session: put it back where it was.
+      try {
+        if (await primary.read(key) == null) await legacy.write(key, old);
+      } catch (_) {}
+    }
+    return old;
+  }
+
+  @override
+  Future<void> write(String key, String value) async {
+    try {
+      await primary.write(key, value);
+    } catch (_) {
+      // An entry with the old accessibility blocks the add: remove it first.
+      await legacy.delete(key);
+      await primary.write(key, value);
+    }
+  }
+
+  @override
+  Future<void> delete(String key) async {
+    await primary.delete(key);
+    try {
+      await legacy.delete(key);
+    } catch (_) {}
+  }
 }
 
 /// The phone's Keychain / Keystore on iOS and Android; null elsewhere (web,

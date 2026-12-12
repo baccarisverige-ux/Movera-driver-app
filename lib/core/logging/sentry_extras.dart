@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:flutter/widgets.dart';
+
 /// Contract v0.18.201 (`contract.json#sentryTest`; owner 2026-12-04, Rules
 /// plan/sentry-check-2026-12-04.md): the admin's one-shot Sentry test event
 /// and the opt-in handled network errors, both behind the same Sentry switch.
@@ -96,6 +98,17 @@ String? sentryNetErrorKind(Object? status, [Object? error]) {
   return 'other';
 }
 
+/// Whether the app is on screen (resumed); true without a binding (tests,
+/// tools) or before the first lifecycle state.
+bool appOnScreen() {
+  try {
+    final state = WidgetsBinding.instance.lifecycleState;
+    return state == null || state == AppLifecycleState.resumed;
+  } catch (_) {
+    return true;
+  }
+}
+
 /// Adds the http breadcrumb and sends the fixed message [msg] (level warning).
 typedef SentryNetErrorSend =
     Future<void> Function(String msg, String method, String route, int? code);
@@ -104,13 +117,28 @@ typedef SentryNetErrorSend =
 /// `contract.json#sentryTest.netErrors.rateLimit`: at most 1 event per kind
 /// per 5 minutes and 10 per hour; everything over the limit is dropped.
 class SentryNetErrorReporter {
-  SentryNetErrorReporter({required this.send, DateTime Function()? clock})
-    : _clock = clock ?? DateTime.now;
+  SentryNetErrorReporter({
+    required this.send,
+    DateTime Function()? clock,
+    bool Function()? inFront,
+  }) : _clock = clock ?? DateTime.now,
+       _inFront = inFront ?? (() => true);
 
   /// Adds one http breadcrumb (method, status, route template) and sends the
   /// fixed message at level warning.
   final SentryNetErrorSend send;
   final DateTime Function() _clock;
+  final bool Function() _inFront;
+
+  /// D-B (Sentry MOVERA-DRIVER-1/-3, 2026-12-12): 63 "connection" and 3
+  /// "timeout" events from one iPhone, all with the app in the background,
+  /// where iOS cuts or suspends a backgrounded app's network (expected, not a
+  /// fault). A call that got no answer (connection, timeout) while the app is
+  /// not on screen is counted here and not sent. An answer (5xx) proves the
+  /// network was there and is still sent; so is every failure in front.
+  int heldInBackground = 0;
+
+  static const _noAnswer = {'connection', 'timeout'};
 
   /// On only while Sentry is started AND the switch answered netErrors true.
   bool enabled = false;
@@ -127,6 +155,10 @@ class SentryNetErrorReporter {
     if (!enabled) return false;
     final kind = sentryNetErrorKind(status, error);
     if (kind == null) return false;
+    if (_noAnswer.contains(kind) && !_inFront()) {
+      heldInBackground++;
+      return false;
+    }
     final now = _clock();
     final last = _lastByKind[kind];
     if (last != null && now.difference(last) < perKind) return false;
