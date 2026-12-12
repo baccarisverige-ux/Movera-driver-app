@@ -5,8 +5,10 @@ import 'package:flutter_test/flutter_test.dart';
 /// Sentry MOVERA-DRIVER-4 (2026-12-12): an app hang on TestFlight build +68
 /// showed one "Runner" frame with no function name. The TestFlight workflow
 /// uploads the archive's dSYMs to Sentry (contract.json#sentry.nativeSymbols)
-/// with the token from the GitHub secret only, skips with a notice without
-/// it, and never stops the build.
+/// after the TestFlight upload, with the token from the GitHub secret only,
+/// the CLI installed without the token and without install scripts, and the
+/// step never turns the build red (Fable review of #753, same step as rider
+/// #794, proven on rider build 116).
 void main() {
   final workflow = File(
     '.github/workflows/ios-testflight.yml',
@@ -21,10 +23,17 @@ void main() {
 
   final upload = step('Upload debug symbols (dSYMs) to Sentry');
 
-  test('the upload step comes after the archive build', () {
+  test('the upload step comes after the TestFlight upload', () {
     expect(upload, isNotEmpty, reason: 'no upload step');
+    final symbols = workflow.indexOf(
+      '      - name: Upload debug symbols (dSYMs) to Sentry',
+    );
     expect(
-      workflow.indexOf('Upload debug symbols (dSYMs) to Sentry'),
+      symbols,
+      greaterThan(workflow.indexOf('      - name: "4. Upload to TestFlight')),
+    );
+    expect(
+      symbols,
       greaterThan(workflow.indexOf('flutter build ipa --release')),
     );
   });
@@ -37,6 +46,7 @@ void main() {
       upload,
       contains(r'SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}'),
     );
+    expect(upload, contains('set +x'));
     expect(upload, contains(r'echo "::add-mask::$token"'));
     // Never printed: no echo of the token other than the mask.
     final echoes = RegExp(
@@ -45,22 +55,38 @@ void main() {
     expect(echoes, [r'echo "::add-mask::$token']);
   });
 
-  test('no secret: a notice and the build goes on; a failed upload never '
-      'stops the build', () {
-    expect(upload, contains('continue-on-error: true'));
-    expect(upload, contains('::notice::SENTRY_AUTH_TOKEN is not set'));
-    final skip = upload.indexOf('if [ -z "\$token" ]');
-    expect(skip, isNot(-1));
+  test('the CLI is installed without the token and without install '
+      'scripts, at an exact version', () {
+    expect(upload, contains('SENTRY_CLI_VERSION: 2.58.6'));
     expect(
-      upload.substring(skip, upload.indexOf('fi', skip)),
-      contains('exit 0'),
+      upload,
+      contains(
+        'env -u SENTRY_AUTH_TOKEN npm install --global --ignore-scripts '
+        r'--no-audit --no-fund "@sentry/cli@$SENTRY_CLI_VERSION"',
+      ),
     );
+    expect(upload, isNot(contains('npx')));
   });
 
-  test('uploads the archive dSYMs with the official sentry-cli (pinned)', () {
+  test(
+    'never red: no set -e, no exit 1, no ::error::; no secret = a notice',
+    () {
+      expect(upload, contains('continue-on-error: true'));
+      expect(upload, isNot(contains('set -e')));
+      expect(upload, isNot(contains('set -euo')));
+      expect(upload, isNot(contains('exit 1')));
+      expect(upload, isNot(contains('::error::')));
+      expect(upload, contains('::notice::SENTRY_AUTH_TOKEN is not set'));
+      expect(
+        RegExp(r'exit (\d+)').allMatches(upload).map((m) => m.group(1)).toSet(),
+        {'0'},
+      );
+    },
+  );
+
+  test('uploads the archive dSYMs as dsym with --wait', () {
     expect(upload, contains('build/ios/archive/Runner.xcarchive/dSYMs'));
-    expect(upload, contains(r'debug-files upload --wait "$dsyms"'));
-    expect(upload, contains(RegExp(r'@sentry/cli@\d+\.\d+\.\d+')));
+    expect(upload, contains(r'debug-files upload --type dsym --wait "$dsyms"'));
   });
 
   test(
@@ -84,7 +110,7 @@ void main() {
   );
 
   test('SENTRY_ENVIRONMENT stays production (contract.json#sentry.options'
-      '.environment allows production or test only)', () {
+      '.environment: TestFlight is a production release workflow)', () {
     expect(workflow, contains('--dart-define=SENTRY_ENVIRONMENT=production'));
   });
 }
