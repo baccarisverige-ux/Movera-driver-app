@@ -346,6 +346,9 @@ class LiveDriverServices {
     config.stop();
     events.events.clear();
     presence.signedOut();
+    // D-B (2026-12-12): presence keeps the reporter during a trip, but with
+    // the session gone every position post is refused (401) every 10 s.
+    reporter.stop();
     // Owner 2026-11-15: the next driver on this phone gets his own offer
     // feed, Cash rides switch and TODAY.
     dispatch.forget();
@@ -1266,6 +1269,8 @@ class LiveLocationReporter {
       final ack = await _api.post(
         locationPath,
         body: {'fixes': _batchWith(fix)},
+        // D-B: no readable session, no post (it could only be refused).
+        requireSession: true,
       );
       _unsent.clear();
       // A resentAt belongs to this one send only (contract v0.18.218).
