@@ -513,7 +513,17 @@ class TraceLog {
   NetErrorHook? netErrorHook;
 
   /// A network call: method, route template, status, ms; a ride step too.
-  void net(String method, String url, Object? status, int ms, {Object? error}) {
+  /// [kind] / [code]: for a call that got no answer, the error class and
+  /// the operating system's error number (D-C), never the message.
+  void net(
+    String method,
+    String url,
+    Object? status,
+    int ms, {
+    Object? error,
+    String? kind,
+    int? code,
+  }) {
     final route = TraceScrub.routeTemplate(url);
     final failed = status is! int || status >= 400;
     if (failed) {
@@ -529,6 +539,8 @@ class TraceLog {
       'status': status is int ? status : null,
       'result': status is String ? status : null,
       'ms': ms,
+      'kind': kind,
+      'code': code,
     });
     final step = rideStepFor(method, route);
     if (step != null) {
