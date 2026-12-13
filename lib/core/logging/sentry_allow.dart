@@ -45,6 +45,10 @@ const sentryAllowedMessages = <String>[
   'Network error: tls',
   'Network error: server',
   'Network error: other',
+  // D-B (needs the contract note): failures held in the background.
+  'Network errors held in background: 1-9',
+  'Network errors held in background: 10-99',
+  'Network errors held in background: 100+',
 ];
 const sentryRemoved = '[message removed]';
 

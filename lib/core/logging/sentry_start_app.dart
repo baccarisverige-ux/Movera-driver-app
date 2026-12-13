@@ -26,6 +26,8 @@ Future<void> startDriverSentry(CrashReportSink reports) async {
     (message) => Sentry.captureMessage(message, level: SentryLevel.info),
   );
   final netErrors = SentryNetErrorReporter(
+    // D-B: no-answer failures in the background are counted, not sent.
+    inFront: appOnScreen,
     send: (msg, method, route, code) async {
       await Sentry.addBreadcrumb(
         Breadcrumb.http(
@@ -38,6 +40,9 @@ Future<void> startDriverSentry(CrashReportSink reports) async {
     },
   );
   TraceLog.instance.netErrorHook = netErrors.report;
+  // D-B: back on screen, the failures held in the background become one
+  // summary (Sentry, by bucket) and one bug-log line with the exact count.
+  AppLifecycleListener(onResume: () => flushHeldNetErrors(netErrors));
   late final SentryStarter starter;
   starter = SentryStarter(
     dsn: sentryDsn,
@@ -85,4 +90,26 @@ class _SentryResume with WidgetsBindingObserver {
       unawaited(onResume().catchError((Object _) {}));
     }
   }
+}
+
+/// D-B: the held count and its age go to the bug log (allow-listed fields
+/// result, count, ms), then the Sentry summary is tried. True when sent.
+bool flushHeldNetErrors(
+  SentryNetErrorReporter netErrors, {
+  DateTime Function()? now,
+  TraceLog? trace,
+}) {
+  final count = netErrors.heldInBackground;
+  if (count == 0) return false;
+  final since = netErrors.heldSince;
+  final sent = netErrors.flushHeld();
+  if (sent) {
+    (trace ?? TraceLog.instance).record('net', 'error', {
+      'result': 'held_background',
+      'count': count,
+      if (since != null)
+        'ms': (now ?? DateTime.now)().difference(since).inMilliseconds,
+    });
+  }
+  return sent;
 }
