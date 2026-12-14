@@ -130,7 +130,7 @@ class CustomGoogleMap extends StatefulWidget {
     this.scrollGesturesEnabled = true,
     this.zoomGesturesEnabled = true,
     this.rotateGesturesEnabled = true,
-    this.tiltGesturesEnabled = true,
+    this.tiltGesturesEnabled = false,
     this.mapType = MapType.normal,
     this.onMapCreated,
     this.onTap,
@@ -167,8 +167,7 @@ class _CustomGoogleMapState extends State<CustomGoogleMap> {
   bool get _cameraGesturesEnabled =>
       widget.scrollGesturesEnabled ||
       widget.zoomGesturesEnabled ||
-      widget.rotateGesturesEnabled ||
-      widget.tiltGesturesEnabled;
+      widget.rotateGesturesEnabled;
 
   void _reportGesture() {
     if (!_cameraGesturesEnabled || _gestureReported) {
@@ -677,7 +676,8 @@ class _CustomGoogleMapState extends State<CustomGoogleMap> {
               scrollGesturesEnabled: widget.scrollGesturesEnabled,
               zoomGesturesEnabled: widget.zoomGesturesEnabled,
               rotateGesturesEnabled: widget.rotateGesturesEnabled,
-              tiltGesturesEnabled: widget.tiltGesturesEnabled,
+              // Owner 2026-12-14: flat map, never a tilt gesture.
+              tiltGesturesEnabled: false,
               mapType: widget.mapType,
               // Live: only [_onLivePadding] changes it, never a rebuild too.
               padding: _bornPadding ?? widget.padding,

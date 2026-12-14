@@ -256,7 +256,7 @@ class _ThrottledVehicleMapState extends State<_ThrottledVehicleMap>
             initialPosition: CameraPosition(
               target: widget.initialTarget,
               zoom: DriverCameraPolicy.guidanceStartZoom,
-              // Opens already tilted: no tilt-up flight when the trip starts.
+              // Flat like every driver map (owner 2026-12-14).
               tilt: DriverCameraPolicy.tiltForZoom(
                 DriverCameraPolicy.guidanceStartZoom,
               ),
@@ -272,12 +272,12 @@ class _ThrottledVehicleMapState extends State<_ThrottledVehicleMap>
             webCameraControlEnabled: false,
             mapToolbarEnabled: false,
             compassEnabled: false,
-            buildingsEnabled: true,
+            buildingsEnabled: false,
             indoorViewEnabled: false,
             scrollGesturesEnabled: !widget.blockGestures,
             zoomGesturesEnabled: !widget.blockGestures,
             rotateGesturesEnabled: !widget.blockGestures,
-            tiltGesturesEnabled: !widget.blockGestures,
+            tiltGesturesEnabled: false,
             mapType: MapType.normal,
             padding: widget.padding,
             onCameraMove: widget.onCameraMove,
