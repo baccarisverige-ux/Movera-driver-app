@@ -207,7 +207,7 @@ class _ThrottledVehicleMapState extends State<_ThrottledVehicleMap> {
           scrollGesturesEnabled: !widget.blockGestures,
           zoomGesturesEnabled: !widget.blockGestures,
           rotateGesturesEnabled: !widget.blockGestures,
-          tiltGesturesEnabled: !widget.blockGestures,
+          tiltGesturesEnabled: false,
           mapType: MapType.normal,
           padding: widget.padding,
           onCameraMove: widget.onCameraMove,

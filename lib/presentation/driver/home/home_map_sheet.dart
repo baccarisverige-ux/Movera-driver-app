@@ -804,7 +804,7 @@ extension _HomeMapSheet on _DriverHomeState {
               scrollGesturesEnabled: true,
               zoomGesturesEnabled: true,
               rotateGesturesEnabled: true,
-              tiltGesturesEnabled: true,
+              tiltGesturesEnabled: false,
               onUserGesture: _camera.userGesture,
               onTouching: (down) => _camera.touching = down,
               onCameraIdle: () {
