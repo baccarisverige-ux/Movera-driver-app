@@ -43,12 +43,12 @@ void main() {
     }
   });
 
-  test('the copy is contract v0.18.223', () {
+  test('the copy is contract v0.18.225', () {
     expect(
       File('contracts/contract.json').readAsStringSync(),
-      contains('"version": "0.18.223"'),
+      contains('"version": "0.18.225"'),
     );
-    expect(TripTransitions.contractVersion, '0.18.223');
+    expect(TripTransitions.contractVersion, '0.18.225');
   });
 
   // v0.18.87 (owner 2026-11-13 "Movera commission is how much movera
