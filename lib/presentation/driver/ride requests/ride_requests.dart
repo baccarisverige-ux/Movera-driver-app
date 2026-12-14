@@ -506,6 +506,8 @@ class _RideRequestsState extends State<RideRequests> {
         riderTrips: rider.riderTrips,
         fare: terms.fare,
         paidByCash: paidByCash,
+        // Fable review 2026-12-14: the server's wire paymentMethod.
+        paymentMethod: rider.paymentMethod,
         cashToCollect: terms.cashToCollect,
         driverBonus: terms.driverBonus,
         pickupPay: terms.pickupPay,

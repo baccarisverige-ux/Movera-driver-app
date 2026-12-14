@@ -49,6 +49,10 @@ class _HomeDirectOffer {
   final int bags;
   final String payment;
 
+  /// Fable review 2026-12-14: the server's wire paymentMethod (only card /
+  /// apple_pay means "paid by card – collect nothing"); null when none.
+  final String? paymentMethod;
+
   /// A reservation's pickup time, e.g. "07:40".
   final String? pickupTime;
 
@@ -151,6 +155,7 @@ class _HomeDirectOffer {
     this.cashToCollect,
     this.bags = 0,
     this.payment = 'Card',
+    this.paymentMethod,
     this.pickupTime,
     this.riderName = '',
     this.riderTrips = 0,
@@ -193,6 +198,7 @@ class _HomeDirectOffer {
     dropoffPosition: offer.dropoffPosition.toLatLng(),
     bags: offer.bags,
     payment: offer.payment,
+    paymentMethod: offer.paymentMethod,
     cash: RadarOfferView.isCash(offer.payment),
     cashToCollect: offer.cashToCollectLabel,
     reservation: offer.isReservation,
@@ -1011,6 +1017,7 @@ extension _HomeOfferRadar on _DriverHomeState {
           riderTrips: offer.riderTrips,
           fare: terms.fare,
           paidByCash: offer.cash,
+          paymentMethod: offer.paymentMethod,
           cashToCollect: terms.cashToCollect,
           driverBonus: terms.driverBonus,
           pickupPay: terms.pickupPay,
