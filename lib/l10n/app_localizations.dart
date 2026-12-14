@@ -2692,6 +2692,78 @@ abstract class AppLocalizations {
   /// **'Pick from the list'**
   String get carBackToList;
 
+  /// My bank: title while the driver has no active payout account (contract v0.18.223 cardPayments.driverApp; owner 2026-12-14).
+  ///
+  /// In en, this message translates to:
+  /// **'Add bank to get paid'**
+  String get payoutAddBankTitle;
+
+  /// My bank: why to add the bank (owner: driver without bank still gets card rides; money kept, all paid when bank added; weekly; Movera pays fee).
+  ///
+  /// In en, this message translates to:
+  /// **'You still get card and Apple Pay rides without a bank. Your money is kept and all of it is paid out when you add your bank. Payouts are weekly; Movera pays the card fee.'**
+  String get payoutAddBankBody;
+
+  /// My bank: card-ride money kept until the bank is added (DriverPayoutAccount.heldBalance).
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for you: {amount}'**
+  String payoutHeldBalance(String amount);
+
+  /// My bank: opens Stripe's own page (Connect Express) in the browser.
+  ///
+  /// In en, this message translates to:
+  /// **'Add bank'**
+  String get payoutAddBankButton;
+
+  /// My bank: the Stripe onboarding was started but not finished (status pending).
+  ///
+  /// In en, this message translates to:
+  /// **'Finish adding bank'**
+  String get payoutFinishBankButton;
+
+  /// My bank: payout account active.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank added: card rides are paid every week'**
+  String get payoutActiveTitle;
+
+  /// My bank: date of the next weekly payout.
+  ///
+  /// In en, this message translates to:
+  /// **'Next payout: {date}'**
+  String payoutNextPayout(String date);
+
+  /// My bank: GET /driver/payout-account failed; never a made-up amount.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your bank details. Try again.'**
+  String get payoutLoadFailed;
+
+  /// My bank: the onboarding link could not be made or opened.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the bank page. Try again.'**
+  String get payoutLinkFailed;
+
+  /// Collect sheet and ride lines on a card or Apple Pay trip (contract v0.18.223 cardPayments.driverApp).
+  ///
+  /// In en, this message translates to:
+  /// **'Paid by card – collect nothing'**
+  String get paidByCardCollectNothing;
+
+  /// Collect sheet subtitle on a card or Apple Pay trip.
+  ///
+  /// In en, this message translates to:
+  /// **'The rider paid in the app. Take no money from the rider.'**
+  String get paidByCardCollectNothingSub;
+
+  /// Payment method name: Apple Pay (contract PaymentMethod apple_pay).
+  ///
+  /// In en, this message translates to:
+  /// **'Apple Pay'**
+  String get paymentApplePay;
+
   /// v0.18.56 §78 G9 part 2 chat (owner Q79–Q85, 2026-11-10).
   ///
   /// In en, this message translates to:

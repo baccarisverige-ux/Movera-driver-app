@@ -1534,6 +1534,50 @@ class AppLocalizationsSv extends AppLocalizations {
   String get carBackToList => 'Välj från listan';
 
   @override
+  String get payoutAddBankTitle => 'Lägg till bank för att få betalt';
+
+  @override
+  String get payoutAddBankBody =>
+      'Du får kort- och Apple Pay-resor även utan bank. Dina pengar sparas och allt betalas ut när du lägger till din bank. Utbetalning varje vecka; Movera betalar kortavgiften.';
+
+  @override
+  String payoutHeldBalance(String amount) {
+    return 'Väntar på dig: $amount';
+  }
+
+  @override
+  String get payoutAddBankButton => 'Lägg till bank';
+
+  @override
+  String get payoutFinishBankButton => 'Slutför bankuppgifter';
+
+  @override
+  String get payoutActiveTitle =>
+      'Bank tillagd: kortresor betalas ut varje vecka';
+
+  @override
+  String payoutNextPayout(String date) {
+    return 'Nästa utbetalning: $date';
+  }
+
+  @override
+  String get payoutLoadFailed =>
+      'Kunde inte hämta dina bankuppgifter. Försök igen.';
+
+  @override
+  String get payoutLinkFailed => 'Kunde inte öppna banksidan. Försök igen.';
+
+  @override
+  String get paidByCardCollectNothing => 'Betalt med kort – ta inte betalt';
+
+  @override
+  String get paidByCardCollectNothingSub =>
+      'Resenären betalade i appen. Ta inte emot några pengar.';
+
+  @override
+  String get paymentApplePay => 'Apple Pay';
+
+  @override
   String get chatHeaderLine => 'Problem? Använd Support eller SOS';
 
   @override

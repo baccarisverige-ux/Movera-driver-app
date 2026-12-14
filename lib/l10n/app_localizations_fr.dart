@@ -1569,6 +1569,51 @@ class AppLocalizationsFr extends AppLocalizations {
   String get carBackToList => 'Choisir dans la liste';
 
   @override
+  String get payoutAddBankTitle => 'Ajoutez votre banque pour être payé';
+
+  @override
+  String get payoutAddBankBody =>
+      'Vous recevez les courses par carte et Apple Pay même sans banque. Votre argent est gardé et tout est versé quand vous ajoutez votre banque. Versement chaque semaine ; Movera paie les frais de carte.';
+
+  @override
+  String payoutHeldBalance(String amount) {
+    return 'En attente pour vous : $amount';
+  }
+
+  @override
+  String get payoutAddBankButton => 'Ajouter ma banque';
+
+  @override
+  String get payoutFinishBankButton => 'Terminer l\'ajout de la banque';
+
+  @override
+  String get payoutActiveTitle =>
+      'Banque ajoutée : les courses par carte sont versées chaque semaine';
+
+  @override
+  String payoutNextPayout(String date) {
+    return 'Prochain versement : $date';
+  }
+
+  @override
+  String get payoutLoadFailed =>
+      'Impossible de charger vos données bancaires. Réessayez.';
+
+  @override
+  String get payoutLinkFailed =>
+      'Impossible d\'ouvrir la page bancaire. Réessayez.';
+
+  @override
+  String get paidByCardCollectNothing => 'Payé par carte – rien à encaisser';
+
+  @override
+  String get paidByCardCollectNothingSub =>
+      'Le passager a payé dans l\'app. N\'encaissez rien.';
+
+  @override
+  String get paymentApplePay => 'Apple Pay';
+
+  @override
   String get chatHeaderLine => 'Un problème ? Utilisez Support ou SOS';
 
   @override

@@ -3,6 +3,7 @@ import 'package:movera/core/live/trip_finish.dart';
 import 'package:movera/core/logging/driver_log.dart';
 import 'package:movera/core/money/money.dart';
 import 'package:movera/core/payments/stripe_keys.dart';
+import 'package:movera/core/payout/payout_account.dart';
 
 /// `GET /driver/earnings?period=day` (contract `EarningsReport`): today's
 /// earnings as the server counts them, in the zone's currency. A live
@@ -92,6 +93,22 @@ class LiveEarnings {
   Future<StripeDriverPayment> startStripePayment() async =>
       StripeDriverPayment.of(
         await _api.post('/api/v1/driver/pay-movera/pay', body: const {}),
+      );
+
+  /// `GET /driver/payout-account` (contract v0.18.223 `cardPayments.payout`):
+  /// his bank for card rides and the money kept for him. Throws when the
+  /// server could not answer or the answer cannot be read.
+  Future<DriverPayoutAccount> payoutAccount() async =>
+      DriverPayoutAccount.of(await _api.get('/api/v1/driver/payout-account'));
+
+  /// `POST /driver/payout-account/onboarding-link` (v0.18.223): the Stripe
+  /// Connect Express link where he adds his bank.
+  Future<PayoutOnboardingLink> payoutOnboardingLink() async =>
+      PayoutOnboardingLink.of(
+        await _api.post(
+          '/api/v1/driver/payout-account/onboarding-link',
+          body: const {},
+        ),
       );
 
   /// The period holding [now] (else the newest one) of an `EarningsReport`;

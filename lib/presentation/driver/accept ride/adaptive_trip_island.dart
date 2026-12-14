@@ -1116,7 +1116,9 @@ class _AdaptiveTripIslandState extends State<AdaptiveTripIsland>
                       : Icons.credit_card_rounded,
                 ),
                 title: Text(
-                  widget.paidByCash ? tr.cashCollectInCar : tr.paidByCard,
+                  widget.paidByCash
+                      ? tr.cashCollectInCar
+                      : tr.paidByCardCollectNothing,
                 ),
               ),
               if (widget.onRideCheckDemo != null) ...[

@@ -1534,6 +1534,48 @@ class AppLocalizationsEn extends AppLocalizations {
   String get carBackToList => 'Pick from the list';
 
   @override
+  String get payoutAddBankTitle => 'Add bank to get paid';
+
+  @override
+  String get payoutAddBankBody =>
+      'You still get card and Apple Pay rides without a bank. Your money is kept and all of it is paid out when you add your bank. Payouts are weekly; Movera pays the card fee.';
+
+  @override
+  String payoutHeldBalance(String amount) {
+    return 'Waiting for you: $amount';
+  }
+
+  @override
+  String get payoutAddBankButton => 'Add bank';
+
+  @override
+  String get payoutFinishBankButton => 'Finish adding bank';
+
+  @override
+  String get payoutActiveTitle => 'Bank added: card rides are paid every week';
+
+  @override
+  String payoutNextPayout(String date) {
+    return 'Next payout: $date';
+  }
+
+  @override
+  String get payoutLoadFailed => 'Could not load your bank details. Try again.';
+
+  @override
+  String get payoutLinkFailed => 'Could not open the bank page. Try again.';
+
+  @override
+  String get paidByCardCollectNothing => 'Paid by card – collect nothing';
+
+  @override
+  String get paidByCardCollectNothingSub =>
+      'The rider paid in the app. Take no money from the rider.';
+
+  @override
+  String get paymentApplePay => 'Apple Pay';
+
+  @override
   String get chatHeaderLine => 'Problem? Use Support or SOS';
 
   @override

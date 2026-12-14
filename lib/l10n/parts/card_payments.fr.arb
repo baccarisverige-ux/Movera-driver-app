@@ -1,0 +1,14 @@
+{
+  "payoutAddBankTitle": "Ajoutez votre banque pour être payé",
+  "payoutAddBankBody": "Vous recevez les courses par carte et Apple Pay même sans banque. Votre argent est gardé et tout est versé quand vous ajoutez votre banque. Versement chaque semaine ; Movera paie les frais de carte.",
+  "payoutHeldBalance": "En attente pour vous : {amount}",
+  "payoutAddBankButton": "Ajouter ma banque",
+  "payoutFinishBankButton": "Terminer l'ajout de la banque",
+  "payoutActiveTitle": "Banque ajoutée : les courses par carte sont versées chaque semaine",
+  "payoutNextPayout": "Prochain versement : {date}",
+  "payoutLoadFailed": "Impossible de charger vos données bancaires. Réessayez.",
+  "payoutLinkFailed": "Impossible d'ouvrir la page bancaire. Réessayez.",
+  "paidByCardCollectNothing": "Payé par carte – rien à encaisser",
+  "paidByCardCollectNothingSub": "Le passager a payé dans l'app. N'encaissez rien.",
+  "paymentApplePay": "Apple Pay"
+}

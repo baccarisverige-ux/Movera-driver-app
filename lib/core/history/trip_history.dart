@@ -14,6 +14,8 @@ String paymentMethodText(String? method) =>
     switch (method?.trim().toLowerCase()) {
       'cash' => tr.cash,
       'card' => tr.paymentCard,
+      // v0.18.223 (contract PaymentMethod apple_pay): Apple Pay by name.
+      'apple_pay' || 'apple pay' => tr.paymentApplePay,
       null || '' => '—',
       _ => method!.trim(),
     };

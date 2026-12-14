@@ -922,6 +922,8 @@ extension _AcceptRideTrip on _AcceptRideState {
     }
     final complete = await showCashCollectSheet(
       context,
+      // v0.18.223 (cardPayments.driverApp): card / Apple Pay trip = collect nothing.
+      paidByCard: !widget.paidByCash,
       // The driver's own money (owner decision 2026-10-26): no fee is
       // taken off it again.
       // v0.18.10 (owner G8 Q3): "Din andel" = driverTotal, the same

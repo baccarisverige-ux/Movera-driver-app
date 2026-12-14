@@ -34,6 +34,7 @@ Future<bool> showCashCollectSheet(
   bool offline = false,
   TaximeterSplit? taximeter,
   Money? taximeterRekey,
+  bool paidByCard = false,
 }) async {
   final ended = riderEnded || driverEnded;
   final done = await showModalBottomSheet<bool>(
@@ -59,6 +60,7 @@ Future<bool> showCashCollectSheet(
       offline: offline,
       taximeter: taximeter,
       taximeterRekey: taximeterRekey,
+      paidByCard: paidByCard,
     ),
     isDismissible: !ended,
     enableDrag: !ended,
@@ -87,6 +89,7 @@ class CashCollectSheet extends StatelessWidget {
     this.offline = false,
     this.taximeter,
     this.taximeterRekey,
+    this.paidByCard = false,
     bool? live,
   }) : _moveraCredit = moveraCredit,
        cash = cash ?? fare,
@@ -182,6 +185,11 @@ class CashCollectSheet extends StatelessWidget {
 
   /// A route change gave a new fixed price to key before completion.
   final Money? taximeterRekey;
+
+  /// Contract v0.18.223 `cardPayments.driverApp` (owner 2026-12-14): the
+  /// rider paid by card or Apple Pay in the app, so the sheet says "Paid by
+  /// card – collect nothing" and shows no cash to take.
+  final bool paidByCard;
 
   /// Against a live server (default: [LiveDriverServices.active]) the
   /// balance line needs [owedToMovera]; the demo still works it out.
@@ -283,7 +291,10 @@ class CashCollectSheet extends StatelessWidget {
                         const SizedBox(height: 14),
                       ],
                       Text(
-                        driverText(DriverTexts.tripCollectCash),
+                        paidByCard
+                            ? tr.paidByCardCollectNothing
+                            : driverText(DriverTexts.tripCollectCash),
+                        key: const ValueKey<String>('cash-collect-title'),
                         style: const TextStyle(
                           color: _ink,
                           fontSize: 24,
@@ -294,7 +305,9 @@ class CashCollectSheet extends StatelessWidget {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        moveraCredit != null && !_ended
+                        paidByCard
+                            ? tr.paidByCardCollectNothingSub
+                            : moveraCredit != null && !_ended
                             ? tr.creditCollectLine(
                                 amount,
                                 moveraCredit!.formatted,
@@ -319,7 +332,7 @@ class CashCollectSheet extends StatelessWidget {
                         _recalculatedNotice(),
                         const SizedBox(height: 14),
                       ],
-                      _cashCase(amount),
+                      if (!paidByCard) _cashCase(amount),
                       if (offline) ...[
                         const SizedBox(height: 12),
                         _offlineChip(),

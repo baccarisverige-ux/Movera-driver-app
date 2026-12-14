@@ -1374,6 +1374,64 @@
   "@carBackToList": {
     "description": "v0.18.178 contract.json#carCatalogue (owner 2026-11-28 car make/model picker; owner OK of the 14 texts pending): Link under a typed make/model field: back to the picker."
   },
+  "payoutAddBankTitle": "Add bank to get paid",
+  "@payoutAddBankTitle": {
+    "description": "My bank: title while the driver has no active payout account (contract v0.18.223 cardPayments.driverApp; owner 2026-12-14)."
+  },
+  "payoutAddBankBody": "You still get card and Apple Pay rides without a bank. Your money is kept and all of it is paid out when you add your bank. Payouts are weekly; Movera pays the card fee.",
+  "@payoutAddBankBody": {
+    "description": "My bank: why to add the bank (owner: driver without bank still gets card rides; money kept, all paid when bank added; weekly; Movera pays fee)."
+  },
+  "payoutHeldBalance": "Waiting for you: {amount}",
+  "@payoutHeldBalance": {
+    "description": "My bank: card-ride money kept until the bank is added (DriverPayoutAccount.heldBalance).",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "payoutAddBankButton": "Add bank",
+  "@payoutAddBankButton": {
+    "description": "My bank: opens Stripe's own page (Connect Express) in the browser."
+  },
+  "payoutFinishBankButton": "Finish adding bank",
+  "@payoutFinishBankButton": {
+    "description": "My bank: the Stripe onboarding was started but not finished (status pending)."
+  },
+  "payoutActiveTitle": "Bank added: card rides are paid every week",
+  "@payoutActiveTitle": {
+    "description": "My bank: payout account active."
+  },
+  "payoutNextPayout": "Next payout: {date}",
+  "@payoutNextPayout": {
+    "description": "My bank: date of the next weekly payout.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "payoutLoadFailed": "Could not load your bank details. Try again.",
+  "@payoutLoadFailed": {
+    "description": "My bank: GET /driver/payout-account failed; never a made-up amount."
+  },
+  "payoutLinkFailed": "Could not open the bank page. Try again.",
+  "@payoutLinkFailed": {
+    "description": "My bank: the onboarding link could not be made or opened."
+  },
+  "paidByCardCollectNothing": "Paid by card – collect nothing",
+  "@paidByCardCollectNothing": {
+    "description": "Collect sheet and ride lines on a card or Apple Pay trip (contract v0.18.223 cardPayments.driverApp)."
+  },
+  "paidByCardCollectNothingSub": "The rider paid in the app. Take no money from the rider.",
+  "@paidByCardCollectNothingSub": {
+    "description": "Collect sheet subtitle on a card or Apple Pay trip."
+  },
+  "paymentApplePay": "Apple Pay",
+  "@paymentApplePay": {
+    "description": "Payment method name: Apple Pay (contract PaymentMethod apple_pay)."
+  },
   "chatHeaderLine": "Problem? Use Support or SOS",
   "@chatHeaderLine": {
     "description": "v0.18.56 §78 G9 part 2 chat (owner Q79–Q85, 2026-11-10)."

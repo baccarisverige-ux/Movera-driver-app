@@ -1,0 +1,14 @@
+{
+  "payoutAddBankTitle": "Lägg till bank för att få betalt",
+  "payoutAddBankBody": "Du får kort- och Apple Pay-resor även utan bank. Dina pengar sparas och allt betalas ut när du lägger till din bank. Utbetalning varje vecka; Movera betalar kortavgiften.",
+  "payoutHeldBalance": "Väntar på dig: {amount}",
+  "payoutAddBankButton": "Lägg till bank",
+  "payoutFinishBankButton": "Slutför bankuppgifter",
+  "payoutActiveTitle": "Bank tillagd: kortresor betalas ut varje vecka",
+  "payoutNextPayout": "Nästa utbetalning: {date}",
+  "payoutLoadFailed": "Kunde inte hämta dina bankuppgifter. Försök igen.",
+  "payoutLinkFailed": "Kunde inte öppna banksidan. Försök igen.",
+  "paidByCardCollectNothing": "Betalt med kort – ta inte betalt",
+  "paidByCardCollectNothingSub": "Resenären betalade i appen. Ta inte emot några pengar.",
+  "paymentApplePay": "Apple Pay"
+}
