@@ -1,3 +1,5 @@
+import 'package:movera/widgets/radar_offer_card.dart';
+import 'package:movera/core/payments/card_method.dart';
 import 'package:movera/core/device/screen_awake.dart';
 import 'package:movera/presentation/driver/accept ride/route_change_sheet.dart';
 import 'package:movera/presentation/driver/accept ride/meter_change_notice.dart';
@@ -178,6 +180,7 @@ class AcceptRide extends StatefulWidget {
     this.guestName,
     this.fare = '—',
     this.paidByCash = false,
+    this.paymentMethod,
     this.cashToCollect,
     this.riderFare,
     this.driverBonus,
@@ -272,6 +275,10 @@ class AcceptRide extends StatefulWidget {
   /// Cash in the car; otherwise paid by card. Shown as a logo in the bar.
   final bool paidByCash;
 
+  /// v0.18.223 (Fable review 2026-12-14): the server's wire paymentMethod;
+  /// only card / apple_pay shows "Paid by card – collect nothing".
+  final String? paymentMethod;
+
   /// R8-4: on a cash trip, the cash to take from the rider: their own
   /// fare (`RideOffer.riderCash`), never [fare]. Null only on a trip saved
   /// before [fare] became the driver's pay.
@@ -331,6 +338,8 @@ class AcceptRide extends StatefulWidget {
       pickupAddress: pickup,
       pickupArea: pickup.split(',').last.trim(),
       dropoffAddress: record.dropoff,
+      // Fable review 2026-12-14: the queued ride keeps how the rider pays.
+      paidByCash: record.paidByCash,
       locationRepository: locationRepository,
       routeRepository: routeRepository,
       waybillRepository: waybillRepository,
@@ -366,6 +375,7 @@ class AcceptRide extends StatefulWidget {
       guestName: snapshot.guestName,
       fare: snapshot.fare ?? '—',
       paidByCash: snapshot.paidByCash,
+      paymentMethod: snapshot.paymentMethod,
       cashToCollect: snapshot.cashToCollect,
       riderFare: snapshot.riderFare,
       driverBonus: snapshot.driverBonus,
@@ -1322,6 +1332,9 @@ class _AcceptRideState extends State<AcceptRide>
                                         _paidStopWait ||
                                         (_countingWait && !_inIncludedWait),
                                     paidByCash: widget.paidByCash,
+                                    paidByCard: isCardPaymentMethod(
+                                      widget.paymentMethod,
+                                    ),
                                     lastTripLabel:
                                         _waybills.last?.fare ??
                                         DigitalIslandParts.noAmount,

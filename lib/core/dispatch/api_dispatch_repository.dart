@@ -1,3 +1,4 @@
+import 'package:movera/core/payments/card_method.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
@@ -147,6 +148,7 @@ abstract final class OfferWire {
             ),
       ],
       payment: _payment(json['paymentMethod']),
+      paymentMethod: wirePaymentMethod(json['paymentMethod']),
       kind: OfferKind.fromWire(json['kind']),
       expiresAt: json['expiresAt'] is String
           ? DateTime.tryParse(json['expiresAt'] as String)

@@ -1,6 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'dart:io';
+
 import 'package:movera/core/content/driver_app_texts.dart';
+import 'package:movera/core/dispatch/api_dispatch_repository.dart';
+import 'package:movera/core/payments/card_method.dart';
+import 'package:movera/core/ride/active_ride_repository.dart';
+import 'package:movera/core/waybill/waybill.dart';
+import 'package:movera/presentation/driver/accept%20ride/accept_ride.dart';
 import 'package:movera/core/history/trip_history.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/money/money.dart';
@@ -172,5 +179,117 @@ void main() {
     DriverAppTexts.language = 'en';
     expect(paymentMethodText('apple_pay'), tr.paymentApplePay);
     expect(paymentMethodText('card'), tr.paymentCard);
+  });
+
+  // Fable review 2026-12-14 (money bug): "paid by card" comes ONLY from an
+  // explicit paymentMethod card / apple_pay, never from "not cash".
+  test('paid by card only from an explicit card / apple_pay', () {
+    expect(isCardPaymentMethod('card'), isTrue);
+    expect(isCardPaymentMethod('apple_pay'), isTrue);
+    for (final m in [null, 'cash', 'Card', 'wallet', '', 'swish']) {
+      expect(isCardPaymentMethod(m), isFalse, reason: '$m');
+    }
+  });
+
+  Map<String, dynamic> offer(Object? method) => {
+    'offerId': 'o1',
+    'tripId': 'trp_1',
+    'kind': 'radar',
+    'status': 'open',
+    'version': 1,
+    'fare': {'amountMinor': 12000, 'currency': 'SEK'},
+    'driverEarnings': {'amountMinor': 9000, 'currency': 'SEK'},
+    'source': 'system',
+    'pickup': {'address': 'A', 'lat': 59.3, 'lng': 18.0},
+    'dropoff': {'address': 'B', 'lat': 59.31, 'lng': 18.01},
+    'categoryId': 'economy',
+    if (method != null) 'paymentMethod': method,
+    'pickupEtaSeconds': 180,
+    'pickupMeters': 900,
+    'tripSeconds': 720,
+    'tripMeters': 5200,
+  };
+
+  test(
+    'next-trip offer keeps the wire paymentMethod; a missing one is never card',
+    () {
+      expect(OfferWire.parse(offer('cash')).paymentMethod, 'cash');
+      expect(OfferWire.parse(offer('card')).paymentMethod, 'card');
+      final none = OfferWire.parse(offer(null));
+      expect(none.paymentMethod, isNull);
+      expect(
+        none.payment,
+        'Card',
+        reason: 'the label default is not a decision',
+      );
+      expect(isCardPaymentMethod(none.paymentMethod), isFalse);
+    },
+  );
+
+  test('queued ride: a cash waybill stays a cash ride (cash box shown)', () {
+    final ride = AcceptRide.fromQueuedWaybill(
+      WaybillRecord(
+        tripId: 'trp_q',
+        statusLabel: 'queued',
+        issuedAt: DateTime.utc(2026, 12, 14),
+        fare: '100,00 kr',
+        service: 'Movera',
+        riderName: 'Anna',
+        pickup: 'A, Stockholm',
+        dropoff: 'B',
+        source: 'radar',
+        driverName: 'D',
+        vehicle: 'V',
+        licensePlate: 'ABC123',
+        passengerCapacity: 4,
+        paidByCash: true,
+      ),
+    );
+    expect(ride.paidByCash, isTrue);
+    expect(isCardPaymentMethod(ride.paymentMethod), isFalse);
+  });
+
+  test(
+    'restored ride keeps paymentMethod; old saves (none) are never card',
+    () {
+      final saved = PersistedActiveRide.fromJson({
+        ...const PersistedActiveRide(
+          tripId: 'trp_r',
+          stage: ActiveRideStage.onTrip,
+          paymentMethod: 'apple_pay',
+        ).toJson(),
+      });
+      expect(saved!.paymentMethod, 'apple_pay');
+      final old = PersistedActiveRide.fromJson({
+        ...const PersistedActiveRide(
+          tripId: 'trp_o',
+          stage: ActiveRideStage.onTrip,
+        ).toJson(),
+      });
+      expect(old!.paymentMethod, isNull);
+    },
+  );
+
+  test('next-trip and queued paths pass how the rider pays (source)', () {
+    String read(String f) =>
+        File('lib/presentation/driver/accept ride/$f').readAsStringSync();
+    final next = read('accept_ride_trip_next.dart');
+    final nextRide = next.substring(
+      next.indexOf('AcceptRide _nextRideFor'),
+      next.indexOf('PersistedActiveRide _snapshotForOffer'),
+    );
+    expect(nextRide, contains('paidByCash: offer.cash'));
+    expect(nextRide, contains('paymentMethod: offer.paymentMethod'));
+    final server = read('accept_ride_server_next.dart');
+    expect(server, contains('cash: RadarOfferView.isCash(offer.payment)'));
+    expect(server, contains('paymentMethod: offer.paymentMethod'));
+    final ride = read('accept_ride.dart');
+    expect(ride, contains('paidByCash: record.paidByCash'));
+    final trip = read('accept_ride_trip.dart');
+    expect(
+      trip,
+      contains('paidByCard: isCardPaymentMethod(widget.paymentMethod)'),
+    );
+    expect(trip, isNot(contains('paidByCard: !widget.paidByCash')));
   });
 }

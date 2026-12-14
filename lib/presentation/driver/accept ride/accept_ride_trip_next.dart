@@ -12,6 +12,9 @@ extension _AcceptRideTripNext on _AcceptRideState {
     fare: offer.terms.fare,
     driverBonus: offer.terms.driverBonus,
     pickupPay: offer.terms.pickupPay,
+    // Fable review 2026-12-14: how the rider of the next trip pays.
+    paidByCash: offer.cash,
+    paymentMethod: offer.paymentMethod,
     category: offer.category,
     matchedVia: WaybillRecord.exclusiveOfferSource,
     pickupAddress: offer.pickup,
@@ -43,6 +46,9 @@ extension _AcceptRideTripNext on _AcceptRideState {
         riderName: offer.riderName,
         riderRating: offer.rating,
         fare: offer.terms.fare,
+        // Fable review 2026-12-14: how the rider of the next trip pays.
+        paidByCash: offer.cash,
+        paymentMethod: offer.paymentMethod,
         driverBonus: offer.terms.driverBonus,
         pickupPay: offer.terms.pickupPay,
         category: offer.category,

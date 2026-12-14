@@ -204,6 +204,7 @@ class PersistedActiveRide {
     this.riderTrips,
     this.fare,
     this.paidByCash = false,
+    this.paymentMethod,
     this.cashToCollect,
     this.riderFare,
     this.driverBonus,
@@ -261,6 +262,10 @@ class PersistedActiveRide {
 
   /// The rider pays cash in the car; otherwise the card is charged.
   final bool paidByCash;
+
+  /// v0.18.223: the server's wire paymentMethod (card / apple_pay = paid
+  /// in the app); null when unknown.
+  final String? paymentMethod;
 
   /// R8-4: the cash to take from the rider, their own fare. Null only on
   /// a trip saved before the fare became the driver's pay.
@@ -369,6 +374,7 @@ class PersistedActiveRide {
       riderTrips: riderTrips,
       fare: fare,
       paidByCash: paidByCash,
+      paymentMethod: paymentMethod,
       cashToCollect: cashToCollect,
       riderFare: riderFare,
       driverBonus: driverBonus,
@@ -421,6 +427,7 @@ class PersistedActiveRide {
     if (riderTrips != null) 'riderTrips': riderTrips,
     if (fare != null) 'fare': fare,
     if (paidByCash) 'paidByCash': true,
+    if (paymentMethod != null) 'paymentMethod': paymentMethod,
     if (cashToCollect != null) 'cashToCollect': cashToCollect,
     if (riderFare != null) 'riderFare': riderFare,
     if (driverBonus != null) 'driverBonus': driverBonus!.toJson(),
@@ -583,6 +590,9 @@ class PersistedActiveRide {
       riderTrips: (json['riderTrips'] as num?)?.toInt(),
       fare: json['fare'] as String?,
       paidByCash: json['paidByCash'] == true,
+      paymentMethod: json['paymentMethod'] is String
+          ? json['paymentMethod'] as String
+          : null,
       cashToCollect: json['cashToCollect'] is String
           ? json['cashToCollect'] as String
           : null,
