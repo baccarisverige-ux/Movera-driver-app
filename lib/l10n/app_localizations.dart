@@ -14017,6 +14017,150 @@ abstract class AppLocalizations {
   /// **'Movera chooses the ride types when it approves the car.'**
   String get carTypesByMovera;
 
+  /// Payout card: rides plus tips of the week.
+  ///
+  /// In en, this message translates to:
+  /// **'Rides and tips'**
+  String get payoutRidesAndTips;
+
+  /// Payout: disputes, bonuses and corrections from Movera.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get payoutOther;
+
+  /// Payout amount of a waiting week.
+  ///
+  /// In en, this message translates to:
+  /// **'To be paid'**
+  String get payoutToBePaid;
+
+  /// Payout amount of a paid week.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid out'**
+  String get payoutPaidOut;
+
+  /// Week detail: rides.
+  ///
+  /// In en, this message translates to:
+  /// **'Rides'**
+  String get payoutRides;
+
+  /// Week detail: tips.
+  ///
+  /// In en, this message translates to:
+  /// **'Tips'**
+  String get payoutTips;
+
+  /// Week detail: cash he already got in the car.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash received'**
+  String get payoutCashReceived;
+
+  /// Week detail: his debt of the week, settled by the payout.
+  ///
+  /// In en, this message translates to:
+  /// **'You owe Movera · settled'**
+  String get payoutDebtSettled;
+
+  /// Week detail: his debt, more than the payout, carried to next week.
+  ///
+  /// In en, this message translates to:
+  /// **'You owe Movera · moved to next week'**
+  String get payoutDebtCarried;
+
+  /// Week detail: last week's debt taken from this payout.
+  ///
+  /// In en, this message translates to:
+  /// **'Debt to Movera (last week)'**
+  String get payoutDebtFromLastWeek;
+
+  /// Week detail: status card title.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get payoutStatus;
+
+  /// Week detail: Movera's part.
+  ///
+  /// In en, this message translates to:
+  /// **'Movera gets (fee)'**
+  String get payoutMoveraFee;
+
+  /// Other item type: a lost card dispute.
+  ///
+  /// In en, this message translates to:
+  /// **'Dispute'**
+  String get payoutAdjDispute;
+
+  /// Other item type: a bonus.
+  ///
+  /// In en, this message translates to:
+  /// **'Bonus'**
+  String get payoutAdjBonus;
+
+  /// Other item type: a correction by Movera.
+  ///
+  /// In en, this message translates to:
+  /// **'Correction'**
+  String get payoutAdjCorrection;
+
+  /// Week detail footnote.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash received is money you already got in the car. Other is disputes, bonuses and other corrections from Movera.'**
+  String get payoutDetailFootnote;
+
+  /// Week detail: arrow to the older week.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous week'**
+  String get payoutPrevWeek;
+
+  /// Week detail: arrow to the newer week.
+  ///
+  /// In en, this message translates to:
+  /// **'Next week'**
+  String get payoutNextWeek;
+
+  /// Payout status chip of a waiting week; date = weekday day month.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting · {date}'**
+  String payoutChipPending(String date);
+
+  /// Payout status chip of a paid week.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid {date}'**
+  String payoutChipPaid(String date);
+
+  /// Other item: the trip it is about.
+  ///
+  /// In en, this message translates to:
+  /// **'trip {date}'**
+  String payoutAdjTrip(String date);
+
+  /// Week detail: when a waiting payout is paid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid to your bank account {date}.'**
+  String payoutDueNote(String date);
+
+  /// Week detail: when a paid payout was sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to your bank account {date}.'**
+  String payoutPaidNote(String date);
+
+  /// Week detail: number of trips.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 trip} other{{count} trips}}'**
+  String payoutTripCount(int count);
+
   /// v0.18.153 P29 contract.json#driverIncomeYear (DAC7): Earnings › Year statement.
   ///
   /// In en, this message translates to:

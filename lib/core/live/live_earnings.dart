@@ -2,6 +2,7 @@ import 'package:movera/core/api/api_client.dart';
 import 'package:movera/core/live/trip_finish.dart';
 import 'package:movera/core/logging/driver_log.dart';
 import 'package:movera/core/money/money.dart';
+import 'package:movera/core/live/payout_breakdown.dart';
 import 'package:movera/core/payments/stripe_keys.dart';
 import 'package:movera/core/payout/payout_account.dart';
 
@@ -80,6 +81,19 @@ class LiveEarnings {
       DriverPayoutPage.of(
         await _api.get('/api/v1/driver/payouts?limit=$limit'),
       );
+
+  /// `GET /driver/payouts/week?periodStart=` (DRIVER-WALLET-PAYOUT-DETAILS):
+  /// one week of his payouts with its lines. Null when the server has no
+  /// payout for that week (404). Throws when the server could not answer.
+  Future<DriverPayout?> payoutWeek(DateTime periodStart) async {
+    final start = Uri.encodeQueryComponent(
+      periodStart.toUtc().toIso8601String(),
+    );
+    final json = await _api.get(
+      '/api/v1/driver/payouts/week?periodStart=$start',
+    );
+    return DriverPayout.tryParse(json);
+  }
 
   /// `GET /driver/pay-movera` (contract v0.18.139 `driverPayRequest.read`):
   /// what he owes Movera now, the reference and, while his country's
@@ -191,9 +205,28 @@ class DriverPayout {
     required this.tripCount,
     this.summary,
     this.moveraParts = const [],
+    this.breakdown,
+    this.adjustments = const [],
+    this.paidAt,
+    this.payoutDueLocal,
   });
 
   final Money amount;
+
+  /// DRIVER-WALLET-PAYOUT-DETAILS (owner 2026-12-14): the week's lines
+  /// (rides, tips, other, cash, debt, Movera's part), null from an older
+  /// server (the card then stays as before).
+  final PayoutBreakdown? breakdown;
+
+  /// The week's "Övrigt" items (disputes, bonuses, corrections), signed.
+  final List<PayoutAdjustment> adjustments;
+
+  /// When the money was sent to his bank (a paid payout).
+  final DateTime? paidAt;
+
+  /// When a waiting payout is paid, wall clock in the payout zone
+  /// ("2026-12-21T08:00", held like [DriverPayoutPage.nextPayoutLocal]).
+  final DateTime? payoutDueLocal;
 
   /// Contract v0.18.209 `moveraCredit.payoutParts`: each Movera part of
   /// the payout (date and time of the trip end, receipt number, signed
@@ -224,6 +257,12 @@ class DriverPayout {
         tripCount: (json['tripCount'] as num?)?.toInt() ?? 0,
         summary: PayoutSummary.tryParse(json['summary']),
         moveraParts: PayoutMoveraPart.parseList(json['moveraParts']),
+        breakdown: PayoutBreakdown.tryParse(json['breakdown']),
+        adjustments: PayoutAdjustment.parseList(json['adjustments']),
+        paidAt: json['paidAt'] is String
+            ? DateTime.tryParse(json['paidAt'] as String)
+            : null,
+        payoutDueLocal: DriverPayoutPage._wallClock(json['payoutDueLocal']),
       );
     } on FormatException {
       return null;

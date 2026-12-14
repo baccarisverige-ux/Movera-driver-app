@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -8191,6 +8192,97 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get carTypesByMovera =>
       'Movera chooses the ride types when it approves the car.';
+
+  @override
+  String get payoutRidesAndTips => 'Rides and tips';
+
+  @override
+  String get payoutOther => 'Other';
+
+  @override
+  String get payoutToBePaid => 'To be paid';
+
+  @override
+  String get payoutPaidOut => 'Paid out';
+
+  @override
+  String get payoutRides => 'Rides';
+
+  @override
+  String get payoutTips => 'Tips';
+
+  @override
+  String get payoutCashReceived => 'Cash received';
+
+  @override
+  String get payoutDebtSettled => 'You owe Movera · settled';
+
+  @override
+  String get payoutDebtCarried => 'You owe Movera · moved to next week';
+
+  @override
+  String get payoutDebtFromLastWeek => 'Debt to Movera (last week)';
+
+  @override
+  String get payoutStatus => 'Status';
+
+  @override
+  String get payoutMoveraFee => 'Movera gets (fee)';
+
+  @override
+  String get payoutAdjDispute => 'Dispute';
+
+  @override
+  String get payoutAdjBonus => 'Bonus';
+
+  @override
+  String get payoutAdjCorrection => 'Correction';
+
+  @override
+  String get payoutDetailFootnote =>
+      'Cash received is money you already got in the car. Other is disputes, bonuses and other corrections from Movera.';
+
+  @override
+  String get payoutPrevWeek => 'Previous week';
+
+  @override
+  String get payoutNextWeek => 'Next week';
+
+  @override
+  String payoutChipPending(String date) {
+    return 'Waiting · $date';
+  }
+
+  @override
+  String payoutChipPaid(String date) {
+    return 'Paid $date';
+  }
+
+  @override
+  String payoutAdjTrip(String date) {
+    return 'trip $date';
+  }
+
+  @override
+  String payoutDueNote(String date) {
+    return 'Paid to your bank account $date.';
+  }
+
+  @override
+  String payoutPaidNote(String date) {
+    return 'Sent to your bank account $date.';
+  }
+
+  @override
+  String payoutTripCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count trips',
+      one: '1 trip',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get yearStatementTitle => 'Year statement';

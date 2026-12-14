@@ -136,9 +136,8 @@ class LiveActiveTrip {
       // v0.18.93 (contract.json#autoArrive): the server's clock, without
       // the stopped time and standing still while the driver is away.
       waitSeconds: stage == ActiveRideStage.waitingForRider && arrivedAt != null
-          ? TripWaitingNow.tryParse(
-                  waiting,
-                )?.waitingClockAt(DateTime.now().toUtc()) ??
+          ? TripWaitingNow.tryParse(waiting)
+                    ?.waitingClockAt(DateTime.now().toUtc()) ??
                 math.max(0, DateTime.now().difference(arrivedAt).inSeconds)
           : null,
       riderName: riderName is String && riderName.trim().isNotEmpty

@@ -7,6 +7,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:movera/constants/appassets.dart';
 import 'package:movera/presentation/driver/my%20bank/my_bank.dart';
 import 'package:movera/presentation/driver/my%20wallet/payout_movera_parts.dart';
+import 'package:movera/presentation/driver/my%20wallet/payout_week.dart';
 import 'package:movera/presentation/driver/my%20wallet/year_statement.dart';
 import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/core/live/live_earnings.dart';
@@ -825,68 +826,85 @@ class _LivePayoutsState extends State<_LivePayouts> {
           }
           return Column(
             children: [
-              for (final payout in items)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 6),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  '${DriverDates.dayMonth(payout.periodStart.toLocal())} – '
-                                  '${DriverDates.dayMonth(payout.periodEnd.toLocal().subtract(const Duration(seconds: 1)))}',
-                                  style: const TextStyle(
-                                    color: WalletScreen._text,
-                                    fontSize: 13.5,
-                                    fontWeight: FontWeight.w800,
+              for (final (index, payout) in items.indexed)
+                // DRIVER-WALLET-PAYOUT-DETAILS (owner 2026-12-14): a week
+                // with the server's lines is the new card (tap → week
+                // detail); an older server's payout keeps the card below.
+                if (payout.breakdown != null) ...[
+                  if (index > 0)
+                    const Divider(height: 1, color: WalletScreen._line),
+                  PayoutWeekCard(
+                    payout: payout,
+                    onTap: () => pushSingle(
+                      context,
+                      MaterialPageRoute<void>(
+                        builder: (_) =>
+                            PayoutWeekScreen(weeks: items, index: index),
+                      ),
+                    ),
+                  ),
+                ] else
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    '${DriverDates.dayMonth(payout.periodStart.toLocal())} – '
+                                    '${DriverDates.dayMonth(payout.periodEnd.toLocal().subtract(const Duration(seconds: 1)))}',
+                                    style: const TextStyle(
+                                      color: WalletScreen._text,
+                                      fontSize: 13.5,
+                                      fontWeight: FontWeight.w800,
+                                    ),
                                   ),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  payout.paid
-                                      ? tr.walletPayoutPaid
-                                      : tr.walletPayoutPending,
-                                  style: const TextStyle(
-                                    color: WalletScreen._muted,
-                                    fontSize: 11.5,
-                                    fontWeight: FontWeight.w600,
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    payout.paid
+                                        ? tr.walletPayoutPaid
+                                        : tr.walletPayoutPending,
+                                    style: const TextStyle(
+                                      color: WalletScreen._muted,
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w600,
+                                    ),
                                   ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          // BQ-M22 (contract.json#priceDisplay.payoutSummary):
-                          // the server's two lines when sent (below, full
-                          // width), else the amount.
-                          if (payout.summary == null)
-                            Text(
-                              payout.amount.formatted,
-                              style: const TextStyle(
-                                color: WalletScreen._text,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w900,
+                                ],
                               ),
                             ),
+                            // BQ-M22 (contract.json#priceDisplay.payoutSummary):
+                            // the server's two lines when sent (below, full
+                            // width), else the amount.
+                            if (payout.summary == null)
+                              Text(
+                                payout.amount.formatted,
+                                style: const TextStyle(
+                                  color: WalletScreen._text,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w900,
+                                ),
+                              ),
+                          ],
+                        ),
+                        if (payout.summary != null) ...[
+                          const SizedBox(height: 6),
+                          _PayoutSummaryLines(summary: payout.summary!),
                         ],
-                      ),
-                      if (payout.summary != null) ...[
-                        const SizedBox(height: 6),
-                        _PayoutSummaryLines(summary: payout.summary!),
+                        // v0.18.209 (moveraCredit.payoutParts): each Movera
+                        // part of the week, as the server sent it.
+                        if (payout.moveraParts.isNotEmpty) ...[
+                          const SizedBox(height: 8),
+                          PayoutMoveraParts(parts: payout.moveraParts),
+                        ],
                       ],
-                      // v0.18.209 (moveraCredit.payoutParts): each Movera
-                      // part of the week, as the server sent it.
-                      if (payout.moveraParts.isNotEmpty) ...[
-                        const SizedBox(height: 8),
-                        PayoutMoveraParts(parts: payout.moveraParts),
-                      ],
-                    ],
+                    ),
                   ),
-                ),
             ],
           );
         },

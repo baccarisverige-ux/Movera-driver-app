@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -8349,6 +8350,99 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get carTypesByMovera =>
       'Movera choisit les types de course quand la voiture est validée.';
+
+  @override
+  String get payoutRidesAndTips => 'Courses et pourboires';
+
+  @override
+  String get payoutOther => 'Autres';
+
+  @override
+  String get payoutToBePaid => 'À verser';
+
+  @override
+  String get payoutPaidOut => 'Versé';
+
+  @override
+  String get payoutRides => 'Courses';
+
+  @override
+  String get payoutTips => 'Pourboires';
+
+  @override
+  String get payoutCashReceived => 'Espèces reçues';
+
+  @override
+  String get payoutDebtSettled => 'Vous devez à Movera · réglé';
+
+  @override
+  String get payoutDebtCarried =>
+      'Vous devez à Movera · reporté à la semaine suivante';
+
+  @override
+  String get payoutDebtFromLastWeek =>
+      'Dette envers Movera (semaine précédente)';
+
+  @override
+  String get payoutStatus => 'Statut';
+
+  @override
+  String get payoutMoveraFee => 'Movera reçoit (frais)';
+
+  @override
+  String get payoutAdjDispute => 'Litige';
+
+  @override
+  String get payoutAdjBonus => 'Bonus';
+
+  @override
+  String get payoutAdjCorrection => 'Correction';
+
+  @override
+  String get payoutDetailFootnote =>
+      'Les espèces reçues sont l\'argent que vous avez déjà reçu dans la voiture. Autres : litiges, bonus et autres corrections de Movera.';
+
+  @override
+  String get payoutPrevWeek => 'Semaine précédente';
+
+  @override
+  String get payoutNextWeek => 'Semaine suivante';
+
+  @override
+  String payoutChipPending(String date) {
+    return 'En attente · $date';
+  }
+
+  @override
+  String payoutChipPaid(String date) {
+    return 'Versé le $date';
+  }
+
+  @override
+  String payoutAdjTrip(String date) {
+    return 'course du $date';
+  }
+
+  @override
+  String payoutDueNote(String date) {
+    return 'Versé sur votre compte bancaire $date.';
+  }
+
+  @override
+  String payoutPaidNote(String date) {
+    return 'Envoyé sur votre compte bancaire le $date.';
+  }
+
+  @override
+  String payoutTripCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count courses',
+      one: '1 course',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get yearStatementTitle => 'Relevé annuel';

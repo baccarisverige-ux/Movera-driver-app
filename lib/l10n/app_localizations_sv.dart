@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -8203,6 +8204,98 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get carTypesByMovera =>
       'Movera väljer resetyperna när bilen godkänns.';
+
+  @override
+  String get payoutRidesAndTips => 'Körningar och dricks';
+
+  @override
+  String get payoutOther => 'Övrigt';
+
+  @override
+  String get payoutToBePaid => 'Utbetalas';
+
+  @override
+  String get payoutPaidOut => 'Utbetalt';
+
+  @override
+  String get payoutRides => 'Körningar';
+
+  @override
+  String get payoutTips => 'Dricks';
+
+  @override
+  String get payoutCashReceived => 'Kontant mottaget';
+
+  @override
+  String get payoutDebtSettled => 'Du är skyldig Movera · reglerat';
+
+  @override
+  String get payoutDebtCarried =>
+      'Du är skyldig Movera · flyttas till nästa vecka';
+
+  @override
+  String get payoutDebtFromLastWeek => 'Skuld till Movera (förra veckan)';
+
+  @override
+  String get payoutStatus => 'Status';
+
+  @override
+  String get payoutMoveraFee => 'Movera får (avgift)';
+
+  @override
+  String get payoutAdjDispute => 'Tvist';
+
+  @override
+  String get payoutAdjBonus => 'Bonus';
+
+  @override
+  String get payoutAdjCorrection => 'Rättelse';
+
+  @override
+  String get payoutDetailFootnote =>
+      'Kontant mottaget är pengar du redan har fått i bilen. Övrigt är tvister, bonusar och andra rättelser från Movera.';
+
+  @override
+  String get payoutPrevWeek => 'Föregående vecka';
+
+  @override
+  String get payoutNextWeek => 'Nästa vecka';
+
+  @override
+  String payoutChipPending(String date) {
+    return 'Väntar · $date';
+  }
+
+  @override
+  String payoutChipPaid(String date) {
+    return 'Utbetald $date';
+  }
+
+  @override
+  String payoutAdjTrip(String date) {
+    return 'resa $date';
+  }
+
+  @override
+  String payoutDueNote(String date) {
+    return 'Betalas ut till ditt bankkonto $date.';
+  }
+
+  @override
+  String payoutPaidNote(String date) {
+    return 'Skickat till ditt bankkonto $date.';
+  }
+
+  @override
+  String payoutTripCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count resor',
+      one: '1 resa',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get yearStatementTitle => 'Årsbesked';

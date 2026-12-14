@@ -111,8 +111,11 @@ abstract final class FixAgeLimits {
 
 /// One trace event of the tick telemetry; the area and name are already in
 /// the contract's allow-list (`perm.location`), so no contract change.
-typedef FixTraceSink =
-    void Function(String area, String name, Map<String, Object?> fields);
+typedef FixTraceSink = void Function(
+  String area,
+  String name,
+  Map<String, Object?> fields,
+);
 
 /// Item 1: on each tick, whether the fix was fresh, read once or re-sent,
 /// and its age. Never a coordinate. The trace buffer holds 300 events, so a
