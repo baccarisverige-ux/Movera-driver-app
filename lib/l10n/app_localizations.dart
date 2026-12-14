@@ -2764,6 +2764,12 @@ abstract class AppLocalizations {
   /// **'Apple Pay'**
   String get paymentApplePay;
 
+  /// Payment method name: Google Pay (contract PaymentMethod google_pay, v0.18.223 cardPayments.googlePay; text only, no logo).
+  ///
+  /// In en, this message translates to:
+  /// **'Google Pay'**
+  String get paymentGooglePay;
+
   /// v0.18.56 §78 G9 part 2 chat (owner Q79–Q85, 2026-11-10).
   ///
   /// In en, this message translates to:

@@ -56,5 +56,9 @@
   "paymentApplePay": "Apple Pay",
   "@paymentApplePay": {
     "description": "Payment method name: Apple Pay (contract PaymentMethod apple_pay)."
+  },
+  "paymentGooglePay": "Google Pay",
+  "@paymentGooglePay": {
+    "description": "Payment method name: Google Pay (contract PaymentMethod google_pay, v0.18.223 cardPayments.googlePay; text only, no logo)."
   }
 }

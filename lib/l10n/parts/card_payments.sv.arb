@@ -10,5 +10,6 @@
   "payoutLinkFailed": "Kunde inte öppna banksidan. Försök igen.",
   "paidByCardCollectNothing": "Betalt med kort – ta inte betalt",
   "paidByCardCollectNothingSub": "Resenären betalade i appen. Ta inte emot några pengar.",
-  "paymentApplePay": "Apple Pay"
+  "paymentApplePay": "Apple Pay",
+  "paymentGooglePay": "Google Pay"
 }

@@ -1578,6 +1578,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get paymentApplePay => 'Apple Pay';
 
   @override
+  String get paymentGooglePay => 'Google Pay';
+
+  @override
   String get chatHeaderLine => 'Problem? Använd Support eller SOS';
 
   @override

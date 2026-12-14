@@ -1432,6 +1432,10 @@
   "@paymentApplePay": {
     "description": "Payment method name: Apple Pay (contract PaymentMethod apple_pay)."
   },
+  "paymentGooglePay": "Google Pay",
+  "@paymentGooglePay": {
+    "description": "Payment method name: Google Pay (contract PaymentMethod google_pay, v0.18.223 cardPayments.googlePay; text only, no logo)."
+  },
   "chatHeaderLine": "Problem? Use Support or SOS",
   "@chatHeaderLine": {
     "description": "v0.18.56 §78 G9 part 2 chat (owner Q79–Q85, 2026-11-10)."

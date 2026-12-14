@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'dart:io';
 
 import 'package:movera/core/content/driver_app_texts.dart';
+import 'package:movera/core/contracts/zone_settings.dart';
 import 'package:movera/core/dispatch/api_dispatch_repository.dart';
 import 'package:movera/core/payments/card_method.dart';
 import 'package:movera/core/ride/active_ride_repository.dart';
@@ -291,5 +292,18 @@ void main() {
       contains('paidByCard: isCardPaymentMethod(widget.paymentMethod)'),
     );
     expect(trip, isNot(contains('paidByCard: !widget.paidByCash')));
+  });
+
+  // v0.18.223 cardPayments.googlePay (owner 2026-12-14): Google Pay is back,
+  // named and treated like Apple Pay (collect nothing).
+  test('Google Pay: named like Apple Pay, paid by card, offer label', () {
+    for (final language in ['sv', 'en', 'fr']) {
+      DriverAppTexts.language = language;
+      expect(paymentMethodText('google_pay'), 'Google Pay');
+    }
+    expect(isCardPaymentMethod('google_pay'), isTrue);
+    expect(ZoneDefaults.paymentMethods, contains('google_pay'));
+    final ride = OfferWire.parse(offer('google_pay'));
+    expect(ride.paymentMethod, 'google_pay');
   });
 }

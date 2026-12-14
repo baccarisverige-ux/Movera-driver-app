@@ -10,5 +10,6 @@
   "payoutLinkFailed": "Impossible d'ouvrir la page bancaire. Réessayez.",
   "paidByCardCollectNothing": "Payé par carte – rien à encaisser",
   "paidByCardCollectNothingSub": "Le passager a payé dans l'app. N'encaissez rien.",
-  "paymentApplePay": "Apple Pay"
+  "paymentApplePay": "Apple Pay",
+  "paymentGooglePay": "Google Pay"
 }

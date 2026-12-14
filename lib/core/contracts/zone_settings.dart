@@ -82,7 +82,13 @@ abstract final class ZoneDefaults {
 
   /// `contract.json#zonePaymentMethods` (owner Q7). No Swish, no D17.
   /// v0.18.10 (owner G8 item 2): Google Pay is gone.
-  static const paymentMethods = <String>['cash', 'card', 'apple_pay'];
+  /// v0.18.223 (owner 2026-12-14, cardPayments.googlePay): Google Pay is back.
+  static const paymentMethods = <String>[
+    'cash',
+    'card',
+    'apple_pay',
+    'google_pay',
+  ];
 
   /// v0.3 ids read as their v0.4 names for one release.
   static const paymentMethodAliases = <String, String>{'apple': 'apple_pay'};

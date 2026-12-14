@@ -1614,6 +1614,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get paymentApplePay => 'Apple Pay';
 
   @override
+  String get paymentGooglePay => 'Google Pay';
+
+  @override
   String get chatHeaderLine => 'Un problème ? Utilisez Support ou SOS';
 
   @override

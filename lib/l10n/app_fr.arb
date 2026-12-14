@@ -444,6 +444,7 @@
   "paidByCardCollectNothing": "Payé par carte – rien à encaisser",
   "paidByCardCollectNothingSub": "Le passager a payé dans l'app. N'encaissez rien.",
   "paymentApplePay": "Apple Pay",
+  "paymentGooglePay": "Google Pay",
   "chatHeaderLine": "Un problème ? Utilisez Support ou SOS",
   "chatTranslateTo": "Traduire en {language}",
   "chatSeeOriginal": "Voir l'original",

@@ -29,6 +29,8 @@ abstract final class OfferWire {
     'cash': 'Cash',
     'card': 'Card',
     'apple_pay': 'Apple Pay',
+    // v0.18.223 (cardPayments.googlePay): Google Pay is back, like Apple Pay.
+    'google_pay': 'Google Pay',
     'wallet': 'Wallet',
   };
 

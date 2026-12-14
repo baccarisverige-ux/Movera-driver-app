@@ -16,6 +16,8 @@ String paymentMethodText(String? method) =>
       'card' => tr.paymentCard,
       // v0.18.223 (contract PaymentMethod apple_pay): Apple Pay by name.
       'apple_pay' || 'apple pay' => tr.paymentApplePay,
+      // v0.18.223 (cardPayments.googlePay): Google Pay by name.
+      'google_pay' || 'google pay' => tr.paymentGooglePay,
       null || '' => '—',
       _ => method!.trim(),
     };
