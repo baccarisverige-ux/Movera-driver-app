@@ -2770,6 +2770,24 @@ abstract class AppLocalizations {
   /// **'Google Pay'**
   String get paymentGooglePay;
 
+  /// My bank: a driver of a cash-only country (Tunisia) cannot add a bank for Stripe payouts; also POST /driver/payout-account/onboarding-link 409 conflict reason payout_country_not_supported. Verbatim contract.json#cardPayments.errorTexts (Fable 2 payment review 2026-12-14).
+  ///
+  /// In en, this message translates to:
+  /// **'Bank payouts are not offered in your country.'**
+  String get payErrPayoutCountryNotSupported;
+
+  /// My bank: POST /driver/payout-account/onboarding-link 503 reason payout_onboarding_unavailable (Stripe not configured). Verbatim contract.json#cardPayments.errorTexts.
+  ///
+  /// In en, this message translates to:
+  /// **'Adding a bank is not available now.'**
+  String get payErrPayoutOnboardingUnavailable;
+
+  /// Pay Movera by card: POST /driver/pay-movera/pay 503 reason payments_unavailable. Verbatim contract.json#cardPayments.errorTexts.
+  ///
+  /// In en, this message translates to:
+  /// **'Card payment is not available now.'**
+  String get payErrPaymentsUnavailable;
+
   /// v0.18.56 §78 G9 part 2 chat (owner Q79–Q85, 2026-11-10).
   ///
   /// In en, this message translates to:

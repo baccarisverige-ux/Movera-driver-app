@@ -1579,6 +1579,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paymentGooglePay => 'Google Pay';
 
   @override
+  String get payErrPayoutCountryNotSupported =>
+      'Bank payouts are not offered in your country.';
+
+  @override
+  String get payErrPayoutOnboardingUnavailable =>
+      'Adding a bank is not available now.';
+
+  @override
+  String get payErrPaymentsUnavailable => 'Card payment is not available now.';
+
+  @override
   String get chatHeaderLine => 'Problem? Use Support or SOS';
 
   @override

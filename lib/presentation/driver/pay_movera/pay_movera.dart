@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/core/live/live_earnings.dart';
+import 'package:movera/core/payments/payment_error_text.dart';
 import 'package:movera/core/payments/stripe_sheet.dart';
 import 'package:movera/presentation/driver/account/account_style.dart';
 import 'package:movera/widgets/owned_route_exit.dart';
@@ -125,11 +126,15 @@ class _PayMoveraScreenState extends State<PayMoveraScreen> {
         'pay-movera-card-outcome',
         done ? tr.payMoveraCardPaid : tr.payMoveraCardChecking,
       );
-    } catch (_) {
+    } catch (error) {
       // Review MUST 1: the sheet said paid but the reload failed: checking.
+      // Fable 2 (cardPayments.errorTexts): a refusal with a known reason
+      // (503 payments_unavailable) says its text in the driver's language.
       _say(
         'pay-movera-card-outcome',
-        sheetPaid ? tr.payMoveraCardChecking : tr.payMoveraCardFailed,
+        sheetPaid
+            ? tr.payMoveraCardChecking
+            : paymentErrorTextOf(error) ?? tr.payMoveraCardFailed,
       );
     } finally {
       if (mounted) setState(() => _busy = false);

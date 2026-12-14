@@ -11,5 +11,8 @@
   "paidByCardCollectNothing": "Betalt med kort – ta inte betalt",
   "paidByCardCollectNothingSub": "Resenären betalade i appen. Ta inte emot några pengar.",
   "paymentApplePay": "Apple Pay",
-  "paymentGooglePay": "Google Pay"
+  "paymentGooglePay": "Google Pay",
+  "payErrPayoutCountryNotSupported": "Bankutbetalningar erbjuds inte i ditt land.",
+  "payErrPayoutOnboardingUnavailable": "Det går inte att lägga till en bank just nu.",
+  "payErrPaymentsUnavailable": "Kortbetalning är inte tillgänglig just nu."
 }

@@ -281,7 +281,10 @@ class CashCollectSheet extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 18),
-                      if (taximeter != null) ...[
+                      // cardPayments.methodLocked: a card / Apple Pay /
+                      // Google Pay ride is never paid in the car, so no
+                      // taximeter split ("collect from the rider") on it.
+                      if (taximeter != null && !paidByCard) ...[
                         TaximeterCard(
                           split: taximeter!,
                           rekeyTo: taximeterRekey,
