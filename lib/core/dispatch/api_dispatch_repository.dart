@@ -1,3 +1,5 @@
+import 'package:movera/core/airport/airport_pickup_label.dart';
+
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
@@ -134,7 +136,7 @@ abstract final class OfferWire {
       pickupKm: whole('pickupMeters') / 1000,
       tripMinutes: (whole('tripSeconds') / 60).ceil(),
       tripKm: whole('tripMeters') / 1000,
-      pickup: pickup['address'] as String? ?? '',
+      pickup: withAirportLabel(pickup['address'] as String? ?? '', pickup),
       dropoff: dropoff['address'] as String? ?? '',
       pickupPosition: point(pickup),
       dropoffPosition: point(dropoff),

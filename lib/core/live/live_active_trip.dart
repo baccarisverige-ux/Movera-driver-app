@@ -1,3 +1,5 @@
+import 'package:movera/core/airport/airport_pickup_label.dart';
+
 import 'dart:math' as math;
 
 import 'package:movera/core/api/api_client.dart';
@@ -183,7 +185,10 @@ class LiveActiveTrip {
         !validCoordinate(lng, latitude: false)) {
       return null;
     }
-    final address = value['address'];
+    final raw = value['address'];
+    final address = raw is String && raw.trim().isNotEmpty
+        ? withAirportLabel(raw.trim(), value)
+        : raw;
     return (
       point: GeoPoint((lat as num).toDouble(), (lng as num).toDouble()),
       address: address is String && address.trim().isNotEmpty
