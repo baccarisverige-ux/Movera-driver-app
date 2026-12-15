@@ -111,5 +111,13 @@ class _PaymentSheets {
   /// by card – collect nothing": the card sheet is not asked again.
   bool cardConfirmed = false;
 
+  /// F: the driver confirmed the cash on the collect sheet and its finish
+  /// is running; a cash ride never completes without it.
+  bool cashConfirmed = false;
+
+  /// F: the finish already asked its far / "Finish so soon?" sheet before
+  /// it turned into the cash collect step.
+  bool finishAsked = false;
+
   void dispose() => paidByCard.dispose();
 }
