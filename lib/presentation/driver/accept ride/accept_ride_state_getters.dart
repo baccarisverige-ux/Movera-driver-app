@@ -283,22 +283,23 @@ extension _AcceptRideStateGetters on _AcceptRideState {
   /// Q24: the last leg of a cash trip, cash not collected yet: the main
   /// button is a cash step instead of the slide.
   bool get _cashFinalLeg =>
-      widget.paidByCash &&
+      _AcceptRidePayment(this)._paidByCashNow &&
       _stage == ActiveRideStage.onTrip &&
       !_paidStopWait &&
       _stopCursor >= _stopAddresses.length;
 
   /// Contract v0.18.223 `cardPayments.driverApp`: the server said this
   /// trip is paid by card, Apple Pay or Google Pay (collect nothing).
-  bool get _paidByCard => isCardPaymentMethod(widget.paymentMethod);
+  bool get _paidByCard =>
+      isCardPaymentMethod(_AcceptRidePayment(this)._paymentMethodNow);
 
   /// How the trip was paid, as History and the receipt keep it: 'Cash',
   /// the server's own card method (`card`, `apple_pay`, `google_pay`), or
   /// 'Card' for any other in-app payment (as before v0.18.223).
-  String get _journalPaymentMethod => widget.paidByCash
+  String get _journalPaymentMethod => _AcceptRidePayment(this)._paidByCashNow
       ? 'Cash'
       : _paidByCard
-      ? widget.paymentMethod!
+      ? _AcceptRidePayment(this)._paymentMethodNow!
       : 'Card';
 
   /// G18 (owner 2026-11-16 "Always finish trip then after clic it become

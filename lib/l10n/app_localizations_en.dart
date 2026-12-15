@@ -1591,6 +1591,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get payErrPaymentsUnavailable => 'Card payment is not available now.';
 
   @override
+  String paymentSwitchedToCash(String amount) {
+    return 'Payment changed: collect $amount in cash';
+  }
+
+  @override
   String get chatHeaderLine => 'Problem? Use Support or SOS';
 
   @override

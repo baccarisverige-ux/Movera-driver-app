@@ -69,9 +69,14 @@ extension _AcceptRideTrip on _AcceptRideState {
       riderRating: _riderRating,
       riderTrips: widget.riderTrips,
       fare: _fare,
-      paidByCash: widget.paidByCash,
-      paymentMethod: widget.paymentMethod,
-      cashToCollect: widget.cashToCollect,
+      paidByCash: _AcceptRidePayment(this)._paidByCashNow,
+      paymentMethod: _AcceptRidePayment(this)._paymentMethodNow,
+      cashToCollect: _AcceptRidePayment(this)._paidByCashNow
+          ? _AcceptRideStateGetters(
+                  this,
+                )._serverMoney?.cashToCollect?.formatted ??
+                widget.cashToCollect
+          : null,
       riderFare: _changedRoute?.riderFare ?? widget.riderFare,
       driverBonus: widget.driverBonus,
       pickupPay: widget.pickupPay,
@@ -189,7 +194,7 @@ extension _AcceptRideTrip on _AcceptRideState {
     return _ownWaybill().copyWith(
       fare: _fareWithWaiting,
       waitingFee: fee == null || fee.isZero ? null : fee.formatted,
-      paidByCash: widget.paidByCash,
+      paidByCash: _AcceptRidePayment(this)._paidByCashNow,
     );
   }
 
@@ -282,8 +287,8 @@ extension _AcceptRideTrip on _AcceptRideState {
       vehicle: _vehicleLabel,
       licensePlate: _vehiclePlate,
       passengerCapacity: 4,
-      paidByCash: widget.paidByCash,
-      paymentMethod: widget.paymentMethod,
+      paidByCash: _AcceptRidePayment(this)._paidByCashNow,
+      paymentMethod: _AcceptRidePayment(this)._paymentMethodNow,
     );
   }
 
@@ -294,11 +299,11 @@ extension _AcceptRideTrip on _AcceptRideState {
   /// with the waiting fee.
   ({WaybillRecord paid, String? cash}) _settledPaid() {
     var paid = _paidWaybill();
-    var cash = widget.paidByCash ? _cashToCollect : null;
+    var cash = _AcceptRidePayment(this)._paidByCashNow ? _cashToCollect : null;
     final money = _AcceptRideLive(this)._settledMoney();
     if (money != null) {
       paid = _withMoney(paid, money);
-      if (widget.paidByCash) {
+      if (_AcceptRidePayment(this)._paidByCashNow) {
         cash = money.cash.formatted;
       }
     }
@@ -499,7 +504,10 @@ extension _AcceptRideTrip on _AcceptRideState {
     // (before pickup and on the trip) shows "New price: X" for 5 s.
     _afterMeter(_meterWatch.observe(next.fare));
     if (initial) return;
-    if (mounted && (rebuild || pickupChanged || alert != null)) {
+    // cardPayments.switchMethod: the method may change during the ride.
+    final paymentChanged = _AcceptRidePayment(this)._followPaymentSwitch();
+    if (mounted &&
+        (rebuild || pickupChanged || alert != null || paymentChanged)) {
       _rebuild(() {
         if (pickupChanged) {
           _islandNotice = tr.pickupMovedIsland;
@@ -876,6 +884,7 @@ extension _AcceptRideTrip on _AcceptRideState {
     if (!_collectsCashNow || _stageTransitioning || _rideLifecycle.terminal) {
       return;
     }
+    _confirmedCash = null;
     // Owner 2026-10-29 (live bug A, contract v0.18.1 §26): a live trip
     // shows the server's final price, never the booked cash: a finish more
     // farther than the zone's counts-as-arrived limit (v0.18.58 §80) is an
@@ -925,7 +934,9 @@ extension _AcceptRideTrip on _AcceptRideState {
     final complete = await showCashCollectSheet(
       context,
       // v0.18.223 (cardPayments.driverApp): card / Apple Pay trip = collect nothing.
-      paidByCard: isCardPaymentMethod(widget.paymentMethod),
+      paidByCard: isCardPaymentMethod(
+        _AcceptRidePayment(this)._paymentMethodNow,
+      ),
       // The driver's own money (owner decision 2026-10-26): no fee is
       // taken off it again.
       // v0.18.10 (owner G8 Q3): "Din andel" = driverTotal, the same
@@ -966,6 +977,9 @@ extension _AcceptRideTrip on _AcceptRideState {
     if (!complete || !mounted || !_collectsCashNow) {
       return;
     }
+    // B: `complete` sends as collected only the cash the driver confirmed
+    // on this sheet (the server's preview, or the amount fixed at start).
+    _confirmedCash = stored?.cash ?? preview?.cashDue;
     if (stored != null &&
         (trips == null ||
             !await _AcceptRideCredit(
@@ -1152,7 +1166,11 @@ extension _AcceptRideTrip on _AcceptRideState {
                 (trips) => trips.complete(
                   widget.tripId,
                   preview: trips.previewOf(widget.tripId),
-                  cash: widget.paidByCash,
+                  // Never cash on a card / Apple Pay / Google Pay ride;
+                  // on a cash ride only what the driver confirmed.
+                  cashCollected: _AcceptRidePayment(this)._paidByCashNow
+                      ? _confirmedCash
+                      : null,
                 ),
               ),
             ) ||
@@ -1160,6 +1178,7 @@ extension _AcceptRideTrip on _AcceptRideState {
             _rideLifecycle.terminal)) {
       _completionInFlight = false;
       _stageTransitioning = false;
+      _confirmedCash = null;
       // v0.18.1 §26: 409 price_changed: the sheet again with the new price.
       final changed = _AcceptRideLive(
         this,
@@ -1248,8 +1267,8 @@ extension _AcceptRideTrip on _AcceptRideState {
           activeRideRepository: widget.activeRideRepository,
           nextRide: nextRide,
           nextRideLater: nextRideLater,
-          paidByCash: widget.paidByCash,
-          paymentMethod: widget.paymentMethod,
+          paidByCash: _AcceptRidePayment(this)._paidByCashNow,
+          paymentMethod: _AcceptRidePayment(this)._paymentMethodNow,
           receiptNumber: _AcceptRideStateGetters(
             this,
           )._serverMoney?.finish?.receiptNumber,

@@ -448,6 +448,7 @@
   "payErrPayoutCountryNotSupported": "Bankutbetalningar erbjuds inte i ditt land.",
   "payErrPayoutOnboardingUnavailable": "Det går inte att lägga till en bank just nu.",
   "payErrPaymentsUnavailable": "Kortbetalning är inte tillgänglig just nu.",
+  "paymentSwitchedToCash": "Betalningen ändrades: ta betalt {amount} kontant",
   "chatHeaderLine": "Problem? Använd Support eller SOS",
   "chatTranslateTo": "Översätt till {language}",
   "chatSeeOriginal": "Visa original",

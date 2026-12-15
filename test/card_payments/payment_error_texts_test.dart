@@ -259,6 +259,12 @@ void main() {
     final source = File(
       'lib/presentation/driver/accept ride/accept_ride_taximeter.dart',
     ).readAsStringSync();
-    expect(source, contains('isCardPaymentMethod(widget.paymentMethod)'));
+    // cardPayments.switchMethod: the method the ride is paid with NOW.
+    expect(
+      source,
+      contains(
+        'isCardPaymentMethod(_AcceptRidePayment(this)._paymentMethodNow)',
+      ),
+    );
   });
 }

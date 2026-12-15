@@ -448,6 +448,7 @@
   "payErrPayoutCountryNotSupported": "Les virements bancaires ne sont pas proposés dans votre pays.",
   "payErrPayoutOnboardingUnavailable": "L'ajout d'une banque n'est pas disponible pour le moment.",
   "payErrPaymentsUnavailable": "Le paiement par carte n'est pas disponible pour le moment.",
+  "paymentSwitchedToCash": "Paiement modifié : encaissez {amount} en espèces",
   "chatHeaderLine": "Un problème ? Utilisez Support ou SOS",
   "chatTranslateTo": "Traduire en {language}",
   "chatSeeOriginal": "Voir l'original",

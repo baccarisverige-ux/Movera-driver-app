@@ -109,7 +109,7 @@ extension _AcceptRideTripOutcome on _AcceptRideState {
         // A completed trip keeps what the driver's own finish records: the
         // waiting fee and, for cash, what was collected.
         final completed = status == TripStatus.completed;
-        final cash = completed && widget.paidByCash;
+        final cash = completed && _AcceptRidePayment(this)._paidByCashNow;
         final settled = completed ? _settledPaid() : null;
         await CompletionJournal(
           active: widget.activeRideRepository ?? MemoryActiveRideRepository(),
@@ -298,7 +298,7 @@ extension _AcceptRideTripOutcome on _AcceptRideState {
     }
     _handlingRiderCancellation = true;
     final finish = money.finish!;
-    final cash = widget.paidByCash ? money.cash : null;
+    final cash = _AcceptRidePayment(this)._paidByCashNow ? money.cash : null;
     _flushNextTripMatch();
     final offer = _onTripRadarState == _OnTripRadarState.secured
         ? _nextTripRadarOffer
@@ -374,8 +374,8 @@ extension _AcceptRideTripOutcome on _AcceptRideState {
           sessionController: widget.sessionController,
           activeRideRepository: widget.activeRideRepository,
           nextRide: nextRide,
-          paidByCash: widget.paidByCash,
-          paymentMethod: widget.paymentMethod,
+          paidByCash: _AcceptRidePayment(this)._paidByCashNow,
+          paymentMethod: _AcceptRidePayment(this)._paymentMethodNow,
           ratingAllowed: finish.ratingAllowed,
           receiptNumber: finish.receiptNumber,
         ),

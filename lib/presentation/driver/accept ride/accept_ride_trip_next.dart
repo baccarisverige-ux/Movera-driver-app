@@ -530,7 +530,7 @@ extension _AcceptRideTripNext on _AcceptRideState {
     LiveTripMoney money,
   ) async {
     final finish = money.finish!;
-    final cash = widget.paidByCash ? money.cash : null;
+    final cash = _AcceptRidePayment(this)._paidByCashNow ? money.cash : null;
     _flushNextTripMatch();
     final offer = _onTripRadarState == _OnTripRadarState.secured
         ? _nextTripRadarOffer
@@ -601,8 +601,8 @@ extension _AcceptRideTripNext on _AcceptRideState {
           sessionController: widget.sessionController,
           activeRideRepository: widget.activeRideRepository,
           nextRide: nextRide,
-          paidByCash: widget.paidByCash,
-          paymentMethod: widget.paymentMethod,
+          paidByCash: _AcceptRidePayment(this)._paidByCashNow,
+          paymentMethod: _AcceptRidePayment(this)._paymentMethodNow,
           ratingAllowed: finish.ratingAllowed,
           receiptNumber: finish.receiptNumber,
         ),
