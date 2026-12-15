@@ -15,10 +15,13 @@ import 'package:movera/core/money/money.dart';
 import 'package:movera/presentation/driver/my%20wallet/wallet.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// contract.json#driverPayoutDetails (debt, disputes): the transfer is
-/// "Payout.amount - fromLastWeek - held shares". A lost card dispute's held
-/// part (adjustmentId 'dsp_' + disputeId + '_held', negative) was inside
-/// Payout.amount when the payout was made and was never sent. What the
+/// contract.json#driverPayoutDetails (debt, disputes, sum): the transfer
+/// is "Payout.amount - fromLastWeek - held shares". A lost card dispute's
+/// held part (adjustmentId 'dsp_' + disputeId + '_held', negative) was
+/// inside Payout.amount when the payout was made and was never sent
+/// (driverPayoutDetails.sum: "the one exception"), so the fixture is
+/// server-shaped: Payout.amount = ridesAndTips + other - cashReceived with
+/// the held part NOT taken off (it is still inside Payout.amount). What the
 /// driver is shown as what he gets ("To be paid" / "Paid out", week card
 /// and week detail total) is the same number as the admin's Payments ›
 /// Payouts "Driver gets": Payout.amount + fromLastWeek debt (negative) +
@@ -36,14 +39,15 @@ void main() {
     'currency': 'SEK',
   };
 
-  // Payout.amount = ridesAndTips 610 + other −80 − cash 30 = 500 kr.
   // other = the dispute's payout line −50 (inside amount) + its held part
-  // −30 (held out of the transfer). Last week's debt 120 kr is netted.
-  // He gets 500 − 120 − 30 = 350 kr.
+  // −30 (held out of the transfer, still inside Payout.amount).
+  // Server-shaped Payout.amount = ridesAndTips 610 + (other −80 − held
+  // −30) − cash 30 = 530 kr. Last week's debt 120 kr is netted.
+  // He gets (the transfer) 530 − 120 − 30 = 380 kr.
   Map<String, dynamic> week({required bool paid, bool debt = true}) => {
     'payoutId': 'PY-2',
     'driverId': 'D1',
-    'amount': money(50000),
+    'amount': money(53000),
     'status': paid ? 'paid' : 'pending',
     'periodStart': '2026-12-07T00:00:00Z',
     'periodEnd': '2026-12-14T00:00:00Z',
@@ -155,14 +159,14 @@ void main() {
 
   test('what he gets = Payout.amount + fromLastWeek debt + held shares', () {
     final p = DriverPayout.tryParse(week(paid: false))!;
-    expect(p.amount.minorUnits, 50000);
-    expect(p.toBePaid.minorUnits, 35000);
+    expect(p.amount.minorUnits, 53000);
+    expect(p.toBePaid.minorUnits, 38000);
     // Without a debt: only the held share is taken off.
     expect(
       DriverPayout.tryParse(
         week(paid: false, debt: false),
       )!.toBePaid.minorUnits,
-      47000,
+      50000,
     );
   });
 
@@ -179,7 +183,7 @@ void main() {
       await tester.pumpWidget(const MaterialApp(home: WalletScreen()));
       await settle(tester);
       final title = paid ? 'Paid out' : 'To be paid';
-      final gets = const Money(minorUnits: 35000, currency: 'SEK').formatted;
+      final gets = const Money(minorUnits: 38000, currency: 'SEK').formatted;
       final card = find.byKey(
         const ValueKey<String>('wallet-week-2026-12-07T00:00:00.000Z'),
       );
