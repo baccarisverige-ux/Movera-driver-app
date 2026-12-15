@@ -561,6 +561,31 @@ class _PayoutWeekScreenState extends State<PayoutWeekScreen> {
                   ],
                 ),
               ),
+              // movera-contracts #255: the part of the transfer held out
+              // and sent later, as the server says it is now.
+              if (b?.held case final held?)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 13),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      switch (held.state) {
+                        PayoutHeldState.held => tr.payoutHeldSentLater(
+                          held.amount.formatted,
+                        ),
+                        PayoutHeldState.sent => tr.payoutSentLater(
+                          held.amount.formatted,
+                        ),
+                      },
+                      key: const ValueKey<String>('wallet-week-held'),
+                      style: PayoutStyle.s(
+                        12.5,
+                        FontWeight.w700,
+                        PayoutStyle.subtle,
+                      ),
+                    ),
+                  ),
+                ),
             ],
           ),
         ),

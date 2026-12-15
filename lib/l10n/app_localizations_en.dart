@@ -8301,6 +8301,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String payoutHeldSentLater(String amount) {
+    return 'Held, sent later: $amount';
+  }
+
+  @override
+  String payoutSentLater(String amount) {
+    return 'Sent later: $amount';
+  }
+
+  @override
   String get yearStatementTitle => 'Year statement';
 
   @override

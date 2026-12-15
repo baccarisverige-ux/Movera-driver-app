@@ -2344,6 +2344,8 @@
   "payoutDueNote": "Versé sur votre compte bancaire {date}.",
   "payoutPaidNote": "Envoyé sur votre compte bancaire le {date}.",
   "payoutTripCount": "{count, plural, =1{1 course} other{{count} courses}}",
+  "payoutHeldSentLater": "Retenu, envoyé plus tard : {amount}",
+  "payoutSentLater": "Envoyé plus tard : {amount}",
   "yearStatementTitle": "Relevé annuel",
   "yearStatementReported": "Ce que Movera déclare à l'administration fiscale pour {year}",
   "yearStatementEmpty": "Aucun revenu cette année.",

@@ -9,6 +9,11 @@ import 'package:movera/core/money/money.dart';
 /// has no adjustments; `cashReceived` is positive (money he already has
 /// in the car) and shown with a minus; `debt.amount` is signed as it acts
 /// on the payout (negative = taken from it).
+///
+/// `held?: { amount, state }` (movera-contracts #255, "Held, sent later"):
+/// the part of a paid payout's card transfer held out (an open dispute or
+/// money not yet settled) and sent in a later transfer; absent when
+/// nothing was held.
 class PayoutBreakdown {
   const PayoutBreakdown({
     required this.rides,
@@ -18,6 +23,7 @@ class PayoutBreakdown {
     required this.moveraGets,
     this.other,
     this.debt,
+    this.held,
   });
 
   final Money rides;
@@ -26,6 +32,7 @@ class PayoutBreakdown {
   final Money? other;
   final Money cashReceived;
   final PayoutDebt? debt;
+  final PayoutHeld? held;
   final Money moveraGets;
 
   static Money? _money(Object? json) {
@@ -60,6 +67,7 @@ class PayoutBreakdown {
       other: _money(json['other']),
       cashReceived: cash,
       debt: PayoutDebt.tryParse(json['debt']),
+      held: PayoutHeld.tryParse(json['held']),
       moveraGets: movera,
     );
   }
@@ -94,6 +102,37 @@ class PayoutDebt {
     };
     if (amount == null || state == null) return null;
     return PayoutDebt(amount: amount, state: state);
+  }
+}
+
+/// `breakdown.held.state`.
+enum PayoutHeldState {
+  /// Some of the transfer is still held: `amount` = what is still held.
+  held,
+
+  /// All of it went out in a later transfer: `amount` = what was sent
+  /// later.
+  sent,
+}
+
+/// `breakdown.held`: the part of this paid payout's card transfer held
+/// out and sent in a later transfer.
+class PayoutHeld {
+  const PayoutHeld({required this.amount, required this.state});
+
+  final Money amount;
+  final PayoutHeldState state;
+
+  static PayoutHeld? tryParse(Object? json) {
+    if (json is! Map) return null;
+    final amount = PayoutBreakdown._money(json['amount']);
+    final state = switch (json['state']) {
+      'held' => PayoutHeldState.held,
+      'sent' => PayoutHeldState.sent,
+      _ => null,
+    };
+    if (amount == null || state == null) return null;
+    return PayoutHeld(amount: amount, state: state);
   }
 }
 

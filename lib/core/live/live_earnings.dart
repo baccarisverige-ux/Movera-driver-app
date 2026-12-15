@@ -260,6 +260,9 @@ class DriverPayout {
   /// with `_held` (driverPayoutDetails.disputes: the lost-dispute part held
   /// out of this payout's transfer, negative). Other debt states, other
   /// adjustments (already inside [amount]) and other currencies: nothing.
+  /// movera-contracts #255 ("Held, sent later"): also minus
+  /// `breakdown.held.amount` while its state is `held` (still held out of
+  /// the transfer), so "Paid out" matches the bank; once `sent`, nothing.
   Money get toBePaid {
     var minor = amount.minorUnits;
     final debt = breakdown?.debt;
@@ -273,6 +276,12 @@ class DriverPayout {
           held.amount.currency == amount.currency) {
         minor -= held.amount.minorUnits.abs();
       }
+    }
+    final later = breakdown?.held;
+    if (later != null &&
+        later.state == PayoutHeldState.held &&
+        later.amount.currency == amount.currency) {
+      minor -= later.amount.minorUnits.abs();
     }
     return Money(minorUnits: minor, currency: amount.currency);
   }

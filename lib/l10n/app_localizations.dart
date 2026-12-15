@@ -14185,6 +14185,18 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 trip} other{{count} trips}}'**
   String payoutTripCount(int count);
 
+  /// Week detail: the part of a paid payout's transfer still held out (an open dispute or money not yet settled); it is sent in a later transfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Held, sent later: {amount}'**
+  String payoutHeldSentLater(String amount);
+
+  /// Week detail: the part of a paid payout's transfer that was held out and has since been sent in a later transfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent later: {amount}'**
+  String payoutSentLater(String amount);
+
   /// v0.18.153 P29 contract.json#driverIncomeYear (DAC7): Earnings › Year statement.
   ///
   /// In en, this message translates to:

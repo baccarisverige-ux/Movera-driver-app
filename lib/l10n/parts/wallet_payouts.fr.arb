@@ -22,5 +22,7 @@
   "payoutAdjTrip": "course du {date}",
   "payoutDueNote": "Versé sur votre compte bancaire {date}.",
   "payoutPaidNote": "Envoyé sur votre compte bancaire le {date}.",
-  "payoutTripCount": "{count, plural, =1{1 course} other{{count} courses}}"
+  "payoutTripCount": "{count, plural, =1{1 course} other{{count} courses}}",
+  "payoutHeldSentLater": "Retenu, envoyé plus tard : {amount}",
+  "payoutSentLater": "Envoyé plus tard : {amount}"
 }

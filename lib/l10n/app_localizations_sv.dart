@@ -8315,6 +8315,16 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String payoutHeldSentLater(String amount) {
+    return 'Hålls kvar, skickas senare: $amount';
+  }
+
+  @override
+  String payoutSentLater(String amount) {
+    return 'Skickat senare: $amount';
+  }
+
+  @override
   String get yearStatementTitle => 'Årsbesked';
 
   @override

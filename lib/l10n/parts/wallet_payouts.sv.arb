@@ -22,5 +22,7 @@
   "payoutAdjTrip": "resa {date}",
   "payoutDueNote": "Betalas ut till ditt bankkonto {date}.",
   "payoutPaidNote": "Skickat till ditt bankkonto {date}.",
-  "payoutTripCount": "{count, plural, =1{1 resa} other{{count} resor}}"
+  "payoutTripCount": "{count, plural, =1{1 resa} other{{count} resor}}",
+  "payoutHeldSentLater": "Hålls kvar, skickas senare: {amount}",
+  "payoutSentLater": "Skickat senare: {amount}"
 }

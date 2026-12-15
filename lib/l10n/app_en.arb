@@ -6769,6 +6769,24 @@
       }
     }
   },
+  "payoutHeldSentLater": "Held, sent later: {amount}",
+  "@payoutHeldSentLater": {
+    "description": "Week detail: the part of a paid payout's transfer still held out (an open dispute or money not yet settled); it is sent in a later transfer.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "payoutSentLater": "Sent later: {amount}",
+  "@payoutSentLater": {
+    "description": "Week detail: the part of a paid payout's transfer that was held out and has since been sent in a later transfer.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "yearStatementTitle": "Year statement",
   "@yearStatementTitle": {
     "description": "v0.18.153 P29 contract.json#driverIncomeYear (DAC7): Earnings › Year statement."
