@@ -48,6 +48,8 @@ extension _AcceptRidePayment on _AcceptRideState {
     final due = cash
         ? _AcceptRideStateGetters(this)._serverMoney?.cashToCollect
         : null;
+    // D: an open collect sheet follows the trip.
+    _paySheets.paidByCard.value = kind == 'card';
     final seen = '$kind|$method|${due?.minorUnits}|${due?.currency}';
     final before = _paymentSeen;
     _paymentSeen = seen;
@@ -75,4 +77,39 @@ extension _AcceptRidePayment on _AcceptRideState {
     unawaited(_rideLifecycle.persistNow());
     return true;
   }
+
+  /// A (`cardPayments.switchMethod`): `complete` was refused with `409
+  /// version_mismatch` and the new projection pays another way or asks for
+  /// other cash than the driver saw. Nothing was sent again; the screen
+  /// takes the new projection and shows the new collect step: the cash
+  /// sheet with the server's amount, or "Paid by card – collect nothing".
+  Future<void> _showNewCollectStep() async {
+    final known = _AcceptRideLive(this)._liveTrips?.projectionOf(widget.tripId);
+    if (known != null) {
+      _AcceptRideTrip(this)._applyLive(TripLiveDetails.fromProjection(known));
+    }
+    if (!mounted || _rideLifecycle.terminal) return;
+    if (_paidByCashNow) {
+      _rebuild(() => _cashFinishTappedAt = _stopAddresses.length);
+      await _AcceptRideTrip(this)._collectCash();
+    } else if (_AcceptRideStateGetters(this)._paidByCard) {
+      await _AcceptRideTrip(this)._completeCurrentTrip();
+    }
+  }
+}
+
+/// v0.18.223 (`cardPayments.switchMethod`): the trip's collect sheets.
+class _PaymentSheets {
+  /// D: what the open cash sheet says; true = "Paid by card – collect
+  /// nothing", no cash case. Follows every trip update.
+  final paidByCard = ValueNotifier<bool>(false);
+
+  /// E: a card finish sheet is open; never a second one on top.
+  bool cardOpen = false;
+
+  /// D: the driver finished on the cash sheet after it turned into "Paid
+  /// by card – collect nothing": the card sheet is not asked again.
+  bool cardConfirmed = false;
+
+  void dispose() => paidByCard.dispose();
 }
