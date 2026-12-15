@@ -287,9 +287,14 @@ void main() {
     final ride = read('accept_ride.dart');
     expect(ride, contains('paidByCash: record.paidByCash'));
     final trip = read('accept_ride_trip.dart');
+    // cardPayments.switchMethod: the method the ride is paid with NOW
+    // (the server's newest projection, else the one it opened with).
     expect(
-      trip,
-      contains('paidByCard: isCardPaymentMethod(widget.paymentMethod)'),
+      trip.replaceAll(RegExp(r'\s+'), ''),
+      contains(
+        'paidByCard:isCardPaymentMethod('
+        '_AcceptRidePayment(this)._paymentMethodNow',
+      ),
     );
     expect(trip, isNot(contains('paidByCard: !widget.paidByCash')));
   });

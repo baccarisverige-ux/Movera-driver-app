@@ -1,5 +1,6 @@
 import 'package:movera/widgets/radar_offer_card.dart';
 import 'package:movera/core/payments/card_method.dart';
+import 'package:movera/core/contracts/zone_settings.dart';
 import 'package:movera/core/device/screen_awake.dart';
 import 'package:movera/presentation/driver/accept ride/route_change_sheet.dart';
 import 'package:movera/presentation/driver/accept ride/meter_change_notice.dart';
@@ -167,6 +168,7 @@ part 'accept_ride_pickup.dart';
 part 'accept_ride_route_change.dart';
 part 'accept_ride_state_getters.dart';
 part 'accept_ride_widgets.dart';
+part 'accept_ride_payment.dart';
 
 class AcceptRide extends StatefulWidget {
   const AcceptRide({
@@ -682,6 +684,9 @@ class _AcceptRideState extends State<AcceptRide>
   // Strip line (moved pickup) and G6 island alert, each said once per key.
   int _islandNoticeKey = 0, _waitingAlertKey = 0;
   String? _islandNotice, _waitingAlert;
+  // cardPayments.switchMethod: the payment last shown; the cash confirmed.
+  String? _paymentSeen;
+  Money? _confirmedCash;
   final Set<String> _waitingAlertsShown = <String>{};
   Timer? _followPoll;
 
@@ -1332,9 +1337,13 @@ class _AcceptRideState extends State<AcceptRide>
                                     paidWait:
                                         _paidStopWait ||
                                         (_countingWait && !_inIncludedWait),
-                                    paidByCash: widget.paidByCash,
+                                    paidByCash: _AcceptRidePayment(
+                                      this,
+                                    )._paidByCashNow,
                                     paidByCard: isCardPaymentMethod(
-                                      widget.paymentMethod,
+                                      _AcceptRidePayment(
+                                        this,
+                                      )._paymentMethodNow,
                                     ),
                                     lastTripLabel:
                                         _waybills.last?.fare ??

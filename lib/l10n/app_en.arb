@@ -1448,6 +1448,15 @@
   "@payErrPaymentsUnavailable": {
     "description": "Pay Movera by card: POST /driver/pay-movera/pay 503 reason payments_unavailable. Verbatim contract.json#cardPayments.errorTexts."
   },
+  "paymentSwitchedToCash": "Payment changed: collect {amount} in cash",
+  "@paymentSwitchedToCash": {
+    "description": "Trip island: the rider switched the ride to pay in car during the ride (from the Movera wallet, contract v0.18.223 cardPayments.switchMethod / methodLocked); amount = the server's cashToCollect.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "chatHeaderLine": "Problem? Use Support or SOS",
   "@chatHeaderLine": {
     "description": "v0.18.56 §78 G9 part 2 chat (owner Q79–Q85, 2026-11-10)."

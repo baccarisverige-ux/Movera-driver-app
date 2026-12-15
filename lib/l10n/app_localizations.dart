@@ -2788,6 +2788,12 @@ abstract class AppLocalizations {
   /// **'Card payment is not available now.'**
   String get payErrPaymentsUnavailable;
 
+  /// Trip island: the rider switched the ride to pay in car during the ride (from the Movera wallet, contract v0.18.223 cardPayments.switchMethod / methodLocked); amount = the server's cashToCollect.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment changed: collect {amount} in cash'**
+  String paymentSwitchedToCash(String amount);
+
   /// v0.18.56 §78 G9 part 2 chat (owner Q79–Q85, 2026-11-10).
   ///
   /// In en, this message translates to:

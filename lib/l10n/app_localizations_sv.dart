@@ -1593,6 +1593,11 @@ class AppLocalizationsSv extends AppLocalizations {
       'Kortbetalning är inte tillgänglig just nu.';
 
   @override
+  String paymentSwitchedToCash(String amount) {
+    return 'Betalningen ändrades: ta betalt $amount kontant';
+  }
+
+  @override
   String get chatHeaderLine => 'Problem? Använd Support eller SOS';
 
   @override

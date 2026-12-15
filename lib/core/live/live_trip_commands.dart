@@ -8,6 +8,7 @@ import 'package:movera/core/live/taximeter_split.dart';
 import 'package:movera/core/live/trip_finish.dart';
 import 'package:movera/core/logging/driver_log.dart';
 import 'package:movera/core/money/money.dart';
+import 'package:movera/core/payments/card_method.dart';
 
 /// What the server said to one trip step: done, or a plain [message] for
 /// the driver.
@@ -484,8 +485,12 @@ class LiveTripCommands {
   }
 
   /// Finish (`complete`). [preview] is the frozen price the driver was
-  /// shown (contract v0.18.1 §26): its `previewId` and, on a [cash] trip,
-  /// its `cashDue` as `cashCollected`. Without it the server counts the
+  /// shown (contract v0.18.1 §26): its `previewId`. [cashCollected] is the
+  /// cash the driver confirmed on a cash trip (on a [cash] trip without
+  /// it: the preview's `cashDue`); it is
+  /// never sent while the trip's newest projection says card / Apple Pay /
+  /// Google Pay (contract v0.18.223 `cardPayments.methodLocked`: such a
+  /// ride is never paid in the car). Without it the server counts the
   /// fare less what the rider's wallet paid. On `409 price_changed` the
   /// server's fresh price is kept ([takePriceChanged]) and the step fails:
   /// the app shows the sheet again and never resends the old amount.
@@ -493,13 +498,19 @@ class LiveTripCommands {
     String tripId, {
     CompletePreview? preview,
     bool cash = false,
+    Money? cashCollected,
   }) async {
+    final paidByCard = isCardPaymentMethod(
+      wirePaymentMethod(_trips[tripId]?['paymentMethod']),
+    );
+    cashCollected ??= cash ? preview?.cashDue : null;
     final outcome = await _step(
       tripId,
       'complete',
       body: {
         if (preview?.previewId != null) 'previewId': preview!.previewId,
-        if (cash && preview != null) 'cashCollected': preview.cashDue.toJson(),
+        if (cashCollected != null && !paidByCard)
+          'cashCollected': cashCollected.toJson(),
       },
       done: const {'completed'},
       leadsTo: const {'completed'},
