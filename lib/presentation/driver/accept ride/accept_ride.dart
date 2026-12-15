@@ -687,6 +687,7 @@ class _AcceptRideState extends State<AcceptRide>
   // cardPayments.switchMethod: the payment last shown; the cash confirmed.
   String? _paymentSeen;
   Money? _confirmedCash;
+  final _paySheets = _PaymentSheets();
   final Set<String> _waitingAlertsShown = <String>{};
   Timer? _followPoll;
 
@@ -943,6 +944,7 @@ class _AcceptRideState extends State<AcceptRide>
     OpenTripScreens.remove(widget.tripId, _bringToFront);
     _chatAlerts?.dispose();
     _meterNotice.dispose();
+    _paySheets.dispose();
     driverRouteObserver.unsubscribe(this);
     driverRouteObserver.pages.unsubscribe(_screenCover);
     RideCheckGate.listenable.removeListener(_onRideCheckGateListener);

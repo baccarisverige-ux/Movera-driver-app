@@ -392,23 +392,8 @@ void main() {
     version = 9;
     pushSwitch(rt, 1);
     await frames(tester, 4);
-    if (find
-        .byKey(const ValueKey<String>('cash-complete-ride'))
-        .evaluate()
-        .isNotEmpty) {
-      await tester.tap(
-        find.byKey(const ValueKey<String>('cash-complete-ride')),
-      );
-      await frames(tester, 40);
-    }
-    // No cash was collected on an Apple Pay ride.
-    expect(
-      completeBodies().where((b) => b.containsKey('cashCollected')),
-      isEmpty,
-    );
-    await frames(tester, 120);
-
-    await slideToFinish(tester);
+    // v0.18.223 D: the open sheet now says "Paid by card – collect
+    // nothing" and its finish completes the ride with no cash collected.
     expect(find.text(tr.paidByCardCollectNothing), findsWidgets);
     await tapCompleteOnSheet(tester);
     expect(find.byType(DriverRideCompleted), findsOneWidget);

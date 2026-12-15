@@ -504,6 +504,12 @@ class LiveTripCommands {
       wirePaymentMethod(_trips[tripId]?['paymentMethod']),
     );
     cashCollected ??= cash ? preview?.cashDue : null;
+    // v0.18.223 (`cardPayments.switchMethod`): what the driver saw when he
+    // finished. A `409 version_mismatch` whose new projection pays
+    // another way or asks for other cash is never sent again by itself:
+    // the screen shows the new collect step ([takePaymentChanged]).
+    _paymentChanged.remove(tripId);
+    final seen = _paymentTerms(tripId);
     final outcome = await _step(
       tripId,
       'complete',
@@ -514,6 +520,11 @@ class LiveTripCommands {
       },
       done: const {'completed'},
       leadsTo: const {'completed'},
+      mayRetry: () {
+        if (_paymentTerms(tripId) == seen) return true;
+        _paymentChanged.add(tripId);
+        return false;
+      },
     );
     final error = outcome.error;
     if (error is ApiError && error.detail == 'price_changed') {
@@ -530,6 +541,25 @@ class LiveTripCommands {
       }
     }
     return outcome;
+  }
+
+  /// True once after a [complete] refused with `409 version_mismatch`
+  /// because the rider changed how the ride is paid (`paymentMethod`) or
+  /// the cash to collect (`cashToCollect`): nothing was sent again.
+  bool takePaymentChanged(String tripId) => _paymentChanged.remove(tripId);
+
+  /// [takePaymentChanged] without taking it.
+  bool paymentChangedOn(String tripId) => _paymentChanged.contains(tripId);
+
+  final Set<String> _paymentChanged = {};
+
+  /// How [tripId] is paid in its newest projection: the wire method and
+  /// the cash to collect.
+  String _paymentTerms(String tripId) {
+    final known = _trips[tripId];
+    final due = known?['cashToCollect'];
+    final cash = due is Map ? '${due['amountMinor']} ${due['currency']}' : '';
+    return '${wirePaymentMethod(known?['paymentMethod'])}|$cash';
   }
 
   /// The fresh price of a `409 price_changed`, once: the sheet shows it.
@@ -855,6 +885,7 @@ class LiveTripCommands {
     required Set<String> done,
     required Set<String> leadsTo,
     bool Function(Map<String, dynamic> current)? isDone,
+    bool Function()? mayRetry,
   }) async {
     final path = '$_base/${Uri.encodeComponent(tripId)}/$command';
     for (var attempt = 0; attempt < 2; attempt++) {
@@ -910,7 +941,8 @@ class LiveTripCommands {
         }
         if (error.code == 'version_mismatch' &&
             projection != null &&
-            attempt == 0) {
+            attempt == 0 &&
+            (mayRetry?.call() ?? true)) {
           continue;
         }
         DriverLog.warn('trip $command refused: ${error.detail}', name: 'live');
