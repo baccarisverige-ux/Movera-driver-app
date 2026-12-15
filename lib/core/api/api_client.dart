@@ -105,12 +105,16 @@ class ApiClient {
   /// `arrivedWaiting.pin.compat`): without it the server skips the PIN.
   /// G30 (v0.18.76): `GET /driver/reminders` sends the line
   /// `email_not_verified` only to apps at 0.18.76 or later.
-  static const contractVersion = '0.18.220';
+  static const contractVersion = '0.18.224';
 
   /// The longest a request waits for the server's answer.
   static const requestTimeout = Duration(seconds: 15);
 
   static const refreshPath = '/api/v1/auth/refresh';
+
+  /// The code of the local 401 for a call made with `requireSession` and no
+  /// readable session (the call is not sent).
+  static const noSession = 'no_session';
 
   /// Contract v0.18.25 `previewSession`: in an admin preview no write
   /// leaves the app.
@@ -159,6 +163,7 @@ class ApiClient {
     bool authenticated = true,
     Duration? timeout,
     String? bearer,
+    bool requireSession = false,
   }) => _send(
     'POST',
     path,
@@ -167,6 +172,7 @@ class ApiClient {
     authenticated: authenticated,
     timeout: timeout,
     bearer: bearer,
+    requireSession: requireSession,
   );
 
   /// `PATCH path` with a JSON [body] and an `Idempotency-Key`.
@@ -301,6 +307,7 @@ class ApiClient {
     http.BaseRequest Function(Uri uri)? build,
     Duration? timeout,
     String? bearer,
+    bool requireSession = false,
   }) async {
     if (_preview.active) {
       if (method != 'GET') {
@@ -319,6 +326,20 @@ class ApiClient {
     try {
       final access =
           bearer ?? (authenticated ? await _tokens.readAccess() : null);
+      if (requireSession && (access == null || access.isEmpty)) {
+        // D-B (2026-12-12): no session readable on this phone (signed out, or
+        // a Keychain the OS kept locked). Sent anyway, the server answers 401
+        // and nothing can be refreshed; a locked iPhone posted its position
+        // that way every 10 s. The call is not sent; the caller sees the same
+        // 401 it got before.
+        DriverLog.warn('$method $path not sent: no session', name: 'api');
+        throw ApiError(
+          code: noSession,
+          message: 'Not signed in on this phone.',
+          statusCode: 401,
+          requestId: requestId,
+        );
+      }
       final headers = <String, String>{
         'Accept': 'application/json',
         // A multipart request writes its own Content-Type (the boundary).
