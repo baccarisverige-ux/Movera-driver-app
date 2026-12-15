@@ -251,22 +251,30 @@ class DriverPayout {
   final DateTime periodEnd;
   final int tripCount;
 
-  /// What he gets from this payout ("To be paid" / "Paid out"): [amount]
-  /// less last week's debt it pays. contract.json#driverPayoutDetails.debt
-  /// (openapi PayoutDebt): `fromLastWeek` is negative and "Payout.amount is
-  /// not changed by it (the transfer is Payout.amount - fromLastWeek -
-  /// held shares)". Any other debt state, or none: [amount] as sent.
+  /// What he gets from this payout ("To be paid" / "Paid out"), the same
+  /// number as the admin's Payments › Payouts "Driver gets": the transfer.
+  /// contract.json#driverPayoutDetails.debt: "Payout.amount is not changed
+  /// by it (the transfer is Payout.amount - fromLastWeek - held shares)".
+  /// So [amount] + `breakdown.debt.amount` when its state is `fromLastWeek`
+  /// (negative) + every `adjustments[].amount` whose `adjustmentId` ends
+  /// with `_held` (driverPayoutDetails.disputes: the lost-dispute part held
+  /// out of this payout's transfer, negative). Other debt states, other
+  /// adjustments (already inside [amount]) and other currencies: nothing.
   Money get toBePaid {
+    var minor = amount.minorUnits;
     final debt = breakdown?.debt;
-    if (debt == null ||
-        debt.state != PayoutDebtState.fromLastWeek ||
-        debt.amount.currency != amount.currency) {
-      return amount;
+    if (debt != null &&
+        debt.state == PayoutDebtState.fromLastWeek &&
+        debt.amount.currency == amount.currency) {
+      minor -= debt.amount.minorUnits.abs();
     }
-    return Money(
-      minorUnits: amount.minorUnits - debt.amount.minorUnits.abs(),
-      currency: amount.currency,
-    );
+    for (final held in adjustments) {
+      if (held.id.endsWith('_held') &&
+          held.amount.currency == amount.currency) {
+        minor -= held.amount.minorUnits.abs();
+      }
+    }
+    return Money(minorUnits: minor, currency: amount.currency);
   }
 
   static DriverPayout? tryParse(Map<String, dynamic> json) {
