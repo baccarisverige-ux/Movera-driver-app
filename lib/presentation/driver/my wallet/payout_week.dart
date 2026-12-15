@@ -161,7 +161,8 @@ class PayoutWeekCard extends StatelessWidget {
                   _row(
                     'wallet-week-payout',
                     payout.paid ? tr.payoutPaidOut : tr.payoutToBePaid,
-                    payout.amount.formatted,
+                    // driverPayoutDetails.debt: last week's debt taken off.
+                    payout.toBePaid.formatted,
                     lc: PayoutStyle.text,
                     lw: FontWeight.w800,
                     ls: 13,
@@ -552,7 +553,8 @@ class _PayoutWeekScreenState extends State<PayoutWeekScreen> {
                       ),
                     ),
                     Text(
-                      w.amount.formatted,
+                      // driverPayoutDetails.debt: last week's debt taken off.
+                      w.toBePaid.formatted,
                       style: PayoutStyle.s(19, FontWeight.w900),
                     ),
                     const SizedBox(width: 24),

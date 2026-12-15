@@ -125,7 +125,10 @@ void main() {
       ],
       cash: 120000,
       debt: {'amount': money(-12000), 'state': 'fromLastWeek'},
-      payout: 167491,
+      // contract.json#driverPayoutDetails.sum: Payout.amount = 3 024,91 −
+      // 30,00 − 1 200,00; last week's debt (−120,00) is not in it: he
+      // gets (and is shown) 1 674,91 kr, the transfer.
+      payout: 179491,
       movera: 46809,
       paid: true,
       paidAt: '2026-12-08T07:00:00Z',

@@ -251,6 +251,24 @@ class DriverPayout {
   final DateTime periodEnd;
   final int tripCount;
 
+  /// What he gets from this payout ("To be paid" / "Paid out"): [amount]
+  /// less last week's debt it pays. contract.json#driverPayoutDetails.debt
+  /// (openapi PayoutDebt): `fromLastWeek` is negative and "Payout.amount is
+  /// not changed by it (the transfer is Payout.amount - fromLastWeek -
+  /// held shares)". Any other debt state, or none: [amount] as sent.
+  Money get toBePaid {
+    final debt = breakdown?.debt;
+    if (debt == null ||
+        debt.state != PayoutDebtState.fromLastWeek ||
+        debt.amount.currency != amount.currency) {
+      return amount;
+    }
+    return Money(
+      minorUnits: amount.minorUnits - debt.amount.minorUnits.abs(),
+      currency: amount.currency,
+    );
+  }
+
   static DriverPayout? tryParse(Map<String, dynamic> json) {
     final amount = json['amount'];
     final start = DateTime.tryParse('${json['periodStart']}');
