@@ -1,3 +1,4 @@
+import 'package:movera/core/airport/airport_pickup_label.dart';
 import 'package:movera/core/zones/zone_clock.dart';
 import 'package:movera/core/admin/driver_home_admin_content.dart';
 import 'package:movera/core/contracts/category_catalog.dart';
@@ -147,7 +148,10 @@ class ServerReservation {
       rideType: json['rideType'] is String
           ? json['rideType'] as String
           : 'normal',
-      pickupAddress: pickup['address'] as String? ?? '',
+      pickupAddress: withAirportLabel(
+        pickup['address'] as String? ?? '',
+        pickup,
+      ),
       dropoffAddress: dropoff['address'] as String? ?? '',
       pickup: point(pickup),
       dropoff: point(dropoff),
