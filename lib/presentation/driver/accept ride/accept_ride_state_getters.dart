@@ -288,6 +288,19 @@ extension _AcceptRideStateGetters on _AcceptRideState {
       !_paidStopWait &&
       _stopCursor >= _stopAddresses.length;
 
+  /// Contract v0.18.223 `cardPayments.driverApp`: the server said this
+  /// trip is paid by card, Apple Pay or Google Pay (collect nothing).
+  bool get _paidByCard => isCardPaymentMethod(widget.paymentMethod);
+
+  /// How the trip was paid, as History and the receipt keep it: 'Cash',
+  /// the server's own card method (`card`, `apple_pay`, `google_pay`), or
+  /// 'Card' for any other in-app payment (as before v0.18.223).
+  String get _journalPaymentMethod => widget.paidByCash
+      ? 'Cash'
+      : _paidByCard
+      ? widget.paymentMethod!
+      : 'Card';
+
   /// G18 (owner 2026-11-16 "Always finish trip then after clic it become
   /// collect cash"): "Finish trip" at any distance; only once tapped on
   /// this last leg is the button "Collect cash".

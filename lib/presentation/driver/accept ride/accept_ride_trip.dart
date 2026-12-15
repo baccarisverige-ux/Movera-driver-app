@@ -283,6 +283,7 @@ extension _AcceptRideTrip on _AcceptRideState {
       licensePlate: _vehiclePlate,
       passengerCapacity: 4,
       paidByCash: widget.paidByCash,
+      paymentMethod: widget.paymentMethod,
     );
   }
 
@@ -975,6 +976,30 @@ extension _AcceptRideTrip on _AcceptRideState {
     await _advanceRide();
   }
 
+  /// v0.18.223 (`cardPayments.driverApp`): the collect sheet of a card
+  /// trip, "Paid by card – collect nothing" with the driver's share and no
+  /// cash case. True when the driver finishes and the trip is still on.
+  Future<bool> _confirmCardFinish() async {
+    _stageTransitioning = false;
+    final money = _AcceptRideStateGetters(this)._serverMoney;
+    final done = await showCashCollectSheet(
+      context,
+      paidByCard: true,
+      fare: money?.driverPay?.formatted ?? _fareWithWaiting,
+      cash: money?.cashToCollect?.formatted ?? DigitalIslandParts.noAmount,
+      riderName: _passengerName,
+      category: widget.category,
+      tripId: widget.tripId,
+    );
+    return done &&
+        mounted &&
+        _stage == ActiveRideStage.onTrip &&
+        !_rideLifecycle.terminal &&
+        !_completionInFlight &&
+        !_cancellationInFlight &&
+        !_handlingRiderCancellation;
+  }
+
   /// v0.18.58 §80: "You are {m} from the destination – the trip ends
   /// early" (from the preview's distanceToDropoffMeters) above the G8 Q2
   /// price note; null when the trip is not ending early.
@@ -1107,6 +1132,13 @@ extension _AcceptRideTrip on _AcceptRideState {
         _rideLifecycle.terminal) {
       return;
     }
+    // Contract v0.18.223 `cardPayments.driverApp`: a card / Apple Pay /
+    // Google Pay trip shows the collect sheet with "Paid by card – collect
+    // nothing" (no cash to take) before it finishes; "Not yet" keeps it.
+    if (_AcceptRideStateGetters(this)._paidByCard &&
+        !await _confirmCardFinish()) {
+      return;
+    }
     _completionInFlight = true;
     _stageTransitioning = true;
     _flushNextTripMatch();
@@ -1149,7 +1181,7 @@ extension _AcceptRideTrip on _AcceptRideState {
         pickupPoint: GeoPointMaps.fromLatLng(_pickupPosition),
         dropoffPoint: GeoPointMaps.fromLatLng(_dropoffPosition),
         next: next,
-        paymentMethod: widget.paidByCash ? 'Cash' : 'Card',
+        paymentMethod: _AcceptRideStateGetters(this)._journalPaymentMethod,
         cashCollected: cash,
       );
       if (!mounted) {
@@ -1217,6 +1249,7 @@ extension _AcceptRideTrip on _AcceptRideState {
           nextRide: nextRide,
           nextRideLater: nextRideLater,
           paidByCash: widget.paidByCash,
+          paymentMethod: widget.paymentMethod,
           receiptNumber: _AcceptRideStateGetters(
             this,
           )._serverMoney?.finish?.receiptNumber,

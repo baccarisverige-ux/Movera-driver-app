@@ -52,6 +52,29 @@ class _PayoutAccountCardState extends State<PayoutAccountCard> {
   late Future<DriverPayoutAccount> _view = _load();
   bool _busy = false;
 
+  /// Back from Stripe's onboarding (the browser) the app resumes: the
+  /// account is read again so the new status shows (pending → active).
+  late final AppLifecycleListener _lifecycle = AppLifecycleListener(
+    onResume: () {
+      if (!mounted) return;
+      setState(() {
+        _view = _load();
+      });
+    },
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle;
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
   /// The server answered 409 `payout_country_not_supported`.
   bool _countryRefused = false;
 
