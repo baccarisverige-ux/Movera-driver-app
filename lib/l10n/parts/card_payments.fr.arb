@@ -11,5 +11,8 @@
   "paidByCardCollectNothing": "Payé par carte – rien à encaisser",
   "paidByCardCollectNothingSub": "Le passager a payé dans l'app. N'encaissez rien.",
   "paymentApplePay": "Apple Pay",
-  "paymentGooglePay": "Google Pay"
+  "paymentGooglePay": "Google Pay",
+  "payErrPayoutCountryNotSupported": "Les virements bancaires ne sont pas proposés dans votre pays.",
+  "payErrPayoutOnboardingUnavailable": "L'ajout d'une banque n'est pas disponible pour le moment.",
+  "payErrPaymentsUnavailable": "Le paiement par carte n'est pas disponible pour le moment."
 }

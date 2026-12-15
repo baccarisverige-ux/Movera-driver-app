@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:movera/core/api/api_error.dart';
+import 'package:movera/core/contracts/zone_settings.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/live/live_driver_services.dart';
+import 'package:movera/core/payments/payment_error_text.dart';
 import 'package:movera/core/payout/payout_account.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -10,8 +13,20 @@ import 'package:url_launcher/url_launcher.dart';
 /// Stripe's own page (Connect Express) in the browser. The amount is the
 /// server's only (`GET /driver/payout-account`); a failed read shows an
 /// error, never a made-up amount.
+///
+/// Fable 2 payment review (`cardPayments.driverPayoutCountries`,
+/// `errorTexts`): a driver of a cash-only country (Tunisia) is never offered
+/// Stripe onboarding; a refused link shows the text of the server's reason
+/// in the driver's language (`payout_country_not_supported`,
+/// `payout_onboarding_unavailable`), never a generic error.
 class PayoutAccountCard extends StatefulWidget {
-  const PayoutAccountCard({super.key, this.load, this.makeLink, this.openLink});
+  const PayoutAccountCard({
+    super.key,
+    this.load,
+    this.makeLink,
+    this.openLink,
+    this.country,
+  });
 
   /// Reads the account; default: the live server.
   final Future<DriverPayoutAccount> Function()? load;
@@ -21,6 +36,10 @@ class PayoutAccountCard extends StatefulWidget {
 
   /// Opens the link in the browser; default: url_launcher.
   final Future<bool> Function(Uri link)? openLink;
+
+  /// The driver's country (ISO), when known; else the country of the
+  /// server's held-balance currency (TND = Tunisia).
+  final String? country;
 
   @override
   State<PayoutAccountCard> createState() => _PayoutAccountCardState();
@@ -32,6 +51,15 @@ class _PayoutAccountCardState extends State<PayoutAccountCard> {
 
   late Future<DriverPayoutAccount> _view = _load();
   bool _busy = false;
+
+  /// The server answered 409 `payout_country_not_supported`.
+  bool _countryRefused = false;
+
+  bool _cashOnly(DriverPayoutAccount account) =>
+      _countryRefused ||
+      isCashOnlyCountry(
+        widget.country ?? ZoneDefaults.countryOf(account.heldBalance.currency),
+      );
 
   Future<DriverPayoutAccount> _load() {
     final load = widget.load;
@@ -47,6 +75,7 @@ class _PayoutAccountCardState extends State<PayoutAccountCard> {
     if (_busy) return;
     setState(() => _busy = true);
     var opened = false;
+    String? refused;
     try {
       final make =
           widget.makeLink ??
@@ -60,8 +89,12 @@ class _PayoutAccountCardState extends State<PayoutAccountCard> {
           widget.openLink ??
           (Uri uri) => launchUrl(uri, mode: LaunchMode.externalApplication);
       opened = await open(link.url);
-    } catch (_) {
+    } catch (error) {
       opened = false;
+      refused = paymentErrorTextOf(error);
+      if (error is ApiError && error.detail == 'payout_country_not_supported') {
+        _countryRefused = true;
+      }
     }
     if (!mounted) return;
     setState(() {
@@ -74,8 +107,10 @@ class _PayoutAccountCardState extends State<PayoutAccountCard> {
         ..hideCurrentSnackBar()
         ..showSnackBar(
           SnackBar(
-            key: const ValueKey<String>('payout-link-failed'),
-            content: Text(tr.payoutLinkFailed),
+            key: ValueKey<String>(
+              refused != null ? 'payout-link-refused' : 'payout-link-failed',
+            ),
+            content: Text(refused ?? tr.payoutLinkFailed),
           ),
         );
     }
@@ -122,6 +157,13 @@ class _PayoutAccountCardState extends State<PayoutAccountCard> {
                 ),
               ],
             ],
+          );
+        }
+        if (_cashOnly(account)) {
+          return Text(
+            tr.payErrPayoutCountryNotSupported,
+            key: const ValueKey<String>('payout-country-not-supported'),
+            style: const TextStyle(color: _ink, fontSize: 16, height: 1.4),
           );
         }
         return Column(

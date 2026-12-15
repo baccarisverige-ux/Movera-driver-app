@@ -1,0 +1,31 @@
+import 'package:movera/core/api/api_error.dart';
+import 'package:movera/core/l10n/driver_l10n.dart';
+
+/// Contract v0.18.223 `cardPayments.cashOnlyCountries`: countries where
+/// riders pay cash only. `cardPayments.driverPayoutCountries` (Fable 2
+/// payment review 2026-12-14): a driver of one of them cannot start Stripe
+/// onboarding (the server answers 409 `payout_country_not_supported`).
+const Set<String> cashOnlyCountries = {'TN'};
+
+/// The driver's country (ISO, e.g. `TN`) has no Stripe bank payouts.
+bool isCashOnlyCountry(String? country) =>
+    country != null && cashOnlyCountries.contains(country.trim().toUpperCase());
+
+/// Contract v0.18.223 `cardPayments.errorTexts` / `errorTextsRule`: the
+/// text of a payment error reason in the driver's language, never the
+/// server's English message. Only the reasons the driver app can receive:
+/// the onboarding link (`payout_onboarding_unavailable` 503,
+/// `payout_country_not_supported` 409) and Pay Movera by card
+/// (`payments_unavailable` 503). Null for any other reason.
+String? paymentErrorText(String? reason) =>
+    switch (reason?.trim().toLowerCase()) {
+      'payout_country_not_supported' => tr.payErrPayoutCountryNotSupported,
+      'payout_onboarding_unavailable' => tr.payErrPayoutOnboardingUnavailable,
+      'payments_unavailable' => tr.payErrPaymentsUnavailable,
+      _ => null,
+    };
+
+/// [paymentErrorText] of a failed call: its reason (else its code) when it
+/// is an [ApiError]; null for anything else.
+String? paymentErrorTextOf(Object error) =>
+    error is ApiError ? paymentErrorText(error.detail) : null;
