@@ -6,6 +6,7 @@ import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/core/live/live_earnings.dart';
 import 'package:movera/core/live/payout_breakdown.dart';
 import 'package:movera/core/money/money.dart';
+import 'package:movera/presentation/driver/my%20wallet/payout_movera_parts.dart';
 import 'package:movera/widgets/owned_route_exit.dart';
 
 /// DRIVER-WALLET-PAYOUT-DETAILS (owner 2026-12-14, mockups
@@ -209,7 +210,12 @@ class _PayoutWeekScreenState extends State<PayoutWeekScreen> {
     if (live == null) return;
     final i = _index;
     try {
-      final week = await live.earnings.payoutWeek(widget.weeks[i].periodStart);
+      final listed = widget.weeks[i];
+      // Contract weekRead: the week's own currency picks its payout.
+      final week = await live.earnings.payoutWeek(
+        listed.periodStart,
+        currency: listed.amount.currency,
+      );
       if (!mounted || week == null || week.breakdown == null) return;
       setState(() => _fresh[i] = week);
     } on Object {
@@ -422,9 +428,11 @@ class _PayoutWeekScreenState extends State<PayoutWeekScreen> {
   );
 
   Widget _body(DriverPayout w) {
-    final b = w.breakdown!;
-    final other = b.other;
-    final debt = b.debt;
+    // An older payout without the server's lines (no breakdown): the
+    // week, its total and its Movera parts, never a crash.
+    final b = w.breakdown;
+    final other = b?.other;
+    final debt = b?.debt;
     const div = Divider(height: 1, color: PayoutStyle.line);
     final String note;
     if (w.paid) {
@@ -453,10 +461,12 @@ class _PayoutWeekScreenState extends State<PayoutWeekScreen> {
           pad: const EdgeInsets.fromLTRB(16, 4, 12, 4),
           Column(
             children: [
-              _line('wallet-week-rides', tr.payoutRides, b.rides.formatted),
-              div,
-              _line('wallet-week-tips', tr.payoutTips, b.tips.formatted),
-              div,
+              if (b != null) ...[
+                _line('wallet-week-rides', tr.payoutRides, b.rides.formatted),
+                div,
+                _line('wallet-week-tips', tr.payoutTips, b.tips.formatted),
+                div,
+              ],
               if (other != null) ...[
                 InkWell(
                   key: const ValueKey<String>('wallet-week-other-toggle'),
@@ -509,17 +519,19 @@ class _PayoutWeekScreenState extends State<PayoutWeekScreen> {
                   ),
                 div,
               ],
-              _line(
-                'wallet-week-cash',
-                tr.payoutCashReceived,
-                b.cashReceived.minorUnits == 0
-                    ? b.cashReceived.formatted
-                    : Money(
-                        minorUnits: -b.cashReceived.minorUnits.abs(),
-                        currency: b.cashReceived.currency,
-                      ).formatted,
-              ),
-              div,
+              if (b != null) ...[
+                _line(
+                  'wallet-week-cash',
+                  tr.payoutCashReceived,
+                  b.cashReceived.minorUnits == 0
+                      ? b.cashReceived.formatted
+                      : Money(
+                          minorUnits: -b.cashReceived.minorUnits.abs(),
+                          currency: b.cashReceived.currency,
+                        ).formatted,
+                ),
+                div,
+              ],
               if (debt != null) ...[
                 _line(
                   'wallet-week-debt',
@@ -567,12 +579,14 @@ class _PayoutWeekScreenState extends State<PayoutWeekScreen> {
                   PayoutStatusChip(payout: w),
                 ],
               ),
-              const SizedBox(height: 10),
-              _row(
-                'wallet-week-movera-fee',
-                tr.payoutMoveraFee,
-                b.moveraGets.formatted,
-              ),
+              if (b != null) ...[
+                const SizedBox(height: 10),
+                _row(
+                  'wallet-week-movera-fee',
+                  tr.payoutMoveraFee,
+                  b.moveraGets.formatted,
+                ),
+              ],
               if (note.isNotEmpty) ...[
                 const SizedBox(height: 8),
                 Text(
@@ -588,6 +602,12 @@ class _PayoutWeekScreenState extends State<PayoutWeekScreen> {
             ],
           ),
         ),
+        // v0.18.209 (moveraCredit.payoutParts): each Movera part of the
+        // week, as the server sent it, kept next to the breakdown.
+        if (w.moveraParts.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          _box(r: 20, PayoutMoveraParts(parts: w.moveraParts)),
+        ],
         const SizedBox(height: 14),
         Text(
           tr.payoutDetailFootnote,

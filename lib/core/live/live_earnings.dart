@@ -85,12 +85,20 @@ class LiveEarnings {
   /// `GET /driver/payouts/week?periodStart=` (DRIVER-WALLET-PAYOUT-DETAILS):
   /// one week of his payouts with its lines. Null when the server has no
   /// payout for that week (404). Throws when the server could not answer.
-  Future<DriverPayout?> payoutWeek(DateTime periodStart) async {
+  /// Contract `weekRead`: [currency] (the week's own, e.g. SEK) picks the
+  /// payout when he has payouts of that week in two currencies.
+  Future<DriverPayout?> payoutWeek(
+    DateTime periodStart, {
+    String? currency,
+  }) async {
     final start = Uri.encodeQueryComponent(
       periodStart.toUtc().toIso8601String(),
     );
+    final cur = currency == null || currency.isEmpty
+        ? ''
+        : '&currency=${Uri.encodeQueryComponent(currency)}';
     final json = await _api.get(
-      '/api/v1/driver/payouts/week?periodStart=$start',
+      '/api/v1/driver/payouts/week?periodStart=$start$cur',
     );
     return DriverPayout.tryParse(json);
   }

@@ -843,6 +843,12 @@ class _LivePayoutsState extends State<_LivePayouts> {
                       ),
                     ),
                   ),
+                  // v0.18.209 (moveraCredit.payoutParts): the week's
+                  // per-trip Movera parts stay listed with the breakdown.
+                  if (payout.moveraParts.isNotEmpty) ...[
+                    PayoutMoveraParts(parts: payout.moveraParts),
+                    const SizedBox(height: 10),
+                  ],
                 ] else
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 6),
