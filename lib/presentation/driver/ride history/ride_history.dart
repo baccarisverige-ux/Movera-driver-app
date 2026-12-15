@@ -1211,7 +1211,10 @@ class _HistoryRideCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 3),
                         Text(
-                          '${categoryNameText(ride.category)} · ${ride.duration} · ${ride.distance}',
+                          // v0.18.223 (cardPayments.driverApp): a card
+                          // ride names its card method.
+                          '${categoryNameText(ride.category)} · ${ride.duration} · ${ride.distance}'
+                          '${ride.record.paidByCard ? ' · ${paymentMethodText(ride.record.paymentMethod)}' : ''}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(

@@ -567,7 +567,7 @@ extension _AcceptRideTripNext on _AcceptRideState {
         cancellationReasonCode: reason.code,
         cancellationActor: 'driver',
         next: next,
-        paymentMethod: widget.paidByCash ? 'Cash' : 'Card',
+        paymentMethod: _AcceptRideStateGetters(this)._journalPaymentMethod,
         cashCollected: cash?.formatted,
       );
     } catch (error, stack) {
@@ -602,6 +602,7 @@ extension _AcceptRideTripNext on _AcceptRideState {
           activeRideRepository: widget.activeRideRepository,
           nextRide: nextRide,
           paidByCash: widget.paidByCash,
+          paymentMethod: widget.paymentMethod,
           ratingAllowed: finish.ratingAllowed,
           receiptNumber: finish.receiptNumber,
         ),

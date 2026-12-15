@@ -6,6 +6,8 @@ import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/presentation/common/chat/call_window_gate.dart';
 import 'package:movera/presentation/common/chat/trip_call.dart';
 import 'package:movera/core/money/money.dart';
+import 'package:movera/core/history/trip_history.dart';
+import 'package:movera/core/payments/card_method.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -35,6 +37,7 @@ class DriverRideCompleted extends StatefulWidget {
     this.nextRide,
     this.nextRideLater,
     this.paidByCash,
+    this.paymentMethod,
     this.ratingSender,
     this.ratingAllowed = true,
     this.receiptNumber,
@@ -52,6 +55,11 @@ class DriverRideCompleted extends StatefulWidget {
   /// True for a cash trip, false for one paid in the app (card, Apple Pay
   /// …); null shows a dash.
   final bool? paidByCash;
+
+  /// Contract v0.18.223 `cardPayments.driverApp`: the server's wire
+  /// paymentMethod; card / apple_pay / google_pay names the method and
+  /// says "Paid by card – collect nothing".
+  final String? paymentMethod;
 
   /// Contract v0.9.0: sends the rating of the rider (stars, tags, comment).
   /// Defaults to the live build's client; the demo sends nothing.
@@ -341,10 +349,28 @@ class _DriverRideCompletedState extends State<DriverRideCompleted> {
                       tr.payment,
                       Text(switch (widget.paidByCash) {
                         true => tr.cash,
+                        false when isCardPaymentMethod(widget.paymentMethod) =>
+                          paymentMethodText(widget.paymentMethod),
                         false => tr.inApp,
                         null => '—',
                       }, style: _value),
                     ),
+                    if (widget.paidByCash != true &&
+                        isCardPaymentMethod(widget.paymentMethod))
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: Text(
+                          tr.paidByCardCollectNothing,
+                          key: const ValueKey<String>(
+                            'ride-completed-paid-by-card',
+                          ),
+                          style: const TextStyle(
+                            color: _green,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
                     _row(
                       tr.waybill,
                       record == null

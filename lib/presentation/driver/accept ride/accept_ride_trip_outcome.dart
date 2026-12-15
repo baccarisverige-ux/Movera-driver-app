@@ -120,7 +120,9 @@ extension _AcceptRideTripOutcome on _AcceptRideState {
           status: status,
           authoritative: true,
           next: next,
-          paymentMethod: completed ? (cash ? 'Cash' : 'Card') : null,
+          paymentMethod: completed
+              ? _AcceptRideStateGetters(this)._journalPaymentMethod
+              : null,
           cashCollected: cash ? settled?.cash : null,
         );
         if (!mounted) {
@@ -333,7 +335,7 @@ extension _AcceptRideTripOutcome on _AcceptRideState {
         authoritative: true,
         cancellationActor: 'rider',
         next: next,
-        paymentMethod: widget.paidByCash ? 'Cash' : 'Card',
+        paymentMethod: _AcceptRideStateGetters(this)._journalPaymentMethod,
         cashCollected: cash?.formatted,
       );
       if (!mounted) {
@@ -373,6 +375,7 @@ extension _AcceptRideTripOutcome on _AcceptRideState {
           activeRideRepository: widget.activeRideRepository,
           nextRide: nextRide,
           paidByCash: widget.paidByCash,
+          paymentMethod: widget.paymentMethod,
           ratingAllowed: finish.ratingAllowed,
           receiptNumber: finish.receiptNumber,
         ),

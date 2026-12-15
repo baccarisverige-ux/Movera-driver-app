@@ -5,6 +5,7 @@ import 'package:movera/core/geo/geo_point.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/core/money/money.dart';
+import 'package:movera/core/payments/card_method.dart';
 import 'package:movera/core/waybill/waybill.dart';
 
 /// A stored payment method as the driver reads it: 'Cash' and 'Card'
@@ -139,6 +140,13 @@ class TripHistoryRecord {
 
   /// The rider paid cash in the car (Q23).
   bool get paidByCash => paymentMethod.trim().toLowerCase() == 'cash';
+
+  /// Contract v0.18.223 `cardPayments.driverApp`: paid by card, Apple Pay
+  /// or Google Pay ('Card' as the phone stored it, or the server's wire
+  /// `card` / `apple_pay` / `google_pay`).
+  bool get paidByCard => isCardPaymentMethod(
+    paymentMethod.trim().toLowerCase().replaceAll(' ', '_'),
+  );
 
   /// On a completed cash trip: the driver's earnings ([fare]) − the cash
   /// collected, owed by (−) or to (+) the driver. [fare] is already after

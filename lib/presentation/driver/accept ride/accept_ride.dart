@@ -340,6 +340,7 @@ class AcceptRide extends StatefulWidget {
       dropoffAddress: record.dropoff,
       // Fable review 2026-12-14: the queued ride keeps how the rider pays.
       paidByCash: record.paidByCash,
+      paymentMethod: record.paymentMethod,
       locationRepository: locationRepository,
       routeRepository: routeRepository,
       waybillRepository: waybillRepository,
