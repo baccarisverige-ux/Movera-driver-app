@@ -1001,7 +1001,18 @@ extension _AcceptRideTrip on _AcceptRideState {
             )._confirmOfflineCollect(trips, stored))) {
       return;
     }
-    await _advanceRide();
+    _paySheets.cashConfirmed = true;
+    try {
+      // F: the far / "Finish so soon?" sheet was answered before this
+      // collect step: never asked again.
+      if (_paySheets.finishAsked) {
+        await _completeCurrentTrip();
+      } else {
+        await _advanceRide();
+      }
+    } finally {
+      _paySheets.cashConfirmed = false;
+    }
   }
 
   /// v0.18.223 (`cardPayments.driverApp`): the collect sheet of a card
@@ -1179,6 +1190,22 @@ extension _AcceptRideTrip on _AcceptRideState {
     if (_AcceptRideStateGetters(this)._paidByCard &&
         !_paySheets.cardConfirmed &&
         !await _confirmCardFinish()) {
+      return;
+    }
+    // F (`cardPayments.switchMethod`): paid in the car NOW (the newest
+    // trip data) and no cash confirmed on the collect sheet, e.g. a wallet
+    // ride switched to cash while the "far from the drop-off" or "Finish
+    // so soon?" sheet was open: the cash collect step with the server's
+    // amount, never a complete without cashCollected.
+    if (_AcceptRidePayment(this)._paidByCashNow && !_paySheets.cashConfirmed) {
+      _stageTransitioning = false;
+      _rebuild(() => _cashFinishTappedAt = _stopAddresses.length);
+      _paySheets.finishAsked = true;
+      try {
+        await _collectCash();
+      } finally {
+        _paySheets.finishAsked = false;
+      }
       return;
     }
     _completionInFlight = true;
