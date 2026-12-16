@@ -5,6 +5,7 @@ import 'package:movera/widgets/single_route_entry.dart';
 import 'package:flutter/material.dart';
 import 'package:movera/constants/appcolors.dart';
 import 'package:movera/presentation/driver/my%20bank/add%20new%20account/add_new_account.dart';
+import 'package:movera/presentation/driver/my%20bank/payout_account_card.dart';
 import 'package:movera/widgets/custom_text_widget.dart';
 import 'package:movera/widgets/navigation_transition.dart';
 import 'package:movera/widgets/responsive_size.dart';
@@ -12,6 +13,8 @@ import 'package:movera/widgets/sizedbox_extention.dart';
 
 class MyBank extends StatelessWidget {
   const MyBank({super.key});
+
+  static const bool _showOldLiveLine = false;
 
   @override
   Widget build(BuildContext context) {
@@ -57,21 +60,29 @@ class MyBank extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
         children: [
           12.height,
-          Text(
-            tr.noPayoutAccountConnected,
-            style: TextStyle(
-              color: Color(0xFF252E3A),
-              fontSize: 18,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          const SizedBox(height: 8),
+          // v0.18.223 (cardPayments.driverApp, owner 2026-12-14): on a live
+          // build, the bank for card rides (Stripe Connect Express) and the
+          // money kept for him. The older texts below stay (Rule 21).
           if (LiveDriverServices.active)
+            const PayoutAccountCard()
+          else
+            Text(
+              tr.noPayoutAccountConnected,
+              style: TextStyle(
+                color: Color(0xFF252E3A),
+                fontSize: 18,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          const SizedBox(height: 8),
+          // v0.18.223: the "soon" line is no longer shown on a live build (the
+          // card above replaces it); kept for the record (Rule 21).
+          if (LiveDriverServices.active && _showOldLiveLine)
             Text(
               tr.liveBankSoon,
               style: TextStyle(color: Color(0xFF7D898F), height: 1.4),
             )
-          else ...[
+          else if (!LiveDriverServices.active) ...[
             Text(
               tr.bankLocalPreviewOnly,
               style: TextStyle(color: Color(0xFF7D898F), height: 1.4),

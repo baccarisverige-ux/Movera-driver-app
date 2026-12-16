@@ -19,6 +19,11 @@ extension _AcceptRideTaximeter on _AcceptRideState {
 
   /// The card above the primary action, or nothing.
   List<Widget> _taximeterBlock() {
+    // cardPayments.methodLocked: a card / Apple Pay / Google Pay ride is
+    // never paid in the car: no taximeter split ("collect from the rider").
+    if (isCardPaymentMethod(_AcceptRidePayment(this)._paymentMethodNow)) {
+      return const [];
+    }
     final split = _taximeter;
     if (split == null) return const [];
     final rekey = TaximeterMemory.rekeyTo(widget.tripId, split);

@@ -2,7 +2,9 @@ import 'package:movera/core/api/api_client.dart';
 import 'package:movera/core/live/trip_finish.dart';
 import 'package:movera/core/logging/driver_log.dart';
 import 'package:movera/core/money/money.dart';
+import 'package:movera/core/live/payout_breakdown.dart';
 import 'package:movera/core/payments/stripe_keys.dart';
+import 'package:movera/core/payout/payout_account.dart';
 
 /// `GET /driver/earnings?period=day` (contract `EarningsReport`): today's
 /// earnings as the server counts them, in the zone's currency. A live
@@ -80,6 +82,27 @@ class LiveEarnings {
         await _api.get('/api/v1/driver/payouts?limit=$limit'),
       );
 
+  /// `GET /driver/payouts/week?periodStart=` (DRIVER-WALLET-PAYOUT-DETAILS):
+  /// one week of his payouts with its lines. Null when the server has no
+  /// payout for that week (404). Throws when the server could not answer.
+  /// Contract `weekRead`: [currency] (the week's own, e.g. SEK) picks the
+  /// payout when he has payouts of that week in two currencies.
+  Future<DriverPayout?> payoutWeek(
+    DateTime periodStart, {
+    String? currency,
+  }) async {
+    final start = Uri.encodeQueryComponent(
+      periodStart.toUtc().toIso8601String(),
+    );
+    final cur = currency == null || currency.isEmpty
+        ? ''
+        : '&currency=${Uri.encodeQueryComponent(currency)}';
+    final json = await _api.get(
+      '/api/v1/driver/payouts/week?periodStart=$start$cur',
+    );
+    return DriverPayout.tryParse(json);
+  }
+
   /// `GET /driver/pay-movera` (contract v0.18.139 `driverPayRequest.read`):
   /// what he owes Movera now, the reference and, while his country's
   /// monthly pay request is on, the payment link. Throws when the server
@@ -92,6 +115,22 @@ class LiveEarnings {
   Future<StripeDriverPayment> startStripePayment() async =>
       StripeDriverPayment.of(
         await _api.post('/api/v1/driver/pay-movera/pay', body: const {}),
+      );
+
+  /// `GET /driver/payout-account` (contract v0.18.223 `cardPayments.payout`):
+  /// his bank for card rides and the money kept for him. Throws when the
+  /// server could not answer or the answer cannot be read.
+  Future<DriverPayoutAccount> payoutAccount() async =>
+      DriverPayoutAccount.of(await _api.get('/api/v1/driver/payout-account'));
+
+  /// `POST /driver/payout-account/onboarding-link` (v0.18.223): the Stripe
+  /// Connect Express link where he adds his bank.
+  Future<PayoutOnboardingLink> payoutOnboardingLink() async =>
+      PayoutOnboardingLink.of(
+        await _api.post(
+          '/api/v1/driver/payout-account/onboarding-link',
+          body: const {},
+        ),
       );
 
   /// The period holding [now] (else the newest one) of an `EarningsReport`;
@@ -174,9 +213,28 @@ class DriverPayout {
     required this.tripCount,
     this.summary,
     this.moveraParts = const [],
+    this.breakdown,
+    this.adjustments = const [],
+    this.paidAt,
+    this.payoutDueLocal,
   });
 
   final Money amount;
+
+  /// DRIVER-WALLET-PAYOUT-DETAILS (owner 2026-12-14): the week's lines
+  /// (rides, tips, other, cash, debt, Movera's part), null from an older
+  /// server (the card then stays as before).
+  final PayoutBreakdown? breakdown;
+
+  /// The week's "Övrigt" items (disputes, bonuses, corrections), signed.
+  final List<PayoutAdjustment> adjustments;
+
+  /// When the money was sent to his bank (a paid payout).
+  final DateTime? paidAt;
+
+  /// When a waiting payout is paid, wall clock in the payout zone
+  /// ("2026-12-21T08:00", held like [DriverPayoutPage.nextPayoutLocal]).
+  final DateTime? payoutDueLocal;
 
   /// Contract v0.18.209 `moveraCredit.payoutParts`: each Movera part of
   /// the payout (date and time of the trip end, receipt number, signed
@@ -193,6 +251,41 @@ class DriverPayout {
   final DateTime periodEnd;
   final int tripCount;
 
+  /// What he gets from this payout ("To be paid" / "Paid out"), the same
+  /// number as the admin's Payments › Payouts "Driver gets": the transfer.
+  /// contract.json#driverPayoutDetails.debt: "Payout.amount is not changed
+  /// by it (the transfer is Payout.amount - fromLastWeek - held shares)".
+  /// So [amount] + `breakdown.debt.amount` when its state is `fromLastWeek`
+  /// (negative) + every `adjustments[].amount` whose `adjustmentId` ends
+  /// with `_held` (driverPayoutDetails.disputes: the lost-dispute part held
+  /// out of this payout's transfer, negative). Other debt states, other
+  /// adjustments (already inside [amount]) and other currencies: nothing.
+  /// movera-contracts #255 ("Held, sent later"): also minus
+  /// `breakdown.held.amount` while its state is `held` (still held out of
+  /// the transfer), so "Paid out" matches the bank; once `sent`, nothing.
+  Money get toBePaid {
+    var minor = amount.minorUnits;
+    final debt = breakdown?.debt;
+    if (debt != null &&
+        debt.state == PayoutDebtState.fromLastWeek &&
+        debt.amount.currency == amount.currency) {
+      minor -= debt.amount.minorUnits.abs();
+    }
+    for (final held in adjustments) {
+      if (held.id.endsWith('_held') &&
+          held.amount.currency == amount.currency) {
+        minor -= held.amount.minorUnits.abs();
+      }
+    }
+    final later = breakdown?.held;
+    if (later != null &&
+        later.state == PayoutHeldState.held &&
+        later.amount.currency == amount.currency) {
+      minor -= later.amount.minorUnits.abs();
+    }
+    return Money(minorUnits: minor, currency: amount.currency);
+  }
+
   static DriverPayout? tryParse(Map<String, dynamic> json) {
     final amount = json['amount'];
     final start = DateTime.tryParse('${json['periodStart']}');
@@ -207,6 +300,12 @@ class DriverPayout {
         tripCount: (json['tripCount'] as num?)?.toInt() ?? 0,
         summary: PayoutSummary.tryParse(json['summary']),
         moveraParts: PayoutMoveraPart.parseList(json['moveraParts']),
+        breakdown: PayoutBreakdown.tryParse(json['breakdown']),
+        adjustments: PayoutAdjustment.parseList(json['adjustments']),
+        paidAt: json['paidAt'] is String
+            ? DateTime.tryParse(json['paidAt'] as String)
+            : null,
+        payoutDueLocal: DriverPayoutPage._wallClock(json['payoutDueLocal']),
       );
     } on FormatException {
       return null;

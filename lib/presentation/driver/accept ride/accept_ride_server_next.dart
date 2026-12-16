@@ -185,6 +185,8 @@ class _ServerNextOffers {
     serverDriverTotal: offer.driverTotal,
     serverDriverBonus: offer.driverBonus,
     expiresAt: offer.expiresAt,
+    cash: RadarOfferView.isCash(offer.payment),
+    paymentMethod: offer.paymentMethod,
   );
 
   /// Accept: `POST /offers/{offerId}/accept`. The answer (the trip, with

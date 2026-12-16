@@ -1,4 +1,5 @@
 import 'package:movera/core/airport/airport_pickup_label.dart';
+import 'package:movera/core/payments/card_method.dart';
 
 import 'dart:async';
 import 'dart:convert';
@@ -30,6 +31,8 @@ abstract final class OfferWire {
     'cash': 'Cash',
     'card': 'Card',
     'apple_pay': 'Apple Pay',
+    // v0.18.223 (cardPayments.googlePay): Google Pay is back, like Apple Pay.
+    'google_pay': 'Google Pay',
     'wallet': 'Wallet',
   };
 
@@ -149,6 +152,7 @@ abstract final class OfferWire {
             ),
       ],
       payment: _payment(json['paymentMethod']),
+      paymentMethod: wirePaymentMethod(json['paymentMethod']),
       kind: OfferKind.fromWire(json['kind']),
       expiresAt: json['expiresAt'] is String
           ? DateTime.tryParse(json['expiresAt'] as String)

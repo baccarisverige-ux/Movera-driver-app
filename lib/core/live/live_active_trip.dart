@@ -2,6 +2,7 @@ import 'package:movera/core/airport/airport_pickup_label.dart';
 
 import 'dart:math' as math;
 
+import 'package:movera/core/payments/card_method.dart';
 import 'package:movera/core/api/api_client.dart';
 import 'package:movera/core/contracts/category_catalog.dart';
 import 'package:movera/core/geo/geo_point.dart';
@@ -157,6 +158,7 @@ class LiveActiveTrip {
           : null,
       fare: pay?.formatted,
       paidByCash: cash,
+      paymentMethod: wirePaymentMethod(trip['paymentMethod']),
       cashToCollect: cash ? cashDue?.formatted : null,
       riderFare: riderFare?.formatted,
       driverBonus: bonus,

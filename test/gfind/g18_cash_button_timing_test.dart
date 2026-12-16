@@ -74,6 +74,9 @@ void main() {
   late MemoryDriverRealtime realtime;
   late LiveDriverServices live;
   late List<http.Request> requests;
+  // The server's own method for the trip [open] shows (cardPayments
+  // .switchMethod: the screen follows the server's trip).
+  var serverMethod = 'cash';
   Map<String, dynamic> money(int minor) => {
     'amountMinor': minor,
     'currency': 'SEK',
@@ -99,7 +102,7 @@ void main() {
           'tripId': 'g18-trip',
           'status': 'in_trip',
           'version': 8,
-          'paymentMethod': 'cash',
+          'paymentMethod': serverMethod,
           'fare': money(20800),
           'driverEarnings': money(15136),
         });
@@ -198,6 +201,7 @@ void main() {
   }
 
   Future<void> open(WidgetTester tester, {required bool cash}) async {
+    serverMethod = cash ? 'cash' : 'card';
     expect(_pickup.distanceMetersTo(_dropoff), greaterThan(1000));
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;

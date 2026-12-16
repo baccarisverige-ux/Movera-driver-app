@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -1567,6 +1568,71 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get carBackToList => 'Choisir dans la liste';
+
+  @override
+  String get payoutAddBankTitle => 'Ajoutez votre banque pour être payé';
+
+  @override
+  String get payoutAddBankBody =>
+      'Vous recevez les courses par carte et Apple Pay même sans banque. Votre argent est gardé et tout est versé quand vous ajoutez votre banque. Versement chaque semaine ; Movera paie les frais de carte.';
+
+  @override
+  String payoutHeldBalance(String amount) {
+    return 'En attente pour vous : $amount';
+  }
+
+  @override
+  String get payoutAddBankButton => 'Ajouter ma banque';
+
+  @override
+  String get payoutFinishBankButton => 'Terminer l\'ajout de la banque';
+
+  @override
+  String get payoutActiveTitle =>
+      'Banque ajoutée : les courses par carte sont versées chaque semaine';
+
+  @override
+  String payoutNextPayout(String date) {
+    return 'Prochain versement : $date';
+  }
+
+  @override
+  String get payoutLoadFailed =>
+      'Impossible de charger vos données bancaires. Réessayez.';
+
+  @override
+  String get payoutLinkFailed =>
+      'Impossible d\'ouvrir la page bancaire. Réessayez.';
+
+  @override
+  String get paidByCardCollectNothing => 'Payé par carte – rien à encaisser';
+
+  @override
+  String get paidByCardCollectNothingSub =>
+      'Le passager a payé dans l\'app. N\'encaissez rien.';
+
+  @override
+  String get paymentApplePay => 'Apple Pay';
+
+  @override
+  String get paymentGooglePay => 'Google Pay';
+
+  @override
+  String get payErrPayoutCountryNotSupported =>
+      'Les virements bancaires ne sont pas proposés dans votre pays.';
+
+  @override
+  String get payErrPayoutOnboardingUnavailable =>
+      'L\'ajout d\'une banque n\'est pas disponible pour le moment.';
+
+  @override
+  String get payErrPaymentsUnavailable =>
+      'Le paiement par carte n\'est pas disponible pour le moment.';
+
+  @override
+  String paymentSwitchedToCash(String amount) {
+    return 'Paiement modifié : encaissez $amount en espèces';
+  }
 
   @override
   String get chatHeaderLine => 'Un problème ? Utilisez Support ou SOS';
@@ -8301,6 +8367,109 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get carTypesByMovera =>
       'Movera choisit les types de course quand la voiture est validée.';
+
+  @override
+  String get payoutRidesAndTips => 'Courses et pourboires';
+
+  @override
+  String get payoutOther => 'Autres';
+
+  @override
+  String get payoutToBePaid => 'À verser';
+
+  @override
+  String get payoutPaidOut => 'Versé';
+
+  @override
+  String get payoutRides => 'Courses';
+
+  @override
+  String get payoutTips => 'Pourboires';
+
+  @override
+  String get payoutCashReceived => 'Espèces reçues';
+
+  @override
+  String get payoutDebtSettled => 'Vous devez à Movera · réglé';
+
+  @override
+  String get payoutDebtCarried =>
+      'Vous devez à Movera · reporté à la semaine suivante';
+
+  @override
+  String get payoutDebtFromLastWeek =>
+      'Dette envers Movera (semaine précédente)';
+
+  @override
+  String get payoutStatus => 'Statut';
+
+  @override
+  String get payoutMoveraFee => 'Movera reçoit (frais)';
+
+  @override
+  String get payoutAdjDispute => 'Litige';
+
+  @override
+  String get payoutAdjBonus => 'Bonus';
+
+  @override
+  String get payoutAdjCorrection => 'Correction';
+
+  @override
+  String get payoutDetailFootnote =>
+      'Les espèces reçues sont l\'argent que vous avez déjà reçu dans la voiture. Autres : litiges, bonus et autres corrections de Movera.';
+
+  @override
+  String get payoutPrevWeek => 'Semaine précédente';
+
+  @override
+  String get payoutNextWeek => 'Semaine suivante';
+
+  @override
+  String payoutChipPending(String date) {
+    return 'En attente · $date';
+  }
+
+  @override
+  String payoutChipPaid(String date) {
+    return 'Versé le $date';
+  }
+
+  @override
+  String payoutAdjTrip(String date) {
+    return 'course du $date';
+  }
+
+  @override
+  String payoutDueNote(String date) {
+    return 'Versé sur votre compte bancaire $date.';
+  }
+
+  @override
+  String payoutPaidNote(String date) {
+    return 'Envoyé sur votre compte bancaire le $date.';
+  }
+
+  @override
+  String payoutTripCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count courses',
+      one: '1 course',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String payoutHeldSentLater(String amount) {
+    return 'Retenu, envoyé plus tard : $amount';
+  }
+
+  @override
+  String payoutSentLater(String amount) {
+    return 'Envoyé plus tard : $amount';
+  }
 
   @override
   String get yearStatementTitle => 'Relevé annuel';

@@ -64,6 +64,7 @@ class RideOffer {
     required this.followsDestination,
     this.bags = 0,
     this.payment = 'Card',
+    this.paymentMethod,
     this.reservationTime,
     this.bookedTime,
     this.riderName = '',
@@ -265,6 +266,11 @@ class RideOffer {
 
   /// How the rider pays, e.g. "Card", "Apple Pay", "Swish".
   final String payment;
+
+  /// v0.18.223 (Fable review): the server's own wire `paymentMethod`
+  /// (cash, card, apple_pay); null when it sent none. Only this decides
+  /// "paid by card – collect nothing" ([payment] defaults to 'Card').
+  final String? paymentMethod;
 
   /// Set when the trip is a reservation close to pickup that still needs
   /// a driver: its pickup time, e.g. "07:40". Radar shows it as a

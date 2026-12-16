@@ -373,7 +373,15 @@ class _NextTripRadarOffer {
     this.serverDriverTotal,
     this.serverDriverBonus,
     this.expiresAt,
+    this.cash = false,
+    this.paymentMethod,
   });
+
+  /// Fable review 2026-12-14: the rider pays this next trip in the car
+  /// (from the server offer's payment), and the server's wire
+  /// paymentMethod (only card / apple_pay means collect nothing).
+  final bool cash;
+  final String? paymentMethod;
 
   /// On-trip Exclusive (2026-11-08): the server's offer id (accept and
   /// decline go to it); null for a demo or restored offer, whose [id] is
@@ -472,6 +480,8 @@ class _NextTripRadarOffer {
     serverDriverTotal: serverDriverTotal,
     serverDriverBonus: serverDriverBonus,
     expiresAt: expiresAt,
+    cash: cash,
+    paymentMethod: paymentMethod,
   );
   final int tripMinutes;
   final String riderName;

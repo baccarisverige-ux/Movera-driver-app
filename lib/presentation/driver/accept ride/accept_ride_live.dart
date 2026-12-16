@@ -111,7 +111,10 @@ extension _AcceptRideLive on _AcceptRideState {
       }
       return true;
     }
-    _showServerRefusal(outcome.message!);
+    // A: a payment change shows the new collect step, not a refusal.
+    if (!trips.paymentChangedOn(widget.tripId)) {
+      _showServerRefusal(outcome.message!);
+    }
     return false;
   }
 

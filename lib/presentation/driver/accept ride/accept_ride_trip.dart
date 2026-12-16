@@ -69,8 +69,14 @@ extension _AcceptRideTrip on _AcceptRideState {
       riderRating: _riderRating,
       riderTrips: widget.riderTrips,
       fare: _fare,
-      paidByCash: widget.paidByCash,
-      cashToCollect: widget.cashToCollect,
+      paidByCash: _AcceptRidePayment(this)._paidByCashNow,
+      paymentMethod: _AcceptRidePayment(this)._paymentMethodNow,
+      cashToCollect: _AcceptRidePayment(this)._paidByCashNow
+          ? _AcceptRideStateGetters(
+                  this,
+                )._serverMoney?.cashToCollect?.formatted ??
+                widget.cashToCollect
+          : null,
       riderFare: _changedRoute?.riderFare ?? widget.riderFare,
       driverBonus: widget.driverBonus,
       pickupPay: widget.pickupPay,
@@ -188,7 +194,7 @@ extension _AcceptRideTrip on _AcceptRideState {
     return _ownWaybill().copyWith(
       fare: _fareWithWaiting,
       waitingFee: fee == null || fee.isZero ? null : fee.formatted,
-      paidByCash: widget.paidByCash,
+      paidByCash: _AcceptRidePayment(this)._paidByCashNow,
     );
   }
 
@@ -281,7 +287,8 @@ extension _AcceptRideTrip on _AcceptRideState {
       vehicle: _vehicleLabel,
       licensePlate: _vehiclePlate,
       passengerCapacity: 4,
-      paidByCash: widget.paidByCash,
+      paidByCash: _AcceptRidePayment(this)._paidByCashNow,
+      paymentMethod: _AcceptRidePayment(this)._paymentMethodNow,
     );
   }
 
@@ -292,11 +299,11 @@ extension _AcceptRideTrip on _AcceptRideState {
   /// with the waiting fee.
   ({WaybillRecord paid, String? cash}) _settledPaid() {
     var paid = _paidWaybill();
-    var cash = widget.paidByCash ? _cashToCollect : null;
+    var cash = _AcceptRidePayment(this)._paidByCashNow ? _cashToCollect : null;
     final money = _AcceptRideLive(this)._settledMoney();
     if (money != null) {
       paid = _withMoney(paid, money);
-      if (widget.paidByCash) {
+      if (_AcceptRidePayment(this)._paidByCashNow) {
         cash = money.cash.formatted;
       }
     }
@@ -497,7 +504,10 @@ extension _AcceptRideTrip on _AcceptRideState {
     // (before pickup and on the trip) shows "New price: X" for 5 s.
     _afterMeter(_meterWatch.observe(next.fare));
     if (initial) return;
-    if (mounted && (rebuild || pickupChanged || alert != null)) {
+    // cardPayments.switchMethod: the method may change during the ride.
+    final paymentChanged = _AcceptRidePayment(this)._followPaymentSwitch();
+    if (mounted &&
+        (rebuild || pickupChanged || alert != null || paymentChanged)) {
       _rebuild(() {
         if (pickupChanged) {
           _islandNotice = tr.pickupMovedIsland;
@@ -874,6 +884,7 @@ extension _AcceptRideTrip on _AcceptRideState {
     if (!_collectsCashNow || _stageTransitioning || _rideLifecycle.terminal) {
       return;
     }
+    _confirmedCash = null;
     // Owner 2026-10-29 (live bug A, contract v0.18.1 §26): a live trip
     // shows the server's final price, never the booked cash: a finish more
     // farther than the zone's counts-as-arrived limit (v0.18.58 §80) is an
@@ -920,8 +931,15 @@ extension _AcceptRideTrip on _AcceptRideState {
         _ => current!.copyWith(clearCashSplit: true),
       });
     }
+    // D: the open sheet follows a switch to card ("collect nothing").
+    _paySheets.paidByCard.value = _AcceptRideStateGetters(this)._paidByCard;
     final complete = await showCashCollectSheet(
       context,
+      // v0.18.223 (cardPayments.driverApp): card / Apple Pay trip = collect nothing.
+      paidByCard: isCardPaymentMethod(
+        _AcceptRidePayment(this)._paymentMethodNow,
+      ),
+      paidByCardNow: _paySheets.paidByCard,
       // The driver's own money (owner decision 2026-10-26): no fee is
       // taken off it again.
       // v0.18.10 (owner G8 Q3): "Din andel" = driverTotal, the same
@@ -959,9 +977,23 @@ extension _AcceptRideTrip on _AcceptRideState {
       earlyEndNote: _earlyEndNote(preview),
       breakdown: preview?.earningsBreakdown ?? const [],
     );
-    if (!complete || !mounted || !_collectsCashNow) {
+    if (!complete || !mounted) return;
+    // D: the ride turned to card while the sheet was open and the driver
+    // finished on "Paid by card – collect nothing": no cash collected.
+    if (_paySheets.paidByCard.value &&
+        _AcceptRideStateGetters(this)._paidByCard) {
+      _paySheets.cardConfirmed = true;
+      try {
+        await _advanceRide();
+      } finally {
+        _paySheets.cardConfirmed = false;
+      }
       return;
     }
+    if (!_collectsCashNow) return;
+    // B: `complete` sends as collected only the cash the driver confirmed
+    // on this sheet (the server's preview, or the amount fixed at start).
+    _confirmedCash = stored?.cash ?? preview?.cashDue;
     if (stored != null &&
         (trips == null ||
             !await _AcceptRideCredit(
@@ -969,7 +1001,55 @@ extension _AcceptRideTrip on _AcceptRideState {
             )._confirmOfflineCollect(trips, stored))) {
       return;
     }
-    await _advanceRide();
+    _paySheets.cashConfirmed = true;
+    try {
+      // F: the far / "Finish so soon?" sheet was answered before this
+      // collect step: never asked again.
+      if (_paySheets.finishAsked) {
+        await _completeCurrentTrip();
+      } else {
+        await _advanceRide();
+      }
+    } finally {
+      _paySheets.cashConfirmed = false;
+    }
+  }
+
+  /// v0.18.223 (`cardPayments.driverApp`): the collect sheet of a card
+  /// trip, "Paid by card – collect nothing" with the driver's share and no
+  /// cash case. True when the driver finishes and the trip is still on.
+  Future<bool> _confirmCardFinish() async {
+    _stageTransitioning = false;
+    // E: one card finish sheet at a time (a second tap, a trip update).
+    if (_paySheets.cardOpen) return false;
+    _paySheets.cardOpen = true;
+    final money = _AcceptRideStateGetters(this)._serverMoney;
+    final bool done;
+    try {
+      done = await showCashCollectSheet(
+        context,
+        paidByCard: true,
+        fare: money?.driverPay?.formatted ?? _fareWithWaiting,
+        cash: money?.cashToCollect?.formatted ?? DigitalIslandParts.noAmount,
+        riderName: _passengerName,
+        category: widget.category,
+        tripId: widget.tripId,
+      );
+    } finally {
+      _paySheets.cardOpen = false;
+    }
+    // Switched to pay in car while it was open: the cash step instead.
+    if (done && mounted && !_AcceptRideStateGetters(this)._paidByCard) {
+      unawaited(_AcceptRidePayment(this)._showNewCollectStep());
+      return false;
+    }
+    return done &&
+        mounted &&
+        _stage == ActiveRideStage.onTrip &&
+        !_rideLifecycle.terminal &&
+        !_completionInFlight &&
+        !_cancellationInFlight &&
+        !_handlingRiderCancellation;
   }
 
   /// v0.18.58 §80: "You are {m} from the destination – the trip ends
@@ -1104,6 +1184,30 @@ extension _AcceptRideTrip on _AcceptRideState {
         _rideLifecycle.terminal) {
       return;
     }
+    // Contract v0.18.223 `cardPayments.driverApp`: a card / Apple Pay /
+    // Google Pay trip shows the collect sheet with "Paid by card – collect
+    // nothing" (no cash to take) before it finishes; "Not yet" keeps it.
+    if (_AcceptRideStateGetters(this)._paidByCard &&
+        !_paySheets.cardConfirmed &&
+        !await _confirmCardFinish()) {
+      return;
+    }
+    // F (`cardPayments.switchMethod`): paid in the car NOW (the newest
+    // trip data) and no cash confirmed on the collect sheet, e.g. a wallet
+    // ride switched to cash while the "far from the drop-off" or "Finish
+    // so soon?" sheet was open: the cash collect step with the server's
+    // amount, never a complete without cashCollected.
+    if (_AcceptRidePayment(this)._paidByCashNow && !_paySheets.cashConfirmed) {
+      _stageTransitioning = false;
+      _rebuild(() => _cashFinishTappedAt = _stopAddresses.length);
+      _paySheets.finishAsked = true;
+      try {
+        await _collectCash();
+      } finally {
+        _paySheets.finishAsked = false;
+      }
+      return;
+    }
     _completionInFlight = true;
     _stageTransitioning = true;
     _flushNextTripMatch();
@@ -1117,7 +1221,11 @@ extension _AcceptRideTrip on _AcceptRideState {
                 (trips) => trips.complete(
                   widget.tripId,
                   preview: trips.previewOf(widget.tripId),
-                  cash: widget.paidByCash,
+                  // Never cash on a card / Apple Pay / Google Pay ride;
+                  // on a cash ride only what the driver confirmed.
+                  cashCollected: _AcceptRidePayment(this)._paidByCashNow
+                      ? _confirmedCash
+                      : null,
                 ),
               ),
             ) ||
@@ -1125,10 +1233,16 @@ extension _AcceptRideTrip on _AcceptRideState {
             _rideLifecycle.terminal)) {
       _completionInFlight = false;
       _stageTransitioning = false;
+      _confirmedCash = null;
+      final trips = _AcceptRideLive(this)._liveTrips;
+      // A: the rider changed how the ride is paid; not sent again: the
+      // new collect step.
+      if ((trips?.takePaymentChanged(widget.tripId) ?? false) && mounted) {
+        unawaited(_AcceptRidePayment(this)._showNewCollectStep());
+        return;
+      }
       // v0.18.1 §26: 409 price_changed: the sheet again with the new price.
-      final changed = _AcceptRideLive(
-        this,
-      )._liveTrips?.takePriceChanged(widget.tripId);
+      final changed = trips?.takePriceChanged(widget.tripId);
       if (changed != null && mounted) {
         unawaited(_collectCash(changed: changed));
       }
@@ -1146,7 +1260,7 @@ extension _AcceptRideTrip on _AcceptRideState {
         pickupPoint: GeoPointMaps.fromLatLng(_pickupPosition),
         dropoffPoint: GeoPointMaps.fromLatLng(_dropoffPosition),
         next: next,
-        paymentMethod: widget.paidByCash ? 'Cash' : 'Card',
+        paymentMethod: _AcceptRideStateGetters(this)._journalPaymentMethod,
         cashCollected: cash,
       );
       if (!mounted) {
@@ -1213,7 +1327,8 @@ extension _AcceptRideTrip on _AcceptRideState {
           activeRideRepository: widget.activeRideRepository,
           nextRide: nextRide,
           nextRideLater: nextRideLater,
-          paidByCash: widget.paidByCash,
+          paidByCash: _AcceptRidePayment(this)._paidByCashNow,
+          paymentMethod: _AcceptRidePayment(this)._paymentMethodNow,
           receiptNumber: _AcceptRideStateGetters(
             this,
           )._serverMoney?.finish?.receiptNumber,

@@ -1,5 +1,7 @@
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:flutter/material.dart';
+import 'package:movera/core/history/trip_history.dart';
+import 'package:movera/core/payments/card_method.dart';
 import 'package:movera/core/waybill/waybill.dart';
 
 /// The trip's waybill: one plain list, label on the left, value on the
@@ -88,7 +90,16 @@ List<Widget> _rows(WaybillRecord record) {
     _Row(tr.licensePlate, record.licensePlateText),
     _Row(tr.passengerCapacity, '${record.passengerCapacity}'),
     const SizedBox(height: 14),
-    _Row(tr.payment, record.paidByCash ? tr.cash : tr.inApp),
+    _Row(
+      tr.payment,
+      record.paidByCash
+          ? tr.cash
+          // v0.18.223 (cardPayments.driverApp): the card method by name.
+          : isCardPaymentMethod(record.paymentMethod)
+          ? paymentMethodText(record.paymentMethod)
+          : tr.inApp,
+      key: const ValueKey<String>('waybill-payment'),
+    ),
     if (record.riderFare case final paid?) _Row(tr.riderPays, paid),
     // Owner 2026-11-21 14:40 (3): the split of the cash (the server's
     // v0.18.140 rows) only here, never on the collect sheet.

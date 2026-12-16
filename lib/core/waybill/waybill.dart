@@ -24,6 +24,7 @@ class WaybillRecord {
     this.driverBonus,
     this.pickupPay,
     this.paidByCash = false,
+    this.paymentMethod,
     this.riderFare,
     this.earningsBreakdown = const [],
     this.tip,
@@ -75,6 +76,11 @@ class WaybillRecord {
 
   /// The rider pays the driver in the car; otherwise in the app.
   final bool paidByCash;
+
+  /// Contract v0.18.223 `cardPayments.driverApp`: the server's wire
+  /// paymentMethod (`card`, `apple_pay`, `google_pay`, `cash`, …); the
+  /// receipt names a card method. Null when not known.
+  final String? paymentMethod;
 
   /// What the rider pays for the trip, e.g. "184,00 kr" (owner N11, live
   /// test 2026-10-26): on the waybill only, next to the driver's own
@@ -248,6 +254,7 @@ class WaybillRecord {
     String? vehicle,
     String? licensePlate,
     bool? paidByCash,
+    String? paymentMethod,
     String? riderFare,
     String? driverName,
     String? pickup,
@@ -286,6 +293,7 @@ class WaybillRecord {
       driverBonus: driverBonus,
       pickupPay: pickupPay,
       paidByCash: paidByCash ?? this.paidByCash,
+      paymentMethod: paymentMethod ?? this.paymentMethod,
       riderFare: riderFare ?? this.riderFare,
       earningsBreakdown: earningsBreakdown ?? this.earningsBreakdown,
       tip: clearTip ? null : tip ?? this.tip,
@@ -326,6 +334,7 @@ class WaybillRecord {
         driverBonus: driverBonus,
         pickupPay: pickupPay,
         paidByCash: paidByCash,
+        paymentMethod: paymentMethod,
         riderFare: riderFare,
         earningsBreakdown: earningsBreakdown,
         tip: tip,

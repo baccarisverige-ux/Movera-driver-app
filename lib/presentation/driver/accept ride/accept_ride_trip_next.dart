@@ -12,6 +12,9 @@ extension _AcceptRideTripNext on _AcceptRideState {
     fare: offer.terms.fare,
     driverBonus: offer.terms.driverBonus,
     pickupPay: offer.terms.pickupPay,
+    // Fable review 2026-12-14: how the rider of the next trip pays.
+    paidByCash: offer.cash,
+    paymentMethod: offer.paymentMethod,
     category: offer.category,
     matchedVia: WaybillRecord.exclusiveOfferSource,
     pickupAddress: offer.pickup,
@@ -43,6 +46,9 @@ extension _AcceptRideTripNext on _AcceptRideState {
         riderName: offer.riderName,
         riderRating: offer.rating,
         fare: offer.terms.fare,
+        // Fable review 2026-12-14: how the rider of the next trip pays.
+        paidByCash: offer.cash,
+        paymentMethod: offer.paymentMethod,
         driverBonus: offer.terms.driverBonus,
         pickupPay: offer.terms.pickupPay,
         category: offer.category,
@@ -524,7 +530,7 @@ extension _AcceptRideTripNext on _AcceptRideState {
     LiveTripMoney money,
   ) async {
     final finish = money.finish!;
-    final cash = widget.paidByCash ? money.cash : null;
+    final cash = _AcceptRidePayment(this)._paidByCashNow ? money.cash : null;
     _flushNextTripMatch();
     final offer = _onTripRadarState == _OnTripRadarState.secured
         ? _nextTripRadarOffer
@@ -561,7 +567,7 @@ extension _AcceptRideTripNext on _AcceptRideState {
         cancellationReasonCode: reason.code,
         cancellationActor: 'driver',
         next: next,
-        paymentMethod: widget.paidByCash ? 'Cash' : 'Card',
+        paymentMethod: _AcceptRideStateGetters(this)._journalPaymentMethod,
         cashCollected: cash?.formatted,
       );
     } catch (error, stack) {
@@ -595,7 +601,8 @@ extension _AcceptRideTripNext on _AcceptRideState {
           sessionController: widget.sessionController,
           activeRideRepository: widget.activeRideRepository,
           nextRide: nextRide,
-          paidByCash: widget.paidByCash,
+          paidByCash: _AcceptRidePayment(this)._paidByCashNow,
+          paymentMethod: _AcceptRidePayment(this)._paymentMethodNow,
           ratingAllowed: finish.ratingAllowed,
           receiptNumber: finish.receiptNumber,
         ),

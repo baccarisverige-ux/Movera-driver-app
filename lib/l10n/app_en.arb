@@ -1374,6 +1374,89 @@
   "@carBackToList": {
     "description": "v0.18.178 contract.json#carCatalogue (owner 2026-11-28 car make/model picker; owner OK of the 14 texts pending): Link under a typed make/model field: back to the picker."
   },
+  "payoutAddBankTitle": "Add bank to get paid",
+  "@payoutAddBankTitle": {
+    "description": "My bank: title while the driver has no active payout account (contract v0.18.223 cardPayments.driverApp; owner 2026-12-14)."
+  },
+  "payoutAddBankBody": "You still get card and Apple Pay rides without a bank. Your money is kept and all of it is paid out when you add your bank. Payouts are weekly; Movera pays the card fee.",
+  "@payoutAddBankBody": {
+    "description": "My bank: why to add the bank (owner: driver without bank still gets card rides; money kept, all paid when bank added; weekly; Movera pays fee)."
+  },
+  "payoutHeldBalance": "Waiting for you: {amount}",
+  "@payoutHeldBalance": {
+    "description": "My bank: card-ride money kept until the bank is added (DriverPayoutAccount.heldBalance).",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "payoutAddBankButton": "Add bank",
+  "@payoutAddBankButton": {
+    "description": "My bank: opens Stripe's own page (Connect Express) in the browser."
+  },
+  "payoutFinishBankButton": "Finish adding bank",
+  "@payoutFinishBankButton": {
+    "description": "My bank: the Stripe onboarding was started but not finished (status pending)."
+  },
+  "payoutActiveTitle": "Bank added: card rides are paid every week",
+  "@payoutActiveTitle": {
+    "description": "My bank: payout account active."
+  },
+  "payoutNextPayout": "Next payout: {date}",
+  "@payoutNextPayout": {
+    "description": "My bank: date of the next weekly payout.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "payoutLoadFailed": "Could not load your bank details. Try again.",
+  "@payoutLoadFailed": {
+    "description": "My bank: GET /driver/payout-account failed; never a made-up amount."
+  },
+  "payoutLinkFailed": "Could not open the bank page. Try again.",
+  "@payoutLinkFailed": {
+    "description": "My bank: the onboarding link could not be made or opened."
+  },
+  "paidByCardCollectNothing": "Paid by card – collect nothing",
+  "@paidByCardCollectNothing": {
+    "description": "Collect sheet and ride lines on a card or Apple Pay trip (contract v0.18.223 cardPayments.driverApp)."
+  },
+  "paidByCardCollectNothingSub": "The rider paid in the app. Take no money from the rider.",
+  "@paidByCardCollectNothingSub": {
+    "description": "Collect sheet subtitle on a card or Apple Pay trip."
+  },
+  "paymentApplePay": "Apple Pay",
+  "@paymentApplePay": {
+    "description": "Payment method name: Apple Pay (contract PaymentMethod apple_pay)."
+  },
+  "paymentGooglePay": "Google Pay",
+  "@paymentGooglePay": {
+    "description": "Payment method name: Google Pay (contract PaymentMethod google_pay, v0.18.223 cardPayments.googlePay; text only, no logo)."
+  },
+  "payErrPayoutCountryNotSupported": "Bank payouts are not offered in your country.",
+  "@payErrPayoutCountryNotSupported": {
+    "description": "My bank: a driver of a cash-only country (Tunisia) cannot add a bank for Stripe payouts; also POST /driver/payout-account/onboarding-link 409 conflict reason payout_country_not_supported. Verbatim contract.json#cardPayments.errorTexts (Fable 2 payment review 2026-12-14)."
+  },
+  "payErrPayoutOnboardingUnavailable": "Adding a bank is not available now.",
+  "@payErrPayoutOnboardingUnavailable": {
+    "description": "My bank: POST /driver/payout-account/onboarding-link 503 reason payout_onboarding_unavailable (Stripe not configured). Verbatim contract.json#cardPayments.errorTexts."
+  },
+  "payErrPaymentsUnavailable": "Card payment is not available now.",
+  "@payErrPaymentsUnavailable": {
+    "description": "Pay Movera by card: POST /driver/pay-movera/pay 503 reason payments_unavailable. Verbatim contract.json#cardPayments.errorTexts."
+  },
+  "paymentSwitchedToCash": "Payment changed: collect {amount} in cash",
+  "@paymentSwitchedToCash": {
+    "description": "Trip island: the rider switched the ride to pay in car during the ride (from the Movera wallet, contract v0.18.223 cardPayments.switchMethod / methodLocked); amount = the server's cashToCollect.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "chatHeaderLine": "Problem? Use Support or SOS",
   "@chatHeaderLine": {
     "description": "v0.18.56 §78 G9 part 2 chat (owner Q79–Q85, 2026-11-10)."
@@ -6559,6 +6642,150 @@
   "carTypesByMovera": "Movera chooses the ride types when it approves the car.",
   "@carTypesByMovera": {
     "description": "Contract v0.18.5 vehicleRules.categoriesByAdmin (G2-D5.3)."
+  },
+  "payoutRidesAndTips": "Rides and tips",
+  "@payoutRidesAndTips": {
+    "description": "Payout card: rides plus tips of the week."
+  },
+  "payoutOther": "Other",
+  "@payoutOther": {
+    "description": "Payout: disputes, bonuses and corrections from Movera."
+  },
+  "payoutToBePaid": "To be paid",
+  "@payoutToBePaid": {
+    "description": "Payout amount of a waiting week."
+  },
+  "payoutPaidOut": "Paid out",
+  "@payoutPaidOut": {
+    "description": "Payout amount of a paid week."
+  },
+  "payoutRides": "Rides",
+  "@payoutRides": {
+    "description": "Week detail: rides."
+  },
+  "payoutTips": "Tips",
+  "@payoutTips": {
+    "description": "Week detail: tips."
+  },
+  "payoutCashReceived": "Cash received",
+  "@payoutCashReceived": {
+    "description": "Week detail: cash he already got in the car."
+  },
+  "payoutDebtSettled": "You owe Movera · settled",
+  "@payoutDebtSettled": {
+    "description": "Week detail: his debt of the week, settled by the payout."
+  },
+  "payoutDebtCarried": "You owe Movera · moved to next week",
+  "@payoutDebtCarried": {
+    "description": "Week detail: his debt, more than the payout, carried to next week."
+  },
+  "payoutDebtFromLastWeek": "Debt to Movera (last week)",
+  "@payoutDebtFromLastWeek": {
+    "description": "Week detail: last week's debt taken from this payout."
+  },
+  "payoutStatus": "Status",
+  "@payoutStatus": {
+    "description": "Week detail: status card title."
+  },
+  "payoutMoveraFee": "Movera gets (fee)",
+  "@payoutMoveraFee": {
+    "description": "Week detail: Movera's part."
+  },
+  "payoutAdjDispute": "Dispute",
+  "@payoutAdjDispute": {
+    "description": "Other item type: a lost card dispute."
+  },
+  "payoutAdjBonus": "Bonus",
+  "@payoutAdjBonus": {
+    "description": "Other item type: a bonus."
+  },
+  "payoutAdjCorrection": "Correction",
+  "@payoutAdjCorrection": {
+    "description": "Other item type: a correction by Movera."
+  },
+  "payoutDetailFootnote": "Cash received is money you already got in the car. Other is disputes, bonuses and other corrections from Movera.",
+  "@payoutDetailFootnote": {
+    "description": "Week detail footnote."
+  },
+  "payoutPrevWeek": "Previous week",
+  "@payoutPrevWeek": {
+    "description": "Week detail: arrow to the older week."
+  },
+  "payoutNextWeek": "Next week",
+  "@payoutNextWeek": {
+    "description": "Week detail: arrow to the newer week."
+  },
+  "payoutChipPending": "Waiting · {date}",
+  "@payoutChipPending": {
+    "description": "Payout status chip of a waiting week; date = weekday day month.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "payoutChipPaid": "Paid {date}",
+  "@payoutChipPaid": {
+    "description": "Payout status chip of a paid week.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "payoutAdjTrip": "trip {date}",
+  "@payoutAdjTrip": {
+    "description": "Other item: the trip it is about.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "payoutDueNote": "Paid to your bank account {date}.",
+  "@payoutDueNote": {
+    "description": "Week detail: when a waiting payout is paid.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "payoutPaidNote": "Sent to your bank account {date}.",
+  "@payoutPaidNote": {
+    "description": "Week detail: when a paid payout was sent.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "payoutTripCount": "{count, plural, =1{1 trip} other{{count} trips}}",
+  "@payoutTripCount": {
+    "description": "Week detail: number of trips.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "payoutHeldSentLater": "Held, sent later: {amount}",
+  "@payoutHeldSentLater": {
+    "description": "Week detail: the part of a paid payout's transfer still held out (an open dispute or money not yet settled); it is sent in a later transfer.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "payoutSentLater": "Sent later: {amount}",
+  "@payoutSentLater": {
+    "description": "Week detail: the part of a paid payout's transfer that was held out and has since been sent in a later transfer.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
   },
   "yearStatementTitle": "Year statement",
   "@yearStatementTitle": {

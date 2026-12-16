@@ -40,6 +40,7 @@ class AdaptiveTripIsland extends StatefulWidget {
     required this.waitingMessage,
     this.paidWait = false,
     this.paidByCash = false,
+    this.paidByCard = false,
     required this.lastTripLabel,
     this.radarVisible = false,
     this.radarOn = false,
@@ -113,6 +114,9 @@ class AdaptiveTripIsland extends StatefulWidget {
   /// Completed reroutes, see [TripIslandInput.reroutes].
   final int reroutes;
   final bool paidWait, paidByCash, arrived;
+
+  /// v0.18.223: explicit card / apple_pay trip (server paymentMethod).
+  final bool paidByCard;
 
   /// Radar on/off during the trip: in the long-press tools sheet only
   /// (the island has no radar button).
@@ -1116,7 +1120,11 @@ class _AdaptiveTripIslandState extends State<AdaptiveTripIsland>
                       : Icons.credit_card_rounded,
                 ),
                 title: Text(
-                  widget.paidByCash ? tr.cashCollectInCar : tr.paidByCard,
+                  widget.paidByCash
+                      ? tr.cashCollectInCar
+                      : widget.paidByCard
+                      ? tr.paidByCardCollectNothing
+                      : tr.paidByCard,
                 ),
               ),
               if (widget.onRideCheckDemo != null) ...[

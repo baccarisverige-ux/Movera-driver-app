@@ -1,4 +1,5 @@
 import 'package:movera/core/l10n/driver_l10n.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:movera/constants/appassets.dart';
@@ -34,32 +35,44 @@ Future<bool> showCashCollectSheet(
   bool offline = false,
   TaximeterSplit? taximeter,
   Money? taximeterRekey,
+  bool paidByCard = false,
+  ValueListenable<bool>? paidByCardNow,
 }) async {
   final ended = riderEnded || driverEnded;
+  // v0.18.223 (`cardPayments.switchMethod`): [paidByCardNow] follows the
+  // trip while the sheet is open (pay in car → card: "Paid by card –
+  // collect nothing", no cash case).
+  Widget sheet(bool paidByCard) => CashCollectSheet(
+    fare: fare,
+    cash: cash ?? fare,
+    riderName: riderName,
+    category: category,
+    recalculated: recalculated,
+    earlyEndNote: earlyEndNote,
+    breakdown: breakdown,
+    riderEnded: riderEnded,
+    driverEnded: driverEnded,
+    owedToMovera: owedToMovera,
+    moveraCredit: moveraCredit,
+    fullFare: fullFare,
+    walletApplied: walletApplied,
+    tripId: tripId,
+    offline: offline,
+    taximeter: taximeter,
+    taximeterRekey: taximeterRekey,
+    paidByCard: paidByCard,
+  );
   final done = await showModalBottomSheet<bool>(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
     barrierColor: Colors.black.withValues(alpha: 0.32),
-    builder: (_) => CashCollectSheet(
-      fare: fare,
-      cash: cash ?? fare,
-      riderName: riderName,
-      category: category,
-      recalculated: recalculated,
-      earlyEndNote: earlyEndNote,
-      breakdown: breakdown,
-      riderEnded: riderEnded,
-      driverEnded: driverEnded,
-      owedToMovera: owedToMovera,
-      moveraCredit: moveraCredit,
-      fullFare: fullFare,
-      walletApplied: walletApplied,
-      tripId: tripId,
-      offline: offline,
-      taximeter: taximeter,
-      taximeterRekey: taximeterRekey,
-    ),
+    builder: (_) => paidByCardNow == null
+        ? sheet(paidByCard)
+        : ValueListenableBuilder<bool>(
+            valueListenable: paidByCardNow,
+            builder: (_, card, _) => sheet(card),
+          ),
     isDismissible: !ended,
     enableDrag: !ended,
   );
@@ -87,6 +100,7 @@ class CashCollectSheet extends StatelessWidget {
     this.offline = false,
     this.taximeter,
     this.taximeterRekey,
+    this.paidByCard = false,
     bool? live,
   }) : _moveraCredit = moveraCredit,
        cash = cash ?? fare,
@@ -183,6 +197,11 @@ class CashCollectSheet extends StatelessWidget {
   /// A route change gave a new fixed price to key before completion.
   final Money? taximeterRekey;
 
+  /// Contract v0.18.223 `cardPayments.driverApp` (owner 2026-12-14): the
+  /// rider paid by card or Apple Pay in the app, so the sheet says "Paid by
+  /// card – collect nothing" and shows no cash to take.
+  final bool paidByCard;
+
   /// Against a live server (default: [LiveDriverServices.active]) the
   /// balance line needs [owedToMovera]; the demo still works it out.
   final bool? _live;
@@ -273,7 +292,10 @@ class CashCollectSheet extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 18),
-                      if (taximeter != null) ...[
+                      // cardPayments.methodLocked: a card / Apple Pay /
+                      // Google Pay ride is never paid in the car, so no
+                      // taximeter split ("collect from the rider") on it.
+                      if (taximeter != null && !paidByCard) ...[
                         TaximeterCard(
                           split: taximeter!,
                           rekeyTo: taximeterRekey,
@@ -283,7 +305,10 @@ class CashCollectSheet extends StatelessWidget {
                         const SizedBox(height: 14),
                       ],
                       Text(
-                        driverText(DriverTexts.tripCollectCash),
+                        paidByCard
+                            ? tr.paidByCardCollectNothing
+                            : driverText(DriverTexts.tripCollectCash),
+                        key: const ValueKey<String>('cash-collect-title'),
                         style: const TextStyle(
                           color: _ink,
                           fontSize: 24,
@@ -294,7 +319,9 @@ class CashCollectSheet extends StatelessWidget {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        moveraCredit != null && !_ended
+                        paidByCard
+                            ? tr.paidByCardCollectNothingSub
+                            : moveraCredit != null && !_ended
                             ? tr.creditCollectLine(
                                 amount,
                                 moveraCredit!.formatted,
@@ -319,12 +346,12 @@ class CashCollectSheet extends StatelessWidget {
                         _recalculatedNotice(),
                         const SizedBox(height: 14),
                       ],
-                      _cashCase(amount),
+                      if (!paidByCard) _cashCase(amount),
                       if (offline) ...[
                         const SizedBox(height: 12),
                         _offlineChip(),
                       ],
-                      if (moveraCredit != null) ...[
+                      if (moveraCredit != null && !paidByCard) ...[
                         const SizedBox(height: 14),
                         _creditCard(amount, moveraCredit!),
                       ],

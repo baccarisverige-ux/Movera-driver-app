@@ -2692,6 +2692,108 @@ abstract class AppLocalizations {
   /// **'Pick from the list'**
   String get carBackToList;
 
+  /// My bank: title while the driver has no active payout account (contract v0.18.223 cardPayments.driverApp; owner 2026-12-14).
+  ///
+  /// In en, this message translates to:
+  /// **'Add bank to get paid'**
+  String get payoutAddBankTitle;
+
+  /// My bank: why to add the bank (owner: driver without bank still gets card rides; money kept, all paid when bank added; weekly; Movera pays fee).
+  ///
+  /// In en, this message translates to:
+  /// **'You still get card and Apple Pay rides without a bank. Your money is kept and all of it is paid out when you add your bank. Payouts are weekly; Movera pays the card fee.'**
+  String get payoutAddBankBody;
+
+  /// My bank: card-ride money kept until the bank is added (DriverPayoutAccount.heldBalance).
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for you: {amount}'**
+  String payoutHeldBalance(String amount);
+
+  /// My bank: opens Stripe's own page (Connect Express) in the browser.
+  ///
+  /// In en, this message translates to:
+  /// **'Add bank'**
+  String get payoutAddBankButton;
+
+  /// My bank: the Stripe onboarding was started but not finished (status pending).
+  ///
+  /// In en, this message translates to:
+  /// **'Finish adding bank'**
+  String get payoutFinishBankButton;
+
+  /// My bank: payout account active.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank added: card rides are paid every week'**
+  String get payoutActiveTitle;
+
+  /// My bank: date of the next weekly payout.
+  ///
+  /// In en, this message translates to:
+  /// **'Next payout: {date}'**
+  String payoutNextPayout(String date);
+
+  /// My bank: GET /driver/payout-account failed; never a made-up amount.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your bank details. Try again.'**
+  String get payoutLoadFailed;
+
+  /// My bank: the onboarding link could not be made or opened.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the bank page. Try again.'**
+  String get payoutLinkFailed;
+
+  /// Collect sheet and ride lines on a card or Apple Pay trip (contract v0.18.223 cardPayments.driverApp).
+  ///
+  /// In en, this message translates to:
+  /// **'Paid by card – collect nothing'**
+  String get paidByCardCollectNothing;
+
+  /// Collect sheet subtitle on a card or Apple Pay trip.
+  ///
+  /// In en, this message translates to:
+  /// **'The rider paid in the app. Take no money from the rider.'**
+  String get paidByCardCollectNothingSub;
+
+  /// Payment method name: Apple Pay (contract PaymentMethod apple_pay).
+  ///
+  /// In en, this message translates to:
+  /// **'Apple Pay'**
+  String get paymentApplePay;
+
+  /// Payment method name: Google Pay (contract PaymentMethod google_pay, v0.18.223 cardPayments.googlePay; text only, no logo).
+  ///
+  /// In en, this message translates to:
+  /// **'Google Pay'**
+  String get paymentGooglePay;
+
+  /// My bank: a driver of a cash-only country (Tunisia) cannot add a bank for Stripe payouts; also POST /driver/payout-account/onboarding-link 409 conflict reason payout_country_not_supported. Verbatim contract.json#cardPayments.errorTexts (Fable 2 payment review 2026-12-14).
+  ///
+  /// In en, this message translates to:
+  /// **'Bank payouts are not offered in your country.'**
+  String get payErrPayoutCountryNotSupported;
+
+  /// My bank: POST /driver/payout-account/onboarding-link 503 reason payout_onboarding_unavailable (Stripe not configured). Verbatim contract.json#cardPayments.errorTexts.
+  ///
+  /// In en, this message translates to:
+  /// **'Adding a bank is not available now.'**
+  String get payErrPayoutOnboardingUnavailable;
+
+  /// Pay Movera by card: POST /driver/pay-movera/pay 503 reason payments_unavailable. Verbatim contract.json#cardPayments.errorTexts.
+  ///
+  /// In en, this message translates to:
+  /// **'Card payment is not available now.'**
+  String get payErrPaymentsUnavailable;
+
+  /// Trip island: the rider switched the ride to pay in car during the ride (from the Movera wallet, contract v0.18.223 cardPayments.switchMethod / methodLocked); amount = the server's cashToCollect.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment changed: collect {amount} in cash'**
+  String paymentSwitchedToCash(String amount);
+
   /// v0.18.56 §78 G9 part 2 chat (owner Q79–Q85, 2026-11-10).
   ///
   /// In en, this message translates to:
@@ -13938,6 +14040,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Movera chooses the ride types when it approves the car.'**
   String get carTypesByMovera;
+
+  /// Payout card: rides plus tips of the week.
+  ///
+  /// In en, this message translates to:
+  /// **'Rides and tips'**
+  String get payoutRidesAndTips;
+
+  /// Payout: disputes, bonuses and corrections from Movera.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get payoutOther;
+
+  /// Payout amount of a waiting week.
+  ///
+  /// In en, this message translates to:
+  /// **'To be paid'**
+  String get payoutToBePaid;
+
+  /// Payout amount of a paid week.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid out'**
+  String get payoutPaidOut;
+
+  /// Week detail: rides.
+  ///
+  /// In en, this message translates to:
+  /// **'Rides'**
+  String get payoutRides;
+
+  /// Week detail: tips.
+  ///
+  /// In en, this message translates to:
+  /// **'Tips'**
+  String get payoutTips;
+
+  /// Week detail: cash he already got in the car.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash received'**
+  String get payoutCashReceived;
+
+  /// Week detail: his debt of the week, settled by the payout.
+  ///
+  /// In en, this message translates to:
+  /// **'You owe Movera · settled'**
+  String get payoutDebtSettled;
+
+  /// Week detail: his debt, more than the payout, carried to next week.
+  ///
+  /// In en, this message translates to:
+  /// **'You owe Movera · moved to next week'**
+  String get payoutDebtCarried;
+
+  /// Week detail: last week's debt taken from this payout.
+  ///
+  /// In en, this message translates to:
+  /// **'Debt to Movera (last week)'**
+  String get payoutDebtFromLastWeek;
+
+  /// Week detail: status card title.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get payoutStatus;
+
+  /// Week detail: Movera's part.
+  ///
+  /// In en, this message translates to:
+  /// **'Movera gets (fee)'**
+  String get payoutMoveraFee;
+
+  /// Other item type: a lost card dispute.
+  ///
+  /// In en, this message translates to:
+  /// **'Dispute'**
+  String get payoutAdjDispute;
+
+  /// Other item type: a bonus.
+  ///
+  /// In en, this message translates to:
+  /// **'Bonus'**
+  String get payoutAdjBonus;
+
+  /// Other item type: a correction by Movera.
+  ///
+  /// In en, this message translates to:
+  /// **'Correction'**
+  String get payoutAdjCorrection;
+
+  /// Week detail footnote.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash received is money you already got in the car. Other is disputes, bonuses and other corrections from Movera.'**
+  String get payoutDetailFootnote;
+
+  /// Week detail: arrow to the older week.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous week'**
+  String get payoutPrevWeek;
+
+  /// Week detail: arrow to the newer week.
+  ///
+  /// In en, this message translates to:
+  /// **'Next week'**
+  String get payoutNextWeek;
+
+  /// Payout status chip of a waiting week; date = weekday day month.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting · {date}'**
+  String payoutChipPending(String date);
+
+  /// Payout status chip of a paid week.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid {date}'**
+  String payoutChipPaid(String date);
+
+  /// Other item: the trip it is about.
+  ///
+  /// In en, this message translates to:
+  /// **'trip {date}'**
+  String payoutAdjTrip(String date);
+
+  /// Week detail: when a waiting payout is paid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid to your bank account {date}.'**
+  String payoutDueNote(String date);
+
+  /// Week detail: when a paid payout was sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to your bank account {date}.'**
+  String payoutPaidNote(String date);
+
+  /// Week detail: number of trips.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 trip} other{{count} trips}}'**
+  String payoutTripCount(int count);
+
+  /// Week detail: the part of a paid payout's transfer still held out (an open dispute or money not yet settled); it is sent in a later transfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Held, sent later: {amount}'**
+  String payoutHeldSentLater(String amount);
+
+  /// Week detail: the part of a paid payout's transfer that was held out and has since been sent in a later transfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent later: {amount}'**
+  String payoutSentLater(String amount);
 
   /// v0.18.153 P29 contract.json#driverIncomeYear (DAC7): Earnings › Year statement.
   ///

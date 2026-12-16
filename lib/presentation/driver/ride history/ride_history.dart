@@ -1211,7 +1211,10 @@ class _HistoryRideCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 3),
                         Text(
-                          '${categoryNameText(ride.category)} · ${ride.duration} · ${ride.distance}',
+                          // v0.18.223 (cardPayments.driverApp): a card
+                          // ride names its card method.
+                          '${categoryNameText(ride.category)} · ${ride.duration} · ${ride.distance}'
+                          '${ride.record.paidByCard ? ' · ${paymentMethodText(ride.record.paymentMethod)}' : ''}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
@@ -1220,6 +1223,24 @@ class _HistoryRideCard extends StatelessWidget {
                             fontWeight: FontWeight.w600,
                           ),
                         ),
+                        // cardPayments.driverApp: the ride list says
+                        // "Paid by card – collect nothing".
+                        if (ride.record.paidByCard) ...[
+                          const SizedBox(height: 2),
+                          Text(
+                            tr.paidByCardCollectNothing,
+                            key: const ValueKey<String>(
+                              'history-row-paid-by-card',
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Color(0xFF1C7C54),
+                              fontSize: 9.5,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                   ),

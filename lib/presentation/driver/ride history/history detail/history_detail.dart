@@ -608,6 +608,22 @@ class _DriverRideHistoryDetailState extends State<DriverRideHistoryDetail> {
           paymentMethodText(_ride.paymentMethod),
           paymentIcon: true,
         ),
+        // v0.18.223 (cardPayments.driverApp): a card / Apple Pay / Google
+        // Pay ride says nothing was to be collected.
+        if (_ride.paidByCard) ...[
+          8.height,
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextWidget(
+              key: const ValueKey<String>('history-detail-paid-by-card'),
+              text: tr.paidByCardCollectNothing,
+              color: const Color(0xFF1C7C54),
+              textAlign: TextAlign.end,
+              fontSize: 14,
+              fontWeight: fwBold,
+            ),
+          ),
+        ],
         16.height,
         _detailRow(tr.rideType, categoryNameText(_ride.category)),
         // Q23 / R8-4: on a cash trip, the cash the driver collected and
