@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:movera/core/content/driver_app_texts.dart';
@@ -14,6 +17,10 @@ import 'package:movera/presentation/driver/waybill/waybill_sheet.dart';
 /// commission, never negative), and today's moveraKeepsNow on an older server
 /// that does not send it. Bonus example: fare 100, trip earnings 80, bonus 40
 /// → 20,00 (today −20,00 on the sheet, +20,00 on Ride completed).
+/// Screenshots (Swedish, 390x844 @3x) only with
+/// `--dart-define=COMMISSION_SHOTS=dir --update-goldens`.
+const _shots = String.fromEnvironment('COMMISSION_SHOTS');
+
 Map<String, dynamic> _m(int minor) => {'amountMinor': minor, 'currency': 'SEK'};
 
 Map<String, dynamic> _bonusProjection({bool newServer = true}) => {
@@ -42,6 +49,8 @@ WaybillRecord _record(LiveTripMoney money) => WaybillRecord(
   passengerCapacity: 4,
   paidByCash: true,
   riderFare: money.riderFare.formatted,
+  // As _withMoney's withServerLines: the server's bonus line.
+  driverBonus: WaybillRecord.bonusLabel(money.driverBonus),
   // The one line accept_ride_trip.dart _withMoney writes.
   moveraKeepsNow: money.moveraFeeShown?.formatted,
 );
@@ -157,5 +166,94 @@ void main() {
       _record(LiveTripMoney.tryParse(projection)!),
     );
     expect(shown, '0,00 kr');
+  });
+
+  group('screenshots for the owner (opt-in)', () {
+    setUpAll(() async {
+      if (_shots.isEmpty) return;
+      final loader = FontLoader('Urbanist');
+      for (final w in ['500', '600', '800']) {
+        loader.addFont(
+          Future.value(
+            ByteData.sublistView(
+              File('assets/fonts/urbanist/Urbanist-$w.ttf').readAsBytesSync(),
+            ),
+          ),
+        );
+      }
+      await loader.load();
+      final root = Platform.environment['FLUTTER_ROOT'];
+      final icons = File(
+        '$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
+      );
+      if (root != null && icons.existsSync()) {
+        await (FontLoader('MaterialIcons')..addFont(
+              Future.value(ByteData.sublistView(icons.readAsBytesSync())),
+            ))
+            .load();
+      }
+    });
+
+    Future<void> app(WidgetTester tester, Widget home) async {
+      DriverAppTexts.language = 'sv';
+      tester.view.physicalSize = const Size(390 * 3, 844 * 3);
+      tester.view.devicePixelRatio = 3;
+      tester.view.padding = const FakeViewPadding(top: 47 * 3, bottom: 34 * 3);
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        ScreenUtilInit(
+          designSize: const Size(390, 844),
+          builder: (_, _) => MaterialApp(
+            theme: ThemeData(fontFamily: 'Urbanist'),
+            locale: const Locale('sv'),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            builder: (context, child) =>
+                RepaintBoundary(key: const ValueKey('shot'), child: child),
+            home: home,
+          ),
+        ),
+      );
+      await tester.pump();
+    }
+
+    testWidgets('Ride completed, bonus trip (sv)', (tester) async {
+      if (_shots.isEmpty) return;
+      final repo = InMemoryWaybillRepository.instance
+        ..reset()
+        ..beginCurrent(_record(LiveTripMoney.tryParse(_bonusProjection())!))
+        ..completeCurrent();
+      await app(tester, DriverRideCompleted(waybillRepository: repo));
+      await tester.pump(const Duration(milliseconds: 500));
+      await expectLater(
+        find.byKey(const ValueKey('shot')),
+        matchesGoldenFile('$_shots/p1c-2c-ride-completed-bonus-sv.png'),
+      );
+    });
+
+    testWidgets('home waybill sheet, bonus trip (sv)', (tester) async {
+      if (_shots.isEmpty) return;
+      final record = _record(LiveTripMoney.tryParse(_bonusProjection())!);
+      await app(
+        tester,
+        Builder(
+          builder: (context) => Scaffold(
+            body: Center(
+              child: TextButton(
+                key: const ValueKey<String>('open'),
+                onPressed: () => showMoveraWaybillSheet(context, record),
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.byKey(const ValueKey<String>('open')));
+      await tester.pumpAndSettle();
+      await expectLater(
+        find.byKey(const ValueKey('shot')),
+        matchesGoldenFile('$_shots/p1c-2c-home-waybill-bonus-sv.png'),
+      );
+    });
   });
 }
