@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -1596,6 +1595,11 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String paymentSwitchedToCash(String amount) {
     return 'Betalningen ändrades: ta betalt $amount kontant';
+  }
+
+  @override
+  String payoutPausedBankChange(String until) {
+    return 'Utbetalningar pausade till $until eftersom ditt bankkonto ändrades.';
   }
 
   @override

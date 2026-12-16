@@ -2794,6 +2794,12 @@ abstract class AppLocalizations {
   /// **'Payment changed: collect {amount} in cash'**
   String paymentSwitchedToCash(String amount);
 
+  /// My bank and wallet: a bank change pause runs (DriverPayoutAccount.bankHold; contract v0.18.226 payoutHold.bankChange.driverAppTexts.paused, owner Q4). until = date and time in the phone's time zone.
+  ///
+  /// In en, this message translates to:
+  /// **'Payouts paused until {until} because your bank account was changed.'**
+  String payoutPausedBankChange(String until);
+
   /// v0.18.56 §78 G9 part 2 chat (owner Q79–Q85, 2026-11-10).
   ///
   /// In en, this message translates to:

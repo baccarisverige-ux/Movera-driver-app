@@ -1457,6 +1457,15 @@
       }
     }
   },
+  "payoutPausedBankChange": "Payouts paused until {until} because your bank account was changed.",
+  "@payoutPausedBankChange": {
+    "description": "My bank and wallet: a bank change pause runs (DriverPayoutAccount.bankHold; contract v0.18.226 payoutHold.bankChange.driverAppTexts.paused, owner Q4). until = date and time in the phone's time zone.",
+    "placeholders": {
+      "until": {
+        "type": "String"
+      }
+    }
+  },
   "chatHeaderLine": "Problem? Use Support or SOS",
   "@chatHeaderLine": {
     "description": "v0.18.56 §78 G9 part 2 chat (owner Q79–Q85, 2026-11-10)."
