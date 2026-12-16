@@ -338,8 +338,10 @@ extension _AcceptRideTrip on _AcceptRideState {
         commission: money.commission?.formatted,
         clearCommission: money.commission == null,
         // v0.18.87 commissionRow: the rows show what Movera keeps now.
-        moveraKeepsNow: money.moveraKeepsNow?.formatted,
-        clearMoveraKeepsNow: money.moveraKeepsNow == null,
+        // v0.18.226 P1c: the real commission (moveraCommission), else
+        // today's number on an older server.
+        moveraKeepsNow: money.moveraFeeShown?.formatted,
+        clearMoveraKeepsNow: money.moveraFeeShown == null,
       );
 
   WaybillRecord _buildNextWaybill(_NextTripRadarOffer offer) {
