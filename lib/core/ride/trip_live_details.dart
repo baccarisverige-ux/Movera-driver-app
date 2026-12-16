@@ -1,4 +1,6 @@
+import 'package:movera/core/airport/airport_pickup_label.dart';
 import 'package:movera/core/ride/guest_name.dart';
+
 import 'dart:math' as math;
 
 import 'package:movera/core/contracts/zone_settings.dart';
@@ -703,7 +705,10 @@ class TripPlace {
         !validCoordinate(lng, latitude: false)) {
       return null;
     }
-    final address = json['address'];
+    final raw = json['address'];
+    final address = raw is String && raw.trim().isNotEmpty
+        ? withAirportLabel(raw.trim(), json)
+        : raw;
     return TripPlace(
       point: GeoPoint((lat as num).toDouble(), (lng as num).toDouble()),
       address: address is String && address.trim().isNotEmpty

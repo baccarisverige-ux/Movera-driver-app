@@ -1,3 +1,4 @@
+import 'package:movera/core/airport/airport_pickup_label.dart';
 import 'package:flutter/foundation.dart';
 import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/core/ride/active_ride_repository.dart';
@@ -48,9 +49,12 @@ class NextTrip {
           ? rider['firstName'] as String
           : '',
       guestName: guestNameOf(projection['guestName']),
-      pickupAddress: pickup is Map && pickup['address'] is String
-          ? pickup['address'] as String
-          : '',
+      pickupAddress: withAirportLabel(
+        pickup is Map && pickup['address'] is String
+            ? pickup['address'] as String
+            : '',
+        pickup,
+      ),
     );
   }
 
@@ -134,9 +138,12 @@ NextTrip? nextTripOfProjection(
     tripId: id,
     riderName: '',
     guestName: guestNameOf(projection['guestName']),
-    pickupAddress: pickup is Map && pickup['address'] is String
-        ? pickup['address'] as String
-        : '',
+    pickupAddress: withAirportLabel(
+      pickup is Map && pickup['address'] is String
+          ? pickup['address'] as String
+          : '',
+      pickup,
+    ),
     pickupAt: at is String ? DateTime.tryParse(at) : null,
     booked: true,
   );
