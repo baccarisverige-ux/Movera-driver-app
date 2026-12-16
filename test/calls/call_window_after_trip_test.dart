@@ -144,6 +144,10 @@ void main() {
         ),
       ),
     );
+    // v0.18.226 P1c: the page first asks GET /driver/trips/{id}/details (404
+    // here, an older server) and then shows today's page, which reads the
+    // call window: one more round.
+    await _settle(tester);
     await _settle(tester);
   }
 

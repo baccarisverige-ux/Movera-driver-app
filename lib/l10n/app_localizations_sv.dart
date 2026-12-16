@@ -7770,6 +7770,80 @@ class AppLocalizationsSv extends AppLocalizations {
   String get waitingBackAtPickup => 'Jag är tillbaka vid upphämtningen';
 
   @override
+  String get tripDetailsCouldNotLoad => 'Resan gick inte att ladda.';
+
+  @override
+  String get tripDetailsYourEarnings => 'Dina intäkter';
+
+  @override
+  String get tripDetailsYourEarningsCancelFee =>
+      'Dina intäkter · avbokningsavgift';
+
+  @override
+  String get tripDetailsNoRide => 'Ingen resa';
+
+  @override
+  String tripDetailsNear(String place) {
+    return 'Nära $place';
+  }
+
+  @override
+  String get tripDetailsPrivacyNote => 'Exakt adress döljs av integritetsskäl';
+
+  @override
+  String get tripDetailsSummary => 'Sammanställning';
+
+  @override
+  String tripDetailsPassengerPaid(String method) {
+    return 'Resenären betalade · $method';
+  }
+
+  @override
+  String tripDetailsBasePrice(String category) {
+    return 'Grundpris · $category';
+  }
+
+  @override
+  String get tripDetailsExtras => 'Tillägg';
+
+  @override
+  String get tripDetailsMoveraFee => 'Moveras avgift';
+
+  @override
+  String get tripDetailsCancelFee => 'Avbokningsavgift';
+
+  @override
+  String get tripDetailsGetHelp => 'Få hjälp med resan';
+
+  @override
+  String get tripDetailsGetWaybill => 'Hämta fraktsedel';
+
+  @override
+  String tripDetailsTripId(String id) {
+    return 'Rese-ID $id';
+  }
+
+  @override
+  String tripDetailsEndedAt(String when) {
+    return 'Avslutad $when';
+  }
+
+  @override
+  String tripDetailsCancelledAt(String when) {
+    return 'Avbokad $when';
+  }
+
+  @override
+  String tripDetailsMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String tripDetailsAnswer(String answer) {
+    return 'Svar: $answer';
+  }
+
+  @override
   String get docInsuranceLetter => 'Försäkringsbrev';
 
   @override

@@ -13249,6 +13249,120 @@ abstract class AppLocalizations {
   /// **'I\'m back at the pickup'**
   String get waitingBackAtPickup;
 
+  /// v0.18.226 P1c (owner 2026-12-16) Trip details: the page could not be read (offline, server error).
+  ///
+  /// In en, this message translates to:
+  /// **'The trip could not be loaded.'**
+  String get tripDetailsCouldNotLoad;
+
+  /// v0.18.226 P1c (owner 2026-12-16) Trip details: caption under the big amount and the bold summary row (the driver's earnings, tip excluded).
+  ///
+  /// In en, this message translates to:
+  /// **'Your earnings'**
+  String get tripDetailsYourEarnings;
+
+  /// v0.18.226 P1c (owner 2026-12-16) Trip details: caption under the amount on a cancelled trip or a no-show.
+  ///
+  /// In en, this message translates to:
+  /// **'Your earnings · cancellation fee'**
+  String get tripDetailsYourEarningsCancelFee;
+
+  /// v0.18.226 P1c (owner 2026-12-16) Trip details: band at the bottom of the map when the pickup never happened.
+  ///
+  /// In en, this message translates to:
+  /// **'No ride'**
+  String get tripDetailsNoRide;
+
+  /// v0.18.226 P1c (owner 2026-12-16) Trip details: a route row; place = the street without number and the town (the exact address is hidden).
+  ///
+  /// In en, this message translates to:
+  /// **'Near {place}'**
+  String tripDetailsNear(String place);
+
+  /// v0.18.226 P1c (owner 2026-12-16) Trip details: grey line under the route rows.
+  ///
+  /// In en, this message translates to:
+  /// **'The exact address is hidden for privacy'**
+  String get tripDetailsPrivacyNote;
+
+  /// v0.18.226 P1c (owner 2026-12-16) Trip details: the row that opens the money summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary'**
+  String get tripDetailsSummary;
+
+  /// v0.18.226 P1c (owner 2026-12-16) Trip details summary: what the passenger paid for the ride; method = the payment method name.
+  ///
+  /// In en, this message translates to:
+  /// **'Passenger paid · {method}'**
+  String tripDetailsPassengerPaid(String method);
+
+  /// v0.18.226 P1c (owner 2026-12-16) Trip details summary: indented row, the base price; category = the ride category name.
+  ///
+  /// In en, this message translates to:
+  /// **'Base price · {category}'**
+  String tripDetailsBasePrice(String category);
+
+  /// v0.18.226 P1c (owner 2026-12-16) Trip details summary: indented row, the extras of the price.
+  ///
+  /// In en, this message translates to:
+  /// **'Extras'**
+  String get tripDetailsExtras;
+
+  /// v0.18.226 P1c (owner 2026-12-16) Trip details summary: Movera's commission on the ride, shown with a minus.
+  ///
+  /// In en, this message translates to:
+  /// **'Movera\'s fee'**
+  String get tripDetailsMoveraFee;
+
+  /// v0.18.226 P1c (owner 2026-12-16) Trip details summary: the fee the rider was charged for a cancel or a no-show.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancellation fee'**
+  String get tripDetailsCancelFee;
+
+  /// v0.18.226 P1c (owner 2026-12-16) Trip details: row that opens a support message about this trip.
+  ///
+  /// In en, this message translates to:
+  /// **'Get help with the trip'**
+  String get tripDetailsGetHelp;
+
+  /// v0.18.226 P1c (owner 2026-12-16) Trip details: underlined link that opens this trip's waybill.
+  ///
+  /// In en, this message translates to:
+  /// **'Get waybill'**
+  String get tripDetailsGetWaybill;
+
+  /// v0.18.226 P1c (owner 2026-12-16) Trip details: small grey line at the bottom.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip ID {id}'**
+  String tripDetailsTripId(String id);
+
+  /// v0.18.226 P1c (owner 2026-12-16) Trip details: small grey line at the bottom; when = date and time the trip ended.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended {when}'**
+  String tripDetailsEndedAt(String when);
+
+  /// v0.18.226 P1c (owner 2026-12-16) Trip details: small grey line at the bottom of a cancelled trip or no-show; when = date and time.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled {when}'**
+  String tripDetailsCancelledAt(String when);
+
+  /// v0.18.226 P1c (owner 2026-12-16) Trip details: the trip's minutes in the map band.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String tripDetailsMinutes(int minutes);
+
+  /// v0.18.226 P1c (owner 2026-12-16) Trip details: the driver's answer on the Ride check row.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer: {answer}'**
+  String tripDetailsAnswer(String answer);
+
   /// No description provided for @docInsuranceLetter.
   ///
   /// In en, this message translates to:

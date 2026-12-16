@@ -7758,6 +7758,81 @@ class AppLocalizationsEn extends AppLocalizations {
   String get waitingBackAtPickup => 'I\'m back at the pickup';
 
   @override
+  String get tripDetailsCouldNotLoad => 'The trip could not be loaded.';
+
+  @override
+  String get tripDetailsYourEarnings => 'Your earnings';
+
+  @override
+  String get tripDetailsYourEarningsCancelFee =>
+      'Your earnings · cancellation fee';
+
+  @override
+  String get tripDetailsNoRide => 'No ride';
+
+  @override
+  String tripDetailsNear(String place) {
+    return 'Near $place';
+  }
+
+  @override
+  String get tripDetailsPrivacyNote =>
+      'The exact address is hidden for privacy';
+
+  @override
+  String get tripDetailsSummary => 'Summary';
+
+  @override
+  String tripDetailsPassengerPaid(String method) {
+    return 'Passenger paid · $method';
+  }
+
+  @override
+  String tripDetailsBasePrice(String category) {
+    return 'Base price · $category';
+  }
+
+  @override
+  String get tripDetailsExtras => 'Extras';
+
+  @override
+  String get tripDetailsMoveraFee => 'Movera\'s fee';
+
+  @override
+  String get tripDetailsCancelFee => 'Cancellation fee';
+
+  @override
+  String get tripDetailsGetHelp => 'Get help with the trip';
+
+  @override
+  String get tripDetailsGetWaybill => 'Get waybill';
+
+  @override
+  String tripDetailsTripId(String id) {
+    return 'Trip ID $id';
+  }
+
+  @override
+  String tripDetailsEndedAt(String when) {
+    return 'Ended $when';
+  }
+
+  @override
+  String tripDetailsCancelledAt(String when) {
+    return 'Cancelled $when';
+  }
+
+  @override
+  String tripDetailsMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String tripDetailsAnswer(String answer) {
+    return 'Answer: $answer';
+  }
+
+  @override
   String get docInsuranceLetter => 'Insurance letter';
 
   @override

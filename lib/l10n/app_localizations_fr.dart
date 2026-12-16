@@ -7906,6 +7906,81 @@ class AppLocalizationsFr extends AppLocalizations {
       'Je suis de retour au point de prise en charge';
 
   @override
+  String get tripDetailsCouldNotLoad => 'Impossible de charger la course.';
+
+  @override
+  String get tripDetailsYourEarnings => 'Vos revenus';
+
+  @override
+  String get tripDetailsYourEarningsCancelFee =>
+      'Vos revenus · frais d\'annulation';
+
+  @override
+  String get tripDetailsNoRide => 'Pas de course';
+
+  @override
+  String tripDetailsNear(String place) {
+    return 'Près de $place';
+  }
+
+  @override
+  String get tripDetailsPrivacyNote =>
+      'L\'adresse exacte est masquée par confidentialité';
+
+  @override
+  String get tripDetailsSummary => 'Récapitulatif';
+
+  @override
+  String tripDetailsPassengerPaid(String method) {
+    return 'Le passager a payé · $method';
+  }
+
+  @override
+  String tripDetailsBasePrice(String category) {
+    return 'Prix de base · $category';
+  }
+
+  @override
+  String get tripDetailsExtras => 'Suppléments';
+
+  @override
+  String get tripDetailsMoveraFee => 'Frais Movera';
+
+  @override
+  String get tripDetailsCancelFee => 'Frais d\'annulation';
+
+  @override
+  String get tripDetailsGetHelp => 'Obtenir de l\'aide pour la course';
+
+  @override
+  String get tripDetailsGetWaybill => 'Afficher la feuille de route';
+
+  @override
+  String tripDetailsTripId(String id) {
+    return 'ID de course $id';
+  }
+
+  @override
+  String tripDetailsEndedAt(String when) {
+    return 'Terminée $when';
+  }
+
+  @override
+  String tripDetailsCancelledAt(String when) {
+    return 'Annulée $when';
+  }
+
+  @override
+  String tripDetailsMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String tripDetailsAnswer(String answer) {
+    return 'Réponse : $answer';
+  }
+
+  @override
   String get docInsuranceLetter => 'Attestation d’assurance';
 
   @override

@@ -500,11 +500,36 @@ class MoveraClosedLine extends StatelessWidget {
   );
 }
 
+/// v0.18.226 P1c (owner 2026-12-16, "Få hjälp med resan" on Trip details):
+/// the same write sheet as Support's, its ticket tied to [tripId]
+/// (`POST /support/tickets` tripId). True when a ticket was sent.
+Future<bool?> showSupportWriteSheet(
+  BuildContext context, {
+  required ServerSupportTickets tickets,
+  String? tripId,
+}) async {
+  final topics = await tickets.topics();
+  if (!context.mounted) return null;
+  return showModalBottomSheet<bool>(
+    context: context,
+    isScrollControlled: true,
+    builder: (_) =>
+        _WriteSheet(tickets: tickets, categories: topics, tripId: tripId),
+  );
+}
+
 class _WriteSheet extends StatefulWidget {
-  const _WriteSheet({required this.tickets, required this.categories});
+  const _WriteSheet({
+    required this.tickets,
+    required this.categories,
+    this.tripId,
+  });
 
   final ServerSupportTickets tickets;
   final List<String> categories;
+
+  /// v0.18.226: the trip the ticket is about; null from Support itself.
+  final String? tripId;
 
   @override
   State<_WriteSheet> createState() => _WriteSheetState();
@@ -588,6 +613,7 @@ class _WriteSheetState extends State<_WriteSheet> {
                           : ServerSupportTickets.categoryOf(_category),
                       subject: _subject.text,
                       text: _message.text,
+                      tripId: widget.tripId,
                     );
                     if (mounted) Navigator.of(this.context).pop(true);
                   } catch (error) {
