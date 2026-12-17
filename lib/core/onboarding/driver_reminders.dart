@@ -70,11 +70,7 @@ enum ReminderFixTarget {
 
   /// Contract v0.18.76 (G30): Account › E-mail, the code check with his
   /// address filled (`reminders.kinds.email_not_verified`).
-  verifyEmail,
-
-  /// v0.18.226 P1b (contract.json#sellerDetails.reminder): My fleet ›
-  /// Company details (the owner fills the company address).
-  fleetSellerDetails;
+  verifyEmail;
 
   static ReminderFixTarget? of(Object? wire) => switch (wire) {
     'document' => document,
@@ -86,7 +82,6 @@ enum ReminderFixTarget {
     'accept_invitation' => acceptInvitation,
     'decline_invitation' => declineInvitation,
     'verify_email' => verifyEmail,
-    'fleet_seller_details' => fleetSellerDetails,
     _ => null,
   };
 }
@@ -347,7 +342,6 @@ String reminderActionLabel(ReminderFixTarget target) => switch (target) {
   ReminderFixTarget.acceptInvitation => tr.remActionAcceptInvitation,
   ReminderFixTarget.declineInvitation => tr.remActionDeclineInvitation,
   ReminderFixTarget.verifyEmail => tr.contactVerifyEmail,
-  ReminderFixTarget.fleetSellerDetails => tr.sellerTitle,
 };
 
 /// R10 (owner 2026-10-30, "Bank details were rejected"): an English name
@@ -446,18 +440,6 @@ ReminderWords reminderWords(
     ),
     // Contract v0.18.159 (fleetNeedsCar, owner 2026-11-24 mockup A): the
     // fleet owner with no car yet: red, "Add car" opens My fleet › Add car.
-    // v0.18.226 P1b (contract.json#sellerDetails.reminder): the owner's
-    // company has no address; the button opens Company details.
-    'fleet_address_missing' => ReminderWords(
-      tr.remFleetAddressMissing,
-      action: reminder.fix == null ? null : tr.sellerTitle,
-    ),
-    // Step 2F (contract.json#sellerDetails.vatReminder): an address but no
-    // VAT answer; orange; the button opens Company details.
-    'fleet_vat_unknown' => ReminderWords(
-      tr.remFleetVatUnknown,
-      action: reminder.fix == null ? null : tr.sellerTitle,
-    ),
     'fleet_no_car' => ReminderWords(
       tr.remFleetNoCar,
       detail: tr.remFleetNoCarDetail,

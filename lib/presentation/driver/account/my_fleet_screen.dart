@@ -282,32 +282,13 @@ class _MyFleetScreenState extends State<MyFleetScreen>
     if (mounted) await _refreshAll();
   }
 
-  /// v0.18.226 P1b (contract.json#sellerDetails): the owner's Company
-  /// details row, with the amber line while the company has no address.
+  /// v0.18.226 P1b (contract.json#sellerDetails, step 2G): the Company
+  /// details row, read-only for the owner and the members.
   Widget _sellerDetailsRow(Fleet fleet) => Padding(
     padding: const EdgeInsets.only(top: 14),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (fleet.addressMissing || (fleet.address ?? '').trim().isEmpty)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Text(
-              tr.sellerAddressMissing,
-              key: const ValueKey('fleet-address-missing'),
-              style: AccountStyle.body().copyWith(color: AccountStyle.amber),
-            ),
-          )
-        // Step 2F: the VAT answer is missing (address first, never both).
-        else if (fleet.vatUnknown)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Text(
-              tr.sellerVatUnknown,
-              key: const ValueKey('fleet-vat-unknown'),
-              style: AccountStyle.body().copyWith(color: AccountStyle.amber),
-            ),
-          ),
         AccountButton(
           key: const ValueKey('fleet-seller-details'),
           label: tr.sellerTitle,
@@ -593,8 +574,9 @@ class _MyFleetScreenState extends State<MyFleetScreen>
             ),
             if (me?.accountType == 'driver') _startCompanyCard(),
           ],
-          // v0.18.226 P1b (contract.json#sellerDetails): owner only, last.
-          if (owner) _sellerDetailsRow(view.fleet),
+          // v0.18.226 P1b (contract.json#sellerDetails): last; read-only
+          // for the owner and the members (step 2G).
+          _sellerDetailsRow(view.fleet),
         ],
       ),
     );

@@ -3,12 +3,10 @@ import 'package:flutter/services.dart';
 import 'package:movera/core/account/account_error_message.dart';
 import 'package:movera/core/account/driver_account.dart';
 import 'package:movera/core/account/driver_account_session.dart';
-import 'package:movera/core/account/fleet_seller_details.dart';
 import 'package:movera/core/account/org_number.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/presentation/driver/account/account_style.dart';
 import 'package:movera/presentation/driver/account/fleet_actions.dart';
-import 'package:movera/presentation/driver/account/fleet_seller_details_screen.dart';
 import 'package:movera/presentation/driver/auth/widgets/auth_style.dart';
 import 'package:movera/widgets/owned_route_exit.dart';
 import 'package:movera/widgets/keep_above_keyboard.dart';
@@ -31,9 +29,6 @@ class _StartCompanyScreenState extends State<StartCompanyScreen> {
   final _name = TextEditingController();
   final _orgNumber = TextEditingController();
   final _address = TextEditingController();
-  // v0.18.226 P1b (contract.json#sellerDetails.startCompany): the VAT answer.
-  final _vatNumber = TextEditingController();
-  VatAnswer _vat = VatAnswer.unknown;
   bool _busy = false;
   String? _error;
 
@@ -41,7 +36,7 @@ class _StartCompanyScreenState extends State<StartCompanyScreen> {
 
   @override
   void dispose() {
-    for (final c in [_name, _orgNumber, _address, _vatNumber]) {
+    for (final c in [_name, _orgNumber, _address]) {
       c.dispose();
     }
     super.dispose();
@@ -54,12 +49,6 @@ class _StartCompanyScreenState extends State<StartCompanyScreen> {
 
   Future<void> _send() async {
     if (_busy || !_complete) return;
-    // v0.18.226 P1b: Yes needs the number (the server's words), before asking.
-    final vat = startCompanyVat(_vat, _vatNumber.text);
-    if (vat.reason != null) {
-      setState(() => _error = sellerReasonText(vat.reason));
-      return;
-    }
     final yes = await confirmAccountAction(
       context,
       question: tr.startCompanyConfirmQ,
@@ -75,7 +64,6 @@ class _StartCompanyScreenState extends State<StartCompanyScreen> {
       name: _name.text,
       orgNumber: _orgNumber.text,
       address: _address.text,
-      vatNumber: vat.number,
     );
     try {
       var version = session.account?.version ?? 1;
@@ -92,10 +80,6 @@ class _StartCompanyScreenState extends State<StartCompanyScreen> {
       }
       if (!mounted || result == null) return;
       session.replace(result);
-      // v0.18.226 P1b: "No" is not part of start-company; it is saved on the
-      // new company's details right after (a failure keeps it unanswered).
-      if (vat.no) await _saveNoVat(session);
-      if (!mounted) return;
       ScaffoldMessenger.maybeOf(
         context,
       )?.showSnackBar(SnackBar(content: Text(tr.startCompanySent)));
@@ -110,19 +94,6 @@ class _StartCompanyScreenState extends State<StartCompanyScreen> {
       );
     } finally {
       if (mounted) setState(() => _busy = false);
-    }
-  }
-
-  Future<void> _saveNoVat(DriverAccountSession session) async {
-    try {
-      final view = await session.repository.fleet();
-      if (view == null) return;
-      await session.repository.putSellerDetails({
-        'expectedVersion': view.fleet.version,
-        'vatRegistered': false,
-      });
-    } catch (_) {
-      // The owner can answer it later on Company details.
     }
   }
 
@@ -187,21 +158,6 @@ class _StartCompanyScreenState extends State<StartCompanyScreen> {
                   hint: tr.acctCompanyAddressHint,
                   capitalization: TextCapitalization.sentences,
                 ),
-                // v0.18.226 P1b (contract.json#sellerDetails.startCompany).
-                VatAnswerPicker(
-                  keyPrefix: 'start-company-vat',
-                  value: _vat,
-                  enabled: !_busy,
-                  onChanged: (v) => setState(() => _vat = v),
-                ),
-                if (_vat == VatAnswer.yes) ...[
-                  const SizedBox(height: 14),
-                  _field(
-                    'start-company-vat-number',
-                    tr.sellerVatNumber,
-                    _vatNumber,
-                  ),
-                ],
                 if (_error != null) AccountErrorLine(_error!),
                 const SizedBox(height: 16),
                 KeepAboveKeyboard(

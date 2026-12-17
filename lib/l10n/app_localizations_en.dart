@@ -5938,10 +5938,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sellerAddress => 'Company address';
 
   @override
-  String get sellerAddressMissing =>
-      'Add the company address. It is needed for the fleet to be approved.';
-
-  @override
   String get sellerVatRegistered => 'Is the company registered for VAT?';
 
   @override
@@ -5954,68 +5950,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sellerVatNumber => 'VAT number';
 
   @override
-  String get sellerSave => 'Save';
-
-  @override
-  String get sellerSaved => 'Company details saved.';
-
-  @override
-  String get sellerAskMovera =>
-      'Contact Movera to change the name, number or address.';
+  String get sellerAskMovera => 'Contact Movera to change the company details.';
 
   @override
   String get sellerVatRegisteredFrom => 'VAT registered from';
-
-  @override
-  String get sellerReasonInvalidVatNumber =>
-      'This VAT number is not valid. Check it.';
-
-  @override
-  String get sellerReasonVatOrgMismatch =>
-      'This VAT number does not belong to the registration number.';
-
-  @override
-  String get sellerReasonVatNumberRequired => 'Enter the VAT number.';
-
-  @override
-  String get sellerReasonVatNumberWithoutRegistration =>
-      'Remove the VAT number or answer Yes to the VAT question.';
-
-  @override
-  String get sellerReasonInvalidVatFromDate =>
-      'The date cannot be after today.';
-
-  @override
-  String get sellerReasonFleetAddressRequired => 'Enter the company address.';
-
-  @override
-  String get sellerReasonFleetAddressSet =>
-      'The address is already saved. Contact Movera to change it.';
-
-  @override
-  String get sellerReasonFleetAddressMissing =>
-      'The company address is missing.';
-
-  @override
-  String get sellerReasonNotFleetOwner => 'Only the fleet owner can change it.';
-
-  @override
-  String get sellerReasonReasonRequired => 'Say why.';
-
-  @override
-  String get sellerReasonVersionMismatch => 'The details changed. Try again.';
-
-  @override
-  String get remFleetAddressMissing =>
-      'Add the company address. It is needed for the fleet to be approved.';
-
-  @override
-  String get sellerVatUnknown =>
-      'Answer whether the company is registered for VAT. Without the answer, customers get no invoice.';
-
-  @override
-  String get remFleetVatUnknown =>
-      'Answer whether the company is registered for VAT. Without the answer, customers get no invoice.';
 
   @override
   String get staleFixBanner => 'Your position is old — open Movera';

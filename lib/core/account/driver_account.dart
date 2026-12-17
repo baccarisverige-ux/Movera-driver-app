@@ -492,8 +492,6 @@ class Fleet {
     this.vatNumber,
     this.vatRegistered,
     this.vatRegisteredFrom,
-    this.addressMissing = false,
-    this.vatUnknown = false,
   });
 
   factory Fleet.fromJson(Map<String, dynamic> json) => Fleet(
@@ -515,8 +513,6 @@ class Fleet {
         ? json['vatRegistered'] as bool
         : null,
     vatRegisteredFrom: _text(json['vatRegisteredFrom']),
-    addressMissing: json['addressMissing'] == true,
-    vatUnknown: json['vatUnknown'] == true,
   );
 
   final String fleetId;
@@ -547,13 +543,6 @@ class Fleet {
 
   /// The day the VAT answer applies from (YYYY-MM-DD); set by the server.
   final String? vatRegisteredFrom;
-
-  /// True while the company address is empty (no new approval).
-  final bool addressMissing;
-
-  /// Step 2F (contract.json#sellerDetails.vatReminder): the VAT question is
-  /// not answered (the rider's invoice waits on it).
-  final bool vatUnknown;
 
   bool get isApproved => status == 'approved';
 }
@@ -960,22 +949,16 @@ class FleetCompany {
     required this.name,
     required this.orgNumber,
     required this.address,
-    this.vatNumber,
   });
 
   final String name;
   final String orgNumber;
   final String address;
 
-  /// v0.18.226 P1b (contract.json#sellerDetails.startCompany): optional.
-  final String? vatNumber;
-
   Map<String, dynamic> toJson() => {
     'name': name.trim(),
     'orgNumber': orgNumber.trim(),
     'address': address.trim(),
-    if (vatNumber != null && vatNumber!.trim().isNotEmpty)
-      'vatNumber': vatNumber!.trim(),
   };
 }
 
