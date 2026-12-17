@@ -559,6 +559,9 @@ class _DriverRideCompletedState extends State<DriverRideCompleted> {
     final commission = _serverCommission(record, get.currency);
     final share = commission == null
         ? null
+        // v0.18.226 P1c: 0,00 has no sign (as the Trip details page).
+        : commission.minorUnits == 0
+        ? commission.formatted
         : commission.minorUnits < 0
         ? '+${Money(minorUnits: -commission.minorUnits, currency: get.currency).formatted}'
         : '−${commission.formatted}';

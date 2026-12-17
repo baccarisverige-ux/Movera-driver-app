@@ -28,6 +28,7 @@ class LiveTripMoney {
     this.finish,
     this.commission,
     this.moveraKeepsNow,
+    this.moveraCommission,
     this.moveraCredit,
     this.walletApplied,
     this.taximeter,
@@ -68,6 +69,7 @@ class LiveTripMoney {
     final debt = money(projection['debtCollected']);
     final commission = money(projection['commission']);
     final keepsNow = money(projection['moveraKeepsNow']);
+    final rideCommission = money(projection['moveraCommission']);
     final wallet = money(projection['walletApplied']);
     return LiveTripMoney(
       // v0.18.209 (contract.json#moveraCredit.taximeter): driver view only,
@@ -87,6 +89,9 @@ class LiveTripMoney {
           : null,
       commission: commission?.currency == fare.currency ? commission : null,
       moveraKeepsNow: keepsNow?.currency == fare.currency ? keepsNow : null,
+      moveraCommission: rideCommission?.currency == fare.currency
+          ? rideCommission
+          : null,
       driverTotal: total != null && total.currency == earnings.currency
           ? total
           : null,
@@ -167,6 +172,12 @@ class LiveTripMoney {
   /// show only this; null (row hidden) when the server does not send it —
   /// never [commission] as a fallback.
   final Money? moveraKeepsNow;
+
+  /// v0.18.226 P1c (TripProjection.moveraCommission, owner 2026-12-16 "one
+  /// Movera fee everywhere"): Movera's real commission on the ride, never
+  /// negative, the same number as the Trip details page; null from an older
+  /// server.
+  final Money? moveraCommission;
 
   /// Contract v0.18.209 `moveraCredit.fixedAtStart`: the discount Movera
   /// pays the driver, fixed and stored on the trip when it started

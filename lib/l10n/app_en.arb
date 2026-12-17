@@ -1457,6 +1457,15 @@
       }
     }
   },
+  "payoutPausedBankChange": "Payouts paused until {until} because your bank account was changed.",
+  "@payoutPausedBankChange": {
+    "description": "My bank and wallet: a bank change pause runs (DriverPayoutAccount.bankHold; contract v0.18.226 payoutHold.bankChange.driverAppTexts.paused, owner Q4). until = date and time in the phone's time zone.",
+    "placeholders": {
+      "until": {
+        "type": "String"
+      }
+    }
+  },
   "chatHeaderLine": "Problem? Use Support or SOS",
   "@chatHeaderLine": {
     "description": "v0.18.56 §78 G9 part 2 chat (owner Q79–Q85, 2026-11-10)."
@@ -5063,6 +5072,42 @@
   "@pinRequiredChip": {
     "description": "Contract v0.18.175 (owner FINAL PIN UX 2026-11-29): tappable chip with a lock on the waiting sheet when the trip needs the rider's PIN. WAITS FOR OWNER OK."
   },
+  "sellerTitle": "Company details",
+  "@sellerTitle": {
+    "description": "v0.18.226 P1b (contract.json#sellerDetails.texts.title): the fleet owner's Company details screen."
+  },
+  "sellerWhyNeeded": "Your company is the seller of the rides. These details are used on the rider's invoice.",
+  "@sellerWhyNeeded": {
+    "description": "v0.18.226 P1b (contract.json#sellerDetails.texts.whyNeeded): the fleet owner's Company details screen."
+  },
+  "sellerAddress": "Company address",
+  "@sellerAddress": {
+    "description": "v0.18.226 P1b (contract.json#sellerDetails.texts.address): the fleet owner's Company details screen."
+  },
+  "sellerVatRegistered": "Is the company registered for VAT?",
+  "@sellerVatRegistered": {
+    "description": "v0.18.226 P1b (contract.json#sellerDetails.texts.vatRegistered): the fleet owner's Company details screen."
+  },
+  "sellerYes": "Yes",
+  "@sellerYes": {
+    "description": "v0.18.226 P1b (contract.json#sellerDetails.texts.yes): the fleet owner's Company details screen."
+  },
+  "sellerNo": "No",
+  "@sellerNo": {
+    "description": "v0.18.226 P1b (contract.json#sellerDetails.texts.no): the fleet owner's Company details screen."
+  },
+  "sellerVatNumber": "VAT number",
+  "@sellerVatNumber": {
+    "description": "v0.18.226 P1b (contract.json#sellerDetails.texts.vatNumber): the fleet owner's Company details screen."
+  },
+  "sellerAskMovera": "Contact Movera to change the company details.",
+  "@sellerAskMovera": {
+    "description": "v0.18.226 P1b (contract.json#sellerDetails.texts.askMovera): the fleet owner's Company details screen."
+  },
+  "sellerVatRegisteredFrom": "VAT registered from",
+  "@sellerVatRegisteredFrom": {
+    "description": "v0.18.226 P1b (contract.json#sellerDetails.texts.vatRegisteredFrom): the fleet owner's Company details screen."
+  },
   "staleFixBanner": "Your position is old — open Movera",
   "@staleFixBanner": {
     "description": "Banner under the online strip when the driver's last sent position nears the server's limit and the driver would soon be dropped from dispatch (stale standing fix, 2026-12-11)."
@@ -6173,8 +6218,8 @@
   "liveTripChanged": "This trip changed meanwhile. Check it and try again.",
   "liveTripFailed": "Movera could not record this step. Try again.",
   "rcTripTotal": "Trip total",
-  "rcMoveraCommission": "Movera commission",
-  "waybillMoveraCommission": "Movera commission",
+  "rcMoveraCommission": "Movera's fee",
+  "waybillMoveraCommission": "Movera's fee",
   "@waybillMoveraCommission": {
     "description": "Waybill row (G32): Movera's commission on the trip, the server's value; between what the rider pays and what the driver gets."
   },
@@ -6371,6 +6416,122 @@
   "@noShowAwayFromPickup": {"description": "Contract v0.18.93 (contract.json#autoArrive.texts.noShowAway): the server refused the no-show with driver_away_from_pickup."},
   "waitingBackAtPickup": "I'm back at the pickup",
   "@waitingBackAtPickup": {"description": "Contract v0.18.93 round 2 (contract.json#autoArrive.texts.driverBack, supervisor M2): button under the paused note while the server stopped the waiting clock (waiting.away); the server counts the tap only within terms.leaveMeters."},
+  "tripDetailsCouldNotLoad": "The trip could not be loaded.",
+  "@tripDetailsCouldNotLoad": {
+    "description": "v0.18.226 P1c (owner 2026-12-16) Trip details: the page could not be read (offline, server error)."
+  },
+  "tripDetailsYourEarnings": "Your earnings",
+  "@tripDetailsYourEarnings": {
+    "description": "v0.18.226 P1c (owner 2026-12-16) Trip details: caption under the big amount and the bold summary row (the driver's earnings, tip excluded)."
+  },
+  "tripDetailsYourEarningsCancelFee": "Your earnings · cancellation fee",
+  "@tripDetailsYourEarningsCancelFee": {
+    "description": "v0.18.226 P1c (owner 2026-12-16) Trip details: caption under the amount on a cancelled trip or a no-show."
+  },
+  "tripDetailsNoRide": "No ride",
+  "@tripDetailsNoRide": {
+    "description": "v0.18.226 P1c (owner 2026-12-16) Trip details: band at the bottom of the map when the pickup never happened."
+  },
+  "tripDetailsNear": "Near {place}",
+  "@tripDetailsNear": {
+    "description": "v0.18.226 P1c (owner 2026-12-16) Trip details: a route row; place = the street without number and the town (the exact address is hidden).",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "tripDetailsPrivacyNote": "The exact address is hidden for privacy",
+  "@tripDetailsPrivacyNote": {
+    "description": "v0.18.226 P1c (owner 2026-12-16) Trip details: grey line under the route rows."
+  },
+  "tripDetailsSummary": "Summary",
+  "@tripDetailsSummary": {
+    "description": "v0.18.226 P1c (owner 2026-12-16) Trip details: the row that opens the money summary."
+  },
+  "tripDetailsPassengerPaid": "Passenger paid · {method}",
+  "@tripDetailsPassengerPaid": {
+    "description": "v0.18.226 P1c (owner 2026-12-16) Trip details summary: what the passenger paid for the ride; method = the payment method name.",
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "tripDetailsBasePrice": "Base price · {category}",
+  "@tripDetailsBasePrice": {
+    "description": "v0.18.226 P1c (owner 2026-12-16) Trip details summary: indented row, the base price; category = the ride category name.",
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "tripDetailsExtras": "Extras",
+  "@tripDetailsExtras": {
+    "description": "v0.18.226 P1c (owner 2026-12-16) Trip details summary: indented row, the extras of the price."
+  },
+  "tripDetailsMoveraFee": "Movera's fee",
+  "@tripDetailsMoveraFee": {
+    "description": "v0.18.226 P1c (owner 2026-12-16) Trip details summary: Movera's commission on the ride, shown with a minus."
+  },
+  "tripDetailsCancelFee": "Cancellation fee",
+  "@tripDetailsCancelFee": {
+    "description": "v0.18.226 P1c (owner 2026-12-16) Trip details summary: the fee the rider was charged for a cancel or a no-show."
+  },
+  "tripDetailsGetHelp": "Get help with the trip",
+  "@tripDetailsGetHelp": {
+    "description": "v0.18.226 P1c (owner 2026-12-16) Trip details: row that opens a support message about this trip."
+  },
+  "tripDetailsGetWaybill": "Get waybill",
+  "@tripDetailsGetWaybill": {
+    "description": "v0.18.226 P1c (owner 2026-12-16) Trip details: underlined link that opens this trip's waybill."
+  },
+  "tripDetailsTripId": "Trip ID {id}",
+  "@tripDetailsTripId": {
+    "description": "v0.18.226 P1c (owner 2026-12-16) Trip details: small grey line at the bottom.",
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "tripDetailsEndedAt": "Ended {when}",
+  "@tripDetailsEndedAt": {
+    "description": "v0.18.226 P1c (owner 2026-12-16) Trip details: small grey line at the bottom; when = date and time the trip ended.",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "tripDetailsCancelledAt": "Cancelled {when}",
+  "@tripDetailsCancelledAt": {
+    "description": "v0.18.226 P1c (owner 2026-12-16) Trip details: small grey line at the bottom of a cancelled trip or no-show; when = date and time.",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "tripDetailsMinutes": "{minutes} min",
+  "@tripDetailsMinutes": {
+    "description": "v0.18.226 P1c (owner 2026-12-16) Trip details: the trip's minutes in the map band.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "tripDetailsAnswer": "Answer: {answer}",
+  "@tripDetailsAnswer": {
+    "description": "v0.18.226 P1c (owner 2026-12-16) Trip details: the driver's answer on the Ride check row.",
+    "placeholders": {
+      "answer": {
+        "type": "String"
+      }
+    }
+  },
   "docInsuranceLetter": "Insurance letter",
   "docTaxiDriverLicense": "Taxi driver license",
   "docTaxiLicenseShort": "Taxi license",
@@ -6687,7 +6848,7 @@
   "@payoutStatus": {
     "description": "Week detail: status card title."
   },
-  "payoutMoveraFee": "Movera gets (fee)",
+  "payoutMoveraFee": "Movera's fee",
   "@payoutMoveraFee": {
     "description": "Week detail: Movera's part."
   },
@@ -6829,7 +6990,7 @@
   "@yearStatementFares": {
     "description": "v0.18.153 P29 contract.json#driverIncomeYear (DAC7): Earnings › Year statement. grossFares."
   },
-  "yearStatementCommission": "Movera commission",
+  "yearStatementCommission": "Movera's fee",
   "@yearStatementCommission": {
     "description": "v0.18.153 P29 contract.json#driverIncomeYear (DAC7): Earnings › Year statement. moveraCommission."
   },

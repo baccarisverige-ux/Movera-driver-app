@@ -9,11 +9,37 @@ import 'package:movera/core/money/money.dart';
 /// account is active. `GET /driver/payout-account`.
 enum PayoutAccountStatus { none, pending, active }
 
+/// Contract v0.18.226 `payoutHold.bankChange` (owner Q4 2026-12-16): the
+/// driver's bank account was changed, so his payouts wait until [until]
+/// (default 72 hours). Only the new bank's last 4 is known to the app.
+class PayoutBankHold {
+  const PayoutBankHold({required this.until, required this.newLast4});
+
+  final DateTime until;
+  final String newLast4;
+
+  /// Null when the server sent none or a shape this app cannot read (an
+  /// older or newer server never breaks the account read).
+  static PayoutBankHold? of(Object? json) {
+    if (json is! Map) return null;
+    final until = json['until'];
+    final last4 = json['newLast4'];
+    final at = until is String ? DateTime.tryParse(until) : null;
+    if (at == null ||
+        last4 is! String ||
+        !RegExp(r'^[0-9]{4}$').hasMatch(last4)) {
+      return null;
+    }
+    return PayoutBankHold(until: at, newLast4: last4);
+  }
+}
+
 class DriverPayoutAccount {
   const DriverPayoutAccount({
     required this.status,
     required this.heldBalance,
     this.nextPayoutAt,
+    this.bankHold,
   });
 
   final PayoutAccountStatus status;
@@ -23,6 +49,9 @@ class DriverPayoutAccount {
 
   /// The next weekly payout; null while [status] is not active.
   final DateTime? nextPayoutAt;
+
+  /// v0.18.226: payouts paused after a bank change; null when none runs.
+  final PayoutBankHold? bankHold;
 
   /// The driver still has to add (or finish adding) his bank.
   bool get needsBank => status != PayoutAccountStatus.active;
@@ -50,6 +79,7 @@ class DriverPayoutAccount {
       nextPayoutAt: status == PayoutAccountStatus.active && next is String
           ? DateTime.tryParse(next)
           : null,
+      bankHold: PayoutBankHold.of(json['bankHold']),
     );
   }
 }

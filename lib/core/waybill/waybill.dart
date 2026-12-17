@@ -32,6 +32,7 @@ class WaybillRecord {
     this.endedEarlyBy,
     this.commission,
     this.moveraKeepsNow,
+    this.moveraCommission,
     this.cashRide,
     this.cashEarlierFee,
   });
@@ -123,13 +124,24 @@ class WaybillRecord {
   /// "35,00 kr"; null when the server did not send it.
   final String? moveraKeepsNow;
 
+  /// v0.18.226 P1c (TripProjection.moveraCommission, owner 2026-12-16 "one
+  /// Movera fee everywhere"): Movera's real commission on the ride (never
+  /// negative), e.g. "20,00 kr"; null from an older server (then the row
+  /// shows [moveraKeepsNow] exactly as before).
+  final String? moveraCommission;
+
+  /// The row is Movera's real commission ([moveraCommission]): printed as a
+  /// minus ("−20,00 kr", 0 without a sign).
+  bool get commissionIsReal => moveraCommission != null;
+
   /// The "Movera commission" row (waybill, Ride completed): the server's
   /// [moveraKeepsNow] only (owner 2026-11-13 "Movera commission is how much
   /// movera keep"). Never the stored [commission] (what Movera kept at the
   /// paid end, higher after a later admin bonus) and never worked out on
   /// the phone (supervisor G32); null, so no row, without it. Negative when
   /// Movera pays more than its part: "−5,00 kr".
-  String? get commissionText => moveraKeepsNow;
+  /// v0.18.226: [moveraCommission] when the server sent it.
+  String? get commissionText => moveraCommission ?? moveraKeepsNow;
 
   /// Stored values of [statusLabel] and [source]. They stay in English in
   /// storage; the screens show them in the driver's language.
@@ -269,6 +281,8 @@ class WaybillRecord {
     String? commission,
     bool clearCommission = false,
     String? moveraKeepsNow,
+    String? moveraCommission,
+    bool clearMoveraCommission = false,
     bool clearMoveraKeepsNow = false,
     Money? cashRide,
     Money? cashEarlierFee,
@@ -307,6 +321,9 @@ class WaybillRecord {
       moveraKeepsNow: clearMoveraKeepsNow
           ? null
           : moveraKeepsNow ?? this.moveraKeepsNow,
+      moveraCommission: clearMoveraCommission
+          ? null
+          : moveraCommission ?? this.moveraCommission,
       cashRide: clearCashSplit ? null : cashRide ?? this.cashRide,
       cashEarlierFee: clearCashSplit
           ? null
@@ -342,6 +359,7 @@ class WaybillRecord {
         endedEarlyBy: endedEarlyBy,
         commission: commission,
         moveraKeepsNow: moveraKeepsNow,
+        moveraCommission: moveraCommission,
         cashRide: cashRide,
         cashEarlierFee: cashEarlierFee,
       );

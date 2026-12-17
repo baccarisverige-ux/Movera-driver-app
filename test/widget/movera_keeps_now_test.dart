@@ -148,14 +148,14 @@ void main() {
         tester,
         _record(commission: '60,00 kr', moveraKeepsNow: '35,00 kr'),
       );
-      expect(_waybillRow(tester, 'Movera commission'), '35,00 kr');
+      expect(_waybillRow(tester, "Movera's fee"), '35,00 kr');
     });
 
     testWidgets('no moveraKeepsNow: no row, never the stored commission', (
       tester,
     ) async {
       await _openWaybill(tester, _record(commission: '60,00 kr'));
-      expect(_waybillRow(tester, 'Movera commission'), isNull);
+      expect(_waybillRow(tester, "Movera's fee"), isNull);
       expect(_waybillRow(tester, 'Rider pays'), '300,00 kr');
     });
   });

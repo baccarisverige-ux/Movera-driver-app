@@ -1,3 +1,4 @@
+import 'package:movera/presentation/driver/my%20bank/payout_bank_hold_line.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/widgets/owned_route_exit.dart';
 import 'package:movera/widgets/single_route_entry.dart';
@@ -55,9 +56,11 @@ class WalletScreen extends StatelessWidget {
                     const SizedBox(height: 14),
                     // Job A5: live, the strip and the list share one
                     // GET /driver/payouts (its nextPayoutLocal).
-                    if (LiveDriverServices.active)
-                      const _LivePayouts()
-                    else ...[
+                    if (LiveDriverServices.active) ...[
+                      // v0.18.226 (payoutHold.bankChange): a bank change pause.
+                      const LivePayoutBankHold(),
+                      const _LivePayouts(),
+                    ] else ...[
                       _payoutInfoStrip(context),
                       const SizedBox(height: 28),
                       // driver-u147: no 'See all' until there is a payouts

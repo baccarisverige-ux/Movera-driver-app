@@ -1,0 +1,21 @@
+{
+  "tripDetailsCouldNotLoad": "Resan gick inte att ladda.",
+  "tripDetailsYourEarnings": "Dina intäkter",
+  "tripDetailsYourEarningsCancelFee": "Dina intäkter · avbokningsavgift",
+  "tripDetailsNoRide": "Ingen resa",
+  "tripDetailsNear": "Nära {place}",
+  "tripDetailsPrivacyNote": "Exakt adress döljs av integritetsskäl",
+  "tripDetailsSummary": "Sammanställning",
+  "tripDetailsPassengerPaid": "Resenären betalade · {method}",
+  "tripDetailsBasePrice": "Grundpris · {category}",
+  "tripDetailsExtras": "Tillägg",
+  "tripDetailsMoveraFee": "Moveras avgift",
+  "tripDetailsCancelFee": "Avbokningsavgift",
+  "tripDetailsGetHelp": "Få hjälp med resan",
+  "tripDetailsGetWaybill": "Hämta körorder",
+  "tripDetailsTripId": "Rese-ID {id}",
+  "tripDetailsEndedAt": "Avslutad {when}",
+  "tripDetailsCancelledAt": "Avbokad {when}",
+  "tripDetailsMinutes": "{minutes} min",
+  "tripDetailsAnswer": "Svar: {answer}"
+}

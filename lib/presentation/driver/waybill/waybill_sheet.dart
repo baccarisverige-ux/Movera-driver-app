@@ -1,5 +1,6 @@
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:flutter/material.dart';
+import 'package:movera/core/money/money.dart';
 import 'package:movera/core/history/trip_history.dart';
 import 'package:movera/core/payments/card_method.dart';
 import 'package:movera/core/waybill/waybill.dart';
@@ -120,7 +121,12 @@ List<Widget> _rows(WaybillRecord record) {
     ],
     // G32 (owner 2026-11-12, "all details in waybill"): Movera's share.
     if (record.commissionText case final share?)
-      _Row(tr.waybillMoveraCommission, share),
+      _Row(
+        tr.waybillMoveraCommission,
+        // v0.18.226 P1c (owner 2026-12-16): the real commission as a minus,
+        // 0 without a sign; an older server's number exactly as before.
+        record.commissionIsReal ? waybillFeeText(share) : share,
+      ),
     if (record.driverBonus case final bonus?) _Row(tr.g8LineBonus, bonus),
     if (record.pickupPay case final pay?) _Row(tr.g8LinePickupPay, pay),
     _Row(tr.yourEarnings, record.fare),
@@ -176,4 +182,10 @@ class _Row extends StatelessWidget {
       ),
     );
   }
+}
+
+/// v0.18.226 P1c: "20,00 kr" -> "−20,00 kr"; "0,00 kr" stays without a sign.
+String waybillFeeText(String fee) {
+  final amount = Money.parseLabel(fee);
+  return amount == null || amount.minorUnits == 0 ? fee : '\u2212$fee';
 }
