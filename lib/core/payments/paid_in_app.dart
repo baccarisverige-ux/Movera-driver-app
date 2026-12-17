@@ -53,6 +53,10 @@ class PaidInApp {
 
   static const limit = 50;
   static final Map<String, String> _byTrip = <String, String>{};
+
+  /// Trips the server said were plain card this run (no app method): a
+  /// stored app method of such a trip is not written again (fix 2).
+  static final Set<String> _plainCard = <String>{};
   static String? _active;
 
   /// Folds one server JSON of [tripId] in; returns the app method now known.
@@ -63,6 +67,13 @@ class PaidInApp {
     if (method is! String) return _byTrip[tripId];
     final app = appPaymentMethodOf(json);
     _byTrip.remove(tripId);
+    _plainCard.remove(tripId);
+    if (app == null && method == 'card') {
+      _plainCard.add(tripId);
+      while (_plainCard.length > limit) {
+        _plainCard.remove(_plainCard.first);
+      }
+    }
     if (app != null) {
       _byTrip[tripId] = app;
       while (_byTrip.length > limit) {
@@ -71,6 +82,10 @@ class PaidInApp {
     }
     return app;
   }
+
+  /// True when the server said [tripId] is plain card this run.
+  static bool plainCard(String? tripId) =>
+      tripId != null && _plainCard.contains(tripId);
 
   /// The app method of [tripId] this run, or null.
   static String? of(String? tripId) => tripId == null ? null : _byTrip[tripId];
@@ -89,6 +104,7 @@ class PaidInApp {
   /// Sign-out or another driver: forget everything.
   static void reset() {
     _byTrip.clear();
+    _plainCard.clear();
     _active = null;
   }
 }

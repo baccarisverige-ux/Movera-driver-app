@@ -255,10 +255,23 @@ class PrefsTripHistoryRepository {
         throw StateError('Unsupported history schema; original preserved');
       }
       final rows = List<Map<String, dynamic>>.of(decoded.rows);
+      // v0.18.229 (P2 K4 fix 2): the stored app method of the row being
+      // replaced, kept on a card re-save unless this run saw plain card.
+      final storedApp = rows
+          .whereType<Map>()
+          .where((row) => row['tripId'] == record.tripId)
+          .map((row) => row['appPaymentMethod'])
+          .whereType<String>()
+          .where(isAppPaymentMethod)
+          .firstOrNull;
       if (rows.whereType<Map>().any((row) => row['tripId'] == record.tripId)) {
         if (!authoritative) return;
         rows.removeWhere((row) => row['tripId'] == record.tripId);
       }
+      final appMethod = paymentMethod?.trim() == 'card'
+          ? PaidInApp.of(record.tripId) ??
+                (PaidInApp.plainCard(record.tripId) ? null : storedApp)
+          : null;
       rows.insert(0, <String, dynamic>{
         'tripId': record.tripId,
         'riderName': record.riderName,
@@ -285,9 +298,7 @@ class PrefsTripHistoryRepository {
           'paymentMethod': paymentMethod!.trim(),
         // v0.18.229 (P2 K4): written only for a card trip the server named
         // klarna / revolut_pay / link this run, so it survives a restart.
-        if (paymentMethod?.trim() == 'card' &&
-            PaidInApp.of(record.tripId) != null)
-          'appPaymentMethod': PaidInApp.of(record.tripId),
+        if (appMethod != null) 'appPaymentMethod': appMethod,
         if (cashCollected?.trim().isNotEmpty == true)
           'cashCollected': cashCollected!.trim(),
         if (record.driverBonus != null) 'driverBonus': record.driverBonus,

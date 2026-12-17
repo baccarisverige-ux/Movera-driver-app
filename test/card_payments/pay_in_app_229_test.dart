@@ -17,7 +17,9 @@ import 'package:movera/core/live/live_trip_commands.dart';
 import 'package:movera/core/live/live_trip_history.dart';
 import 'package:movera/core/money/money.dart';
 import 'package:movera/core/payments/card_method.dart';
+import 'package:movera/core/session/driver_runtime_config.dart';
 import 'package:movera/core/waybill/waybill.dart';
+import 'package:movera/presentation/driver/accept%20ride/adaptive_trip_island.dart';
 import 'package:movera/presentation/driver/accept%20ride/cash_collect_sheet.dart';
 import 'package:movera/presentation/driver/ride%20history/ride_history.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -603,6 +605,197 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('Paid in the app – collect nothing'), findsOneWidget);
         expect(find.text('Paid by card – collect nothing'), findsNothing);
+      },
+    );
+  });
+
+  group(
+    'K4 fix 1: the island on the normal path (offer → accept → trip screen, no home read)',
+    () {
+      final previous = DriverRuntimeConfig.current;
+      setUp(() {
+        DriverRuntimeConfig.current = const DriverRuntimeConfig(
+          externalRouting: false,
+          liveMapTicker: false,
+          reservationPopup: false,
+          islandHint: false,
+          simulatedArrival: true,
+          skipAccountActivation: false,
+        );
+      });
+      tearDown(() => DriverRuntimeConfig.current = previous);
+
+      LiveTripCommands commands() => LiveTripCommands(
+        api: ApiClient(
+          client: MockClient((_) async => http.Response('{}', 200)),
+          baseUri: Uri.parse('https://api.test.movera.se'),
+          tokens: MemoryTokenStore()..save(access: 'a', refresh: 'r'),
+        ),
+      );
+      Widget island() => MaterialApp(
+        home: Scaffold(
+          body: SizedBox(
+            width: 390,
+            height: 220,
+            child: AdaptiveTripIsland(
+              status: 'To pickup',
+              address: 'Sveavägen 20',
+              detail: 'Picking up Anna',
+              eta: '2 min',
+              progress: .4,
+              waitingMessage: 'Waiting for Anna',
+              lastTripLabel: '120 kr',
+              paidByCard: true,
+              onRadar: () {},
+              onMenu: () {},
+              onSearch: () {},
+              onHistory: () {},
+              onRoute: () {},
+              onSafety: () {},
+              onWait: () {},
+            ),
+          ),
+        ),
+      );
+      Future<void> openTools(WidgetTester tester) async {
+        await tester.longPress(find.byType(AdaptiveTripIsland));
+        await tester.pumpAndSettle();
+      }
+
+      for (final (label, extra, words) in [
+        (
+          'klarna',
+          {'appPaymentMethod': 'klarna'},
+          'Paid in the app – collect nothing',
+        ),
+        ('plain card', <String, dynamic>{}, 'Paid by card – collect nothing'),
+      ]) {
+        testWidgets(
+          '$label: the offer, then the accept answer through observe (no PaidInApp.active call) → "$words"',
+          (tester) async {
+            final offer = OfferWire.parse(
+              _offer({
+                'paymentMethod': 'card',
+                'cashToCollect': {'amountMinor': 0, 'currency': 'SEK'},
+                ...extra,
+              }),
+            );
+            expect(offer.paymentMethod, 'card');
+            final trips = commands()
+              ..observe({
+                'tripId': 'trp_app',
+                'version': 2,
+                'status': 'accepted',
+                'kind': 'live',
+                'paymentMethod': 'card',
+                ...extra,
+              });
+            await tester.pumpWidget(island());
+            await tester.pump(const Duration(seconds: 1));
+            await openTools(tester);
+            expect(find.text(words), findsOneWidget);
+            // The ride ends: no active trip any more.
+            trips.observe({
+              'tripId': 'trp_app',
+              'version': 3,
+              'status': 'completed',
+              'paymentMethod': 'card',
+              ...extra,
+            });
+            expect(PaidInApp.current(), isNull);
+            await tester.pumpWidget(const SizedBox());
+          },
+        );
+      }
+
+      test(
+        'a held booked ride (scheduled, accepted) or a queued next trip is not the active trip',
+        () {
+          final trips = commands()
+            ..observe({
+              'tripId': 'held',
+              'version': 1,
+              'status': 'accepted',
+              'kind': 'scheduled',
+              'paymentMethod': 'card',
+              'appPaymentMethod': 'klarna',
+            })
+            ..observe({
+              'tripId': 'next',
+              'version': 1,
+              'status': 'accepted',
+              'kind': 'live',
+              'nextAfterTripId': 'x',
+              'paymentMethod': 'card',
+              'appPaymentMethod': 'link',
+            });
+          expect(trips.activeTripId, isNull);
+          expect(PaidInApp.current(), isNull);
+        },
+      );
+    },
+  );
+
+  group('K4 fix 2: a re-save after a restart keeps the stored app method', () {
+    Future<Map> stored(String id) async {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = jsonDecode(prefs.getString(PrefsTripHistoryRepository.key)!);
+      final rows = ((raw is Map ? raw['rows'] ?? raw['trips'] : raw) as List)
+          .cast<Map>();
+      return rows.firstWhere((r) => r['tripId'] == id);
+    }
+
+    test(
+      'stored klarna → restart → authoritative save as card keeps klarna; as cash drops it',
+      () async {
+        PaidInApp.note('k3', {
+          'paymentMethod': 'card',
+          'appPaymentMethod': 'klarna',
+        });
+        await PrefsTripHistoryRepository().archive(
+          _waybill('k3'),
+          paymentMethod: 'card',
+        );
+        await PrefsTripHistoryRepository.settle();
+        PaidInApp.reset();
+        await PrefsTripHistoryRepository().archive(
+          _waybill('k3'),
+          paymentMethod: 'card',
+          authoritative: true,
+        );
+        await PrefsTripHistoryRepository.settle();
+        expect((await stored('k3'))['appPaymentMethod'], 'klarna');
+        await PrefsTripHistoryRepository().archive(
+          _waybill('k3'),
+          paymentMethod: 'cash',
+          authoritative: true,
+        );
+        await PrefsTripHistoryRepository.settle();
+        expect((await stored('k3')).containsKey('appPaymentMethod'), isFalse);
+      },
+    );
+
+    test(
+      'this run saw the ride as plain card (switched to the saved card): the stored klarna is not written again',
+      () async {
+        PaidInApp.note('k4', {
+          'paymentMethod': 'card',
+          'appPaymentMethod': 'klarna',
+        });
+        await PrefsTripHistoryRepository().archive(
+          _waybill('k4'),
+          paymentMethod: 'card',
+        );
+        await PrefsTripHistoryRepository.settle();
+        PaidInApp.reset();
+        PaidInApp.note('k4', {'paymentMethod': 'card'});
+        await PrefsTripHistoryRepository().archive(
+          _waybill('k4'),
+          paymentMethod: 'card',
+          authoritative: true,
+        );
+        await PrefsTripHistoryRepository.settle();
+        expect((await stored('k4')).containsKey('appPaymentMethod'), isFalse);
       },
     );
   });
