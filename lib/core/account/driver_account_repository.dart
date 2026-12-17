@@ -68,6 +68,8 @@ class DriverAccountRepository {
   static const fleetInvitationsPath = '/api/v1/driver/fleet/invitations';
   static const fleetLeavePath = '/api/v1/driver/fleet/leave';
   static const startCompanyPath = '/api/v1/driver/fleet/start-company';
+  // v0.18.226 P1b (contract.json#sellerDetails.ownerWrite).
+  static const sellerDetailsPath = '/api/v1/driver/fleet/seller-details';
   static const onboardingSettingsPath = '/api/v1/driver/onboarding/settings';
   static const remindersPath = '/api/v1/driver/reminders';
   static const notificationsPath = '/api/v1/notifications';
@@ -395,6 +397,12 @@ class DriverAccountRepository {
       body: {'expectedVersion': expectedVersion, 'company': company.toJson()},
     ),
   );
+
+  /// v0.18.226 P1b (contract.json#sellerDetails.ownerWrite): the owner's
+  /// `PUT /driver/fleet/seller-details` with the version seen (the address
+  /// only while empty; the VAT answer and number) → the Fleet.
+  Future<Fleet> putSellerDetails(Map<String, dynamic> body) async =>
+      Fleet.fromJson(await _api.put(sellerDetailsPath, body: body));
 
   /// `POST /driver/fleet/drivers/{driverId}/remove` (the owner; 204).
   Future<void> removeFleetDriver(String driverId) =>

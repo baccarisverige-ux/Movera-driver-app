@@ -5930,6 +5930,88 @@ class AppLocalizationsSv extends AppLocalizations {
   String get pinRequiredChip => 'PIN krävs';
 
   @override
+  String get sellerTitle => 'Företagsuppgifter';
+
+  @override
+  String get sellerWhyNeeded =>
+      'Ditt företag är säljaren av resorna. Uppgifterna används på kundens faktura.';
+
+  @override
+  String get sellerAddress => 'Företagets adress';
+
+  @override
+  String get sellerAddressMissing =>
+      'Lägg till företagets adress. Den behövs för att åkeriet ska godkännas.';
+
+  @override
+  String get sellerVatRegistered => 'Är företaget momsregistrerat?';
+
+  @override
+  String get sellerYes => 'Ja';
+
+  @override
+  String get sellerNo => 'Nej';
+
+  @override
+  String get sellerVatNumber => 'Momsregistreringsnummer';
+
+  @override
+  String get sellerSave => 'Spara';
+
+  @override
+  String get sellerSaved => 'Företagsuppgifterna är sparade.';
+
+  @override
+  String get sellerAskMovera =>
+      'Kontakta Movera för att ändra namn, organisationsnummer eller adress.';
+
+  @override
+  String get sellerVatRegisteredFrom => 'Momsregistrerad från';
+
+  @override
+  String get sellerReasonInvalidVatNumber =>
+      'Momsnumret stämmer inte. Kontrollera det.';
+
+  @override
+  String get sellerReasonVatOrgMismatch =>
+      'Momsnumret hör inte till organisationsnumret.';
+
+  @override
+  String get sellerReasonVatNumberRequired => 'Skriv momsregistreringsnumret.';
+
+  @override
+  String get sellerReasonVatNumberWithoutRegistration =>
+      'Ta bort momsnumret eller svara Ja på momsfrågan.';
+
+  @override
+  String get sellerReasonInvalidVatFromDate =>
+      'Datumet kan inte vara efter i dag.';
+
+  @override
+  String get sellerReasonFleetAddressRequired => 'Skriv företagets adress.';
+
+  @override
+  String get sellerReasonFleetAddressSet =>
+      'Adressen finns redan. Kontakta Movera för att ändra den.';
+
+  @override
+  String get sellerReasonFleetAddressMissing => 'Företagets adress saknas.';
+
+  @override
+  String get sellerReasonNotFleetOwner => 'Bara åkeriets ägare kan ändra det.';
+
+  @override
+  String get sellerReasonReasonRequired => 'Skriv varför.';
+
+  @override
+  String get sellerReasonVersionMismatch =>
+      'Uppgifterna har ändrats. Försök igen.';
+
+  @override
+  String get remFleetAddressMissing =>
+      'Lägg till företagets adress. Den behövs för att åkeriet ska godkännas.';
+
+  @override
   String get staleFixBanner => 'Din position är gammal — öppna Movera';
 
   @override

@@ -15,6 +15,7 @@ import 'package:movera/presentation/driver/account/join_fleet_screen.dart';
 import 'package:movera/presentation/driver/account/start_company_screen.dart';
 import 'package:movera/presentation/driver/auth/widgets/auth_style.dart';
 import 'package:movera/widgets/navigation_transition.dart';
+import 'package:movera/presentation/driver/account/fleet_seller_details_screen.dart';
 import 'package:movera/widgets/owned_route_exit.dart';
 import 'package:movera/widgets/single_route_entry.dart';
 import 'package:share_plus/share_plus.dart';
@@ -280,6 +281,40 @@ class _MyFleetScreenState extends State<MyFleetScreen>
     );
     if (mounted) await _refreshAll();
   }
+
+  /// v0.18.226 P1b (contract.json#sellerDetails): the owner's Company
+  /// details row, with the amber line while the company has no address.
+  Widget _sellerDetailsRow(Fleet fleet) => Padding(
+    padding: const EdgeInsets.only(top: 14),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (fleet.addressMissing || (fleet.address ?? '').trim().isEmpty)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Text(
+              tr.sellerAddressMissing,
+              key: const ValueKey('fleet-address-missing'),
+              style: AccountStyle.body().copyWith(color: AccountStyle.amber),
+            ),
+          ),
+        AccountButton(
+          key: const ValueKey('fleet-seller-details'),
+          label: tr.sellerTitle,
+          outlined: true,
+          onPressed: () async {
+            await pushSingle(
+              context,
+              RightToLeftTransition(
+                FleetSellerDetailsScreen(account: widget.account),
+              ),
+            );
+            if (mounted) await _refreshAll();
+          },
+        ),
+      ],
+    ),
+  );
 
   Widget _startCompanyCard() => Padding(
     padding: const EdgeInsets.only(top: 22),
@@ -548,6 +583,8 @@ class _MyFleetScreenState extends State<MyFleetScreen>
             ),
             if (me?.accountType == 'driver') _startCompanyCard(),
           ],
+          // v0.18.226 P1b (contract.json#sellerDetails): owner only, last.
+          if (owner) _sellerDetailsRow(view.fleet),
         ],
       ),
     );

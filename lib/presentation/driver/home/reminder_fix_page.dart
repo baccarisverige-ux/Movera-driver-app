@@ -3,6 +3,7 @@ import 'package:movera/core/account/driver_account_rules.dart';
 import 'package:movera/core/account/driver_account_session.dart';
 import 'package:movera/core/onboarding/driver_reminders.dart';
 import 'package:movera/presentation/driver/account/contact_change_screen.dart';
+import 'package:movera/presentation/driver/account/fleet_seller_details_screen.dart';
 import 'package:movera/presentation/driver/account/join_fleet_screen.dart';
 import 'package:movera/presentation/driver/account/my_fleet_screen.dart';
 import 'package:movera/presentation/driver/account/start_company_screen.dart';
@@ -48,6 +49,10 @@ Widget reminderFixPage(
     // Contract v0.18.76 (G30, owner Q3): the check of his own address,
     // filled in; the normal change when there is none (or it is verified
     // by now and the line was stale).
+    // v0.18.226 P1b: the company address line opens Company details.
+    ReminderFixTarget.fleetSellerDetails => FleetSellerDetailsScreen(
+      account: session,
+    ),
     ReminderFixTarget.verifyEmail => ContactChangeScreen(
       account: session,
       kind: ContactKind.email,

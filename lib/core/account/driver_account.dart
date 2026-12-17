@@ -489,6 +489,10 @@ class Fleet {
     this.address,
     this.ownerEmail,
     this.code,
+    this.vatNumber,
+    this.vatRegistered,
+    this.vatRegisteredFrom,
+    this.addressMissing = false,
   });
 
   factory Fleet.fromJson(Map<String, dynamic> json) => Fleet(
@@ -505,6 +509,12 @@ class Fleet {
     address: _text(json['address']),
     ownerEmail: _text(json['ownerEmail']),
     code: _text(json['code']),
+    vatNumber: _text(json['vatNumber']),
+    vatRegistered: json['vatRegistered'] is bool
+        ? json['vatRegistered'] as bool
+        : null,
+    vatRegisteredFrom: _text(json['vatRegisteredFrom']),
+    addressMissing: json['addressMissing'] == true,
   );
 
   final String fleetId;
@@ -522,6 +532,22 @@ class Fleet {
 
   /// Only after approval, only to the owner.
   final String? code;
+
+  // v0.18.226 P1b (contract.json#sellerDetails): the company as the seller
+  // of its rides; all absent from an older server.
+
+  /// The VAT number, canonical; null = none.
+  final String? vatNumber;
+
+  /// true = VAT registered, false = said not registered, null = not
+  /// answered (never read as false).
+  final bool? vatRegistered;
+
+  /// The day the VAT answer applies from (YYYY-MM-DD); set by the server.
+  final String? vatRegisteredFrom;
+
+  /// True while the company address is empty (no new approval).
+  final bool addressMissing;
 
   bool get isApproved => status == 'approved';
 }
@@ -928,16 +954,22 @@ class FleetCompany {
     required this.name,
     required this.orgNumber,
     required this.address,
+    this.vatNumber,
   });
 
   final String name;
   final String orgNumber;
   final String address;
 
+  /// v0.18.226 P1b (contract.json#sellerDetails.startCompany): optional.
+  final String? vatNumber;
+
   Map<String, dynamic> toJson() => {
     'name': name.trim(),
     'orgNumber': orgNumber.trim(),
     'address': address.trim(),
+    if (vatNumber != null && vatNumber!.trim().isNotEmpty)
+      'vatNumber': vatNumber!.trim(),
   };
 }
 

@@ -10108,6 +10108,150 @@ abstract class AppLocalizations {
   /// **'PIN required'**
   String get pinRequiredChip;
 
+  /// v0.18.226 P1b (contract.json#sellerDetails.texts.title): the fleet owner's Company details screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Company details'**
+  String get sellerTitle;
+
+  /// v0.18.226 P1b (contract.json#sellerDetails.texts.whyNeeded): the fleet owner's Company details screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Your company is the seller of the rides. These details are used on the rider\'s invoice.'**
+  String get sellerWhyNeeded;
+
+  /// v0.18.226 P1b (contract.json#sellerDetails.texts.address): the fleet owner's Company details screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Company address'**
+  String get sellerAddress;
+
+  /// v0.18.226 P1b (contract.json#sellerDetails.texts.addressMissing): the fleet owner's Company details screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the company address. It is needed for the fleet to be approved.'**
+  String get sellerAddressMissing;
+
+  /// v0.18.226 P1b (contract.json#sellerDetails.texts.vatRegistered): the fleet owner's Company details screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Is the company registered for VAT?'**
+  String get sellerVatRegistered;
+
+  /// v0.18.226 P1b (contract.json#sellerDetails.texts.yes): the fleet owner's Company details screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get sellerYes;
+
+  /// v0.18.226 P1b (contract.json#sellerDetails.texts.no): the fleet owner's Company details screen.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get sellerNo;
+
+  /// v0.18.226 P1b (contract.json#sellerDetails.texts.vatNumber): the fleet owner's Company details screen.
+  ///
+  /// In en, this message translates to:
+  /// **'VAT number'**
+  String get sellerVatNumber;
+
+  /// v0.18.226 P1b (contract.json#sellerDetails.texts.save): the fleet owner's Company details screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get sellerSave;
+
+  /// v0.18.226 P1b (contract.json#sellerDetails.texts.saved): the fleet owner's Company details screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Company details saved.'**
+  String get sellerSaved;
+
+  /// v0.18.226 P1b (contract.json#sellerDetails.texts.askMovera): the fleet owner's Company details screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact Movera to change the name, number or address.'**
+  String get sellerAskMovera;
+
+  /// v0.18.226 P1b (contract.json#sellerDetails.texts.vatRegisteredFrom): the fleet owner's Company details screen.
+  ///
+  /// In en, this message translates to:
+  /// **'VAT registered from'**
+  String get sellerVatRegisteredFrom;
+
+  /// v0.18.226 P1b (contract.json#sellerDetails.texts.reasons.invalid_vat_number): the server refusal invalid_vat_number in words.
+  ///
+  /// In en, this message translates to:
+  /// **'This VAT number is not valid. Check it.'**
+  String get sellerReasonInvalidVatNumber;
+
+  /// v0.18.226 P1b (contract.json#sellerDetails.texts.reasons.vat_org_mismatch): the server refusal vat_org_mismatch in words.
+  ///
+  /// In en, this message translates to:
+  /// **'This VAT number does not belong to the registration number.'**
+  String get sellerReasonVatOrgMismatch;
+
+  /// v0.18.226 P1b (contract.json#sellerDetails.texts.reasons.vat_number_required): the server refusal vat_number_required in words.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the VAT number.'**
+  String get sellerReasonVatNumberRequired;
+
+  /// v0.18.226 P1b (contract.json#sellerDetails.texts.reasons.vat_number_without_registration): the server refusal vat_number_without_registration in words.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the VAT number or answer Yes to the VAT question.'**
+  String get sellerReasonVatNumberWithoutRegistration;
+
+  /// v0.18.226 P1b (contract.json#sellerDetails.texts.reasons.invalid_vat_from_date): the server refusal invalid_vat_from_date in words.
+  ///
+  /// In en, this message translates to:
+  /// **'The date cannot be after today.'**
+  String get sellerReasonInvalidVatFromDate;
+
+  /// v0.18.226 P1b (contract.json#sellerDetails.texts.reasons.fleet_address_required): the server refusal fleet_address_required in words.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the company address.'**
+  String get sellerReasonFleetAddressRequired;
+
+  /// v0.18.226 P1b (contract.json#sellerDetails.texts.reasons.fleet_address_set): the server refusal fleet_address_set in words.
+  ///
+  /// In en, this message translates to:
+  /// **'The address is already saved. Contact Movera to change it.'**
+  String get sellerReasonFleetAddressSet;
+
+  /// v0.18.226 P1b (contract.json#sellerDetails.texts.reasons.fleet_address_missing): the server refusal fleet_address_missing in words.
+  ///
+  /// In en, this message translates to:
+  /// **'The company address is missing.'**
+  String get sellerReasonFleetAddressMissing;
+
+  /// v0.18.226 P1b (contract.json#sellerDetails.texts.reasons.not_fleet_owner): the server refusal not_fleet_owner in words.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the fleet owner can change it.'**
+  String get sellerReasonNotFleetOwner;
+
+  /// v0.18.226 P1b (contract.json#sellerDetails.texts.reasons.reason_required): the server refusal reason_required in words.
+  ///
+  /// In en, this message translates to:
+  /// **'Say why.'**
+  String get sellerReasonReasonRequired;
+
+  /// v0.18.226 P1b (contract.json#sellerDetails.texts.reasons.version_mismatch): the server refusal version_mismatch in words.
+  ///
+  /// In en, this message translates to:
+  /// **'The details changed. Try again.'**
+  String get sellerReasonVersionMismatch;
+
+  /// v0.18.226 P1b (contract.json#driverOnboarding.reminders.texts.fleet_address_missing): the owner's Home line while the company has no address.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the company address. It is needed for the fleet to be approved.'**
+  String get remFleetAddressMissing;
+
   /// Banner under the online strip when the driver's last sent position nears the server's limit and the driver would soon be dropped from dispatch (stale standing fix, 2026-12-11).
   ///
   /// In en, this message translates to:

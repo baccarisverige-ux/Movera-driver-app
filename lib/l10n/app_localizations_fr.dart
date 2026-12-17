@@ -6030,6 +6030,92 @@ class AppLocalizationsFr extends AppLocalizations {
   String get pinRequiredChip => 'Code PIN requis';
 
   @override
+  String get sellerTitle => 'Informations de l\'entreprise';
+
+  @override
+  String get sellerWhyNeeded =>
+      'Votre entreprise est le vendeur des courses. Ces informations figurent sur la facture du client.';
+
+  @override
+  String get sellerAddress => 'Adresse de l\'entreprise';
+
+  @override
+  String get sellerAddressMissing =>
+      'Ajoutez l\'adresse de l\'entreprise. Elle est nécessaire pour l\'approbation de la flotte.';
+
+  @override
+  String get sellerVatRegistered =>
+      'L\'entreprise est-elle assujettie à la TVA ?';
+
+  @override
+  String get sellerYes => 'Oui';
+
+  @override
+  String get sellerNo => 'Non';
+
+  @override
+  String get sellerVatNumber => 'Numéro de TVA intracommunautaire';
+
+  @override
+  String get sellerSave => 'Enregistrer';
+
+  @override
+  String get sellerSaved => 'Informations de l\'entreprise enregistrées.';
+
+  @override
+  String get sellerAskMovera =>
+      'Contactez Movera pour modifier le nom, le numéro ou l\'adresse.';
+
+  @override
+  String get sellerVatRegisteredFrom => 'Assujetti à la TVA depuis';
+
+  @override
+  String get sellerReasonInvalidVatNumber =>
+      'Ce numéro de TVA n\'est pas valide. Vérifiez-le.';
+
+  @override
+  String get sellerReasonVatOrgMismatch =>
+      'Ce numéro de TVA ne correspond pas au numéro SIREN.';
+
+  @override
+  String get sellerReasonVatNumberRequired => 'Indiquez le numéro de TVA.';
+
+  @override
+  String get sellerReasonVatNumberWithoutRegistration =>
+      'Supprimez le numéro de TVA ou répondez Oui à la question TVA.';
+
+  @override
+  String get sellerReasonInvalidVatFromDate =>
+      'La date ne peut pas être après aujourd\'hui.';
+
+  @override
+  String get sellerReasonFleetAddressRequired =>
+      'Indiquez l\'adresse de l\'entreprise.';
+
+  @override
+  String get sellerReasonFleetAddressSet =>
+      'L\'adresse est déjà enregistrée. Contactez Movera pour la modifier.';
+
+  @override
+  String get sellerReasonFleetAddressMissing =>
+      'L\'adresse de l\'entreprise manque.';
+
+  @override
+  String get sellerReasonNotFleetOwner =>
+      'Seul le propriétaire de la flotte peut le modifier.';
+
+  @override
+  String get sellerReasonReasonRequired => 'Indiquez pourquoi.';
+
+  @override
+  String get sellerReasonVersionMismatch =>
+      'Les informations ont changé. Réessayez.';
+
+  @override
+  String get remFleetAddressMissing =>
+      'Ajoutez l\'adresse de l\'entreprise. Elle est nécessaire pour l\'approbation de la flotte.';
+
+  @override
   String get staleFixBanner => 'Votre position est ancienne — ouvrez Movera';
 
   @override
