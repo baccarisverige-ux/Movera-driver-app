@@ -12,7 +12,7 @@
   "tripDetailsMoveraFee": "Moveras avgift",
   "tripDetailsCancelFee": "Avbokningsavgift",
   "tripDetailsGetHelp": "Få hjälp med resan",
-  "tripDetailsGetWaybill": "Hämta fraktsedel",
+  "tripDetailsGetWaybill": "Hämta körorder",
   "tripDetailsTripId": "Rese-ID {id}",
   "tripDetailsEndedAt": "Avslutad {when}",
   "tripDetailsCancelledAt": "Avbokad {when}",

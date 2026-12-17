@@ -12874,13 +12874,13 @@ abstract class AppLocalizations {
   /// Ride completed: Movera's share, shown as a minus amount; Trip total minus it is what the driver gets.
   ///
   /// In en, this message translates to:
-  /// **'Movera commission'**
+  /// **'Movera\'s fee'**
   String get rcMoveraCommission;
 
   /// Waybill row (G32): Movera's commission on the trip, the server's value; between what the rider pays and what the driver gets.
   ///
   /// In en, this message translates to:
-  /// **'Movera commission'**
+  /// **'Movera\'s fee'**
   String get waybillMoveraCommission;
 
   /// No description provided for @rcYouGet.

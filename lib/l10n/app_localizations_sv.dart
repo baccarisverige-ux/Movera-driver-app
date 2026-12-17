@@ -7533,10 +7533,10 @@ class AppLocalizationsSv extends AppLocalizations {
   String get rcTripTotal => 'Resans totalpris';
 
   @override
-  String get rcMoveraCommission => 'Moveras provision';
+  String get rcMoveraCommission => 'Moveras avgift';
 
   @override
-  String get waybillMoveraCommission => 'Moveras provision';
+  String get waybillMoveraCommission => 'Moveras avgift';
 
   @override
   String get rcYouGet => 'Du får';
@@ -7816,7 +7816,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get tripDetailsGetHelp => 'Få hjälp med resan';
 
   @override
-  String get tripDetailsGetWaybill => 'Hämta fraktsedel';
+  String get tripDetailsGetWaybill => 'Hämta körorder';
 
   @override
   String tripDetailsTripId(String id) {

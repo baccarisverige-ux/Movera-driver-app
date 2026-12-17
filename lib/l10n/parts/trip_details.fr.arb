@@ -12,7 +12,7 @@
   "tripDetailsMoveraFee": "Frais Movera",
   "tripDetailsCancelFee": "Frais d'annulation",
   "tripDetailsGetHelp": "Obtenir de l'aide pour la course",
-  "tripDetailsGetWaybill": "Afficher la feuille de route",
+  "tripDetailsGetWaybill": "Afficher la fiche de course",
   "tripDetailsTripId": "ID de course {id}",
   "tripDetailsEndedAt": "Terminée {when}",
   "tripDetailsCancelledAt": "Annulée {when}",

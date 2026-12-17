@@ -179,11 +179,6 @@ class LiveTripMoney {
   /// server.
   final Money? moveraCommission;
 
-  /// The "Movera commission" rows (waybill, Ride completed): the server's
-  /// [moveraCommission], else today's [moveraKeepsNow] (an older server).
-  /// Never worked out on the phone.
-  Money? get moveraFeeShown => moveraCommission ?? moveraKeepsNow;
-
   /// Contract v0.18.209 `moveraCredit.fixedAtStart`: the discount Movera
   /// pays the driver, fixed and stored on the trip when it started
   /// (`TripProjection.moveraCredit`); null for none, a card trip or an

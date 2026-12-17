@@ -7525,10 +7525,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rcTripTotal => 'Trip total';
 
   @override
-  String get rcMoveraCommission => 'Movera commission';
+  String get rcMoveraCommission => 'Movera\'s fee';
 
   @override
-  String get waybillMoveraCommission => 'Movera commission';
+  String get waybillMoveraCommission => 'Movera\'s fee';
 
   @override
   String get rcYouGet => 'You get';

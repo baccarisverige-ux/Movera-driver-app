@@ -43,7 +43,7 @@ WaybillRecord? tripDetailsWaybill(DriverTripDetails d) {
     pickupPay: label(s.pickupPay),
     debtCollected: s.debtCollected,
     endedEarlyBy: d.endedEarly ? d.endedBy ?? 'driver' : null,
-    moveraKeepsNow: s.moveraCommission?.formatted,
+    moveraCommission: s.moveraCommission?.formatted,
   );
 }
 

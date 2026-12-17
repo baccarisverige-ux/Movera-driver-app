@@ -7666,10 +7666,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get rcTripTotal => 'Total de la course';
 
   @override
-  String get rcMoveraCommission => 'Commission Movera';
+  String get rcMoveraCommission => 'Frais Movera';
 
   @override
-  String get waybillMoveraCommission => 'Commission Movera';
+  String get waybillMoveraCommission => 'Frais Movera';
 
   @override
   String get rcYouGet => 'Vous recevez';
@@ -7953,7 +7953,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get tripDetailsGetHelp => 'Obtenir de l\'aide pour la course';
 
   @override
-  String get tripDetailsGetWaybill => 'Afficher la feuille de route';
+  String get tripDetailsGetWaybill => 'Afficher la fiche de course';
 
   @override
   String tripDetailsTripId(String id) {

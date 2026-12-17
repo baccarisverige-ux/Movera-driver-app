@@ -51,8 +51,9 @@ WaybillRecord _record(LiveTripMoney money) => WaybillRecord(
   riderFare: money.riderFare.formatted,
   // As _withMoney's withServerLines: the server's bonus line.
   driverBonus: WaybillRecord.bonusLabel(money.driverBonus),
-  // The one line accept_ride_trip.dart _withMoney writes.
-  moveraKeepsNow: money.moveraFeeShown?.formatted,
+  // As accept_ride_trip.dart _withMoney writes them.
+  moveraKeepsNow: money.moveraKeepsNow?.formatted,
+  moveraCommission: money.moveraCommission?.formatted,
 );
 
 String _row(WidgetTester tester, String label) {
@@ -127,26 +128,28 @@ void main() {
     () {
       final now = LiveTripMoney.tryParse(_bonusProjection())!;
       expect(now.moveraCommission?.minorUnits, 2000);
-      expect(now.moveraFeeShown?.formatted, '20,00 kr');
+      expect(_record(now).commissionText, '20,00 kr');
       final old = LiveTripMoney.tryParse(_bonusProjection(newServer: false))!;
       expect(old.moveraCommission, isNull);
-      expect(old.moveraFeeShown?.formatted, '\u221220,00 kr');
+      expect(_record(old).commissionText, '\u221220,00 kr');
+      expect(_record(old).commissionIsReal, isFalse);
     },
   );
 
-  testWidgets('home sheet: Movera commission shows 20,00 kr on a bonus trip', (
-    tester,
-  ) async {
+  testWidgets('home sheet: Movera\'s fee shows −20,00 kr (the real '
+      'commission as a minus) on a bonus trip', (tester) async {
     await _sheet(tester, _record(LiveTripMoney.tryParse(_bonusProjection())!));
-    expect(_row(tester, 'Movera commission'), '20,00 kr');
+    expect(_row(tester, "Movera's fee"), '\u221220,00 kr');
   });
 
-  testWidgets('home sheet, old server: today\'s −20,00 kr', (tester) async {
+  testWidgets('home sheet, old server: today\'s moveraKeepsNow print', (
+    tester,
+  ) async {
     await _sheet(
       tester,
       _record(LiveTripMoney.tryParse(_bonusProjection(newServer: false))!),
     );
-    expect(_row(tester, 'Movera commission'), '\u221220,00 kr');
+    expect(_row(tester, "Movera's fee"), '\u221220,00 kr');
   });
 
   testWidgets('Ride completed follows: −20,00 kr (today +20,00 kr)', (
@@ -255,5 +258,11 @@ void main() {
         matchesGoldenFile('$_shots/p1c-2c-home-waybill-bonus-sv.png'),
       );
     });
+  });
+
+  testWidgets('home sheet: a 0,00 commission has no sign', (tester) async {
+    final projection = _bonusProjection()..['moveraCommission'] = _m(0);
+    await _sheet(tester, _record(LiveTripMoney.tryParse(projection)!));
+    expect(_row(tester, "Movera's fee"), '0,00 kr');
   });
 }

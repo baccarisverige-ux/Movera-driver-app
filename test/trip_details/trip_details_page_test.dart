@@ -288,7 +288,7 @@ void main() {
         'Resekoll | 12:22 | Avslutad långt från avlämningen · Svar: Allt är okej',
       );
       expect(find.text('Få hjälp med resan'), findsOneWidget);
-      expect(find.text('Hämta fraktsedel'), findsOneWidget);
+      expect(find.text('Hämta körorder'), findsOneWidget);
       expect(find.text('Rese-ID trp_01M9T4GYHHS0A5PJ'), findsOneWidget);
       expect(find.text('Avslutad 2026-12-14 12:22'), findsOneWidget);
       expect(_key('history-call-rider'), findsNothing);
@@ -382,7 +382,7 @@ void main() {
         ..['status'] = 'cancelled_by_rider';
       await _pump(tester, _page(json));
       expect(_text(tester, 'trip-details-status'), 'Avslutad i förtid');
-      expect(find.text('Hämta fraktsedel'), findsOneWidget, reason: 'a ride');
+      expect(find.text('Hämta körorder'), findsOneWidget, reason: 'a ride');
     });
 
     testWidgets('guest line under the route (Q5)', (tester) async {
@@ -437,7 +437,7 @@ void main() {
         expect(find.text('Storgatan 12, 151 72 Södertälje'), findsOneWidget);
         expect(find.text('Stationsvägen 3, Södertälje'), findsOneWidget);
         expect(find.text('ABC 123'), findsOneWidget);
-        expect(find.text('27,50 kr'), findsOneWidget);
+        expect(find.text('\u221227,50 kr'), findsOneWidget);
       },
     );
   });

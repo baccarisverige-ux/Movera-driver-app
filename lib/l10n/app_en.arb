@@ -6173,8 +6173,8 @@
   "liveTripChanged": "This trip changed meanwhile. Check it and try again.",
   "liveTripFailed": "Movera could not record this step. Try again.",
   "rcTripTotal": "Trip total",
-  "rcMoveraCommission": "Movera commission",
-  "waybillMoveraCommission": "Movera commission",
+  "rcMoveraCommission": "Movera's fee",
+  "waybillMoveraCommission": "Movera's fee",
   "@waybillMoveraCommission": {
     "description": "Waybill row (G32): Movera's commission on the trip, the server's value; between what the rider pays and what the driver gets."
   },

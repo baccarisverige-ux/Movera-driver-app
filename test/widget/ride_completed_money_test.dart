@@ -73,7 +73,7 @@ void main() {
   testWidgets('three lines that add up, nothing else', (tester) async {
     await _pump(tester, _record());
     expect(find.text('Trip total'), findsOneWidget);
-    expect(find.text('Movera commission'), findsOneWidget);
+    expect(find.text("Movera's fee"), findsOneWidget);
     expect(find.text('Your share'), findsOneWidget);
     expect(_text(tester, 'ride-completed-total'), '184,00 kr');
     expect(_text(tester, 'ride-completed-commission'), '−17,00 kr');
@@ -93,7 +93,7 @@ void main() {
     DriverAppTexts.language = 'sv';
     await _pump(tester, _record());
     expect(find.text('Resans totalpris'), findsOneWidget);
-    expect(find.text('Moveras provision'), findsOneWidget);
+    expect(find.text('Moveras avgift'), findsOneWidget);
     expect(find.text('Din andel'), findsOneWidget);
   });
 
@@ -107,7 +107,7 @@ void main() {
         find.byKey(const ValueKey('ride-completed-commission')),
         findsNothing,
       );
-      expect(find.text('Movera commission'), findsNothing);
+      expect(find.text("Movera's fee"), findsNothing);
       expect(find.textContaining('17,00'), findsNothing);
       expect(tester.takeException(), isNull);
     },

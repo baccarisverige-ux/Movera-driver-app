@@ -98,7 +98,7 @@ void main() {
       // server's number, not one worked out on the phone.
       await _openWaybill(tester, _record(commission: '28,20 kr'));
       expect(_row(tester, 'Rider pays'), '184,00 kr');
-      expect(_row(tester, 'Movera commission'), '28,20 kr');
+      expect(_row(tester, "Movera's fee"), '28,20 kr');
       expect(_row(tester, 'Your earnings'), '152,80 kr');
       expect(_row(tester, 'Payment'), 'Cash');
     });
@@ -108,7 +108,7 @@ void main() {
     ) async {
       await _openWaybill(tester, _record(commission: '31,20 kr'));
       final pays = tester.getTopLeft(find.text('Rider pays')).dy;
-      final commission = tester.getTopLeft(find.text('Movera commission')).dy;
+      final commission = tester.getTopLeft(find.text("Movera's fee")).dy;
       final gets = tester.getTopLeft(find.text('Your earnings')).dy;
       expect(pays < commission && commission < gets, isTrue);
     });
@@ -121,14 +121,14 @@ void main() {
       tester,
     ) async {
       await _openWaybill(tester, _record());
-      expect(_row(tester, 'Movera commission'), isNull);
+      expect(_row(tester, "Movera's fee"), isNull);
       expect(_row(tester, 'Rider pays'), '184,00 kr');
       expect(_row(tester, 'Your earnings'), '152,80 kr');
     });
 
     testWidgets('no commission row when nothing is known', (tester) async {
       await _openWaybill(tester, _record(riderFare: null));
-      expect(_row(tester, 'Movera commission'), isNull);
+      expect(_row(tester, "Movera's fee"), isNull);
       expect(_row(tester, 'Your earnings'), '152,80 kr');
     });
 
@@ -152,7 +152,7 @@ void main() {
           commission: money.commission?.formatted,
         ),
       );
-      expect(_row(tester, 'Movera commission'), '\u22125,00 kr');
+      expect(_row(tester, "Movera's fee"), '\u22125,00 kr');
     });
 
     test('the live projection carries the commission to the waybill', () {
@@ -167,7 +167,7 @@ void main() {
 
   test('Swedish: the waybill says it as the ride-completed screen', () {
     final sv = lookupAppLocalizations(const Locale('sv'));
-    expect(sv.waybillMoveraCommission, 'Moveras provision');
+    expect(sv.waybillMoveraCommission, 'Moveras avgift');
     expect(sv.waybillMoveraCommission, sv.rcMoveraCommission);
   });
 
