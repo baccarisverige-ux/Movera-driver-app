@@ -139,6 +139,7 @@ const sellerTextKeys = [
   ('whyNeeded', 'sellerWhyNeeded'),
   ('address', 'sellerAddress'),
   ('addressMissing', 'sellerAddressMissing'),
+  ('vatUnknown', 'sellerVatUnknown'),
   ('vatRegistered', 'sellerVatRegistered'),
   ('yes', 'sellerYes'),
   ('no', 'sellerNo'),

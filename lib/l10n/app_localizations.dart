@@ -10252,6 +10252,18 @@ abstract class AppLocalizations {
   /// **'Add the company address. It is needed for the fleet to be approved.'**
   String get remFleetAddressMissing;
 
+  /// v0.18.226 P1b step 2F (contract.json#sellerDetails.texts.vatUnknown): the amber line in My fleet for the owner while the VAT question is not answered.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer whether the company is registered for VAT. Without the answer, customers get no invoice.'**
+  String get sellerVatUnknown;
+
+  /// v0.18.226 P1b step 2F (contract.json#driverOnboarding.reminders.texts.fleet_vat_unknown): the owner's Home line while the company has an address but no VAT answer.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer whether the company is registered for VAT. Without the answer, customers get no invoice.'**
+  String get remFleetVatUnknown;
+
   /// Banner under the online strip when the driver's last sent position nears the server's limit and the driver would soon be dropped from dispatch (stale standing fix, 2026-12-11).
   ///
   /// In en, this message translates to:

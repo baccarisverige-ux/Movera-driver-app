@@ -6012,6 +6012,14 @@ class AppLocalizationsSv extends AppLocalizations {
       'Lägg till företagets adress. Den behövs för att åkeriet ska godkännas.';
 
   @override
+  String get sellerVatUnknown =>
+      'Svara på om företaget är momsregistrerat. Utan svaret får kunderna ingen faktura.';
+
+  @override
+  String get remFleetVatUnknown =>
+      'Svara på om företaget är momsregistrerat. Utan svaret får kunderna ingen faktura.';
+
+  @override
   String get staleFixBanner => 'Din position är gammal — öppna Movera';
 
   @override

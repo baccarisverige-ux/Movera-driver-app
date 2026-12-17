@@ -297,6 +297,16 @@ class _MyFleetScreenState extends State<MyFleetScreen>
               key: const ValueKey('fleet-address-missing'),
               style: AccountStyle.body().copyWith(color: AccountStyle.amber),
             ),
+          )
+        // Step 2F: the VAT answer is missing (address first, never both).
+        else if (fleet.vatUnknown)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Text(
+              tr.sellerVatUnknown,
+              key: const ValueKey('fleet-vat-unknown'),
+              style: AccountStyle.body().copyWith(color: AccountStyle.amber),
+            ),
           ),
         AccountButton(
           key: const ValueKey('fleet-seller-details'),

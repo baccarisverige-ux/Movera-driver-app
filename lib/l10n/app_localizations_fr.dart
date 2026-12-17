@@ -6116,6 +6116,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ajoutez l\'adresse de l\'entreprise. Elle est nécessaire pour l\'approbation de la flotte.';
 
   @override
+  String get sellerVatUnknown =>
+      'Indiquez si l\'entreprise est assujettie à la TVA. Sans cette réponse, les clients ne reçoivent pas de facture.';
+
+  @override
+  String get remFleetVatUnknown =>
+      'Indiquez si l\'entreprise est assujettie à la TVA. Sans cette réponse, les clients ne reçoivent pas de facture.';
+
+  @override
   String get staleFixBanner => 'Votre position est ancienne — ouvrez Movera';
 
   @override

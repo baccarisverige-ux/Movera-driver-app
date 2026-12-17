@@ -452,6 +452,12 @@ ReminderWords reminderWords(
       tr.remFleetAddressMissing,
       action: reminder.fix == null ? null : tr.sellerTitle,
     ),
+    // Step 2F (contract.json#sellerDetails.vatReminder): an address but no
+    // VAT answer; orange; the button opens Company details.
+    'fleet_vat_unknown' => ReminderWords(
+      tr.remFleetVatUnknown,
+      action: reminder.fix == null ? null : tr.sellerTitle,
+    ),
     'fleet_no_car' => ReminderWords(
       tr.remFleetNoCar,
       detail: tr.remFleetNoCarDetail,

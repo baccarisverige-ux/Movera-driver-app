@@ -493,6 +493,7 @@ class Fleet {
     this.vatRegistered,
     this.vatRegisteredFrom,
     this.addressMissing = false,
+    this.vatUnknown = false,
   });
 
   factory Fleet.fromJson(Map<String, dynamic> json) => Fleet(
@@ -515,6 +516,7 @@ class Fleet {
         : null,
     vatRegisteredFrom: _text(json['vatRegisteredFrom']),
     addressMissing: json['addressMissing'] == true,
+    vatUnknown: json['vatUnknown'] == true,
   );
 
   final String fleetId;
@@ -548,6 +550,10 @@ class Fleet {
 
   /// True while the company address is empty (no new approval).
   final bool addressMissing;
+
+  /// Step 2F (contract.json#sellerDetails.vatReminder): the VAT question is
+  /// not answered (the rider's invoice waits on it).
+  final bool vatUnknown;
 
   bool get isApproved => status == 'approved';
 }

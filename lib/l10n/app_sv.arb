@@ -1690,6 +1690,8 @@
   "sellerReasonReasonRequired": "Skriv varför.",
   "sellerReasonVersionMismatch": "Uppgifterna har ändrats. Försök igen.",
   "remFleetAddressMissing": "Lägg till företagets adress. Den behövs för att åkeriet ska godkännas.",
+  "sellerVatUnknown": "Svara på om företaget är momsregistrerat. Utan svaret får kunderna ingen faktura.",
+  "remFleetVatUnknown": "Svara på om företaget är momsregistrerat. Utan svaret får kunderna ingen faktura.",
   "staleFixBanner": "Din position är gammal — öppna Movera",
   "staleFixTitle": "Din position är gammal",
   "staleFixBody": "Öppna Movera så att du fortsätter få resor.",

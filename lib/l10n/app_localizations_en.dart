@@ -6010,6 +6010,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Add the company address. It is needed for the fleet to be approved.';
 
   @override
+  String get sellerVatUnknown =>
+      'Answer whether the company is registered for VAT. Without the answer, customers get no invoice.';
+
+  @override
+  String get remFleetVatUnknown =>
+      'Answer whether the company is registered for VAT. Without the answer, customers get no invoice.';
+
+  @override
   String get staleFixBanner => 'Your position is old — open Movera';
 
   @override

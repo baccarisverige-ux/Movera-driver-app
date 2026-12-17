@@ -61,6 +61,7 @@ Map<String, Object?> _fleet({
   'vatNumber': ?vatNumber,
   'vatRegisteredFrom': ?from,
   if (address == null || address.isEmpty) 'addressMissing': true,
+  if (vatRegistered == null) 'vatUnknown': true,
 };
 
 Map<String, Object?> _me({bool owner = true}) => {
@@ -198,6 +199,11 @@ void main() {
         arb['remFleetAddressMissing'],
         (reminders['fleet_address_missing'] as Map)[lang],
       );
+      // Step 2F: the VAT-answer reminder, same words as texts.vatUnknown.
+      expect(
+        arb['remFleetVatUnknown'],
+        (reminders['fleet_vat_unknown'] as Map)[lang],
+      );
     }
   });
 
@@ -317,6 +323,41 @@ void main() {
     expect(page, isA<FleetSellerDetailsScreen>());
   });
 
+  test('step 2F: fleet_vat_unknown reads its words, the button opens '
+      'Company details; Fleet.vatUnknown is read', () {
+    DriverLanguage.applyZone(AppLanguages.forCountry('SE'));
+    final list = DriverReminderList.fromJson({
+      'blocksOnline': 0,
+      'items': [
+        {
+          'kind': 'fleet_vat_unknown',
+          'level': 'due_soon',
+          'fix': {'target': 'fleet_seller_details'},
+        },
+      ],
+    });
+    final line = list.items.single;
+    final words = reminderWords(line, nameOf: (t) => t, owner: true);
+    expect(words.title, tr.remFleetVatUnknown);
+    expect(
+      tr.remFleetVatUnknown,
+      'Svara på om företaget är momsregistrerat. Utan svaret får kunderna '
+      'ingen faktura.',
+    );
+    expect(words.action, tr.sellerTitle);
+    expect(
+      reminderFixPage(_Server(_fleet()).session(), line, line.fix!),
+      isA<FleetSellerDetailsScreen>(),
+    );
+    expect(Fleet.fromJson(_fleet(address: 'Gatan 1')).vatUnknown, isTrue);
+    expect(
+      Fleet.fromJson(
+        _fleet(address: 'Gatan 1', vatRegistered: false),
+      ).vatUnknown,
+      isFalse,
+    );
+  });
+
   for (final country in ['SE', 'FR']) {
     group(country, () {
       setUp(() => DriverLanguage.applyZone(AppLanguages.forCountry(country)));
@@ -424,6 +465,35 @@ void main() {
           find.byKey(const ValueKey('fleet-address-missing')),
           findsNothing,
         );
+      });
+
+      testWidgets('step 2F My fleet: the amber VAT line while the answer is '
+          'missing; address first; gone once answered', (tester) async {
+        Future<void> show(Map<String, Object?> fleet) async {
+          // A fresh screen each time (it reads the fleet once).
+          await tester.pumpWidget(const SizedBox());
+          await _host(tester, MyFleetScreen(account: _Server(fleet).session()));
+          await tester.scrollUntilVisible(
+            find.byKey(const ValueKey('fleet-seller-details')),
+            200,
+          );
+        }
+
+        await show(_fleet(address: 'Gatan 1, 111 22 Stockholm'));
+        expect(find.byKey(const ValueKey('fleet-vat-unknown')), findsOneWidget);
+        expect(find.text(tr.sellerVatUnknown), findsOneWidget);
+        expect(
+          find.byKey(const ValueKey('fleet-address-missing')),
+          findsNothing,
+        );
+        await show(_fleet());
+        expect(find.byKey(const ValueKey('fleet-vat-unknown')), findsNothing);
+        expect(
+          find.byKey(const ValueKey('fleet-address-missing')),
+          findsOneWidget,
+        );
+        await show(_fleet(address: 'Gatan 1', vatRegistered: false));
+        expect(find.byKey(const ValueKey('fleet-vat-unknown')), findsNothing);
       });
 
       testWidgets('Start my own company: VAT Yes needs the number (same '
@@ -630,6 +700,46 @@ void main() {
     await shot(
       '7-my-fleet-row',
       MyFleetScreen(account: _Server(_fleet()).session()),
+      height: 1400,
+    );
+    // Step 2F: an address but no VAT answer (orange line, amber My fleet line).
+    await shot(
+      '8-home-reminder-vat-unknown',
+      Scaffold(
+        body: ListView(
+          children: [
+            ImportantRemindersBox(
+              store: DriverRemindersStore()
+                ..replace(
+                  DriverReminderList.fromJson({
+                    'blocksOnline': 0,
+                    'items': [
+                      {
+                        'kind': 'fleet_vat_unknown',
+                        'level': 'due_soon',
+                        'fix': {'target': 'fleet_seller_details'},
+                      },
+                    ],
+                  }),
+                ),
+              owner: true,
+              ownerOfPendingFleet: false,
+              active: true,
+              onFix: (_) {},
+            ),
+          ],
+        ),
+      ),
+      height: 400,
+    );
+    await tester.pumpWidget(const SizedBox());
+    await shot(
+      '9-my-fleet-vat-unknown',
+      MyFleetScreen(
+        account: _Server(
+          _fleet(address: 'Storgatan 1, 171 64 Solna'),
+        ).session(),
+      ),
       height: 1400,
     );
   });

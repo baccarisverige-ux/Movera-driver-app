@@ -22,5 +22,7 @@
   "sellerReasonNotFleetOwner": "Seul le propriétaire de la flotte peut le modifier.",
   "sellerReasonReasonRequired": "Indiquez pourquoi.",
   "sellerReasonVersionMismatch": "Les informations ont changé. Réessayez.",
-  "remFleetAddressMissing": "Ajoutez l'adresse de l'entreprise. Elle est nécessaire pour l'approbation de la flotte."
+  "remFleetAddressMissing": "Ajoutez l'adresse de l'entreprise. Elle est nécessaire pour l'approbation de la flotte.",
+  "sellerVatUnknown": "Indiquez si l'entreprise est assujettie à la TVA. Sans cette réponse, les clients ne reçoivent pas de facture.",
+  "remFleetVatUnknown": "Indiquez si l'entreprise est assujettie à la TVA. Sans cette réponse, les clients ne reçoivent pas de facture."
 }

@@ -94,5 +94,13 @@
   "remFleetAddressMissing": "Add the company address. It is needed for the fleet to be approved.",
   "@remFleetAddressMissing": {
     "description": "v0.18.226 P1b (contract.json#driverOnboarding.reminders.texts.fleet_address_missing): the owner's Home line while the company has no address."
+  },
+  "sellerVatUnknown": "Answer whether the company is registered for VAT. Without the answer, customers get no invoice.",
+  "@sellerVatUnknown": {
+    "description": "v0.18.226 P1b step 2F (contract.json#sellerDetails.texts.vatUnknown): the amber line in My fleet for the owner while the VAT question is not answered."
+  },
+  "remFleetVatUnknown": "Answer whether the company is registered for VAT. Without the answer, customers get no invoice.",
+  "@remFleetVatUnknown": {
+    "description": "v0.18.226 P1b step 2F (contract.json#driverOnboarding.reminders.texts.fleet_vat_unknown): the owner's Home line while the company has an address but no VAT answer."
   }
 }
