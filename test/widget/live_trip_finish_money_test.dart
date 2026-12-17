@@ -584,7 +584,7 @@ void main() {
   // shows it. The phone works out no commission of its own, so this
   // fails when _withMoney drops it.
   testWidgets('G32: the finished trip\'s waybill shows the server\'s '
-      'Movera commission', (tester) async {
+      "Movera's fee", (tester) async {
     await openCashSheet(tester);
     await tester.tap(find.byKey(const ValueKey<String>('cash-complete-ride')));
     for (
@@ -606,7 +606,7 @@ void main() {
     final sheet = find.byKey(const ValueKey<String>('waybill-live-trip'));
     expect(sheet, findsOneWidget);
     final row = find.ancestor(
-      of: find.descendant(of: sheet, matching: find.text('Movera commission')),
+      of: find.descendant(of: sheet, matching: find.text("Movera's fee")),
       matching: find.byType(Row),
     );
     expect(row, findsOneWidget);

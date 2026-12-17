@@ -105,10 +105,13 @@ class ServerSupportTickets {
     _ => 'help',
   };
 
+  /// v0.18.226: [tripId] ties the ticket to a trip (Trip details' "Få hjälp
+  /// med resan"); left out of the body when null, as before.
   Future<ServerTicket> open({
     required String category,
     required String subject,
     required String text,
+    String? tripId,
   }) async {
     final answer = await _api.post(
       '/api/v1/support/tickets',
@@ -116,6 +119,7 @@ class ServerSupportTickets {
         'category': category,
         'subject': subject.trim(),
         'text': text.trim(),
+        'tripId': ?tripId,
       },
       idempotencyKey: 'ticket-${ApiClient.randomKey()}',
     );

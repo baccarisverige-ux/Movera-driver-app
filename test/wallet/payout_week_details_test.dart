@@ -397,7 +397,7 @@ void main() {
         'Du är skyldig Movera · reglerat 0,00 kr',
       );
       expect(line('wallet-week-total'), 'Utbetalas 229,00 kr');
-      expect(line('wallet-week-movera-fee'), 'Movera får (avgift) 100,81 kr');
+      expect(line('wallet-week-movera-fee'), 'Moveras avgift 100,81 kr');
       expect(
         line('wallet-week-note'),
         'Betalas ut till ditt bankkonto mån 21 dec. 08:00.',
