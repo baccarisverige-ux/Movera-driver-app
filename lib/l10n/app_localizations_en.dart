@@ -1596,6 +1596,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String payoutPausedBankChange(String until) {
+    return 'Payouts paused until $until because your bank account was changed.';
+  }
+
+  @override
   String get chatHeaderLine => 'Problem? Use Support or SOS';
 
   @override
@@ -5928,6 +5933,34 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pinRequiredChip => 'PIN required';
 
   @override
+  String get sellerTitle => 'Company details';
+
+  @override
+  String get sellerWhyNeeded =>
+      'Your company is the seller of the rides. These details are used on the rider\'s invoice.';
+
+  @override
+  String get sellerAddress => 'Company address';
+
+  @override
+  String get sellerVatRegistered => 'Is the company registered for VAT?';
+
+  @override
+  String get sellerYes => 'Yes';
+
+  @override
+  String get sellerNo => 'No';
+
+  @override
+  String get sellerVatNumber => 'VAT number';
+
+  @override
+  String get sellerAskMovera => 'Contact Movera to change the company details.';
+
+  @override
+  String get sellerVatRegisteredFrom => 'VAT registered from';
+
+  @override
   String get staleFixBanner => 'Your position is old — open Movera';
 
   @override
@@ -7525,10 +7558,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rcTripTotal => 'Trip total';
 
   @override
-  String get rcMoveraCommission => 'Movera commission';
+  String get rcMoveraCommission => 'Movera\'s fee';
 
   @override
-  String get waybillMoveraCommission => 'Movera commission';
+  String get waybillMoveraCommission => 'Movera\'s fee';
 
   @override
   String get rcYouGet => 'You get';
@@ -7756,6 +7789,81 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get waitingBackAtPickup => 'I\'m back at the pickup';
+
+  @override
+  String get tripDetailsCouldNotLoad => 'The trip could not be loaded.';
+
+  @override
+  String get tripDetailsYourEarnings => 'Your earnings';
+
+  @override
+  String get tripDetailsYourEarningsCancelFee =>
+      'Your earnings · cancellation fee';
+
+  @override
+  String get tripDetailsNoRide => 'No ride';
+
+  @override
+  String tripDetailsNear(String place) {
+    return 'Near $place';
+  }
+
+  @override
+  String get tripDetailsPrivacyNote =>
+      'The exact address is hidden for privacy';
+
+  @override
+  String get tripDetailsSummary => 'Summary';
+
+  @override
+  String tripDetailsPassengerPaid(String method) {
+    return 'Passenger paid · $method';
+  }
+
+  @override
+  String tripDetailsBasePrice(String category) {
+    return 'Base price · $category';
+  }
+
+  @override
+  String get tripDetailsExtras => 'Extras';
+
+  @override
+  String get tripDetailsMoveraFee => 'Movera\'s fee';
+
+  @override
+  String get tripDetailsCancelFee => 'Cancellation fee';
+
+  @override
+  String get tripDetailsGetHelp => 'Get help with the trip';
+
+  @override
+  String get tripDetailsGetWaybill => 'Get waybill';
+
+  @override
+  String tripDetailsTripId(String id) {
+    return 'Trip ID $id';
+  }
+
+  @override
+  String tripDetailsEndedAt(String when) {
+    return 'Ended $when';
+  }
+
+  @override
+  String tripDetailsCancelledAt(String when) {
+    return 'Cancelled $when';
+  }
+
+  @override
+  String tripDetailsMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String tripDetailsAnswer(String answer) {
+    return 'Answer: $answer';
+  }
 
   @override
   String get docInsuranceLetter => 'Insurance letter';
@@ -8243,7 +8351,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get payoutStatus => 'Status';
 
   @override
-  String get payoutMoveraFee => 'Movera gets (fee)';
+  String get payoutMoveraFee => 'Movera\'s fee';
 
   @override
   String get payoutAdjDispute => 'Dispute';
@@ -8341,7 +8449,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get yearStatementFares => 'Fares';
 
   @override
-  String get yearStatementCommission => 'Movera commission';
+  String get yearStatementCommission => 'Movera\'s fee';
 
   @override
   String get yearStatementTips => 'Tips';

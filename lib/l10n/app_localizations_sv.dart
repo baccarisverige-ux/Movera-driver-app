@@ -1599,6 +1599,11 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String payoutPausedBankChange(String until) {
+    return 'Utbetalningar pausade till $until eftersom ditt bankkonto ändrades.';
+  }
+
+  @override
   String get chatHeaderLine => 'Problem? Använd Support eller SOS';
 
   @override
@@ -5930,6 +5935,35 @@ class AppLocalizationsSv extends AppLocalizations {
   String get pinRequiredChip => 'PIN krävs';
 
   @override
+  String get sellerTitle => 'Företagsuppgifter';
+
+  @override
+  String get sellerWhyNeeded =>
+      'Ditt företag är säljaren av resorna. Uppgifterna används på kundens faktura.';
+
+  @override
+  String get sellerAddress => 'Företagets adress';
+
+  @override
+  String get sellerVatRegistered => 'Är företaget momsregistrerat?';
+
+  @override
+  String get sellerYes => 'Ja';
+
+  @override
+  String get sellerNo => 'Nej';
+
+  @override
+  String get sellerVatNumber => 'Momsregistreringsnummer';
+
+  @override
+  String get sellerAskMovera =>
+      'Kontakta Movera för att ändra företagsuppgifterna.';
+
+  @override
+  String get sellerVatRegisteredFrom => 'Momsregistrerad från';
+
+  @override
   String get staleFixBanner => 'Din position är gammal — öppna Movera';
 
   @override
@@ -7533,10 +7567,10 @@ class AppLocalizationsSv extends AppLocalizations {
   String get rcTripTotal => 'Resans totalpris';
 
   @override
-  String get rcMoveraCommission => 'Moveras provision';
+  String get rcMoveraCommission => 'Moveras avgift';
 
   @override
-  String get waybillMoveraCommission => 'Moveras provision';
+  String get waybillMoveraCommission => 'Moveras avgift';
 
   @override
   String get rcYouGet => 'Du får';
@@ -7768,6 +7802,80 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get waitingBackAtPickup => 'Jag är tillbaka vid upphämtningen';
+
+  @override
+  String get tripDetailsCouldNotLoad => 'Resan gick inte att ladda.';
+
+  @override
+  String get tripDetailsYourEarnings => 'Dina intäkter';
+
+  @override
+  String get tripDetailsYourEarningsCancelFee =>
+      'Dina intäkter · avbokningsavgift';
+
+  @override
+  String get tripDetailsNoRide => 'Ingen resa';
+
+  @override
+  String tripDetailsNear(String place) {
+    return 'Nära $place';
+  }
+
+  @override
+  String get tripDetailsPrivacyNote => 'Exakt adress döljs av integritetsskäl';
+
+  @override
+  String get tripDetailsSummary => 'Sammanställning';
+
+  @override
+  String tripDetailsPassengerPaid(String method) {
+    return 'Resenären betalade · $method';
+  }
+
+  @override
+  String tripDetailsBasePrice(String category) {
+    return 'Grundpris · $category';
+  }
+
+  @override
+  String get tripDetailsExtras => 'Tillägg';
+
+  @override
+  String get tripDetailsMoveraFee => 'Moveras avgift';
+
+  @override
+  String get tripDetailsCancelFee => 'Avbokningsavgift';
+
+  @override
+  String get tripDetailsGetHelp => 'Få hjälp med resan';
+
+  @override
+  String get tripDetailsGetWaybill => 'Hämta körorder';
+
+  @override
+  String tripDetailsTripId(String id) {
+    return 'Rese-ID $id';
+  }
+
+  @override
+  String tripDetailsEndedAt(String when) {
+    return 'Avslutad $when';
+  }
+
+  @override
+  String tripDetailsCancelledAt(String when) {
+    return 'Avbokad $when';
+  }
+
+  @override
+  String tripDetailsMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String tripDetailsAnswer(String answer) {
+    return 'Svar: $answer';
+  }
 
   @override
   String get docInsuranceLetter => 'Försäkringsbrev';
@@ -8257,7 +8365,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get payoutStatus => 'Status';
 
   @override
-  String get payoutMoveraFee => 'Movera får (avgift)';
+  String get payoutMoveraFee => 'Moveras avgift';
 
   @override
   String get payoutAdjDispute => 'Tvist';
@@ -8354,7 +8462,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get yearStatementFares => 'Resepriser';
 
   @override
-  String get yearStatementCommission => 'Moveras provision';
+  String get yearStatementCommission => 'Moveras avgift';
 
   @override
   String get yearStatementTips => 'Dricks';

@@ -1,0 +1,21 @@
+{
+  "tripDetailsCouldNotLoad": "Impossible de charger la course.",
+  "tripDetailsYourEarnings": "Vos revenus",
+  "tripDetailsYourEarningsCancelFee": "Vos revenus · frais d'annulation",
+  "tripDetailsNoRide": "Pas de course",
+  "tripDetailsNear": "Près de {place}",
+  "tripDetailsPrivacyNote": "L'adresse exacte est masquée par confidentialité",
+  "tripDetailsSummary": "Récapitulatif",
+  "tripDetailsPassengerPaid": "Le passager a payé · {method}",
+  "tripDetailsBasePrice": "Prix de base · {category}",
+  "tripDetailsExtras": "Suppléments",
+  "tripDetailsMoveraFee": "Frais Movera",
+  "tripDetailsCancelFee": "Frais d'annulation",
+  "tripDetailsGetHelp": "Obtenir de l'aide pour la course",
+  "tripDetailsGetWaybill": "Afficher la fiche de course",
+  "tripDetailsTripId": "ID de course {id}",
+  "tripDetailsEndedAt": "Terminée {when}",
+  "tripDetailsCancelledAt": "Annulée {when}",
+  "tripDetailsMinutes": "{minutes} min",
+  "tripDetailsAnswer": "Réponse : {answer}"
+}

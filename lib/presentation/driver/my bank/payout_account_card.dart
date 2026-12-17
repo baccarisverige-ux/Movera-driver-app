@@ -5,6 +5,7 @@ import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/core/payments/payment_error_text.dart';
 import 'package:movera/core/payout/payout_account.dart';
+import 'package:movera/presentation/driver/my%20bank/payout_bank_hold_line.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// Contract v0.18.223 `cardPayments.driverApp` (owner 2026-12-14 "When
@@ -172,7 +173,11 @@ class _PayoutAccountCardState extends State<PayoutAccountCard> {
                   fontWeight: FontWeight.w800,
                 ),
               ),
-              if (next != null) ...[
+              // v0.18.226 (payoutHold.bankChange): a bank change pause runs.
+              if (account.bankHold != null) ...[
+                const SizedBox(height: 8),
+                PayoutBankHoldLine(hold: account.bankHold!),
+              ] else if (next != null) ...[
                 const SizedBox(height: 8),
                 Text(
                   tr.payoutNextPayout(DriverDates.dayMonthYear(next.toLocal())),

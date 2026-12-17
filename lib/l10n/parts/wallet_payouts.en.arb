@@ -43,7 +43,7 @@
   "@payoutStatus": {
     "description": "Week detail: status card title."
   },
-  "payoutMoveraFee": "Movera gets (fee)",
+  "payoutMoveraFee": "Movera's fee",
   "@payoutMoveraFee": {
     "description": "Week detail: Movera's part."
   },

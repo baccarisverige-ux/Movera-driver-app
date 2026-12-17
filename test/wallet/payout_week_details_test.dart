@@ -397,7 +397,7 @@ void main() {
         'Du är skyldig Movera · reglerat 0,00 kr',
       );
       expect(line('wallet-week-total'), 'Utbetalas 229,00 kr');
-      expect(line('wallet-week-movera-fee'), 'Movera får (avgift) 100,81 kr');
+      expect(line('wallet-week-movera-fee'), 'Moveras avgift 100,81 kr');
       expect(
         line('wallet-week-note'),
         'Betalas ut till ditt bankkonto mån 21 dec. 08:00.',
@@ -468,6 +468,56 @@ void main() {
         expect(find.text(lang == 'en' ? '9 trips' : '9 courses'), findsOne);
       });
     }
+
+    // v0.18.226 P1 step 5 (contract finish.refund.reasons.driverWeek, Fable
+    // A'): a rider refund taken back for the driver's fault is an existing
+    // "correction" item with the server's words; this app needs no code.
+    testWidgets('sv: a rider refund taken back is its own Övrigt line', (
+      tester,
+    ) async {
+      await tester.runAsync(() => DriverLanguage.choose('sv'));
+      addTearDown(DriverLanguage.resetForTest);
+      serve([
+        week(
+          start: '2026-12-14',
+          end: '2026-12-21',
+          trips: 3,
+          rides: 60000,
+          tips: 0,
+          other: -1200,
+          adjustments: [
+            {
+              'adjustmentId': 'rft_rfd_1',
+              'type': 'correction',
+              'label': 'Återbetalning till resenären (din del)',
+              'tripId': 'T7',
+              'tripDate': '2026-12-15T10:00:00Z',
+              'amount': money(-1200),
+              'createdAt': '2026-12-16T10:00:00Z',
+            },
+          ],
+          cash: 0,
+          payout: 58800,
+          movera: 15000,
+        ),
+      ]);
+      await open(tester);
+      final card = find.byKey(
+        const ValueKey<String>('wallet-week-2026-12-14T00:00:00.000Z'),
+      );
+      await tester.ensureVisible(card);
+      await tester.tap(card);
+      await settle(tester);
+      String line(String k) => textOf(tester, find.byKey(ValueKey<String>(k)));
+      expect(line('wallet-week-other-line'), 'Övrigt −12,00 kr');
+      await tester.tap(find.byKey(const ValueKey('wallet-week-other-toggle')));
+      await settle(tester);
+      expect(
+        line('wallet-week-adj-rft_rfd_1'),
+        contains('Återbetalning till resenären (din del) −12,00 kr'),
+      );
+      expect(line('wallet-week-total'), 'Utbetalas 588,00 kr');
+    });
 
     testWidgets('week read fails → the list copy stays', (tester) async {
       await tester.runAsync(() => DriverLanguage.choose('en'));
