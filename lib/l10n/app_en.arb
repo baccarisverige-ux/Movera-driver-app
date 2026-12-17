@@ -6803,7 +6803,7 @@
   "@payoutStatus": {
     "description": "Week detail: status card title."
   },
-  "payoutMoveraFee": "Movera gets (fee)",
+  "payoutMoveraFee": "Movera's fee",
   "@payoutMoveraFee": {
     "description": "Week detail: Movera's part."
   },
@@ -6945,7 +6945,7 @@
   "@yearStatementFares": {
     "description": "v0.18.153 P29 contract.json#driverIncomeYear (DAC7): Earnings › Year statement. grossFares."
   },
-  "yearStatementCommission": "Movera commission",
+  "yearStatementCommission": "Movera's fee",
   "@yearStatementCommission": {
     "description": "v0.18.153 P29 contract.json#driverIncomeYear (DAC7): Earnings › Year statement. moveraCommission."
   },

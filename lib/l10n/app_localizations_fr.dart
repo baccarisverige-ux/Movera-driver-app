@@ -8479,7 +8479,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get payoutStatus => 'Statut';
 
   @override
-  String get payoutMoveraFee => 'Movera reçoit (frais)';
+  String get payoutMoveraFee => 'Frais Movera';
 
   @override
   String get payoutAdjDispute => 'Litige';
@@ -8577,7 +8577,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get yearStatementFares => 'Prix des courses';
 
   @override
-  String get yearStatementCommission => 'Commission Movera';
+  String get yearStatementCommission => 'Frais Movera';
 
   @override
   String get yearStatementTips => 'Pourboires';

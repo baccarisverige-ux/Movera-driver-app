@@ -8331,7 +8331,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get payoutStatus => 'Status';
 
   @override
-  String get payoutMoveraFee => 'Movera får (avgift)';
+  String get payoutMoveraFee => 'Moveras avgift';
 
   @override
   String get payoutAdjDispute => 'Tvist';
@@ -8428,7 +8428,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get yearStatementFares => 'Resepriser';
 
   @override
-  String get yearStatementCommission => 'Moveras provision';
+  String get yearStatementCommission => 'Moveras avgift';
 
   @override
   String get yearStatementTips => 'Dricks';

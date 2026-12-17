@@ -14224,7 +14224,7 @@ abstract class AppLocalizations {
   /// Week detail: Movera's part.
   ///
   /// In en, this message translates to:
-  /// **'Movera gets (fee)'**
+  /// **'Movera\'s fee'**
   String get payoutMoveraFee;
 
   /// Other item type: a lost card dispute.
@@ -14362,7 +14362,7 @@ abstract class AppLocalizations {
   /// v0.18.153 P29 contract.json#driverIncomeYear (DAC7): Earnings › Year statement. moveraCommission.
   ///
   /// In en, this message translates to:
-  /// **'Movera commission'**
+  /// **'Movera\'s fee'**
   String get yearStatementCommission;
 
   /// v0.18.153 P29 contract.json#driverIncomeYear (DAC7): Earnings › Year statement.
