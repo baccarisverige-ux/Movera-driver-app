@@ -1,0 +1,38 @@
+{
+  "sellerTitle": "Company details",
+  "@sellerTitle": {
+    "description": "v0.18.226 P1b (contract.json#sellerDetails.texts.title): the fleet owner's Company details screen."
+  },
+  "sellerWhyNeeded": "Your company is the seller of the rides. These details are used on the rider's invoice.",
+  "@sellerWhyNeeded": {
+    "description": "v0.18.226 P1b (contract.json#sellerDetails.texts.whyNeeded): the fleet owner's Company details screen."
+  },
+  "sellerAddress": "Company address",
+  "@sellerAddress": {
+    "description": "v0.18.226 P1b (contract.json#sellerDetails.texts.address): the fleet owner's Company details screen."
+  },
+  "sellerVatRegistered": "Is the company registered for VAT?",
+  "@sellerVatRegistered": {
+    "description": "v0.18.226 P1b (contract.json#sellerDetails.texts.vatRegistered): the fleet owner's Company details screen."
+  },
+  "sellerYes": "Yes",
+  "@sellerYes": {
+    "description": "v0.18.226 P1b (contract.json#sellerDetails.texts.yes): the fleet owner's Company details screen."
+  },
+  "sellerNo": "No",
+  "@sellerNo": {
+    "description": "v0.18.226 P1b (contract.json#sellerDetails.texts.no): the fleet owner's Company details screen."
+  },
+  "sellerVatNumber": "VAT number",
+  "@sellerVatNumber": {
+    "description": "v0.18.226 P1b (contract.json#sellerDetails.texts.vatNumber): the fleet owner's Company details screen."
+  },
+  "sellerAskMovera": "Contact Movera to change the company details.",
+  "@sellerAskMovera": {
+    "description": "v0.18.226 P1b (contract.json#sellerDetails.texts.askMovera): the fleet owner's Company details screen."
+  },
+  "sellerVatRegisteredFrom": "VAT registered from",
+  "@sellerVatRegisteredFrom": {
+    "description": "v0.18.226 P1b (contract.json#sellerDetails.texts.vatRegisteredFrom): the fleet owner's Company details screen."
+  }
+}

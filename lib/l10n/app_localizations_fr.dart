@@ -6034,6 +6034,36 @@ class AppLocalizationsFr extends AppLocalizations {
   String get pinRequiredChip => 'Code PIN requis';
 
   @override
+  String get sellerTitle => 'Informations de l\'entreprise';
+
+  @override
+  String get sellerWhyNeeded =>
+      'Votre entreprise est le vendeur des courses. Ces informations figurent sur la facture du client.';
+
+  @override
+  String get sellerAddress => 'Adresse de l\'entreprise';
+
+  @override
+  String get sellerVatRegistered =>
+      'L\'entreprise est-elle assujettie à la TVA ?';
+
+  @override
+  String get sellerYes => 'Oui';
+
+  @override
+  String get sellerNo => 'Non';
+
+  @override
+  String get sellerVatNumber => 'Numéro de TVA intracommunautaire';
+
+  @override
+  String get sellerAskMovera =>
+      'Contactez Movera pour modifier les informations de l\'entreprise.';
+
+  @override
+  String get sellerVatRegisteredFrom => 'Assujetti à la TVA depuis';
+
+  @override
   String get staleFixBanner => 'Votre position est ancienne — ouvrez Movera';
 
   @override

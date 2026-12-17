@@ -5932,6 +5932,34 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pinRequiredChip => 'PIN required';
 
   @override
+  String get sellerTitle => 'Company details';
+
+  @override
+  String get sellerWhyNeeded =>
+      'Your company is the seller of the rides. These details are used on the rider\'s invoice.';
+
+  @override
+  String get sellerAddress => 'Company address';
+
+  @override
+  String get sellerVatRegistered => 'Is the company registered for VAT?';
+
+  @override
+  String get sellerYes => 'Yes';
+
+  @override
+  String get sellerNo => 'No';
+
+  @override
+  String get sellerVatNumber => 'VAT number';
+
+  @override
+  String get sellerAskMovera => 'Contact Movera to change the company details.';
+
+  @override
+  String get sellerVatRegisteredFrom => 'VAT registered from';
+
+  @override
   String get staleFixBanner => 'Your position is old — open Movera';
 
   @override

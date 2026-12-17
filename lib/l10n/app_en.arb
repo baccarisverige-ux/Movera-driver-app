@@ -5072,6 +5072,42 @@
   "@pinRequiredChip": {
     "description": "Contract v0.18.175 (owner FINAL PIN UX 2026-11-29): tappable chip with a lock on the waiting sheet when the trip needs the rider's PIN. WAITS FOR OWNER OK."
   },
+  "sellerTitle": "Company details",
+  "@sellerTitle": {
+    "description": "v0.18.226 P1b (contract.json#sellerDetails.texts.title): the fleet owner's Company details screen."
+  },
+  "sellerWhyNeeded": "Your company is the seller of the rides. These details are used on the rider's invoice.",
+  "@sellerWhyNeeded": {
+    "description": "v0.18.226 P1b (contract.json#sellerDetails.texts.whyNeeded): the fleet owner's Company details screen."
+  },
+  "sellerAddress": "Company address",
+  "@sellerAddress": {
+    "description": "v0.18.226 P1b (contract.json#sellerDetails.texts.address): the fleet owner's Company details screen."
+  },
+  "sellerVatRegistered": "Is the company registered for VAT?",
+  "@sellerVatRegistered": {
+    "description": "v0.18.226 P1b (contract.json#sellerDetails.texts.vatRegistered): the fleet owner's Company details screen."
+  },
+  "sellerYes": "Yes",
+  "@sellerYes": {
+    "description": "v0.18.226 P1b (contract.json#sellerDetails.texts.yes): the fleet owner's Company details screen."
+  },
+  "sellerNo": "No",
+  "@sellerNo": {
+    "description": "v0.18.226 P1b (contract.json#sellerDetails.texts.no): the fleet owner's Company details screen."
+  },
+  "sellerVatNumber": "VAT number",
+  "@sellerVatNumber": {
+    "description": "v0.18.226 P1b (contract.json#sellerDetails.texts.vatNumber): the fleet owner's Company details screen."
+  },
+  "sellerAskMovera": "Contact Movera to change the company details.",
+  "@sellerAskMovera": {
+    "description": "v0.18.226 P1b (contract.json#sellerDetails.texts.askMovera): the fleet owner's Company details screen."
+  },
+  "sellerVatRegisteredFrom": "VAT registered from",
+  "@sellerVatRegisteredFrom": {
+    "description": "v0.18.226 P1b (contract.json#sellerDetails.texts.vatRegisteredFrom): the fleet owner's Company details screen."
+  },
   "staleFixBanner": "Your position is old — open Movera",
   "@staleFixBanner": {
     "description": "Banner under the online strip when the driver's last sent position nears the server's limit and the driver would soon be dropped from dispatch (stale standing fix, 2026-12-11)."

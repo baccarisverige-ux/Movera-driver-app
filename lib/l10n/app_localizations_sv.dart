@@ -5934,6 +5934,35 @@ class AppLocalizationsSv extends AppLocalizations {
   String get pinRequiredChip => 'PIN krävs';
 
   @override
+  String get sellerTitle => 'Företagsuppgifter';
+
+  @override
+  String get sellerWhyNeeded =>
+      'Ditt företag är säljaren av resorna. Uppgifterna används på kundens faktura.';
+
+  @override
+  String get sellerAddress => 'Företagets adress';
+
+  @override
+  String get sellerVatRegistered => 'Är företaget momsregistrerat?';
+
+  @override
+  String get sellerYes => 'Ja';
+
+  @override
+  String get sellerNo => 'Nej';
+
+  @override
+  String get sellerVatNumber => 'Momsregistreringsnummer';
+
+  @override
+  String get sellerAskMovera =>
+      'Kontakta Movera för att ändra företagsuppgifterna.';
+
+  @override
+  String get sellerVatRegisteredFrom => 'Momsregistrerad från';
+
+  @override
   String get staleFixBanner => 'Din position är gammal — öppna Movera';
 
   @override

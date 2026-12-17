@@ -10114,6 +10114,60 @@ abstract class AppLocalizations {
   /// **'PIN required'**
   String get pinRequiredChip;
 
+  /// v0.18.226 P1b (contract.json#sellerDetails.texts.title): the fleet owner's Company details screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Company details'**
+  String get sellerTitle;
+
+  /// v0.18.226 P1b (contract.json#sellerDetails.texts.whyNeeded): the fleet owner's Company details screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Your company is the seller of the rides. These details are used on the rider\'s invoice.'**
+  String get sellerWhyNeeded;
+
+  /// v0.18.226 P1b (contract.json#sellerDetails.texts.address): the fleet owner's Company details screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Company address'**
+  String get sellerAddress;
+
+  /// v0.18.226 P1b (contract.json#sellerDetails.texts.vatRegistered): the fleet owner's Company details screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Is the company registered for VAT?'**
+  String get sellerVatRegistered;
+
+  /// v0.18.226 P1b (contract.json#sellerDetails.texts.yes): the fleet owner's Company details screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get sellerYes;
+
+  /// v0.18.226 P1b (contract.json#sellerDetails.texts.no): the fleet owner's Company details screen.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get sellerNo;
+
+  /// v0.18.226 P1b (contract.json#sellerDetails.texts.vatNumber): the fleet owner's Company details screen.
+  ///
+  /// In en, this message translates to:
+  /// **'VAT number'**
+  String get sellerVatNumber;
+
+  /// v0.18.226 P1b (contract.json#sellerDetails.texts.askMovera): the fleet owner's Company details screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact Movera to change the company details.'**
+  String get sellerAskMovera;
+
+  /// v0.18.226 P1b (contract.json#sellerDetails.texts.vatRegisteredFrom): the fleet owner's Company details screen.
+  ///
+  /// In en, this message translates to:
+  /// **'VAT registered from'**
+  String get sellerVatRegisteredFrom;
+
   /// Banner under the online strip when the driver's last sent position nears the server's limit and the driver would soon be dropped from dispatch (stale standing fix, 2026-12-11).
   ///
   /// In en, this message translates to:
