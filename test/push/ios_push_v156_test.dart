@@ -257,11 +257,19 @@ void main() {
     final project = File(
       'ios/Runner.xcodeproj/project.pbxproj',
     ).readAsStringSync();
+    // Debug signs with Runner.entitlements (development); Release and
+    // Profile with RunnerRelease.entitlements (production).
     expect(
       'CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;'
           .allMatches(project)
           .length,
-      3,
+      1,
+    );
+    expect(
+      'CODE_SIGN_ENTITLEMENTS = Runner/RunnerRelease.entitlements;'
+          .allMatches(project)
+          .length,
+      2,
     );
     final sound = native['iosSound'] as String;
     expect(File('ios/Runner/$sound').existsSync(), isTrue);
@@ -286,5 +294,44 @@ void main() {
     );
 
     expect(workflow, contains('aps-environment production (push would never'));
+    expect(
+      workflow,
+      contains('cp ios/Runner/RunnerRelease.entitlements "\$ent"'),
+    );
+  });
+
+  test('release entitlements: aps-environment production, the rest the '
+      'same as Debug (time-sensitive, Sign in with Apple)', () {
+    String aps(String text) => RegExp(
+      r'<key>aps-environment</key>\s*<string>(\w+)</string>',
+    ).firstMatch(text)!.group(1)!;
+    final debug = File('ios/Runner/Runner.entitlements').readAsStringSync();
+    final release = File(
+      'ios/Runner/RunnerRelease.entitlements',
+    ).readAsStringSync();
+    expect(aps(debug), 'development');
+    expect(aps(release), 'production');
+    expect(
+      release.replaceFirst('production', 'development'),
+      debug,
+      reason: 'only aps-environment differs',
+    );
+    final project = File(
+      'ios/Runner.xcodeproj/project.pbxproj',
+    ).readAsStringSync();
+    // Each target build configuration that signs: its name → its file.
+    final signing = <String, String>{};
+    for (final block in project.split('isa = XCBuildConfiguration;').skip(1)) {
+      final file = RegExp(
+        r'CODE_SIGN_ENTITLEMENTS = (Runner/\w+\.entitlements);',
+      ).firstMatch(block)?.group(1);
+      final name = RegExp(r'name = (\w+);').firstMatch(block)?.group(1);
+      if (file != null && name != null) signing[name] = file;
+    }
+    expect(signing, {
+      'Debug': 'Runner/Runner.entitlements',
+      'Release': 'Runner/RunnerRelease.entitlements',
+      'Profile': 'Runner/RunnerRelease.entitlements',
+    });
   });
 }
