@@ -60,6 +60,7 @@ class TripHistoryRecord {
     this.duration = '—',
     this.tip = '—',
     this.paymentMethod = '—',
+    this.appPaymentMethod,
     this.completedAt,
     this.status = TripStatus.completed,
     this.fareMinorUnits,
@@ -99,6 +100,13 @@ class TripHistoryRecord {
   final String duration;
   final String tip;
   final String paymentMethod;
+
+  /// Contract v0.18.229 (`appPaymentMethods.viewers.driver`): klarna,
+  /// revolut_pay or link when the server said `paymentMethod: "card"` with
+  /// this real id; null otherwise (and on rows saved before v0.18.229). Only
+  /// the words change ("Paid in the app – collect nothing"); [paymentMethod]
+  /// stays "card", so every card rule applies.
+  final String? appPaymentMethod;
   final DateTime? completedAt;
   final TripStatus status;
   final int? fareMinorUnits;

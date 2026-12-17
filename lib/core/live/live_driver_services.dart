@@ -46,6 +46,7 @@ import 'package:movera/core/session/driver_session_controller.dart';
 import 'package:movera/core/surge/api_surge_map.dart';
 import 'package:movera/core/events/driver_events.dart';
 import 'package:movera/core/legal/driver_legal.dart';
+import 'package:movera/core/payments/paid_in_app.dart';
 
 export 'package:movera/core/live/live_trip_money.dart' show LiveTripMoney;
 export 'package:movera/core/live/reopen_resume.dart';
@@ -354,6 +355,8 @@ class LiveDriverServices {
     dispatch.forget();
     DriverOfferPreferences.reset();
     TodayEarnings.reset();
+    // v0.18.229 (P2 K4): the next driver starts with no paid-in-app trips.
+    PaidInApp.reset();
   }
 
   /// The app is on screen again ([LivePresence.resumed]); the events are

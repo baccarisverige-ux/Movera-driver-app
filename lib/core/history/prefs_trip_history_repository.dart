@@ -13,6 +13,7 @@ import 'package:movera/core/storage/local_write_session.dart';
 import 'package:movera/core/history/trip_history.dart';
 import 'package:movera/core/waybill/waybill.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:movera/core/payments/paid_in_app.dart';
 
 /// Local frontend archive. Trip IDs are unique: a retried completion cannot
 /// add a second receipt. The backend adapter can replace this boundary later.
@@ -57,6 +58,11 @@ class PrefsTripHistoryRepository {
             duration: data['duration'] as String? ?? '—',
             tip: data['tip'] as String? ?? '—',
             paymentMethod: data['paymentMethod'] as String? ?? '—',
+            // v0.18.229: absent on older rows; an unknown value reads as null.
+            appPaymentMethod:
+                isAppPaymentMethod(data['appPaymentMethod'] as String?)
+                ? (data['appPaymentMethod'] as String).trim()
+                : null,
             // Wire name since contract v0.3; older rows are camelCase.
             status: TripStatusWire.parse(
               data['status'] as String? ?? 'completed',
@@ -277,6 +283,11 @@ class PrefsTripHistoryRepository {
         if (tip?.trim().isNotEmpty == true) 'tip': tip!.trim(),
         if (paymentMethod?.trim().isNotEmpty == true)
           'paymentMethod': paymentMethod!.trim(),
+        // v0.18.229 (P2 K4): written only for a card trip the server named
+        // klarna / revolut_pay / link this run, so it survives a restart.
+        if (paymentMethod?.trim() == 'card' &&
+            PaidInApp.of(record.tripId) != null)
+          'appPaymentMethod': PaidInApp.of(record.tripId),
         if (cashCollected?.trim().isNotEmpty == true)
           'cashCollected': cashCollected!.trim(),
         if (record.driverBonus != null) 'driverBonus': record.driverBonus,

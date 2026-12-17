@@ -54,10 +54,14 @@ class LiveActiveTrip {
           ? await activeTripId()
           : (await _api.get(profilePath))['activeTripId'];
       if (id is! String || id.trim().isEmpty) {
+        PaidInApp.active(null);
         return (found: null, failed: false);
       }
       final trip = await _api.get('$tripsPath/${Uri.encodeComponent(id)}');
       final ride = snapshotOf(trip);
+      // v0.18.229 (appPaymentMethods.viewers.driver): the words of the trip island.
+      PaidInApp.note(id, trip);
+      PaidInApp.active(ride == null ? null : id);
       return (
         found: ride == null ? null : (ride: ride, projection: trip),
         failed: false,

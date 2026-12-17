@@ -306,8 +306,14 @@ class LiveTripCommands {
     if (id is! String || version is! num) return;
     final known = versionOf(id);
     if (known != null && version.toInt() < known) return;
+    // v0.18.229 (appPaymentMethods.viewers.driver): the INCOMING projection (the
+    // merge below keeps old keys, so nothing reads appPaymentMethod from it).
+    PaidInApp.note(id, projection);
     _trips[id] = {...?_trips[id], ...projection};
-    if (terminal.contains(projection['status'])) onEnded?.call(id);
+    if (terminal.contains(projection['status'])) {
+      PaidInApp.ended(id);
+      onEnded?.call(id);
+    }
     onObserved?.call();
   }
 

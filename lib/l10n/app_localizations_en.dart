@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -5119,6 +5118,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get destSearchStartBody =>
       'Type a street, a place or a city. Your last 5 destinations show here.';
+
+  @override
+  String get paidInAppCollectNothing => 'Paid in the app – collect nothing';
+
+  @override
+  String get paidInAppCollectNothingSub =>
+      'The rider paid in the app with Klarna, Revolut Pay or Link. Take no money from the rider.';
 
   @override
   String get payMoveraTitle => 'Pay Movera';

@@ -360,7 +360,7 @@ class _DriverRideCompletedState extends State<DriverRideCompleted> {
                       Padding(
                         padding: const EdgeInsets.only(bottom: 12),
                         child: Text(
-                          tr.paidByCardCollectNothing,
+                          collectNothingText(PaidInApp.of(record?.tripId)),
                           key: const ValueKey<String>(
                             'ride-completed-paid-by-card',
                           ),

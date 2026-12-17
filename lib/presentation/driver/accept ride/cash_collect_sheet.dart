@@ -11,6 +11,7 @@ import 'package:movera/core/live/trip_finish.dart';
 import 'package:movera/core/money/money.dart';
 import 'package:movera/presentation/driver/accept%20ride/taximeter_card.dart';
 import 'package:movera/widgets/owned_route_exit.dart';
+import 'package:movera/core/payments/paid_in_app.dart';
 
 /// Q24 / R8-4: at the drop-off of a cash trip the driver taps "Collect
 /// cash"; this sheet covers about three quarters of the screen (the trip
@@ -306,7 +307,7 @@ class CashCollectSheet extends StatelessWidget {
                       ],
                       Text(
                         paidByCard
-                            ? tr.paidByCardCollectNothing
+                            ? collectNothingText(PaidInApp.of(tripId))
                             : driverText(DriverTexts.tripCollectCash),
                         key: const ValueKey<String>('cash-collect-title'),
                         style: const TextStyle(
@@ -320,7 +321,7 @@ class CashCollectSheet extends StatelessWidget {
                       const SizedBox(height: 6),
                       Text(
                         paidByCard
-                            ? tr.paidByCardCollectNothingSub
+                            ? collectNothingSubText(PaidInApp.of(tripId))
                             : moveraCredit != null && !_ended
                             ? tr.creditCollectLine(
                                 amount,

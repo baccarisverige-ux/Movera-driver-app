@@ -1456,6 +1456,8 @@
   "destSearchTryAgain": "Vérifiez votre connexion et réessayez.",
   "destSearchStart": "Recherchez une adresse",
   "destSearchStartBody": "Saisissez une rue, un lieu ou une ville. Vos 5 dernières destinations s’affichent ici.",
+  "paidInAppCollectNothing": "Payé dans l'app – rien à encaisser",
+  "paidInAppCollectNothingSub": "Le passager a payé dans l'app avec Klarna, Revolut Pay ou Link. N'encaissez rien.",
   "payMoveraTitle": "Payer Movera",
   "payMoveraReference": "Référence",
   "payMoveraHowTo": "La page de paiement s’ouvre dans votre navigateur. Saisissez-y le montant et la référence.",
