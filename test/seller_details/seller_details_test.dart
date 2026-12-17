@@ -532,10 +532,16 @@ void main() {
       '2-company-details-filled',
       FleetSellerDetailsScreen(account: _Server(_fleet()).session()),
       before: () async {
-        await tester.enterText(find.byKey(const ValueKey('seller-address')), 'Storgatan 1, 171 64 Solna');
+        await tester.enterText(
+          find.byKey(const ValueKey('seller-address')),
+          'Storgatan 1, 171 64 Solna',
+        );
         await tester.tap(find.byKey(const ValueKey('seller-vat-yes')));
         await _settle(tester);
-        await tester.enterText(find.byKey(const ValueKey('seller-vat-number')), 'SE556036079301');
+        await tester.enterText(
+          find.byKey(const ValueKey('seller-vat-number')),
+          'SE556036079301',
+        );
         await _settle(tester);
       },
     );
@@ -543,7 +549,10 @@ void main() {
       '3-company-details-refused-no-number',
       FleetSellerDetailsScreen(account: _Server(_fleet()).session()),
       before: () async {
-        await tester.enterText(find.byKey(const ValueKey('seller-address')), 'Storgatan 1, 171 64 Solna');
+        await tester.enterText(
+          find.byKey(const ValueKey('seller-address')),
+          'Storgatan 1, 171 64 Solna',
+        );
         await tester.tap(find.byKey(const ValueKey('seller-vat-yes')));
         await _settle(tester);
         await tester.tap(find.byKey(const ValueKey('seller-save')));
@@ -553,7 +562,14 @@ void main() {
     await shot(
       '4-company-details-locked-vat-yes',
       FleetSellerDetailsScreen(
-        account: _Server(_fleet(address: 'Storgatan 1, 171 64 Solna', vatRegistered: true, vatNumber: 'SE556036079301', from: '2026-12-16')).session(),
+        account: _Server(
+          _fleet(
+            address: 'Storgatan 1, 171 64 Solna',
+            vatRegistered: true,
+            vatNumber: 'SE556036079301',
+            from: '2026-12-16',
+          ),
+        ).session(),
       ),
     );
     await shot(
@@ -561,12 +577,24 @@ void main() {
       StartCompanyScreen(account: _Server(_fleet(), owner: false).session()),
       height: 1000,
       before: () async {
-        await tester.enterText(find.byKey(const ValueKey('start-company-name')), 'Nord AB');
-        await tester.enterText(find.byKey(const ValueKey('start-company-org')), '556036-0793');
-        await tester.enterText(find.byKey(const ValueKey('start-company-address')), 'Storgatan 1, 171 64 Solna');
+        await tester.enterText(
+          find.byKey(const ValueKey('start-company-name')),
+          'Nord AB',
+        );
+        await tester.enterText(
+          find.byKey(const ValueKey('start-company-org')),
+          '556036-0793',
+        );
+        await tester.enterText(
+          find.byKey(const ValueKey('start-company-address')),
+          'Storgatan 1, 171 64 Solna',
+        );
         await tester.tap(find.byKey(const ValueKey('start-company-vat-yes')));
         await _settle(tester);
-        await tester.enterText(find.byKey(const ValueKey('start-company-vat-number')), 'SE556036079301');
+        await tester.enterText(
+          find.byKey(const ValueKey('start-company-vat-number')),
+          'SE556036079301',
+        );
         await _settle(tester);
       },
     );
