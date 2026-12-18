@@ -388,7 +388,8 @@ T? _enum<T extends Enum>(Object? json, List<T> values) {
 class BookLaterRules {
   const BookLaterRules({
     this.minAheadMin = 15,
-    this.maxAheadDays = 90,
+    // v0.18.227 BOOK-MAX-6-DAYS (configDefaults.reservations): 6 (was 90).
+    this.maxAheadDays = 6,
     this.soonBeforeMin = 30,
     this.listTo = 'all',
     this.listMinRating = 4.5,
