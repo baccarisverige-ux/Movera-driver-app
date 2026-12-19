@@ -514,7 +514,7 @@ void main() {
       final t = IncomeTotals.of(totals, 'SEK');
       final lines = yearStatementTotalLines(t);
       expect(lines, contains('Fares: 200,00 kr'));
-      expect(lines, contains('Movera commission: 40,00 kr'));
+      expect(lines, contains('Movera\'s fee: 40,00 kr'));
       expect(lines, contains('Earnings: 160,00 kr'));
       expect(lines, contains('Movera promotion: 50,00 kr'));
       // The promotion is never counted as a bonus.

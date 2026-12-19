@@ -15,5 +15,6 @@
   "payErrPayoutCountryNotSupported": "Bankutbetalningar erbjuds inte i ditt land.",
   "payErrPayoutOnboardingUnavailable": "Det går inte att lägga till en bank just nu.",
   "payErrPaymentsUnavailable": "Kortbetalning är inte tillgänglig just nu.",
-  "paymentSwitchedToCash": "Betalningen ändrades: ta betalt {amount} kontant"
+  "paymentSwitchedToCash": "Betalningen ändrades: ta betalt {amount} kontant",
+  "payoutPausedBankChange": "Utbetalningar pausade till {until} eftersom ditt bankkonto ändrades."
 }

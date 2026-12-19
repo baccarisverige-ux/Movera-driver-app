@@ -489,6 +489,9 @@ class Fleet {
     this.address,
     this.ownerEmail,
     this.code,
+    this.vatNumber,
+    this.vatRegistered,
+    this.vatRegisteredFrom,
   });
 
   factory Fleet.fromJson(Map<String, dynamic> json) => Fleet(
@@ -505,6 +508,11 @@ class Fleet {
     address: _text(json['address']),
     ownerEmail: _text(json['ownerEmail']),
     code: _text(json['code']),
+    vatNumber: _text(json['vatNumber']),
+    vatRegistered: json['vatRegistered'] is bool
+        ? json['vatRegistered'] as bool
+        : null,
+    vatRegisteredFrom: _text(json['vatRegisteredFrom']),
   );
 
   final String fleetId;
@@ -522,6 +530,19 @@ class Fleet {
 
   /// Only after approval, only to the owner.
   final String? code;
+
+  // v0.18.226 P1b (contract.json#sellerDetails): the company as the seller
+  // of its rides; all absent from an older server.
+
+  /// The VAT number, canonical; null = none.
+  final String? vatNumber;
+
+  /// true = VAT registered, false = said not registered, null = not
+  /// answered (never read as false).
+  final bool? vatRegistered;
+
+  /// The day the VAT answer applies from (YYYY-MM-DD); set by the server.
+  final String? vatRegisteredFrom;
 
   bool get isApproved => status == 'approved';
 }

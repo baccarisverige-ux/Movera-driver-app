@@ -2794,6 +2794,12 @@ abstract class AppLocalizations {
   /// **'Payment changed: collect {amount} in cash'**
   String paymentSwitchedToCash(String amount);
 
+  /// My bank and wallet: a bank change pause runs (DriverPayoutAccount.bankHold; contract v0.18.226 payoutHold.bankChange.driverAppTexts.paused, owner Q4). until = date and time in the phone's time zone.
+  ///
+  /// In en, this message translates to:
+  /// **'Payouts paused until {until} because your bank account was changed.'**
+  String payoutPausedBankChange(String until);
+
   /// v0.18.56 §78 G9 part 2 chat (owner Q79–Q85, 2026-11-10).
   ///
   /// In en, this message translates to:
@@ -10120,6 +10126,60 @@ abstract class AppLocalizations {
   /// **'PIN required'**
   String get pinRequiredChip;
 
+  /// v0.18.226 P1b (contract.json#sellerDetails.texts.title): the fleet owner's Company details screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Company details'**
+  String get sellerTitle;
+
+  /// v0.18.226 P1b (contract.json#sellerDetails.texts.whyNeeded): the fleet owner's Company details screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Your company is the seller of the rides. These details are used on the rider\'s invoice.'**
+  String get sellerWhyNeeded;
+
+  /// v0.18.226 P1b (contract.json#sellerDetails.texts.address): the fleet owner's Company details screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Company address'**
+  String get sellerAddress;
+
+  /// v0.18.226 P1b (contract.json#sellerDetails.texts.vatRegistered): the fleet owner's Company details screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Is the company registered for VAT?'**
+  String get sellerVatRegistered;
+
+  /// v0.18.226 P1b (contract.json#sellerDetails.texts.yes): the fleet owner's Company details screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get sellerYes;
+
+  /// v0.18.226 P1b (contract.json#sellerDetails.texts.no): the fleet owner's Company details screen.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get sellerNo;
+
+  /// v0.18.226 P1b (contract.json#sellerDetails.texts.vatNumber): the fleet owner's Company details screen.
+  ///
+  /// In en, this message translates to:
+  /// **'VAT number'**
+  String get sellerVatNumber;
+
+  /// v0.18.226 P1b (contract.json#sellerDetails.texts.askMovera): the fleet owner's Company details screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact Movera to change the company details.'**
+  String get sellerAskMovera;
+
+  /// v0.18.226 P1b (contract.json#sellerDetails.texts.vatRegisteredFrom): the fleet owner's Company details screen.
+  ///
+  /// In en, this message translates to:
+  /// **'VAT registered from'**
+  String get sellerVatRegisteredFrom;
+
   /// Banner under the online strip when the driver's last sent position nears the server's limit and the driver would soon be dropped from dispatch (stale standing fix, 2026-12-11).
   ///
   /// In en, this message translates to:
@@ -12886,13 +12946,13 @@ abstract class AppLocalizations {
   /// Ride completed: Movera's share, shown as a minus amount; Trip total minus it is what the driver gets.
   ///
   /// In en, this message translates to:
-  /// **'Movera commission'**
+  /// **'Movera\'s fee'**
   String get rcMoveraCommission;
 
   /// Waybill row (G32): Movera's commission on the trip, the server's value; between what the rider pays and what the driver gets.
   ///
   /// In en, this message translates to:
-  /// **'Movera commission'**
+  /// **'Movera\'s fee'**
   String get waybillMoveraCommission;
 
   /// No description provided for @rcYouGet.
@@ -13260,6 +13320,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'I\'m back at the pickup'**
   String get waitingBackAtPickup;
+
+  /// v0.18.226 P1c (owner 2026-12-16) Trip details: the page could not be read (offline, server error).
+  ///
+  /// In en, this message translates to:
+  /// **'The trip could not be loaded.'**
+  String get tripDetailsCouldNotLoad;
+
+  /// v0.18.226 P1c (owner 2026-12-16) Trip details: caption under the big amount and the bold summary row (the driver's earnings, tip excluded).
+  ///
+  /// In en, this message translates to:
+  /// **'Your earnings'**
+  String get tripDetailsYourEarnings;
+
+  /// v0.18.226 P1c (owner 2026-12-16) Trip details: caption under the amount on a cancelled trip or a no-show.
+  ///
+  /// In en, this message translates to:
+  /// **'Your earnings · cancellation fee'**
+  String get tripDetailsYourEarningsCancelFee;
+
+  /// v0.18.226 P1c (owner 2026-12-16) Trip details: band at the bottom of the map when the pickup never happened.
+  ///
+  /// In en, this message translates to:
+  /// **'No ride'**
+  String get tripDetailsNoRide;
+
+  /// v0.18.226 P1c (owner 2026-12-16) Trip details: a route row; place = the street without number and the town (the exact address is hidden).
+  ///
+  /// In en, this message translates to:
+  /// **'Near {place}'**
+  String tripDetailsNear(String place);
+
+  /// v0.18.226 P1c (owner 2026-12-16) Trip details: grey line under the route rows.
+  ///
+  /// In en, this message translates to:
+  /// **'The exact address is hidden for privacy'**
+  String get tripDetailsPrivacyNote;
+
+  /// v0.18.226 P1c (owner 2026-12-16) Trip details: the row that opens the money summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary'**
+  String get tripDetailsSummary;
+
+  /// v0.18.226 P1c (owner 2026-12-16) Trip details summary: what the passenger paid for the ride; method = the payment method name.
+  ///
+  /// In en, this message translates to:
+  /// **'Passenger paid · {method}'**
+  String tripDetailsPassengerPaid(String method);
+
+  /// v0.18.226 P1c (owner 2026-12-16) Trip details summary: indented row, the base price; category = the ride category name.
+  ///
+  /// In en, this message translates to:
+  /// **'Base price · {category}'**
+  String tripDetailsBasePrice(String category);
+
+  /// v0.18.226 P1c (owner 2026-12-16) Trip details summary: indented row, the extras of the price.
+  ///
+  /// In en, this message translates to:
+  /// **'Extras'**
+  String get tripDetailsExtras;
+
+  /// v0.18.226 P1c (owner 2026-12-16) Trip details summary: Movera's commission on the ride, shown with a minus.
+  ///
+  /// In en, this message translates to:
+  /// **'Movera\'s fee'**
+  String get tripDetailsMoveraFee;
+
+  /// v0.18.226 P1c (owner 2026-12-16) Trip details summary: the fee the rider was charged for a cancel or a no-show.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancellation fee'**
+  String get tripDetailsCancelFee;
+
+  /// v0.18.226 P1c (owner 2026-12-16) Trip details: row that opens a support message about this trip.
+  ///
+  /// In en, this message translates to:
+  /// **'Get help with the trip'**
+  String get tripDetailsGetHelp;
+
+  /// v0.18.226 P1c (owner 2026-12-16) Trip details: underlined link that opens this trip's waybill.
+  ///
+  /// In en, this message translates to:
+  /// **'Get waybill'**
+  String get tripDetailsGetWaybill;
+
+  /// v0.18.226 P1c (owner 2026-12-16) Trip details: small grey line at the bottom.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip ID {id}'**
+  String tripDetailsTripId(String id);
+
+  /// v0.18.226 P1c (owner 2026-12-16) Trip details: small grey line at the bottom; when = date and time the trip ended.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended {when}'**
+  String tripDetailsEndedAt(String when);
+
+  /// v0.18.226 P1c (owner 2026-12-16) Trip details: small grey line at the bottom of a cancelled trip or no-show; when = date and time.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled {when}'**
+  String tripDetailsCancelledAt(String when);
+
+  /// v0.18.226 P1c (owner 2026-12-16) Trip details: the trip's minutes in the map band.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String tripDetailsMinutes(int minutes);
+
+  /// v0.18.226 P1c (owner 2026-12-16) Trip details: the driver's answer on the Ride check row.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer: {answer}'**
+  String tripDetailsAnswer(String answer);
 
   /// No description provided for @docInsuranceLetter.
   ///
@@ -14122,7 +14296,7 @@ abstract class AppLocalizations {
   /// Week detail: Movera's part.
   ///
   /// In en, this message translates to:
-  /// **'Movera gets (fee)'**
+  /// **'Movera\'s fee'**
   String get payoutMoveraFee;
 
   /// Other item type: a lost card dispute.
@@ -14260,7 +14434,7 @@ abstract class AppLocalizations {
   /// v0.18.153 P29 contract.json#driverIncomeYear (DAC7): Earnings › Year statement. moveraCommission.
   ///
   /// In en, this message translates to:
-  /// **'Movera commission'**
+  /// **'Movera\'s fee'**
   String get yearStatementCommission;
 
   /// v0.18.153 P29 contract.json#driverIncomeYear (DAC7): Earnings › Year statement.
