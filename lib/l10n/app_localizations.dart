@@ -8854,6 +8854,18 @@ abstract class AppLocalizations {
   /// **'Type a street, a place or a city. Your last 5 destinations show here.'**
   String get destSearchStartBody;
 
+  /// Collect sheet, trip island and ride lines on a ride paid with Klarna, Revolut Pay or Link (the server says paymentMethod card + appPaymentMethod; contract v0.18.229 appPaymentMethods.driverTexts, word for word).
+  ///
+  /// In en, this message translates to:
+  /// **'Paid in the app – collect nothing'**
+  String get paidInAppCollectNothing;
+
+  /// Collect sheet subtitle on a ride paid with Klarna, Revolut Pay or Link (contract v0.18.229 appPaymentMethods.driverTexts, word for word).
+  ///
+  /// In en, this message translates to:
+  /// **'The rider paid in the app with Klarna, Revolut Pay or Link. Take no money from the rider.'**
+  String get paidInAppCollectNothingSub;
+
   /// Pay Movera screen title and its pay button (contract v0.18.139 driverPayRequest; owner 2026-11-20 temporary monthly pay request).
   ///
   /// In en, this message translates to:

@@ -306,8 +306,18 @@ class LiveTripCommands {
     if (id is! String || version is! num) return;
     final known = versionOf(id);
     if (known != null && version.toInt() < known) return;
+    // v0.18.229 (appPaymentMethods.viewers.driver): the INCOMING projection (the
+    // merge below keeps old keys, so nothing reads appPaymentMethod from it).
+    PaidInApp.note(id, projection);
     _trips[id] = {...?_trips[id], ...projection};
-    if (terminal.contains(projection['status'])) onEnded?.call(id);
+    // v0.18.229 (P2 K4 fix 1): the island's words follow the driver's active
+    // trip as this store knows it (the same rule as [activeZoneId]), so an
+    // accepted offer is the active trip without a home read.
+    PaidInApp.active(activeTripId);
+    if (terminal.contains(projection['status'])) {
+      PaidInApp.ended(id);
+      onEnded?.call(id);
+    }
     onObserved?.call();
   }
 
@@ -327,6 +337,19 @@ class LiveTripCommands {
   /// `tripStatus.driverAssigned` that is not a held booked ride (kind
   /// `scheduled`, still `accepted`) and not a queued next trip
   /// (`nextAfterTripId`). Null with none.
+  String? get activeTripId {
+    for (final entry in _trips.entries) {
+      final trip = entry.value;
+      final status = trip['status'];
+      if (!driverAssigned.contains(status)) continue;
+      if (trip['kind'] == 'scheduled' && status == 'accepted') continue;
+      if (trip['nextAfterTripId'] != null) continue;
+      return entry.key;
+    }
+    return null;
+  }
+
+  /// The same rule, the zone of that trip.
   String? get activeZoneId {
     for (final trip in _trips.values) {
       final status = trip['status'];

@@ -64,7 +64,7 @@ extension _AcceptRidePayment on _AcceptRideState {
       );
       _islandNoticeKey++;
     } else if (kind != kindBefore && kind == 'card') {
-      _islandNotice = tr.paidByCardCollectNothing;
+      _islandNotice = collectNothingText(PaidInApp.of(widget.tripId));
       _islandNoticeKey++;
     }
     // The receipt and the saved trip keep the method now.

@@ -6,6 +6,7 @@ import 'package:movera/core/geo/driver_distance.dart';
 import 'package:movera/core/history/prefs_trip_history_repository.dart';
 import 'package:movera/core/history/trip_history.dart';
 import 'package:movera/core/money/money.dart';
+import 'package:movera/core/payments/paid_in_app.dart';
 
 /// One page of `GET /driver/trips` (contract v0.18.124
 /// `DriverTripHistoryPage`): the rows and the opaque next cursor (null on
@@ -101,6 +102,8 @@ class LiveTripHistory {
       category: CategoryCatalog.labelOf('${json['categoryId'] ?? ''}'),
       distance: meters is num ? driverDistanceMeters(meters.toDouble()) : '—',
       paymentMethod: '${json['paymentMethod'] ?? '—'}',
+      // v0.18.229 (appPaymentMethods.viewers.driver): "card" + the real id.
+      appPaymentMethod: appPaymentMethodOf(json),
       completedAt: ended,
       status: status,
       cashCollected: cash?.formatted,

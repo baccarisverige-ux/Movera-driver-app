@@ -17,6 +17,7 @@ import 'package:movera/core/live/live_earnings.dart';
 import 'package:movera/core/live/live_trip_history.dart';
 import 'package:movera/presentation/driver/ride%20history/cash_balance_sheet.dart';
 import 'package:movera/presentation/driver/ride%20history/history%20detail/history_detail.dart';
+import 'package:movera/core/payments/paid_in_app.dart';
 
 Widget _solarIcon(
   String asset, {
@@ -1228,7 +1229,10 @@ class _HistoryRideCard extends StatelessWidget {
                         if (ride.record.paidByCard) ...[
                           const SizedBox(height: 2),
                           Text(
-                            tr.paidByCardCollectNothing,
+                            collectNothingText(
+                              ride.record.appPaymentMethod ??
+                                  PaidInApp.of(ride.record.tripId),
+                            ),
                             key: const ValueKey<String>(
                               'history-row-paid-by-card',
                             ),
