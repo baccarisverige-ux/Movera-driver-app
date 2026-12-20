@@ -112,6 +112,11 @@ abstract final class OfferWire {
             : 0,
       );
     }
+    // v0.18.229 (appPaymentMethods.viewers.driver): "card" + appPaymentMethod.
+    PaidInApp.note(
+      json['tripId'] is String ? json['tripId'] as String : null,
+      json,
+    );
     return RideOffer(
       id: text('offerId'),
       tripId: text('tripId'),

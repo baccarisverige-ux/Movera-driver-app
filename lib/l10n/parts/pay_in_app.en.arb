@@ -1,0 +1,10 @@
+{
+  "paidInAppCollectNothing": "Paid in the app – collect nothing",
+  "@paidInAppCollectNothing": {
+    "description": "Collect sheet, trip island and ride lines on a ride paid with Klarna, Revolut Pay or Link (the server says paymentMethod card + appPaymentMethod; contract v0.18.229 appPaymentMethods.driverTexts, word for word)."
+  },
+  "paidInAppCollectNothingSub": "The rider paid in the app with Klarna, Revolut Pay or Link. Take no money from the rider.",
+  "@paidInAppCollectNothingSub": {
+    "description": "Collect sheet subtitle on a ride paid with Klarna, Revolut Pay or Link (contract v0.18.229 appPaymentMethods.driverTexts, word for word)."
+  }
+}

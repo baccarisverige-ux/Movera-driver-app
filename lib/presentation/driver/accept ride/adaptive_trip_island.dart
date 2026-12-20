@@ -18,6 +18,7 @@ import 'package:movera/presentation/driver/accept%20ride/navigation_instruction_
 import 'package:movera/presentation/driver/accept%20ride/trip_island.dart';
 import 'package:movera/presentation/driver/accept%20ride/island_morph.dart';
 import 'package:movera/presentation/driver/home/components/island_side_hit_slop.dart';
+import 'package:movera/core/payments/paid_in_app.dart';
 
 /// Trip information has one surface. Touch temporarily reveals the original
 /// island; inactivity returns to the live face without changing trip state.
@@ -1123,7 +1124,7 @@ class _AdaptiveTripIslandState extends State<AdaptiveTripIsland>
                   widget.paidByCash
                       ? tr.cashCollectInCar
                       : widget.paidByCard
-                      ? tr.paidByCardCollectNothing
+                      ? collectNothingText(PaidInApp.current())
                       : tr.paidByCard,
                 ),
               ),
