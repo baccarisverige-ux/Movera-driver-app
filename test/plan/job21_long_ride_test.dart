@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -449,4 +450,195 @@ void main() {
     expect(done, isNot(contains('420,00')));
     await _leave(t);
   });
+
+  group('on the app\'s real stream', () {
+    testWidgets('after the driver\'s own Start: the answer comes without a '
+        'version change and is not taken for the echo of Start', (t) async {
+      final server = await _Server.open(t, ownStart: true);
+      await server.say(t, _ride(state: 'accepted'));
+      expect(_plain(_texts(t)), contains(_words['en']));
+      // The same again, on a later event: not a second time.
+      await t.pump(const Duration(seconds: 9));
+      await server.say(t, _ride(state: 'accepted'));
+      expect(_notice, findsNothing);
+      await _leave(t);
+    });
+
+    testWidgets('accepted while away: told when he is back, from a fresh '
+        'answer', (t) async {
+      final server = await _Server.open(t);
+      await server.away(t);
+      await server.say(t, _ride(state: 'accepted'));
+      expect(_notice, findsNothing);
+      await server.back(t);
+      expect(_plain(_texts(t)), contains(_words['en']));
+      await _leave(t);
+    });
+
+    for (final over in const ['completed', 'cancelled_by_rider']) {
+      testWidgets('accepted while away, and the ride is $over when he is '
+          'back: nothing shows, not for a moment', (t) async {
+        final server = await _Server.open(t);
+        await server.away(t);
+        await server.say(t, _ride(state: 'accepted'));
+        // It ended while the stream was down: not heard yet.
+        server.trip = {
+          ..._ride(state: 'accepted', version: 12),
+          'status': over,
+        };
+        var seen = false;
+        await server.back(t, () => seen |= _notice.evaluate().isNotEmpty);
+        expect(seen, isFalse);
+        // Then the stream says it too.
+        await server.say(t, server.trip, () {
+          seen |= _notice.evaluate().isNotEmpty;
+        });
+        expect(seen, isFalse);
+        await _leave(t);
+      });
+    }
+
+    testWidgets('no answer when he is back: nothing shows; the next word '
+        'of the server tells it', (t) async {
+      final server = await _Server.open(t);
+      await server.away(t);
+      await server.say(t, _ride(state: 'accepted'));
+      server.down = true;
+      await server.back(t);
+      expect(_notice, findsNothing);
+      server.down = false;
+      await server.say(t, _ride(state: 'accepted', version: 10));
+      expect(_plain(_texts(t)), contains(_words['en']));
+      await _leave(t);
+    });
+  });
+}
+
+/// A fake server under the app's own stream reader and trip commands.
+class _Server {
+  _Server._();
+
+  Map<String, dynamic> trip = _ride();
+  bool down = false;
+  int _sequence = 10;
+  final _streams = <StreamController<List<int>>>[];
+
+  static Future<_Server> open(WidgetTester t, {bool ownStart = false}) async {
+    final server = _Server._();
+    if (ownStart) server.trip = {..._ride(version: 7), 'status': 'arrived'};
+    final client = MockClient.streaming((request, _) async {
+      if (request.url.path.endsWith('/events')) {
+        final stream = StreamController<List<int>>();
+        server._streams.add(stream);
+        return http.StreamedResponse(stream.stream, 200);
+      }
+      final path = request.url.path;
+      http.StreamedResponse json(Object body, [int status = 200]) =>
+          http.StreamedResponse(
+            Stream.value(utf8.encode(jsonEncode(body))),
+            status,
+            headers: {'content-type': 'application/json'},
+          );
+      if (server.down) return json({'code': 'x', 'message': 'x'}, 503);
+      if (path.endsWith('/board')) {
+        server.trip = {..._ride(version: 8), 'status': 'rider_onboard'};
+        return json(server.trip);
+      }
+      if (path.endsWith('/start')) {
+        server.trip = _ride();
+        return json(server.trip);
+      }
+      if (path == '/api/v1/trips/$_trip') return json(server.trip);
+      return json({'code': 'not_found', 'message': 'No.'}, 404);
+    });
+    final tokens = MemoryTokenStore()..save(access: 'a1', refresh: 'r1');
+    final origin = Uri.parse('https://api.example.test');
+    final live = LiveDriverServices(
+      client: client,
+      origin: origin,
+      tokens: tokens,
+      api: ApiClient(client: client, baseUri: origin, tokens: tokens),
+      location: _NoGps(),
+    );
+    LiveDriverServices.instance = live;
+    addTearDown(() async {
+      LiveDriverServices.instance = null;
+      await live.dispose();
+    });
+    live.trips.observe(server.trip);
+    if (ownStart) {
+      final started = live.trips.start(_trip);
+      await t.pump();
+      expect((await started).ok, isTrue);
+    }
+    final maps = GoogleMapsFlutterPlatform.instance;
+    GoogleMapsFlutterPlatform.instance = HeadlessMapPlatform();
+    addTearDown(() => GoogleMapsFlutterPlatform.instance = maps);
+    t.view.physicalSize = const Size(390, 844);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(
+      ScreenUtilInit(
+        designSize: const Size(375, 812),
+        builder: (_, _) => MaterialApp(
+          home: AcceptRide(
+            tripId: _trip,
+            riderName: 'Camille',
+            initialStage: ActiveRideStage.onTrip,
+            locationRepository: _NoGps(),
+            activeRideRepository: MemoryActiveRideRepository(),
+          ),
+        ),
+      ),
+    );
+    await _frames(t, 40);
+    expect(server._streams, isNotEmpty);
+    return server;
+  }
+
+  /// One event of the server, on the newest stream.
+  Future<void> say(
+    WidgetTester t,
+    Map<String, dynamic> now, [
+    void Function()? each,
+  ]) async {
+    trip = now;
+    const at = '2026-12-22T10:21:00Z';
+    _streams.last.add(
+      utf8.encode(
+        'data: ${jsonEncode({'eventId': 'e${++_sequence}', 'tripId': _trip, 'sequence': _sequence, 'version': now['version'], 'kind': 'trip_projection', 'occurredAt': at, 'serverTime': at, 'projection': now})}\n\n',
+      ),
+    );
+    await _look(t, each);
+  }
+
+  Future<void> away(WidgetTester t) async {
+    addTearDown(t.binding.resetInternalState);
+    for (final state in const [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+    ]) {
+      t.binding.handleAppLifecycleStateChanged(state);
+    }
+    await t.pump();
+  }
+
+  Future<void> back(WidgetTester t, [void Function()? each]) async {
+    for (final state in const [
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      t.binding.handleAppLifecycleStateChanged(state);
+    }
+    await _look(t, each);
+  }
+
+  Future<void> _look(WidgetTester t, void Function()? each) async {
+    for (var i = 0; i < 16; i++) {
+      await t.pump(i < 6 ? Duration.zero : const Duration(milliseconds: 50));
+      each?.call();
+    }
+  }
 }

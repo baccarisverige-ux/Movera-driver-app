@@ -6,12 +6,20 @@ import 'package:movera/core/ride/trip_live_details.dart';
 import 'package:movera/presentation/driver/accept%20ride/meter_change_notice.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+/// What the server says of the ride now: [read] false when it gave no
+/// answer, [accepted] null when there is nothing to tell (the ride is over).
+typedef LongRideAnswer = ({bool read, TripLongRideAccepted? accepted});
+
 /// Plan job 21 (contract `longRide`; owner 2026-12-19: "if he accept, the
 /// price need to be updated also on the driver side"): the rider accepted a
 /// longer ride, up to a highest price. The driver is told once per question
-/// (`askId`), in the place of the "New price" notice, for [visibleFor]. Not
-/// while the app is away: then as soon as he is back, also after the app was
-/// closed. Every other answer, and a server with it off, says nothing.
+/// (`askId`), in the place of the "New price" notice, for [visibleFor], also
+/// after the app was closed. Every other answer, and a server with it off,
+/// says nothing.
+///
+/// Once the app was away, what was heard before is only a reason to ask: the
+/// ride may be over meanwhile. The server is read again, and only that
+/// answer tells. No answer: the next word of the server asks again.
 class LongRideNotice with WidgetsBindingObserver {
   LongRideNotice(this.tripId, this._notice) {
     WidgetsBinding.instance.addObserver(this);
@@ -22,15 +30,25 @@ class LongRideNotice with WidgetsBindingObserver {
   final String tripId;
   final MeterChangeNotice _notice;
   BuildContext? _context;
+  Future<LongRideAnswer> Function()? _ask;
   TripLongRideAccepted? _next;
   String? _told, _shown;
   bool _busy = false, _over = false, _collecting = false;
 
+  /// False from the moment the app goes away until the server answered.
+  bool _fresh = true;
+
   String get _key => 'movera.long_ride_told.$tripId';
 
-  void follow(BuildContext context, TripLongRideAccepted? accepted) {
+  /// [ask] reads the ride from the server now.
+  void follow(
+    BuildContext context,
+    TripLongRideAccepted? accepted,
+    Future<LongRideAnswer> Function() ask,
+  ) {
     if (_over || accepted == null || accepted.askId == _told) return;
     _context = context;
+    _ask = ask;
     _next = accepted;
     unawaited(_tell());
   }
@@ -45,10 +63,19 @@ class LongRideNotice with WidgetsBindingObserver {
     } catch (_) {
       // No storage: told once while this screen lives.
     }
+    if (!_fresh && _next?.askId != _told) {
+      final answer = await _ask?.call();
+      if (_onScreen && answer != null && answer.read) {
+        _fresh = true;
+        _next = answer.accepted;
+      }
+    }
     _busy = false;
     final next = _next;
     final context = _context;
-    if (_over || next == null || _collecting || !_onScreen) return;
+    if (_over || next == null || _collecting || !_onScreen || !_fresh) {
+      return;
+    }
     if (context == null || !context.mounted) return;
     _next = null;
     if (next.askId == _told) return;
@@ -78,8 +105,13 @@ class LongRideNotice with WidgetsBindingObserver {
   };
 
   @override
-  void didChangeAppLifecycleState(AppLifecycleState state) =>
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
       unawaited(_tell());
+    } else if (!_onScreen) {
+      _fresh = false;
+    }
+  }
 
   /// The ride is over: nothing more is told.
   void end() {

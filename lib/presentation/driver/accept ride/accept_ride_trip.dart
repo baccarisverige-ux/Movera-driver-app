@@ -474,6 +474,25 @@ extension _AcceptRideTrip on _AcceptRideState {
     }
   }
 
+  /// Plan job 21: the ride as the server has it now. The stream opened again
+  /// brings only what was missed, never the same answer twice.
+  Future<LongRideAnswer> _askLongRide() async {
+    final trips = _liveTrips;
+    // The demo's own bus knows the ride: no server to ask.
+    if (trips == null) return (read: true, accepted: _live?.longRideAccepted);
+    final trip = (await trips.follow(widget.tripId)).trip;
+    if (trip == null) return (read: false, accepted: null);
+    final wire = trip['status'];
+    final status = wire is String ? TripStatusWire.tryParse(wire) : null;
+    return (
+      read: true,
+      accepted:
+          status == null || status.isTerminal || status.isReleasedToDispatch
+          ? null
+          : TripLongRideAccepted.tryParse(trip['longRide']),
+    );
+  }
+
   /// Folds in what a projection (or the ETA tick) says beyond the
   /// status: a moved pickup re-routes the map and the island says so.
   ///
@@ -509,7 +528,7 @@ extension _AcceptRideTrip on _AcceptRideState {
     // (before pickup and on the trip) shows "New price: X" for 5 s.
     _afterMeter(_meterWatch.observe(next.fare));
     if (!_rideLifecycle.terminal) {
-      _longRide.follow(context, next.longRideAccepted);
+      _longRide.follow(context, next.longRideAccepted, _askLongRide);
     }
     if (initial) return;
     // cardPayments.switchMethod: the method may change during the ride.
