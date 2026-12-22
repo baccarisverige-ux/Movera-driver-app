@@ -9,6 +9,7 @@ import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/core/live/taximeter_split.dart';
 import 'package:movera/core/live/trip_finish.dart';
 import 'package:movera/core/money/money.dart';
+import 'package:movera/presentation/driver/accept%20ride/shield_over_sheet.dart';
 import 'package:movera/presentation/driver/accept%20ride/taximeter_card.dart';
 import 'package:movera/widgets/owned_route_exit.dart';
 import 'package:movera/core/payments/paid_in_app.dart';
@@ -63,11 +64,21 @@ Future<bool> showCashCollectSheet(
     taximeterRekey: taximeterRekey,
     paidByCard: paidByCard,
   );
-  final done = await showModalBottomSheet<bool>(
-    context: context,
+  final navigator = Navigator.of(context);
+  final words = MaterialLocalizations.of(context);
+  // As showModalBottomSheet, with the shield over it: an ended ride's sheet
+  // cannot be closed, and Call 112 must stay within reach.
+  final route = ShieldBottomSheetRoute<bool>(
+    sheetHeight: CashCollectSheet.heightFactor,
+    capturedThemes: InheritedTheme.capture(
+      from: context,
+      to: navigator.context,
+    ),
     isScrollControlled: true,
+    barrierLabel: words.scrimLabel,
+    barrierOnTapHint: words.scrimOnTapHint(words.bottomSheetLabel),
     backgroundColor: Colors.transparent,
-    barrierColor: Colors.black.withValues(alpha: 0.32),
+    modalBarrierColor: Colors.black.withValues(alpha: 0.32),
     builder: (_) => paidByCardNow == null
         ? sheet(paidByCard)
         : ValueListenableBuilder<bool>(
@@ -77,7 +88,7 @@ Future<bool> showCashCollectSheet(
     isDismissible: !ended,
     enableDrag: !ended,
   );
-  return done == true;
+  return await navigator.push(route) == true;
 }
 
 class CashCollectSheet extends StatelessWidget {

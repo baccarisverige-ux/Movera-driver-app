@@ -275,13 +275,7 @@ extension _AcceptRidePanel on _AcceptRideState {
   /// The shield: Safety toolkit with Call 112. It is within reach in every
   /// frame of a ride (Fable 3, 2026-12-22), so it has a place for each state
   /// of the page.
-  Widget _shieldButton(String key) => MapControlButton(
-    key: ValueKey<String>(key),
-    tooltip: tr.safetyToolkit,
-    size: 50,
-    onTap: () => showSafetyToolKitSheet(context, duringTrip: true),
-    child: SvgPicture.asset(AppAssets.mapSafety, width: 26, height: 26),
-  );
+  Widget _shieldButton(String key) => tripShieldButton(context, key: key);
 
   /// The other map buttons leave when the sheet opens past the middle
   /// ([from]); the shield stays, just above the sheet, never on it.

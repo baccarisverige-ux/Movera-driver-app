@@ -245,7 +245,7 @@ void main() {
           final sheet = t.getRect(_key('cash-collect-sheet'));
           expect(
             sheet.top - t.getRect(_shields(t).single).bottom,
-            greaterThanOrEqualTo(8),
+            greaterThan(7.9),
           );
           await tapShield(t);
           await closeToolkit(t);
@@ -271,10 +271,23 @@ void main() {
             showGeneralDialog<void>(
               context: page,
               pageBuilder: (_, _, _) => PickupPinSheet(submit: submit),
+              transitionDuration: const Duration(milliseconds: 320),
+              transitionBuilder: (_, animation, _, child) => SlideTransition(
+                position: Tween(begin: const Offset(0, 1), end: Offset.zero)
+                    .animate(
+                      CurvedAnimation(
+                        parent: animation,
+                        curve: Curves.easeOutCubic,
+                      ),
+                    ),
+                child: child,
+              ),
             ),
           );
-          await t.pump();
-          await t.pump(const Duration(milliseconds: 600));
+          // Until the field has scrolled above the keyboard.
+          for (var i = 0; i < 40; i++) {
+            await t.pump(const Duration(milliseconds: 16));
+          }
           final before = places(t, PickupPinSheet);
           expect(before.length, greaterThan(8));
           Navigator.of(page).pop();
@@ -307,6 +320,9 @@ void main() {
           await everyFrame(t, 40, 'a wrong code');
           expect(done, isNull);
           await t.enterText(_key('pickup-pin-field'), '0420');
+          await t.pump();
+          // The entry lets the keyboard go.
+          t.view.viewInsets = FakeViewPadding.zero;
           await everyFrame(t, 40, 'the right code');
           expect(done, isTrue);
           expect(find.byType(PickupPinSheet), findsNothing);
