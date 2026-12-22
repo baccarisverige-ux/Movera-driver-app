@@ -48,6 +48,7 @@ class SecureTokenStore implements TokenStore, SignOutCount {
 
   @override
   Future<void> save({required String access, required String refresh}) async {
+    final signOutsBefore = _signOuts;
     try {
       await _active.save(access: access, refresh: refresh);
     } catch (error) {
@@ -55,6 +56,9 @@ class SecureTokenStore implements TokenStore, SignOutCount {
         'secure save failed: ${error.runtimeType}',
         name: 'auth.tokens',
       );
+      // Job 21 (as the rider's G13): a sign-out while this save was on its
+      // way keeps no pair in memory.
+      if (_signOuts != signOutsBefore) return;
       await _memory.save(access: access, refresh: refresh);
     }
   }
