@@ -184,6 +184,7 @@ class _LiveTicket extends StatefulWidget {
 class _LiveTicketState extends State<_LiveTicket> {
   late Future<ServerTicket> _ticket = widget.tickets.one(widget.ticketId);
   final _reply = TextEditingController();
+  final _sendKey = SupportSendKey();
   bool _sending = false;
   String? _error;
 
@@ -205,7 +206,12 @@ class _LiveTicketState extends State<_LiveTicket> {
       _error = null;
     });
     try {
-      final next = await widget.tickets.write(widget.ticketId, text);
+      final next = await widget.tickets.write(
+        widget.ticketId,
+        text,
+        idempotencyKey: _sendKey.of(['write', text]),
+      );
+      _sendKey.sent();
       _reply.clear();
       setState(() {
         _ticket = Future.value(next);
@@ -238,7 +244,12 @@ class _LiveTicketState extends State<_LiveTicket> {
       _error = null;
     });
     try {
-      final next = await widget.tickets.comment(widget.ticketId, text);
+      final next = await widget.tickets.comment(
+        widget.ticketId,
+        text,
+        idempotencyKey: _sendKey.of(['comment', text]),
+      );
+      _sendKey.sent();
       _reply.clear();
       setState(() {
         _ticket = Future.value(next);
@@ -538,6 +549,7 @@ class _WriteSheet extends StatefulWidget {
 class _WriteSheetState extends State<_WriteSheet> {
   final _subject = TextEditingController();
   final _message = TextEditingController();
+  final _sendKey = SupportSendKey();
   late List<String> _categories = widget.categories;
 
   /// Null after the chosen topic was refused as closed: he picks another.
@@ -634,14 +646,23 @@ class _WriteSheetState extends State<_WriteSheet> {
                     _sending = true;
                     _error = null;
                   });
+                  final topic = supportTopics.contains(category)
+                      ? category
+                      : ServerSupportTickets.categoryOf(category);
+                  final subject = _subject.text.trim();
+                  final text = _message.text.trim();
                   try {
                     await widget.tickets.open(
-                      category: supportTopics.contains(category)
-                          ? category
-                          : ServerSupportTickets.categoryOf(category),
-                      subject: _subject.text,
-                      text: _message.text,
+                      category: topic,
+                      subject: subject,
+                      text: text,
                       tripId: widget.tripId,
+                      idempotencyKey: _sendKey.of([
+                        topic,
+                        subject,
+                        text,
+                        widget.tripId,
+                      ]),
                     );
                     if (mounted) Navigator.of(this.context).pop(true);
                   } catch (error) {

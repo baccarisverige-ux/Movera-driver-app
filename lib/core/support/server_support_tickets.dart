@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:movera/core/api/api_client.dart';
 import 'package:movera/core/api/api_error.dart';
 import 'package:movera/core/live/live_driver_services.dart';
@@ -31,6 +33,28 @@ const supportTopics = <String>[
   'safety',
   'other',
 ];
+
+/// Job 19 N3: one Idempotency-Key per written message. The same words sent
+/// again after a failed send keep their key, so a message the server took
+/// although its answer was lost is not written twice. Changed words are
+/// another message (the server refuses one key with two bodies).
+class SupportSendKey {
+  String? _written;
+  String _key = '';
+
+  /// The key of [parts] (everything the request carries).
+  String of(List<String?> parts) {
+    final written = jsonEncode(parts);
+    if (written != _written) {
+      _written = written;
+      _key = 'ticket-${ApiClient.randomKey()}';
+    }
+    return _key;
+  }
+
+  /// The message was sent: the same words again are a new message.
+  void sent() => _written = null;
+}
 
 /// The driver's own support ticket (contract v0.9.0 `SupportTicket`).
 class ServerTicket {
@@ -108,11 +132,13 @@ class ServerSupportTickets {
 
   /// v0.18.226: [tripId] ties the ticket to a trip (Trip details' "Få hjälp
   /// med resan"); left out of the body when null, as before.
+  /// [idempotencyKey]: the written message's [SupportSendKey].
   Future<ServerTicket> open({
     required String category,
     required String subject,
     required String text,
     String? tripId,
+    String? idempotencyKey,
   }) async {
     final answer = await _api.post(
       '/api/v1/support/tickets',
@@ -122,7 +148,7 @@ class ServerSupportTickets {
         'text': text.trim(),
         'tripId': ?tripId,
       },
-      idempotencyKey: 'ticket-${ApiClient.randomKey()}',
+      idempotencyKey: idempotencyKey ?? 'ticket-${ApiClient.randomKey()}',
     );
     return ServerTicket.fromJson(answer);
   }
@@ -141,24 +167,30 @@ class ServerSupportTickets {
 
   /// v0.18.15 (owner QO-1, chat-style): the driver writes again on the
   /// ticket; the answer is the ticket with every message.
-  Future<ServerTicket> write(String ticketId, String text) async =>
-      ServerTicket.fromJson(
-        await _api.post(
-          '/api/v1/support/tickets/${Uri.encodeComponent(ticketId)}/messages',
-          body: {'text': text.trim()},
-          idempotencyKey: 'ticket-msg-${ApiClient.randomKey()}',
-        ),
-      );
+  Future<ServerTicket> write(
+    String ticketId,
+    String text, {
+    String? idempotencyKey,
+  }) async => ServerTicket.fromJson(
+    await _api.post(
+      '/api/v1/support/tickets/${Uri.encodeComponent(ticketId)}/messages',
+      body: {'text': text.trim()},
+      idempotencyKey: idempotencyKey ?? 'ticket-msg-${ApiClient.randomKey()}',
+    ),
+  );
 
   /// v0.18.15: an optional comment once the ticket is solved (no stars).
-  Future<ServerTicket> comment(String ticketId, String text) async =>
-      ServerTicket.fromJson(
-        await _api.post(
-          '/api/v1/support/tickets/${Uri.encodeComponent(ticketId)}/feedback',
-          body: {'text': text.trim()},
-          idempotencyKey: 'ticket-fb-${ApiClient.randomKey()}',
-        ),
-      );
+  Future<ServerTicket> comment(
+    String ticketId,
+    String text, {
+    String? idempotencyKey,
+  }) async => ServerTicket.fromJson(
+    await _api.post(
+      '/api/v1/support/tickets/${Uri.encodeComponent(ticketId)}/feedback',
+      body: {'text': text.trim()},
+      idempotencyKey: idempotencyKey ?? 'ticket-fb-${ApiClient.randomKey()}',
+    ),
+  );
 
   /// v0.18.15: the topics that are on (contract order); all seven when the
   /// server is older (404). Job 19: when the list cannot be read, only
