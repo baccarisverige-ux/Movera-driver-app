@@ -6105,6 +6105,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get longRideLine => 'Trajet plus long';
 
   @override
+  String get longRideOfWhich => 'dont trajet plus long';
+
+  @override
   String get call112 => 'Appeler le 112';
 
   @override

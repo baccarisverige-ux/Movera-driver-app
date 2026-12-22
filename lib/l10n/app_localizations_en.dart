@@ -6000,6 +6000,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get longRideLine => 'Longer ride';
 
   @override
+  String get longRideOfWhich => 'of which longer ride';
+
+  @override
   String get call112 => 'Call 112';
 
   @override

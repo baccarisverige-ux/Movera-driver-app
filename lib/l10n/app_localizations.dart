@@ -10228,11 +10228,17 @@ abstract class AppLocalizations {
   /// **'The rider accepted a price up to {max}. The final price shows at the end.'**
   String longRideAccepted(String max);
 
-  /// Plan job 21 (contract longRide.texts.line): the fare line delay, the part above the agreed price of a longer ride the rider accepted; on Ride completed and in Trip details, only when above 0.
+  /// Plan job 21 (contract longRide.texts.line): the fare line delay, the part above the agreed price of a longer ride the rider accepted; in Trip details, only when above 0.
   ///
   /// In en, this message translates to:
   /// **'Longer ride'**
   String get longRideLine;
+
+  /// Plan job 21 (words Fable 3 2026-12-22): Ride completed, under the trip total and further in: the part of it above the agreed price (fare line delay), only when above 0.
+  ///
+  /// In en, this message translates to:
+  /// **'of which longer ride'**
+  String get longRideOfWhich;
 
   /// No description provided for @call112.
   ///

@@ -4,5 +4,6 @@
   "liveTripNotAtStop": "Du är inte vid stoppet än.",
   "tripNewPrice": "Nytt pris: {amount}",
   "longRideAccepted": "Resenären har godkänt ett pris upp till {max}. Slutpriset visas i slutet.",
-  "longRideLine": "Längre resa"
+  "longRideLine": "Längre resa",
+  "longRideOfWhich": "varav längre resa"
 }

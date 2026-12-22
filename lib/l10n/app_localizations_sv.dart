@@ -6003,6 +6003,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get longRideLine => 'Längre resa';
 
   @override
+  String get longRideOfWhich => 'varav längre resa';
+
+  @override
   String get call112 => 'Ring 112';
 
   @override
