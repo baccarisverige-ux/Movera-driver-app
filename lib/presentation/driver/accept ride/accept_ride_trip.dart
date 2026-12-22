@@ -323,6 +323,7 @@ extension _AcceptRideTrip on _AcceptRideState {
         riderFare: money.riderFare.formatted,
         waitingFee: money.waitingFee?.formatted,
         clearWaitingFee: money.waitingFee == null,
+        longerRide: money.longerRide,
         earningsBreakdown: money.earningsBreakdown,
         // The server's money replaces what the waybill held: no tip, old
         // fee or early end the server does not send (live G8 fix 2).

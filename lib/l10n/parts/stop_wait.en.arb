@@ -8,5 +8,7 @@
   "tripNewPrice": "New price: {amount}",
   "@tripNewPrice": {"description": "Owner 2026-11-21 14:40: short notice (5 s, goes by itself, no tap) when the server's trip price (TripProjection.fare) changes after the accept: before pickup, during the trip, or by waiting. Shows ONLY the new price; amount = the server's new fare, formatted.", "placeholders": {"amount": {"type": "String"}}},
   "longRideAccepted": "The rider accepted a price up to {max}. The final price shows at the end.",
-  "@longRideAccepted": {"description": "Plan job 21 (contract longRide; words Fable 3 2026-12-22): notice for 8 s when the rider accepted a longer ride. max = longRide.maxPrice, formatted; the server decides the final price at the end.", "placeholders": {"max": {"type": "String"}}}
+  "@longRideAccepted": {"description": "Plan job 21 (contract longRide; words Fable 3 2026-12-22): notice for 8 s when the rider accepted a longer ride. max = longRide.maxPrice, formatted; the server decides the final price at the end.", "placeholders": {"max": {"type": "String"}}},
+  "longRideLine": "Longer ride",
+  "@longRideLine": {"description": "Plan job 21 (contract longRide.texts.line): the fare line delay, the part above the agreed price of a longer ride the rider accepted; on Ride completed and in Trip details, only when above 0."}
 }

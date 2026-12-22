@@ -21,6 +21,7 @@ class WaybillRecord {
     required this.licensePlate,
     required this.passengerCapacity,
     this.waitingFee,
+    this.longerRide,
     this.driverBonus,
     this.pickupPay,
     this.paidByCash = false,
@@ -63,6 +64,11 @@ class WaybillRecord {
   /// The driver's waiting fee in [fare] (Q42/Q43), e.g. "3,68 kr"; null
   /// when the trip had none.
   final String? waitingFee;
+
+  /// Plan job 21 (contract.json#longRide.price.line): the part of [riderFare]
+  /// above the agreed price, for a longer ride the rider accepted; null for
+  /// none. As the server sent it; Ride completed shows it.
+  final Money? longerRide;
 
   /// Movera's bonus in [fare] (Q16/Q18), e.g. "40 kr"; null without one.
   /// Live (BQ-F1b, owner R2): the server's `driverBonus` as it is, never
@@ -261,6 +267,7 @@ class WaybillRecord {
     String? fare,
     String? waitingFee,
     bool clearWaitingFee = false,
+    Money? longerRide,
     String? statusLabel,
     DateTime? issuedAt,
     String? vehicle,
@@ -304,6 +311,7 @@ class WaybillRecord {
       licensePlate: licensePlate ?? this.licensePlate,
       passengerCapacity: passengerCapacity,
       waitingFee: clearWaitingFee ? null : waitingFee ?? this.waitingFee,
+      longerRide: longerRide ?? this.longerRide,
       driverBonus: driverBonus,
       pickupPay: pickupPay,
       paidByCash: paidByCash ?? this.paidByCash,
@@ -348,6 +356,7 @@ class WaybillRecord {
         licensePlate: licensePlate,
         passengerCapacity: passengerCapacity,
         waitingFee: waitingFee,
+        longerRide: longerRide,
         driverBonus: driverBonus,
         pickupPay: pickupPay,
         paidByCash: paidByCash,

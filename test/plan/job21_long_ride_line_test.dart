@@ -116,8 +116,9 @@ Future<void> _pump(WidgetTester t, Widget home, {double text = 1}) async {
       debugShowCheckedModeBanner: false,
       theme: ThemeData(fontFamily: 'Urbanist'),
       builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(context)
-            .copyWith(textScaler: TextScaler.linear(text)),
+        data: MediaQuery.of(
+          context,
+        ).copyWith(textScaler: TextScaler.linear(text)),
         child: child!,
       ),
       home: home,
@@ -159,6 +160,7 @@ Future<void> _summary(
   await _pump(
     t,
     Scaffold(
+      backgroundColor: Colors.white,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
@@ -288,13 +290,16 @@ void main() {
       });
     }
 
-    testWidgets('0 or no line: as before', (t) async {
-      await _summary(t, [line(0)]);
-      expect(_key('trip-details-longer-ride'), findsNothing);
-      await _summary(t, const []);
-      expect(_key('trip-details-longer-ride'), findsNothing);
-      expect(_key('trip-details-base'), findsOneWidget);
-    });
+    for (final (name, lines) in [
+      ('0', [line(0)]),
+      ('no line', <Object?>[]),
+    ]) {
+      testWidgets('$name: as before', (t) async {
+        await _summary(t, lines);
+        expect(_key('trip-details-longer-ride'), findsNothing);
+        expect(_key('trip-details-base'), findsOneWidget);
+      });
+    }
 
     testWidgets('an unknown line code changes nothing: the server\'s sums '
         'show', (t) async {

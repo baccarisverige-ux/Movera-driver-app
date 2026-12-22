@@ -1686,6 +1686,7 @@
   "liveTripNotAtStop": "Vous n’êtes pas encore à l’arrêt.",
   "tripNewPrice": "Nouveau prix : {amount}",
   "longRideAccepted": "Le passager a accepté un prix jusqu'à {max}. Le prix final s'affiche à la fin.",
+  "longRideLine": "Trajet plus long",
   "call112": "Appeler le 112",
   "call112OnYourPhone": "Appelez le 112 depuis votre téléphone",
   "call112IfYouNeedHelp": "\nAppelez le 112 si vous avez besoin d’aide maintenant.",

@@ -569,6 +569,16 @@ class _DriverRideCompletedState extends State<DriverRideCompleted> {
     return Column(
       key: const ValueKey<String>('ride-completed-money'),
       children: [
+        // Plan job 21 (contract longRide.price.line): in the trip total.
+        if (record.longerRide case final longer?)
+          _row(
+            tr.longRideLine,
+            Text(
+              longer.formatted,
+              key: const ValueKey<String>('ride-completed-longer-ride'),
+              style: _value,
+            ),
+          ),
         _row(
           tr.rcTripTotal,
           Text(

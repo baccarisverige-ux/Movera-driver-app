@@ -1686,6 +1686,7 @@
   "liveTripNotAtStop": "Du är inte vid stoppet än.",
   "tripNewPrice": "Nytt pris: {amount}",
   "longRideAccepted": "Resenären har godkänt ett pris upp till {max}. Slutpriset visas i slutet.",
+  "longRideLine": "Längre resa",
   "call112": "Ring 112",
   "call112OnYourPhone": "Ring 112 från din telefon",
   "call112IfYouNeedHelp": "\nRing 112 om du behöver hjälp nu.",

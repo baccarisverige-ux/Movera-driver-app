@@ -10228,6 +10228,12 @@ abstract class AppLocalizations {
   /// **'The rider accepted a price up to {max}. The final price shows at the end.'**
   String longRideAccepted(String max);
 
+  /// Plan job 21 (contract longRide.texts.line): the fare line delay, the part above the agreed price of a longer ride the rider accepted; on Ride completed and in Trip details, only when above 0.
+  ///
+  /// In en, this message translates to:
+  /// **'Longer ride'**
+  String get longRideLine;
+
   /// No description provided for @call112.
   ///
   /// In en, this message translates to:

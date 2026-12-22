@@ -192,6 +192,7 @@ class TripDetailsSummary {
     this.pickupPay,
     this.driverBonus,
     this.waiting,
+    this.longerRide,
     this.debtCollected,
     this.cashCollected,
     this.owedToMovera,
@@ -210,6 +211,10 @@ class TripDetailsSummary {
   final Money? pickupPay;
   final Money? driverBonus;
   final Money? waiting;
+
+  /// Plan job 21 (contract.json#longRide.price.line): the line `delay` of
+  /// `summary.lines`, inside [base]; null for none.
+  final Money? longerRide;
   final Money? debtCollected;
   final Money? cashCollected;
   final Money? owedToMovera;
@@ -221,6 +226,17 @@ class TripDetailsSummary {
     } on FormatException {
       return null;
     }
+  }
+
+  static Money? _longerRide(Object? lines, String currency) {
+    if (lines is! List) return null;
+    for (final line in lines) {
+      if (line is! Map || line['code'] != 'delay') continue;
+      final amount = _money(line['amount']);
+      if (amount == null || amount.currency != currency) continue;
+      if (amount.minorUnits > 0) return amount;
+    }
+    return null;
   }
 
   static TripDetailsSummary? tryParse(Object? raw) {
@@ -240,6 +256,7 @@ class TripDetailsSummary {
       pickupPay: _money(raw['pickupPay']),
       driverBonus: _money(raw['driverBonus']),
       waiting: _money(raw['waiting']),
+      longerRide: _longerRide(raw['lines'], earnings.currency),
       debtCollected: _money(raw['debtCollected']),
       cashCollected: _money(raw['cashCollected']),
       owedToMovera: _money(raw['owedToMovera']),

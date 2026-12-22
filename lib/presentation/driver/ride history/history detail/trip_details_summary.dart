@@ -39,6 +39,7 @@ class _TripDetailsSummaryBlockState extends State<TripDetailsSummaryBlock> {
     String value, {
     Key? key,
     bool indent = false,
+    bool part = false,
     bool bold = false,
     bool muted = false,
   }) {
@@ -50,7 +51,15 @@ class _TripDetailsSummaryBlockState extends State<TripDetailsSummaryBlock> {
     );
     return Padding(
       key: key,
-      padding: EdgeInsets.only(left: indent ? 16 : 0, top: 6, bottom: 6),
+      padding: EdgeInsets.only(
+        left: part
+            ? 32
+            : indent
+            ? 16
+            : 0,
+        top: 6,
+        bottom: 6,
+      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -86,6 +95,16 @@ class _TripDetailsSummaryBlockState extends State<TripDetailsSummaryBlock> {
             base.formatted,
             key: const ValueKey<String>('trip-details-base'),
             indent: true,
+          ),
+        // Plan job 21: a part of the base price above it (the server's group),
+        // so it stands further in and is never added to it.
+        if (s.longerRide case final longer?)
+          _row(
+            tr.longRideLine,
+            longer.formatted,
+            key: const ValueKey<String>('trip-details-longer-ride'),
+            indent: true,
+            part: true,
           ),
         if (s.extras case final extras? when extras.minorUnits != 0)
           _row(

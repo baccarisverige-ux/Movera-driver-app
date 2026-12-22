@@ -20,6 +20,7 @@ class LiveTripMoney {
     this.pickupPay,
     this.driverBonus,
     this.waitingFee,
+    this.longerRide,
     Money? cashToCollect,
     this.driverTotal,
     this.earningsBreakdown = const [],
@@ -50,16 +51,22 @@ class LiveTripMoney {
     final earnings = money(projection['driverEarnings']);
     if (fare == null || earnings == null) return null;
     Money? waiting;
+    Money? longer;
     final lines = projection['fareLines'];
     if (lines is List) {
       for (final line in lines) {
         if (line is! Map) continue;
-        if (line['code'] != 'waiting' && line['code'] != 'stop_waiting') {
+        final code = line['code'];
+        if (code != 'waiting' && code != 'stop_waiting' && code != 'delay') {
           continue;
         }
         final amount = money(line['amount']);
         if (amount == null || amount.currency != fare.currency) continue;
-        waiting = waiting == null ? amount : waiting + amount;
+        if (code == 'delay') {
+          longer = amount;
+        } else {
+          waiting = waiting == null ? amount : waiting + amount;
+        }
       }
     }
     final pickupPay = money(projection['pickupPay']);
@@ -117,6 +124,7 @@ class LiveTripMoney {
           ? bonus
           : null,
       waitingFee: waiting != null && waiting.minorUnits > 0 ? waiting : null,
+      longerRide: longer != null && longer.minorUnits > 0 ? longer : null,
       cashToCollect:
           money(projection['cashToCollect']) ?? finish?.cashToCollect,
     );
@@ -137,6 +145,11 @@ class LiveTripMoney {
   /// The `waiting` and `stop_waiting` lines, all the driver's; null for
   /// none.
   final Money? waitingFee;
+
+  /// Plan job 21 (contract.json#longRide.price.line): the fare line `delay`,
+  /// the part above the agreed price of a longer ride the rider accepted,
+  /// inside [riderFare]; null for none.
+  final Money? longerRide;
 
   final Money? _cashToCollect;
 

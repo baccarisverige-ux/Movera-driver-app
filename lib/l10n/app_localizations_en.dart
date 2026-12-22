@@ -5997,6 +5997,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get longRideLine => 'Longer ride';
+
+  @override
   String get call112 => 'Call 112';
 
   @override
