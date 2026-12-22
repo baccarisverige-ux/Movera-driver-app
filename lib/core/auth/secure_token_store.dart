@@ -13,7 +13,7 @@ import 'package:movera/core/logging/driver_log.dart';
 ///
 /// A store that fails (a missing plugin, a locked Keychain) falls back to
 /// memory for that call and logs it without the tokens.
-class SecureTokenStore implements TokenStore {
+class SecureTokenStore implements TokenStore, SignOutCount {
   SecureTokenStore({TokenStore? override, SecureKeyValue? native})
     : _override = override,
       _native = native;
@@ -21,6 +21,12 @@ class SecureTokenStore implements TokenStore {
   final TokenStore? _override;
   final SecureKeyValue? _native;
   final MemoryTokenStore _memory = MemoryTokenStore();
+
+  /// Job 21: sign-outs in this app run (memory only: a renewal in flight
+  /// lives in the same run). The web and native stores sit under this one.
+  @override
+  int get signOuts => _signOuts;
+  int _signOuts = 0;
   late final TokenStore? _web = kIsWeb ? webSessionTokenStore() : null;
 
   /// One entry holding both tokens as JSON (native).
@@ -42,6 +48,7 @@ class SecureTokenStore implements TokenStore {
 
   @override
   Future<void> save({required String access, required String refresh}) async {
+    final signOutsBefore = _signOuts;
     try {
       await _active.save(access: access, refresh: refresh);
     } catch (error) {
@@ -49,6 +56,9 @@ class SecureTokenStore implements TokenStore {
         'secure save failed: ${error.runtimeType}',
         name: 'auth.tokens',
       );
+      // Job 21 (as the rider's G13): a sign-out while this save was on its
+      // way keeps no pair in memory.
+      if (_signOuts != signOutsBefore) return;
       await _memory.save(access: access, refresh: refresh);
     }
   }
@@ -81,6 +91,9 @@ class SecureTokenStore implements TokenStore {
 
   @override
   Future<void> clear() async {
+    // Job 21: counted first, so a renewal answering during the wipe is
+    // dropped.
+    _signOuts++;
     try {
       await _active.clear();
     } catch (error) {
