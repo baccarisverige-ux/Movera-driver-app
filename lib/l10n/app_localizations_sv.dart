@@ -6572,6 +6572,11 @@ class AppLocalizationsSv extends AppLocalizations {
       'Det här ärendet är löst. Öppna ett nytt ärende om du behöver mer hjälp.';
 
   @override
+  String supportTicketClosedWhere(String button) {
+    return 'Det här ärendet är löst. Behöver du mer hjälp, tryck på ”$button” på Support-sidan.';
+  }
+
+  @override
   String get supportReplyFailed => 'Meddelandet skickades inte. Försök igen.';
 
   @override

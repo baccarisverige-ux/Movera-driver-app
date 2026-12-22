@@ -196,6 +196,12 @@ extension _AcceptRideRouteChange on _AcceptRideState {
   void _openServerRideCheck(TripRideCheck check) {
     if (!mounted || _rideLifecycle.terminal) return;
     final (trigger, reason) = serverRideCheckReason(check);
+    // L-RIDECHECK-WEB-OFFLINE: a stop the server asked about is never
+    // asked again by the web page's own clock on this trip. Phones: as
+    // before.
+    if (kIsWeb && trigger == RideCheckTrigger.longStop) {
+      _rideCheckDetector.serverAsked(trigger);
+    }
     _rideCheckDetector.unwatched();
     _rideCheck.serverAsked(
       RideCheckEvent(

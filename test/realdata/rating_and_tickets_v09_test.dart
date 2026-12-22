@@ -374,12 +374,18 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('live-ticket-tkt_1')));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('live-ticket-reply')), findsNothing);
-      expect(find.text(tr.supportTicketClosedNote), findsOneWidget);
+      // Job 14: the note names the button that exists, on the list.
+      expect(
+        find.text(tr.supportTicketClosedWhere(tr.supportWriteToMovera)),
+        findsOneWidget,
+      );
       // Owner "Not rating only comment suggestions": no stars, a comment.
       await tester.enterText(
         find.byKey(const ValueKey('live-ticket-comment')),
         'Snabb hjälp, tack!',
       );
+      // Job 14: Send turns on with the next frame (off with no text).
+      await tester.pump();
       await tester.tap(find.byKey(const ValueKey('live-ticket-comment-send')));
       await tester.pumpAndSettle();
       final sent = seen.lastWhere((r) => r.method == 'POST');

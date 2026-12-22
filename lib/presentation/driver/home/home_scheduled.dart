@@ -372,7 +372,20 @@ extension _HomeScheduled on _DriverHomeState {
       _remindOnline(ride);
       return;
     }
-    if (!_freeToStartScheduled) return _homeOnTop();
+    if (!_freeToStartScheduled) {
+      _homeOnTop();
+      // M6 (L-BOOKED-START-SILENT): a known trip or an offer being taken
+      // is said, with the words that exist. Recovery not finished: no word.
+      if (_recoveryResolved) {
+        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+          SnackBar(
+            // The same word as bookedStartRefusalMessage(onTrip).
+            content: Text(tr.schedStartOnTrip),
+          ),
+        );
+      }
+      return;
+    }
     _startScheduledTrip(ride, byHand: true);
   }
 

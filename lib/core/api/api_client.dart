@@ -113,6 +113,10 @@ class ApiClient {
 
   static const refreshPath = '/api/v1/auth/refresh';
 
+  /// Job 21 (G14): the cause of a renewal dropped because the driver
+  /// signed out while it was on its way.
+  static const signedOutCause = 'signed_out';
+
   /// The code of the local 401 for a call made with `requireSession` and no
   /// readable session (the call is not sent).
   static const noSession = 'no_session';
@@ -396,7 +400,11 @@ class ApiClient {
             build,
           );
         }
-        if (replacement == null || response.statusCode == 401) {
+        // Job 21: a renewal dropped by a sign-out ends no session: the
+        // driver already signed out, and may have signed in again since.
+        if (refresh.cause == signedOutCause) {
+          // The call fails with its own 401 below.
+        } else if (replacement == null || response.statusCode == 401) {
           await _expireSession(
             replacement ?? access,
             cause: replacement == null ? refresh.cause : 'retry_401',
@@ -542,7 +550,9 @@ class ApiClient {
     final access = await _tokens.readAccess();
     if (access == null || access.isEmpty) return;
     final refresh = await _refreshAccess(access);
-    if (!refresh.unavailable && refresh.access == null) {
+    if (!refresh.unavailable &&
+        refresh.access == null &&
+        refresh.cause != signedOutCause) {
       await _expireSession(
         access,
         cause: refresh.cause,
@@ -568,6 +578,9 @@ class ApiClient {
   /// Anything that says nothing about the token itself (no network, timeout,
   /// 5xx, 429, an unreadable 200) keeps the tokens for a later retry.
   Future<_Refresh> _performRefresh(String failedAccess) async {
+    // Job 21 (G14) / job 24: a sign-out after this point drops the answer.
+    // Read first, before the token reads: a sign-out during them counts.
+    final signOutsBefore = signOutsOf(_tokens);
     final current = await _tokens.readAccess();
     if (current != null && current.isNotEmpty && current != failedAccess) {
       // Another request already renewed the session.
@@ -596,6 +609,13 @@ class ApiClient {
           nextRefresh is! String ||
           nextRefresh.isEmpty) {
         return const _Refresh.unavailable();
+      }
+      // Job 21 (G14): the driver signed out while this renewal was on its
+      // way. Its pair is not saved (that would sign them in again at the
+      // next start); the waiting call fails.
+      if (signOutsOf(_tokens) != signOutsBefore) {
+        DriverLog.warn('refresh after sign-out dropped', name: 'api');
+        return const _Refresh.rejected(signedOutCause);
       }
       await _tokens.save(access: access, refresh: nextRefresh);
       return _Refresh.refreshed(access);

@@ -911,25 +911,30 @@ class _AdaptiveTripIslandState extends State<AdaptiveTripIsland>
       height: AdaptiveTripIsland.stripHeight,
       color: const Color(0x14FFFFFF),
       padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: AnimatedSwitcher(
-        duration: reduced ? Duration.zero : const Duration(milliseconds: 250),
-        switchInCurve: Curves.easeOutCubic,
-        switchOutCurve: Curves.easeInCubic,
-        layoutBuilder: (current, previous) => Stack(
-          fit: StackFit.expand,
-          children: [...previous, if (current != null) current],
-        ),
-        transitionBuilder: (child, animation) => FadeTransition(
-          opacity: animation,
-          child: SlideTransition(
-            position: Tween(
-              begin: const Offset(0, .35),
-              end: Offset.zero,
-            ).animate(animation),
-            child: child,
+      // Job 19 (c): the strip is 34 high; above text 1.8 its words did not
+      // fit and were cut. Held at 1.8, where they fit.
+      child: MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1.8,
+        child: AnimatedSwitcher(
+          duration: reduced ? Duration.zero : const Duration(milliseconds: 250),
+          switchInCurve: Curves.easeOutCubic,
+          switchOutCurve: Curves.easeInCubic,
+          layoutBuilder: (current, previous) => Stack(
+            fit: StackFit.expand,
+            children: [...previous, if (current != null) current],
           ),
+          transitionBuilder: (child, animation) => FadeTransition(
+            opacity: animation,
+            child: SlideTransition(
+              position: Tween(
+                begin: const Offset(0, .35),
+                end: Offset.zero,
+              ).animate(animation),
+              child: child,
+            ),
+          ),
+          child: child,
         ),
-        child: child,
       ),
     );
   }
