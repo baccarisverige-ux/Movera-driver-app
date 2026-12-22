@@ -51,13 +51,22 @@ class _Recorder implements RideCheckRecorder {
   Future<void> cancel() async {}
 }
 
+/// The rules are tested with a zone that saved 3 km and 2 minutes and turned
+/// "longer than expected" on (contract 0.18.233: 5 km, 15 min and off).
+const _zone = RideCheckRules(
+  farDropMeters: 3000,
+  longStopMinutes: 2,
+  longer: true,
+);
+
 void main() {
   group('rules', () {
     test('app defaults match the owner spec and every trigger is on', () {
       const rules = RideCheckRules.defaults;
-      expect(rules.farDropMeters, 3000);
-      expect(rules.longStopMinutes, 2);
+      expect(rules.farDropMeters, 5000);
+      expect(rules.longStopMinutes, 15);
       expect(rules.offRouteKm, 2);
+      expect(rules.longer, isFalse);
       expect(rules.longerThanPercent, 50);
       for (final trigger in RideCheckTrigger.values) {
         expect(rules.enabled(trigger), isTrue, reason: trigger.name);
@@ -103,7 +112,7 @@ void main() {
 
   group('detector', () {
     test('finished far: more than 3 km from the drop-off', () {
-      final detector = RideCheckDetector();
+      final detector = RideCheckDetector(rules: _zone);
       expect(
         detector.finish(
           driver: _north(_dropoff, 2900),
@@ -120,8 +129,8 @@ void main() {
         at: _t0,
       )!;
       expect(event.trigger, RideCheckTrigger.droppedFar);
-      expect(event.reason.text, 'Your trip ended 4.2 km from T-Centralen');
-      expect(event.reason.bold, '4.2 km');
+      expect(event.reason.text, 'The ride ended far from the destination.');
+      expect(event.reason.number, closeTo(4200, 20));
     });
 
     test('a trigger that is off never opens', () {
@@ -141,7 +150,7 @@ void main() {
     });
 
     test('long stop: no movement for more than 2 min mid-trip, once', () {
-      final detector = RideCheckDetector()..startTrip(_t0);
+      final detector = RideCheckDetector(rules: _zone)..startTrip(_t0);
       final car = _north(_dropoff, 1000);
       expect(detector.observe(car, _t0), isNull);
       // GPS drift is not movement.
@@ -158,7 +167,7 @@ void main() {
         place: 'Odenplan',
       )!;
       expect(event.trigger, RideCheckTrigger.longStop);
-      expect(event.reason.text, 'Your car has stopped for 3 min · Odenplan');
+      expect(event.reason.text, 'The car has stopped for a long time.');
       expect(
         detector.observe(car, _t0.add(const Duration(minutes: 9))),
         isNull,
@@ -184,28 +193,36 @@ void main() {
         ),
         isNull,
       );
-      expect(detector.tick(_t0.add(const Duration(minutes: 25))), isNull);
+      final at25 = _t0.add(const Duration(minutes: 25));
+      expect(detector.observe(_north(car, 200), at25), isNull);
+      final at26 = _t0.add(const Duration(minutes: 26));
       expect(
-        detector.tick(_t0.add(const Duration(minutes: 26)))?.trigger,
+        detector.observe(_north(car, 200), at26)?.trigger,
         RideCheckTrigger.longStop,
       );
     });
 
-    test('quiet GPS: the tick finds a long stop, but not without GPS', () {
+    test('quiet GPS: the clock alone is no stop; the tick asks about a stop '
+        'already seen once the zone\'s numbers come', () {
       final detector = RideCheckDetector()..startTrip(_t0);
       detector.observe(_north(_dropoff, 1000), _t0);
+      detector.observe(
+        _north(_dropoff, 1000),
+        _t0.add(const Duration(minutes: 6)),
+      );
+      detector.rules = _zone;
       expect(
         detector.tick(_t0.add(const Duration(minutes: 6)), gps: false),
         isNull,
       );
       expect(
-        detector.tick(_t0.add(const Duration(minutes: 6)))?.reason.bold,
-        '6 min',
+        detector.tick(_t0.add(const Duration(minutes: 6)))?.reason.number,
+        6,
       );
     });
 
     test('off route: more than 2 km from the planned route', () {
-      final detector = RideCheckDetector()..startTrip(_t0);
+      final detector = RideCheckDetector(rules: _zone)..startTrip(_t0);
       final start = _north(_dropoff, -5000);
       detector.planLeg('0', [start, _dropoff], 600, wholeTrip: true);
       // A reroute is not the plan.
@@ -218,18 +235,23 @@ void main() {
       final east1km = GeoPoint(start.latitude + .02, start.longitude + .0177);
       expect(detector.observe(east1km, _t0), isNull);
       final east3km = GeoPoint(start.latitude + .02, start.longitude + .053);
+      expect(
+        detector.observe(east3km, _t0.add(const Duration(seconds: 50))),
+        isNull,
+        reason: 'one position alone never asks (contract v0.18.233)',
+      );
       final event = detector.observe(
         east3km,
         _t0.add(const Duration(minutes: 1)),
         destination: 'T-Centralen, Stockholm',
       )!;
       expect(event.trigger, RideCheckTrigger.offRoute);
-      expect(event.reason.text, startsWith('You are 3.0 km off the route'));
-      expect(event.reason.text, endsWith('to T-Centralen'));
+      expect(event.reason.text, 'The car has left the route.');
+      expect(event.reason.number, closeTo(3000, 60));
     });
 
     test('off route: the trip 50 % longer than expected', () {
-      final detector = RideCheckDetector()..startTrip(_t0);
+      final detector = RideCheckDetector(rules: _zone)..startTrip(_t0);
       detector.planLeg(
         '0',
         [_north(_dropoff, -5000), _dropoff],
@@ -239,11 +261,12 @@ void main() {
       expect(detector.tick(_t0.add(const Duration(seconds: 900))), isNull);
       final event = detector.tick(_t0.add(const Duration(seconds: 960)))!;
       expect(event.trigger, RideCheckTrigger.offRoute);
-      expect(event.reason.text, 'This trip is 60% longer than expected');
+      expect(event.reason.text, 'The trip is taking longer than expected.');
+      expect(event.reason.number, 60);
     });
 
     test('a trip with stops has no expected time from its first leg', () {
-      final detector = RideCheckDetector()..startTrip(_t0);
+      final detector = RideCheckDetector(rules: _zone)..startTrip(_t0);
       detector.planLeg(
         '0',
         [_north(_dropoff, -5000), _dropoff],
@@ -257,7 +280,7 @@ void main() {
     });
 
     test('possible crash: the hook opens it; demo always opens', () {
-      final detector = RideCheckDetector();
+      final detector = RideCheckDetector(rules: _zone);
       expect(detector.hardStop(_t0)!.trigger, RideCheckTrigger.possibleCrash);
       expect(detector.hardStop(_t0), isNull);
       for (final trigger in RideCheckTrigger.values) {
@@ -286,13 +309,13 @@ void main() {
         return detector.observe(car, _t0.add(stopped));
       }
 
-      test('defaults: 3 km and 2 min', () {
+      test('defaults: 5 km and 15 min', () {
         const config = RideCheckAdminConfig();
-        expect(config.finishFarFromDropoffKm, 3);
-        expect(config.longStopMinutes, 2);
+        expect(config.finishFarFromDropoffKm, 5);
+        expect(config.longStopMinutes, 15);
         final rules = RideCheckRules.fromAdmin(config);
-        expect(rules.farDropMeters, 3000);
-        expect(rules.longStopMinutes, 2);
+        expect(rules.farDropMeters, 5000);
+        expect(rules.longStopMinutes, 15);
       });
 
       test('Finish just over / under the admin distance', () {
@@ -300,8 +323,8 @@ void main() {
         expect(finishAt(4950, rules), isNull);
         expect(finishAt(5050, rules)?.trigger, RideCheckTrigger.droppedFar);
         final defaults = RideCheckRules.fromAdmin(const RideCheckAdminConfig());
-        expect(finishAt(2950, defaults), isNull);
-        expect(finishAt(3050, defaults)?.trigger, RideCheckTrigger.droppedFar);
+        expect(finishAt(4950, defaults), isNull);
+        expect(finishAt(5050, defaults)?.trigger, RideCheckTrigger.droppedFar);
       });
 
       test('stop just over / under the admin minutes', () {
@@ -317,30 +340,29 @@ void main() {
         );
         final defaults = RideCheckRules.fromAdmin(const RideCheckAdminConfig());
         expect(
-          stoppedFor(const Duration(minutes: 1, seconds: 50), defaults),
+          stoppedFor(const Duration(minutes: 14, seconds: 50), defaults),
           isNull,
         );
-        expect(stoppedFor(const Duration(minutes: 2), defaults), isNull);
+        expect(stoppedFor(const Duration(minutes: 15), defaults), isNull);
         expect(
           stoppedFor(
-            const Duration(minutes: 2, seconds: 10),
+            const Duration(minutes: 15, seconds: 10),
             defaults,
-          )?.reason.bold,
-          '2 min',
+          )?.reason.number,
+          15,
         );
-        // A quiet GPS: the trip clock finds it too.
+        // A quiet GPS: no standing time without new positions (v0.18.233).
         final quiet = RideCheckDetector(rules: defaults)..startTrip(_t0);
         quiet.observe(_north(_dropoff, 1000), _t0);
-        expect(quiet.tick(_t0.add(const Duration(minutes: 2))), isNull);
-        expect(
-          quiet.tick(_t0.add(const Duration(minutes: 2, seconds: 20)))?.trigger,
-          RideCheckTrigger.longStop,
-        );
+        expect(quiet.tick(_t0.add(const Duration(minutes: 40))), isNull);
         // Waiting at a planned stop never is one.
         final atStop = RideCheckDetector(rules: defaults)..startTrip(_t0);
         atStop.observe(_dropoff, _t0, atPlannedStop: true);
         expect(
-          atStop.tick(_t0.add(const Duration(minutes: 9)), atPlannedStop: true),
+          atStop.tick(
+            _t0.add(const Duration(minutes: 29)),
+            atPlannedStop: true,
+          ),
           isNull,
         );
       });
@@ -358,7 +380,7 @@ void main() {
         final demo = RideCheckDetector(
           rules: services.rules,
         ).demo(RideCheckTrigger.longStop, _t0, destination: 'Solna');
-        expect(demo.reason.bold, '10 min');
+        expect(demo.reason.number, 10);
       });
     });
 

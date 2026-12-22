@@ -265,23 +265,6 @@ extension _HomeMapSheet on _DriverHomeState {
     );
   }
 
-  double _homeMapObscuredBottom(BuildContext context) {
-    // R11-7: the measured top of the offer card or deck, once known.
-    final measured = _HomeOfferRoute(this)._offerCardObscured();
-    if (measured != null) {
-      return measured;
-    }
-    if (_outsideRadarOffer != null) {
-      // The Exclusive sheet, its orb's upper half over the map.
-      return MediaQuery.sizeOf(context).height * 0.4 +
-          HomeOfferSheet.orbSize / 2;
-    }
-    if (_isDirectOfferRoutePreview || _radarHomeOffers.isNotEmpty) {
-      return 188;
-    }
-    return MoveraSheetMetrics.collapsedHeight;
-  }
-
   /// R11-7: the offer's whole trip, pickup → drop-off only (no drive to
   /// the pickup), with minute pins, fitted above the card or deck.
   Future<void> _previewDirectOfferRoute(_HomeDirectOffer offer) =>
@@ -610,6 +593,8 @@ extension _HomeMapSheet on _DriverHomeState {
       return;
     }
     _destinationOpenTimer?.cancel();
+    _homeSheetPositionGuardTimer?.cancel();
+    _snapSheet.stopSpring();
     _rebuild(() => hideMainPanel = true);
     _destinationOpenTimer = Timer(const Duration(milliseconds: 100), () {
       if (!mounted) {
@@ -883,83 +868,86 @@ extension _HomeMapSheet on _DriverHomeState {
               builder: (context, _) {
                 final layers = layersWith(_offerRouteFrame.flowLine.value);
                 unawaited(MoveraEventMarker.paintIcon());
-                return CustomGoogleMap(
-                  key: _homeMapKey,
-                  initialPosition: _initialPosition,
-                  markers: withEventMarkers(
-                    _HomeExclusive(this)._exclusiveFadedPins(
-                      _HomeReservation(this)._fadedPins(layers.markers),
+                return _HomeOfferRoute(this)._homeMapUnderSheet(
+                  (livePadding) => CustomGoogleMap(
+                    key: _homeMapKey,
+                    livePadding: livePadding,
+                    initialPosition: _initialPosition,
+                    markers: withEventMarkers(
+                      _HomeExclusive(this)._exclusiveFadedPins(
+                        _HomeReservation(this)._fadedPins(layers.markers),
+                      ),
+                      DriverEvents.instance,
+                      onTap: (event) =>
+                          unawaited(showEventDetails(context, event)),
                     ),
-                    DriverEvents.instance,
-                    onTap: (event) =>
-                        unawaited(showEventDetails(context, event)),
-                  ),
-                  polylines: _HomeExclusive(this)._exclusiveFadedLines(
-                    _HomeReservation(this)._fadedLines(
-                      OfferRouteLine.sized(
-                        DriverRouteStyle.sized(
-                          layers.polylines,
+                    polylines: _HomeExclusive(this)._exclusiveFadedLines(
+                      _HomeReservation(this)._fadedLines(
+                        OfferRouteLine.sized(
+                          DriverRouteStyle.sized(
+                            layers.polylines,
+                            _routeZoomStep,
+                          ),
                           _routeZoomStep,
                         ),
-                        _routeZoomStep,
                       ),
                     ),
-                  ),
-                  // Contract v0.7.2 §17: surge zones as colour only.
-                  polygons: _isOnline ? _surgePolygons : const {},
-                  myLocationEnabled: false,
-                  myLocationButtonEnabled: false,
-                  zoomControlsEnabled: false,
-                  webCameraControlEnabled: false,
-                  mapToolbarEnabled: false,
-                  compassEnabled: false,
-                  onUserGesture: _camera.userGesture,
-                  onTouching: (down) => _camera.touching = down,
-                  onCameraIdle: () {
-                    _cameraPort?.onIdle();
-                    _camera.browseSettled();
-                  },
-                  onCameraMove: (position) {
-                    _cameraPort?.onMove(position);
-                    final step = DriverRouteStyle.stepZoom(position.zoom);
-                    if (step != _routeZoomStep) {
-                      _rebuild(() => _routeZoomStep = step);
-                    }
-                  },
-                  buildingsEnabled: true,
-                  indoorViewEnabled: false,
-                  mapType: MapType.normal,
-                  padding: _HomeOfferRoute(
-                    this,
-                  )._homeMapInsets(context).edgeInsets,
-                  onMapCreated: (GoogleMapController controller) {
-                    _mapController = controller;
-                    _cameraPort = GoogleDriverCameraPort(
-                      controller,
-                      onStatus: (status) {
-                        if (status != null &&
-                            mounted &&
-                            ModalRoute.of(context)?.isCurrent == true) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(status),
-                              action: SnackBarAction(
-                                label: tr.retry,
-                                onPressed: _camera.recenter,
+                    // Contract v0.7.2 §17: surge zones as colour only.
+                    polygons: _isOnline ? _surgePolygons : const {},
+                    myLocationEnabled: false,
+                    myLocationButtonEnabled: false,
+                    zoomControlsEnabled: false,
+                    webCameraControlEnabled: false,
+                    mapToolbarEnabled: false,
+                    compassEnabled: false,
+                    onUserGesture: _camera.userGesture,
+                    onTouching: (down) => _camera.touching = down,
+                    onCameraIdle: () {
+                      _cameraPort?.onIdle();
+                      _camera.browseSettled();
+                    },
+                    onCameraMove: (position) {
+                      _cameraPort?.onMove(position);
+                      final step = DriverRouteStyle.stepZoom(position.zoom);
+                      if (step != _routeZoomStep) {
+                        _rebuild(() => _routeZoomStep = step);
+                      }
+                    },
+                    buildingsEnabled: true,
+                    indoorViewEnabled: false,
+                    mapType: MapType.normal,
+                    padding: _HomeOfferRoute(
+                      this,
+                    )._homeMapInsets(context).edgeInsets,
+                    onMapCreated: (GoogleMapController controller) {
+                      _mapController = controller;
+                      _cameraPort = GoogleDriverCameraPort(
+                        controller,
+                        onStatus: (status) {
+                          if (status != null &&
+                              mounted &&
+                              ModalRoute.of(context)?.isCurrent == true) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(status),
+                                action: SnackBarAction(
+                                  label: tr.retry,
+                                  onPressed: _camera.recenter,
+                                ),
                               ),
-                            ),
-                          );
-                        }
-                      },
-                      initialPosition: _initialPosition,
-                      reducedMotion: MediaQuery.disableAnimationsOf(context),
-                    );
-                    _camera.attach(_cameraPort!);
-                    if (_hasLiveDriverLocation) {
-                      unawaited(_animateToDriverLocation());
-                    }
-                  },
-                  onTap: (LatLng position) {},
+                            );
+                          }
+                        },
+                        initialPosition: _initialPosition,
+                        reducedMotion: MediaQuery.disableAnimationsOf(context),
+                      );
+                      _camera.attach(_cameraPort!);
+                      if (_hasLiveDriverLocation) {
+                        unawaited(_animateToDriverLocation());
+                      }
+                    },
+                    onTap: (LatLng position) {},
+                  ),
                 );
               },
             ),

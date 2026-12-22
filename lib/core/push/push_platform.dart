@@ -6,6 +6,25 @@ import 'package:movera/core/push/push_platform_io.dart'
 class PushOpen {
   const PushOpen({required this.notificationId, this.deepLink});
 
+  /// A new message in the ride's chat (kind `trip_message`, the app was away)
+  /// carries the ride's own link, so an older app opens the ride. This app
+  /// opens the chat: the link gets `/chat` here (web: the service worker).
+  static String? linkOf(String? link, {Object? kind}) =>
+      kind == 'trip_message' && link != null && _tripLink.hasMatch(link.trim())
+      ? '${link.trim()}/chat'
+      : link;
+
+  static final RegExp _chatLink = RegExp(
+    r'^movera-driver://trips?/([^/?#]+)/chat$',
+  );
+
+  /// The ride whose chat the tap opens ([linkOf]), else null.
+  String? get chatTripId {
+    final match = _chatLink.firstMatch(deepLink?.trim() ?? '');
+    final id = match == null ? null : Uri.decodeComponent(match.group(1)!);
+    return id == null || id.isEmpty ? null : id;
+  }
+
   final String notificationId;
   final String? deepLink;
 

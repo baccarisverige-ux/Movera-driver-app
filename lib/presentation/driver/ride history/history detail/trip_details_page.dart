@@ -71,7 +71,17 @@ Future<void> openTripHelp(BuildContext context, String tripId) async {
     ).push(MaterialPageRoute<void>(builder: (_) => supportScreen()));
     return;
   }
-  await showSupportWriteSheet(context, tickets: tickets, tripId: tripId);
+  final sent = await showSupportWriteSheet(
+    context,
+    tickets: tickets,
+    tripId: tripId,
+  );
+  // Job 19 N11: told as on Support's own page, and where the answer comes.
+  if (sent == true && context.mounted) {
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(tr.supportTripHelpSent)));
+  }
 }
 
 class _TripDetailsPageState extends State<TripDetailsPage> {

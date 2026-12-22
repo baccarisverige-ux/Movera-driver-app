@@ -124,7 +124,10 @@ class FirebasePushGateway implements NativePushGateway {
     final link = message.data['deepLink'];
     return PushOpen(
       notificationId: id,
-      deepLink: link is String && link.isNotEmpty ? link : null,
+      deepLink: PushOpen.linkOf(
+        link is String && link.isNotEmpty ? link : null,
+        kind: message.data['kind'],
+      ),
     );
   }
 }

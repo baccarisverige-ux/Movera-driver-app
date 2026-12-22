@@ -5605,6 +5605,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'Join a fleet to drive – ask your fleet owner for the Movera code, his name and e-mail';
 
   @override
+  String get remSessionDone => 'Your virtual session is done';
+
+  @override
+  String get remActionStart => 'Start';
+
+  @override
   String get remActionJoinFleet => 'Join a fleet';
 
   @override
@@ -5819,7 +5825,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get safetyRideCheckExplained =>
-      'On for every trip. Asks \"Is everything OK?\" after a long stop, a drop-off far from the destination, a big detour or a very hard stop.';
+      'On for every trip. Asks \"Is everything OK?\" after a long stop, a drop-off far from the destination or a big detour.';
 
   @override
   String get safetyTools => 'Safety tools';
@@ -5989,6 +5995,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String tripNewPrice(String amount) {
     return 'New price: $amount';
+  }
+
+  @override
+  String longRideAccepted(String max) {
+    return 'The rider accepted a price up to $max. The final price shows at the end.';
   }
 
   @override
@@ -6213,6 +6224,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get supportSentToMovera => 'Sent to Movera. The answer shows here.';
+
+  @override
+  String get supportTripHelpSent =>
+      'Sent to Movera. You will find the answer in Support.';
 
   @override
   String get supportWriteToMovera => 'Write to Movera';
@@ -6480,6 +6495,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get supportTopicOther => 'Something else';
 
   @override
+  String get supportTopicClosed =>
+      'This topic is closed. Please choose another one. Your message is still here.';
+
+  @override
   String get supportMovera => 'Movera Support';
 
   @override
@@ -6501,16 +6520,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get supportReplyFailed => 'The message was not sent. Try again.';
 
   @override
+  String get supportStatusSolved => 'Solved';
+
+  @override
   String get supportNewTicket => 'New ticket';
 
   @override
-  String get supportCommentHint => 'Any comment or idea for us? (optional)';
+  String get supportCommentHint => 'Leave a comment (optional)';
 
   @override
   String get supportCommentSend => 'Send comment';
 
   @override
   String get supportCommentThanks => 'Thanks for your comment.';
+
+  @override
+  String get supportRatingTitle => 'How was our support?';
+
+  @override
+  String get supportRatingThanks => 'Thank you for your rating.';
 
   @override
   String get noticeRefundTakenTitle => 'Deduction from your payout';
@@ -7795,6 +7823,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get waitingBackAtPickup => 'I\'m back at the pickup';
+
+  @override
+  String get rcLineLongStop => 'The car has stopped for a long time.';
+
+  @override
+  String get rcLineOffRoute => 'The car has left the route.';
+
+  @override
+  String get rcLineDroppedFar => 'The ride ended far from the destination.';
+
+  @override
+  String get rcLineLonger => 'The trip is taking longer than expected.';
 
   @override
   String get tripDetailsCouldNotLoad => 'The trip could not be loaded.';

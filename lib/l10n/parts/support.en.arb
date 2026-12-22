@@ -155,6 +155,10 @@
   "supportSendFailed": "Could not send. Try again.",
   "supportSendToMovera": "Send to Movera",
   "supportSentToMovera": "Sent to Movera. The answer shows here.",
+  "supportTripHelpSent": "Sent to Movera. You will find the answer in Support.",
+  "@supportTripHelpSent": {
+    "description": "Job 19: after help with one trip was sent from Trip details."
+  },
   "supportWriteToMovera": "Write to Movera",
   "supportNoTicketsYet": "No messages to Movera yet.",
   "contentUpdateTitle": "Update the app",
@@ -278,6 +282,10 @@
   "supportTopicAccount": "Account and documents",
   "supportTopicSafety": "Safety",
   "supportTopicOther": "Something else",
+  "supportTopicClosed": "This topic is closed. Please choose another one. Your message is still here.",
+  "@supportTopicClosed": {
+    "description": "Job 19: the chosen support topic was switched off (400 topic_off); what the driver wrote stays in the form."
+  },
   "supportMovera": "Movera Support",
   "supportAgentLine": "{name} · Movera Support",
   "@supportAgentLine": {
@@ -291,10 +299,22 @@
   "supportReplySend": "Send",
   "supportTicketClosedNote": "This conversation is solved. Open a new ticket if you need more help.",
   "supportReplyFailed": "The message was not sent. Try again.",
+  "supportStatusSolved": "Solved",
+  "@supportStatusSolved": {
+    "description": "Support page: the status of a finished ticket, the rider app's word (owner 2026-12-22)."
+  },
   "supportNewTicket": "New ticket",
-  "supportCommentHint": "Any comment or idea for us? (optional)",
+  "supportCommentHint": "Leave a comment (optional)",
   "supportCommentSend": "Send comment",
   "supportCommentThanks": "Thanks for your comment.",
+  "supportRatingTitle": "How was our support?",
+  "@supportRatingTitle": {
+    "description": "Job 19 (contract v0.18.231): above the five stars of a finished support conversation."
+  },
+  "supportRatingThanks": "Thank you for your rating.",
+  "@supportRatingThanks": {
+    "description": "Job 19: after the stars of a finished support conversation were sent."
+  },
   "noticeRefundTakenTitle": "Deduction from your payout",
   "@noticeRefundTakenTitle": {
     "description": "Job A7 (contract v0.18.91 finish.refund.driverNotice): bell title when a refund was taken from the driver and the row has no text."

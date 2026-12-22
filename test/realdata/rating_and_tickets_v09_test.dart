@@ -341,7 +341,7 @@ void main() {
   });
 
   testWidgets(
-    'owner "Can\'t write": a solved ticket has no box and offers New ticket',
+    'owner "Can\'t write": a solved ticket has no box; he writes from the list',
     (tester) async {
       final seen = <http.Request>[];
       final tickets = ServerSupportTickets(
@@ -389,7 +389,11 @@ void main() {
         find.byKey(const ValueKey('live-ticket-comment-done')),
         findsOneWidget,
       );
-      await tester.tap(find.byKey(const ValueKey('live-ticket-new-again')));
+      // Owner 2026-12-22 (approved picture): no "New ticket" under Send.
+      expect(find.byKey(const ValueKey('live-ticket-new-again')), findsNothing);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('live-ticket-new')));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('live-ticket-send')), findsOneWidget);
     },

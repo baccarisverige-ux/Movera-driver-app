@@ -1,8 +1,10 @@
 import 'package:movera/widgets/radar_offer_card.dart';
 import 'package:movera/core/payments/card_method.dart';
+import 'package:movera/core/contracts/server_clock.dart';
 import 'package:movera/core/contracts/zone_settings.dart';
 import 'package:movera/core/device/screen_awake.dart';
 import 'package:movera/presentation/driver/accept ride/route_change_sheet.dart';
+import 'package:movera/presentation/driver/accept ride/long_ride_notice.dart';
 import 'package:movera/presentation/driver/accept ride/meter_change_notice.dart';
 import 'package:movera/core/ride/meter_price_watch.dart';
 import 'package:movera/widgets/initials_avatar.dart';
@@ -681,6 +683,7 @@ class _AcceptRideState extends State<AcceptRide>
   // Owner 2026-11-21 "New price: X" for 5 s (accept_ride_trip.dart).
   final _meterWatch = MeterPriceWatch();
   final _meterNotice = MeterChangeNotice();
+  late final _longRide = LongRideNotice(widget.tripId, _meterNotice);
   // Strip line (moved pickup) and G6 island alert, each said once per key.
   int _islandNoticeKey = 0, _waitingAlertKey = 0;
   String? _islandNotice, _waitingAlert;
@@ -834,7 +837,7 @@ class _AcceptRideState extends State<AcceptRide>
       _waitSeconds += math.max(0, elapsed);
     }
     _AcceptRideRouteChange(this)._restoreServerStops();
-    OpenTripScreens.add(widget.tripId, _bringToFront);
+    _AcceptRideTripChat(this)._offerPushTaps();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       widget.sessionController?.beginTrip(widget.tripId);
@@ -943,6 +946,7 @@ class _AcceptRideState extends State<AcceptRide>
     ScreenAwake.instance.release(this);
     OpenTripScreens.remove(widget.tripId, _bringToFront);
     _chatAlerts?.dispose();
+    _longRide.dispose();
     _meterNotice.dispose();
     _paySheets.dispose();
     driverRouteObserver.unsubscribe(this);
@@ -1193,20 +1197,13 @@ class _AcceptRideState extends State<AcceptRide>
                               stopCursor: _stopCursor,
                               pinIcons: _pinIcons,
                               routeLines: _routeLines,
-                              padding:
-                                  MapOverlayInsets.forActiveRide(
-                                    safeTop: safeTop,
-                                    collapsedSheet: _cameraSheet.resolve(
-                                      collapsed,
-                                    ),
-                                    // driver-77: browsing keeps the anchor; a flip moves the map.
-                                  ).drivingInsets(
-                                    MediaQuery.sizeOf(context).height,
-                                    following:
-                                        _camera.isGuidance &&
-                                        _camera.mode !=
-                                            DriverCameraMode.overview,
-                                  ),
+                              padding: _AcceptRideTrip(
+                                this,
+                              )._mapPadding(_cameraSheet.resolve(collapsed)),
+                              sheet: _ridePanelPosition,
+                              place: () => _AcceptRideTrip(
+                                this,
+                              )._mapPlace(collapsed, expanded),
                               cameraAnchor:
                                   _camera.isGuidance &&
                                       _camera.mode == DriverCameraMode.following

@@ -5,6 +5,28 @@ part of 'accept_ride.dart';
 // accept_ride_panel.dart and accept_ride_trip.dart (no behaviour change).
 
 extension _AcceptRideTripChat on _AcceptRideState {
+  /// A tap on a push about this trip brings it back, or opens its chat.
+  void _offerPushTaps() => OpenTripScreens.add(
+    widget.tripId,
+    _bringToFront,
+    openChat: _openChatFromPush,
+  );
+
+  /// The tap may have started the app: the chat waits until the trip screen
+  /// has come in (no page opens over one that is still coming).
+  void _openChatFromPush() {
+    if (!mounted || _rideLifecycle.terminal) return;
+    final entry = ModalRoute.of(context)?.animation;
+    if (entry == null || entry.isCompleted) return _messageRider();
+    late final AnimationStatusListener listener;
+    listener = (status) {
+      if (!status.isCompleted) return;
+      entry.removeStatusListener(listener);
+      WidgetsBinding.instance.addPostFrameCallback((_) => _openChatFromPush());
+    };
+    entry.addStatusListener(listener);
+  }
+
   /// v0.18.56 §78: the live trip's new-message watcher; none in the demo.
   TripChatAlerts? _newChatAlerts() {
     final chat = LiveDriverServices.instance?.chat;

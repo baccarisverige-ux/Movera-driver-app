@@ -7,6 +7,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:movera/core/realtime/reconnect_backoff.dart';
 import 'package:movera/core/api/api_client.dart';
+import 'package:movera/core/contracts/server_clock.dart';
 import 'package:movera/core/contracts/trip_status.dart';
 import 'package:movera/core/live/live_trip_calls.dart';
 import 'package:movera/core/live/live_trip_chat.dart';
@@ -90,6 +91,9 @@ class ApiDriverRealtime implements DriverRealtime {
   /// the trip of this stream ([_tripId]).
   final Set<String> _rideChecksPassed = <String>{};
 
+  /// The same for the longer rides the rider accepted (`askId`).
+  final Set<String> _longRidesPassed = <String>{};
+
   static Duration _backoff(int attempt) => reconnectBackoff(attempt);
 
   /// True while the stream is open.
@@ -110,6 +114,7 @@ class ApiDriverRealtime implements DriverRealtime {
       _last = 0;
       _attempts = 0;
       _rideChecksPassed.clear();
+      _longRidesPassed.clear();
       unawaited(_connect());
     }
     return _out.stream.where((event) => event.tripId == tripId);
@@ -203,9 +208,17 @@ class ApiDriverRealtime implements DriverRealtime {
       return;
     }
     if (response.statusCode != 200) {
-      unawaited(response.stream.drain<void>().catchError((_) {}));
+      final suspended =
+          response.statusCode == 403 && await _accountSuspended(response);
+      if (generation != _generation || _disposed) return;
+      if (response.statusCode != 403) {
+        unawaited(response.stream.drain<void>().catchError((_) {}));
+      }
       DriverLog.warn('trip events ${response.statusCode}', name: 'live');
-      if (response.statusCode == 404 || response.statusCode == 403) {
+      // Contract v0.18.231: 403 account_suspended is about the account; the
+      // ride stays until it has ended.
+      if (response.statusCode == 404 ||
+          (response.statusCode == 403 && !suspended)) {
         // The trip is not this driver's any more (given to another
         // driver, or taken back by Movera): it is over here.
         _released(tripId);
@@ -350,8 +363,23 @@ class ApiDriverRealtime implements DriverRealtime {
         status != 'searching' &&
         status != 'requested' &&
         !_rideChecksPassed.contains(check.checkId) &&
-        check.openForDriver(_now().toUtc());
+        check.openForDriver(_now().toUtc().add(ServerClock.offset));
+    // Plan job 21 (contract `longRide.projection`): the rider's Accept also
+    // comes without a version change, so after this phone's own Start it
+    // looks like its echo. Once per question it must reach the screen.
+    final longRide = projection is Map
+        ? TripLongRideAccepted.tryParse(projection['longRide'])
+        : null;
+    final tellsLongRide =
+        longRide != null &&
+        kind == 'trip_projection' &&
+        status != null &&
+        !_isTerminal(status) &&
+        status != 'searching' &&
+        status != 'requested' &&
+        !_longRidesPassed.contains(longRide.askId);
     if (!asks &&
+        !tellsLongRide &&
         (kind == 'trip_projection' || kind == 'driver_cancelled') &&
         (_trips?.isOwnEcho(
               tripId,
@@ -370,6 +398,9 @@ class ApiDriverRealtime implements DriverRealtime {
     // Counted as handed over only when a screen is listening.
     if (check != null && _out.hasListener) {
       _rideChecksPassed.add(check.checkId);
+    }
+    if (longRide != null && _out.hasListener) {
+      _longRidesPassed.add(longRide.askId);
     }
     _out.add(event);
   }
@@ -454,3 +485,16 @@ class ApiDriverRealtime implements DriverRealtime {
 
 bool _isTerminal(String wire) =>
     TripStatusWire.tryParse(wire)?.isTerminal ?? false;
+
+Future<bool> _accountSuspended(http.StreamedResponse response) async {
+  try {
+    final body = jsonDecode(
+      (await http.Response.fromStream(
+        response,
+      ).timeout(ApiClient.requestTimeout)).body,
+    );
+    return body is Map && body['reason'] == 'account_suspended';
+  } catch (_) {
+    return false;
+  }
+}
