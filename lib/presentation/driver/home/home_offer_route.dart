@@ -289,7 +289,8 @@ extension _HomeOfferRoute on _DriverHomeState {
     await _camera.previewFit(
       fit,
       points: frame.framing.map(GeoPointMaps.fromLatLng).toList(),
-      padding: insets.boundsPadding,
+      // The shortest inset until job 18 moved the left one.
+      padding: math.min(36, insets.boundsPadding),
       takeOver: last == null,
     );
   }

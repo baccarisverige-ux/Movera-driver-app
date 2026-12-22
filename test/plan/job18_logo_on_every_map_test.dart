@@ -201,7 +201,8 @@ ReservationRequestPreview _request({int stops = 0}) =>
     );
 
 /// The logo is on the map and [cover]'s box does not touch it.
-void _free(WidgetTester t, String name, Finder? cover) {
+Future<void> _free(WidgetTester t, String name, Finder? cover) async {
+  await shot(t, 'maps/$name');
   final place = logo(t);
   final view = Offset.zero & const Size(390, 844);
   final box = cover == null ? null : t.getRect(cover);
@@ -272,7 +273,7 @@ void main() {
             ),
           )
           .last;
-      _free(t, 'destination x$text', sheet);
+      await _free(t, 'destination x$text', sheet);
       await t.pumpWidget(const SizedBox());
     });
   }
@@ -289,7 +290,7 @@ void main() {
         ),
         text: text,
       );
-      _free(
+      await _free(
         t,
         'reservation route $stops stops x$text',
         find.byKey(const ValueKey('reservation-route-details')),
@@ -305,7 +306,7 @@ void main() {
     await _openList(t);
     await t.tap(find.textContaining('Ängsgatan 5').first);
     await t.pumpAndSettle(const Duration(milliseconds: 100));
-    _free(t, 'booked small map', null);
+    await _free(t, 'booked small map', null);
     final small = t.getRect(
       find.byKey(const ValueKey<String>('scheduled-details-real-map')),
     );
@@ -313,7 +314,7 @@ void main() {
     await t.tap(find.byKey(const ValueKey<String>('scheduled-route-open')));
     await t.pump();
     await t.pump(const Duration(milliseconds: 500));
-    _free(
+    await _free(
       t,
       'booked full route',
       find.byKey(const ValueKey('reservation-route-details')),
@@ -334,7 +335,7 @@ void main() {
         now: () => DateTime(2026, 12, 16, 9),
       ),
     );
-    _free(
+    await _free(
       t,
       'trip details',
       find
@@ -358,7 +359,7 @@ void main() {
         loadPath: (_) async => _path,
       ),
     );
-    _free(
+    await _free(
       t,
       'past ride',
       find.byKey(const ValueKey<String>('history-route-source')),
@@ -384,7 +385,7 @@ void main() {
         ),
       ),
     );
-    _free(t, 'campaign', null);
+    await _free(t, 'campaign', null);
     await t.pumpWidget(const SizedBox());
   });
 }

@@ -49,8 +49,12 @@ double _sheetTop(WidgetTester t) {
 }
 
 class _Slide {
-  _Slide(this.t, this.rest);
+  _Slide(this.t, this.rest, [this.film = '']);
   final WidgetTester t;
+
+  /// The film's name; its pictures are numbered through every slide.
+  final String film;
+  int _picture = 0;
   final double rest;
   late final map = GoogleMapsFlutterPlatform.instance as LogoMapPlatform;
 
@@ -65,6 +69,8 @@ class _Slide {
 
   /// Drags the sheet by [by] and lets go; reads every frame until it rests.
   Future<void> drag(String name, double by) async {
+    final folder =
+        '${film}_${SheetMapRule.logoFollowsSheet ? 'now' : 'before'}';
     final start = Offset(195, _sheetTop(t) + 24);
     var frame = 0;
     var sent = map.paddingMessages;
@@ -91,11 +97,17 @@ class _Slide {
       await finger.moveBy(Offset(0, by / 14), timeStamp: _step * i);
       await t.pump(_step);
       read();
+      if (film.isNotEmpty) {
+        await shot(t, '$folder/${'${_picture++}'.padLeft(4, '0')}');
+      }
     }
     await finger.up(timeStamp: _step * 15);
     for (var i = 0; i < 90; i++) {
       await t.pump(_step);
       read();
+      if (film.isNotEmpty) {
+        await shot(t, '$folder/${'${_picture++}'.padLeft(4, '0')}');
+      }
     }
   }
 
@@ -159,6 +171,13 @@ void main() {
     final moves = map.cameraMoves;
     final centre = paddedMap(t).center.dy;
     expect(low - paddedMap(t).bottom, closeTo(18, 0.5), reason: 'at rest');
+    // Our round button stands left, beside the logo, never on it.
+    final button = t.getRect(
+      find.byKey(const ValueKey<String>('home-safety-button')),
+    );
+    // ignore: avoid_print
+    print('logo ${logo(t)}, our button $button');
+    expect(button.overlaps(logo(t)), isFalse, reason: 'button on the logo');
     await slide.drag('CLOSED to OPEN', -500);
     expect(_sheetTop(t), lessThan(100), reason: 'it opened');
     expect(map.cameraMoves, moves, reason: 'a slide moves no camera');
@@ -226,4 +245,38 @@ void main() {
     expect(slide.worst.values.single, lessThan(-400));
     await close(t);
   });
+
+  // Pictures for the owner: JOB18_SHOTS=<folder>. Before is the switch off.
+  for (final now in const [false, true]) {
+    testWidgets('film, ${now ? 'now' : 'before'}', (t) async {
+      SheetMapRule.logoFollowsSheet = now;
+      addTearDown(() => SheetMapRule.logoFollowsSheet = true);
+      await loadRealFonts();
+      useLogoMap();
+      await show(
+        t,
+        DriverHome(
+          sessionController: DriverSessionController(),
+          locationRepository: _Gps(),
+          activeRideRepository: MemoryActiveRideRepository(),
+        ),
+      );
+      final home = _Slide(t, 18, 'home');
+      await home.drag('CLOSED to OPEN', -500);
+      await home.drag('OPEN to CLOSED', 500);
+      await close(t);
+      await show(
+        t,
+        AcceptRide(
+          locationRepository: _Gps(),
+          activeRideRepository: MemoryActiveRideRepository(),
+        ),
+      );
+      final ride = _Slide(t, 10, 'ride');
+      await ride.drag('CLOSED to MIDDLE', -110);
+      await ride.drag('MIDDLE to OPEN', -260);
+      await ride.drag('OPEN to CLOSED', 420);
+      await close(t);
+    }, skip: Platform.environment['JOB18_SHOTS'] == null);
+  }
 }
