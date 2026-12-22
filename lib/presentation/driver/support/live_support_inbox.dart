@@ -66,12 +66,10 @@ class _LiveSupportInboxState extends State<LiveSupportInbox> {
       isScrollControlled: true,
       builder: (_) => _WriteSheet(tickets: widget.tickets, categories: topics),
     );
-    if (sent == true) {
-      if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(tr.supportSentToMovera)));
-      }
+    if (sent == true && mounted) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(tr.supportSentToMovera)));
       _reload();
     }
   }
@@ -211,6 +209,7 @@ class _LiveTicketState extends State<_LiveTicket> {
         text,
         idempotencyKey: _sendKey.of(['write', text]),
       );
+      if (!mounted) return;
       _sendKey.sent();
       _reply.clear();
       setState(() {
@@ -218,6 +217,7 @@ class _LiveTicketState extends State<_LiveTicket> {
         _sending = false;
       });
     } on ApiError catch (error) {
+      if (!mounted) return;
       final closed =
           error.statusCode == 409 &&
           (error.reason == 'ticket_closed' || error.reason == 'ticket_solved');
@@ -227,6 +227,7 @@ class _LiveTicketState extends State<_LiveTicket> {
         _error = closed ? null : tr.supportReplyFailed;
       });
     } catch (_) {
+      if (!mounted) return;
       setState(() {
         _sending = false;
         _error = tr.supportReplyFailed;
@@ -249,6 +250,7 @@ class _LiveTicketState extends State<_LiveTicket> {
         text,
         idempotencyKey: _sendKey.of(['comment', text]),
       );
+      if (!mounted) return;
       _sendKey.sent();
       _reply.clear();
       setState(() {
@@ -256,6 +258,7 @@ class _LiveTicketState extends State<_LiveTicket> {
         _sending = false;
       });
     } catch (_) {
+      if (!mounted) return;
       setState(() {
         _sending = false;
         _error = tr.supportReplyFailed;
@@ -664,8 +667,14 @@ class _WriteSheetState extends State<_WriteSheet> {
                         widget.tripId,
                       ]),
                     );
-                    if (mounted) Navigator.of(this.context).pop(true);
+                    // Job 19 N12: a sheet he closed is still mounted while it
+                    // slides away; a pop then would close the page under it.
+                    if (mounted &&
+                        ModalRoute.of(this.context)?.isActive == true) {
+                      Navigator.of(this.context).pop(true);
+                    }
                   } catch (error) {
+                    if (!mounted) return;
                     if (topicClosed(error)) {
                       await _readTopicsAgain(category);
                       return;
