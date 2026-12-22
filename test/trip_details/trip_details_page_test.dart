@@ -285,7 +285,7 @@ void main() {
       expect(_key('trip-details-passenger-paid'), findsNothing);
       expect(
         _text(tester, 'trip-details-ride-check'),
-        'Resekoll | 12:22 | Avslutad långt från avlämningen · Svar: Allt är okej',
+        'Resekontroll | 12:22 | Avslutad långt från avlämningen · Svar: Jag är OK',
       );
       expect(find.text('Få hjälp med resan'), findsOneWidget);
       expect(find.text('Hämta körorder'), findsOneWidget);
@@ -504,42 +504,45 @@ void main() {
   });
 
   group('cancelled trip (v5-cancelled)', () {
-    testWidgets('fee caption, grey chip, no ride: band, "—", no Resekoll, no '
-        'waybill link', (tester) async {
-      await _pump(tester, _page(_cancelledJson()));
-      expect(_text(tester, 'trip-details-amount'), '25,00 kr');
-      expect(find.text('Dina intäkter · avbokningsavgift'), findsOneWidget);
-      expect(_text(tester, 'trip-details-status'), 'Avbokad av resenär');
-      expect(_text(tester, 'trip-details-band'), 'Ingen resa');
-      expect(
-        _text(tester, 'trip-details-pickup'),
-        'Nära Storgatan, Södertälje | 12:05',
-      );
-      expect(
-        _text(tester, 'trip-details-dropoff'),
-        'Nära Stationsvägen, Södertälje | —',
-      );
-      expect(_key('trip-details-ride-check'), findsNothing);
-      expect(_key('trip-details-waybill'), findsNothing);
-      expect(find.text('Avbokad 2026-12-14 12:09'), findsOneWidget);
-      await _shot(tester, 'driver-trip-details-sv-v5-cancelled');
-      await _open(tester);
-      expect(
-        _text(tester, 'trip-details-cancel-fee'),
-        'Avbokningsavgift | 40,00 kr',
-      );
-      expect(
-        _text(tester, 'trip-details-movera-fee'),
-        'Moveras avgift | −15,00 kr',
-      );
-      expect(
-        _text(tester, 'trip-details-earnings-row'),
-        'Dina intäkter | 25,00 kr',
-      );
-      expect(_key('trip-details-tip'), findsNothing);
-      expect(_key('trip-details-base'), findsNothing);
-      expect(_key('trip-details-passenger-paid'), findsNothing);
-    });
+    testWidgets(
+      'fee caption, grey chip, no ride: band, "—", no Resekontroll, no '
+      'waybill link',
+      (tester) async {
+        await _pump(tester, _page(_cancelledJson()));
+        expect(_text(tester, 'trip-details-amount'), '25,00 kr');
+        expect(find.text('Dina intäkter · avbokningsavgift'), findsOneWidget);
+        expect(_text(tester, 'trip-details-status'), 'Avbokad av resenär');
+        expect(_text(tester, 'trip-details-band'), 'Ingen resa');
+        expect(
+          _text(tester, 'trip-details-pickup'),
+          'Nära Storgatan, Södertälje | 12:05',
+        );
+        expect(
+          _text(tester, 'trip-details-dropoff'),
+          'Nära Stationsvägen, Södertälje | —',
+        );
+        expect(_key('trip-details-ride-check'), findsNothing);
+        expect(_key('trip-details-waybill'), findsNothing);
+        expect(find.text('Avbokad 2026-12-14 12:09'), findsOneWidget);
+        await _shot(tester, 'driver-trip-details-sv-v5-cancelled');
+        await _open(tester);
+        expect(
+          _text(tester, 'trip-details-cancel-fee'),
+          'Avbokningsavgift | 40,00 kr',
+        );
+        expect(
+          _text(tester, 'trip-details-movera-fee'),
+          'Moveras avgift | −15,00 kr',
+        );
+        expect(
+          _text(tester, 'trip-details-earnings-row'),
+          'Dina intäkter | 25,00 kr',
+        );
+        expect(_key('trip-details-tip'), findsNothing);
+        expect(_key('trip-details-base'), findsNothing);
+        expect(_key('trip-details-passenger-paid'), findsNothing);
+      },
+    );
 
     testWidgets('no-show: its chip; no waybill', (tester) async {
       await _pump(tester, _page(_cancelledJson()..['status'] = 'no_show'));

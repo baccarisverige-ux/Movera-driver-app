@@ -5045,7 +5045,7 @@
   "safetyUnavailableWithoutSharing": "Unavailable without a sharing service",
   "safetyOnSetByMovera": "On · set by Movera for every trip",
   "safetyOn": "On",
-  "safetyRideCheckExplained": "On for every trip. Asks \"Is everything OK?\" after a long stop, a drop-off far from the destination, a big detour or a very hard stop.",
+  "safetyRideCheckExplained": "On for every trip. Asks \"Is everything OK?\" after a long stop, a drop-off far from the destination or a big detour.",
   "safetyTools": "Safety tools",
   "safetyQuickTools": "Quick tools designed to protect you during every ride.",
   "safetyContact112": "Contact 112",
@@ -6515,6 +6515,22 @@
   "@noShowAwayFromPickup": {"description": "Contract v0.18.93 (contract.json#autoArrive.texts.noShowAway): the server refused the no-show with driver_away_from_pickup."},
   "waitingBackAtPickup": "I'm back at the pickup",
   "@waitingBackAtPickup": {"description": "Contract v0.18.93 round 2 (contract.json#autoArrive.texts.driverBack, supervisor M2): button under the paused note while the server stopped the waiting clock (waiting.away); the server counts the tap only within terms.leaveMeters."},
+  "rcLineLongStop": "The car has stopped for a long time.",
+  "@rcLineLongStop": {
+    "description": "Ride check card: why it asks (contract onTrip.rideCheck.texts). Never a number."
+  },
+  "rcLineOffRoute": "The car has left the route.",
+  "@rcLineOffRoute": {
+    "description": "Ride check card: why it asks (contract onTrip.rideCheck.texts). Never a number."
+  },
+  "rcLineDroppedFar": "The ride ended far from the destination.",
+  "@rcLineDroppedFar": {
+    "description": "Ride check card: why it asks (contract onTrip.rideCheck.texts). Never a number."
+  },
+  "rcLineLonger": "The trip is taking longer than expected.",
+  "@rcLineLonger": {
+    "description": "Ride check card: why it asks (contract onTrip.rideCheck.texts). Never a number."
+  },
   "tripDetailsCouldNotLoad": "The trip could not be loaded.",
   "@tripDetailsCouldNotLoad": {
     "description": "v0.18.226 P1c (owner 2026-12-16) Trip details: the page could not be read (offline, server error)."

@@ -10021,7 +10021,7 @@ abstract class AppLocalizations {
   /// No description provided for @safetyRideCheckExplained.
   ///
   /// In en, this message translates to:
-  /// **'On for every trip. Asks \"Is everything OK?\" after a long stop, a drop-off far from the destination, a big detour or a very hard stop.'**
+  /// **'On for every trip. Asks \"Is everything OK?\" after a long stop, a drop-off far from the destination or a big detour.'**
   String get safetyRideCheckExplained;
 
   /// No description provided for @safetyTools.
@@ -13458,6 +13458,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'I\'m back at the pickup'**
   String get waitingBackAtPickup;
+
+  /// Ride check card: why it asks (contract onTrip.rideCheck.texts). Never a number.
+  ///
+  /// In en, this message translates to:
+  /// **'The car has stopped for a long time.'**
+  String get rcLineLongStop;
+
+  /// Ride check card: why it asks (contract onTrip.rideCheck.texts). Never a number.
+  ///
+  /// In en, this message translates to:
+  /// **'The car has left the route.'**
+  String get rcLineOffRoute;
+
+  /// Ride check card: why it asks (contract onTrip.rideCheck.texts). Never a number.
+  ///
+  /// In en, this message translates to:
+  /// **'The ride ended far from the destination.'**
+  String get rcLineDroppedFar;
+
+  /// Ride check card: why it asks (contract onTrip.rideCheck.texts). Never a number.
+  ///
+  /// In en, this message translates to:
+  /// **'The trip is taking longer than expected.'**
+  String get rcLineLonger;
 
   /// v0.18.226 P1c (owner 2026-12-16) Trip details: the page could not be read (offline, server error).
   ///

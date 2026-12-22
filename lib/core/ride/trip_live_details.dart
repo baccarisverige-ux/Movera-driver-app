@@ -774,9 +774,12 @@ class TripRideCheck {
   final String? driverAnswer;
   final DateTime? alertedAt;
 
-  /// True while the driver still has to answer it (before `answerBy`).
+  /// True while the driver still has to answer it (before `answerBy`, [now]
+  /// on the server's clock, and before the server alerted on "no answer").
   bool openForDriver(DateTime now) =>
-      driverAnswer == null && (answerBy == null || now.isBefore(answerBy!));
+      driverAnswer == null &&
+      alertedAt == null &&
+      (answerBy == null || now.isBefore(answerBy!));
 }
 
 /// `RouteChange` of v0.18.9: the rider's new drop-off / stops waiting for

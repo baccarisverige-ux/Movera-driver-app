@@ -25,7 +25,7 @@
   "safetyUnavailableWithoutSharing": "Unavailable without a sharing service",
   "safetyOnSetByMovera": "On · set by Movera for every trip",
   "safetyOn": "On",
-  "safetyRideCheckExplained": "On for every trip. Asks \"Is everything OK?\" after a long stop, a drop-off far from the destination, a big detour or a very hard stop.",
+  "safetyRideCheckExplained": "On for every trip. Asks \"Is everything OK?\" after a long stop, a drop-off far from the destination or a big detour.",
   "safetyTools": "Safety tools",
   "safetyQuickTools": "Quick tools designed to protect you during every ride.",
   "safetyContact112": "Contact 112",

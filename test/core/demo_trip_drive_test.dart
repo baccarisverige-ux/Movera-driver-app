@@ -73,12 +73,12 @@ void main() {
     );
   });
 
-  test('far drop-off: the car ends past admin\'s 3 km and Finish asks', () {
+  test('far drop-off: the car ends past admin\'s 5 km and Finish asks', () {
     final car = drive(DemoDriveScript.farDropoff);
     // Driving there opens nothing.
     expect(play(car, DemoTripDrive.driveTicks + 10), isNull);
     final end = car.positionAt(DemoTripDrive.driveTicks + 10);
-    expect(end.distanceMetersTo(car.dropoff), greaterThan(3000));
+    expect(end.distanceMetersTo(car.dropoff), greaterThan(5000));
     final event = RideCheckDetector().finish(
       driver: end,
       dropoff: car.dropoff,
@@ -87,12 +87,12 @@ void main() {
     )!;
     expect(event.trigger, RideCheckTrigger.droppedFar);
     expect(event.demo, isFalse);
-    expect(event.reason.text, endsWith('from Kista Galleria'));
+    expect(event.reason.text, 'The ride ended far from the destination.');
   });
 
   test('long stop: the car stands still and the check opens just after '
-      '2 min, then drives on to the drop-off', () {
-    expect(RideCheckAdminConfig.current.longStopMinutes, 2);
+      '15 min, then drives on to the drop-off', () {
+    expect(RideCheckAdminConfig.current.longStopMinutes, 15);
     final car = drive(DemoDriveScript.longStop);
     final stopAt = car.positionAt(DemoTripDrive.driveTicks);
     expect(
@@ -101,9 +101,9 @@ void main() {
     );
     final (event, tick) = play(car, DemoTripDrive.driveTicks + car.stopTicks)!;
     expect(event.trigger, RideCheckTrigger.longStop);
-    expect(event.reason.bold, '2 min');
-    // Opens once the car has stood still for more than 2 min, not before.
-    expect(tick - DemoTripDrive.driveTicks, inInclusiveRange(121, 125));
+    expect(event.reason.number, 15);
+    // Opens once the car has stood still for more than 15 min, not before.
+    expect(tick - DemoTripDrive.driveTicks, inInclusiveRange(901, 905));
     final end = car.positionAt(2 * DemoTripDrive.driveTicks + car.stopTicks);
     expect(end.distanceMetersTo(car.dropoff), lessThan(1));
   });
