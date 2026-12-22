@@ -34,6 +34,7 @@ class RideCheckRules {
     this.longStop = true,
     this.longStopMinutes = RideCheckAdminConfig.defaultLongStopMinutes,
     this.offRoute = true,
+    this.longer = false,
     this.offRouteKm = 2,
     this.longerThanPercent = 50,
     this.possibleCrash = true,
@@ -45,11 +46,13 @@ class RideCheckRules {
   /// long stop" minutes.
   factory RideCheckRules.fromAdmin(RideCheckAdminConfig config) =>
       RideCheckRules(
-        droppedFar: config.on,
+        droppedFar: config.on && config.farCheckOn,
         farDropMeters: config.finishFarFromDropoffMeters,
-        longStop: config.on,
+        longStop: config.on && config.stopCheckOn,
         longStopMinutes: config.longStopMinutes,
-        offRoute: config.on,
+        offRoute: config.on && config.routeCheckOn,
+        longer: config.on && config.longerCheckOn,
+        possibleCrash: config.on && config.crashCheckOn,
         offRouteKm: config.offRouteKm,
       );
 
@@ -62,9 +65,12 @@ class RideCheckRules {
   final bool longStop;
   final int longStopMinutes;
 
-  /// More than [offRouteKm] off the planned route, or the trip
-  /// [longerThanPercent] % longer than expected.
+  /// More than [offRouteKm] off the planned route.
   final bool offRoute;
+
+  /// The trip takes [longerThanPercent] % longer than expected; Movera is
+  /// told as off route. Off unless Movera turns it on.
+  final bool longer;
   final double offRouteKm;
   final int longerThanPercent;
 
@@ -74,9 +80,14 @@ class RideCheckRules {
   /// GPS drift under this radius is not movement.
   static const double stillRadiusMeters = 30;
 
-  /// Within this distance of the next stop or the drop-off the car is "at a
-  /// planned stop", so waiting there is not a long stop.
-  static const double plannedStopRadiusMeters = 150;
+  /// Within this distance of the drop-off, or of a stop the car has not
+  /// left, the car is "at a planned stop", so waiting there is not a long
+  /// stop (contract v0.18.233 `detection.long_stop`, as on the server).
+  static const double plannedStopRadiusMeters = 300;
+
+  /// Off route: two positions in a row at least this far apart in time; one
+  /// alone can be a wrong position.
+  static const Duration offRouteConfirm = Duration(seconds: 10);
 
   bool enabled(RideCheckTrigger trigger) => switch (trigger) {
     RideCheckTrigger.droppedFar => droppedFar,
@@ -89,7 +100,8 @@ class RideCheckRules {
 /// What a [RideCheckReason] says.
 enum RideCheckReasonKind { longStop, droppedFar, offRoute, longer, crash }
 
-/// The line under the title, e.g. "Your car has stopped for **4 min**".
+/// The line under the title, e.g. "The car has stopped for a long time.":
+/// the contract's words (v0.18.233 `rideCheck.texts`), never a number.
 ///
 /// Kept as its kind and numbers, not as words: the card and the trip
 /// details write it in the driver's language when shown, and the record
@@ -97,11 +109,9 @@ enum RideCheckReasonKind { longStop, droppedFar, offRoute, longer, crash }
 class RideCheckReason {
   const RideCheckReason(this.kind, {this.number, this.place});
 
-  /// "Your car has stopped for {minutes} min · {place}".
   const RideCheckReason.longStop(int minutes, String? place)
     : this(RideCheckReasonKind.longStop, number: minutes, place: place);
 
-  /// "Your trip ended {meters} from {address}".
   RideCheckReason.droppedFar(double meters, String address)
     : this(
         RideCheckReasonKind.droppedFar,
@@ -109,7 +119,6 @@ class RideCheckReason {
         place: rideCheckPlace(address),
       );
 
-  /// "You are {meters} off the route (to {destination})".
   RideCheckReason.offRoute(double meters, String? destination)
     : this(
         RideCheckReasonKind.offRoute,
@@ -117,7 +126,6 @@ class RideCheckReason {
         place: destination == null ? null : rideCheckPlace(destination),
       );
 
-  /// "This trip is {percent}% longer than expected".
   const RideCheckReason.longer(int percent)
     : this(RideCheckReasonKind.longer, number: percent);
 
@@ -127,7 +135,8 @@ class RideCheckReason {
 
   final RideCheckReasonKind kind;
 
-  /// Minutes, meters or percent, by [kind].
+  /// Minutes, meters or percent as this phone measured them, by [kind]; kept
+  /// in the record, never shown. Null for a question of the server.
   final num? number;
   final String? place;
 
@@ -138,29 +147,12 @@ class RideCheckReason {
 
   /// The lead, bold part and trail in [l].
   (String, String, String) partsIn(AppLocalizations l) {
-    final n = number ?? 0;
     final at = _place;
     return switch (kind) {
-      RideCheckReasonKind.longStop => (
-        l.rcStoppedLead,
-        l.rcMinutes(n.round()),
-        at == null ? '' : ' · $at',
-      ),
-      RideCheckReasonKind.droppedFar => (
-        l.rcEndedLead,
-        driverDistanceMeters(n.toDouble(), l),
-        l.rcEndedFromTrail(at ?? ''),
-      ),
-      RideCheckReasonKind.offRoute => (
-        l.rcOffRouteLead,
-        driverDistanceMeters(n.toDouble(), l),
-        at == null ? l.rcOffRouteTrail : l.rcOffRouteToTrail(at),
-      ),
-      RideCheckReasonKind.longer => (
-        l.rcLongerLead,
-        l.rcPercent(n.round()),
-        l.rcLongerTrail,
-      ),
+      RideCheckReasonKind.longStop => (l.rcLineLongStop, '', ''),
+      RideCheckReasonKind.droppedFar => (l.rcLineDroppedFar, '', ''),
+      RideCheckReasonKind.offRoute => (l.rcLineOffRoute, '', ''),
+      RideCheckReasonKind.longer => (l.rcLineLonger, '', ''),
       RideCheckReasonKind.crash => (
         l.rcCrashLead,
         l.rcCrashBold,

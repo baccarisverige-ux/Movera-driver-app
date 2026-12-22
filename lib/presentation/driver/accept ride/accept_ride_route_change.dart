@@ -56,7 +56,7 @@ extension _AcceptRideRouteChange on _AcceptRideState {
     final check = next.rideCheck;
     if (check != null &&
         !_rideLifecycle.terminal &&
-        check.openForDriver(DateTime.now().toUtc()) &&
+        check.openForDriver(ServerClock.now()) &&
         _serverChecksOpened.add(check.checkId)) {
       WidgetsBinding.instance.addPostFrameCallback(
         (_) => _openServerRideCheck(check),
@@ -194,26 +194,28 @@ extension _AcceptRideRouteChange on _AcceptRideState {
   }
 
   void _openServerRideCheck(TripRideCheck check) {
-    if (!mounted || _rideLifecycle.terminal || _rideCheck.active) return;
-    // S6 I-1 (safety): the driver must see it, also when a menu page,
-    // the chat or the side menu covers the trip.
-    _AcceptRideTrip(this)._navigatorAtTripRoute();
-    final (trigger, reason) = serverRideCheckReason(
-      check,
-      RideCheckAdminConfig.current,
-      _dropoffAddress,
-    );
+    if (!mounted || _rideLifecycle.terminal) return;
+    final (trigger, reason) = serverRideCheckReason(check);
     _rideCheckDetector.unwatched();
-    unawaited(
-      _rideCheck.open(
-        RideCheckEvent(
-          trigger: trigger,
-          reason: reason,
-          at: check.askedAt ?? DateTime.now().toUtc(),
-        ),
-        instant: MediaQuery.disableAnimationsOf(context),
-        serverCheckId: check.checkId,
+    _rideCheck.serverAsked(
+      RideCheckEvent(
+        trigger: trigger,
+        reason: reason,
+        at: check.askedAt ?? DateTime.now().toUtc(),
       ),
+      instant: MediaQuery.disableAnimationsOf(context),
+      checkId: check.checkId,
+      // Behind another card it waits; the trip's newest news decides then.
+      stillOpen: () {
+        final now = _live?.rideCheck ?? check;
+        return mounted &&
+            !_rideLifecycle.terminal &&
+            now.checkId == check.checkId &&
+            now.openForDriver(ServerClock.now());
+      },
+      // S6 I-1 (safety): the driver must see it, also when a menu page,
+      // the chat or the side menu covers the trip.
+      onOpen: () => _AcceptRideTrip(this)._navigatorAtTripRoute(),
     );
   }
 

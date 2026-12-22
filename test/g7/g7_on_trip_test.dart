@@ -101,9 +101,9 @@ void main() {
       expect(config.offRouteKm, 2);
       expect(config.finishFarFromDropoffMeters, 500);
       final rules = RideCheckRules.fromAdmin(config);
-      // Off: the app's own checks are quiet too; a crash still asks.
+      // Off: every check of the app is quiet too (contract v0.18.233).
       expect(rules.longStop || rules.offRoute || rules.droppedFar, isFalse);
-      expect(rules.possibleCrash, isTrue);
+      expect(rules.possibleCrash, isFalse);
     });
   });
 
@@ -174,7 +174,7 @@ void main() {
         'expectedVersion': 9,
         'changeId': 'rc_1',
       });
-      expect(requests.single.headers['X-Contract-Version'], '0.18.232');
+      expect(requests.single.headers['X-Contract-Version'], '0.18.233');
       expect(trips.versionOf('t1'), 10);
     });
 
@@ -420,32 +420,20 @@ void main() {
   });
 
   group('6. checker round', () {
-    test('the ride check reason uses the zone\'s published numbers (FR)', () {
-      DriverConfigParts.fromJson({
-        'rideCheck': {
-          'on': true,
-          'stopMinutes': 4,
-          'offRouteKm': 3,
-          'endFarMeters': 800,
-        },
-      }, 'EUR').apply();
-      final config = RideCheckAdminConfig.current;
-      RideCheckReason reason(String trigger) => serverRideCheckReason(
-        TripRideCheck.tryParse({'checkId': 'srv_1', 'trigger': trigger})!,
-        config,
-        'Gare de Lyon',
-      ).$2;
-      expect(reason('off_route').number, 3000);
-      expect(reason('dropped_far').number, 800);
-      expect(reason('long_stop').number, 4);
-      expect(
-        serverRideCheckReason(
-          TripRideCheck.tryParse({'checkId': 'srv_1', 'trigger': 'off_route'})!,
-          config,
-          'x',
-        ).$1,
-        RideCheckTrigger.offRoute,
-      );
+    test('the server\'s ride check opens with its own reason and shows no '
+        'number (contract v0.18.233: a setting is not what was measured)', () {
+      for (final (trigger, own) in [
+        ('off_route', RideCheckTrigger.offRoute),
+        ('dropped_far', RideCheckTrigger.droppedFar),
+        ('long_stop', RideCheckTrigger.longStop),
+      ]) {
+        final (shown, reason) = serverRideCheckReason(
+          TripRideCheck.tryParse({'checkId': 'srv_1', 'trigger': trigger})!,
+        );
+        expect(shown, own);
+        expect(reason.number, isNull);
+        expect(reason.text, isNot(contains(RegExp(r'\d'))));
+      }
     });
 
     test('an accepted route survives a restart (saved trip round trip)', () {

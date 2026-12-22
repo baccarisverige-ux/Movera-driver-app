@@ -2215,10 +2215,10 @@ class AppLocalizationsSv extends AppLocalizations {
   String get finishTrip => 'Avsluta resan';
 
   @override
-  String get isEverythingOkQuestion => 'Är allt okej?';
+  String get isEverythingOkQuestion => 'Är allt OK?';
 
   @override
-  String get iMOk => 'Allt är okej';
+  String get iMOk => 'Jag är OK';
 
   @override
   String get done => 'Klar';
@@ -5822,7 +5822,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get safetyRideCheckExplained =>
-      'På för varje resa. Frågar ”Är allt okej?” efter ett långt stopp, en avlämning långt från målet, en stor omväg eller en mycket hård inbromsning.';
+      'På för varje resa. Frågar ”Är allt OK?” efter ett långt stopp, en avlämning långt från målet eller en stor omväg.';
 
   @override
   String get safetyTools => 'Säkerhetsverktyg';
@@ -6722,7 +6722,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get cashCollectInCar => 'Kontant: ta betalt i bilen';
 
   @override
-  String get rideCheckDemo => 'Demo av resekoll';
+  String get rideCheckDemo => 'Demo av resekontroll';
 
   @override
   String get tripUpdatesDisconnectedReconnectingIsRequired =>
@@ -6762,19 +6762,19 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String rideCheckTitle(Object title) {
-    return 'Resekoll. $title';
+    return 'Resekontroll. $title';
   }
 
   @override
-  String get rideCheck => 'Resekoll';
+  String get rideCheck => 'Resekontroll';
 
   @override
   String rideCheckShort(Object short) {
-    return 'Resekoll · $short';
+    return 'Resekontroll · $short';
   }
 
   @override
-  String get rideCheck112 => 'Resekoll · 112';
+  String get rideCheck112 => 'Resekontroll · 112';
 
   @override
   String get rideCheckSent => 'Skickat';
@@ -7824,6 +7824,18 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get waitingBackAtPickup => 'Jag är tillbaka vid upphämtningen';
+
+  @override
+  String get rcLineLongStop => 'Bilen har stått still länge.';
+
+  @override
+  String get rcLineOffRoute => 'Bilen har lämnat rutten.';
+
+  @override
+  String get rcLineDroppedFar => 'Resan avslutades långt från destinationen.';
+
+  @override
+  String get rcLineLonger => 'Resan tar längre tid än väntat.';
 
   @override
   String get tripDetailsCouldNotLoad => 'Resan gick inte att ladda.';

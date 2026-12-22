@@ -422,12 +422,12 @@ void main() {
       kit.open();
       await kit.controller.callEmergency();
       await kit.controller.settleAlerts();
-      final english = RegExp(r'^Your car has stopped for \d+ min$');
-      expect(kit.log.rows.single.reason, matches(english));
-      expect(kit.alerts.alerts.single.reason, matches(english));
+      const english = 'The car has stopped for a long time.';
+      expect(kit.log.rows.single.reason, english);
+      expect(kit.alerts.alerts.single.reason, english);
       // The card itself is in the driver's language.
-      expect(kit.controller.event!.reason.text, startsWith(tr.rcStoppedLead));
-      expect(tr.rcStoppedLead, isNot(startsWith('Your car')));
+      expect(kit.controller.event!.reason.text, tr.rcLineLongStop);
+      expect(tr.rcLineLongStop, isNot(english));
     },
   );
 
@@ -446,7 +446,7 @@ void main() {
       RideCheckHistoryEntry(tripId: 'trip-1', load: (_) async => [saved]),
     );
     await tester.pump();
-    expect(words(tr.rcStoppedLead.trim()), findsOneWidget);
+    expect(words(tr.rcLineLongStop), findsOneWidget);
     expect(words('Bilen'), findsNothing);
   });
 
