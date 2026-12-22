@@ -1438,21 +1438,16 @@ class _AcceptRideState extends State<AcceptRide>
                           },
                           child: _AcceptRidePanel(this)._buildMapControls(),
                         ),
+                        _AcceptRidePanel(this)._buildShieldAboveSheet(
+                          from: snap + 0.04,
+                          bottom: (pos) =>
+                              collapsed + pos * (expanded - collapsed) + 16,
+                        ),
                       ],
                     ),
                   ),
                   if (offerOpen)
-                    Positioned(
-                      key: const ValueKey<String>('on-trip-radar-layer'),
-                      left: 12,
-                      right: 12,
-                      bottom: MediaQuery.paddingOf(context).bottom + 12,
-                      child: _AcceptRidePanel(this)._mapOverlay(
-                        child: _AcceptRideOfferCard(
-                          this,
-                        )._buildIncomingRideCard(),
-                      ),
-                    ),
+                    _AcceptRideOfferCard(this)._buildOfferLayer(context),
                   _AcceptRideRouteChange(this)._buildRouteChangeLayer(context),
                   // Above the sheet and offers; nothing under it works until
                   // the driver answers.
