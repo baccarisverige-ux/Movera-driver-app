@@ -1,5 +1,5 @@
 {
-  "tripMinutesMinTrip": "Durée de la course : {tripMinutes} min",
+  "tripMinutesMinTrip": "Durée de la course : {tripMinutes} min",
   "pickupWhenLabel": "Prise en charge prévue {whenLabel}",
   "exclusive": "Offre exclusive",
   "pickupMinutesMin": " · Prise en charge dans {minutes} min",

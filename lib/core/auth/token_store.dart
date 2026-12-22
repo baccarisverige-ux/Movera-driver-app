@@ -9,11 +9,29 @@ abstract class TokenStore {
   Future<void> clear();
 }
 
+/// Job 21 (G14, as the rider's G12): how many sign-outs
+/// ([TokenStore.clear]) this store has seen in this app run. A token
+/// renewal reads it before it sends and saves its answer only if no
+/// sign-out came in between: a renewal that began before a sign-out never
+/// signs the driver in again.
+abstract interface class SignOutCount {
+  int get signOuts;
+}
+
+/// [store]'s sign-out count, or null when it keeps none.
+int? signOutsOf(TokenStore? store) => switch (store) {
+  SignOutCount(:final signOuts) => signOuts,
+  _ => null,
+};
+
 /// Tokens for the life of the process (tests, Linux CI, and the fallback
 /// when the secure store is unavailable).
-class MemoryTokenStore implements TokenStore {
+class MemoryTokenStore implements TokenStore, SignOutCount {
   String? _access;
   String? _refresh;
+
+  @override
+  int signOuts = 0;
 
   @override
   Future<void> save({required String access, required String refresh}) async {
@@ -29,6 +47,7 @@ class MemoryTokenStore implements TokenStore {
 
   @override
   Future<void> clear() async {
+    signOuts++;
     _access = null;
     _refresh = null;
   }
