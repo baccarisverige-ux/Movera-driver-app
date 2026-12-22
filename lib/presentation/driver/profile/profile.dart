@@ -327,6 +327,9 @@ class _DriverProfileState extends State<DriverProfile> {
                           (snapshot.connectionState == ConnectionState.done
                               ? tr.vehicleDataUnavailable
                               : ''),
+                // Job 33: the read always ends with a line here, so its
+                // place is kept meanwhile and the page below does not move.
+                reserveDetail: snapshot.connectionState != ConnectionState.done,
                 page: const DriverVehicles(),
                 refreshVehicle: true,
               ),
@@ -467,7 +470,9 @@ class _DriverProfileState extends State<DriverProfile> {
     FontWeight detailWeight = FontWeight.w400,
     int badge = 0,
     bool chevron = true,
+    bool reserveDetail = false,
   }) {
+    final showDetail = detail != null && detail.isNotEmpty;
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 56),
       child: Padding(
@@ -499,14 +504,17 @@ class _DriverProfileState extends State<DriverProfile> {
                         fontWeight: FontWeight.w500,
                       ),
                     ),
-                    if (detail != null && detail.isNotEmpty) ...[
+                    if (showDetail || reserveDetail) ...[
                       const SizedBox(height: 1),
-                      Text(
-                        detail,
-                        style: TextStyle(
-                          color: detailColor ?? _muted,
-                          fontSize: 12,
-                          fontWeight: detailWeight,
+                      ExcludeSemantics(
+                        excluding: !showDetail,
+                        child: Text(
+                          showDetail ? detail : ' ',
+                          style: TextStyle(
+                            color: detailColor ?? _muted,
+                            fontSize: 12,
+                            fontWeight: detailWeight,
+                          ),
                         ),
                       ),
                     ],
@@ -538,13 +546,19 @@ class _DriverProfileState extends State<DriverProfile> {
     required String detail,
     required Widget page,
     bool refreshVehicle = false,
+    bool reserveDetail = false,
   }) {
     return _card(
       InkWell(
         onTap: _logoutBusy
             ? null
             : () => _openPage(context, page, refreshVehicle: refreshVehicle),
-        child: _row(icon: icon, title: title, detail: detail),
+        child: _row(
+          icon: icon,
+          title: title,
+          detail: detail,
+          reserveDetail: reserveDetail,
+        ),
       ),
     );
   }

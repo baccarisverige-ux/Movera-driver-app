@@ -125,15 +125,28 @@ class _MyFleetScreenState extends State<MyFleetScreen>
     }
   }
 
-  /// The profile first (the fleet, the badge), then the fleet view or
-  /// the invitations.
+  /// The profile (the fleet, the badge) and the fleet view or the
+  /// invitations. Job 33 (owner 2026-12-22, a page whole in one answer
+  /// time): with the account already known both are read side by side; the
+  /// fleet view or the invitations are read again only when the new profile
+  /// changed which of the two this account needs. Without a known account
+  /// the profile comes first, as before.
   Future<void> _refreshAll() async {
-    try {
-      await widget.account.refresh();
-    } catch (_) {
+    final profile = widget.account.refresh().then<void>(
+      (_) {},
       // The fleet view below says what failed.
+      onError: (Object _) {},
+    );
+    final before = _me?.awaitsFleet;
+    if (before == null) {
+      await profile;
+      if (mounted) await _load();
+      return;
     }
-    if (mounted) await _load();
+    final load = _load();
+    await profile;
+    await load;
+    if (mounted && (_me?.awaitsFleet ?? before) != before) await _load();
   }
 
   /// Round 4b: accept, decline or cancel one invitation, then read
@@ -613,6 +626,7 @@ class _MyFleetScreenState extends State<MyFleetScreen>
       for (final i in _invitations)
         if (i.isPending && i.isDriverRequest) i,
     ];
+    final reading = own.isEmpty && _loading && _invitations.isEmpty;
     return RefreshIndicator(
       color: AccountStyle.ink,
       onRefresh: _refreshAll,
@@ -645,7 +659,7 @@ class _MyFleetScreenState extends State<MyFleetScreen>
               ),
               const SizedBox(height: 10),
             ],
-          ] else if (_loading && _invitations.isEmpty)
+          ] else if (reading)
             const Padding(
               padding: EdgeInsets.all(24),
               child: Center(
@@ -660,7 +674,9 @@ class _MyFleetScreenState extends State<MyFleetScreen>
                 _refreshAll();
               },
             ),
-          _startCompanyCard(),
+          // Job 33: not under the spinner, where the join form pushed it
+          // down by its whole height when the read ended.
+          if (!reading) _startCompanyCard(),
         ],
       ),
     );
