@@ -392,6 +392,18 @@ void main() {
           );
           expect(t.takeException(), isNull);
           await _shot(t, '$name-$language-${pause ?? 'fleet'}-largest');
+          // The page scrolls to its very end: the last line can be read.
+          final scroll = find.byType(Scrollable).first;
+          final position = t.state<ScrollableState>(scroll).position;
+          position.jumpTo(position.maxScrollExtent);
+          await t.pump();
+          position.jumpTo(position.maxScrollExtent);
+          await t.pump();
+          expect(position.extentAfter, 0);
+          final view = t.getRect(scroll);
+          expect(view.bottom, lessThanOrEqualTo(568));
+          expect(t.getRect(text).bottom, lessThanOrEqualTo(view.bottom));
+          expect(t.takeException(), isNull);
         }
       });
     }
