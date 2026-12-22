@@ -225,6 +225,31 @@ void main() {
       expect(text(tester, 'live-ticket-message'), '');
     });
 
+    testWidgets('he empties the form and closes it: he does not want it, it is '
+        'not offered again, and its words stay on the phone', (tester) async {
+      onPhone({
+        'tickets': [ticket('B', 'Newer'), ticket('A', 'Older')],
+      });
+      await openInbox(tester);
+      Future<void> close() async {
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+      }
+
+      await openForm(tester);
+      await tester.enterText(_key('live-ticket-subject'), '');
+      await close();
+      // Half emptied is not a no.
+      await openForm(tester);
+      expect(text(tester, 'live-ticket-message'), 'Newer');
+      await tester.enterText(_key('live-ticket-subject'), '');
+      await tester.enterText(_key('live-ticket-message'), ' ');
+      await close();
+      await openForm(tester);
+      expect(text(tester, 'live-ticket-message'), 'Older');
+      expect(await raw(), contains('Newer'));
+    });
+
     testWidgets('a draft whose topic is closed: he picks a topic himself', (
       tester,
     ) async {

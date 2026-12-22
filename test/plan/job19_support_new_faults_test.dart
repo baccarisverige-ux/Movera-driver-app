@@ -363,7 +363,10 @@ void main() {
     await tester.tap(key('live-ticket-send'));
     await tester.pumpAndSettle();
     final sent = desk.tickets.length;
-    final told = find.byType(SnackBar).evaluate().length;
+    final told = find
+        .text('Sent to Movera. You will find the answer in Support.')
+        .evaluate()
+        .length;
     await tester.pumpWidget(const SizedBox());
     await live.dispose();
     expect(sent, 1, reason: 'the ticket itself was sent');
