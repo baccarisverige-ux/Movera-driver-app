@@ -468,6 +468,8 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Every job passed on this commit
+        # Docs-only = the job changes answered exactly "false" (no code
+        # changed); an empty or other answer is red.
         env:
           RESULTS: ${{ toJSON(needs) }}
           CODE: ${{ needs.changes.outputs.code }}
@@ -477,12 +479,14 @@ jobs:
           echo "$RESULTS" | python3 -c '
           import json, os, sys
           needs = {k: v["result"] for k, v in json.load(sys.stdin).items()}
-          ok = bool(needs)
+          code = os.environ["CODE"]
+          ok = bool(needs) and code in ("true", "false")
+          print("code changed:", repr(code))
           for job, result in needs.items():
               if result == "success":
                   continue
               planned = result == "skipped" and job not in ("changes", "secret-scan") and (
-                  os.environ["CODE"] != "true" or (job == "android-release" and os.environ["IS_DRAFT"] == "true"))
+                  code == "false" or (job == "android-release" and os.environ["IS_DRAFT"] == "true"))
               print(job, result, "planned skip" if planned else "FAIL")
               ok = ok and planned
           sys.exit(0 if ok else 1)
