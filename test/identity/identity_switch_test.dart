@@ -11,6 +11,7 @@ import 'package:movera/presentation/driver/documents/live_documents_screen.dart'
 import 'package:movera/presentation/driver/home/components/important_reminders.dart';
 import 'package:movera/presentation/driver/home/reminder_fix_page.dart';
 import 'package:movera/presentation/driver/identity/identity_pictures.dart';
+import 'package:movera/presentation/driver/identity/identity_style.dart';
 
 import '../onboarding/g2_fixtures.dart';
 
@@ -32,6 +33,16 @@ final _waiting = _line(
   'waiting_for_movera',
   'info_session',
 );
+
+/// Stand-in: `DriverReminder.kind` info_session_checking, a scan that waits
+/// for Movera. It has no fix. The word comes with the next contract copy.
+final _checking = {
+  'kind': 'info_session_checking',
+  'level': 'waiting',
+  'scope': 'driver',
+  'documentType': 'info_session',
+  'status': 'waiting_for_movera',
+};
 final _rejectedNew = _line('document_rejected', 'rejected', 'info_session');
 final _rejectedToday = _line('document_rejected', 'rejected', 'document');
 
@@ -119,6 +130,63 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
   }
+
+  testWidgets('Documents after a scan: done, never how to book', (
+    tester,
+  ) async {
+    phone(tester);
+    DriverRemindersStore.instance.replace(
+      DriverReminderList.fromJson({
+        'items': [_checking],
+      }),
+    );
+    final session = server([_checking]).session();
+    await session.refresh();
+    await tester.pumpWidget(
+      MaterialApp(home: LiveDocumentsScreen(account: session)),
+    );
+    await settle(tester);
+    expect(find.text(tr.swDocumentStatusWaitingForMovera), findsOneWidget);
+    expect(find.text('Your virtual session is done'), findsOneWidget);
+    expect(find.text(tr.infoHowToBook), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('doc-row-drv_1-info_session')));
+    await settle(tester);
+    expect(story(), findsNothing);
+    expect(today(), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  test('Home after a scan: done and waiting, no button', () {
+    final reminder = DriverReminderList.fromJson({
+      'items': [_checking],
+    }).items.single;
+    final words = reminderWords(reminder, nameOf: (type) => type);
+    expect(words.title, 'Your virtual session is done');
+    expect(words.detail, tr.swDocumentStatusWaitingForMovera);
+    expect(words.action, isNull);
+    expect(reminder.fix, isNull);
+  });
+
+  testWidgets('the thin letters are not in the start of the app', (
+    tester,
+  ) async {
+    final fonts = jsonDecode(
+      await tester.runAsync(() => rootBundle.loadString('FontManifest.json')) ??
+          '',
+    ).toString();
+    expect(fonts, contains('Urbanist-500'));
+    expect(fonts, isNot(contains('Urbanist-300')));
+    expect(fonts, isNot(contains('Urbanist-400')));
+    for (final weight in ['300', '400']) {
+      final font = await tester.runAsync(
+        () => rootBundle.load('assets/fonts/urbanist/Urbanist-$weight.ttf'),
+      );
+      expect(font!.lengthInBytes, greaterThan(20000));
+    }
+    expect(IdentityStyle.title().fontFamily, IdentityFonts.regular);
+    expect(IdentityStyle.text().fontFamily, IdentityFonts.light);
+    expect(IdentityFonts.loaded, isTrue);
+  });
 
   testWidgets("today's rejection still opens today's page", (tester) async {
     phone(tester);
