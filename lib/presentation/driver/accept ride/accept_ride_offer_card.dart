@@ -51,7 +51,7 @@ extension _AcceptRideOfferCard on _AcceptRideState {
     // Large text: what the offer is scrolls; the count-down, Deny and Accept
     // stay whole.
     final large = _offerTextLarge(context);
-    final head = <Widget>[
+    final badges = <Widget>[
       Row(
         children: [
           Container(
@@ -117,21 +117,29 @@ extension _AcceptRideOfferCard on _AcceptRideState {
           OfferBadge.exclusive(key: ValueKey<String>('on-trip-exclusive-mark')),
         ],
       ),
-      const SizedBox(height: 11),
+    ];
+    final price = <Widget>[
       Row(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
+          // L-DRIVER-LARGE-TEXT: the whole price with its currency on one
+          // line. Where it fits (normal text) nothing changes; where it did
+          // not, it is drawn smaller instead of cut to "10…".
           Flexible(
-            child: Text(
-              offer.shownFare,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: _AcceptRideState._ink,
-                fontSize: 30,
-                height: 1,
-                fontWeight: FontWeight.w900,
-                letterSpacing: -0.9,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.bottomLeft,
+              child: Text(
+                offer.shownFare,
+                key: const ValueKey<String>('on-trip-offer-price'),
+                maxLines: 1,
+                style: const TextStyle(
+                  color: _AcceptRideState._ink,
+                  fontSize: 30,
+                  height: 1,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: -0.9,
+                ),
               ),
             ),
           ),
@@ -155,6 +163,8 @@ extension _AcceptRideOfferCard on _AcceptRideState {
           ],
         ],
       ),
+    ];
+    final after = <Widget>[
       const SizedBox(height: 5),
       Text(
         tr.availableAfterYourCurrentDropOff,
@@ -321,23 +331,82 @@ extension _AcceptRideOfferCard on _AcceptRideState {
             ),
           ],
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: large
-              ? [
-                  Flexible(
-                    child: SingleChildScrollView(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [...head, ...places],
+        // L-DRIVER-LARGE-TEXT: where the minutes or the price did not fit
+        // (above text 2.0, or at 2.0 on a short screen such as 375 x 667) the
+        // price and the two minute lines come first in the scrolling part,
+        // the badges after them, and the buttons are held at text 2.0.
+        // Everywhere else the order is as before.
+        child: LayoutBuilder(
+          builder: (context, box) {
+            final scale = MediaQuery.textScalerOf(context).scale(1);
+            final first =
+                large && (scale > 2.0 || (scale >= 2.0 && box.maxHeight < 560));
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: first
+                  ? [
+                      Flexible(
+                        child: SingleChildScrollView(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              ...price,
+                              // Above text 2.0 the minute lines and the
+                              // addresses are held at text 2.0 (choice A).
+                              MediaQuery.withClampedTextScaling(
+                                maxScaleFactor: 2.0,
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: places,
+                                ),
+                              ),
+                              const SizedBox(height: 12),
+                              ...badges,
+                              ...after,
+                            ],
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
-                  ...countDown,
-                  ...buttons,
-                ]
-              : [...head, ...countDown, ...places, ...buttons],
+                      ...countDown,
+                      MediaQuery.withClampedTextScaling(
+                        maxScaleFactor: 2.0,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: buttons,
+                        ),
+                      ),
+                    ]
+                  : large
+                  ? [
+                      Flexible(
+                        child: SingleChildScrollView(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              ...badges,
+                              const SizedBox(height: 11),
+                              ...price,
+                              ...after,
+                              ...places,
+                            ],
+                          ),
+                        ),
+                      ),
+                      ...countDown,
+                      ...buttons,
+                    ]
+                  : [
+                      ...badges,
+                      const SizedBox(height: 11),
+                      ...price,
+                      ...after,
+                      ...countDown,
+                      ...places,
+                      ...buttons,
+                    ],
+            );
+          },
         ),
       ),
     );

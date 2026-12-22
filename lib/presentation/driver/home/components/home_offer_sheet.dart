@@ -546,81 +546,91 @@ class OfferSheetBody extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Wrap(
-                      spacing: 6,
-                      runSpacing: 6,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [_categoryChip(), ...chips],
-                    ),
-                  ),
-                  if (count > 1) ...[
-                    const SizedBox(width: 10),
-                    Text(
-                      tr.positionOfCount(position, count),
-                      key: ValueKey<String>('$keyPrefix-count'),
-                      maxLines: 1,
-                      style: const TextStyle(
-                        color: _label,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w500,
+              // Job 7b, choice A: the badge row is held at 2.0 too.
+              _heldAt2(
+                context,
+                Row(
+                  children: [
+                    Expanded(
+                      child: Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [_categoryChip(), ...chips],
                       ),
                     ),
-                    // Clear of the picture's right edge below.
-                    const SizedBox(width: 24),
+                    if (count > 1) ...[
+                      const SizedBox(width: 10),
+                      Text(
+                        tr.positionOfCount(position, count),
+                        key: ValueKey<String>('$keyPrefix-count'),
+                        maxLines: 1,
+                        style: const TextStyle(
+                          color: _label,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      // Clear of the picture's right edge below.
+                      const SizedBox(width: 24),
+                    ],
                   ],
-                ],
+                ),
               ),
               const SizedBox(height: 6),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text.rich(
-                            key: ValueKey<String>('$keyPrefix-fare'),
-                            TextSpan(
-                              children: [
-                                TextSpan(
-                                  text: fareWhole,
-                                  style: const TextStyle(
-                                    color: _ink,
-                                    fontSize: 34,
-                                    height: 1.1,
-                                    fontWeight: FontWeight.w800,
-                                    letterSpacing: -1,
+                    child: _heldAt2(
+                      context,
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text.rich(
+                              key: ValueKey<String>('$keyPrefix-fare'),
+                              TextSpan(
+                                children: [
+                                  TextSpan(
+                                    text: fareWhole,
+                                    style: const TextStyle(
+                                      color: _ink,
+                                      fontSize: 34,
+                                      height: 1.1,
+                                      fontWeight: FontWeight.w800,
+                                      letterSpacing: -1,
+                                    ),
                                   ),
-                                ),
-                                TextSpan(
-                                  text: fareRest,
-                                  style: const TextStyle(
-                                    color: _label,
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w700,
+                                  TextSpan(
+                                    text: fareRest,
+                                    style: const TextStyle(
+                                      color: _label,
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w700,
+                                    ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ),
-                        ),
-                        if (trip case final trip?) ...[
-                          const SizedBox(height: 4),
-                          Text(
-                            trip,
-                            key: ValueKey<String>('$keyPrefix-trip'),
-                            maxLines: 1,
-                            style: const TextStyle(color: _text, fontSize: 14),
-                          ),
+                          if (trip case final trip?) ...[
+                            const SizedBox(height: 4),
+                            Text(
+                              trip,
+                              key: ValueKey<String>('$keyPrefix-trip'),
+                              maxLines: 1,
+                              style: const TextStyle(
+                                color: _text,
+                                fontSize: 14,
+                              ),
+                            ),
+                          ],
+                          if (underFare case final under?) under,
                         ],
-                        if (underFare case final under?) under,
-                      ],
+                      ),
                     ),
                   ),
                   if (picture != null) ...[
@@ -635,7 +645,7 @@ class OfferSheetBody extends StatelessWidget {
               const SizedBox(height: 8),
               const Divider(height: 1, thickness: 1, color: _hairline),
               const SizedBox(height: 10),
-              _place(pickup, '$keyPrefix-pickup'),
+              _heldAt2(context, _place(pickup, '$keyPrefix-pickup')),
               if (stops case final stops?)
                 Padding(
                   padding: const EdgeInsets.only(left: 22, bottom: 2),
@@ -645,7 +655,7 @@ class OfferSheetBody extends StatelessWidget {
                     style: const TextStyle(color: _label, fontSize: 12.5),
                   ),
                 ),
-              _place(dropoff, '$keyPrefix-dropoff'),
+              _heldAt2(context, _place(dropoff, '$keyPrefix-dropoff')),
               const SizedBox(height: 12),
               _pill(),
             ],
@@ -654,6 +664,15 @@ class OfferSheetBody extends StatelessWidget {
       ),
     );
   }
+
+  /// L-DRIVER-LARGE-TEXT (job 7b): above text 2.0 the price, the minute
+  /// lines and the addresses are held at text 2.0, so the drop-off and the
+  /// countdown stay in view on a small phone. At 2.0 and below the child is
+  /// returned as it is.
+  static Widget _heldAt2(BuildContext context, Widget child) =>
+      MediaQuery.textScalerOf(context).scale(1) > 2.0
+      ? MediaQuery.withClampedTextScaling(maxScaleFactor: 2.0, child: child)
+      : child;
 
   Widget _categoryChip() {
     return Container(
