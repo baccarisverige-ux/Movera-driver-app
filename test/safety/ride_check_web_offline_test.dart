@@ -156,4 +156,15 @@ void main() {
       isEmpty,
     );
   });
+
+  test('a slowed page (a browser ticks it once a minute) is asleep, not a '
+      'standing car: the gap is 45 s, an awake page ticks every 20 s', () {
+    final d = _standing();
+    expect(RideCheckDetector.pageSleepGap, const Duration(seconds: 45));
+    final asked = [
+      for (var m = 1; m <= 40; m++)
+        ?d.tick(_t0.add(Duration(minutes: m)), clockStop: true),
+    ];
+    expect(asked, isEmpty);
+  });
 }

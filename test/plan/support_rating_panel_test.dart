@@ -11,6 +11,7 @@ import 'package:movera/core/l10n/driver_language.dart';
 import 'package:movera/core/support/server_support_tickets.dart';
 import 'package:movera/presentation/driver/support/support_rating_panel.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:movera/l10n/app_localizations.dart';
 
 const _send = ValueKey<String>('live-ticket-comment-send');
 
@@ -92,4 +93,15 @@ void main() {
     await t.pump();
     expect(_sendOn(t), isFalse);
   });
+
+  test(
+    'French « {button} » keeps its spaces together (no-break spaces)',
+    () async {
+      final fr = await AppLocalizations.delegate.load(const Locale('fr'));
+      final note = fr.supportTicketClosedWhere(fr.supportWriteToMovera);
+      expect(note, contains('«\u00a0${fr.supportWriteToMovera}\u00a0»'));
+      expect(note, isNot(contains('« ')));
+      expect(note, isNot(contains(' »')));
+    },
+  );
 }
