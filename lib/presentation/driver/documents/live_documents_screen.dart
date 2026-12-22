@@ -12,6 +12,8 @@ import 'package:movera/core/account/driver_account_rules.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/onboarding/document_status.dart';
 import 'package:movera/core/onboarding/onboarding_settings.dart';
+import 'package:movera/core/onboarding/driver_reminders.dart';
+import 'package:movera/presentation/driver/deferred_screens.dart';
 import 'package:movera/presentation/driver/documents/info_session_screen.dart';
 import 'package:movera/presentation/driver/documents/onboarding_refresh.dart';
 import 'package:movera/presentation/driver/documents/upload_guide_screen.dart';
@@ -60,6 +62,7 @@ class _LiveDocumentsScreenState extends State<LiveDocumentsScreen>
   void initState() {
     super.initState();
     widget.account.addListener(_changed);
+    DriverRemindersStore.instance.addListener(_changed);
     WidgetsBinding.instance.addObserver(this);
     _refreshTimer = Timer.periodic(
       onboardingRefreshEvery,
@@ -73,6 +76,7 @@ class _LiveDocumentsScreenState extends State<LiveDocumentsScreen>
     _refreshTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     widget.account.removeListener(_changed);
+    DriverRemindersStore.instance.removeListener(_changed);
     super.dispose();
   }
 
@@ -179,7 +183,11 @@ class _LiveDocumentsScreenState extends State<LiveDocumentsScreen>
       if (type != InfoSessionScreen.type) return;
       await pushSingle(
         context,
-        RightToLeftTransition(InfoSessionScreen(status: status)),
+        RightToLeftTransition(
+          DriverRemindersStore.instance.list.needsIdentityScan
+              ? identityCheckScreen()
+              : InfoSessionScreen(status: status),
+        ),
       );
       unawaited(_refreshQuietly());
       return;
@@ -339,7 +347,7 @@ class _LiveDocumentsScreenState extends State<LiveDocumentsScreen>
     final settings = OnboardingSettingsStore.instance;
     final kind = settings.kindOf(type);
     final doc = _doc(ownerId, type);
-    final status = shownDocumentStatus(
+    var status = shownDocumentStatus(
       kind: kind,
       stored: _status(ownerId, type, summary),
       expiresAt: doc?.expiresAt ?? _summaryExpiry(type, summary),
@@ -348,6 +356,15 @@ class _LiveDocumentsScreenState extends State<LiveDocumentsScreen>
           : settings.settings?.warnDays.firstOrNull,
       now: DateTime.now(),
     );
+    final scan =
+        type == InfoSessionScreen.type &&
+        status != 'approved' &&
+        DriverRemindersStore.instance.list.needsIdentityScan;
+    if (scan && status != 'rejected') status = 'needed';
+    final scanWaits =
+        type == InfoSessionScreen.type &&
+        status != 'approved' &&
+        DriverRemindersStore.instance.list.identityScanWaits;
     final expiresAt = doc?.expiresAt ?? _summaryExpiry(type, summary);
     // v0.18.166 (signupV2.profilePhoto.locked, owner 2026-11-26 "Peut
     // pas"): an approved profile photo is changed only by support; no
@@ -357,6 +374,7 @@ class _LiveDocumentsScreenState extends State<LiveDocumentsScreen>
         (status == 'approved' || status == 'expired' || status == 'expiring');
     final opens =
         !photoLocked &&
+        !scanWaits &&
         (kind == DocumentKind.file ||
             (kind == DocumentKind.adminCheck &&
                 type == InfoSessionScreen.type));
@@ -368,8 +386,10 @@ class _LiveDocumentsScreenState extends State<LiveDocumentsScreen>
       inCard: true,
       note: photoLocked
           ? st('photoLocked')
+          : scanWaits
+          ? tr.remSessionDone
           : kind == DocumentKind.adminCheck
-          ? (type == InfoSessionScreen.type && status != 'approved'
+          ? (type == InfoSessionScreen.type && status != 'approved' && !scan
                 ? tr.infoHowToBook
                 : null)
           : status == 'rejected'
