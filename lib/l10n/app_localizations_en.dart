@@ -6564,6 +6564,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'This conversation is solved. Open a new ticket if you need more help.';
 
   @override
+  String supportTicketClosedWhere(String button) {
+    return 'This conversation is solved. For more help, tap \"$button\" on the Support page.';
+  }
+
+  @override
   String get supportReplyFailed => 'The message was not sent. Try again.';
 
   @override

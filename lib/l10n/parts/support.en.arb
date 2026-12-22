@@ -298,6 +298,15 @@
   "supportReplyHint": "Write a message",
   "supportReplySend": "Send",
   "supportTicketClosedNote": "This conversation is solved. Open a new ticket if you need more help.",
+  "supportTicketClosedWhere": "This conversation is solved. For more help, tap \"{button}\" on the Support page.",
+  "@supportTicketClosedWhere": {
+    "description": "Job 14 (L-SUPPORT-RATING-DRIVER): end of a solved ticket; names the real button (supportWriteToMovera) instead of a \"new ticket\" button that does not exist.",
+    "placeholders": {
+      "button": {
+        "type": "String"
+      }
+    }
+  },
   "supportReplyFailed": "The message was not sent. Try again.",
   "supportStatusSolved": "Solved",
   "@supportStatusSolved": {

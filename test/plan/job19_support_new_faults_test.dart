@@ -179,6 +179,8 @@ void main() {
     await tester.tap(key('live-ticket-tkt_1'));
     await tester.pumpAndSettle();
     await tester.enterText(key('live-ticket-comment'), 'Thanks');
+    // Job 14: Send turns on with the next frame (off with no text).
+    await tester.pump();
     desk.loseNextAnswer = true;
     await tester.tap(key('live-ticket-comment-send'));
     await tester.pumpAndSettle();

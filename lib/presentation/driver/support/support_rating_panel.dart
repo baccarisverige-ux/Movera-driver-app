@@ -50,7 +50,9 @@ class SupportRatingPanel extends StatelessWidget {
         children: [
           // The automatic "finished" message already says it.
           if (!ticket.messages.any((m) => m.auto == 'finished'))
-            Text(tr.supportTicketClosedNote),
+            // Job 14: the note names the button that exists ("Write to
+            // Movera" on the Support page), in its own words.
+            Text(tr.supportTicketClosedWhere(tr.supportWriteToMovera)),
           const Divider(height: 32),
           if (ticket.feedback != null) ...[
             if (given != null) SupportStars(stars: given),
@@ -91,10 +93,17 @@ class SupportRatingPanel extends StatelessWidget {
                 child: Text(error, style: const TextStyle(color: Colors.red)),
               ),
             const SizedBox(height: 12),
-            FilledButton(
-              key: const ValueKey<String>('live-ticket-comment-send'),
-              onPressed: onSend,
-              child: Text(tr.supportReplySend),
+            // Job 14: off until there is a star or a text (a send with
+            // neither did nothing).
+            ValueListenableBuilder<TextEditingValue>(
+              valueListenable: comment,
+              builder: (context, value, _) => FilledButton(
+                key: const ValueKey<String>('live-ticket-comment-send'),
+                onPressed: stars > 0 || value.text.trim().isNotEmpty
+                    ? onSend
+                    : null,
+                child: Text(tr.supportReplySend),
+              ),
             ),
           ],
           if (onNewTicket case final onNewTicket?) ...[

@@ -6691,6 +6691,11 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ce ticket est résolu. Ouvrez un nouveau ticket si vous avez encore besoin d\'aide.';
 
   @override
+  String supportTicketClosedWhere(String button) {
+    return 'Ce ticket est résolu. Pour plus d\'aide, touchez « $button » sur la page Assistance.';
+  }
+
+  @override
   String get supportReplyFailed => 'Le message n\'a pas été envoyé. Réessayez.';
 
   @override
