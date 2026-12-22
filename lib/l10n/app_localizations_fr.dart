@@ -5918,7 +5918,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get safetyRideCheckExplained =>
-      'Activé pour chaque course. Demande « Tout va bien ? » après un long arrêt, la destination loin de la destination, un grand détour ou un freinage très brusque.';
+      'Activé pour chaque course. Demande « Tout va bien ? » après un long arrêt, une fin de course loin de la destination ou un grand détour.';
 
   @override
   String get safetyTools => 'Outils de sécurité';
@@ -7945,6 +7945,19 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get waitingBackAtPickup =>
       'Je suis de retour au point de prise en charge';
+
+  @override
+  String get rcLineLongStop => 'La voiture est arrêtée depuis longtemps.';
+
+  @override
+  String get rcLineOffRoute => 'La voiture a quitté l\'itinéraire.';
+
+  @override
+  String get rcLineDroppedFar =>
+      'La course s\'est terminée loin de la destination.';
+
+  @override
+  String get rcLineLonger => 'La course prend plus de temps que prévu.';
 
   @override
   String get tripDetailsCouldNotLoad => 'Impossible de charger la course.';

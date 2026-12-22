@@ -285,7 +285,7 @@ void main() {
       expect(_key('trip-details-passenger-paid'), findsNothing);
       expect(
         _text(tester, 'trip-details-ride-check'),
-        'Resekoll | 12:22 | Avslutad långt från avlämningen · Svar: Allt är okej',
+        'Resekoll | 12:22 | Avslutad långt från avlämningen · Svar: Jag är OK',
       );
       expect(find.text('Få hjälp med resan'), findsOneWidget);
       expect(find.text('Hämta körorder'), findsOneWidget);

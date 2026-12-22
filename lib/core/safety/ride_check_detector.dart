@@ -21,6 +21,7 @@ class RideCheckDetector {
   GeoPoint? _stillAt;
   DateTime? _stillSince;
   bool _unwatched = false;
+  DateTime? _offRouteSince;
 
   /// The trip screen stopped feeding fixes and ticks (app paused, a card
   /// open). The car may drive meanwhile, so the next [observe] or [tick]
@@ -52,7 +53,8 @@ class RideCheckDetector {
     _tripStartedAt ??= at;
   }
 
-  /// The first route of a leg is the plan; later reroutes are not.
+  /// The first route of a leg is the plan; later reroutes are not. An
+  /// accepted route change is a new [key], so the new route is the plan.
   /// [wholeTrip]: this leg ends at the drop-off with no stops before it, so
   /// its time is the trip's expected time.
   void planLeg(
@@ -64,6 +66,7 @@ class RideCheckDetector {
     if (_legKey == key || points.length < 2) return;
     _legKey = key;
     _planned = List<GeoPoint>.unmodifiable(points);
+    _offRouteSince = null;
     if (wholeTrip && _expectedSeconds == null && durationSeconds > 0) {
       _expectedSeconds = durationSeconds;
     }
@@ -108,16 +111,19 @@ class RideCheckDetector {
     return _longStop(at, place) ?? _longer(at);
   }
 
-  /// The driver finishes the trip at [driver].
+  /// The driver finishes the trip at [driver], a position [age] old: the car
+  /// may have driven 1 km more in each minute since (v0.18.233).
   RideCheckEvent? finish({
     required GeoPoint driver,
     required GeoPoint dropoff,
     required String dropoffAddress,
     required DateTime at,
+    Duration age = Duration.zero,
   }) {
     const trigger = RideCheckTrigger.droppedFar;
     final meters = driver.distanceMetersTo(dropoff);
-    if (meters <= rules.farDropMeters) return null;
+    final sinceThen = age.isNegative ? 0 : age.inSeconds / 60 * 1000;
+    if (meters <= rules.farDropMeters + sinceThen) return null;
     return _fire(trigger, at, droppedFarReason(meters, dropoffAddress));
   }
 
@@ -164,7 +170,12 @@ class RideCheckDetector {
   RideCheckEvent? _offRoute(GeoPoint point, DateTime at, String? destination) {
     if (_planned.length < 2) return null;
     final meters = distanceToRouteMeters(point, _planned);
-    if (meters <= rules.offRouteKm * 1000) return null;
+    if (meters <= rules.offRouteKm * 1000) {
+      _offRouteSince = null;
+      return null;
+    }
+    final since = _offRouteSince ??= at;
+    if (at.difference(since) < RideCheckRules.offRouteConfirm) return null;
     return _fire(
       RideCheckTrigger.offRoute,
       at,
@@ -175,7 +186,7 @@ class RideCheckDetector {
   RideCheckEvent? _longer(DateTime at) {
     final started = _tripStartedAt;
     final expected = _expectedSeconds;
-    if (started == null || expected == null) return null;
+    if (!rules.longer || started == null || expected == null) return null;
     final elapsed = at.difference(started).inSeconds;
     final limit = expected * (1 + rules.longerThanPercent / 100);
     if (elapsed <= limit) return null;
@@ -192,7 +203,10 @@ class RideCheckDetector {
     DateTime at,
     RideCheckReason reason,
   ) {
-    if (!rules.enabled(trigger) || !_fired.add(trigger)) return null;
+    // "Longer than expected" has its own switch and is told as off route.
+    final on =
+        rules.enabled(trigger) || reason.kind == RideCheckReasonKind.longer;
+    if (!on || !_fired.add(trigger)) return null;
     return RideCheckEvent(trigger: trigger, reason: reason, at: at);
   }
 

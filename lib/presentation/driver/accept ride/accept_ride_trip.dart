@@ -1162,6 +1162,8 @@ extension _AcceptRideTrip on _AcceptRideState {
             farDrop,
             instant: MediaQuery.disableAnimationsOf(context),
           );
+          // A question of the server behind that card is answered first too.
+          await _rideCheck.waitingAnswered;
           if (!mounted ||
               _stage != ActiveRideStage.onTrip ||
               _rideLifecycle.terminal) {

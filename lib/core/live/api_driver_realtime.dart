@@ -7,6 +7,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:movera/core/realtime/reconnect_backoff.dart';
 import 'package:movera/core/api/api_client.dart';
+import 'package:movera/core/contracts/server_clock.dart';
 import 'package:movera/core/contracts/trip_status.dart';
 import 'package:movera/core/live/live_trip_calls.dart';
 import 'package:movera/core/live/live_trip_chat.dart';
@@ -350,7 +351,7 @@ class ApiDriverRealtime implements DriverRealtime {
         status != 'searching' &&
         status != 'requested' &&
         !_rideChecksPassed.contains(check.checkId) &&
-        check.openForDriver(_now().toUtc());
+        check.openForDriver(_now().toUtc().add(ServerClock.offset));
     if (!asks &&
         (kind == 'trip_projection' || kind == 'driver_cancelled') &&
         (_trips?.isOwnEcho(

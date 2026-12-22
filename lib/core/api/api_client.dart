@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart' show MediaType;
 import 'package:movera/core/app_update/min_app_version.dart';
 import 'package:movera/core/api/api_error.dart';
+import 'package:movera/core/contracts/server_clock.dart';
 import 'package:movera/core/api/net_failure.dart';
 import 'package:movera/core/api/client_os_version.dart';
 import 'package:movera/core/logging/crash_reports.dart' show driverAppVersion;
@@ -462,6 +463,7 @@ class ApiClient {
         build,
         timeout: timeout,
       );
+      ServerClock.observeDateHeader(response.headers['date']);
       TraceLog.instance.net(
         method,
         uri.path,

@@ -622,17 +622,27 @@ extension _AcceptRideTripNext on _AcceptRideState {
       !_completionInFlight &&
       !_cancellationInFlight;
 
-  /// Waiting at a stop or close to the next point is not a long stop.
+  /// The zone's settings as they are now, also when they came after the trip
+  /// screen opened (a restart).
+  RideCheckDetector get _rideCheckWithZone =>
+      _rideCheckDetector..rules = _rideCheckServices!.rules;
+
+  /// Waiting at a stop, or near the drop-off or a stop still to come, is
+  /// not a long stop.
   bool get _rideCheckAtPlannedStop {
     if (_paidStopWait) {
       return true;
     }
-    final target = _routeTarget;
-    return target != null &&
-        GeoPointMaps.fromLatLng(
-              _driverPosition,
-            ).distanceMetersTo(GeoPointMaps.fromLatLng(target)) <=
-            RideCheckRules.plannedStopRadiusMeters;
+    final car = GeoPointMaps.fromLatLng(_driverPosition);
+    return [
+      for (var i = _stopCursor; i < _stopAddresses.length; i++)
+        ?_AcceptRideTrip(this)._stopPoint(i),
+      _dropoffPosition,
+    ].any(
+      (point) =>
+          car.distanceMetersTo(GeoPointMaps.fromLatLng(point)) <=
+          RideCheckRules.plannedStopRadiusMeters,
+    );
   }
 
   String? get _rideCheckPlace {
@@ -667,8 +677,14 @@ extension _AcceptRideTripNext on _AcceptRideState {
       return;
     }
     _demoDrive?.followRoad(route.points);
+    // Never measured against the server's straight estimate (v0.18.233).
+    if (route.approximate) {
+      return;
+    }
+    final changed = _changedRoute;
     _rideCheckDetector.planLeg(
-      '$_stopCursor',
+      // An accepted route change is a new plan.
+      '$_stopCursor ${changed?.dropoff} ${changed?.stopPoints}',
       route.points,
       route.durationSeconds,
       wholeTrip: _stopAddresses.isEmpty,
@@ -680,7 +696,7 @@ extension _AcceptRideTripNext on _AcceptRideState {
       return;
     }
     _openRideCheck(
-      _rideCheckDetector.observe(
+      _rideCheckWithZone.observe(
         GeoPointMaps.fromLatLng(_driverPosition),
         _rideCheckNow,
         atPlannedStop: _rideCheckAtPlannedStop,
@@ -704,14 +720,17 @@ extension _AcceptRideTripNext on _AcceptRideState {
               destination: _dropoffAddress,
             );
     }
+    final last = _lastLocation, measuredAt = last?.measuredAt;
     if ((_arrivalDemo && _demoDrive == null) ||
         _rideCheck.active ||
-        !_hasLiveLocation ||
-        _lastLocation?.isUsableAt(DateTime.now()) != true) {
+        measuredAt == null ||
+        (last?.accuracyMeters ?? double.infinity) > 50) {
       return null;
     }
-    return _rideCheckDetector.finish(
-      driver: GeoPointMaps.fromLatLng(_driverPosition),
+    // The last good position, however old: `finish` allows for its age.
+    return _rideCheckWithZone.finish(
+      driver: last!.point,
+      age: DateTime.now().difference(measuredAt),
       dropoff: GeoPointMaps.fromLatLng(_dropoffPosition),
       dropoffAddress: _dropoffAddress,
       at: _rideCheckNow,

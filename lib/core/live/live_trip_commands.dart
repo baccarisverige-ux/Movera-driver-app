@@ -268,6 +268,15 @@ class LiveTripCommands {
   /// The trip's last known status (wire name), or null when not known.
   String? statusOf(String tripId) => _trips[tripId]?['status'] as String?;
 
+  /// A rider is in the car, as the server last said.
+  bool get riderOnBoard => _trips.values.any(
+    (trip) => const {
+      'rider_onboard',
+      'in_trip',
+      'approaching_dropoff',
+    }.contains(trip['status']),
+  );
+
   /// The trip's last known version, or null when not known.
   int? versionOf(String tripId) =>
       (_trips[tripId]?['version'] as num?)?.toInt();
