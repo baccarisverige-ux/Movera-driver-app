@@ -303,10 +303,14 @@ class ApiDriverRealtime implements DriverRealtime {
   /// (ringSeconds ≤ 120) must not open the incoming call.
   static const maxRing = Duration(seconds: 120);
 
-  static bool _staleRing(Map<String, dynamic> json) {
+  /// Job 38 (L-RING-NO-SERVERTIME): with no server time, the phone's own
+  /// arrival time of the message counts (set to the server clock).
+  bool _staleRing(Map<String, dynamic> json) {
     final at = DateTime.tryParse('${json['occurredAt']}');
-    final server = DateTime.tryParse('${json['serverTime']}');
-    if (at == null || server == null) return false;
+    if (at == null) return false;
+    final server =
+        DateTime.tryParse('${json['serverTime']}') ??
+        _now().toUtc().add(ServerClock.offset);
     return server.difference(at) > maxRing;
   }
 
