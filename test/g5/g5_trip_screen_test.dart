@@ -507,6 +507,86 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
   });
 
+  /// Job 32 (L-MOVED-ETA-JUMP; the rider app had this fault, order M32):
+  /// right after the pickup moves, before the new road answers, the
+  /// driver sees no old time and no old distance.
+  testWidgets('pickup_moved: no old time or distance until the new road '
+      'answers', (tester) async {
+    final realtime = MemoryDriverRealtime();
+    addTearDown(realtime.dispose);
+    final runtime = DriverRuntimeConfig.current;
+    DriverRuntimeConfig.current = const DriverRuntimeConfig(
+      externalRouting: true,
+      liveMapTicker: false,
+      reservationPopup: false,
+      islandHint: false,
+      simulatedArrival: false,
+      skipAccountActivation: false,
+    );
+    addTearDown(() => DriverRuntimeConfig.current = runtime);
+    final routes = _HeldRoutes();
+    const start = GeoPoint(59.3279, 18.0615);
+    const moved = GeoPoint(59.3391, 18.0833);
+    await _pumpTrip(tester, realtime: realtime, routes: routes);
+    realtime.emit(
+      tripId: _trip,
+      kind: DriverRealtimeKind.tripProjection,
+      status: TripStatus.driverToPickup,
+      projection: _projection(
+        version: 2,
+        pickup: {
+          'lat': start.latitude,
+          'lng': start.longitude,
+          'address': 'Odlarvägen 2',
+        },
+        eta: {
+          'etaSeconds': 215,
+          'distanceMeters': 1249,
+          'target': 'pickup',
+          'at': DateTime.now().toUtc().toIso8601String(),
+          'source': 'osrm',
+        },
+      ),
+    );
+    await _frames(tester);
+    routes.answer(start, meters: 1249, seconds: 215);
+    await _frames(tester, 30);
+    expect(_island(tester).eta, '4 min');
+    expect(_island(tester).detail, contains('1.2 km'));
+    // The rider moves the pickup; the server has no new time yet and the
+    // road there is slow to answer.
+    realtime.emit(
+      tripId: _trip,
+      kind: DriverRealtimeKind.pickupMoved,
+      status: TripStatus.driverToPickup,
+      projection: _projection(
+        version: 3,
+        pickup: {
+          'lat': moved.latitude,
+          'lng': moved.longitude,
+          'address': 'Odlarvägen 3',
+        },
+        eta: null,
+      ),
+    );
+    await _frames(tester);
+    expect(routes.asked.last, moved);
+    final island = _island(tester);
+    expect(island.address, 'Odlarvägen 3');
+    expect(island.eta, isNot('4 min'), reason: 'the old time stays');
+    expect(
+      island.detail,
+      isNot(contains('1.2 km')),
+      reason: 'the old distance stays',
+    );
+    routes.answer(moved, meters: 4300, seconds: 600);
+    await _frames(tester, 30);
+    expect(_island(tester).eta, '10 min');
+    expect(_island(tester).detail, isNot(contains('1.2 km')));
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
   testWidgets('Q6: the no-show confirm says what the driver gets', (
     tester,
   ) async {
