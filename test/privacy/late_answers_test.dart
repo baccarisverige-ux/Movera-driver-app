@@ -5,6 +5,7 @@
 // AFTER it, must not be written. Two reads at once must keep working.
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -18,6 +19,7 @@ import 'package:movera/core/events/driver_events.dart';
 import 'package:movera/core/history/today_earnings.dart';
 import 'package:movera/core/onboarding/driver_reminders.dart';
 import 'package:movera/core/onboarding/onboarding_settings.dart';
+import 'package:movera/core/scheduled/preferred_areas.dart';
 
 const _lastDriver = DriverAccount(
   driverId: 'drv_last',
@@ -221,4 +223,53 @@ void main() {
       expect(events.all, hasLength(1));
     });
   });
+
+  // Owner 2026-12-22 23:30: the preferred areas badge is cleared at the
+  // sign-out too, with the same guard.
+  group('preferred areas badge', () {
+    const area = PreferredArea(
+      areaId: 'a1',
+      name: 'Södermalm',
+      kind: 'district',
+      kindLabel: 'District',
+    );
+    tearDown(PreferredAreasStore.reset);
+
+    test('the sign-out clears it', () {
+      PreferredAreasStore.saved.value = const [area];
+      PreferredAreasStore.reset();
+      expect(PreferredAreasStore.saved.value, isEmpty);
+    });
+
+    test('areas asked before the sign-out are not kept', () async {
+      final api = _HeldAreas();
+      final read = PreferredAreasStore.refresh(api);
+      PreferredAreasStore.reset();
+      api.answer.complete(const [area]);
+      await read;
+      expect(PreferredAreasStore.saved.value, isEmpty);
+    });
+
+    test('a read that answers normally still shows', () async {
+      final api = _HeldAreas()..answer.complete(const [area]);
+      await PreferredAreasStore.refresh(api);
+      expect(PreferredAreasStore.saved.value, hasLength(1));
+    });
+
+    test('the app clears it at every sign-out', () {
+      final main = File('lib/main.dart').readAsStringSync();
+      final clear = main.substring(main.indexOf('Future<void> _clearLocal('));
+      expect(clear, contains('PreferredAreasStore.reset()'));
+    });
+  });
+}
+
+class _HeldAreas implements PreferredAreasApi {
+  final answer = Completer<List<PreferredArea>>();
+
+  @override
+  Future<List<PreferredArea>> loadPreferredAreas() => answer.future;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
