@@ -22,22 +22,28 @@ class TodayEarnings {
   static Future<void> refresh({
     Future<List<TripHistoryRecord>> Function()? read,
   }) async {
+    final resets = _resets;
+    void show(String? value) {
+      // Job 40: signed out meanwhile, this is the last driver's total.
+      if (resets == _resets) _label.value = value;
+    }
+
     // A live build shows the server's figure, in its currency: this
     // device's trips are not all the driver's trips (audit R3).
     final live = LiveDriverServices.instance;
     if (live != null && read == null) {
       try {
-        _label.value = (await live.earnings.today())?.formatted;
+        show((await live.earnings.today())?.formatted);
       } catch (_) {
-        _label.value = null;
+        show(null);
       }
       return;
     }
     try {
       final records = await (read ?? PrefsTripHistoryRepository().list)();
-      _label.value = totalOf(records, DateTime.now());
+      show(totalOf(records, DateTime.now()));
     } catch (_) {
-      _label.value = null;
+      show(null);
     }
   }
 
@@ -76,5 +82,10 @@ class TodayEarnings {
     ).formatted;
   }
 
-  static void reset() => _label.value = null;
+  static int _resets = 0;
+
+  static void reset() {
+    _resets++;
+    _label.value = null;
+  }
 }

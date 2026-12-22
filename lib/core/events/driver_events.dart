@@ -125,8 +125,13 @@ class DriverEvents extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Job 40: raised by [clear]; a read asked before it is dropped.
+  int get clears => _clears;
+  int _clears = 0;
+
   /// Signed out: none.
   void clear() {
+    _clears++;
     _endTimer?.cancel();
     _endTimer = null;
     if (_all.isEmpty) return;
@@ -211,9 +216,12 @@ class LiveDriverEvents {
       _inFlight ??= _fetch().whenComplete(() => _inFlight = null);
 
   Future<bool> _fetch() async {
+    final clears = events.clears;
     try {
       final list = parse(await _api.get(path));
       if (list == null) throw const FormatException('not an events answer');
+      // Job 40: signed out meanwhile: the last session's answer.
+      if (clears != events.clears) return false;
       events.use(list);
       _readAt = _now();
       return true;
