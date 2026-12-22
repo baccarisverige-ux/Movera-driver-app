@@ -241,6 +241,35 @@ class ApiClient {
       ),
   );
 
+  /// [postMultipart] with several [files], each in its own part (job 33).
+  Future<Map<String, dynamic>> postFiles(
+    String path, {
+    required Map<String, String> fields,
+    required List<
+      ({String field, Uint8List bytes, String fileName, String mediaType})
+    >
+    files,
+    required String idempotencyKey,
+    Duration? timeout,
+  }) => _send(
+    'POST',
+    path,
+    idempotencyKey: idempotencyKey,
+    authenticated: true,
+    timeout: timeout,
+    build: (uri) => http.MultipartRequest('POST', uri)
+      ..fields.addAll(fields)
+      ..files.addAll([
+        for (final file in files)
+          http.MultipartFile.fromBytes(
+            file.field,
+            file.bytes,
+            filename: file.fileName,
+            contentType: MediaType.parse(file.mediaType),
+          ),
+      ]),
+  );
+
   /// [path] under the base; a `?query` on it stays a query (a path's `?`
   /// would be escaped).
   /// `GET path` of a file (the driver's own document file): the raw bytes,

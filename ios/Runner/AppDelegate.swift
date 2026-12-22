@@ -2,6 +2,7 @@ import Flutter
 import UIKit
 import UserNotifications
 import GoogleMaps
+import Vision
 
 @main
 @objc class AppDelegate: FlutterAppDelegate {
@@ -54,6 +55,10 @@ import GoogleMaps
         UIApplication.shared.isIdleTimerDisabled = (call.arguments as? Bool) == true
         result(nil)
       }
+    }
+    // Job 33: the face in the identity scan's pictures, on the phone.
+    if let registrar = self.registrar(forPlugin: "MoveraFaceLook") {
+      MoveraFaceLook.register(registrar.messenger())
     }
     // Stale standing fix (lib/core/live/fix_freshness.dart): "Your position
     // is old" while Movera is in the background. Shown only when the driver
@@ -160,5 +165,72 @@ enum MoveraCrashCatcher {
     }
     let body = ["model": model, "os": "iOS \(UIDevice.current.systemVersion)"]
     if let data = try? JSONSerialization.data(withJSONObject: body) { try? data.write(to: url, options: .atomic) }
+  }
+}
+
+// Job 33 (lib/core/identity/device_face_camera.dart): finds the face in one camera picture with
+// Apple Vision, on the phone, and makes the JPEG of a picture. Pictures stay in memory: nothing
+// here writes a file or a log line, and nothing is sent.
+enum MoveraFaceLook {
+  private static let work = DispatchQueue(label: "se.movera.driver.face", qos: .userInitiated)
+  private static let context = CIContext(options: [.cacheIntermediates: false])
+
+  static func register(_ messenger: FlutterBinaryMessenger) {
+    let channel = FlutterMethodChannel(name: "se.movera.driver/face", binaryMessenger: messenger)
+    channel.setMethodCallHandler { call, result in
+      guard call.method == "look" || call.method == "jpeg" else {
+        result(FlutterMethodNotImplemented)
+        return
+      }
+      let arguments = call.arguments as? [String: Any] ?? [:]
+      work.async {
+        let answer: Any? = autoreleasepool {
+          guard let picture = image(arguments) else { return nil }
+          if call.method == "look" { return look(picture) }
+          return jpeg(picture, maxBytes: arguments["maxBytes"] as? Int ?? 0)
+        }
+        DispatchQueue.main.async {
+          result(answer ?? FlutterError(code: "face", message: nil, details: nil))
+        }
+      }
+    }
+  }
+
+  /// The camera package's front picture: BGRA, upright and mirrored.
+  private static func image(_ arguments: [String: Any]) -> CIImage? {
+    guard let bytes = (arguments["bytes"] as? FlutterStandardTypedData)?.data,
+          let width = arguments["width"] as? Int, let height = arguments["height"] as? Int,
+          let rowBytes = arguments["rowBytes"] as? Int, bytes.count >= rowBytes * height else { return nil }
+    return CIImage(
+      bitmapData: bytes, bytesPerRow: rowBytes, size: CGSize(width: width, height: height),
+      format: .BGRA8, colorSpace: CGColorSpace(name: CGColorSpace.sRGB))
+  }
+
+  private static func look(_ picture: CIImage) -> [Double]? {
+    let request = VNDetectFaceRectanglesRequest()
+    // Revision 3 (iOS 15) gives the pitch too, and angles without steps.
+    request.revision = VNDetectFaceRectanglesRequestRevision3
+    guard (try? VNImageRequestHandler(ciImage: picture, options: [:]).perform([request])) != nil else { return nil }
+    let faces = request.results ?? []
+    let degrees = 180 / Double.pi
+    // Vision: yaw positive = counterclockwise seen from above. In the mirrored picture that is
+    // the driver's own right. Pitch positive = down.
+    let yaw = (faces.first?.yaw?.doubleValue ?? 0) * degrees
+    let pitch = -(faces.first?.pitch?.doubleValue ?? 0) * degrees
+    return [Double(faces.count), yaw, pitch]
+  }
+
+  private static func jpeg(_ picture: CIImage, maxBytes: Int) -> FlutterStandardTypedData? {
+    // Mirrored back, so it is a true picture as on Android.
+    let real = picture.oriented(.upMirrored)
+    guard let space = CGColorSpace(name: CGColorSpace.sRGB) else { return nil }
+    let quality = CIImageRepresentationOption(rawValue: kCGImageDestinationLossyCompressionQuality as String)
+    for step in [0.85, 0.7, 0.55, 0.4, 0.25] {
+      if let data = context.jpegRepresentation(of: real, colorSpace: space, options: [quality: step]),
+         data.count <= maxBytes {
+        return FlutterStandardTypedData(bytes: data)
+      }
+    }
+    return nil
   }
 }
