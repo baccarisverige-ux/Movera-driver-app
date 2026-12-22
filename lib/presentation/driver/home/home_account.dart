@@ -33,6 +33,9 @@ class _HomeAccountState {
   /// counts); Home plans the warnings and the limit again.
   VoidCallback? drivingListener;
 
+  /// Job 19: the Suspended state Home last followed.
+  bool suspended = false;
+
   /// The rest that ended, so "Rest over" comes once.
   DateTime? restEnding;
 
@@ -80,7 +83,7 @@ extension _HomeAccount on _DriverHomeState {
   /// a live build, G3-D1).
   void _startAccount() {
     DriverAppTexts.overrides = _adminHomeConfig.appTexts;
-    final account = _account;
+    final account = _account..suspended = _driverSession.isSuspended;
     final onFeed = account.feedListener = _showNoticePopups;
     _feed.changes.addListener(onFeed);
     final onReminders = account.remindersListener = _onRemindersChanged;
@@ -122,6 +125,21 @@ extension _HomeAccount on _DriverHomeState {
   }
 
   void _stopAccount() => _account.dispose();
+
+  /// Job 19: the account was suspended or is active again while Home is
+  /// open. Suspended closes every offer as going offline does (an Accept
+  /// already sent is answered first, Decision 3).
+  void _followSuspension() {
+    final now = _driverSession.isSuspended;
+    if (now == _account.suspended) return;
+    _account.suspended = now;
+    if (now) {
+      _HomeOfferRules(this)._forcedOffline(() {});
+    } else if (accountSessionOf(context)?.account?.isActive ?? false) {
+      isAccountActivated = true;
+      _activationHold = false;
+    }
+  }
 
   // Driving limit (Q25).
 
@@ -359,7 +377,9 @@ extension _HomeAccount on _DriverHomeState {
     }
     if (_driverSession.isSuspended) {
       return HomeIslandNotices.holdSuspended(
-        () => unawaited(showDriverSuspendedSheet(context)),
+        () => unawaited(
+          showDriverSuspendedSheet(context, session: _driverSession),
+        ),
       );
     }
     if (!isAccountActivated) {

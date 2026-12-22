@@ -10593,6 +10593,12 @@ abstract class AppLocalizations {
   /// **'Sent to Movera. The answer shows here.'**
   String get supportSentToMovera;
 
+  /// Job 19: after help with one trip was sent from Trip details.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to Movera. You will find the answer in Support.'**
+  String get supportTripHelpSent;
+
   /// No description provided for @supportWriteToMovera.
   ///
   /// In en, this message translates to:
@@ -11066,6 +11072,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Something else'**
   String get supportTopicOther;
+
+  /// Job 19: the chosen support topic was switched off (400 topic_off); what the driver wrote stays in the form.
+  ///
+  /// In en, this message translates to:
+  /// **'This topic is closed. Please choose another one. Your message is still here.'**
+  String get supportTopicClosed;
 
   /// No description provided for @supportMovera.
   ///

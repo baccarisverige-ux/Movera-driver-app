@@ -24,6 +24,12 @@ void main() {
         );
         expect(ticketErrorText(body, strings), strings.enterMessage);
         expect(ticketErrorText(category, strings), strings.supportSendFailed);
+        const closed = ApiError(
+          code: 'invalid_request',
+          message: 'x',
+          reason: 'topic_off',
+        );
+        expect(ticketErrorText(closed, strings), strings.supportTopicClosed);
         expect(
           ticketErrorText(StateError('offline'), strings),
           strings.supportSendFailed,
