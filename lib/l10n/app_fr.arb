@@ -1457,6 +1457,8 @@
   "destSearchTryAgain": "Vérifiez votre connexion et réessayez.",
   "destSearchStart": "Recherchez une adresse",
   "destSearchStartBody": "Saisissez une rue, un lieu ou une ville. Vos 5 dernières destinations s’affichent ici.",
+  "islandRadarListDriving": "Liste radar bloquée en roulant",
+  "islandRadarListOff": "Liste radar désactivée",
   "paidInAppCollectNothing": "Payé dans l'app – rien à encaisser",
   "paidInAppCollectNothingSub": "Le passager a payé dans l'app avec Klarna, Revolut Pay ou Link. N'encaissez rien.",
   "payMoveraTitle": "Payer Movera",

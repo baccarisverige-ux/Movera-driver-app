@@ -115,6 +115,7 @@ extension _HomeMapSheet on _DriverHomeState {
   }
 
   void _applyDriverLocation(DriverLocation location) {
+    _HomeOfferRadar(this)._feedMotion(location); // §3.3 Radar limits
     if (!mounted || !_liveVisible) {
       return;
     }
