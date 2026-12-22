@@ -1603,6 +1603,30 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String get payErrPayoutGoesToFleet =>
+      'Du kör för ett åkeri, så dina utbetalningar går till åkeriet. Fråga åkeriets ägare om din ersättning. Gäller det pengar från innan du gick med, kontakta Movera support.';
+
+  @override
+  String get payoutToFleet =>
+      'Pengarna från dina kortresor går till ditt åkeri.';
+
+  @override
+  String payoutToFleetNamed(String name) {
+    return 'Pengarna från dina kortresor går till ditt åkeri, $name.';
+  }
+
+  @override
+  String get payoutPausedLeftFleet =>
+      'Dina utbetalningar är pausade. Du är inte längre med i åkeriet. Pengarna från dina kortresor där går till åkeriet, och Movera kontrollerar det först. Frågor? Kontakta Movera support.';
+
+  @override
+  String get payoutPausedByMovera =>
+      'Dina utbetalningar är pausade. Kontakta Movera support.';
+
+  @override
+  String get payoutBankAdded => 'Bank tillagd';
+
+  @override
   String get chatHeaderLine => 'Problem? Använd Support eller SOS';
 
   @override
@@ -1760,7 +1784,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String fleetLeaveQ(Object name) {
-    return 'Lämna $name? Du kan gå med i ett annat åkeri med en ny kod.';
+    return 'Lämna $name? Pengarna från dina kortresor här stannar hos åkeriet. Om en utbetalning fortfarande är öppen pausas dina utbetalningar tills Movera har kontrollerat den. För att gå med i ett annat åkeri behöver du en ny kod.';
   }
 
   @override
@@ -2215,10 +2239,10 @@ class AppLocalizationsSv extends AppLocalizations {
   String get finishTrip => 'Avsluta resan';
 
   @override
-  String get isEverythingOkQuestion => 'Är allt okej?';
+  String get isEverythingOkQuestion => 'Är allt OK?';
 
   @override
-  String get iMOk => 'Allt är okej';
+  String get iMOk => 'Jag är OK';
 
   @override
   String get done => 'Klar';
@@ -5607,6 +5631,12 @@ class AppLocalizationsSv extends AppLocalizations {
       'Gå med i ett åkeri för att köra – be din åkare om Movera-koden, hans namn och e-post';
 
   @override
+  String get remSessionDone => 'Din digitala session är klar';
+
+  @override
+  String get remActionStart => 'Starta';
+
+  @override
   String get remActionJoinFleet => 'Gå med i ett åkeri';
 
   @override
@@ -5822,7 +5852,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get safetyRideCheckExplained =>
-      'På för varje resa. Frågar ”Är allt okej?” efter ett långt stopp, en avlämning långt från målet, en stor omväg eller en mycket hård inbromsning.';
+      'På för varje resa. Frågar ”Är allt OK?” efter ett långt stopp, en avlämning långt från målet eller en stor omväg.';
 
   @override
   String get safetyTools => 'Säkerhetsverktyg';
@@ -5992,6 +6022,11 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String tripNewPrice(String amount) {
     return 'Nytt pris: $amount';
+  }
+
+  @override
+  String longRideAccepted(String max) {
+    return 'Resenären har godkänt ett pris upp till $max. Slutpriset visas i slutet.';
   }
 
   @override
@@ -6222,6 +6257,10 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get supportSentToMovera => 'Skickat till Movera. Svaret visas här.';
+
+  @override
+  String get supportTripHelpSent =>
+      'Skickat till Movera. Svaret hittar du under Support.';
 
   @override
   String get supportWriteToMovera => 'Skriv till Movera';
@@ -6488,6 +6527,10 @@ class AppLocalizationsSv extends AppLocalizations {
   String get supportTopicOther => 'Något annat';
 
   @override
+  String get supportTopicClosed =>
+      'Det här ämnet är stängt. Välj ett annat. Ditt meddelande finns kvar här.';
+
+  @override
   String get supportMovera => 'Movera Support';
 
   @override
@@ -6509,17 +6552,25 @@ class AppLocalizationsSv extends AppLocalizations {
   String get supportReplyFailed => 'Meddelandet skickades inte. Försök igen.';
 
   @override
+  String get supportStatusSolved => 'Löst';
+
+  @override
   String get supportNewTicket => 'Nytt ärende';
 
   @override
-  String get supportCommentHint =>
-      'Har du en kommentar eller idé till oss? (valfritt)';
+  String get supportCommentHint => 'Lämna en kommentar (valfritt)';
 
   @override
   String get supportCommentSend => 'Skicka kommentar';
 
   @override
   String get supportCommentThanks => 'Tack för din kommentar.';
+
+  @override
+  String get supportRatingTitle => 'Hur var vår support?';
+
+  @override
+  String get supportRatingThanks => 'Tack för ditt betyg.';
 
   @override
   String get noticeRefundTakenTitle => 'Avdrag från din utbetalning';
@@ -6706,7 +6757,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get cashCollectInCar => 'Kontant: ta betalt i bilen';
 
   @override
-  String get rideCheckDemo => 'Demo av resekoll';
+  String get rideCheckDemo => 'Demo av resekontroll';
 
   @override
   String get tripUpdatesDisconnectedReconnectingIsRequired =>
@@ -6746,19 +6797,19 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String rideCheckTitle(Object title) {
-    return 'Resekoll. $title';
+    return 'Resekontroll. $title';
   }
 
   @override
-  String get rideCheck => 'Resekoll';
+  String get rideCheck => 'Resekontroll';
 
   @override
   String rideCheckShort(Object short) {
-    return 'Resekoll · $short';
+    return 'Resekontroll · $short';
   }
 
   @override
-  String get rideCheck112 => 'Resekoll · 112';
+  String get rideCheck112 => 'Resekontroll · 112';
 
   @override
   String get rideCheckSent => 'Skickat';
@@ -7808,6 +7859,18 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get waitingBackAtPickup => 'Jag är tillbaka vid upphämtningen';
+
+  @override
+  String get rcLineLongStop => 'Bilen har stått still länge.';
+
+  @override
+  String get rcLineOffRoute => 'Bilen har lämnat rutten.';
+
+  @override
+  String get rcLineDroppedFar => 'Resan avslutades långt från destinationen.';
+
+  @override
+  String get rcLineLonger => 'Resan tar längre tid än väntat.';
 
   @override
   String get tripDetailsCouldNotLoad => 'Resan gick inte att ladda.';

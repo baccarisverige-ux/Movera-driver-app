@@ -350,13 +350,13 @@ void main() {
       expect(detector.fired(RideCheckTrigger.longStop), isFalse);
     });
 
-    test('a car standing still with ticks running is still a long stop', () {
+    test('a car standing still with fixes coming is still a long stop', () {
       final detector = RideCheckDetector()..startTrip(t0);
       detector.observe(car, t0);
       RideCheckEvent? event;
       for (var t = t0; event == null && t.isBefore(t0.add(stop * 2));) {
         t = t.add(const Duration(seconds: 20));
-        event = detector.tick(t);
+        event = detector.observe(car, t);
       }
       expect(event?.trigger, RideCheckTrigger.longStop);
     });

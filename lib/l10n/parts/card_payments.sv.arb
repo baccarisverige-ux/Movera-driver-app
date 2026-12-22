@@ -16,5 +16,11 @@
   "payErrPayoutOnboardingUnavailable": "Det går inte att lägga till en bank just nu.",
   "payErrPaymentsUnavailable": "Kortbetalning är inte tillgänglig just nu.",
   "paymentSwitchedToCash": "Betalningen ändrades: ta betalt {amount} kontant",
-  "payoutPausedBankChange": "Utbetalningar pausade till {until} eftersom ditt bankkonto ändrades."
+  "payoutPausedBankChange": "Utbetalningar pausade till {until} eftersom ditt bankkonto ändrades.",
+  "payErrPayoutGoesToFleet": "Du kör för ett åkeri, så dina utbetalningar går till åkeriet. Fråga åkeriets ägare om din ersättning. Gäller det pengar från innan du gick med, kontakta Movera support.",
+  "payoutToFleet": "Pengarna från dina kortresor går till ditt åkeri.",
+  "payoutToFleetNamed": "Pengarna från dina kortresor går till ditt åkeri, {name}.",
+  "payoutPausedLeftFleet": "Dina utbetalningar är pausade. Du är inte längre med i åkeriet. Pengarna från dina kortresor där går till åkeriet, och Movera kontrollerar det först. Frågor? Kontakta Movera support.",
+  "payoutPausedByMovera": "Dina utbetalningar är pausade. Kontakta Movera support.",
+  "payoutBankAdded": "Bank tillagd"
 }

@@ -2800,6 +2800,42 @@ abstract class AppLocalizations {
   /// **'Payouts paused until {until} because your bank account was changed.'**
   String payoutPausedBankChange(String until);
 
+  /// My bank: a fleet's driver who is not its owner gets no bank page: POST /driver/payout-account/onboarding-link 409 conflict reason payout_goes_to_company (server #444). Shown at once when the profile on the phone says so. Words: Fable 3, 2026-12-22.
+  ///
+  /// In en, this message translates to:
+  /// **'You drive for a fleet, so your payouts go to the fleet. Ask the fleet owner about your pay. For money from before you joined, contact Movera support.'**
+  String get payErrPayoutGoesToFleet;
+
+  /// My bank and wallet: a fleet's driver who is not its owner (Driver.payoutTo fleet); the fleet's name is not known (server #444).
+  ///
+  /// In en, this message translates to:
+  /// **'The money from your card rides goes to your fleet.'**
+  String get payoutToFleet;
+
+  /// The same, with the fleet's name.
+  ///
+  /// In en, this message translates to:
+  /// **'The money from your card rides goes to your fleet, {name}.'**
+  String payoutToFleetNamed(String name);
+
+  /// My bank and wallet: DriverPayoutAccount.payoutPause.reason left_company (server #444): the driver left or was removed from a fleet with money earned there.
+  ///
+  /// In en, this message translates to:
+  /// **'Your payouts are paused. You are no longer in the fleet. The money from your card rides there goes to the fleet, and Movera is checking it first. Questions? Contact Movera support.'**
+  String get payoutPausedLeftFleet;
+
+  /// My bank and wallet: DriverPayoutAccount.payoutPause.reason admin, or one this app does not know.
+  ///
+  /// In en, this message translates to:
+  /// **'Your payouts are paused. Contact Movera support.'**
+  String get payoutPausedByMovera;
+
+  /// Wallet, the Payout account row: his bank is active (GET /driver/payout-account). Never the bank's name or number.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank added'**
+  String get payoutBankAdded;
+
   /// v0.18.56 §78 G9 part 2 chat (owner Q79–Q85, 2026-11-10).
   ///
   /// In en, this message translates to:
@@ -3078,7 +3114,7 @@ abstract class AppLocalizations {
   /// No description provided for @fleetLeaveQ.
   ///
   /// In en, this message translates to:
-  /// **'Leave {name}? You can join another fleet with a new code.'**
+  /// **'Leave {name}? The money from your card rides here stays with the fleet. If a payout is still open, your payouts are paused until Movera has checked it. To join another fleet you need a new code.'**
   String fleetLeaveQ(Object name);
 
   /// No description provided for @fleetCouldNotLoad.
@@ -9574,6 +9610,18 @@ abstract class AppLocalizations {
   /// **'Join a fleet to drive – ask your fleet owner for the Movera code, his name and e-mail'**
   String get remNoFleet;
 
+  /// The line of the virtual session after the scan, while Movera looks at it.
+  ///
+  /// In en, this message translates to:
+  /// **'Your virtual session is done'**
+  String get remSessionDone;
+
+  /// Job 33: Home reminder, the button that opens the identity scan.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get remActionStart;
+
   /// Contract v0.18.3 driver group 2 re-check (owner 2026-10-30).
   ///
   /// In en, this message translates to:
@@ -9925,7 +9973,7 @@ abstract class AppLocalizations {
   /// No description provided for @safetyRideCheckExplained.
   ///
   /// In en, this message translates to:
-  /// **'On for every trip. Asks \"Is everything OK?\" after a long stop, a drop-off far from the destination, a big detour or a very hard stop.'**
+  /// **'On for every trip. Asks \"Is everything OK?\" after a long stop, a drop-off far from the destination or a big detour.'**
   String get safetyRideCheckExplained;
 
   /// No description provided for @safetyTools.
@@ -10221,6 +10269,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'New price: {amount}'**
   String tripNewPrice(String amount);
+
+  /// Plan job 21 (contract longRide; words Fable 3 2026-12-22): notice for 8 s when the rider accepted a longer ride. max = longRide.maxPrice, formatted; the server decides the final price at the end.
+  ///
+  /// In en, this message translates to:
+  /// **'The rider accepted a price up to {max}. The final price shows at the end.'**
+  String longRideAccepted(String max);
 
   /// No description provided for @call112.
   ///
@@ -10592,6 +10646,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sent to Movera. The answer shows here.'**
   String get supportSentToMovera;
+
+  /// Job 19: after help with one trip was sent from Trip details.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to Movera. You will find the answer in Support.'**
+  String get supportTripHelpSent;
 
   /// No description provided for @supportWriteToMovera.
   ///
@@ -11067,6 +11127,12 @@ abstract class AppLocalizations {
   /// **'Something else'**
   String get supportTopicOther;
 
+  /// Job 19: the chosen support topic was switched off (400 topic_off); what the driver wrote stays in the form.
+  ///
+  /// In en, this message translates to:
+  /// **'This topic is closed. Please choose another one. Your message is still here.'**
+  String get supportTopicClosed;
+
   /// No description provided for @supportMovera.
   ///
   /// In en, this message translates to:
@@ -11103,6 +11169,12 @@ abstract class AppLocalizations {
   /// **'The message was not sent. Try again.'**
   String get supportReplyFailed;
 
+  /// Support page: the status of a finished ticket, the rider app's word (owner 2026-12-22).
+  ///
+  /// In en, this message translates to:
+  /// **'Solved'**
+  String get supportStatusSolved;
+
   /// No description provided for @supportNewTicket.
   ///
   /// In en, this message translates to:
@@ -11112,7 +11184,7 @@ abstract class AppLocalizations {
   /// No description provided for @supportCommentHint.
   ///
   /// In en, this message translates to:
-  /// **'Any comment or idea for us? (optional)'**
+  /// **'Leave a comment (optional)'**
   String get supportCommentHint;
 
   /// No description provided for @supportCommentSend.
@@ -11126,6 +11198,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Thanks for your comment.'**
   String get supportCommentThanks;
+
+  /// Job 19 (contract v0.18.231): above the five stars of a finished support conversation.
+  ///
+  /// In en, this message translates to:
+  /// **'How was our support?'**
+  String get supportRatingTitle;
+
+  /// Job 19: after the stars of a finished support conversation were sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you for your rating.'**
+  String get supportRatingThanks;
 
   /// Job A7 (contract v0.18.91 finish.refund.driverNotice): bell title when a refund was taken from the driver and the row has no text.
   ///
@@ -13320,6 +13404,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'I\'m back at the pickup'**
   String get waitingBackAtPickup;
+
+  /// Ride check card: why it asks (contract onTrip.rideCheck.texts). Never a number.
+  ///
+  /// In en, this message translates to:
+  /// **'The car has stopped for a long time.'**
+  String get rcLineLongStop;
+
+  /// Ride check card: why it asks (contract onTrip.rideCheck.texts). Never a number.
+  ///
+  /// In en, this message translates to:
+  /// **'The car has left the route.'**
+  String get rcLineOffRoute;
+
+  /// Ride check card: why it asks (contract onTrip.rideCheck.texts). Never a number.
+  ///
+  /// In en, this message translates to:
+  /// **'The ride ended far from the destination.'**
+  String get rcLineDroppedFar;
+
+  /// Ride check card: why it asks (contract onTrip.rideCheck.texts). Never a number.
+  ///
+  /// In en, this message translates to:
+  /// **'The trip is taking longer than expected.'**
+  String get rcLineLonger;
 
   /// v0.18.226 P1c (owner 2026-12-16) Trip details: the page could not be read (offline, server error).
   ///

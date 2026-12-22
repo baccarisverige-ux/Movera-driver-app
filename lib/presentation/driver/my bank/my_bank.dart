@@ -56,44 +56,49 @@ class MyBank extends StatelessWidget {
             ),
         ],
       ),
-      body: ListView(
+      // Not a list: with large text the card is taller than the screen, and a
+      // list dropped it on the way down and read the bank again.
+      body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
-        children: [
-          12.height,
-          // v0.18.223 (cardPayments.driverApp, owner 2026-12-14): on a live
-          // build, the bank for card rides (Stripe Connect Express) and the
-          // money kept for him. The older texts below stay (Rule 21).
-          if (LiveDriverServices.active)
-            const PayoutAccountCard()
-          else
-            Text(
-              tr.noPayoutAccountConnected,
-              style: TextStyle(
-                color: Color(0xFF252E3A),
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            12.height,
+            // v0.18.223 (cardPayments.driverApp, owner 2026-12-14): on a live
+            // build, the bank for card rides (Stripe Connect Express) and the
+            // money kept for him. The older texts below stay (Rule 21).
+            if (LiveDriverServices.active)
+              const PayoutAccountCard()
+            else
+              Text(
+                tr.noPayoutAccountConnected,
+                style: TextStyle(
+                  color: Color(0xFF252E3A),
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
-            ),
-          const SizedBox(height: 8),
-          // v0.18.223: the "soon" line is no longer shown on a live build (the
-          // card above replaces it); kept for the record (Rule 21).
-          if (LiveDriverServices.active && _showOldLiveLine)
-            Text(
-              tr.liveBankSoon,
-              style: TextStyle(color: Color(0xFF7D898F), height: 1.4),
-            )
-          else if (!LiveDriverServices.active) ...[
-            Text(
-              tr.bankLocalPreviewOnly,
-              style: TextStyle(color: Color(0xFF7D898F), height: 1.4),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              tr.bankCheckInPreview,
-              style: TextStyle(color: Color(0xFF7D898F), height: 1.4),
-            ),
+            const SizedBox(height: 8),
+            // v0.18.223: the "soon" line is no longer shown on a live build (the
+            // card above replaces it); kept for the record (Rule 21).
+            if (LiveDriverServices.active && _showOldLiveLine)
+              Text(
+                tr.liveBankSoon,
+                style: TextStyle(color: Color(0xFF7D898F), height: 1.4),
+              )
+            else if (!LiveDriverServices.active) ...[
+              Text(
+                tr.bankLocalPreviewOnly,
+                style: TextStyle(color: Color(0xFF7D898F), height: 1.4),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                tr.bankCheckInPreview,
+                style: TextStyle(color: Color(0xFF7D898F), height: 1.4),
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

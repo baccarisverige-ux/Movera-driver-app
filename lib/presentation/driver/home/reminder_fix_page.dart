@@ -6,6 +6,7 @@ import 'package:movera/presentation/driver/account/contact_change_screen.dart';
 import 'package:movera/presentation/driver/account/join_fleet_screen.dart';
 import 'package:movera/presentation/driver/account/my_fleet_screen.dart';
 import 'package:movera/presentation/driver/account/start_company_screen.dart';
+import 'package:movera/presentation/driver/deferred_screens.dart';
 import 'package:movera/presentation/driver/documents/info_session_screen.dart';
 import 'package:movera/presentation/driver/documents/upload_guide_screen.dart';
 import 'package:movera/presentation/driver/vehicles/live_vehicles_screen.dart';
@@ -30,6 +31,9 @@ Widget reminderFixPage(
       status: reminder.status,
       expiresAt: reminder.expiresAt,
     ),
+    // Job 33: only a server with the identity check on sends these.
+    ReminderFixTarget.infoSession when reminder.needsIdentityScan =>
+      identityCheckScreen(),
     ReminderFixTarget.infoSession => InfoSessionScreen(
       status: reminder.status ?? 'waiting_for_movera',
     ),

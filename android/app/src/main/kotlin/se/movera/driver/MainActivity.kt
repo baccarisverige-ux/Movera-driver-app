@@ -70,6 +70,8 @@ class MainActivity : FlutterFragmentActivity() {
         super.configureFlutterEngine(flutterEngine)
         // Fable review 2026-12-02 (A1, A3): the Face ID token behind a per-use Keystore key.
         BiometricVault.register(flutterEngine, this)
+        // Job 33: the face in the identity scan's pictures, on the phone.
+        FaceLook.register(flutterEngine, this)
         // Audit 2026-11-20 item 2: the screen stays on during an active trip
         // (lib/core/device/screen_awake.dart); a window flag, no permission.
         MethodChannel(

@@ -33,7 +33,7 @@
   "fleetInUse": "Utilisée par un autre chauffeur",
   "fleetPickedBy": "Choisie par {name}",
   "fleetLeave": "Quitter la flotte",
-  "fleetLeaveQ": "Quitter {name} ? Vous pourrez rejoindre une autre flotte avec un nouveau code.",
+  "fleetLeaveQ": "Quitter {name} ? L'argent de vos courses par carte ici reste à la flotte. Si un versement est encore en cours, vos versements sont suspendus jusqu'à ce que Movera l'ait vérifié. Pour rejoindre une autre flotte, il vous faut un nouveau code.",
   "fleetCouldNotLoad": "Impossible de charger votre flotte.",
   "fleetStatusPending": "En attente d’approbation",
   "fleetStatusBlocked": "Bloquée",

@@ -56,6 +56,17 @@ class _DestinationConfirmScreenState extends State<DestinationConfirmScreen> {
   static const Color _muted = Color(0xFF5D646C);
   static const double _sheetOverlap = 300;
 
+  /// Job 18: the sheet is taller than [_sheetOverlap], more so with large
+  /// text; the map's padding keeps the Google logo above it.
+  final GlobalKey _sheetKey = GlobalKey();
+  double _sheetHeight = _sheetOverlap;
+
+  void _measureSheet() {
+    final height = _sheetKey.currentContext?.size?.height;
+    if (!mounted || height == null || height == _sheetHeight) return;
+    setState(() => _sheetHeight = height);
+  }
+
   BitmapDescriptor? _carIcon;
   BitmapDescriptor? _pinIcon = MoveraDestinationMarker.cachedPin;
   BitmapDescriptor? _chipIcon;
@@ -216,6 +227,7 @@ class _DestinationConfirmScreenState extends State<DestinationConfirmScreen> {
 
   @override
   Widget build(BuildContext context) {
+    WidgetsBinding.instance.addPostFrameCallback((_) => _measureSheet());
     final now = (widget.now ?? DateTime.now)();
     final arrive = clockLabel(now.add(Duration(seconds: _seconds.round())));
     final top = MediaQuery.paddingOf(context).top;
@@ -242,6 +254,9 @@ class _DestinationConfirmScreenState extends State<DestinationConfirmScreen> {
               ),
               markers: markers,
               polylines: polylines,
+              padding: EdgeInsets.only(
+                bottom: math.max(0, _sheetHeight - _sheetOverlap) + 10,
+              ),
               myLocationEnabled: false,
               rotateGesturesEnabled: false,
               tiltGesturesEnabled: false,
@@ -289,6 +304,7 @@ class _DestinationConfirmScreenState extends State<DestinationConfirmScreen> {
   Widget _sheet(String arrive) {
     final bottom = MediaQuery.paddingOf(context).bottom;
     return Container(
+      key: _sheetKey,
       width: double.infinity,
       padding: EdgeInsets.fromLTRB(20, 22, 20, 16 + bottom),
       decoration: const BoxDecoration(

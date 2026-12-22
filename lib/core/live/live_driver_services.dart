@@ -902,6 +902,7 @@ class LiveLocationReporter {
     bool Function()? inFront,
     Future<DriverLocation> Function()? recoveryRead,
     int? Function()? staleFixMaxMinutes,
+    bool Function()? riderOnBoard,
   }) : _api = api,
        _location = location,
        _now = now ?? DateTime.now,
@@ -920,7 +921,16 @@ class LiveLocationReporter {
        _staleFixMaxMinutes =
            staleFixMaxMinutes ??
            (() =>
-               LiveDriverServices.instance?.config.current?.staleFixMaxMinutes);
+               LiveDriverServices.instance?.config.current?.staleFixMaxMinutes),
+       _riderOnBoard =
+           riderOnBoard ??
+           (() => LiveDriverServices.instance?.trips.riderOnBoard ?? false);
+
+  /// Contract v0.18.233 (`onTrip.rideCheck.detection.long_stop`): with the
+  /// rider on board the last position of a standing car is sent again for as
+  /// long as the phone has no new one; the server counts it as standing
+  /// time only (never as online, never for dispatch).
+  final bool Function() _riderOnBoard;
 
   /// The server's `staleFixMaxMinutes` (country setting), null when unsent.
   final int? Function() _staleFixMaxMinutes;
@@ -1398,7 +1408,8 @@ class LiveLocationReporter {
     final limit = _markResent
         ? FixAgeLimits.resendFor(serverMinutes: _staleFixMaxMinutes())
         : maxResendAge;
-    if (age > limit || age < -gpsClockSkewTolerance) return null;
+    final standing = _riderOnBoard() && candidate['moving'] != true;
+    if (age > limit && !standing || age < -gpsClockSkewTolerance) return null;
     return candidate;
   }
 

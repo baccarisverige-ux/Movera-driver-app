@@ -774,7 +774,7 @@ class _PastRideMapState extends State<_PastRideMap> {
               points: [for (final p in path.points) p.toLatLng()],
               zoom: 12,
             ),
-      padding: EdgeInsets.only(top: widget.topInset, bottom: 36),
+      padding: EdgeInsets.only(top: widget.topInset, bottom: 48),
       myLocationEnabled: false,
       myLocationButtonEnabled: false,
       zoomControlsEnabled: false,

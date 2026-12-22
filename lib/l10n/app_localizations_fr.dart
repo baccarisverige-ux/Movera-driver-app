@@ -1639,6 +1639,30 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get payErrPayoutGoesToFleet =>
+      'Vous conduisez pour une flotte : vos versements vont donc à la flotte. Pour votre rémunération, adressez-vous au responsable de la flotte. Pour de l\'argent gagné avant votre arrivée dans la flotte, contactez l\'assistance Movera.';
+
+  @override
+  String get payoutToFleet =>
+      'L\'argent de vos courses par carte revient à votre flotte.';
+
+  @override
+  String payoutToFleetNamed(String name) {
+    return 'L\'argent de vos courses par carte revient à votre flotte, $name.';
+  }
+
+  @override
+  String get payoutPausedLeftFleet =>
+      'Vos versements sont suspendus. Vous ne faites plus partie de la flotte. L\'argent de vos courses par carte dans cette flotte revient à la flotte, et Movera le vérifie d\'abord. Des questions ? Contactez l\'assistance Movera.';
+
+  @override
+  String get payoutPausedByMovera =>
+      'Vos versements sont suspendus. Contactez l\'assistance Movera.';
+
+  @override
+  String get payoutBankAdded => 'Banque ajoutée';
+
+  @override
   String get chatHeaderLine => 'Un problème ? Utilisez Support ou SOS';
 
   @override
@@ -1801,7 +1825,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String fleetLeaveQ(Object name) {
-    return 'Quitter $name ? Vous pourrez rejoindre une autre flotte avec un nouveau code.';
+    return 'Quitter $name ? L\'argent de vos courses par carte ici reste à la flotte. Si un versement est encore en cours, vos versements sont suspendus jusqu\'à ce que Movera l\'ait vérifié. Pour rejoindre une autre flotte, il vous faut un nouveau code.';
   }
 
   @override
@@ -5700,6 +5724,12 @@ class AppLocalizationsFr extends AppLocalizations {
       'Rejoignez une flotte pour rouler – demandez à votre gérant le code Movera, son nom et son e-mail';
 
   @override
+  String get remSessionDone => 'Votre session en ligne est terminée';
+
+  @override
+  String get remActionStart => 'Commencer';
+
+  @override
   String get remActionJoinFleet => 'Rejoindre une flotte';
 
   @override
@@ -5918,7 +5948,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get safetyRideCheckExplained =>
-      'Activé pour chaque course. Demande « Tout va bien ? » après un long arrêt, la destination loin de la destination, un grand détour ou un freinage très brusque.';
+      'Activé pour chaque course. Demande « Tout va bien ? » après un long arrêt, une fin de course loin de la destination ou un grand détour.';
 
   @override
   String get safetyTools => 'Outils de sécurité';
@@ -6094,6 +6124,11 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String tripNewPrice(String amount) {
     return 'Nouveau prix : $amount';
+  }
+
+  @override
+  String longRideAccepted(String max) {
+    return 'Le passager a accepté un prix jusqu\'à $max. Le prix final s\'affiche à la fin.';
   }
 
   @override
@@ -6327,6 +6362,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get supportSentToMovera =>
       'Envoyé à Movera. La réponse s\'affiche ici.';
+
+  @override
+  String get supportTripHelpSent =>
+      'Envoyé à Movera. Vous trouverez la réponse dans Assistance.';
 
   @override
   String get supportWriteToMovera => 'Écrire à Movera';
@@ -6605,6 +6644,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get supportTopicOther => 'Autre chose';
 
   @override
+  String get supportTopicClosed =>
+      'Ce sujet est fermé. Veuillez en choisir un autre. Votre message est toujours là.';
+
+  @override
   String get supportMovera => 'Support Movera';
 
   @override
@@ -6626,17 +6669,25 @@ class AppLocalizationsFr extends AppLocalizations {
   String get supportReplyFailed => 'Le message n\'a pas été envoyé. Réessayez.';
 
   @override
+  String get supportStatusSolved => 'Résolu';
+
+  @override
   String get supportNewTicket => 'Nouveau ticket';
 
   @override
-  String get supportCommentHint =>
-      'Un commentaire ou une idée pour nous ? (facultatif)';
+  String get supportCommentHint => 'Laissez un commentaire (facultatif)';
 
   @override
   String get supportCommentSend => 'Envoyer le commentaire';
 
   @override
   String get supportCommentThanks => 'Merci pour votre commentaire.';
+
+  @override
+  String get supportRatingTitle => 'Comment était notre assistance ?';
+
+  @override
+  String get supportRatingThanks => 'Merci pour votre note.';
 
   @override
   String get noticeRefundTakenTitle => 'Retenue sur votre versement';
@@ -7945,6 +7996,19 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get waitingBackAtPickup =>
       'Je suis de retour au point de prise en charge';
+
+  @override
+  String get rcLineLongStop => 'La voiture est arrêtée depuis longtemps.';
+
+  @override
+  String get rcLineOffRoute => 'La voiture a quitté l\'itinéraire.';
+
+  @override
+  String get rcLineDroppedFar =>
+      'La course s\'est terminée loin de la destination.';
+
+  @override
+  String get rcLineLonger => 'La course prend plus de temps que prévu.';
 
   @override
   String get tripDetailsCouldNotLoad => 'Impossible de charger la course.';

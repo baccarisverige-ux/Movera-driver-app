@@ -16,5 +16,11 @@
   "payErrPayoutOnboardingUnavailable": "L'ajout d'une banque n'est pas disponible pour le moment.",
   "payErrPaymentsUnavailable": "Le paiement par carte n'est pas disponible pour le moment.",
   "paymentSwitchedToCash": "Paiement modifié : encaissez {amount} en espèces",
-  "payoutPausedBankChange": "Versements suspendus jusqu'au {until} car votre compte bancaire a été modifié."
+  "payoutPausedBankChange": "Versements suspendus jusqu'au {until} car votre compte bancaire a été modifié.",
+  "payErrPayoutGoesToFleet": "Vous conduisez pour une flotte : vos versements vont donc à la flotte. Pour votre rémunération, adressez-vous au responsable de la flotte. Pour de l'argent gagné avant votre arrivée dans la flotte, contactez l'assistance Movera.",
+  "payoutToFleet": "L'argent de vos courses par carte revient à votre flotte.",
+  "payoutToFleetNamed": "L'argent de vos courses par carte revient à votre flotte, {name}.",
+  "payoutPausedLeftFleet": "Vos versements sont suspendus. Vous ne faites plus partie de la flotte. L'argent de vos courses par carte dans cette flotte revient à la flotte, et Movera le vérifie d'abord. Des questions ? Contactez l'assistance Movera.",
+  "payoutPausedByMovera": "Vos versements sont suspendus. Contactez l'assistance Movera.",
+  "payoutBankAdded": "Banque ajoutée"
 }

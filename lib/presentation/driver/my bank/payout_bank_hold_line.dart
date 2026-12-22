@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/core/payout/payout_account.dart';
+import 'package:movera/core/session/driver_runtime_scope.dart';
 
 /// Contract v0.18.226 `payoutHold.bankChange.driverAppTexts.paused` (owner
 /// Q4 2026-12-16): "Payouts paused until `date time` because your bank
@@ -18,9 +19,43 @@ class PayoutBankHoldLine extends StatelessWidget {
   }
 
   @override
+  Widget build(BuildContext context) => _PayoutPauseBox(
+    key: const ValueKey<String>('payout-bank-hold'),
+    text: tr.payoutPausedBankChange(untilText(hold.until)),
+  );
+}
+
+/// Movera paused the payouts (`payoutPause`): why, and never a date.
+class PayoutPauseLine extends StatelessWidget {
+  const PayoutPauseLine({super.key, required this.pause});
+
+  final PayoutPause pause;
+
+  @override
+  Widget build(BuildContext context) => _PayoutPauseBox(
+    key: const ValueKey<String>('payout-paused'),
+    text: switch (pause) {
+      // Someone who runs a fleet now never reads whose card money it is.
+      PayoutPause.leftFleet when _ownsFleet(context) => tr.payoutPausedByMovera,
+      PayoutPause.leftFleet => tr.payoutPausedLeftFleet,
+      PayoutPause.byMovera => tr.payoutPausedByMovera,
+    },
+  );
+}
+
+bool _ownsFleet(BuildContext context) {
+  final me = DriverRuntimeScope.maybeOf(context)?.account?.account;
+  return me != null && (me.isFleetAccount || (me.fleet?.isOwner ?? false));
+}
+
+class _PayoutPauseBox extends StatelessWidget {
+  const _PayoutPauseBox({super.key, required this.text});
+
+  final String text;
+
+  @override
   Widget build(BuildContext context) {
     return Container(
-      key: const ValueKey<String>('payout-bank-hold'),
       width: double.infinity,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -28,7 +63,7 @@ class PayoutBankHoldLine extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
       ),
       child: Text(
-        tr.payoutPausedBankChange(untilText(hold.until)),
+        text,
         style: const TextStyle(
           color: Color(0xFF8A4B00),
           fontWeight: FontWeight.w700,
@@ -39,11 +74,32 @@ class PayoutBankHoldLine extends StatelessWidget {
   }
 }
 
+/// "Your card rides are paid to your fleet, {name}." when the profile on
+/// the phone says he drives for a fleet that is not his; else null.
+String? payoutToFleetText(BuildContext context) {
+  final me = DriverRuntimeScope.maybeOf(context)?.account?.account;
+  final fleet = me?.fleet;
+  if (me == null ||
+      fleet == null ||
+      _ownsFleet(context) ||
+      me.payoutTo == 'self') {
+    return null;
+  }
+  return fleet.name.isEmpty
+      ? tr.payoutToFleet
+      : tr.payoutToFleetNamed(fleet.name);
+}
+
 /// The wallet's line: reads `GET /driver/payout-account` once and shows
-/// [PayoutBankHoldLine] only while a bank change pause runs (nothing on an
-/// error or without a pause: the wallet never shows a made-up state).
+/// [PayoutPauseLine] or [PayoutBankHoldLine] only while a pause runs (nothing
+/// on an error or without one: the wallet never shows a made-up state). For a
+/// fleet's driver: who gets his card money.
 class LivePayoutBankHold extends StatefulWidget {
-  const LivePayoutBankHold({super.key, this.load});
+  const LivePayoutBankHold({super.key, this.load, this.next});
+
+  /// The "next payout" strip; not shown while a line above it says that
+  /// nothing is paid to him.
+  final Widget? next;
 
   /// Reads the account; default: the live server.
   final Future<DriverPayoutAccount> Function()? load;
@@ -72,11 +128,35 @@ class _LivePayoutBankHoldState extends State<LivePayoutBankHold> {
     return FutureBuilder<DriverPayoutAccount?>(
       future: _view,
       builder: (context, snap) {
+        final pause = snap.data?.pause;
         final hold = snap.data?.bankHold;
-        if (hold == null) return const SizedBox.shrink();
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 14),
-          child: PayoutBankHoldLine(hold: hold),
+        final fleet = payoutToFleetText(context);
+        final next = widget.next;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (fleet != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 14),
+                child: Text(
+                  fleet,
+                  key: const ValueKey<String>('payout-to-fleet'),
+                  style: const TextStyle(
+                    color: Color(0xFF252E3A),
+                    fontWeight: FontWeight.w700,
+                    height: 1.4,
+                  ),
+                ),
+              ),
+            if (pause != null || hold != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 14),
+                child: pause != null
+                    ? PayoutPauseLine(pause: pause)
+                    : PayoutBankHoldLine(hold: hold!),
+              ),
+            if (fleet == null && pause == null && next != null) next,
+          ],
         );
       },
     );
