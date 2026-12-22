@@ -236,6 +236,13 @@ void main() {
       await tester.pump();
       await shot(tester, '2d-scan-all-green');
 
+      // Nothing leaves the phone before Next.
+      await frames(tester, 1000);
+      expect(server.sent, hasLength(1));
+      server.judging = Completer<void>();
+      await tester.tap(find.text('Next'));
+      await frames(tester);
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
       expect(server.sent, hasLength(2));
       expect(
         server.sent.last.url.path,
@@ -247,7 +254,7 @@ void main() {
       expect(names, ['front', ...order]);
       expect(server.sent.last.headers['idempotency-key'], isNotNull);
 
-      await tester.tap(find.text('Next'));
+      server.judging!.complete();
       await frames(tester);
       expect(find.text('Your virtual session is done'), findsOneWidget);
       await shot(tester, '3a-done');
@@ -419,16 +426,44 @@ void main() {
       await close(tester);
     });
 
-    testWidgets('a slow tap on Next does not cost the 60 seconds', (
-      tester,
-    ) async {
+    testWidgets('60 seconds over before Next: nothing is sent', (tester) async {
       await open(tester);
       await start(tester);
       await turnHead(tester, camera, ['right', 'left', 'up', 'down']);
-      await frames(tester, 90000);
+      expect(find.text('All done'), findsOneWidget);
+      await frames(tester, 60000);
+      expect(trouble('time'), findsOneWidget);
+      expect(server.sent, hasLength(1));
+      await close(tester);
+    });
+
+    testWidgets('Next in time: a slow answer is waited for', (tester) async {
+      server.judging = Completer<void>();
+      await open(tester);
+      await start(tester);
+      await turnHead(tester, camera, ['right', 'left', 'up', 'down']);
+      await frames(tester, 40000);
       await tester.tap(find.text('Next'));
+      await frames(tester, 40000);
+      expect(trouble('time'), findsNothing);
+      server.judging!.complete();
       await frames(tester);
       expect(find.text('Your virtual session is done'), findsOneWidget);
+      await close(tester);
+    });
+
+    testWidgets('back before Next: nothing is sent, a new scan has new '
+        'pictures', (tester) async {
+      await open(tester);
+      await start(tester);
+      await turnHead(tester, camera, ['right', 'left', 'up', 'down']);
+      await tester.tap(find.byKey(const ValueKey('signup-back')));
+      await frames(tester, 1000);
+      expect(find.byKey(const ValueKey('identity-story')), findsOneWidget);
+      expect(server.sent, hasLength(1));
+      await start(tester);
+      expect(find.byKey(const ValueKey('identity-own-picture')), findsNothing);
+      expect(next(tester).onPressed, isNull);
       await close(tester);
     });
 
@@ -483,6 +518,8 @@ void main() {
       await open(tester);
       await start(tester);
       await turnHead(tester, camera, ['right', 'left', 'up', 'down']);
+      await tester.tap(find.text('Next'));
+      await frames(tester);
       await tester.tap(find.byKey(const ValueKey('signup-back')));
       await frames(tester);
       expect(find.byKey(const ValueKey('identity-story')), findsOneWidget);
