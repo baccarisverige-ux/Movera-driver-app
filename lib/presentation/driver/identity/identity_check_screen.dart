@@ -80,10 +80,11 @@ class _IdentityCheckScreenState extends State<IdentityCheckScreen>
   bool _taking = false;
   String _key = '';
 
-  /// All turns are made and the pictures are on their way.
+  /// All turns are made; the pictures wait for Next.
+  bool _green = false;
+
+  /// Next was tapped: the pictures are on their way.
   bool _sent = false;
-  bool _nextTapped = false;
-  VoidCallback? _answer;
 
   @override
   void initState() {
@@ -100,7 +101,7 @@ class _IdentityCheckScreenState extends State<IdentityCheckScreen>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _run++;
-    _stopCamera();
+    _stopScan();
     _forget();
     super.dispose();
   }
@@ -117,14 +118,18 @@ class _IdentityCheckScreenState extends State<IdentityCheckScreen>
 
   ApiClient? get _api => widget.api ?? LiveDriverServices.instance?.api;
 
-  void _stopCamera() {
+  void _stopScan() {
     _time?.cancel();
     _time = null;
+    _stopCamera();
+    ScreenAwake.instance.release(this);
+  }
+
+  void _stopCamera() {
     unawaited(_readings?.cancel());
     _readings = null;
     unawaited(_camera?.close());
     _camera = null;
-    ScreenAwake.instance.release(this);
   }
 
   void _forget() {
@@ -135,16 +140,15 @@ class _IdentityCheckScreenState extends State<IdentityCheckScreen>
     _frames = [];
     _session = null;
     _turns = null;
+    _green = false;
     _sent = false;
-    _nextTapped = false;
-    _answer = null;
     _taking = false;
   }
 
   /// Ends the scan and shows [page].
   void _end(_Page page) {
     _run++;
-    _stopCamera();
+    _stopScan();
     _forget();
     if (mounted) setState(() => _page = page);
   }
@@ -158,7 +162,7 @@ class _IdentityCheckScreenState extends State<IdentityCheckScreen>
   /// server's turns.
   Future<void> _start() async {
     if (_page == _Page.scan) return;
-    _stopCamera();
+    _stopScan();
     _forget();
     final run = ++_run;
     final camera = _camera = widget.camera();
@@ -202,7 +206,7 @@ class _IdentityCheckScreenState extends State<IdentityCheckScreen>
 
   Future<void> _read(FaceReading reading) async {
     final turns = _turns, camera = _camera;
-    if (turns == null || camera == null || _taking || _sent) return;
+    if (turns == null || camera == null || _taking || _green) return;
     final label = turns.add(reading);
     setState(() {});
     if (label == null) return;
@@ -218,13 +222,19 @@ class _IdentityCheckScreenState extends State<IdentityCheckScreen>
     }
     _taking = false;
     if (!turns.complete) return;
+    // The 60 seconds go on until Next.
     _stopCamera();
+    setState(() => _green = true);
+  }
+
+  void _next() {
+    if (!_green || _sent) return;
+    _stopScan();
     setState(() => _sent = true);
     unawaited(_send());
   }
 
-  /// The pictures go as soon as the ring is green, so a slow tap on Next does
-  /// not cost the 60 seconds. The answer shows after Next.
+  /// Only after Next: going back before it sends nothing.
   Future<void> _send() async {
     final run = _run, session = _session, api = _api;
     if (session == null || api == null) return;
@@ -238,16 +248,14 @@ class _IdentityCheckScreenState extends State<IdentityCheckScreen>
       if (run != _run) return;
       final result = await _finish(api, session, attestation);
       if (run != _run) return;
-      _show(
-        () => switch (result) {
-          'ready' => _end(_Page.ready),
-          'sent_to_support' => _end(_Page.support),
-          'retry' => _fail(_Trouble.retry),
-          _ => _fail(_Trouble.problem),
-        },
-      );
+      return switch (result) {
+        'ready' => _end(_Page.ready),
+        'sent_to_support' => _end(_Page.support),
+        'retry' => _fail(_Trouble.retry),
+        _ => _fail(_Trouble.problem),
+      };
     } catch (error) {
-      if (run == _run) _show(() => _refused(error));
+      if (run == _run) _refused(error);
     }
   }
 
@@ -273,19 +281,6 @@ class _IdentityCheckScreenState extends State<IdentityCheckScreen>
         if (run != _run) rethrow;
       }
     }
-  }
-
-  void _show(VoidCallback answer) {
-    if (_nextTapped) {
-      answer();
-    } else {
-      setState(() => _answer = answer);
-    }
-  }
-
-  void _next() {
-    setState(() => _nextTapped = true);
-    _answer?.call();
   }
 
   void _refused(Object error) {
@@ -325,11 +320,7 @@ class _IdentityCheckScreenState extends State<IdentityCheckScreen>
       unawaited(_start());
       return;
     }
-    setState(() {
-      _page = _Page.scan;
-      _answer = null;
-      _nextTapped = true;
-    });
+    setState(() => _page = _Page.scan);
     unawaited(_send());
   }
 
@@ -381,7 +372,7 @@ class _IdentityCheckScreenState extends State<IdentityCheckScreen>
 
   Widget _scan() {
     final turns = _turns;
-    final green = _sent || (turns?.complete ?? false);
+    final green = _green;
     // The arrow waits for the straight look, taken as the first picture.
     final asked = green || _frames.isEmpty ? null : turns?.asked;
     final gap = (MediaQuery.sizeOf(context).height * 0.1).clamp(24.0, 86.0);
@@ -390,8 +381,8 @@ class _IdentityCheckScreenState extends State<IdentityCheckScreen>
       onBack: () => _end(_Page.story),
       button: IdentityButton(
         it('next'),
-        busy: _nextTapped,
-        onPressed: _sent ? _next : null,
+        busy: _sent,
+        onPressed: _green ? _next : null,
       ),
       children: [
         Semantics(
@@ -407,7 +398,7 @@ class _IdentityCheckScreenState extends State<IdentityCheckScreen>
             done: {...?turns?.steps.take(turns.done)},
             asked: asked,
             part: turns?.part ?? 0,
-            camera: _sent ? _ownPicture() : _camera?.preview(context),
+            camera: _green ? _ownPicture() : _camera?.preview(context),
           ),
         ),
       ],
