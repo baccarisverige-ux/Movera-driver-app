@@ -352,7 +352,15 @@ extension _AcceptRideOfferCard on _AcceptRideState {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               ...price,
-                              ...places,
+                              // Above text 2.0 the minute lines and the
+                              // addresses are held at text 2.0 (choice A).
+                              MediaQuery.withClampedTextScaling(
+                                maxScaleFactor: 2.0,
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: places,
+                                ),
+                              ),
                               const SizedBox(height: 12),
                               ...badges,
                               ...after,
