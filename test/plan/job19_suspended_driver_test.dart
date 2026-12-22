@@ -14,6 +14,7 @@ import 'package:movera/core/session/driver_runtime_scope.dart';
 import 'package:movera/core/session/driver_session_controller.dart';
 import 'package:movera/main.dart';
 import 'package:movera/presentation/driver/accept%20ride/accept_ride.dart';
+import 'package:movera/presentation/driver/auth/sign_in.dart';
 import 'package:movera/presentation/driver/home/components/island_messages.dart';
 import 'package:movera/presentation/driver/home/home.dart';
 import 'package:movera/presentation/driver/scheduled%20rides/scheduled_rides.dart';
@@ -187,6 +188,18 @@ void main() {
         isTrue,
       ),
     );
+    await closeApp(tester);
+  });
+
+  testWidgets('he signs out from the sheet: Sign in', (tester) async {
+    await openApp(tester);
+    await tapRadar(tester);
+    final running = session(tester);
+    await tester.tap(find.byKey(const ValueKey('driver-suspended-sign-out')));
+    await run(tester, const Duration(seconds: 8));
+    expect(find.byType(DriverSignIn), findsOneWidget);
+    expect(find.byKey(_sheet), findsNothing);
+    expect(running.isSuspended, isFalse);
     await closeApp(tester);
   });
 
