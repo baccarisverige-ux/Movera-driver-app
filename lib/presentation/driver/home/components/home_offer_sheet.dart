@@ -618,13 +618,16 @@ class OfferSheetBody extends StatelessWidget {
                           ),
                           if (trip case final trip?) ...[
                             const SizedBox(height: 4),
-                            Text(
-                              trip,
-                              key: ValueKey<String>('$keyPrefix-trip'),
-                              maxLines: 1,
-                              style: const TextStyle(
-                                color: _text,
-                                fontSize: 14,
+                            _wholeLineAbove15(
+                              context,
+                              Text(
+                                trip,
+                                key: ValueKey<String>('$keyPrefix-trip'),
+                                maxLines: 1,
+                                style: const TextStyle(
+                                  color: _text,
+                                  fontSize: 14,
+                                ),
                               ),
                             ),
                           ],
@@ -672,6 +675,19 @@ class OfferSheetBody extends StatelessWidget {
   static Widget _heldAt2(BuildContext context, Widget child) =>
       MediaQuery.textScalerOf(context).scale(1) > 2.0
       ? MediaQuery.withClampedTextScaling(maxScaleFactor: 2.0, child: child)
+      : child;
+
+  /// L-OFFER-MINUTES-SV-FR: above text 1.5 the trip minutes stay whole on
+  /// one line with their number ("Durée de la course : 16 min" was cut);
+  /// where the line is too wide it is drawn smaller, like the price above
+  /// it. At text 1.0 and 1.5 the child is returned as it is.
+  static Widget _wholeLineAbove15(BuildContext context, Widget child) =>
+      MediaQuery.textScalerOf(context).scale(1) > 1.5
+      ? FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: child,
+        )
       : child;
 
   Widget _categoryChip() {
