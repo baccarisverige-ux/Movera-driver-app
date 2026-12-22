@@ -211,21 +211,21 @@ void main() {
       );
     });
 
-    // Job 36 (L-OFFROUTE-SIDEWAYS): the server asks since D14 (straight line
-    // start → stops → drop-off, +1 km slack, when there is no road line).
-    // PROOF ONLY, RED ON PURPOSE: the app's own check plans only from a road
-    // line (planLeg after a drawn road), so with none it never asks.
-    test('job 36: with no road line, a car driven 3 km to the side is asked '
-        'about', () {
+    // Job 36 (L-OFFROUTE-SIDEWAYS), owner choice (a) 2026-12-22 22:09: the
+    // app stays as it is. With no road line only the server asks (D14), so
+    // the driver gets one question, never two. This pins the app's side.
+    test('job 36: with no road line the app itself never asks, also with '
+        'the car 3 km to the side for long', () {
       final detector = _detector(); // no road line came: no planLeg
       final aside = _at(north: 4000, east: 3000);
       expect(detector.observe(_at(north: 500), _s(0)), isNull);
-      detector.observe(aside, _s(60));
-      expect(
-        detector.observe(aside, _s(75))?.trigger,
-        RideCheckTrigger.offRoute,
-        reason: 'no road line: the app never asks about a car driven aside',
-      );
+      for (var t = 60; t <= 1800; t += 15) {
+        expect(
+          detector.observe(aside, _s(t))?.trigger,
+          isNot(RideCheckTrigger.offRoute),
+          reason: 'only the server asks without a road line',
+        );
+      }
     });
 
     test('a new route after a change replaces the plan', () {
@@ -321,6 +321,25 @@ void main() {
       expect(answered, isTrue);
       expect(controller.active, isFalse);
       expect(RideCheckGate.open, isFalse);
+    });
+
+    testWidgets('job 36: the server\'s off-route question opens once', (
+      tester,
+    ) async {
+      var brought = 0;
+      controller.serverAsked(
+        event(RideCheckTrigger.offRoute),
+        checkId: 'srv_side',
+        stillOpen: () => true,
+        onOpen: () => brought++,
+      );
+      await tester.pump(const Duration(seconds: 2));
+      expect(controller.record!.id, 'srv_side');
+      expect(brought, 1);
+      unawaited(controller.imOk());
+      await tester.pump(const Duration(seconds: 2));
+      expect(controller.active, isFalse, reason: 'no second question');
+      expect(brought, 1);
     });
 
     testWidgets('never holds Finish for ever: its answer time passes on the '
