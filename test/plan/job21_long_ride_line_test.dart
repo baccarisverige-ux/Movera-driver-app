@@ -16,21 +16,17 @@ import 'package:movera/presentation/driver/ride%20history/history%20detail/trip_
 
 /// Plan job 21, driver (contract.json#longRide.price.line): the part above
 /// the agreed price of a longer ride the rider accepted is one line, fare
-/// line code `delay`, on Ride completed (under Trip total, a part of it) and in Trip
-/// details. Only when it is above 0. No reasons, no km. Pictures:
+/// line code `delay`, on Ride completed (under Trip total) and in Trip
+/// details (under the base price). Only when it is above 0. No reasons, no km. Pictures:
 /// `--dart-define=LONG_RIDE_SHOTS=dir --update-goldens`.
 const _shots = String.fromEnvironment('LONG_RIDE_SHOTS');
 
-/// On Ride completed it stands under the trip total, as a part of it.
+/// A part of the amount above it: the trip total on Ride completed, the
+/// base price in Trip details.
 const _ofWhich = {
   'en': 'of which longer ride',
   'sv': 'varav längre resa',
   'fr': 'dont trajet plus long',
-};
-const _words = {
-  'en': 'Longer ride',
-  'sv': 'Längre resa',
-  'fr': 'Trajet plus long',
 };
 
 Map<String, dynamic> _money(int minor, [String currency = 'SEK']) => {
@@ -272,7 +268,7 @@ void main() {
   group('Trip details', () {
     Map<String, dynamic> line(int minor) => {..._delay(minor), 'group': 'base'};
 
-    for (final MapEntry(key: lang, value: words) in _words.entries) {
+    for (final MapEntry(key: lang, value: words) in _ofWhich.entries) {
       testWidgets('$lang: the line under the base price it is part of', (
         t,
       ) async {
