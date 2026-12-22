@@ -6480,6 +6480,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get supportTopicOther => 'Something else';
 
   @override
+  String get supportTopicClosed =>
+      'This topic is closed. Please choose another one. Your message is still here.';
+
+  @override
   String get supportMovera => 'Movera Support';
 
   @override

@@ -6488,6 +6488,10 @@ class AppLocalizationsSv extends AppLocalizations {
   String get supportTopicOther => 'Något annat';
 
   @override
+  String get supportTopicClosed =>
+      'Det här ämnet är stängt. Välj ett annat. Ditt meddelande finns kvar här.';
+
+  @override
   String get supportMovera => 'Movera Support';
 
   @override

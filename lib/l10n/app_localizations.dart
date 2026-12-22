@@ -11067,6 +11067,12 @@ abstract class AppLocalizations {
   /// **'Something else'**
   String get supportTopicOther;
 
+  /// No description provided for @supportTopicClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'This topic is closed. Please choose another one. Your message is still here.'**
+  String get supportTopicClosed;
+
   /// No description provided for @supportMovera.
   ///
   /// In en, this message translates to:

@@ -538,7 +538,10 @@ class _WriteSheet extends StatefulWidget {
 class _WriteSheetState extends State<_WriteSheet> {
   final _subject = TextEditingController();
   final _message = TextEditingController();
-  late String _category = widget.categories.first;
+  late List<String> _categories = widget.categories;
+
+  /// Null after the chosen topic was refused as closed: he picks another.
+  late String? _category = _categories.first;
   bool _sending = false;
   String? _error;
 
@@ -547,6 +550,26 @@ class _WriteSheetState extends State<_WriteSheet> {
     _subject.dispose();
     _message.dispose();
     super.dispose();
+  }
+
+  /// Job 19: [refused] was switched off; the topics are read again. It is
+  /// left out even if the list still names it (a trip in another country
+  /// has that country's topics).
+  Future<void> _readTopicsAgain(String refused) async {
+    setState(() {
+      _category = null;
+      _error = tr.supportTopicClosed;
+    });
+    final on = await widget.tickets.topics();
+    if (!mounted) return;
+    final others = [
+      for (final topic in on)
+        if (topic != refused) topic,
+    ];
+    setState(() {
+      _categories = others.isEmpty ? on : others;
+      _sending = false;
+    });
   }
 
   @override
@@ -566,7 +589,7 @@ class _WriteSheetState extends State<_WriteSheet> {
           initialValue: _category,
           decoration: InputDecoration(labelText: tr.category),
           items: [
-            for (final item in widget.categories)
+            for (final item in _categories)
               DropdownMenuItem(
                 value: item,
                 child: Text(supportCategoryLabel(item)),
@@ -602,21 +625,30 @@ class _WriteSheetState extends State<_WriteSheet> {
                     setState(() => _error = tr.enterMessage);
                     return;
                   }
+                  final category = _category;
+                  if (category == null) {
+                    setState(() => _error = tr.supportTopicClosed);
+                    return;
+                  }
                   setState(() {
                     _sending = true;
                     _error = null;
                   });
                   try {
                     await widget.tickets.open(
-                      category: supportTopics.contains(_category)
-                          ? _category
-                          : ServerSupportTickets.categoryOf(_category),
+                      category: supportTopics.contains(category)
+                          ? category
+                          : ServerSupportTickets.categoryOf(category),
                       subject: _subject.text,
                       text: _message.text,
                       tripId: widget.tripId,
                     );
                     if (mounted) Navigator.of(this.context).pop(true);
                   } catch (error) {
+                    if (topicClosed(error)) {
+                      await _readTopicsAgain(category);
+                      return;
+                    }
                     setState(() {
                       _sending = false;
                       _error = ticketErrorText(error, tr);

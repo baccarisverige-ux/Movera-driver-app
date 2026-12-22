@@ -278,6 +278,7 @@
   "supportTopicAccount": "Account and documents",
   "supportTopicSafety": "Safety",
   "supportTopicOther": "Something else",
+  "supportTopicClosed": "This topic is closed. Please choose another one. Your message is still here.",
   "supportMovera": "Movera Support",
   "supportAgentLine": "{name} · Movera Support",
   "@supportAgentLine": {

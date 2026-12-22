@@ -1825,6 +1825,7 @@
   "supportTopicAccount": "Compte et documents",
   "supportTopicSafety": "Sécurité",
   "supportTopicOther": "Autre chose",
+  "supportTopicClosed": "Ce sujet est fermé. Veuillez en choisir un autre. Votre message est toujours là.",
   "supportMovera": "Support Movera",
   "supportAgentLine": "{name} · Support Movera",
   "supportReplyHint": "Écrire un message",

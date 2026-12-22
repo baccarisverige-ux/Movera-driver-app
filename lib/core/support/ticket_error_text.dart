@@ -11,5 +11,11 @@ String ticketErrorText(Object error, AppLocalizations strings) {
   if (error is ApiError && error.reason == 'invalid_ticket_body') {
     return strings.enterMessage;
   }
+  if (topicClosed(error)) return strings.supportTopicClosed;
   return strings.supportSendFailed;
 }
+
+/// `400 topic_off`: Movera switched the topic off for this ticket's country.
+/// The same topic is refused every time, so another one must be chosen.
+bool topicClosed(Object error) =>
+    error is ApiError && error.reason == 'topic_off';

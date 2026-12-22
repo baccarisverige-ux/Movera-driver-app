@@ -1,4 +1,5 @@
 import 'package:movera/core/api/api_client.dart';
+import 'package:movera/core/api/api_error.dart';
 import 'package:movera/core/live/live_driver_services.dart';
 
 /// One message on a support ticket (contract v0.9.0 `TicketMessage`).
@@ -160,7 +161,9 @@ class ServerSupportTickets {
       );
 
   /// v0.18.15: the topics that are on (contract order); all seven when the
-  /// server is older or does not answer.
+  /// server is older (404). Job 19: when the list cannot be read, only
+  /// "Something else": the app does not offer topics that may be off, and the
+  /// driver can still write.
   Future<List<String>> topics() async {
     try {
       final answer = await _api.get('/api/v1/support/topics');
@@ -169,8 +172,10 @@ class ServerSupportTickets {
           if (supportTopics.contains(item)) item.toString(),
       ];
       return on.isEmpty ? supportTopics : on;
+    } on ApiError catch (error) {
+      return error.statusCode == 404 ? supportTopics : const ['other'];
     } catch (_) {
-      return supportTopics;
+      return const ['other'];
     }
   }
 }
