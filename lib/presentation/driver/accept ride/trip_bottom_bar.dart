@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -34,19 +36,55 @@ class TripBottomBar extends StatelessWidget {
   static const _ink = Color(0xFF303A3F);
   static const _muted = Color(0xFF7D898F);
 
+  static const _instructionStyle = TextStyle(
+    color: _ink,
+    fontSize: 18,
+    fontWeight: FontWeight.w800,
+    letterSpacing: -0.2,
+  );
+  static const _addressStyle = TextStyle(
+    color: _muted,
+    fontSize: 13,
+    fontWeight: FontWeight.w600,
+  );
+
+  /// L-DRIVER-LARGE-TEXT: 76 high as before; only when large text needs
+  /// more room, as high as its two lines, instead of running over.
+  static double _height(BuildContext context, String a, String b) {
+    final base = DefaultTextStyle.of(context).style;
+    final scaler = MediaQuery.textScalerOf(context);
+    final direction = Directionality.of(context);
+    double line(String text, TextStyle style) {
+      final painter = TextPainter(
+        text: TextSpan(text: text, style: base.merge(style)),
+        textScaler: scaler,
+        textDirection: direction,
+        maxLines: 1,
+      )..layout();
+      final height = painter.height;
+      painter.dispose();
+      return height;
+    }
+
+    return math.max(
+      76,
+      line(a, _instructionStyle) + 3 + line(b, _addressStyle),
+    );
+  }
+
   @override
   Widget build(BuildContext context) => Column(
     mainAxisSize: MainAxisSize.min,
     children: [
-      _header(),
+      _header(context),
       // v0.18.37 §61: "Going offline after this trip" + Undo, full width
       // under the header so the header text is never cut.
       const GoingOfflineBanner(),
     ],
   );
 
-  Widget _header() => SizedBox(
-    height: 76,
+  Widget _header(BuildContext context) => SizedBox(
+    height: _height(context, instruction, address),
     child: Row(
       children: [
         Expanded(
@@ -67,12 +105,7 @@ class TripBottomBar extends StatelessWidget {
                       key: const ValueKey('trip-bar-instruction'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: _ink,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.2,
-                      ),
+                      style: _instructionStyle,
                     ),
                     const SizedBox(height: 3),
                     Text(
@@ -80,11 +113,7 @@ class TripBottomBar extends StatelessWidget {
                       key: const ValueKey('trip-bar-next-address'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: _muted,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                      ),
+                      style: _addressStyle,
                     ),
                   ],
                 ),
