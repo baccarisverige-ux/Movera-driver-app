@@ -207,6 +207,29 @@ void main() {
     }
   }
 
+  // Job 7b: above text 2.0 the drop-off and the countdown are in view on
+  // the small phones too, without a scroll.
+  for (final size in const [Size(320, 568), Size(375, 667)]) {
+    for (final text in const [2.01, 3.12]) {
+      final name = '${size.width.toInt()}x${size.height.toInt()} text $text';
+      testWidgets('Home offer $name: drop-off and countdown in view', (
+        t,
+      ) async {
+        await _pumpHome(t, size, text);
+        await _untilUp(t);
+        await t.pump(const Duration(milliseconds: 400));
+        for (final key in const ['exclusive-dropoff', 'exclusive-timer']) {
+          final r = t.getRect(find.byKey(ValueKey<String>(key)));
+          expect(r.top, greaterThanOrEqualTo(0), reason: key);
+          expect(r.bottom, lessThanOrEqualTo(size.height), reason: key);
+        }
+        _oneWholeLine(t, find.byKey(const ValueKey('exclusive-fare')), 'price');
+        t.takeException();
+        await t.pumpWidget(const SizedBox());
+      });
+    }
+  }
+
   for (final text in const [1.0, 1.5, 2.0, 3.12]) {
     testWidgets('trip bar at text $text: no overflow, both lines whole', (
       t,
