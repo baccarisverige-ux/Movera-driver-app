@@ -76,11 +76,11 @@ Future<void> openTripHelp(BuildContext context, String tripId) async {
     tickets: tickets,
     tripId: tripId,
   );
-  // Job 19 N11: the same "sent" message as Support's own page.
+  // Job 19 N11: told as on Support's own page, and where the answer comes.
   if (sent == true && context.mounted) {
     ScaffoldMessenger.of(
       context,
-    ).showSnackBar(SnackBar(content: Text(tr.supportSentToMovera)));
+    ).showSnackBar(SnackBar(content: Text(tr.supportTripHelpSent)));
   }
 }
 

@@ -6329,6 +6329,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Envoyé à Movera. La réponse s\'affiche ici.';
 
   @override
+  String get supportTripHelpSent =>
+      'Envoyé à Movera. Vous trouverez la réponse dans Assistance.';
+
+  @override
   String get supportWriteToMovera => 'Écrire à Movera';
 
   @override

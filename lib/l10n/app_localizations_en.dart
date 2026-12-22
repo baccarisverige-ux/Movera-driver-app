@@ -6215,6 +6215,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get supportSentToMovera => 'Sent to Movera. The answer shows here.';
 
   @override
+  String get supportTripHelpSent =>
+      'Sent to Movera. You will find the answer in Support.';
+
+  @override
   String get supportWriteToMovera => 'Write to Movera';
 
   @override

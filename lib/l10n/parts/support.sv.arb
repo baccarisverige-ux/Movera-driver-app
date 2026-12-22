@@ -60,6 +60,7 @@
   "supportSendFailed": "Kunde inte skicka. Försök igen.",
   "supportSendToMovera": "Skicka till Movera",
   "supportSentToMovera": "Skickat till Movera. Svaret visas här.",
+  "supportTripHelpSent": "Skickat till Movera. Svaret hittar du under Support.",
   "supportWriteToMovera": "Skriv till Movera",
   "supportNoTicketsYet": "Inga meddelanden till Movera än.",
   "contentUpdateTitle": "Uppdatera appen",

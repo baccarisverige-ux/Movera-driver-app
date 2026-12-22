@@ -10593,6 +10593,12 @@ abstract class AppLocalizations {
   /// **'Sent to Movera. The answer shows here.'**
   String get supportSentToMovera;
 
+  /// Job 19: after help with one trip was sent from Trip details.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to Movera. You will find the answer in Support.'**
+  String get supportTripHelpSent;
+
   /// No description provided for @supportWriteToMovera.
   ///
   /// In en, this message translates to:

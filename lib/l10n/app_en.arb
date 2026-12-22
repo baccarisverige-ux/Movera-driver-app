@@ -5292,6 +5292,10 @@
   "supportSendFailed": "Could not send. Try again.",
   "supportSendToMovera": "Send to Movera",
   "supportSentToMovera": "Sent to Movera. The answer shows here.",
+  "supportTripHelpSent": "Sent to Movera. You will find the answer in Support.",
+  "@supportTripHelpSent": {
+    "description": "Job 19: after help with one trip was sent from Trip details."
+  },
   "supportWriteToMovera": "Write to Movera",
   "supportNoTicketsYet": "No messages to Movera yet.",
   "contentUpdateTitle": "Update the app",
