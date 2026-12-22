@@ -435,6 +435,12 @@ class _MyFleetScreenState extends State<MyFleetScreen>
       for (final i in view.invitations)
         if (i.isPending && i.isOwnerInvite) i,
     ];
+    // Row L-INVITE-RAN-OUT-DRIVER: the owner's invitations that ran out
+    // (the server sends those of the last 30 days) stay as a quiet line.
+    final ranOut = [
+      for (final i in view.invitations)
+        if (i.status == 'expired' && i.isOwnerInvite) i,
+    ];
     return RefreshIndicator(
       color: AccountStyle.ink,
       onRefresh: _refreshAll,
@@ -485,6 +491,19 @@ class _MyFleetScreenState extends State<MyFleetScreen>
               ),
               const SizedBox(height: 10),
             ],
+            for (final invitation in ranOut)
+              Padding(
+                key: ValueKey('invitation-ran-out-${invitation.invitationId}'),
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Text(
+                  tr.fleetInviteRanOut(
+                    invitation.phone == null
+                        ? tr.fleetADriver
+                        : displayPhoneNumber(invitation.phone!),
+                  ),
+                  style: AccountStyle.hint(),
+                ),
+              ),
             AccountButton(
               key: const ValueKey('fleet-invite-driver'),
               label: tr.fleetInviteDriver,

@@ -1747,6 +1747,15 @@
       }
     }
   },
+  "fleetInviteRanOut": "Invitation to {who} ran out",
+  "@fleetInviteRanOut": {
+    "description": "L-INVITE-RAN-OUT-DRIVER: an owner invitation that ran out, a quiet line.",
+    "placeholders": {
+      "who": {
+        "type": "String"
+      }
+    }
+  },
   "fleetRequests": "Requests to join",
   "fleetInvitationCount": "{count, plural, =1{1 pending} other{{count} pending}}",
   "@fleetInvitationCount": {

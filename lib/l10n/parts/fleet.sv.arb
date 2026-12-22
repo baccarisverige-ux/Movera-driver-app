@@ -86,6 +86,7 @@
   "fleetCancelInvite": "Återkalla",
   "fleetDriverJoined": "{name} är nu med i ditt åkeri.",
   "fleetInviteSent": "Inbjudan skickad till {who}.",
+  "fleetInviteRanOut": "Inbjudan till {who} gick ut",
   "fleetRequests": "Förfrågningar",
   "fleetInvitationCount": "{count, plural, =1{1 väntar} other{{count} väntar}}",
   "fleetInvites": "Inbjudningar",

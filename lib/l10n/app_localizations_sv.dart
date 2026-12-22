@@ -1994,6 +1994,11 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String fleetInviteRanOut(String who) {
+    return 'Inbjudan till $who gick ut';
+  }
+
+  @override
   String get fleetRequests => 'Förfrågningar';
 
   @override
