@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -270,11 +272,11 @@ class CashCollectSheet extends StatelessWidget {
     final balance = _balance;
     final first = riderName.trim().split(' ').first;
     final maxHeight = MediaQuery.sizeOf(context).height * heightFactor;
-    // L-CASH-AMOUNT-LARGE-TEXT (leading session 2026-12-22, choice A): above
-    // text 2.0 the amount box comes first and, with the two buttons, is held
-    // at text 2.0, so the whole amount is on the first screen above "Finish
-    // ride". At 2.0 and below nothing changes.
-    final large = MediaQuery.textScalerOf(context).scale(1) > _largeText;
+    // L-CASH-AMOUNT-LARGE-TEXT (leading session 2026-12-22, choice A; job 7:
+    // from exactly 2.0): from text 2.0 up the amount box comes first and,
+    // with the two buttons, is held at text 2.0, so the whole amount is on
+    // the first screen above "Finish ride". Below 2.0 nothing changes.
+    final large = MediaQuery.textScalerOf(context).scale(1) >= _largeText;
     final showCase = !paidByCard;
     return ConstrainedBox(
       constraints: BoxConstraints(maxHeight: maxHeight),
@@ -326,7 +328,7 @@ class CashCollectSheet extends StatelessWidget {
                         ),
                         const SizedBox(height: 14),
                       ],
-                      Text(
+                      _wholeWordsText(
                         paidByCard
                             ? collectNothingText(PaidInApp.of(tripId))
                             : driverText(DriverTexts.tripCollectCash),
@@ -925,3 +927,39 @@ bool moveraCreditAddsUp({
   return cash.minorUnits + credit.minorUnits + (wallet?.minorUnits ?? 0) ==
       total.minorUnits;
 }
+
+/// L-CASH-AMOUNT-LARGE-TEXT (job 7): a title that never breaks inside a
+/// word. Where every word fits the width (normal text) it is the same
+/// Text; where the longest word would not fit, the text size is held just
+/// so far that it does.
+Widget _wholeWordsText(
+  String text, {
+  Key? key,
+  required TextStyle style,
+  TextAlign? textAlign,
+}) => LayoutBuilder(
+  builder: (context, box) {
+    Widget plain() => Text(text, key: key, style: style, textAlign: textAlign);
+    if (!box.hasBoundedWidth) return plain();
+    final scaler = MediaQuery.textScalerOf(context);
+    final full = DefaultTextStyle.of(context).style.merge(style);
+    final direction = Directionality.of(context);
+    var widest = 0.0;
+    for (final word in text.split(RegExp(r'\s+'))) {
+      if (word.isEmpty) continue;
+      final painter = TextPainter(
+        text: TextSpan(text: word, style: full),
+        textScaler: scaler,
+        textDirection: direction,
+      )..layout();
+      widest = math.max(widest, painter.width);
+      painter.dispose();
+    }
+    if (widest <= box.maxWidth) return plain();
+    final held = scaler.scale(1) * box.maxWidth / widest * 0.98;
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: math.max(1.0, held),
+      child: plain(),
+    );
+  },
+);
