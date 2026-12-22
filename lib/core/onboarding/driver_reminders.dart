@@ -219,6 +219,12 @@ class DriverReminder {
   final Money? limit;
 
   bool get blocksOnline => level == ReminderLevel.blocksOnline;
+
+  /// Job 33: the line asks for the scan of the virtual session (the first,
+  /// or a new one after a rejection).
+  bool get needsIdentityScan =>
+      fix?.target == ReminderFixTarget.infoSession &&
+      (kind == 'info_session_needed' || kind == 'document_rejected');
 }
 
 /// `DriverReminderList`, in the server's order (red, orange, waiting).
@@ -258,6 +264,14 @@ class DriverReminderList {
 
   int get count => items.length;
   bool get isEmpty => items.isEmpty;
+
+  /// Job 33: the server asks for the scan of the virtual session. False with
+  /// its switch off and from an older server, which never send such a line.
+  bool get needsIdentityScan => items.any((item) => item.needsIdentityScan);
+
+  /// Job 33: the scan is made and Movera looks at it.
+  bool get identityScanWaits =>
+      items.any((item) => item.kind == 'info_session_checking');
 
   /// Lines with level blocks_online.
   int get blocksOnline => items.where((item) => item.blocksOnline).length;
@@ -382,7 +396,7 @@ ReminderWords reminderWords(
     'document_rejected' => ReminderWords(
       tr.remDocumentRejected(document, plural),
       detail: reminder.reviewNote,
-      action: tr.remUploadNew,
+      action: reminder.needsIdentityScan ? tr.remActionStart : tr.remUploadNew,
     ),
     // v0.18.5 (G2-D1): the renewal the driver already sent is said; the
     // line keeps its colour (only Movera's approval unblocks).
@@ -425,6 +439,17 @@ ReminderWords reminderWords(
       tr.remFleetInvitation(reminder.fleetName ?? tr.myFleet),
     ),
     'document_in_review' => ReminderWords(tr.remDocumentInReview(document)),
+    // Job 33 (contract v0.18.237): the scan of the virtual session.
+    'info_session_needed' => ReminderWords(
+      document,
+      detail: tr.swDocumentStatusNeeded,
+      action: tr.remActionStart,
+    ),
+    // The scan is made and waits for Movera; no fix, so no button.
+    'info_session_checking' => ReminderWords(
+      tr.remSessionDone,
+      detail: tr.swDocumentStatusWaitingForMovera,
+    ),
     'info_session_waiting' => ReminderWords(
       document,
       detail: tr.swDocumentStatusWaitingForMovera,

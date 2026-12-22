@@ -7,9 +7,11 @@ import 'package:movera/core/account/driver_account.dart';
 import 'package:movera/core/account/driver_account_session.dart';
 import 'package:movera/core/contracts/driver_onboarding_rules.dart';
 import 'package:movera/core/destination/destination_search.dart';
+import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/onboarding/onboarding_settings.dart';
 import 'package:movera/presentation/driver/account/account_style.dart';
 import 'package:movera/presentation/driver/auth/widgets/auth_style.dart';
+import 'package:movera/presentation/driver/deferred_screens.dart';
 import 'package:movera/presentation/driver/documents/document_file_picker.dart';
 import 'package:movera/presentation/driver/documents/document_scanner.dart';
 import 'package:movera/presentation/driver/signup/signup_texts.dart';
@@ -272,6 +274,8 @@ class SignupFlow {
   }
 }
 
+enum SignupSupport { on, off }
+
 /// The white, professional frame of the new sign-up screens (mockup:
 /// white ground, very light grey fields, ink button at the bottom).
 class SignupScaffold extends StatelessWidget {
@@ -283,7 +287,13 @@ class SignupScaffold extends StatelessWidget {
     this.onBack,
     this.topRight,
     this.button,
+    this.support,
   });
+
+  /// Owner 2026-12-22: "Contact support" at the end of the page, for a driver
+  /// who is signed in. Null: no link; [SignupSupport.off] while the page is
+  /// sending (its answer opens the next page).
+  final SignupSupport? support;
 
   final String? title;
   final String? body;
@@ -331,6 +341,28 @@ class SignupScaffold extends StatelessWidget {
                   ],
                   const SizedBox(height: 18),
                   ...children,
+                  if (support != null) ...[
+                    const SizedBox(height: 14),
+                    Center(
+                      child: TextButton(
+                        key: const ValueKey('signup-contact-support'),
+                        onPressed: support == SignupSupport.off
+                            ? null
+                            : () => Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => supportScreen(),
+                                ),
+                              ),
+                        child: Text(
+                          tr.contactSupport,
+                          style: AuthText.urbanist(
+                            size: 14.5,
+                            weight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),

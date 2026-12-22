@@ -131,20 +131,31 @@ class DriverConfigParts {
 
   static RideCheckAdminConfig? _rideCheck(Object? raw) {
     if (raw is! Map) return null;
-    final stop = raw['stopMinutes'];
     final far = raw['finishFarFromDropoffKm'];
-    // Contract v0.18.9 (G7): `endFarMeters`, `offRouteKm`, `on`.
-    final endFar = raw['endFarMeters'];
-    final offRoute = raw['offRouteKm'];
+    // Contract v0.18.9 (G7) `endFarMeters`, `offRouteKm`, `on`; v0.18.233: a
+    // number outside its range reads as the default, and a switch per
+    // reason (farOn, stopOn, routeOn, crashOn and longerOn are not read).
+    num? number(String key, num min, num max) {
+      final value = raw[key];
+      return value is num && value >= min && value <= max ? value : null;
+    }
+
+    bool? on(String key) => raw[key] is bool ? raw[key] as bool : null;
+    final endFar = number('endFarMeters', 100, 20000);
     return const RideCheckAdminConfig().copyWith(
-      longStopMinutes: stop is int && stop >= 1 ? stop : null,
-      finishFarFromDropoffKm: endFar is num && endFar > 0
+      longStopMinutes: number('stopMinutes', 1, 30)?.round(),
+      finishFarFromDropoffKm: endFar != null
           ? endFar / 1000
           : far is num && far > 0
           ? far.toDouble()
           : null,
-      on: raw['on'] is bool ? raw['on'] as bool : null,
-      offRouteKm: offRoute is num && offRoute > 0 ? offRoute.toDouble() : null,
+      on: on('on'),
+      offRouteKm: number('offRouteKm', 0.5, 20)?.toDouble(),
+      farCheckOn: on('farCheckOn'),
+      stopCheckOn: on('stopCheckOn'),
+      routeCheckOn: on('routeCheckOn'),
+      longerCheckOn: on('longerCheckOn'),
+      crashCheckOn: on('crashCheckOn'),
     );
   }
 

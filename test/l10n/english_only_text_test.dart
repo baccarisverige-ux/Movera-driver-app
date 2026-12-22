@@ -42,6 +42,8 @@ const _dataFiles = {
   'lib/presentation/driver/account/driver_country_screen.dart',
   // v0.18.166 sign-up v2: the same, en / fr / sv in the file (deferred part).
   'lib/presentation/driver/signup/signup_texts.dart',
+  // Job 33: the same kind of table (en / fr / sv), in its deferred part.
+  'lib/presentation/driver/identity/identity_texts.dart',
   // Owner 2026-11-26 "Make solar icons": SVG path data, not words.
   'lib/presentation/driver/signup/solar_icons.dart',
   // Profile redesign 2026-11-28: Solar SVG path data, not words.

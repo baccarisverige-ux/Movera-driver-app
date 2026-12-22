@@ -176,6 +176,7 @@ class _SignupDocumentsScreenState extends State<SignupDocumentsScreen> {
         : const <String>[];
     return SignupScaffold(
       key: const ValueKey('signup-documents-screen'),
+      support: SignupSupport.on,
       title: st('docsTitle'),
       body: st('docsBody'),
       onBack: () => Navigator.of(context).maybePop(),

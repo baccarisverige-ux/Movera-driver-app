@@ -25,7 +25,7 @@
   "safetyUnavailableWithoutSharing": "Inte tillgängligt utan delningstjänst",
   "safetyOnSetByMovera": "På · inställt av Movera för varje resa",
   "safetyOn": "På",
-  "safetyRideCheckExplained": "På för varje resa. Frågar ”Är allt okej?” efter ett långt stopp, en avlämning långt från målet, en stor omväg eller en mycket hård inbromsning.",
+  "safetyRideCheckExplained": "På för varje resa. Frågar ”Är allt OK?” efter ett långt stopp, en avlämning långt från målet eller en stor omväg.",
   "safetyTools": "Säkerhetsverktyg",
   "safetyQuickTools": "Snabba verktyg som skyddar dig under varje resa.",
   "safetyContact112": "Kontakta 112",

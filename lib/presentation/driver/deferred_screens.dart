@@ -19,6 +19,8 @@ import 'package:movera/presentation/driver/settings/settings.dart'
     deferred as settings;
 import 'package:movera/presentation/driver/support/support_inbox.dart'
     deferred as support;
+import 'package:movera/presentation/driver/identity/identity_check_screen.dart'
+    deferred as identity;
 import 'package:movera/presentation/driver/notifications/server_notifications_screen.dart'
     deferred as notices;
 import 'package:movera/core/dispatch/dispatch_repository.dart';
@@ -105,6 +107,17 @@ Widget supportInboxScreen() => DeferredScreen(
   builder: (_) => support.SupportInboxScreen(),
 );
 
+/// Job 33: the scan of the identity check, loaded on first open too.
+Widget identityCheckScreen() => DeferredScreen(
+  load: _loadIdentity,
+  builder: (_) => identity.IdentityCheckScreen(),
+);
+
+Future<void> _loadIdentity() async {
+  await identity.loadLibrary();
+  await identity.loadIdentityFonts();
+}
+
 /// Loads all of them now (tests: a deferred load does not finish inside a
 /// widget test's fake clock).
 @visibleForTesting
@@ -119,6 +132,7 @@ Future<void> loadDeferredScreens() => Future.wait([
   driving_logs.loadLibrary(),
   promotions.loadLibrary(),
   support.loadLibrary(),
+  _loadIdentity(),
 ]);
 
 /// v0.18.162 (owner 2026-11-25): "Which country do you work in?", loaded on

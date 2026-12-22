@@ -292,11 +292,11 @@ void main() {
     cashMinor = 0;
     status = 'in_trip';
     final rt = live.realtime() as ApiDriverRealtime;
-    // 4.2 km north of the drop-off.
+    // 5.2 km north of the drop-off (the zone's number is 5 km).
     await open(
       tester,
       rt,
-      _Gps(GeoPoint(dropoff.latitude + 4200 / 111195, dropoff.longitude)),
+      _Gps(GeoPoint(dropoff.latitude + 5200 / 111195, dropoff.longitude)),
     );
 
     await slide(tester);

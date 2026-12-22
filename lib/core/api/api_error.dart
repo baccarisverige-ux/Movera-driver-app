@@ -68,6 +68,12 @@ class ApiError implements Exception {
   bool get isUnauthorized => statusCode == 401;
   bool get isForbidden => statusCode == 403;
 
+  /// The account is suspended (contract v0.18.231
+  /// `supportDesk.releaseConditions`): it says nothing about the thing asked
+  /// for, e.g. the ride that is going.
+  bool get isAccountSuspended =>
+      isForbidden && reason?.trim().toLowerCase() == 'account_suspended';
+
   /// [reason] when the server sent one, else [code], in lower case: what
   /// screens match on.
   String get detail => (reason ?? code).trim().toLowerCase();

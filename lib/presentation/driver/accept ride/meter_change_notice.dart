@@ -12,19 +12,26 @@ import 'package:movera/core/l10n/driver_l10n.dart';
 class MeterChangeNotice {
   static const visibleFor = Duration(seconds: 5);
 
-  final ValueNotifier<String?> _amount = ValueNotifier<String?>(null);
+  final ValueNotifier<String> _text = ValueNotifier<String>('');
   OverlayEntry? _entry;
   Timer? _timer;
   bool _disposed = false;
 
   bool get isOpen => _entry != null;
 
+  /// What it says, or said last.
+  String get text => _text.value;
+
   /// Shows [amount] (the server's formatted fare) over [context]'s screen.
-  void show(BuildContext context, String amount) {
+  void show(BuildContext context, String amount) =>
+      showText(context, tr.tripNewPrice(amount), visibleFor);
+
+  /// The same notice with other words and time (plan job 21).
+  void showText(BuildContext context, String text, Duration time) {
     if (_disposed) return;
-    _amount.value = amount;
+    _text.value = text;
     _timer?.cancel();
-    _timer = Timer(visibleFor, close);
+    _timer = Timer(time, close);
     if (_entry != null) return;
     final overlay = Overlay.maybeOf(context, rootOverlay: true);
     if (overlay == null) return;
@@ -41,10 +48,10 @@ class MeterChangeNotice {
             borderRadius: BorderRadius.circular(14),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-              child: ValueListenableBuilder<String?>(
-                valueListenable: _amount,
+              child: ValueListenableBuilder<String>(
+                valueListenable: _text,
                 builder: (_, value, _) => Text(
-                  tr.tripNewPrice(value ?? amount),
+                  value,
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     color: Colors.white,
@@ -77,6 +84,6 @@ class MeterChangeNotice {
   void dispose() {
     _disposed = true;
     close();
-    _amount.dispose();
+    _text.dispose();
   }
 }
