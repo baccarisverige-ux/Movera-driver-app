@@ -5700,6 +5700,12 @@ class AppLocalizationsFr extends AppLocalizations {
       'Rejoignez une flotte pour rouler – demandez à votre gérant le code Movera, son nom et son e-mail';
 
   @override
+  String get remSessionDone => 'Votre session en ligne est terminée';
+
+  @override
+  String get remActionStart => 'Commencer';
+
+  @override
   String get remActionJoinFleet => 'Rejoindre une flotte';
 
   @override
