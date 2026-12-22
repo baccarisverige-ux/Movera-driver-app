@@ -63,6 +63,9 @@ class _OfferRouteFrame {
 /// The animation's beat: ~30 a second at most (light on web).
 const Duration _lineTick = Duration(milliseconds: 33);
 
+/// How far the Home map rises with the sheet, as a part of its way.
+const double _homeMapShare = 0.3;
+
 extension _HomeOfferRoute on _DriverHomeState {
   /// R14-1: the pins with their minutes, pickup = the drive there,
   /// drop-off = the trip's own length, and a circle on each stop.
@@ -169,6 +172,39 @@ extension _HomeOfferRoute on _DriverHomeState {
             _radarHomeOffers.isNotEmpty ||
             _outsideRadarOffer != null,
       );
+
+  /// Job 18 (owner 2026-12-22): the Google logo goes with the sheet. The
+  /// same change on top and bottom keeps the map's centre; the camera sums
+  /// keep [_homeMapInsets]. An offer's card stands higher than the sheet.
+  SheetMapPlace _homeMapPlace() {
+    final rest = _homeMapInsets(context).edgeInsets;
+    if (!SheetMapRule.logoFollowsSheet) return (padding: rest, lift: 0);
+    final way =
+        _HomeMapSheet(this)._homeExpandedHeight(context) -
+        MoveraSheetMetrics.collapsedHeight;
+    final rise = _panelSlidePosition.value * way;
+    // The sheet package moves the whole body by this much already.
+    final moved = rise * _homeMapShare;
+    final lift = SheetMapRule.lift(
+      rise,
+      room: MediaQuery.sizeOf(context).height - rest.vertical,
+      share: _homeMapShare,
+    );
+    final sheet = MoveraSheetMetrics.collapsedHeight + 18 + rise - lift;
+    final pixel = MediaQuery.devicePixelRatioOf(context);
+    final more =
+        (math.max(0.0, sheet - rest.bottom) * pixel).roundToDouble() / pixel;
+    return (
+      padding: rest + EdgeInsets.symmetric(vertical: more),
+      lift: lift - moved,
+    );
+  }
+
+  Widget _homeMapUnderSheet(SheetMapBuilder map) => SheetMapFrame(
+    sheet: _panelSlidePosition,
+    place: _homeMapPlace,
+    builder: map,
+  );
 
   /// An offer whose route belongs on the map is on screen right now.
   bool get _offerOnScreen =>

@@ -4,9 +4,11 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:google_maps_flutter_platform_interface/google_maps_flutter_platform_interface.dart';
 import 'package:movera/core/geo/geo_point.dart';
 import 'package:movera/core/location/driver_location_repository.dart';
 import 'package:movera/core/location/driver_start_position.dart';
+import 'package:movera/core/navigation/sheet_map_rule.dart';
 import 'package:movera/core/ride/active_ride_repository.dart';
 import 'package:movera/core/session/driver_session_controller.dart';
 import 'package:movera/presentation/driver/accept%20ride/accept_ride.dart';
@@ -50,6 +52,14 @@ class _Slide {
   _Slide(this.t, this.rest);
   final WidgetTester t;
   final double rest;
+  late final map = GoogleMapsFlutterPlatform.instance as LogoMapPlatform;
+
+  /// The most padding messages in one frame of a slide, and how many came
+  /// after the sheet had come to rest.
+  int most = 0, atRest = 0;
+
+  /// The least height of the padded map.
+  double least = double.infinity;
   final trace = StringBuffer('move,ms,sheet_top,logo_edge,gap,map_centre\n');
   final worst = <String, double>{};
 
@@ -57,13 +67,21 @@ class _Slide {
   Future<void> drag(String name, double by) async {
     final start = Offset(195, _sheetTop(t) + 24);
     var frame = 0;
+    var sent = map.paddingMessages;
+    var last = double.nan;
     void read() {
-      final map = paddedMap(t);
-      final gap = _sheetTop(t) - map.bottom - rest;
+      final pad = paddedMap(t);
+      final now = map.paddingMessages - sent;
+      sent = map.paddingMessages;
+      most = math.max(most, now);
+      least = math.min(least, pad.height);
+      if (last == _sheetTop(t)) atRest += now;
+      last = _sheetTop(t);
+      final gap = _sheetTop(t) - pad.bottom - rest;
       trace.writeln(
         '$name,${(frame++ * 1000 / 60).round()},'
-        '${_sheetTop(t).toStringAsFixed(1)},${map.bottom.toStringAsFixed(1)},'
-        '${gap.toStringAsFixed(1)},${map.center.dy.toStringAsFixed(1)}',
+        '${_sheetTop(t).toStringAsFixed(1)},${pad.bottom.toStringAsFixed(1)},'
+        '${gap.toStringAsFixed(1)},${pad.center.dy.toStringAsFixed(1)}',
       );
       if (gap.abs() > (worst[name] ?? 0).abs()) worst[name] = gap;
     }
@@ -127,7 +145,7 @@ void main() {
   }
 
   testWidgets('Home: the logo stays on the sheet in every frame', (t) async {
-    useLogoMap();
+    final map = useLogoMap();
     await show(
       t,
       DriverHome(
@@ -138,11 +156,19 @@ void main() {
     );
     final low = _sheetTop(t);
     final slide = _Slide(t, 18);
+    final moves = map.cameraMoves;
+    final centre = paddedMap(t).center.dy;
     expect(low - paddedMap(t).bottom, closeTo(18, 0.5), reason: 'at rest');
     await slide.drag('CLOSED to OPEN', -500);
     expect(_sheetTop(t), lessThan(100), reason: 'it opened');
+    expect(map.cameraMoves, moves, reason: 'a slide moves no camera');
+    expect(paddedMap(t).height, greaterThanOrEqualTo(47.5));
     await slide.drag('OPEN to CLOSED', 500);
     expect(_sheetTop(t), closeTo(low, 1), reason: 'it closed');
+    expect(paddedMap(t).center.dy, closeTo(centre, 0.5));
+    expect(slide.least, greaterThanOrEqualTo(47.5));
+    expect(slide.most, lessThanOrEqualTo(1), reason: 'messages in a frame');
+    expect(slide.atRest, 0, reason: 'nothing is sent at rest');
     await close(t);
     slide.check('home.csv');
   });
@@ -159,6 +185,8 @@ void main() {
       ),
     );
     final slide = _Slide(t, 10);
+    final map = slide.map;
+    final before = paddedMap(t);
     final tops = <double>[_sheetTop(t)];
     for (final (name, by) in const [
       ('CLOSED to MIDDLE', -110.0),
@@ -171,7 +199,31 @@ void main() {
     // ignore: avoid_print
     print('ride stops: $tops');
     expect(tops.reduce(math.min), lessThan(tops.first - 200));
+    expect(paddedMap(t), before, reason: 'closed again: the first place');
+    expect(slide.most, lessThanOrEqualTo(1), reason: 'messages in a frame');
+    expect(slide.atRest, 0, reason: 'nothing is sent at rest');
+    expect(map.paddingMessages, greaterThan(20));
     await close(t);
     slide.check('ride.csv');
+  });
+
+  testWidgets('switched off, the map stands as before (Rule 21)', (t) async {
+    SheetMapRule.logoFollowsSheet = false;
+    addTearDown(() => SheetMapRule.logoFollowsSheet = true);
+    final map = useLogoMap();
+    await show(
+      t,
+      DriverHome(
+        sessionController: DriverSessionController(),
+        locationRepository: _Gps(),
+        activeRideRepository: MemoryActiveRideRepository(),
+      ),
+    );
+    final slide = _Slide(t, 18);
+    final sent = map.paddingMessages;
+    await slide.drag('CLOSED to OPEN', -500);
+    expect(map.paddingMessages, sent);
+    expect(slide.worst.values.single, lessThan(-400));
+    await close(t);
   });
 }

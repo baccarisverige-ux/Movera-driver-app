@@ -876,6 +876,46 @@ extension _AcceptRideTrip on _AcceptRideState {
     });
   }
 
+  /// The map's padding over a sheet this tall.
+  EdgeInsets _mapPadding(double sheetHeight) =>
+      MapOverlayInsets.forActiveRide(
+        safeTop: MediaQuery.paddingOf(context).top,
+        collapsedSheet: sheetHeight,
+        // driver-77: browsing keeps the anchor; a flip moves the map.
+      ).drivingInsets(
+        MediaQuery.sizeOf(context).height,
+        following:
+            _camera.isGuidance && _camera.mode != DriverCameraMode.overview,
+      );
+
+  /// Job 18 (owner 2026-12-22): the Google logo, and with it the car, goes
+  /// with the sheet in every frame, to the places they had at rest before.
+  /// Under a very tall sheet the padded map keeps [SheetMapRule.minRoom].
+  SheetMapPlace _mapPlace(double collapsed, double expanded) {
+    if (!SheetMapRule.logoFollowsSheet) {
+      return (padding: _mapPadding(_cameraSheet.resolve(collapsed)), lift: 0);
+    }
+    final sheet = collapsed + _ridePanelPosition.value * (expanded - collapsed);
+    final padding = _mapPadding(sheet);
+    final height = MediaQuery.sizeOf(context).height;
+    final pixel = MediaQuery.devicePixelRatioOf(context);
+    double whole(double v) => (v * pixel).roundToDouble() / pixel;
+    // Not padding.bottom: it is a share of the screen when nothing is left.
+    final bottom = whole(sheet + 10);
+    return (
+      padding: padding.copyWith(
+        top: whole(
+          math.min(
+            math.max(padding.top, MediaQuery.paddingOf(context).top + 210),
+            height - bottom - SheetMapRule.minRoom,
+          ),
+        ),
+        bottom: bottom,
+      ),
+      lift: 0,
+    );
+  }
+
   Future<void> _fitRoute() async {
     // Starting/changing a leg updates route context without stealing a
     // manually browsed viewport. Recenter is the sole manual resume action.

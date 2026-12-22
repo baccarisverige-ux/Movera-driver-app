@@ -137,6 +137,7 @@ import 'package:movera/widgets/navigation_transition.dart';
 import 'package:movera/widgets/responsive_size.dart';
 import 'package:movera/widgets/layout_viewport.dart';
 import 'package:movera/widgets/custom_google_map.dart';
+import 'package:movera/widgets/sheet_map_frame.dart';
 import 'package:movera/widgets/movera_radar_orb.dart';
 import 'package:movera/widgets/movera_sheet_metrics.dart';
 import 'package:movera/widgets/movera_vehicle_marker.dart';
@@ -970,7 +971,7 @@ class _DriverHomeState extends State<DriverHome>
                         // The map rises with the sheet, about a third as far, on the
                         // same spring.
                         parallaxEnabled: true,
-                        parallaxOffset: 0.3,
+                        parallaxOffset: _homeMapShare,
                         onPanelSlide: (double pos) {
                           _mainPanelPosition = pos;
                           _panelSlidePosition.value = pos;
