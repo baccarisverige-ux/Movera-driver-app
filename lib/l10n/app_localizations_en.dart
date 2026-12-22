@@ -1600,6 +1600,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String payoutUntilAt(String date, String time) {
+    return '$date at $time';
+  }
+
+  @override
   String get chatHeaderLine => 'Problem? Use Support or SOS';
 
   @override
@@ -2010,6 +2015,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get fleetNoCarYetBody =>
       'Add a car so your fleet can be approved and drive.';
+
+  @override
+  String get fleetInviteWaiting => 'Waiting for answer';
 
   @override
   String get appTitle => 'Movera Driver';

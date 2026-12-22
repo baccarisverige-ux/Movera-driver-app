@@ -1466,6 +1466,18 @@
       }
     }
   },
+  "payoutUntilAt": "{date} at {time}",
+  "@payoutUntilAt": {
+    "description": "The end of a payout pause, put in payoutPausedBankChange: 19 Dec 2026 at 11:00.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "chatHeaderLine": "Problem? Use Support or SOS",
   "@chatHeaderLine": {
     "description": "v0.18.56 §78 G9 part 2 chat (owner Q79–Q85, 2026-11-10)."
@@ -1748,6 +1760,10 @@
   "fleetNoCarYetBody": "Add a car so your fleet can be approved and drive.",
   "@fleetNoCarYetBody": {
     "description": "Contract v0.18.159 fleet needs a car (owner 2026-11-24, mockup PROPOSAL-fleet-add-car-2026-11-24.html); texts approved by the owner."
+  },
+  "fleetInviteWaiting": "Waiting for answer",
+  "@fleetInviteWaiting": {
+    "description": "The chip on an open fleet invitation or request: it waits for an answer."
   },
   "appTitle": "Movera Driver",
   "hideReservationRequest": "Hide reservation request",

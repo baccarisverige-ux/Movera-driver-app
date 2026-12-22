@@ -145,19 +145,33 @@ function offer(kind, extra = {}) {
   assert.equal(sw.shown.length, 1);
   assert.equal(sw.shown[0].options.tag, 'ntf_2');
 
-  // A trip push (Ride Check, a trip message…) is one notice per trip: the
+  // A trip push (Ride Check, a trip message…) is one notice per trip and kind: the
   // tag comes from data.tripId first, then the legacy alias rideId
   // (contract wire.ids.trip), so a newer push for the same trip replaces it.
   sw = scope();
   await sw.push({ notificationId: 'ntf_9', kind: 'ride_check', deepLink: 'movera-driver://trips/trp_1', tripId: 'trp_1', title: 'T', body: 'B' });
-  assert.equal(sw.shown[0].options.tag, 'movera-ride-trp_1', 'trip push tag from tripId');
+  assert.equal(sw.shown[0].options.tag, 'movera-ride-trp_1-ride_check', 'trip push tag from tripId');
   assert.equal(sw.shown[0].options.renotify, true, 'a replaced trip notice alerts again');
   sw = scope();
   await sw.push({ notificationId: 'ntf_10', kind: 'trip_message', rideId: 'r7', title: 'T', body: 'B' });
-  assert.equal(sw.shown[0].options.tag, 'movera-ride-r7', 'legacy rideId alias');
+  assert.equal(sw.shown[0].options.tag, 'movera-ride-r7-trip_message', 'legacy rideId alias');
   sw = scope();
   await sw.push({ notificationId: 'ntf_11', kind: 'trip_message', tripId: 'trp_2', rideId: 'r_old', title: 'T', body: 'B' });
-  assert.equal(sw.shown[0].options.tag, 'movera-ride-trp_2', 'tripId wins over rideId');
+  assert.equal(sw.shown[0].options.tag, 'movera-ride-trp_2-trip_message', 'tripId wins over rideId');
+  // Fable 3, 2026-12-22: a chat message never takes the place of a waiting
+  // Ride Check or of a ringing call; a second message takes the first one's.
+  {
+    const trip = { tripId: 'trp_1', deepLink: 'movera-driver://trips/trp_1', title: 'T', body: 'B' };
+    for (const first of ['ride_check', 'call_ringing']) {
+      sw = scope();
+      await sw.push({ ...trip, notificationId: 'n1', kind: first, callId: 'c1' });
+      await sw.push({ ...trip, notificationId: 'n2', kind: 'trip_message' });
+      await sw.push({ ...trip, notificationId: 'n3', kind: 'trip_message' });
+      const [waiting, one, two] = sw.shown.map((n) => n.options.tag);
+      assert.notEqual(waiting, one, `a chat notice replaces the ${first} notice`);
+      assert.equal(one, two, 'one chat notice per ride');
+    }
+  }
   // An offer stays one notice per offer (its own expiry and close).
   sw = scope();
   await sw.push(offer('exclusive'));

@@ -111,14 +111,15 @@ self.addEventListener('push', function (event) {
     }));
     return;
   }
-  // One notice per trip (Ride Check, trip messages…): the tag comes from
+  // One notice per trip AND kind (a chat message never takes the place of a
+  // Ride Check that waits for an answer): the tag comes from
   // data.tripId first, then rideId, its legacy alias (contract
-  // wire.ids.trip), so a newer push for the same trip replaces the older
+  // wire.ids.trip), so a newer push of that kind replaces the older
   // one and alerts again. Without a trip, the notice's own id.
   var trip = d.tripId || d.rideId;
   var options = {
     body: body,
-    tag: trip ? 'movera-ride-' + trip : (d.notificationId || undefined),
+    tag: trip ? 'movera-ride-' + trip + (d.kind ? '-' + d.kind : '') : (d.notificationId || undefined),
     icon: appRoot() + 'icons/Icon-192.png',
     data: { notificationId: d.notificationId || '', deepLink: d.deepLink || '', kind: d.kind || '' }
   };

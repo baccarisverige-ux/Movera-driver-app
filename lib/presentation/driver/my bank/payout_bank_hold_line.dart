@@ -14,7 +14,10 @@ class PayoutBankHoldLine extends StatelessWidget {
 
   static String untilText(DateTime until) {
     final local = until.toLocal();
-    return '${DriverDates.dayMonthYear(local)} ${DriverDates.time(local)}';
+    return tr.payoutUntilAt(
+      DriverDates.dayMonthYear(local),
+      DriverDates.time(local),
+    );
   }
 
   @override

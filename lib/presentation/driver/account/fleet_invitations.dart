@@ -62,6 +62,16 @@ class FleetInvitationCard extends StatelessWidget {
           : tr.fleetRequestWaitsOwner;
     }
     final expires = invitation.expiresAt;
+    // Large text: the chip stands under the title, else it is cut off.
+    final large = MediaQuery.textScalerOf(context).scale(16) > 22;
+    final heading = Text(
+      title,
+      style: AuthText.urbanist(size: 16, weight: FontWeight.w800),
+    );
+    final chip = StatusChip(
+      incoming ? tr.fleetInviteNew : tr.fleetInviteWaiting,
+      color: incoming ? AuthColors.green : AccountStyle.amber,
+    );
     return Container(
       key: ValueKey('invitation-${invitation.invitationId}'),
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
@@ -76,20 +86,17 @@ class FleetInvitationCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  title,
-                  style: AuthText.urbanist(size: 16, weight: FontWeight.w800),
-                ),
-              ),
-              StatusChip(
-                incoming ? tr.fleetInviteNew : tr.fleetStatusPending,
-                color: incoming ? AuthColors.green : AccountStyle.amber,
-              ),
-            ],
-          ),
+          if (large) ...[
+            heading,
+            const SizedBox(height: 6),
+            chip,
+          ] else
+            Row(
+              children: [
+                Expanded(child: heading),
+                chip,
+              ],
+            ),
           const SizedBox(height: 4),
           Text(body, style: AccountStyle.hint()),
           if (expires != null)

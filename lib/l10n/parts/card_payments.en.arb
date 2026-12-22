@@ -90,5 +90,17 @@
         "type": "String"
       }
     }
+  },
+  "payoutUntilAt": "{date} at {time}",
+  "@payoutUntilAt": {
+    "description": "The end of a payout pause, put in payoutPausedBankChange: 19 Dec 2026 at 11:00.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
   }
 }
