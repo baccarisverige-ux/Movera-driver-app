@@ -28,8 +28,10 @@ flutter build web --release
 python3 tool/check_web_budget.py build/web --main-raw 6200000 --main-gzip 1760000
 ```
 
-These are the steps of the `verify` job in `.github/workflows/drider-ci.yml` ("Drider CI", on
-every PR and push to `main`). Its other jobs: `changes` (docs-only detection), `secret-scan`,
+These are the steps of the jobs `verify`, `test-parts` and `test` in
+`.github/workflows/drider-ci.yml` ("Drider CI", on every PR and push to `main`). There the test
+suite runs in 4 parts at the same time (`tool/test_parts.py`); `test` joins them, proves that
+every test file ran exactly once and checks the coverage floor. Its other jobs: `changes` (docs-only detection), `secret-scan`,
 `live-web` (the live web build), `android-release` (release fails closed without signing
 secrets and a maps key), and `gate`, the one job a branch rule requires: green only when every
 job passed or was skipped on purpose (docs-only PR or draft). `drider-ios.yml` is the iOS
