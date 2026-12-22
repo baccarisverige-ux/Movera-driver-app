@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -24,6 +25,7 @@ import 'package:movera/presentation/driver/accept%20ride/accept_ride.dart';
 import 'package:movera/presentation/driver/accept%20ride/adaptive_trip_island.dart';
 import 'package:movera/presentation/driver/home/components/island_messages.dart';
 import 'package:movera/presentation/driver/settings/trip_settings.dart';
+import 'package:movera/widgets/custom_google_map.dart';
 import 'package:movera/widgets/map_control_button.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sliding_up_panel/sliding_up_panel.dart';
@@ -406,6 +408,103 @@ void main() {
     expect(island.notice, 'Pickup moved');
     expect(island.noticeKey, 1);
     await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  /// LIVE-11B: the driver is on his way when the rider moves the pickup.
+  /// The road on the map, the distance and the time are the new answer's.
+  /// L-LATE-OLD-ROAD: the old place's road, answered late, changes nothing.
+  testWidgets('pickup_moved: the drawn road, the distance and the time change '
+      'to the new place; a late old road is dropped', (tester) async {
+    final realtime = MemoryDriverRealtime();
+    addTearDown(realtime.dispose);
+    final runtime = DriverRuntimeConfig.current;
+    DriverRuntimeConfig.current = const DriverRuntimeConfig(
+      externalRouting: true,
+      liveMapTicker: false,
+      reservationPopup: false,
+      islandHint: false,
+      simulatedArrival: false,
+      skipAccountActivation: false,
+    );
+    addTearDown(() => DriverRuntimeConfig.current = runtime);
+    final routes = _HeldRoutes();
+    bool drawn(GeoPoint bend) => tester
+        .widgetList<CustomGoogleMap>(find.byType(CustomGoogleMap))
+        .expand((map) => map.polylines ?? const <Polyline>{})
+        .expand((line) => line.points)
+        .any(
+          (p) =>
+              (p.latitude - bend.latitude).abs() < 1e-4 &&
+              (p.longitude - bend.longitude).abs() < 1e-4,
+        );
+    Future<void> say(
+      DriverRealtimeKind kind,
+      int version,
+      GeoPoint pickup,
+      int eta,
+      int meters,
+    ) async {
+      realtime.emit(
+        tripId: _trip,
+        kind: kind,
+        status: TripStatus.driverToPickup,
+        projection: _projection(
+          version: version,
+          pickup: {
+            'lat': pickup.latitude,
+            'lng': pickup.longitude,
+            'address': 'Odlarvägen $version',
+          },
+          eta: {
+            'etaSeconds': eta,
+            'distanceMeters': meters,
+            'target': 'pickup',
+            'at': DateTime.now().toUtc().toIso8601String(),
+            'source': 'osrm',
+          },
+        ),
+      );
+      await _frames(tester);
+    }
+
+    const start = GeoPoint(59.3279, 18.0615);
+    const second = GeoPoint(59.3311, 18.0733);
+    const third = GeoPoint(59.3391, 18.0833);
+    await _pumpTrip(tester, realtime: realtime, routes: routes);
+    await say(DriverRealtimeKind.tripProjection, 2, start, 215, 1249);
+    routes.answer(start, meters: 1249, seconds: 215);
+    await _frames(tester, 30);
+    expect(drawn(routes.bendOf(start)), isTrue);
+    expect(_island(tester).eta, '4 min');
+
+    // Moved once: the road there is asked, the answer is slow. Moved again.
+    await say(DriverRealtimeKind.pickupMoved, 3, second, 400, 2500);
+    expect(routes.asked.last, second);
+    expect(
+      drawn(routes.bendOf(start)),
+      isFalse,
+      reason: 'the old road is gone',
+    );
+    await say(DriverRealtimeKind.pickupMoved, 4, third, 600, 4300);
+    expect(routes.asked.last, third);
+    routes.answer(third, meters: 4300, seconds: 600);
+    await _frames(tester, 30);
+    void showsTheThird() {
+      expect(drawn(routes.bendOf(third)), isTrue);
+      expect(drawn(routes.bendOf(second)), isFalse);
+      expect(drawn(routes.bendOf(start)), isFalse);
+      expect(_island(tester).eta, '10 min');
+      expect(_island(tester).detail, contains('4.3 km'));
+      expect(_island(tester).address, 'Odlarvägen 4');
+    }
+
+    showsTheThird();
+    // The answer for the second place lands after the newer one.
+    routes.answer(second, meters: 2500, seconds: 400);
+    await _frames(tester, 30);
+    showsTheThird();
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 1));
   });
 
   testWidgets('Q6: the no-show confirm says what the driver gets', (
@@ -924,5 +1023,39 @@ class _NoRoutes implements RouteRepository {
     required GeoPoint destination,
   }) async {
     throw StateError('route_unavailable');
+  }
+}
+
+/// Every road question waits until the test answers it; each road has its
+/// own bend, so the test sees which one is drawn.
+class _HeldRoutes implements RouteRepository {
+  final asked = <GeoPoint>[];
+  final _open = <(GeoPoint, GeoPoint, Completer<RoadRoute>)>[];
+
+  GeoPoint bendOf(GeoPoint to) =>
+      GeoPoint(to.latitude + 0.002, to.longitude - 0.003);
+
+  @override
+  Future<RoadRoute> drivingRoute({
+    required GeoPoint origin,
+    required GeoPoint destination,
+  }) {
+    asked.add(destination);
+    final answer = Completer<RoadRoute>();
+    _open.add((origin, destination, answer));
+    return answer.future;
+  }
+
+  void answer(GeoPoint to, {required double meters, required double seconds}) {
+    for (final (origin, destination, answer) in _open) {
+      if (destination != to || answer.isCompleted) continue;
+      answer.complete(
+        RoadRoute(
+          points: [origin, bendOf(to), to],
+          distanceMeters: meters,
+          durationSeconds: seconds,
+        ),
+      );
+    }
   }
 }
