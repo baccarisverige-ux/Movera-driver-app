@@ -144,6 +144,31 @@ void main() {
 
   // As the rider's G13: the secure save fails and falls back to memory. A
   // sign-out that lands while that save is on its way must keep no pair.
+  test('job 24: a sign-out during the token reads (before the renewal is '
+      'sent) still drops its answer', () async {
+    final server = _Server();
+    final tokens = _SlowRead();
+    await tokens.save(access: 'a1', refresh: 'r1');
+    var expired = 0;
+    final client = ApiClient(
+      client: server.client,
+      baseUri: Uri.parse('https://api.test.movera.se'),
+      tokens: tokens,
+      onSessionExpired: () async => expired++,
+    );
+    final outcome = client
+        .get('/api/v1/driver/me')
+        .then((_) => 'ok', onError: (_) => 'failed');
+    await tokens.reading.future;
+    await tokens.clear(); // the driver signs out during the read
+    tokens.gate.complete();
+    await server.refreshStarted.stream.first;
+    server.gates.single.complete();
+    expect(await outcome, 'failed');
+    expect(await tokens.readAccess(), isNull);
+    expect(expired, 0);
+  });
+
   test('SecureTokenStore: a sign-out during a failing secure save keeps no '
       'pair in memory', () async {
     final failing = _FailingSave();
@@ -166,6 +191,31 @@ void main() {
     await save;
     expect(await tokens.readRefresh(), 'r9');
   });
+}
+
+/// Job 24: a store whose refresh-token read has read the old token but
+/// hands it out late; a sign-out can land during that wait.
+class _SlowRead implements TokenStore, SignOutCount {
+  final _inner = MemoryTokenStore();
+  final gate = Completer<void>();
+  final reading = Completer<void>();
+  @override
+  int get signOuts => _inner.signOuts;
+  @override
+  Future<void> save({required String access, required String refresh}) =>
+      _inner.save(access: access, refresh: refresh);
+  @override
+  Future<String?> readAccess() => _inner.readAccess();
+  @override
+  Future<String?> readRefresh() async {
+    final value = await _inner.readRefresh();
+    if (!reading.isCompleted) reading.complete();
+    await gate.future;
+    return value;
+  }
+
+  @override
+  Future<void> clear() => _inner.clear();
 }
 
 /// A secure store whose save fails late, and whose reads fail too (the
