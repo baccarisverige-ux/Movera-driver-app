@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:movera/core/api/api_error.dart';
 import 'package:movera/core/account/driver_account.dart';
 import 'package:movera/core/account/account_error_message.dart';
 import 'package:movera/presentation/driver/account/account_style.dart';
@@ -330,5 +331,11 @@ class _SignupChecklistScreenState extends State<SignupChecklistScreen> {
 }
 
 /// What the driver reads when the server refuses the sign-up details.
-String signupSendError(Object error) =>
-    accountErrorMessage(error, fallback: st('saveError'));
+/// Order M22: `field_required` (a field the country turned on meanwhile)
+/// and `invalid_address` (a part over the server's length) say so, never
+/// "check your connection".
+String signupSendError(Object error) => switch (error) {
+  ApiError(reason: 'field_required') => st('fieldRequired'),
+  ApiError(reason: 'invalid_address') => st('badAddress'),
+  _ => accountErrorMessage(error, fallback: st('saveError')),
+};
