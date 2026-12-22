@@ -6,6 +6,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:movera/core/l10n/driver_language.dart';
 import 'package:google_maps_flutter_platform_interface/google_maps_flutter_platform_interface.dart';
 import 'package:movera/core/dispatch/dispatch_repository.dart';
 import 'package:movera/core/admin/driver_home_admin_content.dart';
@@ -179,54 +180,79 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     IslandMessages.reset();
   });
+  tearDown(() async {
+    SharedPreferences.setMockInitialValues({});
+    await DriverLanguage.choose('en');
+  });
 
-  for (final size in const [Size(320, 568), Size(375, 667), Size(390, 844)]) {
-    for (final text in const [2.0, 3.12]) {
-      final name = '${size.width.toInt()}x${size.height.toInt()} text $text';
-      testWidgets('Home offer $name: whole price, minutes in view', (t) async {
-        await _pumpHome(t, size, text);
-        await _untilUp(t);
-        await t.pump(const Duration(milliseconds: 400));
-        final fare = find.byKey(const ValueKey<String>('exclusive-fare'));
-        _oneWholeLine(t, fare, 'price');
-        _inView(t, fare, size, 'price');
-        // The price is not drawn tiny to fit: at least the size of 2.0
-        // text at the base size the trip line has.
-        for (final key in const [
-          'exclusive-trip',
-          'exclusive-pickup-trailing',
-        ]) {
-          final f = find.byKey(ValueKey<String>(key));
-          expect(f, findsOneWidget, reason: key);
-          _oneWholeLine(t, f, key);
-          _inView(t, f, size, key);
-        }
-        t.takeException();
-        await t.pumpWidget(const SizedBox());
-      });
+  // L-OFFER-TEST-TOLERANT, L-OFFER-MINUTES-SV-FR: in sv, fr and en; any
+  // error (an overflow included) fails the test.
+  for (final lang in const ['sv', 'fr', 'en']) {
+    for (final size in const [Size(320, 568), Size(375, 667), Size(390, 844)]) {
+      for (final text in const [2.0, 3.12]) {
+        final name =
+            '$lang ${size.width.toInt()}x${size.height.toInt()} text $text';
+        testWidgets('Home offer $name: whole price, minutes in view', (
+          t,
+        ) async {
+          await DriverLanguage.choose(lang);
+          await _pumpHome(t, size, text);
+          await _untilUp(t);
+          await t.pump(const Duration(milliseconds: 400));
+          final fare = find.byKey(const ValueKey<String>('exclusive-fare'));
+          _oneWholeLine(t, fare, 'price');
+          _inView(t, fare, size, 'price');
+          // The price is not drawn tiny to fit: at least the size of 2.0
+          // text at the base size the trip line has.
+          for (final key in const [
+            'exclusive-trip',
+            'exclusive-pickup-trailing',
+          ]) {
+            final f = find.byKey(ValueKey<String>(key));
+            expect(f, findsOneWidget, reason: key);
+            _oneWholeLine(t, f, key);
+            _inView(t, f, size, key);
+          }
+          // The trip minutes are never drawn smaller than at text 1.0 (one
+          // line 17 high at 320 x 568).
+          expect(
+            t.getRect(find.byKey(const ValueKey('exclusive-trip'))).height,
+            greaterThanOrEqualTo(16.5),
+            reason: 'trip minutes smaller than at text 1.0',
+          );
+          expect(t.takeException(), isNull);
+          await t.pumpWidget(const SizedBox());
+        });
+      }
     }
-  }
 
-  // Job 7b: above text 2.0 the drop-off and the countdown are in view on
-  // the small phones too, without a scroll.
-  for (final size in const [Size(320, 568), Size(375, 667)]) {
-    for (final text in const [2.01, 3.12]) {
-      final name = '${size.width.toInt()}x${size.height.toInt()} text $text';
-      testWidgets('Home offer $name: drop-off and countdown in view', (
-        t,
-      ) async {
-        await _pumpHome(t, size, text);
-        await _untilUp(t);
-        await t.pump(const Duration(milliseconds: 400));
-        for (final key in const ['exclusive-dropoff', 'exclusive-timer']) {
-          final r = t.getRect(find.byKey(ValueKey<String>(key)));
-          expect(r.top, greaterThanOrEqualTo(0), reason: key);
-          expect(r.bottom, lessThanOrEqualTo(size.height), reason: key);
-        }
-        _oneWholeLine(t, find.byKey(const ValueKey('exclusive-fare')), 'price');
-        t.takeException();
-        await t.pumpWidget(const SizedBox());
-      });
+    // Job 7b: above text 2.0 the drop-off and the countdown are in view on
+    // the small phones too, without a scroll.
+    for (final size in const [Size(320, 568), Size(375, 667)]) {
+      for (final text in const [2.01, 3.12]) {
+        final name =
+            '$lang ${size.width.toInt()}x${size.height.toInt()} text $text';
+        testWidgets('Home offer $name: drop-off and countdown in view', (
+          t,
+        ) async {
+          await DriverLanguage.choose(lang);
+          await _pumpHome(t, size, text);
+          await _untilUp(t);
+          await t.pump(const Duration(milliseconds: 400));
+          for (final key in const ['exclusive-dropoff', 'exclusive-timer']) {
+            final r = t.getRect(find.byKey(ValueKey<String>(key)));
+            expect(r.top, greaterThanOrEqualTo(0), reason: key);
+            expect(r.bottom, lessThanOrEqualTo(size.height), reason: key);
+          }
+          _oneWholeLine(
+            t,
+            find.byKey(const ValueKey('exclusive-fare')),
+            'price',
+          );
+          expect(t.takeException(), isNull);
+          await t.pumpWidget(const SizedBox());
+        });
+      }
     }
   }
 

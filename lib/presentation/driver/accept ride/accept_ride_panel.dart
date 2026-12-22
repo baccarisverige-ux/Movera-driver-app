@@ -530,6 +530,7 @@ extension _AcceptRidePanel on _AcceptRideState {
           if (compact)
             TripBottomBar(
               key: const ValueKey<String>('active-ride-compact-dock'),
+              closedSheet: true,
               instruction: _tripBarInstruction,
               address: _tripBarAddress,
               onPreferences: _openTripSettings,

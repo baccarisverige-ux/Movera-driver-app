@@ -154,6 +154,11 @@ extension _AcceptRideOfferCard on _AcceptRideState {
             const SizedBox(width: 4),
             Text(
               offer.rating.toStringAsFixed(2),
+              // L-OFFER-MINUTES-SV-FR: above text 2.0 the rating is held at
+              // 2.0 like the rest of the card; only the price grows.
+              textScaler: MediaQuery.textScalerOf(context).scale(1) > 2.0
+                  ? const TextScaler.linear(2.0)
+                  : null,
               style: const TextStyle(
                 color: Color(0xFF6F7B82),
                 fontSize: 11.5,
@@ -240,6 +245,10 @@ extension _AcceptRideOfferCard on _AcceptRideState {
         },
       ),
     ];
+    // L-OFFER-MINUTES-SV-FR: above text 1.5 a minute line may take a second
+    // line, so "Durée de la course : 16 min" keeps its number. At text 1.0
+    // and 1.5 it stays one line as before.
+    final wrapMinutes = MediaQuery.textScalerOf(context).scale(1) > 1.5;
     final places = <Widget>[
       const SizedBox(height: 12),
       const Divider(height: 1, color: Color(0xFFE4E8EA)),
@@ -248,14 +257,22 @@ extension _AcceptRideOfferCard on _AcceptRideState {
         color: const Color(0xFF215277),
         title: tr.pickupMinutesMinAway(offer.pickupMinutes),
         subtitle: offer.pickup,
+        wrapTitle: wrapMinutes,
       ),
       const SizedBox(height: 9),
       _offerLocationRow(
         color: _AcceptRideState._ink,
         title: tr.tripMinutesMinTrip(offer.tripMinutes),
         subtitle: offer.dropoff,
+        wrapTitle: wrapMinutes,
       ),
     ];
+    // L-ACCEPT-BREAKS-SV-FR: above text 1.5 a button word ("Acceptera",
+    // "Accepter") stays whole on one line; where it is too wide it is drawn
+    // a little smaller, never smaller than at text 1.0 (the button is wider
+    // than the word at 1.0). At text 1.0 and 1.5 nothing changes.
+    Widget wholeWordLabel(Widget label) =>
+        wrapMinutes ? FittedBox(fit: BoxFit.scaleDown, child: label) : label;
     final buttons = <Widget>[
       const SizedBox(height: 13),
       Row(
@@ -272,9 +289,11 @@ extension _AcceptRideOfferCard on _AcceptRideState {
                 ),
                 minimumSize: const Size(0, 42),
               ),
-              child: Text(
-                tr.deny,
-                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
+              child: wholeWordLabel(
+                Text(
+                  tr.deny,
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
+                ),
               ),
             ),
           ),
@@ -292,11 +311,13 @@ extension _AcceptRideOfferCard on _AcceptRideState {
                 ),
                 minimumSize: const Size(0, 42),
               ),
-              child: Text(
-                driverText(DriverTexts.offerAccept),
-                style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w800,
+              child: wholeWordLabel(
+                Text(
+                  driverText(DriverTexts.offerAccept),
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
               ),
             ),
@@ -339,8 +360,13 @@ extension _AcceptRideOfferCard on _AcceptRideState {
         child: LayoutBuilder(
           builder: (context, box) {
             final scale = MediaQuery.textScalerOf(context).scale(1);
+            // Job 19 (a): above text 1.5 on a short box (320 x 568) the
+            // minutes come first too, so they are in sight without a scroll.
             final first =
-                large && (scale > 2.0 || (scale >= 2.0 && box.maxHeight < 560));
+                large &&
+                (scale > 2.0 ||
+                    (scale >= 2.0 && box.maxHeight < 560) ||
+                    (scale > 1.5 && box.maxHeight < 480));
             return Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -358,17 +384,38 @@ extension _AcceptRideOfferCard on _AcceptRideState {
                                 maxScaleFactor: 2.0,
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: places,
+                                  // L-OFFER-MINUTES-SV-FR: a smaller gap
+                                  // around the line (6 + 6, not 12 + 11),
+                                  // so a two-line French trip minute stays
+                                  // in view at 320 x 568.
+                                  children: [
+                                    const SizedBox(height: 6),
+                                    places[1],
+                                    const SizedBox(height: 6),
+                                    ...places.skip(3),
+                                  ],
                                 ),
                               ),
                               const SizedBox(height: 12),
-                              ...badges,
-                              ...after,
+                              // L-OFFER-MINUTES-SV-FR: the badges, the
+                              // count-down and the buttons held at text 2.0
+                              // too ("Offre exclusive" did not fit at 3.12,
+                              // and a two-line count-down hid the minutes).
+                              MediaQuery.withClampedTextScaling(
+                                maxScaleFactor: 2.0,
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [...badges, ...after],
+                                ),
+                              ),
                             ],
                           ),
                         ),
                       ),
-                      ...countDown,
+                      MediaQuery.withClampedTextScaling(
+                        maxScaleFactor: 2.0,
+                        child: Column(children: countDown),
+                      ),
                       MediaQuery.withClampedTextScaling(
                         maxScaleFactor: 2.0,
                         child: Column(
@@ -428,6 +475,7 @@ extension _AcceptRideOfferCard on _AcceptRideState {
     required Color color,
     required String title,
     required String subtitle,
+    bool wrapTitle = false,
   }) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -449,8 +497,8 @@ extension _AcceptRideOfferCard on _AcceptRideState {
             children: [
               Text(
                 title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+                maxLines: wrapTitle ? null : 1,
+                overflow: wrapTitle ? null : TextOverflow.ellipsis,
                 style: const TextStyle(
                   color: _AcceptRideState._ink,
                   fontSize: 12.5,

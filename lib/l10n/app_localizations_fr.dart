@@ -6773,7 +6773,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String tripMinutesMinTrip(Object tripMinutes) {
-    return 'Durée de la course : $tripMinutes min';
+    return 'Durée de la course : $tripMinutes min';
   }
 
   @override
