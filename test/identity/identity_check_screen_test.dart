@@ -251,6 +251,13 @@ void main() {
       await frames(tester);
       expect(find.text('Your virtual session is done'), findsOneWidget);
       await shot(tester, '3a-done');
+      expect(
+        PaintingBinding.instance.imageCache.containsKey(
+          MemoryImage(camera.still!),
+        ),
+        isFalse,
+        reason: 'his picture is gone from the memory too',
+      );
       await tester.tap(find.text('Done'));
       await frames(tester, 600);
       expect(find.text('list'), findsOneWidget);

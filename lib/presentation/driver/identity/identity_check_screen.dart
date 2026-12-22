@@ -128,6 +128,10 @@ class _IdentityCheckScreenState extends State<IdentityCheckScreen>
   }
 
   void _forget() {
+    for (final frame in _frames) {
+      // Also the copy "All done" drew.
+      unawaited(MemoryImage(frame.jpeg).evict());
+    }
     _frames = [];
     _session = null;
     _turns = null;
