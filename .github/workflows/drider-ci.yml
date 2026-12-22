@@ -22,7 +22,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.sha }}
+          ref: bee9b97a09d378917642b5cc3cf9f611a7f5d851
           path: after
           persist-credentials: false
       - uses: actions/setup-java@v4
