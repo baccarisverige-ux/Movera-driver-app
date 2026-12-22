@@ -16,6 +16,18 @@ void main() {
     expect(camera, contains('tools:node="remove"'));
   });
 
+  test('the camera package\'s camera feature is taken out too', () {
+    final manifest = File(
+      'android/app/src/main/AndroidManifest.xml',
+    ).readAsStringSync();
+    final features = RegExp(
+      r'<uses-feature[^>]*>',
+    ).allMatches(manifest).map((match) => match[0]!).toList();
+    expect(features, hasLength(1));
+    expect(features.single, contains('android.hardware.camera.any'));
+    expect(features.single, contains('tools:node="remove"'));
+  });
+
   test('no other Android manifest brings it back', () {
     final others = Directory('android/app/src')
         .listSync(recursive: true)

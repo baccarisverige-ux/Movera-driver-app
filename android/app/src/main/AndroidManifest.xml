@@ -26,15 +26,16 @@
          package (camera) stays out: once it is listed, Android wants it
          allowed for "take a photo" and the document scanner too. It comes
          back in the release that switches the scan on. The package's old
-         storage permission stays out for good: no file is ever written. -->
+         storage permission stays out for good (no file is ever written), and
+         so does the read permission Android adds to it by itself. -->
     <uses-permission android:name="android.permission.CAMERA"
         tools:node="remove" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"
         tools:node="remove" />
-    <uses-feature android:name="android.hardware.camera" android:required="false" />
-    <uses-feature android:name="android.hardware.camera.any" android:required="false"
-        tools:replace="android:required" />
-    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"
+        tools:node="remove" />
+    <uses-feature android:name="android.hardware.camera.any"
+        tools:node="remove" />
 
     <application
         android:label="Movera Driver"
