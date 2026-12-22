@@ -2806,6 +2806,30 @@ abstract class AppLocalizations {
   /// **'You drive for a fleet, so your payouts go to the fleet. Ask the fleet owner about your pay. For money from before you joined, contact Movera support.'**
   String get payErrPayoutGoesToFleet;
 
+  /// My bank and wallet: a fleet's driver who is not its owner (Driver.payoutTo fleet); the fleet's name is not known (server #444).
+  ///
+  /// In en, this message translates to:
+  /// **'The money from your card rides goes to your fleet.'**
+  String get payoutToFleet;
+
+  /// The same, with the fleet's name.
+  ///
+  /// In en, this message translates to:
+  /// **'The money from your card rides goes to your fleet, {name}.'**
+  String payoutToFleetNamed(String name);
+
+  /// My bank and wallet: DriverPayoutAccount.payoutPause.reason left_company (server #444): the driver left or was removed from a fleet with money earned there.
+  ///
+  /// In en, this message translates to:
+  /// **'Your payouts are paused. You are no longer in the fleet. The money from your card rides there goes to the fleet, and Movera is checking it first. Questions? Contact Movera support.'**
+  String get payoutPausedLeftFleet;
+
+  /// My bank and wallet: DriverPayoutAccount.payoutPause.reason admin, or one this app does not know.
+  ///
+  /// In en, this message translates to:
+  /// **'Your payouts are paused. Contact Movera support.'**
+  String get payoutPausedByMovera;
+
   /// v0.18.56 §78 G9 part 2 chat (owner Q79–Q85, 2026-11-10).
   ///
   /// In en, this message translates to:
@@ -3084,7 +3108,7 @@ abstract class AppLocalizations {
   /// No description provided for @fleetLeaveQ.
   ///
   /// In en, this message translates to:
-  /// **'Leave {name}? You can join another fleet with a new code.'**
+  /// **'Leave {name}? The money from your card rides here stays with the fleet. If a payout is still open, your payouts are paused until Movera has checked it. To join another fleet you need a new code.'**
   String fleetLeaveQ(Object name);
 
   /// No description provided for @fleetCouldNotLoad.

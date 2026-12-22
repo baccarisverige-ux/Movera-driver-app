@@ -5,7 +5,6 @@ import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/core/payments/payment_error_text.dart';
 import 'package:movera/core/payout/payout_account.dart';
-import 'package:movera/core/session/driver_runtime_scope.dart';
 import 'package:movera/presentation/driver/my%20bank/payout_bank_hold_line.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -83,18 +82,20 @@ class _PayoutAccountCardState extends State<PayoutAccountCard> {
   /// The server answered 409 `payout_goes_to_company`.
   bool _fleetRefused = false;
 
-  /// The profile already on the phone: in a fleet, not its owner. Then the
-  /// promise of his money is not shown; the button still asks the server.
-  bool _fleetMember(BuildContext context) {
-    final me = DriverRuntimeScope.maybeOf(context)?.account?.account;
-    final fleet = me?.fleet;
-    return me != null && fleet != null && !fleet.isOwner && !me.isFleetAccount;
-  }
-
   Widget _fleetText() => Text(
     tr.payErrPayoutGoesToFleet,
     key: const ValueKey<String>('payout-goes-to-fleet'),
     style: const TextStyle(color: _ink, fontSize: 16, height: 1.4),
+  );
+
+  Widget _title(String text, {Key? key}) => Text(
+    text,
+    key: key,
+    style: const TextStyle(
+      color: _ink,
+      fontSize: 18,
+      fontWeight: FontWeight.w800,
+    ),
   );
 
   bool _cashOnly(DriverPayoutAccount account) =>
@@ -181,25 +182,36 @@ class _PayoutAccountCardState extends State<PayoutAccountCard> {
             style: const TextStyle(color: _muted, height: 1.4),
           );
         }
+        // The profile already on the phone: his payouts go to his fleet.
+        // Then no promise of his money; the button still asks the server.
+        final toFleet = payoutToFleetText(context);
+        final pause = account.pause;
+        final fleetLines = [
+          if (toFleet != null) ...[
+            _title(toFleet, key: const ValueKey<String>('payout-to-fleet')),
+            const SizedBox(height: 8),
+            _fleetText(),
+          ],
+          if (pause != null) ...[
+            if (toFleet != null) const SizedBox(height: 12),
+            PayoutPauseLine(pause: pause),
+          ],
+        ];
         if (!account.needsBank) {
           final next = account.nextPayoutAt;
           return Column(
             key: const ValueKey<String>('payout-active'),
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                tr.payoutActiveTitle,
-                style: const TextStyle(
-                  color: _ink,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
+              if (fleetLines.isEmpty)
+                _title(tr.payoutActiveTitle)
+              else
+                ...fleetLines,
               // v0.18.226 (payoutHold.bankChange): a bank change pause runs.
-              if (account.bankHold != null) ...[
+              if (account.bankHold != null && pause == null) ...[
                 const SizedBox(height: 8),
                 PayoutBankHoldLine(hold: account.bankHold!),
-              ] else if (next != null) ...[
+              ] else if (next != null && fleetLines.isEmpty) ...[
                 const SizedBox(height: 8),
                 Text(
                   tr.payoutNextPayout(DriverDates.dayMonthYear(next.toLocal())),
@@ -217,22 +229,14 @@ class _PayoutAccountCardState extends State<PayoutAccountCard> {
           );
         }
         if (_fleetRefused) return _fleetText();
-        final member = _fleetMember(context);
         return Column(
           key: const ValueKey<String>('payout-add-bank'),
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (member)
-              _fleetText()
+            if (fleetLines.isNotEmpty)
+              ...fleetLines
             else ...[
-              Text(
-                tr.payoutAddBankTitle,
-                style: const TextStyle(
-                  color: _ink,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
+              _title(tr.payoutAddBankTitle),
               if (account.heldBalance.minorUnits > 0) ...[
                 const SizedBox(height: 8),
                 Text(

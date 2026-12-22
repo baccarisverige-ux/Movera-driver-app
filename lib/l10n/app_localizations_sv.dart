@@ -1607,6 +1607,23 @@ class AppLocalizationsSv extends AppLocalizations {
       'Du kör för ett åkeri, så dina utbetalningar går till åkeriet. Fråga åkeriets ägare om din ersättning. Gäller det pengar från innan du gick med, kontakta Movera support.';
 
   @override
+  String get payoutToFleet =>
+      'Pengarna från dina kortresor går till ditt åkeri.';
+
+  @override
+  String payoutToFleetNamed(String name) {
+    return 'Pengarna från dina kortresor går till ditt åkeri, $name.';
+  }
+
+  @override
+  String get payoutPausedLeftFleet =>
+      'Dina utbetalningar är pausade. Du är inte längre med i åkeriet. Pengarna från dina kortresor där går till åkeriet, och Movera kontrollerar det först. Frågor? Kontakta Movera support.';
+
+  @override
+  String get payoutPausedByMovera =>
+      'Dina utbetalningar är pausade. Kontakta Movera support.';
+
+  @override
   String get chatHeaderLine => 'Problem? Använd Support eller SOS';
 
   @override
@@ -1764,7 +1781,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String fleetLeaveQ(Object name) {
-    return 'Lämna $name? Du kan gå med i ett annat åkeri med en ny kod.';
+    return 'Lämna $name? Pengarna från dina kortresor här stannar hos åkeriet. Om en utbetalning fortfarande är öppen pausas dina utbetalningar tills Movera har kontrollerat den. För att gå med i ett annat åkeri behöver du en ny kod.';
   }
 
   @override

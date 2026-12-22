@@ -57,8 +57,6 @@ class WalletScreen extends StatelessWidget {
                     // Job A5: live, the strip and the list share one
                     // GET /driver/payouts (its nextPayoutLocal).
                     if (LiveDriverServices.active) ...[
-                      // v0.18.226 (payoutHold.bankChange): a bank change pause.
-                      const LivePayoutBankHold(),
                       const _LivePayouts(),
                     ] else ...[
                       _payoutInfoStrip(context),
@@ -763,14 +761,17 @@ class _LivePayoutsState extends State<_LivePayouts> {
       builder: (context, snap) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Never the old "not available" line while the read is on its way.
-          if (snap.connectionState != ConnectionState.done)
-            const SizedBox(height: 64)
-          else
-            WalletScreen._payoutInfoStrip(
-              context,
-              next: snap.data?.nextPayoutLocal,
-            ),
+          // v0.18.226 (payoutHold.bankChange) and payoutPause: a pause says
+          // why; then no "next payout" is shown under it.
+          LivePayoutBankHold(
+            // Never the old "not available" line while the read is on its way.
+            next: snap.connectionState != ConnectionState.done
+                ? const SizedBox(height: 64)
+                : WalletScreen._payoutInfoStrip(
+                    context,
+                    next: snap.data?.nextPayoutLocal,
+                  ),
+          ),
           const SizedBox(height: 28),
           // driver-u147: no 'See all' until there is a payouts list.
           WalletScreen._sectionHeader(title: tr.recentPayouts),

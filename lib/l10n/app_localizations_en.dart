@@ -1604,6 +1604,23 @@ class AppLocalizationsEn extends AppLocalizations {
       'You drive for a fleet, so your payouts go to the fleet. Ask the fleet owner about your pay. For money from before you joined, contact Movera support.';
 
   @override
+  String get payoutToFleet =>
+      'The money from your card rides goes to your fleet.';
+
+  @override
+  String payoutToFleetNamed(String name) {
+    return 'The money from your card rides goes to your fleet, $name.';
+  }
+
+  @override
+  String get payoutPausedLeftFleet =>
+      'Your payouts are paused. You are no longer in the fleet. The money from your card rides there goes to the fleet, and Movera is checking it first. Questions? Contact Movera support.';
+
+  @override
+  String get payoutPausedByMovera =>
+      'Your payouts are paused. Contact Movera support.';
+
+  @override
   String get chatHeaderLine => 'Problem? Use Support or SOS';
 
   @override
@@ -1761,7 +1778,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String fleetLeaveQ(Object name) {
-    return 'Leave $name? You can join another fleet with a new code.';
+    return 'Leave $name? The money from your card rides here stays with the fleet. If a payout is still open, your payouts are paused until Movera has checked it. To join another fleet you need a new code.';
   }
 
   @override
