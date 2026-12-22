@@ -228,9 +228,14 @@ class _SlideRideAction extends StatefulWidget {
     required this.confirmedLabel,
     required this.accent,
     required this.onConfirmed,
+    this.askFirst = true,
   });
 
   final Key semanticsKey;
+
+  /// A screen reader's or keyboard press asks "Confirm this trip action?"
+  /// first. Job 30 (owner decision 95): Start trip does not ask.
+  final bool askFirst;
   final String label;
   final String confirmedLabel;
 
@@ -328,6 +333,11 @@ class _SlideRideActionState extends State<_SlideRideAction> {
 
   Future<void> _accessibleConfirm() async {
     if (_confirming) {
+      return;
+    }
+    if (!widget.askFirst) {
+      _fraction = 1;
+      await _finish();
       return;
     }
     final confirmed = await showMoveraConfirm(
