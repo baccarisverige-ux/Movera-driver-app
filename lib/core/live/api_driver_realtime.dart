@@ -11,6 +11,7 @@ import 'package:movera/core/contracts/trip_status.dart';
 import 'package:movera/core/live/live_trip_calls.dart';
 import 'package:movera/core/live/live_trip_chat.dart';
 import 'package:movera/core/live/live_trip_commands.dart';
+import 'package:movera/core/live/live_trip_news.dart';
 import 'package:movera/core/logging/driver_log.dart';
 import 'package:movera/core/realtime/driver_realtime.dart';
 import 'package:movera/core/ride/trip_live_details.dart';
@@ -33,6 +34,10 @@ import 'package:movera/core/ride/trip_live_details.dart';
 /// change, so after Start it looks like the echo of Start: a projection
 /// that carries a ride check this stream has not passed on yet, still open
 /// for the driver, is never an echo.
+///
+/// The waiting (stopped, going on, an alert) also changes without a new
+/// version: [LiveTripNews] tells it from the echo, and the screen gets that
+/// content without a status.
 class ApiDriverRealtime implements DriverRealtime {
   ApiDriverRealtime({
     required http.Client client,
@@ -317,12 +322,16 @@ class ApiDriverRealtime implements DriverRealtime {
         version.toInt() < known) {
       return;
     }
+    Map<String, dynamic>? news;
     if (projection is Map && version is num) {
-      _trips?.observe({
+      final next = {
         ...Map<String, dynamic>.from(projection),
         'tripId': tripId,
         'version': version,
-      });
+      };
+      // Compared before the stored trip is replaced below.
+      news = LiveTripNews.contentOf(_trips?.projectionOf(tripId), next);
+      _trips?.observe(next);
     }
     // Contract v0.18.5 `chat.appStorage`: no chat is kept after the trip
     // (also when the end is this driver's own step, echoed below).
@@ -359,7 +368,9 @@ class ApiDriverRealtime implements DriverRealtime {
               version: version is num ? version.toInt() : null,
             ) ??
             false)) {
-      return;
+      if (news == null || kind != 'trip_projection') return;
+      // Same step, new waiting: content only, never a status step.
+      json = {...json, 'projection': news};
     }
     final event = DriverRealtimeEvent.tryParse(json);
     if (event == null) return;
