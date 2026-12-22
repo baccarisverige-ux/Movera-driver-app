@@ -45,3 +45,25 @@ Future<T?> pushSingle<T extends Object?>(
     rethrow;
   }
 }
+
+final _opening = Expando<Object>();
+
+/// Job 34 (owner 2026-12-22, four taps opened four pages): one [open] at a
+/// time per navigator, the server read before the page or sheet included.
+/// A tap while one runs does nothing (null); when it has ended, the next
+/// tap opens again.
+Future<T?> openSingle<T extends Object?>(
+  BuildContext context,
+  Future<T?> Function() open,
+) async {
+  final navigator = Navigator.maybeOf(context);
+  if (navigator == null) return open();
+  if (_opening[navigator] != null) return null;
+  final token = Object();
+  _opening[navigator] = token;
+  try {
+    return await open();
+  } finally {
+    if (identical(_opening[navigator], token)) _opening[navigator] = null;
+  }
+}
