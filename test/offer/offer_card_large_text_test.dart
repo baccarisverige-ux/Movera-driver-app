@@ -234,4 +234,99 @@ void main() {
       }
     }
   }
+
+  // Job 19 (a): at 320 x 568 between text 1.5 and 2.0 both minute lines
+  // are in sight without a scroll; the price and the buttons stay whole.
+  for (final lang in const ['sv', 'fr', 'en']) {
+    for (final text in const [1.6, 1.8, 1.95]) {
+      testWidgets('job 19 (a) $lang 320x568 text $text: minutes in sight', (
+        t,
+      ) async {
+        const size = Size(320, 568);
+        final location = await _openOffer(t, size, text, lang);
+        _oneWholeLine(
+          _paragraph(
+            t,
+            (s) => RegExp(r'^\d[\d\s.,]*\s?kr$').hasMatch(s.trim()),
+          ),
+        );
+        final minutes = find.descendant(
+          of: find.byKey(_card),
+          matching: find.byWidgetPredicate(
+            (w) => w is Text && RegExp(r'\d+\s?min').hasMatch(w.data ?? ''),
+          ),
+        );
+        expect(minutes, findsAtLeastNWidgets(2));
+        for (final m in minutes.evaluate().take(2)) {
+          _inView(t, find.byWidget(m.widget), size, (m.widget as Text).data!);
+        }
+        for (final key in const [
+          'on-trip-radar-match-next',
+          'on-trip-radar-deny',
+        ]) {
+          final button = find.byKey(ValueKey<String>(key));
+          _inView(t, button, size, key);
+          _oneWholeLine(
+            t.renderObject<RenderParagraph>(
+              find.descendant(of: button, matching: find.byType(RichText)),
+            ),
+          );
+        }
+        expect(t.takeException(), isNull);
+        await _close(t, location);
+      });
+    }
+  }
+
+  // Job 19 (b): French at 390 wide from text 2.0: the trip minutes keep
+  // their number and unit together ("16" and "min" never on two lines).
+  for (final text in const [2.0, 2.5, 3.12]) {
+    testWidgets('job 19 (b) fr 390x844 text $text: "16 min" stays together', (
+      t,
+    ) async {
+      final location = await _openOffer(t, const Size(390, 844), text, 'fr');
+      final p = _paragraph(t, (s) => s.startsWith('Durée de la course'));
+      final s = p.text.toPlainText();
+      final unit = RegExp(r'(\d+)\s(min)').firstMatch(s)!;
+      final number = p.getBoxesForSelection(
+        TextSelection(baseOffset: unit.start, extentOffset: unit.end - 4),
+      );
+      final word = p.getBoxesForSelection(
+        TextSelection(baseOffset: unit.end - 3, extentOffset: unit.end),
+      );
+      expect(number.last.top.round(), word.first.top.round(), reason: s);
+      expect(t.takeException(), isNull);
+      await _close(t, location);
+    });
+  }
+
+  // Job 19 (c): the black top bar's strip ("En route", the percent) at text
+  // 3.12 never cuts its own text.
+  for (final lang in const ['sv', 'fr', 'en']) {
+    testWidgets('job 19 (c) $lang 390x844 text 3.12: the top strip is whole', (
+      t,
+    ) async {
+      final location = await _openOffer(t, const Size(390, 844), 3.12, lang);
+      final strip = find.byKey(const ValueKey('island-route-strip'));
+      expect(strip, findsOneWidget);
+      final texts = find
+          .descendant(of: strip, matching: find.byType(RichText))
+          .evaluate()
+          .map((e) => e.renderObject! as RenderParagraph)
+          .where((p) => p.attached && p.text.toPlainText().trim().isNotEmpty)
+          .toList();
+      expect(texts, isNotEmpty);
+      for (final p in texts) {
+        final need = p.getMinIntrinsicHeight(p.size.width);
+        expect(
+          p.size.height,
+          greaterThanOrEqualTo(need - 0.5),
+          reason: '${p.text.toPlainText()} cut',
+        );
+        expect(p.didExceedMaxLines, isFalse);
+      }
+      expect(t.takeException(), isNull);
+      await _close(t, location);
+    });
+  }
 }
