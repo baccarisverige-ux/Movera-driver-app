@@ -353,6 +353,55 @@ void main() {
     expect(bar(), Colors.white);
   });
 
+  testWidgets('no default purple is left: the card, the form, the reply', (
+    tester,
+  ) async {
+    const purple = [
+      Color(0xFF6750A4), // primary
+      Color(0xFFF7F2FA), // surfaceContainerLow
+      Color(0xFFFEF7FF), // surface
+    ];
+    Color? fill(Finder button) => tester
+        .widget<Material>(
+          find.descendant(of: button, matching: find.byType(Material)).first,
+        )
+        .color;
+    desk.says('We look at it.', name: 'Ada');
+    await openInbox(tester);
+    final card = find.byType(Card);
+    expect(fill(card), Colors.white);
+
+    await tester.tap(_key('live-ticket-new'));
+    await tester.pumpAndSettle();
+    final form = find.byType(BottomSheet);
+    expect(fill(form), Colors.white);
+    expect(fill(_key('live-ticket-send')), MoveraDialogTheme.ink);
+    final scheme = Theme.of(
+      tester.element(_key('live-ticket-subject')),
+    ).colorScheme;
+    expect(purple, isNot(contains(scheme.primary)));
+    await tester.tap(_key('live-ticket-category'));
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<DropdownButton<String>>(find.byType(DropdownButton<String>))
+          .dropdownColor,
+      Colors.white,
+    );
+    await tester.tapAt(const Offset(5, 5));
+    await tester.pumpAndSettle();
+    await tester.tapAt(const Offset(5, 5));
+    await tester.pumpAndSettle();
+
+    await tester.tap(_key('live-ticket-T-1'));
+    await tester.pumpAndSettle();
+    expect(fill(_key('live-ticket-reply-send')), MoveraDialogTheme.ink);
+    expect(
+      Theme.of(tester.element(_key('live-ticket-reply'))).colorScheme.primary,
+      MoveraDialogTheme.ink,
+    );
+  });
+
   testWidgets('screenshots (SUPPORT_CHAT_SHOTS)', (tester) async {
     final dir = _shots;
     if (dir == null) return;
@@ -404,6 +453,16 @@ void main() {
       ..says('We have sent your payout today.', name: 'Ada');
     await openInbox(tester);
     await shot('1-list-unread');
+    await tester.tap(_key('live-ticket-new'));
+    await tester.pumpAndSettle();
+    await shot('4-write-form');
+    await tester.tapAt(const Offset(5, 5));
+    await tester.pumpAndSettle();
+    await tester.tap(_key('live-ticket-T-1'));
+    await tester.pumpAndSettle();
+    await shot('5-reply');
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
     desk.finish();
     await tester.tap(_key('live-ticket-T-1'));
     await tester.pumpAndSettle();
