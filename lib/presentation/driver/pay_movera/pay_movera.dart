@@ -8,6 +8,7 @@ import 'package:movera/core/payments/payment_error_text.dart';
 import 'package:movera/core/payments/stripe_sheet.dart';
 import 'package:movera/presentation/driver/account/account_style.dart';
 import 'package:movera/widgets/owned_route_exit.dart';
+import 'package:movera/widgets/single_route_entry.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// Contract v0.18.139 `driverPayRequest.driver` (owner 2026-11-20 "ask
@@ -149,16 +150,18 @@ class _PayMoveraScreenState extends State<PayMoveraScreen> {
   }
 
   Future<void> _pay(Uri link) async {
-    var opened = false;
-    try {
-      opened =
-          await (widget.openLink ??
-              (uri) =>
-                  launchUrl(uri, mode: LaunchMode.externalApplication))(link);
-    } catch (_) {
-      opened = false;
-    }
-    if (opened || !mounted) return;
+    // Job 34: four quick taps open the payment page once.
+    final opened = await openSingle(context, () async {
+      try {
+        return await (widget.openLink ??
+            (uri) =>
+                launchUrl(uri, mode: LaunchMode.externalApplication))(link);
+      } catch (_) {
+        return false;
+      }
+    });
+    // null: a tap while the page was being opened; nothing to say.
+    if (opened != false || !mounted) return;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
