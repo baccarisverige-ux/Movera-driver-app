@@ -58,8 +58,11 @@ class MapOverlayInsets {
     return MapOverlayInsets(
       top: safeTop + (hasTopBanner ? 68 : 16),
       bottom: obscuredBottom + 18,
-      left: 36,
-      right: 72,
+      // Job 18: right of the round safety button, so it never stands on
+      // the Google logo. The same 28 more on both sides (36 and 72 before):
+      // the car stays where it was. The web has no padding.
+      left: kIsWeb ? 36 : 64,
+      right: kIsWeb ? 72 : 100,
     );
   }
 

@@ -972,7 +972,7 @@ class _DriverHomeState extends State<DriverHome>
                         // The map rises with the sheet, about a third as far, on the
                         // same spring.
                         parallaxEnabled: true,
-                        parallaxOffset: 0.3,
+                        parallaxOffset: _homeMapShare,
                         onPanelSlide: (double pos) {
                           _mainPanelPosition = pos;
                           _panelSlidePosition.value = pos;

@@ -1193,20 +1193,13 @@ class _AcceptRideState extends State<AcceptRide>
                               stopCursor: _stopCursor,
                               pinIcons: _pinIcons,
                               routeLines: _routeLines,
-                              padding:
-                                  MapOverlayInsets.forActiveRide(
-                                    safeTop: safeTop,
-                                    collapsedSheet: _cameraSheet.resolve(
-                                      collapsed,
-                                    ),
-                                    // driver-77: browsing keeps the anchor; a flip moves the map.
-                                  ).drivingInsets(
-                                    MediaQuery.sizeOf(context).height,
-                                    following:
-                                        _camera.isGuidance &&
-                                        _camera.mode !=
-                                            DriverCameraMode.overview,
-                                  ),
+                              padding: _AcceptRideTrip(
+                                this,
+                              )._mapPadding(_cameraSheet.resolve(collapsed)),
+                              sheet: _ridePanelPosition,
+                              place: () => _AcceptRideTrip(
+                                this,
+                              )._mapPlace(collapsed, expanded),
                               cameraAnchor:
                                   _camera.isGuidance &&
                                       _camera.mode == DriverCameraMode.following

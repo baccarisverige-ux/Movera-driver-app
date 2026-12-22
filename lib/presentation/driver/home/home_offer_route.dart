@@ -63,6 +63,15 @@ class _OfferRouteFrame {
 /// The animation's beat: ~30 a second at most (light on web).
 const Duration _lineTick = Duration(milliseconds: 33);
 
+/// How far the Home map rises with the sheet, as a part of its way.
+const double _homeMapShare = 0.3;
+
+/// Google's logo: about this wide, this far inside the padded corner. Google
+/// draws it; it cannot be measured.
+const double _logoWidth = 62;
+const double _logoInset = 5;
+const double _radarGap = 4;
+
 extension _HomeOfferRoute on _DriverHomeState {
   /// R14-1: the pins with their minutes, pickup = the drive there,
   /// drop-off = the trip's own length, and a circle on each stop.
@@ -159,16 +168,88 @@ extension _HomeOfferRoute on _DriverHomeState {
     return 138 + _homeMapButtonSize + 12 + deck;
   }
 
+  double _homeMapObscuredBottom(BuildContext context) {
+    // R11-7: the measured top of the offer card or deck, once known.
+    final measured = _offerCardObscured();
+    if (measured != null) {
+      return measured;
+    }
+    if (_outsideRadarOffer != null) {
+      // The Exclusive sheet, its orb's upper half over the map.
+      return MediaQuery.sizeOf(context).height * 0.4 +
+          HomeOfferSheet.orbSize / 2;
+    }
+    if (_isDirectOfferRoutePreview || _radarHomeOffers.isNotEmpty) {
+      return 188;
+    }
+    return MoveraSheetMetrics.collapsedHeight;
+  }
+
   /// Insets for the Home map; with an offer up the top clears the island.
   MapOverlayInsets _homeMapInsets(BuildContext context) =>
       MapOverlayInsets.forHome(
         safeTop: MediaQuery.paddingOf(context).top,
-        obscuredBottom: _HomeMapSheet(this)._homeMapObscuredBottom(context),
+        obscuredBottom: _homeMapObscuredBottom(context),
         hasTopBanner:
             _isDirectOfferRoutePreview ||
             _radarHomeOffers.isNotEmpty ||
             _outsideRadarOffer != null,
       );
+
+  /// Job 18 (owner 2026-12-22): the Google logo goes with the sheet. The
+  /// same change on top and bottom keeps the map's centre; the camera sums
+  /// keep [_homeMapInsets]. An offer's card stands higher than the sheet.
+  SheetMapPlace _homeMapPlace() {
+    final rest = _homeMapInsets(context).edgeInsets;
+    if (kIsWeb) return (padding: rest, lift: 0);
+    final screen = MediaQuery.sizeOf(context);
+    final pixel = MediaQuery.devicePixelRatioOf(context);
+    EdgeInsets above(double sheet) =>
+        rest +
+        EdgeInsets.symmetric(
+          vertical:
+              (math.max(0.0, sheet - rest.bottom) * pixel).roundToDouble() /
+              pixel,
+        );
+    final low =
+        MoveraSheetMetrics.collapsedHeight +
+        18 +
+        _logoOverRadar(screen.width, rest.left);
+    if (!SheetMapRule.logoFollowsSheet) return (padding: above(low), lift: 0);
+    final way =
+        _HomeMapSheet(this)._homeExpandedHeight(context) -
+        MoveraSheetMetrics.collapsedHeight;
+    final rise = _panelSlidePosition.value * way;
+    // The sheet package moves the whole body by this much already.
+    final moved = rise * _homeMapShare;
+    final lift = SheetMapRule.lift(
+      rise,
+      room: screen.height - above(low).vertical,
+      share: _homeMapShare,
+    );
+    return (padding: above(low + rise - lift), lift: lift - moved);
+  }
+
+  /// How much higher the logo rests so that it stays [_radarGap] off the
+  /// round radar: 0 where the screen has room for it beside the radar.
+  static double _logoOverRadar(double width, double left) {
+    const reach = HomeOfferSheet.orbSize / 2 + _radarGap;
+    // The radar's middle over the screen's foot (its slot: 50 under the
+    // closed sheet's edge), and the logo's foot at its usual place.
+    const middle =
+        MoveraSheetMetrics.collapsedHeight - 50 + HomeOfferSheet.orbSize / 2;
+    const foot = MoveraSheetMetrics.collapsedHeight + 18 + _logoInset;
+    final aside = width / 2 - (left + _logoInset + _logoWidth);
+    if (aside >= reach) return 0;
+    final top = aside <= 0 ? reach : math.sqrt(reach * reach - aside * aside);
+    return math.max(0, middle + top - foot);
+  }
+
+  Widget _homeMapUnderSheet(SheetMapBuilder map) => SheetMapFrame(
+    sheet: _panelSlidePosition,
+    place: _homeMapPlace,
+    builder: map,
+  );
 
   /// An offer whose route belongs on the map is on screen right now.
   bool get _offerOnScreen =>
@@ -253,7 +334,8 @@ extension _HomeOfferRoute on _DriverHomeState {
     await _camera.previewFit(
       fit,
       points: frame.framing.map(GeoPointMaps.fromLatLng).toList(),
-      padding: insets.boundsPadding,
+      // The shortest inset until job 18 moved the left one.
+      padding: math.min(36, insets.boundsPadding),
       takeOver: last == null,
     );
   }
