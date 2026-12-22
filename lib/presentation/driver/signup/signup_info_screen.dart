@@ -442,6 +442,7 @@ class _SignupInfoScreenState extends State<SignupInfoScreen> {
     final phone = TextEditingController(text: flow.phone ?? '');
     return SignupScaffold(
       key: const ValueKey('signup-info-screen'),
+      support: _busy ? SignupSupport.off : SignupSupport.on,
       title: st('infoTitle'),
       body: st('infoBody'),
       onBack: Navigator.of(context).canPop()

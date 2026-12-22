@@ -262,6 +262,7 @@ class _SignupProfileScreenState extends State<SignupProfileScreen> {
     final type = data.accountType;
     return SignupScaffold(
       key: const ValueKey('signup-profile-screen'),
+      support: _sending ? SignupSupport.off : SignupSupport.on,
       title: st('profileTitle'),
       body: st('profileBody'),
       onBack: () => Navigator.of(context).maybePop(),
