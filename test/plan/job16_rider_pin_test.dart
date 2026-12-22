@@ -1,0 +1,509 @@
+import 'dart:async';
+import 'dart:io';
+import 'dart:math' as math;
+import 'dart:ui' as ui;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:google_maps_flutter_platform_interface/google_maps_flutter_platform_interface.dart';
+import 'package:movera/core/geo/geo_point.dart';
+import 'package:movera/core/live/live_location_share.dart';
+import 'package:movera/core/location/driver_location_repository.dart';
+import 'package:movera/core/ride/active_ride_repository.dart';
+import 'package:movera/core/routing/route_repository.dart';
+import 'package:movera/core/session/driver_runtime_config.dart';
+import 'package:movera/presentation/driver/accept%20ride/accept_ride.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../integration_test/headless_map_platform.dart';
+
+/// Job 16 (owner 2026-12-22): the rider on the driver's trip map is a round
+/// flat pin, BLUE at the rider while the rider shares the location, GREY at
+/// the pickup point (in place of the green pickup pin) while not.
+/// Pictures: `JOB16_SHOTS=<dir> flutter test <this file>`.
+final String? _shots = Platform.environment['JOB16_SHOTS'];
+
+const _pickup = LatLng(59.3279, 18.0615);
+const _rider = LatLng(59.32885, 18.06385);
+const _car = GeoPoint(59.3254, 18.0597);
+const _trip = 'job16';
+const _blue = 0xFF2F4FE0;
+const _grey = 0xFFC3C7CE;
+
+/// A map that keeps what the app sends it and draws it on a plain ground.
+class _DrawnMap extends HeadlessMapPlatform {
+  final changed = ValueNotifier<int>(0);
+  final markers = <String, Marker>{};
+  final lines = <String, Polyline>{};
+  final images = <BitmapDescriptor, (ui.Image, double)>{};
+  int markerCalls = 0, markerBytes = 0, builds = 0;
+  bool _seeded = false;
+
+  @override
+  Widget buildView(
+    int creationId,
+    PlatformViewCreatedCallback onPlatformViewCreated, {
+    required CameraPosition initialCameraPosition,
+    Set<Marker> markers = const <Marker>{},
+    Set<Polygon> polygons = const <Polygon>{},
+    Set<Polyline> polylines = const <Polyline>{},
+    Set<Circle> circles = const <Circle>{},
+    Set<TileOverlay> tileOverlays = const <TileOverlay>{},
+    Set<Factory<OneSequenceGestureRecognizer>>? gestureRecognizers =
+        const <Factory<OneSequenceGestureRecognizer>>{},
+    Map<String, dynamic> mapOptions = const <String, dynamic>{},
+  }) {
+    builds++;
+    if (!_seeded) {
+      _seeded = true;
+      for (final m in markers) {
+        this.markers[m.markerId.value] = m;
+      }
+      for (final l in polylines) {
+        lines[l.polylineId.value] = l;
+      }
+    }
+    super.buildView(
+      creationId,
+      onPlatformViewCreated,
+      initialCameraPosition: initialCameraPosition,
+    );
+    return CustomPaint(painter: _Ground(this), size: Size.infinite);
+  }
+
+  @override
+  Future<void> updateMarkers(MarkerUpdates u, {required int mapId}) async {
+    if (u.markersToAdd.isEmpty &&
+        u.markersToChange.isEmpty &&
+        u.markerIdsToRemove.isEmpty) {
+      return;
+    }
+    markerCalls++;
+    for (final m in {...u.markersToAdd, ...u.markersToChange}) {
+      markers[m.markerId.value] = m;
+      if (m.icon case final BytesMapBitmap icon) {
+        markerBytes += icon.byteData.length;
+      }
+    }
+    for (final id in u.markerIdsToRemove) {
+      markers.remove(id.value);
+    }
+    changed.value++;
+  }
+
+  @override
+  Future<void> updatePolylines(PolylineUpdates u, {required int mapId}) async {
+    for (final l in {...u.polylinesToAdd, ...u.polylinesToChange}) {
+      lines[l.polylineId.value] = l;
+    }
+    for (final id in u.polylineIdsToRemove) {
+      lines.remove(id.value);
+    }
+    changed.value++;
+  }
+
+  /// The pictures of every marker on the map now (needs runAsync).
+  Future<void> decode() async {
+    for (final m in markers.values) {
+      final icon = m.icon;
+      if (icon is! BytesMapBitmap || images.containsKey(icon)) continue;
+      final codec = await ui.instantiateImageCodec(icon.byteData);
+      images[icon] = ((await codec.getNextFrame()).image, icon.imagePixelRatio);
+    }
+    changed.value++;
+  }
+}
+
+/// A plain ground with a few streets: NOT Google's map.
+class _Ground extends CustomPainter {
+  _Ground(this.map) : super(repaint: map.changed);
+  final _DrawnMap map;
+
+  static Offset _at(LatLng p, Size size) {
+    const zoom = 15.9;
+    Offset world(LatLng q) {
+      final s = math.sin(q.latitude * math.pi / 180);
+      return Offset(
+            (q.longitude + 180) / 360,
+            0.5 - math.log((1 + s) / (1 - s)) / (4 * math.pi),
+          ) *
+          (256 * math.pow(2, zoom)).toDouble();
+    }
+
+    return world(p) -
+        world(const LatLng(59.3271, 18.0616)) +
+        Offset(size.width / 2, size.height * 0.42);
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas
+      ..clipRect(Offset.zero & size)
+      ..drawColor(const Color(0xFFFAFBF9), BlendMode.src);
+    final street = Paint()
+      ..color = const Color(0xFFD5D9DD)
+      ..strokeWidth = 9;
+    for (var i = -3; i < 9; i++) {
+      final y = i * 130.0;
+      canvas
+        ..drawLine(Offset(0, y), Offset(size.width, y + 70), street)
+        ..drawLine(Offset(i * 110.0 + 60, 0), Offset(i * 110.0, 900), street);
+    }
+    for (final line in map.lines.values) {
+      canvas.drawPoints(
+        ui.PointMode.polygon,
+        [for (final p in line.points) _at(p, size)],
+        Paint()
+          ..color = line.color
+          ..strokeWidth = line.width.toDouble()
+          ..strokeCap = StrokeCap.round,
+      );
+    }
+    final sorted = map.markers.values.toList()
+      ..sort((a, b) => a.zIndexInt.compareTo(b.zIndexInt));
+    for (final m in sorted) {
+      final shown = map.images[m.icon];
+      if (shown == null) continue;
+      final (image, ratio) = shown;
+      final w = image.width / ratio, h = image.height / ratio;
+      final at = _at(m.position, size);
+      canvas
+        ..save()
+        ..translate(at.dx, at.dy)
+        ..rotate(m.rotation * math.pi / 180)
+        ..drawImageRect(
+          image,
+          Offset.zero & Size(image.width.toDouble(), image.height.toDouble()),
+          Rect.fromLTWH(-w * m.anchor.dx, -h * m.anchor.dy, w, h),
+          Paint()..filterQuality = FilterQuality.high,
+        )
+        ..restore();
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _Ground oldDelegate) => true;
+}
+
+class _Loc implements DriverLocationRepository {
+  @override
+  Future<DriverLocation> getCurrentPosition() async => DriverLocation(
+    point: _car,
+    headingDegrees: 20,
+    speedMetersPerSecond: 0,
+    measuredAt: DateTime.now(),
+    accuracyMeters: 5,
+  );
+  @override
+  Stream<DriverLocation> watchPosition({int distanceFilterMeters = 8}) =>
+      const Stream<DriverLocation>.empty();
+}
+
+class _Routes implements RouteRepository {
+  @override
+  Future<RoadRoute> drivingRoute({
+    required GeoPoint origin,
+    required GeoPoint destination,
+  }) async => RoadRoute(
+    points: [
+      origin,
+      GeoPoint(origin.latitude + 0.0012, origin.longitude + 0.0003),
+      GeoPoint(destination.latitude - 0.0006, destination.longitude),
+      destination,
+    ],
+    distanceMeters: 320,
+    durationSeconds: 120,
+  );
+}
+
+bool _frame({required bool sharing, String trip = _trip, DateTime? now}) =>
+    LiveLocationHub.offer({
+      'tripId': trip,
+      'side': 'rider',
+      'sharing': sharing,
+      if (sharing) 'lat': _rider.latitude,
+      if (sharing) 'lng': _rider.longitude,
+    }, now: now);
+
+void main() {
+  final previous = DriverRuntimeConfig.current;
+  final shotKey = GlobalKey();
+  late _DrawnMap map;
+
+  setUpAll(() async {
+    if (_shots != null) await _loadFonts();
+  });
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    final original = GoogleMapsFlutterPlatform.instance;
+    map = _DrawnMap();
+    GoogleMapsFlutterPlatform.instance = map;
+    addTearDown(() => GoogleMapsFlutterPlatform.instance = original);
+    DriverRuntimeConfig.current = const DriverRuntimeConfig(
+      simulatedArrival: false,
+      externalRouting: true,
+      skipAccountActivation: true,
+      reservationPopup: false,
+      islandHint: false,
+      radarSound: false,
+    );
+  });
+  tearDown(() {
+    DriverRuntimeConfig.current = previous;
+    LiveLocationHub.clear();
+  });
+
+  Future<void> frames(WidgetTester tester, int ms) async {
+    for (var t = 0; t < ms; t += 50) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+  }
+
+  /// Pictures are painted off the test's fake clock.
+  Future<void> settle(WidgetTester tester) async {
+    for (var i = 0; i < 12; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 60)),
+      );
+      await frames(tester, 150);
+    }
+    await tester.runAsync(map.decode);
+    await tester.pump();
+  }
+
+  final navigator = GlobalKey<NavigatorState>();
+  Future<void> openTrip(
+    WidgetTester tester, {
+    bool stillMotion = false,
+    ActiveRideStage stage = ActiveRideStage.headingToPickup,
+  }) async {
+    tester.view.physicalSize = const Size(390, 844) * 2;
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ScreenUtilInit(
+        designSize: const Size(375, 812),
+        builder: (_, _) => MaterialApp(
+          debugShowCheckedModeBanner: false,
+          navigatorKey: navigator,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(disableAnimations: stillMotion),
+            child: RepaintBoundary(key: shotKey, child: child),
+          ),
+          home: AcceptRide(
+            tripId: _trip,
+            riderName: 'Sara',
+            pickupAddress: 'Skeppsbron 10',
+            pickupArea: 'Stockholm',
+            pickupPosition: _pickup,
+            locationRepository: _Loc(),
+            routeRepository: _Routes(),
+            initialStage: stage,
+          ),
+        ),
+      ),
+    );
+    await settle(tester);
+  }
+
+  Future<void> close(WidgetTester tester) async {
+    await tester.pumpWidget(const SizedBox.shrink());
+    await frames(tester, 1000);
+  }
+
+  Future<void> shot(WidgetTester tester, String name) async {
+    if (_shots == null) return;
+    await tester.runAsync(map.decode);
+    await tester.pump();
+    final box =
+        shotKey.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+    await tester.runAsync(() async {
+      final image = await box.toImage(pixelRatio: 2);
+      final data = await image.toByteData(format: ui.ImageByteFormat.png);
+      File('$_shots/$name.png')
+        ..createSync(recursive: true)
+        ..writeAsBytesSync(data!.buffer.asUint8List());
+    });
+  }
+
+  /// The colour of the disc of the rider's pin, 12 pt left of its centre.
+  Future<int?> pinColour(WidgetTester tester) async {
+    final icon = map.markers['rider-live']?.icon;
+    if (icon is! BytesMapBitmap) return null;
+    return tester.runAsync<int?>(() async {
+      await map.decode();
+      final (image, ratio) = map.images[icon]!;
+      final data = (await image.toByteData())!;
+      final x = image.width ~/ 2 - (12 * ratio).round();
+      final o = (image.height ~/ 2 * image.width + x) * 4;
+      return data.getUint8(o + 3) << 24 |
+          data.getUint8(o) << 16 |
+          data.getUint8(o + 1) << 8 |
+          data.getUint8(o + 2);
+    });
+  }
+
+  Future<void> expectBlue(WidgetTester tester) async {
+    expect(map.markers['rider-live']?.position, _rider);
+    expect(await pinColour(tester), _blue);
+    expect(map.markers['pickup']?.position, _pickup, reason: 'green pin');
+  }
+
+  Future<void> expectGrey(WidgetTester tester) async {
+    expect(map.markers['rider-live']?.position, _pickup);
+    expect(await pinColour(tester), _grey);
+    expect(map.markers, isNot(contains('pickup')), reason: 'one mark, not two');
+  }
+
+  testWidgets('not shared: grey at the pickup point, in place of the green '
+      'pickup pin', (tester) async {
+    await openTrip(tester);
+    await expectGrey(tester);
+    await shot(tester, '2-not-shared');
+    await close(tester);
+  });
+
+  testWidgets('shared: blue at the rider, the pickup pin stays', (
+    tester,
+  ) async {
+    await openTrip(tester);
+    _frame(sharing: true);
+    await settle(tester);
+    await expectBlue(tester);
+    await shot(tester, '1-shared');
+    await close(tester);
+  });
+
+  testWidgets('sharing stops during the ride: grey at the pickup point at '
+      'once, nothing stays at the last place', (tester) async {
+    await openTrip(tester);
+    _frame(sharing: true);
+    await settle(tester);
+    await expectBlue(tester);
+    await shot(tester, '3a-before-it-stops');
+    _frame(sharing: false);
+    await frames(tester, 200);
+    await expectGrey(tester);
+    expect(map.markers.values.map((m) => m.position), isNot(contains(_rider)));
+    await shot(tester, '3b-after-it-stopped');
+    await close(tester);
+  });
+
+  testWidgets('an old point (over 24 s) and the point of another trip are '
+      'not "shared"', (tester) async {
+    await openTrip(tester);
+    _frame(
+      sharing: true,
+      now: DateTime.now().subtract(const Duration(seconds: 25)),
+    );
+    await frames(tester, 300);
+    await expectGrey(tester);
+    _frame(sharing: true, trip: 'another');
+    await frames(tester, 300);
+    await expectGrey(tester);
+    await close(tester);
+  });
+
+  testWidgets('on the trip there is no rider pin', (tester) async {
+    await openTrip(tester, stage: ActiveRideStage.onTrip);
+    _frame(sharing: true);
+    await settle(tester);
+    expect(map.markers, contains('dropoff'));
+    expect(map.markers, isNot(contains('rider-live')));
+    expect(map.markers, isNot(contains('rider-wave')));
+    await close(tester);
+  });
+
+  testWidgets('the wave moves without a map rebuild; it stands still under '
+      'another page and in the background', (tester) async {
+    await openTrip(tester);
+    expect(map.markers['rider-wave']?.position, _pickup);
+    var builds = map.builds;
+    map
+      ..markerCalls = 0
+      ..markerBytes = 0;
+    await frames(tester, 10000);
+    final calls = map.markerCalls;
+    // ignore: avoid_print
+    print(
+      'job 16 wave: $calls marker messages in 10 s, '
+      '${map.markerBytes ~/ 10240} KiB a second, '
+      '${map.builds - builds} map rebuilds',
+    );
+    expect(map.builds, builds);
+    expect(calls, inInclusiveRange(60, 101));
+
+    unawaited(
+      navigator.currentState!.push(
+        MaterialPageRoute<void>(builder: (_) => const Scaffold()),
+      ),
+    );
+    await frames(tester, 1000);
+    map.markerCalls = 0;
+    await frames(tester, 3000);
+    expect(map.markerCalls, 0, reason: 'covered');
+    navigator.currentState!.pop();
+    await frames(tester, 1000);
+    map.markerCalls = 0;
+    await frames(tester, 2000);
+    expect(map.markerCalls, greaterThan(10), reason: 'back');
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    await frames(tester, 500);
+    map.markerCalls = 0;
+    await frames(tester, 3000);
+    expect(map.markerCalls, 0, reason: 'in the background');
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await frames(tester, 2000);
+    expect(map.markerCalls, greaterThan(10), reason: 'on screen again');
+    builds = map.builds;
+    await close(tester);
+  });
+
+  testWidgets('reduced motion: the pin stands still, no wave', (tester) async {
+    await openTrip(tester, stillMotion: true);
+    await expectGrey(tester);
+    expect(map.markers, isNot(contains('rider-wave')));
+    map.markerCalls = 0;
+    await frames(tester, 3000);
+    expect(map.markerCalls, 0);
+    await close(tester);
+  });
+}
+
+/// Screenshots only: the app's fonts (tests otherwise draw boxes).
+Future<void> _loadFonts() async {
+  Future<void> load(String family, List<String> files) async {
+    final loader = FontLoader(family);
+    for (final f in files) {
+      loader.addFont(
+        Future.value(ByteData.sublistView(File(f).readAsBytesSync())),
+      );
+    }
+    await loader.load();
+  }
+
+  final root = Platform.environment['FLUTTER_ROOT'] ?? '';
+  final fonts = '$root/bin/cache/artifacts/material_fonts';
+  await load('Urbanist', [
+    for (final f in Directory('assets/fonts/urbanist').listSync())
+      if (f.path.endsWith('.ttf')) f.path,
+  ]);
+  await load('MaterialIcons', ['$fonts/MaterialIcons-Regular.otf']);
+  await load('Roboto', [
+    '$fonts/Roboto-Regular.ttf',
+    '$fonts/Roboto-Medium.ttf',
+    '$fonts/Roboto-Bold.ttf',
+    '$fonts/Roboto-Black.ttf',
+  ]);
+}

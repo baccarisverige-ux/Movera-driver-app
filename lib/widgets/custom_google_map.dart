@@ -53,6 +53,10 @@ class CustomGoogleMap extends StatefulWidget {
   /// map as a marker update of its own; the map widget is not rebuilt, so
   /// lines, pins and the rest are not sent again.
   final ValueListenable<Marker?>? liveMarker;
+
+  /// Job 16: more markers that change often (the rider's pin and its wave),
+  /// sent the same way.
+  final ValueListenable<Set<Marker>>? liveMarkers;
   final Set<Polyline>? polylines;
   final Set<Circle>? circles;
   final Set<Polygon>? polygons;
@@ -99,6 +103,7 @@ class CustomGoogleMap extends StatefulWidget {
     this.initialPosition,
     this.markers,
     this.liveMarker,
+    this.liveMarkers,
     this.polylines,
     this.circles,
     this.polygons,
@@ -323,11 +328,13 @@ class _CustomGoogleMapState extends State<CustomGoogleMap> {
   }
 
   /// Every marker, the live one included.
-  Iterable<Marker> get _allMarkers {
-    final live = widget.liveMarker?.value;
-    final markers = widget.markers ?? const <Marker>{};
-    return live == null ? markers : [...markers, live];
-  }
+  Iterable<Marker> get _allMarkers => [...?widget.markers, ..._live];
+
+  /// The markers that go to the map on their own.
+  Iterable<Marker> get _live => [
+    ?widget.liveMarker?.value,
+    ...?widget.liveMarkers?.value,
+  ];
 
   Set<Marker> get _mapMarkers => _shown(_allMarkers);
 
@@ -340,10 +347,7 @@ class _CustomGoogleMapState extends State<CustomGoogleMap> {
   /// The live marker as last given to the map.
   Set<Marker> _liveShown = const <Marker>{};
 
-  Set<Marker> get _liveNow {
-    final live = widget.liveMarker?.value;
-    return live == null ? const <Marker>{} : _shown([live]);
-  }
+  Set<Marker> get _liveNow => _shown(_live);
 
   bool _livePushQueued = false;
 
@@ -410,6 +414,7 @@ class _CustomGoogleMapState extends State<CustomGoogleMap> {
   void initState() {
     super.initState();
     widget.liveMarker?.addListener(_onLiveMarker);
+    widget.liveMarkers?.addListener(_onLiveMarker);
     if (!kIsWeb && MoveraVehicleMarker.haloIcon == null) {
       unawaited(
         MoveraVehicleMarker.createHaloIcon().then((_) {
@@ -449,6 +454,10 @@ class _CustomGoogleMapState extends State<CustomGoogleMap> {
   @override
   void didUpdateWidget(CustomGoogleMap oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.liveMarkers, widget.liveMarkers)) {
+      oldWidget.liveMarkers?.removeListener(_onLiveMarker);
+      widget.liveMarkers?.addListener(_onLiveMarker);
+    }
     if (!identical(oldWidget.liveMarker, widget.liveMarker)) {
       oldWidget.liveMarker?.removeListener(_onLiveMarker);
       widget.liveMarker?.addListener(_onLiveMarker);
@@ -664,6 +673,7 @@ class _CustomGoogleMapState extends State<CustomGoogleMap> {
   @override
   void dispose() {
     widget.liveMarker?.removeListener(_onLiveMarker);
+    widget.liveMarkers?.removeListener(_onLiveMarker);
     _mapsReadyPoll?.cancel();
     _removeWebGesture?.call();
     // A map replaced under a finger must not leave the camera held.
