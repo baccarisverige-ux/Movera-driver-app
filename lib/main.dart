@@ -95,6 +95,7 @@ import 'package:movera/core/movera_scroll_behavior.dart';
 import 'package:movera/core/auth/biometric/biometric_platform.dart';
 import 'package:movera/core/auth/biometric/biometric_sign_in.dart';
 import 'package:movera/presentation/driver/auth/biometric/biometric_screens.dart';
+import 'package:movera/core/scheduled/preferred_areas.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -815,6 +816,8 @@ class _MoveraAppState extends State<MoveraApp> {
     }
     if (_safetyAlerts case final DemoSafetyAlertRepository demo) demo.reset();
     ScheduledRideStore.reset();
+    // Job 40 (owner 2026-12-22): nor the last driver's preferred areas.
+    PreferredAreasStore.reset();
     // Per-driver state kept in memory: the next driver must not see these
     // notifications (rider pickup addresses) or documents in review.
     DriverNotificationFeed.instance.reset();

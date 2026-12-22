@@ -110,10 +110,21 @@ class PreferredAreasStore {
   );
 
   static Future<void> refresh(PreferredAreasApi api) async {
+    final resets = _resets;
     try {
-      saved.value = await api.loadPreferredAreas();
+      final areas = await api.loadPreferredAreas();
+      // Job 40: signed out meanwhile, these are the last driver's areas.
+      if (resets == _resets) saved.value = areas;
     } catch (_) {
       // A failed read keeps what is shown.
     }
+  }
+
+  static int _resets = 0;
+
+  /// Signed out (owner 2026-12-22): the next driver starts with none.
+  static void reset() {
+    _resets++;
+    saved.value = const [];
   }
 }
