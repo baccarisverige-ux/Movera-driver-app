@@ -639,6 +639,9 @@ class FleetInvitation {
   final int version;
 
   bool get isPending => status == 'pending';
+
+  /// Ran out without an answer (the server's word, not the phone's clock).
+  bool get isExpired => status == 'expired';
   bool get isDriverRequest => direction == 'driver_request';
   bool get isOwnerInvite => direction == 'owner_invite';
 

@@ -431,10 +431,10 @@ class _MyFleetScreenState extends State<MyFleetScreen>
       for (final i in view.invitations)
         if (i.isPending && i.isDriverRequest) i,
     ];
-    final invites = [
-      for (final i in view.invitations)
-        if (i.isPending && i.isOwnerInvite) i,
-    ];
+    // The open ones first, then the ones that ran out.
+    final sent = view.invitations.where((i) => i.isOwnerInvite);
+    final open = sent.where((i) => i.isPending).toList();
+    final invites = [...open, ...sent.where((i) => i.isExpired)];
     return RefreshIndicator(
       color: AccountStyle.ink,
       onRefresh: _refreshAll,
@@ -470,7 +470,7 @@ class _MyFleetScreenState extends State<MyFleetScreen>
               ],
             ],
             const SizedBox(height: 22),
-            _section(tr.fleetInvites, tr.fleetInvitationCount(invites.length)),
+            _section(tr.fleetInvites, tr.fleetInvitationCount(open.length)),
             if (invites.isEmpty)
               Padding(
                 padding: const EdgeInsets.only(bottom: 10),

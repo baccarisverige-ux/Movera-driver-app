@@ -39,6 +39,8 @@ class FleetInvitationCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final incoming = invitation.awaitsAnswerFrom(owner: owner);
+    // The owner's invite ran out: the same words for every number, never why.
+    final expired = owner && invitation.isOwnerInvite && invitation.isExpired;
     final String title;
     final String body;
     if (owner) {
@@ -53,7 +55,7 @@ class FleetInvitationCard extends StatelessWidget {
         title = invitation.phone == null
             ? tr.fleetADriver
             : tr.fleetInviteSent(displayPhoneNumber(invitation.phone!));
-        body = tr.fleetInviteWaitsAnswer;
+        body = expired ? tr.fleetInvitationExpired : tr.fleetInviteWaitsAnswer;
       }
     } else {
       title = invitation.fleetName;
@@ -84,15 +86,16 @@ class FleetInvitationCard extends StatelessWidget {
                   style: AuthText.urbanist(size: 16, weight: FontWeight.w800),
                 ),
               ),
-              StatusChip(
-                incoming ? tr.fleetInviteNew : tr.fleetStatusPending,
-                color: incoming ? AuthColors.green : AccountStyle.amber,
-              ),
+              if (!expired)
+                StatusChip(
+                  incoming ? tr.fleetInviteNew : tr.fleetStatusPending,
+                  color: incoming ? AuthColors.green : AccountStyle.amber,
+                ),
             ],
           ),
           const SizedBox(height: 4),
           Text(body, style: AccountStyle.hint()),
-          if (expires != null)
+          if (expires != null && !expired)
             Padding(
               padding: const EdgeInsets.only(top: 4),
               child: Text(
@@ -100,8 +103,10 @@ class FleetInvitationCard extends StatelessWidget {
                 style: AuthText.urbanist(size: 12, color: AuthColors.muted),
               ),
             ),
-          const SizedBox(height: 12),
-          if (incoming)
+          if (!expired) const SizedBox(height: 12),
+          if (expired)
+            const SizedBox.shrink()
+          else if (incoming)
             Row(
               children: [
                 Expanded(
