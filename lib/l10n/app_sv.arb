@@ -2222,6 +2222,7 @@
   "tripDetailsPrivacyNote": "Exakt adress döljs av integritetsskäl",
   "tripDetailsSummary": "Sammanställning",
   "tripDetailsPassengerPaid": "Resenären betalade · {method}",
+  "tripDetailsPassengerPaidOnly": "Resenären betalade",
   "tripDetailsBasePrice": "Grundpris · {category}",
   "tripDetailsExtras": "Tillägg",
   "tripDetailsMoveraFee": "Moveras avgift",

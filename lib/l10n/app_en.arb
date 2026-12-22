@@ -6533,6 +6533,10 @@
       }
     }
   },
+  "tripDetailsPassengerPaidOnly": "Passenger paid",
+  "@tripDetailsPassengerPaidOnly": {
+    "description": "Trip details summary: as tripDetailsPassengerPaid, without the payment method (a cash ride where the rider's credit paid a part)."
+  },
   "tripDetailsBasePrice": "Base price · {category}",
   "@tripDetailsBasePrice": {
     "description": "v0.18.226 P1c (owner 2026-12-16) Trip details summary: indented row, the base price; category = the ride category name.",

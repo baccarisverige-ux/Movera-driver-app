@@ -2222,6 +2222,7 @@
   "tripDetailsPrivacyNote": "L'adresse exacte est masquée par confidentialité",
   "tripDetailsSummary": "Récapitulatif",
   "tripDetailsPassengerPaid": "Le passager a payé · {method}",
+  "tripDetailsPassengerPaidOnly": "Le passager a payé",
   "tripDetailsBasePrice": "Prix de base · {category}",
   "tripDetailsExtras": "Suppléments",
   "tripDetailsMoveraFee": "Frais Movera",

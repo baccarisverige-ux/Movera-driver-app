@@ -76,7 +76,13 @@ class _TripDetailsSummaryBlockState extends State<TripDetailsSummaryBlock> {
         ),
       if (s.passengerPaid case final paid?) ...[
         _row(
-          tr.tripDetailsPassengerPaid(paymentMethodText(_d.paymentMethod)),
+          // Fable 1, 2026-12-22: "Cash" only when all of it was cash (not
+          // when the rider's credit paid a part).
+          _d.paymentMethod == 'cash' && !s.allInCash
+              ? tr.tripDetailsPassengerPaidOnly
+              : tr.tripDetailsPassengerPaid(
+                  paymentMethodText(_d.paymentMethod),
+                ),
           paid.formatted,
           key: const ValueKey<String>('trip-details-passenger-paid'),
         ),

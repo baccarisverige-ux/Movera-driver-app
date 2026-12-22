@@ -7892,6 +7892,9 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String get tripDetailsPassengerPaidOnly => 'Resenären betalade';
+
+  @override
   String tripDetailsBasePrice(String category) {
     return 'Grundpris · $category';
   }
