@@ -1,8 +1,8 @@
 import 'dart:ui' show Locale;
 
-import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
 import 'package:movera/core/content/driver_app_texts.dart';
+import 'package:movera/core/l10n/driver_date_data.dart';
 import 'package:movera/l10n/app_localizations.dart';
 
 export 'package:movera/l10n/app_localizations.dart' show AppLocalizations;
@@ -44,8 +44,7 @@ abstract final class DriverDates {
   /// before the month ("20 Oct"), as the app always showed it.
   static String get _locale {
     if (!_ready) {
-      // The data is in the package; this fills it in at once.
-      initializeDateFormatting();
+      loadDriverDateData();
       _ready = true;
     }
     return switch (DriverL10n._supported(DriverAppTexts.language)) {
