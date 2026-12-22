@@ -20,6 +20,10 @@ class DriverAccountSession extends ChangeNotifier {
   DriverAccount? _account;
   Future<DriverAccount>? _loading;
 
+  /// Job 40 (L-LATE-ANSWERS-ALL): raised by [clear]; an answer asked
+  /// before a sign-out is dropped when it comes after it.
+  int _cleared = 0;
+
   /// The bell's count on Home and in the side menu: the unread important
   /// notices (job 4 step 6c, `NoticeUnreadCounts.important`). Read with
   /// [refreshUnread]; a failed read keeps the last count.
@@ -50,10 +54,12 @@ class DriverAccountSession extends ChangeNotifier {
   ) async {
     final active = _loading;
     if (active != null) await active.then((_) {}, onError: (_) {});
+    final cleared = _cleared;
     final answer = read();
-    final pending = answer.then(
-      (value) => _replaceIfNotOlder(profileOf(value)),
-    );
+    final pending = answer.then((value) {
+      if (cleared != _cleared) throw StateError('Signed out meanwhile');
+      return _replaceIfNotOlder(profileOf(value));
+    });
     _loading = pending;
     pending.whenComplete(() {
       if (identical(_loading, pending)) _loading = null;
@@ -76,7 +82,11 @@ class DriverAccountSession extends ChangeNotifier {
   Future<DriverAccount> refresh() {
     final active = _loading;
     if (active != null) return active;
-    final pending = _repository.profile().then(replace);
+    final cleared = _cleared;
+    final pending = _repository.profile().then((account) {
+      if (cleared != _cleared) throw StateError('Signed out meanwhile');
+      return replace(account);
+    });
     _loading = pending;
     // The caller handles the error; this bookkeeping must not become a
     // second, unhandled failure.
@@ -116,7 +126,9 @@ class DriverAccountSession extends ChangeNotifier {
   /// Contract v0.18.202: `GET /notifications/unread-counts` into
   /// [unreadCounts]; a failed read throws and keeps the last counts.
   Future<NoticeUnreadCounts> refreshCounts() async {
+    final cleared = _cleared;
     final counts = await _repository.unreadCounts();
+    if (cleared != _cleared) throw StateError('Signed out meanwhile');
     unreadCounts.value = counts;
     // Step 6c: the bell (Home, side menu) counts the important rows only.
     unreadNotifications.value = counts.important;
@@ -143,13 +155,18 @@ class DriverAccountSession extends ChangeNotifier {
   Future<void> saveLanguage(String code) async {
     final account = _account;
     if (account == null || account.language == code) return;
+    final cleared = _cleared;
     try {
-      replace(await _repository.saveLanguage(code, account.version));
+      final saved = await _repository.saveLanguage(code, account.version);
+      if (cleared != _cleared) return;
+      replace(saved);
     } catch (_) {
       try {
         final fresh = await refresh();
         if (fresh.language == code) return;
-        replace(await _repository.saveLanguage(code, fresh.version));
+        final saved = await _repository.saveLanguage(code, fresh.version);
+        if (cleared != _cleared) return;
+        replace(saved);
       } catch (_) {
         // Offline or refused: the phone keeps the choice.
       }
@@ -204,6 +221,9 @@ class DriverAccountSession extends ChangeNotifier {
 
   /// Forgets the account (sign-out).
   void clear() {
+    _cleared++;
+    _loading = null;
+    _unreadLoading = null;
     _account = null;
     _languageSynced = null;
     unreadNotifications.value = 0;

@@ -280,6 +280,10 @@ class DriverRemindersStore extends ChangeNotifier {
 
   DriverReminderList _list = DriverReminderList.empty;
   Future<DriverReminderList>? _loading;
+
+  /// Job 40 (L-LATE-ANSWERS-ALL): raised by [clear]; an answer asked
+  /// before a sign-out is dropped when it comes after it.
+  int _cleared = 0;
   bool _loaded = false;
   Map<String, String> _plates = const {};
   Future<void>? _platesLoading;
@@ -333,7 +337,11 @@ class DriverRemindersStore extends ChangeNotifier {
   ) {
     final active = _loading;
     if (active != null) return active;
-    final pending = load().then(replace);
+    final cleared = _cleared;
+    final pending = load().then((list) {
+      if (cleared != _cleared) throw StateError('Signed out meanwhile');
+      return replace(list);
+    });
     _loading = pending;
     pending.whenComplete(() {
       if (identical(_loading, pending)) _loading = null;
@@ -349,6 +357,8 @@ class DriverRemindersStore extends ChangeNotifier {
   }
 
   void clear() {
+    _cleared++;
+    _loading = null;
     _list = DriverReminderList.empty;
     _loaded = false;
     _plates = const {};
