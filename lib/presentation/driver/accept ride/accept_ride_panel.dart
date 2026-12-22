@@ -917,6 +917,10 @@ extension _AcceptRidePanel on _AcceptRideState {
       label: _slideLabel,
       confirmedLabel: _slideConfirmedLabel,
       accent: accent,
+      // Job 30 (owner decision 95): Start trip by a screen reader or the
+      // keyboard starts at once (the PIN entry still comes where needed);
+      // the other slides keep the question.
+      askFirst: _stage != ActiveRideStage.waitingForRider,
       onConfirmed: () async {
         _setMapGesturesBlocked(false);
         await _AcceptRideTrip(this)._advanceRide();

@@ -8,7 +8,10 @@ import 'package:movera/presentation/driver/accept%20ride/accept_ride.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  testWidgets('assistive confirmation asks before starting a trip', (
+  // Job 30, owner decision 95 (2026-12-22): Start trip by a screen reader
+  // starts at once, without "Confirm this trip action?". The other slides
+  // keep the question (test/a11y/start_trip_no_question_test.dart).
+  testWidgets('assistive Start trip starts at once, without the question', (
     tester,
   ) async {
     SharedPreferences.setMockInitialValues({});
@@ -48,9 +51,7 @@ void main() {
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('Confirm this trip action?'), findsOneWidget);
-    expect((await repo.read())!.stage, ActiveRideStage.waitingForRider);
-    await tester.tap(find.text('Confirm'));
+    expect(find.text('Confirm this trip action?'), findsNothing);
     for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 30));
     }
