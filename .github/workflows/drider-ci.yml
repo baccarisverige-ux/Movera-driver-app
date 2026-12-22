@@ -17,12 +17,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 6d03509244142c3c2357c3d444f9906b86a40133
+          ref: 4039aa83c5dc719eba19cc09a5cc86276b031669
           path: before
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: bee9b97a09d378917642b5cc3cf9f611a7f5d851
+          ref: ${{ github.sha }}
           path: after
           persist-credentials: false
       - uses: actions/setup-java@v4
@@ -45,6 +45,7 @@ jobs:
               flutter build apk --release --config-only
               cd android
               ./gradlew --no-daemon -q :app:processReleaseMainManifest :app:processReleaseManifestForPackage
+              ./gradlew --no-daemon -q :app:dependencies --configuration releaseRuntimeClasspath | grep -iE 'android.play' | sort -u || true
             )
           done
       - name: The lists, the difference and who adds the camera
@@ -74,6 +75,15 @@ jobs:
               d = [l for l in difflib.unified_diff(b, a, 'before', 'after', lineterm='', n=0)]
               print(f'\n== DIFF {kind or "all lines"}: {"IDENTICAL" if not d else ""}')
               print('\n'.join(d))
+          def parts(side):
+              f = sorted(glob.glob(f'{side}/build/app/intermediates/packaged_manifests/release/**/AndroidManifest.xml', recursive=True))[0]
+              root = ET.parse(f).getroot()
+              return sorted(f'{q.tag}/{e.tag} {e.get(A + "name")}' for q in root if q.tag in ('application', 'queries') for e in q)
+          print('\n== DIFF inside application and queries')
+          print('\n'.join(difflib.unified_diff(parts('before'), parts('after'), 'before', 'after', lineterm='', n=0)))
+          for f in glob.glob('/home/runner/.gradle/caches/modules-2/files-2.1/com.google.android.play/**/*.*ar', recursive=True):
+              import os
+              print(os.path.getsize(f), f.split('files-2.1/')[1])
           for side in ('before', 'after'):
               reports = glob.glob(f'{side}/build/app/outputs/logs/manifest-merger-release-report.txt')
               print(f'\n== {side}: who adds the camera and storage lines ({reports})')
