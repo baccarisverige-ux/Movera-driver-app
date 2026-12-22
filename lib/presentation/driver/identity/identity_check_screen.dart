@@ -1,10 +1,12 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:movera/core/api/api_client.dart';
 import 'package:movera/core/api/api_error.dart';
 import 'package:movera/core/device/screen_awake.dart';
+import 'package:movera/core/identity/device_face_camera.dart';
 import 'package:movera/core/identity/face_camera.dart';
 import 'package:movera/core/identity/head_turns.dart';
 import 'package:movera/core/identity/identity_check_api.dart';
@@ -45,7 +47,7 @@ class IdentityCheckScreen extends StatefulWidget {
   const IdentityCheckScreen({
     super.key,
     this.api,
-    this.camera = IdentityCheckScreen._noCamera,
+    this.camera = IdentityCheckScreen._phoneCamera,
     this.attest,
     this.openSettings = Geolocator.openAppSettings,
     this.support = supportScreen,
@@ -60,7 +62,13 @@ class IdentityCheckScreen extends StatefulWidget {
   final Future<bool> Function() openSettings;
   final Widget Function() support;
 
-  static FaceCamera _noCamera() => const NoFaceCamera();
+  /// The web page has no face part: the scan says so and shows support.
+  static FaceCamera _phoneCamera() => kIsWeb
+      ? const NoFaceCamera()
+      : switch (defaultTargetPlatform) {
+          TargetPlatform.android || TargetPlatform.iOS => DeviceFaceCamera(),
+          _ => const NoFaceCamera(),
+        };
 
   @override
   State<IdentityCheckScreen> createState() => _IdentityCheckScreenState();

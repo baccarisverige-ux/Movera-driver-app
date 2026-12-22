@@ -21,6 +21,18 @@
     <!-- v0.18.38 §62 (fix job 8): in-app calls (WebRTC audio, speaker switch). -->
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
 
+
+    <!-- Job 33: the identity scan's live camera (package camera). Phones
+         without one can still install the app; no file is ever written, so
+         the package's old storage permission stays out. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        tools:node="remove" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.any" android:required="false"
+        tools:replace="android:required" />
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
+
     <application
         android:label="Movera Driver"
         android:name="${applicationName}"

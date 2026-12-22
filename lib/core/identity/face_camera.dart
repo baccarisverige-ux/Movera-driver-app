@@ -46,8 +46,8 @@ abstract interface class FaceCamera {
   Future<void> close();
 }
 
-/// No camera part is built in yet (the package waits for a yes): the scan
-/// says so calmly and shows the way to support.
+/// No camera the scan can use (the web page): the scan says so calmly and
+/// shows the way to support.
 class NoFaceCamera implements FaceCamera {
   const NoFaceCamera();
 
