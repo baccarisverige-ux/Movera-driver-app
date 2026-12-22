@@ -115,5 +115,9 @@
   "payoutPausedByMovera": "Your payouts are paused. Contact Movera support.",
   "@payoutPausedByMovera": {
     "description": "My bank and wallet: DriverPayoutAccount.payoutPause.reason admin, or one this app does not know."
+  },
+  "payoutBankAdded": "Bank added",
+  "@payoutBankAdded": {
+    "description": "Wallet, the Payout account row: his bank is active (GET /driver/payout-account). Never the bank's name or number."
   }
 }

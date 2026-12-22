@@ -2830,6 +2830,12 @@ abstract class AppLocalizations {
   /// **'Your payouts are paused. Contact Movera support.'**
   String get payoutPausedByMovera;
 
+  /// Wallet, the Payout account row: his bank is active (GET /driver/payout-account). Never the bank's name or number.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank added'**
+  String get payoutBankAdded;
+
   /// v0.18.56 §78 G9 part 2 chat (owner Q79–Q85, 2026-11-10).
   ///
   /// In en, this message translates to:

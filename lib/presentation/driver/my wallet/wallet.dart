@@ -4,6 +4,7 @@ import 'package:movera/widgets/owned_route_exit.dart';
 import 'package:movera/widgets/single_route_entry.dart';
 import 'package:flutter/material.dart';
 import 'package:movera/core/money/money.dart';
+import 'package:movera/core/payout/payout_account.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:movera/constants/appassets.dart';
 import 'package:movera/presentation/driver/my%20bank/my_bank.dart';
@@ -66,9 +67,9 @@ class WalletScreen extends StatelessWidget {
                       _sectionHeader(title: tr.recentPayouts),
                       const SizedBox(height: 12),
                       _recentPayouts(),
+                      const SizedBox(height: 22),
+                      _bankCard(tr.noPayoutAccountConnected),
                     ],
-                    const SizedBox(height: 22),
-                    _bankCard(),
                     // v0.18.153 P29: Earnings › Year statement (DAC7).
                     if (LiveDriverServices.active) ...[
                       const SizedBox(height: 12),
@@ -376,7 +377,8 @@ class WalletScreen extends StatelessWidget {
     );
   }
 
-  Widget _bankCard() {
+  /// [state]: what is true of his bank; null: no line.
+  static Widget _bankCard(String? state) {
     return Builder(
       builder: (context) {
         return Material(
@@ -422,15 +424,18 @@ class WalletScreen extends StatelessWidget {
                             fontWeight: FontWeight.w800,
                           ),
                         ),
-                        SizedBox(height: 3),
-                        Text(
-                          tr.noPayoutAccountConnected,
-                          style: TextStyle(
-                            color: _muted,
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.w500,
+                        if (state != null) ...[
+                          const SizedBox(height: 3),
+                          Text(
+                            state,
+                            key: const ValueKey<String>('wallet-bank-state'),
+                            style: const TextStyle(
+                              color: _muted,
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w500,
+                            ),
                           ),
-                        ),
+                        ],
                       ],
                     ),
                   ),
@@ -754,6 +759,28 @@ class _LivePayoutsState extends State<_LivePayouts> {
   Future<DriverPayoutPage> _load() =>
       LiveDriverServices.instance!.earnings.payoutPage();
 
+  /// One read for the pause, the fleet line and the bank row.
+  final _earnings = LiveDriverServices.instance!.earnings;
+  late final Future<DriverPayoutAccount> _account = _earnings.payoutAccount();
+
+  /// The bank row; no line while the read runs, when it failed, and for a
+  /// fleet's driver, whose money goes to the fleet.
+  Widget _bankRow() => FutureBuilder<DriverPayoutAccount>(
+    future: _account,
+    builder: (context, snap) => ValueListenableBuilder<DriverPayoutAccount?>(
+      valueListenable: _earnings.lastPayoutAccount,
+      builder: (context, last, _) => WalletScreen._bankCard(
+        !snap.hasData || payoutToFleetText(context) != null
+            ? null
+            : switch ((last ?? snap.data!).status) {
+                PayoutAccountStatus.active => tr.payoutBankAdded,
+                PayoutAccountStatus.pending => tr.payoutFinishBankButton,
+                PayoutAccountStatus.none => tr.noPayoutAccountConnected,
+              },
+      ),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     return FutureBuilder<DriverPayoutPage>(
@@ -764,6 +791,7 @@ class _LivePayoutsState extends State<_LivePayouts> {
           // v0.18.226 (payoutHold.bankChange) and payoutPause: a pause says
           // why; then no "next payout" is shown under it.
           LivePayoutBankHold(
+            load: () => _account,
             // Never the old "not available" line while the read is on its way.
             next: snap.connectionState != ConnectionState.done
                 ? const SizedBox(height: 64)
@@ -777,6 +805,8 @@ class _LivePayoutsState extends State<_LivePayouts> {
           WalletScreen._sectionHeader(title: tr.recentPayouts),
           const SizedBox(height: 12),
           _list(snap),
+          const SizedBox(height: 22),
+          _bankRow(),
         ],
       ),
     );
