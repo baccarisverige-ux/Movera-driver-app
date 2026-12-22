@@ -373,6 +373,8 @@ void main() {
     expect(_key('live-ticket-comment-send'), findsOneWidget);
     expect(find.text(tr.supportNewTicket), findsNothing);
     await tester.tap(_key('live-ticket-star-5'));
+    // Job 14: Send turns on with the next frame (off with no star).
+    await tester.pump();
     await tester.tap(_key('live-ticket-comment-send'));
     await tester.pumpAndSettle();
     expect(_key('live-ticket-comment-done'), findsOneWidget);
