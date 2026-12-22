@@ -6517,17 +6517,25 @@ class AppLocalizationsSv extends AppLocalizations {
   String get supportReplyFailed => 'Meddelandet skickades inte. Försök igen.';
 
   @override
+  String get supportStatusSolved => 'Löst';
+
+  @override
   String get supportNewTicket => 'Nytt ärende';
 
   @override
-  String get supportCommentHint =>
-      'Har du en kommentar eller idé till oss? (valfritt)';
+  String get supportCommentHint => 'Lämna en kommentar (valfritt)';
 
   @override
   String get supportCommentSend => 'Skicka kommentar';
 
   @override
   String get supportCommentThanks => 'Tack för din kommentar.';
+
+  @override
+  String get supportRatingTitle => 'Hur var vår support?';
+
+  @override
+  String get supportRatingThanks => 'Tack för ditt betyg.';
 
   @override
   String get noticeRefundTakenTitle => 'Avdrag från din utbetalning';

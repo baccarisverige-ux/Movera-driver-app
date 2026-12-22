@@ -11115,6 +11115,12 @@ abstract class AppLocalizations {
   /// **'The message was not sent. Try again.'**
   String get supportReplyFailed;
 
+  /// Support page: the status of a finished ticket, the rider app's word (owner 2026-12-22).
+  ///
+  /// In en, this message translates to:
+  /// **'Solved'**
+  String get supportStatusSolved;
+
   /// No description provided for @supportNewTicket.
   ///
   /// In en, this message translates to:
@@ -11124,7 +11130,7 @@ abstract class AppLocalizations {
   /// No description provided for @supportCommentHint.
   ///
   /// In en, this message translates to:
-  /// **'Any comment or idea for us? (optional)'**
+  /// **'Leave a comment (optional)'**
   String get supportCommentHint;
 
   /// No description provided for @supportCommentSend.
@@ -11138,6 +11144,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Thanks for your comment.'**
   String get supportCommentThanks;
+
+  /// Job 19 (contract v0.18.231): above the five stars of a finished support conversation.
+  ///
+  /// In en, this message translates to:
+  /// **'How was our support?'**
+  String get supportRatingTitle;
+
+  /// Job 19: after the stars of a finished support conversation were sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you for your rating.'**
+  String get supportRatingThanks;
 
   /// Job A7 (contract v0.18.91 finish.refund.driverNotice): bell title when a refund was taken from the driver and the row has no text.
   ///
