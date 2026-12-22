@@ -6706,7 +6706,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get cashCollectInCar => 'Kontant: ta betalt i bilen';
 
   @override
-  String get rideCheckDemo => 'Demo av resekoll';
+  String get rideCheckDemo => 'Demo av resekontroll';
 
   @override
   String get tripUpdatesDisconnectedReconnectingIsRequired =>
@@ -6746,19 +6746,19 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String rideCheckTitle(Object title) {
-    return 'Resekoll. $title';
+    return 'Resekontroll. $title';
   }
 
   @override
-  String get rideCheck => 'Resekoll';
+  String get rideCheck => 'Resekontroll';
 
   @override
   String rideCheckShort(Object short) {
-    return 'Resekoll · $short';
+    return 'Resekontroll · $short';
   }
 
   @override
-  String get rideCheck112 => 'Resekoll · 112';
+  String get rideCheck112 => 'Resekontroll · 112';
 
   @override
   String get rideCheckSent => 'Skickat';

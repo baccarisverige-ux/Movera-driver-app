@@ -190,6 +190,7 @@ class RideCheckController extends ChangeNotifier {
   ({RideCheckEvent event, String checkId, bool Function() stillOpen})? _waiting;
   void Function()? _onWaitingOpen;
   Completer<void>? _waitingDone;
+  Timer? _waitingTimer;
 
   bool get _waitingOpen => _waiting?.stillOpen() ?? false;
 
@@ -213,8 +214,9 @@ class RideCheckController extends ChangeNotifier {
     unawaited(open(event, instant: instant, serverCheckId: checkId));
   }
 
-  /// Done once a question that waited behind the card is answered too; at
-  /// once when none waits.
+  /// Done once a question that waited behind the card is answered too, or
+  /// can no longer be (its time passed: Finish never waits for ever; the card
+  /// stays); at once when none waits.
   Future<void> get waitingAnswered =>
       _disposed || !_waitingOpen && _waitingDone == null
       ? Future<void>.value()
@@ -231,12 +233,18 @@ class RideCheckController extends ChangeNotifier {
       return false;
     }
     _waitingDone ??= Completer<void>();
+    _waitingTimer?.cancel();
+    _waitingTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!next.stillOpen()) _endWaiting();
+    });
     onOpen?.call();
     unawaited(open(next.event, instant: _instant, serverCheckId: next.checkId));
     return true;
   }
 
   void _endWaiting() {
+    _waitingTimer?.cancel();
+    _waitingTimer = null;
     _waitingDone?.complete();
     _waitingDone = null;
   }

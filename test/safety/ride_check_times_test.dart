@@ -306,6 +306,53 @@ void main() {
       expect(RideCheckGate.open, isFalse);
     });
 
+    testWidgets('never holds Finish for ever: its answer time passes on the '
+        'open card, nobody answers', (tester) async {
+      var open = true;
+      final own = controller.open(event(RideCheckTrigger.droppedFar));
+      await tester.pump(const Duration(seconds: 2));
+      controller.serverAsked(
+        event(RideCheckTrigger.longStop),
+        checkId: 'srv_1',
+        stillOpen: () => open,
+      );
+      unawaited(controller.imOk());
+      await tester.pump();
+      await own;
+      // What Finish does after its own question.
+      var finished = false;
+      unawaited(controller.waitingAnswered.then((_) => finished = true));
+      await tester.pump(const Duration(seconds: 60));
+      expect(controller.record!.id, 'srv_1');
+      expect(finished, isFalse, reason: 'there is still time to answer');
+      open = false;
+      await tester.pump(const Duration(seconds: 2));
+      expect(finished, isTrue);
+      expect(controller.active, isTrue, reason: 'the card can be answered');
+    });
+
+    testWidgets('never holds Finish for ever: its answer time passed behind '
+        'the other card', (tester) async {
+      var open = true;
+      final own = controller.open(event(RideCheckTrigger.droppedFar));
+      await tester.pump(const Duration(seconds: 2));
+      controller.serverAsked(
+        event(RideCheckTrigger.longStop),
+        checkId: 'srv_1',
+        stillOpen: () => open,
+      );
+      await tester.pump(const Duration(seconds: 60));
+      open = false;
+      unawaited(controller.imOk());
+      await tester.pump();
+      await own;
+      var finished = false;
+      unawaited(controller.waitingAnswered.then((_) => finished = true));
+      await tester.pump(const Duration(seconds: 1));
+      expect(finished, isTrue);
+      expect(controller.active, isFalse);
+    });
+
     testWidgets('is not shown when it is over meanwhile', (tester) async {
       var open = true;
       unawaited(controller.open(event(RideCheckTrigger.longStop)));
