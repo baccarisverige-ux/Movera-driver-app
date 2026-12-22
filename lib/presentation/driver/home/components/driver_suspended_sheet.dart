@@ -26,7 +26,7 @@ Future<void> showDriverSuspendedSheet(BuildContext context) {
         onContactSupport: () => unawaited(
           Navigator.of(
             sheetContext,
-          ).push(MaterialPageRoute<void>(builder: (_) => supportInboxScreen())),
+          ).push(MaterialPageRoute<void>(builder: (_) => supportScreen())),
         ),
         onSignOut: () => unawaited(signOutDriver(sheetContext)),
       ),
