@@ -1,0 +1,256 @@
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:movera/core/api/api_client.dart';
+import 'package:movera/core/auth/token_store.dart';
+import 'package:movera/core/content/driver_app_texts.dart';
+import 'package:movera/core/l10n/driver_l10n.dart';
+import 'package:movera/core/support/local_support_repository.dart';
+import 'package:movera/core/support/server_support_tickets.dart';
+import 'package:movera/presentation/driver/support/live_support_inbox.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// Job 19, the write form of the live Support: "Try again" for the topics,
+/// long topic names, and the drafts an older version kept on the phone.
+class _Server {
+  /// Null: the topic list answers 500.
+  List<String>? topics = supportTopics;
+  bool refuseWrites = false;
+  int topicReads = 0;
+  final sent = <Map<String, dynamic>>[];
+
+  http.Response _json(Object body, [int status = 200]) => http.Response(
+    jsonEncode(body),
+    status,
+    headers: {'content-type': 'application/json'},
+  );
+
+  ServerSupportTickets get tickets => ServerSupportTickets(
+    api: ApiClient(
+      client: MockClient((request) async {
+        if (request.url.path.endsWith('/support/topics')) {
+          topicReads++;
+          final on = topics;
+          return on == null
+              ? _json({'code': 'internal', 'message': 'x'}, 500)
+              : _json({'country': 'SE', 'topics': on});
+        }
+        if (request.method == 'POST') {
+          if (refuseWrites) {
+            return _json({'code': 'internal', 'message': 'x'}, 500);
+          }
+          sent.add(jsonDecode(request.body) as Map<String, dynamic>);
+          return _json({
+            'ticketId': 'tkt_1',
+            'category': 'help',
+            'subject': 'x',
+            'status': 'open',
+          }, 201);
+        }
+        return _json({'items': <Object>[], 'nextCursor': null});
+      }),
+      baseUri: Uri.parse('https://api.test.movera.se'),
+      tokens: MemoryTokenStore()..save(access: 'a', refresh: 'r'),
+    ),
+  );
+}
+
+Finder _key(String name) => find.byKey(ValueKey<String>(name));
+
+void main() {
+  late _Server server;
+  setUp(() {
+    server = _Server();
+    SharedPreferences.setMockInitialValues({});
+  });
+
+  Future<void> openInbox(WidgetTester tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        key: UniqueKey(),
+        home: LiveSupportInbox(tickets: server.tickets),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> openForm(WidgetTester tester) async {
+    await tester.tap(_key('live-ticket-new'));
+    await tester.pumpAndSettle();
+    expect(_key('live-ticket-send'), findsOneWidget);
+  }
+
+  Future<void> send(WidgetTester tester) async {
+    await tester.tap(_key('live-ticket-send'));
+    await tester.pumpAndSettle();
+  }
+
+  String text(WidgetTester tester, String key) =>
+      tester.widget<TextField>(_key(key)).controller!.text;
+
+  testWidgets('the topics cannot be read: "Something else" and "Try again", '
+      'which reads them again and keeps what he wrote', (tester) async {
+    server.topics = null;
+    await openInbox(tester);
+    await openForm(tester);
+    expect(find.text(supportCategoryLabel('other')), findsOneWidget);
+    expect(find.text('Try again'), findsOneWidget);
+    await tester.enterText(_key('live-ticket-message'), 'My message');
+
+    // Still failing: the button stays.
+    await tester.tap(_key('live-ticket-topics-again'));
+    await tester.pumpAndSettle();
+    expect(server.topicReads, 2);
+    expect(_key('live-ticket-topics-again'), findsOneWidget);
+
+    server.topics = ['payment', 'other'];
+    await tester.tap(_key('live-ticket-topics-again'));
+    await tester.pumpAndSettle();
+    expect(_key('live-ticket-topics-again'), findsNothing);
+    expect(text(tester, 'live-ticket-message'), 'My message');
+    await tester.tap(_key('live-ticket-category'));
+    await tester.pumpAndSettle();
+    expect(find.text(supportCategoryLabel('payment')), findsWidgets);
+  });
+
+  testWidgets('control: no "Try again" when the topics were read', (
+    tester,
+  ) async {
+    await openInbox(tester);
+    await openForm(tester);
+    expect(_key('live-ticket-topics-again'), findsNothing);
+  });
+
+  for (final language in ['en', 'fr', 'sv']) {
+    testWidgets(
+      '$language: the topic list fits a small phone with large text',
+      (tester) async {
+        final before = DriverAppTexts.language;
+        DriverAppTexts.language = language;
+        addTearDown(() => DriverAppTexts.language = before);
+        await tester.binding.setSurfaceSize(const Size(360, 900));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        tester.platformDispatcher.textScaleFactorTestValue = 2;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await openInbox(tester);
+        await openForm(tester);
+        expect(tester.takeException(), isNull);
+        await tester.tap(_key('live-ticket-category'));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+
+  group('drafts of an older version on the phone', () {
+    Map<String, Object?> ticket(String subject, String text) => {
+      'subject': subject,
+      'preview': text,
+      'category': 'Wallet & payments',
+      'status': 'LOCAL DRAFT',
+      'unread': false,
+      'messages': [
+        {'text': text, 'support': false},
+      ],
+    };
+
+    void onPhone(Map<String, Object?> data) =>
+        SharedPreferences.setMockInitialValues({
+          LocalSupportRepository.key: jsonEncode({'schemaVersion': 1, ...data}),
+        });
+
+    Future<String> raw() async => (await SharedPreferences.getInstance())
+        .getString(LocalSupportRepository.key)!;
+
+    testWidgets('a draft fills topic, subject and message; it is offered until '
+        'the server took the message, and its words stay on the phone', (
+      tester,
+    ) async {
+      onPhone({
+        'tickets': [ticket('Old subject', 'Old message')],
+      });
+      final before = await raw();
+      await openInbox(tester);
+      server.refuseWrites = true;
+      await openForm(tester);
+      expect(find.text(supportCategoryLabel('payment')), findsOneWidget);
+      expect(text(tester, 'live-ticket-subject'), 'Old subject');
+      expect(text(tester, 'live-ticket-message'), 'Old message');
+      await send(tester);
+      expect(find.text(tr.supportSendFailed), findsOneWidget);
+      expect(await raw(), before);
+
+      // Closed without sending: offered again.
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await openForm(tester);
+      expect(text(tester, 'live-ticket-message'), 'Old message');
+      server.refuseWrites = false;
+      await send(tester);
+      expect(server.sent.single['category'], 'payment');
+      expect(server.sent.single['subject'], 'Old subject');
+      expect(server.sent.single['text'], 'Old message');
+
+      await openForm(tester);
+      expect(text(tester, 'live-ticket-subject'), '');
+      expect(text(tester, 'live-ticket-message'), '');
+      expect(await raw(), contains('Old message'));
+    });
+
+    testWidgets('the unfinished form first, then each saved ticket, newest '
+        'first', (tester) async {
+      onPhone({
+        'draft': {
+          'subject': '',
+          'message': 'Half written',
+          'category': 'Something else',
+        },
+        'tickets': [ticket('B', 'Newer'), ticket('A', 'Older')],
+      });
+      await openInbox(tester);
+      await openForm(tester);
+      expect(text(tester, 'live-ticket-message'), 'Half written');
+      await tester.enterText(_key('live-ticket-subject'), 'S');
+      await send(tester);
+      await openForm(tester);
+      expect(text(tester, 'live-ticket-message'), 'Newer');
+      await send(tester);
+      await openForm(tester);
+      expect(text(tester, 'live-ticket-message'), 'Older');
+      await send(tester);
+      await openForm(tester);
+      expect(text(tester, 'live-ticket-message'), '');
+    });
+
+    testWidgets('a draft whose topic is closed: he picks a topic himself', (
+      tester,
+    ) async {
+      server.topics = ['help', 'other'];
+      onPhone({
+        'tickets': [ticket('Old subject', 'Old message')],
+      });
+      await openInbox(tester);
+      await openForm(tester);
+      await send(tester);
+      expect(server.sent, isEmpty);
+      expect(find.text(tr.supportTopicClosed), findsOneWidget);
+      expect(text(tester, 'live-ticket-message'), 'Old message');
+    });
+
+    testWidgets('phone data that cannot be read: an empty form', (
+      tester,
+    ) async {
+      SharedPreferences.setMockInitialValues({
+        LocalSupportRepository.key: '{broken',
+      });
+      await openInbox(tester);
+      await openForm(tester);
+      expect(text(tester, 'live-ticket-message'), '');
+      expect(await raw(), '{broken');
+      expect(tester.takeException(), isNull);
+    });
+  });
+}
