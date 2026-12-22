@@ -5479,7 +5479,8 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get islandRadarListDriving => 'Liste radar bloquée en roulant';
+  String get islandRadarListDriving =>
+      'Liste radar verrouillée pendant la conduite';
 
   @override
   String get islandRadarListOff => 'Liste radar désactivée';

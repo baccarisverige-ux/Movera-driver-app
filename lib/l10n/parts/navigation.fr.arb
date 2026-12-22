@@ -172,6 +172,6 @@
   "offerMatched": "Attribuée",
   "offerNotAvailable": "Non disponible",
   "radarOffersCount": "{count, plural, =1{1 offre} other{{count} offres}}",
-  "islandRadarListDriving": "Liste radar bloquée en roulant",
+  "islandRadarListDriving": "Liste radar verrouillée pendant la conduite",
   "islandRadarListOff": "Liste radar désactivée"
 }
