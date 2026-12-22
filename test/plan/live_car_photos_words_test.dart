@@ -19,9 +19,7 @@ const _shots = String.fromEnvironment('LIVE_WORDS_SHOTS');
 
 const _which = {
   'en': 'Front with plate, back with plate, side and inside.',
-  'sv':
-      'Framifrån med registreringsskylt, bakifrån med registreringsskylt, '
-      'från sidan och insidan.',
+  'sv': 'Framifrån med skylt, bakifrån med skylt, från sidan och insidan.',
   'fr': 'Avant avec plaque, arrière avec plaque, côté et intérieur.',
 };
 

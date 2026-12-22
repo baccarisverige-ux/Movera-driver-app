@@ -4973,6 +4973,18 @@
   "@remFleetNotApprovedDetail": {
     "description": "Contract v0.18.159 fleet needs a car (owner 2026-11-24, mockup PROPOSAL-fleet-add-car-2026-11-24.html); texts approved by the owner."
   },
+  "remCarPhotos": "Add 4 photos of your car",
+  "@remCarPhotos": {
+    "description": "Home reminder vehicle_photos_needed. Verbatim contract.json#driverOnboarding.reminders.texts."
+  },
+  "remCarPhotosWhich": "Front with plate, back with plate, side and inside.",
+  "@remCarPhotosWhich": {
+    "description": "Under it: the four photos the server asks for (vehicle_photo_front, _back, _side, _inside)."
+  },
+  "remCarPhotosBlocked": "You can't go online until Movera approves all 4.",
+  "@remCarPhotosBlocked": {
+    "description": "After the four photos; not while the account waits for Movera."
+  },
   "safetyToolkit": "Safety toolkit",
   "safetyAlertKeptOnPhoneDemo": "Demo: alert kept on this phone only. No one at Movera was notified.",
   "safetyAlertNotSentLive": "Not sent: Movera cannot receive ride-check alerts yet. In danger, call 112.",

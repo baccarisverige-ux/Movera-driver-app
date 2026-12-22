@@ -5835,6 +5835,17 @@ class AppLocalizationsFr extends AppLocalizations {
       'Nous l’examinons une fois votre voiture et vos documents envoyés.';
 
   @override
+  String get remCarPhotos => 'Ajoutez 4 photos de votre voiture';
+
+  @override
+  String get remCarPhotosWhich =>
+      'Avant avec plaque, arrière avec plaque, côté et intérieur.';
+
+  @override
+  String get remCarPhotosBlocked =>
+      'Vous ne pouvez pas passer en ligne avant que Movera valide les 4.';
+
+  @override
   String get safetyToolkit => 'Outils de sécurité';
 
   @override

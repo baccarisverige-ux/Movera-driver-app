@@ -5741,6 +5741,17 @@ class AppLocalizationsSv extends AppLocalizations {
       'Vi granskar det när din bil och dina dokument är inne.';
 
   @override
+  String get remCarPhotos => 'Lägg till 4 foton av din bil';
+
+  @override
+  String get remCarPhotosWhich =>
+      'Framifrån med skylt, bakifrån med skylt, från sidan och insidan.';
+
+  @override
+  String get remCarPhotosBlocked =>
+      'Du kan inte gå online förrän Movera har godkänt alla 4.';
+
+  @override
   String get safetyToolkit => 'Säkerhetsverktyg';
 
   @override

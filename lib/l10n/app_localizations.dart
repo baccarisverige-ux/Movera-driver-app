@@ -9784,6 +9784,24 @@ abstract class AppLocalizations {
   /// **'We review it after your car and documents are in.'**
   String get remFleetNotApprovedDetail;
 
+  /// Home reminder vehicle_photos_needed. Verbatim contract.json#driverOnboarding.reminders.texts.
+  ///
+  /// In en, this message translates to:
+  /// **'Add 4 photos of your car'**
+  String get remCarPhotos;
+
+  /// Under it: the four photos the server asks for (vehicle_photo_front, _back, _side, _inside).
+  ///
+  /// In en, this message translates to:
+  /// **'Front with plate, back with plate, side and inside.'**
+  String get remCarPhotosWhich;
+
+  /// After the four photos; not while the account waits for Movera.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t go online until Movera approves all 4.'**
+  String get remCarPhotosBlocked;
+
   /// No description provided for @safetyToolkit.
   ///
   /// In en, this message translates to:

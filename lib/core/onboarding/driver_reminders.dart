@@ -366,7 +366,12 @@ ReminderWords reminderWords(
   bool ownerOfPendingFleet = false,
 }) {
   final type = reminder.documentType;
-  var document = type == null ? tr.documents : nameOf(type);
+  // The server names only the first missing photo; the line is about all four.
+  var document = reminder.kind == 'vehicle_photos_needed'
+      ? tr.remCarPhotos
+      : type == null
+      ? tr.documents
+      : nameOf(type);
   // Only the English lines change with it (sv / fr read the same).
   final plural = _pluralName(document) ? 'yes' : 'no';
   final vehicleId = reminder.vehicleId;
@@ -425,6 +430,14 @@ ReminderWords reminderWords(
       tr.remFleetInvitation(reminder.fleetName ?? tr.myFleet),
     ),
     'document_in_review' => ReminderWords(tr.remDocumentInReview(document)),
+    // Owner decision 16: every car needs its four photos approved.
+    'vehicle_photos_needed' => ReminderWords(
+      document,
+      detail: active
+          ? '${tr.remCarPhotosWhich} ${tr.remCarPhotosBlocked}'
+          : tr.remCarPhotosWhich,
+      action: reminder.fix == null ? null : tr.remUpload,
+    ),
     'info_session_waiting' => ReminderWords(
       document,
       detail: tr.swDocumentStatusWaitingForMovera,
