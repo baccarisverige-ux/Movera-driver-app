@@ -174,7 +174,7 @@ void main() {
         'expectedVersion': 9,
         'changeId': 'rc_1',
       });
-      expect(requests.single.headers['X-Contract-Version'], '0.18.230');
+      expect(requests.single.headers['X-Contract-Version'], '0.18.233');
       expect(trips.versionOf('t1'), 10);
     });
 
