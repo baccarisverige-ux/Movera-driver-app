@@ -253,14 +253,21 @@ class _PickupPinFieldState extends State<PickupPinField>
     if (!_locked) _focus.requestFocus();
   }
 
-  Widget _box(int i) {
+  /// The four boxes need 4 x 64 + 3 x 12 points. On a narrower phone (320
+  /// wide) boxes and gaps shrink together so the row fits, centred; at 360
+  /// and wider nothing changes (L-PIN-BOX-WIDE).
+  static const double _boxWidth = 64;
+  static const double _gap = 12;
+  static const double _rowWidth = 4 * _boxWidth + 3 * _gap;
+
+  Widget _box(int i, double width) {
     final text = _field.text;
     final filled = i < text.length;
     final current = i == text.length && _focus.hasFocus && !_locked;
     final error = _outcome?.result == PickupPinResult.wrong;
     return Container(
       key: ValueKey('pickup-pin-box-$i'),
-      width: 64,
+      width: width,
       height: 76,
       alignment: Alignment.center,
       decoration: BoxDecoration(
@@ -348,14 +355,22 @@ class _PickupPinFieldState extends State<PickupPinField>
                   ),
                 ),
                 IgnorePointer(
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      for (var i = 0; i < 4; i++) ...[
-                        if (i > 0) const SizedBox(width: 12),
-                        _box(i),
-                      ],
-                    ],
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final fit = math.min(
+                        1.0,
+                        constraints.maxWidth / _rowWidth,
+                      );
+                      return Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          for (var i = 0; i < 4; i++) ...[
+                            if (i > 0) SizedBox(width: _gap * fit),
+                            _box(i, _boxWidth * fit),
+                          ],
+                        ],
+                      );
+                    },
                   ),
                 ),
               ],
