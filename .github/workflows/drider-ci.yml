@@ -106,36 +106,6 @@ jobs:
       - name: Analyze
         run: flutter analyze --fatal-infos
 
-      - name: Test with coverage
-        run: flutter test --coverage
-
-      - name: Coverage floor for lib/core
-        # 91.8 % on main at the Phase 2 audit (baseline-2026-10.md section 5).
-        run: python3 tool/check_coverage.py coverage/lcov.info lib/core/ 91.5
-
-      # CI all-tests job (2026-12-02): the tests that read the device clock run
-      # again under a zone with daylight saving on each side of UTC (the rider
-      # app has done this since architecture-gates).
-      - name: Time-zone reruns (Europe/Stockholm, America/New_York)
-        run: |
-          for tz in Europe/Stockholm America/New_York; do
-            TZ=$tz flutter test \
-              test/history/live_history_totals_test.dart \
-              test/audit/state_time_d54_test.dart \
-              test/audit/clock_change_test.dart \
-              test/g5/g5_trip_screen_test.dart \
-              test/widget/live_trip_screen_test.dart \
-              test/widget/reservation_request_popup_test.dart
-          done
-
-      - name: Upload coverage
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: driver-coverage-${{ github.sha }}
-          path: coverage/lcov.info
-          if-no-files-found: ignore
-
       - name: Frontend release evidence contracts
         run: |
           python3 -m unittest discover -s tool/tests -p 'test_*.py' -v
@@ -155,15 +125,121 @@ jobs:
       - name: Web size budget (demo variant)
         run: python3 tool/check_web_budget.py build/web --variant demo
 
+  # 2026-12-22: the suite took 19 to 30 of the 40 minutes of the job "verify", so one slow runner could cut it while
+  # every test was green. It now runs in 4 parts at the same time (tool/test_parts.py deals the files out by measured
+  # time), and the job "test" below puts the parts together. "verify" keeps everything else and its name.
+  test-parts:
+    name: Unit and widget tests, part ${{ matrix.part }} of 4
+    needs: [changes]
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      # A red part does not stop the others, so one run shows every failing test.
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    steps:
+      - name: Checkout Drider
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Cache pub packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.pub-cache
+          key: pub-${{ runner.os }}-${{ env.FLUTTER_VERSION }}-${{ hashFiles('pubspec.lock') }}
+          restore-keys: pub-${{ runner.os }}-${{ env.FLUTTER_VERSION }}-
+
+      - name: Resolve dependencies
+        run: flutter pub get --enforce-lockfile
+
+      - name: Unit + widget tests of this part, with coverage
+        run: |
+          mkdir -p coverage
+          rm -f coverage/lcov.info  # only this run's result may be handed over
+          python3 tool/test_parts.py list ${{ matrix.part }} > "$RUNNER_TEMP/files.txt"
+          mapfile -t files < "$RUNNER_TEMP/files.txt"
+          echo "${#files[@]} test files in this part"
+          flutter test --coverage --file-reporter json:coverage/report.json "${files[@]}"
+
+      - name: Hand over this part's results
+        if: "!cancelled()"
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-part-${{ matrix.part }}
+          path: |
+            coverage/report.json
+            coverage/lcov.info
+          retention-days: 7
+          overwrite: true
+
+      # CI all-tests job (2026-12-02): the tests that read the device clock run
+      # again under a zone with daylight saving on each side of UTC (the rider
+      # app has done this since architecture-gates).
+      - name: Time-zone reruns (Europe/Stockholm, America/New_York)
+        if: "!cancelled() && matrix.part == 1"
+        run: |
+          for tz in Europe/Stockholm America/New_York; do
+            TZ=$tz flutter test \
+              test/history/live_history_totals_test.dart \
+              test/audit/state_time_d54_test.dart \
+              test/audit/clock_change_test.dart \
+              test/g5/g5_trip_screen_test.dart \
+              test/widget/live_trip_screen_test.dart \
+              test/widget/reservation_request_popup_test.dart
+          done
+
       - name: Upload verification evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: driver-verification-${{ github.sha }}
+          name: driver-verification-part-${{ matrix.part }}-${{ github.sha }}
           path: |
             build/test-evidence/
             test/failures/
           if-no-files-found: ignore
+          overwrite: true
+
+  test:
+    name: Unit and widget tests (once) + coverage
+    needs: [changes, test-parts]
+    # Also after a red part, so the coverage is there as before; the run stays red.
+    if: "!cancelled() && needs.changes.outputs.code == 'true'"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout Drider
+        uses: actions/checkout@v4
+
+      - name: Fetch the results of the parts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: test-part-*
+          path: test-parts
+
+      - name: Every test file ran exactly once; the coverage of all parts together
+        run: python3 tool/test_parts.py join test-parts
+
+      - name: Coverage floor for lib/core
+        if: "!cancelled()"
+        # 91.8 % on main at the Phase 2 audit (baseline-2026-10.md section 5).
+        run: python3 tool/check_coverage.py coverage/lcov.info lib/core/ 91.5
+
+      - name: Upload coverage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: driver-coverage-${{ github.sha }}
+          path: coverage/lcov.info
+          if-no-files-found: ignore
+          overwrite: true
 
   secret-scan:
     name: Secret scan
@@ -387,7 +463,7 @@ jobs:
   gate:
     name: gate
     if: always()
-    needs: [changes, verify, secret-scan, live-web, android-release, android-unit]
+    needs: [changes, verify, test-parts, test, secret-scan, live-web, android-release, android-unit]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
