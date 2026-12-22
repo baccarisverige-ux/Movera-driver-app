@@ -35,58 +35,45 @@ final _finger = ValueNotifier<Offset?>(null);
 /// of the four directions is done (1.5 = the first, and half of the second).
 /// In the app the order is random each time.
 class _Scan extends StatelessWidget {
-  const _Scan(this.turned);
+  const _Scan(this.turned, {this.beat = 0});
   final double turned;
 
-  static const _names = ['Right', 'Left', 'Up', 'Down'];
+  /// The arrow's gentle movement, 0 to 1 and round again.
+  final double beat;
+
+  static const _aloud = ['right', 'left', 'up', 'down'];
 
   @override
   Widget build(BuildContext context) {
     final done = turned >= 4;
-    final now = turned.floor().clamp(0, 3);
     return SignupScaffold(
       onBack: () {},
       button: blackButton('Next', done ? () {} : null),
       children: [
         Text(
-          done
-              ? 'All sides are green'
-              : 'Turn your head ${_names[now].toLowerCase()}',
+          done ? 'All done' : 'Turn your head slowly',
           textAlign: TextAlign.center,
           style: thin(26, weight: FontWeight.w400),
         ),
         const SizedBox(height: 6),
         Text(
-          done ? 'Tap Next.' : 'Slowly, until the lines are green.',
+          done ? 'Tap Next.' : 'Follow the arrow until the ring is green.',
           textAlign: TextAlign.center,
           style: thin(15.5, color: AccountStyle.muted),
         ),
-        const SizedBox(height: 44),
+        const SizedBox(height: 86),
         Center(
-          child: CustomPaint(
-            size: const Size.square(310),
-            painter: _ScanPainter(turned),
+          // The direction is shown, not written; a screen reader says it.
+          child: Semantics(
+            liveRegion: true,
+            label: done
+                ? 'The ring is green'
+                : 'Turn your head ${_aloud[turned.floor()]}',
+            child: CustomPaint(
+              size: const Size.square(310),
+              painter: _ScanPainter(turned, beat),
+            ),
           ),
-        ),
-        const SizedBox(height: 28),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            for (final (i, name) in _names.indexed)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                child: Text(
-                  turned >= i + 1 ? '✓ $name' : name,
-                  style: thin(
-                    15,
-                    weight: FontWeight.w400,
-                    color: turned >= i + 1 || i == now
-                        ? AccountStyle.ink
-                        : AccountStyle.muted,
-                  ),
-                ),
-              ),
-          ],
         ),
       ],
     );
@@ -96,8 +83,9 @@ class _Scan extends StatelessWidget {
 /// The round camera area (a plain grey head, no face) and the ring of very
 /// small lines (the approved idea of 2026-11-24, in the app's colours).
 class _ScanPainter extends CustomPainter {
-  _ScanPainter(this.turned);
+  _ScanPainter(this.turned, this.beat);
   final double turned;
+  final double beat;
 
   static const _lines = 96;
 
@@ -164,21 +152,56 @@ class _ScanPainter extends CustomPainter {
         final filled = (turned - d).clamp(0.0, 1.0) * 0.5;
         if (filled > 0 && away <= filled + 0.001) green = true;
       }
+      // The side he is asked to turn to: its lines are a little stronger.
+      var asked = false;
+      if (turned < 4) {
+        var away = (at - _centres[turned.floor()]).abs();
+        away = math.min(away, 4 - away);
+        asked = away <= 0.501;
+      }
       final angle = at * math.pi / 2;
       final way = Offset(math.sin(angle), -math.cos(angle));
       canvas.drawLine(
         centre + way * 136,
-        centre + way * (green ? 151 : 146),
+        centre + way * (green ? 151 : (asked ? 148 : 146)),
         Paint()
-          ..color = green ? AccountStyle.green : const Color(0xFFBFC7C3)
-          ..strokeWidth = green ? 2 : 1.4
+          ..color = green
+              ? AccountStyle.green
+              : asked
+              ? AccountStyle.ink
+              : const Color(0xFFBFC7C3)
+          ..strokeWidth = green ? 2 : (asked ? 1.8 : 1.4)
           ..strokeCap = StrokeCap.round,
       );
     }
+    if (turned >= 4) return;
+    // One thin arrow just outside the ring, gently moving.
+    final angle = _centres[turned.floor()] * math.pi / 2;
+    canvas
+      ..save()
+      ..translate(centre.dx, centre.dy)
+      ..rotate(angle)
+      ..translate(0, -3 * math.sin(beat * 2 * math.pi))
+      ..drawPath(
+        Path()
+          ..moveTo(0, -159)
+          ..lineTo(0, -179)
+          ..moveTo(-7, -172)
+          ..lineTo(0, -179)
+          ..lineTo(7, -172),
+        Paint()
+          ..color = AccountStyle.ink
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.6
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round,
+      )
+      ..restore();
   }
 
   @override
-  bool shouldRepaint(covariant _ScanPainter old) => old.turned != turned;
+  bool shouldRepaint(covariant _ScanPainter old) =>
+      old.turned != turned || old.beat != beat;
 }
 
 const _profile = {
@@ -324,6 +347,7 @@ void main() {
   });
 
   testWidgets('scan', (t) async {
+    await shot(t, '2d-scan-two-sides-green', const _Scan(2));
     await shot(t, '2a-scan-beginning', const _Scan(0));
     await shot(t, '2b-scan-after-right', const _Scan(1));
     await shot(t, '2c-scan-all-green', const _Scan(4));
@@ -433,14 +457,22 @@ void main() {
   }
 
   Future<void> scan(WidgetTester t, Future<void> Function(double) film) async {
-    await show(t, const _Scan(0));
-    await film(0.8);
+    var n = 0;
+    Future<void> frame(double turned) async {
+      await show(t, _Scan(turned, beat: n++ / 14));
+      await film(1 / 12);
+    }
+
+    for (var i = 0; i < 14; i++) {
+      await frame(0);
+    }
     for (var d = 0; d < 4; d++) {
-      for (var i = 1; i <= 16; i++) {
-        await show(t, _Scan(d + i / 16));
-        await film(1 / 12);
+      for (var i = 1; i <= 18; i++) {
+        await frame(d + i / 18);
       }
-      await film(0.3);
+      for (var i = 0; i < 8 && d < 3; i++) {
+        await frame(d + 1);
+      }
     }
     await film(0.9);
   }

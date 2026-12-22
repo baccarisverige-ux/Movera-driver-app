@@ -42,10 +42,7 @@ const List<StoryPage> storyPages = [
     text: 'A short face scan before you can drive.',
   ),
   (title: 'Get ready', text: 'Good light, no sunglasses or cap.'),
-  (
-    title: 'Turn your head',
-    text: 'Right, left, up and down, until the ring is green.',
-  ),
+  (title: 'Turn your head', text: 'Follow the arrow until the ring is green.'),
   (
     title: 'We check it',
     text:
