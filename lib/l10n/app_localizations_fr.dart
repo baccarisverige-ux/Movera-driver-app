@@ -6097,6 +6097,11 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String longRideAccepted(String max) {
+    return 'Le passager a accepté un prix jusqu\'à $max. Le prix final s\'affiche à la fin.';
+  }
+
+  @override
   String get call112 => 'Appeler le 112';
 
   @override
