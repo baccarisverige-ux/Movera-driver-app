@@ -325,6 +325,10 @@ jobs:
           distribution: temurin
           java-version: 17
 
+      # Maven Central refuses GitHub's machines (429): a copy of it is asked first (L-GRADLE-429).
+      - name: Ask a copy of Maven Central first
+        run: mkdir -p ~/.gradle/init.d && cp android/ci/maven_mirror.init.gradle ~/.gradle/init.d/
+
       # Read only: the copy that the job "Android unit tests" saves on main. The same Maven refusals (429) hit this job.
       - name: Fetch the saved Gradle downloads
         uses: actions/cache/restore@v4
@@ -424,6 +428,10 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+      # Maven Central refuses GitHub's machines (429): a copy of it is asked first (L-GRADLE-429).
+      - name: Ask a copy of Maven Central first
+        if: steps.has.outputs.tests == 'true'
+        run: mkdir -p ~/.gradle/init.d && cp android/ci/maven_mirror.init.gradle ~/.gradle/init.d/
       # 2026-12-22: 107 Android jobs in two weeks were red because Maven Central refused a download (429). The saved cache
       # lacked the same files in every run, and GitHub never updates a saved cache, so each run asked Maven for them again
       # (or had no cache at all). The key now changes with Flutter and the plugins too. Only downloads are kept (about 2 GB).
