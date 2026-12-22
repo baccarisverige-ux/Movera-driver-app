@@ -1,0 +1,191 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:movera/core/dispatch/offer_rules.dart';
+import 'package:movera/core/geo/geo_point.dart';
+import 'package:movera/core/location/driver_location_repository.dart';
+import 'package:movera/core/ride/active_ride_repository.dart';
+import 'package:movera/core/session/driver_route_observer.dart';
+import 'package:movera/core/waybill/waybill.dart';
+import 'package:movera/presentation/driver/accept%20ride/accept_ride.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// L-DRIVER-LARGE-TEXT, the offer card on a trip: with large text the whole
+/// price with its currency is on one line, the pickup and trip minutes are in
+/// view, and "Accept" and "Deny" are whole, on one line, free to tap.
+class _Loc implements DriverLocationRepository {
+  final updates = StreamController<DriverLocation>.broadcast();
+  @override
+  Future<DriverLocation> getCurrentPosition() async => _fix();
+  @override
+  Stream<DriverLocation> watchPosition({int distanceFilterMeters = 8}) =>
+      updates.stream;
+}
+
+DriverLocation _fix() => DriverLocation(
+  point: const GeoPoint(59.3279, 18.0615),
+  measuredAt: DateTime.now(),
+  accuracyMeters: 5,
+);
+
+/// The real Roboto: the test font is far wider and would cut everything.
+Future<void> _fonts() async {
+  final root = Platform.environment['FLUTTER_ROOT'];
+  if (root == null) return;
+  final loader = FontLoader('Roboto');
+  for (final w in ['Regular', 'Medium', 'Bold', 'Black']) {
+    final file = File('$root/bin/cache/artifacts/material_fonts/Roboto-$w.ttf');
+    loader.addFont(Future.value(ByteData.sublistView(file.readAsBytesSync())));
+  }
+  await loader.load();
+}
+
+Future<_Loc> _openOffer(WidgetTester t, Size size, double text) async {
+  t.view.physicalSize = size;
+  t.view.devicePixelRatio = 1;
+  addTearDown(t.view.reset);
+  final location = _Loc();
+  await t.pumpWidget(
+    ScreenUtilInit(
+      designSize: const Size(375, 812),
+      builder: (_, _) => MaterialApp(
+        theme: ThemeData(fontFamily: 'Roboto'),
+        navigatorObservers: [driverRouteObserver],
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(
+            context,
+          ).copyWith(textScaler: TextScaler.linear(text)),
+          child: child!,
+        ),
+        home: AcceptRide(
+          locationRepository: location,
+          initialStage: ActiveRideStage.onTrip,
+          waitNow: () => t.binding.clock.now(),
+        ),
+      ),
+    ),
+  );
+  for (var i = 0; i < 10; i++) {
+    await t.pump(const Duration(milliseconds: 50));
+  }
+  await t.pump(const Duration(milliseconds: 2600));
+  expect(find.byKey(_card), findsOneWidget);
+  return location;
+}
+
+Future<void> _close(WidgetTester t, _Loc location) async {
+  await t.pumpWidget(const SizedBox.shrink());
+  for (var i = 0; i < 10; i++) {
+    await t.pump(const Duration(milliseconds: 50));
+  }
+  await location.updates.close();
+}
+
+const _card = ValueKey<String>('on-trip-radar-offer-button');
+
+/// The one paragraph inside the card whose text starts with [start].
+RenderParagraph _paragraph(WidgetTester t, bool Function(String) match) {
+  final found = find
+      .descendant(of: find.byKey(_card), matching: find.byType(RichText))
+      .evaluate()
+      .map((e) => e.renderObject! as RenderParagraph)
+      .where((p) => match(p.text.toPlainText()))
+      .toList();
+  expect(found, hasLength(1));
+  return found.single;
+}
+
+/// Whole, on one line: not cut, not wrapped.
+void _oneWholeLine(RenderParagraph p) {
+  expect(p.didExceedMaxLines, isFalse, reason: p.text.toPlainText());
+  final lines = p.getBoxesForSelection(
+    TextSelection(baseOffset: 0, extentOffset: p.text.toPlainText().length),
+  );
+  final tops = lines.map((b) => b.top.round()).toSet();
+  expect(tops, hasLength(1), reason: '${p.text.toPlainText()} wraps');
+}
+
+/// [f] lies wholly on screen and inside the card.
+void _inView(WidgetTester t, Finder f, Size size, String what) {
+  final r = t.getRect(f);
+  // What scrolls is seen only through the scroll view's window.
+  final window = find.ancestor(
+    of: f,
+    matching: find.byType(SingleChildScrollView),
+  );
+  final card = window.evaluate().isEmpty
+      ? t.getRect(find.byKey(_card))
+      : t.getRect(window.first);
+  expect(r.top, greaterThanOrEqualTo(card.top - 0.5), reason: what);
+  expect(r.bottom, lessThanOrEqualTo(card.bottom + 0.5), reason: what);
+  expect(r.bottom, lessThanOrEqualTo(size.height), reason: what);
+}
+
+void main() {
+  setUpAll(_fonts);
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    WaybillStore.reset();
+    ExclusiveAnswers.instance.reset();
+    DriverOfferRules.current = const DriverOfferRules(autoOffline: false);
+  });
+  tearDown(() {
+    WaybillStore.reset();
+    DriverOfferRules.current = const DriverOfferRules();
+  });
+
+  for (final size in const [Size(320, 568), Size(375, 667), Size(390, 844)]) {
+    for (final text in const [2.0, 3.12]) {
+      final name = '${size.width.toInt()}x${size.height.toInt()} text $text';
+      testWidgets('$name: whole price, minutes in view, buttons whole', (
+        t,
+      ) async {
+        final location = await _openOffer(t, size, text);
+        // The price: its currency ("kr") is the last word.
+        final price = _paragraph(
+          t,
+          (s) => RegExp(r'^\d[\d\s.,]*\s?kr$').hasMatch(s.trim()),
+        );
+        _oneWholeLine(price);
+        final minutes = find.descendant(
+          of: find.byKey(_card),
+          matching: find.textContaining('min'),
+        );
+        expect(minutes, findsAtLeastNWidgets(2));
+        for (final m in minutes.evaluate().take(2)) {
+          _inView(t, find.byWidget(m.widget), size, (m.widget as Text).data!);
+        }
+        for (final key in const [
+          'on-trip-radar-match-next',
+          'on-trip-radar-deny',
+        ]) {
+          final button = find.byKey(ValueKey<String>(key));
+          _inView(t, button, size, key);
+          _oneWholeLine(
+            t.renderObject<RenderParagraph>(
+              find.descendant(of: button, matching: find.byType(RichText)),
+            ),
+          );
+          expect(
+            t
+                .hitTestOnBinding(t.getCenter(button))
+                .path
+                .any((e) => e.target == t.renderObject(button)),
+            isTrue,
+            reason: '$key free to tap',
+          );
+        }
+        // The trip bar under the card (trip_bottom_bar.dart:61, not this
+        // job's files) overflows at large text today: taken, not judged here.
+        final ex = t.takeException();
+        if (ex != null) expect('$ex', contains('RenderFlex overflowed'));
+        await _close(t, location);
+      });
+    }
+  }
+}
