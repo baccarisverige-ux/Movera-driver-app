@@ -352,9 +352,9 @@ void main() {
         'Passenger paid',
       ),
       (
-        'credit and an old fee',
+        'credit, smaller than an old fee',
         'en',
-        {'cashCollected': 52900, 'passengerPaid': 55400, 'debtCollected': 3500},
+        {'cashCollected': 56900, 'passengerPaid': 55400, 'debtCollected': 3500},
         'Passenger paid',
       ),
       ('all in cash', 'en', {'cashCollected': 58900}, 'Passenger paid · Cash'),
