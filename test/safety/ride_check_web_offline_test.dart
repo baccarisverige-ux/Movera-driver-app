@@ -12,7 +12,7 @@ import 'package:movera/core/safety/ride_check.dart';
 import 'package:movera/core/safety/ride_check_detector.dart';
 
 final _t0 = DateTime.utc(2026, 12, 22, 20);
-const _car = GeoPoint(latitude: 59.33, longitude: 18.06);
+const _car = GeoPoint(59.33, 18.06);
 const _zone = RideCheckRules(longStopMinutes: 15);
 
 /// The trip screen's 20 s ticks from [from] to [to] (both included);
@@ -130,7 +130,7 @@ void main() {
       clockStop: true,
     );
     d.observe(
-      const GeoPoint(latitude: 59.34, longitude: 18.06),
+      const GeoPoint(59.34, 18.06),
       _t0.add(const Duration(minutes: 10, seconds: 10)),
     );
     expect(
