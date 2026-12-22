@@ -60,7 +60,7 @@ extension _HomeBack on _DriverHomeState {
           canPop: false,
           child: MoveraDialogTheme(
             child: AlertDialog(
-              title: Text(tr.unresolvedTrip),
+              title: WholeWordsText(tr.unresolvedTrip),
               content: Text(
                 snapshot.hasVerifiedEndpoints
                     ? tr.thisSavedTripIsOlderThan

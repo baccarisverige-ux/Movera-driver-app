@@ -237,7 +237,7 @@ Future<bool> _confirmUnsaved(
       child: AlertDialog(
         key: ValueKey(key),
         backgroundColor: Colors.white,
-        title: Text(text(title)),
+        title: WholeWordsText(text(title)),
         content: Text(
           text(const {
             'en': 'Your changes will be lost.',

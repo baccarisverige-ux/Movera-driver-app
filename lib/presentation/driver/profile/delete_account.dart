@@ -4,6 +4,7 @@ import 'package:movera/core/api/api_error.dart';
 import 'package:movera/core/auth/biometric/biometric_sign_in.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/l10n/profile_l10n.dart';
+import 'package:movera/widgets/whole_words_text.dart';
 
 /// Contract v0.18.134 (`contract.json#accountDeletion.driver`; owner button
 /// 2026-11-20 "Accept, keep debt (Rec.)", Rules
@@ -36,7 +37,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
       builder: (dialogContext) => AlertDialog(
         backgroundColor: Colors.white,
         surfaceTintColor: Colors.transparent,
-        title: Text(ptr.acctDeleteConfirmQ),
+        title: WholeWordsText(ptr.acctDeleteConfirmQ),
         content: Text(ptr.acctDeleteConfirmBody),
         actions: [
           TextButton(

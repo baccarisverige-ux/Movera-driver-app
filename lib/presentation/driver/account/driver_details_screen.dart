@@ -556,7 +556,7 @@ class _DriverDetailsScreenState extends State<DriverDetailsScreen> {
       builder: (dialog) => MoveraDialogTheme(
         child: AlertDialog(
           backgroundColor: Colors.white,
-          title: Text(tr.acctLeaveSignUpQ),
+          title: WholeWordsText(tr.acctLeaveSignUpQ),
           content: Text(tr.acctLeaveSignUpBody),
           actions: [
             TextButton(

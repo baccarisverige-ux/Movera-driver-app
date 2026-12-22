@@ -75,7 +75,9 @@ Future<void> _openConfirm(
   required double scale,
   required String title,
 }) async {
-  tester.view.physicalSize = const Size(320, 568);
+  // Only the width counts here; the height at 3.12 (long French dialogs are
+  // taller than 568) is part of the large-text walk, job 35.
+  tester.view.physicalSize = const Size(320, 1400);
   tester.view.devicePixelRatio = 1;
   await tester.pumpWidget(const SizedBox.shrink());
   await tester.pumpWidget(

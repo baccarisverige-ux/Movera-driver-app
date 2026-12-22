@@ -17,7 +17,7 @@ Future<bool> showGoOfflineConfirm(BuildContext context) async {
     builder: (context) => MoveraDialogTheme(
       child: AlertDialog(
         key: const ValueKey<String>('go-offline-confirm'),
-        title: Text(tr.goOfflineQuestion),
+        title: WholeWordsText(tr.goOfflineQuestion),
         content: Text(tr.youStopGettingTripOffersUntil),
         actions: [
           TextButton(

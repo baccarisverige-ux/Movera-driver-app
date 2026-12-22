@@ -171,7 +171,7 @@ class _AccessibilityState extends State<Accessibility> {
                   return MoveraDialogTheme(
                     child: AlertDialog(
                       backgroundColor: Colors.white,
-                      title: Text(tr.hearing),
+                      title: WholeWordsText(tr.hearing),
                       content: Text(
                         driverDemoFeatures
                             ? tr.demoPreviewNoInformationIsShared

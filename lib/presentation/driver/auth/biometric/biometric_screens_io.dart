@@ -8,6 +8,7 @@ import 'package:movera/core/auth/signed_out_notice.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/presentation/driver/auth/auth_navigation.dart';
 import 'package:movera/presentation/driver/auth/widgets/auth_style.dart';
+import 'package:movera/widgets/whole_words_text.dart';
 
 /// Contract v0.18.189 (`contract.json#biometricSignIn.apps`; owner
 /// 2026-11-29 "Build now", mockups v5 + flow video "Yes, build"): the opt-in
@@ -368,7 +369,7 @@ class _BiometricChoiceScreenState extends State<BiometricChoiceScreen> {
     context: context,
     builder: (context) => AlertDialog(
       backgroundColor: Colors.white,
-      title: Text(
+      title: WholeWordsText(
         tr.bioChoicePrivacyLink(biometricMethodName(method)),
         style: _choiceFont(17, FontWeight.w600, AuthColors.ink),
       ),
