@@ -546,32 +546,36 @@ class OfferSheetBody extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Wrap(
-                      spacing: 6,
-                      runSpacing: 6,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [_categoryChip(), ...chips],
-                    ),
-                  ),
-                  if (count > 1) ...[
-                    const SizedBox(width: 10),
-                    Text(
-                      tr.positionOfCount(position, count),
-                      key: ValueKey<String>('$keyPrefix-count'),
-                      maxLines: 1,
-                      style: const TextStyle(
-                        color: _label,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w500,
+              // Job 7b, choice A: the badge row is held at 2.0 too.
+              _heldAt2(
+                context,
+                Row(
+                  children: [
+                    Expanded(
+                      child: Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [_categoryChip(), ...chips],
                       ),
                     ),
-                    // Clear of the picture's right edge below.
-                    const SizedBox(width: 24),
+                    if (count > 1) ...[
+                      const SizedBox(width: 10),
+                      Text(
+                        tr.positionOfCount(position, count),
+                        key: ValueKey<String>('$keyPrefix-count'),
+                        maxLines: 1,
+                        style: const TextStyle(
+                          color: _label,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      // Clear of the picture's right edge below.
+                      const SizedBox(width: 24),
+                    ],
                   ],
-                ],
+                ),
               ),
               const SizedBox(height: 6),
               Row(
