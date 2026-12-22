@@ -123,6 +123,9 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      # Maven Central refuses GitHub's machines (429): a copy of it is asked first (L-GRADLE-429).
+      - name: Ask a copy of Maven Central first
+        run: mkdir -p ~/.gradle/init.d && cp android/ci/maven_mirror.init.gradle ~/.gradle/init.d/
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
@@ -453,6 +456,10 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      # Maven Central refuses GitHub's machines (429): a copy of it is asked first (L-GRADLE-429).
+      - name: Ask a copy of Maven Central first
+        if: steps.driver.outputs.ready == 'true'
+        run: mkdir -p ~/.gradle/init.d && cp android/ci/maven_mirror.init.gradle ~/.gradle/init.d/
       - uses: subosito/flutter-action@v2
         if: steps.driver.outputs.ready == 'true'
         with:
