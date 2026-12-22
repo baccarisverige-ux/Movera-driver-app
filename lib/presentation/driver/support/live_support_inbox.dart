@@ -695,6 +695,10 @@ class _WriteSheetState extends State<_WriteSheet> {
 
   @override
   void dispose() {
+    // He emptied the form and closed it: he does not want this draft.
+    if (_subject.text.trim().isEmpty && _message.text.trim().isEmpty) {
+      unawaited(_draftHandled());
+    }
     _subject.dispose();
     _message.dispose();
     super.dispose();

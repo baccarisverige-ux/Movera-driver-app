@@ -110,8 +110,8 @@ class LocalSupportRepository {
   Future<SupportPhoneDraft?> nextUnhandled() async =>
       _unhandled(await read()).firstOrNull?.$2;
 
-  /// A message was sent from the form this one filled: it is not offered
-  /// again. It is marked, not deleted: drafts on the phone are never deleted
+  /// A message was sent from the form this one filled, or he emptied that
+  /// form: it is not offered again. It is marked, not deleted: drafts on the phone are never deleted
   /// (Rule 21).
   Future<void> markHandled(SupportPhoneDraft sent) async {
     final data = await read();
