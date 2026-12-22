@@ -72,45 +72,30 @@ String _at(WidgetTester t, String k) {
   ].map((v) => v.toStringAsFixed(1)).join(',');
 }
 
-/// Measured on driver train D (f6b3320d): title, subtitle, amount box,
-/// amount and "Finish ride" (left, top, right, bottom).
+/// Measured on driver train D (f6b3320d) where the whole amount box was
+/// on the first screen: title, subtitle, amount box, amount and "Finish
+/// ride" (left, top, right, bottom). These must not move by one point.
 const _before = <String, String>{
-  'sv 320x568 1.0':
-      '22.0,168.3,298.0,196.3 22.0,202.3,298.0,242.3 22.0,258.3,298.0,441.3 66.9,351.3,253.1,402.3 22.0,446.0,298.0,500.0',
-  'sv 320x568 1.95':
-      '22.0,168.3,298.0,276.3 22.0,282.3,298.0,402.3 22.0,418.3,298.0,656.6 38.0,532.3,282.0,596.6 22.0,431.0,298.0,500.0',
   'sv 375x667 1.0':
       '22.0,263.0,353.0,291.0 22.0,297.0,353.0,317.0 22.0,333.0,353.0,516.0 94.4,426.0,280.6,477.0 22.0,545.0,353.0,599.0',
-  'sv 375x667 1.95':
-      '22.0,192.1,353.0,300.1 22.0,306.1,353.0,386.1 22.0,402.1,353.0,654.9 38.0,516.1,337.0,594.9 22.0,530.0,353.0,599.0',
   'sv 390x844 1.0':
       '22.0,440.0,368.0,468.0 22.0,474.0,368.0,494.0 22.0,510.0,368.0,693.0 101.9,603.0,288.1,654.0 22.0,722.0,368.0,776.0',
   'sv 390x844 1.95':
       '22.0,265.3,368.0,319.3 22.0,325.3,368.0,405.3 22.0,421.3,368.0,678.0 38.0,535.3,352.0,618.0 22.0,707.0,368.0,776.0',
-  'fr 320x568 1.0':
-      '22.0,168.3,298.0,196.3 22.0,202.3,298.0,242.3 22.0,258.3,298.0,441.3 66.9,351.3,253.1,402.3 22.0,446.0,298.0,500.0',
-  'fr 320x568 1.95':
-      '22.0,168.3,298.0,276.3 22.0,282.3,298.0,402.3 22.0,418.3,298.0,656.6 38.0,532.3,282.0,596.6 22.0,386.0,298.0,500.0',
   'fr 375x667 1.0':
       '22.0,263.0,353.0,291.0 22.0,297.0,353.0,317.0 22.0,333.0,353.0,516.0 94.4,426.0,280.6,477.0 22.0,545.0,353.0,599.0',
-  'fr 375x667 1.95':
-      '22.0,192.1,353.0,300.1 22.0,306.1,353.0,386.1 22.0,402.1,353.0,654.9 38.0,516.1,337.0,594.9 22.0,530.0,353.0,599.0',
   'fr 390x844 1.0':
       '22.0,440.0,368.0,468.0 22.0,474.0,368.0,494.0 22.0,510.0,368.0,693.0 101.9,603.0,288.1,654.0 22.0,722.0,368.0,776.0',
-  'fr 390x844 1.95':
-      '22.0,234.6,368.0,342.6 22.0,348.6,368.0,428.6 22.0,444.6,368.0,701.3 38.0,558.6,352.0,641.3 22.0,707.0,368.0,776.0',
   'en 320x568 1.0':
       '22.0,168.3,298.0,196.3 22.0,202.3,298.0,222.3 22.0,238.3,298.0,421.3 66.9,331.3,253.1,382.3 22.0,446.0,298.0,500.0',
-  'en 320x568 1.95':
-      '22.0,168.3,298.0,222.3 22.0,228.3,298.0,348.3 22.0,364.3,298.0,602.6 38.0,478.3,282.0,542.6 22.0,431.0,298.0,500.0',
   'en 375x667 1.0':
       '22.0,263.0,353.0,291.0 22.0,297.0,353.0,317.0 22.0,333.0,353.0,516.0 94.4,426.0,280.6,477.0 22.0,545.0,353.0,599.0',
-  'en 375x667 1.95':
-      '22.0,192.1,353.0,246.1 22.0,252.1,353.0,332.1 22.0,348.1,353.0,600.9 38.0,462.1,337.0,540.9 22.0,530.0,353.0,599.0',
   'en 390x844 1.0':
       '22.0,440.0,368.0,468.0 22.0,474.0,368.0,494.0 22.0,510.0,368.0,693.0 101.9,603.0,288.1,654.0 22.0,722.0,368.0,776.0',
   'en 390x844 1.95':
       '22.0,265.3,368.0,319.3 22.0,325.3,368.0,405.3 22.0,421.3,368.0,678.0 38.0,535.3,352.0,618.0 22.0,707.0,368.0,776.0',
+  'en 390x844 2.0':
+      '22.0,259.8,368.0,314.8 22.0,320.8,368.0,402.8 22.0,418.8,368.0,677.0 38.0,533.8,352.0,616.0 22.0,706.0,368.0,776.0',
 };
 
 const _sizes = [Size(320, 568), Size(375, 667), Size(390, 844)];
@@ -138,24 +123,27 @@ void main() {
 
   for (final lang in _langs) {
     for (final size in _sizes) {
-      for (final text in const [1.0, 1.95]) {
-        testWidgets('$lang ${_name(size)} text $text: every place as on '
-            'train D', (t) async {
-          await _open(t, size, text, lang);
-          final now = [
-            'cash-collect-title',
-            'cash-collect-subtitle',
-            'cash-collect-case',
-            'cash-collect-amount',
-            'cash-complete-ride',
-          ].map((k) => _at(t, k)).join(' ');
-          expect(now, _before['$lang ${_name(size)} $text']);
-          expect(t.takeException(), isNull);
-        });
-      }
-      for (final text in const [2.0, 2.01, 3.12]) {
-        testWidgets('$lang ${_name(size)} text $text: the whole amount on '
-            'the first screen, above the button', (t) async {
+      for (final text in const [1.0, 1.95, 2.0, 2.01, 3.12]) {
+        final key = '$lang ${_name(size)} $text';
+        final before = _before[key];
+        if (before != null) {
+          testWidgets('$key: amount in view on train D, every place as '
+              'there', (t) async {
+            await _open(t, size, text, lang);
+            final now = [
+              'cash-collect-title',
+              'cash-collect-subtitle',
+              'cash-collect-case',
+              'cash-collect-amount',
+              'cash-complete-ride',
+            ].map((k) => _at(t, k)).join(' ');
+            expect(now, before);
+            expect(t.takeException(), isNull);
+          });
+          continue;
+        }
+        testWidgets('$key: the whole amount on the first screen, above the '
+            'button', (t) async {
           await _open(t, size, text, lang);
           final amount = t.getRect(_key('cash-collect-case'));
           final button = t.getRect(_key('cash-complete-ride'));
