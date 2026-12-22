@@ -50,7 +50,7 @@ const _step = Duration(microseconds: 16667);
 
 double _sheetTop(WidgetTester t) {
   final panel = t.widget<SlidingUpPanel>(find.byType(SlidingUpPanel).first);
-  return 844 -
+  return t.view.physicalSize.height / t.view.devicePixelRatio -
       panel.minHeight -
       panel.controller!.panelPosition * (panel.maxHeight - panel.minHeight);
 }
@@ -78,7 +78,10 @@ class _Slide {
   Future<void> drag(String name, double by) async {
     final folder =
         '${film}_${SheetMapRule.logoFollowsSheet ? 'now' : 'before'}';
-    final start = Offset(195, _sheetTop(t) + 24);
+    final start = Offset(
+      t.view.physicalSize.width / t.view.devicePixelRatio / 2,
+      _sheetTop(t) + 24,
+    );
     var frame = 0;
     var sent = map.paddingMessages;
     var last = double.nan;
@@ -402,7 +405,63 @@ void main() {
     }, skip: Platform.environment['JOB18_SHOTS'] == null);
   }
 
-  testWidgets('320 wide: the logo is free of our buttons', (t) async {
+  // Narrow phones: between the safety button and the radar there is no room
+  // for the whole logo, so it rests higher.
+  for (final size in const [Size(320, 568), Size(360, 640), Size(390, 844)]) {
+    testWidgets('${size.width.round()} wide: the logo is whole between our '
+        'buttons, the car stays', (t) async {
+      await loadRealFonts();
+      useLogoMap();
+      await show(
+        t,
+        DriverHome(
+          sessionController: DriverSessionController(),
+          locationRepository: _Gps(),
+        ),
+        size: size,
+      );
+      final name = 'home ${size.width.round()} wide';
+      await shot(t, 'maps/$name');
+      final place = logo(t);
+      final radar = t.getRect(
+        find.byKey(const ValueKey<String>('trip-radar-touch-target')),
+      );
+      final button = t.getRect(
+        find.byKey(const ValueKey<String>('home-safety-button')),
+      );
+      // From the round radar's middle to the nearest point of the logo.
+      final near = Offset(
+        radar.center.dx.clamp(place.left, place.right),
+        radar.center.dy.clamp(place.top, place.bottom),
+      );
+      final free = (near - radar.center).distance - radar.width / 2;
+      // ignore: avoid_print
+      print('$name: logo $place, radar $radar, free $free');
+      expect(free, greaterThanOrEqualTo(3), reason: 'the radar');
+      expect(button.overlaps(place), isFalse, reason: 'the safety button');
+      // Main's place: padding 36 / 72, 47 + 16 above and 108 + 18 below.
+      expect(
+        paddedMap(t).center,
+        offsetMoreOrLessEquals(
+          Offset((size.width - 36) / 2, (63 + size.height - 126) / 2),
+          epsilon: .01,
+        ),
+        reason: 'the car',
+      );
+      // From this place it goes with the sheet, one part.
+      final slide = _Slide(t, _sheetTop(t) - paddedMap(t).bottom);
+      final before = paddedMap(t);
+      await slide.drag('CLOSED to OPEN', -size.height * .6);
+      await slide.drag('OPEN to CLOSED', size.height * .6);
+      expect(paddedMap(t).bottom, closeTo(before.bottom, .5));
+      expect(paddedMap(t).center.dy, closeTo(before.center.dy, .5));
+      expect(slide.least, greaterThanOrEqualTo(47.5));
+      await close(t);
+      slide.check('$name.csv');
+    });
+  }
+
+  testWidgets('320 wide, an offer: the logo is above the card', (t) async {
     await loadRealFonts();
     useLogoMap();
     await show(
@@ -414,10 +473,7 @@ void main() {
       ),
       size: const Size(320, 568),
     );
-    await shot(t, 'maps/home 320 wide');
     final orb = find.byKey(const ValueKey<String>('trip-radar-touch-target'));
-    // ignore: avoid_print
-    print('320: logo ${logo(t)}, radar ${t.getRect(orb)}');
     t.widget<GestureDetector>(orb).onTap!.call();
     final card = find.byType(ExclusiveRequestSheet);
     for (var i = 0; i < 300 && card.evaluate().isEmpty; i++) {
@@ -427,8 +483,6 @@ void main() {
       await t.pump(const Duration(milliseconds: 100));
     }
     await shot(t, 'maps/home 320 wide offer');
-    // ignore: avoid_print
-    print('320 offer: logo ${logo(t)}, map ${paddedMap(t)}');
     expect(logo(t).bottom, lessThan(t.getRect(card).top));
     await close(t);
   });

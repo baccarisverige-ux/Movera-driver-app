@@ -66,6 +66,12 @@ const Duration _lineTick = Duration(milliseconds: 33);
 /// How far the Home map rises with the sheet, as a part of its way.
 const double _homeMapShare = 0.3;
 
+/// Google's logo: about this wide, this far inside the padded corner. Google
+/// draws it; it cannot be measured.
+const double _logoWidth = 62;
+const double _logoInset = 5;
+const double _radarGap = 4;
+
 extension _HomeOfferRoute on _DriverHomeState {
   /// R14-1: the pins with their minutes, pickup = the drive there,
   /// drop-off = the trip's own length, and a circle on each stop.
@@ -178,7 +184,21 @@ extension _HomeOfferRoute on _DriverHomeState {
   /// keep [_homeMapInsets]. An offer's card stands higher than the sheet.
   SheetMapPlace _homeMapPlace() {
     final rest = _homeMapInsets(context).edgeInsets;
-    if (!SheetMapRule.logoFollowsSheet) return (padding: rest, lift: 0);
+    if (kIsWeb) return (padding: rest, lift: 0);
+    final screen = MediaQuery.sizeOf(context);
+    final pixel = MediaQuery.devicePixelRatioOf(context);
+    EdgeInsets above(double sheet) =>
+        rest +
+        EdgeInsets.symmetric(
+          vertical:
+              (math.max(0.0, sheet - rest.bottom) * pixel).roundToDouble() /
+              pixel,
+        );
+    final low =
+        MoveraSheetMetrics.collapsedHeight +
+        18 +
+        _logoOverRadar(screen.width, rest.left);
+    if (!SheetMapRule.logoFollowsSheet) return (padding: above(low), lift: 0);
     final way =
         _HomeMapSheet(this)._homeExpandedHeight(context) -
         MoveraSheetMetrics.collapsedHeight;
@@ -187,17 +207,25 @@ extension _HomeOfferRoute on _DriverHomeState {
     final moved = rise * _homeMapShare;
     final lift = SheetMapRule.lift(
       rise,
-      room: MediaQuery.sizeOf(context).height - rest.vertical,
+      room: screen.height - above(low).vertical,
       share: _homeMapShare,
     );
-    final sheet = MoveraSheetMetrics.collapsedHeight + 18 + rise - lift;
-    final pixel = MediaQuery.devicePixelRatioOf(context);
-    final more =
-        (math.max(0.0, sheet - rest.bottom) * pixel).roundToDouble() / pixel;
-    return (
-      padding: rest + EdgeInsets.symmetric(vertical: more),
-      lift: lift - moved,
-    );
+    return (padding: above(low + rise - lift), lift: lift - moved);
+  }
+
+  /// How much higher the logo rests so that it stays [_radarGap] off the
+  /// round radar: 0 where the screen has room for it beside the radar.
+  static double _logoOverRadar(double width, double left) {
+    const reach = HomeOfferSheet.orbSize / 2 + _radarGap;
+    // The radar's middle over the screen's foot (its slot: 50 under the
+    // closed sheet's edge), and the logo's foot at its usual place.
+    const middle =
+        MoveraSheetMetrics.collapsedHeight - 50 + HomeOfferSheet.orbSize / 2;
+    const foot = MoveraSheetMetrics.collapsedHeight + 18 + _logoInset;
+    final aside = width / 2 - (left + _logoInset + _logoWidth);
+    if (aside >= reach) return 0;
+    final top = aside <= 0 ? reach : math.sqrt(reach * reach - aside * aside);
+    return math.max(0, middle + top - foot);
   }
 
   Widget _homeMapUnderSheet(SheetMapBuilder map) => SheetMapFrame(
