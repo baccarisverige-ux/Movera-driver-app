@@ -607,6 +607,7 @@ class _DriverHomeState extends State<DriverHome>
       panel: _panelController,
       vsync: this,
       reduceMotion: () => mounted && MediaQuery.disableAnimationsOf(context),
+      panelShown: () => mounted && !showRideRequests && !hideMainPanel,
     );
     _HomeStartPosition(this)._restoreStartPosition();
     _HomeMapSheet(this)._prepareDriverVehicleMarker();
@@ -1193,9 +1194,9 @@ class _DriverHomeState extends State<DriverHome>
   }
 
   void _openRideOffers() {
-    if (_mainPanelPosition > 0.04 || isPanelOpen) {
-      return;
-    }
+    if (_mainPanelPosition > 0.04 || isPanelOpen) return;
+    _homeSheetPositionGuardTimer?.cancel();
+    _snapSheet.stopSpring(); // The list takes the sheet away.
     setState(() {
       showRideRequests = true;
       _hasRideOffers = _radarHomeOffers.isNotEmpty;
