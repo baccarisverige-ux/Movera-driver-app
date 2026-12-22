@@ -882,7 +882,10 @@ class LiveTripCommands {
     } on ApiError catch (error) {
       DriverLog.warn('trip $tripId not refreshed: ${error.code}', name: 'live');
       final status = error.statusCode;
-      return (trip: null, gone: status == 403 || status == 404);
+      return (
+        trip: null,
+        gone: (status == 403 && !error.isAccountSuspended) || status == 404,
+      );
     }
   }
 
