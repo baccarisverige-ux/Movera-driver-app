@@ -6637,14 +6637,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get supportNewTicket => 'Nouveau ticket';
 
   @override
-  String get supportCommentHint =>
-      'Un commentaire ou une idée pour nous ? (facultatif)';
+  String get supportCommentHint => 'Laissez un commentaire (facultatif)';
 
   @override
   String get supportCommentSend => 'Envoyer le commentaire';
 
   @override
   String get supportCommentThanks => 'Merci pour votre commentaire.';
+
+  @override
+  String get supportRatingTitle => 'Comment était notre assistance ?';
+
+  @override
+  String get supportRatingThanks => 'Merci pour votre note.';
 
   @override
   String get noticeRefundTakenTitle => 'Retenue sur votre versement';

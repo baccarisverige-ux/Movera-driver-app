@@ -5437,9 +5437,17 @@
   "supportTicketClosedNote": "This conversation is solved. Open a new ticket if you need more help.",
   "supportReplyFailed": "The message was not sent. Try again.",
   "supportNewTicket": "New ticket",
-  "supportCommentHint": "Any comment or idea for us? (optional)",
+  "supportCommentHint": "Leave a comment (optional)",
   "supportCommentSend": "Send comment",
   "supportCommentThanks": "Thanks for your comment.",
+  "supportRatingTitle": "How was our support?",
+  "@supportRatingTitle": {
+    "description": "Job 19 (contract v0.18.231): above the five stars of a finished support conversation."
+  },
+  "supportRatingThanks": "Thank you for your rating.",
+  "@supportRatingThanks": {
+    "description": "Job 19: after the stars of a finished support conversation were sent."
+  },
   "noticeRefundTakenTitle": "Deduction from your payout",
   "@noticeRefundTakenTitle": {
     "description": "Job A7 (contract v0.18.91 finish.refund.driverNotice): bell title when a refund was taken from the driver and the row has no text."

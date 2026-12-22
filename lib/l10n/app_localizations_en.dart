@@ -6512,13 +6512,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get supportNewTicket => 'New ticket';
 
   @override
-  String get supportCommentHint => 'Any comment or idea for us? (optional)';
+  String get supportCommentHint => 'Leave a comment (optional)';
 
   @override
   String get supportCommentSend => 'Send comment';
 
   @override
   String get supportCommentThanks => 'Thanks for your comment.';
+
+  @override
+  String get supportRatingTitle => 'How was our support?';
+
+  @override
+  String get supportRatingThanks => 'Thank you for your rating.';
 
   @override
   String get noticeRefundTakenTitle => 'Deduction from your payout';

@@ -1,0 +1,138 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:movera/constants/appassets.dart';
+import 'package:movera/core/l10n/driver_l10n.dart';
+import 'package:movera/core/support/server_support_tickets.dart';
+import 'package:movera/widgets/movera_dialog_theme.dart';
+
+/// The end of a finished conversation (contract v0.18.231
+/// `supportDesk.feedback`, owner 2026-12-22): 1 to 5 stars, an optional
+/// comment and Send; afterwards the given stars and a thank-you.
+class SupportRatingPanel extends StatelessWidget {
+  const SupportRatingPanel({
+    super.key,
+    required this.ticket,
+    required this.comment,
+    required this.stars,
+    required this.onStars,
+    required this.onSend,
+    required this.onNewTicket,
+    this.error,
+  });
+
+  final ServerTicket ticket;
+  final TextEditingController comment;
+
+  /// 0: no star chosen.
+  final int stars;
+  final ValueChanged<int> onStars;
+
+  /// Null while a send is under way.
+  final VoidCallback? onSend;
+  final VoidCallback onNewTicket;
+  final String? error;
+
+  @override
+  Widget build(BuildContext context) {
+    final given = ticket.feedbackStars;
+    // Movera black and green, never the default purple.
+    return MoveraDialogTheme(
+      child: Column(
+        key: const ValueKey<String>('live-ticket-closed'),
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // The automatic "finished" message already says it.
+          if (!ticket.messages.any((m) => m.auto == 'finished'))
+            Text(tr.supportTicketClosedNote),
+          const Divider(height: 32),
+          if (ticket.feedback != null) ...[
+            if (given != null) SupportStars(stars: given),
+            Text(
+              given == null ? tr.supportCommentThanks : tr.supportRatingThanks,
+              key: const ValueKey<String>('live-ticket-comment-done'),
+              textAlign: TextAlign.center,
+            ),
+          ] else ...[
+            Text(
+              tr.supportRatingTitle,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+            ),
+            const SizedBox(height: 8),
+            SupportStars(stars: stars, onChanged: onStars),
+            const SizedBox(height: 8),
+            TextField(
+              key: const ValueKey<String>('live-ticket-comment'),
+              controller: comment,
+              maxLength: 2000,
+              minLines: 1,
+              maxLines: 4,
+              decoration: InputDecoration(
+                hintText: tr.supportCommentHint,
+                counterText: '',
+              ),
+            ),
+            if (error case final error?)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(error, style: const TextStyle(color: Colors.red)),
+              ),
+            const SizedBox(height: 12),
+            FilledButton(
+              key: const ValueKey<String>('live-ticket-comment-send'),
+              onPressed: onSend,
+              child: Text(tr.supportReplySend),
+            ),
+          ],
+          const SizedBox(height: 8),
+          TextButton(
+            key: const ValueKey<String>('live-ticket-new-again'),
+            onPressed: onNewTicket,
+            child: Text(tr.supportNewTicket),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Five stars as on the trip rating; read-only without [onChanged].
+class SupportStars extends StatelessWidget {
+  const SupportStars({super.key, required this.stars, this.onChanged});
+
+  final int stars;
+  final ValueChanged<int>? onChanged;
+
+  static const Color _on = Color(0xFFF2A12E);
+  static const Color _off = Color(0xFFC3C8CD);
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisAlignment: MainAxisAlignment.center,
+    children: [
+      for (var n = 1; n <= 5; n++)
+        Semantics(
+          button: onChanged != null,
+          selected: n <= stars,
+          label: tr.g8StarLabel(n),
+          child: InkResponse(
+            key: ValueKey<String>('live-ticket-star-$n'),
+            onTap: onChanged == null ? null : () => onChanged!(n),
+            radius: 24,
+            child: Padding(
+              padding: const EdgeInsets.all(8),
+              child: SvgPicture.asset(
+                n <= stars ? AppAssets.offerStar : AppAssets.solarStar,
+                width: 32,
+                height: 32,
+                colorFilter: ColorFilter.mode(
+                  n <= stars ? _on : _off,
+                  BlendMode.srcIn,
+                ),
+              ),
+            ),
+          ),
+        ),
+    ],
+  );
+}
