@@ -336,6 +336,71 @@ void main() {
     });
   });
 
+  test('the leak check itself: a random Sentry id is no leak; 75002 anywhere '
+      'else, or in such a field that is no id, is', () {
+    const id32 = 'b26118222e444a2d89275002cccc7c73';
+    const id16 = '2d89275002cccc7c';
+    String wire(Object event) => _withoutSentryIds(jsonEncode(event));
+    expect(
+      _leaks(
+        wire([
+          {'event_id': id32},
+          {
+            'event_id': id32,
+            'contexts': {
+              'trace': {'trace_id': id32, 'span_id': id16},
+            },
+          },
+        ]),
+      ),
+      isEmpty,
+    );
+    final found = <Object>[
+      {'message': '75002'},
+      {
+        'extra': {'note': id32},
+      },
+      {
+        'tags': {'who': id16},
+      },
+      {
+        'user': {'id': id32},
+      },
+      {
+        'breadcrumbs': [
+          {
+            'data': {'from': '75002 Paris'},
+          },
+        ],
+      },
+      {'event_id': '75002'},
+      {'event_id': '$id32 Paris'},
+      {'event_id': id16},
+      {'event_id': id32.toUpperCase()},
+      {'parent_event_id': id32},
+      {'trace_id': '75002 Paris'},
+      {'trace_id': id16},
+      {'span_id': '75002'},
+      {'span_id': id32},
+      {
+        'event_id': {'text': '75002'},
+      },
+    ];
+    for (final event in found) {
+      expect(_leaks(wire(event)), contains('75002'), reason: '$event');
+    }
+    final needles = [
+      for (final c
+          in (_adversarial['cases'] as List).cast<Map<String, dynamic>>())
+        ...(c['needles'] as List).cast<String>(),
+    ];
+    for (final n in needles) {
+      for (final field in ['event_id', 'trace_id', 'span_id', 'message']) {
+        expect(_leaks(wire({field: n})), contains(n), reason: '$field: $n');
+      }
+    }
+  });
+
   test(
     'allowlist through the real SDK hooks: no adversarial text reaches the sent event',
     () async {
@@ -401,21 +466,12 @@ void main() {
         }
         wire.write(utf8.decode(bytes));
       }
-      final text = wire.toString();
+      final text = _withoutSentryIds(wire.toString());
       expect(
         transport.envelopes.length,
         greaterThanOrEqualTo(cases.length * 2),
       );
-      for (final c in cases) {
-        for (final n in (c['needles'] as List).cast<String>()) {
-          expect(text.contains(n), isFalse, reason: 'leaked: $n');
-          expect(
-            text.contains(jsonEncode(n).substring(1, jsonEncode(n).length - 1)),
-            isFalse,
-            reason: 'leaked: $n',
-          );
-        }
-      }
+      expect(_leaks(text), isEmpty, reason: 'leaked');
       expect(text.contains('[message removed]'), isTrue);
       expect(text.contains('"role":"driver"'), isTrue);
     },
@@ -431,6 +487,29 @@ void main() {
     expect(sentryPathTemplate('/places/anna/svensson'), '/places/:x/:x');
   });
 }
+
+/// L-SENTRY-TEST-RANDOM (as the admin's c7b330fe): the ids Sentry makes
+/// itself are random and can hold "75002" (a Paris postcode of the fixture)
+/// by chance. Only these fields, and only when the value is exactly such an
+/// id (lowercase hex: 32 for event_id and trace_id, 16 for span_id), are
+/// taken out of what was sent; every other place is checked as before.
+final _sentryIds = RegExp(
+  r'"(event_id|trace_id)":"[0-9a-f]{32}"|"(span_id)":"[0-9a-f]{16}"',
+);
+
+String _withoutSentryIds(String wire) => wire.replaceAllMapped(
+  _sentryIds,
+  (m) => '"${m.group(1) ?? m.group(2)}":"[sentry id]"',
+);
+
+/// Every adversarial needle found in [wire], as written or JSON-escaped.
+List<String> _leaks(String wire) => [
+  for (final c in (_adversarial['cases'] as List).cast<Map<String, dynamic>>())
+    for (final n in (c['needles'] as List).cast<String>())
+      if (wire.contains(n) ||
+          wire.contains(jsonEncode(n).substring(1, jsonEncode(n).length - 1)))
+        n,
+];
 
 class _CaptureTransport implements Transport {
   final envelopes = <SentryEnvelope>[];

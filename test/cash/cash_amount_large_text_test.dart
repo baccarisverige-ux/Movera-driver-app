@@ -98,7 +98,8 @@ const _before = <String, String>{
       '22.0,259.8,368.0,314.8 22.0,320.8,368.0,402.8 22.0,418.8,368.0,677.0 38.0,533.8,352.0,616.0 22.0,706.0,368.0,776.0',
 };
 
-const _sizes = [Size(320, 568), Size(375, 667), Size(390, 844)];
+// L-OFFER-TEST-TOLERANT: 320 x 640 is back (train D tested it; job 7 lost it).
+const _sizes = [Size(320, 568), Size(320, 640), Size(375, 667), Size(390, 844)];
 const _langs = ['sv', 'fr', 'en'];
 
 String _name(Size s) => '${s.width.toInt()}x${s.height.toInt()}';
