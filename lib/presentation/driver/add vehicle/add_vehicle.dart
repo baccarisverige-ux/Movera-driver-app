@@ -934,7 +934,7 @@ class _VehiclePhotoPageState extends State<_VehiclePhotoPage> {
       // Bottom snackbars cover this page's retry button on compact screens.
       setState(
         () => _captureError = isCameraBlocked(error)
-            ? tr.guideCameraBlockedBody
+            ? tr.vehCameraOff
             : tr.vehCameraNotAvailable,
       );
     } finally {

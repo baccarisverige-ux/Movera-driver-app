@@ -94,6 +94,7 @@ void main() {
   testWidgets('the car document page: refused says how to allow it', (
     tester,
   ) async {
+    const off = 'Camera access is off for Movera. Turn it on in Settings.';
     answer = false;
     await tester.pumpWidget(
       MaterialApp(
@@ -115,13 +116,13 @@ void main() {
     await tester.tap(find.text(tr.takePhoto));
     await tester.pumpAndSettle();
     expect(calls, ['ask']);
-    expect(find.text(tr.guideCameraBlockedBody), findsOneWidget);
+    expect(find.text(off), findsOneWidget);
 
     answer = true;
     await tester.tap(find.text(tr.takePhoto));
     await tester.pumpAndSettle();
     expect(calls, ['ask', 'ask', 'photo 0']);
-    expect(find.text(tr.guideCameraBlockedBody), findsNothing);
+    expect(find.text(off), findsNothing);
     debugDefaultTargetPlatformOverride = null;
   });
 

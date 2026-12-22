@@ -133,6 +133,13 @@ class _Picker implements DocumentFilePicker {
   Future<PickedDocumentFile?> chooseFile() async => pages.removeAt(0);
 }
 
+class _CameraRefused extends _Picker {
+  _CameraRefused() : super([]);
+  @override
+  Future<PickedDocumentFile?> takePhoto() =>
+      throw PlatformException(code: 'camera_access_denied');
+}
+
 class _Scanner implements DocumentScanner {
   _Scanner(this.pages);
   final List<PickedDocumentFile> pages;
@@ -239,6 +246,7 @@ SignupFlow _flow(
   required String phone,
   List<String>? home,
   List<PickedDocumentFile>? pages,
+  DocumentFilePicker? picker,
 }) {
   SharedPreferences.setMockInitialValues({});
   return SignupFlow(
@@ -246,7 +254,7 @@ SignupFlow _flow(
     phone: phone,
     onHome: (_) => home?.add('home'),
     draft: DetailsDraft(repository: SettingsRepository()),
-    picker: _Picker(pages ?? []),
+    picker: picker ?? _Picker(pages ?? []),
     scanner: _Scanner(pages ?? []),
     places: _Places(),
     settingsLoader: (c) async => c == 'SE' ? _se : _fr,
@@ -487,6 +495,34 @@ void main() {
       });
       expect(sent.containsKey('personalNumber'), isFalse);
       expect(home, ['home']);
+    },
+  );
+
+  testWidgets(
+    'profile photo, camera refused: the settings text, no word about a file',
+    (tester) async {
+      const texts = {
+        'en': 'Camera access is off for Movera. Turn it on in Settings.',
+        'sv':
+            'Kameraåtkomst är avstängd för Movera. Slå på den i Inställningar.',
+        'fr':
+            'L’accès à l’appareil photo est désactivé pour Movera. Activez-le dans Paramètres.',
+      };
+      for (final MapEntry(key: code, value: text) in texts.entries) {
+        DriverAppTexts.language = code;
+        final flow = _flow(
+          _Server(),
+          phone: '+33612345678',
+          picker: _CameraRefused(),
+        );
+        await _pump(
+          tester,
+          SignupProfileScreen(key: ValueKey(code), flow: flow),
+        );
+        await _tap(tester, 'profile-photo-circle');
+        await _tap(tester, 'photo-source-camera');
+        expect(find.text(text), findsOneWidget, reason: code);
+      }
     },
   );
 

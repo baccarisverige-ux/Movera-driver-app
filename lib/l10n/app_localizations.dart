@@ -13843,6 +13843,12 @@ abstract class AppLocalizations {
   /// **'Camera is not available in this preview.'**
   String get vehCameraNotAvailable;
 
+  /// The driver refused the camera, on a page with no file button: a car document photo, the profile photo.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera access is off for Movera. Turn it on in Settings.'**
+  String get vehCameraOff;
+
   /// No description provided for @vehBeforeSavingCheck.
   ///
   /// In en, this message translates to:

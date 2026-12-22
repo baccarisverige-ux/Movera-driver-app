@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:movera/core/api/api_client.dart';
 import 'package:movera/core/api/api_error.dart';
+import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/onboarding/document_upload.dart';
 import 'package:movera/presentation/driver/account/account_style.dart';
 import 'package:movera/presentation/driver/auth/widgets/auth_style.dart';
@@ -98,7 +99,7 @@ class _SignupProfileScreenState extends State<SignupProfileScreen> {
         setState(() {
           _photoError = true;
           _photoMessage = isCameraBlocked(error)
-              ? st('cameraBlocked')
+              ? tr.vehCameraOff
               : st('sendFailed');
         });
       }

@@ -65,6 +65,7 @@
   "vehSavedPhotoCannotDisplay": "La photo enregistrée ne peut pas être affichée. Reprenez la photo de ce document.",
   "vehPhotoTooLarge": "La photo est trop lourde pour être gardée sur cet appareil. Reprenez-la de plus près et avec moins de détails.",
   "vehCameraNotAvailable": "L’appareil photo n’est pas disponible dans cet aperçu.",
+  "vehCameraOff": "L’accès à l’appareil photo est désactivé pour Movera. Activez-le dans Paramètres.",
   "vehBeforeSavingCheck": "Avant d’enregistrer la photo, vérifiez les points suivants :",
   "plateUnavailable": "Immatriculation indisponible",
   "colorRed": "Rouge",

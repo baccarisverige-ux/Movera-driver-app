@@ -8123,6 +8123,10 @@ class AppLocalizationsSv extends AppLocalizations {
       'Kameran är inte tillgänglig i förhandsvisningen.';
 
   @override
+  String get vehCameraOff =>
+      'Kameraåtkomst är avstängd för Movera. Slå på den i Inställningar.';
+
+  @override
   String get vehBeforeSavingCheck =>
       'Kontrollera följande innan du sparar fotot:';
 

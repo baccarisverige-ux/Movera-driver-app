@@ -8267,6 +8267,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'L’appareil photo n’est pas disponible dans cet aperçu.';
 
   @override
+  String get vehCameraOff =>
+      'L’accès à l’appareil photo est désactivé pour Movera. Activez-le dans Paramètres.';
+
+  @override
   String get vehBeforeSavingCheck =>
       'Avant d’enregistrer la photo, vérifiez les points suivants :';
 

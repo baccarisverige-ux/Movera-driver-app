@@ -150,6 +150,18 @@ class MainActivity : FlutterFragmentActivity() {
     private fun cameraAllowed(): Boolean =
         checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
 
+    private fun answerCamera(allowed: Boolean) {
+        val asks = cameraAsks.toList()
+        cameraAsks.clear()
+        asks.forEach { it.success(allowed) }
+    }
+
+    // Closed while the question is open: nobody waits for ever.
+    override fun onDestroy() {
+        answerCamera(false)
+        super.onDestroy()
+    }
+
     override fun onRequestPermissionsResult(
         requestCode: Int,
         permissions: Array<out String>,
@@ -157,10 +169,7 @@ class MainActivity : FlutterFragmentActivity() {
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == ASK_CAMERA) {
-            val asks = cameraAsks.toList()
-            cameraAsks.clear()
-            val allowed = cameraAllowed()
-            asks.forEach { it.success(allowed) }
+            answerCamera(cameraAllowed())
             return
         }
         if (requestCode != ASK) return

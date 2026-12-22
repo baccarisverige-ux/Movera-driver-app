@@ -8110,6 +8110,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Camera is not available in this preview.';
 
   @override
+  String get vehCameraOff =>
+      'Camera access is off for Movera. Turn it on in Settings.';
+
+  @override
   String get vehBeforeSavingCheck =>
       'Before saving the local photo, check the following:';
 

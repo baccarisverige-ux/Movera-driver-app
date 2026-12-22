@@ -65,6 +65,7 @@
   "vehSavedPhotoCannotDisplay": "Det sparade fotot kan inte visas. Ta om fotot av dokumentet.",
   "vehPhotoTooLarge": "Fotot är för stort för att sparas på enheten. Ta om det närmare och med mindre detaljer.",
   "vehCameraNotAvailable": "Kameran är inte tillgänglig i förhandsvisningen.",
+  "vehCameraOff": "Kameraåtkomst är avstängd för Movera. Slå på den i Inställningar.",
   "vehBeforeSavingCheck": "Kontrollera följande innan du sparar fotot:",
   "plateUnavailable": "Registreringsnummer saknas",
   "colorRed": "Röd",

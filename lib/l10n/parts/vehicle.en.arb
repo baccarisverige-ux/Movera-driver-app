@@ -113,6 +113,10 @@
   "vehSavedPhotoCannotDisplay": "Saved photo cannot be displayed. Retake this document photo.",
   "vehPhotoTooLarge": "Photo is too large to keep on this device. Retake it closer and with less detail.",
   "vehCameraNotAvailable": "Camera is not available in this preview.",
+  "vehCameraOff": "Camera access is off for Movera. Turn it on in Settings.",
+  "@vehCameraOff": {
+    "description": "The driver refused the camera, on a page with no file button: a car document photo, the profile photo."
+  },
   "vehBeforeSavingCheck": "Before saving the local photo, check the following:",
   "plateUnavailable": "Plate unavailable",
   "colorRed": "Red",
