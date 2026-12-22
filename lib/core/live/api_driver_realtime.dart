@@ -208,9 +208,17 @@ class ApiDriverRealtime implements DriverRealtime {
       return;
     }
     if (response.statusCode != 200) {
-      unawaited(response.stream.drain<void>().catchError((_) {}));
+      final suspended =
+          response.statusCode == 403 && await _accountSuspended(response);
+      if (generation != _generation || _disposed) return;
+      if (response.statusCode != 403) {
+        unawaited(response.stream.drain<void>().catchError((_) {}));
+      }
       DriverLog.warn('trip events ${response.statusCode}', name: 'live');
-      if (response.statusCode == 404 || response.statusCode == 403) {
+      // Contract v0.18.231: 403 account_suspended is about the account; the
+      // ride stays until it has ended.
+      if (response.statusCode == 404 ||
+          (response.statusCode == 403 && !suspended)) {
         // The trip is not this driver's any more (given to another
         // driver, or taken back by Movera): it is over here.
         _released(tripId);
@@ -465,3 +473,16 @@ class ApiDriverRealtime implements DriverRealtime {
 
 bool _isTerminal(String wire) =>
     TripStatusWire.tryParse(wire)?.isTerminal ?? false;
+
+Future<bool> _accountSuspended(http.StreamedResponse response) async {
+  try {
+    final body = jsonDecode(
+      (await http.Response.fromStream(
+        response,
+      ).timeout(ApiClient.requestTimeout)).body,
+    );
+    return body is Map && body['reason'] == 'account_suspended';
+  } catch (_) {
+    return false;
+  }
+}

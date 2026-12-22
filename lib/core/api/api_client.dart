@@ -123,6 +123,10 @@ class ApiClient {
   final Uri _base;
   final TokenStore _tokens;
   final Future<void> Function()? _onSessionExpired;
+
+  /// Told on every signed-in call the server refuses with 403
+  /// account_suspended. The caller still gets the error; nothing is retried.
+  void Function()? onAccountSuspended;
   final String Function() _requestId;
   final String Function() _idempotencyKey;
   final Duration _timeout;
@@ -408,7 +412,11 @@ class ApiClient {
         if (response.statusCode == 426) {
           MinAppVersion.markServerSaid(_bodyMap(response.body));
         }
-        throw _errorFromResponse(response, requestId);
+        final error = _errorFromResponse(response, requestId);
+        if (authenticated && error.isAccountSuspended) {
+          onAccountSuspended?.call();
+        }
+        throw error;
       }
       if (response.body.trim().isEmpty) return {'requestId': requestId};
       final decoded = jsonDecode(response.body);

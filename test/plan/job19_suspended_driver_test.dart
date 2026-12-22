@@ -9,6 +9,8 @@ import 'package:http/testing.dart';
 import 'package:movera/core/account/driver_account_session.dart';
 import 'package:movera/core/auth/token_store.dart';
 import 'package:movera/core/live/live_driver_services.dart';
+import 'package:movera/core/ride/active_ride_repository.dart';
+import 'package:movera/core/ride/prefs_active_ride_repository.dart';
 import 'package:movera/core/session/driver_runtime_config.dart';
 import 'package:movera/core/session/driver_runtime_scope.dart';
 import 'package:movera/core/session/driver_session_controller.dart';
@@ -22,7 +24,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../integration_test/headless_map_platform.dart';
 import '../audit/phase5/live_fixture.dart' show FixedGps;
-import '../s6/s6_harness.dart' show projection, tripId;
+import '../s6/s6_harness.dart' show projection, savedTrip, tripId;
 
 /// Job 19: a suspended driver in the real app (`MoveraApp`), from a cold
 /// start, with what movera-server answers him today: he is signed in and the
@@ -32,6 +34,11 @@ class _Server {
   String onlineStatus = 'offline';
   String? activeTripId;
   int version = 3;
+
+  /// Every call is refused with 403 account_suspended (contract v0.18.231
+  /// `supportDesk.releaseConditions`; movera-server does not do this to a
+  /// driver today).
+  bool refuses = false;
 
   /// The profile answers 500 ...
   bool profileFails = false;
@@ -59,6 +66,13 @@ class _Server {
   Future<http.Response> call(http.Request request) async {
     final path = request.url.path.replaceFirst('/api/v1', '');
     sent.add('${request.method} $path');
+    if (refuses) {
+      return _json({
+        'code': 'forbidden',
+        'reason': 'account_suspended',
+        'message': 'x',
+      }, 403);
+    }
     switch (path) {
       case '/driver/profile' || '/driver/home-badges':
         await holdProfile?.future;
@@ -273,6 +287,72 @@ void main() {
     session(tester).endTrip();
     expect(session(tester).isSuspended, isTrue);
     await closeApp(tester);
+  });
+
+  group('403 account_suspended', () {
+    testWidgets('cold start: Suspended once, no loop of calls or sign-ins; '
+        'a good answer ends it', (tester) async {
+      server.refuses = true;
+      await openApp(tester);
+      expect(find.byType(DriverHome), findsOneWidget);
+      expect(find.byType(DriverSignIn), findsNothing);
+      expect(session(tester).isSuspended, isTrue);
+      await tapRadar(tester);
+      expect(find.byKey(_sheet), findsOneWidget);
+      server.sent.clear();
+      await run(tester, const Duration(seconds: 62));
+      expect(find.byKey(_sheet), findsOneWidget);
+      // The usual reading of the account goes on, not faster.
+      expect(
+        server.sent.where((c) => c.contains(RegExp('profile|home-badges'))),
+        hasLength(lessThanOrEqualTo(2)),
+      );
+      expect(server.sent.where((c) => c.contains('/auth/')), isEmpty);
+      server
+        ..refuses = false
+        ..accountStatus = 'active';
+      await run(tester, const Duration(seconds: 62));
+      expect(session(tester).isSuspended, isFalse);
+      expect(find.byKey(_sheet), findsNothing);
+      await closeApp(tester);
+    });
+
+    testWidgets('on any later call', (tester) async {
+      server.accountStatus = 'active';
+      await openApp(tester);
+      server.refuses = true;
+      await run(tester, const Duration(seconds: 62));
+      expect(session(tester).isSuspended, isTrue);
+      await closeApp(tester);
+    });
+
+    testWidgets('restart during a ride: the saved ride opens and stays', (
+      tester,
+    ) async {
+      await PrefsActiveRideRepository().save(savedTrip(ActiveRideStage.onTrip));
+      server.refuses = true;
+      await openApp(tester);
+      expect(find.byType(AcceptRide), findsOneWidget);
+      await run(tester, const Duration(seconds: 40));
+      expect(find.byType(AcceptRide), findsOneWidget);
+      session(tester).endTrip();
+      expect(session(tester).isSuspended, isTrue);
+      await closeApp(tester);
+    });
+
+    testWidgets('during a ride: the ride stays', (tester) async {
+      server
+        ..accountStatus = 'active'
+        ..activeTripId = tripId
+        ..onlineStatus = 'on_trip';
+      await openApp(tester);
+      expect(find.byType(AcceptRide), findsOneWidget);
+      server.refuses = true;
+      await run(tester, const Duration(seconds: 40));
+      expect(find.byType(AcceptRide), findsOneWidget);
+      expect(session(tester).activeTripId, tripId);
+      await closeApp(tester);
+    });
   });
 
   test('suspended during a ride, active again before it ends', () {
