@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:movera/core/account/driver_account.dart';
 import 'package:movera/core/account/driver_account_session.dart';
+import 'package:movera/core/api/api_error.dart';
 import 'package:movera/core/auth/auth_controller.dart';
 import 'package:movera/core/auth/auth_repository.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
@@ -103,7 +104,14 @@ class _DriverSessionGateState extends State<DriverSessionGate> {
     if (account == null) return _Root.home;
     // The profile: a network failure here is shown with a retry (the
     // account's state decides the first screen, so no guess).
-    final DriverAccount profile = await account.refresh();
+    final DriverAccount profile;
+    try {
+      profile = await account.refresh();
+    } on ApiError catch (error) {
+      // Suspended: Home says so, and opens the ride that is still going.
+      if (error.isAccountSuspended) return _Root.home;
+      rethrow;
+    }
     // v0.18.162 (driverCountryFirst): the country step first, once.
     if (profile.needsCountry) return _Root.country;
     return profile.needsDetails ? _Root.details : _Root.home;

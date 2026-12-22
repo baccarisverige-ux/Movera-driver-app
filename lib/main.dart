@@ -309,6 +309,7 @@ class _MoveraAppState extends State<MoveraApp> {
     _sessionStore = MemoryDriverSessionRepository();
     _session = DriverSessionController(repository: _sessionStore);
     followAccountStatus(_account, _session);
+    _api.onAccountSuspended = _session.suspend;
     _waybills = InMemoryWaybillRepository.instance;
     _location = widget.locationRepository ?? const DriverLocationService();
     // Live builds take driving routes from movera-server (owner decision
