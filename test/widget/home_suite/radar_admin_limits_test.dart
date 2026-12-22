@@ -207,14 +207,15 @@ void main() {
     await frames(tester, 20);
   }
 
-  /// Drives (or stands) for 12 s, one GPS fix a second.
+  /// Drives (or stands) for [seconds], one GPS fix a second.
   Future<void> goes(
     WidgetTester tester,
     _Gps gps,
     double speed, {
     Duration step = const Duration(seconds: 1),
+    int seconds = 12,
   }) async {
-    for (var i = 0; i < 12; i++) {
+    for (var i = 0; i < seconds; i++) {
       gps
         ..now = gps.now.add(const Duration(seconds: 1))
         ..send(speed);
@@ -330,6 +331,46 @@ void main() {
     await frames(tester, 12);
     expect(find.byType(RideRequests), findsNothing);
     expect(find.text('Radar list locked while driving'), findsOneWidget);
+    expectNoException(tester);
+    await leave(tester);
+  });
+
+  testWidgets('a list that is OPEN when the car starts moving: it stays '
+      'through a short roll, closes after 10 s of driving, says nothing, and '
+      'does not come back by itself', (tester) async {
+    adminSets({'popupOn': false});
+    final (:gps, dispatch: _) = await onlineWithTrips(tester);
+    tapRadar(tester);
+    await frames(tester, 10);
+    await goes(tester, gps, 9, seconds: 6);
+    expect(find.byType(RideRequests), findsOneWidget);
+    await goes(tester, gps, 0, seconds: 3);
+    await goes(tester, gps, 9, seconds: 9);
+    expect(find.byType(RideRequests), findsOneWidget);
+    await goes(tester, gps, 9, seconds: 3);
+    await frames(tester, 10);
+    expect(find.byType(RideRequests), findsNothing);
+    expect(find.text('Radar list locked while driving'), findsNothing);
+    // Standing again: the driver opens it, it does not pop up.
+    await goes(tester, gps, 0);
+    expect(find.byType(RideRequests), findsNothing);
+    tapRadar(tester);
+    await frames(tester, 10);
+    expect(find.byType(RideRequests), findsOneWidget);
+    expectNoException(tester);
+    await leave(tester);
+  });
+
+  testWidgets('lock off in admin: an open list stays open while driving', (
+    tester,
+  ) async {
+    adminSets({'popupOn': false, 'fullLockWhileDriving': false});
+    final (:gps, dispatch: _) = await onlineWithTrips(tester);
+    tapRadar(tester);
+    await frames(tester, 10);
+    await goes(tester, gps, 9);
+    await frames(tester, 10);
+    expect(find.byType(RideRequests), findsOneWidget);
     expectNoException(tester);
     await leave(tester);
   });

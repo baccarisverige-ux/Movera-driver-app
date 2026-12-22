@@ -5216,7 +5216,8 @@ class AppLocalizationsFr extends AppLocalizations {
       'Saisissez une rue, un lieu ou une ville. Vos 5 dernières destinations s’affichent ici.';
 
   @override
-  String get islandRadarListDriving => 'Liste radar bloquée en roulant';
+  String get islandRadarListDriving =>
+      'Liste radar verrouillée pendant la conduite';
 
   @override
   String get islandRadarListOff => 'Liste radar désactivée';
