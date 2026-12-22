@@ -32,6 +32,11 @@ class SupportRatingPanel extends StatelessWidget {
   final VoidCallback onNewTicket;
   final String? error;
 
+  static OutlineInputBorder _box(Color color) => OutlineInputBorder(
+    borderRadius: BorderRadius.circular(14),
+    borderSide: BorderSide(color: color),
+  );
+
   @override
   Widget build(BuildContext context) {
     final given = ticket.feedbackStars;
@@ -70,6 +75,12 @@ class SupportRatingPanel extends StatelessWidget {
               decoration: InputDecoration(
                 hintText: tr.supportCommentHint,
                 counterText: '',
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 14,
+                ),
+                enabledBorder: _box(const Color(0xFFC3C8CD)),
+                focusedBorder: _box(MoveraDialogTheme.ink),
               ),
             ),
             if (error case final error?)
