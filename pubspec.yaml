@@ -119,6 +119,10 @@ flutter:
     - assets/icons/
     - assets/images/
     - assets/sounds/
+    # Job 33: the thin Urbanist. Not under fonts: it is loaded when the
+    # identity screens open, never at start (identity_style.dart).
+    - assets/fonts/urbanist/Urbanist-300.ttf
+    - assets/fonts/urbanist/Urbanist-400.ttf
 
   # DSEG7 Classic (SIL OFL 1.1) — see assets/fonts/DSEG-LICENSE.txt
   # Urbanist (SIL OFL 1.1) — see assets/fonts/urbanist/OFL.txt; the radar

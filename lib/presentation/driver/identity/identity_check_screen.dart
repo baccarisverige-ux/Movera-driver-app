@@ -38,6 +38,9 @@ enum _Page { story, scan, ready, support, trouble, off }
 ///
 /// The pictures of the scan live in this State's memory until the server has
 /// answered. They are never written to a file or a log.
+/// Called with the deferred part, before the first screen shows.
+Future<void> loadIdentityFonts() => IdentityFonts.load();
+
 class IdentityCheckScreen extends StatefulWidget {
   const IdentityCheckScreen({
     super.key,

@@ -3,7 +3,7 @@ import 'package:movera/core/content/driver_app_texts.dart';
 /// Job 33: the texts of the identity check in en / fr / sv, kept in its own
 /// deferred part (web budget), like the sign-up's. The story, the scan and
 /// the two end screens are the owner's approved words (2026-12-22); the ones
-/// from [camera] on are new and wait for a yes.
+/// from [camera] on were approved with three corrections the same day.
 const Map<String, Map<String, String>> identityTextTable = {
   'story1': {
     'en': 'Verify your identity',
@@ -106,7 +106,7 @@ const Map<String, Map<String, String>> identityTextTable = {
     'fr': 'Le support regarde votre scan et vous envoie un message.',
     'sv': 'Supporten tittar på din skanning och skickar ett meddelande.',
   },
-  // NEW, not approved yet: when the scan cannot go on.
+  // When the scan cannot go on.
   'camera': {
     'en': 'Allow the camera',
     'fr': "Autorisez l'appareil photo",
@@ -141,13 +141,13 @@ const Map<String, Map<String, String>> identityTextTable = {
     'sv': 'Kontrollera internetanslutningen och försök igen.',
   },
   'time': {
-    'en': 'The time ran out',
+    'en': 'Time ran out',
     'fr': 'Le temps est écoulé',
     'sv': 'Tiden gick ut',
   },
   'timeText': {
     'en': 'No problem. Start again when you are ready.',
-    'fr': 'Pas de souci. Recommencez quand vous êtes prêt.',
+    'fr': 'Pas de souci. Recommencez quand vous voulez.',
     'sv': 'Det gör inget. Börja om när du är redo.',
   },
   'stopped': {
@@ -158,8 +158,8 @@ const Map<String, Map<String, String>> identityTextTable = {
   'stoppedText': {
     'en': 'Keep Movera open during the scan. Start again when you are ready.',
     'fr':
-        'Gardez Movera ouvert pendant le scan. Recommencez quand vous êtes prêt.',
-    'sv': 'Ha Movera öppen under skanningen. Börja om när du är redo.',
+        'Gardez Movera ouvert pendant le scan. Recommencez quand vous voulez.',
+    'sv': 'Håll appen öppen under skanningen. Börja om när du är redo.',
   },
   'retry': {
     'en': "Let's try once more",

@@ -76,6 +76,7 @@
   "remOpen": "Öppna",
   "remCantGoOnline": "Du kan inte gå online än: {reason}",
   "remNoFleet": "Gå med i ett åkeri för att köra – be din åkare om Movera-koden, hans namn och e-post",
+  "remSessionDone": "Din digitala session är klar",
   "remActionStart": "Starta",
   "remActionJoinFleet": "Gå med i ett åkeri",
   "remActionStartCompany": "Starta mitt eget företag",

@@ -361,6 +361,10 @@ class _LiveDocumentsScreenState extends State<LiveDocumentsScreen>
         status != 'approved' &&
         DriverRemindersStore.instance.list.needsIdentityScan;
     if (scan && status != 'rejected') status = 'needed';
+    final scanWaits =
+        type == InfoSessionScreen.type &&
+        status != 'approved' &&
+        DriverRemindersStore.instance.list.identityScanWaits;
     final expiresAt = doc?.expiresAt ?? _summaryExpiry(type, summary);
     // v0.18.166 (signupV2.profilePhoto.locked, owner 2026-11-26 "Peut
     // pas"): an approved profile photo is changed only by support; no
@@ -370,6 +374,7 @@ class _LiveDocumentsScreenState extends State<LiveDocumentsScreen>
         (status == 'approved' || status == 'expired' || status == 'expiring');
     final opens =
         !photoLocked &&
+        !scanWaits &&
         (kind == DocumentKind.file ||
             (kind == DocumentKind.adminCheck &&
                 type == InfoSessionScreen.type));
@@ -381,6 +386,8 @@ class _LiveDocumentsScreenState extends State<LiveDocumentsScreen>
       inCard: true,
       note: photoLocked
           ? st('photoLocked')
+          : scanWaits
+          ? tr.remSessionDone
           : kind == DocumentKind.adminCheck
           ? (type == InfoSessionScreen.type && status != 'approved' && !scan
                 ? tr.infoHowToBook

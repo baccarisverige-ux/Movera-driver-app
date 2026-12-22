@@ -5605,6 +5605,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Join a fleet to drive – ask your fleet owner for the Movera code, his name and e-mail';
 
   @override
+  String get remSessionDone => 'Your virtual session is done';
+
+  @override
   String get remActionStart => 'Start';
 
   @override

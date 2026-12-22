@@ -9574,6 +9574,12 @@ abstract class AppLocalizations {
   /// **'Join a fleet to drive – ask your fleet owner for the Movera code, his name and e-mail'**
   String get remNoFleet;
 
+  /// The line of the virtual session after the scan, while Movera looks at it.
+  ///
+  /// In en, this message translates to:
+  /// **'Your virtual session is done'**
+  String get remSessionDone;
+
   /// Job 33: Home reminder, the button that opens the identity scan.
   ///
   /// In en, this message translates to:

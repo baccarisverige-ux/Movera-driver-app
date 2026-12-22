@@ -109,9 +109,14 @@ Widget supportInboxScreen() => DeferredScreen(
 
 /// Job 33: the scan of the identity check, loaded on first open too.
 Widget identityCheckScreen() => DeferredScreen(
-  load: identity.loadLibrary,
+  load: _loadIdentity,
   builder: (_) => identity.IdentityCheckScreen(),
 );
+
+Future<void> _loadIdentity() async {
+  await identity.loadLibrary();
+  await identity.loadIdentityFonts();
+}
 
 /// Loads all of them now (tests: a deferred load does not finish inside a
 /// widget test's fake clock).
@@ -127,7 +132,7 @@ Future<void> loadDeferredScreens() => Future.wait([
   driving_logs.loadLibrary(),
   promotions.loadLibrary(),
   support.loadLibrary(),
-  identity.loadLibrary(),
+  _loadIdentity(),
 ]);
 
 /// v0.18.162 (owner 2026-11-25): "Which country do you work in?", loaded on

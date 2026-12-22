@@ -1,17 +1,65 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:movera/presentation/driver/account/account_style.dart';
 import 'package:movera/presentation/driver/auth/widgets/auth_style.dart';
 
+/// The two thin weights of Urbanist, loaded when these screens open and
+/// never at the start of the app. Without them the app's own weights show.
+abstract final class IdentityFonts {
+  static const regular = 'UrbanistRegular';
+  static const light = 'UrbanistLight';
+
+  static bool loaded = false;
+
+  /// Never fails and never keeps the driver waiting long.
+  static Future<void> load() async {
+    if (loaded) return;
+    try {
+      await Future.wait([
+        _load(regular, 'assets/fonts/urbanist/Urbanist-400.ttf'),
+        _load(light, 'assets/fonts/urbanist/Urbanist-300.ttf'),
+      ]).timeout(const Duration(seconds: 3));
+      loaded = true;
+    } catch (_) {
+      // The next opening tries again.
+    }
+  }
+
+  static Future<void> _load(String family, String asset) =>
+      (FontLoader(family)..addFont(rootBundle.load(asset))).load();
+}
+
 /// Job 33: white and black, thin Urbanist; green only in the ring.
 abstract final class IdentityStyle {
-  static TextStyle title() =>
-      AuthText.urbanist(size: 26, weight: FontWeight.w400, height: 1.35);
+  static TextStyle title() => _thin(
+    IdentityFonts.regular,
+    AuthText.urbanist(size: 26, weight: FontWeight.w400, height: 1.35),
+  );
 
-  static TextStyle text() => AuthText.urbanist(
-    size: 15.5,
-    weight: FontWeight.w300,
-    color: AccountStyle.muted,
-    height: 1.35,
+  static TextStyle text() => _thin(
+    IdentityFonts.light,
+    AuthText.urbanist(
+      size: 15.5,
+      weight: FontWeight.w300,
+      color: AccountStyle.muted,
+      height: 1.35,
+    ),
+  );
+
+  static TextStyle link() => _thin(
+    IdentityFonts.regular,
+    AuthText.urbanist(
+      size: 14,
+      weight: FontWeight.w400,
+      color: AccountStyle.muted,
+    ),
+  );
+
+  static TextStyle _thin(String family, TextStyle style) => style.copyWith(
+    fontFamily: family,
+    fontFamilyFallback: const [AuthText.fontFamily],
   );
 }
 
@@ -88,11 +136,7 @@ class IdentityLink extends StatelessWidget {
     child: Text(
       label,
       textAlign: TextAlign.center,
-      style: AuthText.urbanist(
-        size: 14,
-        weight: FontWeight.w400,
-        color: AccountStyle.muted,
-      ),
+      style: IdentityStyle.link(),
     ),
   );
 }

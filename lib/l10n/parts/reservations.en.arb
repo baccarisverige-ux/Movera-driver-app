@@ -298,6 +298,10 @@
   "@remNoFleet": {
     "description": "Contract v0.18.5 reminders.texts.no_fleet (G2-D5.6)."
   },
+  "remSessionDone": "Your virtual session is done",
+  "@remSessionDone": {
+    "description": "The line of the virtual session after the scan, while Movera looks at it."
+  },
   "remActionStart": "Start",
   "@remActionStart": {
     "description": "Job 33: Home reminder, the button that opens the identity scan."
