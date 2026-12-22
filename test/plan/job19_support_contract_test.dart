@@ -15,6 +15,7 @@ import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/notifications/foreground_notices.dart';
 import 'package:movera/core/support/server_support_tickets.dart';
 import 'package:movera/presentation/driver/support/live_support_inbox.dart';
+import 'package:movera/widgets/movera_dialog_theme.dart';
 
 /// Contract v0.18.231 (`contract.json#supportDesk`, job 19): the unread mark,
 /// the automatic messages and the stars of a finished conversation. With
@@ -307,6 +308,49 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
     });
+  });
+
+  testWidgets('the comment is a rounded box (approved picture)', (
+    tester,
+  ) async {
+    desk.finish();
+    await openInbox(tester);
+    await tester.tap(_key('live-ticket-T-1'));
+    await tester.pumpAndSettle();
+    final field = tester.widget<TextField>(_key('live-ticket-comment'));
+    for (final border in [
+      field.decoration!.enabledBorder,
+      field.decoration!.focusedBorder,
+    ]) {
+      expect(border, isA<OutlineInputBorder>());
+      expect(
+        (border! as OutlineInputBorder).borderRadius,
+        BorderRadius.circular(14),
+      );
+    }
+  });
+
+  testWidgets('the top bar and "Write to Movera" are white and black, never '
+      'the default purple', (tester) async {
+    desk.finish();
+    await openInbox(tester);
+    Color? bar() => tester
+        .widget<Material>(
+          find
+              .descendant(
+                of: find.byType(AppBar).last,
+                matching: find.byType(Material),
+              )
+              .first,
+        )
+        .color;
+    expect(bar(), Colors.white);
+    final button = tester.widget<FloatingActionButton>(_key('live-ticket-new'));
+    expect(button.backgroundColor, MoveraDialogTheme.ink);
+    expect(button.foregroundColor, Colors.white);
+    await tester.tap(_key('live-ticket-T-1'));
+    await tester.pumpAndSettle();
+    expect(bar(), Colors.white);
   });
 
   testWidgets('screenshots (SUPPORT_CHAT_SHOTS)', (tester) async {
