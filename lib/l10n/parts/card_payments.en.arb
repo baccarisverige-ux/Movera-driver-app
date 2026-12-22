@@ -114,5 +114,9 @@
   "payErrNoCountry": "Your account has no country yet. Contact Movera support to add it.",
   "@payErrNoCountry": {
     "description": "My bank and Pay Movera: 404 reason no_country. A driver who is not approved picks the country at sign-in; for an approved driver only Movera can set it (contract.json#driverCountryFirst)."
+  },
+  "payoutBankAdded": "Bank added",
+  "@payoutBankAdded": {
+    "description": "Wallet, the Payout account row: his bank is active (GET /driver/payout-account). Never the bank's name or number."
   }
 }

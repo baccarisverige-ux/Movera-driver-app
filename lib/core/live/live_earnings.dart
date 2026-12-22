@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show ValueNotifier;
 import 'package:movera/core/api/api_client.dart';
 import 'package:movera/core/live/trip_finish.dart';
 import 'package:movera/core/logging/driver_log.dart';
@@ -120,8 +121,19 @@ class LiveEarnings {
   /// `GET /driver/payout-account` (contract v0.18.223 `cardPayments.payout`):
   /// his bank for card rides and the money kept for him. Throws when the
   /// server could not answer or the answer cannot be read.
-  Future<DriverPayoutAccount> payoutAccount() async =>
-      DriverPayoutAccount.of(await _api.get('/api/v1/driver/payout-account'));
+  Future<DriverPayoutAccount> payoutAccount() async {
+    final account = DriverPayoutAccount.of(
+      await _api.get('/api/v1/driver/payout-account'),
+    );
+    lastPayoutAccount.value = account;
+    return account;
+  }
+
+  /// The last answer of [payoutAccount]: the Wallet under My bank shows the
+  /// bank he has just added there, without a call of its own.
+  final ValueNotifier<DriverPayoutAccount?> lastPayoutAccount = ValueNotifier(
+    null,
+  );
 
   /// `POST /driver/payout-account/onboarding-link` (v0.18.223): the Stripe
   /// Connect Express link where he adds his bank.

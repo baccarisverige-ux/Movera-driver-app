@@ -68,6 +68,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get profile => 'Profil';
 
   @override
+  String get emergencyContactsLimit => 'Du har nått gränsen för nödkontakter.';
+
+  @override
   String get contactCouldNotBeSavedRetry =>
       'Kontakten gick inte att spara. Försök igen.';
 
@@ -583,9 +586,6 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get acctClosedSignIn =>
       'Kontot är stängt och håller på att raderas. Det går inte att logga in med det.';
-
-  @override
-  String get emergencyContactsLimit => 'Du har nått gränsen för nödkontakter.';
 
   @override
   String get airportQueueTitle => 'Flygplatskö';
@@ -1620,6 +1620,9 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get payErrNoCountry =>
       'Ditt konto har inget land än. Kontakta Movera support för att lägga till det.';
+
+  @override
+  String get payoutBankAdded => 'Bank tillagd';
 
   @override
   String get chatHeaderLine => 'Problem? Använd Support eller SOS';
@@ -7592,6 +7595,15 @@ class AppLocalizationsSv extends AppLocalizations {
   String get liveOnlineNoCategory => 'Ingen resetyp är vald för din bil än.';
 
   @override
+  String liveOnlineDrivingLimitUntil(String time) {
+    return 'Du har nått gränsen för körtid. Vila till $time.';
+  }
+
+  @override
+  String get liveOnlineDrivingLimit =>
+      'Du har nått gränsen för körtid. Vila offline innan du kör igen.';
+
+  @override
   String get liveOfflineOnTrip => 'Avsluta din resa innan du går offline.';
 
   @override
@@ -7849,15 +7861,6 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get waitingBackAtPickup => 'Jag är tillbaka vid upphämtningen';
-
-  @override
-  String liveOnlineDrivingLimitUntil(String time) {
-    return 'Du har nått gränsen för körtid. Vila till $time.';
-  }
-
-  @override
-  String get liveOnlineDrivingLimit =>
-      'Du har nått gränsen för körtid. Vila offline innan du kör igen.';
 
   @override
   String get tripDetailsCouldNotLoad => 'Resan gick inte att ladda.';

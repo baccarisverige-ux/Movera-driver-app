@@ -69,6 +69,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profile => 'Profile';
 
   @override
+  String get emergencyContactsLimit =>
+      'You have reached the limit for emergency contacts.';
+
+  @override
   String get contactCouldNotBeSavedRetry =>
       'Contact could not be saved. Retry.';
 
@@ -584,10 +588,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get acctClosedSignIn =>
       'This account is closed and is being deleted. It can\'t be used to sign in.';
-
-  @override
-  String get emergencyContactsLimit =>
-      'You have reached the limit for emergency contacts.';
 
   @override
   String get airportQueueTitle => 'Airport queue';
@@ -1618,6 +1618,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get payErrNoCountry =>
       'Your account has no country yet. Contact Movera support to add it.';
+
+  @override
+  String get payoutBankAdded => 'Bank added';
 
   @override
   String get chatHeaderLine => 'Problem? Use Support or SOS';
@@ -7585,6 +7588,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get liveOnlineNoCategory => 'No ride type is set for your car yet.';
 
   @override
+  String liveOnlineDrivingLimitUntil(String time) {
+    return 'You have reached the driving-time limit. Rest until $time.';
+  }
+
+  @override
+  String get liveOnlineDrivingLimit =>
+      'You have reached the driving-time limit. Rest offline before you drive again.';
+
+  @override
   String get liveOfflineOnTrip => 'Finish your trip before you go offline.';
 
   @override
@@ -7837,15 +7849,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get waitingBackAtPickup => 'I\'m back at the pickup';
-
-  @override
-  String liveOnlineDrivingLimitUntil(String time) {
-    return 'You have reached the driving-time limit. Rest until $time.';
-  }
-
-  @override
-  String get liveOnlineDrivingLimit =>
-      'You have reached the driving-time limit. Rest offline before you drive again.';
 
   @override
   String get tripDetailsCouldNotLoad => 'The trip could not be loaded.';

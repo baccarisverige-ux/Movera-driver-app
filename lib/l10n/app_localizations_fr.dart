@@ -70,6 +70,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get profile => 'Profil';
 
   @override
+  String get emergencyContactsLimit =>
+      'Vous avez atteint la limite de contacts d\'urgence.';
+
+  @override
   String get contactCouldNotBeSavedRetry =>
       'Impossible d’enregistrer le contact. Réessayez.';
 
@@ -594,10 +598,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get acctClosedSignIn =>
       'Ce compte est fermé et en cours de suppression. Il ne permet plus de se connecter.';
-
-  @override
-  String get emergencyContactsLimit =>
-      'Vous avez atteint la limite de contacts d\'urgence.';
 
   @override
   String get airportQueueTitle => 'File de l\'aéroport';
@@ -1657,6 +1657,9 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get payErrNoCountry =>
       'Votre compte n\'a pas encore de pays. Contactez l\'assistance Movera pour l\'ajouter.';
+
+  @override
+  String get payoutBankAdded => 'Banque ajoutée';
 
   @override
   String get chatHeaderLine => 'Un problème ? Utilisez Support ou SOS';
@@ -7726,6 +7729,15 @@ class AppLocalizationsFr extends AppLocalizations {
       'Aucun type de course n\'est défini pour votre véhicule.';
 
   @override
+  String liveOnlineDrivingLimitUntil(String time) {
+    return 'Vous avez atteint la limite de temps de conduite. Reposez-vous jusqu\'à $time.';
+  }
+
+  @override
+  String get liveOnlineDrivingLimit =>
+      'Vous avez atteint la limite de temps de conduite. Reposez-vous hors ligne avant de reprendre la route.';
+
+  @override
   String get liveOfflineOnTrip =>
       'Terminez votre course avant de passer hors ligne.';
 
@@ -7987,15 +7999,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get waitingBackAtPickup =>
       'Je suis de retour au point de prise en charge';
-
-  @override
-  String liveOnlineDrivingLimitUntil(String time) {
-    return 'Vous avez atteint la limite de temps de conduite. Reposez-vous jusqu\'à $time.';
-  }
-
-  @override
-  String get liveOnlineDrivingLimit =>
-      'Vous avez atteint la limite de temps de conduite. Reposez-vous hors ligne avant de reprendre la route.';
 
   @override
   String get tripDetailsCouldNotLoad => 'Impossible de charger la course.';

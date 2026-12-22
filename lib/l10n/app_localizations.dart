@@ -208,6 +208,12 @@ abstract class AppLocalizations {
   /// **'Profile'**
   String get profile;
 
+  /// LIVE-21 (contract countryLimits.emergencyContactsPerPerson, words Fable 3): 400 too_many_contacts when a contact is saved. The app does not know the number.
+  ///
+  /// In en, this message translates to:
+  /// **'You have reached the limit for emergency contacts.'**
+  String get emergencyContactsLimit;
+
   /// No description provided for @contactCouldNotBeSavedRetry.
   ///
   /// In en, this message translates to:
@@ -1107,12 +1113,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This account is closed and is being deleted. It can\'t be used to sign in.'**
   String get acctClosedSignIn;
-
-  /// LIVE-21 (contract countryLimits.emergencyContactsPerPerson, words Fable 3): 400 too_many_contacts when a contact is saved. The app does not know the number.
-  ///
-  /// In en, this message translates to:
-  /// **'You have reached the limit for emergency contacts.'**
-  String get emergencyContactsLimit;
 
   /// No description provided for @airportQueueTitle.
   ///
@@ -2829,6 +2829,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your account has no country yet. Contact Movera support to add it.'**
   String get payErrNoCountry;
+
+  /// Wallet, the Payout account row: his bank is active (GET /driver/payout-account). Never the bank's name or number.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank added'**
+  String get payoutBankAdded;
 
   /// v0.18.56 §78 G9 part 2 chat (owner Q79–Q85, 2026-11-10).
   ///
@@ -12973,6 +12979,18 @@ abstract class AppLocalizations {
   /// **'No ride type is set for your car yet.'**
   String get liveOnlineNoCategory;
 
+  /// Going online: POST /driver/availability 409 reason driving_limit_reached. time = the server's canDriveAt on the phone's clock.
+  ///
+  /// In en, this message translates to:
+  /// **'You have reached the driving-time limit. Rest until {time}.'**
+  String liveOnlineDrivingLimitUntil(String time);
+
+  /// The same refusal when the server sent no time.
+  ///
+  /// In en, this message translates to:
+  /// **'You have reached the driving-time limit. Rest offline before you drive again.'**
+  String get liveOnlineDrivingLimit;
+
   /// No description provided for @liveOfflineOnTrip.
   ///
   /// In en, this message translates to:
@@ -13386,18 +13404,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'I\'m back at the pickup'**
   String get waitingBackAtPickup;
-
-  /// Going online: POST /driver/availability 409 reason driving_limit_reached. time = the server's canDriveAt on the phone's clock.
-  ///
-  /// In en, this message translates to:
-  /// **'You have reached the driving-time limit. Rest until {time}.'**
-  String liveOnlineDrivingLimitUntil(String time);
-
-  /// The same refusal when the server sent no time.
-  ///
-  /// In en, this message translates to:
-  /// **'You have reached the driving-time limit. Rest offline before you drive again.'**
-  String get liveOnlineDrivingLimit;
 
   /// v0.18.226 P1c (owner 2026-12-16) Trip details: the page could not be read (offline, server error).
   ///

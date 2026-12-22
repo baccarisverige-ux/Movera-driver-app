@@ -17,6 +17,8 @@
   "yourEarnings": "Your earnings",
   "yourMoveraActivity": "Your Movera activity",
   "profile": "Profile",
+  "emergencyContactsLimit": "You have reached the limit for emergency contacts.",
+  "@emergencyContactsLimit": {"description": "LIVE-21 (contract countryLimits.emergencyContactsPerPerson, words Fable 3): 400 too_many_contacts when a contact is saved. The app does not know the number."},
   "contactCouldNotBeSavedRetry": "Contact could not be saved. Retry.",
   "payoutDateIsNotAvailable": "Payout date is not available",
   "payoutAccount": "Payout account",
@@ -355,10 +357,6 @@
   "acctClosedSignIn": "This account is closed and is being deleted. It can't be used to sign in.",
   "@acctClosedSignIn": {
     "description": "v0.18.134 (contract.json#accountDeletion.closeAtOnce): sign-in answered 403 account_closed."
-  },
-  "emergencyContactsLimit": "You have reached the limit for emergency contacts.",
-  "@emergencyContactsLimit": {
-    "description": "LIVE-21 (contract countryLimits.emergencyContactsPerPerson, words Fable 3): 400 too_many_contacts when a contact is saved. The app does not know the number."
   },
   "airportQueueTitle": "Airport queue",
   "airportQueuePlace": "You are number {place} in line",
@@ -1493,6 +1491,10 @@
   "payErrNoCountry": "Your account has no country yet. Contact Movera support to add it.",
   "@payErrNoCountry": {
     "description": "My bank and Pay Movera: 404 reason no_country. A driver who is not approved picks the country at sign-in; for an approved driver only Movera can set it (contract.json#driverCountryFirst)."
+  },
+  "payoutBankAdded": "Bank added",
+  "@payoutBankAdded": {
+    "description": "Wallet, the Payout account row: his bank is active (GET /driver/payout-account). Never the bank's name or number."
   },
   "chatHeaderLine": "Problem? Use Support or SOS",
   "@chatHeaderLine": {
@@ -6272,6 +6274,19 @@
   "liveOnlineVehicleNotApproved": "Your car is not approved yet, so you can't go online.",
   "liveOnlineVehicleInUse": "Another driver has this car now. Choose your car again.",
   "liveOnlineNoCategory": "No ride type is set for your car yet.",
+  "liveOnlineDrivingLimitUntil": "You have reached the driving-time limit. Rest until {time}.",
+  "@liveOnlineDrivingLimitUntil": {
+    "description": "Going online: POST /driver/availability 409 reason driving_limit_reached. time = the server's canDriveAt on the phone's clock.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "liveOnlineDrivingLimit": "You have reached the driving-time limit. Rest offline before you drive again.",
+  "@liveOnlineDrivingLimit": {
+    "description": "The same refusal when the server sent no time."
+  },
   "liveOfflineOnTrip": "Finish your trip before you go offline.",
   "liveTripNotAtPickup": "Movera doesn't see you at the pickup yet. Drive closer and try again.",
   "liveTripNoShowTooEarly": "It's too early for a no-show. Wait a little longer.",
@@ -6476,19 +6491,6 @@
   "@noShowAwayFromPickup": {"description": "Contract v0.18.93 (contract.json#autoArrive.texts.noShowAway): the server refused the no-show with driver_away_from_pickup."},
   "waitingBackAtPickup": "I'm back at the pickup",
   "@waitingBackAtPickup": {"description": "Contract v0.18.93 round 2 (contract.json#autoArrive.texts.driverBack, supervisor M2): button under the paused note while the server stopped the waiting clock (waiting.away); the server counts the tap only within terms.leaveMeters."},
-  "liveOnlineDrivingLimitUntil": "You have reached the driving-time limit. Rest until {time}.",
-  "@liveOnlineDrivingLimitUntil": {
-    "description": "Going online: POST /driver/availability 409 reason driving_limit_reached. time = the server's canDriveAt on the phone's clock.",
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "liveOnlineDrivingLimit": "You have reached the driving-time limit. Rest offline before you drive again.",
-  "@liveOnlineDrivingLimit": {
-    "description": "The same refusal when the server sent no time."
-  },
   "tripDetailsCouldNotLoad": "The trip could not be loaded.",
   "@tripDetailsCouldNotLoad": {
     "description": "v0.18.226 P1c (owner 2026-12-16) Trip details: the page could not be read (offline, server error)."

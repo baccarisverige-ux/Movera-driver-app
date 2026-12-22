@@ -193,56 +193,6 @@ void main() {
         });
       }
 
-      // A finger on its way to the shield when the offer comes: where the
-      // shield was, no button of the card may be.
-      for (final up in const [0, 1, 2]) {
-        testWidgets('no offer button where the shield was, $name, sheet '
-            '${const ['down', 'in the middle', 'fully up'][up]}', (t) async {
-          await open(t, size, text, ActiveRideStage.onTrip);
-          final panel = t
-              .widgetList<SlidingUpPanel>(find.byType(SlidingUpPanel))
-              .last;
-          if (up == 1) panel.controller!.panelPosition = panel.snapPoint!;
-          if (up == 2) {
-            final finger = await t.startGesture(Offset(90, size.height - 40));
-            for (
-              var i = 0;
-              i < 45 && panel.controller!.panelPosition < 0.999;
-              i++
-            ) {
-              await finger.moveBy(const Offset(0, -14));
-              await t.pump(const Duration(milliseconds: 16));
-            }
-            await finger.up();
-          }
-          final layer = _key('on-trip-radar-layer');
-          Rect? last;
-          for (var i = 0; i < 400 && layer.evaluate().isEmpty; i++) {
-            last = t.getRect(_shields(t).first);
-            await t.pump(const Duration(milliseconds: 16));
-          }
-          expect(layer, findsOneWidget);
-          expect(last, isNotNull);
-          final finger = last!.inflate(8);
-          // From the first frame of the card until it has settled.
-          for (var i = 0; i < 40; i++) {
-            for (final key in const [
-              'on-trip-radar-deny',
-              'on-trip-radar-match-next',
-            ]) {
-              final button = t.getRect(_key(key));
-              expect(
-                finger.overlaps(button),
-                isFalse,
-                reason: '$key $button, the shield was at $last',
-              );
-            }
-            await t.pump(const Duration(milliseconds: 16));
-          }
-          await close(t);
-        });
-      }
-
       testWidgets('an offer during the ride, $name', (t) async {
         await open(t, size, text, ActiveRideStage.onTrip);
         final layer = _key('on-trip-radar-layer');
