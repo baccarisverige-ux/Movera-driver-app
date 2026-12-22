@@ -16,5 +16,10 @@
   "payErrPayoutOnboardingUnavailable": "L'ajout d'une banque n'est pas disponible pour le moment.",
   "payErrPaymentsUnavailable": "Le paiement par carte n'est pas disponible pour le moment.",
   "paymentSwitchedToCash": "Paiement modifié : encaissez {amount} en espèces",
-  "payoutPausedBankChange": "Versements suspendus jusqu'au {until} car votre compte bancaire a été modifié."
+  "payoutPausedBankChange": "Versements suspendus jusqu'au {until} car votre compte bancaire a été modifié.",
+  "payoutUntilAt": "{date} à {time}",
+  "payErrPaymentProcessing": "Votre dernier paiement est encore en cours de traitement. Vous pourrez en faire un autre quand il sera terminé.",
+  "payErrNothingOwed": "Vous ne devez rien à Movera pour le moment.",
+  "payErrNoCountry": "Votre compte n'a pas encore de pays. Contactez l'assistance Movera pour l'ajouter.",
+  "payoutBankAdded": "Banque ajoutée"
 }

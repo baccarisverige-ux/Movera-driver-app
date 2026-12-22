@@ -1,6 +1,7 @@
 import 'package:movera/core/api/api_error.dart';
 import 'package:movera/core/onboarding/onboarding_settings.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
+import 'package:movera/core/scheduled/scheduled_clock.dart';
 
 /// Contract v0.14.0: the missing documents of a `409 documents_not_approved`
 /// by their contract names in the app's language ("Insurance, Registration").
@@ -29,6 +30,21 @@ String? _transportMessage(ApiError error) {
   return null;
 }
 
+/// Contract v0.18.13 `drivingLimits.enforced`: the server counted the limit
+/// (the phone may not know it yet) and says when the rest is over in
+/// `details` (`canDriveAt:<RFC 3339>`).
+String _drivingLimitMessage(ApiError error) {
+  const key = 'canDriveAt:';
+  for (final item in error.details) {
+    if (!item.startsWith(key)) continue;
+    final until = DateTime.tryParse(item.substring(key.length))?.toLocal();
+    if (until != null && until.isAfter(ScheduledClock.realNow())) {
+      return tr.liveOnlineDrivingLimitUntil(clockLabel(until));
+    }
+  }
+  return tr.liveOnlineDrivingLimit;
+}
+
 /// Why going online or offline failed (`POST /driver/availability`
 /// reasons, contract §3.3), in the driver's words.
 String liveAvailabilityErrorMessage(Object? error, {required bool online}) {
@@ -51,6 +67,7 @@ String liveAvailabilityErrorMessage(Object? error, {required bool online}) {
         'vehicle_not_approved' => tr.liveOnlineVehicleNotApproved,
         'vehicle_in_use' => tr.liveOnlineVehicleInUse,
         'no_category' => tr.liveOnlineNoCategory,
+        'driving_limit_reached' => _drivingLimitMessage(error),
         'on_trip' => tr.liveOfflineOnTrip,
         // v0.18.4 (decision 2): no fresh position came with going online.
         'location_required' => tr.locationRequired,

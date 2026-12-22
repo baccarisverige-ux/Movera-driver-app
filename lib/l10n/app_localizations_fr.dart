@@ -70,6 +70,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get profile => 'Profil';
 
   @override
+  String get emergencyContactsLimit =>
+      'Vous avez atteint la limite de contacts d\'urgence.';
+
+  @override
   String get contactCouldNotBeSavedRetry =>
       'Impossible d’enregistrer le contact. Réessayez.';
 
@@ -1639,6 +1643,25 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String payoutUntilAt(String date, String time) {
+    return '$date à $time';
+  }
+
+  @override
+  String get payErrPaymentProcessing =>
+      'Votre dernier paiement est encore en cours de traitement. Vous pourrez en faire un autre quand il sera terminé.';
+
+  @override
+  String get payErrNothingOwed => 'Vous ne devez rien à Movera pour le moment.';
+
+  @override
+  String get payErrNoCountry =>
+      'Votre compte n\'a pas encore de pays. Contactez l\'assistance Movera pour l\'ajouter.';
+
+  @override
+  String get payoutBankAdded => 'Banque ajoutée';
+
+  @override
   String get chatHeaderLine => 'Un problème ? Utilisez Support ou SOS';
 
   @override
@@ -2058,6 +2081,9 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get fleetNoCarYetBody =>
       'Ajoutez une voiture pour que votre flotte soit approuvée et puisse rouler.';
+
+  @override
+  String get fleetInviteWaiting => 'En attente de réponse';
 
   @override
   String get appTitle => 'Movera Chauffeur';
@@ -5824,6 +5850,17 @@ class AppLocalizationsFr extends AppLocalizations {
       'Nous l’examinons une fois votre voiture et vos documents envoyés.';
 
   @override
+  String get remCarPhotos => 'Ajoutez 4 photos de votre voiture';
+
+  @override
+  String get remCarPhotosWhich =>
+      'Avant avec plaque, arrière avec plaque, côté et intérieur.';
+
+  @override
+  String get remCarPhotosBlocked =>
+      'Vous ne pouvez pas passer en ligne tant que Movera n\'a pas validé les 4 photos.';
+
+  @override
   String get safetyToolkit => 'Outils de sécurité';
 
   @override
@@ -7692,6 +7729,15 @@ class AppLocalizationsFr extends AppLocalizations {
       'Aucun type de course n\'est défini pour votre véhicule.';
 
   @override
+  String liveOnlineDrivingLimitUntil(String time) {
+    return 'Vous avez atteint la limite de temps de conduite. Reposez-vous jusqu\'à $time.';
+  }
+
+  @override
+  String get liveOnlineDrivingLimit =>
+      'Vous avez atteint la limite de temps de conduite. Reposez-vous hors ligne avant de reprendre la route.';
+
+  @override
   String get liveOfflineOnTrip =>
       'Terminez votre course avant de passer hors ligne.';
 
@@ -7983,6 +8029,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String tripDetailsPassengerPaid(String method) {
     return 'Le passager a payé · $method';
   }
+
+  @override
+  String get tripDetailsPassengerPaidOnly => 'Le passager a payé';
 
   @override
   String tripDetailsBasePrice(String category) {

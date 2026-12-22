@@ -107,5 +107,8 @@
   "remOwesMoveraOverLimit": "Du är skyldig Movera {owed} (gräns {limit}). Du får inga resor som betalas i bilen förrän du betalar Movera.",
   "remFleetNoCar": "Lägg till din första bil",
   "remFleetNoCarDetail": "Ditt åkeri behöver minst en bil innan Movera kan godkänna det.",
-  "remFleetNotApprovedDetail": "Vi granskar det när din bil och dina dokument är inne."
+  "remFleetNotApprovedDetail": "Vi granskar det när din bil och dina dokument är inne.",
+  "remCarPhotos": "Lägg till 4 foton av din bil",
+  "remCarPhotosWhich": "Framifrån och bakifrån med registreringsskylt, från sidan och inifrån.",
+  "remCarPhotosBlocked": "Du kan inte gå online förrän Movera har godkänt alla 4."
 }

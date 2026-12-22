@@ -90,6 +90,43 @@ void main() {
     );
   }
 
+  // Words: Fable 3, 2026-12-22. The hour is the phone's own.
+  for (final (lang, words) in const [
+    ('en', 'Payouts paused until 19 Dec 2026 at 11:00 because'),
+    ('sv', 'Utbetalningar pausade till 19 dec. 2026 kl. 11:00 eftersom'),
+    ('fr', "Versements suspendus jusqu'au 19 déc. 2026 à 11:00 car"),
+  ]) {
+    testWidgets('the end of the pause is said as a time ($lang), and fits 320 '
+        'with the largest text', (tester) async {
+      DriverAppTexts.language = lang;
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: MediaQuery(
+            data: const MediaQueryData(
+              size: Size(320, 568),
+              textScaler: TextScaler.linear(3.12),
+            ),
+            child: Scaffold(
+              body: SingleChildScrollView(
+                child: PayoutBankHoldLine(
+                  hold: PayoutBankHold(
+                    until: DateTime(2026, 12, 19, 11),
+                    newLast4: '2222',
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(find.textContaining(words), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   testWidgets('My bank without a pause: no pause line (as before)', (
     tester,
   ) async {

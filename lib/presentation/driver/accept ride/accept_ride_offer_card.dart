@@ -3,6 +3,41 @@ part of 'accept_ride.dart';
 // Rule 25 split (owner 2026-11-07, "split first"): moved word for word out of
 // accept_ride_panel.dart (no behaviour change). The incoming next-trip offer card.
 extension _AcceptRideOfferCard on _AcceptRideState {
+  /// The next-trip offer over the ride. A rider is on board, so the shield
+  /// (Call 112) stands above the card, never under it, with room between
+  /// them so that no finger takes the offer by mistake.
+  Widget _buildOfferLayer(BuildContext context) => Positioned(
+    key: const ValueKey<String>('on-trip-radar-layer'),
+    left: 12,
+    right: 12,
+    top:
+        AdaptiveTripIsland.islandTop(context) +
+        (_offerTextLarge(context)
+            ? AdaptiveTripIsland.routeHeight
+            : AdaptiveTripIsland.stripHeight + 8),
+    bottom: MediaQuery.paddingOf(context).bottom + 12,
+    child: Column(
+      mainAxisAlignment: MainAxisAlignment.end,
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        _AcceptRidePanel(this)._mapOverlay(
+          child: _AcceptRidePanel(
+            this,
+          )._shieldButton('active-ride-safety-above-offer'),
+        ),
+        const SizedBox(height: 12),
+        Flexible(
+          child: _AcceptRidePanel(
+            this,
+          )._mapOverlay(child: _buildIncomingRideCard()),
+        ),
+      ],
+    ),
+  );
+
+  static bool _offerTextLarge(BuildContext context) =>
+      MediaQuery.textScalerOf(context).scale(10) > 12;
+
   Widget _buildIncomingRideCard() {
     final offer = _nextTripRadarOffer;
     if (offer == null) {
@@ -12,6 +47,253 @@ extension _AcceptRideOfferCard on _AcceptRideState {
     // On-trip Exclusive (2026-11-08): a server offer counts down to its
     // own `expiresAt`; a demo offer has the whole admin time.
     final (:left, :span) = _offerTimeLeft(offer);
+
+    // Large text: what the offer is scrolls; the count-down, Deny and Accept
+    // stay whole.
+    final large = _offerTextLarge(context);
+    final head = <Widget>[
+      Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+            decoration: BoxDecoration(
+              color: const Color(0xFFE9EEF1),
+              borderRadius: BorderRadius.circular(11),
+            ),
+            child: Text(
+              categoryNameText(offer.category),
+              style: const TextStyle(
+                color: _AcceptRideState._ink,
+                fontSize: 11,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+          if (_destinationActive) ...[
+            const SizedBox(width: 7),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+              decoration: BoxDecoration(
+                color: _AcceptRideState._ink,
+                borderRadius: BorderRadius.circular(9),
+              ),
+              child: Text(
+                tr.onYourWay,
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 10,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+          ],
+          const SizedBox(width: 7),
+          Flexible(
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+              decoration: BoxDecoration(
+                color: alertCoral.withValues(alpha: 0.10),
+                borderRadius: BorderRadius.circular(11),
+              ),
+              child: Text(
+                tr.afterThisDropOff,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: Color(0xFFB84F3D),
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+      const SizedBox(height: 10),
+      // Q18: while driving a rider, only Exclusive offers. G4-E7: the
+      // mark alone, no "why you got this trip" line.
+      const Row(
+        children: [
+          OfferBadge.exclusive(key: ValueKey<String>('on-trip-exclusive-mark')),
+        ],
+      ),
+      const SizedBox(height: 11),
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Flexible(
+            child: Text(
+              offer.shownFare,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: _AcceptRideState._ink,
+                fontSize: 30,
+                height: 1,
+                fontWeight: FontWeight.w900,
+                letterSpacing: -0.9,
+              ),
+            ),
+          ),
+          // G4 decision 3: no made-up rating when the server sent none.
+          if (offer.rating > 0) ...[
+            const SizedBox(width: 8),
+            const MoveraLineIcon(
+              mark: MoveraMark.star,
+              color: Color(0xFFD7A02C),
+              size: 16,
+            ),
+            const SizedBox(width: 4),
+            Text(
+              offer.rating.toStringAsFixed(2),
+              style: const TextStyle(
+                color: Color(0xFF6F7B82),
+                fontSize: 11.5,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+        ],
+      ),
+      const SizedBox(height: 5),
+      Text(
+        tr.availableAfterYourCurrentDropOff,
+        style: TextStyle(
+          color: _AcceptRideState._muted,
+          fontSize: 10.5,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    ];
+    final countDown = <Widget>[
+      const SizedBox(height: 10),
+      TweenAnimationBuilder<double>(
+        key: ValueKey<String>('on-trip-offer-${offer.id}'),
+        tween: Tween<double>(
+          begin: left.inMilliseconds / span.inMilliseconds,
+          end: 0,
+        ),
+        duration: left,
+        builder: (context, remaining, _) {
+          final seconds = (remaining * (span.inMilliseconds / 1000)).ceil();
+          return Column(
+            children: [
+              Row(
+                children: [
+                  const MoveraLineIcon(
+                    mark: MoveraMark.timer,
+                    color: _AcceptRideState._ink,
+                    size: 14,
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      tr.exclusiveSecondsS(seconds),
+                      maxLines: large ? null : 1,
+                      overflow: large ? null : TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: _AcceptRideState._ink,
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                  if (!large) ...[
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        tr.onThisRide,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: Color(0xFF8A9499),
+                          fontSize: 9.5,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+              const SizedBox(height: 6),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(99),
+                child: LinearProgressIndicator(
+                  minHeight: 3,
+                  value: remaining,
+                  backgroundColor: const Color(0xFFF0E8E5),
+                  valueColor: const AlwaysStoppedAnimation<Color>(alertCoral),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    ];
+    final places = <Widget>[
+      const SizedBox(height: 12),
+      const Divider(height: 1, color: Color(0xFFE4E8EA)),
+      const SizedBox(height: 11),
+      _offerLocationRow(
+        color: const Color(0xFF215277),
+        title: tr.pickupMinutesMinAway(offer.pickupMinutes),
+        subtitle: offer.pickup,
+      ),
+      const SizedBox(height: 9),
+      _offerLocationRow(
+        color: _AcceptRideState._ink,
+        title: tr.tripMinutesMinTrip(offer.tripMinutes),
+        subtitle: offer.dropoff,
+      ),
+    ];
+    final buttons = <Widget>[
+      const SizedBox(height: 13),
+      Row(
+        children: [
+          Expanded(
+            child: OutlinedButton(
+              key: const ValueKey<String>('on-trip-radar-deny'),
+              onPressed: _AcceptRideTripRadar(this)._denyNextTripRadar,
+              style: OutlinedButton.styleFrom(
+                foregroundColor: _AcceptRideState._ink,
+                side: const BorderSide(color: Color(0xFFD5DCDF)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                minimumSize: const Size(0, 42),
+              ),
+              child: Text(
+                tr.deny,
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
+              ),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: FilledButton(
+              key: const ValueKey<String>('on-trip-radar-match-next'),
+              onPressed: _AcceptRideTripRadar(this)._acceptNextTripRadar,
+              style: FilledButton.styleFrom(
+                elevation: 0,
+                backgroundColor: const Color(0xFF252E3A),
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                minimumSize: const Size(0, 42),
+              ),
+              child: Text(
+                driverText(DriverTexts.offerAccept),
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    ];
 
     return Material(
       key: const ValueKey<String>('on-trip-radar-offer-button'),
@@ -42,258 +324,20 @@ extension _AcceptRideOfferCard on _AcceptRideState {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 9,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFE9EEF1),
-                    borderRadius: BorderRadius.circular(11),
-                  ),
-                  child: Text(
-                    categoryNameText(offer.category),
-                    style: const TextStyle(
-                      color: _AcceptRideState._ink,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ),
-                if (_destinationActive) ...[
-                  const SizedBox(width: 7),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 5,
-                    ),
-                    decoration: BoxDecoration(
-                      color: _AcceptRideState._ink,
-                      borderRadius: BorderRadius.circular(9),
-                    ),
-                    child: Text(
-                      tr.onYourWay,
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 10,
-                        fontWeight: FontWeight.w800,
+          children: large
+              ? [
+                  Flexible(
+                    child: SingleChildScrollView(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [...head, ...places],
                       ),
                     ),
                   ),
-                ],
-                const SizedBox(width: 7),
-                Flexible(
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 9,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: alertCoral.withValues(alpha: 0.10),
-                      borderRadius: BorderRadius.circular(11),
-                    ),
-                    child: Text(
-                      tr.afterThisDropOff,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: Color(0xFFB84F3D),
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            // Q18: while driving a rider, only Exclusive offers. G4-E7: the
-            // mark alone, no "why you got this trip" line.
-            const Row(
-              children: [
-                OfferBadge.exclusive(
-                  key: ValueKey<String>('on-trip-exclusive-mark'),
-                ),
-              ],
-            ),
-            const SizedBox(height: 11),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Flexible(
-                  child: Text(
-                    offer.shownFare,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: _AcceptRideState._ink,
-                      fontSize: 30,
-                      height: 1,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: -0.9,
-                    ),
-                  ),
-                ),
-                // G4 decision 3: no made-up rating when the server sent none.
-                if (offer.rating > 0) ...[
-                  const SizedBox(width: 8),
-                  const MoveraLineIcon(
-                    mark: MoveraMark.star,
-                    color: Color(0xFFD7A02C),
-                    size: 16,
-                  ),
-                  const SizedBox(width: 4),
-                  Text(
-                    offer.rating.toStringAsFixed(2),
-                    style: const TextStyle(
-                      color: Color(0xFF6F7B82),
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ],
-              ],
-            ),
-            const SizedBox(height: 5),
-            Text(
-              tr.availableAfterYourCurrentDropOff,
-              style: TextStyle(
-                color: _AcceptRideState._muted,
-                fontSize: 10.5,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(height: 10),
-            TweenAnimationBuilder<double>(
-              key: ValueKey<String>('on-trip-offer-${offer.id}'),
-              tween: Tween<double>(
-                begin: left.inMilliseconds / span.inMilliseconds,
-                end: 0,
-              ),
-              duration: left,
-              builder: (context, remaining, _) {
-                final seconds = (remaining * (span.inMilliseconds / 1000))
-                    .ceil();
-                return Column(
-                  children: [
-                    Row(
-                      children: [
-                        const MoveraLineIcon(
-                          mark: MoveraMark.timer,
-                          color: _AcceptRideState._ink,
-                          size: 14,
-                        ),
-                        const SizedBox(width: 6),
-                        Expanded(
-                          child: Text(
-                            tr.exclusiveSecondsS(seconds),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: _AcceptRideState._ink,
-                              fontSize: 10.5,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Flexible(
-                          child: Text(
-                            tr.onThisRide,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: Color(0xFF8A9499),
-                              fontSize: 9.5,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(99),
-                      child: LinearProgressIndicator(
-                        minHeight: 3,
-                        value: remaining,
-                        backgroundColor: const Color(0xFFF0E8E5),
-                        valueColor: const AlwaysStoppedAnimation<Color>(
-                          alertCoral,
-                        ),
-                      ),
-                    ),
-                  ],
-                );
-              },
-            ),
-            const SizedBox(height: 12),
-            const Divider(height: 1, color: Color(0xFFE4E8EA)),
-            const SizedBox(height: 11),
-            _offerLocationRow(
-              color: const Color(0xFF215277),
-              title: tr.pickupMinutesMinAway(offer.pickupMinutes),
-              subtitle: offer.pickup,
-            ),
-            const SizedBox(height: 9),
-            _offerLocationRow(
-              color: _AcceptRideState._ink,
-              title: tr.tripMinutesMinTrip(offer.tripMinutes),
-              subtitle: offer.dropoff,
-            ),
-            const SizedBox(height: 13),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    key: const ValueKey<String>('on-trip-radar-deny'),
-                    onPressed: _AcceptRideTripRadar(this)._denyNextTripRadar,
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: _AcceptRideState._ink,
-                      side: const BorderSide(color: Color(0xFFD5DCDF)),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      minimumSize: const Size(0, 42),
-                    ),
-                    child: Text(
-                      tr.deny,
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: FilledButton(
-                    key: const ValueKey<String>('on-trip-radar-match-next'),
-                    onPressed: _AcceptRideTripRadar(this)._acceptNextTripRadar,
-                    style: FilledButton.styleFrom(
-                      elevation: 0,
-                      backgroundColor: const Color(0xFF252E3A),
-                      foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      minimumSize: const Size(0, 42),
-                    ),
-                    child: Text(
-                      driverText(DriverTexts.offerAccept),
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ],
+                  ...countDown,
+                  ...buttons,
+                ]
+              : [...head, ...countDown, ...places, ...buttons],
         ),
       ),
     );

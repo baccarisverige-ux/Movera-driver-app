@@ -80,6 +80,8 @@ String accountErrorMessage(
     'invalid_phone' => tr.fleetInvalidPhone,
     'fleet_not_approved' => tr.fleetNotApprovedYet,
     'invitation_expired' => tr.fleetInvitationExpired,
+    // Answered or taken back meanwhile, or not there any more.
+    'invitation_closed' || 'invitation_not_found' => tr.fleetInvitationGone,
     'invalid_transition' when status == 409 => tr.fleetInvitationGone,
     'already_in_fleet' => tr.fleetAlreadyIn,
     // v0.18.109 (BQ-FLEETCUR, owner 2026-11-15): a fleet works in one country.

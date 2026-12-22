@@ -69,6 +69,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profile => 'Profile';
 
   @override
+  String get emergencyContactsLimit =>
+      'You have reached the limit for emergency contacts.';
+
+  @override
   String get contactCouldNotBeSavedRetry =>
       'Contact could not be saved. Retry.';
 
@@ -1600,6 +1604,25 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String payoutUntilAt(String date, String time) {
+    return '$date at $time';
+  }
+
+  @override
+  String get payErrPaymentProcessing =>
+      'Your last payment is still being processed. You can make a new one when it is done.';
+
+  @override
+  String get payErrNothingOwed => 'You owe Movera nothing right now.';
+
+  @override
+  String get payErrNoCountry =>
+      'Your account has no country yet. Contact Movera support to add it.';
+
+  @override
+  String get payoutBankAdded => 'Bank added';
+
+  @override
   String get chatHeaderLine => 'Problem? Use Support or SOS';
 
   @override
@@ -2010,6 +2033,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get fleetNoCarYetBody =>
       'Add a car so your fleet can be approved and drive.';
+
+  @override
+  String get fleetInviteWaiting => 'Waiting for answer';
 
   @override
   String get appTitle => 'Movera Driver';
@@ -5728,6 +5754,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'We review it after your car and documents are in.';
 
   @override
+  String get remCarPhotos => 'Add 4 photos of your car';
+
+  @override
+  String get remCarPhotosWhich =>
+      'Front with plate, back with plate, side and inside.';
+
+  @override
+  String get remCarPhotosBlocked =>
+      'You can\'t go online until Movera approves all 4.';
+
+  @override
   String get safetyToolkit => 'Safety toolkit';
 
   @override
@@ -7551,6 +7588,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get liveOnlineNoCategory => 'No ride type is set for your car yet.';
 
   @override
+  String liveOnlineDrivingLimitUntil(String time) {
+    return 'You have reached the driving-time limit. Rest until $time.';
+  }
+
+  @override
+  String get liveOnlineDrivingLimit =>
+      'You have reached the driving-time limit. Rest offline before you drive again.';
+
+  @override
   String get liveOfflineOnTrip => 'Finish your trip before you go offline.';
 
   @override
@@ -7833,6 +7879,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String tripDetailsPassengerPaid(String method) {
     return 'Passenger paid · $method';
   }
+
+  @override
+  String get tripDetailsPassengerPaidOnly => 'Passenger paid';
 
   @override
   String tripDetailsBasePrice(String category) {

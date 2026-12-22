@@ -281,6 +281,40 @@ class DriverRemindersStore extends ChangeNotifier {
   DriverReminderList _list = DriverReminderList.empty;
   Future<DriverReminderList>? _loading;
   bool _loaded = false;
+  Map<String, String> _plates = const {};
+  Future<void>? _platesLoading;
+
+  /// The plate of the car a line is about, or null when not known.
+  String? plateOf(String vehicleId) {
+    final plate = _plates[vehicleId];
+    return plate == null || plate.isEmpty ? null : plate;
+  }
+
+  /// The server's lines carry only the car's id. [load] (id to plate) runs
+  /// when a line is about a car not asked for yet; a car the answer does not
+  /// have is not asked for again.
+  Future<void> readPlates(Future<Map<String, String>> Function() load) {
+    final active = _platesLoading;
+    if (active != null) return active;
+    final wanted = {
+      for (final item in items)
+        if (item.scope == 'vehicle') ?item.vehicleId,
+    };
+    if (wanted.every(_plates.containsKey)) return Future.value();
+    final before = _plates;
+    late final Future<void> pending;
+    pending = load().then((plates) {
+      // Signed out meanwhile: these are the last driver's cars.
+      if (!identical(_platesLoading, pending)) return;
+      _plates = {...before, for (final id in wanted) id: '', ...plates};
+      notifyListeners();
+    });
+    _platesLoading = pending;
+    pending.whenComplete(() {
+      if (identical(_platesLoading, pending)) _platesLoading = null;
+    }).ignore();
+    return pending;
+  }
 
   DriverReminderList get list => _list;
   List<DriverReminder> get items => _list.items;
@@ -317,6 +351,8 @@ class DriverRemindersStore extends ChangeNotifier {
   void clear() {
     _list = DriverReminderList.empty;
     _loaded = false;
+    _plates = const {};
+    _platesLoading = null;
     notifyListeners();
   }
 }
@@ -366,7 +402,12 @@ ReminderWords reminderWords(
   bool ownerOfPendingFleet = false,
 }) {
   final type = reminder.documentType;
-  var document = type == null ? tr.documents : nameOf(type);
+  // The server names only the first missing photo; the line is about all four.
+  var document = reminder.kind == 'vehicle_photos_needed'
+      ? tr.remCarPhotos
+      : type == null
+      ? tr.documents
+      : nameOf(type);
   // Only the English lines change with it (sv / fr read the same).
   final plural = _pluralName(document) ? 'yes' : 'no';
   final vehicleId = reminder.vehicleId;
@@ -425,6 +466,14 @@ ReminderWords reminderWords(
       tr.remFleetInvitation(reminder.fleetName ?? tr.myFleet),
     ),
     'document_in_review' => ReminderWords(tr.remDocumentInReview(document)),
+    // Owner decision 16: every car needs its four photos approved.
+    'vehicle_photos_needed' => ReminderWords(
+      document,
+      detail: active
+          ? '${tr.remCarPhotosWhich} ${tr.remCarPhotosBlocked}'
+          : tr.remCarPhotosWhich,
+      action: reminder.fix == null ? null : tr.remUpload,
+    ),
     'info_session_waiting' => ReminderWords(
       document,
       detail: tr.swDocumentStatusWaitingForMovera,

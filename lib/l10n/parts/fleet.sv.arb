@@ -94,5 +94,6 @@
   "fleetRequestSent": "Förfrågan skickad till {name}. Ägaren svarar i appen.",
   "fleetNoApprovedCarOwnerHere": "Lägg till en bil nedan eller slutför dess dokument. Förarna kan gå online när en bil är godkänd.",
   "fleetNoCarYet": "Ingen bil än",
-  "fleetNoCarYetBody": "Lägg till en bil så att ditt åkeri kan godkännas och köra."
+  "fleetNoCarYetBody": "Lägg till en bil så att ditt åkeri kan godkännas och köra.",
+  "fleetInviteWaiting": "Väntar på svar"
 }

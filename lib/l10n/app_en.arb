@@ -17,6 +17,8 @@
   "yourEarnings": "Your earnings",
   "yourMoveraActivity": "Your Movera activity",
   "profile": "Profile",
+  "emergencyContactsLimit": "You have reached the limit for emergency contacts.",
+  "@emergencyContactsLimit": {"description": "LIVE-21 (contract countryLimits.emergencyContactsPerPerson, words Fable 3): 400 too_many_contacts when a contact is saved. The app does not know the number."},
   "contactCouldNotBeSavedRetry": "Contact could not be saved. Retry.",
   "payoutDateIsNotAvailable": "Payout date is not available",
   "payoutAccount": "Payout account",
@@ -1466,6 +1468,34 @@
       }
     }
   },
+  "payoutUntilAt": "{date} at {time}",
+  "@payoutUntilAt": {
+    "description": "The end of a payout pause, put in payoutPausedBankChange: 19 Dec 2026 at 11:00.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "payErrPaymentProcessing": "Your last payment is still being processed. You can make a new one when it is done.",
+  "@payErrPaymentProcessing": {
+    "description": "Pay Movera by card: POST /driver/pay-movera/pay 409 reason payment_processing (the last payment is not done yet; the server never starts a second one)."
+  },
+  "payErrNothingOwed": "You owe Movera nothing right now.",
+  "@payErrNothingOwed": {
+    "description": "Pay Movera by card: POST /driver/pay-movera/pay 409 reason nothing_owed. The screen then reads the amount again."
+  },
+  "payErrNoCountry": "Your account has no country yet. Contact Movera support to add it.",
+  "@payErrNoCountry": {
+    "description": "My bank and Pay Movera: 404 reason no_country. A driver who is not approved picks the country at sign-in; for an approved driver only Movera can set it (contract.json#driverCountryFirst)."
+  },
+  "payoutBankAdded": "Bank added",
+  "@payoutBankAdded": {
+    "description": "Wallet, the Payout account row: his bank is active (GET /driver/payout-account). Never the bank's name or number."
+  },
   "chatHeaderLine": "Problem? Use Support or SOS",
   "@chatHeaderLine": {
     "description": "v0.18.56 §78 G9 part 2 chat (owner Q79–Q85, 2026-11-10)."
@@ -1748,6 +1778,10 @@
   "fleetNoCarYetBody": "Add a car so your fleet can be approved and drive.",
   "@fleetNoCarYetBody": {
     "description": "Contract v0.18.159 fleet needs a car (owner 2026-11-24, mockup PROPOSAL-fleet-add-car-2026-11-24.html); texts approved by the owner."
+  },
+  "fleetInviteWaiting": "Waiting for answer",
+  "@fleetInviteWaiting": {
+    "description": "The chip on an open fleet invitation or request: it waits for an answer."
   },
   "appTitle": "Movera Driver",
   "hideReservationRequest": "Hide reservation request",
@@ -4961,6 +4995,18 @@
   "@remFleetNotApprovedDetail": {
     "description": "Contract v0.18.159 fleet needs a car (owner 2026-11-24, mockup PROPOSAL-fleet-add-car-2026-11-24.html); texts approved by the owner."
   },
+  "remCarPhotos": "Add 4 photos of your car",
+  "@remCarPhotos": {
+    "description": "Home reminder vehicle_photos_needed. Verbatim contract.json#driverOnboarding.reminders.texts."
+  },
+  "remCarPhotosWhich": "Front with plate, back with plate, side and inside.",
+  "@remCarPhotosWhich": {
+    "description": "Under it: the four photos the server asks for (vehicle_photo_front, _back, _side, _inside)."
+  },
+  "remCarPhotosBlocked": "You can't go online until Movera approves all 4.",
+  "@remCarPhotosBlocked": {
+    "description": "After the four photos; not while the account waits for Movera."
+  },
   "safetyToolkit": "Safety toolkit",
   "safetyAlertKeptOnPhoneDemo": "Demo: alert kept on this phone only. No one at Movera was notified.",
   "safetyAlertNotSentLive": "Not sent: Movera cannot receive ride-check alerts yet. In danger, call 112.",
@@ -6228,6 +6274,19 @@
   "liveOnlineVehicleNotApproved": "Your car is not approved yet, so you can't go online.",
   "liveOnlineVehicleInUse": "Another driver has this car now. Choose your car again.",
   "liveOnlineNoCategory": "No ride type is set for your car yet.",
+  "liveOnlineDrivingLimitUntil": "You have reached the driving-time limit. Rest until {time}.",
+  "@liveOnlineDrivingLimitUntil": {
+    "description": "Going online: POST /driver/availability 409 reason driving_limit_reached. time = the server's canDriveAt on the phone's clock.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "liveOnlineDrivingLimit": "You have reached the driving-time limit. Rest offline before you drive again.",
+  "@liveOnlineDrivingLimit": {
+    "description": "The same refusal when the server sent no time."
+  },
   "liveOfflineOnTrip": "Finish your trip before you go offline.",
   "liveTripNotAtPickup": "Movera doesn't see you at the pickup yet. Drive closer and try again.",
   "liveTripNoShowTooEarly": "It's too early for a no-show. Wait a little longer.",
@@ -6473,6 +6532,10 @@
         "type": "String"
       }
     }
+  },
+  "tripDetailsPassengerPaidOnly": "Passenger paid",
+  "@tripDetailsPassengerPaidOnly": {
+    "description": "Trip details summary: as tripDetailsPassengerPaid, without the payment method (a cash ride where the rider's credit paid a part)."
   },
   "tripDetailsBasePrice": "Base price · {category}",
   "@tripDetailsBasePrice": {

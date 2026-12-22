@@ -37,10 +37,20 @@ Future<void> refreshReminders(DriverAccountSession session) async {
     await DriverRemindersStore.instance.refresh(() async {
       return _forViewer(session, await session.repository.reminders());
     });
+    unawaited(_quiet(_readPlates(session)));
   } catch (_) {
     // Offline or a server fault: the sheet keeps what it showed.
   }
 }
+
+/// The plates of the cars the lines are about (`GET /driver/fleet`).
+Future<void> _readPlates(DriverAccountSession session) =>
+    DriverRemindersStore.instance.readPlates(() async {
+      final view = await session.repository.fleet();
+      return {
+        for (final car in view?.vehicles ?? const []) car.vehicleId: car.plate,
+      };
+    });
 
 DriverReminderList _forViewer(
   DriverAccountSession session,
@@ -105,6 +115,7 @@ Future<void> _readHomeBadges(
           () async => _forViewer(session, badges.reminders),
         ),
       );
+      unawaited(_quiet(_readPlates(session)));
       final settings = badges.onboardingSettings;
       if (settings != null) {
         final store = OnboardingSettingsStore.instance;

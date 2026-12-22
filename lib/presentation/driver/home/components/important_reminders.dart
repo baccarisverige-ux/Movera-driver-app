@@ -162,7 +162,7 @@ class _ImportantRemindersBoxState extends State<ImportantRemindersBox> {
       item,
       nameOf: (type) =>
           OnboardingSettingsStore.instance.nameOf(type, tr.localeName),
-      carName: widget.carName,
+      carName: widget.carName ?? widget.store.plateOf,
       owner: widget.owner,
       active: widget.active,
       ownerOfPendingFleet: widget.ownerOfPendingFleet,
