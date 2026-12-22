@@ -346,6 +346,18 @@ extension _AcceptRideRouteChange on _AcceptRideState {
   Widget _buildRouteChangeLayer(BuildContext context) {
     final change = _pendingRouteChange;
     if (change == null) return const SizedBox.shrink();
+    // Order M23 (L-SHIELD-OTHER-SCREENS): the question can wait long for an
+    // answer and lies on the trip's own shield, so the shield stands over
+    // it, at the top, never under the status bar. The sheet does not move.
+    return Positioned.fill(
+      child: ShieldOverSheet(
+        sheetHeight: 1,
+        child: Stack(children: [_routeChangeSheet(context, change)]),
+      ),
+    );
+  }
+
+  Widget _routeChangeSheet(BuildContext context, TripRouteChange change) {
     return Positioned(
       key: const ValueKey<String>('route-change-layer'),
       left: 12,

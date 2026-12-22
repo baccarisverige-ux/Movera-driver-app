@@ -18,6 +18,7 @@ import 'package:movera/widgets/custom_text_widget.dart';
 import 'package:movera/widgets/custom_textfield.dart';
 import 'package:movera/widgets/responsive_size.dart';
 import 'package:movera/widgets/sizedbox_extention.dart';
+import 'package:movera/presentation/driver/accept%20ride/shield_over_sheet.dart';
 
 // Moved to its own file (LT-4) so the app can clear it at sign-out without
 // loading Chat; still exported here for older imports.
@@ -283,6 +284,13 @@ class _ChatState extends State<Chat> {
 
   @override
   Widget build(BuildContext context) {
+    // Order M23 (L-SHIELD-OTHER-SCREENS): the shield with Call 112 stays in
+    // reach over the trip chat, on the right just under the header, clear
+    // of the back and call buttons.
+    return ShieldOverSheet(sheetHeight: 0.7, child: _page(context));
+  }
+
+  Widget _page(BuildContext context) {
     final thread = _thread;
     final live = thread != null;
     final count = live ? thread.messages.length : _messages.length;
