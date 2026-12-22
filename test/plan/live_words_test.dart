@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:movera/core/api/api_error.dart';
 import 'package:movera/core/content/driver_app_texts.dart';
+import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/live/live_earnings.dart';
 import 'package:movera/core/live/live_error_message.dart';
 import 'package:movera/core/money/money.dart';
@@ -43,7 +44,7 @@ const _noCountry = {
   'en': 'Your account has no country yet. Contact Movera support to add it.',
   'sv':
       'Ditt konto har inget land än. '
-      'Kontakta Moveras support för att lägga till det.',
+      'Kontakta Movera support för att lägga till det.',
   'fr':
       "Votre compte n'a pas encore de pays. "
       "Contactez l'assistance Movera pour l'ajouter.",
@@ -51,7 +52,9 @@ const _noCountry = {
 
 String _limitUntil(String language, String time) => switch (language) {
   'sv' => 'Du har nått gränsen för körtid. Vila till $time.',
-  'fr' => 'Vous avez atteint la limite de conduite. Pause jusqu’à $time.',
+  'fr' =>
+    'Vous avez atteint la limite de temps de conduite. '
+        "Reposez-vous jusqu'à $time.",
   _ => 'You have reached the driving-time limit. Rest until $time.',
 };
 
@@ -61,8 +64,8 @@ const _limitNoTime = {
       'Rest offline before you drive again.',
   'sv': 'Du har nått gränsen för körtid. Vila offline innan du kör igen.',
   'fr':
-      'Vous avez atteint la limite de conduite. '
-      'Reposez-vous hors ligne avant de reprendre.',
+      'Vous avez atteint la limite de temps de conduite. '
+      'Reposez-vous hors ligne avant de reprendre la route.',
 };
 
 const _failed = {
@@ -173,6 +176,14 @@ void main() {
         expect(find.text(_failed[language]!), findsNothing);
         expect(find.text(_noCountry[language]!), findsOneWidget);
       });
+
+      for (final reason in ['pay_request_off', 'currency_not_supported']) {
+        testWidgets('$reason: card payment is not available', (t) async {
+          await pay(t, _refusal(reason));
+          expect(find.text(_failed[language]!), findsNothing);
+          expect(find.text(tr.payErrPaymentsUnavailable), findsOneWidget);
+        });
+      }
 
       testWidgets('another refusal keeps its text', (t) async {
         await pay(t, _refusal('something_else'));
