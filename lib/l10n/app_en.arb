@@ -5436,6 +5436,10 @@
   "supportReplySend": "Send",
   "supportTicketClosedNote": "This conversation is solved. Open a new ticket if you need more help.",
   "supportReplyFailed": "The message was not sent. Try again.",
+  "supportStatusSolved": "Solved",
+  "@supportStatusSolved": {
+    "description": "Support page: the status of a finished ticket, the rider app's word (owner 2026-12-22)."
+  },
   "supportNewTicket": "New ticket",
   "supportCommentHint": "Leave a comment (optional)",
   "supportCommentSend": "Send comment",

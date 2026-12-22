@@ -6517,6 +6517,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get supportReplyFailed => 'Meddelandet skickades inte. Försök igen.';
 
   @override
+  String get supportStatusSolved => 'Löst';
+
+  @override
   String get supportNewTicket => 'Nytt ärende';
 
   @override

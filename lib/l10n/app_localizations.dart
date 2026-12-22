@@ -11115,6 +11115,12 @@ abstract class AppLocalizations {
   /// **'The message was not sent. Try again.'**
   String get supportReplyFailed;
 
+  /// Support page: the status of a finished ticket, the rider app's word (owner 2026-12-22).
+  ///
+  /// In en, this message translates to:
+  /// **'Solved'**
+  String get supportStatusSolved;
+
   /// No description provided for @supportNewTicket.
   ///
   /// In en, this message translates to:

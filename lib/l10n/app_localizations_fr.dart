@@ -6634,6 +6634,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get supportReplyFailed => 'Le message n\'a pas été envoyé. Réessayez.';
 
   @override
+  String get supportStatusSolved => 'Résolu';
+
+  @override
   String get supportNewTicket => 'Nouveau ticket';
 
   @override

@@ -16,7 +16,7 @@ class SupportRatingPanel extends StatelessWidget {
     required this.stars,
     required this.onStars,
     required this.onSend,
-    required this.onNewTicket,
+    this.onNewTicket,
     this.error,
   });
 
@@ -29,7 +29,9 @@ class SupportRatingPanel extends StatelessWidget {
 
   /// Null while a send is under way.
   final VoidCallback? onSend;
-  final VoidCallback onNewTicket;
+
+  /// Only on a ticket that closed while he was writing.
+  final VoidCallback? onNewTicket;
   final String? error;
 
   static OutlineInputBorder _box(Color color) => OutlineInputBorder(
@@ -95,12 +97,14 @@ class SupportRatingPanel extends StatelessWidget {
               child: Text(tr.supportReplySend),
             ),
           ],
-          const SizedBox(height: 8),
-          TextButton(
-            key: const ValueKey<String>('live-ticket-new-again'),
-            onPressed: onNewTicket,
-            child: Text(tr.supportNewTicket),
-          ),
+          if (onNewTicket case final onNewTicket?) ...[
+            const SizedBox(height: 8),
+            TextButton(
+              key: const ValueKey<String>('live-ticket-new-again'),
+              onPressed: onNewTicket,
+              child: Text(tr.supportNewTicket),
+            ),
+          ],
         ],
       ),
     );

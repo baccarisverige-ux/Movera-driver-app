@@ -31,9 +31,11 @@ class LiveSupportInbox extends StatefulWidget {
 }
 
 /// v0.10.4: the contract word (statusWords ticketStatus); an unknown code
-/// reads as open.
-String liveTicketStatus(String status) =>
-    statusWord(tr, 'ticketStatus', status) ?? tr.swTicketStatusOpen;
+/// reads as open. A finished ticket has the rider app's word (approved
+/// picture, 2026-12-22); the contract's English word is "Resolved".
+String liveTicketStatus(String status) => status == 'resolved'
+    ? tr.supportStatusSolved
+    : statusWord(tr, 'ticketStatus', status) ?? tr.swTicketStatusOpen;
 
 /// Job 19 N6: reads the page again when a push comes while the app is open
 /// and when the driver comes back to the app. What is on the screen stays
@@ -505,7 +507,9 @@ class _LiveTicketState extends State<_LiveTicket>
                           _stars = stars;
                         }),
                         onSend: _sending ? null : _rate,
-                        onNewTicket: () => Navigator.of(context).pop(true),
+                        onNewTicket: _closedOnSend
+                            ? () => Navigator.of(context).pop(true)
+                            : null,
                         error: _error,
                       ),
                     ],

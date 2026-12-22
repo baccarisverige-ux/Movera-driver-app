@@ -6509,6 +6509,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get supportReplyFailed => 'The message was not sent. Try again.';
 
   @override
+  String get supportStatusSolved => 'Solved';
+
+  @override
   String get supportNewTicket => 'New ticket';
 
   @override

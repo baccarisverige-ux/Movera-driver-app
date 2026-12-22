@@ -11,6 +11,7 @@ import 'package:http/testing.dart';
 import 'package:movera/constants/appcolors.dart';
 import 'package:movera/core/api/api_client.dart';
 import 'package:movera/core/auth/token_store.dart';
+import 'package:movera/core/content/driver_app_texts.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/notifications/foreground_notices.dart';
 import 'package:movera/core/support/server_support_tickets.dart';
@@ -39,6 +40,9 @@ class _Desk {
   final feedback = <Map<String, dynamic>>[];
   bool ratedElsewhere = false;
   bool feedbackFails = false;
+
+  /// The ticket closes while the driver is writing.
+  bool closesOnWrite = false;
 
   void says(String text, {String? auto, String? name}) {
     (ticket['messages']! as List).add({
@@ -92,6 +96,13 @@ class _Desk {
             'at': '2026-12-22T10:00:00Z',
           };
           return _json(ticket, 201);
+        }
+        if (closesOnWrite && path.endsWith('/messages')) {
+          return _json({
+            'code': 'invalid_transition',
+            'reason': 'ticket_closed',
+            'message': 'x',
+          }, 409);
         }
         if (path.endsWith('/T-1')) {
           opened++;
@@ -351,6 +362,51 @@ void main() {
     await tester.tap(_key('live-ticket-T-1'));
     await tester.pumpAndSettle();
     expect(bar(), Colors.white);
+  });
+
+  testWidgets('a finished chat ends with Send, no "New ticket" (approved '
+      'picture); the list has Write to Movera', (tester) async {
+    desk.finish();
+    await openInbox(tester);
+    await tester.tap(_key('live-ticket-T-1'));
+    await tester.pumpAndSettle();
+    expect(_key('live-ticket-comment-send'), findsOneWidget);
+    expect(find.text(tr.supportNewTicket), findsNothing);
+    await tester.tap(_key('live-ticket-star-5'));
+    await tester.tap(_key('live-ticket-comment-send'));
+    await tester.pumpAndSettle();
+    expect(_key('live-ticket-comment-done'), findsOneWidget);
+    expect(find.text(tr.supportNewTicket), findsNothing);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(_key('live-ticket-new'), findsOneWidget);
+  });
+
+  test('a finished ticket is "Solved", as in the rider app', () {
+    addTearDown(() => DriverAppTexts.language = 'en');
+    for (final (code, word) in const [
+      ('en', 'Solved'),
+      ('sv', 'Löst'),
+      ('fr', 'Résolu'),
+    ]) {
+      DriverAppTexts.language = code;
+      expect(liveTicketStatus('resolved'), word);
+    }
+  });
+
+  testWidgets('closed while he was writing: "New ticket" stays', (
+    tester,
+  ) async {
+    desk.closesOnWrite = true;
+    await openInbox(tester);
+    await tester.tap(_key('live-ticket-T-1'));
+    await tester.pumpAndSettle();
+    await tester.enterText(_key('live-ticket-reply'), 'One more thing');
+    await tester.tap(_key('live-ticket-reply-send'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(tr.supportNewTicket));
+    await tester.pumpAndSettle();
+    expect(_key('live-ticket-send'), findsOneWidget);
   });
 
   testWidgets('no default purple is left: the card, the form, the reply', (
