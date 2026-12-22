@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:movera/core/content/driver_app_texts.dart';
 import 'package:movera/core/history/driver_trip_details.dart';
+import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/live/live_trip_money.dart';
 import 'package:movera/core/money/money.dart';
 import 'package:movera/core/session/driver_session_controller.dart';
@@ -15,10 +16,17 @@ import 'package:movera/presentation/driver/ride%20history/history%20detail/trip_
 
 /// Plan job 21, driver (contract.json#longRide.price.line): the part above
 /// the agreed price of a longer ride the rider accepted is one line, fare
-/// line code `delay`, on Ride completed (just before Trip total) and in Trip
+/// line code `delay`, on Ride completed (under Trip total, a part of it) and in Trip
 /// details. Only when it is above 0. No reasons, no km. Pictures:
 /// `--dart-define=LONG_RIDE_SHOTS=dir --update-goldens`.
 const _shots = String.fromEnvironment('LONG_RIDE_SHOTS');
+
+/// On Ride completed it stands under the trip total, as a part of it.
+const _ofWhich = {
+  'en': 'of which longer ride',
+  'sv': 'varav längre resa',
+  'fr': 'dont trajet plus long',
+};
 const _words = {
   'en': 'Longer ride',
   'sv': 'Längre resa',
@@ -225,18 +233,21 @@ void main() {
   });
 
   group('Ride completed', () {
-    for (final MapEntry(key: lang, value: words) in _words.entries) {
-      testWidgets('$lang: the line with its amount, just before the trip '
-          'total', (t) async {
+    for (final MapEntry(key: lang, value: words) in _ofWhich.entries) {
+      testWidgets('$lang: the line with its amount, under the trip '
+          'total, further in', (t) async {
         DriverAppTexts.language = lang;
         await _completed(t, _sek80);
         final row = _key('ride-completed-longer-ride');
         expect(row, findsOneWidget);
         expect(t.widget<Text>(row).data, '80,00 kr');
         expect(find.text(words), findsOneWidget);
+        double y(String k) => t.getCenter(_key(k)).dy;
+        expect(t.getCenter(row).dy, greaterThan(y('ride-completed-total')));
+        expect(t.getCenter(row).dy, lessThan(y('ride-completed-commission')));
         expect(
-          t.getCenter(row).dy,
-          lessThan(t.getCenter(_key('ride-completed-total')).dy),
+          t.getTopLeft(find.text(words)).dx,
+          greaterThan(t.getTopLeft(find.text(tr.rcTripTotal)).dx),
         );
         expect(t.widget<Text>(_key('ride-completed-total')).data, '380,00 kr');
         await _shot(t, 'ride-completed-$lang');
@@ -246,14 +257,14 @@ void main() {
     testWidgets('no longer ride: the page is as before', (t) async {
       await _completed(t, null);
       expect(_key('ride-completed-longer-ride'), findsNothing);
-      expect(find.text(_words['en']!), findsNothing);
+      expect(find.text(_ofWhich['en']!), findsNothing);
       expect(_key('ride-completed-total'), findsOneWidget);
     });
 
     testWidgets('large text: nothing overflows', (t) async {
       DriverAppTexts.language = 'fr';
       await _completed(t, _sek80, text: 2);
-      expect(find.text(_words['fr']!), findsOneWidget);
+      expect(find.text(_ofWhich['fr']!), findsOneWidget);
       expect(t.takeException(), isNull);
     });
   });
