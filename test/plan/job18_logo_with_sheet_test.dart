@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
 
@@ -5,7 +6,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_maps_flutter_platform_interface/google_maps_flutter_platform_interface.dart';
+import 'package:movera/core/admin/driver_home_admin_content.dart';
+import 'package:movera/core/dispatch/demo_dispatch_repository.dart';
+import 'package:movera/core/dispatch/dispatch_repository.dart';
 import 'package:movera/core/geo/geo_point.dart';
+import 'package:movera/presentation/driver/home/components/exclusive_request_sheet.dart';
 import 'package:movera/core/location/driver_location_repository.dart';
 import 'package:movera/core/location/driver_start_position.dart';
 import 'package:movera/core/navigation/sheet_map_rule.dart';
@@ -26,6 +31,9 @@ import '_logo_map.dart';
 /// logo's edge against the sheet's top edge. The distance stays the one it
 /// has at rest today: 18 on Home, 10 on the ride.
 class _Gps implements DriverLocationRepository {
+  _Gps([this.drive = const Stream.empty()]);
+  final Stream<DriverLocation> drive;
+
   @override
   Future<DriverLocation> getCurrentPosition() async => DriverLocation(
     point: const GeoPoint(59.3254, 18.0597),
@@ -35,8 +43,7 @@ class _Gps implements DriverLocationRepository {
     accuracyMeters: 5,
   );
   @override
-  Stream<DriverLocation> watchPosition({int distanceFilterMeters = 8}) =>
-      const Stream<DriverLocation>.empty();
+  Stream<DriverLocation> watchPosition({int distanceFilterMeters = 8}) => drive;
 }
 
 const _step = Duration(microseconds: 16667);
@@ -122,6 +129,29 @@ class _Slide {
   }
 }
 
+class _Dispatch implements DispatchRepository {
+  @override
+  Stream<List<RideOffer>> watchNearbyOffers({
+    bool destinationModeActive = false,
+  }) => Stream.value([DemoAdminOffers.directAssign]);
+  @override
+  Stream<List<RideOffer>> watchNextTripOffers() => const Stream.empty();
+  @override
+  Stream<ReservationRequestPreview> watchAssignments() => const Stream.empty();
+  @override
+  Stream<OfferWithdrawal> watchWithdrawals() => const Stream.empty();
+  @override
+  void refreshOffers() {}
+  @override
+  void releaseReservation(String reservationId) {}
+  @override
+  Future<ClaimResult> claimOffer(String offerId) async =>
+      const ClaimResult.unavailable();
+  @override
+  Future<bool> declineOffer(String offerId, {String? reasonCode}) async =>
+      false;
+}
+
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
@@ -130,8 +160,12 @@ void main() {
     ScheduledRideStore.reset();
   });
 
-  Future<void> show(WidgetTester t, Widget page) async {
-    phone(t);
+  Future<void> show(
+    WidgetTester t,
+    Widget page, {
+    Size size = const Size(390, 844),
+  }) async {
+    phone(t, size);
     await t.pumpWidget(
       LayoutViewport(
         child: ScreenUtilInit(
@@ -171,6 +205,9 @@ void main() {
     final moves = map.cameraMoves;
     final centre = paddedMap(t).center.dy;
     expect(low - paddedMap(t).bottom, closeTo(18, 0.5), reason: 'at rest');
+    // The car on main, before job 18: (36 + 390 - 72) / 2 across, and the
+    // middle between 63 and 718 down.
+    expect(paddedMap(t).center, const Offset(177, 390.5));
     // Our round button stands left, beside the logo, never on it.
     final button = t.getRect(
       find.byKey(const ValueKey<String>('home-safety-button')),
@@ -226,6 +263,91 @@ void main() {
     slide.check('ride.csv');
   });
 
+  testWidgets('an offer comes while the sheet moves: the logo is free of '
+      'the sheet and the card', (t) async {
+    useLogoMap();
+    await show(
+      t,
+      DriverHome(
+        sessionController: DriverSessionController(),
+        dispatchRepository: _Dispatch(),
+        locationRepository: _Gps(),
+      ),
+    );
+    t
+        .widget<GestureDetector>(
+          find.byKey(const ValueKey<String>('trip-radar-touch-target')),
+        )
+        .onTap!
+        .call();
+    final card = find.byType(ExclusiveRequestSheet);
+    // Home shows an offer only while the sheet is all but down (0.04 of its
+    // way), so the finger keeps it moving there.
+    final finger = await t.startGesture(Offset(195, _sheetTop(t) + 24));
+    var seen = 0, moving = false;
+    final log = <String>[];
+    for (var i = 0; i < 3000 && seen < 90; i++) {
+      await finger.moveBy(
+        Offset(0, (i ~/ 8).isEven ? -3 : 3),
+        timeStamp: _step * i,
+      );
+      await t.pump(_step);
+      final place = logo(t);
+      var top = _sheetTop(t);
+      if (card.evaluate().isNotEmpty) {
+        // The offer itself holds the sheet where it is, halfway its move.
+        if (seen++ == 0) moving = _sheetTop(t) < 735;
+        top = math.min(top, t.getRect(card).top);
+        log.add('sheet ${_sheetTop(t)} card ${t.getRect(card).top} $place');
+      }
+      expect(place.bottom, lessThanOrEqualTo(top + 1), reason: 'frame $i');
+      expect(paddedMap(t).height, greaterThanOrEqualTo(47.5));
+    }
+    // ignore: avoid_print
+    print('offer: ${log.first}; ${log.last}');
+    expect(seen, 90, reason: 'the card came');
+    expect(moving, isTrue, reason: 'the sheet was not at rest');
+    await finger.up();
+    await close(t);
+  });
+
+  testWidgets('a ride driven with the map turned to the road: the logo is '
+      'free and the car stays put', (t) async {
+    final map = useLogoMap();
+    final drive = StreamController<DriverLocation>.broadcast();
+    await show(
+      t,
+      AcceptRide(
+        locationRepository: _Gps(drive.stream),
+        activeRideRepository: MemoryActiveRideRepository(),
+      ),
+    );
+    final moves = map.cameraMoves;
+    for (var i = 1; i <= 25; i++) {
+      // East, 10 m a second.
+      drive.add(
+        DriverLocation(
+          point: GeoPoint(59.3254, 18.0597 + i * .000176),
+          headingDegrees: 90,
+          speedMetersPerSecond: 10,
+          measuredAt: DateTime.now(),
+          accuracyMeters: 5,
+        ),
+      );
+      for (var f = 0; f < 10; f++) {
+        await t.pump(const Duration(milliseconds: 100));
+        // Main's place at this stop, and the logo 10 above the sheet.
+        expect(paddedMap(t).center.dy, 633);
+        expect(paddedMap(t).center.dx, 195);
+        expect(_sheetTop(t) - paddedMap(t).bottom, closeTo(10, .3));
+      }
+    }
+    expect(map.cameraMoves, greaterThan(moves), reason: 'the map follows');
+    expect(map.lastBearing, closeTo(90, 45), reason: 'turned to the road');
+    await close(t);
+    await drive.close();
+  });
+
   testWidgets('switched off, the map stands as before (Rule 21)', (t) async {
     SheetMapRule.logoFollowsSheet = false;
     addTearDown(() => SheetMapRule.logoFollowsSheet = true);
@@ -279,4 +401,35 @@ void main() {
       await close(t);
     }, skip: Platform.environment['JOB18_SHOTS'] == null);
   }
+
+  testWidgets('320 wide: the logo is free of our buttons', (t) async {
+    await loadRealFonts();
+    useLogoMap();
+    await show(
+      t,
+      DriverHome(
+        sessionController: DriverSessionController(),
+        dispatchRepository: _Dispatch(),
+        locationRepository: _Gps(),
+      ),
+      size: const Size(320, 568),
+    );
+    await shot(t, 'maps/home 320 wide');
+    final orb = find.byKey(const ValueKey<String>('trip-radar-touch-target'));
+    // ignore: avoid_print
+    print('320: logo ${logo(t)}, radar ${t.getRect(orb)}');
+    t.widget<GestureDetector>(orb).onTap!.call();
+    final card = find.byType(ExclusiveRequestSheet);
+    for (var i = 0; i < 300 && card.evaluate().isEmpty; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
+    for (var i = 0; i < 30; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
+    await shot(t, 'maps/home 320 wide offer');
+    // ignore: avoid_print
+    print('320 offer: logo ${logo(t)}, map ${paddedMap(t)}');
+    expect(logo(t).bottom, lessThan(t.getRect(card).top));
+    await close(t);
+  });
 }

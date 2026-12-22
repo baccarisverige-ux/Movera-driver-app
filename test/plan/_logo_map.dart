@@ -19,6 +19,15 @@ class LogoMapPlatform extends HeadlessMapPlatform {
   static bool drawn = false;
 
   final Map<int, ValueNotifier<EdgeInsets>> _padding = {};
+  double lastBearing = 0;
+
+  void _seen(CameraUpdate u) {
+    cameraMoves++;
+    if (u is CameraUpdateNewCameraPosition) {
+      lastBearing = u.cameraPosition.bearing;
+    }
+  }
+
   int cameraMoves = 0, paddingMessages = 0;
 
   ValueNotifier<EdgeInsets> paddingOf(int id) =>
@@ -71,10 +80,10 @@ class LogoMapPlatform extends HeadlessMapPlatform {
 
   @override
   Future<void> moveCamera(CameraUpdate u, {required int mapId}) async =>
-      cameraMoves++;
+      _seen(u);
   @override
   Future<void> animateCamera(CameraUpdate u, {required int mapId}) async =>
-      cameraMoves++;
+      _seen(u);
 }
 
 LogoMapPlatform useLogoMap() {
