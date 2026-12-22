@@ -68,6 +68,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get profile => 'Profil';
 
   @override
+  String get emergencyContactsLimit => 'Du har nått gränsen för nödkontakter.';
+
+  @override
   String get contactCouldNotBeSavedRetry =>
       'Kontakten gick inte att spara. Försök igen.';
 

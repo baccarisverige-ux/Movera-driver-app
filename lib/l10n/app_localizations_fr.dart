@@ -70,6 +70,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get profile => 'Profil';
 
   @override
+  String get emergencyContactsLimit =>
+      'Vous avez atteint la limite de contacts d\'urgence.';
+
+  @override
   String get contactCouldNotBeSavedRetry =>
       'Impossible d’enregistrer le contact. Réessayez.';
 

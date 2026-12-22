@@ -208,6 +208,12 @@ abstract class AppLocalizations {
   /// **'Profile'**
   String get profile;
 
+  /// LIVE-21 (contract countryLimits.emergencyContactsPerPerson, words Fable 3): 400 too_many_contacts when a contact is saved. The app does not know the number.
+  ///
+  /// In en, this message translates to:
+  /// **'You have reached the limit for emergency contacts.'**
+  String get emergencyContactsLimit;
+
   /// No description provided for @contactCouldNotBeSavedRetry.
   ///
   /// In en, this message translates to:

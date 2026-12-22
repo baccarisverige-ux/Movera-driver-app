@@ -22,6 +22,7 @@ void main() {
   late List<String> sent;
   Completer<void>? holdFleet;
   var fleetAnswers = 200;
+  var role = 'owner';
 
   Map<String, Object?> line(String car) => {
     'kind': 'vehicle_photos_needed',
@@ -47,7 +48,7 @@ void main() {
           sent.add(path);
           if (path == '/api/v1/driver/home-badges') {
             return jsonResponse(200, {
-              'profile': profileJson(),
+              'profile': profileJson(role: role),
               'notifications': {'items': <Object>[], 'nextCursor': null},
               'reminders': {'items': lines, 'blocksOnline': lines.length},
               'onboardingSettings': null,
@@ -79,6 +80,7 @@ void main() {
   setUp(() {
     sent = [];
     holdFleet = null;
+    role = 'owner';
     fleetAnswers = 200;
     homeBadgesMissing = false;
     DriverRemindersStore.instance = DriverRemindersStore();
@@ -102,6 +104,14 @@ void main() {
   test('no line about a car: the fleet is not read', () async {
     await refreshHomeBadges(session(const []));
     await settle();
+    expect(fleetReads(), 0);
+  });
+
+  test('a member driver has no car lines: the fleet is not read', () async {
+    role = 'member';
+    await refreshHomeBadges(session([line('veh_1')]));
+    await settle();
+    expect(DriverRemindersStore.instance.items, isEmpty);
     expect(fleetReads(), 0);
   });
 
