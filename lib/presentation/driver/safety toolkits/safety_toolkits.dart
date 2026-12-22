@@ -31,6 +31,65 @@ Future<T?> showSafetyToolKitSheet<T>(
   );
 }
 
+/// The red "Call 112" button of the shield; the Suspended sheet has it too.
+class EmergencyCallButton extends StatelessWidget {
+  const EmergencyCallButton({
+    super.key,
+    required this.number,
+    required this.onTap,
+  });
+
+  final EmergencyNumber number;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: RideCheckStyle.red,
+    borderRadius: BorderRadius.circular(18),
+    clipBehavior: Clip.antiAlias,
+    child: InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Row(
+          children: [
+            _SafetyToolKitsState._iconCircle(
+              AppAssets.solarDangerTriangle,
+              RideCheckStyle.white(.18),
+              Colors.white,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    EmergencyNumbers.labelFor(number, tr.safetyCall112),
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    tr.yourDialerOpensWith112Movera,
+                    style: TextStyle(
+                      color: RideCheckStyle.white(.92),
+                      fontSize: 12.5,
+                      height: 1.3,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
 class SafetyToolKits extends StatefulWidget {
   const SafetyToolKits({
     super.key,
@@ -254,51 +313,10 @@ class _SafetyToolKitsState extends State<SafetyToolKits> {
     ],
   );
 
-  Widget _call112Button(EmergencyNumber row, {Key? key}) => Material(
+  Widget _call112Button(EmergencyNumber row, {Key? key}) => EmergencyCallButton(
     key: key ?? ValueKey('safety-call-${row.number}'),
-    color: RideCheckStyle.red,
-    borderRadius: BorderRadius.circular(18),
-    clipBehavior: Clip.antiAlias,
-    child: InkWell(
-      onTap: () => _call112(row.number),
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Row(
-          children: [
-            _iconCircle(
-              AppAssets.solarDangerTriangle,
-              RideCheckStyle.white(.18),
-              Colors.white,
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    EmergencyNumbers.labelFor(row, tr.safetyCall112),
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    tr.yourDialerOpensWith112Movera,
-                    style: TextStyle(
-                      color: RideCheckStyle.white(.92),
-                      fontSize: 12.5,
-                      height: 1.3,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    ),
+    number: row,
+    onTap: () => _call112(row.number),
   );
 
   /// The one SOS row, in the look of the Ride check card's "Call 112".

@@ -6224,6 +6224,10 @@ class AppLocalizationsSv extends AppLocalizations {
   String get supportSentToMovera => 'Skickat till Movera. Svaret visas här.';
 
   @override
+  String get supportTripHelpSent =>
+      'Skickat till Movera. Svaret hittar du under Support.';
+
+  @override
   String get supportWriteToMovera => 'Skriv till Movera';
 
   @override
@@ -6486,6 +6490,10 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get supportTopicOther => 'Något annat';
+
+  @override
+  String get supportTopicClosed =>
+      'Det här ämnet är stängt. Välj ett annat. Ditt meddelande finns kvar här.';
 
   @override
   String get supportMovera => 'Movera Support';

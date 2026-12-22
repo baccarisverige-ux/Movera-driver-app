@@ -1,6 +1,12 @@
 part of 'home.dart';
 
 extension _HomeMapPanels on _DriverHomeState {
+  /// The Radar list takes the sheet away: nothing may move it any more.
+  void _stopSheetForList() {
+    _homeSheetPositionGuardTimer?.cancel();
+    _snapSheet.stopSpring();
+  }
+
   void _onRadarSheetDragUpdate(DragUpdateDetails details) {
     if (!_panelController.isAttached || _outsideRadarOffer != null) {
       return;
