@@ -1184,6 +1184,7 @@ class _AcceptRideState extends State<AcceptRide>
                                 'active-ride-throttled-map',
                               ),
                               tripId: widget.tripId,
+                              ended: _rideLifecycle.terminal,
                               vehicle: _vehicle,
                               vehicleIcon: _driverVehicleIcon,
                               stage: _stage,
