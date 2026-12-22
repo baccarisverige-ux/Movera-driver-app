@@ -585,6 +585,9 @@ class AppLocalizationsSv extends AppLocalizations {
       'Kontot är stängt och håller på att raderas. Det går inte att logga in med det.';
 
   @override
+  String get emergencyContactsLimit => 'Du har nått gränsen för nödkontakter.';
+
+  @override
   String get airportQueueTitle => 'Flygplatskö';
 
   @override
@@ -1606,6 +1609,17 @@ class AppLocalizationsSv extends AppLocalizations {
   String payoutUntilAt(String date, String time) {
     return '$date kl. $time';
   }
+
+  @override
+  String get payErrPaymentProcessing =>
+      'Din senaste betalning behandlas fortfarande. Du kan göra en ny när den är klar.';
+
+  @override
+  String get payErrNothingOwed => 'Du är inte skyldig Movera något just nu.';
+
+  @override
+  String get payErrNoCountry =>
+      'Ditt konto har inget land än. Kontakta Movera support för att lägga till det.';
 
   @override
   String get chatHeaderLine => 'Problem? Använd Support eller SOS';
@@ -5738,6 +5752,17 @@ class AppLocalizationsSv extends AppLocalizations {
       'Vi granskar det när din bil och dina dokument är inne.';
 
   @override
+  String get remCarPhotos => 'Lägg till 4 foton av din bil';
+
+  @override
+  String get remCarPhotosWhich =>
+      'Framifrån och bakifrån med registreringsskylt, från sidan och inifrån.';
+
+  @override
+  String get remCarPhotosBlocked =>
+      'Du kan inte gå online förrän Movera har godkänt alla 4.';
+
+  @override
   String get safetyToolkit => 'Säkerhetsverktyg';
 
   @override
@@ -7824,6 +7849,15 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get waitingBackAtPickup => 'Jag är tillbaka vid upphämtningen';
+
+  @override
+  String liveOnlineDrivingLimitUntil(String time) {
+    return 'Du har nått gränsen för körtid. Vila till $time.';
+  }
+
+  @override
+  String get liveOnlineDrivingLimit =>
+      'Du har nått gränsen för körtid. Vila offline innan du kör igen.';
 
   @override
   String get tripDetailsCouldNotLoad => 'Resan gick inte att ladda.';

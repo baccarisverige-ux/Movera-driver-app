@@ -1,3 +1,4 @@
+import 'package:movera/core/api/api_error.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/widgets/owned_external_action.dart';
 import 'package:movera/widgets/owned_route_exit.dart';
@@ -321,6 +322,8 @@ class _ContactComposerState extends State<_ContactComposer> {
           _saving = false;
           _saveError = error is FormatException
               ? error.message
+              : error is ApiError && error.reason == 'too_many_contacts'
+              ? tr.emergencyContactsLimit
               : tr.contactCouldNotBeSavedRetry;
         });
       }

@@ -596,6 +596,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ce compte est fermé et en cours de suppression. Il ne permet plus de se connecter.';
 
   @override
+  String get emergencyContactsLimit =>
+      'Vous avez atteint la limite de contacts d\'urgence.';
+
+  @override
   String get airportQueueTitle => 'File de l\'aéroport';
 
   @override
@@ -1642,6 +1646,17 @@ class AppLocalizationsFr extends AppLocalizations {
   String payoutUntilAt(String date, String time) {
     return '$date à $time';
   }
+
+  @override
+  String get payErrPaymentProcessing =>
+      'Votre dernier paiement est encore en cours de traitement. Vous pourrez en faire un autre quand il sera terminé.';
+
+  @override
+  String get payErrNothingOwed => 'Vous ne devez rien à Movera pour le moment.';
+
+  @override
+  String get payErrNoCountry =>
+      'Votre compte n\'a pas encore de pays. Contactez l\'assistance Movera pour l\'ajouter.';
 
   @override
   String get chatHeaderLine => 'Un problème ? Utilisez Support ou SOS';
@@ -5832,6 +5847,17 @@ class AppLocalizationsFr extends AppLocalizations {
       'Nous l’examinons une fois votre voiture et vos documents envoyés.';
 
   @override
+  String get remCarPhotos => 'Ajoutez 4 photos de votre voiture';
+
+  @override
+  String get remCarPhotosWhich =>
+      'Avant avec plaque, arrière avec plaque, côté et intérieur.';
+
+  @override
+  String get remCarPhotosBlocked =>
+      'Vous ne pouvez pas passer en ligne tant que Movera n\'a pas validé les 4 photos.';
+
+  @override
   String get safetyToolkit => 'Outils de sécurité';
 
   @override
@@ -7961,6 +7987,15 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get waitingBackAtPickup =>
       'Je suis de retour au point de prise en charge';
+
+  @override
+  String liveOnlineDrivingLimitUntil(String time) {
+    return 'Vous avez atteint la limite de temps de conduite. Reposez-vous jusqu\'à $time.';
+  }
+
+  @override
+  String get liveOnlineDrivingLimit =>
+      'Vous avez atteint la limite de temps de conduite. Reposez-vous hors ligne avant de reprendre la route.';
 
   @override
   String get tripDetailsCouldNotLoad => 'Impossible de charger la course.';

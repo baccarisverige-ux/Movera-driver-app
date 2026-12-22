@@ -282,6 +282,8 @@
   "liveOnlineVehicleNotApproved": "Din bil är inte godkänd än, så du kan inte gå online.",
   "liveOnlineVehicleInUse": "En annan förare har den här bilen nu. Välj din bil igen.",
   "liveOnlineNoCategory": "Ingen resetyp är vald för din bil än.",
+  "liveOnlineDrivingLimitUntil": "Du har nått gränsen för körtid. Vila till {time}.",
+  "liveOnlineDrivingLimit": "Du har nått gränsen för körtid. Vila offline innan du kör igen.",
   "liveOfflineOnTrip": "Avsluta din resa innan du går offline.",
   "liveTripNotAtPickup": "Movera ser dig inte vid upphämtningen än. Kör närmare och försök igen.",
   "liveTripNoShowTooEarly": "Det är för tidigt för en utebliven resenär. Vänta lite till.",

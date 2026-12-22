@@ -1108,6 +1108,12 @@ abstract class AppLocalizations {
   /// **'This account is closed and is being deleted. It can\'t be used to sign in.'**
   String get acctClosedSignIn;
 
+  /// LIVE-21 (contract countryLimits.emergencyContactsPerPerson, words Fable 3): 400 too_many_contacts when a contact is saved. The app does not know the number.
+  ///
+  /// In en, this message translates to:
+  /// **'You have reached the limit for emergency contacts.'**
+  String get emergencyContactsLimit;
+
   /// No description provided for @airportQueueTitle.
   ///
   /// In en, this message translates to:
@@ -2805,6 +2811,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{date} at {time}'**
   String payoutUntilAt(String date, String time);
+
+  /// Pay Movera by card: POST /driver/pay-movera/pay 409 reason payment_processing (the last payment is not done yet; the server never starts a second one).
+  ///
+  /// In en, this message translates to:
+  /// **'Your last payment is still being processed. You can make a new one when it is done.'**
+  String get payErrPaymentProcessing;
+
+  /// Pay Movera by card: POST /driver/pay-movera/pay 409 reason nothing_owed. The screen then reads the amount again.
+  ///
+  /// In en, this message translates to:
+  /// **'You owe Movera nothing right now.'**
+  String get payErrNothingOwed;
+
+  /// My bank and Pay Movera: 404 reason no_country. A driver who is not approved picks the country at sign-in; for an approved driver only Movera can set it (contract.json#driverCountryFirst).
+  ///
+  /// In en, this message translates to:
+  /// **'Your account has no country yet. Contact Movera support to add it.'**
+  String get payErrNoCountry;
 
   /// v0.18.56 §78 G9 part 2 chat (owner Q79–Q85, 2026-11-10).
   ///
@@ -9778,6 +9802,24 @@ abstract class AppLocalizations {
   /// **'We review it after your car and documents are in.'**
   String get remFleetNotApprovedDetail;
 
+  /// Home reminder vehicle_photos_needed. Verbatim contract.json#driverOnboarding.reminders.texts.
+  ///
+  /// In en, this message translates to:
+  /// **'Add 4 photos of your car'**
+  String get remCarPhotos;
+
+  /// Under it: the four photos the server asks for (vehicle_photo_front, _back, _side, _inside).
+  ///
+  /// In en, this message translates to:
+  /// **'Front with plate, back with plate, side and inside.'**
+  String get remCarPhotosWhich;
+
+  /// After the four photos; not while the account waits for Movera.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t go online until Movera approves all 4.'**
+  String get remCarPhotosBlocked;
+
   /// No description provided for @safetyToolkit.
   ///
   /// In en, this message translates to:
@@ -13344,6 +13386,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'I\'m back at the pickup'**
   String get waitingBackAtPickup;
+
+  /// Going online: POST /driver/availability 409 reason driving_limit_reached. time = the server's canDriveAt on the phone's clock.
+  ///
+  /// In en, this message translates to:
+  /// **'You have reached the driving-time limit. Rest until {time}.'**
+  String liveOnlineDrivingLimitUntil(String time);
+
+  /// The same refusal when the server sent no time.
+  ///
+  /// In en, this message translates to:
+  /// **'You have reached the driving-time limit. Rest offline before you drive again.'**
+  String get liveOnlineDrivingLimit;
 
   /// v0.18.226 P1c (owner 2026-12-16) Trip details: the page could not be read (offline, server error).
   ///

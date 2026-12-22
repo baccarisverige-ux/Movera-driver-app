@@ -102,5 +102,17 @@
         "type": "String"
       }
     }
+  },
+  "payErrPaymentProcessing": "Your last payment is still being processed. You can make a new one when it is done.",
+  "@payErrPaymentProcessing": {
+    "description": "Pay Movera by card: POST /driver/pay-movera/pay 409 reason payment_processing (the last payment is not done yet; the server never starts a second one)."
+  },
+  "payErrNothingOwed": "You owe Movera nothing right now.",
+  "@payErrNothingOwed": {
+    "description": "Pay Movera by card: POST /driver/pay-movera/pay 409 reason nothing_owed. The screen then reads the amount again."
+  },
+  "payErrNoCountry": "Your account has no country yet. Contact Movera support to add it.",
+  "@payErrNoCountry": {
+    "description": "My bank and Pay Movera: 404 reason no_country. A driver who is not approved picks the country at sign-in; for an approved driver only Movera can set it (contract.json#driverCountryFirst)."
   }
 }

@@ -17,6 +17,7 @@
   "yourEarnings": "Din intäkt",
   "yourMoveraActivity": "Din Movera-aktivitet",
   "profile": "Profil",
+  "emergencyContactsLimit": "Du har nått gränsen för nödkontakter.",
   "contactCouldNotBeSavedRetry": "Kontakten gick inte att spara. Försök igen.",
   "payoutDateIsNotAvailable": "Utbetalningsdatum saknas",
   "payoutAccount": "Utbetalningskonto",

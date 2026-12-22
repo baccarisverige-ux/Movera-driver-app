@@ -710,6 +710,19 @@
   "liveOnlineVehicleNotApproved": "Your car is not approved yet, so you can't go online.",
   "liveOnlineVehicleInUse": "Another driver has this car now. Choose your car again.",
   "liveOnlineNoCategory": "No ride type is set for your car yet.",
+  "liveOnlineDrivingLimitUntil": "You have reached the driving-time limit. Rest until {time}.",
+  "@liveOnlineDrivingLimitUntil": {
+    "description": "Going online: POST /driver/availability 409 reason driving_limit_reached. time = the server's canDriveAt on the phone's clock.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "liveOnlineDrivingLimit": "You have reached the driving-time limit. Rest offline before you drive again.",
+  "@liveOnlineDrivingLimit": {
+    "description": "The same refusal when the server sent no time."
+  },
   "liveOfflineOnTrip": "Finish your trip before you go offline.",
   "liveTripNotAtPickup": "Movera doesn't see you at the pickup yet. Drive closer and try again.",
   "liveTripNoShowTooEarly": "It's too early for a no-show. Wait a little longer.",

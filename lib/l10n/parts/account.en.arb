@@ -17,6 +17,8 @@
   "yourEarnings": "Your earnings",
   "yourMoveraActivity": "Your Movera activity",
   "profile": "Profile",
+  "emergencyContactsLimit": "You have reached the limit for emergency contacts.",
+  "@emergencyContactsLimit": {"description": "LIVE-21 (contract countryLimits.emergencyContactsPerPerson, words Fable 3): 400 too_many_contacts when a contact is saved. The app does not know the number."},
   "contactCouldNotBeSavedRetry": "Contact could not be saved. Retry.",
   "payoutDateIsNotAvailable": "Payout date is not available",
   "payoutAccount": "Payout account",

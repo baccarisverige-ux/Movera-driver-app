@@ -17,6 +17,7 @@
   "yourEarnings": "Vos gains",
   "yourMoveraActivity": "Votre activité Movera",
   "profile": "Profil",
+  "emergencyContactsLimit": "Vous avez atteint la limite de contacts d'urgence.",
   "contactCouldNotBeSavedRetry": "Impossible d’enregistrer le contact. Réessayez.",
   "payoutDateIsNotAvailable": "Date de versement indisponible",
   "payoutAccount": "Compte de versement",
