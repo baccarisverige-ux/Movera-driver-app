@@ -76,14 +76,21 @@ void main() {
   tearDown(DriverLanguage.resetForTest);
 
   test(
-    'G30: requests carry X-Contract-Version = the contract copy '
+    'G30: requests carry X-Contract-Version = the app\'s claim '
     '(≥ 0.18.76, so GET /driver/reminders sends email_not_verified)',
     () async {
       final sent = <http.Request>[];
       await DriverAccountRepository(
         _api(sent, (_) => {'items': []}),
       ).reminders();
-      expect(sent.single.headers['X-Contract-Version'], _contract['version']);
+      // The claim (0.18.233), never newer than the copy (0.18.245).
+      expect(sent.single.headers['X-Contract-Version'], '0.18.233');
+      final claim = '0.18.233'.split('.').map(int.parse).toList();
+      final copy = (_contract['version'] as String)
+          .split('.')
+          .map(int.parse)
+          .toList();
+      expect(claim[2] <= copy[2] && claim[1] == copy[1], isTrue);
     },
   );
 
