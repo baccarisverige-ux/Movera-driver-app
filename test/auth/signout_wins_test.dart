@@ -141,4 +141,47 @@ void main() {
       },
     );
   }
+
+  // As the rider's G13: the secure save fails and falls back to memory. A
+  // sign-out that lands while that save is on its way must keep no pair.
+  test('SecureTokenStore: a sign-out during a failing secure save keeps no '
+      'pair in memory', () async {
+    final failing = _FailingSave();
+    final tokens = SecureTokenStore(override: failing);
+    final save = tokens.save(access: 'a9', refresh: 'r9');
+    await Future<void>.delayed(Duration.zero);
+    await tokens.clear(); // the driver signs out meanwhile
+    failing.gate.complete();
+    await save;
+    expect(await tokens.readAccess(), isNull);
+    expect(await tokens.readRefresh(), isNull);
+  });
+
+  test('SecureTokenStore: control, a failing save with no sign-out keeps '
+      'the pair in memory for this run', () async {
+    final failing = _FailingSave();
+    final tokens = SecureTokenStore(override: failing);
+    final save = tokens.save(access: 'a9', refresh: 'r9');
+    failing.gate.complete();
+    await save;
+    expect(await tokens.readRefresh(), 'r9');
+  });
+}
+
+/// A secure store whose save fails late, and whose reads fail too (the
+/// Keychain is not there), so reads come from the memory fallback.
+class _FailingSave implements TokenStore {
+  final gate = Completer<void>();
+  @override
+  Future<void> save({required String access, required String refresh}) async {
+    await gate.future;
+    throw StateError('keychain refused');
+  }
+
+  @override
+  Future<String?> readAccess() async => throw StateError('no keychain');
+  @override
+  Future<String?> readRefresh() async => throw StateError('no keychain');
+  @override
+  Future<void> clear() async {}
 }
