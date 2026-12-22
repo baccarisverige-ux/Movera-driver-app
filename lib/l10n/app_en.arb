@@ -4819,6 +4819,10 @@
   "@remNoFleet": {
     "description": "Contract v0.18.5 reminders.texts.no_fleet (G2-D5.6)."
   },
+  "remActionStart": "Start",
+  "@remActionStart": {
+    "description": "Job 33: Home reminder, the button that opens the identity scan."
+  },
   "remActionJoinFleet": "Join a fleet",
   "@remActionJoinFleet": {
     "description": "Contract v0.18.3 driver group 2 re-check (owner 2026-10-30)."

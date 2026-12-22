@@ -5607,6 +5607,9 @@ class AppLocalizationsSv extends AppLocalizations {
       'Gå med i ett åkeri för att köra – be din åkare om Movera-koden, hans namn och e-post';
 
   @override
+  String get remActionStart => 'Starta';
+
+  @override
   String get remActionJoinFleet => 'Gå med i ett åkeri';
 
   @override

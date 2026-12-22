@@ -7,8 +7,24 @@ import 'package:movera/presentation/driver/identity/identity_drawings.dart';
 /// (.webp, .jpg or .png, crop 35:38), and `identity_6` for "We will check it
 /// for you". No code changes. Until 1 to 5 are all there, every picture is
 /// the drawing; without a sixth, that one stays a drawing.
-Future<Map<int, String>> identityPhotos([AssetBundle? bundle]) async =>
-    const {};
+Future<Map<int, String>> identityPhotos([AssetBundle? bundle]) async {
+  final List<String> assets;
+  try {
+    assets = (await AssetManifest.loadFromAssetBundle(
+      bundle ?? rootBundle,
+    )).listAssets();
+  } catch (_) {
+    return const {};
+  }
+  final name = RegExp(r'^assets/images/identity_([1-6])\.(webp|jpe?g|png)$');
+  final photos = <int, String>{};
+  for (final asset in assets) {
+    final match = name.firstMatch(asset);
+    if (match != null) photos[int.parse(match[1]!) - 1] = asset;
+  }
+  final all = [0, 1, 2, 3, 4].every(photos.containsKey);
+  return all ? photos : const {};
+}
 
 /// Picture [page] (0 to 3 the story, 4 "done", 5 "we will check it for you")
 /// in its frame.
