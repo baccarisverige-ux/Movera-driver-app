@@ -695,10 +695,15 @@ extension _AcceptRideTripNext on _AcceptRideState {
     if (!_rideCheckWatching || !_hasLiveLocation) {
       return;
     }
+    // The time the position was measured: an old one adds no standing time.
+    final measuredAt = _lastLocation?.measuredAt;
+    final age = measuredAt == null
+        ? Duration.zero
+        : DateTime.now().difference(measuredAt);
     _openRideCheck(
       _rideCheckWithZone.observe(
         GeoPointMaps.fromLatLng(_driverPosition),
-        _rideCheckNow,
+        _rideCheckNow.subtract(age.isNegative ? Duration.zero : age),
         atPlannedStop: _rideCheckAtPlannedStop,
         place: _rideCheckPlace,
         destination: _onwardAddress,

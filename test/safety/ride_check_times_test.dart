@@ -173,6 +173,29 @@ void main() {
   });
 
   group('false alarms', () {
+    test('standing time ends at the newest position: it never grows on the '
+        'clock alone', () {
+      // A red light, then the GPS stops and the car drives on.
+      final detector = RideCheckDetector()..startTrip(_t0);
+      final car = _at();
+      detector.observe(car, _t0);
+      detector.observe(car, _t0.add(const Duration(seconds: 30)));
+      for (var minute = 1; minute <= 30; minute++) {
+        final now = _t0.add(Duration(minutes: minute));
+        // The same position with the same time comes again.
+        expect(
+          detector.observe(car, _t0.add(const Duration(seconds: 30))),
+          isNull,
+        );
+        expect(detector.tick(now), isNull, reason: '$minute min');
+      }
+      // A new position at the same place: it did stand there.
+      expect(
+        detector.observe(car, _t0.add(const Duration(minutes: 31)))?.trigger,
+        RideCheckTrigger.longStop,
+      );
+    });
+
     test('off route needs two positions in a row, 10 s apart', () {
       final detector = _detector()
         ..planLeg('0', [_at(), _at(north: 9000)], 3000, wholeTrip: true);

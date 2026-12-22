@@ -193,16 +193,24 @@ void main() {
         ),
         isNull,
       );
-      expect(detector.tick(_t0.add(const Duration(minutes: 25))), isNull);
+      final at25 = _t0.add(const Duration(minutes: 25));
+      expect(detector.observe(_north(car, 200), at25), isNull);
+      final at26 = _t0.add(const Duration(minutes: 26));
       expect(
-        detector.tick(_t0.add(const Duration(minutes: 26)))?.trigger,
+        detector.observe(_north(car, 200), at26)?.trigger,
         RideCheckTrigger.longStop,
       );
     });
 
-    test('quiet GPS: the tick finds a long stop, but not without GPS', () {
-      final detector = RideCheckDetector(rules: _zone)..startTrip(_t0);
+    test('quiet GPS: the clock alone is no stop; the tick asks about a stop '
+        'already seen once the zone\'s numbers come', () {
+      final detector = RideCheckDetector()..startTrip(_t0);
       detector.observe(_north(_dropoff, 1000), _t0);
+      detector.observe(
+        _north(_dropoff, 1000),
+        _t0.add(const Duration(minutes: 6)),
+      );
+      detector.rules = _zone;
       expect(
         detector.tick(_t0.add(const Duration(minutes: 6)), gps: false),
         isNull,
@@ -343,16 +351,10 @@ void main() {
           )?.reason.number,
           15,
         );
-        // A quiet GPS: the trip clock finds it too.
+        // A quiet GPS: no standing time without new positions (v0.18.233).
         final quiet = RideCheckDetector(rules: defaults)..startTrip(_t0);
         quiet.observe(_north(_dropoff, 1000), _t0);
-        expect(quiet.tick(_t0.add(const Duration(minutes: 15))), isNull);
-        expect(
-          quiet
-              .tick(_t0.add(const Duration(minutes: 15, seconds: 20)))
-              ?.trigger,
-          RideCheckTrigger.longStop,
-        );
+        expect(quiet.tick(_t0.add(const Duration(minutes: 40))), isNull);
         // Waiting at a planned stop never is one.
         final atStop = RideCheckDetector(rules: defaults)..startTrip(_t0);
         atStop.observe(_dropoff, _t0, atPlannedStop: true);
