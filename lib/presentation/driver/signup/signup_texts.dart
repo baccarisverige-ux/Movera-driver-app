@@ -111,6 +111,18 @@ const Map<String, Map<String, String>> _texts = {
     'fr': 'Choisissez votre pays.',
     'sv': 'Välj ditt land.',
   },
+  // Order M22 (owner 2026-12-22 20:20 UTC): two server refusals of the
+  // sign-up details that the app's own checks cannot always stop.
+  'fieldRequired': {
+    'en': 'Fill in every required field.',
+    'fr': 'Remplissez tous les champs obligatoires.',
+    'sv': 'Fyll i alla obligatoriska fält.',
+  },
+  'badAddress': {
+    'en': 'Check the address. A part is missing or too long.',
+    'fr': "Vérifiez l'adresse. Une partie manque ou est trop longue.",
+    'sv': 'Kontrollera adressen. En del saknas eller är för lång.',
+  },
   'saveError': {
     'en': 'Could not save. Check your connection and try again.',
     'fr':
