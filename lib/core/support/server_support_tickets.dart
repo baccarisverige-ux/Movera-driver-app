@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:movera/core/api/api_client.dart';
+import 'package:movera/core/api/api_error.dart';
 import 'package:movera/core/live/live_driver_services.dart';
 
 /// One message on a support ticket (contract v0.9.0 `TicketMessage`).
@@ -8,6 +11,7 @@ class ServerTicketMessage {
     required this.text,
     this.adminName,
     this.supportName,
+    this.auto,
   });
 
   final bool fromSupport;
@@ -17,6 +21,10 @@ class ServerTicketMessage {
   /// v0.18.15 (owner QO-2 "Agent first name"): the answering admin's first
   /// name only; never an e-mail.
   final String? supportName;
+
+  /// v0.18.231: an automatic message (`person_wrote`, `support_took`,
+  /// `support_silent`, `person_silent`, `finished`); null: a person wrote it.
+  final String? auto;
 }
 
 /// v0.18.15 (contract.json#supportDesk, owner QO-4): the same seven topics in
@@ -31,6 +39,28 @@ const supportTopics = <String>[
   'other',
 ];
 
+/// Job 19 N3: one Idempotency-Key per written message. The same words sent
+/// again after a failed send keep their key, so a message the server took
+/// although its answer was lost is not written twice. Changed words are
+/// another message (the server refuses one key with two bodies).
+class SupportSendKey {
+  String? _written;
+  String _key = '';
+
+  /// The key of [parts] (everything the request carries).
+  String of(List<String?> parts) {
+    final written = jsonEncode(parts);
+    if (written != _written) {
+      _written = written;
+      _key = 'ticket-${ApiClient.randomKey()}';
+    }
+    return _key;
+  }
+
+  /// The message was sent: the same words again are a new message.
+  void sent() => _written = null;
+}
+
 /// The driver's own support ticket (contract v0.9.0 `SupportTicket`).
 class ServerTicket {
   const ServerTicket({
@@ -40,7 +70,9 @@ class ServerTicket {
     required this.status,
     this.messages = const <ServerTicketMessage>[],
     this.feedback,
+    this.feedbackStars,
     this.origin = 'person',
+    this.unread = false,
   });
 
   final String id;
@@ -60,7 +92,15 @@ class ServerTicket {
 
   /// v0.18.15 (owner "Not rating only comment suggestions"): the driver's
   /// optional comment after the ticket was solved.
+  /// v0.18.231: an empty text when he gave only stars.
   final String? feedback;
+
+  /// v0.18.231 (owner 2026-12-22): 1 to 5; null: a comment without stars.
+  final int? feedbackStars;
+
+  /// v0.18.231: support wrote after he last opened the ticket. Reading the
+  /// one ticket ([ServerSupportTickets.one]) marks it read on the server.
+  final bool unread;
 
   static ServerTicket fromJson(Map<String, dynamic> json) => ServerTicket(
     id: json['ticketId']?.toString() ?? '',
@@ -68,6 +108,8 @@ class ServerTicket {
     category: json['category']?.toString() ?? '',
     status: json['status']?.toString() ?? 'open',
     feedback: (json['feedback'] as Map?)?['text']?.toString(),
+    feedbackStars: ((json['feedback'] as Map?)?['stars'] as num?)?.toInt(),
+    unread: json['unread'] == true,
     origin: json['origin'] == 'movera' ? 'movera' : 'person',
     messages: [
       for (final item in (json['messages'] as List? ?? const []))
@@ -77,6 +119,7 @@ class ServerTicket {
             text: item['text']?.toString() ?? '',
             adminName: item['adminName']?.toString(),
             supportName: item['supportName']?.toString(),
+            auto: item['auto']?.toString(),
           ),
     ],
   );
@@ -107,11 +150,13 @@ class ServerSupportTickets {
 
   /// v0.18.226: [tripId] ties the ticket to a trip (Trip details' "Få hjälp
   /// med resan"); left out of the body when null, as before.
+  /// [idempotencyKey]: the written message's [SupportSendKey].
   Future<ServerTicket> open({
     required String category,
     required String subject,
     required String text,
     String? tripId,
+    String? idempotencyKey,
   }) async {
     final answer = await _api.post(
       '/api/v1/support/tickets',
@@ -121,7 +166,7 @@ class ServerSupportTickets {
         'text': text.trim(),
         'tripId': ?tripId,
       },
-      idempotencyKey: 'ticket-${ApiClient.randomKey()}',
+      idempotencyKey: idempotencyKey ?? 'ticket-${ApiClient.randomKey()}',
     );
     return ServerTicket.fromJson(answer);
   }
@@ -140,28 +185,37 @@ class ServerSupportTickets {
 
   /// v0.18.15 (owner QO-1, chat-style): the driver writes again on the
   /// ticket; the answer is the ticket with every message.
-  Future<ServerTicket> write(String ticketId, String text) async =>
-      ServerTicket.fromJson(
-        await _api.post(
-          '/api/v1/support/tickets/${Uri.encodeComponent(ticketId)}/messages',
-          body: {'text': text.trim()},
-          idempotencyKey: 'ticket-msg-${ApiClient.randomKey()}',
-        ),
-      );
+  Future<ServerTicket> write(
+    String ticketId,
+    String text, {
+    String? idempotencyKey,
+  }) async => ServerTicket.fromJson(
+    await _api.post(
+      '/api/v1/support/tickets/${Uri.encodeComponent(ticketId)}/messages',
+      body: {'text': text.trim()},
+      idempotencyKey: idempotencyKey ?? 'ticket-msg-${ApiClient.randomKey()}',
+    ),
+  );
 
-  /// v0.18.15: an optional comment once the ticket is solved (no stars).
-  Future<ServerTicket> comment(String ticketId, String text) async =>
-      ServerTicket.fromJson(
-        await _api.post(
-          '/api/v1/support/tickets/${Uri.encodeComponent(ticketId)}/feedback',
-          body: {'text': text.trim()},
-          idempotencyKey: 'ticket-fb-${ApiClient.randomKey()}',
-        ),
-      );
+  /// v0.18.231: 1 to 5 stars and an optional comment once the ticket is
+  /// solved; the server needs at least one of the two and takes it once.
+  Future<ServerTicket> comment(
+    String ticketId,
+    String text, {
+    int? stars,
+    String? idempotencyKey,
+  }) async => ServerTicket.fromJson(
+    await _api.post(
+      '/api/v1/support/tickets/${Uri.encodeComponent(ticketId)}/feedback',
+      body: {'stars': ?stars, if (text.trim().isNotEmpty) 'text': text.trim()},
+      idempotencyKey: idempotencyKey ?? 'ticket-fb-${ApiClient.randomKey()}',
+    ),
+  );
 
   /// v0.18.15: the topics that are on (contract order); all seven when the
-  /// server is older or does not answer.
-  Future<List<String>> topics() async {
+  /// server is older (404). Job 19: null when the list could not be read; the
+  /// app then does not offer topics that may be off.
+  Future<List<String>?> topics() async {
     try {
       final answer = await _api.get('/api/v1/support/topics');
       final on = [
@@ -169,8 +223,10 @@ class ServerSupportTickets {
           if (supportTopics.contains(item)) item.toString(),
       ];
       return on.isEmpty ? supportTopics : on;
+    } on ApiError catch (error) {
+      return error.statusCode == 404 ? supportTopics : null;
     } catch (_) {
-      return supportTopics;
+      return null;
     }
   }
 }

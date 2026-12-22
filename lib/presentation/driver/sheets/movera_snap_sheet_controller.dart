@@ -13,18 +13,26 @@ class MoveraSnapSheetController {
     required this.panel,
     required TickerProvider vsync,
     this.reduceMotion,
+    this.panelShown,
   }) : _vsync = vsync;
 
   final bool Function()? reduceMotion;
+
+  /// Whether the panel is on screen now. `PanelController.isAttached` stays
+  /// true after its panel is disposed (sliding_up_panel 2.0.0+1), so a screen
+  /// that can take its panel away says so here (crash report 2026-12-13).
+  final bool Function()? panelShown;
   final PanelController panel;
   final TickerProvider _vsync;
   double rangePx = 1;
   AnimationController? _spring;
   double? _target;
 
-  double get position => panel.isAttached ? panel.panelPosition : 0;
+  double get position => _panelReady ? panel.panelPosition : 0;
 
-  bool get isAttached => panel.isAttached;
+  bool get isAttached => _panelReady;
+
+  bool get _panelReady => panel.isAttached && (panelShown?.call() ?? true);
 
   bool get isSpringing => _spring != null;
 
@@ -54,7 +62,8 @@ class MoveraSnapSheetController {
   /// `panelSnapping` is false. Assigning position stops that controller
   /// so our spring owns the settle.
   void stopPanelAnimation() {
-    if (!panel.isAttached) {
+    if (!_panelReady) {
+      stopSpring();
       return;
     }
     panel.panelPosition = panel.panelPosition.clamp(0.0, 1.0);
@@ -68,7 +77,7 @@ class MoveraSnapSheetController {
     bool noOvershoot = false,
   }) async {
     stopSpring();
-    if (!panel.isAttached) {
+    if (!_panelReady) {
       return;
     }
     target = target.clamp(0.0, 1.0);
@@ -109,7 +118,8 @@ class MoveraSnapSheetController {
       velocity,
     );
     controller.addListener(() {
-      if (!panel.isAttached) {
+      if (!_panelReady) {
+        stopSpring();
         return;
       }
       panel.panelPosition = controller.value.clamp(0.0, 1.0);
@@ -141,7 +151,7 @@ class MoveraSnapSheetController {
     Duration duration = const Duration(milliseconds: 550),
   }) async {
     stopSpring();
-    if (!panel.isAttached) {
+    if (!_panelReady) {
       return;
     }
     target = target.clamp(0.0, 1.0);
@@ -171,9 +181,11 @@ class MoveraSnapSheetController {
       return slope * controller.velocity;
     };
     controller.addListener(() {
-      if (panel.isAttached) {
-        panel.panelPosition = path.transform(controller.value).clamp(0.0, 1.0);
+      if (!_panelReady) {
+        stopSpring();
+        return;
       }
+      panel.panelPosition = path.transform(controller.value).clamp(0.0, 1.0);
     });
     try {
       await controller.forward().orCancel;
@@ -208,7 +220,11 @@ class MoveraSnapSheetController {
   }) {
     final oldRange = rangePx;
     rangePx = newRangePx;
-    if (!panel.isAttached || oldRange <= 1 || newRangePx <= 1) {
+    if (!_panelReady) {
+      stopSpring();
+      return;
+    }
+    if (oldRange <= 1 || newRangePx <= 1) {
       return;
     }
     final spring = _spring;

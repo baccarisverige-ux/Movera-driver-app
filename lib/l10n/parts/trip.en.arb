@@ -913,5 +913,21 @@
   "noShowAwayFromPickup": "Drive back to the pickup before marking a no-show.",
   "@noShowAwayFromPickup": {"description": "Contract v0.18.93 (contract.json#autoArrive.texts.noShowAway): the server refused the no-show with driver_away_from_pickup."},
   "waitingBackAtPickup": "I'm back at the pickup",
-  "@waitingBackAtPickup": {"description": "Contract v0.18.93 round 2 (contract.json#autoArrive.texts.driverBack, supervisor M2): button under the paused note while the server stopped the waiting clock (waiting.away); the server counts the tap only within terms.leaveMeters."}
+  "@waitingBackAtPickup": {"description": "Contract v0.18.93 round 2 (contract.json#autoArrive.texts.driverBack, supervisor M2): button under the paused note while the server stopped the waiting clock (waiting.away); the server counts the tap only within terms.leaveMeters."},
+  "rcLineLongStop": "The car has stopped for a long time.",
+  "@rcLineLongStop": {
+    "description": "Ride check card: why it asks (contract onTrip.rideCheck.texts). Never a number."
+  },
+  "rcLineOffRoute": "The car has left the route.",
+  "@rcLineOffRoute": {
+    "description": "Ride check card: why it asks (contract onTrip.rideCheck.texts). Never a number."
+  },
+  "rcLineDroppedFar": "The ride ended far from the destination.",
+  "@rcLineDroppedFar": {
+    "description": "Ride check card: why it asks (contract onTrip.rideCheck.texts). Never a number."
+  },
+  "rcLineLonger": "The trip is taking longer than expected.",
+  "@rcLineLonger": {
+    "description": "Ride check card: why it asks (contract onTrip.rideCheck.texts). Never a number."
+  }
 }

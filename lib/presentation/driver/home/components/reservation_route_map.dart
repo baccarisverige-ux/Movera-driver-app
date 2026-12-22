@@ -406,7 +406,9 @@ class ReservationRouteMapPage extends StatelessWidget {
                           fitPadding: 64,
                           padding: EdgeInsets.only(
                             top: safe.top + 64,
-                            bottom: cardHeight,
+                            // Job 18: the Google logo above the card,
+                            // which stands 12 over the safe area.
+                            bottom: cardHeight + safe.bottom + 12 + 10,
                           ),
                         );
                   },

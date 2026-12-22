@@ -198,6 +198,7 @@ class _SignupChecklistScreenState extends State<SignupChecklistScreen> {
       canPop: false,
       child: SignupScaffold(
         key: const ValueKey('signup-checklist-screen'),
+        support: _busy ? SignupSupport.off : SignupSupport.on,
         title: st('listTitle'),
         body: st('listBody'),
         topRight: ActionChip(

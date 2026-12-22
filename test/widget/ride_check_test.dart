@@ -294,9 +294,9 @@ void main() {
 
   group('triggers open the right card', () {
     const reasons = {
-      RideCheckTrigger.longStop: 'Your car has stopped for 2 min',
-      RideCheckTrigger.droppedFar: 'Your trip ended 4.2 km from T-Centralen',
-      RideCheckTrigger.offRoute: 'You are 2.4 km off the route to T-Centralen',
+      RideCheckTrigger.longStop: 'The car has stopped for a long time.',
+      RideCheckTrigger.droppedFar: 'The ride ended far from the destination.',
+      RideCheckTrigger.offRoute: 'The car has left the route.',
       RideCheckTrigger.possibleCrash: 'A very hard stop was detected',
     };
     for (final trigger in RideCheckTrigger.values) {
@@ -402,7 +402,7 @@ void main() {
     }
 
     testWidgets(
-      'finished far: tapping Finish 4.2 km from the drop-off asks first',
+      'finished far: tapping Finish 5.2 km from the drop-off asks first',
       (tester) async {
         DriverRuntimeConfig.current = const DriverRuntimeConfig(
           simulatedArrival: false,
@@ -418,7 +418,7 @@ void main() {
           AcceptRide(
             tripId: 'far-trip',
             initialStage: ActiveRideStage.onTrip,
-            locationRepository: _Gps(_north(_dropoff, 4200)),
+            locationRepository: _Gps(_north(_dropoff, 5200)),
             activeRideRepository: MemoryActiveRideRepository(),
             rideCheck: kit.services,
           ),
@@ -439,7 +439,7 @@ void main() {
         expect(find.byType(DriverRideCompleted), findsNothing);
         expect(
           find.text(
-            'Your trip ended 4.2 km from T-Centralen',
+            'The ride ended far from the destination.',
             findRichText: true,
           ),
           findsOneWidget,
@@ -564,8 +564,8 @@ void main() {
       expect(find.byType(DriverRideCompleted), findsNothing);
       expect(_cardFinder, findsOneWidget);
       expect(
-        find.textContaining(
-          RegExp(r'Your trip ended \d+\.\d km from Kista Galleria'),
+        find.text(
+          'The ride ended far from the destination.',
           findRichText: true,
         ),
         findsOneWidget,
@@ -580,7 +580,7 @@ void main() {
       await _frames(tester);
     });
 
-    testWidgets('long stop: no movement for more than 2 min mid-trip', (
+    testWidgets('long stop: no movement for more than 15 min mid-trip', (
       tester,
     ) async {
       var now = DateTime(2026, 10, 15, 14, 30);
@@ -595,7 +595,7 @@ void main() {
           rideCheck: kit.services,
         ),
       );
-      now = now.add(const Duration(minutes: 1, seconds: 50));
+      now = now.add(const Duration(minutes: 14, seconds: 50));
       gps.emit();
       await _frames(tester);
       expect(_cardFinder, findsNothing);
@@ -603,7 +603,7 @@ void main() {
       gps.emit();
       await _frames(tester);
       expect(
-        find.text('Your car has stopped for 3 min', findRichText: true),
+        find.text('The car has stopped for a long time.', findRichText: true),
         findsOneWidget,
       );
       expect(
@@ -670,12 +670,12 @@ void main() {
           rideCheck: kit.services,
         ),
       );
-      now = now.add(const Duration(minutes: 6));
+      now = now.add(const Duration(minutes: 16));
       gps.emit();
       await tester.pump(const Duration(seconds: 21));
       await _frames(tester);
       expect(
-        find.text('Your car has stopped for 6 min', findRichText: true),
+        find.text('The car has stopped for a long time.', findRichText: true),
         findsOneWidget,
       );
       await tester.pumpWidget(const SizedBox.shrink());
@@ -1222,7 +1222,7 @@ void main() {
     final services = RideCheckServices.fallback;
     expect(services.alerts, isA<DemoSafetyAlertRepository>());
     expect(services.log, isA<PrefsRideCheckLog>());
-    expect(services.rules.farDropMeters, 3000);
+    expect(services.rules.farDropMeters, 5000);
   });
 
   testWidgets('map position stays visible around the card', (tester) async {

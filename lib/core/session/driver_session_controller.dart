@@ -116,7 +116,8 @@ class DriverSessionController extends ChangeNotifier {
       notifyListeners(); // [availableAfterTrip] changed.
       return;
     }
-    if (isSuspended && value) {
+    // Only [reinstate] ends a suspension, not an offline command.
+    if (isSuspended) {
       return;
     }
     _revision++;
@@ -163,7 +164,9 @@ class DriverSessionController extends ChangeNotifier {
     }
     if (_activeTripId != null) {
       // Suspension takes effect after the active ride, not mid-journey.
+      if (_suspendAfterTrip) return;
       _suspendAfterTrip = true;
+      notifyListeners(); // [availableAfterTrip] changed.
       return;
     }
     if (_status == DriverOnlineStatus.suspended) {
@@ -173,6 +176,22 @@ class DriverSessionController extends ChangeNotifier {
     _status = DriverOnlineStatus.suspended;
     notifyListeners();
     _save(() => _repository.saveOnline(false));
+  }
+
+  /// The suspension is over: offline, or as before it when the ride it
+  /// waited for is still going.
+  void reinstate() {
+    if (_disposed) return;
+    if (_activeTripId != null) {
+      if (!_suspendAfterTrip) return;
+      _suspendAfterTrip = false;
+      notifyListeners(); // [availableAfterTrip] changed.
+      return;
+    }
+    if (!isSuspended) return;
+    _revision++;
+    _status = DriverOnlineStatus.offline;
+    notifyListeners();
   }
 
   /// D11: crash / cold start is always offline. Going online is explicit.

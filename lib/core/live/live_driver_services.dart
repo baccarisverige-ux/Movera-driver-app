@@ -902,6 +902,7 @@ class LiveLocationReporter {
     bool Function()? inFront,
     Future<DriverLocation> Function()? recoveryRead,
     int? Function()? staleFixMaxMinutes,
+    bool Function()? riderOnBoard,
   }) : _api = api,
        _location = location,
        _now = now ?? DateTime.now,
@@ -920,7 +921,16 @@ class LiveLocationReporter {
        _staleFixMaxMinutes =
            staleFixMaxMinutes ??
            (() =>
-               LiveDriverServices.instance?.config.current?.staleFixMaxMinutes);
+               LiveDriverServices.instance?.config.current?.staleFixMaxMinutes),
+       _riderOnBoard =
+           riderOnBoard ??
+           (() => LiveDriverServices.instance?.trips.riderOnBoard ?? false);
+
+  /// Contract v0.18.233 (`onTrip.rideCheck.detection.long_stop`): with the
+  /// rider on board the last position of a standing car is sent again for as
+  /// long as the phone has no new one; the server counts it as standing
+  /// time only (never as online, never for dispatch).
+  final bool Function() _riderOnBoard;
 
   /// The server's `staleFixMaxMinutes` (country setting), null when unsent.
   final int? Function() _staleFixMaxMinutes;
@@ -1101,6 +1111,7 @@ class LiveLocationReporter {
     // Go online from a still laptop (Chromium gives nothing new) takes it.
     if (!_restamp) _forgetHeld();
     _startedAt = null;
+    _motion.reset();
     _telemetry.reset();
     _recovery.reset();
     _warning.clear();
@@ -1129,8 +1140,18 @@ class LiveLocationReporter {
   void _hold(DriverLocation location) {
     _held = location;
     _heldAt = location.measuredAt ?? _now();
+    _feedMotion(location);
     _recovery.reset();
   }
+
+  /// Contract `driverMotion`: `moving` changes after 10 seconds, never at a
+  /// red light. The server limits the Radar offers by it.
+  final DriverMotion _motion = DriverMotion(firstFixDecides: true);
+
+  void _feedMotion(DriverLocation location) => _motion.update(
+    speedMps: location.speedMetersPerSecond,
+    at: location.measuredAt ?? _now(),
+  );
 
   void _forgetHeld() {
     _held = null;
@@ -1385,12 +1406,16 @@ class LiveLocationReporter {
     final stream = held?.measuredAt == null ? null : _wire(held!);
     final sent = lastFix;
     final streamAt = timeOf(stream), sentAt = timeOf(sent);
-    final candidate =
+    var candidate =
         streamAt != null && (sentAt == null || streamAt.isAfter(sentAt))
         ? stream
         : sent;
     final at = timeOf(candidate);
     if (candidate == null || at == null) return null;
+    // Stopped, and no fix since: the kept one still says "moving".
+    if (candidate['moving'] == true && !_motion.movingAt(_now())) {
+      candidate = {...candidate, 'moving': false};
+    }
     final age = _now().difference(at);
     // Contract v0.18.218: a fix marked resentAt counts up to the country's
     // staleFixMaxMinutes (default 20) and is stored up to max(10, it), so
@@ -1398,13 +1423,15 @@ class LiveLocationReporter {
     final limit = _markResent
         ? FixAgeLimits.resendFor(serverMinutes: _staleFixMaxMinutes())
         : maxResendAge;
-    if (age > limit || age < -gpsClockSkewTolerance) return null;
+    final standing = _riderOnBoard() && candidate['moving'] != true;
+    if (age > limit && !standing || age < -gpsClockSkewTolerance) return null;
     return candidate;
   }
 
   LiveFix? _wire(DriverLocation location, {DateTime? measuredAt}) {
     final point = location.point;
     if (!point.isValid) return null;
+    _feedMotion(location);
     final heading = location.headingDegrees;
     final speed = location.speedMetersPerSecond;
     final accuracy = location.accuracyMeters;
@@ -1416,7 +1443,7 @@ class LiveLocationReporter {
           : 100.0,
       if (heading.isFinite && heading >= 0 && heading < 360) 'heading': heading,
       if (speed != null && speed.isFinite && speed >= 0) 'speedMps': speed,
-      if (speed != null && speed.isFinite) 'moving': speed >= 1,
+      if (speed != null && speed.isFinite) 'moving': _motion.movingAt(_now()),
       'measuredAt': (measuredAt ?? location.measuredAt ?? _now())
           .toUtc()
           .toIso8601String(),

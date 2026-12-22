@@ -268,6 +268,15 @@ class LiveTripCommands {
   /// The trip's last known status (wire name), or null when not known.
   String? statusOf(String tripId) => _trips[tripId]?['status'] as String?;
 
+  /// A rider is in the car, as the server last said.
+  bool get riderOnBoard => _trips.values.any(
+    (trip) => const {
+      'rider_onboard',
+      'in_trip',
+      'approaching_dropoff',
+    }.contains(trip['status']),
+  );
+
   /// The trip's last known version, or null when not known.
   int? versionOf(String tripId) =>
       (_trips[tripId]?['version'] as num?)?.toInt();
@@ -882,7 +891,10 @@ class LiveTripCommands {
     } on ApiError catch (error) {
       DriverLog.warn('trip $tripId not refreshed: ${error.code}', name: 'live');
       final status = error.statusCode;
-      return (trip: null, gone: status == 403 || status == 404);
+      return (
+        trip: null,
+        gone: (status == 403 && !error.isAccountSuspended) || status == 404,
+      );
     }
   }
 

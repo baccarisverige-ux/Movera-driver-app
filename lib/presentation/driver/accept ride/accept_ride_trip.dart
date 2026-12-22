@@ -387,6 +387,7 @@ extension _AcceptRideTrip on _AcceptRideState {
     }
     if (event.status?.isTerminal == true) {
       _meterNotice.close();
+      _longRide.end();
       unawaited(MeterPriceStore.clear(widget.tripId));
     }
 
@@ -473,6 +474,25 @@ extension _AcceptRideTrip on _AcceptRideState {
     }
   }
 
+  /// Plan job 21: the ride as the server has it now. The stream opened again
+  /// brings only what was missed, never the same answer twice.
+  Future<LongRideAnswer> _askLongRide() async {
+    final trips = _liveTrips;
+    // The demo's own bus knows the ride: no server to ask.
+    if (trips == null) return (read: true, accepted: _live?.longRideAccepted);
+    final trip = (await trips.follow(widget.tripId)).trip;
+    if (trip == null) return (read: false, accepted: null);
+    final wire = trip['status'];
+    final status = wire is String ? TripStatusWire.tryParse(wire) : null;
+    return (
+      read: true,
+      accepted:
+          status == null || status.isTerminal || status.isReleasedToDispatch
+          ? null
+          : TripLongRideAccepted.tryParse(trip['longRide']),
+    );
+  }
+
   /// Folds in what a projection (or the ETA tick) says beyond the
   /// status: a moved pickup re-routes the map and the island says so.
   ///
@@ -507,6 +527,9 @@ extension _AcceptRideTrip on _AcceptRideState {
     // Owner 2026-11-21 14:40: every new server price after the accept
     // (before pickup and on the trip) shows "New price: X" for 5 s.
     _afterMeter(_meterWatch.observe(next.fare));
+    if (!_rideLifecycle.terminal) {
+      _longRide.follow(context, next.longRideAccepted, _askLongRide);
+    }
     if (initial) return;
     // cardPayments.switchMethod: the method may change during the ride.
     final paymentChanged = _AcceptRidePayment(this)._followPaymentSwitch();
@@ -876,6 +899,46 @@ extension _AcceptRideTrip on _AcceptRideState {
     });
   }
 
+  /// The map's padding over a sheet this tall.
+  EdgeInsets _mapPadding(double sheetHeight) =>
+      MapOverlayInsets.forActiveRide(
+        safeTop: MediaQuery.paddingOf(context).top,
+        collapsedSheet: sheetHeight,
+        // driver-77: browsing keeps the anchor; a flip moves the map.
+      ).drivingInsets(
+        MediaQuery.sizeOf(context).height,
+        following:
+            _camera.isGuidance && _camera.mode != DriverCameraMode.overview,
+      );
+
+  /// Job 18 (owner 2026-12-22): the Google logo, and with it the car, goes
+  /// with the sheet in every frame, to the places they had at rest before.
+  /// Under a very tall sheet the padded map keeps [SheetMapRule.minRoom].
+  SheetMapPlace _mapPlace(double collapsed, double expanded) {
+    if (!SheetMapRule.logoFollowsSheet) {
+      return (padding: _mapPadding(_cameraSheet.resolve(collapsed)), lift: 0);
+    }
+    final sheet = collapsed + _ridePanelPosition.value * (expanded - collapsed);
+    final padding = _mapPadding(sheet);
+    final height = MediaQuery.sizeOf(context).height;
+    final pixel = MediaQuery.devicePixelRatioOf(context);
+    double whole(double v) => (v * pixel).roundToDouble() / pixel;
+    // Not padding.bottom: it is a share of the screen when nothing is left.
+    final bottom = whole(sheet + 10);
+    return (
+      padding: padding.copyWith(
+        top: whole(
+          math.min(
+            math.max(padding.top, MediaQuery.paddingOf(context).top + 210),
+            height - bottom - SheetMapRule.minRoom,
+          ),
+        ),
+        bottom: bottom,
+      ),
+      lift: 0,
+    );
+  }
+
   Future<void> _fitRoute() async {
     // Starting/changing a leg updates route context without stealing a
     // manually browsed viewport. Recenter is the sole manual resume action.
@@ -937,6 +1000,7 @@ extension _AcceptRideTrip on _AcceptRideState {
     }
     // D: the open sheet follows a switch to card ("collect nothing").
     _paySheets.paidByCard.value = _AcceptRideStateGetters(this)._paidByCard;
+    _longRide.collecting(true);
     final complete = await showCashCollectSheet(
       context,
       // v0.18.223 (cardPayments.driverApp): card / Apple Pay trip = collect nothing.
@@ -981,6 +1045,7 @@ extension _AcceptRideTrip on _AcceptRideState {
       earlyEndNote: _earlyEndNote(preview),
       breakdown: preview?.earningsBreakdown ?? const [],
     );
+    _longRide.collecting(complete);
     if (!complete || !mounted) return;
     // D: the ride turned to card while the sheet was open and the driver
     // finished on "Paid by card – collect nothing": no cash collected.
@@ -1028,7 +1093,8 @@ extension _AcceptRideTrip on _AcceptRideState {
     if (_paySheets.cardOpen) return false;
     _paySheets.cardOpen = true;
     final money = _AcceptRideStateGetters(this)._serverMoney;
-    final bool done;
+    var done = false;
+    _longRide.collecting(true);
     try {
       done = await showCashCollectSheet(
         context,
@@ -1041,6 +1107,7 @@ extension _AcceptRideTrip on _AcceptRideState {
       );
     } finally {
       _paySheets.cardOpen = false;
+      _longRide.collecting(done);
     }
     // Switched to pay in car while it was open: the cash step instead.
     if (done && mounted && !_AcceptRideStateGetters(this)._paidByCard) {
@@ -1162,6 +1229,9 @@ extension _AcceptRideTrip on _AcceptRideState {
             farDrop,
             instant: MediaQuery.disableAnimationsOf(context),
           );
+          // A question of the server behind that card comes first too, for
+          // as long as it can be answered.
+          await _rideCheck.waitingAnswered;
           if (!mounted ||
               _stage != ActiveRideStage.onTrip ||
               _rideLifecycle.terminal) {

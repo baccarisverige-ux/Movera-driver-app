@@ -329,6 +329,103 @@ void main() {
     });
   });
 
+  // Owner 2026-12-22 "While driving 2 and while stop 8" (Fable 1): the server
+  // limits Radar by what the phone sends, contract driverMotion: moving or
+  // standing only after 10 seconds, so a red light is not a stop.
+  group('moving is sent after 10 seconds (contract driverMotion)', () {
+    Future<List<Object?>> sent(
+      List<(int, double)> fixes, {
+      Duration quiet = Duration.zero,
+    }) async {
+      final t = build()..gps.recovers = false;
+      t.reporter.start();
+      await pumpEventQueue();
+      final out = <Object?>[];
+      var last = 0;
+      for (final (second, speed) in fixes) {
+        t.clock.advance(Duration(seconds: second - last));
+        last = second;
+        t.gps.emit(speed: speed);
+        await pumpEventQueue();
+        await t.reporter.sendNow();
+        out.add(lastSent()['moving']);
+      }
+      if (quiet > Duration.zero) {
+        t.clock.advance(quiet);
+        await t.reporter.sendNow();
+        out.add(lastSent()['moving']);
+      }
+      t.reporter.stop();
+      return out;
+    }
+
+    test('the first fix says it as it is', () async {
+      expect(await sent([(0, 9)]), [true]);
+      expect(await sent([(0, 0)]), [false]);
+    });
+
+    test('a red light of 8 seconds is not a stop', () async {
+      expect(await sent([(0, 9), (5, 0), (9, 0), (13, 7), (20, 7)]), [
+        true,
+        true,
+        true,
+        true,
+        true,
+      ]);
+    });
+
+    test('standing after 10 seconds', () async {
+      expect(await sent([(0, 9), (5, 0), (10, 0.4), (15, 0)]), [
+        true,
+        true,
+        true,
+        false,
+      ]);
+    });
+
+    test('a short roll is not driving; 10 seconds are', () async {
+      expect(await sent([(0, 0), (5, 2), (9, 0), (12, 3), (17, 8), (22, 8)]), [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+      ]);
+    });
+
+    test(
+      'the GPS goes quiet after the stop: standing 10 seconds later',
+      () async {
+        expect(
+          await sent([(0, 9), (5, 0)], quiet: const Duration(seconds: 30)),
+          [true, true, false],
+        );
+      },
+    );
+
+    test('offline and online again: the first fix says it as it is', () async {
+      final t = build()..gps.recovers = false;
+      for (final speed in const [9.0, 0.0]) {
+        t.reporter.start();
+        await pumpEventQueue();
+        t.gps.emit(speed: speed);
+        await pumpEventQueue();
+        await t.reporter.sendNow();
+        expect(lastSent()['moving'], speed > 1);
+        t.reporter.stop();
+        t.clock.advance(const Duration(seconds: 5));
+      }
+    });
+
+    test('the GPS goes quiet while driving: still moving', () async {
+      expect(await sent([(0, 9)], quiet: const Duration(seconds: 30)), [
+        true,
+        true,
+      ]);
+    });
+  });
+
   group('contract v0.18.218: resentAt on POST /driver/location', () {
     test('a re-sent fix is the last one unchanged plus resentAt (now, UTC); '
         'a new fix has none; moving is the real judgement', () async {

@@ -1,5 +1,6 @@
 import 'package:flutter_stripe/flutter_stripe.dart';
 import 'package:movera/core/payments/stripe_keys.dart';
+import 'package:movera/core/payments/stripe_settings.dart';
 
 export 'package:movera/core/payments/stripe_keys.dart';
 
@@ -19,13 +20,15 @@ Future<bool> presentStripeSheet({
   required String publishableKey,
   String countryCode = 'SE',
 }) async {
-  Stripe.publishableKey = publishableKey;
-  Stripe.merchantIdentifier = kApplePayMerchantId;
-  await Stripe.instance.applySettings();
+  await applyStripeSettings(
+    publishableKey,
+    merchantIdentifier: kApplePayMerchantId,
+  );
   await Stripe.instance.initPaymentSheet(
     paymentSheetParameters: SetupPaymentSheetParameters(
       paymentIntentClientSecret: clientSecret,
       merchantDisplayName: 'Movera',
+      returnURL: stripeReturnUrl,
       applePay: PaymentSheetApplePay(merchantCountryCode: countryCode),
       googlePay: kGooglePayEnabled
           ? PaymentSheetGooglePay(

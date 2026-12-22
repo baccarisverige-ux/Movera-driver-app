@@ -8854,6 +8854,18 @@ abstract class AppLocalizations {
   /// **'Type a street, a place or a city. Your last 5 destinations show here.'**
   String get destSearchStartBody;
 
+  /// Island notice: the full-screen Radar list is locked while the car drives (Dispatch › Modes, offers.radarApp.fullLockWhileDriving).
+  ///
+  /// In en, this message translates to:
+  /// **'Radar list locked while driving'**
+  String get islandRadarListDriving;
+
+  /// Island notice: admin switched the full-screen Radar list off (offers.radarApp.fullOn).
+  ///
+  /// In en, this message translates to:
+  /// **'Radar list is off'**
+  String get islandRadarListOff;
+
   /// Collect sheet, trip island and ride lines on a ride paid with Klarna, Revolut Pay or Link (the server says paymentMethod card + appPaymentMethod; contract v0.18.229 appPaymentMethods.driverTexts, word for word).
   ///
   /// In en, this message translates to:
@@ -9574,6 +9586,18 @@ abstract class AppLocalizations {
   /// **'Join a fleet to drive – ask your fleet owner for the Movera code, his name and e-mail'**
   String get remNoFleet;
 
+  /// The line of the virtual session after the scan, while Movera looks at it.
+  ///
+  /// In en, this message translates to:
+  /// **'Your virtual session is done'**
+  String get remSessionDone;
+
+  /// Job 33: Home reminder, the button that opens the identity scan.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get remActionStart;
+
   /// Contract v0.18.3 driver group 2 re-check (owner 2026-10-30).
   ///
   /// In en, this message translates to:
@@ -9925,7 +9949,7 @@ abstract class AppLocalizations {
   /// No description provided for @safetyRideCheckExplained.
   ///
   /// In en, this message translates to:
-  /// **'On for every trip. Asks \"Is everything OK?\" after a long stop, a drop-off far from the destination, a big detour or a very hard stop.'**
+  /// **'On for every trip. Asks \"Is everything OK?\" after a long stop, a drop-off far from the destination or a big detour.'**
   String get safetyRideCheckExplained;
 
   /// No description provided for @safetyTools.
@@ -10221,6 +10245,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'New price: {amount}'**
   String tripNewPrice(String amount);
+
+  /// Plan job 21 (contract longRide; words Fable 3 2026-12-22): notice for 8 s when the rider accepted a longer ride. max = longRide.maxPrice, formatted; the server decides the final price at the end.
+  ///
+  /// In en, this message translates to:
+  /// **'The rider accepted a price up to {max}. The final price shows at the end.'**
+  String longRideAccepted(String max);
 
   /// No description provided for @call112.
   ///
@@ -10592,6 +10622,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sent to Movera. The answer shows here.'**
   String get supportSentToMovera;
+
+  /// Job 19: after help with one trip was sent from Trip details.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to Movera. You will find the answer in Support.'**
+  String get supportTripHelpSent;
 
   /// No description provided for @supportWriteToMovera.
   ///
@@ -11067,6 +11103,12 @@ abstract class AppLocalizations {
   /// **'Something else'**
   String get supportTopicOther;
 
+  /// Job 19: the chosen support topic was switched off (400 topic_off); what the driver wrote stays in the form.
+  ///
+  /// In en, this message translates to:
+  /// **'This topic is closed. Please choose another one. Your message is still here.'**
+  String get supportTopicClosed;
+
   /// No description provided for @supportMovera.
   ///
   /// In en, this message translates to:
@@ -11103,6 +11145,12 @@ abstract class AppLocalizations {
   /// **'The message was not sent. Try again.'**
   String get supportReplyFailed;
 
+  /// Support page: the status of a finished ticket, the rider app's word (owner 2026-12-22).
+  ///
+  /// In en, this message translates to:
+  /// **'Solved'**
+  String get supportStatusSolved;
+
   /// No description provided for @supportNewTicket.
   ///
   /// In en, this message translates to:
@@ -11112,7 +11160,7 @@ abstract class AppLocalizations {
   /// No description provided for @supportCommentHint.
   ///
   /// In en, this message translates to:
-  /// **'Any comment or idea for us? (optional)'**
+  /// **'Leave a comment (optional)'**
   String get supportCommentHint;
 
   /// No description provided for @supportCommentSend.
@@ -11126,6 +11174,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Thanks for your comment.'**
   String get supportCommentThanks;
+
+  /// Job 19 (contract v0.18.231): above the five stars of a finished support conversation.
+  ///
+  /// In en, this message translates to:
+  /// **'How was our support?'**
+  String get supportRatingTitle;
+
+  /// Job 19: after the stars of a finished support conversation were sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you for your rating.'**
+  String get supportRatingThanks;
 
   /// Job A7 (contract v0.18.91 finish.refund.driverNotice): bell title when a refund was taken from the driver and the row has no text.
   ///
@@ -13320,6 +13380,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'I\'m back at the pickup'**
   String get waitingBackAtPickup;
+
+  /// Ride check card: why it asks (contract onTrip.rideCheck.texts). Never a number.
+  ///
+  /// In en, this message translates to:
+  /// **'The car has stopped for a long time.'**
+  String get rcLineLongStop;
+
+  /// Ride check card: why it asks (contract onTrip.rideCheck.texts). Never a number.
+  ///
+  /// In en, this message translates to:
+  /// **'The car has left the route.'**
+  String get rcLineOffRoute;
+
+  /// Ride check card: why it asks (contract onTrip.rideCheck.texts). Never a number.
+  ///
+  /// In en, this message translates to:
+  /// **'The ride ended far from the destination.'**
+  String get rcLineDroppedFar;
+
+  /// Ride check card: why it asks (contract onTrip.rideCheck.texts). Never a number.
+  ///
+  /// In en, this message translates to:
+  /// **'The trip is taking longer than expected.'**
+  String get rcLineLonger;
 
   /// v0.18.226 P1c (owner 2026-12-16) Trip details: the page could not be read (offline, server error).
   ///
