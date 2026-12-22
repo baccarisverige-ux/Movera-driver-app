@@ -1957,7 +1957,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get fleetInviteDriverBody =>
-      'Förarens telefonnummer, det han loggar in med. Han tackar ja i sin app; ett nummer utan konto får ett sms med länk till appen.';
+      'Förarens telefonnummer, det han loggar in med. Han tackar ja i sin app.';
 
   @override
   String get fleetInviteDriverHint => 'Inbjudan gäller i 7 dagar.';

@@ -1958,7 +1958,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fleetInviteDriverBody =>
-      'The driver’s phone number, the one he signs in with. He accepts in his app; a number without an account gets an SMS with the app link.';
+      'The driver’s phone number, the one he signs in with. He accepts in his app.';
 
   @override
   String get fleetInviteDriverHint => 'The invitation is valid for 7 days.';

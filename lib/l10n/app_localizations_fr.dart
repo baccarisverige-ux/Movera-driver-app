@@ -2006,7 +2006,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get fleetInviteDriverBody =>
-      'Le numéro de téléphone du chauffeur, celui avec lequel il se connecte. Il accepte dans son application ; un numéro sans compte reçoit un SMS avec le lien de l’application.';
+      'Le numéro de téléphone du chauffeur, celui avec lequel il se connecte. Il accepte dans son application.';
 
   @override
   String get fleetInviteDriverHint => 'L’invitation est valable 7 jours.';

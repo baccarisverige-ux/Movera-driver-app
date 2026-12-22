@@ -3372,7 +3372,7 @@ abstract class AppLocalizations {
   /// No description provided for @fleetInviteDriverBody.
   ///
   /// In en, this message translates to:
-  /// **'The driver’s phone number, the one he signs in with. He accepts in his app; a number without an account gets an SMS with the app link.'**
+  /// **'The driver’s phone number, the one he signs in with. He accepts in his app.'**
   String get fleetInviteDriverBody;
 
   /// No description provided for @fleetInviteDriverHint.
