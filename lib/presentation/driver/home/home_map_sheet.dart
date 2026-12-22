@@ -610,6 +610,8 @@ extension _HomeMapSheet on _DriverHomeState {
       return;
     }
     _destinationOpenTimer?.cancel();
+    _homeSheetPositionGuardTimer?.cancel();
+    _snapSheet.stopSpring();
     _rebuild(() => hideMainPanel = true);
     _destinationOpenTimer = Timer(const Duration(milliseconds: 100), () {
       if (!mounted) {
