@@ -1157,6 +1157,7 @@ class LiveLocationReporter {
     // Go online from a still laptop (Chromium gives nothing new) takes it.
     if (!_restamp) _forgetHeld();
     _startedAt = null;
+    _motion.reset();
     _telemetry.reset();
     _recovery.reset();
     _warning.clear();
@@ -1182,9 +1183,10 @@ class LiveLocationReporter {
         );
   }
 
+  final SentMotion _motion = SentMotion();
   void _hold(DriverLocation location) {
     _held = location;
-    _heldAt = location.measuredAt ?? _now();
+    _motion.feed(location, _heldAt = location.measuredAt ?? _now());
     _recovery.reset();
   }
 
@@ -1462,10 +1464,9 @@ class LiveLocationReporter {
     final stream = held?.measuredAt == null ? null : _wire(held!);
     final sent = lastFix;
     final streamAt = timeOf(stream), sentAt = timeOf(sent);
-    final candidate =
-        streamAt != null && (sentAt == null || streamAt.isAfter(sentAt))
-        ? stream
-        : sent;
+    final newer =
+        streamAt != null && (sentAt == null || streamAt.isAfter(sentAt));
+    final candidate = _motion.still(newer ? stream : sent, _now());
     final at = timeOf(candidate);
     if (candidate == null || at == null) return null;
     final age = _now().difference(at);
@@ -1481,7 +1482,7 @@ class LiveLocationReporter {
   }
 
   LiveFix? _wire(DriverLocation location, {DateTime? measuredAt}) =>
-      liveFixOf(location, now: _now, measuredAt: measuredAt);
+      liveFixOf(location, _motion, now: _now, measuredAt: measuredAt);
 
   OnlinePosition onlinePosition(Future<Object?> Function()? block) =>
       OnlinePosition(
@@ -1489,8 +1490,8 @@ class LiveLocationReporter {
         stream: () => _location.watchPosition(distanceFilterMeters: 0),
         fresh: (heard) {
           final at = heard.measuredAt;
-          final old = at != null && _now().difference(at) > heldFresh;
-          return old ? null : _wire(heard);
+          if (at != null && _now().difference(at) > heldFresh) return null;
+          return _wire(heard);
         },
         block: block,
       );

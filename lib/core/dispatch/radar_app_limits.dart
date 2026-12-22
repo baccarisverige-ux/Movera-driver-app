@@ -108,11 +108,17 @@ class DriverMotion {
   DriverMotion({
     this.movingSpeedMps = 1,
     this.hysteresis = const Duration(seconds: 10),
+    this.firstFixDecides = false,
   });
 
   final double movingSpeedMps;
   final Duration hysteresis;
 
+  /// The first fix is taken as it is (what the phone sends: a drive that
+  /// started before the app is no stop); else it starts as stopped.
+  final bool firstFixDecides;
+
+  bool _first = true;
   bool _moving = false;
   DateTime? _otherSince;
 
@@ -125,20 +131,36 @@ class DriverMotion {
   /// Returns true when this made the car "stopped".
   bool settleStop() {
     if (!stopping) return false;
-    reset();
+    _moving = false;
+    _otherSince = null;
     return true;
   }
 
   /// Offline: back to stopped, no half-judged change kept.
   void reset() {
+    _first = true;
     _moving = false;
     _otherSince = null;
+  }
+
+  /// The state at [now], also when no fix came after a slow one.
+  bool movingAt(DateTime now) {
+    final since = _otherSince;
+    if (_moving && since != null && now.difference(since) >= hysteresis) {
+      settleStop();
+    }
+    return _moving;
   }
 
   /// Feeds one fix; returns true when the state changed.
   bool update({required double? speedMps, required DateTime at}) {
     if (speedMps == null || !speedMps.isFinite || speedMps < 0) return false;
     final fast = speedMps >= movingSpeedMps;
+    if (firstFixDecides && _first) {
+      _first = false;
+      _moving = fast;
+      return fast;
+    }
     if (fast == _moving) {
       _otherSince = null;
       return false;
