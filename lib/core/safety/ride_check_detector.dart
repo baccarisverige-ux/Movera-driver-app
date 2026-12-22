@@ -34,9 +34,9 @@ class RideCheckDetector {
   DateTime? _lastTickAt;
   bool _askedByClock = false;
 
-  /// The trip screen ticks every 20 s; a longer gap means the page slept
+  /// The trip screen ticks every 20 s; a gap over 45 s means the page slept
   /// (a hidden tab, a locked phone), not that the car stood.
-  static const Duration pageSleepGap = Duration(seconds: 60);
+  static const Duration pageSleepGap = Duration(seconds: 45);
 
   /// The app asked about a stop by its own clock (web page, no connection).
   bool get askedByClock => _askedByClock;
