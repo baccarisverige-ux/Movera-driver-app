@@ -253,6 +253,26 @@ void main() {
       expect(end(7100, const Duration(minutes: 2)), isNotNull);
     });
 
+    test('job 31 (L-FAR-FINISH-OLD-POSITION): an old position gets at most '
+        '5 km more in all', () {
+      RideCheckEvent? end(double meters, int minutes) => _detector().finish(
+        driver: _at(north: meters),
+        dropoff: _at(),
+        dropoffAddress: 'B',
+        at: _s(600),
+        age: Duration(minutes: minutes),
+      );
+      // The zone gives 5 km; 1 km per minute of age, never past 5 km more.
+      expect(end(6900, 2), isNull);
+      expect(end(7100, 2)?.trigger, RideCheckTrigger.droppedFar);
+      expect(end(9900, 5), isNull);
+      expect(end(10100, 5)?.trigger, RideCheckTrigger.droppedFar);
+      expect(end(9900, 6), isNull);
+      expect(end(10100, 6)?.trigger, RideCheckTrigger.droppedFar);
+      expect(end(10100, 30)?.trigger, RideCheckTrigger.droppedFar);
+      expect(end(34000, 30)?.trigger, RideCheckTrigger.droppedFar);
+    });
+
     test('a car waiting up to 300 m from a stop or the drop-off is at a '
         'planned stop', () {
       expect(RideCheckRules.plannedStopRadiusMeters, 300);
