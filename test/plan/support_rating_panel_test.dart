@@ -11,7 +11,6 @@ import 'package:movera/core/l10n/driver_language.dart';
 import 'package:movera/core/support/server_support_tickets.dart';
 import 'package:movera/presentation/driver/support/support_rating_panel.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:movera/l10n/app_localizations.dart';
 
 const _send = ValueKey<String>('live-ticket-comment-send');
 
