@@ -22,10 +22,20 @@ final class SafariTouchUITests: XCTestCase {
   }
 
   func testPinTouches() throws {
+    // Safari is not launched by the test (a cold launch timed out at 40 s
+    // in run 51134139455): the system opens the page, the test waits.
     let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
-    safari.activate()
+    XCUIDevice.shared.system.open(URL(string: "\(base)/")!)
+    XCTAssertTrue(
+      safari.wait(for: .runningForeground, timeout: 180),
+      "Safari is in front"
+    )
     let pin = safari.webViews.firstMatch.buttons["pin"]
-    XCTAssertTrue(pin.waitForExistence(timeout: 60), "the pin page is open")
+    if !pin.waitForExistence(timeout: 90) {
+      print("SAFARI-TOUCH tree \(safari.debugDescription)")
+      XCTFail("the pin page is open")
+      return
+    }
     let web = safari.webViews.firstMatch
     Thread.sleep(forTimeInterval: 2)
     mark("start")

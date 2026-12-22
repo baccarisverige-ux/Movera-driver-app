@@ -82,8 +82,9 @@ jobs:
           mkdir -p out
           nohup node test/web/safari_touch/serve.js web/driver_map_camera.js out/results.json > out/server.log 2>&1 &
           for i in $(seq 1 30); do curl -sf http://127.0.0.1:8765/ > /dev/null && break; sleep 1; done
+          # A first, cold Safari start before the test (it is slow).
           xcrun simctl openurl "$UDID" http://127.0.0.1:8765/
-          sleep 8
+          sleep 30
           xcrun simctl io "$UDID" screenshot out/before.png
 
       - name: Real touches (XCUITest)
@@ -97,6 +98,7 @@ jobs:
             -destination "id=$UDID" CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO \
             2>&1 | tee ../../../../out/xcodebuild.log | grep -E "SAFARI-TOUCH|Test Case|error:|\*\* TEST" || true
           echo "xcodebuild exit: ${PIPESTATUS[0]}"
+          grep -E "SAFARI-TOUCH tree" -A60 ../../../../out/xcodebuild.log | head -80 || true
 
       - name: Counts
         if: always()
