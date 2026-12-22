@@ -6,6 +6,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:movera/core/l10n/driver_language.dart';
 import 'package:movera/core/dispatch/offer_rules.dart';
 import 'package:movera/core/geo/geo_point.dart';
 import 'package:movera/core/location/driver_location_repository.dart';
@@ -45,7 +46,13 @@ Future<void> _fonts() async {
   await loader.load();
 }
 
-Future<_Loc> _openOffer(WidgetTester t, Size size, double text) async {
+Future<_Loc> _openOffer(
+  WidgetTester t,
+  Size size,
+  double text, [
+  String lang = 'en',
+]) async {
+  await DriverLanguage.choose(lang);
   t.view.physicalSize = size;
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
@@ -139,53 +146,92 @@ void main() {
     DriverOfferRules.current = const DriverOfferRules();
   });
 
-  for (final size in const [Size(320, 568), Size(375, 667), Size(390, 844)]) {
-    for (final text in const [2.0, 3.12]) {
-      final name = '${size.width.toInt()}x${size.height.toInt()} text $text';
-      testWidgets('$name: whole price, minutes in view, buttons whole', (
-        t,
-      ) async {
-        final location = await _openOffer(t, size, text);
-        // The price: its currency ("kr") is the last word.
-        final price = _paragraph(
+  // L-OFFER-TEST-TOLERANT, L-ACCEPT-BREAKS-SV-FR, L-OFFER-MINUTES-SV-FR:
+  // in sv, fr and en; any error (an overflow included) fails the test.
+  double labelHeight(WidgetTester t, String key) => t
+      .renderObject<RenderParagraph>(
+        find.descendant(
+          of: find.byKey(ValueKey<String>(key)),
+          matching: find.byType(RichText),
+        ),
+      )
+      .size
+      .height;
+
+  for (final lang in const ['sv', 'fr', 'en']) {
+    for (final size in const [Size(320, 568), Size(375, 667), Size(390, 844)]) {
+      for (final text in const [1.95, 2.0, 3.12]) {
+        final name =
+            '$lang ${size.width.toInt()}x${size.height.toInt()} text $text';
+        testWidgets('$name: whole price, minutes in view, buttons whole', (
           t,
-          (s) => RegExp(r'^\d[\d\s.,]*\s?kr$').hasMatch(s.trim()),
-        );
-        _oneWholeLine(price);
-        final minutes = find.descendant(
-          of: find.byKey(_card),
-          matching: find.textContaining('min'),
-        );
-        expect(minutes, findsAtLeastNWidgets(2));
-        for (final m in minutes.evaluate().take(2)) {
-          _inView(t, find.byWidget(m.widget), size, (m.widget as Text).data!);
-        }
-        for (final key in const [
-          'on-trip-radar-match-next',
-          'on-trip-radar-deny',
-        ]) {
-          final button = find.byKey(ValueKey<String>(key));
-          _inView(t, button, size, key);
-          _oneWholeLine(
-            t.renderObject<RenderParagraph>(
-              find.descendant(of: button, matching: find.byType(RichText)),
+        ) async {
+          // The button words at text 1.0: never drawn smaller than that.
+          var location = await _openOffer(t, size, 1.0, lang);
+          final normal = {
+            for (final k in const [
+              'on-trip-radar-match-next',
+              'on-trip-radar-deny',
+            ])
+              k: labelHeight(t, k),
+          };
+          expect(t.takeException(), isNull);
+          await _close(t, location);
+          location = await _openOffer(t, size, text, lang);
+          final price = _paragraph(
+            t,
+            (s) => RegExp(r'^\d[\d\s.,]*\s?kr$').hasMatch(s.trim()),
+          );
+          _oneWholeLine(price);
+          // Both minute lines: whole (the number never cut off), in view.
+          final minutes = find.descendant(
+            of: find.byKey(_card),
+            matching: find.byWidgetPredicate(
+              (w) => w is Text && RegExp(r'\d+\s?min').hasMatch(w.data ?? ''),
             ),
           );
-          expect(
-            t
-                .hitTestOnBinding(t.getCenter(button))
-                .path
-                .any((e) => e.target == t.renderObject(button)),
-            isTrue,
-            reason: '$key free to tap',
-          );
-        }
-        // The trip bar under the card (trip_bottom_bar.dart:61, not this
-        // job's files) overflows at large text today: taken, not judged here.
-        final ex = t.takeException();
-        if (ex != null) expect('$ex', contains('RenderFlex overflowed'));
-        await _close(t, location);
-      });
+          expect(minutes, findsAtLeastNWidgets(2));
+          for (final m in minutes.evaluate().take(2)) {
+            final f = find.byWidget(m.widget);
+            final p = t.renderObject<RenderParagraph>(
+              find.descendant(of: f, matching: find.byType(RichText)),
+            );
+            final words = (m.widget as Text).data!;
+            expect(p.didExceedMaxLines, isFalse, reason: '$words cut');
+            // In view from text 2.0 up (job 4); at 1.95 the card scrolls
+            // as on live, but the number is never cut.
+            if (text >= 2.0) _inView(t, f, size, words);
+          }
+          for (final key in normal.keys) {
+            final button = find.byKey(ValueKey<String>(key));
+            _inView(t, button, size, key);
+            final label = t.renderObject<RenderParagraph>(
+              find.descendant(of: button, matching: find.byType(RichText)),
+            );
+            _oneWholeLine(label);
+            final drawn = t
+                .getRect(
+                  find.descendant(of: button, matching: find.byType(RichText)),
+                )
+                .height;
+            expect(
+              drawn,
+              greaterThanOrEqualTo(normal[key]! - 0.5),
+              reason: '$key smaller than at text 1.0',
+            );
+            expect(
+              t
+                  .hitTestOnBinding(t.getCenter(button))
+                  .path
+                  .any((e) => e.target == t.renderObject(button)),
+              isTrue,
+              reason: '$key free to tap',
+            );
+          }
+          expect(t.takeException(), isNull);
+          await _close(t, location);
+        });
+      }
     }
   }
 }
