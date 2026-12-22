@@ -23,7 +23,11 @@ String? paymentErrorText(String? reason) =>
     switch (reason?.trim().toLowerCase()) {
       'payout_country_not_supported' => tr.payErrPayoutCountryNotSupported,
       'payout_onboarding_unavailable' => tr.payErrPayoutOnboardingUnavailable,
-      'payments_unavailable' => tr.payErrPaymentsUnavailable,
+      // Paying in the app is off in his country, or not by card in his
+      // currency (409, Pay Movera).
+      'payments_unavailable' ||
+      'pay_request_off' ||
+      'currency_not_supported' => tr.payErrPaymentsUnavailable,
       'payment_processing' => tr.payErrPaymentProcessing,
       'nothing_owed' => tr.payErrNothingOwed,
       'no_country' => tr.payErrNoCountry,

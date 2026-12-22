@@ -1611,7 +1611,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get payErrNoCountry =>
-      'Ditt konto har inget land än. Kontakta Moveras support för att lägga till det.';
+      'Ditt konto har inget land än. Kontakta Movera support för att lägga till det.';
 
   @override
   String get chatHeaderLine => 'Problem? Använd Support eller SOS';

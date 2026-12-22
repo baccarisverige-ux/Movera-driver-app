@@ -19,5 +19,5 @@
   "payoutPausedBankChange": "Utbetalningar pausade till {until} eftersom ditt bankkonto ändrades.",
   "payErrPaymentProcessing": "Din senaste betalning behandlas fortfarande. Du kan göra en ny när den är klar.",
   "payErrNothingOwed": "Du är inte skyldig Movera något just nu.",
-  "payErrNoCountry": "Ditt konto har inget land än. Kontakta Moveras support för att lägga till det."
+  "payErrNoCountry": "Ditt konto har inget land än. Kontakta Movera support för att lägga till det."
 }

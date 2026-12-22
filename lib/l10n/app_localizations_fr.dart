@@ -7707,12 +7707,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String liveOnlineDrivingLimitUntil(String time) {
-    return 'Vous avez atteint la limite de conduite. Pause jusqu’à $time.';
+    return 'Vous avez atteint la limite de temps de conduite. Reposez-vous jusqu\'à $time.';
   }
 
   @override
   String get liveOnlineDrivingLimit =>
-      'Vous avez atteint la limite de conduite. Reposez-vous hors ligne avant de reprendre.';
+      'Vous avez atteint la limite de temps de conduite. Reposez-vous hors ligne avant de reprendre la route.';
 
   @override
   String get liveOfflineOnTrip =>
