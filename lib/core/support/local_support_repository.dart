@@ -4,6 +4,21 @@ import 'package:movera/core/storage/local_quarantine.dart';
 import 'package:movera/core/storage/local_write_session.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+/// Job 19: a message an older version kept on the phone only.
+class SupportPhoneDraft {
+  const SupportPhoneDraft({
+    required this.subject,
+    required this.text,
+    this.category,
+  });
+
+  final String subject;
+  final String text;
+
+  /// The old app category (English), or null when it was not kept.
+  final String? category;
+}
+
 /// Local-only drafts. No transport or support service is implied.
 class LocalSupportRepository {
   LocalSupportRepository({Future<SharedPreferences> Function()? load})
@@ -88,6 +103,56 @@ class LocalSupportRepository {
       }
     }
     return true;
+  }
+
+  /// Job 19: the next message that was never sent to Movera, or null: the
+  /// unfinished form first, then the saved tickets (newest first).
+  Future<SupportPhoneDraft?> nextUnhandled() async =>
+      _unhandled(await read()).firstOrNull?.$2;
+
+  /// A message was sent from the form this one filled: it is not offered
+  /// again. It is marked, not deleted: drafts on the phone are never deleted
+  /// (Rule 21).
+  Future<void> markHandled(SupportPhoneDraft sent) async {
+    final data = await read();
+    for (final (row, draft) in _unhandled(data)) {
+      if (draft.subject != sent.subject || draft.text != sent.text) continue;
+      row['handled'] = true;
+      final field = identical(row, data['draft']) ? 'draft' : 'tickets';
+      return update(field, data[field] as Object);
+    }
+  }
+
+  List<(Map, SupportPhoneDraft)> _unhandled(Map<String, dynamic> data) {
+    final found = <(Map, SupportPhoneDraft)>[];
+    void add(Object? row, String Function(Map row) textOf) {
+      if (row is! Map || row['handled'] == true) return;
+      final subject = row['subject'] as String? ?? '';
+      final text = textOf(row);
+      if (subject.trim().isEmpty && text.trim().isEmpty) return;
+      found.add((
+        row,
+        SupportPhoneDraft(
+          subject: subject,
+          text: text,
+          category: row['category'] as String?,
+        ),
+      ));
+    }
+
+    add(data['draft'], (row) => row['message'] as String? ?? '');
+    for (final ticket in data['tickets'] as List? ?? const []) {
+      add(ticket, (row) {
+        final messages = [
+          for (final message in row['messages'] as List? ?? const [])
+            message['text'] as String,
+        ];
+        return messages.isEmpty
+            ? row['preview'] as String
+            : messages.join('\n\n');
+      });
+    }
+    return found;
   }
 
   /// Explicitly discard an unreadable active blob only after preserving it.

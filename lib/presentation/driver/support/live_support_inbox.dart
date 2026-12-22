@@ -8,6 +8,7 @@ import 'package:movera/core/content/driver_content_store.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/notifications/foreground_notices.dart';
 import 'package:movera/presentation/driver/content/content_card.dart';
+import 'package:movera/core/support/local_support_repository.dart';
 import 'package:movera/core/support/server_support_tickets.dart';
 import 'package:movera/core/support/ticket_error_text.dart';
 
@@ -133,7 +134,11 @@ class _LiveSupportInboxState extends State<LiveSupportInbox>
     final sent = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
-      builder: (_) => _WriteSheet(tickets: widget.tickets, categories: topics),
+      builder: (_) => _WriteSheet(
+        tickets: widget.tickets,
+        categories: topics,
+        phoneDrafts: LocalSupportRepository(),
+      ),
     );
     if (sent == true && mounted) {
       ScaffoldMessenger.of(
@@ -615,6 +620,7 @@ class _WriteSheet extends StatefulWidget {
     required this.tickets,
     required this.categories,
     this.tripId,
+    this.phoneDrafts,
   });
 
   final ServerSupportTickets tickets;
@@ -624,6 +630,10 @@ class _WriteSheet extends StatefulWidget {
 
   /// v0.18.226: the trip the ticket is about; null from Support itself.
   final String? tripId;
+
+  /// Job 19: what an older version kept on the phone fills the form once;
+  /// null: the form does not look for it (help with one trip).
+  final LocalSupportRepository? phoneDrafts;
 
   @override
   State<_WriteSheet> createState() => _WriteSheetState();
@@ -638,8 +648,48 @@ class _WriteSheetState extends State<_WriteSheet> {
   late bool _topicsFailed = widget.categories == null;
   bool _readingTopics = false;
 
-  /// Null after the chosen topic was refused as closed: he picks another.
+  /// Null when his topic is closed: he picks another.
   late String? _category = _categories.first;
+  SupportPhoneDraft? _draft;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_fillFromPhone());
+  }
+
+  /// The form is open already: a slow phone storage never holds it back, and
+  /// what he has begun to write is never replaced.
+  Future<void> _fillFromPhone() async {
+    final SupportPhoneDraft? draft;
+    try {
+      draft = await widget.phoneDrafts?.nextUnhandled();
+    } catch (_) {
+      return; // Unreadable phone data is kept as it is.
+    }
+    if (draft == null || !mounted || _sending) return;
+    if (_subject.text.isNotEmpty || _message.text.isNotEmpty) return;
+    final kept = draft.category;
+    setState(() {
+      _draft = draft;
+      _subject.text = draft!.subject;
+      _message.text = draft.text;
+      if (kept == null || _topicsFailed) return;
+      final topic = ServerSupportTickets.categoryOf(kept);
+      _category = _categories.contains(topic) ? topic : null;
+    });
+  }
+
+  Future<void> _draftHandled() async {
+    final draft = _draft;
+    if (draft == null) return;
+    try {
+      await widget.phoneDrafts?.markHandled(draft);
+    } catch (_) {
+      // Signed out meanwhile, or the phone could not save: offered again.
+    }
+  }
+
   bool _sending = false;
   String? _error;
 
@@ -780,6 +830,8 @@ class _WriteSheetState extends State<_WriteSheet> {
                         widget.tripId,
                       ]),
                     );
+                    // Also when he closed the form meanwhile.
+                    await _draftHandled();
                     // Job 19 N12: a sheet he closed is still mounted while it
                     // slides away; a pop then would close the page under it.
                     if (mounted &&

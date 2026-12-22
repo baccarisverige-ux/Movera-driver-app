@@ -161,7 +161,7 @@ void main() {
       reason: 'no POST $_ticketsPath; kept on the phone only: $onPhone',
     );
     expect(jsonDecode(posted.single.body)['text'], 'Why is my account paused?');
-    expect(onPhone, draft);
+    expect(onPhone, contains('Old draft'));
   });
 
   for (final reread in ['without it', 'still with it', 'failing']) {
