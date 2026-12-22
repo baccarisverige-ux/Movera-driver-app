@@ -578,15 +578,15 @@ class ApiClient {
   /// Anything that says nothing about the token itself (no network, timeout,
   /// 5xx, 429, an unreadable 200) keeps the tokens for a later retry.
   Future<_Refresh> _performRefresh(String failedAccess) async {
+    // Job 21 (G14) / job 24: a sign-out after this point drops the answer.
+    // Read first, before the token reads: a sign-out during them counts.
+    final signOutsBefore = signOutsOf(_tokens);
     final current = await _tokens.readAccess();
     if (current != null && current.isNotEmpty && current != failedAccess) {
       // Another request already renewed the session.
       return _Refresh.refreshed(current);
     }
     final refresh = await _tokens.readRefresh();
-    // Job 21 (G14): a sign-out after this point drops the answer (read
-    // before the refresh token is sent).
-    final signOutsBefore = signOutsOf(_tokens);
     if (refresh == null || refresh.isEmpty) {
       return const _Refresh.rejected('no_refresh_token');
     }
