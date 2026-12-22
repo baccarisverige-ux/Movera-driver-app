@@ -616,5 +616,13 @@
   "offerNotAvailable": "Not available",
   "@offerNotAvailable": {"description": "On the Match bar of an offer that is gone."},
   "radarOffersCount": "{count, plural, =1{1 offer} other{{count} offers}}",
-  "@radarOffersCount": {"description": "How many offers the Radar list shows.", "placeholders": {"count": {"type": "int"}}}
+  "@radarOffersCount": {"description": "How many offers the Radar list shows.", "placeholders": {"count": {"type": "int"}}},
+  "islandRadarListDriving": "Radar list locked while driving",
+  "@islandRadarListDriving": {
+    "description": "Island notice: the full-screen Radar list is locked while the car drives (Dispatch › Modes, offers.radarApp.fullLockWhileDriving)."
+  },
+  "islandRadarListOff": "Radar list is off",
+  "@islandRadarListOff": {
+    "description": "Island notice: admin switched the full-screen Radar list off (offers.radarApp.fullOn)."
+  }
 }

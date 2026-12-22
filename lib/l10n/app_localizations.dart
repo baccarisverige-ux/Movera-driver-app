@@ -9292,6 +9292,18 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 offer} other{{count} offers}}'**
   String radarOffersCount(int count);
 
+  /// Island notice: the full-screen Radar list is locked while the car drives (Dispatch › Modes, offers.radarApp.fullLockWhileDriving).
+  ///
+  /// In en, this message translates to:
+  /// **'Radar list locked while driving'**
+  String get islandRadarListDriving;
+
+  /// Island notice: admin switched the full-screen Radar list off (offers.radarApp.fullOn).
+  ///
+  /// In en, this message translates to:
+  /// **'Radar list is off'**
+  String get islandRadarListOff;
+
   /// Collect sheet, trip island and ride lines on a ride paid with Klarna, Revolut Pay or Link (the server says paymentMethod card + appPaymentMethod; contract v0.18.229 appPaymentMethods.driverTexts, word for word).
   ///
   /// In en, this message translates to:
