@@ -94,5 +94,6 @@
   "fleetRequestSent": "Demande envoyée à {name}. Le responsable répond dans l’application.",
   "fleetNoApprovedCarOwnerHere": "Ajoutez une voiture ci-dessous ou terminez ses documents. Les chauffeurs pourront passer en ligne dès qu’une voiture est validée.",
   "fleetNoCarYet": "Pas encore de voiture",
-  "fleetNoCarYetBody": "Ajoutez une voiture pour que votre flotte soit approuvée et puisse rouler."
+  "fleetNoCarYetBody": "Ajoutez une voiture pour que votre flotte soit approuvée et puisse rouler.",
+  "fleetInviteWaiting": "En attente de réponse"
 }

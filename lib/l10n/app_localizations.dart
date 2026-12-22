@@ -2800,6 +2800,12 @@ abstract class AppLocalizations {
   /// **'Payouts paused until {until} because your bank account was changed.'**
   String payoutPausedBankChange(String until);
 
+  /// The end of a payout pause, put in payoutPausedBankChange: 19 Dec 2026 at 11:00.
+  ///
+  /// In en, this message translates to:
+  /// **'{date} at {time}'**
+  String payoutUntilAt(String date, String time);
+
   /// v0.18.56 §78 G9 part 2 chat (owner Q79–Q85, 2026-11-10).
   ///
   /// In en, this message translates to:
@@ -3446,6 +3452,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add a car so your fleet can be approved and drive.'**
   String get fleetNoCarYetBody;
+
+  /// The chip on an open fleet invitation or request: it waits for an answer.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for answer'**
+  String get fleetInviteWaiting;
 
   /// No description provided for @appTitle.
   ///
