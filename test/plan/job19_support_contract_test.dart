@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:movera/constants/appcolors.dart';
 import 'package:movera/core/api/api_client.dart';
 import 'package:movera/core/auth/token_store.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
@@ -124,6 +125,10 @@ void main() {
         key: const ValueKey('shot'),
         child: MaterialApp(
           debugShowCheckedModeBanner: false,
+          // As main.dart.
+          theme: ThemeData.light(
+            useMaterial3: true,
+          ).copyWith(scaffoldBackgroundColor: AppColor.bg),
           home: LiveSupportInbox(tickets: desk.tickets),
         ),
       ),

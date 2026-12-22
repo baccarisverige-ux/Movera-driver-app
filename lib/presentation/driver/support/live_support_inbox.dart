@@ -11,6 +11,7 @@ import 'package:movera/presentation/driver/content/content_card.dart';
 import 'package:movera/core/support/local_support_repository.dart';
 import 'package:movera/core/support/server_support_tickets.dart';
 import 'package:movera/core/support/ticket_error_text.dart';
+import 'package:movera/presentation/driver/notifications/notice_tile.dart';
 
 /// The live build's Support (contract v0.9.0, owner 2026-10-27): the driver
 /// writes to Movera, Admin › Support answers, and the answer shows here.
@@ -197,9 +198,33 @@ class _LiveSupportInboxState extends State<LiveSupportInbox>
             Card(
               child: ListTile(
                 key: ValueKey<String>('live-ticket-${ticket.id}'),
-                title: Text(ticket.subject),
+                title: Text(
+                  ticket.subject,
+                  style: ticket.unread
+                      ? const TextStyle(fontWeight: FontWeight.w800)
+                      : null,
+                ),
                 subtitle: Text(liveTicketStatus(ticket.status)),
-                trailing: const Icon(Icons.chevron_right_rounded),
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // v0.18.231: the dot of an unread notice.
+                    if (ticket.unread)
+                      Container(
+                        key: ValueKey<String>(
+                          'live-ticket-unread-${ticket.id}',
+                        ),
+                        margin: const EdgeInsets.only(right: 6),
+                        width: 7,
+                        height: 7,
+                        decoration: const BoxDecoration(
+                          color: NoticeTile.dotNormal,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                    const Icon(Icons.chevron_right_rounded),
+                  ],
+                ),
                 onTap: () async {
                   // Owner "Can't write": a solved ticket offers "New ticket".
                   final again = await _openTicket(ticket.id);
@@ -265,6 +290,18 @@ class _LiveTicketState extends State<_LiveTicket>
   /// ticket_solved) while the driver wrote; what he typed stays shown.
   bool _closedOnSend = false;
 
+  /// A read was due while another page lay over this one.
+  bool _readWhenBack = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if ((ModalRoute.isCurrentOf(context) ?? true) && _readWhenBack) {
+      _readWhenBack = false;
+      unawaited(_readAgain());
+    }
+  }
+
   @override
   void dispose() {
     _reply.dispose();
@@ -272,10 +309,18 @@ class _LiveTicketState extends State<_LiveTicket>
   }
 
   @override
-  Future<void> _readAgain() => _read(
-    () => widget.tickets.one(widget.ticketId),
-    (next) => _ticket = next,
-  );
+  Future<void> _readAgain() async {
+    // v0.18.231: reading the ticket marks it read, so not while he cannot
+    // see it.
+    if (ModalRoute.of(context)?.isCurrent == false) {
+      _readWhenBack = true;
+      return;
+    }
+    await _read(
+      () => widget.tickets.one(widget.ticketId),
+      (next) => _ticket = next,
+    );
+  }
 
   Future<void> _send() async {
     final text = _reply.text.trim();
@@ -395,7 +440,9 @@ class _LiveTicketState extends State<_LiveTicket>
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            if (message.fromSupport && ticket.fromMovera)
+                            if (message.fromSupport &&
+                                ticket.fromMovera &&
+                                message.auto == null)
                               const MoveraSenderLine()
                             else if (message.fromSupport)
                               Text(
