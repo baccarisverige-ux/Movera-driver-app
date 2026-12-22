@@ -17,7 +17,14 @@ class TripBottomBar extends StatelessWidget {
     required this.onPreferences,
     required this.onTap,
     this.bookedTime,
+    this.closedSheet = false,
   });
+
+  /// L-TRIP-BAR-ADDRESS: the bar of the closed trip sheet, whose room is
+  /// fixed (MoveraSheetMetrics.activeCollapsedHeight). Where large text
+  /// does not fit that room, the bar's text is drawn just small enough to
+  /// fit, so the address is never under the edge. Elsewhere the bar grows.
+  final bool closedSheet;
 
   /// Owner 2026-11-03: a booked ride shows "Booked ride · 07:40" on the
   /// accepted trip too; null for any other trip.
@@ -50,9 +57,22 @@ class TripBottomBar extends StatelessWidget {
 
   /// L-DRIVER-LARGE-TEXT: 76 high as before; only when large text needs
   /// more room, as high as its two lines, instead of running over.
-  static double _height(BuildContext context, String a, String b) {
+  static double _height(
+    BuildContext context,
+    String a,
+    String b, [
+    TextScaler? scaler,
+  ]) => math.max(76, _lines(context, a, b, scaler));
+
+  /// The two lines and the gap between them.
+  static double _lines(
+    BuildContext context,
+    String a,
+    String b, [
+    TextScaler? textScaler,
+  ]) {
     final base = DefaultTextStyle.of(context).style;
-    final scaler = MediaQuery.textScalerOf(context);
+    final scaler = textScaler ?? MediaQuery.textScalerOf(context);
     final direction = Directionality.of(context);
     double line(String text, TextStyle style) {
       final painter = TextPainter(
@@ -66,10 +86,19 @@ class TripBottomBar extends StatelessWidget {
       return height;
     }
 
-    return math.max(
-      76,
-      line(a, _instructionStyle) + 3 + line(b, _addressStyle),
-    );
+    return line(a, _instructionStyle) + 3 + line(b, _addressStyle);
+  }
+
+  /// The largest text size, at most the phone's, at which both lines fit
+  /// the closed sheet's 76; null when they fit as they are.
+  static double? _closedScale(BuildContext context, String a, String b) {
+    final scale = MediaQuery.textScalerOf(context).scale(1);
+    if (_lines(context, a, b) <= 76) return null;
+    var fit = scale;
+    while (fit > 1.0 && _lines(context, a, b, TextScaler.linear(fit)) > 76) {
+      fit -= 0.01;
+    }
+    return fit < 1.0 ? 1.0 : fit;
   }
 
   @override
@@ -83,8 +112,21 @@ class TripBottomBar extends StatelessWidget {
     ],
   );
 
-  Widget _header(BuildContext context) => SizedBox(
-    height: _height(context, instruction, address),
+  Widget _header(BuildContext context) {
+    final held = closedSheet
+        ? _closedScale(context, instruction, address)
+        : null;
+    final header = _headerRow(context, held);
+    return held == null
+        ? header
+        : MediaQuery.withClampedTextScaling(
+            maxScaleFactor: held,
+            child: header,
+          );
+  }
+
+  Widget _headerRow(BuildContext context, double? held) => SizedBox(
+    height: held != null ? 76 : _height(context, instruction, address),
     child: Row(
       children: [
         Expanded(
