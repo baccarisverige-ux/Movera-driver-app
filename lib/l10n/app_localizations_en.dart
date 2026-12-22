@@ -5631,6 +5631,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get remRenewalRejected => 'Your new one was rejected';
 
   @override
+  String get schedStartTooEarly => 'It is too early to start this ride.';
+
+  @override
+  String schedStartFrom(String time) {
+    return 'You can start from $time.';
+  }
+
+  @override
+  String get schedStartOnTrip => 'Finish your current trip first.';
+
+  @override
+  String get schedStartOffline => 'Go online to start the ride.';
+
+  @override
+  String get schedTakeInDispatch =>
+      'This ride is being sent to drivers now. It may come to you as an offer.';
+
+  @override
+  String get schedTakeOff => 'Booked rides are switched off in your area.';
+
+  @override
   String get schedServerClash =>
       'This ride is too close to another booked ride you have.';
 

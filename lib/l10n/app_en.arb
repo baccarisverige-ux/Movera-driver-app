@@ -4856,6 +4856,18 @@
   "@remRenewalRejected": {
     "description": "Contract v0.18.5 reminders.renewal (G2-D1)."
   },
+  "schedStartTooEarly": "It is too early to start this ride.",
+  "@schedStartTooEarly": {"description": "L-BOOKED-START-WHY: reservation_too_early on Start of a booked ride (words Fable 3)."},
+  "schedStartFrom": "You can start from {time}.",
+  "@schedStartFrom": {"description": "L-BOOKED-START-WHY (words Fable 3): after schedStartTooEarly, the start time the server gave.", "placeholders": {"time": {"type": "String"}}},
+  "schedStartOnTrip": "Finish your current trip first.",
+  "@schedStartOnTrip": {"description": "L-BOOKED-START-WHY: driver_on_trip on Start of a booked ride (words Fable 3)."},
+  "schedStartOffline": "Go online to start the ride.",
+  "@schedStartOffline": {"description": "L-BOOKED-START-WHY: driver_not_available on Start of a booked ride (words Fable 3)."},
+  "schedTakeInDispatch": "This ride is being sent to drivers now. It may come to you as an offer.",
+  "@schedTakeInDispatch": {"description": "L-BOOKED-IS-OFFER: reservation_in_dispatch on Accept of a booked ride (words Fable 3)."},
+  "schedTakeOff": "Booked rides are switched off in your area.",
+  "@schedTakeOff": {"description": "L-BOOKED-IS-OFFER: reservations_off on Accept of a booked ride (words Fable 3)."},
   "schedServerClash": "This ride is too close to another booked ride you have.",
   "@schedServerClash": {
     "description": "Contract v0.18.17: the server refused a booked ride that clashes with one the driver holds."

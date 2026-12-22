@@ -401,9 +401,11 @@ extension _HomeScheduled on _DriverHomeState {
           _serverStartedReservations.add(ride.id);
           _startScheduledTrip(ride, byHand: byHand);
         } else if (byHand) {
-          ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-            SnackBar(content: Text(bookedStartRefusalMessage(refused))),
-          );
+          final text = await bookedStartRefusalText(live, ride.id, refused);
+          if (!mounted) return;
+          ScaffoldMessenger.maybeOf(
+            context,
+          )?.showSnackBar(SnackBar(content: Text(text)));
         } else {
           _lateScheduled(ride);
         }
