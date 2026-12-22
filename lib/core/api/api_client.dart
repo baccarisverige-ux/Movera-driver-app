@@ -360,6 +360,8 @@ class ApiClient {
           'Authorization': 'Bearer $access',
         if (idempotencyKey != null) 'Idempotency-Key': idempotencyKey,
       };
+      // The token this call was sent with (see the 403 below).
+      var used = access;
       var response = await _request(
         method,
         uri,
@@ -385,6 +387,7 @@ class ApiClient {
         }
         final replacement = refresh.access;
         if (replacement != null) {
+          used = replacement;
           response = await _request(
             method,
             uri,
@@ -414,7 +417,12 @@ class ApiClient {
           MinAppVersion.markServerSaid(_bodyMap(response.body));
         }
         final error = _errorFromResponse(response, requestId);
-        if (authenticated && error.isAccountSuspended) {
+        // Job 19 (D11): only for the driver still signed in with the token
+        // this call used; a late answer after sign-out marks nobody.
+        if (authenticated &&
+            error.isAccountSuspended &&
+            used != null &&
+            await _tokens.readAccess() == used) {
           onAccountSuspended?.call();
         }
         throw error;
