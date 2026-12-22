@@ -1,8 +1,12 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:movera/core/api/api_error.dart';
 import 'package:movera/core/contracts/status_words.g.dart';
 import 'package:movera/core/content/driver_content_store.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
+import 'package:movera/core/notifications/foreground_notices.dart';
 import 'package:movera/presentation/driver/content/content_card.dart';
 import 'package:movera/core/support/server_support_tickets.dart';
 import 'package:movera/core/support/ticket_error_text.dart';
@@ -27,7 +31,64 @@ class LiveSupportInbox extends StatefulWidget {
 String liveTicketStatus(String status) =>
     statusWord(tr, 'ticketStatus', status) ?? tr.swTicketStatusOpen;
 
-class _LiveSupportInboxState extends State<LiveSupportInbox> {
+/// Job 19 N6: reads the page again when a push comes while the app is open
+/// and when the driver comes back to the app. What is on the screen stays
+/// until the new answer is there, and stays when the read fails.
+mixin _ReadsAgain<T extends StatefulWidget> on State<T> {
+  late final AppLifecycleListener _lifecycle;
+
+  /// The reads are numbered: one that comes late never replaces a newer one.
+  int _asked = 0;
+  int _shown = 0;
+
+  Future<void> _readAgain();
+
+  void _onPush() => unawaited(_readAgain());
+
+  Future<void> _read<R>(
+    Future<R> Function() load,
+    void Function(Future<R> next) show,
+  ) async {
+    final number = ++_asked;
+    final R next;
+    try {
+      next = await load();
+    } catch (_) {
+      return;
+    }
+    if (!mounted || number < _shown) return;
+    _shown = number;
+    // Synchronous: no spinner, so the box he may be writing in stays.
+    setState(() {
+      show(SynchronousFuture<R>(next));
+    });
+  }
+
+  /// The page got something newer than every read so far (his own
+  /// message). A read still under way is asked again.
+  void _replaced() {
+    final underWay = _asked > _shown;
+    _shown = ++_asked;
+    if (underWay) unawaited(_readAgain());
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    ForegroundNotices.instance.pushes.addListener(_onPush);
+    _lifecycle = AppLifecycleListener(onResume: _onPush);
+  }
+
+  @override
+  void dispose() {
+    ForegroundNotices.instance.pushes.removeListener(_onPush);
+    _lifecycle.dispose();
+    super.dispose();
+  }
+}
+
+class _LiveSupportInboxState extends State<LiveSupportInbox>
+    with _ReadsAgain<LiveSupportInbox> {
   late Future<List<ServerTicket>> _list = widget.tickets.mine();
 
   @override
@@ -42,18 +103,26 @@ class _LiveSupportInboxState extends State<LiveSupportInbox> {
     }
   }
 
-  Future<bool?> _openTicket(String ticketId) =>
-      Navigator.of(context).push<bool>(
-        MaterialPageRoute<bool>(
-          builder: (_) =>
-              _LiveTicket(ticketId: ticketId, tickets: widget.tickets),
-        ),
-      );
+  Future<bool?> _openTicket(String ticketId) async {
+    final again = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (_) =>
+            _LiveTicket(ticketId: ticketId, tickets: widget.tickets),
+      ),
+    );
+    if (mounted) unawaited(_readAgain());
+    return again;
+  }
+
+  @override
+  Future<void> _readAgain() =>
+      _read(widget.tickets.mine, (next) => _list = next);
 
   void _reload() {
     setState(() {
       _list = widget.tickets.mine();
     });
+    _shown = ++_asked;
   }
 
   Future<void> _write() async {
@@ -179,7 +248,8 @@ class _LiveTicket extends StatefulWidget {
   State<_LiveTicket> createState() => _LiveTicketState();
 }
 
-class _LiveTicketState extends State<_LiveTicket> {
+class _LiveTicketState extends State<_LiveTicket>
+    with _ReadsAgain<_LiveTicket> {
   late Future<ServerTicket> _ticket = widget.tickets.one(widget.ticketId);
   final _reply = TextEditingController();
   final _sendKey = SupportSendKey();
@@ -195,6 +265,12 @@ class _LiveTicketState extends State<_LiveTicket> {
     _reply.dispose();
     super.dispose();
   }
+
+  @override
+  Future<void> _readAgain() => _read(
+    () => widget.tickets.one(widget.ticketId),
+    (next) => _ticket = next,
+  );
 
   Future<void> _send() async {
     final text = _reply.text.trim();
@@ -213,9 +289,10 @@ class _LiveTicketState extends State<_LiveTicket> {
       _sendKey.sent();
       _reply.clear();
       setState(() {
-        _ticket = Future.value(next);
+        _ticket = SynchronousFuture(next);
         _sending = false;
       });
+      _replaced();
     } on ApiError catch (error) {
       if (!mounted) return;
       final closed =
@@ -254,9 +331,10 @@ class _LiveTicketState extends State<_LiveTicket> {
       _sendKey.sent();
       _reply.clear();
       setState(() {
-        _ticket = Future.value(next);
+        _ticket = SynchronousFuture(next);
         _sending = false;
       });
+      _replaced();
     } catch (_) {
       if (!mounted) return;
       setState(() {

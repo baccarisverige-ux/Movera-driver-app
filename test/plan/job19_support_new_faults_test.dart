@@ -290,6 +290,27 @@ void main() {
     expect(find.text('My reply'), findsOneWidget);
   });
 
+  testWidgets('N6: two pushes close together: the newer read is shown', (
+    tester,
+  ) async {
+    desk.add('First');
+    await openInbox(tester);
+    await tester.tap(key('live-ticket-tkt_1'));
+    await tester.pumpAndSettle();
+    final first = desk.holdReads = Completer<void>();
+    ForegroundNotices.instance.received(const {'kind': 'support_reply'});
+    await tester.pump();
+    desk.answer('tkt_1', 'The answer');
+    final second = desk.holdReads = Completer<void>();
+    ForegroundNotices.instance.received(const {'kind': 'support_reply'});
+    await tester.pump();
+    first.complete();
+    await tester.pumpAndSettle();
+    second.complete();
+    await tester.pumpAndSettle();
+    expect(find.text('The answer'), findsOneWidget);
+  });
+
   testWidgets('N6: he comes back to the app (push in the background): the open '
       'ticket is read again', (tester) async {
     desk.add('First');
