@@ -57,6 +57,16 @@ function offer(kind, extra = {}) {
 }
 
 (async () => {
+  // A new chat message: its tap opens the chat; a Ride Check's tap the ride.
+  {
+    const s = scope();
+    const ride = 'movera-driver://trips/trp_1';
+    await s.push({ notificationId: 'n1', kind: 'ride_check', tripId: 'trp_1', deepLink: ride, title: 'Ride Check', body: '' });
+    await s.push({ notificationId: 'n2', kind: 'trip_message', tripId: 'trp_1', deepLink: ride, title: 'New message from Anna', body: '' });
+    assert.equal(s.shown[0].options.data.deepLink, ride);
+    assert.equal(s.shown[1].options.data.deepLink, ride + '/chat');
+  }
+
   // Exclusive, app closed, Vibrate on: sound + the contract's pattern.
   let sw = scope({ prefs: { vibrate: true } });
   await sw.push(offer('exclusive'));

@@ -837,7 +837,7 @@ class _AcceptRideState extends State<AcceptRide>
       _waitSeconds += math.max(0, elapsed);
     }
     _AcceptRideRouteChange(this)._restoreServerStops();
-    OpenTripScreens.add(widget.tripId, _bringToFront);
+    _AcceptRideTripChat(this)._offerPushTaps();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       widget.sessionController?.beginTrip(widget.tripId);

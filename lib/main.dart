@@ -657,8 +657,15 @@ class _MoveraAppState extends State<MoveraApp> {
     // about another trip (pay changed, « Course annulée ») opens the bell
     // list on it (S6 I-1, S8 R2).
     // v0.18.56 §78 (owner Q79): an incoming-call push is a trip push.
-    if ((open.routeChangeTripId ?? open.callTripId) case final tripId?
-        when openTripPush(tripId, activeTripId: _session.activeTripId)) {
+    // A new chat message (kind trip_message) opens the ride's chat.
+    final chatTrip = open.chatTripId;
+    if ((chatTrip ?? open.routeChangeTripId ?? open.callTripId)
+        case final tripId?
+        when openTripPush(
+          tripId,
+          activeTripId: _session.activeTripId,
+          chat: chatTrip != null,
+        )) {
       return;
     }
     // v0.18.195 (owner 2026-12-02): the one-time Face ID push opens the

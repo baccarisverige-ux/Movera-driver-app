@@ -85,6 +85,13 @@ function closeWhenGone(tag, expires) {
   }).catch(function () {});
 }
 
+// A new chat message (kind trip_message) carries the ride's link, for older
+// apps; its tap opens the ride's chat (PushOpen.linkOf does the same).
+function linkOf(d) {
+  var link = d.deepLink || '';
+  return d.kind === 'trip_message' && /^movera-driver:\/\/trips?\/[^/?#]+$/.test(link) ? link + '/chat' : link;
+}
+
 self.addEventListener('push', function (event) {
   var payload = {};
   try { payload = event.data ? event.data.json() : {}; } catch (e) { payload = {}; }
@@ -120,7 +127,7 @@ self.addEventListener('push', function (event) {
     body: body,
     tag: trip ? 'movera-ride-' + trip : (d.notificationId || undefined),
     icon: appRoot() + 'icons/Icon-192.png',
-    data: { notificationId: d.notificationId || '', deepLink: d.deepLink || '', kind: d.kind || '' }
+    data: { notificationId: d.notificationId || '', deepLink: linkOf(d), kind: d.kind || '' }
   };
   if (trip) options.renotify = true;
   event.waitUntil(self.registration.showNotification(title, options));
