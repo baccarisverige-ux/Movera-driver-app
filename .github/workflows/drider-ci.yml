@@ -1,413 +1,91 @@
 name: Drider CI
 
+# THROWAWAY BRANCH, never a pull request, never merged (job 33): prints the
+# permissions of the built Android app, main against the face scan branch.
+# No secrets, no signing, no upload.
 on:
-  push:
-    branches:
-      - main
-      - chore/drider-phase0-1-baseline
-      - 'audit/phase-*'
-    paths-ignore:
-      - '**.md'
-      - 'docs/**'
-  # CI all-tests job (2026-12-02): every pull request, whatever its base branch
-  # (before: only PRs into main or audit/phase-*).
-  pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
 
 permissions:
   contents: read
 
-concurrency:
-  # A newer push cancels the older run of the same workflow on the same ref
-  # (pull request refs and branch refs are different groups).
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
-
-env:
-  # v0.18.196 (contract.json#sentry.dsn): the app's Sentry DSN from the repository secret SENTRY_DSN; empty = no Sentry.
-  SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
-  # The one Flutter version CI, the deploy workflow and the format check use.
-  FLUTTER_VERSION: 3.47.6
-
 jobs:
-  # CI all-tests job (2026-12-02, coordinator): test jobs run on draft PRs too
-  # (all PRs stay draft until review); only release/signing/deploy jobs skip drafts.
-  # CI cost cut (owner 2026-11-06): docs-only pull requests skip the
-  # heavy jobs. paths-ignore is not used on pull_request here because the
-  # required checks would then never report and the PR would wait forever; a
-  # skipped job reports as passed, so branch protection still works.
-  changes:
-    name: Detect docs-only change
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      pull-requests: read
-    outputs:
-      code: ${{ steps.diff.outputs.code }}
-    steps:
-      - id: diff
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR: ${{ github.event.pull_request.number }}
-        run: |
-          if [ -z "$PR" ]; then echo "code=true" >> "$GITHUB_OUTPUT"; exit 0; fi
-          files="$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --paginate --jq '.[].filename')"
-          # Any file that is not *.md and not under docs/ counts as code.
-          if [ -z "$files" ] || printf '%s\n' "$files" | grep -qvE '(\.md$|^docs/)'; then
-            echo "code=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "code=false" >> "$GITHUB_OUTPUT"
-          fi
-          echo "$files"
-
-  verify:
-    name: Analyze, test and build web
-    needs: [changes]
-    if: needs.changes.outputs.code == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
-
-    steps:
-      - name: Checkout Drider
-        uses: actions/checkout@v4
-
-      - name: File size ratchet (Rule 25)
-        run: |
-          python3 tool/size_ratchet.py --self-test
-          python3 tool/size_ratchet.py
-
-      - name: Set up Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          cache: true
-
-      - name: Flutter version
-        run: flutter --version
-
-      - name: Cache pub packages
-        uses: actions/cache@v4
-        with:
-          path: ~/.pub-cache
-          key: pub-${{ runner.os }}-${{ env.FLUTTER_VERSION }}-${{ hashFiles('pubspec.lock') }}
-          restore-keys: pub-${{ runner.os }}-${{ env.FLUTTER_VERSION }}-
-
-      - name: Resolve dependencies
-        run: flutter pub get --enforce-lockfile
-
-      - name: Format
-        run: dart format --output=none --set-exit-if-changed .
-
-      - name: ARBs match lib/l10n/parts (rule 25 split)
-        run: python3 tool/l10n_parts.py --check
-
-      - name: Analyze
-        run: flutter analyze --fatal-infos
-
-      - name: Test with coverage
-        run: flutter test --coverage
-
-      - name: Coverage floor for lib/core
-        # 91.8 % on main at the Phase 2 audit (baseline-2026-10.md section 5).
-        run: python3 tool/check_coverage.py coverage/lcov.info lib/core/ 91.5
-
-      # CI all-tests job (2026-12-02): the tests that read the device clock run
-      # again under a zone with daylight saving on each side of UTC (the rider
-      # app has done this since architecture-gates).
-      - name: Time-zone reruns (Europe/Stockholm, America/New_York)
-        run: |
-          for tz in Europe/Stockholm America/New_York; do
-            TZ=$tz flutter test \
-              test/history/live_history_totals_test.dart \
-              test/audit/state_time_d54_test.dart \
-              test/audit/clock_change_test.dart \
-              test/g5/g5_trip_screen_test.dart \
-              test/widget/live_trip_screen_test.dart \
-              test/widget/reservation_request_popup_test.dart
-          done
-
-      - name: Upload coverage
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: driver-coverage-${{ github.sha }}
-          path: coverage/lcov.info
-          if-no-files-found: ignore
-
-      - name: Frontend release evidence contracts
-        run: |
-          python3 -m unittest discover -s tool/tests -p 'test_*.py' -v
-          python3 tool/check_frontend_release.py docs/frontend-completion/09-release-candidate.json
-
-      - name: Driver web camera gesture contracts
-        run: node tool/verify_driver_map_web.cjs
-
-      - name: Critical lifecycle
-        run: flutter test integration_test/driver_lifecycle_test.dart -d flutter-tester
-
-      - name: Build web
-        run: flutter build web --release
-
-      # Step 50 / U4 (owner Q51): budget = 2026-11-10 size + 2 % from
-      # tool/web_budget.json; a breach warns until 2026-11-17, then fails.
-      - name: Web size budget (demo variant)
-        run: python3 tool/check_web_budget.py build/web --variant demo
-
-      - name: Upload verification evidence
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: driver-verification-${{ github.sha }}
-          path: |
-            build/test-evidence/
-            test/failures/
-          if-no-files-found: ignore
-
-  secret-scan:
-    name: Secret scan
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - name: Checkout Drider
-        uses: actions/checkout@v4
-
-      # The checked-out tree, not the history: the Maps key already in old
-      # commits is tracked as audit finding 4 (rotate or restrict).
-      - name: Gitleaks on the working tree
-        run: |
-          docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.28.0 \
-            dir /repo --redact --no-banner --exit-code 1
-
-  live-web:
-    name: Build live web (MOVERA_AUTH_REQUIRED=true)
-    needs: [changes]
-    if: needs.changes.outputs.code == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - name: Checkout Drider
-        uses: actions/checkout@v4
-
-      - name: Set up Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          cache: true
-
-      - name: Cache pub packages
-        uses: actions/cache@v4
-        with:
-          path: ~/.pub-cache
-          key: pub-${{ runner.os }}-${{ env.FLUTTER_VERSION }}-${{ hashFiles('pubspec.lock') }}
-          restore-keys: pub-${{ runner.os }}-${{ env.FLUTTER_VERSION }}-
-
-      - name: Resolve dependencies
-        run: flutter pub get --enforce-lockfile
-
-      # The same flags as the deploy workflow's live build, so a live-only
-      # compile break fails the pull request, not the deploy after merge.
-      - name: Check SENTRY_DSN (v0.18.201, contract.json#sentryTest.dsnCheck; trimmed, never printed)
-        run: sh tool/check_sentry_dsn.sh test
-      - name: Build live web
-        env:
-          LIVE_API: ${{ vars.MOVERA_LIVE_API_URL || 'https://movera-server.onrender.com' }}
-        run: |
-          # A pasted line break or space in the repository variable must never reach the build or a check.
-          LIVE_API="$(printf '%s' "$LIVE_API" | tr -d '[:space:][:cntrl:]')"
-          # Contract v0.16.0: crash reports name the pubspec version.
-          app_version="$(sed -n 's/^version: *//p' pubspec.yaml)"
-          flutter build web --release --wasm --base-href "/Movera-driver-app/live/" \
-            --dart-define=MOVERA_AUTH_REQUIRED=true \
-            --dart-define=MOVERA_API_BASE_URL="$LIVE_API" \
-            --dart-define=MOVERA_APP_VERSION="$app_version" \
-            --dart-define=SENTRY_DSN="$(printf '%s' "${SENTRY_DSN:-}" | tr -d '[:space:]')"
-          # B9: the wasm build keeps the JS fallback next to it.
-          test -f build/web/main.dart.wasm
-          test -f build/web/main.dart.js
-
-      # Step 50 / U4: the live build has its own budget (it carries the
-      # live-only code the demo tree-shakes; see tool/web_budget.json).
-      - name: Web size budget (live variant)
-        run: python3 tool/check_web_budget.py build/web --variant live
-
-  android-release:
-    name: Android release signing and preview
-    needs: [changes]
-    if: needs.changes.outputs.code == 'true' && github.event.pull_request.draft != true
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
-    steps:
-      - name: Checkout Drider
-        uses: actions/checkout@v4
-
-      - name: Set up Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 17
-
-      - name: Set up Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          cache: true
-
-      - name: Cache pub packages
-        uses: actions/cache@v4
-        with:
-          path: ~/.pub-cache
-          key: pub-${{ runner.os }}-${{ env.FLUTTER_VERSION }}-${{ hashFiles('pubspec.lock') }}
-          restore-keys: pub-${{ runner.os }}-${{ env.FLUTTER_VERSION }}-
-
-      - name: Resolve dependencies
-        run: flutter pub get --enforce-lockfile
-
-      - name: Production release fails closed without signing secrets
-        run: |
-          set +e
-          flutter build apk --release > /tmp/movera-release.txt 2>&1
-          code=$?
-          set -e
-          cat /tmp/movera-release.txt
-          if [ "$code" -eq 0 ]; then
-            echo "Production release must fail when upload signing secrets are absent."
-            exit 1
-          fi
-          grep -q "Production Android release refuses debug signing" /tmp/movera-release.txt
-
-      - name: Missing maps key fails a native release candidate
-        run: |
-          set +e
-          MOVERA_ALLOW_DEBUG_SIGNED_PREVIEW=true MOVERA_REQUIRE_MAPS_KEY=true \
-            flutter build apk --release > /tmp/movera-maps.txt 2>&1
-          code=$?
-          set -e
-          cat /tmp/movera-maps.txt
-          if [ "$code" -eq 0 ]; then
-            echo "Native release must fail when GOOGLE_MAPS_API_KEY is required and absent."
-            exit 1
-          fi
-          grep -q "Native release requires GOOGLE_MAPS_API_KEY" /tmp/movera-maps.txt
-
-      - name: Check SENTRY_DSN (v0.18.201, contract.json#sentryTest.dsnCheck; trimmed, never printed)
-        run: sh tool/check_sentry_dsn.sh test
-      - name: Explicit internal preview build
-        env:
-          # Same Map ID as the web deploy and the test APK (empty: no Map ID).
-          DRIVER_MAP_ID: ${{ vars.DRIVER_MAP_ID }}
-        run: |
-          set -euo pipefail
-          if [ -n "${DRIVER_MAP_ID:-}" ] && ! printf '%s' "$DRIVER_MAP_ID" | grep -Eq '^[A-Za-z0-9]+$'; then
-            echo "::error::Invalid DRIVER_MAP_ID (letters and digits only)."
-            exit 1
-          fi
-          # v0.18.154 P16c: the build knows its version (minimum app version check).
-          MOVERA_ALLOW_DEBUG_SIGNED_PREVIEW=true flutter build apk --release \
-            --dart-define=MOVERA_GOOGLE_MAP_ID="${DRIVER_MAP_ID:-}" \
-            --dart-define=MOVERA_APP_VERSION="$(sh tool/app_version.sh "${GITHUB_RUN_NUMBER:-}")" \
-            --dart-define=SENTRY_DSN="$(printf '%s' "${SENTRY_DSN:-}" | tr -d '[:space:]')"
-
-  # CI all-tests job (2026-12-02): the Android JVM unit tests
-  # (android/app/src/test, e.g. the Face ID VaultBlobTest) on EVERY pull
-  # request, not only when android/ changes. No device, no signing key.
-  # Until a branch adds android/app/src/test the job passes with a notice.
-  android-unit:
-    name: Android unit tests (testDebugUnitTest)
-    needs: [changes]
-    if: needs.changes.outputs.code == 'true'
+  permissions-proof:
+    name: Android permission list, before and after
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
-      - name: Checkout Drider
-        uses: actions/checkout@v4
-      - id: has
-        run: |
-          if [ -d android/app/src/test ]; then echo "tests=true" >> "$GITHUB_OUTPUT"; else
-            echo "tests=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::No android/app/src/test on this commit; nothing to run."
-          fi
-      - name: Set up Java
-        if: steps.has.outputs.tests == 'true'
-        uses: actions/setup-java@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: 6d03509244142c3c2357c3d444f9906b86a40133
+          path: before
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 1a9cbc95995442040cc125651acd9d07bfb3b8cb
+          path: after
+          persist-credentials: false
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
-          cache: gradle
-      - name: Set up Flutter
-        if: steps.has.outputs.tests == 'true'
-        uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@v2
         with:
           channel: stable
-          flutter-version: ${{ env.FLUTTER_VERSION }}
+          flutter-version: 3.47.6
           cache: true
-      - name: Cache pub packages
-        if: steps.has.outputs.tests == 'true'
-        uses: actions/cache@v4
-        with:
-          path: ~/.pub-cache
-          key: pub-${{ runner.os }}-${{ env.FLUTTER_VERSION }}-${{ hashFiles('pubspec.lock') }}
-          restore-keys: pub-${{ runner.os }}-${{ env.FLUTTER_VERSION }}-
-      - name: Resolve dependencies
-        if: steps.has.outputs.tests == 'true'
-        run: flutter pub get --enforce-lockfile
-      # Writes android/local.properties and the Gradle wrapper without building an APK.
-      - name: Gradle config only
-        if: steps.has.outputs.tests == 'true'
-        run: flutter build apk --debug --config-only --dart-define=MOVERA_APP_VERSION="$(sh tool/app_version.sh)"
-      - name: testDebugUnitTest
-        if: steps.has.outputs.tests == 'true'
-        working-directory: android
+      - name: Merge both release manifests
         run: |
-          ./gradlew --no-daemon :app:testDebugUnitTest
-          # The folder exists, so a pass with no result file means nothing ran.
-          n=$(find ../build/app/test-results/testDebugUnitTest app/build/test-results/testDebugUnitTest -name 'TEST-*.xml' 2>/dev/null | wc -l)
-          echo "result files: $n"
-          [ "$n" -gt 0 ] || { echo "::error::android/app/src/test exists but no test result file was produced"; exit 1; }
-      - name: Upload Android test report
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: android-unit-report
-          path: build/app/reports/tests/
-          if-no-files-found: ignore
-
-  # The iOS release compile preflight (macOS, billed 10x) moved to
-  # drider-ios.yml with the same job name (CI cost cut, owner 2026-11-06).
-
-  # Step 45 (2026-11-09, plan U5 prep): one job that is always there and green
-  # only when every job of this workflow passed or was skipped on purpose, so a
-  # branch ruleset can require exactly one check name ("gate"). Same rule as the
-  # rider app's gate: changes and secret-scan must always pass; the other jobs
-  # may be skipped only on a docs-only change (CI cost cut, owner 2026-11-06);
-  # android-release (signing) also skips on drafts.
-  gate:
-    name: gate
-    if: always()
-    needs: [changes, verify, secret-scan, live-web, android-release, android-unit]
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - name: Every job passed on this commit
-        env:
-          RESULTS: ${{ toJSON(needs) }}
-          CODE: ${{ needs.changes.outputs.code }}
-          IS_DRAFT: ${{ github.event.pull_request.draft == true }}
+          set -euo pipefail
+          for side in before after; do
+            (
+              cd "$side"
+              git log -1 --format="$side = %H"
+              flutter pub get --enforce-lockfile > /dev/null
+              flutter build apk --release --config-only
+              cd android
+              ./gradlew --no-daemon -q :app:processReleaseMainManifest :app:processReleaseManifestForPackage
+            )
+          done
+      - name: The lists, the difference and who adds the camera
         run: |
-          echo "$RESULTS"
-          echo "$RESULTS" | python3 -c '
-          import json, os, sys
-          needs = {k: v["result"] for k, v in json.load(sys.stdin).items()}
-          ok = bool(needs)
-          for job, result in needs.items():
-              if result == "success":
-                  continue
-              planned = result == "skipped" and job not in ("changes", "secret-scan") and (
-                  os.environ["CODE"] != "true" or (job == "android-release" and os.environ["IS_DRAFT"] == "true"))
-              print(job, result, "planned skip" if planned else "FAIL")
-              ok = ok and planned
-          sys.exit(0 if ok else 1)
-          '
+          cat > "$RUNNER_TEMP/list.py" <<'PY'
+          import difflib, glob, re, xml.etree.ElementTree as ET
+          A = '{http://schemas.android.com/apk/res/android}'
+          lists = {}
+          for side in ('before', 'after'):
+              files = [f for f in glob.glob(f'{side}/build/app/intermediates/**/AndroidManifest.xml', recursive=True)
+                       if re.search(r'/(merged_manifests?|packaged_manifests)/release/', f)]
+              assert files, side
+              found = []
+              for f in sorted(files):
+                  rows = []
+                  for e in ET.parse(f).getroot():
+                      if e.tag.startswith('uses-') and e.tag != 'uses-sdk' or e.tag == 'permission':
+                          rows.append(' '.join([e.tag] + [f'{k.replace(A, "")}={v}' for k, v in sorted(e.attrib.items())]))
+                  rows.sort()
+                  found.append(rows)
+                  print(f'\n== {side}: {f} ({len(rows)} lines)')
+                  print('\n'.join(rows))
+              assert all(r == found[0] for r in found), 'the manifests of one build differ'
+              lists[side] = found[0]
+          for kind in ('uses-permission', 'uses-feature', ''):
+              b, a = ([r for r in lists[s] if r.startswith(kind)] for s in ('before', 'after'))
+              d = [l for l in difflib.unified_diff(b, a, 'before', 'after', lineterm='', n=0)]
+              print(f'\n== DIFF {kind or "all lines"}: {"IDENTICAL" if not d else ""}')
+              print('\n'.join(d))
+          for side in ('before', 'after'):
+              reports = glob.glob(f'{side}/build/app/outputs/logs/manifest-merger-release-report.txt')
+              print(f'\n== {side}: who adds the camera and storage lines ({reports})')
+              for f in reports:
+                  lines = open(f).read().split('\n')
+                  for i, l in enumerate(lines):
+                      if re.match(r'uses-(permission|feature)#.*(CAMERA|camera|EXTERNAL_STORAGE)', l):
+                          print(l)
+                          for n in lines[i + 1:]:
+                              if re.match(r'\S+#|\S+$', n) and not n.startswith(('ADDED', 'MERGED', 'REJECTED', 'INJECTED', '\t')):
+                                  break
+                              if n.startswith(('ADDED', 'MERGED', 'REJECTED', 'INJECTED')):
+                                  print('   ', n)
+          PY
+          python3 "$RUNNER_TEMP/list.py"
