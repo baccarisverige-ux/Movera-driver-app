@@ -211,6 +211,23 @@ void main() {
       );
     });
 
+    // Job 36 (L-OFFROUTE-SIDEWAYS): the server asks since D14 (straight line
+    // start → stops → drop-off, +1 km slack, when there is no road line).
+    // PROOF ONLY, RED ON PURPOSE: the app's own check plans only from a road
+    // line (planLeg after a drawn road), so with none it never asks.
+    test('job 36: with no road line, a car driven 3 km to the side is asked '
+        'about', () {
+      final detector = _detector(); // no road line came: no planLeg
+      final aside = _at(north: 4000, east: 3000);
+      expect(detector.observe(_at(north: 500), _s(0)), isNull);
+      detector.observe(aside, _s(60));
+      expect(
+        detector.observe(aside, _s(75))?.trigger,
+        RideCheckTrigger.offRoute,
+        reason: 'no road line: the app never asks about a car driven aside',
+      );
+    });
+
     test('a new route after a change replaces the plan', () {
       final detector = _detector()
         ..planLeg('0', [_at(), _at(north: 9000)], 3000, wholeTrip: true)
