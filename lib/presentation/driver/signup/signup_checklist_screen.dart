@@ -122,9 +122,7 @@ class _SignupChecklistScreenState extends State<SignupChecklistScreen> {
       flow.onHome(context);
     } catch (error) {
       if (!mounted) return;
-      setState(
-        () => _error = accountErrorMessage(error, fallback: st('saveError')),
-      );
+      setState(() => _error = signupSendError(error));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -330,3 +328,7 @@ class _SignupChecklistScreenState extends State<SignupChecklistScreen> {
     );
   }
 }
+
+/// What the driver reads when the server refuses the sign-up details.
+String signupSendError(Object error) =>
+    accountErrorMessage(error, fallback: st('saveError'));
