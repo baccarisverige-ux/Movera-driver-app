@@ -2043,6 +2043,11 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String fleetInviteRanOut(String who) {
+    return 'L\'invitation à $who a expiré';
+  }
+
+  @override
   String get fleetRequests => 'Demandes d’adhésion';
 
   @override

@@ -3429,6 +3429,12 @@ abstract class AppLocalizations {
   /// **'Invitation sent to {who}.'**
   String fleetInviteSent(String who);
 
+  /// L-INVITE-RAN-OUT-DRIVER: an owner invitation that ran out, a quiet line.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation to {who} ran out'**
+  String fleetInviteRanOut(String who);
+
   /// No description provided for @fleetRequests.
   ///
   /// In en, this message translates to:
