@@ -23,8 +23,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../integration_test/headless_map_platform.dart';
 
 /// Job 16 (owner 2026-12-22): the rider on the driver's trip map is a round
-/// flat pin, BLUE at the rider while the rider shares the location, GREY at
-/// the pickup point (in place of the green pickup pin) while not.
+/// flat pin, BLUE at the rider while the rider shares the location. GREY when
+/// there is no live location: it stays at the rider's last known place; with
+/// no place at all it stands at the pickup, in place of the green pickup pin.
 /// Pictures: `JOB16_SHOTS=<dir> flutter test <this file>`.
 final String? _shots = Platform.environment['JOB16_SHOTS'];
 
@@ -221,14 +222,18 @@ class _Routes implements RouteRepository {
   );
 }
 
-bool _frame({required bool sharing, String trip = _trip, DateTime? now}) =>
-    LiveLocationHub.offer({
-      'tripId': trip,
-      'side': 'rider',
-      'sharing': sharing,
-      if (sharing) 'lat': _rider.latitude,
-      if (sharing) 'lng': _rider.longitude,
-    }, now: now);
+bool _frame({
+  required bool sharing,
+  String trip = _trip,
+  DateTime? now,
+  LatLng at = _rider,
+}) => LiveLocationHub.offer({
+  'tripId': trip,
+  'side': 'rider',
+  'sharing': sharing,
+  if (sharing) 'lat': at.latitude,
+  if (sharing) 'lng': at.longitude,
+}, now: now);
 
 void main() {
   final previous = DriverRuntimeConfig.current;
@@ -357,14 +362,23 @@ void main() {
     expect(map.markers['pickup']?.position, _pickup, reason: 'green pin');
   }
 
+  /// Grey where the rider was last, and the green pickup pin too.
+  Future<void> expectGreyAt(WidgetTester tester, LatLng last) async {
+    expect(map.markers['rider-live']?.position, last);
+    expect(await pinColour(tester), _grey);
+    expect(map.markers['rider-live']?.infoWindow, InfoWindow.noText);
+    expect(map.markers['pickup']?.position, _pickup, reason: 'green pin');
+  }
+
+  /// Never a location: grey at the pickup.
   Future<void> expectGrey(WidgetTester tester) async {
     expect(map.markers['rider-live']?.position, _pickup);
     expect(await pinColour(tester), _grey);
     expect(map.markers, isNot(contains('pickup')), reason: 'one mark, not two');
   }
 
-  testWidgets('not shared: grey at the pickup point, in place of the green '
-      'pickup pin', (tester) async {
+  testWidgets('never shared: grey at the pickup point, in place of the '
+      'green pickup pin', (tester) async {
     await openTrip(tester);
     await expectGrey(tester);
     await shot(tester, '2-not-shared');
@@ -382,8 +396,8 @@ void main() {
     await close(tester);
   });
 
-  testWidgets('sharing stops during the ride: grey at the pickup point at '
-      'once, nothing stays at the last place', (tester) async {
+  testWidgets('sharing stops during the ride: grey at once, and it stays at '
+      'the last known place; shared again: blue', (tester) async {
     await openTrip(tester);
     _frame(sharing: true);
     await settle(tester);
@@ -391,9 +405,13 @@ void main() {
     await shot(tester, '3a-before-it-stops');
     _frame(sharing: false);
     await frames(tester, 200);
-    await expectGrey(tester);
-    expect(map.markers.values.map((m) => m.position), isNot(contains(_rider)));
+    await expectGreyAt(tester, _rider);
+    await frames(tester, 60000);
+    await expectGreyAt(tester, _rider);
     await shot(tester, '3b-after-it-stopped');
+    _frame(sharing: true);
+    await frames(tester, 200);
+    await expectBlue(tester);
     await close(tester);
   });
 
@@ -408,6 +426,64 @@ void main() {
     await expectGrey(tester);
     _frame(sharing: true, trip: 'another');
     await frames(tester, 300);
+    await expectGrey(tester);
+    await close(tester);
+  });
+
+  testWidgets('no new point for 24 s (no signal): grey at the last place', (
+    tester,
+  ) async {
+    await openTrip(tester);
+    _frame(
+      sharing: true,
+      now: DateTime.now().subtract(const Duration(seconds: 22)),
+    );
+    await settle(tester);
+    await expectBlue(tester);
+    // The age of a point is real time.
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 2200)),
+    );
+    await frames(tester, 3000);
+    await expectGreyAt(tester, _rider);
+    await close(tester);
+  });
+
+  testWidgets('the blue pin glides to each new place, no jump', (tester) async {
+    await openTrip(tester);
+    _frame(sharing: true);
+    await settle(tester);
+    final from = map.markers['rider-live']!.position;
+    expect(from, _rider, reason: 'the first place: at once, not from pickup');
+    const next = LatLng(59.32905, 18.0642);
+    _frame(sharing: true, at: next);
+    final seen = <double>[from.latitude];
+    for (var t = 0; t < 4000; t += 50) {
+      await tester.pump(const Duration(milliseconds: 50));
+      final pin = map.markers['rider-live']!;
+      seen.add(pin.position.latitude);
+      expect(map.markers['rider-wave']!.position, pin.position);
+    }
+    expect(map.markers['rider-live']!.position, next);
+    final whole = next.latitude - from.latitude;
+    for (var i = 1; i < seen.length; i++) {
+      expect(seen[i] - seen[i - 1], inInclusiveRange(0, whole / 5));
+    }
+    expect(seen.toSet().length, greaterThan(10));
+    expect(await pinColour(tester), _blue);
+    await close(tester);
+  });
+
+  testWidgets('the last place is forgotten when the ride screen closes', (
+    tester,
+  ) async {
+    await openTrip(tester);
+    _frame(sharing: true);
+    await settle(tester);
+    await close(tester);
+    LiveLocationHub.clear();
+    map.markers.clear();
+    await openTrip(tester);
     await expectGrey(tester);
     await close(tester);
   });
@@ -440,6 +516,7 @@ void main() {
     );
     expect(map.builds, builds);
     expect(calls, inInclusiveRange(60, 101));
+    expect(map.markerBytes ~/ 10, lessThan(80 * 1024), reason: 'heat');
 
     unawaited(
       navigator.currentState!.push(

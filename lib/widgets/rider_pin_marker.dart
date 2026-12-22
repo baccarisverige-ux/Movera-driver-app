@@ -29,8 +29,15 @@ abstract final class RiderPinArt {
   /// The ring blinks in 1.8 s; a wave lasts 2.4 s and a new one starts every
   /// 1.2 s, so 12 pictures are the whole wave.
   static const Duration tick = Duration(milliseconds: 100);
-  static const int ringSteps = 18;
   static const int waveSteps = 12;
+
+  /// Heat: every new picture goes to the phone's map as a PNG. The ring
+  /// (2 pt) needs a new one only every [ringHold] steps, and the soft wave
+  /// is drawn at half the sharpness: about a quarter of the bytes.
+  static const int ringSteps = 6;
+  static const int ringHold = 3;
+  static const double _pinRatio = 3;
+  static const double _waveRatio = 1.5;
 
   static final Map<bool, RiderPinPictures> _drawn = {};
   static final Map<bool, Future<void>> _drawing = {};
@@ -47,11 +54,11 @@ abstract final class RiderPinArt {
     // The ring's way back up is the way down again: half of them drawn.
     final half = await Future.wait([
       for (var i = 0; i <= ringSteps ~/ 2; i++)
-        _picture((c) => _paintPin(c, shared, _ringAt(i))),
+        _picture(_pinRatio, (c) => _paintPin(c, shared, _ringAt(i))),
     ]);
     final waves = await Future.wait([
       for (var i = 0; i < waveSteps; i++)
-        _picture((c) => _paintWave(c, shared, i / waveSteps / 2)),
+        _picture(_waveRatio, (c) => _paintWave(c, shared, i / waveSteps / 2)),
     ]);
     if (half.contains(null) || waves.contains(null)) return;
     _drawn[shared] ??= RiderPinPictures._([
@@ -114,9 +121,9 @@ abstract final class RiderPinArt {
   }
 
   static Future<BitmapDescriptor?> _picture(
+    double ratio,
     void Function(Canvas canvas) paint,
   ) async {
-    const ratio = 3.0;
     final recorder = ui.PictureRecorder();
     paint(Canvas(recorder)..scale(ratio));
     final pixels = (side * ratio).round();
@@ -127,6 +134,7 @@ abstract final class RiderPinArt {
     return RouteMarkPins.bitmapOf(
       data.buffer.asUint8List(),
       const Size.square(side),
+      ratio: ratio,
     );
   }
 }
@@ -149,7 +157,15 @@ class RiderPinMarkers extends ValueNotifier<Set<Marker>> {
   Timer? _timer;
   int _step = 0;
   bool _disposed = false;
+
+  /// Where it is drawn now, and the glide to a new place.
   LatLng? _at;
+  LatLng? _from;
+  LatLng? _to;
+  int _glide = 0;
+
+  /// A new place is reached in 2 s, a little at each step of the wave.
+  static const int _glideSteps = 20;
   bool _shared = false;
   InfoWindow _info = InfoWindow.noText;
 
@@ -160,9 +176,16 @@ class RiderPinMarkers extends ValueNotifier<Set<Marker>> {
     required LatLng at,
     required bool shared,
     required bool moving,
+    bool glide = false,
     InfoWindow info = InfoWindow.noText,
   }) {
-    _at = at;
+    if (at != _to) {
+      _to = at;
+      _from = _at;
+      _glide = glide && moving && _at != null ? 0 : _glideSteps;
+    }
+    if (!moving) _glide = _glideSteps;
+    _place();
     _shared = shared;
     _info = info;
     if (RiderPinArt.of(shared: shared) == null) {
@@ -176,6 +199,8 @@ class RiderPinMarkers extends ValueNotifier<Set<Marker>> {
     if (moving) {
       _timer ??= Timer.periodic(RiderPinArt.tick, (_) {
         _step++;
+        if (_glide < _glideSteps) _glide++;
+        _place();
         _push();
       });
     } else {
@@ -186,8 +211,22 @@ class RiderPinMarkers extends ValueNotifier<Set<Marker>> {
     _push();
   }
 
+  void _place() {
+    final from = _from, to = _to;
+    if (from == null || to == null || _glide >= _glideSteps) {
+      _at = to;
+      return;
+    }
+    final t = Curves.easeInOutSine.transform(_glide / _glideSteps);
+    _at = LatLng(
+      from.latitude + (to.latitude - from.latitude) * t,
+      from.longitude + (to.longitude - from.longitude) * t,
+    );
+  }
+
+  /// Off the map, and the place is forgotten.
   void hide() {
-    _at = null;
+    _at = _from = _to = null;
     _timer?.cancel();
     _timer = null;
     _push();
@@ -218,7 +257,12 @@ class RiderPinMarkers extends ValueNotifier<Set<Marker>> {
           9,
           InfoWindow.noText,
         ),
-      marker('rider-live', art.pins[_step % RiderPinArt.ringSteps], 10, _info),
+      marker(
+        'rider-live',
+        art.pins[_step ~/ RiderPinArt.ringHold % RiderPinArt.ringSteps],
+        10,
+        _info,
+      ),
     };
   }
 
