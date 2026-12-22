@@ -387,6 +387,7 @@ extension _AcceptRideTrip on _AcceptRideState {
     }
     if (event.status?.isTerminal == true) {
       _meterNotice.close();
+      _longRide.end();
       unawaited(MeterPriceStore.clear(widget.tripId));
     }
 
@@ -507,6 +508,9 @@ extension _AcceptRideTrip on _AcceptRideState {
     // Owner 2026-11-21 14:40: every new server price after the accept
     // (before pickup and on the trip) shows "New price: X" for 5 s.
     _afterMeter(_meterWatch.observe(next.fare));
+    if (!_rideLifecycle.terminal) {
+      _longRide.follow(context, next.longRideAccepted);
+    }
     if (initial) return;
     // cardPayments.switchMethod: the method may change during the ride.
     final paymentChanged = _AcceptRidePayment(this)._followPaymentSwitch();
@@ -937,6 +941,7 @@ extension _AcceptRideTrip on _AcceptRideState {
     }
     // D: the open sheet follows a switch to card ("collect nothing").
     _paySheets.paidByCard.value = _AcceptRideStateGetters(this)._paidByCard;
+    _longRide.collecting(true);
     final complete = await showCashCollectSheet(
       context,
       // v0.18.223 (cardPayments.driverApp): card / Apple Pay trip = collect nothing.
@@ -981,6 +986,7 @@ extension _AcceptRideTrip on _AcceptRideState {
       earlyEndNote: _earlyEndNote(preview),
       breakdown: preview?.earningsBreakdown ?? const [],
     );
+    _longRide.collecting(complete);
     if (!complete || !mounted) return;
     // D: the ride turned to card while the sheet was open and the driver
     // finished on "Paid by card – collect nothing": no cash collected.
@@ -1028,7 +1034,8 @@ extension _AcceptRideTrip on _AcceptRideState {
     if (_paySheets.cardOpen) return false;
     _paySheets.cardOpen = true;
     final money = _AcceptRideStateGetters(this)._serverMoney;
-    final bool done;
+    var done = false;
+    _longRide.collecting(true);
     try {
       done = await showCashCollectSheet(
         context,
@@ -1041,6 +1048,7 @@ extension _AcceptRideTrip on _AcceptRideState {
       );
     } finally {
       _paySheets.cardOpen = false;
+      _longRide.collecting(done);
     }
     // Switched to pay in car while it was open: the cash step instead.
     if (done && mounted && !_AcceptRideStateGetters(this)._paidByCard) {

@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -6,13 +7,26 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:google_maps_flutter_platform_interface/google_maps_flutter_platform_interface.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:movera/core/account/driver_account_repository.dart';
+import 'package:movera/core/account/driver_account_session.dart';
+import 'package:movera/core/api/api_client.dart';
+import 'package:movera/core/auth/token_store.dart';
+import 'package:movera/core/content/driver_app_texts.dart';
 import 'package:movera/core/contracts/trip_status.dart';
+import 'package:movera/core/live/live_driver_services.dart';
+import 'package:movera/core/location/driver_location_repository.dart';
 import 'package:movera/core/realtime/driver_realtime.dart';
 import 'package:movera/core/ride/active_ride_repository.dart';
+import 'package:movera/core/session/driver_runtime_config.dart';
+import 'package:movera/core/session/driver_runtime_scope.dart';
+import 'package:movera/core/session/driver_session_controller.dart';
+import 'package:movera/core/waybill/waybill.dart';
 import 'package:movera/presentation/driver/accept%20ride/accept_ride.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sliding_up_panel/sliding_up_panel.dart';
 
 import '../../integration_test/headless_map_platform.dart';
 
@@ -30,6 +44,7 @@ Map<String, dynamic> _ride({
   String? state,
   int fare = 30000,
   int version = 9,
+  String askId = 'ask_1',
 }) => {
   'tripId': _trip,
   'version': version,
@@ -42,7 +57,7 @@ Map<String, dynamic> _ride({
   'fare': _sek(fare),
   if (state != null)
     'longRide': {
-      'askId': 'ask_1',
+      'askId': askId,
       'state': state,
       'agreedPrice': _sek(30000),
       'maxPrice': _sek(42000),
@@ -58,6 +73,17 @@ Future<void> _frames(WidgetTester t, [int count = 16]) async {
 }
 
 Future<MemoryDriverRealtime> _open(WidgetTester t) async {
+  // Not the demo's next offer, which would stand over the ride.
+  final before = DriverRuntimeConfig.current;
+  DriverRuntimeConfig.current = const DriverRuntimeConfig(
+    simulatedArrival: false,
+    externalRouting: false,
+    skipAccountActivation: false,
+    liveMapTicker: false,
+    reservationPopup: false,
+    islandHint: false,
+  );
+  addTearDown(() => DriverRuntimeConfig.current = before);
   final maps = GoogleMapsFlutterPlatform.instance;
   GoogleMapsFlutterPlatform.instance = HeadlessMapPlatform();
   addTearDown(() => GoogleMapsFlutterPlatform.instance = maps);
@@ -141,25 +167,80 @@ Future<void> _fonts() async {
   await load('MaterialIcons', ['$dir/MaterialIcons-Regular.otf']);
 }
 
+final _notice = find.byKey(const ValueKey('meter-change-notice'));
+
+Future<void> _leave(WidgetTester t) async {
+  await t.pumpWidget(const SizedBox());
+  await _frames(t, 40);
+}
+
+const _words = {
+  'en':
+      'The rider accepted a price up to 420,00 kr. '
+      'The final price shows at the end.',
+  'sv':
+      'Resenären har godkänt ett pris upp till 420,00 kr. '
+      'Slutpriset visas i slutet.',
+  'fr':
+      "Le passager a accepté un prix jusqu'à 420,00 kr. "
+      "Le prix final s'affiche à la fin.",
+};
+
+String _plain(String text) => text.replaceAll('\u00a0', ' ');
+
+class _NoGps implements DriverLocationRepository {
+  @override
+  Future<DriverLocation> getCurrentPosition() async => throw StateError('no');
+  @override
+  Stream<DriverLocation> watchPosition({int distanceFilterMeters = 8}) =>
+      const Stream.empty();
+}
+
 void main() {
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
+    InMemoryWaybillRepository.instance.reset();
     await _fonts();
   });
-
-  testWidgets('the rider accepted a longer ride: the driver sees the '
-      'highest price', (t) async {
-    final realtime = await _open(t);
-    await _send(t, realtime, _ride());
-    await _send(t, realtime, _ride(state: 'accepted'));
-    await _shot(t, 'accepted');
-    expect(_texts(t), contains('420,00'));
-    await t.pumpWidget(const SizedBox());
-    await _frames(t, 40);
+  tearDown(() {
+    InMemoryWaybillRepository.instance.reset();
+    DriverAppTexts.reset();
   });
 
-  testWidgets('nothing without the server\'s word, nor for any other '
-      'answer', (t) async {
+  for (final MapEntry(key: language, value: words) in _words.entries) {
+    testWidgets('the rider accepted: the notice, 8 seconds, once '
+        '($language)', (t) async {
+      DriverAppTexts.language = language;
+      final realtime = await _open(t);
+      await _send(t, realtime, _ride());
+      expect(_notice, findsNothing);
+      // The demo's own next offer stands over the ride: put away.
+      await t.pump(const Duration(seconds: 3));
+      await _frames(t);
+      final deny = find.text(
+        {'en': 'Deny', 'sv': 'Neka', 'fr': 'Refuser'}[language]!,
+      );
+      if (deny.evaluate().isNotEmpty) await t.tap(deny.first);
+      await _frames(t);
+      await _shot(t, 'before-$language');
+      await _send(t, realtime, _ride(state: 'accepted'));
+      expect(_plain(_texts(t)), contains(words));
+      await _shot(t, 'accepted-$language');
+      await t.pump(const Duration(milliseconds: 6500));
+      expect(_notice, findsOneWidget, reason: 'longer than 5 seconds');
+      await t.pump(const Duration(seconds: 1));
+      expect(_notice, findsNothing, reason: 'gone after 8 seconds');
+      // The same answer again (every later reading carries it).
+      for (var i = 0; i < 3; i++) {
+        await _send(t, realtime, _ride(state: 'accepted', version: 10 + i));
+        expect(_notice, findsNothing);
+      }
+      await _leave(t);
+    });
+  }
+
+  testWidgets('nothing without the server\'s word (off, or measure only), '
+      'nor for any other answer', (t) async {
     final realtime = await _open(t);
     await _send(t, realtime, _ride());
     for (final state in const [
@@ -172,20 +253,200 @@ void main() {
       'something_new',
     ]) {
       await _send(t, realtime, _ride(state: state));
+      expect(_notice, findsNothing, reason: '$state');
       expect(_texts(t), isNot(contains('420')), reason: '$state');
     }
-    await t.pumpWidget(const SizedBox());
-    await _frames(t, 40);
+    await _leave(t);
   });
 
-  // Today's own notice for a new price, for comparison.
-  testWidgets('a changed fare shows "New price" today', (t) async {
+  testWidgets('accepted while the app was away: told when he is back', (
+    t,
+  ) async {
+    final realtime = await _open(t);
+    await _send(t, realtime, _ride());
+    void state(AppLifecycleState s) =>
+        t.binding.handleAppLifecycleStateChanged(s);
+    addTearDown(t.binding.resetInternalState);
+    state(AppLifecycleState.inactive);
+    state(AppLifecycleState.hidden);
+    state(AppLifecycleState.paused);
+    // Heard while away (before the stream stops, or by a late reading).
+    realtime.emit(
+      tripId: _trip,
+      kind: DriverRealtimeKind.tripProjection,
+      status: TripStatus.inTrip,
+      projection: _ride(state: 'accepted'),
+    );
+    await _frames(t, 40);
+    expect(_notice, findsNothing, reason: 'nobody looks');
+    await t.pump(const Duration(seconds: 20));
+    state(AppLifecycleState.hidden);
+    state(AppLifecycleState.inactive);
+    state(AppLifecycleState.resumed);
+    await _frames(t);
+    expect(_plain(_texts(t)), contains(_words['en']));
+    await _leave(t);
+  });
+
+  testWidgets('accepted while the app was closed: told once, at the next '
+      'start, and not at the start after it', (t) async {
+    for (final told in const [false, true]) {
+      final realtime = await _open(t);
+      await _send(t, realtime, _ride(state: 'accepted'));
+      expect(_notice, told ? findsNothing : findsOneWidget);
+      await _leave(t);
+    }
+    // Another question is told again.
+    final realtime = await _open(t);
+    await _send(t, realtime, _ride(state: 'accepted', askId: 'ask_2'));
+    expect(_notice, findsOneWidget);
+    await _leave(t);
+  });
+
+  testWidgets('a changed fare says "New price" for 5 seconds, as before', (
+    t,
+  ) async {
     final realtime = await _open(t);
     await _send(t, realtime, _ride());
     await _send(t, realtime, _ride(fare: 42000, version: 10));
-    await _shot(t, 'today_new_price');
-    expect(_texts(t), contains('420,00'));
-    await t.pumpWidget(const SizedBox());
+    expect(_plain(_texts(t)), contains('New price: 420,00 kr'));
+    await t.pump(const Duration(milliseconds: 4500));
+    expect(_notice, findsNothing);
+    await _leave(t);
+  });
+
+  testWidgets('at the end: the cash to collect and the finished ride show '
+      'the server\'s final price, not the agreed one, not the highest', (
+    t,
+  ) async {
+    http.Response json(Object body, [int status = 200]) => http.Response(
+      jsonEncode(body),
+      status,
+      headers: {'content-type': 'application/json'},
+    );
+    final sent = <Map<String, dynamic>>[];
+    // Agreed 300, accepted up to 420, the real price 380.
+    final lines = [
+      {'code': 'base', 'amount': _sek(30000)},
+      {'code': 'delay', 'amount': _sek(8000)},
+    ];
+    final client = MockClient((r) async {
+      final path = r.url.path;
+      if (path.endsWith('/events')) return http.Response('', 503);
+      if (r.method == 'GET' && path == '/api/v1/trips/$_trip') {
+        return json(_ride(state: 'accepted'));
+      }
+      if (path.endsWith('/complete-preview')) {
+        return json({
+          'previewId': 'cpv_1',
+          'tripId': _trip,
+          'total': _sek(38000),
+          'cashDue': _sek(38000),
+          'driverEarnings': _sek(30400),
+          'earlyEnd': false,
+          'fareLines': lines,
+        });
+      }
+      if (r.method == 'POST' && path.endsWith('/complete')) {
+        sent.add(jsonDecode(r.body) as Map<String, dynamic>);
+        return json({
+          ..._ride(state: 'accepted', fare: 38000, version: 12),
+          'status': 'completed',
+          'fareLines': lines,
+          'driverEarnings': _sek(30400),
+          'commission': _sek(7600),
+          'moveraKeepsNow': _sek(7600),
+          'driverTotal': _sek(30400),
+          'paymentMethod': 'cash',
+        });
+      }
+      return json({'code': 'not_found', 'message': 'No.'}, 404);
+    });
+    final tokens = MemoryTokenStore()..save(access: 'a1', refresh: 'r1');
+    final origin = Uri.parse('https://api.example.test');
+    final api = ApiClient(client: client, baseUri: origin, tokens: tokens);
+    final live = LiveDriverServices(
+      client: client,
+      origin: origin,
+      tokens: tokens,
+      api: api,
+      location: _NoGps(),
+    );
+    LiveDriverServices.instance = live;
+    final maps = GoogleMapsFlutterPlatform.instance;
+    GoogleMapsFlutterPlatform.instance = HeadlessMapPlatform();
+    addTearDown(() => GoogleMapsFlutterPlatform.instance = maps);
+    addTearDown(() async {
+      LiveDriverServices.instance = null;
+      await live.dispose();
+    });
+    t.view.physicalSize = const Size(390, 844);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    final session = DriverSessionController(initialOnline: true);
+    addTearDown(session.dispose);
+    await t.pumpWidget(
+      DriverRuntimeScope(
+        session: session,
+        homeBuilder: () => const SizedBox(),
+        account: DriverAccountSession(repository: DriverAccountRepository(api)),
+        child: ScreenUtilInit(
+          designSize: const Size(375, 812),
+          builder: (_, _) => MaterialApp(
+            debugShowCheckedModeBanner: false,
+            home: AcceptRide(
+              tripId: _trip,
+              initialStage: ActiveRideStage.onTrip,
+              riderName: 'Camille',
+              fare: '240,00 kr',
+              riderFare: '300,00 kr',
+              paidByCash: true,
+              cashToCollect: '300,00 kr',
+              locationRepository: _NoGps(),
+              activeRideRepository: MemoryActiveRideRepository(),
+              sessionController: session,
+              waybillRepository: InMemoryWaybillRepository.instance,
+            ),
+          ),
+        ),
+      ),
+    );
+    await _frames(t, 240);
+    t
+        .widget<SlidingUpPanel>(find.byType(SlidingUpPanel))
+        .controller!
+        .animatePanelToSnapPoint();
+    await _frames(t);
+    await t.tap(find.byKey(const ValueKey<String>('active-ride-finish-trip')));
+    await _frames(t, 2);
+    final collect = find.byKey(
+      const ValueKey<String>('active-ride-collect-cash'),
+    );
+    await t.ensureVisible(collect);
+    await t.tap(collect);
+    await _frames(t, 10);
+    final cash = find.byKey(const ValueKey<String>('cash-collect-case'));
+    String inCash() => [
+      for (final text in t.widgetList<RichText>(
+        find.descendant(of: cash, matching: find.byType(RichText)),
+      ))
+        _plain(text.text.toPlainText()),
+    ].join('\n');
+    expect(inCash(), contains('380,00 kr'));
+    // The highest price never stands over the final one.
+    expect(_notice, findsNothing);
+    expect(_texts(t), isNot(contains('420')));
+    expect(inCash(), isNot(contains('300,00')));
+    expect(inCash(), isNot(contains('420,00')));
+    await _shot(t, 'collect');
+    await t.tap(find.byKey(const ValueKey<String>('cash-complete-ride')));
     await _frames(t, 40);
+    expect(sent.single['cashCollected'], _sek(38000));
+    final done = _plain(_texts(t));
+    await _shot(t, 'completed');
+    expect(done, contains('380,00'));
+    expect(done, isNot(contains('300,00')));
+    expect(done, isNot(contains('420,00')));
+    await _leave(t);
   });
 }
