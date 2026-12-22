@@ -1866,7 +1866,7 @@
   "taximeterNoMoveraPart": "Pas de part Movera sur cette course.",
   "taximeterEarlierFee": "Frais impayés antérieurs (hors taximètre) : {fee}",
   "taximeterRekeyDone": "Nouveau prix saisi",
-  "tripMinutesMinTrip": "Durée de la course : {tripMinutes} min",
+  "tripMinutesMinTrip": "Durée de la course : {tripMinutes} min",
   "pickupWhenLabel": "Prise en charge prévue {whenLabel}",
   "exclusive": "Offre exclusive",
   "pickupMinutesMin": " · Prise en charge dans {minutes} min",

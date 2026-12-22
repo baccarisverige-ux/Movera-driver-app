@@ -360,8 +360,13 @@ extension _AcceptRideOfferCard on _AcceptRideState {
         child: LayoutBuilder(
           builder: (context, box) {
             final scale = MediaQuery.textScalerOf(context).scale(1);
+            // Job 19 (a): above text 1.5 on a short box (320 x 568) the
+            // minutes come first too, so they are in sight without a scroll.
             final first =
-                large && (scale > 2.0 || (scale >= 2.0 && box.maxHeight < 560));
+                large &&
+                (scale > 2.0 ||
+                    (scale >= 2.0 && box.maxHeight < 560) ||
+                    (scale > 1.5 && box.maxHeight < 480));
             return Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
