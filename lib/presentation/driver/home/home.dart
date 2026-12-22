@@ -1196,8 +1196,7 @@ class _DriverHomeState extends State<DriverHome>
 
   void _openRideOffers() {
     if (_mainPanelPosition > 0.04 || isPanelOpen) return;
-    _homeSheetPositionGuardTimer?.cancel();
-    _snapSheet.stopSpring(); // The list takes the sheet away.
+    _HomeMapPanels(this)._stopSheetForList();
     setState(() {
       showRideRequests = true;
       _hasRideOffers = _radarHomeOffers.isNotEmpty;
