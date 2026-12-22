@@ -2800,6 +2800,12 @@ abstract class AppLocalizations {
   /// **'Payouts paused until {until} because your bank account was changed.'**
   String payoutPausedBankChange(String until);
 
+  /// My bank: a fleet's driver who is not its owner gets no bank page: POST /driver/payout-account/onboarding-link 409 conflict reason payout_goes_to_company (server #444). Shown at once when the profile on the phone says so. Words: Fable 3, 2026-12-22.
+  ///
+  /// In en, this message translates to:
+  /// **'You drive for a fleet, so your payouts go to the fleet. Ask the fleet owner about your pay. For money from before you joined, contact Movera support.'**
+  String get payErrPayoutGoesToFleet;
+
   /// v0.18.56 §78 G9 part 2 chat (owner Q79–Q85, 2026-11-10).
   ///
   /// In en, this message translates to:

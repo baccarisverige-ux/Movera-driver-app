@@ -450,6 +450,7 @@
   "payErrPaymentsUnavailable": "Kortbetalning är inte tillgänglig just nu.",
   "paymentSwitchedToCash": "Betalningen ändrades: ta betalt {amount} kontant",
   "payoutPausedBankChange": "Utbetalningar pausade till {until} eftersom ditt bankkonto ändrades.",
+  "payErrPayoutGoesToFleet": "Du kör för ett åkeri, så dina utbetalningar går till åkeriet. Fråga åkeriets ägare om din ersättning. Gäller det pengar från innan du gick med, kontakta Movera support.",
   "chatHeaderLine": "Problem? Använd Support eller SOS",
   "chatTranslateTo": "Översätt till {language}",
   "chatSeeOriginal": "Visa original",

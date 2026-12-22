@@ -1603,6 +1603,10 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String get payErrPayoutGoesToFleet =>
+      'Du kör för ett åkeri, så dina utbetalningar går till åkeriet. Fråga åkeriets ägare om din ersättning. Gäller det pengar från innan du gick med, kontakta Movera support.';
+
+  @override
   String get chatHeaderLine => 'Problem? Använd Support eller SOS';
 
   @override

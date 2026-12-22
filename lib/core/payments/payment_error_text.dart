@@ -11,6 +11,10 @@ const Set<String> cashOnlyCountries = {'TN'};
 bool isCashOnlyCountry(String? country) =>
     country != null && cashOnlyCountries.contains(country.trim().toUpperCase());
 
+/// The onboarding link's 409 for a fleet's driver who is not its owner
+/// (server #444): his payouts go to the fleet.
+const payoutGoesToFleet = 'payout_goes_to_company';
+
 /// Contract v0.18.223 `cardPayments.errorTexts` / `errorTextsRule`: the
 /// text of a payment error reason in the driver's language, never the
 /// server's English message. Only the reasons the driver app can receive:
@@ -22,6 +26,7 @@ String? paymentErrorText(String? reason) =>
       'payout_country_not_supported' => tr.payErrPayoutCountryNotSupported,
       'payout_onboarding_unavailable' => tr.payErrPayoutOnboardingUnavailable,
       'payments_unavailable' => tr.payErrPaymentsUnavailable,
+      payoutGoesToFleet => tr.payErrPayoutGoesToFleet,
       _ => null,
     };
 
