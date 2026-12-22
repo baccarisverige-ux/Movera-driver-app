@@ -25,10 +25,13 @@
     <!-- Job 33: the identity scan's live camera (package camera). Once it is
          listed, Android wants it allowed for "take a photo" and the document
          scanner too, so the app asks first (MainActivity, camera_permission
-         .dart). The package's old storage permission stays out: no file is
-         ever written. -->
+         .dart). Phones without a camera can still install the app. The
+         package's old storage permission stays out (no file is ever written),
+         and so does the read permission Android adds to it by itself. -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        tools:node="remove" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"
         tools:node="remove" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-feature android:name="android.hardware.camera.any" android:required="false"

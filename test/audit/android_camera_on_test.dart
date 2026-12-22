@@ -21,4 +21,16 @@ void main() {
       contains('"se.movera.driver/camera"'),
     );
   });
+
+  test('a phone without a camera can still install the app', () {
+    final manifest = File(
+      'android/app/src/main/AndroidManifest.xml',
+    ).readAsStringSync();
+    for (final name in ['camera', 'camera.any', 'camera.autofocus']) {
+      final feature = RegExp(
+        '<uses-feature[^>]*"android\\.hardware\\.${RegExp.escape(name)}"[^>]*>',
+      ).allMatches(manifest).single[0]!;
+      expect(feature, contains('android:required="false"'), reason: name);
+    }
+  });
 }

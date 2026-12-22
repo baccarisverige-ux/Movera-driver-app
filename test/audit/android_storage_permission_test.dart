@@ -7,13 +7,15 @@ void main() {
     final manifest = File(
       'android/app/src/main/AndroidManifest.xml',
     ).readAsStringSync();
-    expect(manifest, isNot(contains('READ_EXTERNAL_STORAGE')));
-    // The camera package (job 33) asks for it; Movera takes it out again.
-    final write = RegExp(
-      r'<uses-permission[^>]*WRITE_EXTERNAL_STORAGE[^>]*>',
-    ).allMatches(manifest).single[0]!;
-    expect(write, contains('tools:node="remove"'));
-    expect('WRITE_EXTERNAL_STORAGE'.allMatches(manifest), hasLength(1));
+    // The camera package (job 33) asks to write, and Android then adds the
+    // read permission by itself. Movera takes both out again.
+    for (final name in ['READ_EXTERNAL_STORAGE', 'WRITE_EXTERNAL_STORAGE']) {
+      final line = RegExp(
+        '<uses-permission[^>]*android\\.permission\\.$name"[^>]*>',
+      ).allMatches(manifest).single[0]!;
+      expect(line, contains('tools:node="remove"'), reason: name);
+      expect(name.allMatches(manifest), hasLength(1), reason: name);
+    }
     expect(manifest, contains('android.permission.INTERNET'));
     expect(manifest, contains('ACCESS_FINE_LOCATION'));
     expect(manifest, contains('ACCESS_COARSE_LOCATION'));
