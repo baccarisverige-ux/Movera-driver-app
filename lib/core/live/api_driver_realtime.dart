@@ -298,6 +298,18 @@ class ApiDriverRealtime implements DriverRealtime {
         );
   }
 
+  /// Job 23 (§4 replay, §62 `inAppCalls`): a ring older (server clock:
+  /// serverTime − occurredAt) than the longest ring the contract allows
+  /// (ringSeconds ≤ 120) must not open the incoming call.
+  static const maxRing = Duration(seconds: 120);
+
+  static bool _staleRing(Map<String, dynamic> json) {
+    final at = DateTime.tryParse('${json['occurredAt']}');
+    final server = DateTime.tryParse('${json['serverTime']}');
+    if (at == null || server == null) return false;
+    return server.difference(at) > maxRing;
+  }
+
   /// One envelope from the stream (public for tests).
   void ingest(Map<String, dynamic> json) {
     final tripId = json['tripId'];
@@ -320,7 +332,11 @@ class ApiDriverRealtime implements DriverRealtime {
     final isMessage = kind == 'message' || isCall;
     if (isCall) {
       final payload = json[kind == 'call_signal' ? 'signal' : 'call'];
-      if (payload is Map) {
+      // Job 23 (as the rider's _staleRing): a replayed ring older than the
+      // longest ring allowed was already answered, ended or missed.
+      if (kind == 'call_ringing' && _staleRing(json)) {
+        DriverLog.info('old call_ringing dropped', name: 'live');
+      } else if (payload is Map) {
         _calls?.receive(tripId, kind, Map<String, dynamic>.from(payload));
       }
     }
