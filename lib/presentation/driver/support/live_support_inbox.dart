@@ -680,12 +680,17 @@ class _WriteSheetState extends State<_WriteSheet> {
         DropdownButtonFormField<String>(
           key: const ValueKey<String>('live-ticket-category'),
           initialValue: _category,
+          isExpanded: true,
           decoration: InputDecoration(labelText: tr.category),
           items: [
             for (final item in _categories)
               DropdownMenuItem(
                 value: item,
-                child: Text(supportCategoryLabel(item)),
+                child: Text(
+                  supportCategoryLabel(item),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
           ],
           onChanged: (value) => _category = value ?? _category,
