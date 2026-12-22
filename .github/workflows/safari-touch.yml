@@ -1,0 +1,123 @@
+name: Safari touch on the map pins (simulator, no key, no signing)
+
+# L-PIN-TAP-IPHONE (job 20, builder 3, 2026-12-22): the owner does not test
+# the pin tap on an iPhone, so this job does. An iPhone simulator opens the
+# pin-tap page (the REAL web/driver_map_camera.js over the stand-in map of
+# test/web/driver_map_pin_page.js, no key, no network) in Mobile Safari,
+# and an XCUITest touches it with real simulator touches: a tap on a pin
+# once, twice and as a double tap, a drag starting on a pin, a drag on the
+# map, a pinch starting on a pin. The page writes its counts; this job
+# prints them and fails when one breaks the rules of the Chromium test.
+# No secret, no signing (ad-hoc "-" for the simulator), nothing leaves the
+# runner except the artifact.
+on:
+  push:
+    branches: [claude/acct3-safari-touch]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: safari-touch-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  XCODEGEN_VERSION: '2.42.0'
+  XCODEGEN_SHA256: 'a760b4bf97460341316a2c00d8c87b2946c6c2729eb57e9a72abb3ef7bc0ef82'
+
+jobs:
+  touch:
+    name: iPhone simulator, Mobile Safari, real touches
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select the newest Xcode
+        run: |
+          set -euo pipefail
+          x="$(ls -d /Applications/Xcode_*.app 2>/dev/null | grep -v -i beta | sort -V | tail -1 || true)"
+          [ -n "$x" ] || { echo "::error::No Xcode on this runner."; exit 1; }
+          sudo xcode-select -s "$x/Contents/Developer"
+          xcodebuild -version
+
+      - name: XcodeGen ${{ env.XCODEGEN_VERSION }} (fixed version and checksum)
+        run: |
+          set -euo pipefail
+          curl -sSL -o /tmp/xcodegen.zip "https://github.com/yonaskolb/XcodeGen/releases/download/${XCODEGEN_VERSION}/xcodegen.zip"
+          echo "${XCODEGEN_SHA256}  /tmp/xcodegen.zip" | shasum -a 256 -c -
+          unzip -q /tmp/xcodegen.zip -d /tmp
+          /tmp/xcodegen/bin/xcodegen --version
+
+      - name: Boot an iPhone simulator
+        id: sim
+        run: |
+          set -euo pipefail
+          rt="$(xcrun simctl list runtimes -j | python3 -c '
+          import json,sys
+          rs=[r for r in json.load(sys.stdin)["runtimes"] if r.get("isAvailable") and r["identifier"].startswith("com.apple.CoreSimulator.SimRuntime.iOS-")]
+          rs.sort(key=lambda r:[int(x) for x in r["version"].split(".")])
+          print(rs[-1]["identifier"] if rs else "")')"
+          [ -n "$rt" ] || { echo "::error::No iOS simulator runtime."; exit 1; }
+          type=""
+          for n in 'iPhone 17' 'iPhone 16' 'iPhone 17 Pro' 'iPhone 16 Pro' 'iPhone 15'; do
+            type="$(xcrun simctl list devicetypes -j | python3 -c "
+          import json,sys
+          for d in json.load(sys.stdin)['devicetypes']:
+              if d['name']==sys.argv[1]: print(d['identifier']); break" "$n")"
+            [ -n "$type" ] && { echo "Device: $n"; break; }
+          done
+          [ -n "$type" ] || { echo "::error::No iPhone device type."; exit 1; }
+          udid="$(xcrun simctl create safari-touch "$type" "$rt")"
+          xcrun simctl boot "$udid"
+          xcrun simctl bootstatus "$udid" -b
+          echo "Runtime: $rt"
+          echo "udid=$udid" >> "$GITHUB_OUTPUT"
+
+      - name: Serve the pin page and open it in Mobile Safari
+        env:
+          UDID: ${{ steps.sim.outputs.udid }}
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          nohup node test/web/safari_touch/serve.js web/driver_map_camera.js out/results.json > out/server.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8765/ > /dev/null && break; sleep 1; done
+          xcrun simctl openurl "$UDID" http://127.0.0.1:8765/
+          sleep 8
+          xcrun simctl io "$UDID" screenshot out/before.png
+
+      - name: Real touches (XCUITest)
+        env:
+          UDID: ${{ steps.sim.outputs.udid }}
+        run: |
+          set -uo pipefail
+          cd test/web/safari_touch/xcode
+          /tmp/xcodegen/bin/xcodegen generate
+          xcodebuild test -project SafariTouch.xcodeproj -scheme SafariTouch \
+            -destination "id=$UDID" CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO \
+            2>&1 | tee ../../../../out/xcodebuild.log | grep -E "SAFARI-TOUCH|Test Case|error:|\*\* TEST" || true
+          echo "xcodebuild exit: ${PIPESTATUS[0]}"
+
+      - name: Counts
+        if: always()
+        env:
+          UDID: ${{ steps.sim.outputs.udid }}
+        run: |
+          set -uo pipefail
+          xcrun simctl io "$UDID" screenshot out/after.png || true
+          cat out/server.log || true
+          [ -s out/results.json ] || { echo "::error::The page counts were not written (see the XCUITest log)."; exit 1; }
+          python3 -c '
+          import json,sys
+          out=json.load(open("out/results.json"))
+          for k,v in out["results"].items(): print(k, v)
+          for f in out["faults"]: print("::error::"+f)
+          sys.exit(1 if out["faults"] else 0)'
+
+      - name: Keep the counts and pictures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: safari-touch
+          path: out/
+          retention-days: 14

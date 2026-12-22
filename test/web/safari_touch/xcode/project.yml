@@ -1,0 +1,42 @@
+# L-PIN-TAP-IPHONE (job 20): a UI test that touches the pin page in Mobile
+# Safari on the simulator. The Host app is empty: XCUITest needs a target
+# app to run, the test itself drives com.apple.mobilesafari. Simulator
+# only; ad-hoc signing ("-"), no team, no certificate, no secret.
+name: SafariTouch
+options:
+  bundleIdPrefix: dev.movera.safaritouch
+  deploymentTarget:
+    iOS: "17.0"
+settings:
+  base:
+    CODE_SIGN_IDENTITY: "-"
+    CODE_SIGN_STYLE: Manual
+    DEVELOPMENT_TEAM: ""
+    SWIFT_VERSION: "5.0"
+targets:
+  Host:
+    type: application
+    platform: iOS
+    sources: [Host]
+    info:
+      path: Host/Info.plist
+      properties:
+        UILaunchScreen: {}
+  UITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies:
+      - target: Host
+    settings:
+      base:
+        TEST_TARGET_NAME: Host
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  SafariTouch:
+    build:
+      targets:
+        Host: all
+        UITests: [test]
+    test:
+      targets: [UITests]
