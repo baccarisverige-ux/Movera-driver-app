@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:movera/widgets/owned_route_exit.dart';
+import 'package:movera/widgets/whole_words_text.dart';
+
+// Job 39: every dialog title keeps its words whole.
+export 'package:movera/widgets/whole_words_text.dart';
 
 /// G3-D7 (owner 2026-10-30, "Black/green"): every dialog of the driver
 /// app ("Go offline?" and every similar box) in Movera's black/green
@@ -125,7 +129,7 @@ Future<bool?> showMoveraConfirm(
       // G8: the box is read by its title; without this Flutter reads the
       // generic "Alert" ("Varning") on Android and web.
       semanticLabel: title,
-      title: Text(title),
+      title: WholeWordsText(title),
       content: Text(body),
       actions: [
         TextButton(

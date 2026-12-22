@@ -406,7 +406,7 @@ extension _HomeOnlineGate on _DriverHomeState {
         builder: (context) => MoveraDialogTheme(
           child: AlertDialog(
             key: const ValueKey<String>('home-outside-area'),
-            title: Text(tr.outsideAreaTitle),
+            title: WholeWordsText(tr.outsideAreaTitle),
             content: Text(tr.outsideAreaBody(zones.join(', '))),
             actions: [
               TextButton(

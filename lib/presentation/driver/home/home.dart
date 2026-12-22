@@ -746,7 +746,7 @@ class _DriverHomeState extends State<DriverHome>
       barrierDismissible: false,
       builder: (context) => MoveraDialogTheme(
         child: AlertDialog(
-          title: Text(tr.savedTripCannotBeRead),
+          title: WholeWordsText(tr.savedTripCannotBeRead),
           content: Text(tr.tripSavedOnThisDeviceIs),
           actions: [
             TextButton(

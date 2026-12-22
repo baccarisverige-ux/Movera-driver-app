@@ -7,6 +7,7 @@ import 'package:movera/core/live/live_trip_commands.dart';
 import 'package:movera/core/ride/cancel_reasons.dart';
 import 'package:movera/core/ride/next_trip.dart';
 import 'package:movera/core/scheduled/server_reservations.dart';
+import 'package:movera/widgets/whole_words_text.dart';
 
 export 'package:movera/core/ride/next_trip.dart'
     show NextTrip, openNextTripAfter;
@@ -296,7 +297,7 @@ class _NextTripPopupHostState extends State<NextTripPopupHost> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         key: const ValueKey<String>('next-trip-popup'),
-        title: Text(tr.nextTripPopupTitle),
+        title: WholeWordsText(tr.nextTripPopupTitle),
         content: Text(body),
         actions: [
           TextButton(

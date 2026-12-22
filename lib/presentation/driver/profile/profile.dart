@@ -666,7 +666,7 @@ class _DriverProfileState extends State<DriverProfile> {
         return MoveraDialogTheme(
           child: AlertDialog(
             backgroundColor: Colors.white,
-            title: Text(ptr.logOutQ),
+            title: WholeWordsText(ptr.logOutQ),
             content: Text(ptr.profLogOutClears),
             actions: [
               TextButton(onPressed: () => close(false), child: Text(tr.stay)),

@@ -194,7 +194,7 @@ class _SafetyToolKitsState extends State<SafetyToolKits> {
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(24),
             ),
-            title: Text(
+            title: WholeWordsText(
               tr.safetySosQ,
               style: const TextStyle(
                 color: _ink,

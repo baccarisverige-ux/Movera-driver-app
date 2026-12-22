@@ -28,7 +28,7 @@ class NeedHelpLink extends StatelessWidget {
           key: const ValueKey('auth-need-help-box'),
           backgroundColor: Colors.white,
           surfaceTintColor: Colors.white,
-          title: Text(tr.authNeedHelp, style: AuthText.cardTitle()),
+          title: WholeWordsText(tr.authNeedHelp, style: AuthText.cardTitle()),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
