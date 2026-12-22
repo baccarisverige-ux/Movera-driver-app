@@ -272,6 +272,33 @@ extension _AcceptRidePanel on _AcceptRideState {
     );
   }
 
+  /// The shield: Safety toolkit with Call 112. It is within reach in every
+  /// frame of a ride (Fable 3, 2026-12-22), so it has a place for each state
+  /// of the page.
+  Widget _shieldButton(String key) => MapControlButton(
+    key: ValueKey<String>(key),
+    tooltip: tr.safetyToolkit,
+    size: 50,
+    onTap: () => showSafetyToolKitSheet(context, duringTrip: true),
+    child: SvgPicture.asset(AppAssets.mapSafety, width: 26, height: 26),
+  );
+
+  /// The other map buttons leave when the sheet opens past the middle
+  /// ([from]); the shield stays, just above the sheet, never on it.
+  Widget _buildShieldAboveSheet({
+    required double from,
+    required double Function(double pos) bottom,
+  }) => ValueListenableBuilder<double>(
+    valueListenable: _ridePanelPosition,
+    builder: (context, pos, _) => Positioned(
+      right: 14,
+      bottom: bottom(pos.clamp(0.0, 1.0)),
+      child: pos <= from || _incomingOfferOpen
+          ? const SizedBox.shrink()
+          : _mapOverlay(child: _shieldButton('active-ride-safety-above-sheet')),
+    ),
+  );
+
   /// driver-u66: the label is bounded to the screen and lets touches
   /// through to the map; only the buttons are a map overlay.
   Widget _buildMapControls() {
@@ -303,17 +330,7 @@ extension _AcceptRidePanel on _AcceptRideState {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              MapControlButton(
-                key: const ValueKey<String>('active-ride-safety-button'),
-                tooltip: tr.safetyToolkit,
-                size: 50,
-                onTap: () => showSafetyToolKitSheet(context, duringTrip: true),
-                child: SvgPicture.asset(
-                  AppAssets.mapSafety,
-                  width: 26,
-                  height: 26,
-                ),
-              ),
+              _shieldButton('active-ride-safety-button'),
               if (!_browsing) ...[
                 const SizedBox(height: 12),
                 // G5 status item 3: the app the driver chose in Trip
