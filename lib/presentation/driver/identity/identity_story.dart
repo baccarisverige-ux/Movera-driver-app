@@ -61,6 +61,9 @@ class _IdentityStoryState extends State<IdentityStory>
   Widget build(BuildContext context) {
     Widget fade(Widget child) => AnimatedSwitcher(
       duration: _still ? Duration.zero : const Duration(milliseconds: 300),
+      // From the top: a longer sentence does not move the title.
+      layoutBuilder: (now, before) =>
+          Stack(alignment: Alignment.topCenter, children: [...before, ?now]),
       child: child,
     );
     return Column(
@@ -147,7 +150,7 @@ class _IdentityStoryState extends State<IdentityStory>
               liveRegion: true,
               child: IdentityWords(
                 it('story${_page + 1}'),
-                it('story${_page + 1}Text'),
+                itText('story${_page + 1}'),
               ),
             ),
           ),

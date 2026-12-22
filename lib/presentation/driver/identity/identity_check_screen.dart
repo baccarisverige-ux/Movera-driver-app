@@ -403,12 +403,27 @@ class _IdentityCheckScreenState extends State<IdentityCheckScreen>
             done: {...?turns?.steps.take(turns.done)},
             asked: asked,
             part: turns?.part ?? 0,
-            camera: _camera?.preview(context),
+            camera: _sent ? _ownPicture() : _camera?.preview(context),
           ),
         ),
       ],
     );
   }
+
+  /// The camera is off when the ring is green: his own straight look stays,
+  /// from memory, mirrored like the live picture.
+  Widget? _ownPicture() => _frames.isEmpty
+      ? null
+      : Transform.flip(
+          flipX: true,
+          child: Image.memory(
+            _frames.first.jpeg,
+            key: const ValueKey('identity-own-picture'),
+            fit: BoxFit.cover,
+            gaplessPlayback: true,
+            errorBuilder: (_, _, _) => const SizedBox.shrink(),
+          ),
+        );
 
   Widget _finished(int picture, String words) => SignupScaffold(
     key: ValueKey('identity-$words'),
@@ -427,7 +442,7 @@ class _IdentityCheckScreenState extends State<IdentityCheckScreen>
       const SizedBox(height: 26),
       Semantics(
         liveRegion: true,
-        child: IdentityWords(it(words), it('${words}Text')),
+        child: IdentityWords(it(words), itText(words)),
       ),
     ],
   );
@@ -474,11 +489,7 @@ class _IdentityCheckScreenState extends State<IdentityCheckScreen>
           liveRegion: true,
           child: IdentityWords(
             it(_trouble.name),
-            it(
-              _trouble == _Trouble.retry
-                  ? 'story2Text'
-                  : '${_trouble.name}Text',
-            ),
+            itText(_trouble == _Trouble.retry ? 'story2' : _trouble.name),
           ),
         ),
       ],

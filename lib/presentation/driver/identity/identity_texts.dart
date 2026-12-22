@@ -201,3 +201,6 @@ String it(String key) {
   final row = identityTextTable[key];
   return row?[DriverAppTexts.language] ?? row?['en'] ?? key;
 }
+
+/// The sentence under the title [key].
+String itText(String key) => it('${key}Text');

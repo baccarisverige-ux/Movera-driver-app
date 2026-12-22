@@ -21,6 +21,9 @@ class StandInCamera implements FaceCamera {
   final Completer<void>? asking;
   final _readings = StreamController<FaceReading>.broadcast();
   bool opened = false;
+
+  /// The first picture, when a test wants to see it.
+  Uint8List? still;
   int closed = 0;
   int photos = 0;
 
@@ -40,20 +43,22 @@ class StandInCamera implements FaceCamera {
   @override
   Widget preview(BuildContext context) => const CustomPaint(
     key: ValueKey('stand-in-preview'),
-    painter: _Head(),
+    painter: StandInHead(),
     size: Size.infinite,
   );
 
   @override
   Future<Uint8List> photo({required int maxBytes}) async =>
-      Uint8List.fromList([0xFF, 0xD8, ++photos]);
+      photos++ == 0 && still != null
+      ? still!
+      : Uint8List.fromList([0xFF, 0xD8, photos]);
 
   @override
   Future<void> close() async => closed++;
 }
 
-class _Head extends CustomPainter {
-  const _Head();
+class StandInHead extends CustomPainter {
+  const StandInHead();
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -76,7 +81,7 @@ class _Head extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_Head old) => false;
+  bool shouldRepaint(StandInHead old) => false;
 }
 
 /// The two identity calls as movera-server's note describes them.

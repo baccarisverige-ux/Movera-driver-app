@@ -123,6 +123,7 @@ void main() {
         'at the last; Start and Contact support always there', (tester) async {
       await open(tester);
       expect(find.text(titles[0]), findsOneWidget);
+      final top = tester.getTopLeft(find.text(titles[0])).dy;
       await shot(tester, '1a-start');
       await frames(tester, 4000);
       expect(find.text(titles[1]), findsNothing);
@@ -149,6 +150,7 @@ void main() {
       }
       await frames(tester, 9000);
       expect(find.text(titles[3]), findsOneWidget);
+      expect(tester.getTopLeft(find.text(titles[3])).dy, top);
       expect(server.sent, isEmpty);
       expect(camera.opened, isFalse, reason: 'no camera before Start');
       await close(tester);
@@ -181,6 +183,13 @@ void main() {
       final words = tester.ensureSemantics();
       const order = ['up', 'left', 'down', 'right'];
       server.starts = [IdentityServer.session(order)];
+      await tester.runAsync(() async {
+        final recorder = ui.PictureRecorder();
+        const StandInHead().paint(Canvas(recorder), const Size(252, 252));
+        final image = await recorder.endRecording().toImage(252, 252);
+        final png = await image.toByteData(format: ui.ImageByteFormat.png);
+        camera.still = png!.buffer.asUint8List();
+      });
       await open(tester);
       await start(tester);
       expect(find.byKey(const ValueKey('stand-in-preview')), findsOneWidget);
@@ -217,6 +226,14 @@ void main() {
       expect(find.text('Tap Next.'), findsOneWidget);
       expect(next(tester).onPressed, isNotNull);
       expect(camera.closed, greaterThan(0), reason: 'the camera stops');
+      expect(find.byKey(const ValueKey('stand-in-preview')), findsNothing);
+      final own = find.byKey(const ValueKey('identity-own-picture'));
+      expect(own, findsOneWidget, reason: 'his own picture stays, still');
+      await tester.runAsync(
+        () =>
+            precacheImage(tester.widget<Image>(own).image, tester.element(own)),
+      );
+      await tester.pump();
       await shot(tester, '2d-scan-all-green');
 
       expect(server.sent, hasLength(2));
