@@ -29,6 +29,22 @@ class RideCheckDetector {
   bool _unwatched = false;
   DateTime? _offRouteSince;
 
+  /// L-RIDECHECK-WEB-OFFLINE: the last clock tick, to tell a page that
+  /// slept (its timers stopped) from a car that stands.
+  DateTime? _lastTickAt;
+  bool _askedByClock = false;
+
+  /// The trip screen ticks every 20 s; a longer gap means the page slept
+  /// (a hidden tab, a locked phone), not that the car stood.
+  static const Duration pageSleepGap = Duration(seconds: 60);
+
+  /// The app asked about a stop by its own clock (web page, no connection).
+  bool get askedByClock => _askedByClock;
+
+  /// The server asked about [trigger] on this trip: the app never asks it
+  /// again (never two questions).
+  void serverAsked(RideCheckTrigger trigger) => _fired.add(trigger);
+
   /// The trip screen stopped feeding fixes and ticks (app paused, a card
   /// open). The car may drive meanwhile, so the next [observe] or [tick]
   /// starts the stop clock again instead of counting the gap as a stop
@@ -106,18 +122,36 @@ class RideCheckDetector {
 
   /// No new fix: the stop is checked again up to the newest position (the
   /// zone's numbers can come late). Without [gps] only the trip time is.
+  ///
+  /// [clockStop] (L-RIDECHECK-WEB-OFFLINE): the driver web page with no
+  /// connection. The browser sends no position while the car stands and
+  /// the server cannot ask, so standing time runs on the clock from the
+  /// last position. A gap between ticks longer than [pageSleepGap] is a
+  /// page that slept: the stop clock starts again at waking. Phones never
+  /// pass it.
   RideCheckEvent? tick(
     DateTime at, {
     bool gps = true,
     bool atPlannedStop = false,
     String? place,
+    bool clockStop = false,
   }) {
+    final previousTick = _lastTickAt;
+    _lastTickAt = at;
+    final slept =
+        previousTick != null && at.difference(previousTick) > pageSleepGap;
     _rewatch(at);
     if (atPlannedStop) {
       _stillSince = at;
       return _longer(at);
     }
     if (!gps) return _longer(at);
+    if (clockStop) {
+      if (slept && _stillSince != null) _stillSince = at;
+      final asked = _longStop(at, place, upTo: at);
+      if (asked != null) _askedByClock = true;
+      return asked ?? _longer(at);
+    }
     return _longStop(at, place) ?? _longer(at);
   }
 
@@ -165,8 +199,8 @@ class RideCheckDetector {
     },
   );
 
-  RideCheckEvent? _longStop(DateTime at, String? place) {
-    final since = _stillSince, seen = _lastAt;
+  RideCheckEvent? _longStop(DateTime at, String? place, {DateTime? upTo}) {
+    final since = _stillSince, seen = upTo ?? _lastAt;
     if (since == null || seen == null || _tripStartedAt == null) return null;
     final stopped = seen.difference(since);
     if (stopped <= Duration(minutes: rules.longStopMinutes)) return null;

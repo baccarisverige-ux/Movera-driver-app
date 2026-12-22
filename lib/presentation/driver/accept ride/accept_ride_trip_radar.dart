@@ -198,6 +198,16 @@ extension _AcceptRideTripRadar on _AcceptRideState {
         : null,
   );
 
+  /// L-RIDECHECK-WEB-OFFLINE: on the web page with no live connection the
+  /// server cannot ask, and the browser sends no position while the car
+  /// stands: the app asks about a stop by its own clock. With a connection
+  /// (the live stream open) the server asks. iPhone and Android: never.
+  bool get _rideCheckByClock {
+    if (!kIsWeb) return false;
+    final realtime = _realtime;
+    return !(realtime is ApiDriverRealtime && realtime.connected);
+  }
+
   /// GPS can stay quiet while the car stands still.
   void _rideCheckTick() {
     if (!_rideCheckWatching || _liveUpdatesPaused) {
@@ -211,6 +221,7 @@ extension _AcceptRideTripRadar on _AcceptRideState {
         gps: _rideCheckGpsFresh,
         atPlannedStop: _rideCheckAtPlannedStop,
         place: _rideCheckPlace,
+        clockStop: _rideCheckByClock,
       ),
     );
   }
