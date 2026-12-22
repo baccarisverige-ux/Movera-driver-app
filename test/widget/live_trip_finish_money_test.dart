@@ -578,6 +578,37 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
   });
 
+  // Plan job 21 (contract longRide.price.line): the server's fare line
+  // `delay` reaches Ride completed after a real finish.
+  testWidgets('a longer ride: Ride completed shows its line from the '
+      'server\'s answer', (tester) async {
+    completeAnswers.add(
+      () => json(200, {
+        ...completed,
+        'fareLines': [
+          {'code': 'base', 'amount': money(4400)},
+          {'code': 'delay', 'amount': money(1000)},
+        ],
+      }),
+    );
+    await openCashSheet(tester);
+    await tester.tap(find.byKey(const ValueKey<String>('cash-complete-ride')));
+    for (
+      var i = 0;
+      i < 80 && find.byType(DriverRideCompleted).evaluate().isEmpty;
+      i++
+    ) {
+      await tester.pump(const Duration(milliseconds: 25));
+    }
+    await tester.pump(const Duration(milliseconds: 1200));
+    final line = find.byKey(
+      const ValueKey<String>('ride-completed-longer-ride'),
+    );
+    expect(line, findsOneWidget);
+    expect(tester.widget<Text>(line).data, '10,00 kr');
+    await close(tester);
+  });
+
   // G32 (owner 2026-11-12, "all details in waybill"; supervisor review):
   // the server's `commission` on the finished trip reaches the waybill
   // through _withMoney and the waybill opened from the finish screen
