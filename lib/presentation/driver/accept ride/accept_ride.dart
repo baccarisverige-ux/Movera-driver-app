@@ -3,6 +3,7 @@ import 'package:movera/core/payments/card_method.dart';
 import 'package:movera/core/contracts/zone_settings.dart';
 import 'package:movera/core/device/screen_awake.dart';
 import 'package:movera/presentation/driver/accept ride/route_change_sheet.dart';
+import 'package:movera/presentation/driver/accept ride/long_ride_notice.dart';
 import 'package:movera/presentation/driver/accept ride/meter_change_notice.dart';
 import 'package:movera/core/ride/meter_price_watch.dart';
 import 'package:movera/widgets/initials_avatar.dart';
@@ -681,6 +682,7 @@ class _AcceptRideState extends State<AcceptRide>
   // Owner 2026-11-21 "New price: X" for 5 s (accept_ride_trip.dart).
   final _meterWatch = MeterPriceWatch();
   final _meterNotice = MeterChangeNotice();
+  late final _longRide = LongRideNotice(widget.tripId, _meterNotice);
   // Strip line (moved pickup) and G6 island alert, each said once per key.
   int _islandNoticeKey = 0, _waitingAlertKey = 0;
   String? _islandNotice, _waitingAlert;
@@ -943,6 +945,7 @@ class _AcceptRideState extends State<AcceptRide>
     ScreenAwake.instance.release(this);
     OpenTripScreens.remove(widget.tripId, _bringToFront);
     _chatAlerts?.dispose();
+    _longRide.dispose();
     _meterNotice.dispose();
     _paySheets.dispose();
     driverRouteObserver.unsubscribe(this);
