@@ -260,6 +260,15 @@ class _PickupPinFieldState extends State<PickupPinField>
   static const double _gap = 12;
   static const double _rowWidth = 4 * _boxWidth + 3 * _gap;
 
+  static Widget _dot(String text) => Text(
+    text,
+    style: const TextStyle(
+      color: _ink,
+      fontSize: 34,
+      fontWeight: FontWeight.w700,
+    ),
+  );
+
   Widget _box(int i, double width) {
     final text = _field.text;
     final filled = i < text.length;
@@ -282,14 +291,12 @@ class _PickupPinFieldState extends State<PickupPinField>
           width: current || error ? 2 : 1,
         ),
       ),
-      child: Text(
-        filled ? '•' : '',
-        style: const TextStyle(
-          color: _ink,
-          fontSize: 34,
-          fontWeight: FontWeight.w700,
-        ),
-      ),
+      // Job 7: with the largest text the dot is drawn smaller to stay whole
+      // in its box; where it fits (normal text) nothing changes. An empty
+      // box keeps its plain empty text.
+      child: filled
+          ? FittedBox(fit: BoxFit.scaleDown, child: _dot('•'))
+          : _dot(''),
     );
   }
 
@@ -302,7 +309,7 @@ class _PickupPinFieldState extends State<PickupPinField>
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
+        _wholeWordsText(
           tr.g6PinTitle,
           style: const TextStyle(
             color: _ink,
@@ -403,3 +410,39 @@ class _PickupPinFieldState extends State<PickupPinField>
     );
   }
 }
+
+/// L-CASH-AMOUNT-LARGE-TEXT (job 7): a title that never breaks inside a
+/// word. Where every word fits the width (normal text) it is the same
+/// Text; where the longest word would not fit, the text size is held just
+/// so far that it does.
+Widget _wholeWordsText(
+  String text, {
+  Key? key,
+  required TextStyle style,
+  TextAlign? textAlign,
+}) => LayoutBuilder(
+  builder: (context, box) {
+    Widget plain() => Text(text, key: key, style: style, textAlign: textAlign);
+    if (!box.hasBoundedWidth) return plain();
+    final scaler = MediaQuery.textScalerOf(context);
+    final full = DefaultTextStyle.of(context).style.merge(style);
+    final direction = Directionality.of(context);
+    var widest = 0.0;
+    for (final word in text.split(RegExp(r'\s+'))) {
+      if (word.isEmpty) continue;
+      final painter = TextPainter(
+        text: TextSpan(text: word, style: full),
+        textScaler: scaler,
+        textDirection: direction,
+      )..layout();
+      widest = math.max(widest, painter.width);
+      painter.dispose();
+    }
+    if (widest <= box.maxWidth) return plain();
+    final held = scaler.scale(1) * box.maxWidth / widest * 0.98;
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: math.max(1.0, held),
+      child: plain(),
+    );
+  },
+);
