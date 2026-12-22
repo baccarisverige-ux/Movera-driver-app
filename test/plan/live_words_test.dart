@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -91,7 +93,7 @@ PayMovera _owes(int minor) => PayMovera.of({
 Finder _key(String k) => find.byKey(ValueKey<String>(k));
 
 Future<void> _pump(WidgetTester t, Widget home, {double width = 390}) async {
-  t.view.physicalSize = Size(width * 2, 1688);
+  t.view.physicalSize = Size(width * 2, 1136);
   t.view.devicePixelRatio = 2;
   addTearDown(t.view.reset);
   await t.pumpWidget(
@@ -114,12 +116,14 @@ Future<void> _shot(WidgetTester t, String name) async {
 
 void main() {
   setUpAll(() async {
-    if (_shots.isEmpty) return;
-    final fonts = FontLoader('Urbanist');
-    for (final weight in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
-      fonts.addFont(rootBundle.load('assets/fonts/Urbanist-$weight.ttf'));
+    final loader = FontLoader('Urbanist');
+    for (final w in ['500', '600', '800']) {
+      final file = File('assets/fonts/urbanist/Urbanist-$w.ttf');
+      loader.addFont(
+        Future.value(ByteData.sublistView(file.readAsBytesSync())),
+      );
     }
-    await fonts.load();
+    await loader.load();
   });
   setUp(() => SharedPreferences.setMockInitialValues({}));
   tearDown(DriverAppTexts.reset);

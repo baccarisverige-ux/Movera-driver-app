@@ -1600,6 +1600,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get payErrPaymentProcessing =>
+      'Your last payment is still being processed. You can make a new one when it is done.';
+
+  @override
+  String get payErrNothingOwed => 'You owe Movera nothing right now.';
+
+  @override
+  String get payErrNoCountry =>
+      'Your account has no country yet. Contact Movera support to add it.';
+
+  @override
   String get chatHeaderLine => 'Problem? Use Support or SOS';
 
   @override
@@ -7541,6 +7552,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get liveOnlineNoCategory => 'No ride type is set for your car yet.';
+
+  @override
+  String liveOnlineDrivingLimitUntil(String time) {
+    return 'You have reached the driving-time limit. Rest until $time.';
+  }
+
+  @override
+  String get liveOnlineDrivingLimit =>
+      'You have reached the driving-time limit. Rest offline before you drive again.';
 
   @override
   String get liveOfflineOnTrip => 'Finish your trip before you go offline.';

@@ -1639,6 +1639,17 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get payErrPaymentProcessing =>
+      'Votre dernier paiement est encore en cours de traitement. Vous pourrez en faire un autre quand il sera terminé.';
+
+  @override
+  String get payErrNothingOwed => 'Vous ne devez rien à Movera pour le moment.';
+
+  @override
+  String get payErrNoCountry =>
+      'Votre compte n\'a pas encore de pays. Contactez l\'assistance Movera pour l\'ajouter.';
+
+  @override
   String get chatHeaderLine => 'Un problème ? Utilisez Support ou SOS';
 
   @override
@@ -7682,6 +7693,15 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get liveOnlineNoCategory =>
       'Aucun type de course n\'est défini pour votre véhicule.';
+
+  @override
+  String liveOnlineDrivingLimitUntil(String time) {
+    return 'Vous avez atteint la limite de conduite. Pause jusqu’à $time.';
+  }
+
+  @override
+  String get liveOnlineDrivingLimit =>
+      'Vous avez atteint la limite de conduite. Reposez-vous hors ligne avant de reprendre.';
 
   @override
   String get liveOfflineOnTrip =>

@@ -16,5 +16,8 @@
   "payErrPayoutOnboardingUnavailable": "Det går inte att lägga till en bank just nu.",
   "payErrPaymentsUnavailable": "Kortbetalning är inte tillgänglig just nu.",
   "paymentSwitchedToCash": "Betalningen ändrades: ta betalt {amount} kontant",
-  "payoutPausedBankChange": "Utbetalningar pausade till {until} eftersom ditt bankkonto ändrades."
+  "payoutPausedBankChange": "Utbetalningar pausade till {until} eftersom ditt bankkonto ändrades.",
+  "payErrPaymentProcessing": "Din senaste betalning behandlas fortfarande. Du kan göra en ny när den är klar.",
+  "payErrNothingOwed": "Du är inte skyldig Movera något just nu.",
+  "payErrNoCountry": "Ditt konto har inget land än. Kontakta Moveras support för att lägga till det."
 }

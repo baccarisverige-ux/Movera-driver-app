@@ -1603,6 +1603,17 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String get payErrPaymentProcessing =>
+      'Din senaste betalning behandlas fortfarande. Du kan göra en ny när den är klar.';
+
+  @override
+  String get payErrNothingOwed => 'Du är inte skyldig Movera något just nu.';
+
+  @override
+  String get payErrNoCountry =>
+      'Ditt konto har inget land än. Kontakta Moveras support för att lägga till det.';
+
+  @override
   String get chatHeaderLine => 'Problem? Använd Support eller SOS';
 
   @override
@@ -7549,6 +7560,15 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get liveOnlineNoCategory => 'Ingen resetyp är vald för din bil än.';
+
+  @override
+  String liveOnlineDrivingLimitUntil(String time) {
+    return 'Du har nått gränsen för körtid. Vila till $time.';
+  }
+
+  @override
+  String get liveOnlineDrivingLimit =>
+      'Du har nått gränsen för körtid. Vila offline innan du kör igen.';
 
   @override
   String get liveOfflineOnTrip => 'Avsluta din resa innan du går offline.';

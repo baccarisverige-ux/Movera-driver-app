@@ -2800,6 +2800,24 @@ abstract class AppLocalizations {
   /// **'Payouts paused until {until} because your bank account was changed.'**
   String payoutPausedBankChange(String until);
 
+  /// Pay Movera by card: POST /driver/pay-movera/pay 409 reason payment_processing (the last payment is not done yet; the server never starts a second one).
+  ///
+  /// In en, this message translates to:
+  /// **'Your last payment is still being processed. You can make a new one when it is done.'**
+  String get payErrPaymentProcessing;
+
+  /// Pay Movera by card: POST /driver/pay-movera/pay 409 reason nothing_owed. The screen then reads the amount again.
+  ///
+  /// In en, this message translates to:
+  /// **'You owe Movera nothing right now.'**
+  String get payErrNothingOwed;
+
+  /// My bank and Pay Movera: 404 reason no_country. A driver who is not approved picks the country at sign-in; for an approved driver only Movera can set it (contract.json#driverCountryFirst).
+  ///
+  /// In en, this message translates to:
+  /// **'Your account has no country yet. Contact Movera support to add it.'**
+  String get payErrNoCountry;
+
   /// v0.18.56 §78 G9 part 2 chat (owner Q79–Q85, 2026-11-10).
   ///
   /// In en, this message translates to:
@@ -12906,6 +12924,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No ride type is set for your car yet.'**
   String get liveOnlineNoCategory;
+
+  /// Going online: POST /driver/availability 409 reason driving_limit_reached. time = the server's canDriveAt on the phone's clock.
+  ///
+  /// In en, this message translates to:
+  /// **'You have reached the driving-time limit. Rest until {time}.'**
+  String liveOnlineDrivingLimitUntil(String time);
+
+  /// The same refusal when the server sent no time.
+  ///
+  /// In en, this message translates to:
+  /// **'You have reached the driving-time limit. Rest offline before you drive again.'**
+  String get liveOnlineDrivingLimit;
 
   /// No description provided for @liveOfflineOnTrip.
   ///

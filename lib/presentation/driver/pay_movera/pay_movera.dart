@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:movera/core/api/api_error.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/core/live/live_earnings.dart';
@@ -136,6 +137,12 @@ class _PayMoveraScreenState extends State<PayMoveraScreen> {
             ? tr.payMoveraCardChecking
             : paymentErrorTextOf(error) ?? tr.payMoveraCardFailed,
       );
+      // Nothing is owed any more: the old amount and its button go.
+      if (mounted && error is ApiError && error.detail == 'nothing_owed') {
+        setState(() {
+          _view = _load();
+        });
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }

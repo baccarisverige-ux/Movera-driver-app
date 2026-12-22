@@ -16,12 +16,17 @@ bool isCashOnlyCountry(String? country) =>
 /// server's English message. Only the reasons the driver app can receive:
 /// the onboarding link (`payout_onboarding_unavailable` 503,
 /// `payout_country_not_supported` 409) and Pay Movera by card
-/// (`payments_unavailable` 503). Null for any other reason.
+/// (`payments_unavailable` 503, `payment_processing` and `nothing_owed` 409,
+/// which `errorTexts` does not have); `no_country` 404 answers both. Null for
+/// any other reason.
 String? paymentErrorText(String? reason) =>
     switch (reason?.trim().toLowerCase()) {
       'payout_country_not_supported' => tr.payErrPayoutCountryNotSupported,
       'payout_onboarding_unavailable' => tr.payErrPayoutOnboardingUnavailable,
       'payments_unavailable' => tr.payErrPaymentsUnavailable,
+      'payment_processing' => tr.payErrPaymentProcessing,
+      'nothing_owed' => tr.payErrNothingOwed,
+      'no_country' => tr.payErrNoCountry,
       _ => null,
     };
 
