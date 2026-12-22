@@ -110,5 +110,5 @@
   "remFleetNotApprovedDetail": "Nous l’examinons une fois votre voiture et vos documents envoyés.",
   "remCarPhotos": "Ajoutez 4 photos de votre voiture",
   "remCarPhotosWhich": "Avant avec plaque, arrière avec plaque, côté et intérieur.",
-  "remCarPhotosBlocked": "Vous ne pouvez pas passer en ligne avant que Movera valide les 4."
+  "remCarPhotosBlocked": "Vous ne pouvez pas passer en ligne tant que Movera n'a pas validé les 4 photos."
 }

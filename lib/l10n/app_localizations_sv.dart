@@ -5745,7 +5745,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get remCarPhotosWhich =>
-      'Framifrån med skylt, bakifrån med skylt, från sidan och insidan.';
+      'Framifrån och bakifrån med registreringsskylt, från sidan och inifrån.';
 
   @override
   String get remCarPhotosBlocked =>

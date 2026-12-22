@@ -5843,7 +5843,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get remCarPhotosBlocked =>
-      'Vous ne pouvez pas passer en ligne avant que Movera valide les 4.';
+      'Vous ne pouvez pas passer en ligne tant que Movera n\'a pas validé les 4 photos.';
 
   @override
   String get safetyToolkit => 'Outils de sécurité';

@@ -19,14 +19,17 @@ const _shots = String.fromEnvironment('LIVE_WORDS_SHOTS');
 
 const _which = {
   'en': 'Front with plate, back with plate, side and inside.',
-  'sv': 'Framifrån med skylt, bakifrån med skylt, från sidan och insidan.',
+  'sv':
+      'Framifrån och bakifrån med registreringsskylt, från sidan och inifrån.',
   'fr': 'Avant avec plaque, arrière avec plaque, côté et intérieur.',
 };
 
 const _blocked = {
   'en': "You can't go online until Movera approves all 4.",
   'sv': 'Du kan inte gå online förrän Movera har godkänt alla 4.',
-  'fr': 'Vous ne pouvez pas passer en ligne avant que Movera valide les 4.',
+  'fr':
+      'Vous ne pouvez pas passer en ligne '
+      "tant que Movera n'a pas validé les 4 photos.",
 };
 
 /// The line as the server sends it: only the first missing photo is named.

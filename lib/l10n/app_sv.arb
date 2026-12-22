@@ -1613,7 +1613,7 @@
   "remFleetNoCarDetail": "Ditt åkeri behöver minst en bil innan Movera kan godkänna det.",
   "remFleetNotApprovedDetail": "Vi granskar det när din bil och dina dokument är inne.",
   "remCarPhotos": "Lägg till 4 foton av din bil",
-  "remCarPhotosWhich": "Framifrån med skylt, bakifrån med skylt, från sidan och insidan.",
+  "remCarPhotosWhich": "Framifrån och bakifrån med registreringsskylt, från sidan och inifrån.",
   "remCarPhotosBlocked": "Du kan inte gå online förrän Movera har godkänt alla 4.",
   "safetyToolkit": "Säkerhetsverktyg",
   "safetyAlertKeptOnPhoneDemo": "Demo: larmet sparas bara på den här telefonen. Ingen på Movera har larmats.",
