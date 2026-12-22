@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/ride/pickup_pin.dart';
+import 'package:movera/presentation/driver/accept%20ride/shield_over_sheet.dart';
 
 /// Contract v0.18.8 (owner G6 decision 2) and v0.18.175 (owner FINAL PIN UX
 /// 2026-11-29, decisions/session-2026-11-06.md end): before "Start trip" on
@@ -37,12 +38,16 @@ Future<bool> showPickupPinSheet(
         curve: Curves.easeOutCubic,
         reverseCurve: Curves.easeInCubic,
       );
-      return SlideTransition(
-        position: Tween(
-          begin: const Offset(0, 1),
-          end: Offset.zero,
-        ).animate(curve),
-        child: child,
+      return ShieldOverSheet(
+        sheetHeight: PickupPinSheet.heightFactor,
+        atStart: true,
+        child: SlideTransition(
+          position: Tween(
+            begin: const Offset(0, 1),
+            end: Offset.zero,
+          ).animate(curve),
+          child: child,
+        ),
       );
     },
   );
@@ -55,7 +60,20 @@ class PickupPinSheet extends StatelessWidget {
   final Future<PickupPinOutcome> Function(String pin) submit;
   final PickupPinOutcome? first;
 
+  static const double heightFactor = 0.92;
+
   void _close(BuildContext context) => Navigator.of(context).pop(false);
+
+  /// The code was right. The safety toolkit may lie on top by now: it stays,
+  /// and only this entry leaves.
+  void _done(BuildContext context) {
+    final route = ModalRoute.of(context);
+    if (route == null || route.isCurrent) {
+      Navigator.of(context).pop(true);
+    } else if (route.isActive) {
+      Navigator.of(context).removeRoute(route, true);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -73,7 +91,7 @@ class PickupPinSheet extends StatelessWidget {
           borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
           child: SizedBox(
             width: double.infinity,
-            height: media.size.height * 0.92,
+            height: media.size.height * heightFactor,
             child: SafeArea(
               top: false,
               child: Padding(
@@ -111,7 +129,7 @@ class PickupPinSheet extends StatelessWidget {
                           submit: submit,
                           first: first,
                           autofocus: true,
-                          onDone: () => Navigator.of(context).pop(true),
+                          onDone: () => _done(context),
                         ),
                       ),
                     ],

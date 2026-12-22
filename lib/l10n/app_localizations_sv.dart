@@ -5658,6 +5658,28 @@ class AppLocalizationsSv extends AppLocalizations {
   String get remRenewalRejected => 'Ditt nya avvisades';
 
   @override
+  String get schedStartTooEarly =>
+      'Det är för tidigt att starta den här resan.';
+
+  @override
+  String schedStartFrom(String time) {
+    return 'Du kan starta från $time.';
+  }
+
+  @override
+  String get schedStartOnTrip => 'Avsluta din pågående resa först.';
+
+  @override
+  String get schedStartOffline => 'Gå online för att starta resan.';
+
+  @override
+  String get schedTakeInDispatch =>
+      'Den här resan skickas ut till förare nu. Den kan komma till dig som ett erbjudande.';
+
+  @override
+  String get schedTakeOff => 'Bokade resor är avstängda i ditt område.';
+
+  @override
   String get schedServerClash =>
       'Den här resan ligger för nära en annan bokad resa du har.';
 

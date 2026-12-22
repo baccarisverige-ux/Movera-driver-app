@@ -5752,6 +5752,29 @@ class AppLocalizationsFr extends AppLocalizations {
   String get remRenewalRejected => 'Le nouveau a été refusé';
 
   @override
+  String get schedStartTooEarly =>
+      'Il est trop tôt pour commencer cette course.';
+
+  @override
+  String schedStartFrom(String time) {
+    return 'Vous pourrez la commencer à partir de $time.';
+  }
+
+  @override
+  String get schedStartOnTrip => 'Terminez d\'abord votre course en cours.';
+
+  @override
+  String get schedStartOffline => 'Passez en ligne pour commencer la course.';
+
+  @override
+  String get schedTakeInDispatch =>
+      'Cette course est en cours d\'envoi aux chauffeurs. Elle peut vous arriver comme une offre.';
+
+  @override
+  String get schedTakeOff =>
+      'Les courses réservées sont désactivées dans votre zone.';
+
+  @override
   String get schedServerClash =>
       'Cette course est trop proche d\'une autre course programmée que vous avez.';
 
