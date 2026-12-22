@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:movera/core/api/api_client.dart';
 import 'package:movera/core/contracts/status_words.g.dart';
 import 'package:movera/l10n/app_localizations.dart';
 
@@ -16,6 +17,19 @@ void main() {
   final families =
       (contract['statusWords'] as Map<String, dynamic>)['families']
           as Map<String, dynamic>;
+  // The app claims 0.18.233 (ApiClient.contractVersion), the copy is
+  // 0.18.245: the words in force for the claim are the ones the copy keeps
+  // word for word under textsBefore0_18_245 (Rule 21), so those are used.
+  if (_before(ApiClient.contractVersion, '0.18.245')) {
+    final old = contract['textsBefore0_18_245'] as Map<String, dynamic>;
+    for (final entry in old.entries) {
+      final path = entry.key.split('.');
+      if (path.length != 5 || path[0] != 'statusWords') continue;
+      ((families[path[2]] as Map<String, dynamic>)[path[3]]
+              as Map<String, dynamic>)[path[4]] =
+          entry.value;
+    }
+  }
   // Every Swedish text the app ships (data, read once like the contract).
   final svWords =
       (jsonDecode(File('lib/l10n/app_sv.arb').readAsStringSync())
@@ -67,4 +81,14 @@ void main() {
       expect(word.toLowerCase().contains('passagerare'), isFalse, reason: word);
     }
   });
+}
+
+/// [version] is older than [than] ("0.18.233" < "0.18.245").
+bool _before(String version, String than) {
+  final a = version.split('.').map(int.parse).toList();
+  final b = than.split('.').map(int.parse).toList();
+  for (var i = 0; i < 3; i++) {
+    if (a[i] != b[i]) return a[i] < b[i];
+  }
+  return false;
 }

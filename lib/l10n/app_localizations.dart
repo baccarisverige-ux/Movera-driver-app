@@ -10021,7 +10021,7 @@ abstract class AppLocalizations {
   /// No description provided for @safetyRideCheckExplained.
   ///
   /// In en, this message translates to:
-  /// **'On for every trip. Asks \"Is everything OK?\" after a long stop, a drop-off far from the destination, a big detour or a very hard stop.'**
+  /// **'On for every trip. Asks \"Is everything OK?\" after a long stop, a drop-off far from the destination or a big detour.'**
   String get safetyRideCheckExplained;
 
   /// No description provided for @safetyTools.
@@ -11211,6 +11211,12 @@ abstract class AppLocalizations {
   /// **'The message was not sent. Try again.'**
   String get supportReplyFailed;
 
+  /// Support page: the status of a finished ticket, the rider app's word (owner 2026-12-22).
+  ///
+  /// In en, this message translates to:
+  /// **'Solved'**
+  String get supportStatusSolved;
+
   /// No description provided for @supportNewTicket.
   ///
   /// In en, this message translates to:
@@ -11220,7 +11226,7 @@ abstract class AppLocalizations {
   /// No description provided for @supportCommentHint.
   ///
   /// In en, this message translates to:
-  /// **'Any comment or idea for us? (optional)'**
+  /// **'Leave a comment (optional)'**
   String get supportCommentHint;
 
   /// No description provided for @supportCommentSend.
@@ -11234,6 +11240,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Thanks for your comment.'**
   String get supportCommentThanks;
+
+  /// Job 19 (contract v0.18.231): above the five stars of a finished support conversation.
+  ///
+  /// In en, this message translates to:
+  /// **'How was our support?'**
+  String get supportRatingTitle;
+
+  /// Job 19: after the stars of a finished support conversation were sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you for your rating.'**
+  String get supportRatingThanks;
 
   /// Job A7 (contract v0.18.91 finish.refund.driverNotice): bell title when a refund was taken from the driver and the row has no text.
   ///
@@ -13440,6 +13458,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'I\'m back at the pickup'**
   String get waitingBackAtPickup;
+
+  /// Ride check card: why it asks (contract onTrip.rideCheck.texts). Never a number.
+  ///
+  /// In en, this message translates to:
+  /// **'The car has stopped for a long time.'**
+  String get rcLineLongStop;
+
+  /// Ride check card: why it asks (contract onTrip.rideCheck.texts). Never a number.
+  ///
+  /// In en, this message translates to:
+  /// **'The car has left the route.'**
+  String get rcLineOffRoute;
+
+  /// Ride check card: why it asks (contract onTrip.rideCheck.texts). Never a number.
+  ///
+  /// In en, this message translates to:
+  /// **'The ride ended far from the destination.'**
+  String get rcLineDroppedFar;
+
+  /// Ride check card: why it asks (contract onTrip.rideCheck.texts). Never a number.
+  ///
+  /// In en, this message translates to:
+  /// **'The trip is taking longer than expected.'**
+  String get rcLineLonger;
 
   /// v0.18.226 P1c (owner 2026-12-16) Trip details: the page could not be read (offline, server error).
   ///

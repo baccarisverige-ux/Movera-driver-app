@@ -186,6 +186,69 @@ class RideCheckController extends ChangeNotifier {
     return done.future;
   }
 
+  /// The server's question that came while another card was open.
+  ({RideCheckEvent event, String checkId, bool Function() stillOpen})? _waiting;
+  void Function()? _onWaitingOpen;
+  Completer<void>? _waitingDone;
+  Timer? _waitingTimer;
+
+  bool get _waitingOpen => _waiting?.stillOpen() ?? false;
+
+  /// The server asks (`srv_…`): opens now, or once the open card is answered
+  /// (a question nobody sees counts as "no answer"). [stillOpen]: the driver
+  /// can still answer it. [onOpen]: brings the trip screen to the front.
+  void serverAsked(
+    RideCheckEvent event, {
+    required String checkId,
+    required bool Function() stillOpen,
+    void Function()? onOpen,
+    bool instant = false,
+  }) {
+    if (_disposed) return;
+    if (active) {
+      _waiting = (event: event, checkId: checkId, stillOpen: stillOpen);
+      _onWaitingOpen = onOpen;
+      return;
+    }
+    onOpen?.call();
+    unawaited(open(event, instant: instant, serverCheckId: checkId));
+  }
+
+  /// Done once a question that waited behind the card is answered too, or
+  /// can no longer be (its time passed: Finish never waits for ever; the card
+  /// stays); at once when none waits.
+  Future<void> get waitingAnswered =>
+      _disposed || !_waitingOpen && _waitingDone == null
+      ? Future<void>.value()
+      : (_waitingDone ??= Completer<void>()).future;
+
+  /// The card is gone: the waiting question opens, if it still can.
+  bool _openWaiting() {
+    final next = _waiting;
+    final onOpen = _onWaitingOpen;
+    _waiting = null;
+    _onWaitingOpen = null;
+    if (next == null || !next.stillOpen()) {
+      _endWaiting();
+      return false;
+    }
+    _waitingDone ??= Completer<void>();
+    _waitingTimer?.cancel();
+    _waitingTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!next.stillOpen()) _endWaiting();
+    });
+    onOpen?.call();
+    unawaited(open(next.event, instant: _instant, serverCheckId: next.checkId));
+    return true;
+  }
+
+  void _endWaiting() {
+    _waitingTimer?.cancel();
+    _waitingTimer = null;
+    _waitingDone?.complete();
+    _waitingDone = null;
+  }
+
   bool get _answerable =>
       !_disposed &&
       !_closing &&
@@ -529,17 +592,22 @@ class RideCheckController extends ChangeNotifier {
     _record = _record?.copyWith(answeredAt: services.now());
     _save();
     final record = _record!;
-    _phase = _instant ? RideCheckPhase.idle : RideCheckPhase.closing;
-    notifyListeners();
-    if (!_instant) {
+    final done = _done;
+    _done = null;
+    if (_instant) {
+      if (!_openWaiting()) {
+        _phase = RideCheckPhase.idle;
+        notifyListeners();
+      }
+    } else {
+      _phase = RideCheckPhase.closing;
+      notifyListeners();
       _phaseTimer = Timer(closeDuration, () {
-        if (_disposed) return;
+        if (_disposed || _openWaiting()) return;
         _phase = RideCheckPhase.idle;
         notifyListeners();
       });
     }
-    final done = _done;
-    _done = null;
     if (done != null && !done.isCompleted) done.complete(record);
   }
 
@@ -555,7 +623,12 @@ class RideCheckController extends ChangeNotifier {
   /// until the driver has answered.
   @override
   void notifyListeners() {
-    _syncGate(_phase == RideCheckPhase.pill || _phase == RideCheckPhase.card);
+    _syncGate(
+      _phase == RideCheckPhase.pill ||
+          _phase == RideCheckPhase.card ||
+          // The next question follows: no offer comes between.
+          (_phase == RideCheckPhase.closing && _waitingOpen),
+    );
     super.notifyListeners();
   }
 
@@ -568,6 +641,8 @@ class RideCheckController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _waiting = null;
+    _endWaiting();
     _syncGate(false);
     _phaseTimer?.cancel();
     _audioTicker?.cancel();

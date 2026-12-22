@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart' show MediaType;
 import 'package:movera/core/app_update/min_app_version.dart';
 import 'package:movera/core/api/api_error.dart';
+import 'package:movera/core/contracts/server_clock.dart';
 import 'package:movera/core/api/net_failure.dart';
 import 'package:movera/core/api/client_os_version.dart';
 import 'package:movera/core/logging/crash_reports.dart' show driverAppVersion;
@@ -105,7 +106,7 @@ class ApiClient {
   /// `arrivedWaiting.pin.compat`): without it the server skips the PIN.
   /// G30 (v0.18.76): `GET /driver/reminders` sends the line
   /// `email_not_verified` only to apps at 0.18.76 or later.
-  static const contractVersion = '0.18.230';
+  static const contractVersion = '0.18.233';
 
   /// The longest a request waits for the server's answer.
   static const requestTimeout = Duration(seconds: 15);
@@ -359,6 +360,8 @@ class ApiClient {
           'Authorization': 'Bearer $access',
         if (idempotencyKey != null) 'Idempotency-Key': idempotencyKey,
       };
+      // The token this call was sent with (see the 403 below).
+      var used = access;
       var response = await _request(
         method,
         uri,
@@ -384,6 +387,7 @@ class ApiClient {
         }
         final replacement = refresh.access;
         if (replacement != null) {
+          used = replacement;
           response = await _request(
             method,
             uri,
@@ -413,7 +417,12 @@ class ApiClient {
           MinAppVersion.markServerSaid(_bodyMap(response.body));
         }
         final error = _errorFromResponse(response, requestId);
-        if (authenticated && error.isAccountSuspended) {
+        // Job 19 (D11): only for the driver still signed in with the token
+        // this call used; a late answer after sign-out marks nobody.
+        if (authenticated &&
+            error.isAccountSuspended &&
+            used != null &&
+            await _tokens.readAccess() == used) {
           onAccountSuspended?.call();
         }
         throw error;
@@ -470,6 +479,7 @@ class ApiClient {
         build,
         timeout: timeout,
       );
+      ServerClock.observeDateHeader(response.headers['date']);
       TraceLog.instance.net(
         method,
         uri.path,

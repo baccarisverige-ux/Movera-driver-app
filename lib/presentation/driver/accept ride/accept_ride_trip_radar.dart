@@ -206,7 +206,7 @@ extension _AcceptRideTripRadar on _AcceptRideState {
       return;
     }
     _openRideCheck(
-      _rideCheckDetector.tick(
+      _rideCheckWithZone.tick(
         _rideCheckNow,
         gps: _rideCheckGpsFresh,
         atPlannedStop: _rideCheckAtPlannedStop,
@@ -220,7 +220,7 @@ extension _AcceptRideTripRadar on _AcceptRideState {
     if (!_rideCheckWatching) {
       return;
     }
-    _openRideCheck(_rideCheckDetector.hardStop(at, place: _rideCheckPlace));
+    _openRideCheck(_rideCheckWithZone.hardStop(at, place: _rideCheckPlace));
   }
 
   /// Demo tools on the island: shows the card for [trigger].

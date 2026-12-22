@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:movera/core/api/api_client.dart';
 import 'package:movera/core/contracts/trip_transitions.dart';
 
 /// `contracts/` is a byte-for-byte copy of the shared Movera contract. Change
@@ -43,12 +44,19 @@ void main() {
     }
   });
 
-  test('the copy is contract v0.18.230', () {
+  // Driver support release (2026-12-22): the COPY is the released
+  // v0.18.245; the app CLAIMS 0.18.233 (support chat 0.18.231 and Ride
+  // Check 0.18.233), nothing newer. Copy and claim are two different things.
+  test('the copy is contract v0.18.245', () {
     expect(
       File('contracts/contract.json').readAsStringSync(),
-      contains('"version": "0.18.230"'),
+      contains('"version": "0.18.245"'),
     );
-    expect(TripTransitions.contractVersion, '0.18.230');
+  });
+
+  test('the app claims contract 0.18.233, not the copy\'s number', () {
+    expect(ApiClient.contractVersion, '0.18.233');
+    expect(TripTransitions.contractVersion, '0.18.233');
   });
 
   // v0.18.87 (owner 2026-11-13 "Movera commission is how much movera

@@ -101,7 +101,12 @@ void main() {
   test('J11: the app sends X-Contract-Version 0.18.84 or later, so the '
       'server sends the owes line (debtModel.oldApps)', () {
     expect(_atLeast(ApiClient.contractVersion, '0.18.84'), isTrue);
-    expect(ApiClient.contractVersion, _contract['version']);
+    // The claim (0.18.233) is never newer than the copy (0.18.245).
+    expect(ApiClient.contractVersion, '0.18.233');
+    expect(
+      _atLeast(_contract['version'] as String, ApiClient.contractVersion),
+      isTrue,
+    );
   });
 
   group('J11 Home line owes_movera_over_limit', () {

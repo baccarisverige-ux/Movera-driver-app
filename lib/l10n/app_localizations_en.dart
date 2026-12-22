@@ -5877,7 +5877,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get safetyRideCheckExplained =>
-      'On for every trip. Asks \"Is everything OK?\" after a long stop, a drop-off far from the destination, a big detour or a very hard stop.';
+      'On for every trip. Asks \"Is everything OK?\" after a long stop, a drop-off far from the destination or a big detour.';
 
   @override
   String get safetyTools => 'Safety tools';
@@ -6567,16 +6567,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get supportReplyFailed => 'The message was not sent. Try again.';
 
   @override
+  String get supportStatusSolved => 'Solved';
+
+  @override
   String get supportNewTicket => 'New ticket';
 
   @override
-  String get supportCommentHint => 'Any comment or idea for us? (optional)';
+  String get supportCommentHint => 'Leave a comment (optional)';
 
   @override
   String get supportCommentSend => 'Send comment';
 
   @override
   String get supportCommentThanks => 'Thanks for your comment.';
+
+  @override
+  String get supportRatingTitle => 'How was our support?';
+
+  @override
+  String get supportRatingThanks => 'Thank you for your rating.';
 
   @override
   String get noticeRefundTakenTitle => 'Deduction from your payout';
@@ -7870,6 +7879,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get waitingBackAtPickup => 'I\'m back at the pickup';
+
+  @override
+  String get rcLineLongStop => 'The car has stopped for a long time.';
+
+  @override
+  String get rcLineOffRoute => 'The car has left the route.';
+
+  @override
+  String get rcLineDroppedFar => 'The ride ended far from the destination.';
+
+  @override
+  String get rcLineLonger => 'The trip is taking longer than expected.';
 
   @override
   String get tripDetailsCouldNotLoad => 'The trip could not be loaded.';
