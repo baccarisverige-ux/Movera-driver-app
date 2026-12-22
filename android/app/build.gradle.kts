@@ -117,6 +117,8 @@ dependencies {
     implementation("androidx.biometric:biometric:1.1.0")
     // Job 33: face angles for the identity scan, the bundled model (no download, works offline).
     implementation("com.google.mlkit:face-detection:16.1.7")
+    // Job 33: Google's proof that the scan comes from the real app. Already in the app through another package.
+    implementation("com.google.android.play:integrity:1.6.0")
     // VaultBlobTest (JVM unit test).
     testImplementation("junit:junit:4.13.2")
     // Test APK only (assembleAndroidTest); never packed into the app.

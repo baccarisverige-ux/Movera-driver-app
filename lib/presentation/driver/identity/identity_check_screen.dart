@@ -6,6 +6,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:movera/core/api/api_client.dart';
 import 'package:movera/core/api/api_error.dart';
 import 'package:movera/core/device/screen_awake.dart';
+import 'package:movera/core/identity/app_proof.dart';
 import 'package:movera/core/identity/device_face_camera.dart';
 import 'package:movera/core/identity/face_camera.dart';
 import 'package:movera/core/identity/head_turns.dart';
@@ -48,7 +49,6 @@ class IdentityCheckScreen extends StatefulWidget {
     super.key,
     this.api,
     this.camera = IdentityCheckScreen._phoneCamera,
-    this.attest,
     this.openSettings = Geolocator.openAppSettings,
     this.support = supportScreen,
   });
@@ -56,9 +56,6 @@ class IdentityCheckScreen extends StatefulWidget {
   final ApiClient? api;
   final FaceCamera Function() camera;
 
-  /// The app attestation made for a session id; without it the server sends
-  /// the scan to support.
-  final Future<String?> Function(String sessionId)? attest;
   final Future<bool> Function() openSettings;
   final Widget Function() support;
 
@@ -96,6 +93,15 @@ class _IdentityCheckScreenState extends State<IdentityCheckScreen>
 
   /// Next was tapped: the pictures are on their way.
   bool _sent = false;
+
+  /// The proof that the app is real, asked for when the ring is green. Kept
+  /// with the pictures: "Try again" after no answer sends the same text.
+  Future<ScanProof?>? _made;
+  Future<ScanProof?>? _proof;
+
+  /// Five seconds before the scan's time is over: no more waiting for it.
+  Completer<void> _late = Completer();
+  Timer? _lateTime;
 
   @override
   void initState() {
@@ -149,6 +155,8 @@ class _IdentityCheckScreenState extends State<IdentityCheckScreen>
       unawaited(MemoryImage(frame.jpeg).evict());
     }
     _frames = [];
+    _made = _proof = null;
+    _lateTime?.cancel();
     _session = null;
     _turns = null;
     _green = false;
@@ -208,6 +216,11 @@ class _IdentityCheckScreenState extends State<IdentityCheckScreen>
     _session = session;
     _key = ApiClient.randomKey();
     _time = Timer(IdentityCheckApi.time, () => _fail(_Trouble.time));
+    final late = _late = Completer();
+    _lateTime = Timer(
+      IdentityCheckApi.time - const Duration(seconds: 5),
+      late.complete,
+    );
     setState(() => _turns = HeadTurns(session.steps));
     _readings = camera.readings.listen(
       _read,
@@ -235,6 +248,13 @@ class _IdentityCheckScreenState extends State<IdentityCheckScreen>
     if (!turns.complete) return;
     // The 60 seconds go on until Next.
     _stopCamera();
+    final session = _session;
+    if (session != null) {
+      // Only a hash goes to Apple or Google.
+      _made = AppProof.instance.make(session.id, [
+        for (final frame in _frames) frame.jpeg,
+      ])..ignore();
+    }
     setState(() => _green = true);
   }
 
@@ -247,17 +267,17 @@ class _IdentityCheckScreenState extends State<IdentityCheckScreen>
 
   /// Only after Next: going back before it sends nothing.
   Future<void> _send() async {
-    final run = _run, session = _session, api = _api;
-    if (session == null || api == null) return;
+    final run = _run, session = _session, api = _api, made = _made;
+    if (session == null || api == null || made == null) return;
     try {
-      var attestation = '';
-      try {
-        attestation = await widget.attest?.call(session.id) ?? '';
-      } catch (_) {
-        // Without it a person at support looks at the scan.
-      }
+      // Null: without it a person at support looks at the scan.
+      final proof = await (_proof ??= AppProof.instance.inTime(
+        made,
+        _late.future,
+      ));
       if (run != _run) return;
-      final result = await _finish(api, session, attestation);
+      final result = await _finish(api, session, proof?.text);
+      await AppProof.instance.answered(proof, result);
       if (run != _run) return;
       return switch (result) {
         'ready' => _end(_Page.ready),
@@ -275,17 +295,14 @@ class _IdentityCheckScreenState extends State<IdentityCheckScreen>
   Future<String> _finish(
     ApiClient api,
     IdentitySession session,
-    String attestation,
+    String? attestation,
   ) async {
     final run = _run;
     for (var again = 0; ; again++) {
       try {
-        return await IdentityCheckApi(api).finish(
-          session,
-          _frames,
-          key: _key,
-          attestation: attestation.isEmpty ? null : attestation,
-        );
+        return await IdentityCheckApi(
+          api,
+        ).finish(session, _frames, key: _key, attestation: attestation);
       } on ApiError catch (error) {
         if (error.detail != 'identity_session_used' || again >= 5) rethrow;
         await Future<void>.delayed(const Duration(seconds: 2));

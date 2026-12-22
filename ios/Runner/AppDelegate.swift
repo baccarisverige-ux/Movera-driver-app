@@ -60,6 +60,10 @@ import Vision
     if let registrar = self.registrar(forPlugin: "MoveraFaceLook") {
       MoveraFaceLook.register(registrar.messenger())
     }
+    // Job 33: Apple's proof that the scan comes from the real app.
+    if let registrar = self.registrar(forPlugin: "MoveraAppProof") {
+      MoveraAppProof.register(registrar.messenger())
+    }
     // Stale standing fix (lib/core/live/fix_freshness.dart): "Your position
     // is old" while Movera is in the background. Shown only when the driver
     // already allowed notifications; never asks.

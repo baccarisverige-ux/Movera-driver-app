@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:movera/core/content/driver_app_texts.dart';
+import 'package:movera/core/identity/app_proof.dart';
 import 'package:movera/core/identity/face_camera.dart';
 import 'package:movera/presentation/driver/deferred_screens.dart';
 import 'package:movera/presentation/driver/identity/identity_check_screen.dart';
@@ -30,6 +31,9 @@ void main() {
     if (_shots != null) await _loadFonts();
   });
   setUp(() {
+    // This phone has no proof of the app (app_proof_test.dart has them).
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(AppProof.channel, (_) async => null);
     server = IdentityServer();
     camera = StandInCamera();
     settingsOpened = 0;

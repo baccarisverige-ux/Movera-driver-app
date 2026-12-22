@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
 import 'package:movera/core/identity/app_proof.dart';
 import 'package:movera/core/legal/driver_legal.dart';
 import 'package:movera/presentation/driver/deferred_screens.dart';
@@ -338,7 +339,7 @@ void main() {
       answers['token'] = ['one', 'two'];
       server.finishes = [
         IdentityServer.refusal(503, 'CONFLICT', 'identity_no_answer'),
-        Exception('offline'),
+        http.ClientException('offline'),
         {'sessionId': 'idv_1', 'result': 'ready', 'triesLeft': 3},
       ];
       await scan(tester);
@@ -372,7 +373,7 @@ void main() {
       await tap(tester, 'Try again');
       await turnHead(tester, camera, all);
       await tap(tester, 'Next');
-      expect(server.sent, hasLength(4));
+      expect(server.sent, hasLength(3));
       expect(field(server.bodies.last), isNull);
       expect(find.text('We will check it for you'), findsOneWidget);
       await close(tester);
