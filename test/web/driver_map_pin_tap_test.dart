@@ -64,4 +64,52 @@ void main() {
     skip: _noBrowser() ?? false,
     timeout: const Timeout(Duration(minutes: 2)),
   );
+
+  // The same without a browser, so it also runs in CI (node only).
+  test('L-WEB-ADJUST-TAP (node): no event of a tap on a pin is held back, so '
+      'the browser makes its click; a drag or a second finger on it stays the '
+      'map\'s; Google never sees the touch', () async {
+    final run = await Process.run('node', [
+      'test/web/driver_map_pin_tap_harness.js',
+      'web/driver_map_camera.js',
+    ]);
+    expect(run.exitCode, 0, reason: '${run.stderr}');
+    final out = jsonDecode(run.stdout as String) as Map<String, dynamic>;
+    Map<String, dynamic> of(String key) => out[key] as Map<String, dynamic>;
+    List<Object?> prevented(String key) =>
+        of(key)['prevented'] as List<Object?>;
+    expect(prevented('pinTap'), isEmpty, reason: 'the pin gets its click');
+    expect(prevented('pinTwoTaps'), isEmpty);
+    expect(
+      of('pinTwoTaps')['zoom'],
+      of('pinTwoTaps')['zoomBefore'],
+      reason: 'two taps on a pin: no zoom',
+    );
+    expect(prevented('mapTap'), [
+      'touchstart',
+      'touchmove',
+      'touchend',
+    ], reason: 'a tap on the map: as before');
+    expect(prevented('pinDrag'), contains('touchmove'));
+    expect(prevented('pinDrag').last, 'touchend', reason: 'no click');
+    expect(of('pinDrag')['moved'] as num, greaterThan(0));
+    expect(prevented('pinTwoFingers'), contains('touchend'));
+    for (final key in [
+      'pinTap',
+      'pinTwoTaps',
+      'mapTap',
+      'pinDrag',
+      'pinTwoFingers',
+    ]) {
+      expect(of(key)['stopped'], of(key)['events'], reason: '$key: Google');
+    }
+  }, skip: _hasNode() ? false : 'node is not installed');
+}
+
+bool _hasNode() {
+  try {
+    return Process.runSync('node', ['--version']).exitCode == 0;
+  } on ProcessException {
+    return false;
+  }
 }
