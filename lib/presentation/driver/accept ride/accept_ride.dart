@@ -59,6 +59,8 @@ import 'package:movera/widgets/driver_route_style.dart';
 import 'package:movera/core/ride/active_ride_controller.dart';
 import 'package:movera/core/ride/active_ride_repository.dart';
 import 'package:movera/core/realtime/driver_realtime.dart';
+import 'package:movera/core/api/api_error.dart';
+import 'package:movera/core/live/live_active_trip.dart';
 import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/core/live/next_trips_switch.dart';
 import 'package:movera/core/live/offline_after_trips.dart';

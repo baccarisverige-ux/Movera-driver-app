@@ -113,6 +113,7 @@ extension _AcceptRideLive on _AcceptRideState {
     }
     // A: a payment change shows the new collect step, not a refusal.
     if (!trips.paymentChangedOn(widget.tripId)) {
+      _applyRefused(trips, outcome);
       _showServerRefusal(outcome.message!);
     }
     return false;
@@ -138,6 +139,7 @@ extension _AcceptRideLive on _AcceptRideState {
       _applyKnown(trips);
       return true;
     }
+    _applyRefused(trips, outcome);
     final pin = PickupPinOutcome.fromError(outcome.error);
     if (pin.aboutPin) return _startWithPin(trips, first: pin);
     _showServerRefusal(outcome.message!);
@@ -169,6 +171,7 @@ extension _AcceptRideLive on _AcceptRideState {
           unawaited(OnlineSwitchSound.rideStarted());
           return const PickupPinOutcome.ok();
         }
+        _applyRefused(trips, outcome);
         return PickupPinOutcome.fromError(
           outcome.error,
           fallback: outcome.message,
@@ -181,6 +184,21 @@ extension _AcceptRideLive on _AcceptRideState {
     if (trips.projectionOf(widget.tripId) case final known?) {
       _AcceptRideTrip(this)._applyLive(TripLiveDetails.fromProjection(known));
     }
+  }
+
+  /// A refused step can bring the trip back, and the store keeps it: the
+  /// screen shows what it says now (the waiting stopped, an alert, a new
+  /// price), because the stream event with the same content that comes later
+  /// equals the stored trip and is dropped as an echo. Only while that trip
+  /// is at the step on the screen: an ended trip, one back in the queue or
+  /// one at another step keeps its own path. Never moves the trip a step.
+  void _applyRefused(LiveTripCommands trips, LiveTripOutcome outcome) {
+    final error = outcome.error;
+    if (!mounted || _rideLifecycle.terminal) return;
+    if (error is! ApiError || error.projection == null) return;
+    final status = trips.projectionOf(widget.tripId)?['status'];
+    if (LiveActiveTrip.stageOf(status) != _stage) return;
+    _applyKnown(trips);
   }
 
   /// The server's final money for this trip once it is completed (the
