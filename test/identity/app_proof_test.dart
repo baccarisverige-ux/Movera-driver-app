@@ -90,15 +90,47 @@ void main() {
   ];
 
   group('the text', () {
-    test('the 32 bytes: session and picture hashes, in the order sent', () {
+    // The one example of movera-server's note; the server has a test of it too.
+    const exampleSession =
+        'idv_01KD2N6J00ABCDEFGHJKMNPQRS00112233445566778899aabbccddeeff';
+    final examplePictures = [
+      Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0xFF, 0xD9]),
+      Uint8List.fromList([
+        0xFF,
+        0xD8,
+        0xFF,
+        0xE0,
+        0xAA,
+        0xBB,
+        0xCC,
+        0xFF,
+        0xD9,
+      ]),
+    ];
+
+    test('the 32 bytes: the example the server has too', () {
       const example =
-          '6b25662adb00fb283ca34afa8f2f6d84445c01be3396ba08ada2c0b0a830a701';
+          '993825314c909e4852ba79f9291603fdf938ca784894f562dfd265fa2beac991';
       String hex(Uint8List bytes) =>
           [for (final b in bytes) b.toRadixString(16).padLeft(2, '0')].join();
-      expect(hex(AppProof.bytesOf('idv_1', pictures)), example);
+      expect(hex(AppProof.bytesOf(exampleSession, examplePictures)), example);
       expect(
-        hex(AppProof.bytesOf('idv_1', pictures.reversed.toList())),
+        hex(
+          AppProof.bytesOf(exampleSession, examplePictures.reversed.toList()),
+        ),
         isNot(example),
+        reason: 'the order counts',
+      );
+    });
+
+    test('Android: the nonce of the same example', () async {
+      await on(
+        TargetPlatform.android,
+        () => AppProof.instance.make(exampleSession, examplePictures),
+      );
+      expect(
+        (calls.single.arguments as Map)['nonce'],
+        'mTglMUyQnkhSunn5KRYD_fk4ynhIlPVi39Jl-ivqyZE',
       );
     });
 
