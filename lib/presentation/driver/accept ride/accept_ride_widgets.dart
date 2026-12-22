@@ -54,7 +54,8 @@ class _ThrottledVehicleMap extends StatefulWidget {
   State<_ThrottledVehicleMap> createState() => _ThrottledVehicleMapState();
 }
 
-class _ThrottledVehicleMapState extends State<_ThrottledVehicleMap> {
+class _ThrottledVehicleMapState extends State<_ThrottledVehicleMap>
+    with WidgetsBindingObserver {
   Timer? _ticker;
   late LiveVehiclePose _pose;
 
@@ -67,7 +68,7 @@ class _ThrottledVehicleMapState extends State<_ThrottledVehicleMap> {
     super.initState();
     // v0.18.144: the rider's live point (when the rider shares).
     LiveLocationHub.riderDot.addListener(_syncRider);
-    _appState = AppLifecycleListener(onStateChange: (_) => _syncRider());
+    WidgetsBinding.instance.addObserver(this);
     _pose = widget.vehicle.current;
     _car = ValueNotifier<Marker?>(_carMarker);
     if (!DriverRuntimeConfig.current.liveMapTicker) {
@@ -114,7 +115,7 @@ class _ThrottledVehicleMapState extends State<_ThrottledVehicleMap> {
   void dispose() {
     LiveLocationHub.riderDot.removeListener(_syncRider);
     _riderDotExpiry?.cancel();
-    _appState.dispose();
+    WidgetsBinding.instance.removeObserver(this);
     _rider.dispose();
     _ticker?.cancel();
     _car.dispose();
@@ -138,7 +139,9 @@ class _ThrottledVehicleMapState extends State<_ThrottledVehicleMap> {
 
   Timer? _riderDotExpiry;
 
-  late final AppLifecycleListener _appState;
+  /// In the background the rider's wave rests (no timer).
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) => _syncRider();
 
   /// Job 16 (owner 2026-12-22): the rider until pickup. Blue at the rider
   /// while the rider shares the location, gliding to each new place. No live
