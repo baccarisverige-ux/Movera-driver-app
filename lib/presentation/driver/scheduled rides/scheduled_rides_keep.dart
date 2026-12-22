@@ -278,3 +278,12 @@ class _LeaveCountdownState extends State<LeaveCountdown> {
     );
   }
 }
+
+/// Why a booked ride was not taken (`POST /driver/reservations/{id}/accept`
+/// refused), in the server's reason.
+String _takeRefusalMessage(ReservationRefusal refused) => switch (refused) {
+  ReservationRefusal.clash => tr.schedServerClash,
+  ReservationRefusal.inDispatch => tr.schedTakeInDispatch,
+  ReservationRefusal.off => tr.schedTakeOff,
+  _ => tr.islandNoLongerAvailable,
+};

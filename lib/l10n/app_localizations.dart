@@ -9664,6 +9664,42 @@ abstract class AppLocalizations {
   /// **'Your new one was rejected'**
   String get remRenewalRejected;
 
+  /// L-BOOKED-START-WHY: reservation_too_early on Start of a booked ride (words Fable 3).
+  ///
+  /// In en, this message translates to:
+  /// **'It is too early to start this ride.'**
+  String get schedStartTooEarly;
+
+  /// L-BOOKED-START-WHY (words Fable 3): after schedStartTooEarly, the start time the server gave.
+  ///
+  /// In en, this message translates to:
+  /// **'You can start from {time}.'**
+  String schedStartFrom(String time);
+
+  /// L-BOOKED-START-WHY: driver_on_trip on Start of a booked ride (words Fable 3).
+  ///
+  /// In en, this message translates to:
+  /// **'Finish your current trip first.'**
+  String get schedStartOnTrip;
+
+  /// L-BOOKED-START-WHY: driver_not_available on Start of a booked ride (words Fable 3).
+  ///
+  /// In en, this message translates to:
+  /// **'Go online to start the ride.'**
+  String get schedStartOffline;
+
+  /// L-BOOKED-IS-OFFER: reservation_in_dispatch on Accept of a booked ride (words Fable 3).
+  ///
+  /// In en, this message translates to:
+  /// **'This ride is being sent to drivers now. It may come to you as an offer.'**
+  String get schedTakeInDispatch;
+
+  /// L-BOOKED-IS-OFFER: reservations_off on Accept of a booked ride (words Fable 3).
+  ///
+  /// In en, this message translates to:
+  /// **'Booked rides are switched off in your area.'**
+  String get schedTakeOff;
+
   /// Contract v0.18.17: the server refused a booked ride that clashes with one the driver holds.
   ///
   /// In en, this message translates to:

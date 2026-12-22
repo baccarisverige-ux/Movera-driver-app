@@ -483,11 +483,7 @@ class _ScheduledRidesScreenState extends State<ScheduledRidesScreen> {
     }
     ScheduledRideStore.take(ride.id);
     if (mounted) {
-      _notice(
-        refused == ReservationRefusal.clash
-            ? tr.schedServerClash
-            : tr.islandNoLongerAvailable,
-      );
+      _notice(_takeRefusalMessage(refused));
     }
     unawaited(ScheduledRideStore.syncFromServer(live));
     return false;
