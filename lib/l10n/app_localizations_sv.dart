@@ -6000,9 +6000,6 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get longRideLine => 'Längre resa';
-
-  @override
   String get longRideOfWhich => 'varav längre resa';
 
   @override

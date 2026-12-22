@@ -6102,9 +6102,6 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get longRideLine => 'Trajet plus long';
-
-  @override
   String get longRideOfWhich => 'dont trajet plus long';
 
   @override

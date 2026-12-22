@@ -100,7 +100,7 @@ class _TripDetailsSummaryBlockState extends State<TripDetailsSummaryBlock> {
         // so it stands further in and is never added to it.
         if (s.longerRide case final longer?)
           _row(
-            tr.longRideLine,
+            tr.longRideOfWhich,
             longer.formatted,
             key: const ValueKey<String>('trip-details-longer-ride'),
             indent: true,
