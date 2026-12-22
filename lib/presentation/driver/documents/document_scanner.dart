@@ -2,6 +2,7 @@ import 'package:cunning_document_scanner/cunning_document_scanner.dart';
 import 'package:flutter/foundation.dart';
 import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart';
+import 'package:movera/core/device/camera_permission.dart';
 import 'package:movera/presentation/driver/documents/document_file_picker.dart';
 
 /// Contract v0.18.166 (`signupV2.scanner`, owner 2026-11-26 "I approve it"):
@@ -30,6 +31,7 @@ class DeviceDocumentScanner implements DocumentScanner {
 
   @override
   Future<PickedDocumentFile?> scanOnePage() async {
+    await CameraPermission.instance.ensure();
     final result = await CunningDocumentScanner.scanDocuments(
       noOfPages: 1,
       androidScannerMode: AndroidScannerMode.full,

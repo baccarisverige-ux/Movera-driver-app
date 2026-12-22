@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:movera/core/device/camera_permission.dart';
 import 'package:movera/core/onboarding/document_upload.dart';
 
 /// A file the driver chose for a document upload.
@@ -33,7 +34,10 @@ class DeviceDocumentFilePicker implements DocumentFilePicker {
   const DeviceDocumentFilePicker();
 
   @override
-  Future<PickedDocumentFile?> takePhoto() => _image(ImageSource.camera);
+  Future<PickedDocumentFile?> takePhoto() async {
+    await CameraPermission.instance.ensure();
+    return _image(ImageSource.camera);
+  }
 
   @override
   Future<PickedDocumentFile?> choosePhoto() => _image(ImageSource.gallery);

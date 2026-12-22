@@ -7,6 +7,8 @@ import 'package:flutter/material.dart';
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:movera/core/device/camera_permission.dart';
+import 'package:movera/core/onboarding/document_upload.dart';
 import 'package:movera/core/vehicle/local_vehicle_store.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:movera/core/live/live_driver_services.dart';
@@ -894,6 +896,15 @@ class _VehiclePhotoPageState extends State<_VehiclePhotoPage> {
 
   static const Color _ink = Color(0xFF252E3A);
 
+  static Future<XFile?> _photo() async {
+    await CameraPermission.instance.ensure();
+    return ImagePicker().pickImage(
+      source: ImageSource.camera,
+      imageQuality: 60,
+      maxWidth: 1024,
+    );
+  }
+
   Future<void> _take() async {
     if (_taking || !_ownsRoute) return;
     setState(() {
@@ -901,13 +912,7 @@ class _VehiclePhotoPageState extends State<_VehiclePhotoPage> {
       _captureError = null;
     });
     try {
-      final file =
-          await (widget.capturePhoto?.call() ??
-              ImagePicker().pickImage(
-                source: ImageSource.camera,
-                imageQuality: 60,
-                maxWidth: 1024,
-              ));
+      final file = await (widget.capturePhoto ?? _photo)();
       if (!mounted || !_ownsRoute) {
         return;
       }
@@ -922,12 +927,16 @@ class _VehiclePhotoPageState extends State<_VehiclePhotoPage> {
         }
         popOwned(context, bytes);
       }
-    } catch (_) {
+    } catch (error) {
       if (!mounted || !_ownsRoute) {
         return;
       }
       // Bottom snackbars cover this page's retry button on compact screens.
-      setState(() => _captureError = tr.vehCameraNotAvailable);
+      setState(
+        () => _captureError = isCameraBlocked(error)
+            ? tr.guideCameraBlockedBody
+            : tr.vehCameraNotAvailable,
+      );
     } finally {
       if (mounted) setState(() => _taking = false);
     }

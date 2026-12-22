@@ -26,6 +26,9 @@ import org.json.JSONObject
 class MainActivity : FlutterFragmentActivity() {
     private var pending: MethodChannel.Result? = null
 
+    // Job 33: everyone who waits for the answer to the one camera question.
+    private val cameraAsks = mutableListOf<MethodChannel.Result>()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         // v0.18.157 (owner 2026-11-24 "Add to admin all kind of crash"): before the Flutter engine starts.
         MoveraCrashCatcher.install(applicationContext)
@@ -72,6 +75,25 @@ class MainActivity : FlutterFragmentActivity() {
         BiometricVault.register(flutterEngine, this)
         // Job 33: the face in the identity scan's pictures, on the phone.
         FaceLook.register(flutterEngine, this)
+        // Job 33: asked before the document scanner and "take a photo"
+        // (lib/core/device/camera_permission.dart).
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            "se.movera.driver/camera",
+        ).setMethodCallHandler { call, result ->
+            if (call.method != "request") {
+                result.notImplemented()
+                return@setMethodCallHandler
+            }
+            if (cameraAllowed()) {
+                result.success(true)
+                return@setMethodCallHandler
+            }
+            cameraAsks.add(result)
+            if (cameraAsks.size == 1) {
+                requestPermissions(arrayOf(Manifest.permission.CAMERA), ASK_CAMERA)
+            }
+        }
         // Audit 2026-11-20 item 2: the screen stays on during an active trip
         // (lib/core/device/screen_awake.dart); a window flag, no permission.
         MethodChannel(
@@ -125,12 +147,22 @@ class MainActivity : FlutterFragmentActivity() {
         }
     }
 
+    private fun cameraAllowed(): Boolean =
+        checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+
     override fun onRequestPermissionsResult(
         requestCode: Int,
         permissions: Array<out String>,
         grantResults: IntArray,
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == ASK_CAMERA) {
+            val asks = cameraAsks.toList()
+            cameraAsks.clear()
+            val allowed = cameraAllowed()
+            asks.forEach { it.success(allowed) }
+            return
+        }
         if (requestCode != ASK) return
         pending?.success(
             grantResults.isNotEmpty() &&
@@ -188,6 +220,7 @@ class MainActivity : FlutterFragmentActivity() {
     private companion object {
         const val ASK = 7914
         const val STALE_FIX_ID = 7915
+        const val ASK_CAMERA = 7916
         const val STALE_FIX_CHANNEL = "movera_position"
     }
 }
