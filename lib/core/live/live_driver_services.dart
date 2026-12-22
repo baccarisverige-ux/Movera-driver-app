@@ -1111,6 +1111,7 @@ class LiveLocationReporter {
     // Go online from a still laptop (Chromium gives nothing new) takes it.
     if (!_restamp) _forgetHeld();
     _startedAt = null;
+    _motion.reset();
     _telemetry.reset();
     _recovery.reset();
     _warning.clear();
@@ -1139,8 +1140,18 @@ class LiveLocationReporter {
   void _hold(DriverLocation location) {
     _held = location;
     _heldAt = location.measuredAt ?? _now();
+    _feedMotion(location);
     _recovery.reset();
   }
+
+  /// Contract `driverMotion`: `moving` changes after 10 seconds, never at a
+  /// red light. The server limits the Radar offers by it.
+  final DriverMotion _motion = DriverMotion(firstFixDecides: true);
+
+  void _feedMotion(DriverLocation location) => _motion.update(
+    speedMps: location.speedMetersPerSecond,
+    at: location.measuredAt ?? _now(),
+  );
 
   void _forgetHeld() {
     _held = null;
@@ -1395,12 +1406,16 @@ class LiveLocationReporter {
     final stream = held?.measuredAt == null ? null : _wire(held!);
     final sent = lastFix;
     final streamAt = timeOf(stream), sentAt = timeOf(sent);
-    final candidate =
+    var candidate =
         streamAt != null && (sentAt == null || streamAt.isAfter(sentAt))
         ? stream
         : sent;
     final at = timeOf(candidate);
     if (candidate == null || at == null) return null;
+    // Stopped, and no fix since: the kept one still says "moving".
+    if (candidate['moving'] == true && !_motion.movingAt(_now())) {
+      candidate = {...candidate, 'moving': false};
+    }
     final age = _now().difference(at);
     // Contract v0.18.218: a fix marked resentAt counts up to the country's
     // staleFixMaxMinutes (default 20) and is stored up to max(10, it), so
@@ -1416,6 +1431,7 @@ class LiveLocationReporter {
   LiveFix? _wire(DriverLocation location, {DateTime? measuredAt}) {
     final point = location.point;
     if (!point.isValid) return null;
+    _feedMotion(location);
     final heading = location.headingDegrees;
     final speed = location.speedMetersPerSecond;
     final accuracy = location.accuracyMeters;
@@ -1427,7 +1443,7 @@ class LiveLocationReporter {
           : 100.0,
       if (heading.isFinite && heading >= 0 && heading < 360) 'heading': heading,
       if (speed != null && speed.isFinite && speed >= 0) 'speedMps': speed,
-      if (speed != null && speed.isFinite) 'moving': speed >= 1,
+      if (speed != null && speed.isFinite) 'moving': _motion.movingAt(_now()),
       'measuredAt': (measuredAt ?? location.measuredAt ?? _now())
           .toUtc()
           .toIso8601String(),
