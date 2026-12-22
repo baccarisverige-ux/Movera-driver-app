@@ -7,7 +7,7 @@ _AM = _SD231["autoMessages"]
 _ST231 = S["SupportTicket"]["properties"]
 _name231 = obj(OrderedDict([("adminId", ref("Id")), ("name", s("First name; absent until set."))]), ["adminId"])
 S["SupportAutoMessage"] = obj(OrderedDict([
-    ("id", s(pattern="^[A-Za-z0-9_-]{1,40}$")),
+    ("id", s(_AM["ids"], pattern="^[A-Za-z0-9_-]{1,40}$")),
     ("when", s(" ".join(k + ": " + v for k, v in _AM["whenRules"].items()), enum=_AM["when"])),
     ("on", {**b("Default false: off until an admin switches it on."), "default": False}),
     ("minutes", i("Needed for support_silent and person_silent; refused on the others.", minimum=1, maximum=10080)),
