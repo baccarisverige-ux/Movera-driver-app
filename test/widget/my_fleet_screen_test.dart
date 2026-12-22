@@ -9,7 +9,9 @@ import 'package:movera/core/account/driver_account.dart';
 import 'package:movera/core/account/driver_account_repository.dart';
 import 'package:movera/core/account/driver_account_session.dart';
 import 'package:movera/core/api/api_client.dart';
+import 'package:movera/core/auth/phone_country.dart';
 import 'package:movera/core/auth/token_store.dart';
+import 'package:movera/core/content/driver_app_texts.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/presentation/driver/account/my_fleet_screen.dart';
 
@@ -628,5 +630,70 @@ void main() {
       expect(find.text(tr.swVehicleReviewStatusInReview), findsWidgets);
       await tester.pumpWidget(const SizedBox.shrink());
     });
+  });
+
+  // Row L-INVITE-RAN-OUT-DRIVER (supervisor 2026-12-22, reading server
+  // #465): the server now also sends the owner the invitations that ran
+  // out in the last 30 days (status `expired`). The owner sees each as a
+  // quiet line, never silently gone, and with no Cancel.
+  group('an owner invitation that ran out', () {
+    tearDown(() => DriverAppTexts.language = 'en');
+    const words = {
+      'en': 'Invitation to {0} ran out',
+      'sv': 'Inbjudan till {0} gick ut',
+      'fr': "L'invitation à {0} a expiré",
+    };
+    for (final MapEntry(key: language, value: line) in words.entries) {
+      testWidgets('shows a quiet line "ran out" ($language)', (tester) async {
+        DriverAppTexts.language = language;
+        final session = _session(
+          MockClient((request) async {
+            if (request.url.path == DriverAccountRepository.profilePath) {
+              return _json(200, _owner);
+            }
+            if (request.url.path == DriverAccountRepository.fleetPath) {
+              return _json(
+                200,
+                _fleetView(
+                  code: 'MV-7K3Q9',
+                  invitations: [
+                    _invitation(
+                      id: 'inv_x',
+                      driverId: null,
+                      driverName: null,
+                      phone: '+46701740608',
+                      status: 'expired',
+                    ),
+                  ],
+                ),
+              );
+            }
+            if (request.url.path ==
+                DriverAccountRepository.fleetInvitationsPath) {
+              return _json(200, {'items': []});
+            }
+            return _json(404, {'code': 'not_found', 'message': 'x'});
+          }),
+          profile: _owner,
+        );
+        await _pump(tester, session);
+        final ranOut = find.byKey(const ValueKey('invitation-ran-out-inv_x'));
+        expect(ranOut, findsOneWidget);
+        expect(
+          find.descendant(
+            of: ranOut,
+            matching: find.text(
+              line.replaceFirst('{0}', displayPhoneNumber('+46701740608')),
+            ),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const ValueKey('invitation-cancel-inv_x')),
+          findsNothing,
+        );
+        await tester.pumpWidget(const SizedBox.shrink());
+      });
+    }
   });
 }

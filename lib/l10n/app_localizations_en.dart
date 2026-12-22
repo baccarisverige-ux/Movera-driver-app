@@ -1995,6 +1995,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String fleetInviteRanOut(String who) {
+    return 'Invitation to $who ran out';
+  }
+
+  @override
   String get fleetRequests => 'Requests to join';
 
   @override

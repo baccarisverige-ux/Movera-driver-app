@@ -554,6 +554,7 @@
   "fleetCancelInvite": "Retirer",
   "fleetDriverJoined": "{name} fait maintenant partie de votre flotte.",
   "fleetInviteSent": "Invitation envoyée à {who}.",
+  "fleetInviteRanOut": "L'invitation à {who} a expiré",
   "fleetRequests": "Demandes d’adhésion",
   "fleetInvitationCount": "{count, plural, =1{1 en attente} other{{count} en attente}}",
   "fleetInvites": "Invitations",
