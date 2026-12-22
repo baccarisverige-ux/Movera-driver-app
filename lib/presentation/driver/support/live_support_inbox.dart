@@ -1,9 +1,14 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:movera/core/api/api_error.dart';
 import 'package:movera/core/contracts/status_words.g.dart';
 import 'package:movera/core/content/driver_content_store.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
+import 'package:movera/core/notifications/foreground_notices.dart';
 import 'package:movera/presentation/driver/content/content_card.dart';
+import 'package:movera/core/support/local_support_repository.dart';
 import 'package:movera/core/support/server_support_tickets.dart';
 import 'package:movera/core/support/ticket_error_text.dart';
 
@@ -27,7 +32,64 @@ class LiveSupportInbox extends StatefulWidget {
 String liveTicketStatus(String status) =>
     statusWord(tr, 'ticketStatus', status) ?? tr.swTicketStatusOpen;
 
-class _LiveSupportInboxState extends State<LiveSupportInbox> {
+/// Job 19 N6: reads the page again when a push comes while the app is open
+/// and when the driver comes back to the app. What is on the screen stays
+/// until the new answer is there, and stays when the read fails.
+mixin _ReadsAgain<T extends StatefulWidget> on State<T> {
+  late final AppLifecycleListener _lifecycle;
+
+  /// The reads are numbered: one that comes late never replaces a newer one.
+  int _asked = 0;
+  int _shown = 0;
+
+  Future<void> _readAgain();
+
+  void _onPush() => unawaited(_readAgain());
+
+  Future<void> _read<R>(
+    Future<R> Function() load,
+    void Function(Future<R> next) show,
+  ) async {
+    final number = ++_asked;
+    final R next;
+    try {
+      next = await load();
+    } catch (_) {
+      return;
+    }
+    if (!mounted || number < _shown) return;
+    _shown = number;
+    // Synchronous: no spinner, so the box he may be writing in stays.
+    setState(() {
+      show(SynchronousFuture<R>(next));
+    });
+  }
+
+  /// The page got something newer than every read so far (his own
+  /// message). A read still under way is asked again.
+  void _replaced() {
+    final underWay = _asked > _shown;
+    _shown = ++_asked;
+    if (underWay) unawaited(_readAgain());
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    ForegroundNotices.instance.pushes.addListener(_onPush);
+    _lifecycle = AppLifecycleListener(onResume: _onPush);
+  }
+
+  @override
+  void dispose() {
+    ForegroundNotices.instance.pushes.removeListener(_onPush);
+    _lifecycle.dispose();
+    super.dispose();
+  }
+}
+
+class _LiveSupportInboxState extends State<LiveSupportInbox>
+    with _ReadsAgain<LiveSupportInbox> {
   late Future<List<ServerTicket>> _list = widget.tickets.mine();
 
   @override
@@ -42,18 +104,26 @@ class _LiveSupportInboxState extends State<LiveSupportInbox> {
     }
   }
 
-  Future<bool?> _openTicket(String ticketId) =>
-      Navigator.of(context).push<bool>(
-        MaterialPageRoute<bool>(
-          builder: (_) =>
-              _LiveTicket(ticketId: ticketId, tickets: widget.tickets),
-        ),
-      );
+  Future<bool?> _openTicket(String ticketId) async {
+    final again = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (_) =>
+            _LiveTicket(ticketId: ticketId, tickets: widget.tickets),
+      ),
+    );
+    if (mounted) unawaited(_readAgain());
+    return again;
+  }
+
+  @override
+  Future<void> _readAgain() =>
+      _read(widget.tickets.mine, (next) => _list = next);
 
   void _reload() {
     setState(() {
       _list = widget.tickets.mine();
     });
+    _shown = ++_asked;
   }
 
   Future<void> _write() async {
@@ -64,14 +134,16 @@ class _LiveSupportInboxState extends State<LiveSupportInbox> {
     final sent = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
-      builder: (_) => _WriteSheet(tickets: widget.tickets, categories: topics),
+      builder: (_) => _WriteSheet(
+        tickets: widget.tickets,
+        categories: topics,
+        phoneDrafts: LocalSupportRepository(),
+      ),
     );
-    if (sent == true) {
-      if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(tr.supportSentToMovera)));
-      }
+    if (sent == true && mounted) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(tr.supportSentToMovera)));
       _reload();
     }
   }
@@ -181,9 +253,11 @@ class _LiveTicket extends StatefulWidget {
   State<_LiveTicket> createState() => _LiveTicketState();
 }
 
-class _LiveTicketState extends State<_LiveTicket> {
+class _LiveTicketState extends State<_LiveTicket>
+    with _ReadsAgain<_LiveTicket> {
   late Future<ServerTicket> _ticket = widget.tickets.one(widget.ticketId);
   final _reply = TextEditingController();
+  final _sendKey = SupportSendKey();
   bool _sending = false;
   String? _error;
 
@@ -197,6 +271,12 @@ class _LiveTicketState extends State<_LiveTicket> {
     super.dispose();
   }
 
+  @override
+  Future<void> _readAgain() => _read(
+    () => widget.tickets.one(widget.ticketId),
+    (next) => _ticket = next,
+  );
+
   Future<void> _send() async {
     final text = _reply.text.trim();
     if (text.isEmpty || _sending) return;
@@ -205,13 +285,21 @@ class _LiveTicketState extends State<_LiveTicket> {
       _error = null;
     });
     try {
-      final next = await widget.tickets.write(widget.ticketId, text);
+      final next = await widget.tickets.write(
+        widget.ticketId,
+        text,
+        idempotencyKey: _sendKey.of(['write', text]),
+      );
+      if (!mounted) return;
+      _sendKey.sent();
       _reply.clear();
       setState(() {
-        _ticket = Future.value(next);
+        _ticket = SynchronousFuture(next);
         _sending = false;
       });
+      _replaced();
     } on ApiError catch (error) {
+      if (!mounted) return;
       final closed =
           error.statusCode == 409 &&
           (error.reason == 'ticket_closed' || error.reason == 'ticket_solved');
@@ -221,6 +309,7 @@ class _LiveTicketState extends State<_LiveTicket> {
         _error = closed ? null : tr.supportReplyFailed;
       });
     } catch (_) {
+      if (!mounted) return;
       setState(() {
         _sending = false;
         _error = tr.supportReplyFailed;
@@ -238,13 +327,21 @@ class _LiveTicketState extends State<_LiveTicket> {
       _error = null;
     });
     try {
-      final next = await widget.tickets.comment(widget.ticketId, text);
+      final next = await widget.tickets.comment(
+        widget.ticketId,
+        text,
+        idempotencyKey: _sendKey.of(['comment', text]),
+      );
+      if (!mounted) return;
+      _sendKey.sent();
       _reply.clear();
       setState(() {
-        _ticket = Future.value(next);
+        _ticket = SynchronousFuture(next);
         _sending = false;
       });
+      _replaced();
     } catch (_) {
+      if (!mounted) return;
       setState(() {
         _sending = false;
         _error = tr.supportReplyFailed;
@@ -523,13 +620,20 @@ class _WriteSheet extends StatefulWidget {
     required this.tickets,
     required this.categories,
     this.tripId,
+    this.phoneDrafts,
   });
 
   final ServerSupportTickets tickets;
-  final List<String> categories;
+
+  /// Null: the topics could not be read ("Something else" and "Try again").
+  final List<String>? categories;
 
   /// v0.18.226: the trip the ticket is about; null from Support itself.
   final String? tripId;
+
+  /// Job 19: what an older version kept on the phone fills the form once;
+  /// null: the form does not look for it (help with one trip).
+  final LocalSupportRepository? phoneDrafts;
 
   @override
   State<_WriteSheet> createState() => _WriteSheetState();
@@ -538,15 +642,102 @@ class _WriteSheet extends StatefulWidget {
 class _WriteSheetState extends State<_WriteSheet> {
   final _subject = TextEditingController();
   final _message = TextEditingController();
-  late String _category = widget.categories.first;
+  final _sendKey = SupportSendKey();
+  static const _unread = ['other'];
+  late List<String> _categories = widget.categories ?? _unread;
+  late bool _topicsFailed = widget.categories == null;
+  bool _readingTopics = false;
+
+  /// Null when his topic is closed: he picks another.
+  late String? _category = _categories.first;
+  SupportPhoneDraft? _draft;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_fillFromPhone());
+  }
+
+  /// The form is open already: a slow phone storage never holds it back, and
+  /// what he has begun to write is never replaced.
+  Future<void> _fillFromPhone() async {
+    final SupportPhoneDraft? draft;
+    try {
+      draft = await widget.phoneDrafts?.nextUnhandled();
+    } catch (_) {
+      return; // Unreadable phone data is kept as it is.
+    }
+    if (draft == null || !mounted || _sending) return;
+    if (_subject.text.isNotEmpty || _message.text.isNotEmpty) return;
+    final kept = draft.category;
+    setState(() {
+      _draft = draft;
+      _subject.text = draft!.subject;
+      _message.text = draft.text;
+      if (kept == null || _topicsFailed) return;
+      final topic = ServerSupportTickets.categoryOf(kept);
+      _category = _categories.contains(topic) ? topic : null;
+    });
+  }
+
+  Future<void> _draftHandled() async {
+    final draft = _draft;
+    if (draft == null) return;
+    try {
+      await widget.phoneDrafts?.markHandled(draft);
+    } catch (_) {
+      // Signed out meanwhile, or the phone could not save: offered again.
+    }
+  }
+
   bool _sending = false;
   String? _error;
 
   @override
   void dispose() {
+    // He emptied the form and closed it: he does not want this draft.
+    if (_subject.text.trim().isEmpty && _message.text.trim().isEmpty) {
+      unawaited(_draftHandled());
+    }
     _subject.dispose();
     _message.dispose();
     super.dispose();
+  }
+
+  /// Job 19: [refused] was switched off; the topics are read again. It is
+  /// left out even if the list still names it (a trip in another country
+  /// has that country's topics).
+  Future<void> _readTopicsAgain(String refused) async {
+    setState(() {
+      _category = null;
+      _error = tr.supportTopicClosed;
+    });
+    final on = await widget.tickets.topics();
+    if (!mounted) return;
+    final all = on ?? _unread;
+    final others = [
+      for (final topic in all)
+        if (topic != refused) topic,
+    ];
+    setState(() {
+      _topicsFailed = on == null;
+      _categories = others.isEmpty ? all : others;
+      _sending = false;
+    });
+  }
+
+  /// "Try again" under the topic: only the list changes, not what he wrote.
+  Future<void> _retryTopics() async {
+    setState(() => _readingTopics = true);
+    final on = await widget.tickets.topics();
+    if (!mounted) return;
+    setState(() {
+      _readingTopics = false;
+      if (on == null) return;
+      _topicsFailed = false;
+      _categories = on;
+      if (!on.contains(_category)) _category = null;
+    });
   }
 
   @override
@@ -564,16 +755,30 @@ class _WriteSheetState extends State<_WriteSheet> {
         DropdownButtonFormField<String>(
           key: const ValueKey<String>('live-ticket-category'),
           initialValue: _category,
+          isExpanded: true,
           decoration: InputDecoration(labelText: tr.category),
           items: [
-            for (final item in widget.categories)
+            for (final item in _categories)
               DropdownMenuItem(
                 value: item,
-                child: Text(supportCategoryLabel(item)),
+                child: Text(
+                  supportCategoryLabel(item),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
           ],
           onChanged: (value) => _category = value ?? _category,
         ),
+        if (_topicsFailed)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton(
+              key: const ValueKey<String>('live-ticket-topics-again'),
+              onPressed: _readingTopics || _sending ? null : _retryTopics,
+              child: Text(tr.gateTryAgain),
+            ),
+          ),
         const SizedBox(height: 12),
         TextField(
           key: const ValueKey<String>('live-ticket-subject'),
@@ -594,7 +799,7 @@ class _WriteSheetState extends State<_WriteSheet> {
         const SizedBox(height: 12),
         FilledButton(
           key: const ValueKey<String>('live-ticket-send'),
-          onPressed: _sending
+          onPressed: _sending || _readingTopics
               ? null
               : () async {
                   if (_subject.text.trim().isEmpty ||
@@ -602,21 +807,47 @@ class _WriteSheetState extends State<_WriteSheet> {
                     setState(() => _error = tr.enterMessage);
                     return;
                   }
+                  final category = _category;
+                  if (category == null) {
+                    setState(() => _error = tr.supportTopicClosed);
+                    return;
+                  }
                   setState(() {
                     _sending = true;
                     _error = null;
                   });
+                  final topic = supportTopics.contains(category)
+                      ? category
+                      : ServerSupportTickets.categoryOf(category);
+                  final subject = _subject.text.trim();
+                  final text = _message.text.trim();
                   try {
                     await widget.tickets.open(
-                      category: supportTopics.contains(_category)
-                          ? _category
-                          : ServerSupportTickets.categoryOf(_category),
-                      subject: _subject.text,
-                      text: _message.text,
+                      category: topic,
+                      subject: subject,
+                      text: text,
                       tripId: widget.tripId,
+                      idempotencyKey: _sendKey.of([
+                        topic,
+                        subject,
+                        text,
+                        widget.tripId,
+                      ]),
                     );
-                    if (mounted) Navigator.of(this.context).pop(true);
+                    // Also when he closed the form meanwhile.
+                    await _draftHandled();
+                    // Job 19 N12: a sheet he closed is still mounted while it
+                    // slides away; a pop then would close the page under it.
+                    if (mounted &&
+                        ModalRoute.of(this.context)?.isActive == true) {
+                      Navigator.of(this.context).pop(true);
+                    }
                   } catch (error) {
+                    if (!mounted) return;
+                    if (topicClosed(error)) {
+                      await _readTopicsAgain(category);
+                      return;
+                    }
                     setState(() {
                       _sending = false;
                       _error = ticketErrorText(error, tr);

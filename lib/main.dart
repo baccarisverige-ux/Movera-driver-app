@@ -67,6 +67,7 @@ import 'package:movera/core/safety/live_safety_alert_repository.dart';
 import 'package:movera/core/safety/safety_alert_repository.dart';
 import 'package:movera/core/safety/ride_check_log.dart';
 import 'package:movera/core/safety/ride_check_services.dart';
+import 'package:movera/core/session/account_suspension.dart';
 import 'package:movera/core/session/driver_session_controller.dart';
 import 'package:movera/core/session/driver_session_repository.dart';
 import 'package:movera/core/vehicle/ride_categories.dart';
@@ -307,6 +308,7 @@ class _MoveraAppState extends State<MoveraApp> {
         : null;
     _sessionStore = MemoryDriverSessionRepository();
     _session = DriverSessionController(repository: _sessionStore);
+    followAccountStatus(_account, _session);
     _waybills = InMemoryWaybillRepository.instance;
     _location = widget.locationRepository ?? const DriverLocationService();
     // Live builds take driving routes from movera-server (owner decision

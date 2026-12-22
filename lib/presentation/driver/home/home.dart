@@ -828,6 +828,7 @@ class _DriverHomeState extends State<DriverHome>
       this,
     )._releaseHeldOffline(); // Decision 3: a won trip began.
     _HomeScheduled(this)._recheckLateScheduled();
+    _HomeAccount(this)._followSuspension();
     if (_driverSession.activeTripId != null && _radarHomeOffers.isNotEmpty) {
       _HomeOfferRadar(this)._cancelAllOfferTimers();
       _HomeOfferRadar(this)._clearHomeOffersAfterFrame();
@@ -1078,7 +1079,7 @@ class _DriverHomeState extends State<DriverHome>
     TraceLog.instance.online('go_online_tap', 'tap'); // v0.18.193
     if (_driverSession.isSuspended) {
       IslandMessages.show(HomeIslandNotices.accountOnHold);
-      unawaited(showDriverSuspendedSheet(context));
+      unawaited(showDriverSuspendedSheet(context, session: _driverSession));
       return;
     }
     if (!_recoveryResolved) {

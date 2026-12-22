@@ -3,6 +3,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
+import 'package:movera/core/session/driver_session_controller.dart';
 import 'package:movera/presentation/driver/auth/driver_sign_out.dart';
 import 'package:movera/widgets/movera_modal_sheet.dart';
 
@@ -12,26 +13,49 @@ const Color _warning = Color(0xFF9A6414);
 const Color _warningSoft = Color(0xFFFFF3DE);
 
 /// G16 Q16-3: a paused account sees a short message with Contact support
-/// and Sign out. The sheet cannot be closed: no barrier tap, no back.
-Future<void> showDriverSuspendedSheet(BuildContext context) {
+/// and Sign out. The sheet cannot be closed: no barrier tap, no back. It
+/// closes itself when [session] is not suspended any more (not while he is
+/// signing out: that leaves the page itself).
+Future<void> showDriverSuspendedSheet(
+  BuildContext context, {
+  DriverSessionController? session,
+}) {
+  ModalRoute<void>? sheet;
+  var signingOut = false;
+  late final VoidCallback follow;
+  follow = () {
+    if (session == null || session.isSuspended || signingOut) return;
+    session.removeListener(follow);
+    final route = sheet;
+    if (route != null && route.isActive) route.navigator?.removeRoute(route);
+  };
+  session?.addListener(follow);
   return showMoveraModalSheet<void>(
     context: context,
     heightFactor: 0.48,
     fitContent: true,
     barrierDismissible: false,
     barrierColor: const Color(0x730D1519),
-    builder: (sheetContext) => PopScope(
-      canPop: false,
-      child: DriverSuspendedSheet(
-        onContactSupport: () => unawaited(
-          Navigator.of(
-            sheetContext,
-          ).push(MaterialPageRoute<void>(builder: (_) => supportInboxScreen())),
+    builder: (sheetContext) {
+      sheet = ModalRoute.of(sheetContext) as ModalRoute<void>?;
+      return PopScope(
+        canPop: false,
+        child: DriverSuspendedSheet(
+          onContactSupport: () => unawaited(
+            Navigator.of(
+              sheetContext,
+            ).push(MaterialPageRoute<void>(builder: (_) => supportScreen())),
+          ),
+          onSignOut: () async {
+            signingOut = true;
+            await signOutDriver(sheetContext);
+            signingOut = false;
+            follow();
+          },
         ),
-        onSignOut: () => unawaited(signOutDriver(sheetContext)),
-      ),
-    ),
-  );
+      );
+    },
+  ).whenComplete(() => session?.removeListener(follow));
 }
 
 /// Presentation for the authoritative DriverOnlineStatus.suspended state.

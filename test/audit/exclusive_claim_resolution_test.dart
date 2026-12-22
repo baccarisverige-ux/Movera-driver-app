@@ -372,6 +372,36 @@ void main() {
     }
   });
 
+  // Job 19: the account is suspended while Radar is on.
+  group('suspended while online', () {
+    testWidgets('an open offer closes and no later one comes', (tester) async {
+      final home = await _pumpHome(tester, _Kind.assign);
+      home.session.suspend();
+      await _frames(tester, const Duration(seconds: 2));
+      expect(find.byKey(_Kind.assign.card), findsNothing);
+      home.dispatch.publish([DemoAdminOffers.directAssign]);
+      await _frames(tester, const Duration(seconds: 60));
+      expect(find.byKey(_Kind.assign.card), findsNothing);
+      expect(home.session.isSuspended, isTrue);
+      await _end(tester);
+    });
+
+    testWidgets('an Accept already sent and won: the trip is driven, then '
+        'suspended', (tester) async {
+      final home = await _pumpHome(tester, _Kind.assign);
+      await _accept(tester, home);
+      home.session.suspend();
+      await _frames(tester, const Duration(milliseconds: 500));
+      home.dispatch.claims.single.complete(_Kind.assign.won);
+      await _frames(tester, const Duration(seconds: 2));
+      expect(find.byType(AcceptRide, skipOffstage: false), findsOneWidget);
+      expect(home.session.activeTripId, isNotNull);
+      home.session.endTrip();
+      expect(home.session.isSuspended, isTrue);
+      await _end(tester);
+    });
+  });
+
   group('Decision 3: the driving limit reached while a claim is sent', () {
     /// The limit lands [after] going online: with the claim in flight.
     void limitIn(Duration after) {
