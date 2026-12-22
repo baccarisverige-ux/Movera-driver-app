@@ -618,7 +618,9 @@ class _WriteSheet extends StatefulWidget {
   });
 
   final ServerSupportTickets tickets;
-  final List<String> categories;
+
+  /// Null: the topics could not be read ("Something else" and "Try again").
+  final List<String>? categories;
 
   /// v0.18.226: the trip the ticket is about; null from Support itself.
   final String? tripId;
@@ -631,7 +633,10 @@ class _WriteSheetState extends State<_WriteSheet> {
   final _subject = TextEditingController();
   final _message = TextEditingController();
   final _sendKey = SupportSendKey();
-  late List<String> _categories = widget.categories;
+  static const _unread = ['other'];
+  late List<String> _categories = widget.categories ?? _unread;
+  late bool _topicsFailed = widget.categories == null;
+  bool _readingTopics = false;
 
   /// Null after the chosen topic was refused as closed: he picks another.
   late String? _category = _categories.first;
@@ -655,13 +660,29 @@ class _WriteSheetState extends State<_WriteSheet> {
     });
     final on = await widget.tickets.topics();
     if (!mounted) return;
+    final all = on ?? _unread;
     final others = [
-      for (final topic in on)
+      for (final topic in all)
         if (topic != refused) topic,
     ];
     setState(() {
-      _categories = others.isEmpty ? on : others;
+      _topicsFailed = on == null;
+      _categories = others.isEmpty ? all : others;
       _sending = false;
+    });
+  }
+
+  /// "Try again" under the topic: only the list changes, not what he wrote.
+  Future<void> _retryTopics() async {
+    setState(() => _readingTopics = true);
+    final on = await widget.tickets.topics();
+    if (!mounted) return;
+    setState(() {
+      _readingTopics = false;
+      if (on == null) return;
+      _topicsFailed = false;
+      _categories = on;
+      if (!on.contains(_category)) _category = null;
     });
   }
 
@@ -695,6 +716,15 @@ class _WriteSheetState extends State<_WriteSheet> {
           ],
           onChanged: (value) => _category = value ?? _category,
         ),
+        if (_topicsFailed)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton(
+              key: const ValueKey<String>('live-ticket-topics-again'),
+              onPressed: _readingTopics || _sending ? null : _retryTopics,
+              child: Text(tr.gateTryAgain),
+            ),
+          ),
         const SizedBox(height: 12),
         TextField(
           key: const ValueKey<String>('live-ticket-subject'),
@@ -715,7 +745,7 @@ class _WriteSheetState extends State<_WriteSheet> {
         const SizedBox(height: 12),
         FilledButton(
           key: const ValueKey<String>('live-ticket-send'),
-          onPressed: _sending
+          onPressed: _sending || _readingTopics
               ? null
               : () async {
                   if (_subject.text.trim().isEmpty ||

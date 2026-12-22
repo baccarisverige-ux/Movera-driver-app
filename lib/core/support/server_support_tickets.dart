@@ -193,10 +193,9 @@ class ServerSupportTickets {
   );
 
   /// v0.18.15: the topics that are on (contract order); all seven when the
-  /// server is older (404). Job 19: when the list cannot be read, only
-  /// "Something else": the app does not offer topics that may be off, and the
-  /// driver can still write.
-  Future<List<String>> topics() async {
+  /// server is older (404). Job 19: null when the list could not be read; the
+  /// app then does not offer topics that may be off.
+  Future<List<String>?> topics() async {
     try {
       final answer = await _api.get('/api/v1/support/topics');
       final on = [
@@ -205,9 +204,9 @@ class ServerSupportTickets {
       ];
       return on.isEmpty ? supportTopics : on;
     } on ApiError catch (error) {
-      return error.statusCode == 404 ? supportTopics : const ['other'];
+      return error.statusCode == 404 ? supportTopics : null;
     } catch (_) {
-      return const ['other'];
+      return null;
     }
   }
 }
