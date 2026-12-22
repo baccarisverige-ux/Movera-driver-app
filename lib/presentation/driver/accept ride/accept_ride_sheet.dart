@@ -4,10 +4,28 @@ part of 'accept_ride.dart';
 // cancelling the next trip, the next-trip radar dock, and a full sheet
 // that fits its content.
 
+/// L-START-TRIP-HIDDEN: the full sheet's height last laid out without a
+/// keyboard, per trip screen.
+final Expando<double> _rideExpandedNoKeyboard = Expando<double>();
+
 extension _AcceptRideSheet on _AcceptRideState {
   /// The full sheet's height: its content, never taller than [expanded]
   /// and never lower than just above the middle sheet.
+  ///
+  /// L-START-TRIP-HIDDEN: while a keyboard is up (the rider's code page
+  /// over the trip), the height stays as it was without the keyboard. Else
+  /// the shorter screen moved the middle stop near the top, the sheet ended
+  /// fully up when the page closed, and "Start trip" was out of sight.
   double _fitRideExpanded(double expanded) {
+    final fitted = _fitRideExpandedNow(expanded);
+    if (MediaQuery.viewInsetsOf(context).bottom > 0) {
+      return _rideExpandedNoKeyboard[this] ?? fitted;
+    }
+    _rideExpandedNoKeyboard[this] = fitted;
+    return fitted;
+  }
+
+  double _fitRideExpandedNow(double expanded) {
     final measured = _fullMeasured;
     if (measured == null) {
       return expanded;
