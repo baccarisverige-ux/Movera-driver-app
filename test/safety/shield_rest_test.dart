@@ -11,10 +11,7 @@ import 'package:google_maps_flutter_platform_interface/google_maps_flutter_platf
 import 'package:movera/core/realtime/driver_realtime.dart';
 import 'package:movera/core/ride/active_ride_repository.dart';
 import 'package:movera/core/ride/completion_journal.dart';
-import 'package:movera/core/ride/pickup_pin.dart';
 import 'package:movera/presentation/driver/accept%20ride/accept_ride.dart';
-import 'package:movera/presentation/driver/accept%20ride/cash_collect_sheet.dart';
-import 'package:movera/presentation/driver/accept%20ride/pickup_pin_sheet.dart';
 import 'package:movera/presentation/driver/home/components/island_messages.dart';
 import 'package:movera/presentation/driver/safety%20toolkits/safety_toolkits.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -95,8 +92,6 @@ List<Finder> _shields(WidgetTester t) => [
     if (_free(t, find.byKey(ValueKey<String>(key))))
       find.byKey(ValueKey<String>(key)),
 ];
-
-Finder _key(String key) => find.byKey(ValueKey<String>(key));
 
 void main() {
   setUpAll(_fonts);

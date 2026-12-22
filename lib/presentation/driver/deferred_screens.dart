@@ -26,6 +26,7 @@ import 'package:movera/core/account/driver_account.dart';
 import 'package:movera/core/auth/otp_challenge.dart';
 import 'package:movera/core/account/driver_account_session.dart';
 import 'package:movera/widgets/deferred_screen.dart';
+import 'package:movera/presentation/driver/accept%20ride/shield_over_sheet.dart';
 
 /// Owner 2026-11-03 (LT-4 "load on open"): Wallet, Ride history and Chat
 /// are loaded the first time they open, so the app's first download is
@@ -62,11 +63,17 @@ Widget driverProfileScreen() => DeferredScreen(
   builder: (_) => profile.DriverProfile(),
 );
 
+/// Order M23 (L-SHIELD-OTHER-SCREENS): the shield with Call 112 stays in
+/// reach over the trip chat, on the right just under the header, clear of
+/// the back and call buttons.
 Widget chatScreen({required String riderDisplayName, String? tripId}) =>
-    DeferredScreen(
-      load: chat.loadLibrary,
-      builder: (_) =>
-          chat.Chat(riderDisplayName: riderDisplayName, tripId: tripId),
+    ShieldOverSheet(
+      sheetHeight: 0.7,
+      child: DeferredScreen(
+        load: chat.loadLibrary,
+        builder: (_) =>
+            chat.Chat(riderDisplayName: riderDisplayName, tripId: tripId),
+      ),
     );
 
 /// B9 "Fast app start" (owner 2026-11-04): Settings, Documents and Help
