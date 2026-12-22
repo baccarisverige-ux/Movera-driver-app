@@ -270,6 +270,12 @@ class CashCollectSheet extends StatelessWidget {
     final balance = _balance;
     final first = riderName.trim().split(' ').first;
     final maxHeight = MediaQuery.sizeOf(context).height * heightFactor;
+    // L-CASH-AMOUNT-LARGE-TEXT (leading session 2026-12-22, choice A): above
+    // text 2.0 the amount box comes first and, with the two buttons, is held
+    // at text 2.0, so the whole amount is on the first screen above "Finish
+    // ride". At 2.0 and below nothing changes.
+    final large = MediaQuery.textScalerOf(context).scale(1) > _largeText;
+    final showCase = !paidByCard;
     return ConstrainedBox(
       constraints: BoxConstraints(maxHeight: maxHeight),
       child: Material(
@@ -304,6 +310,10 @@ class CashCollectSheet extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 18),
+                      if (large && showCase) ...[
+                        _cashCase(amount, large: true),
+                        const SizedBox(height: 16),
+                      ],
                       // cardPayments.methodLocked: a card / Apple Pay /
                       // Google Pay ride is never paid in the car, so no
                       // taximeter split ("collect from the rider") on it.
@@ -358,7 +368,7 @@ class CashCollectSheet extends StatelessWidget {
                         _recalculatedNotice(),
                         const SizedBox(height: 14),
                       ],
-                      if (!paidByCard) _cashCase(amount),
+                      if (showCase && !large) _cashCase(amount),
                       if (offline) ...[
                         const SizedBox(height: 12),
                         _offlineChip(),
@@ -380,57 +390,60 @@ class CashCollectSheet extends StatelessWidget {
                 ),
               ),
               // The buttons stay pinned under the scrolling content.
-              Container(
-                padding: const EdgeInsets.fromLTRB(22, 12, 22, 0),
-                decoration: const BoxDecoration(
-                  border: Border(top: BorderSide(color: _line)),
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(minHeight: 54),
-                      child: FilledButton(
-                        key: const ValueKey<String>('cash-complete-ride'),
-                        onPressed: () => popOwned(context, true),
-                        style: FilledButton.styleFrom(
-                          elevation: 0,
-                          backgroundColor: _ink,
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 12,
+              _heldAt(
+                large,
+                Container(
+                  padding: const EdgeInsets.fromLTRB(22, 12, 22, 0),
+                  decoration: const BoxDecoration(
+                    border: Border(top: BorderSide(color: _line)),
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 54),
+                        child: FilledButton(
+                          key: const ValueKey<String>('cash-complete-ride'),
+                          onPressed: () => popOwned(context, true),
+                          style: FilledButton.styleFrom(
+                            elevation: 0,
+                            backgroundColor: _ink,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 12,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
                           ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                        ),
-                        child: Text(
-                          _finishLabel,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    if (!_ended)
-                      TextButton(
-                        key: const ValueKey<String>('cash-not-yet'),
-                        onPressed: () => popOwned(context, false),
-                        child: Text(
-                          tr.notYet,
-                          style: const TextStyle(
-                            color: _ink,
-                            fontSize: 14.5,
-                            fontWeight: FontWeight.w600,
+                          child: Text(
+                            _finishLabel,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                       ),
-                  ],
+                      const SizedBox(height: 4),
+                      if (!_ended)
+                        TextButton(
+                          key: const ValueKey<String>('cash-not-yet'),
+                          onPressed: () => popOwned(context, false),
+                          child: Text(
+                            tr.notYet,
+                            style: const TextStyle(
+                              color: _ink,
+                              fontSize: 14.5,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
               ),
             ],
@@ -439,6 +452,17 @@ class CashCollectSheet extends StatelessWidget {
       ),
     );
   }
+
+  /// Largest text at which the sheet is laid out as before.
+  static const double _largeText = 2.0;
+
+  /// Above [_largeText]: [child] is held at text 2.0; otherwise as it is.
+  static Widget _heldAt(bool large, Widget child) => large
+      ? MediaQuery.withClampedTextScaling(
+          maxScaleFactor: _largeText,
+          child: child,
+        )
+      : child;
 
   /// The early-end note: a hairline-bordered note with a small info icon
   /// (owner 2026-11-27: no yellow box). The server's "priced for the
@@ -519,82 +543,90 @@ class CashCollectSheet extends StatelessWidget {
   }
 
   /// The "case": the cash to take, big and clear.
-  Widget _cashCase(String amount) {
-    return Semantics(
-      label: tr.collectAmountInCash(amount),
-      container: true,
-      excludeSemantics: true,
-      // R10-3: a light grey tray pressed into the sheet: inner shadow at
-      // the top/left, soft light at the bottom, no outer drop shadow.
-      child: CustomPaint(
-        key: const ValueKey<String>('cash-collect-case'),
-        foregroundPainter: const _InsetTrayPainter(radius: 20),
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(16, 18, 16, 18),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
-            gradient: const LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [Color(0xFFECEEEF), Color(0xFFF1F2F3)],
+  Widget _cashCase(String amount, {bool large = false}) {
+    return _heldAt(
+      large,
+      Semantics(
+        label: tr.collectAmountInCash(amount),
+        container: true,
+        excludeSemantics: true,
+        // R10-3: a light grey tray pressed into the sheet: inner shadow at
+        // the top/left, soft light at the bottom, no outer drop shadow.
+        child: CustomPaint(
+          key: const ValueKey<String>('cash-collect-case'),
+          foregroundPainter: const _InsetTrayPainter(radius: 20),
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(16, 18, 16, 18),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(20),
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xFFECEEEF), Color(0xFFF1F2F3)],
+              ),
             ),
-          ),
-          child: Column(
-            children: [
-              Container(
-                width: 44,
-                height: 44,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(14),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.08),
-                      blurRadius: 6,
-                      offset: const Offset(0, 2),
+            child: Column(
+              children: [
+                if (!large) ...[
+                  Container(
+                    width: 44,
+                    height: 44,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(14),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.08),
+                          blurRadius: 6,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-                child: SvgPicture.asset(
-                  AppAssets.solarWadOfMoney,
-                  width: 24,
-                  height: 24,
-                  colorFilter: const ColorFilter.mode(_ink, BlendMode.srcIn),
-                ),
-              ),
-              const SizedBox(height: 10),
-              Text(
-                tr.collect,
-                style: TextStyle(
-                  color: _greyInk,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  amount,
-                  key: const ValueKey<String>('cash-collect-amount'),
-                  style: const TextStyle(
-                    color: _ink,
-                    fontSize: 46,
-                    height: 1.1,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -1.5,
+                    child: SvgPicture.asset(
+                      AppAssets.solarWadOfMoney,
+                      width: 24,
+                      height: 24,
+                      colorFilter: const ColorFilter.mode(
+                        _ink,
+                        BlendMode.srcIn,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                ],
+                Text(
+                  tr.collect,
+                  style: TextStyle(
+                    color: _greyInk,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
-              ),
-              Text(
-                tr.inCash,
-                style: TextStyle(
-                  color: _greyInk,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    amount,
+                    key: const ValueKey<String>('cash-collect-amount'),
+                    style: const TextStyle(
+                      color: _ink,
+                      fontSize: 46,
+                      height: 1.1,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -1.5,
+                    ),
+                  ),
                 ),
-              ),
-            ],
+                Text(
+                  tr.inCash,
+                  style: TextStyle(
+                    color: _greyInk,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
