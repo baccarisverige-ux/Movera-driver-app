@@ -13,6 +13,7 @@ import 'package:movera/core/support/server_support_tickets.dart';
 import 'package:movera/core/support/ticket_error_text.dart';
 import 'package:movera/presentation/driver/notifications/notice_tile.dart';
 import 'package:movera/presentation/driver/support/support_rating_panel.dart';
+import 'package:movera/widgets/movera_dialog_theme.dart';
 
 /// The live build's Support (contract v0.9.0, owner 2026-10-27): the driver
 /// writes to Movera, Admin › Support answers, and the answer shows here.
@@ -153,10 +154,12 @@ class _LiveSupportInboxState extends State<LiveSupportInbox>
   @override
   Widget build(BuildContext context) => Scaffold(
     key: const ValueKey<String>('live-support-inbox'),
-    appBar: AppBar(title: Text(tr.support)),
+    appBar: _supportBar(),
     floatingActionButton: FloatingActionButton.extended(
       key: const ValueKey<String>('live-ticket-new'),
       onPressed: _write,
+      backgroundColor: MoveraDialogTheme.ink,
+      foregroundColor: Colors.white,
       icon: const Icon(Icons.add_rounded),
       label: Text(tr.supportWriteToMovera),
     ),
@@ -409,7 +412,7 @@ class _LiveTicketState extends State<_LiveTicket>
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(tr.support)),
+    appBar: _supportBar(),
     body: FutureBuilder<ServerTicket>(
       future: _ticket,
       builder: (context, snapshot) {
@@ -906,3 +909,11 @@ class _WriteSheetState extends State<_WriteSheet> {
     ),
   );
 }
+
+/// The top bar in Movera's white and black, not the default purple.
+AppBar _supportBar() => AppBar(
+  title: Text(tr.support),
+  backgroundColor: Colors.white,
+  surfaceTintColor: Colors.transparent,
+  foregroundColor: MoveraDialogTheme.ink,
+);
