@@ -7985,6 +7985,9 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get tripDetailsPassengerPaidOnly => 'Le passager a payé';
+
+  @override
   String tripDetailsBasePrice(String category) {
     return 'Prix de base · $category';
   }

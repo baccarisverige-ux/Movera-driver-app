@@ -13381,6 +13381,12 @@ abstract class AppLocalizations {
   /// **'Passenger paid · {method}'**
   String tripDetailsPassengerPaid(String method);
 
+  /// Trip details summary: as tripDetailsPassengerPaid, without the payment method (a cash ride where the rider's credit paid a part).
+  ///
+  /// In en, this message translates to:
+  /// **'Passenger paid'**
+  String get tripDetailsPassengerPaidOnly;
+
   /// v0.18.226 P1c (owner 2026-12-16) Trip details summary: indented row, the base price; category = the ride category name.
   ///
   /// In en, this message translates to:

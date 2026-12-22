@@ -332,6 +332,67 @@ void main() {
       await _shot(tester, 'driver-trip-details-sv-v5-open');
     });
 
+    // L-DRIVER-DETAILS-SUMS (Fable 1, 2026-12-22): a part was not paid in
+    // cash (the rider's credit), so the row does not say "Cash". No new row.
+    for (final (name, language, more, label) in [
+      ('credit', 'en', {'cashCollected': 52900}, 'Passenger paid'),
+      ('credit', 'sv', {'cashCollected': 52900}, 'Resenären betalade'),
+      ('credit', 'fr', {'cashCollected': 52900}, 'Le passager a payé'),
+      ('credit paid all', 'en', {'cashCollected': null}, 'Passenger paid'),
+      (
+        'credit and a cash tip above it',
+        'en',
+        {'cashCollected': 59900, 'tip': 7000},
+        'Passenger paid',
+      ),
+      (
+        'credit and a refund',
+        'en',
+        {'cashCollected': 52900, 'passengerPaid': 52900, 'refunded': 6000},
+        'Passenger paid',
+      ),
+      (
+        'credit and an old fee',
+        'en',
+        {'cashCollected': 52900, 'passengerPaid': 55400, 'debtCollected': 3500},
+        'Passenger paid',
+      ),
+      ('all in cash', 'en', {'cashCollected': 58900}, 'Passenger paid · Cash'),
+      (
+        'all in cash, an old fee',
+        'en',
+        {'cashCollected': 58900, 'passengerPaid': 55400, 'debtCollected': 3500},
+        'Passenger paid · Cash',
+      ),
+      (
+        'all in cash, a cash tip, then a refund',
+        'en',
+        {
+          'cashCollected': 60900,
+          'tip': 2000,
+          'passengerPaid': 53900,
+          'refunded': 5000,
+        },
+        'Passenger paid · Cash',
+      ),
+    ]) {
+      testWidgets('cash ride, $name ($language): "$label"', (tester) async {
+        final json = _closedJson();
+        json['summary'] = {
+          ...json['summary'] as Map<String, dynamic>,
+          'passengerPaid': _money(58900),
+          for (final MapEntry(:key, :value) in more.entries)
+            key: value == null ? null : _money(value),
+        };
+        await _pump(tester, _page(json), language: language);
+        await _open(tester);
+        expect(
+          _text(tester, 'trip-details-passenger-paid').split(' | ').first,
+          label,
+        );
+      });
+    }
+
     testWidgets('a card ride: the card note, no cash rows; the tip once', (
       tester,
     ) async {

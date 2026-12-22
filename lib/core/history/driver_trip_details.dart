@@ -193,6 +193,7 @@ class TripDetailsSummary {
     this.driverBonus,
     this.waiting,
     this.debtCollected,
+    this.refunded,
     this.cashCollected,
     this.owedToMovera,
   });
@@ -211,8 +212,21 @@ class TripDetailsSummary {
   final Money? driverBonus;
   final Money? waiting;
   final Money? debtCollected;
+
+  /// Given back to the rider: [passengerPaid] is already less this.
+  final Money? refunded;
   final Money? cashCollected;
   final Money? owedToMovera;
+
+  /// The rider paid all of it in the car: [cashCollected] holds what was
+  /// paid for the ride, before a refund, with an old fee and the tip. False
+  /// when a part came from the rider's credit.
+  bool get allInCash {
+    final (paid, cash) = (passengerPaid, cashCollected);
+    if (paid == null || cash == null) return false;
+    final due = [paid, refunded, debtCollected, tip].nonNulls;
+    return cash.minorUnits >= due.fold(0, (sum, m) => sum + m.minorUnits);
+  }
 
   static Money? _money(Object? v) {
     if (v is! Map) return null;
@@ -241,6 +255,7 @@ class TripDetailsSummary {
       driverBonus: _money(raw['driverBonus']),
       waiting: _money(raw['waiting']),
       debtCollected: _money(raw['debtCollected']),
+      refunded: _money(raw['refunded']),
       cashCollected: _money(raw['cashCollected']),
       owedToMovera: _money(raw['owedToMovera']),
     );
