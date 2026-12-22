@@ -11067,7 +11067,7 @@ abstract class AppLocalizations {
   /// **'Something else'**
   String get supportTopicOther;
 
-  /// No description provided for @supportTopicClosed.
+  /// Job 19: the chosen support topic was switched off (400 topic_off); what the driver wrote stays in the form.
   ///
   /// In en, this message translates to:
   /// **'This topic is closed. Please choose another one. Your message is still here.'**

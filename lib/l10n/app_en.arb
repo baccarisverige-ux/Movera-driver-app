@@ -5416,6 +5416,9 @@
   "supportTopicSafety": "Safety",
   "supportTopicOther": "Something else",
   "supportTopicClosed": "This topic is closed. Please choose another one. Your message is still here.",
+  "@supportTopicClosed": {
+    "description": "Job 19: the chosen support topic was switched off (400 topic_off); what the driver wrote stays in the form."
+  },
   "supportMovera": "Movera Support",
   "supportAgentLine": "{name} · Movera Support",
   "@supportAgentLine": {
