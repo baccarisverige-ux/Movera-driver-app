@@ -16,6 +16,11 @@ abstract final class ServerClock {
   /// How far the server clock is ahead of this device (negative: behind).
   static Duration get offset => _offset;
 
+  /// L-RING-CLOCK-AHEAD: true once a server `Date` header was read, so
+  /// [offset] says something; before it the offset is only a guess (0).
+  static bool get known => _known;
+  static bool _known = false;
+
   /// The server's time now, on the device clock.
   static DateTime now() => DateTime.now().add(_offset);
 
@@ -30,10 +35,14 @@ abstract final class ServerClock {
     if (server == null) return;
     final offset = server.difference(receivedAt ?? DateTime.now());
     _offset = offset.abs() < tolerance ? Duration.zero : offset;
+    _known = true;
   }
 
   @visibleForTesting
-  static void reset() => _offset = Duration.zero;
+  static void reset() {
+    _offset = Duration.zero;
+    _known = false;
+  }
 
   static const _months = {
     'Jan': 1,
