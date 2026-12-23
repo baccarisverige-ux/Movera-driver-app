@@ -150,7 +150,7 @@ class AdaptiveTripIslandState extends State<AdaptiveTripIsland>
     duration: const Duration(milliseconds: 300),
   );
   RideTopMessage? _message, _lastMessage;
-  bool _sheetRaised = false;
+  bool _sheetRaised = false, _synced = false;
   TripIslandInput get _input => TripIslandInput(
     status: widget.status,
     address: widget.address,
@@ -261,6 +261,17 @@ class AdaptiveTripIslandState extends State<AdaptiveTripIsland>
     );
   }
 
+  static const _saidWhileWaiting = {
+    TripNews.pickupMoved,
+    TripNews.routeAccepted,
+    TripNews.routeChanged,
+    TripNews.routeRefused,
+    TripNews.unanswered,
+    TripNews.cash,
+    TripNews.paid,
+    TripNews.nextTrip,
+  };
+
   /// What the grey space says now; null: it is closed. Lanes cannot wait;
   /// a short message comes before the waiting clock, which comes back.
   RideTopMessage? _greyMessage() {
@@ -273,25 +284,30 @@ class AdaptiveTripIslandState extends State<AdaptiveTripIsland>
     if (_controller.notice case final notice?) {
       return RideTopMessage(notice.title, notice.news ?? TripNews.done);
     }
-    if (strip.kind == TripStripKind.message) {
+    final waiting = _controller.waiting;
+    // Standing there, only what changed is said, nothing about the road.
+    if (strip.kind == TripStripKind.message &&
+        (waiting == null || _saidWhileWaiting.contains(strip.news))) {
       return RideTopMessage(strip.text, strip.news ?? TripNews.done);
     }
-    final waiting = _controller.waiting;
     if (waiting == null) return null;
     final news = waiting.news ?? TripNews.waiting;
     return waiting.kind == TripIslandKind.waitingTimer
         ? RideTopMessage.clock(waiting.subtitle, waiting.title, news)
-        : RideTopMessage(waiting.title, news);
+        : RideTopMessage(waiting.title, news, waiting: true);
   }
 
   /// Opens or closes the grey space; closing, it keeps its last words.
   void _syncGrey() {
+    final first = !_synced;
+    _synced = true;
     final open = _message != null;
     _message = _greyMessage();
     _lastMessage = _message ?? _lastMessage;
     final opens = _message != null;
     if (opens == open) return;
-    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
+    // Open from the first frame when the ride opens with something to say.
+    if (first || (MediaQuery.maybeDisableAnimationsOf(context) ?? false)) {
       _grey.value = opens ? 1 : 0;
     } else {
       _grey.animateTo(
@@ -467,6 +483,7 @@ class AdaptiveTripIslandState extends State<AdaptiveTripIsland>
   /// the street with road signs. Without a maneuver: where the trip heads.
   Widget _guidanceRoad(TripIslandFace face) {
     final live = widget.banner;
+    if (_onTheWay(live) case final title?) return _onTheWayRoad(live, title);
     // The distance to the maneuver, never of the whole route.
     final distance = _bannerDistance(live) ?? _distanceParts(face.title);
     final instruction = live?.instruction;
@@ -499,48 +516,72 @@ class AdaptiveTripIslandState extends State<AdaptiveTripIsland>
             ...parts,
             if (towards.isNotEmpty) tr.navTowards(towards),
           ].join(' · ');
-    final (icon, plain) = _cue(live, distance != null);
     return RideTopRoad(
       key: const ValueKey('trip-guidance-island'),
-      icon: icon,
+      icon: _cue(live),
       above: _distanceLine(distance),
       title: title,
-      under: plain && line2.isEmpty && shields.isEmpty
-          ? _streetAndArea.$1
-          : line2,
+      under: line2,
       shields: shields,
     );
   }
 
-  /// The picture of the next maneuver, or of where the trip heads (then
-  /// the second is true).
-  (Widget, bool) _cue(NavigationBanner? live, bool hasDistance) {
-    Widget image(String name, {bool mirrored = false}) =>
-        RideTopIcons.image(name, _iconSize, mirrored: mirrored);
+  /// "Heading to pickup" where no maneuver is known (no road yet, or only
+  /// the point itself ahead); null while there is a maneuver to show.
+  String? _onTheWay(NavigationBanner? live) {
+    final noManeuver =
+        live == null ||
+        live.symbol.isArrival ||
+        (live.symbol == NavigationBannerSymbol.straight &&
+            live.primary == tr.navToPickup);
+    if (!noManeuver) return null;
+    return switch (widget.pointKind) {
+      ArrivalPointKind.pickup => tr.headingToPickup,
+      ArrivalPointKind.stop => tr.toNextStop,
+      ArrivalPointKind.destination => tr.toDropOff,
+      null => live == null ? widget.status : null,
+    };
+  }
+
+  Widget _onTheWayRoad(NavigationBanner? live, String title) {
+    final distance = _bannerDistance(live);
+    return RideTopRoad(
+      key: const ValueKey('trip-guidance-island'),
+      icon: RideTopIcons.image(
+        RideTopIcons.onTheWay(widget.pointKind),
+        _iconSize,
+      ),
+      // How far, or what the road waits for ("Route updating…"); the
+      // server's own "4 min · 1,2 km" as it is.
+      above: live != null && live.distanceMeters != null && distance != null
+          ? _distanceLine(distance)
+          : live?.distanceLabel ?? '',
+      title: title,
+      under: _streetAndArea.$1,
+    );
+  }
+
+  /// The picture of the next maneuver.
+  Widget _cue(NavigationBanner? live) {
     final symbol = live?.symbol;
-    if (live != null && symbol != null) {
-      if (symbol.isRoundabout) {
-        // Hand-made banners without the numbers: read the exit in the text.
-        final (name, :mirrored) = RideTopIcons.roundabout(
-          live,
-          live.exitNumber ??
-              live.exitRef ??
-              RegExp(
-                r'exit\s+(\d+)',
-                caseSensitive: false,
-              ).firstMatch(live.primary)?.group(1),
-        );
-        return (image(name, mirrored: mirrored), false);
-      }
-      final name = RideTopIcons.maneuver(symbol);
-      // "Straight" is also what a banner without a road yet says.
-      final noRoad =
-          symbol == NavigationBannerSymbol.straight &&
-          !hasDistance &&
-          (live.roadName ?? '').isEmpty;
-      if (name != null && !noRoad) return (image(name), false);
+    if (live != null && symbol != null && symbol.isRoundabout) {
+      // Hand-made banners without the numbers: read the exit in the text.
+      final (name, :mirrored) = RideTopIcons.roundabout(
+        live,
+        live.exitNumber ??
+            live.exitRef ??
+            RegExp(
+              r'exit\s+(\d+)',
+              caseSensitive: false,
+            ).firstMatch(live.primary)?.group(1),
+      );
+      return RideTopIcons.image(name, _iconSize, mirrored: mirrored);
     }
-    return (image(RideTopIcons.onTheWay(widget.pointKind)), true);
+    return RideTopIcons.image(
+      (symbol == null ? null : RideTopIcons.maneuver(symbol)) ??
+          RideTopIcons.onTheWay(widget.pointKind),
+      _iconSize,
+    );
   }
 
   /// One small line, the address big, the area under it.

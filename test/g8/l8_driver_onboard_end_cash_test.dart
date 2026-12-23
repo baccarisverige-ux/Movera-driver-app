@@ -27,6 +27,8 @@ import 'package:movera/presentation/driver/accept%20ride/accept_ride.dart';
 import 'package:movera/presentation/driver/ride%20completed/ride_completed.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../integration_test/trip_options_way.dart';
+
 /// Finder L8 (owner 2026-11-07, LIFECYCLE.md): the DRIVER ends the trip
 /// with the rider on board ("End trip early" + a reason). The server books
 /// the cash as collected (`cancelled_by_driver`, `payment_status: captured`,
@@ -180,7 +182,7 @@ void main() {
       ),
     );
     await frames(tester, 20);
-    await tester.tap(find.byTooltip(tr.tripRouteAndOptions).hitTestable());
+    await openTripOptions(tester);
     await frames(tester, 6);
     final cancel = find.byKey(
       const ValueKey<String>('active-ride-cancel-option'),

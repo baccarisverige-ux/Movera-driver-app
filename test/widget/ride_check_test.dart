@@ -48,6 +48,8 @@ import 'package:movera/core/safety/ride_check_l10n.dart';
 import 'package:movera/core/live/live_driver_services.dart';
 import '../audit/phase5/live_fixture.dart';
 
+import '../../integration_test/trip_options_way.dart';
+
 /// The default demo drop-off of [AcceptRide].
 const _dropoff = GeoPoint(59.3326, 18.0649);
 
@@ -317,9 +319,7 @@ void main() {
             rideCheck: kit.services,
           ),
         );
-        await tester.longPress(
-          find.byKey(const ValueKey('island-morph-shell')),
-        );
+        openIslandTools(tester);
         await _frames(tester);
         final demo = find.byKey(ValueKey('ride-check-demo-${trigger.name}'));
         await tester.ensureVisible(demo);
@@ -628,9 +628,7 @@ void main() {
           ),
         );
         final offer = find.byKey(const ValueKey<String>('on-trip-radar-deny'));
-        await tester.longPress(
-          find.byKey(const ValueKey('island-morph-shell')),
-        );
+        openIslandTools(tester);
         await _frames(tester);
         await tester.tap(
           find.byKey(const ValueKey('ride-check-demo-longStop')),
@@ -1251,7 +1249,7 @@ void main() {
         rideCheck: kit.services,
       ),
     );
-    await tester.longPress(find.byKey(const ValueKey('island-morph-shell')));
+    openIslandTools(tester);
     await _frames(tester);
     expect(find.text('Ride check demo'), findsOneWidget);
     for (final trigger in RideCheckTrigger.values) {

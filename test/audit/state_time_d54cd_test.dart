@@ -40,6 +40,8 @@ import 'package:sliding_up_panel/sliding_up_panel.dart';
 
 import '../../integration_test/headless_map_platform.dart';
 
+import '../../integration_test/trip_options_way.dart';
+
 /// GPS the test feeds by hand, standing near the default drop-off.
 class _Loc implements DriverLocationRepository {
   final updates = StreamController<DriverLocation>.broadcast();
@@ -432,7 +434,7 @@ void main() {
     await tester.tap(find.byKey(_matchNext));
     await _pumpFor(tester, const Duration(seconds: 2));
     expect(WaybillStore.next, isNotNull);
-    await tester.tap(find.byTooltip('Trip route and options').hitTestable());
+    await openTripOptions(tester);
     await _settle(tester, 6);
     await tester.tap(
       find.byKey(const ValueKey<String>('active-ride-cancel-option')),

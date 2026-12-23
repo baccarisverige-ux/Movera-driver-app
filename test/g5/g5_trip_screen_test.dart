@@ -33,6 +33,8 @@ import 'package:sliding_up_panel/sliding_up_panel.dart';
 import '../../integration_test/headless_map_platform.dart';
 import '../audit/phase5/live_fixture.dart';
 
+import '../../integration_test/trip_options_way.dart';
+
 /// Driver group 5 on the trip screen (contract v0.18.7 `pickupWaiting`,
 /// Rules decisions/driver-g5.md): the rider's first name and rating chip
 /// (Q1), the terms from the trip (EUR in Paris), the server's ETA (Q4),
@@ -743,7 +745,7 @@ void main() {
     addTearDown(realtime.dispose);
     await _pumpTrip(tester, realtime: realtime);
     tester.takeException();
-    await tester.tap(find.byTooltip('Trip route and options').hitTestable());
+    await openTripOptions(tester);
     await tester.pump(const Duration(milliseconds: 260));
     final cancel = find.byKey(
       const ValueKey<String>('active-ride-cancel-option'),

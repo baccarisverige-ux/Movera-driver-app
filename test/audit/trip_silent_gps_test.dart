@@ -19,6 +19,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../integration_test/headless_map_platform.dart';
 
+import '../../integration_test/trip_options_way.dart';
+
 /// One fix at the start, then silence: no fixes and no error.
 class _QuietGps implements DriverLocationRepository {
   _QuietGps(this.clock);
@@ -108,7 +110,7 @@ void main() {
 
     // The driver asks for help: Movera gets no minutes-old position as
     // the car's current one.
-    await tester.longPress(find.byKey(const ValueKey('island-morph-shell')));
+    openIslandTools(tester);
     await _frames(tester);
     final demo = find.byKey(const ValueKey('ride-check-demo-longStop'));
     await tester.ensureVisible(demo);

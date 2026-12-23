@@ -12,6 +12,8 @@ import 'package:movera/widgets/movera_radar_orb.dart';
 import 'package:sliding_up_panel/sliding_up_panel.dart';
 import '_helpers.dart';
 
+import '../../../integration_test/trip_options_way.dart';
+
 void main() {
   registerCommonSetUp();
 
@@ -50,7 +52,7 @@ void main() {
 
     // The relocated island action remains available while the radar offer is visible.
     await advanceAnimation(tester, const Duration(milliseconds: 700));
-    await tester.tap(find.byTooltip('Trip route and options').hitTestable());
+    await openTripOptions(tester);
     await tester.pump(const Duration(milliseconds: 220));
 
     expect(find.text('End trip early'), findsOneWidget);

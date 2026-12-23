@@ -11,6 +11,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../integration_test/headless_map_platform.dart';
 
+import '../../integration_test/trip_options_way.dart';
+
 Future<void> _settle(WidgetTester tester, [int frames = 20]) async {
   for (var i = 0; i < frames; i++) {
     await tester.pump(const Duration(milliseconds: 50));
@@ -44,7 +46,7 @@ void main() {
       ),
     );
     await _settle(tester);
-    await tester.tap(find.byTooltip('Trip route and options').hitTestable());
+    await openTripOptions(tester);
     await _settle(tester, 12);
     final cancel = find.byKey(
       const ValueKey<String>('active-ride-cancel-option'),

@@ -328,14 +328,12 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
     }
 
-    String shown() => tester
-        .widget<Text>(find.byKey(const ValueKey('island-distance')))
-        .textSpan!
-        .toPlainText();
+    String shown() =>
+        tester.widget<Text>(find.byKey(const ValueKey('ride-top-above'))).data!;
     await island(999.6);
-    expect(shown(), '1.0km'); // before: 1000m
+    expect(shown(), '1.0 km'); // before: 1000m
     await island(9960);
-    expect(shown(), '10km'); // before: 10.0km
+    expect(shown(), '10 km'); // before: 10.0km
     await tester.pumpWidget(const SizedBox());
   });
 

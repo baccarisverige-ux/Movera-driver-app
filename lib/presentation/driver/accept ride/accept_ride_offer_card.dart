@@ -31,6 +31,31 @@ extension _AcceptRideOfferCard on _AcceptRideState {
     ),
   );
 
+  /// Above the sheet and offers; nothing under it works until the driver
+  /// answers.
+  Widget _buildRideCheckLayer(BuildContext context, double viewport) =>
+      Positioned.fill(
+        child: ListenableBuilder(
+          listenable: _rideCheck,
+          builder: (context, _) => !_rideCheck.active
+              ? const SizedBox.shrink()
+              : _AcceptRidePanel(this)._mapOverlay(
+                  child: RideCheckLayer(
+                    key: const ValueKey<String>('ride-check-layer'),
+                    controller: _rideCheck,
+                    top: AdaptiveTripIsland.islandTop(context),
+                    maxHeight:
+                        viewport -
+                        AdaptiveTripIsland.islandTop(context) -
+                        math.max(
+                          12.0,
+                          MediaQuery.paddingOf(context).bottom + 8,
+                        ),
+                  ),
+                ),
+        ),
+      );
+
   static bool _offerTextLarge(BuildContext context) =>
       MediaQuery.textScalerOf(context).scale(10) > 12;
 

@@ -1456,29 +1456,9 @@ class _AcceptRideState extends State<AcceptRide>
                   if (offerOpen)
                     _AcceptRideOfferCard(this)._buildOfferLayer(context),
                   _AcceptRideRouteChange(this)._buildRouteChangeLayer(context),
-                  // Above the sheet and offers; nothing under it works until
-                  // the driver answers.
-                  Positioned.fill(
-                    child: ListenableBuilder(
-                      listenable: _rideCheck,
-                      builder: (context, _) => !_rideCheck.active
-                          ? const SizedBox.shrink()
-                          : _AcceptRidePanel(this)._mapOverlay(
-                              child: RideCheckLayer(
-                                key: const ValueKey<String>('ride-check-layer'),
-                                controller: _rideCheck,
-                                top: AdaptiveTripIsland.islandTop(context),
-                                maxHeight:
-                                    viewport -
-                                    AdaptiveTripIsland.islandTop(context) -
-                                    math.max(
-                                      12.0,
-                                      MediaQuery.paddingOf(context).bottom + 8,
-                                    ),
-                              ),
-                            ),
-                    ),
-                  ),
+                  _AcceptRideOfferCard(
+                    this,
+                  )._buildRideCheckLayer(context, viewport),
                 ],
               );
             },

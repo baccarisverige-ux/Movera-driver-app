@@ -23,6 +23,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../integration_test/headless_map_platform.dart';
 
+import '../../integration_test/trip_options_way.dart';
+
 // D3.6 Ride check: what is saved and sent must match what happened.
 
 const _trip = SafetyAlertTrip(
@@ -237,7 +239,7 @@ void main() {
       ),
     );
     await _frames(tester);
-    await tester.longPress(find.byKey(const ValueKey('island-morph-shell')));
+    openIslandTools(tester);
     await _frames(tester);
     final demo = find.byKey(const ValueKey('ride-check-demo-longStop'));
     await tester.ensureVisible(demo);

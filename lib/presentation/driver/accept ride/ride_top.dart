@@ -171,7 +171,7 @@ abstract final class RideTopIcons {
 }
 
 /// Lines and letter size that keep [text] whole in [room]: as large as
-/// possible, never under 40 % of its own size.
+/// possible, never drawn under 40 % of its normal size.
 (int, double) _whole(
   BuildContext context,
   String text,
@@ -188,8 +188,9 @@ abstract final class RideTopIcons {
   );
   final own = DefaultTextStyle.of(context).style.merge(style);
   final full = style.fontSize!;
+  final least = full * .4 / math.max(1, scaler.scale(full) / full);
   try {
-    for (var size = full; size >= full * .4; size -= full * .02) {
+    for (var size = full; size >= least; size -= full * .02) {
       for (var lines = 1; lines <= maxLines; lines++) {
         painter
           ..maxLines = lines
@@ -205,7 +206,7 @@ abstract final class RideTopIcons {
         }
       }
     }
-    return (1, full * .4);
+    return (1, least);
   } finally {
     painter.dispose();
   }
@@ -399,22 +400,27 @@ class RideTopRoad extends StatelessWidget {
 /// What the grey space says.
 @immutable
 class RideTopMessage {
-  const RideTopMessage(this.text, this.news)
+  const RideTopMessage(this.text, this.news, {this.waiting = false})
     : clock = null,
       lanes = const [],
       laneModifier = '';
 
   /// The waiting clock.
   const RideTopMessage.clock(this.text, String this.clock, this.news)
-    : lanes = const [],
+    : waiting = true,
+      lanes = const [],
       laneModifier = '';
 
   const RideTopMessage.lanes(this.lanes, this.laneModifier)
     : text = '',
+      waiting = false,
       clock = null,
       news = TripNews.done;
 
   final String text;
+
+  /// Said while waiting: the clock, or who is waited for.
+  final bool waiting;
   final String? clock;
   final TripNews news;
   final List<RouteLane> lanes;
@@ -512,7 +518,9 @@ class RideTopGrey extends StatelessWidget {
           height = math.max(height, scaler.scale(size) * 1.2 * lines + 16);
         }
         content = Semantics(
-          liveRegion: true,
+          key: m.waiting ? const ValueKey<String>('island-waiting-name') : null,
+          // The waiting line comes back all the time: not read out again.
+          liveRegion: !m.waiting,
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [

@@ -8,6 +8,8 @@ import 'package:sliding_up_panel/sliding_up_panel.dart';
 
 import '../../integration_test/headless_map_platform.dart';
 
+import '../../integration_test/trip_options_way.dart';
+
 // UI-05: on a small phone with large text the trip options sheet scrolls,
 // so "End trip early" (the only way to end the trip) stays reachable.
 
@@ -100,9 +102,7 @@ void main() {
           }
           // Layout of the trip screen itself is not what this test covers.
           tester.takeException();
-          await tester.tap(
-            find.byTooltip('Trip route and options').hitTestable(),
-          );
+          await openTripOptions(tester);
           await tester.pump(const Duration(milliseconds: 260));
           expect(
             tester.takeException(),

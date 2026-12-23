@@ -300,14 +300,14 @@ void main() {
     });
   }
 
-  // Job 19 (c): the black top bar's strip ("En route", the percent) at text
+  // Job 19 (c): the black top of the ride (decision 318: one part) at text
   // 3.12 never cuts its own text.
   for (final lang in const ['sv', 'fr', 'en']) {
-    testWidgets('job 19 (c) $lang 390x844 text 3.12: the top strip is whole', (
+    testWidgets('job 19 (c) $lang 390x844 text 3.12: the black top is whole', (
       t,
     ) async {
       final location = await _openOffer(t, const Size(390, 844), 3.12, lang);
-      final strip = find.byKey(const ValueKey('island-route-strip'));
+      final strip = find.byKey(const ValueKey('ride-top-black'));
       expect(strip, findsOneWidget);
       final texts = find
           .descendant(of: strip, matching: find.byType(RichText))

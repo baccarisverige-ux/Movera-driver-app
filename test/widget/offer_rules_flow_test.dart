@@ -23,6 +23,8 @@ import 'package:sliding_up_panel/sliding_up_panel.dart';
 
 import '../../integration_test/headless_map_platform.dart';
 
+import '../../integration_test/trip_options_way.dart';
+
 // Round 3 (D2) flows: missed Exclusive offers take the driver offline
 // (Q16), a hidden Live trip comes back (Q17), only Exclusive offers while
 // driving a rider (Q18), cancel reasons that don't count (Q21), and cash
@@ -470,7 +472,7 @@ void main() {
     testWidgets('L-c: no reason says "Doesn\'t count"', (tester) async {
       await pumpTrip(tester, const AcceptRide());
       await tester.pump(const Duration(milliseconds: 700));
-      await tester.tap(find.byTooltip('Trip route and options').hitTestable());
+      await openTripOptions(tester);
       await tester.pump(const Duration(milliseconds: 260));
       await tester.tap(
         find.byKey(const ValueKey<String>('active-ride-cancel-option')),

@@ -19,6 +19,8 @@ import 'package:movera/core/session/driver_runtime_config.dart';
 
 import 'headless_map_platform.dart';
 
+import 'trip_options_way.dart';
+
 /// Fresh fixes in central Stockholm. Never touches the host location stack,
 /// so the test does not depend on D-Bus/GeoClue on Linux runners.
 class _ScriptedLocation implements DriverLocationRepository {
@@ -224,7 +226,7 @@ void main() {
 
     // The island keeps trip options reachable even while Radar covers the sheet.
     await _elapse(tester, const Duration(milliseconds: 700));
-    await tester.tap(find.byTooltip('Trip route and options').hitTestable());
+    await openTripOptions(tester);
     await _elapse(tester, const Duration(milliseconds: 250));
     await tester.tap(
       find.byKey(const ValueKey<String>('active-ride-cancel-option')),
