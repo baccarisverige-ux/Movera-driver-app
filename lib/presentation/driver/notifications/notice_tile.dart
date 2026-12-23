@@ -159,8 +159,13 @@ class NoticeTileData {
     at: notice.at,
     unread: !notice.read,
     important: notice.important,
-    mark: noticeMark(group: notice.group, kind: notice.kind),
-    tone: _serverTone(notice.group, notice.kind),
+    // L-REHOLD-SILENT: news about money on a ride he keeps, not a warning.
+    mark: notice.isRiderPaysInCar
+        ? const NoticeMark.icon(AppAssets.solarWallet)
+        : noticeMark(group: notice.group, kind: notice.kind),
+    tone: notice.isRiderPaysInCar
+        ? _blue
+        : _serverTone(notice.group, notice.kind),
   );
 
   /// A demo notice ([fresh]: new since the list opened).

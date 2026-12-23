@@ -323,6 +323,14 @@ class _ServerNotificationsScreenState extends State<ServerNotificationsScreen>
         ),
       );
       if (mounted) await _reload();
+    } else if (notice.isRiderPaysInCar) {
+      // L-REHOLD-SILENT: the booked ride, now paid in the car, is in
+      // Booked rides.
+      await pushSingle(
+        context,
+        RightToLeftTransition(const ScheduledRidesScreen()),
+      );
+      if (mounted) await _reload();
     } else if (notice.kind.startsWith('reservation_')) {
       // Live test HIGH 2: a booked-ride notice opens Booked rides, which
       // reads the server's list and asks "Keep it at the new time?" there.

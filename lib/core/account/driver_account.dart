@@ -701,6 +701,7 @@ class ServerNotification {
     this.important = false,
     this.ticketId,
     this.deviceName,
+    this.moment,
   });
 
   factory ServerNotification.fromJson(Map<String, dynamic> json) =>
@@ -721,7 +722,22 @@ class ServerNotification {
         deviceName: json['data'] is Map
             ? _text((json['data'] as Map)['deviceName'])
             : null,
+        moment: json['data'] is Map
+            ? _text((json['data'] as Map)['moment'])
+            : null,
       );
+
+  /// `data.moment` of a `driver_trip_update` (contract v0.18.252), e.g.
+  /// `rider_pays_in_car`; null for the older trip-ended notices.
+  final String? moment;
+
+  /// L-REHOLD-SILENT (owner decision 122, contract v0.18.252
+  /// `renewalRefused.driverNotice`): a booked card ride the driver holds is
+  /// now paid in the car, at the booked price (the server's words).
+  bool get isRiderPaysInCar =>
+      kind == 'driver_trip_update' && moment == riderPaysInCar;
+
+  static const riderPaysInCar = 'rider_pays_in_car';
 
   final String notificationId;
 
@@ -772,7 +788,7 @@ class ServerNotification {
   /// (`driver_trip_update`: rider cancel or early end, admin cancel,
   /// reassign or no-show).
   bool get isTripWarning =>
-      kind == 'driver_trip_update' ||
+      (kind == 'driver_trip_update' && !isRiderPaysInCar) ||
       kind == 'heading_not_to_rider' ||
       kind == 'reservation_taken_back' ||
       kind == 'trip_taken_back';
