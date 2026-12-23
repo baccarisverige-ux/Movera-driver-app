@@ -11,6 +11,8 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:movera/core/live/hidden_stream_rule.dart';
 import 'package:movera/core/live/live_driver_config.dart';
+import 'package:movera/core/scheduled/scheduled_clock.dart';
+import 'package:movera/presentation/driver/scheduled%20rides/scheduled_rides.dart';
 
 Future<void> hide(WidgetTester t) async {
   for (final s in const [
@@ -49,9 +51,7 @@ void main() {
         if (request.url.path.endsWith('/config/stream')) {
           opened++;
           open++;
-          final lines = StreamController<List<int>>(
-            onCancel: () => open--,
-          );
+          final lines = StreamController<List<int>>(onCancel: () => open--);
           return http.StreamedResponse(lines.stream, 200);
         }
         return http.StreamedResponse(const Stream.empty(), 404);
@@ -92,11 +92,7 @@ void main() {
   testWidgets('online, on a ride or a booked ride soon: it stays open', (
     t,
   ) async {
-    await run(
-      t,
-      idle: false,
-      check: (opened, open) => expect(open, 1),
-    );
+    await run(t, idle: false, check: (opened, open) => expect(open, 1));
   });
 
   test('the rule: online, on a trip, a booked ride within 2 hours', () {
@@ -110,5 +106,18 @@ void main() {
     expect(may(), isFalse);
     HiddenStreamRule.nextBookedPickup = now.add(const Duration(minutes: 121));
     expect(may(), isTrue);
+  });
+
+  test('the booked rides store tells the rule its next accepted pickup', () {
+    ScheduledRideStore.reset();
+    ScheduledRideStore.refresh();
+    final now = ScheduledClock.instance.now();
+    final upcoming = ScheduledRideStore.upcoming;
+    expect(
+      HiddenStreamRule.nextBookedPickup,
+      upcoming.isEmpty ? isNull : upcoming.first.pickupAt(now),
+    );
+    ScheduledRideStore.clearRides();
+    expect(HiddenStreamRule.nextBookedPickup, isNull);
   });
 }
