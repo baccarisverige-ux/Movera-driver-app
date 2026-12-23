@@ -5,7 +5,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:flutter/foundation.dart' show ValueNotifier, visibleForTesting;
 import 'package:http/http.dart' as http;
 import 'package:movera/core/app_update/min_app_version.dart';
 import 'package:movera/core/auth/token_store.dart';
@@ -1060,14 +1060,31 @@ class ApiDispatchRepository implements DispatchRepository, OfferFeedHealth {
     final offer = _find(offerId) ?? _unanswered[offerId];
     if (offer == null) return const ClaimResult.unavailable();
     _unanswered[offerId] = offer;
-    final outcome =
-        await _sendAccept(offerId, offer, offer.version) ??
-        await _checkLostAccept(offerId, offer);
+    acceptsUnderWay++;
+    final ClaimResult outcome;
+    try {
+      outcome =
+          await _sendAccept(offerId, offer, offer.version) ??
+          await _checkLostAccept(offerId, offer);
+    } finally {
+      acceptsUnderWay--;
+    }
+    if (outcome.isSuccess) acceptsWon++;
     if (outcome.outcome != ClaimOutcome.networkError) {
       _unanswered.remove(offerId);
     }
+    if (!outcome.isSuccess && !_disposed) acceptNotWon.value++;
     return outcome;
   }
+
+  /// Counts the Accepts that ended without a clear "yours": Home then asks
+  /// the server for his current trip (L-ACCEPT-HANG-4S).
+  final ValueNotifier<int> acceptNotWon = ValueNotifier<int>(0);
+
+  /// Accepts without their end yet, and those won: a won one opens its trip
+  /// itself.
+  int acceptsUnderWay = 0;
+  int acceptsWon = 0;
 
   /// Offers whose Accept got no answer yet (IN-DL.9 #524 a).
   final Map<String, RideOffer> _unanswered = <String, RideOffer>{};

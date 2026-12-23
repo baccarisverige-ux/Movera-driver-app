@@ -1,5 +1,6 @@
 // L-ACCEPT-HANG-4S, the second net: after any end of an Accept that is not a
 // clear "yours", Home asks the server for his current trip and opens it.
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -57,7 +58,7 @@ void main() {
   late String? activeTripId;
   late int profileStatus;
   late int profileReads;
-  late http.Response Function() acceptAnswer;
+  late FutureOr<http.Response> Function() acceptAnswer;
 
   Map<String, Object?> offer(String status) => {
     'offerId': 'o1',
@@ -200,7 +201,7 @@ void main() {
     acceptAnswer = gone;
     activeTripId = 'srv-trip-9';
     final result = await accept(tester, live);
-    expect(result.outcome, ClaimOutcome.unavailable);
+    expect(result.outcome, ClaimOutcome.alreadyClaimed);
     await run(tester, const Duration(seconds: 2));
     opened(tester);
     await leave(tester, live);
@@ -254,6 +255,26 @@ void main() {
     expect(result.isSuccess, isTrue);
     await run(tester, const Duration(seconds: 10));
     expect(profileReads, 0);
+    await leave(tester, live);
+  });
+
+  testWidgets('a second Accept is on its way, then won: it opens its trip '
+      'itself, the net does not open it as well', (tester) async {
+    final live = await pumpHome(tester);
+    acceptAnswer = dropped;
+    await accept(tester, live);
+    final answer = Completer<http.Response>();
+    acceptAnswer = () => answer.future;
+    activeTripId = 'srv-trip-9';
+    ClaimResult? second;
+    live.dispatch.claimOffer('o1').then((r) => second = r).ignore();
+    await run(tester, const Duration(seconds: 6));
+    expect(second, isNull);
+    expect(find.byType(AcceptRide), findsNothing);
+    answer.complete(json(200, projection('accepted')));
+    await run(tester, const Duration(seconds: 10));
+    expect(second!.isSuccess, isTrue);
+    expect(find.byType(AcceptRide), findsNothing);
     await leave(tester, live);
   });
 

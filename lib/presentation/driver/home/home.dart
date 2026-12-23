@@ -33,6 +33,7 @@ import 'package:movera/core/admin/driver_home_admin_content.dart';
 import 'package:movera/core/admin/driver_home_config_repository.dart';
 import 'package:movera/core/admin/trip_rules_admin_config.dart';
 import 'package:movera/core/dispatch/claim_lock.dart';
+import 'package:movera/core/dispatch/api_dispatch_repository.dart';
 import 'package:movera/core/dispatch/dispatch_repository.dart';
 import 'package:movera/core/dispatch/demo_dispatch_repository.dart';
 import 'package:movera/core/dispatch/demo_destination_trips.dart';
@@ -170,6 +171,7 @@ part 'home_radar_motion.dart';
 part 'home_updates.dart';
 part 'home_online_gate.dart';
 part 'home_offline_hold.dart';
+part 'home_accept_net.dart';
 
 class DriverHome extends StatefulWidget {
   const DriverHome({
@@ -618,6 +620,7 @@ class _DriverHomeState extends State<DriverHome>
     RideCheckGate.listenable.addListener(_rideCheckGateListener);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       unawaited(_restoreActiveRideIfNeeded());
+      _HomeAcceptNet(this)._startAcceptNet();
       _HomeMapSheet(this)._maybeShowAppUpdatePrompt();
       _HomeMapSheet(this)._showNextIslandMessage();
       _HomeReservation(this)._scheduleReservationPopup();
@@ -1336,6 +1339,7 @@ class _DriverHomeState extends State<DriverHome>
     _scheduled.dispose();
     _HomeAccount(this)._stopAccount();
     _HomeOnlineGate(this)._stopOnlineGate();
+    _HomeAcceptNet(this)._stopAcceptNet();
     WidgetsBinding.instance.removeObserver(this);
     driverRouteObserver.unsubscribe(this);
     driverRouteObserver.pages.unsubscribe(_pageCover);
