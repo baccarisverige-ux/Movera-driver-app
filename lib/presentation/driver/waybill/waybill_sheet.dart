@@ -8,6 +8,7 @@ import 'package:movera/core/waybill/waybill.dart';
 import 'package:movera/presentation/driver/accept%20ride/ride_top_end.dart';
 import 'package:movera/presentation/driver/accept%20ride/route_change_sheet.dart';
 import 'package:movera/presentation/driver/content/home_top_edge.dart';
+import 'package:movera/widgets/even_text.dart';
 import 'package:movera/widgets/large_text.dart';
 
 /// The trip's waybill (owner 2026-12-23, decision 319, waybill-2.png): a
@@ -39,6 +40,7 @@ Future<void> showMoveraWaybillSheet(
     pageBuilder: (context, _, _) => _WaybillPage(
       record,
       title: title,
+      underRide: rideTop != null,
       underTop: rideTop != null || strip > 0,
     ),
     transitionBuilder: (context, animation, _, page) {
@@ -74,13 +76,20 @@ const _none = '\u2014';
 String _orNone(String text) => text.trim().isEmpty ? _none : text;
 
 class _WaybillPage extends StatelessWidget {
-  const _WaybillPage(this.record, {this.title, required this.underTop});
+  const _WaybillPage(
+    this.record, {
+    this.title,
+    required this.underRide,
+    required this.underTop,
+  });
 
   final WaybillRecord record;
   final String? title;
 
-  /// Under the ride's black part or the page's strip: their shadow falls on
-  /// it. Else it is white up to the time and the battery.
+  /// Under the ride's top, whose shadow falls on it.
+  final bool underRide;
+
+  /// Under that or the page's strip; else white up to the time and battery.
   final bool underTop;
 
   static const _section = TextStyle(
@@ -140,7 +149,7 @@ class _WaybillPage extends StatelessWidget {
         ),
       ),
     );
-    final whole = underTop
+    final whole = underRide
         ? Stack(
             fit: StackFit.expand,
             children: [
@@ -164,6 +173,8 @@ class _WaybillPage extends StatelessWidget {
               ),
             ],
           )
+        : underTop
+        ? page
         : AnnotatedRegion<SystemUiOverlayStyle>(
             value: HomeEdgeFrame.darkStatusBar,
             child: page,
@@ -357,6 +368,7 @@ class _Place extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MergeSemantics(
     child: Stack(
+      clipBehavior: Clip.none,
       children: [
         PositionedDirectional(
           start: 0,
@@ -392,7 +404,7 @@ class _Place extends StatelessWidget {
                   fontWeight: FontWeight.w500,
                 ),
               ),
-              Text(
+              EvenText(
                 _orNone(address),
                 style: const TextStyle(
                   fontSize: 15.5,
@@ -415,45 +427,50 @@ class _Fare extends StatelessWidget {
   final String? total;
 
   @override
-  Widget build(BuildContext context) => MergeSemantics(
-    child: ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 36),
-      child: LayoutBuilder(
-        builder: (context, box) => Wrap(
-          alignment: WrapAlignment.spaceBetween,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: 14,
-          children: [
-            KeepWordsText(
-              tr.fare,
-              from: 0,
-              style: const TextStyle(
-                fontSize: 19,
-                height: 24 / 19,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: box.maxWidth),
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  total ?? _none,
-                  key: const ValueKey<String>('waybill-fare'),
-                  style: const TextStyle(
-                    fontSize: 26,
-                    height: 36 / 26,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: -.4,
-                  ),
-                ),
-              ),
-            ),
-          ],
+  Widget build(BuildContext context) {
+    final words = KeepWordsText(
+      tr.fare,
+      from: 0,
+      style: const TextStyle(
+        fontSize: 19,
+        height: 24 / 19,
+        fontWeight: FontWeight.w600,
+      ),
+    );
+    final money = FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Text(
+        total ?? _none,
+        key: const ValueKey<String>('waybill-fare'),
+        style: const TextStyle(
+          fontSize: 26,
+          height: 36 / 26,
+          fontWeight: FontWeight.w700,
+          letterSpacing: -.4,
         ),
       ),
-    ),
-  );
+    );
+    return MergeSemantics(
+      child: isLargeText(context)
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                words,
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: money,
+                ),
+              ],
+            )
+          : Row(
+              children: [
+                Expanded(child: words),
+                const SizedBox(width: 14),
+                money,
+              ],
+            ),
+    );
+  }
 }
 
 class _DotsPainter extends CustomPainter {

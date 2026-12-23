@@ -194,7 +194,9 @@ void main() {
         expect(cleared.pickupPay, isNull);
       });
 
-      testWidgets('waybill shows the bonus and pickup pay rows', (
+      // Decision 319 (owner 2026-12-23): the record keeps the server's
+      // lines (above), the waybill shows only the rider's fare.
+      testWidgets('waybill shows no bonus and no pickup pay row', (
         tester,
       ) async {
         await _openWaybill(
@@ -204,8 +206,10 @@ void main() {
             pickupPay: WaybillRecord.bonusLabel(m(c.pickup)),
           ),
         );
-        expect(_row(tester, 'Bonus'), m(c.bonus).formattedShort);
-        expect(_row(tester, 'Pickup'), m(c.pickup).formattedShort);
+        expect(_row(tester, 'Bonus'), isNull);
+        expect(_row(tester, 'Pickup'), isNull);
+        expect(find.text(m(c.bonus).formattedShort), findsNothing);
+        expect(find.text(m(c.pickup).formattedShort), findsNothing);
       });
     });
   }

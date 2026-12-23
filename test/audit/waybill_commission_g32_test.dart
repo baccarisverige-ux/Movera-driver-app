@@ -91,52 +91,41 @@ RadarOfferView _offer() => const RadarOfferView(
 );
 
 void main() {
-  group('G32: the waybill shows every money line', () {
-    testWidgets('Movera commission is the server\'s value', (tester) async {
-      // The server's commission (fare − old fee − earnings − pickup pay −
-      // bonus) differs from 184,00 − 152,80 here: the row must be the
-      // server's number, not one worked out on the phone.
+  // Decision 319 (owner 2026-12-23) replaces G32's rows on the waybill: only
+  // "Fare", what the rider pays. The commission stays the server's number on
+  // the record (Ride completed shows it).
+  group('decision 319: the waybill shows no commission', () {
+    void onlyFare(WidgetTester tester, String fare) {
+      expect(_row(tester, 'Fare'), fare);
+      expect(_row(tester, "Movera's fee"), isNull);
+      expect(_row(tester, 'Rider pays'), isNull);
+      expect(_row(tester, 'Your earnings'), isNull);
+      expect(_row(tester, 'Payment'), isNull);
+    }
+
+    testWidgets('known commission and earnings: not on the page', (
+      tester,
+    ) async {
       await _openWaybill(tester, _record(commission: '28,20 kr'));
-      expect(_row(tester, 'Rider pays'), '184,00 kr');
-      expect(_row(tester, "Movera's fee"), '28,20 kr');
-      expect(_row(tester, 'Your earnings'), '152,80 kr');
-      expect(_row(tester, 'Payment'), 'Cash');
+      onlyFare(tester, '184,00 kr');
+      expect(find.textContaining('28,20'), findsNothing);
+      expect(find.textContaining('152,80'), findsNothing);
     });
 
-    testWidgets('rows read rider pays, commission, then what he gets', (
-      tester,
-    ) async {
-      await _openWaybill(tester, _record(commission: '31,20 kr'));
-      final pays = tester.getTopLeft(find.text('Rider pays')).dy;
-      final commission = tester.getTopLeft(find.text("Movera's fee")).dy;
-      final gets = tester.getTopLeft(find.text('Your earnings')).dy;
-      expect(pays < commission && commission < gets, isTrue);
-    });
-
-    // Supervisor G32 (2026-11-12): a figure worked out on the phone
-    // (rider fare − old fee − his money + tip) is wrong after an admin pay
-    // change, an offline finish with a waiting fee or an old unpaid fee in
-    // the offer fare; only the server's value is shown.
-    testWidgets('no commission row without the server\'s value', (
-      tester,
-    ) async {
+    testWidgets('no commission known: the same page', (tester) async {
       await _openWaybill(tester, _record());
-      expect(_row(tester, "Movera's fee"), isNull);
-      expect(_row(tester, 'Rider pays'), '184,00 kr');
-      expect(_row(tester, 'Your earnings'), '152,80 kr');
+      onlyFare(tester, '184,00 kr');
     });
 
-    testWidgets('no commission row when nothing is known', (tester) async {
+    testWidgets('nothing known: a dash, never the earnings', (tester) async {
       await _openWaybill(tester, _record(riderFare: null));
-      expect(_row(tester, "Movera's fee"), isNull);
-      expect(_row(tester, 'Your earnings'), '152,80 kr');
+      onlyFare(tester, '—');
+      expect(find.textContaining('152,80'), findsNothing);
     });
 
-    testWidgets('a bonus larger than the commission: a minus amount', (
-      tester,
-    ) async {
+    test('a bonus larger than the commission: a minus amount', () {
       // The server's commission is negative when the driver's bonus is
-      // larger than Movera's share; the row shows it as the server sent
+      // larger than Movera's share; the record holds it as the server sent
       // it, with a minus sign (U+2212), never as a positive number.
       final money = LiveTripMoney.tryParse({
         'fare': {'amountMinor': 10000, 'currency': 'SEK'},
@@ -144,15 +133,12 @@ void main() {
         'driverBonus': {'amountMinor': 2500, 'currency': 'SEK'},
         'commission': {'amountMinor': -500, 'currency': 'SEK'},
       })!;
-      await _openWaybill(
-        tester,
-        _record(
-          fare: '105,00 kr',
-          riderFare: '100,00 kr',
-          commission: money.commission?.formatted,
-        ),
+      final record = _record(
+        fare: '105,00 kr',
+        riderFare: '100,00 kr',
+        commission: money.commission?.formatted,
       );
-      expect(_row(tester, "Movera's fee"), '\u22125,00 kr');
+      expect(record.commissionText, '\u22125,00 kr');
     });
 
     test('the live projection carries the commission to the waybill', () {

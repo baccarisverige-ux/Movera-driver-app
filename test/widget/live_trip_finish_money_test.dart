@@ -578,12 +578,11 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
   });
 
-  // G32 (owner 2026-11-12, "all details in waybill"; supervisor review):
-  // the server's `commission` on the finished trip reaches the waybill
-  // through _withMoney and the waybill opened from the finish screen
-  // shows it. The phone works out no commission of its own, so this
-  // fails when _withMoney drops it.
-  testWidgets('G32: the finished trip\'s waybill shows the server\'s '
+  // G32: the server's `commission` on the finished trip reaches the record
+  // through _withMoney. Decision 319 (owner 2026-12-23): the waybill opened
+  // from the finish screen shows only the server's fare, what the rider
+  // pays.
+  testWidgets('the finished trip\'s waybill shows the server\'s fare, no '
       "Movera's fee", (tester) async {
     await openCashSheet(tester);
     await tester.tap(find.byKey(const ValueKey<String>('cash-complete-ride')));
@@ -605,15 +604,15 @@ void main() {
     await frames(tester, 20);
     final sheet = find.byKey(const ValueKey<String>('waybill-live-trip'));
     expect(sheet, findsOneWidget);
-    final row = find.ancestor(
-      of: find.descendant(of: sheet, matching: find.text("Movera's fee")),
-      matching: find.byType(Row),
-    );
-    expect(row, findsOneWidget);
+    Finder on(String text) =>
+        find.descendant(of: sheet, matching: find.text(text));
+    expect(on("Movera's fee"), findsNothing);
+    expect(on('14,00 kr'), findsNothing);
     expect(
-      find.descendant(of: row.first, matching: find.text('14,00 kr')),
-      findsOneWidget,
+      tester.widget<Text>(find.byKey(const ValueKey('waybill-fare'))).data,
+      last.riderFare,
     );
+    expect(last.riderFare, '54,00 kr');
     await close(tester);
   });
 }

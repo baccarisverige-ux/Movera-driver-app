@@ -145,9 +145,7 @@ void main() {
   ]) {
     testWidgets('real flow: a server $wire trip (cashToCollect 0) says '
         '"Paid by card – collect nothing" on the collect sheet and the '
-        'finished ride; the receipt and the ride list name $name', (
-      tester,
-    ) async {
+        'finished ride; the ride list names $name', (tester) async {
       method = wire;
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1;
@@ -234,17 +232,22 @@ void main() {
         isFalse,
       );
 
-      // 3. The receipt (waybill) names the card method.
+      // 3. The receipt keeps the card method; decision 319 (owner
+      // 2026-12-23): the waybill has no payment line.
       final open = find.byKey(const ValueKey<String>('ride-completed-waybill'));
       await tester.ensureVisible(open);
       await tester.tap(open);
       await frames(tester, 20);
+      expect(InMemoryWaybillRepository.instance.last!.paymentMethod, wire);
+      final page = find.byKey(const ValueKey<String>('waybill-card-trip'));
+      expect(page, findsOneWidget);
       expect(
-        find.descendant(
-          of: find.byKey(const ValueKey<String>('waybill-payment')),
-          matching: find.text(name),
-        ),
-        findsOneWidget,
+        find.descendant(of: page, matching: find.text(tr.payment)),
+        findsNothing,
+      );
+      expect(
+        find.descendant(of: page, matching: find.text(name)),
+        findsNothing,
       );
 
       // 4. History keeps the method; the ride list names it.
