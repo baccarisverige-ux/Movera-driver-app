@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:movera/core/platform/periodic_on_screen.dart';
 import 'package:movera/widgets/large_text.dart';
 import 'package:movera/constants/appassets.dart';
 import 'package:movera/core/account/account_error_message.dart';
@@ -63,10 +64,8 @@ class _LiveDocumentsScreenState extends State<LiveDocumentsScreen>
     super.initState();
     widget.account.addListener(_changed);
     WidgetsBinding.instance.addObserver(this);
-    _refreshTimer = Timer.periodic(
-      onboardingRefreshEvery,
-      (_) => _refreshQuietly(),
-    );
+    // Hidden, no reads: the page reads again when the app comes back.
+    _refreshTimer = periodicOnScreen(onboardingRefreshEvery, _refreshQuietly);
     _load();
   }
 
