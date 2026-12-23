@@ -310,7 +310,9 @@ class LiveTripCommands {
   }
 
   /// Folds a projection in: kept when it is not older than the one known.
-  void observe(Map<String, dynamic> projection) {
+  /// [tripRead]: the answer of `GET /trips/{tripId}`, which says every field
+  /// it has; a command's answer leaves some out ([TripCallsOn]).
+  void observe(Map<String, dynamic> projection, {bool tripRead = false}) {
     final id = projection['tripId'];
     final version = projection['version'];
     if (id is! String || version is! num) return;
@@ -319,7 +321,7 @@ class LiveTripCommands {
     // v0.18.229 (appPaymentMethods.viewers.driver): the INCOMING projection (the
     // merge below keeps old keys, so nothing reads appPaymentMethod from it).
     PaidInApp.note(id, projection);
-    TripCallsOn.note(id, projection);
+    TripCallsOn.note(id, projection, tripRead: tripRead);
     _trips[id] = {...?_trips[id], ...projection};
     // v0.18.229 (P2 K4 fix 1): the island's words follow the driver's active
     // trip as this store knows it (the same rule as [activeZoneId]), so an
@@ -888,7 +890,7 @@ class LiveTripCommands {
   ) async {
     try {
       final answer = await _api.get('$_base/${Uri.encodeComponent(tripId)}');
-      observe(answer);
+      observe(answer, tripRead: true);
       return (trip: answer, gone: false);
     } on ApiError catch (error) {
       DriverLog.warn('trip $tripId not refreshed: ${error.code}', name: 'live');
@@ -907,7 +909,10 @@ class LiveTripCommands {
     final known = _trips[tripId];
     if (known != null && !fresh) return known;
     try {
-      observe(await _api.get('$_base/${Uri.encodeComponent(tripId)}'));
+      observe(
+        await _api.get('$_base/${Uri.encodeComponent(tripId)}'),
+        tripRead: true,
+      );
     } on ApiError catch (error) {
       DriverLog.warn('trip $tripId not read: ${error.code}', name: 'live');
       return known;
