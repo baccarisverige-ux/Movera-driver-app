@@ -51,8 +51,8 @@ class DigitalReservationFace extends StatelessWidget {
   );
 }
 
-/// The Exclusive offer up on Home, on the island: the owner's bolt, a
-/// bold "Exclusive" and a grey "· Pickup 4 min", like the reservation.
+/// The Exclusive offer up on Home, on the island: a check circle, a bold
+/// "Exclusive" and a grey "· Pickup 4 min", like the reservation.
 class DigitalExclusiveFace extends StatelessWidget {
   const DigitalExclusiveFace({super.key, required this.pickupMinutes});
 
@@ -76,7 +76,7 @@ class DigitalExclusiveFace extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _IslandOfferFace(
-    picture: AppAssets.islandBolt,
+    svg: AppAssets.solarCheckCircle,
     iconKey: const ValueKey<String>('island-exclusive-icon'),
     textKey: const ValueKey<String>('island-exclusive'),
     span: _span(pickupMinutes),

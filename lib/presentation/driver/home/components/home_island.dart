@@ -223,8 +223,8 @@ class _EdgePainter extends CustomPainter {
   bool shouldRepaint(_EdgePainter oldDelegate) => oldDelegate.ring != ring;
 }
 
-/// The island in the middle. Only its width changes, with a soft glide; the
-/// touch area is [HomeIslandLook.touch] high.
+/// The island in the middle. Only its width changes, with a soft glide. It
+/// takes touches a little above it too; the map below it keeps its own.
 class HomeIslandShell extends StatelessWidget {
   const HomeIslandShell({
     super.key,
@@ -239,7 +239,7 @@ class HomeIslandShell extends StatelessWidget {
   /// Radar offers are up on Home: a ring around the island.
   final bool offers;
 
-  /// Makes the whole island, [HomeIslandLook.touch] high, take touches.
+  /// Makes the whole island take touches.
   final Widget Function(Widget island) touch;
   final Widget child;
 
@@ -249,11 +249,12 @@ class HomeIslandShell extends StatelessWidget {
     curve: Curves.easeOutCubic,
     width: width,
     height: HomeIslandLook.touch,
+    padding: const EdgeInsets.only(bottom: HomeIslandLook.slop),
     child: Material(
       type: MaterialType.transparency,
       child: touch(
         Padding(
-          padding: const EdgeInsets.symmetric(vertical: HomeIslandLook.slop),
+          padding: const EdgeInsets.only(top: HomeIslandLook.slop),
           child: HomeTopSurface(
             key: const ValueKey<String>('home-island'),
             ring: offers ? HomeIslandLook.grey : null,

@@ -9,7 +9,7 @@ import 'package:movera/core/admin/driver_home_admin_content.dart';
 import 'package:movera/core/dispatch/dispatch_repository.dart';
 import 'package:movera/core/session/driver_runtime_config.dart';
 import 'package:movera/core/session/driver_session_controller.dart';
-import 'package:movera/presentation/driver/home/components/digital_island.dart';
+import 'package:movera/presentation/driver/home/components/home_island.dart';
 import 'package:movera/presentation/driver/home/components/island_messages.dart';
 import 'package:movera/presentation/driver/home/home.dart';
 import 'package:movera/widgets/layout_viewport.dart';
@@ -287,18 +287,22 @@ void main() {
         );
         final menu = tester.getRect(menuFinder);
         final search = tester.getRect(searchFinder);
-        // The island paints exactly as on main: 54 x 50.4 at 80 %.
-        for (final visible in [menu, search]) {
-          expect(visible.width, closeTo(54 * 0.8, .01));
-          expect(visible.height, closeTo(50.4 * 0.8, .01));
+        // Painted 32 across, as high as the island, in the middle of it.
+        for (final (finder, touch) in [
+          (menuFinder, menu),
+          (searchFinder, search),
+        ]) {
+          expect(touch.size, const Size(48, 48));
+          final painted = tester.getRect(
+            find.descendant(of: finder, matching: find.byType(HomeTopSurface)),
+          );
+          expect(painted, touch.deflate(8));
         }
-        final shell = tester.getRect(
-          find.ancestor(
-            of: menuFinder,
-            matching: find.byType(DigitalIslandShell),
-          ),
+        final island = tester.getRect(
+          find.byKey(const ValueKey<String>('home-island')),
         );
-        expect(shell.height, closeTo(50.4 * 0.8, .01));
+        expect(island.height, 32);
+        expect(island.center.dy, menu.center.dy);
         expectSideTargets(
           tester,
           menu: menuFinder,

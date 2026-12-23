@@ -3,7 +3,7 @@ import 'package:movera/core/session/driver_runtime_config.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:movera/core/waybill/waybill.dart';
-import 'package:movera/presentation/driver/home/components/digital_island.dart';
+import 'package:movera/presentation/driver/home/components/home_island.dart';
 import 'package:movera/presentation/driver/home/components/island_messages.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:movera/presentation/driver/ride%20history/ride_history.dart';
@@ -21,10 +21,10 @@ void main() {
 
     final island = find.ancestor(
       of: find.byKey(const ValueKey<String>('last-trip-launcher')),
-      matching: find.byType(DigitalIslandShell),
+      matching: find.byType(HomeIslandShell),
     );
-    // Launch: only the arrow and the menu, no money display yet.
-    expect(tester.getSize(island).width, lessThan(130));
+    // Launch: a small island and the two buttons, no money display yet.
+    expect(tester.getSize(island).width, lessThan(100));
     expect(find.text('•••• kr'), findsNothing);
     expect(
       find.byKey(const ValueKey<String>('destination-mode-open')),
@@ -33,7 +33,7 @@ void main() {
     expect(find.byTooltip('Menu'), findsOneWidget);
 
     await wakeIsland(tester);
-    expect(tester.getSize(island).width, closeTo(244, 1));
+    expect(tester.getSize(island).width, closeTo(155, 1));
     expect(find.text('•••• kr'), findsOneWidget);
     expectNoException(tester);
   });
@@ -166,19 +166,19 @@ void main() {
 
     final island = find.ancestor(
       of: find.byKey(const ValueKey<String>('last-trip-launcher')),
-      matching: find.byType(DigitalIslandShell),
+      matching: find.byType(HomeIslandShell),
     );
     final normal = tester.getSize(island);
-    expect(normal.width, closeTo(244, 1));
-    // Drawn at 80 %, content included.
-    expect(tester.getRect(island).width, closeTo(244 * 0.8, 1));
-    expect(tester.getRect(island).height, closeTo(50.4 * 0.8, 1));
+    expect(normal.width, closeTo(155, 1));
+    // 32 high.
+    final painted = find.byKey(const ValueKey<String>('home-island'));
+    expect(tester.getSize(painted), const Size(155, 32));
 
     IslandMessages.show(const IslandMessage(title: 'Matched'));
     await advanceAnimation(tester, const Duration(milliseconds: 900));
     final short = tester.getSize(island);
-    // Short words keep the normal size.
-    expect(short.width, closeTo(244, 1));
+    // Short words: the size of a message.
+    expect(short.width, closeTo(250, 1));
 
     IslandMessages.reset();
     await tester.pump(const Duration(seconds: 4));
@@ -189,8 +189,9 @@ void main() {
     final long = tester.getSize(island);
 
     expect(long.width, greaterThan(short.width));
-    expect(long.width, lessThanOrEqualTo(normal.width * 1.15 + 0.001));
-    expect(tester.getRect(island).width, lessThanOrEqualTo(390 - 32 + 1));
+    // Up to 8 from the two buttons, which stay in place.
+    expect(long.width, lessThanOrEqualTo(390 - 2 * (16 + 32 + 8)));
+    expect(tester.getSize(painted).height, 32);
     // Only the length changes; the height is always the same.
     expect(short.height, normal.height);
     expect(long.height, normal.height);
@@ -198,7 +199,7 @@ void main() {
     // And it goes back to the normal island afterwards.
     await tester.pump(const Duration(seconds: 3));
     await advanceAnimation(tester, const Duration(milliseconds: 900));
-    expect(tester.getSize(island).width, closeTo(244, 1));
+    expect(tester.getSize(island).width, closeTo(155, 1));
     expect(find.text('•••• kr'), findsOneWidget);
     expectNoException(tester);
   });

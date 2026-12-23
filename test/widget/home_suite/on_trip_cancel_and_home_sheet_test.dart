@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:movera/core/history/prefs_trip_history_repository.dart';
 import 'package:movera/core/ride/active_ride_repository.dart';
-import 'package:movera/presentation/driver/home/components/digital_island.dart';
+import 'package:movera/constants/appassets.dart';
+import 'package:movera/presentation/driver/home/components/home_island.dart';
 import 'package:movera/presentation/driver/home/components/island_messages.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:movera/presentation/driver/accept%20ride/accept_ride.dart';
@@ -184,21 +185,18 @@ void main() {
       IslandMessages.posted.map((m) => m.title),
       contains('Exclusive ride'),
     );
-    final face = find.byType(DigitalMessageFace);
+    final face = find.byType(HomeMessageFace);
     expect(
       find.descendant(of: face, matching: find.text('Exclusive ride')),
       findsOneWidget,
     );
     expect(
-      find.descendant(of: face, matching: find.byIcon(Icons.bolt_rounded)),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(
-        of: face,
-        matching: find.byIcon(Icons.info_outline_rounded),
-      ),
-      findsNothing,
+      tester
+          .widget<HomeIslandPicture>(
+            find.descendant(of: face, matching: find.byType(HomeIslandPicture)),
+          )
+          .asset,
+      AppAssets.islandBolt,
     );
     expectNoException(tester);
 

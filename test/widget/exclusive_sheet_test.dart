@@ -10,6 +10,7 @@ import 'package:movera/core/dispatch/offer_rules.dart';
 import 'package:movera/core/session/driver_session_controller.dart';
 import 'package:movera/presentation/driver/accept%20ride/accept_ride.dart';
 import 'package:movera/presentation/driver/home/components/island_messages.dart';
+import 'package:movera/presentation/driver/home/components/home_island.dart';
 import 'package:movera/presentation/driver/home/home.dart';
 import 'package:movera/widgets/custom_google_map.dart';
 import 'package:movera/widgets/layout_viewport.dart';
@@ -351,9 +352,9 @@ void main() {
     final span = tester.widget<Text>(face).textSpan!;
     expect(span.toPlainText(), 'Exclusive · Pickup 3 min');
     final parts = (span as TextSpan).children!.cast<TextSpan>();
-    expect(parts.first.style!.color, Colors.white);
+    expect(parts.first.style!.color, HomeIslandLook.ink);
     expect(parts.first.style!.fontWeight, FontWeight.w700);
-    expect(parts.last.style!.color, const Color(0xFF9FB0BD));
+    expect(parts.last.style!.color, HomeIslandLook.grey);
     expect(
       find.byKey(const ValueKey<String>('island-exclusive-icon')),
       findsOneWidget,

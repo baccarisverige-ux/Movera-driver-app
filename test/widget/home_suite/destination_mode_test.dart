@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:movera/presentation/driver/destination%20mode/destination_picker.dart';
 import 'package:movera/presentation/driver/home/home.dart';
 import 'package:movera/presentation/driver/ride%20requests/ride_requests.dart';
+import 'package:movera/presentation/driver/home/components/home_island.dart';
 import 'package:movera/widgets/custom_google_map.dart';
 import 'package:pointer_interceptor/pointer_interceptor.dart';
 import 'package:sliding_up_panel/sliding_up_panel.dart';
@@ -159,11 +160,21 @@ void main() {
     );
     expect(interceptor, findsOneWidget);
 
-    // One black island, centred, leaving both map corners free.
-    final islandRect = tester.getRect(interceptor);
-    expect(islandRect.width, lessThanOrEqualTo(250));
-    expect(islandRect.height, lessThan(70));
-    expect(islandRect.center.dx, closeTo(375 / 2, 2));
+    // Only its own 48 x 48 at the right edge; the map takes the touches
+    // between the island and the button.
+    final button = tester.getRect(interceptor);
+    expect(button.size, const Size(48, 48));
+    expect(button.right, 375 - 8);
+    final island = tester.getRect(find.byType(HomeIslandShell));
+    expect(island.width, lessThanOrEqualTo(250));
+    expect(island.center.dx, closeTo(375 / 2, 2));
+    final gap = tester.hitTestOnBinding(
+      Offset((island.right + button.left) / 2, button.center.dy),
+    );
+    for (final widget in [interceptor, find.byType(HomeIslandShell)]) {
+      final box = tester.renderObject(widget);
+      expect(gap.path.any((entry) => entry.target == box), isFalse);
+    }
     expectNoException(tester);
   });
 
