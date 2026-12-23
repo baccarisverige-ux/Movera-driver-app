@@ -122,5 +122,26 @@
   "payErrPayoutGoesToFleet": "You drive for a fleet, so your payouts go to the fleet. Ask the fleet owner about your pay. For money from before you joined, contact Movera support.",
   "@payErrPayoutGoesToFleet": {
     "description": "My bank: a fleet's driver who is not its owner gets no bank page: POST /driver/payout-account/onboarding-link 409 conflict reason payout_goes_to_company (server #444). Shown at once when the profile on the phone says so. Words: Fable 3, 2026-12-22."
+  },
+  "payoutToFleet": "The money from your card rides goes to your fleet.",
+  "@payoutToFleet": {
+    "description": "My bank and wallet: a fleet's driver who is not its owner (Driver.payoutTo fleet); the fleet's name is not known (server #444)."
+  },
+  "payoutToFleetNamed": "The money from your card rides goes to your fleet, {name}.",
+  "@payoutToFleetNamed": {
+    "description": "The same, with the fleet's name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "payoutPausedLeftFleet": "Your payouts are paused. You are no longer in the fleet. The money from your card rides there goes to the fleet, and Movera is checking it first. Questions? Contact Movera support.",
+  "@payoutPausedLeftFleet": {
+    "description": "My bank and wallet: DriverPayoutAccount.payoutPause.reason left_company (server #444): the driver left or was removed from a fleet with money earned there."
+  },
+  "payoutPausedByMovera": "Your payouts are paused. Contact Movera support.",
+  "@payoutPausedByMovera": {
+    "description": "My bank and wallet: DriverPayoutAccount.payoutPause.reason admin, or one this app does not know."
   }
 }

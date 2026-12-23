@@ -261,9 +261,12 @@ void main() {
     });
   }
 
-  testWidgets('a bank added before: nothing changes', (t) async {
+  testWidgets('a bank added before: the same text, no weekly promise', (
+    t,
+  ) async {
     await _show(t, role: 'member', status: PayoutAccountStatus.active);
     expect(_key('payout-active'), findsOneWidget);
-    expect(find.text(_fleet['en']!), findsNothing);
+    expect(find.text(_fleet['en']!), findsOneWidget);
+    expect(find.textContaining('every week'), findsNothing);
   });
 }

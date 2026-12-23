@@ -55,6 +55,8 @@ Future<bool> confirmAccountAction(
     builder: (dialog) => MoveraDialogTheme(
       child: AlertDialog(
         backgroundColor: Colors.white,
+        // A long question scrolls instead of losing its last lines.
+        scrollable: true,
         content: Text(question),
         actions: [
           TextButton(
@@ -70,8 +72,6 @@ Future<bool> confirmAccountAction(
             child: Text(yes),
           ),
         ],
-        // Job 35: from text 1.6 a long dialog scrolls; its buttons stay.
-        scrollable: isLargeText(dialog),
       ),
     ),
   );

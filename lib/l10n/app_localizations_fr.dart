@@ -1666,6 +1666,23 @@ class AppLocalizationsFr extends AppLocalizations {
       'Vous conduisez pour une flotte : vos versements vont donc à la flotte. Pour votre rémunération, adressez-vous au responsable de la flotte. Pour de l\'argent gagné avant votre arrivée dans la flotte, contactez l\'assistance Movera.';
 
   @override
+  String get payoutToFleet =>
+      'L\'argent de vos courses par carte revient à votre flotte.';
+
+  @override
+  String payoutToFleetNamed(String name) {
+    return 'L\'argent de vos courses par carte revient à votre flotte, $name.';
+  }
+
+  @override
+  String get payoutPausedLeftFleet =>
+      'Vos versements sont suspendus. Vous ne faites plus partie de la flotte. L\'argent de vos courses par carte dans cette flotte revient à la flotte, et Movera le vérifie d\'abord. Des questions ? Contactez l\'assistance Movera.';
+
+  @override
+  String get payoutPausedByMovera =>
+      'Vos versements sont suspendus. Contactez l\'assistance Movera.';
+
+  @override
   String get chatHeaderLine => 'Un problème ? Utilisez Support ou SOS';
 
   @override
@@ -1828,7 +1845,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String fleetLeaveQ(Object name) {
-    return 'Quitter $name ? Vous pourrez rejoindre une autre flotte avec un nouveau code.';
+    return 'Quitter $name ? L\'argent de vos courses par carte ici reste à la flotte. Si un versement est encore en cours, vos versements sont suspendus jusqu\'à ce que Movera l\'ait vérifié. Pour rejoindre une autre flotte, il vous faut un nouveau code.';
   }
 
   @override

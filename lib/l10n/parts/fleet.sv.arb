@@ -33,7 +33,7 @@
   "fleetInUse": "Används av en annan förare",
   "fleetPickedBy": "Vald av {name}",
   "fleetLeave": "Lämna åkeriet",
-  "fleetLeaveQ": "Lämna {name}? Du kan gå med i ett annat åkeri med en ny kod.",
+  "fleetLeaveQ": "Lämna {name}? Pengarna från dina kortresor här stannar hos åkeriet. Om en utbetalning fortfarande är öppen pausas dina utbetalningar tills Movera har kontrollerat den. För att gå med i ett annat åkeri behöver du en ny kod.",
   "fleetCouldNotLoad": "Kunde inte läsa in ditt åkeri.",
   "fleetStatusPending": "Väntar på godkännande",
   "fleetStatusBlocked": "Blockerat",

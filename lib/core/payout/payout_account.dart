@@ -34,12 +34,29 @@ class PayoutBankHold {
   }
 }
 
+/// `payoutPause { reason }` (server #444, optional): Movera paused the
+/// driver's payouts. No date is known; an admin ends it.
+enum PayoutPause {
+  /// Left, or was removed from, a fleet with money earned there.
+  leftFleet,
+
+  /// Paused by an admin, or for a reason this app does not know.
+  byMovera;
+
+  static PayoutPause? of(Object? json) => json is! Map
+      ? null
+      : json['reason'] == 'left_company'
+      ? leftFleet
+      : byMovera;
+}
+
 class DriverPayoutAccount {
   const DriverPayoutAccount({
     required this.status,
     required this.heldBalance,
     this.nextPayoutAt,
     this.bankHold,
+    this.pause,
   });
 
   final PayoutAccountStatus status;
@@ -52,6 +69,9 @@ class DriverPayoutAccount {
 
   /// v0.18.226: payouts paused after a bank change; null when none runs.
   final PayoutBankHold? bankHold;
+
+  /// Null when payouts are not paused, or on a server without the field.
+  final PayoutPause? pause;
 
   /// The driver still has to add (or finish adding) his bank.
   bool get needsBank => status != PayoutAccountStatus.active;
@@ -80,6 +100,7 @@ class DriverPayoutAccount {
           ? DateTime.tryParse(next)
           : null,
       bankHold: PayoutBankHold.of(json['bankHold']),
+      pause: PayoutPause.of(json['payoutPause']),
     );
   }
 }
