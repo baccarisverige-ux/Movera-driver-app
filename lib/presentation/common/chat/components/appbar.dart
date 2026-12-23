@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:movera/constants/appassets.dart';
 import 'package:movera/constants/appcolors.dart';
 import 'package:movera/constants/appfontweight.dart';
+import 'package:movera/presentation/common/chat/calls_on_gate.dart';
 import 'package:movera/presentation/common/chat/trip_call.dart';
 import 'package:movera/widgets/responsive_size.dart';
 import 'package:movera/widgets/sizedbox_extention.dart';
@@ -64,17 +65,21 @@ class ChatAppBar extends StatelessWidget {
         ],
       ),
       actions: [
-        IconButton(
-          tooltip: tr.callRider,
-          onPressed: () {
-            if (!context.mounted || ModalRoute.of(context)?.isCurrent != true) {
-              return;
-            }
-            // Contract v0.13.0 §22: a masked call, never the rider's number.
-            if (onCall case final call?) return call();
-            callRider(context, tripId: tripId);
-          },
-          icon: Image.asset(AppAssets.phoneOutl, height: ResSize.h * 23),
+        CallsOnGate(
+          tripId: tripId,
+          child: IconButton(
+            tooltip: tr.callRider,
+            onPressed: () {
+              if (!context.mounted ||
+                  ModalRoute.of(context)?.isCurrent != true) {
+                return;
+              }
+              // Contract v0.13.0 §22: a masked call, never the rider's number.
+              if (onCall case final call?) return call();
+              callRider(context, tripId: tripId);
+            },
+            icon: Image.asset(AppAssets.phoneOutl, height: ResSize.h * 23),
+          ),
         ),
         8.width,
       ],

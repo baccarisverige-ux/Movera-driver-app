@@ -2,6 +2,7 @@
 // off in the trip's zone the ride has no call button, on the trip screen and
 // at the top of the chat; the chat stays. Absent (an older server): as before.
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_maps_flutter_platform_interface/google_maps_flutter_platform_interface.dart';
 import 'package:http/http.dart' as http;
@@ -39,7 +40,12 @@ void _say(LiveTripCommands trips, String id, int version, [Object? callsOn]) =>
 Future<void> _pump(WidgetTester t, Widget page) async {
   await t.binding.setSurfaceSize(const Size(375, 812));
   addTearDown(() => t.binding.setSurfaceSize(null));
-  await t.pumpWidget(MaterialApp(home: page));
+  await t.pumpWidget(
+    ScreenUtilInit(
+      designSize: const Size(375, 812),
+      builder: (_, _) => MaterialApp(home: page),
+    ),
+  );
   await t.pump(const Duration(milliseconds: 160));
 }
 
