@@ -195,7 +195,7 @@ class _CancelReasonRow extends StatelessWidget {
                         crossAxisAlignment: WrapCrossAlignment.center,
                         spacing: 6,
                         children: [
-                          Text(
+                          KeepWordsText(
                             reason.title,
                             style: const TextStyle(
                               color: Color(0xFF111111),
@@ -288,7 +288,7 @@ class _CancelNoteBox extends StatelessWidget {
           ),
           const SizedBox(width: 10),
           Expanded(
-            child: Text(
+            child: KeepWordsText(
               text,
               style: const TextStyle(
                 fontSize: 12.8,

@@ -146,7 +146,7 @@ class _WaitingTimeSheetState extends State<WaitingTimeSheet> {
                 _CloseMark(onTap: () => popOwned(context)),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: Text(
+                  child: KeepWordsText(
                     widget.fullyPaid ? tr.stopWait : tr.pickupWait,
                     style: TextStyle(
                       color: _ink,
@@ -510,7 +510,7 @@ class _PhaseCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                KeepWordsText(
                   title,
                   style: TextStyle(
                     color: state == _PhaseState.later ? muted : ink,
@@ -519,7 +519,7 @@ class _PhaseCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 2),
-                Text(
+                KeepWordsText(
                   detail,
                   style: const TextStyle(
                     color: muted,

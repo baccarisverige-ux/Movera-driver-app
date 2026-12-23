@@ -267,7 +267,7 @@ class RadarOfferCard extends StatelessWidget {
                         borderRadius: BorderRadius.circular(99),
                         border: Border.all(color: ink),
                       ),
-                      child: Text(
+                      child: KeepWordsText(
                         categoryNameText(offer.category),
                         style: const TextStyle(
                           color: ink,
@@ -438,7 +438,7 @@ class RadarOfferCard extends StatelessWidget {
                   // onto two lines instead of overflowing the fare.
                   ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 120),
-                    child: Text(
+                    child: KeepWordsText(
                       driverText(DriverTexts.offerPickup).toUpperCase(),
                       textAlign: TextAlign.end,
                       maxLines: 2,

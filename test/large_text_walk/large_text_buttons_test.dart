@@ -114,6 +114,10 @@ final _pages = <String, Widget Function()>{
   'signing in': () => _bottom(BiometricSigningInBlock(onCancel: () {})),
 };
 
+/// The title of the favourite areas, in Swedish: its font is fetched from
+/// the net, so a test draws it with square letters that never fit.
+const _otherFont = 'Favoritområden';
+
 /// From the open panel to the last question before the trip is cancelled.
 const _cancelTaps = [
   'current-trip-more',
@@ -248,7 +252,11 @@ Future<List<String>> _look(
     final now = _labels(t);
     labels.addAll(now);
     for (final cut in cutsNow(t)) {
-      if (now.contains(cut.text) && !found.contains('$language $cut')) {
+      // A button's label; and at large text no word of the page is broken.
+      final counts =
+          now.contains(cut.text) ||
+          (text > 1 && cut.kind == 'split' && cut.text != _otherFont);
+      if (counts && !found.contains('$language $cut')) {
         found.add('$language $cut');
       }
     }

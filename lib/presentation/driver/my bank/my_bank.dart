@@ -10,6 +10,7 @@ import 'package:movera/widgets/custom_text_widget.dart';
 import 'package:movera/widgets/navigation_transition.dart';
 import 'package:movera/widgets/responsive_size.dart';
 import 'package:movera/widgets/sizedbox_extention.dart';
+import 'package:movera/widgets/large_text.dart';
 
 class MyBank extends StatelessWidget {
   const MyBank({super.key});
@@ -70,7 +71,7 @@ class MyBank extends StatelessWidget {
             if (LiveDriverServices.active)
               const PayoutAccountCard()
             else
-              Text(
+              KeepWordsText(
                 tr.noPayoutAccountConnected,
                 style: TextStyle(
                   color: Color(0xFF252E3A),
@@ -87,12 +88,12 @@ class MyBank extends StatelessWidget {
                 style: TextStyle(color: Color(0xFF7D898F), height: 1.4),
               )
             else if (!LiveDriverServices.active) ...[
-              Text(
+              KeepWordsText(
                 tr.bankLocalPreviewOnly,
                 style: TextStyle(color: Color(0xFF7D898F), height: 1.4),
               ),
               const SizedBox(height: 16),
-              Text(
+              KeepWordsText(
                 tr.bankCheckInPreview,
                 style: TextStyle(color: Color(0xFF7D898F), height: 1.4),
               ),

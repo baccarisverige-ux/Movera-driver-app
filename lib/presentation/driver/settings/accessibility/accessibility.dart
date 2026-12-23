@@ -5,6 +5,7 @@ import 'package:movera/widgets/owned_route_exit.dart';
 import 'package:movera/core/settings/settings_repository.dart';
 import 'package:movera/core/sound/offer_alert.dart';
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/large_text.dart';
 
 class Accessibility extends StatefulWidget {
   const Accessibility({super.key, this.repository});
@@ -151,7 +152,7 @@ class _AccessibilityState extends State<Accessibility> {
               onPressed: _restoreSettings,
               child: Text(tr.couldNotLoadSavedPreferencesRetry),
             ),
-          Text(
+          KeepWordsText(
             driverDemoFeatures
                 ? tr.localDemoPreferencesSavedOnThis
                 : tr.accessibilitySavedOnPhone,
@@ -289,7 +290,7 @@ class _AccessibilityState extends State<Accessibility> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    KeepWordsText(
                       title,
                       style: const TextStyle(
                         color: _ink,

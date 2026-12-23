@@ -152,7 +152,7 @@ class RiderCancelledSheet extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
+                                KeepWordsText(
                                   tr.tripUpdate,
                                   style: TextStyle(
                                     color: _muted,
@@ -162,7 +162,7 @@ class RiderCancelledSheet extends StatelessWidget {
                                   ),
                                 ),
                                 const SizedBox(height: 3),
-                                Text(
+                                KeepWordsText(
                                   title,
                                   style: const TextStyle(
                                     color: _ink,
@@ -178,7 +178,7 @@ class RiderCancelledSheet extends StatelessWidget {
                         ],
                       ),
                       const SizedBox(height: 16),
-                      Text(
+                      KeepWordsText(
                         body,
                         style: const TextStyle(
                           color: _muted,
@@ -211,7 +211,7 @@ class RiderCancelledSheet extends StatelessWidget {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(
+                                  KeepWordsText(
                                     status,
                                     style: const TextStyle(
                                       color: _ink,
