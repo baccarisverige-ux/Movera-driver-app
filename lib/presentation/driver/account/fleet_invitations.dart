@@ -293,77 +293,81 @@ class _InviteDriverFormState extends State<_InviteDriverForm> {
   @override
   Widget build(BuildContext context) {
     final ready = _e164 != null;
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        20,
-        12,
-        20,
-        18 + MediaQuery.viewInsetsOf(context).bottom,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Center(
-            child: Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: const Color(0xFFDDE3DE),
-                borderRadius: BorderRadius.circular(4),
+    // The form scrolls when a long reason, large text or the keyboard leaves
+    // it too little room.
+    return SingleChildScrollView(
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          20,
+          12,
+          20,
+          18 + MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFDDE3DE),
+                  borderRadius: BorderRadius.circular(4),
+                ),
               ),
             ),
-          ),
-          const SizedBox(height: 14),
-          Semantics(
-            header: true,
-            child: Text(
-              tr.fleetInviteDriver,
-              style: AuthText.urbanist(size: 20, weight: FontWeight.w800),
+            const SizedBox(height: 14),
+            Semantics(
+              header: true,
+              child: Text(
+                tr.fleetInviteDriver,
+                style: AuthText.urbanist(size: 20, weight: FontWeight.w800),
+              ),
             ),
-          ),
-          const SizedBox(height: 4),
-          Text(tr.fleetInviteDriverBody, style: AuthText.cardSub()),
-          const SizedBox(height: 16),
-          TextField(
-            key: const ValueKey('invite-phone'),
-            controller: _phone,
-            autofocus: true,
-            enabled: !_busy,
-            keyboardType: TextInputType.phone,
-            inputFormatters: [
-              FilteringTextInputFormatter.allow(RegExp(r'[0-9+ \-()]')),
-              LengthLimitingTextInputFormatter(22),
-            ],
-            style: AuthText.urbanist(
-              size: 17,
-              weight: FontWeight.w600,
-              fontFeatures: const [FontFeature.tabularFigures()],
-            ),
-            cursorColor: AccountStyle.ink,
-            onSubmitted: (_) => _send(),
-            decoration:
-                AccountStyle.decoration(
-                  hint: '${_country.dialLabel} ${phoneHintOf(_country)}',
-                  error: _error,
-                ).copyWith(
-                  prefixIcon: Padding(
-                    padding: const EdgeInsets.only(left: 14, right: 8),
-                    child: CountryFlag(_country.iso),
+            const SizedBox(height: 4),
+            Text(tr.fleetInviteDriverBody, style: AuthText.cardSub()),
+            const SizedBox(height: 16),
+            TextField(
+              key: const ValueKey('invite-phone'),
+              controller: _phone,
+              autofocus: true,
+              enabled: !_busy,
+              keyboardType: TextInputType.phone,
+              inputFormatters: [
+                FilteringTextInputFormatter.allow(RegExp(r'[0-9+ \-()]')),
+                LengthLimitingTextInputFormatter(22),
+              ],
+              style: AuthText.urbanist(
+                size: 17,
+                weight: FontWeight.w600,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+              cursorColor: AccountStyle.ink,
+              onSubmitted: (_) => _send(),
+              decoration:
+                  AccountStyle.decoration(
+                    hint: '${_country.dialLabel} ${phoneHintOf(_country)}',
+                    error: _error,
+                  ).copyWith(
+                    prefixIcon: Padding(
+                      padding: const EdgeInsets.only(left: 14, right: 8),
+                      child: CountryFlag(_country.iso),
+                    ),
+                    prefixIconConstraints: const BoxConstraints(minWidth: 0),
                   ),
-                  prefixIconConstraints: const BoxConstraints(minWidth: 0),
-                ),
-          ),
-          const SizedBox(height: 8),
-          Text(tr.fleetInviteDriverHint, style: AccountStyle.hint()),
-          const SizedBox(height: 16),
-          AccountButton(
-            key: const ValueKey('invite-send'),
-            label: tr.fleetSendInvite,
-            busy: _busy,
-            onPressed: ready ? _send : null,
-          ),
-        ],
+            ),
+            const SizedBox(height: 8),
+            Text(tr.fleetInviteDriverHint, style: AccountStyle.hint()),
+            const SizedBox(height: 16),
+            AccountButton(
+              key: const ValueKey('invite-send'),
+              label: tr.fleetSendInvite,
+              busy: _busy,
+              onPressed: ready ? _send : null,
+            ),
+          ],
+        ),
       ),
     );
   }

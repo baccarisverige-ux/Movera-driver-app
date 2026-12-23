@@ -3,6 +3,7 @@ import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/presentation/driver/auth/widgets/auth_scene.dart';
 import 'package:movera/presentation/driver/auth/widgets/auth_style.dart';
 import 'package:movera/presentation/driver/auth/widgets/movera_wordmark.dart';
+import 'package:movera/widgets/large_text.dart';
 
 /// The first screen's hero: the wordmark, a small "Driver" under it (the
 /// owner's one change from the rider sign-in) and the tagline. The
@@ -31,7 +32,8 @@ class BalloonBrandIntro extends StatelessWidget {
     return Semantics(
       label: 'Movera ${tr.authDriverWord}. ${tr.authBrandTagline}',
       child: ExcludeSemantics(
-        child: SizedBox(
+        // From text 1.6 the top grows with its two lines.
+        child: HeightOrMore(
           height: 164,
           child: Center(
             child: ConstrainedBox(
