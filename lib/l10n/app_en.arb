@@ -1531,6 +1531,10 @@
   "@payoutPausedByMovera": {
     "description": "My bank and wallet: DriverPayoutAccount.payoutPause.reason admin, or one this app does not know."
   },
+  "bookedPayInCar": "Pay in car",
+  "@bookedPayInCar": {
+    "description": "The driver's booked ride, before the server's amount. Verbatim contract.json#finish.paymentMethods.texts.cash."
+  },
   "chatHeaderLine": "Problem? Use Support or SOS",
   "@chatHeaderLine": {
     "description": "v0.18.56 §78 G9 part 2 chat (owner Q79–Q85, 2026-11-10)."
@@ -5080,6 +5084,40 @@
   "remCarPhotosBlocked": "You can't go online until Movera approves all 4.",
   "@remCarPhotosBlocked": {
     "description": "After the four photos; not while the account waits for Movera."
+  },
+  "remCarPhotosSome": "{count, plural, =1{Add 1 photo of your car} other{Add {count} photos of your car}}",
+  "@remCarPhotosSome": {
+    "description": "Home reminder vehicle_photos_needed when the server lists the photos still to do (DriverReminder.documentTypes) and not all four are missing.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "remCarPhotosMissing": "Still needed: {photos}.",
+  "@remCarPhotosMissing": {
+    "description": "Under it: the photos still to do, remPhoto… with commas.",
+    "placeholders": {
+      "photos": {
+        "type": "String"
+      }
+    }
+  },
+  "remPhotoFront": "front with plate",
+  "@remPhotoFront": {
+    "description": "vehicle_photo_front, inside remCarPhotosMissing."
+  },
+  "remPhotoBack": "back with plate",
+  "@remPhotoBack": {
+    "description": "vehicle_photo_back, inside remCarPhotosMissing."
+  },
+  "remPhotoSide": "side",
+  "@remPhotoSide": {
+    "description": "vehicle_photo_side, inside remCarPhotosMissing."
+  },
+  "remPhotoInside": "inside",
+  "@remPhotoInside": {
+    "description": "vehicle_photo_inside, inside remCarPhotosMissing."
   },
   "safetyToolkit": "Safety toolkit",
   "safetyAlertKeptOnPhoneDemo": "Demo: alert kept on this phone only. No one at Movera was notified.",

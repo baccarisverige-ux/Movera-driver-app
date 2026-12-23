@@ -1691,6 +1691,9 @@ class AppLocalizationsFr extends AppLocalizations {
       'Vos versements sont suspendus. Contactez l\'assistance Movera.';
 
   @override
+  String get bookedPayInCar => 'Payer à bord';
+
+  @override
   String get chatHeaderLine => 'Un problème ? Utilisez Support ou SOS';
 
   @override
@@ -5933,6 +5936,34 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get remCarPhotosBlocked =>
       'Vous ne pouvez pas passer en ligne tant que Movera n\'a pas validé les 4 photos.';
+
+  @override
+  String remCarPhotosSome(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ajoutez $count photos de votre voiture',
+      one: 'Ajoutez 1 photo de votre voiture',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String remCarPhotosMissing(String photos) {
+    return 'Encore à envoyer : $photos.';
+  }
+
+  @override
+  String get remPhotoFront => 'avant avec plaque';
+
+  @override
+  String get remPhotoBack => 'arrière avec plaque';
+
+  @override
+  String get remPhotoSide => 'côté';
+
+  @override
+  String get remPhotoInside => 'intérieur';
 
   @override
   String get safetyToolkit => 'Outils de sécurité';

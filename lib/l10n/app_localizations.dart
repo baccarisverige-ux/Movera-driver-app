@@ -2878,6 +2878,12 @@ abstract class AppLocalizations {
   /// **'Your payouts are paused. Contact Movera support.'**
   String get payoutPausedByMovera;
 
+  /// The driver's booked ride, before the server's amount. Verbatim contract.json#finish.paymentMethods.texts.cash.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay in car'**
+  String get bookedPayInCar;
+
   /// v0.18.56 §78 G9 part 2 chat (owner Q79–Q85, 2026-11-10).
   ///
   /// In en, this message translates to:
@@ -9933,6 +9939,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You can\'t go online until Movera approves all 4.'**
   String get remCarPhotosBlocked;
+
+  /// Home reminder vehicle_photos_needed when the server lists the photos still to do (DriverReminder.documentTypes) and not all four are missing.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Add 1 photo of your car} other{Add {count} photos of your car}}'**
+  String remCarPhotosSome(int count);
+
+  /// Under it: the photos still to do, remPhoto… with commas.
+  ///
+  /// In en, this message translates to:
+  /// **'Still needed: {photos}.'**
+  String remCarPhotosMissing(String photos);
+
+  /// vehicle_photo_front, inside remCarPhotosMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'front with plate'**
+  String get remPhotoFront;
+
+  /// vehicle_photo_back, inside remCarPhotosMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'back with plate'**
+  String get remPhotoBack;
+
+  /// vehicle_photo_side, inside remCarPhotosMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'side'**
+  String get remPhotoSide;
+
+  /// vehicle_photo_inside, inside remCarPhotosMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'inside'**
+  String get remPhotoInside;
 
   /// No description provided for @safetyToolkit.
   ///

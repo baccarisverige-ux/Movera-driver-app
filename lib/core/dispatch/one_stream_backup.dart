@@ -91,7 +91,7 @@ extension _OneStreamBackup on ApiDispatchRepository {
     if (probe == null) return;
     probe.idle?.cancel();
     probe.upFor?.cancel();
-    unawaited(probe.sub?.cancel());
+    unawaited(probe.sub?.cancelQuietly());
   }
 
   /// Counts the one-stream try that just ended; true when it starts the
@@ -259,7 +259,7 @@ extension _OneStreamBackup on ApiDispatchRepository {
     _oneConnected = true;
     _oneFailures = 0;
     _reconnects = 0;
-    unawaited(old?.cancel());
+    unawaited(old?.cancelQuietly());
     link.attached(true);
     link.opened();
     _setLive(true);

@@ -153,5 +153,9 @@
   "payoutPausedByMovera": "Your payouts are paused. Contact Movera support.",
   "@payoutPausedByMovera": {
     "description": "My bank and wallet: DriverPayoutAccount.payoutPause.reason admin, or one this app does not know."
+  },
+  "bookedPayInCar": "Pay in car",
+  "@bookedPayInCar": {
+    "description": "The driver's booked ride, before the server's amount. Verbatim contract.json#finish.paymentMethods.texts.cash."
   }
 }

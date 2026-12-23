@@ -1652,6 +1652,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your payouts are paused. Contact Movera support.';
 
   @override
+  String get bookedPayInCar => 'Pay in car';
+
+  @override
   String get chatHeaderLine => 'Problem? Use Support or SOS';
 
   @override
@@ -5835,6 +5838,34 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get remCarPhotosBlocked =>
       'You can\'t go online until Movera approves all 4.';
+
+  @override
+  String remCarPhotosSome(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Add $count photos of your car',
+      one: 'Add 1 photo of your car',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String remCarPhotosMissing(String photos) {
+    return 'Still needed: $photos.';
+  }
+
+  @override
+  String get remPhotoFront => 'front with plate';
+
+  @override
+  String get remPhotoBack => 'back with plate';
+
+  @override
+  String get remPhotoSide => 'side';
+
+  @override
+  String get remPhotoInside => 'inside';
 
   @override
   String get safetyToolkit => 'Safety toolkit';

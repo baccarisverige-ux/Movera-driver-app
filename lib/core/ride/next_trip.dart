@@ -113,7 +113,7 @@ Future<({NextTrip next, PersistedActiveRide ride})?> openNextTripAfter(
     final queued = NextTrip.fromQueued(live.trips.queuedAfter(currentTripId));
     final found = await live.activeTrip.fetch();
     if (found == null || found.ride.tripId == currentTripId) return null;
-    live.trips.observe(found.projection);
+    live.trips.observe(found.projection, tripRead: true);
     final next = nextTripOfProjection(found.projection, queued: queued);
     if (next == null) return null;
     return (next: next, ride: found.ride.stamped());

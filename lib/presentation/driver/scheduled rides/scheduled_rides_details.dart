@@ -399,6 +399,9 @@ class _ScheduledRideDetailsScreen extends StatelessWidget {
                         fontWeight: FontWeight.w700,
                       ),
                     ),
+                    if (ScheduledRideStore.serverRow(ride.id) case final row?
+                        when row.paysInCar)
+                      _PayInCarLine(row: row, size: 14),
                   ],
                 ),
               ),
