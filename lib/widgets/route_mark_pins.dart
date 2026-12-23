@@ -5,6 +5,10 @@ import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:movera/widgets/web_map_bitmap.dart';
 
+// The rider's pin is drawn with these marks; the trip screen takes both
+// from here (accept_ride.dart is at its 1500-line limit, Rule 25).
+export 'package:movera/widgets/rider_pin_marker.dart';
+
 enum RouteMarkKind { pickup, stop, dropoff }
 
 /// One route mark as a widget, e.g. in the trip bar or the top card.

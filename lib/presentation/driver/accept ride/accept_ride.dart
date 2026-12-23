@@ -123,7 +123,6 @@ import 'package:movera/presentation/driver/accept%20ride/adaptive_trip_island.da
 import 'package:movera/presentation/driver/home/components/home_island_notices.dart';
 import 'package:movera/core/money/money.dart';
 import 'package:movera/presentation/driver/home/components/island_messages.dart';
-import 'package:movera/widgets/rider_pin_marker.dart';
 import 'package:movera/widgets/route_mark_pins.dart';
 import 'package:movera/presentation/driver/accept%20ride/trip_route_lines.dart';
 import 'package:movera/presentation/driver/accept%20ride/rider_cancelled_sheet.dart';
