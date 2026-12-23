@@ -260,7 +260,7 @@ void main() {
       const ValueKey<String>('active-ride-finish-trip'),
     );
     await tester.ensureVisible(finish);
-    await tester.tap(finish);
+    await holdRideButton(tester, finish);
     await frames(tester, 2);
     final collect = find.byKey(
       const ValueKey<String>('active-ride-collect-cash'),
@@ -399,7 +399,7 @@ void main() {
       const ValueKey<String>('active-ride-finish-trip'),
     );
     await tester.ensureVisible(finish);
-    await tester.tap(finish);
+    await holdRideButton(tester, finish);
     await frames(tester, 2);
     final collect = find.byKey(
       const ValueKey<String>('active-ride-collect-cash'),

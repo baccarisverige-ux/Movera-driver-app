@@ -310,7 +310,7 @@ class _H extends Harness {
   }
 
   Future<void> noShow() async {
-    await tap('island-waiting-timer');
+    await tap('active-ride-wait-phase');
     await tap('waiting-no-show-cancel');
     await tap('confirm-trip-cancellation');
     await frames(const Duration(seconds: 2));
@@ -439,7 +439,7 @@ void main() {
       },
     });
     expect(alert(), isFalse);
-    await h.tap('island-waiting-timer');
+    await h.tap('active-ride-wait-phase');
     await h.tap('waiting-no-show-cancel');
     await tester.tap(h.key('confirm-trip-cancellation'));
     final shown = await h.times(alert, const Duration(seconds: 20));
@@ -634,7 +634,7 @@ void main() {
         const {},
         only: {...h.server.away(), ...fare, 'status': status},
       );
-      await h.tap('island-waiting-timer');
+      await h.tap('active-ride-wait-phase');
       await h.tap('waiting-no-show-cancel');
       await tester.tap(h.key('confirm-trip-cancellation'));
       expect(await h.times(price, const Duration(seconds: 4)), 0);

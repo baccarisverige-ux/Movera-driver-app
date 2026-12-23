@@ -81,7 +81,10 @@ Future<String> _cashShown(WidgetTester tester, AcceptRide ride) async {
   await _settle(tester, 6);
   await _middle(tester);
   // G18 (owner 2026-11-16): "Finish trip" first; tapped, it is "Collect cash".
-  await tester.tap(find.byKey(const ValueKey('active-ride-finish-trip')));
+  await holdRideButton(
+    tester,
+    find.byKey(const ValueKey('active-ride-finish-trip')),
+  );
   await _settle(tester, 2);
   final collect = find.byKey(
     const ValueKey<String>('active-ride-collect-cash'),

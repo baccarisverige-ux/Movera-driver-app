@@ -16,7 +16,8 @@ class _RideSheetControl {
   final ValueNotifier<double> over = ValueNotifier<double>(0);
   AnimationController? _overBack;
 
-  Timer? _openTimer, _noticeTimer;
+  Timer? _openTimer, _noticeTimer, _doneTimer;
+  Completer<void>? _read;
 
   /// The point the sheet opened itself at (never twice at the same one).
   String? _openedAt;
@@ -24,7 +25,7 @@ class _RideSheetControl {
   late ActiveRideStage _stageSeen = _s._stage;
 
   /// When the driver came to the drop-off.
-  DateTime? arrivedAt;
+  final ValueNotifier<DateTime?> arrivedAt = ValueNotifier<DateTime?>(null);
 
   /// The driver turned the radar off for this ride (also before the rider
   /// is in the car).
@@ -49,8 +50,11 @@ class _RideSheetControl {
   void dispose() {
     _openTimer?.cancel();
     _noticeTimer?.cancel();
+    _doneTimer?.cancel();
+    if (_read?.isCompleted == false) _read!.complete();
     _overBack?.dispose();
     over.dispose();
+    arrivedAt.dispose();
   }
 
   // --- opening and closing ---------------------------------------------
@@ -86,8 +90,7 @@ class _RideSheetControl {
     if (!_here || _openedAt == _point) return;
     _openedAt = _point;
     if (_s._approachKind == ArrivalPointKind.destination) {
-      arrivedAt = DateTime.now();
-      _s._rebuild(() {});
+      arrivedAt.value = DateTime.now();
     }
     open();
   }
@@ -195,7 +198,9 @@ class _RideSheetControl {
 
   Future<void> _confirm(String words) async {
     _s._rebuild(() => done = words);
-    await Future<void>.delayed(RideDoneButton.stays);
+    final read = _read = Completer<void>();
+    _doneTimer = Timer(RideDoneButton.stays, read.complete);
+    await read.future;
     if (_s.mounted) _s._rebuild(() => done = null);
   }
 

@@ -89,7 +89,7 @@ class _RideHoldButtonState extends State<RideHoldButton>
   }
 
   void _move(PointerMoveEvent event) {
-    if (event.pointer != _pointer || !_holding) return;
+    if (event.pointer != _pointer || !_holding || !mounted) return;
     final box = context.findRenderObject();
     if (box is RenderBox &&
         !(Offset.zero & box.size)
@@ -100,7 +100,8 @@ class _RideHoldButtonState extends State<RideHoldButton>
   }
 
   void _up(PointerEvent event) {
-    if (event.pointer != _pointer) return;
+    // The finger may leave after the button did (another step, a cancel).
+    if (event.pointer != _pointer || !mounted) return;
     _pointer = null;
     if (_holding) _letGo(hint: event is PointerUpEvent);
   }
@@ -361,12 +362,14 @@ class RideButtonLabel extends StatelessWidget {
 class RideTapButton extends StatelessWidget {
   const RideTapButton({
     super.key,
+    this.buttonKey,
     required this.label,
     required this.onPressed,
     this.busy = false,
     this.semanticsHint,
   });
 
+  final Key? buttonKey;
   final String label;
   final VoidCallback onPressed;
   final bool busy;
@@ -377,6 +380,7 @@ class RideTapButton extends StatelessWidget {
     width: double.infinity,
     height: RideSheet.buttonHeight,
     child: FilledButton(
+      key: buttonKey,
       onPressed: busy ? null : onPressed,
       style: const ButtonStyle(
         backgroundColor: WidgetStatePropertyAll(RideSheet.blue),

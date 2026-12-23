@@ -41,10 +41,12 @@ abstract final class RideSheet {
   static const cash = 'assets/icons/ride_top/cash.png',
       paidInApp = 'assets/icons/ride_top/card_paid.png';
 
+  /// One step bolder than drawn: white on this blue and red is only then
+  /// readable enough for the app's own contrast check.
   static const label = TextStyle(
     color: Colors.white,
     fontSize: 16,
-    fontWeight: FontWeight.w600,
+    fontWeight: FontWeight.w700,
     height: 1.25,
     letterSpacing: 0,
   );

@@ -9,6 +9,17 @@ Future<void> holdRideButton(WidgetTester tester, Finder button) async {
     await tester.pump(const Duration(milliseconds: 50));
   }
   await finger.up();
+  await tester.pump();
+  // "Trip started" shows, then the sheet closes by itself.
+  if (find
+      .byKey(const ValueKey<String>('ride-step-done'))
+      .evaluate()
+      .isEmpty) {
+    return;
+  }
+  for (var i = 0; i < 30; i++) {
+    await tester.pump(const Duration(milliseconds: 50));
+  }
 }
 
 /// The button of the ride's next step that is held.

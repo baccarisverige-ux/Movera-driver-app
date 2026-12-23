@@ -128,7 +128,8 @@ class RideContactButtons extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Row(
         children: [
-          call,
+          // Its place stays when calls are off, so the others do not move.
+          SizedBox(width: 52, child: call),
           const Spacer(flex: 35),
           message,
           const Spacer(flex: 35),

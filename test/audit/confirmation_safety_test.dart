@@ -51,22 +51,23 @@ Future<void> _mount(WidgetTester tester, ActiveRideRepository repo) async {
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
-  testWidgets('a hold the phone cancels just before the end never starts the trip', (
-    tester,
-  ) async {
-    final repo = MemoryActiveRideRepository();
-    await _mount(tester, repo);
-    final action = find.byKey(
-      const ValueKey<String>('active-ride-primary-action'),
-    );
-    final gesture = await tester.startGesture(tester.getCenter(action));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 1600));
-    await gesture.cancel();
-    await tester.pump(const Duration(milliseconds: 300));
-    expect((await repo.read())!.stage, ActiveRideStage.waitingForRider);
-    expect(tester.takeException(), isNull);
-  });
+  testWidgets(
+    'a hold the phone cancels just before the end never starts the trip',
+    (tester) async {
+      final repo = MemoryActiveRideRepository();
+      await _mount(tester, repo);
+      final action = find.byKey(
+        const ValueKey<String>('active-ride-primary-action'),
+      );
+      final gesture = await tester.startGesture(tester.getCenter(action));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 1600));
+      await gesture.cancel();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect((await repo.read())!.stage, ActiveRideStage.waitingForRider);
+      expect(tester.takeException(), isNull);
+    },
+  );
   testWidgets('rejected start can be retried with the same hold', (
     tester,
   ) async {

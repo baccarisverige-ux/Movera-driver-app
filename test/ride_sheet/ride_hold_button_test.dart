@@ -164,6 +164,21 @@ void main() {
     expect(done, 0);
   });
 
+  testWidgets('the button goes away under the finger: nothing, no error', (
+    tester,
+  ) async {
+    await show(tester);
+    final finger = await tester.startGesture(tester.getCenter(button));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 1000));
+    await tester.pumpWidget(const SizedBox.shrink());
+    await finger.moveBy(const Offset(0, 90));
+    await finger.up();
+    await tester.pump(const Duration(seconds: 3));
+    expect(done, 0);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('the code is needed: a normal tap opens it', (tester) async {
     await show(tester, tapOnly: true);
     await tester.tap(button);

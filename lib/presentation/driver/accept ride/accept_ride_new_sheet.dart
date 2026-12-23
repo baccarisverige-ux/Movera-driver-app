@@ -29,7 +29,7 @@ extension _AcceptRideNewSheet on _AcceptRideState {
   RideSheetHeadline get _headline {
     String two(int v) => v.toString().padLeft(2, '0');
     String clock(DateTime at) => '${two(at.hour)}:${two(at.minute)}';
-    final arrived = _sheet.arrivedAt;
+    final arrived = _sheet.arrivedAt.value;
     final (time, way) = _countingWait
         ? (
             '${two(_waitSeconds ~/ 60)}:${two(_waitSeconds % 60)}',
@@ -145,7 +145,10 @@ extension _AcceptRideNewSheet on _AcceptRideState {
                     right: 0,
                     top: 0,
                     child: ListenableBuilder(
-                      listenable: _navigation,
+                      listenable: Listenable.merge([
+                        _navigation,
+                        _sheet.arrivedAt,
+                      ]),
                       builder: (context, _) => KeyedSubtree(
                         key: ValueKey<String>(
                           open < .5
@@ -459,11 +462,14 @@ extension _AcceptRideNewSheet on _AcceptRideState {
           ),
         ),
       if (paused)
-        wide(
-          _AcceptRideWaitPanel(this)._backButton(
-            key: const ValueKey<String>('active-ride-back-at-pickup'),
-            label: tr.waitingBackAtPickup,
-            onTap: () => _AcceptRidePickup(this)._onBackAtPickupTap(),
+        KeyedSubtree(
+          key: const ValueKey<String>('active-ride-wait-paused'),
+          child: wide(
+            _AcceptRideWaitPanel(this)._backButton(
+              key: const ValueKey<String>('active-ride-back-at-pickup'),
+              label: tr.waitingBackAtPickup,
+              onTap: () => _AcceptRidePickup(this)._onBackAtPickupTap(),
+            ),
           ),
         ),
       if (taximeter.isNotEmpty) wide(Column(children: taximeter)),
@@ -526,21 +532,20 @@ extension _AcceptRideNewSheet on _AcceptRideState {
           first: RideReplies.here,
         );
 
+  static const _contactStyle = TextStyle(
+    color: RideSheet.text,
+    fontSize: 16,
+    fontWeight: FontWeight.w500,
+    height: 22 / 16,
+    letterSpacing: 0,
+  );
+
   /// "Contact Anna" with the rating; a touch opens the rider's page. Over a
   /// message: "Message", with call and safety as two small buttons.
   Widget _contactLine() {
     final message = _messageShown;
     final rating = _riderRating;
-    Text title(String text) => Text(
-      text,
-      style: const TextStyle(
-        color: RideSheet.text,
-        fontSize: 16,
-        fontWeight: FontWeight.w500,
-        height: 22 / 16,
-        letterSpacing: 0,
-      ),
-    );
+    Text title(String text) => Text(text, style: _contactStyle);
     return Padding(
       key: const ValueKey<String>('active-ride-rider-card'),
       padding: const EdgeInsetsDirectional.only(start: 24, end: 12),
@@ -562,21 +567,16 @@ extension _AcceptRideNewSheet on _AcceptRideState {
                             crossAxisAlignment: WrapCrossAlignment.center,
                             spacing: 8,
                             children: [
-                              title(tr.rideSheetContact(_firstName)),
+                              // D3 (v0.18.205): a guest ride says the guest
+                              // and a grey "Guest of <holder>".
                               if (_guestName != null)
-                                Text(
-                                  tr.guestOfName(
-                                    GuestNameBlock.firstOf(_riderName),
-                                  ),
-                                  key: const ValueKey<String>(
-                                    'guest-of-holder',
-                                  ),
-                                  style: const TextStyle(
-                                    color: GuestNameBlock.grey,
-                                    fontSize: 13.5,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
+                                GuestNameBlock(
+                                  guestName: tr.rideSheetContact(_firstName),
+                                  holderName: _riderName,
+                                  nameStyle: _contactStyle,
+                                )
+                              else
+                                title(tr.rideSheetContact(_firstName)),
                               if (rating != null &&
                                   DriverOfferRules.current.card.riderRating)
                                 Semantics(
@@ -895,7 +895,7 @@ extension _AcceptRideNewSheet on _AcceptRideState {
       final near = _nearArrivalTarget || _AcceptRideTrip(this)._arrivalFixAged;
       final meters = _AcceptRidePickup(this)._arriveMeters;
       return RideTapButton(
-        key: const ValueKey<String>('active-ride-arrived-button'),
+        buttonKey: const ValueKey<String>('active-ride-arrived-button'),
         label: driverText(
           toStop ? DriverTexts.tripArriveAtStop : DriverTexts.tripArrived,
         ),
@@ -915,7 +915,7 @@ extension _AcceptRideNewSheet on _AcceptRideState {
     // cash", whose steps stay as they are.
     if (_collectsCashNow) {
       return RideTapButton(
-        key: const ValueKey<String>('active-ride-collect-cash'),
+        buttonKey: const ValueKey<String>('active-ride-collect-cash'),
         label: driverText(DriverTexts.tripCollectCash),
         busy: _stepBusy,
         onPressed: () {
@@ -937,21 +937,24 @@ extension _AcceptRideNewSheet on _AcceptRideState {
       );
     }
     final start = _stage == ActiveRideStage.waitingForRider;
-    return RideHoldButton(
-      key: const ValueKey<String>('active-ride-primary-action'),
-      label: !start && !_paidStopWait
-          ? driverText(DriverTexts.tripFinishTrip)
-          : _slideLabel,
-      hint: start
-          ? tr.rideHoldStart
-          : _paidStopWait
-          ? tr.rideHoldDriveOn
-          : tr.rideHoldFinish,
-      // Job 30 (owner decision 95): Start trip by a screen reader or the
-      // keyboard starts at once; the other steps keep the question.
-      askFirst: !start,
-      tapOnly: _pinNeeded,
-      onDone: _sheet.step,
+    return KeyedSubtree(
+      key: const ValueKey<String>('active-ride-slide-action'),
+      child: RideHoldButton(
+        key: const ValueKey<String>('active-ride-primary-action'),
+        label: !start && !_paidStopWait
+            ? driverText(DriverTexts.tripFinishTrip)
+            : _slideLabel,
+        hint: start
+            ? tr.rideHoldStart
+            : _paidStopWait
+            ? tr.rideHoldDriveOn
+            : tr.rideHoldFinish,
+        // Job 30 (owner decision 95): Start trip by a screen reader or the
+        // keyboard starts at once; the other steps keep the question.
+        askFirst: !start,
+        tapOnly: _pinNeeded,
+        onDone: _sheet.step,
+      ),
     );
   }
 

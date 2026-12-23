@@ -1411,7 +1411,7 @@ class _AcceptRideState extends State<AcceptRide>
                                         ? _nextTripRadarOffer?.shownFare
                                         : null,
                                     sheetPosition: _ridePanelPosition,
-                                    sheetRaisedAt: snap / 2,
+                                    sheetRaisedAt: snap + 0.04,
                                     greyRoom:
                                         !offerOpen ||
                                         _AcceptRideOfferCard(

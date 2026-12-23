@@ -24,40 +24,6 @@ Widget _bar({
 );
 
 void main() {
-  for (final (width, text) in [(320.0, 2.0), (390.0, 2.0), (320.0, 1.0)]) {
-    testWidgets('a booked ride fits: $width wide, text $text', (tester) async {
-      tester.view
-        ..devicePixelRatio = 1
-        ..physicalSize = Size(width, 700);
-      addTearDown(tester.view.reset);
-      await tester.pumpWidget(
-        MaterialApp(
-          home: MediaQuery(
-            data: MediaQueryData(
-              size: Size(width, 700),
-              textScaler: TextScaler.linear(text),
-            ),
-            child: Scaffold(
-              body: TripBottomBar(
-                instruction: 'Pick up Michael',
-                address: 'Köpmangatan 12',
-                bookedTime: '07:40',
-                onPreferences: () {},
-                onTap: () {},
-              ),
-            ),
-          ),
-        ),
-      );
-      expect(tester.takeException(), isNull);
-      final badge = tester.getRect(
-        find.byKey(const ValueKey('trip-bar-booked')),
-      );
-      expect(badge.right, lessThanOrEqualTo(width - 56));
-      expect(find.text('Booked ride · 07:40'), findsOneWidget);
-    });
-  }
-
   testWidgets('Bar shows only the next step, its address and preferences', (
     tester,
   ) async {

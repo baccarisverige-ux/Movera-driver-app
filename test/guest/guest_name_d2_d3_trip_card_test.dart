@@ -68,7 +68,7 @@ void main() {
     addTearDown(bus.dispose);
     await _open(tester, _trip(bus, guest: 'Ali Omar'));
     expect(
-      find.descendant(of: _card, matching: find.text('Ali Omar')),
+      find.descendant(of: _card, matching: find.text('Contact Ali')),
       findsOneWidget,
     );
     expect(
@@ -82,12 +82,17 @@ void main() {
     await _end(tester);
   });
 
-  testWidgets('guest ride: spoken "Ali Omar, guest of Maria"', (tester) async {
+  testWidgets('guest ride: spoken "Contact Ali, guest of Maria"', (
+    tester,
+  ) async {
     final handle = tester.ensureSemantics();
     final bus = MemoryDriverRealtime();
     addTearDown(bus.dispose);
     await _open(tester, _trip(bus, guest: 'Ali Omar'));
-    expect(find.bySemanticsLabel('Ali Omar, guest of Maria'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel('Contact Ali, guest of Maria'),
+      findsOneWidget,
+    );
     await _end(tester);
     handle.dispose();
   });
@@ -118,7 +123,7 @@ void main() {
     expect(find.textContaining('Guest of'), findsNothing);
     expect(find.byType(GuestNameBlock), findsNothing);
     expect(
-      find.descendant(of: _card, matching: find.text('Maria Svensson')),
+      find.descendant(of: _card, matching: find.text('Contact Maria')),
       findsOneWidget,
     );
     expect(find.textContaining('Pick up Maria Svensson'), findsWidgets);
@@ -229,7 +234,11 @@ void main() {
     String src(String name) =>
         File('lib/presentation/driver/accept ride/$name').readAsStringSync();
     final chat = src('accept_ride_trip_chat.dart');
-    expect(chat, contains("riderFirstName: _riderName.split(' ').first"));
+    // The message card (decision 319) says the holder, who writes it.
+    expect(
+      src('accept_ride_new_sheet.dart'),
+      contains('String get _riderFirst => _riderName'),
+    );
     expect(chat, contains('chatScreen(riderDisplayName: _riderName'));
     expect(
       src('accept_ride_live_location.dart'),

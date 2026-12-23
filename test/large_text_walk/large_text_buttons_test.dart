@@ -17,6 +17,7 @@ import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/money/money.dart';
 import 'package:movera/core/ride/active_ride_repository.dart';
 import 'package:movera/presentation/driver/accept%20ride/accept_ride.dart';
+import 'package:movera/presentation/driver/accept%20ride/ride_hold_button.dart';
 import 'package:movera/presentation/driver/accept%20ride/finish_soon_sheet.dart';
 import 'package:movera/presentation/driver/accept%20ride/rider_cancelled_sheet.dart';
 import 'package:movera/presentation/driver/accept%20ride/trip_outcome_sheet.dart';
@@ -173,13 +174,14 @@ final _sheets = <String, Future<void> Function(BuildContext)>{
 };
 
 /// Every label of a button on the screen: the Material buttons, and the
-/// app's own two (the slide of a trip step, the quick sign-in).
+/// app's own two (the held trip step, the quick sign-in).
 Set<String> _labels(WidgetTester t) {
   final buttons = find.byWidgetPredicate(
     (w) =>
         w is ButtonStyleButton ||
-        w.key == const ValueKey('bio-quick-unlock') ||
-        w.runtimeType.toString() == '_SlideRideAction',
+        // Decision 319: Start trip and Finish trip are held.
+        w is RideHoldButton ||
+        w.key == const ValueKey('bio-quick-unlock'),
   );
   return {
     for (final e

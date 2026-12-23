@@ -21,6 +21,8 @@ import 'package:movera/presentation/driver/accept%20ride/accept_ride.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sliding_up_panel/sliding_up_panel.dart';
 
+import '../../integration_test/hold_ride_button.dart';
+
 /// Contract v0.18.209 (`contract.json#moveraCredit`, Rules
 /// plan/LANE-B-JOB1-STEPS-S2.md D-4): a live pay-in-car trip with a
 /// discount Movera pays. The fixture is the approved mockup
@@ -213,7 +215,8 @@ class CreditHarness {
         .controller!
         .animatePanelToSnapPoint();
     await frames(tester, 16);
-    await tester.tap(
+    await holdRideButton(
+      tester,
       find.byKey(const ValueKey<String>('active-ride-finish-trip')),
     );
     await frames(tester, 2);

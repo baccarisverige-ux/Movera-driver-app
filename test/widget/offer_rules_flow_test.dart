@@ -517,7 +517,7 @@ void main() {
         findsNothing,
       );
       await tester.ensureVisible(finish);
-      await tester.tap(finish);
+      await holdRideButton(tester, finish);
       await tester.pump();
       final collect = find.byKey(
         const ValueKey<String>('active-ride-collect-cash'),
