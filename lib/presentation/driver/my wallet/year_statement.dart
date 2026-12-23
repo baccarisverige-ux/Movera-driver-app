@@ -41,6 +41,9 @@ List<String> yearStatementTotalLines(IncomeTotals t) => [
   '${tr.yearStatementEarnings}: ${t.netEarnings.formatted}',
   if (t.moveraCredit case final credit?)
     '${tr.creditPromotionLine}: ${credit.formatted}',
+  // v0.18.263 cleaningClaims.payoutViews: also inside Earnings.
+  if (t.cleaningFees case final cleaning?)
+    '${tr.cleaningFeeSentTitle}: ${cleaning.formatted}',
   '${tr.yearStatementFares}: ${t.grossFares.formatted}',
   '${tr.yearStatementCommission}: ${t.moveraCommission.formatted}',
   '${tr.yearStatementTips}: ${t.tips.formatted}',
@@ -63,6 +66,7 @@ String tripLineLabel(IncomeTripLine t) {
           : tr.yearStatementBonuses;
     }
     if ((x.adjustments?.minorUnits ?? 0) != 0) return tr.g8LineAdjustment;
+    if ((x.cleaningFees?.minorUnits ?? 0) != 0) return tr.cleaningFeeSentTitle;
     return tr.yearStatementEarnings;
   }
   return t.tripId ?? tr.yearStatementBonusLine;

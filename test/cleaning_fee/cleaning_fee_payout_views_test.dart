@@ -7,6 +7,7 @@ import 'package:movera/core/live/payout_breakdown.dart';
 import 'package:movera/core/money/money.dart';
 import 'package:movera/presentation/driver/my%20wallet/payout_week.dart';
 import 'package:movera/presentation/driver/my%20wallet/year_statement.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Contract v0.18.263 `cleaningClaims.payoutViews` (release session 21:50):
 /// the server sends `PayoutBreakdown.cleaningFee` and
@@ -139,6 +140,8 @@ void main() {
   });
 
   test('Swedish: Städavgift', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    SharedPreferences.setMockInitialValues({});
     await DriverLanguage.choose('sv');
     final t = IncomeTotals.of(totals(cleaning: 30000), 'SEK');
     expect(yearStatementTotalLines(t), contains('Städavgift: 300,00 kr'));

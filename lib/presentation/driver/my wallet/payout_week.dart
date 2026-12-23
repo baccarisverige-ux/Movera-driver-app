@@ -143,6 +143,15 @@ class PayoutWeekCard extends StatelessWidget {
                     tr.payoutRidesAndTips,
                     b.ridesAndTips.formatted,
                   ),
+                  // v0.18.263: no longer inside rides and tips.
+                  if (b.cleaningFee case final cleaning?) ...[
+                    const SizedBox(height: 2),
+                    _row(
+                      'wallet-week-cleaning',
+                      tr.cleaningFeeSentTitle,
+                      cleaning.formatted,
+                    ),
+                  ],
                   if (other != null) ...[
                     const SizedBox(height: 2),
                     _row(
@@ -500,6 +509,15 @@ class _PayoutWeekScreenState extends State<PayoutWeekScreen> {
                 div,
                 _line('wallet-week-tips', tr.payoutTips, b.tips.formatted),
                 div,
+                // v0.18.263: the week's cleaning fees, not inside rides.
+                if (b.cleaningFee case final cleaning?) ...[
+                  _line(
+                    'wallet-week-cleaning',
+                    tr.cleaningFeeSentTitle,
+                    cleaning.formatted,
+                  ),
+                  div,
+                ],
               ],
               if (other != null) ...[
                 InkWell(
