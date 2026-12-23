@@ -142,6 +142,7 @@ class DriverReminder {
     this.fleetName,
     this.owed,
     this.limit,
+    this.documentTypes = const [],
   });
 
   /// Contract v0.18.84 (`debtModel.driverOwes.homeLine`): he owes Movera
@@ -179,6 +180,10 @@ class DriverReminder {
     fleetName: _text(json['fleetName']),
     owed: _money(json['owed']),
     limit: _money(json['limit']),
+    documentTypes: [
+      if (json['documentTypes'] case final List<Object?> raw)
+        for (final type in raw) ?_text(type),
+    ],
   );
 
   /// `document_needed`, `document_expiring`, `fleet_no_approved_car`, …
@@ -188,6 +193,11 @@ class DriverReminder {
   /// `driver`, `fleet` or `vehicle`.
   final String? scope;
   final String? documentType;
+
+  /// v0.18.252 (`driverOnboarding.reminders.photosList`): every car photo
+  /// still to do, on a vehicle_photos_needed line; empty from an older
+  /// server.
+  final List<String> documentTypes;
   final String? documentId;
   final String? vehicleId;
 
@@ -398,6 +408,28 @@ bool _pluralName(String english) => RegExp(
   caseSensitive: false,
 ).hasMatch(english);
 
+/// The car photos still to do in words, or null when the line is about all
+/// four: the server sent no list, or all four are in it.
+({String title, String which})? _missingPhotos(
+  DriverReminder reminder,
+  String Function(String type) nameOf,
+) {
+  final words = {
+    'vehicle_photo_front': tr.remPhotoFront,
+    'vehicle_photo_back': tr.remPhotoBack,
+    'vehicle_photo_side': tr.remPhotoSide,
+    'vehicle_photo_inside': tr.remPhotoInside,
+  };
+  final missing = reminder.documentTypes.toSet();
+  if (missing.isEmpty || missing.containsAll(words.keys)) return null;
+  return (
+    title: tr.remCarPhotosSome(missing.length),
+    which: tr.remCarPhotosMissing(
+      [for (final type in missing) words[type] ?? nameOf(type)].join(', '),
+    ),
+  );
+}
+
 /// The words of [reminder]. [nameOf] names a document type in the app's
 /// language (the admin's texts, custom types included); [carName] names
 /// a car by its id ("ABC 123"), null when unknown; [owner] is the fleet
@@ -412,9 +444,12 @@ ReminderWords reminderWords(
   bool ownerOfPendingFleet = false,
 }) {
   final type = reminder.documentType;
-  // The server names only the first missing photo; the line is about all four.
-  var document = reminder.kind == 'vehicle_photos_needed'
-      ? tr.remCarPhotos
+  // The photos still to do; without the server's list, all four.
+  final photosNeeded = reminder.kind == 'vehicle_photos_needed';
+  final missing = photosNeeded ? _missingPhotos(reminder, nameOf) : null;
+  final which = missing?.which ?? tr.remCarPhotosWhich;
+  var document = photosNeeded
+      ? missing?.title ?? tr.remCarPhotos
       : type == null
       ? tr.documents
       : nameOf(type);
@@ -479,9 +514,7 @@ ReminderWords reminderWords(
     // Owner decision 16: every car needs its four photos approved.
     'vehicle_photos_needed' => ReminderWords(
       document,
-      detail: active
-          ? '${tr.remCarPhotosWhich} ${tr.remCarPhotosBlocked}'
-          : tr.remCarPhotosWhich,
+      detail: active ? '$which ${tr.remCarPhotosBlocked}' : which,
       action: reminder.fix == null ? null : tr.remUpload,
     ),
     'info_session_waiting' => ReminderWords(
