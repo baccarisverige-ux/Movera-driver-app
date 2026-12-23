@@ -2,6 +2,9 @@
 <html>
 <head>
   <meta name="movera-google-map-id" content="DRIVER_GOOGLE_MAP_ID">
+  <!-- Plan job 18: Google's logo and legal text move with the sheet over the
+       map (driver_map_camera.js). "off" leaves them where Google puts them. -->
+  <meta name="movera-map-logo-with-sheet" content="on">
   <!--
     If you are serving your web app in a path other than the root, change the
     href value below to reflect the base path you are serving from.
@@ -51,6 +54,15 @@
        browser draws a broken-image box next to the car. Its <div> still
        takes taps; only the image is hidden. */
     .gm-style img[src*="/mapfiles/transparent.png"] { visibility: hidden !important; }
+    /* Plan job 18: Google's own logo and legal text stand over our sheet and
+       move with it (placeLegal in driver_map_camera.js). Only their place
+       changes. */
+    .gm-style > div > div:has(> a[href*="maps.google."] img) {
+      translate: var(--movera-logo-x, 0px) var(--movera-logo-y, 0px);
+    }
+    .gm-style > div > div:has(.gm-style-cc) {
+      translate: var(--movera-text-x, 0px) var(--movera-text-y, 0px);
+    }
   </style>
   <style>
     /* Owner 2026-11-07: beige page behind the boot screen, as in the rider
