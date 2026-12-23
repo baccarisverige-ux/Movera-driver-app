@@ -15,6 +15,7 @@ import 'package:movera/presentation/driver/my%20wallet/year_statement.dart';
 import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/core/live/live_earnings.dart';
 import 'package:movera/presentation/driver/pay_movera/pay_movera.dart';
+import 'package:movera/widgets/large_text.dart';
 
 Widget _solarIcon(
   String asset, {
@@ -89,7 +90,8 @@ class WalletScreen extends StatelessWidget {
   Widget _topBar(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 8, 18, 8),
-      child: SizedBox(
+      // Job 35: from text 1.6 the bar grows with the title.
+      child: HeightOrMore(
         height: 54,
         child: Row(
           children: [
@@ -115,7 +117,7 @@ class WalletScreen extends StatelessWidget {
               ),
             ),
             Expanded(
-              child: Text(
+              child: KeepWordsText(
                 tr.wallet,
                 textAlign: TextAlign.center,
                 style: TextStyle(
@@ -175,7 +177,7 @@ class WalletScreen extends StatelessWidget {
                     ),
                     SizedBox(width: 7),
                     Flexible(
-                      child: Text(
+                      child: KeepWordsText(
                         // Audit 2026-11-01: live shows the server's week.
                         LiveDriverServices.active
                             ? tr.walletThisWeek
@@ -322,7 +324,7 @@ class WalletScreen extends StatelessWidget {
   }
 
   static Widget _sectionHeader({required String title}) {
-    return Text(
+    return KeepWordsText(
       title,
       style: const TextStyle(
         color: _text,
@@ -342,7 +344,7 @@ class WalletScreen extends StatelessWidget {
       ),
       child: Padding(
         padding: EdgeInsets.fromLTRB(16, 18, 16, 18),
-        child: Text(
+        child: KeepWordsText(
           tr.noPayoutsYetLocalPreviewCannot,
           style: TextStyle(
             color: _muted,
@@ -417,7 +419,7 @@ class WalletScreen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        KeepWordsText(
                           tr.payoutAccount,
                           style: TextStyle(
                             color: _text,
@@ -427,9 +429,11 @@ class WalletScreen extends StatelessWidget {
                         ),
                         if (state != null) ...[
                           const SizedBox(height: 3),
-                          Text(
+                          KeepWordsText(
                             state,
-                            key: const ValueKey<String>('wallet-bank-state'),
+                            textKey: const ValueKey<String>(
+                              'wallet-bank-state',
+                            ),
                             style: const TextStyle(
                               color: _muted,
                               fontSize: 10.5,

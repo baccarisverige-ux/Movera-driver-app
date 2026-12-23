@@ -221,12 +221,17 @@ class _TripDetailsPageState extends State<TripDetailsPage> {
         key: const ValueKey<String>('trip-details-help-top'),
         tooltip: tr.tripDetailsGetHelp,
         onTap: _help,
-        child: const Text(
-          '?',
-          style: TextStyle(
-            color: _ink,
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
+        // Job 35: the "?" is a sign like an icon: held at text 1.5 (its
+        // tooltip says the words).
+        child: MediaQuery.withClampedTextScaling(
+          maxScaleFactor: 1.5,
+          child: const Text(
+            '?',
+            style: TextStyle(
+              color: _ink,
+              fontSize: 18,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ),
       ),

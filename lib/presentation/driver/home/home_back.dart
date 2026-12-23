@@ -78,6 +78,8 @@ extension _HomeBack on _DriverHomeState {
                   child: Text(tr.resumeTrip),
                 ),
               ],
+              // Job 35: from text 1.6 a long dialog scrolls; its buttons stay.
+              scrollable: isLargeText(context),
             ),
           ),
         ),

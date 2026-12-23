@@ -1,3 +1,4 @@
+import 'package:movera/widgets/large_text.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/widgets/owned_route_exit.dart';
 import 'package:movera/widgets/single_route_entry.dart';
@@ -148,7 +149,8 @@ class _DriverVehiclesState extends State<DriverVehicles> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  SizedBox(
+                  // Job 35: from text 1.6 the button grows with its words.
+                  HeightOrMore(
                     width: double.infinity,
                     height: 46,
                     child: FilledButton(
@@ -179,8 +181,9 @@ class _DriverVehiclesState extends State<DriverVehicles> {
                           borderRadius: BorderRadius.circular(12),
                         ),
                       ),
-                      child: Text(
+                      child: KeepWordsText(
                         tr.vehManageVehicles,
+                        textAlign: TextAlign.center,
                         style: TextStyle(fontWeight: FontWeight.w800),
                       ),
                     ),

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/large_text.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/core/live/live_trip_commands.dart';
@@ -306,6 +307,8 @@ class _NextTripPopupHostState extends State<NextTripPopupHost> {
             child: Text(tr.ok),
           ),
         ],
+        // Job 35: from text 1.6 a long dialog scrolls; its buttons stay.
+        scrollable: isLargeText(dialogContext),
       ),
     );
   }

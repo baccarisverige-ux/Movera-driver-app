@@ -19,6 +19,7 @@ import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/presentation/driver/preferences/preferences.dart';
 import 'package:movera/presentation/driver/promotions/promotions_badge.dart';
 import 'package:movera/presentation/driver/scheduled%20rides/scheduled_rides.dart';
+import 'package:movera/widgets/large_text.dart';
 
 class DriverSideMenu extends StatelessWidget {
   const DriverSideMenu({
@@ -305,9 +306,14 @@ class DriverSideMenu extends StatelessWidget {
                         shape: BoxShape.circle,
                       ),
                       alignment: Alignment.center,
+                      // Job 35: the initials stand in for the photo: held at
+                      // text 1.5 so they stay inside their circle.
                       child: Text(
                         _initials(session),
                         key: const ValueKey<String>('menu-profile-initials'),
+                        textScaler: MediaQuery.textScalerOf(
+                          context,
+                        ).clamp(maxScaleFactor: 1.5),
                         style: TextStyle(
                           color: Colors.white,
                           fontSize: compact ? 19 : 22,
@@ -513,7 +519,30 @@ class DriverSideMenu extends StatelessWidget {
     );
   }
 
-  Widget _buildMenuAction(_MenuAction action) {
+  Widget _buildMenuAction(_MenuAction action) =>
+      Builder(builder: (context) => _buildMenuActionIn(context, action));
+
+  Widget _buildMenuActionIn(BuildContext context, _MenuAction action) {
+    // Job 35: from text 1.6 the badge goes under the subtitle, so the title
+    // keeps the width of the row and never breaks inside a word.
+    final badgeUnder = isLargeText(context);
+    Widget badge() => Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+      decoration: BoxDecoration(
+        color: const Color(0xFFE0474C),
+        borderRadius: BorderRadius.circular(99),
+      ),
+      child: Text(
+        action.badge!,
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 10.5,
+          fontWeight: FontWeight.w800,
+          letterSpacing: 0.9,
+        ),
+      ),
+    );
+
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -567,7 +596,7 @@ class DriverSideMenu extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    KeepWordsText(
                       action.title,
                       style: const TextStyle(
                         color: _ink,
@@ -587,30 +616,16 @@ class DriverSideMenu extends StatelessWidget {
                         fontWeight: FontWeight.w400,
                       ),
                     ),
+                    if (action.badge != null && badgeUnder) ...[
+                      const SizedBox(height: 6),
+                      badge(),
+                    ],
                   ],
                 ),
               ),
-              if (action.badge != null) ...[
+              if (action.badge != null && !badgeUnder) ...[
                 const SizedBox(width: 8),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 9,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFE0474C),
-                    borderRadius: BorderRadius.circular(99),
-                  ),
-                  child: Text(
-                    action.badge!,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 10.5,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 0.9,
-                    ),
-                  ),
-                ),
+                badge(),
               ],
             ],
           ),
@@ -644,7 +659,7 @@ class DriverSideMenu extends StatelessWidget {
           ),
           const SizedBox(width: 9),
           const Expanded(
-            child: Text(
+            child: KeepWordsText(
               'Movera Driver',
               style: TextStyle(
                 color: _ink,

@@ -262,6 +262,8 @@ Future<bool> _confirmUnsaved(
             child: Text(text(leave)),
           ),
         ],
+        // Job 35: from text 1.6 a long dialog scrolls; its buttons stay.
+        scrollable: isLargeText(dialog),
       ),
     ),
   );

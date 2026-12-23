@@ -31,7 +31,6 @@ import 'package:movera/presentation/driver/home/components/island_messages.dart'
 import 'package:movera/presentation/driver/home/components/reservation_route_map.dart';
 import 'package:movera/styles/movera_map_palette.dart';
 import 'package:movera/widgets/driver_route_style.dart';
-import 'package:movera/widgets/led_count_badge.dart';
 import 'package:movera/widgets/booked_route_marks.dart';
 import 'package:movera/widgets/route_mark_pins.dart';
 import 'package:movera/widgets/single_route_entry.dart';
@@ -39,6 +38,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:movera/widgets/offer_badges.dart';
+import 'package:movera/widgets/large_text.dart';
+import 'package:movera/presentation/driver/scheduled%20rides/scheduled_rides_title.dart';
 import 'package:movera/core/geo/driver_distance.dart';
 
 part 'scheduled_rides_notes.dart';
@@ -235,29 +236,13 @@ class _ScheduledRidesScreenState extends State<ScheduledRidesScreen> {
                   index -= notes.length;
                 }
                 if (index == 0) {
-                  return Padding(
-                    padding: const EdgeInsets.fromLTRB(2, 2, 2, 0),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            _selectedTab == 1
-                                ? tr.schedUpcoming
-                                : _requestsAllToday
-                                ? tr.schedAvailableToday
-                                : tr.schedAvailable,
-                            style: const TextStyle(
-                              color: Color(0xFF6F7B82),
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        if (_selectedTab == 0 && _requests.isNotEmpty)
-                          LedCountBadge(count: _requests.length),
-                      ],
-                    ),
+                  return scheduledListTitle(
+                    context,
+                    upcoming: _selectedTab == 1,
+                    allToday: _requestsAllToday,
+                    requests: _selectedTab == 0 && _requests.isNotEmpty
+                        ? _requests.length
+                        : null,
                   );
                 }
                 if (rides.isEmpty) {
@@ -511,7 +496,8 @@ class _ScheduledRidesScreenState extends State<ScheduledRidesScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                keepWordsText(
+                  context,
                   tr.scheduledRides,
                   style: TextStyle(
                     color: Color(0xFF252E3A),
@@ -589,7 +575,8 @@ class _ScheduledRidesScreenState extends State<ScheduledRidesScreen> {
           borderRadius: BorderRadius.circular(13),
           onTap: () => setState(() => _selectedTab = index),
           child: Center(
-            child: Text(
+            child: keepWordsText(
+              context,
               label,
               style: TextStyle(
                 color: selected

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:movera/widgets/large_text.dart';
 import 'package:movera/widgets/country_flag.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -37,7 +38,8 @@ class AuthPrimaryButton extends StatelessWidget {
       // carries its own for screen readers.
       onTap: enabled ? onPressed : null,
       excludeSemantics: true,
-      child: SizedBox(
+      // Job 35: from text 1.6 the button grows with its words.
+      child: HeightOrMore(
         height: 56,
         child: DecoratedBox(
           decoration: BoxDecoration(
@@ -78,14 +80,17 @@ class AuthPrimaryButton extends StatelessWidget {
                     : Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text(
-                            label,
-                            style: AuthText.urbanist(
-                              size: 16,
-                              weight: FontWeight.w600,
-                              color: active
-                                  ? Colors.white
-                                  : AuthColors.disabledText,
+                          Flexible(
+                            child: KeepWordsText(
+                              label,
+                              textAlign: TextAlign.center,
+                              style: AuthText.urbanist(
+                                size: 16,
+                                weight: FontWeight.w600,
+                                color: active
+                                    ? Colors.white
+                                    : AuthColors.disabledText,
+                              ),
                             ),
                           ),
                           if (showArrow && active) ...[
@@ -507,8 +512,11 @@ class _Underlined extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Job 35: from text 1.6 the line grows with the dial code.
+    final large = isLargeText(context);
     return Container(
-      height: 52,
+      height: large ? null : 52,
+      constraints: large ? const BoxConstraints(minHeight: 52) : null,
       alignment: Alignment.centerLeft,
       decoration: const BoxDecoration(
         border: Border(

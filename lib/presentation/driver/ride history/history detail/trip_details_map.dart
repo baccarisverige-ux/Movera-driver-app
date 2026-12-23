@@ -5,6 +5,7 @@ import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:intl/intl.dart';
+import 'package:movera/widgets/large_text.dart';
 import 'package:movera/core/geo/geo_point.dart';
 import 'package:movera/core/geo/geo_point_maps.dart';
 import 'package:movera/core/history/driver_trip_details.dart';
@@ -110,13 +111,21 @@ class TripDetailsMapCard extends StatelessWidget {
                     child: ClipRect(
                       child: BackdropFilter(
                         filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+                        // Job 35: from text 1.6 the band grows with its
+                        // words.
                         child: Container(
-                          height: 36,
+                          height: isLargeText(context) ? null : 36,
+                          constraints: isLargeText(context)
+                              ? const BoxConstraints(minHeight: 36)
+                              : null,
                           color: Colors.white.withValues(alpha: 0.72),
                           alignment: Alignment.center,
-                          child: Text(
+                          child: KeepWordsText(
                             band,
-                            key: const ValueKey<String>('trip-details-band'),
+                            textAlign: TextAlign.center,
+                            textKey: const ValueKey<String>(
+                              'trip-details-band',
+                            ),
                             style: const TextStyle(
                               color: _ink,
                               fontSize: 13.5,
