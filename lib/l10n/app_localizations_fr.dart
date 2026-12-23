@@ -1728,6 +1728,59 @@ class AppLocalizationsFr extends AppLocalizations {
   String get chatQuickReplies => 'Réponses rapides';
 
   @override
+  String get cleaningFeeTitle => 'Voiture sale ?';
+
+  @override
+  String get cleaningFeeIntro =>
+      'Prenez des photos. Nous vous aidons à faire payer le nettoyage.';
+
+  @override
+  String get cleaningFeeAddPhoto => 'Ajouter une photo';
+
+  @override
+  String get cleaningFeeRemovePhoto => 'Supprimer la photo';
+
+  @override
+  String get cleaningFeePhotoFailed => 'Non envoyée. Touchez pour réessayer.';
+
+  @override
+  String get cleaningFeeCost => 'Coût du nettoyage';
+
+  @override
+  String cleaningFeeRide(String when, String name) {
+    return '$when · Course avec $name';
+  }
+
+  @override
+  String get cleaningFeeSend => 'Envoyer';
+
+  @override
+  String get cleaningFeeSendFailed => 'Envoi impossible. Réessayez.';
+
+  @override
+  String get cleaningFeeLoadFailed => 'Chargement impossible. Réessayez.';
+
+  @override
+  String cleaningFeeTooLate(String time) {
+    return 'Trop tard pour demander : c\'était possible jusqu\'à $time.';
+  }
+
+  @override
+  String get cleaningFeeSentTitle => 'Frais de nettoyage';
+
+  @override
+  String get cleaningFeeStepPhotos => 'Photos envoyées';
+
+  @override
+  String get cleaningFeeStepSupport => 'Vérifié par notre support';
+
+  @override
+  String get cleaningFeeStepPaid => 'Versé à vous';
+
+  @override
+  String get cleaningFeeRefused => 'Non approuvé par notre support';
+
+  @override
   String get fleetJoinTitle => 'Rejoindre votre flotte';
 
   @override

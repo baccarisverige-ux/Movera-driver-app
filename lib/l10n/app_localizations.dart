@@ -2944,6 +2944,102 @@ abstract class AppLocalizations {
   /// **'Quick replies'**
   String get chatQuickReplies;
 
+  /// Title of the driver's cleaning fee page (decision 187 picture, left side).
+  ///
+  /// In en, this message translates to:
+  /// **'Dirty car?'**
+  String get cleaningFeeTitle;
+
+  /// Line under the title of the cleaning fee page.
+  ///
+  /// In en, this message translates to:
+  /// **'Take photos. We help you get the cleaning paid.'**
+  String get cleaningFeeIntro;
+
+  /// Tile that adds a photo of the dirty car.
+  ///
+  /// In en, this message translates to:
+  /// **'Add photo'**
+  String get cleaningFeeAddPhoto;
+
+  /// Screen reader label of the button that removes one photo.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo'**
+  String get cleaningFeeRemovePhoto;
+
+  /// On a photo that did not go up.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent. Tap to try again.'**
+  String get cleaningFeePhotoFailed;
+
+  /// Label above the amount the driver asks for.
+  ///
+  /// In en, this message translates to:
+  /// **'Cleaning cost'**
+  String get cleaningFeeCost;
+
+  /// The ride the claim is about: when it ended and the rider's first name.
+  ///
+  /// In en, this message translates to:
+  /// **'{when} · Ride with {name}'**
+  String cleaningFeeRide(String when, String name);
+
+  /// Button that sends the cleaning fee claim.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get cleaningFeeSend;
+
+  /// Shown when sending the claim failed; the photos and amount are kept.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send. Try again.'**
+  String get cleaningFeeSendFailed;
+
+  /// Shown when the page could not load the ride's claim details.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load. Try again.'**
+  String get cleaningFeeLoadFailed;
+
+  /// The time to ask after the ride has ended.
+  ///
+  /// In en, this message translates to:
+  /// **'Too late to ask: it was possible until {time}.'**
+  String cleaningFeeTooLate(String time);
+
+  /// Title of the page once the claim is sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Cleaning fee'**
+  String get cleaningFeeSentTitle;
+
+  /// Step 1 of a sent claim.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos sent'**
+  String get cleaningFeeStepPhotos;
+
+  /// Step 2 of a sent claim (same words as the customer's page).
+  ///
+  /// In en, this message translates to:
+  /// **'Checked by our support'**
+  String get cleaningFeeStepSupport;
+
+  /// Step 3 of a sent claim: the money is the driver's.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid to you'**
+  String get cleaningFeeStepPaid;
+
+  /// Step 2 when support said no.
+  ///
+  /// In en, this message translates to:
+  /// **'Not approved by our support'**
+  String get cleaningFeeRefused;
+
   /// No description provided for @fleetJoinTitle.
   ///
   /// In en, this message translates to:

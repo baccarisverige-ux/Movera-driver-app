@@ -1,0 +1,18 @@
+{
+  "cleaningFeeTitle": "Smutsig bil?",
+  "cleaningFeeIntro": "Ta foton. Vi hjälper dig att få städningen betald.",
+  "cleaningFeeAddPhoto": "Lägg till foto",
+  "cleaningFeeRemovePhoto": "Ta bort foto",
+  "cleaningFeePhotoFailed": "Inte skickat. Tryck för att försöka igen.",
+  "cleaningFeeCost": "Städkostnad",
+  "cleaningFeeRide": "{when} · Resa med {name}",
+  "cleaningFeeSend": "Skicka",
+  "cleaningFeeSendFailed": "Kunde inte skicka. Försök igen.",
+  "cleaningFeeLoadFailed": "Kunde inte ladda. Försök igen.",
+  "cleaningFeeTooLate": "För sent att fråga: det gick till {time}.",
+  "cleaningFeeSentTitle": "Städavgift",
+  "cleaningFeeStepPhotos": "Foton skickade",
+  "cleaningFeeStepSupport": "Granskat av vår support",
+  "cleaningFeeStepPaid": "Betalt till dig",
+  "cleaningFeeRefused": "Inte godkänt av vår support"
+}
