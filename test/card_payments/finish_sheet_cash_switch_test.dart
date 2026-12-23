@@ -25,6 +25,8 @@ import 'package:movera/presentation/driver/ride%20completed/ride_completed.dart'
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sliding_up_panel/sliding_up_panel.dart';
 
+import '../../integration_test/hold_ride_button.dart';
+
 /// Contract v0.18.223 `cardPayments.switchMethod`: in the finish step, a
 /// ride paid in the car NOW (the server's newest trip data) with no cash
 /// confirmed always goes to the cash collect step, never to a `complete`
@@ -233,7 +235,7 @@ void main() {
       const ValueKey<String>('active-ride-primary-action'),
     );
     await tester.ensureVisible(action);
-    await tester.drag(action, const Offset(320, 0));
+    await holdRideButton(tester, action);
     await frames(tester, 30);
   }
 

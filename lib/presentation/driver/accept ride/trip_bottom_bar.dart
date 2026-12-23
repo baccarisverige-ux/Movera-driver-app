@@ -166,9 +166,18 @@ class TripBottomBar extends StatelessWidget {
         if (bookedTime case final time?)
           Padding(
             padding: const EdgeInsets.only(right: 4),
-            child: OfferBadge.reservation(
-              time,
-              key: const ValueKey<String>('trip-bar-booked'),
+            // Large text: drawn smaller, whole, instead of running over.
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: MediaQuery.sizeOf(context).width / 2,
+              ),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: OfferBadge.reservation(
+                  time,
+                  key: const ValueKey<String>('trip-bar-booked'),
+                ),
+              ),
             ),
           ),
         Tooltip(

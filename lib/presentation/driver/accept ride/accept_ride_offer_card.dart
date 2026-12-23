@@ -44,6 +44,11 @@ extension _AcceptRideOfferCard on _AcceptRideState {
     ),
   );
 
+  /// The offer leaves the grey space under the black top free.
+  bool _greyFree(BuildContext context) =>
+      MediaQuery.sizeOf(context).height >= 700 &&
+      MediaQuery.textScalerOf(context).scale(10) <= 15;
+
   /// Above the sheet and offers; nothing under it works until the driver
   /// answers.
   Widget _buildRideCheckLayer(BuildContext context, double viewport) =>

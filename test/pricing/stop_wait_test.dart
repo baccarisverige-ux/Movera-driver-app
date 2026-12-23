@@ -16,6 +16,8 @@ import 'package:movera/presentation/driver/accept%20ride/accept_ride.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sliding_up_panel/sliding_up_panel.dart';
 
+import '../../integration_test/hold_ride_button.dart';
+
 /// Contract v0.7.1 (owner Pricing decisions 2026-10-27): the driver app
 /// reports "Framme vid stoppet" and leaving each middle stop to the server
 /// (no free minutes at a stop). v0.7.2: the surge notice on Home is gone
@@ -166,7 +168,7 @@ void main() {
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 820));
       }
-      await tester.drag(slide, const Offset(320, 0));
+      await holdRideButton(tester, slide);
       for (var i = 0; i < 20; i++) {
         await tester.pump(const Duration(milliseconds: 50));
       }

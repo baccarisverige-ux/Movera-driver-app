@@ -14,6 +14,8 @@ import 'package:movera/presentation/driver/accept%20ride/accept_ride.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sliding_up_panel/sliding_up_panel.dart';
 
+import '../../integration_test/hold_ride_button.dart';
+
 class _Loc implements DriverLocationRepository {
   final updates = StreamController<DriverLocation>.broadcast();
   @override
@@ -75,7 +77,7 @@ Future<String> _cashShown(WidgetTester tester, AcceptRide ride) async {
   await _settle(tester, 6);
   await _middle(tester);
   final slide = find.byKey(const ValueKey('active-ride-primary-action'));
-  await tester.drag(slide, const Offset(320, 0));
+  await holdRideButton(tester, slide);
   await _settle(tester, 6);
   await _middle(tester);
   // G18 (owner 2026-11-16): "Finish trip" first; tapped, it is "Collect cash".

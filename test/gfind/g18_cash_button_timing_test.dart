@@ -42,6 +42,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sliding_up_panel/sliding_up_panel.dart';
 
 import '../../integration_test/headless_map_platform.dart';
+import '../../integration_test/hold_ride_button.dart';
 
 const _pickup = GeoPoint(59.3326, 18.0649); // Sergels torg
 const _dropoff = GeoPoint(59.3429, 18.0498); // Odenplan, ~1.4 km away
@@ -446,7 +447,7 @@ void main() {
     await reveal(slide);
     expect(slide, findsOneWidget);
     await tester.ensureVisible(slide);
-    await tester.drag(slide, const Offset(320, 0));
+    await holdRideButton(tester, slide);
     await frames(tester, 10);
 
     // The new last leg: "Finish trip" again, not the old tap's

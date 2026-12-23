@@ -1412,6 +1412,11 @@ class _AcceptRideState extends State<AcceptRide>
                                         : null,
                                     sheetPosition: _ridePanelPosition,
                                     sheetRaisedAt: snap / 2,
+                                    greyRoom:
+                                        !offerOpen ||
+                                        _AcceptRideOfferCard(
+                                          this,
+                                        )._greyFree(context),
                                   ),
                                   RideEdgeFrame.staleBanner(context),
                                 ],

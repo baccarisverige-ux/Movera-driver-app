@@ -23,6 +23,8 @@ import 'package:movera/presentation/driver/ride%20completed/ride_completed.dart'
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sliding_up_panel/sliding_up_panel.dart';
 
+import '../../integration_test/hold_ride_button.dart';
+
 /// Contract v0.18.223 `cardPayments.switchMethod` / `methodLocked`: the
 /// rider may change how the ride is paid DURING the ride (pay in car → card
 /// / Apple Pay / Google Pay; the Movera wallet → pay in car). The trip
@@ -201,7 +203,7 @@ void main() {
       const ValueKey<String>('active-ride-primary-action'),
     );
     await tester.ensureVisible(action);
-    await tester.drag(action, const Offset(320, 0));
+    await holdRideButton(tester, action);
     await frames(tester, 12);
   }
 

@@ -10,6 +10,8 @@ import 'package:movera/presentation/driver/ride%20completed/ride_completed.dart'
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sliding_up_panel/sliding_up_panel.dart';
 
+import '../../integration_test/hold_ride_button.dart';
+
 Future<void> _frames(WidgetTester tester, [int count = 8]) async {
   for (var i = 0; i < count; i++) {
     await tester.pump(const Duration(milliseconds: 50));
@@ -30,7 +32,7 @@ Future<void> _slide(WidgetTester tester) async {
   }
   expect(action, findsOneWidget);
   await tester.ensureVisible(action);
-  await tester.drag(action, const Offset(320, 0));
+  await holdRideButton(tester, action);
   await tester.pump(const Duration(milliseconds: 240));
   for (var i = 0; i < 4; i++) {
     await tester.pump(const Duration(milliseconds: 16));
