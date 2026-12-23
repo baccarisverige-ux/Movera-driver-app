@@ -129,6 +129,7 @@ class DriverReminder {
     required this.level,
     this.scope,
     this.documentType,
+    this.documentTypes,
     this.documentId,
     this.vehicleId,
     this.status,
@@ -158,6 +159,13 @@ class DriverReminder {
         : ReminderLevel.of(json['level']),
     scope: _text(json['scope']),
     documentType: _text(json['documentType']),
+    documentTypes: switch (json['documentTypes']) {
+      final List<Object?> raw => [
+        for (final type in raw)
+          if (_text(type) case final text?) text,
+      ],
+      _ => null,
+    },
     documentId: _text(json['documentId']),
     vehicleId: _text(json['vehicleId']),
     status: _text(json['status']),
@@ -188,6 +196,11 @@ class DriverReminder {
   /// `driver`, `fleet` or `vehicle`.
   final String? scope;
   final String? documentType;
+
+  /// v0.18.252 (`reminders.photosList`), on a vehicle_photos_needed line
+  /// only: every car photo type still missing, in the required order.
+  /// Null from an older server.
+  final List<String>? documentTypes;
   final String? documentId;
   final String? vehicleId;
 
@@ -412,14 +425,29 @@ ReminderWords reminderWords(
   bool ownerOfPendingFleet = false,
 }) {
   final type = reminder.documentType;
-  // The server names only the first missing photo; the line is about all four.
-  var document = reminder.kind == 'vehicle_photos_needed'
+  // v0.18.252 (L-PHOTOS-MISSING-LIST): the photos still missing, when the
+  // server names them and not all four are missing; else (an older server
+  // names only the first) the line is about all four, as before.
+  final missingPhotos = reminder.kind == 'vehicle_photos_needed'
+      ? reminder.documentTypes
+      : null;
+  final somePhotos =
+      missingPhotos != null &&
+      missingPhotos.isNotEmpty &&
+      missingPhotos.length < 4;
+  var document = somePhotos
+      ? missingPhotos.map(nameOf).join(', ')
+      : reminder.kind == 'vehicle_photos_needed'
       ? tr.remCarPhotos
       : type == null
       ? tr.documents
       : nameOf(type);
   // Only the English lines change with it (sv / fr read the same).
-  final plural = _pluralName(document) ? 'yes' : 'no';
+  final plural = somePhotos
+      ? (missingPhotos.length > 1 ? 'yes' : 'no')
+      : _pluralName(document)
+      ? 'yes'
+      : 'no';
   final vehicleId = reminder.vehicleId;
   if (reminder.scope == 'vehicle' && vehicleId != null) {
     final car = carName?.call(vehicleId);
@@ -477,6 +505,13 @@ ReminderWords reminderWords(
     ),
     'document_in_review' => ReminderWords(tr.remDocumentInReview(document)),
     // Owner decision 16: every car needs its four photos approved.
+    // v0.18.252: only the missing photos named, in the "missing" line that
+    // every other document uses; the sentence of all four is not said.
+    'vehicle_photos_needed' when somePhotos => ReminderWords(
+      tr.remDocumentNeeded(document, plural),
+      detail: active ? tr.remCarPhotosBlocked : null,
+      action: reminder.fix == null ? null : tr.remUpload,
+    ),
     'vehicle_photos_needed' => ReminderWords(
       document,
       detail: active
