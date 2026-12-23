@@ -123,7 +123,10 @@ enum CancelReasonCode {
   systemNoDriver('system_no_driver', CancelReasonGroupId.system),
   systemPaymentFailed('system_payment_failed', CancelReasonGroupId.system),
   systemZoneClosed('system_zone_closed', CancelReasonGroupId.system),
-  systemError('system_error', CancelReasonGroupId.system);
+  systemError('system_error', CancelReasonGroupId.system),
+
+  /// A blocked rider's searching ride (contract v0.18.252).
+  systemRiderBlocked('system_rider_blocked', CancelReasonGroupId.system);
 
   const CancelReasonCode(this.wireName, this.group);
 
