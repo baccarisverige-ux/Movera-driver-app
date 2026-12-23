@@ -73,7 +73,7 @@
     }
   },
   "fleetLeave": "Leave fleet",
-  "fleetLeaveQ": "Leave {name}? You can join another fleet with a new code.",
+  "fleetLeaveQ": "Leave {name}? The money from your card rides here stays with the fleet. If a payout is still open, your payouts are paused until Movera has checked it. To join another fleet you need a new code.",
   "@fleetLeaveQ": {
     "placeholders": {
       "name": {
