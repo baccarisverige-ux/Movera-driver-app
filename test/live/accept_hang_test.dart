@@ -141,10 +141,11 @@ _Run _run({
 });
 
 void main() {
-  test('checks that hang: one every 2 s, 0 to 20, then the whole stops', () {
+  test('checks that hang: one every 2 s, 0 to 20; the last one has its '
+      '2 s, then the whole stops', () {
     final run = _run(check: (_) => _hang());
     expect(run.server.checks, [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20]);
-    expect(run.took, 20);
+    expect(run.took, 22);
     expect(run.result!.outcome, ClaimOutcome.networkError);
     expect(run.server.accepts, [0]);
   });
@@ -225,5 +226,34 @@ void main() {
     expect(run.took, 23);
     expect(run.result!.isSuccess, isTrue);
     expect(run.opened, [_trip]);
+  });
+
+  test('the check that leaves at 20 s may be answered until 22 s: "yours" '
+      'opens the trip', () {
+    final run = _run(check: (n) => n == 10 ? _after(_s * 1.5, _his) : _hang());
+    expect(run.server.checks.last, 20);
+    expect(run.result!.isSuccess, isTrue);
+    expect(run.took, 21.5);
+    expect(run.opened, [_trip]);
+  });
+
+  test('an "open" after 20 s sends no Accept; a "yours" after it still '
+      'counts', () {
+    final run = _run(
+      check: (n) => switch (n) {
+        9 => _after(_s * 3.5, _his), // left at 18, answered at 21.5
+        10 => _after(_s, _open), // left at 20, answered at 21
+        _ => _hang(),
+      },
+    );
+    expect(run.server.accepts, [0]);
+    expect(run.result!.isSuccess, isTrue);
+    expect(run.took, 21.5);
+  });
+
+  test('every check fails at once: over at 20 s, nothing left to wait for', () {
+    final run = _run(check: (_) => Future.value(_json({}, 503)));
+    expect(run.server.checks.last, 20);
+    expect(run.took, 20);
   });
 }

@@ -911,7 +911,7 @@ void main() {
       expect(result.outcome, ClaimOutcome.networkError);
       // L-ACCEPT-HANG-4S: every checkEverySeconds (it was every 4 s).
       expect(asked, [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20]);
-      expect(took, const Duration(seconds: 20));
+      expect(took, const Duration(seconds: 22));
     });
 
     testWidgets('Home: the first tap locks Accept and says "Accepting…"; '
