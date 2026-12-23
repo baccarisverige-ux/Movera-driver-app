@@ -7,18 +7,24 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:movera/core/content/driver_app_texts.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/safety/sos_not_sent_notice.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
-  tearDown(SosNotSentNotice.instance.resetForTesting);
+  tearDown(() {
+    SosNotSentNotice.instance.resetForTesting();
+    DriverAppTexts.language = 'en';
+  });
 
   for (final lang in ['sv', 'fr', 'en']) {
     testWidgets('$lang: SOS not sent, 320x568, text 3.12: OK is in reach', (
       tester,
     ) async {
+      DriverAppTexts.language = lang;
+      expect(tr.localeName, lang);
       tester.view.physicalSize = const Size(320, 568);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
