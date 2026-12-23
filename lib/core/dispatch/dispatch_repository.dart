@@ -385,6 +385,10 @@ enum OfferGoneReason {
   /// the trip to someone else: `assignment_locked`).
   claimedElsewhere,
 
+  /// Won by THIS driver (`offer_updated`, status `claimed`): the card goes
+  /// without a word, his trip opens.
+  his,
+
   /// Its time ran out on the server.
   expired,
 
@@ -392,7 +396,8 @@ enum OfferGoneReason {
   withdrawn;
 
   static OfferGoneReason fromWire(Object? status) => switch (status) {
-    'claimed_elsewhere' || 'claimed' => OfferGoneReason.claimedElsewhere,
+    'claimed_elsewhere' => OfferGoneReason.claimedElsewhere,
+    'claimed' => OfferGoneReason.his,
     'expired' => OfferGoneReason.expired,
     _ => OfferGoneReason.withdrawn,
   };

@@ -992,13 +992,24 @@ class ApiDispatchRepository implements DispatchRepository, OfferFeedHealth {
           if (offer['offerId'] case final String id) _cameDuringLoad.add(id);
           _upsert(offer);
         } else {
-          _withdraw(
-            offer['offerId'],
-            OfferGoneReason.fromWire(offer['status']),
-          );
+          final reason = OfferGoneReason.fromWire(offer['status']);
+          _withdraw(offer['offerId'], reason);
+          // Won, but no Accept on this phone knows it: Home asks.
+          if (reason == OfferGoneReason.his &&
+              acceptsUnderWay == 0 &&
+              !_won.contains(offer['offerId'])) {
+            acceptNotWon.value++;
+          }
         }
       case 'offer_withdrawn' when offer != null:
-        _withdraw(offer['offerId'], OfferGoneReason.fromWire(offer['status']));
+        // An offer taken back is never his, whatever an older server says.
+        final reason = OfferGoneReason.fromWire(offer['status']);
+        _withdraw(
+          offer['offerId'],
+          reason == OfferGoneReason.his
+              ? OfferGoneReason.claimedElsewhere
+              : reason,
+        );
       case 'assignment_locked' when event.tripId != null:
         for (final gone in [
           ..._offers.values,
@@ -1069,7 +1080,7 @@ class ApiDispatchRepository implements DispatchRepository, OfferFeedHealth {
     } finally {
       acceptsUnderWay--;
     }
-    if (outcome.isSuccess) acceptsWon++;
+    if (outcome.isSuccess) _won.add(offerId);
     if (outcome.outcome != ClaimOutcome.networkError) {
       _unanswered.remove(offerId);
     }
@@ -1084,7 +1095,8 @@ class ApiDispatchRepository implements DispatchRepository, OfferFeedHealth {
   /// Accepts without their end yet, and those won: a won one opens its trip
   /// itself.
   int acceptsUnderWay = 0;
-  int acceptsWon = 0;
+  int get acceptsWon => _won.length;
+  final Set<String> _won = <String>{};
 
   /// Offers whose Accept got no answer yet (IN-DL.9 #524 a).
   final Map<String, RideOffer> _unanswered = <String, RideOffer>{};
@@ -1275,9 +1287,8 @@ class ApiDispatchRepository implements DispatchRepository, OfferFeedHealth {
         final reason = OfferGoneReason.fromWire(status);
         _withdraw(offerId, reason, emit: true);
         return switch (reason) {
-          OfferGoneReason.claimedElsewhere => const ClaimResult.alreadyClaimed(
-            afterCheck: true,
-          ),
+          OfferGoneReason.claimedElsewhere || OfferGoneReason.his =>
+            const ClaimResult.alreadyClaimed(afterCheck: true),
           OfferGoneReason.expired => const ClaimResult.expired(
             afterCheck: true,
           ),
