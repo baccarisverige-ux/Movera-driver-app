@@ -44,12 +44,13 @@ void main() {
     }
   });
 
-  // L-DRIVER-CARD-PAYS (2026-12-23): the copy is the released v0.18.254; the
-  // app claims 0.18.252 (g30/claim_gate_test.dart says why).
-  test('the copy is contract v0.18.254', () {
+  // Cleaning fee (ANSWERS 18:28): the copy is the frozen v0.18.262
+  // (movera-contracts d5fa63a4); the app still claims 0.18.252
+  // (g30/claim_gate_test.dart says why). Before: v0.18.254 (L-DRIVER-CARD-PAYS).
+  test('the copy is contract v0.18.262', () {
     expect(
       File('contracts/contract.json').readAsStringSync(),
-      contains('"version": "0.18.254"'),
+      contains('"version": "0.18.262"'),
     );
   });
 
