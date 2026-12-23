@@ -1195,10 +1195,10 @@ class ApiDispatchRepository implements DispatchRepository, OfferFeedHealth {
     var beforeAccept = 0;
     while (true) {
       checks.send(offerId);
-      final wait = until.take();
-      // No time left for a next one.
-      var last = wait < acceptCheckEvery;
-      checks.openFor(wait);
+      final next = until.take();
+      // The last check has its [acceptCheckEvery] too, past the window.
+      var last = next == null;
+      checks.openFor(next ?? acceptCheckEvery, last: last);
       while (true) {
         final answer = await checks.next();
         if (answer == null) break;
@@ -1225,7 +1225,8 @@ class ApiDispatchRepository implements DispatchRepository, OfferFeedHealth {
             ? DateTime.tryParse(checked['expiresAt'] as String)
             : null;
         if (status == 'open' && (expires == null || expires.isAfter(_now()))) {
-          if (number <= beforeAccept) continue;
+          // No new Accept past the window; a "claimed" is still read.
+          if (number <= beforeAccept || until.over) continue;
           if (checked['version'] is int) version = checked['version'] as int;
           final again = await _sendAccept(
             offerId,
@@ -1364,6 +1365,7 @@ class _LostAcceptChecks {
   Completer<void>? _wake;
   Timer? _timer;
   bool _over = false;
+  bool _last = false;
 
   /// How many have left; the newest check's number.
   int sent = 0;
@@ -1382,15 +1384,18 @@ class _LostAcceptChecks {
         },
         onError: (Object _) {
           _open.remove(number);
+          _awake();
         },
       ),
     );
   }
 
   /// Until the next check is due: [next] answers null after [wait].
-  void openFor(Duration wait) {
+  /// After the [last] check also at once when none is open any more.
+  void openFor(Duration wait, {required bool last}) {
     _timer?.cancel();
     _over = false;
+    _last = last;
     _timer = Timer(wait, () {
       _over = true;
       _awake();
@@ -1400,7 +1405,7 @@ class _LostAcceptChecks {
   /// The next answer of any check, each once; null when the wait is over.
   Future<(int, http.Response)?> next() async {
     while (_ready.isEmpty) {
-      if (_over) return null;
+      if (_over || (_last && _open.isEmpty)) return null;
       await (_wake ??= Completer<void>()).future;
     }
     return _ready.removeAt(0);
@@ -1432,11 +1437,11 @@ class _CheckBudget {
   /// The [_window] (`checkForSeconds`) has run out.
   bool get over => _watch.elapsed >= _window;
 
-  /// How long the check that just left is waited for: [_every], then a
-  /// next one is due; less when the window ends first, then none follows.
-  Duration take() {
+  /// When the next check is due: after [_every], or when the window ends
+  /// if that is sooner; null when the last one has left.
+  Duration? take() {
     final left = _window - _watch.elapsed;
-    if (left <= Duration.zero || _left <= 0) return Duration.zero;
+    if (left <= Duration.zero || _left <= 0) return null;
     _left--;
     return left < _every ? left : _every;
   }
