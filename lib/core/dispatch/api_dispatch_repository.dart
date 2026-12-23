@@ -1157,111 +1157,111 @@ class ApiDispatchRepository implements DispatchRepository, OfferFeedHealth {
       acceptCheckFor.inMicroseconds ~/ acceptCheckEvery.inMicroseconds,
       _stopwatch()..start(),
       acceptCheckFor,
+      acceptCheckEvery,
     );
-    var version = offer.version;
     // Fix plan 2026-11-13 (G34 load: answers 2–10 s late on a busy
-    // server): a check that is not answered within [acceptCheckEvery] is
-    // not forgotten. The next one still goes out on time, but the answer
-    // of ANY check sent so far is used, so a busy server's late "claimed"
-    // opens the trip instead of ending as "No connection".
-    final answers = _CheckAnswers();
-    var ask = true;
-    while (true) {
-      if (ask) {
-        answers.sent();
-        unawaited(
-          _headers()
-              .then(
-                (headers) => _client.get(
-                  _uri('/driver/offers/${Uri.encodeComponent(offerId)}'),
-                  headers: headers,
-                ),
-              )
-              .timeout(acceptCheckFor)
-              .then(answers.add, onError: (Object _) => answers.add(null)),
-        );
-      }
-      ask = true;
-      // Each check waits at most until the next one is due.
-      var response = await answers.next(acceptCheckEvery);
-      if (response == null) {
-        // No answer yet: wait for the next check, taking a late answer
-        // to any check sent so far meanwhile.
-        if (!until.take() || _disposed) {
-          return const ClaimResult.networkError();
-        }
-        response = await answers.next(acceptCheckEvery, fullWait: true);
-        if (_disposed) return const ClaimResult.networkError();
-        if (response == null) continue;
-      }
-      if (response.statusCode == 404) {
-        _withdraw(offerId, OfferGoneReason.withdrawn, emit: true);
-        return const ClaimResult.unavailable(afterCheck: true);
-      }
-      final body = response.statusCode == 200 ? _json(response.body) : null;
-      final checked = body?['offer'];
-      if (checked is! Map) {
-        // A 5xx or a body that is not an OfferCheck: ask again.
-        if (!await _waitForNextCheck(until)) {
-          return const ClaimResult.networkError();
-        }
-        continue;
-      }
-      final status = checked['status'];
-      final trip = body?['trip'];
-      if (status == 'claimed' && trip is Map && trip['tripId'] is String) {
-        onAccepted?.call(Map<String, dynamic>.from(trip));
-        _offers.remove(offerId);
-        _nextTrips.remove(offerId);
-        _emit();
-        return ClaimResult.success(offer, afterCheck: true);
-      }
-      final expires = checked['expiresAt'] is String
-          ? DateTime.tryParse(checked['expiresAt'] as String)
-          : null;
-      if (status == 'open' && (expires == null || expires.isAfter(_now()))) {
-        if (checked['version'] is int) version = checked['version'] as int;
-        final again = await _sendAccept(
-          offerId,
-          offer,
-          version,
-          afterCheck: true,
-        );
-        if (again != null && again.outcome != ClaimOutcome.networkError) {
-          return again;
-        }
-        if (until.over) return const ClaimResult.networkError();
-        if (!await _waitForNextCheck(until)) {
-          return const ClaimResult.networkError();
-        }
-        continue;
-      }
-      // claimed_elsewhere, expired (an open offer past its time reads
-      // expired here too), withdrawn, declined: gone.
-      final reason = status == 'open'
-          ? OfferGoneReason.expired
-          : OfferGoneReason.fromWire(status);
-      _withdraw(offerId, reason, emit: true);
-      return switch (reason) {
-        OfferGoneReason.claimedElsewhere => const ClaimResult.alreadyClaimed(
-          afterCheck: true,
-        ),
-        OfferGoneReason.expired => const ClaimResult.expired(afterCheck: true),
-        OfferGoneReason.withdrawn => const ClaimResult.unavailable(
-          afterCheck: true,
-        ),
-      };
+    // server): a check that is not answered before the next one is due is
+    // not forgotten; the answer of ANY check still open is used, so a busy
+    // server's late "claimed" opens the trip.
+    // L-ACCEPT-HANG-4S: the next check leaves [acceptCheckEvery] after the
+    // last one STARTED, also while that one hangs.
+    final checks = _LostAcceptChecks(_askOffer);
+    try {
+      return await _untilKnown(offerId, offer, checks, until);
+    } finally {
+      checks.close();
     }
   }
 
-  /// Waits [acceptCheckEvery]; false when the next check would start
-  /// after [acceptCheckFor] since the first (or the repository closed).
-  Future<bool> _waitForNextCheck(_CheckBudget budget) async {
-    if (_disposed || !budget.take()) {
-      return false;
+  /// One `GET /driver/offers/{offerId}` that [giveUp] ends.
+  Future<http.Response> _askOffer(String offerId, Future<void> giveUp) async {
+    final request = http.AbortableRequest(
+      'GET',
+      _uri('/driver/offers/${Uri.encodeComponent(offerId)}'),
+      abortTrigger: giveUp,
+    )..headers.addAll(await _headers());
+    return http.Response.fromStream(await _client.send(request));
+  }
+
+  Future<ClaimResult> _untilKnown(
+    String offerId,
+    RideOffer offer,
+    _LostAcceptChecks checks,
+    _CheckBudget until,
+  ) async {
+    var version = offer.version;
+    // The last check sent before the newest Accept: an "open" from it or an
+    // older one is from before that Accept, and never sends another.
+    var beforeAccept = 0;
+    while (true) {
+      checks.send(offerId);
+      final wait = until.take();
+      // No time left for a next one.
+      var last = wait < acceptCheckEvery;
+      checks.openFor(wait);
+      while (true) {
+        final answer = await checks.next();
+        if (answer == null) break;
+        final (number, response) = answer;
+        if (_disposed) return const ClaimResult.networkError();
+        if (response.statusCode == 404) {
+          _withdraw(offerId, OfferGoneReason.withdrawn, emit: true);
+          return const ClaimResult.unavailable(afterCheck: true);
+        }
+        final body = response.statusCode == 200 ? _json(response.body) : null;
+        final checked = body?['offer'];
+        // A 5xx or a body that is not an OfferCheck: ask again.
+        if (checked is! Map) continue;
+        final status = checked['status'];
+        final trip = body?['trip'];
+        if (status == 'claimed' && trip is Map && trip['tripId'] is String) {
+          onAccepted?.call(Map<String, dynamic>.from(trip));
+          _offers.remove(offerId);
+          _nextTrips.remove(offerId);
+          _emit();
+          return ClaimResult.success(offer, afterCheck: true);
+        }
+        final expires = checked['expiresAt'] is String
+            ? DateTime.tryParse(checked['expiresAt'] as String)
+            : null;
+        if (status == 'open' && (expires == null || expires.isAfter(_now()))) {
+          if (number <= beforeAccept) continue;
+          if (checked['version'] is int) version = checked['version'] as int;
+          final again = await _sendAccept(
+            offerId,
+            offer,
+            version,
+            afterCheck: true,
+          );
+          if (again != null && again.outcome != ClaimOutcome.networkError) {
+            return again;
+          }
+          // Past the window no check follows, but a "claimed" that came
+          // while this Accept was waited for is still read.
+          if (until.over) last = true;
+          beforeAccept = checks.sent;
+          continue;
+        }
+        // claimed_elsewhere, expired (an open offer past its time reads
+        // expired here too), withdrawn, declined: gone.
+        final reason = status == 'open'
+            ? OfferGoneReason.expired
+            : OfferGoneReason.fromWire(status);
+        _withdraw(offerId, reason, emit: true);
+        return switch (reason) {
+          OfferGoneReason.claimedElsewhere => const ClaimResult.alreadyClaimed(
+            afterCheck: true,
+          ),
+          OfferGoneReason.expired => const ClaimResult.expired(
+            afterCheck: true,
+          ),
+          OfferGoneReason.withdrawn => const ClaimResult.unavailable(
+            afterCheck: true,
+          ),
+        };
+      }
+      if (_disposed || last) return const ClaimResult.networkError();
     }
-    await Future<void>.delayed(acceptCheckEvery);
-    return !_disposed;
   }
 
   /// `POST /offers/{offerId}/decline` with the offer's version.
@@ -1348,64 +1348,96 @@ class ApiDispatchRepository implements DispatchRepository, OfferFeedHealth {
   }
 }
 
-/// The answers to the lost-Accept checks, in the order they come; a
-/// failed check counts as answered with nothing (null).
-class _CheckAnswers {
-  final List<http.Response> _ready = <http.Response>[];
-  int _pending = 0;
+/// The checks after a lost Accept answer: at most [_mostOpen] open at once,
+/// and their answers in the order they come.
+class _LostAcceptChecks {
+  _LostAcceptChecks(this._ask);
+
+  /// As many as could be open before L-ACCEPT-HANG-4S: a check has 12 s to
+  /// be answered, then the newest takes its place and it is given up.
+  static const _mostOpen = 6;
+
+  final Future<http.Response> Function(String offerId, Future<void> giveUp)
+  _ask;
+  final Map<int, Completer<void>> _open = <int, Completer<void>>{};
+  final List<(int, http.Response)> _ready = <(int, http.Response)>[];
   Completer<void>? _wake;
+  Timer? _timer;
+  bool _over = false;
 
-  void sent() => _pending++;
+  /// How many have left; the newest check's number.
+  int sent = 0;
 
-  void add(http.Response? response) {
-    if (_pending > 0) _pending--;
-    if (response != null) _ready.add(response);
-    _wake?.complete();
-    _wake = null;
+  void send(String offerId) {
+    if (_open.length >= _mostOpen) _giveUp(_open.keys.first);
+    final number = ++sent;
+    final giveUp = _open[number] = Completer<void>();
+    unawaited(
+      _ask(offerId, giveUp.future).then(
+        (response) {
+          // Given up meanwhile: not used any more.
+          if (_open.remove(number) == null) return;
+          _ready.add((number, response));
+          _awake();
+        },
+        onError: (Object _) {
+          _open.remove(number);
+        },
+      ),
+    );
   }
 
-  /// A late answer taken during a wait, to be read first.
-  void putBack(http.Response response) => _ready.insert(0, response);
-
-  /// The next answer within [within]; null when none came. Without
-  /// [fullWait] it returns at once when no check is still under way (a
-  /// check that failed at once). With it, it waits the whole time unless
-  /// an answer comes.
-  Future<http.Response?> next(Duration within, {bool fullWait = false}) async {
-    var over = false;
-    final timer = Timer(within, () {
-      over = true;
-      _wake?.complete();
-      _wake = null;
+  /// Until the next check is due: [next] answers null after [wait].
+  void openFor(Duration wait) {
+    _timer?.cancel();
+    _over = false;
+    _timer = Timer(wait, () {
+      _over = true;
+      _awake();
     });
-    try {
-      while (_ready.isEmpty) {
-        if (over || (!fullWait && _pending == 0)) return null;
-        await (_wake ??= Completer<void>()).future;
-      }
-      return _ready.removeAt(0);
-    } finally {
-      timer.cancel();
+  }
+
+  /// The next answer of any check, each once; null when the wait is over.
+  Future<(int, http.Response)?> next() async {
+    while (_ready.isEmpty) {
+      if (_over) return null;
+      await (_wake ??= Completer<void>()).future;
     }
+    return _ready.removeAt(0);
+  }
+
+  void close() {
+    _timer?.cancel();
+    _open.keys.toList().forEach(_giveUp);
+  }
+
+  void _giveUp(int number) => _open.remove(number)?.complete();
+
+  void _awake() {
+    _wake?.complete();
+    _wake = null;
   }
 }
 
 /// The checks after a lost Accept answer still allowed
-/// (`checkForSeconds / checkEverySeconds`, 10).
+/// (`checkForSeconds / checkEverySeconds`, 10 after the first).
 class _CheckBudget {
-  _CheckBudget(this._left, this._watch, this._window);
+  _CheckBudget(this._left, this._watch, this._window, this._every);
 
   int _left;
   final Stopwatch _watch;
   final Duration _window;
+  final Duration _every;
 
   /// The [_window] (`checkForSeconds`) has run out.
   bool get over => _watch.elapsed >= _window;
 
-  /// One more check, if any is left and the window is not over.
-  bool take() {
-    if (_left <= 0 || over) return false;
+  /// How long the check that just left is waited for: [_every], then a
+  /// next one is due; less when the window ends first, then none follows.
+  Duration take() {
+    final left = _window - _watch.elapsed;
+    if (left <= Duration.zero || _left <= 0) return Duration.zero;
     _left--;
-    return true;
+    return left < _every ? left : _every;
   }
 }

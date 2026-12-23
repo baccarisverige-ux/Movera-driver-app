@@ -211,4 +211,19 @@ void main() {
     expect(run.result!.outcome, ClaimOutcome.networkError);
     expect(run.server.open, 0);
   });
+
+  test('a check says "yours" while the last Accept is still waited for, past '
+      'the 20 s: the trip opens', () {
+    final run = _run(
+      check: (n) => switch (n) {
+        6 => _after(_s * 5, _his), // left at 12, answered at 17
+        7 => _after(_s, _open), // left at 14, answered at 15
+        _ => _hang(),
+      },
+    );
+    expect(run.server.accepts, [0, 15]);
+    expect(run.took, 23);
+    expect(run.result!.isSuccess, isTrue);
+    expect(run.opened, [_trip]);
+  });
 }
