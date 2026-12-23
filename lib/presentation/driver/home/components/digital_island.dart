@@ -915,30 +915,38 @@ class DigitalIslandParts {
       );
 
   /// A small label over an amount, e.g. "TODAY" / "183.25 kr".
+  ///
+  /// Tapping machine fault 3: from text 1.3 the two lines can be taller than
+  /// the pill; the face then shrinks as a whole (never grows), so when it
+  /// fits it is exactly as before.
   static Widget amountFace(
     String key,
     String label,
     String value, {
     bool light = false,
-  }) => _labelled(
-    key,
-    label,
-    Text(
-      value,
-      maxLines: 1,
-      style: light
-          ? HomeIslandLook.amount
-          : const TextStyle(
-              color: Colors.white,
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.2,
-              fontFeatures: [FontFeature.tabularFigures()],
-              shadows: DigitalIslandShell.glow,
-            ),
-    ),
-    light: light,
-  );
+  }) {
+    final face = _labelled(
+      key,
+      label,
+      Text(
+        value,
+        maxLines: 1,
+        style: light
+            ? HomeIslandLook.amount
+            : const TextStyle(
+                color: Colors.white,
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -0.2,
+                fontFeatures: [FontFeature.tabularFigures()],
+                shadows: DigitalIslandShell.glow,
+              ),
+      ),
+      light: light,
+    );
+    // The light face (Home) shrinks as a whole by itself.
+    return light ? face : _fit(face);
+  }
 
   /// "SLIDE TO OPEN / Ride history".
   static Widget historyFace({bool light = false}) => _labelled(
