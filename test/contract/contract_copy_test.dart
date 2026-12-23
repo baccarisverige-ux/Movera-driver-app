@@ -44,13 +44,13 @@ void main() {
     }
   });
 
-  // Driver support release (2026-12-22): the COPY is the released
-  // v0.18.245; the app CLAIMS 0.18.233 (support chat 0.18.231 and Ride
+  // Driver train J (2026-12-22): the COPY is the released v0.18.250
+  // (before: v0.18.245, support release); the app CLAIMS 0.18.233 (support chat 0.18.231 and Ride
   // Check 0.18.233), nothing newer. Copy and claim are two different things.
-  test('the copy is contract v0.18.245', () {
+  test('the copy is contract v0.18.250', () {
     expect(
       File('contracts/contract.json').readAsStringSync(),
-      contains('"version": "0.18.245"'),
+      contains('"version": "0.18.250"'),
     );
   });
 

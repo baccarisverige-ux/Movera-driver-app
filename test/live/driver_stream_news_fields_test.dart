@@ -104,7 +104,9 @@ const _trip = {
   'upgrade': _notDriver,
   'cardPayment': _notDriver,
   'cardHold': _notDriver,
-  // Driver support release: the copy is 0.18.245, the app claims 0.18.233.
+  // v0.18.247: the rider's own reads only (contract switchCardHold).
+  'switchCardHold': _notDriver,
+  // Driver train J: the copy is 0.18.250, the app claims 0.18.233.
   'longRide':
       'ignored: v0.18.236, newer than the app\'s claim (0.18.233); '
       'not read yet',
