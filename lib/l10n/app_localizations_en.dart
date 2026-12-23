@@ -1705,9 +1705,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cleaningFeeRemovePhoto => 'Remove photo';
 
   @override
-  String get cleaningFeePhotoFailed => 'Not sent. Tap to try again.';
-
-  @override
   String get cleaningFeeCost => 'Cleaning cost';
 
   @override
@@ -1743,6 +1740,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cleaningFeeRefused => 'Not approved by our support';
+
+  @override
+  String get cleaningFeeWordsLabel => 'What happened?';
+
+  @override
+  String get cleaningFeeReport => 'Report a dirty car';
 
   @override
   String get fleetJoinTitle => 'Join your fleet';

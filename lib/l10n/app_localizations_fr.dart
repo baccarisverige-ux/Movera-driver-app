@@ -1744,9 +1744,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get cleaningFeeRemovePhoto => 'Supprimer la photo';
 
   @override
-  String get cleaningFeePhotoFailed => 'Non envoyée. Touchez pour réessayer.';
-
-  @override
   String get cleaningFeeCost => 'Coût du nettoyage';
 
   @override
@@ -1782,6 +1779,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get cleaningFeeRefused => 'Non approuvé par notre support';
+
+  @override
+  String get cleaningFeeWordsLabel => 'Que s\'est-il passé ?';
+
+  @override
+  String get cleaningFeeReport => 'Signaler une voiture sale';
 
   @override
   String get fleetJoinTitle => 'Rejoindre votre flotte';

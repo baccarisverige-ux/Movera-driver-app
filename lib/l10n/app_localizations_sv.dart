@@ -1707,10 +1707,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get cleaningFeeRemovePhoto => 'Ta bort foto';
 
   @override
-  String get cleaningFeePhotoFailed =>
-      'Inte skickat. Tryck för att försöka igen.';
-
-  @override
   String get cleaningFeeCost => 'Städkostnad';
 
   @override
@@ -1746,6 +1742,12 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get cleaningFeeRefused => 'Inte godkänt av vår support';
+
+  @override
+  String get cleaningFeeWordsLabel => 'Vad hände?';
+
+  @override
+  String get cleaningFeeReport => 'Rapportera smutsig bil';
 
   @override
   String get fleetJoinTitle => 'Gå med i ditt åkeri';

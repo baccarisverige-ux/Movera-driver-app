@@ -3,7 +3,6 @@
   "cleaningFeeIntro": "Prenez des photos. Nous vous aidons à faire payer le nettoyage.",
   "cleaningFeeAddPhoto": "Ajouter une photo",
   "cleaningFeeRemovePhoto": "Supprimer la photo",
-  "cleaningFeePhotoFailed": "Non envoyée. Touchez pour réessayer.",
   "cleaningFeeCost": "Coût du nettoyage",
   "cleaningFeeRide": "{when} · Course avec {name}",
   "cleaningFeeSend": "Envoyer",
@@ -14,5 +13,7 @@
   "cleaningFeeStepPhotos": "Photos envoyées",
   "cleaningFeeStepSupport": "Vérifié par notre support",
   "cleaningFeeStepPaid": "Versé à vous",
-  "cleaningFeeRefused": "Non approuvé par notre support"
+  "cleaningFeeRefused": "Non approuvé par notre support",
+  "cleaningFeeWordsLabel": "Que s'est-il passé ?",
+  "cleaningFeeReport": "Signaler une voiture sale"
 }

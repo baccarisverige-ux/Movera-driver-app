@@ -1605,10 +1605,6 @@
   "@cleaningFeeRemovePhoto": {
     "description": "Screen reader label of the button that removes one photo."
   },
-  "cleaningFeePhotoFailed": "Not sent. Tap to try again.",
-  "@cleaningFeePhotoFailed": {
-    "description": "On a photo that did not go up."
-  },
   "cleaningFeeCost": "Cleaning cost",
   "@cleaningFeeCost": {
     "description": "Label above the amount the driver asks for."
@@ -1665,6 +1661,14 @@
   "cleaningFeeRefused": "Not approved by our support",
   "@cleaningFeeRefused": {
     "description": "Step 2 when support said no."
+  },
+  "cleaningFeeWordsLabel": "What happened?",
+  "@cleaningFeeWordsLabel": {
+    "description": "Label of the required words of a cleaning fee claim (CleaningClaimUpload.words)."
+  },
+  "cleaningFeeReport": "Report a dirty car",
+  "@cleaningFeeReport": {
+    "description": "Trip details: opens the cleaning fee page; shown only when the server says the zone has it."
   },
   "fleetJoinTitle": "Join your fleet",
   "fleetJoinBody": "Your fleet owner shares the Movera code with you. Enter it with the owner’s name and e-mail as registered with Movera.",

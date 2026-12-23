@@ -3,7 +3,6 @@
   "cleaningFeeIntro": "Ta foton. Vi hjälper dig att få städningen betald.",
   "cleaningFeeAddPhoto": "Lägg till foto",
   "cleaningFeeRemovePhoto": "Ta bort foto",
-  "cleaningFeePhotoFailed": "Inte skickat. Tryck för att försöka igen.",
   "cleaningFeeCost": "Städkostnad",
   "cleaningFeeRide": "{when} · Resa med {name}",
   "cleaningFeeSend": "Skicka",
@@ -14,5 +13,7 @@
   "cleaningFeeStepPhotos": "Foton skickade",
   "cleaningFeeStepSupport": "Granskat av vår support",
   "cleaningFeeStepPaid": "Betalt till dig",
-  "cleaningFeeRefused": "Inte godkänt av vår support"
+  "cleaningFeeRefused": "Inte godkänt av vår support",
+  "cleaningFeeWordsLabel": "Vad hände?",
+  "cleaningFeeReport": "Rapportera smutsig bil"
 }

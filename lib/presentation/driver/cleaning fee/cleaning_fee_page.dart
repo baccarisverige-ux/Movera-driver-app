@@ -3,8 +3,9 @@
 /// left side). "Dirty car?", photos of the car, the cleaning cost up to the
 /// zone's highest amount, the ride, Send; afterwards where the claim stands.
 ///
-/// Not linked yet: it opens from Trip details once contract 0.18.258 is
-/// frozen. Until then it runs against [FakeCleaningClaimService].
+/// Contract.json#cleaningClaims (v0.18.259, copied as 0.18.262): it opens
+/// from Trip details ("Report a dirty car") only when the server says the
+/// zone has it; the photos, the words and the amount go in one request.
 library;
 
 import 'package:flutter/material.dart';
@@ -44,8 +45,11 @@ TextStyle _t(
   letterSpacing: spacing,
 );
 
-/// The most photos one claim takes.
-const int cleaningFeeMaxPhotos = 6;
+/// The most photos one claim takes (CleaningClaimUpload.photos, 1 to 4).
+const int cleaningFeeMaxPhotos = 4;
+
+/// The longest words (CleaningClaimUpload.words, 1 to 500).
+const int cleaningFeeMaxWords = 500;
 
 class CleaningFeePage extends StatefulWidget {
   const CleaningFeePage({
@@ -71,16 +75,11 @@ class CleaningFeePage extends StatefulWidget {
   State<CleaningFeePage> createState() => _CleaningFeePageState();
 }
 
-/// One photo on the page: kept while it goes up and after a failure.
+/// One photo on the page; it goes with the claim when Send is tapped.
 class _Photo {
   _Photo(this.picked);
 
   final PickedDocumentFile picked;
-  String? id;
-  bool failed = false;
-
-  bool get up => id != null;
-  bool get busy => id == null && !failed;
 }
 
 class _CleaningFeePageState extends State<CleaningFeePage> {
@@ -93,6 +92,7 @@ class _CleaningFeePageState extends State<CleaningFeePage> {
   bool _sending = false;
   String? _error;
   bool _cameraBlocked = false;
+  final TextEditingController _words = TextEditingController();
 
   /// The same key for every try of one claim; a change makes a new one.
   String? _sendKey;
@@ -100,7 +100,17 @@ class _CleaningFeePageState extends State<CleaningFeePage> {
   @override
   void initState() {
     super.initState();
+    _words.addListener(() {
+      if (!mounted) return;
+      setState(_changed);
+    });
     _load();
+  }
+
+  @override
+  void dispose() {
+    _words.dispose();
+    super.dispose();
   }
 
   Future<void> _load() async {
@@ -117,16 +127,19 @@ class _CleaningFeePageState extends State<CleaningFeePage> {
     }
   }
 
+  /// The server no longer takes a claim for this ride (or the time is up).
   bool get _tooLate {
     final start = _start;
-    return start != null && !widget.now().isBefore(start.askUntil);
+    if (start == null) return false;
+    final until = start.askUntil;
+    return !start.canAsk || (until != null && !widget.now().isBefore(until));
   }
 
   bool get _canSend =>
       !_sending &&
       _amountMinor > 0 &&
       _photos.isNotEmpty &&
-      _photos.every((p) => p.up);
+      _words.text.trim().isNotEmpty;
 
   void _changed() {
     _sendKey = null;
@@ -135,7 +148,7 @@ class _CleaningFeePageState extends State<CleaningFeePage> {
 
   void _setAmount(double value) {
     final start = _start!;
-    final step = start.step.minorUnits <= 0 ? 1 : start.step.minorUnits;
+    final step = start.stepMinor;
     final max = start.maxAmount.minorUnits;
     final snapped = ((value / step).round() * step).clamp(0, max);
     if (snapped == _amountMinor) return;
@@ -192,27 +205,12 @@ class _CleaningFeePageState extends State<CleaningFeePage> {
       setState(() => _error = tr.docFileTooLarge);
       return;
     }
-    final photo = _Photo(picked);
+    if (_photos.length >= cleaningFeeMaxPhotos) return;
     setState(() {
       _cameraBlocked = false;
-      _photos.add(photo);
+      _photos.add(_Photo(picked!));
       _changed();
     });
-    await _upload(photo);
-  }
-
-  Future<void> _upload(_Photo photo) async {
-    setState(() => photo.failed = false);
-    try {
-      final id = await widget.service.uploadPhoto(widget.tripId, (
-        bytes: photo.picked.bytes,
-        fileName: photo.picked.fileName,
-        mediaType: photo.picked.mediaType,
-      ));
-      if (mounted) setState(() => photo.id = id);
-    } catch (_) {
-      if (mounted) setState(() => photo.failed = true);
-    }
   }
 
   void _remove(_Photo photo) => setState(() {
@@ -234,7 +232,15 @@ class _CleaningFeePageState extends State<CleaningFeePage> {
           minorUnits: _amountMinor,
           currency: start.maxAmount.currency,
         ),
-        photoIds: [for (final p in _photos) p.id!],
+        words: _words.text.trim(),
+        photos: [
+          for (final p in _photos)
+            (
+              bytes: p.picked.bytes,
+              fileName: p.picked.fileName,
+              mediaType: p.picked.mediaType,
+            ),
+        ],
         idempotencyKey: key,
       );
       if (!mounted) return;
@@ -242,6 +248,16 @@ class _CleaningFeePageState extends State<CleaningFeePage> {
         _claim = claim;
         _sending = false;
       });
+    } on CleaningClaimRefused catch (refused) {
+      if (!mounted) return;
+      // Too late, or a claim already there: the server's view again (the
+      // page then says it is too late, or shows the claim).
+      setState(() => _sending = false);
+      if (refused.tooLate || refused.exists) {
+        await _load();
+      } else {
+        setState(() => _error = tr.cleaningFeeSendFailed);
+      }
     } catch (_) {
       if (!mounted) return;
       setState(() {
@@ -321,7 +337,12 @@ class _CleaningFeePageState extends State<CleaningFeePage> {
                     const SizedBox(height: 26),
                     if (late)
                       Text(
-                        tr.cleaningFeeTooLate(DriverDates.time(start.askUntil)),
+                        switch (start.askUntil) {
+                          final until? => tr.cleaningFeeTooLate(
+                            DriverDates.time(until),
+                          ),
+                          null => tr.cleaningFeeLoadFailed,
+                        },
                         key: const ValueKey('cleaning-too-late'),
                         style: _t(16, weight: FontWeight.w500),
                       )
@@ -330,7 +351,6 @@ class _CleaningFeePageState extends State<CleaningFeePage> {
                         photos: _photos,
                         canAdd: _photos.length < cleaningFeeMaxPhotos,
                         onAdd: _sending ? null : _addPhoto,
-                        onRetry: _upload,
                         onRemove: _sending ? null : _remove,
                       ),
                       if (_cameraBlocked) ...[
@@ -344,6 +364,29 @@ class _CleaningFeePageState extends State<CleaningFeePage> {
                           ),
                         ),
                       ],
+                      const SizedBox(height: 16),
+                      // CleaningClaimUpload.words (1 to 500): required.
+                      TextField(
+                        key: const ValueKey('cleaning-words'),
+                        controller: _words,
+                        enabled: !_sending,
+                        minLines: 1,
+                        maxLines: 4,
+                        maxLength: cleaningFeeMaxWords,
+                        textCapitalization: TextCapitalization.sentences,
+                        style: _t(16),
+                        decoration: InputDecoration(
+                          labelText: tr.cleaningFeeWordsLabel,
+                          labelStyle: _t(15, color: _C.muted),
+                          counterText: '',
+                          filled: true,
+                          fillColor: _C.tile,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(16),
+                            borderSide: BorderSide.none,
+                          ),
+                        ),
+                      ),
                       const SizedBox(height: 32),
                       Text(
                         tr.cleaningFeeCost,
@@ -357,7 +400,7 @@ class _CleaningFeePageState extends State<CleaningFeePage> {
                       _AmountSlider(
                         value: _amountMinor,
                         max: start.maxAmount.minorUnits,
-                        step: start.step.minorUnits,
+                        step: start.stepMinor,
                         currency: currency,
                         onChanged: _sending ? null : _setAmount,
                       ),
@@ -586,14 +629,12 @@ class _PhotoGrid extends StatelessWidget {
     required this.photos,
     required this.canAdd,
     required this.onAdd,
-    required this.onRetry,
     required this.onRemove,
   });
 
   final List<_Photo> photos;
   final bool canAdd;
   final VoidCallback? onAdd;
-  final ValueChanged<_Photo> onRetry;
   final ValueChanged<_Photo>? onRemove;
 
   static const double _gap = 10;
@@ -612,7 +653,6 @@ class _PhotoGrid extends StatelessWidget {
           _PhotoTile(
             key: ObjectKey(photo),
             photo: photo,
-            onRetry: () => onRetry(photo),
             onRemove: onRemove == null ? null : () => onRemove!(photo),
           ),
         if (canAdd) _AddTile(onTap: onAdd),
@@ -704,15 +744,9 @@ class _AddTile extends StatelessWidget {
 }
 
 class _PhotoTile extends StatelessWidget {
-  const _PhotoTile({
-    super.key,
-    required this.photo,
-    required this.onRetry,
-    required this.onRemove,
-  });
+  const _PhotoTile({super.key, required this.photo, required this.onRemove});
 
   final _Photo photo;
-  final VoidCallback onRetry;
   final VoidCallback? onRemove;
 
   @override
@@ -727,48 +761,6 @@ class _PhotoTile extends StatelessWidget {
           gaplessPlayback: true,
           errorBuilder: (_, _, _) => const ColoredBox(color: _C.tile),
         ),
-        if (photo.busy)
-          const ColoredBox(
-            color: Color(0x66000000),
-            child: Center(
-              child: SizedBox(
-                width: 26,
-                height: 26,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2.5,
-                  color: Colors.white,
-                ),
-              ),
-            ),
-          ),
-        if (photo.failed)
-          Material(
-            color: const Color(0xB3000000),
-            child: InkWell(
-              key: const ValueKey('cleaning-photo-retry'),
-              onTap: onRetry,
-              child: Padding(
-                padding: const EdgeInsets.all(10),
-                child: Center(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 160),
-                      child: Text(
-                        tr.cleaningFeePhotoFailed,
-                        textAlign: TextAlign.center,
-                        style: _t(
-                          13,
-                          weight: FontWeight.w600,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
         if (onRemove != null)
           Positioned(
             top: 4,
@@ -834,9 +826,7 @@ class _SentView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = claim.state;
-    final supportDone =
-        state == CleaningClaimState.approved ||
-        state == CleaningClaimState.paid;
+    final supportDone = state.supportApproved;
     final steps = <_Step>[
       const _Step('photos', done: true),
       if (state == CleaningClaimState.refused)

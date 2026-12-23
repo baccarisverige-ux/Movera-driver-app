@@ -2974,12 +2974,6 @@ abstract class AppLocalizations {
   /// **'Remove photo'**
   String get cleaningFeeRemovePhoto;
 
-  /// On a photo that did not go up.
-  ///
-  /// In en, this message translates to:
-  /// **'Not sent. Tap to try again.'**
-  String get cleaningFeePhotoFailed;
-
   /// Label above the amount the driver asks for.
   ///
   /// In en, this message translates to:
@@ -3045,6 +3039,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not approved by our support'**
   String get cleaningFeeRefused;
+
+  /// Label of the required words of a cleaning fee claim (CleaningClaimUpload.words).
+  ///
+  /// In en, this message translates to:
+  /// **'What happened?'**
+  String get cleaningFeeWordsLabel;
+
+  /// Trip details: opens the cleaning fee page; shown only when the server says the zone has it.
+  ///
+  /// In en, this message translates to:
+  /// **'Report a dirty car'**
+  String get cleaningFeeReport;
 
   /// No description provided for @fleetJoinTitle.
   ///
