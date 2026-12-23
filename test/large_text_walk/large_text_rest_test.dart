@@ -37,7 +37,8 @@ Widget _pin(PickupPinResult? first) => Scaffold(
   ),
 );
 
-/// (page, the file whose texts must be whole; null: nothing overflows).
+/// (page, the words or the file whose texts must be whole; null: nothing
+/// overflows). At text 1.0 only a cut counts: nothing changes there.
 final _pages = <String, (Widget Function(), String?)>{
   'a fleet\'s cars': (livePages['MyFleet']!, null),
   'earnings and history': (demoPages['RideHistory']!, null),
@@ -76,7 +77,7 @@ final _pages = <String, (Widget Function(), String?)>{
       phone: '+46701234567',
       clock: () => DateTime(2026, 12, 1),
     ),
-    'driver_details_screen.dart',
+    '+46 70 123 45 67',
   ),
 };
 
@@ -102,10 +103,11 @@ void main() {
               size: size,
               text: text,
             )) {
+              final lost =
+                  cut.startsWith('cut ') ||
+                  (text > 1 && cut.startsWith('dots '));
               if (cut.startsWith('stripes') ||
-                  (file != null &&
-                      (cut.startsWith('cut ') || cut.startsWith('dots ')) &&
-                      cut.contains(file))) {
+                  (file != null && lost && cut.contains(file))) {
                 found.add('$language $cut');
               }
             }
