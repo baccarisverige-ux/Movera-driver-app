@@ -49,8 +49,10 @@ class HeightOrMore extends StatelessWidget {
 
 /// A [Text] whose words stay whole: from [largeTextFrom], when its longest
 /// word is wider than the room it has, its text size is held at the largest
-/// size where that word fits (never below 1.0), instead of breaking the
-/// word inside. Below large text it is exactly `Text(data, ...)`.
+/// size where that word fits, instead of breaking the word inside. Only a
+/// word that does not fit at 1.0 either ("Favoritområden" as a title in a
+/// wide font) gets smaller than 1.0, and never below 0.6. Below large text
+/// it is exactly `Text(data, ...)`.
 class KeepWordsText extends StatelessWidget {
   const KeepWordsText(
     this.data, {
@@ -135,6 +137,8 @@ class _HoldWords extends SingleChildRenderObjectWidget {
 }
 
 class _RenderHoldWords extends RenderProxyBox {
+  static const _smallest = 0.6;
+
   _RenderHoldWords(this._scaler, this._widestStyle);
 
   TextStyle? _widestStyle;
@@ -187,8 +191,8 @@ class _RenderHoldWords extends RenderProxyBox {
     final fontSize = style?.fontSize ?? 14;
     var factor = _scaler.scale(fontSize) / fontSize;
     var held = _scaler;
-    for (var i = 0; i < 8 && wide > width && factor > 1.0; i++) {
-      factor = math.max(1.0, factor * (width / wide) * 0.99);
+    for (var i = 0; i < 8 && wide > width && factor > _smallest; i++) {
+      factor = math.max(_smallest, factor * (width / wide) * 0.99);
       held = _scaler.clamp(maxScaleFactor: factor);
       wide = widest(held);
     }
