@@ -21,6 +21,7 @@ import 'package:movera/core/geo/geo_point.dart';
 import 'package:movera/core/logging/driver_log.dart';
 import 'package:movera/core/money/money.dart';
 import 'package:movera/core/routing/offer_routes.dart';
+import 'package:movera/core/live/quiet_cancel.dart';
 import 'package:movera/core/logging/trace_log.dart';
 
 part 'one_stream_backup.dart';
@@ -651,7 +652,7 @@ class ApiDispatchRepository implements DispatchRepository, OfferFeedHealth {
   /// is cancelled at once, an error body is read to its end.
   static void _discard(http.StreamedResponse response) {
     if (response.statusCode == 200) {
-      unawaited(response.stream.listen(null).cancel());
+      unawaited(response.stream.listen(null).cancelQuietly());
     } else {
       unawaited(response.stream.drain<void>().catchError((_) {}));
     }
@@ -666,7 +667,7 @@ class ApiDispatchRepository implements DispatchRepository, OfferFeedHealth {
     _reconnect?.cancel();
     _stopIdle();
     final old = _feed;
-    await old?.cancel();
+    await old?.cancelQuietly();
     // v0.18.150 review: a return try adopted during that await is the feed
     // now (and bumped the generation): never drop it here.
     if (identical(_feed, old)) _feed = null;
@@ -814,7 +815,7 @@ class ApiDispatchRepository implements DispatchRepository, OfferFeedHealth {
     final main = identical(owner, _main);
     void quiet() {
       if (!owner.isCurrent()) return;
-      unawaited(owner.sub?.cancel());
+      unawaited(owner.sub?.cancelQuietly());
       if (identical(_feed, owner.sub)) _feed = null;
       owner.lost();
     }
@@ -968,7 +969,7 @@ class ApiDispatchRepository implements DispatchRepository, OfferFeedHealth {
       _oneMode = false;
       oneStream?.attached(false);
     }
-    await feed?.cancel();
+    await feed?.cancelQuietly();
   }
 
   /// Applies one feed event (`offer_created`, `offer_updated`,
@@ -1377,7 +1378,7 @@ class ApiDispatchRepository implements DispatchRepository, OfferFeedHealth {
     _reconnect?.cancel();
     _pauseBackup();
     _stopIdle();
-    await _feed?.cancel();
+    await _feed?.cancelQuietly();
     await _live.close();
     await _nearby.close();
     await _next.close();
