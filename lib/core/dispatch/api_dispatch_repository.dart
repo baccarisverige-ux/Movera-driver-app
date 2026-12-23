@@ -1113,6 +1113,10 @@ class ApiDispatchRepository implements DispatchRepository, OfferFeedHealth {
             version = current['version'] as int;
             continue;
           }
+          // `claimed` is claimed by HIM (another driver's is
+          // claimed_elsewhere): the Accept before this one landed, so the
+          // check brings the trip.
+          if (status == 'claimed') return null;
           _withdraw(offerId, OfferGoneReason.fromWire(status), emit: true);
           // J11 (v0.18.84): a cash offer he may not take while he owes
           // Movera at or over the limit; gone for him, not taken by another
@@ -1145,7 +1149,9 @@ class ApiDispatchRepository implements DispatchRepository, OfferFeedHealth {
   /// [acceptCheckFor]:
   /// - `claimed` with the trip: it is his, the trip opens;
   /// - `open` and not run out: the SAME Accept again, with the SAME
-  ///   Idempotency-Key (the server answers the first one if it ran);
+  ///   Idempotency-Key (the server answers the first one if it ran). Any
+  ///   other `open` is asked again, it never means gone: it can be from
+  ///   before the Accept landed;
   /// - anything else, or `404 offer_not_found`: gone ("Offer no longer
   ///   available", not a miss).
   /// No answer to any check: a network error, as before.
@@ -1189,7 +1195,6 @@ class ApiDispatchRepository implements DispatchRepository, OfferFeedHealth {
     _LostAcceptChecks checks,
     _CheckBudget until,
   ) async {
-    var version = offer.version;
     // The last check sent before the newest Accept: an "open" from it or an
     // older one is from before that Accept, and never sends another.
     var beforeAccept = 0;
@@ -1224,14 +1229,19 @@ class ApiDispatchRepository implements DispatchRepository, OfferFeedHealth {
         final expires = checked['expiresAt'] is String
             ? DateTime.tryParse(checked['expiresAt'] as String)
             : null;
-        if (status == 'open' && (expires == null || expires.isAfter(_now()))) {
-          // No new Accept past the window; a "claimed" is still read.
-          if (number <= beforeAccept || until.over) continue;
-          if (checked['version'] is int) version = checked['version'] as int;
+        if (status == 'open') {
+          // Read at the server before the newest Accept, or after the
+          // offer's time on this phone: only the server says it is gone. No
+          // new Accept past the window; a "claimed" is still read.
+          if (number <= beforeAccept ||
+              (expires != null && !expires.isAfter(_now())) ||
+              until.over) {
+            continue;
+          }
           final again = await _sendAccept(
             offerId,
             offer,
-            version,
+            offer.version,
             afterCheck: true,
           );
           if (again != null && again.outcome != ClaimOutcome.networkError) {
@@ -1243,11 +1253,9 @@ class ApiDispatchRepository implements DispatchRepository, OfferFeedHealth {
           beforeAccept = checks.sent;
           continue;
         }
-        // claimed_elsewhere, expired (an open offer past its time reads
-        // expired here too), withdrawn, declined: gone.
-        final reason = status == 'open'
-            ? OfferGoneReason.expired
-            : OfferGoneReason.fromWire(status);
+        // The server's word: claimed_elsewhere, expired, withdrawn,
+        // declined, or claimed without a trip (no longer his): gone.
+        final reason = OfferGoneReason.fromWire(status);
         _withdraw(offerId, reason, emit: true);
         return switch (reason) {
           OfferGoneReason.claimedElsewhere => const ClaimResult.alreadyClaimed(
@@ -1349,14 +1357,12 @@ class ApiDispatchRepository implements DispatchRepository, OfferFeedHealth {
   }
 }
 
-/// The checks after a lost Accept answer: at most [_mostOpen] open at once,
-/// and their answers in the order they come.
+/// The checks after a lost Accept answer, and their answers in the order
+/// they come. None is given up before the end: a slow line's first answer
+/// may be the one that says "yours". So 11 at most are open at once
+/// (0, 2 ... 20 s, [_CheckBudget]).
 class _LostAcceptChecks {
   _LostAcceptChecks(this._ask);
-
-  /// As many as could be open before L-ACCEPT-HANG-4S: a check has 12 s to
-  /// be answered, then the newest takes its place and it is given up.
-  static const _mostOpen = 6;
 
   final Future<http.Response> Function(String offerId, Future<void> giveUp)
   _ask;
@@ -1371,7 +1377,6 @@ class _LostAcceptChecks {
   int sent = 0;
 
   void send(String offerId) {
-    if (_open.length >= _mostOpen) _giveUp(_open.keys.first);
     final number = ++sent;
     final giveUp = _open[number] = Completer<void>();
     unawaited(
