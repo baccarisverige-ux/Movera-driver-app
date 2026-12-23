@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:movera/presentation/driver/content/home_top_edge.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/ride/pickup_pin.dart';
 import 'package:movera/presentation/driver/accept%20ride/shield_over_sheet.dart';
@@ -23,6 +24,7 @@ Future<bool> showPickupPinSheet(
   PickupPinOutcome? first,
 }) async {
   final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+  final top = DriverPageTop.heightOf(context);
   final done = await showGeneralDialog<bool>(
     context: context,
     barrierDismissible: true,
@@ -39,15 +41,18 @@ Future<bool> showPickupPinSheet(
         curve: Curves.easeOutCubic,
         reverseCurve: Curves.easeInCubic,
       );
-      return ShieldOverSheet(
-        sheetHeight: PickupPinSheet.heightFactor,
-        atStart: true,
-        child: SlideTransition(
-          position: Tween(
-            begin: const Offset(0, 1),
-            end: Offset.zero,
-          ).animate(curve),
-          child: child,
+      return DriverPageTop.keepFree(
+        top,
+        ShieldOverSheet(
+          sheetHeight: PickupPinSheet.heightFactor,
+          atStart: true,
+          child: SlideTransition(
+            position: Tween(
+              begin: const Offset(0, 1),
+              end: Offset.zero,
+            ).animate(curve),
+            child: child,
+          ),
         ),
       );
     },

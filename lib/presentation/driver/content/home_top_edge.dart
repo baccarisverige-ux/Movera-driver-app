@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:movera/core/live/fix_freshness.dart';
 import 'package:movera/core/session/driver_session_controller.dart';
@@ -10,102 +9,13 @@ import 'package:movera/presentation/driver/content/driver_online_strip.dart';
 import 'package:movera/presentation/driver/content/stale_position_banner.dart';
 import 'package:movera/widgets/layout_viewport.dart';
 
-/// Owner 2026-12-23: on Home the map goes up to the top edge of the screen,
-/// behind the time, the signal and the battery. Every other screen keeps
-/// the black strip ([DriverOnlineStrip]).
-///
-/// This knows whether Home is the full screen on top: a dialog or a bottom
-/// sheet over Home leaves it so. The app's route observer tells it about
-/// every route; a screen that closes counts until it has moved away.
-class HomeTopEdge extends ChangeNotifier {
-  HomeTopEdge._();
+// Owner 2026-12-23: on Home the map goes up to the top edge of the screen,
+// behind the time, the signal and the battery. Every other screen keeps the
+// black strip (DriverOnlineStrip). The strip is a part of its page: it comes
+// and goes with the page, in one piece, in every frame.
 
-  static final HomeTopEdge instance = HomeTopEdge._();
-
-  /// Dark time, signal and battery, over the map.
-  static const SystemUiOverlayStyle darkStatusBar = SystemUiOverlayStyle(
-    // A web page has no see-through bar: there this is the bar's colour.
-    statusBarColor: kIsWeb ? Color(0xFFFFFFFF) : Colors.transparent,
-    statusBarBrightness: Brightness.light,
-    statusBarIconBrightness: Brightness.dark,
-  );
-
-  final List<Route<dynamic>> _screens = [];
-  final Map<Object, Route<dynamic>> _homes = {};
-  bool _onHome = false;
-  bool _queued = false;
-
-  bool get onHome => _onHome;
-
-  void pushed(Route<dynamic> route) {
-    if (route is PopupRoute) return;
-    _screens.add(route);
-    _changed();
-  }
-
-  void popped(Route<dynamic> route) {
-    if (route is TransitionRoute) {
-      route.completed.whenComplete(() => removed(route));
-    } else {
-      removed(route);
-    }
-  }
-
-  void removed(Route<dynamic> route) {
-    if (_screens.remove(route)) _changed();
-  }
-
-  void replaced(Route<dynamic>? oldRoute, Route<dynamic>? newRoute) {
-    final at = oldRoute == null ? -1 : _screens.indexOf(oldRoute);
-    if (at >= 0) _screens.removeAt(at);
-    if (newRoute != null && newRoute is! PopupRoute) {
-      _screens.insert(at < 0 ? _screens.length : at, newRoute);
-    }
-    _changed();
-  }
-
-  /// Home [owner] shows its map on [route] (null: it shows something else).
-  void home(Object owner, Route<dynamic>? route) {
-    if (_homes[owner] == route) return;
-    if (route == null) {
-      _homes.remove(owner);
-    } else {
-      _homes[owner] = route;
-    }
-    _changed();
-  }
-
-  bool get _homeOnTop =>
-      _screens.isNotEmpty && _homes.containsValue(_screens.last);
-
-  void _changed() {
-    if (_homeOnTop == _onHome) return;
-    if (SchedulerBinding.instance.schedulerPhase ==
-        SchedulerPhase.persistentCallbacks) {
-      // In the middle of a frame: tell it right after.
-      if (_queued) return;
-      _queued = true;
-      SchedulerBinding.instance
-        ..addPostFrameCallback((_) {
-          _queued = false;
-          _tell();
-        })
-        ..ensureVisualUpdate();
-    } else {
-      _tell();
-    }
-  }
-
-  void _tell() {
-    final now = _homeOnTop;
-    if (now == _onHome) return;
-    _onHome = now;
-    notifyListeners();
-  }
-}
-
-/// What a live build has above its screens: the black strip, or nothing
-/// while Home is on top.
+/// Around the screens of a live build: hands each page what its own top
+/// needs ([DriverPageTop], [HomeEdgeFrame]).
 class DriverTopFrame extends StatelessWidget {
   const DriverTopFrame({
     super.key,
@@ -119,89 +29,210 @@ class DriverTopFrame extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, box) => ListenableBuilder(
-      listenable: Listenable.merge([
-        HomeTopEdge.instance,
-        StalePositionWarning.instance.stale,
-      ]),
-      builder: (context, _) {
-        final onHome = HomeTopEdge.instance.onHome;
-        // "Your position is old" stays a bar of its own, above the map.
-        final stale = StalePositionWarning.instance.stale.value;
-        final media = MediaQuery.of(context);
-        final theme = Theme.of(context);
-        final below = onHome && !stale
-            ? media
-            : media.removePadding(removeTop: true);
-        return Column(
-          children: [
-            if (onHome)
-              const SizedBox.shrink()
-            else
-              DriverOnlineStrip(
-                session: session,
-                navigatorKey: navigatorKey,
-                sosOpen: DriverOnlineStrip.sosScreenOpen,
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return LayoutBuilder(
+      builder: (context, box) => ValueListenableBuilder<bool>(
+        valueListenable: StalePositionWarning.instance.stale,
+        builder: (context, stale, child) => _TopSpace(
+          height: box.maxHeight,
+          media: MediaQuery.of(context),
+          stale: stale,
+          session: session,
+          navigatorKey: navigatorKey,
+          child: child!,
+        ),
+        child: Theme(
+          data:
+              _sheetsUpTo(
+                theme,
+                box.maxHeight - MediaQuery.paddingOf(context).top,
+              ).copyWith(
+                pageTransitionsTheme: _PagesWithTop(theme.pageTransitionsTheme),
               ),
-            StalePositionBanner(underStatusBar: onHome),
-            // The strip took the status-bar inset: the screens below must
-            // not pad for it again.
-            Expanded(
-              child: _HomeTopSpace(
-                height: box.maxHeight,
-                top: media.padding.top,
-                fills: !stale,
-                child: MediaQuery(
-                  data: below,
-                  child: Theme(
-                    // A bottom sheet over Home still ends under the time.
-                    data: theme.copyWith(
-                      bottomSheetTheme: theme.bottomSheetTheme.copyWith(
-                        constraints: BoxConstraints(
-                          maxWidth: 640,
-                          maxHeight: math.max(
-                            0,
-                            box.maxHeight - media.padding.top,
-                          ),
-                        ),
-                      ),
-                    ),
-                    child: child,
-                  ),
-                ),
-              ),
-            ),
-          ],
-        );
-      },
-    ),
+          child: child,
+        ),
+      ),
+    );
+  }
+}
+
+/// Every [MaterialPageRoute] moves with its own strip.
+class _PagesWithTop extends PageTransitionsTheme {
+  _PagesWithTop(PageTransitionsTheme plain) : super(builders: plain.builders);
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) => super.buildTransitions<T>(
+    route,
+    context,
+    animation,
+    secondaryAnimation,
+    DriverPageTop(child: child),
   );
 }
 
-/// The whole height a live build has, for [HomeEdgeFrame].
-class _HomeTopSpace extends InheritedWidget {
-  const _HomeTopSpace({
+/// The live build's screen: its whole height and the phone's own insets.
+class _TopSpace extends InheritedWidget {
+  const _TopSpace({
     required this.height,
-    required this.top,
-    required this.fills,
+    required this.media,
+    required this.stale,
+    required this.session,
+    required this.navigatorKey,
     required super.child,
   });
 
   final double height;
-  final double top;
+  final MediaQueryData media;
 
-  /// False: a bar stands above Home, which then keeps to the room below it.
-  final bool fills;
+  /// "Your position is old" is up: a bar of its own, above the map too.
+  final bool stale;
+  final DriverSessionController session;
+  final GlobalKey<NavigatorState> navigatorKey;
+
+  double get top => media.padding.top;
+
+  Widget strip() => DriverOnlineStrip(
+    session: session,
+    navigatorKey: navigatorKey,
+    sosOpen: DriverOnlineStrip.sosScreenOpen,
+  );
+
+  static _TopSpace? of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_TopSpace>();
 
   @override
-  bool updateShouldNotify(_HomeTopSpace old) =>
-      old.height != height || old.top != top || old.fills != fills;
+  bool updateShouldNotify(_TopSpace old) =>
+      old.height != height ||
+      old.media != media ||
+      old.stale != stale ||
+      old.session != session ||
+      old.navigatorKey != navigatorKey;
 }
 
-/// Around Home. While another screen is on top and the strip is back, Home
-/// keeps its full height, reaching up behind the strip: its map is never
-/// resized and never jumps.
+/// [below] under the page's [bars]. The bars take the status-bar inset: what
+/// is below must not pad for it again.
+Widget _under(
+  BuildContext context, {
+  required Widget bars,
+  required Widget below,
+  double keepFree = 0,
+}) => Column(
+  children: [
+    bars,
+    Expanded(
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final theme = Theme.of(context);
+          return MediaQuery(
+            data: MediaQuery.of(context).removePadding(removeTop: true),
+            child: Theme(
+              // A bottom sheet of this page ends under its bars.
+              data: _sheetsUpTo(theme, box.maxHeight - keepFree),
+              child: below,
+            ),
+          );
+        },
+      ),
+    ),
+  ],
+);
+
+ThemeData _sheetsUpTo(ThemeData theme, double height) => theme.copyWith(
+  bottomSheetTheme: theme.bottomSheetTheme.copyWith(
+    constraints: BoxConstraints(maxWidth: 640, maxHeight: math.max(0, height)),
+  ),
+);
+
+/// Around one full page of a live build: the black strip on its top. Home
+/// does without ([HomeEdgeFrame]). In a demo or preview build, whose own bar
+/// stays above every screen, this does nothing.
+class DriverPageTop extends StatefulWidget {
+  const DriverPageTop({super.key, required this.child});
+
+  final Widget child;
+
+  /// How much the page of [context] keeps free at its top: its strip, or the
+  /// status bar over Home. 0 in a demo or preview build.
+  static double heightOf(BuildContext context) {
+    final height = context.getInheritedWidgetOfExactType<_TopSpace>()?.height;
+    final room = Theme.of(context).bottomSheetTheme.constraints?.maxHeight;
+    return height == null || room == null ? 0 : math.max(0, height - room);
+  }
+
+  /// A dialog of its own making keeps [top] ([heightOf]) free, so that it
+  /// never covers a part of its page's strip.
+  static Widget keepFree(double top, Widget child) => top == 0
+      ? child
+      : Padding(
+          padding: EdgeInsets.only(top: top),
+          child: Builder(
+            builder: (context) => MediaQuery.removePadding(
+              context: context,
+              removeTop: true,
+              child: child,
+            ),
+          ),
+        );
+
+  @override
+  State<DriverPageTop> createState() => _DriverPageTopState();
+}
+
+class _DriverPageTopState extends State<DriverPageTop> {
+  final Set<Object> _homes = {};
+
+  /// Home is on this page. It paints over the strip from its very first
+  /// frame; this only gives it the touches up there, right after.
+  void _home(Object home, bool here) {
+    WidgetsBinding.instance
+      ..addPostFrameCallback((_) {
+        if (!mounted) return;
+        final before = _homes.isEmpty;
+        here ? _homes.add(home) : _homes.remove(home);
+        if (_homes.isEmpty != before) setState(() {});
+      })
+      ..ensureVisualUpdate();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final space = _TopSpace.of(context);
+    if (space == null) return widget.child;
+    return _PageScope(
+      page: this,
+      child: _under(
+        context,
+        bars: _homes.isNotEmpty
+            ? const SizedBox.shrink()
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [space.strip(), const StalePositionBanner()],
+              ),
+        below: widget.child,
+        // A bottom sheet over Home still ends under the time.
+        keepFree: _homes.isEmpty ? 0 : space.top,
+      ),
+    );
+  }
+}
+
+class _PageScope extends InheritedWidget {
+  const _PageScope({required this.page, required super.child});
+
+  final _DriverPageTopState page;
+
+  @override
+  bool updateShouldNotify(_PageScope old) => old.page != page;
+}
+
+/// Around Home: always the full height of the screen.
 class HomeEdgeFrame extends StatefulWidget {
   const HomeEdgeFrame({super.key, required this.map, required this.child});
 
@@ -210,56 +241,86 @@ class HomeEdgeFrame extends StatefulWidget {
   final bool map;
   final Widget child;
 
+  /// Dark time, signal and battery, over the map.
+  static const SystemUiOverlayStyle darkStatusBar = SystemUiOverlayStyle(
+    // A web page has no see-through bar: there this is the bar's colour.
+    statusBarColor: kIsWeb ? Color(0xFFFFFFFF) : Colors.transparent,
+    statusBarBrightness: Brightness.light,
+    statusBarIconBrightness: Brightness.dark,
+  );
+
+  /// Home's own top inset, for a [context] above this frame.
+  static double topOf(BuildContext context, {required bool map}) {
+    final space = _TopSpace.of(context);
+    if (space == null) return MediaQuery.paddingOf(context).top;
+    return map && !space.stale ? space.top : 0;
+  }
+
   @override
   State<HomeEdgeFrame> createState() => _HomeEdgeFrameState();
 }
 
 class _HomeEdgeFrameState extends State<HomeEdgeFrame> {
-  Route<dynamic>? _route;
-
-  void _tell() => HomeTopEdge.instance.home(this, widget.map ? _route : null);
+  _DriverPageTopState? _page;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _route = ModalRoute.of(context);
-    _tell();
-  }
-
-  @override
-  void didUpdateWidget(HomeEdgeFrame oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    _tell();
+    final page = context.dependOnInheritedWidgetOfExactType<_PageScope>()?.page;
+    if (page == _page) return;
+    _page?._home(this, false);
+    _page = page?.._home(this, true);
   }
 
   @override
   void dispose() {
-    HomeTopEdge.instance.home(this, null);
+    _page?._home(this, false);
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final space = context.dependOnInheritedWidgetOfExactType<_HomeTopSpace>();
-    // A demo or preview build: its own bar stays above every screen.
+    final space = _TopSpace.of(context);
     final home = LayoutViewport(child: widget.child);
     if (space == null) return home;
-    final full = widget.map && space.fills;
     final media = MediaQuery.of(context);
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: HomeTopEdge.darkStatusBar,
-      child: OverflowBox(
-        alignment: Alignment.bottomCenter,
-        minHeight: full ? space.height : null,
-        maxHeight: full ? space.height : null,
-        child: MediaQuery(
-          data: full
-              ? media.copyWith(
-                  padding: media.padding.copyWith(top: space.top),
-                  viewPadding: media.viewPadding.copyWith(top: space.top),
-                )
-              : media,
-          child: home,
+    final edge = widget.map && !space.stale;
+    return OverflowBox(
+      alignment: Alignment.bottomCenter,
+      minHeight: space.height,
+      maxHeight: space.height,
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: HomeEdgeFrame.darkStatusBar,
+        child: Column(
+          children: [
+            MediaQuery(
+              data: space.media,
+              child: widget.map
+                  ? const StalePositionBanner(underStatusBar: true)
+                  : Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [space.strip(), const StalePositionBanner()],
+                    ),
+            ),
+            Expanded(
+              child: MediaQuery(
+                data: media.copyWith(
+                  padding: media.padding.copyWith(top: edge ? space.top : 0),
+                  viewPadding: media.viewPadding.copyWith(
+                    top: edge ? space.media.viewPadding.top : 0,
+                  ),
+                ),
+                child: Theme(
+                  // A bottom sheet over Home still ends under the time.
+                  data: _sheetsUpTo(
+                    Theme.of(context),
+                    space.height - space.top,
+                  ),
+                  child: home,
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

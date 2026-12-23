@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:movera/presentation/driver/content/home_top_edge.dart';
 import 'package:movera/core/account/driver_account.dart';
 import 'package:movera/widgets/initials_avatar.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
@@ -741,7 +742,7 @@ class _DriverMenuRoute extends ModalRoute<void> {
     Animation<double> animation,
     Animation<double> secondaryAnimation,
   ) {
-    return page;
+    return DriverPageTop(child: page);
   }
 
   @override

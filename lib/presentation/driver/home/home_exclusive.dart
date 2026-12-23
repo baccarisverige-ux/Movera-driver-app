@@ -257,7 +257,7 @@ extension _HomeExclusive on _DriverHomeState {
   /// sheet and the orb take touches: the map above stays free to move.
   Widget _exclusiveLayer() {
     final viewport = MediaQuery.sizeOf(context);
-    final safeTop = MediaQuery.paddingOf(context).top;
+    final safeTop = _homeTop;
     final offer = _exclusive.shown;
     final claiming = _exclusiveClaiming;
     return Positioned(

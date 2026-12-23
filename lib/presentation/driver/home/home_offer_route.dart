@@ -182,7 +182,7 @@ extension _HomeOfferRoute on _DriverHomeState {
   /// Insets for the Home map; with an offer up the top clears the island.
   MapOverlayInsets _homeMapInsets(BuildContext context) =>
       MapOverlayInsets.forHome(
-        safeTop: MediaQuery.paddingOf(context).top,
+        safeTop: _homeTop,
         obscuredBottom: _HomeMapSheet(this)._homeMapObscuredBottom(context),
         hasTopBanner:
             _isDirectOfferRoutePreview ||
@@ -226,9 +226,7 @@ extension _HomeOfferRoute on _DriverHomeState {
     if (SheetMapRule.onWebPage) {
       // The page moves Google's elements on the map itself: no other lift.
       return (
-        padding: above(
-          low + rise - moved,
-        ).copyWith(top: MediaQuery.paddingOf(context).top + moved),
+        padding: above(low + rise - moved).copyWith(top: _homeTop + moved),
         lift: 0,
       );
     }

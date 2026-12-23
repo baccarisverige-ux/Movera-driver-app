@@ -12,16 +12,23 @@ enum _IslandFace { hidden, lastTrip, today, history }
 
 const Duration _islandIdleTimeout = Duration(seconds: 5);
 
-/// The top of the round buttons and the island on Home.
-double _islandTop(BuildContext context) =>
-    MediaQuery.paddingOf(context).top + HomeIslandLook.underStatusBar;
-
 /// Set once the first-launch hint has been shown.
 const String _islandHintSeenKey = 'home_island_hint_seen';
 
 /// How long a just-finished trip's money counts as still updating. The
 /// demo has no earnings service; a real one would confirm the amount.
 const Duration _lastTripSettleTime = Duration(seconds: 4);
+
+/// How far Home's own content starts below the top edge of the screen.
+extension _HomeTop on _DriverHomeState {
+  bool get _mapOnScreen => !showRideRequests && !hideMainPanel;
+
+  /// The status bar over Home's map; 0 where a bar stands above Home.
+  double get _homeTop => HomeEdgeFrame.topOf(context, map: _mapOnScreen);
+
+  /// The top of the round buttons and the island.
+  double get _islandTop => _homeTop + HomeIslandLook.underStatusBar;
+}
 
 extension _HomeMapSheet on _DriverHomeState {
   Future<void> _startDriverLocation({bool moveCamera = false}) async {
@@ -676,8 +683,7 @@ extension _HomeMapSheet on _DriverHomeState {
 
   /// Open, the sheet fills the screen up to the status bar.
   double _homeExpandedHeight(BuildContext context) {
-    return MediaQuery.sizeOf(context).height -
-        MediaQuery.paddingOf(context).top;
+    return MediaQuery.sizeOf(context).height - _homeTop;
   }
 
   void _trackSheetPointer(PointerEvent event) {
@@ -946,7 +952,7 @@ extension _HomeMapSheet on _DriverHomeState {
                     vertical: ResSize.h * 55,
                     horizontal: screenHorizPadding,
                   ) +
-                  EdgeInsets.only(top: MediaQuery.paddingOf(context).top),
+                  EdgeInsets.only(top: _homeTop),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -1040,7 +1046,7 @@ extension _HomeMapSheet on _DriverHomeState {
             Positioned(
               left: 0,
               right: 0,
-              top: _islandTop(context) - HomeIslandLook.above,
+              top: _islandTop - HomeIslandLook.above,
               // Opening the sheet pushes the island off the top; it comes
               // back as the sheet goes down.
               child: ValueListenableBuilder<double>(
@@ -1050,10 +1056,7 @@ extension _HomeMapSheet on _DriverHomeState {
                   final push = Curves.easeIn.transform(
                     ((panelPosition - 0.12) / 0.6).clamp(0.0, 1.0),
                   );
-                  final lift =
-                      MediaQuery.paddingOf(context).top +
-                      HomeIslandLook.touch +
-                      24;
+                  final lift = _homeTop + HomeIslandLook.touch + 24;
                   return IgnorePointer(
                     key: const ValueKey<String>('home-island-push'),
                     ignoring: push > 0.5,

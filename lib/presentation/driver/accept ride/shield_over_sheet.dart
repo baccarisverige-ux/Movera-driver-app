@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:movera/presentation/driver/content/home_top_edge.dart';
 import 'package:movera/constants/appassets.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/presentation/driver/safety%20toolkits/safety_toolkits.dart';
@@ -86,13 +87,23 @@ class ShieldBottomSheetRoute<T> extends ModalBottomSheetRoute<T> {
     Animation<double> animation,
     Animation<double> secondaryAnimation,
     Widget child,
-  ) => ShieldOverSheet(
-    sheetHeight: sheetHeight,
-    child: super.buildTransitions(
-      context,
-      animation,
-      secondaryAnimation,
-      child,
-    ),
-  );
+  ) {
+    final sheet = ShieldOverSheet(
+      sheetHeight: sheetHeight,
+      child: super.buildTransitions(
+        context,
+        animation,
+        secondaryAnimation,
+        child,
+      ),
+    );
+    final page = capturedThemes;
+    if (page == null) return sheet;
+    return page.wrap(
+      Builder(
+        builder: (context) =>
+            DriverPageTop.keepFree(DriverPageTop.heightOf(context), sheet),
+      ),
+    );
+  }
 }

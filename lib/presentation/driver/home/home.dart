@@ -859,7 +859,7 @@ class _DriverHomeState extends State<DriverHome>
       behavior: HitTestBehavior.translucent,
       onPointerDown: (_) => _HomeSoundNotice(this)._homeTapped(),
       child: HomeEdgeFrame(
-        map: !showRideRequests && !hideMainPanel,
+        map: _mapOnScreen,
         // UI-03: Back closes the overlay on top before it leaves Home.
         child: _HomeBack(this)._backScope(
           Scaffold(

@@ -157,7 +157,7 @@ extension _HomeReservation on _DriverHomeState {
   /// and the orb take touches: the map above stays free to move.
   Widget _reservationLayer() {
     final viewport = MediaQuery.sizeOf(context);
-    final safeTop = MediaQuery.paddingOf(context).top;
+    final safeTop = _homeTop;
     return Positioned(
       key: const ValueKey<String>('home-reservation-slot'),
       left: 0,
