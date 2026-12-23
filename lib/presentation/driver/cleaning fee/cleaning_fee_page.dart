@@ -522,7 +522,8 @@ class _AmountSlider extends StatelessWidget {
       ),
       child: Slider(
         key: const ValueKey('cleaning-amount'),
-        padding: const EdgeInsets.symmetric(horizontal: 14),
+        // The track runs the full width, as in the picture.
+        padding: EdgeInsets.zero,
         value: value.clamp(0, max).toDouble(),
         max: max <= 0 ? 1 : max.toDouble(),
         divisions: divisions,
