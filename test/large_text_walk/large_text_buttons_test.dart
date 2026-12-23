@@ -248,7 +248,10 @@ Future<List<String>> _look(
     final now = _labels(t);
     labels.addAll(now);
     for (final cut in cutsNow(t)) {
-      if (now.contains(cut.text) && !found.contains('$language $cut')) {
+      // A button's label; and at large text no word of the page is broken.
+      final counts =
+          now.contains(cut.text) || (text > 1 && cut.kind == 'split');
+      if (counts && !found.contains('$language $cut')) {
         found.add('$language $cut');
       }
     }
