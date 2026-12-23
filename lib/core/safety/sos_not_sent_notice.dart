@@ -75,6 +75,9 @@ class SosNotSentNotice with WidgetsBindingObserver {
           barrierDismissible: false,
           builder: (dialog) => AlertDialog(
             key: const ValueKey('sos-not-sent-notice'),
+            // L-SOS-DIALOG-SCROLL: at large text the message (Call 112) and
+            // OK are never cut or out of reach.
+            scrollable: true,
             content: Text(tr.safetySosNotSent),
             actions: [
               FilledButton(
