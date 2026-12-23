@@ -79,6 +79,25 @@ class _PayoutAccountCardState extends State<PayoutAccountCard> {
   /// The server answered 409 `payout_country_not_supported`.
   bool _countryRefused = false;
 
+  /// The server answered 409 `payout_goes_to_company`.
+  bool _fleetRefused = false;
+
+  Widget _fleetText() => Text(
+    tr.payErrPayoutGoesToFleet,
+    key: const ValueKey<String>('payout-goes-to-fleet'),
+    style: const TextStyle(color: _ink, fontSize: 16, height: 1.4),
+  );
+
+  Widget _title(String text, {Key? key}) => Text(
+    text,
+    key: key,
+    style: const TextStyle(
+      color: _ink,
+      fontSize: 18,
+      fontWeight: FontWeight.w800,
+    ),
+  );
+
   bool _cashOnly(DriverPayoutAccount account) =>
       _countryRefused ||
       isCashOnlyCountry(
@@ -119,6 +138,9 @@ class _PayoutAccountCardState extends State<PayoutAccountCard> {
       if (error is ApiError && error.detail == 'payout_country_not_supported') {
         _countryRefused = true;
       }
+      if (error is ApiError && error.detail == payoutGoesToFleet) {
+        _fleetRefused = true;
+      }
     }
     if (!mounted) return;
     setState(() {
@@ -126,7 +148,8 @@ class _PayoutAccountCardState extends State<PayoutAccountCard> {
       // Back from Stripe: read again (the status may have changed).
       if (opened) _view = _load();
     });
-    if (!opened) {
+    // The fleet's text stands on the card itself.
+    if (!opened && !_fleetRefused) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
@@ -159,25 +182,36 @@ class _PayoutAccountCardState extends State<PayoutAccountCard> {
             style: const TextStyle(color: _muted, height: 1.4),
           );
         }
+        // The profile already on the phone: his payouts go to his fleet.
+        // Then no promise of his money; the button still asks the server.
+        final toFleet = payoutToFleetText(context);
+        final pause = account.pause;
+        final fleetLines = [
+          if (toFleet != null) ...[
+            _title(toFleet, key: const ValueKey<String>('payout-to-fleet')),
+            const SizedBox(height: 8),
+            _fleetText(),
+          ],
+          if (pause != null) ...[
+            if (toFleet != null) const SizedBox(height: 12),
+            PayoutPauseLine(pause: pause),
+          ],
+        ];
         if (!account.needsBank) {
           final next = account.nextPayoutAt;
           return Column(
             key: const ValueKey<String>('payout-active'),
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                tr.payoutActiveTitle,
-                style: const TextStyle(
-                  color: _ink,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
+              if (fleetLines.isEmpty)
+                _title(tr.payoutActiveTitle)
+              else
+                ...fleetLines,
               // v0.18.226 (payoutHold.bankChange): a bank change pause runs.
-              if (account.bankHold != null) ...[
+              if (account.bankHold != null && pause == null) ...[
                 const SizedBox(height: 8),
                 PayoutBankHoldLine(hold: account.bankHold!),
-              ] else if (next != null) ...[
+              ] else if (next != null && fleetLines.isEmpty) ...[
                 const SizedBox(height: 8),
                 Text(
                   tr.payoutNextPayout(DriverDates.dayMonthYear(next.toLocal())),
@@ -194,35 +228,33 @@ class _PayoutAccountCardState extends State<PayoutAccountCard> {
             style: const TextStyle(color: _ink, fontSize: 16, height: 1.4),
           );
         }
+        if (_fleetRefused) return _fleetText();
         return Column(
           key: const ValueKey<String>('payout-add-bank'),
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              tr.payoutAddBankTitle,
-              style: const TextStyle(
-                color: _ink,
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-            if (account.heldBalance.minorUnits > 0) ...[
+            if (fleetLines.isNotEmpty)
+              ...fleetLines
+            else ...[
+              _title(tr.payoutAddBankTitle),
+              if (account.heldBalance.minorUnits > 0) ...[
+                const SizedBox(height: 8),
+                Text(
+                  tr.payoutHeldBalance(account.heldBalance.formatted),
+                  key: const ValueKey<String>('payout-held'),
+                  style: const TextStyle(
+                    color: _ink,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
               const SizedBox(height: 8),
               Text(
-                tr.payoutHeldBalance(account.heldBalance.formatted),
-                key: const ValueKey<String>('payout-held'),
-                style: const TextStyle(
-                  color: _ink,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                ),
+                tr.payoutAddBankBody,
+                style: const TextStyle(color: _muted, height: 1.4),
               ),
             ],
-            const SizedBox(height: 8),
-            Text(
-              tr.payoutAddBankBody,
-              style: const TextStyle(color: _muted, height: 1.4),
-            ),
             const SizedBox(height: 16),
             SizedBox(
               width: double.infinity,
