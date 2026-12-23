@@ -909,16 +909,9 @@ void main() {
         (_) => Completer<Object>().future,
       );
       expect(result.outcome, ClaimOutcome.networkError);
-      expect(asked.length, greaterThan(1));
-      for (var i = 1; i < asked.length; i++) {
-        expect(
-          asked[i] - asked[i - 1],
-          lessThan(8),
-          reason: 'a check that hangs is not waited for 8 s',
-        );
-      }
-      // The 20 seconds and the wait of the last check.
-      expect(took, lessThanOrEqualTo(const Duration(seconds: 22)));
+      // L-ACCEPT-HANG-4S: every checkEverySeconds (it was every 4 s).
+      expect(asked, [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20]);
+      expect(took, const Duration(seconds: 20));
     });
 
     testWidgets('Home: the first tap locks Accept and says "Accepting…"; '
