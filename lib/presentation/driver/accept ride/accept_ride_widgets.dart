@@ -331,6 +331,28 @@ class _SlideRideActionState extends State<_SlideRideAction> {
     }
   }
 
+  /// One line in the track; from text 1.6 it shrinks to fit instead of
+  /// losing its end (the track keeps its height, the thumb is as high).
+  static Widget _slideLabel(
+    BuildContext context,
+    String text, {
+    required Key key,
+    required TextStyle style,
+  }) => isLargeText(context)
+      ? SizedBox(
+          key: key,
+          height: _height - 8,
+          child: Center(child: OneLineLabel(text, style: style)),
+        )
+      : Text(
+          text,
+          key: key,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.center,
+          style: style,
+        );
+
   Future<void> _accessibleConfirm() async {
     if (_confirming) {
       return;
@@ -426,14 +448,13 @@ class _SlideRideActionState extends State<_SlideRideAction> {
                           duration: MediaQuery.disableAnimationsOf(context)
                               ? Duration.zero
                               : const Duration(milliseconds: 180),
-                          child: Text(
+                          child: _slideLabel(
+                            context,
                             _confirmed ? widget.confirmedLabel : widget.label,
                             key: ValueKey<String>(
                               _confirmed ? widget.confirmedLabel : widget.label,
                             ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            textAlign: TextAlign.center,
+
                             style: TextStyle(
                               color: _confirmed
                                   ? Colors.white

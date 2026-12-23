@@ -32,6 +32,8 @@ import 'package:movera/widgets/route_mark_pins.dart';
 import 'package:movera/widgets/sizedbox_extention.dart';
 
 import 'package:movera/presentation/driver/ride%20history/history%20detail/history_detail_helpers.dart';
+import 'package:movera/widgets/large_text.dart';
+import 'package:movera/widgets/button_label.dart';
 
 /// v0.18.226 P1c (owner 2026-12-16): TODAY's past-ride page, moved here word for
 /// word from history_detail.dart. It is shown when the server has no
@@ -233,7 +235,7 @@ class _LegacyRideHistoryDetailState extends State<LegacyRideHistoryDetail> {
                 screenHorizPadding,
                 16,
               ),
-              child: SizedBox(
+              child: HeightOrMore(
                 height: 48,
                 width: double.infinity,
                 child: OutlinedButton.icon(
@@ -251,7 +253,7 @@ class _LegacyRideHistoryDetailState extends State<LegacyRideHistoryDetail> {
                     ),
                   ),
                   icon: const Icon(Icons.call),
-                  label: Text(
+                  label: ButtonLabel(
                     tr.callRider,
                     style: const TextStyle(
                       fontSize: 16,

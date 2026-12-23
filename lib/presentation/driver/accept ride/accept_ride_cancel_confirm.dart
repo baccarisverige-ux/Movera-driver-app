@@ -51,6 +51,7 @@ extension _AcceptRideCancelConfirm on _AcceptRideState {
         );
     return _CleanSheet(
       key: const ValueKey<String>('trip-cancellation-confirmation'),
+      scrolls: true,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -111,7 +112,7 @@ extension _AcceptRideCancelConfirm on _AcceptRideState {
                   '${tr.cancelRateEveryCancelCounts} ${tr.csDriverSentToOther}',
             ),
           const SizedBox(height: 18),
-          SizedBox(
+          HeightOrMore(
             height: 54,
             child: FilledButton(
               key: noShow
@@ -122,9 +123,12 @@ extension _AcceptRideCancelConfirm on _AcceptRideState {
                 elevation: 0,
                 backgroundColor: const Color(0xFF111111),
                 foregroundColor: Colors.white,
-                shape: const StadiumBorder(),
+                // The same pill; it keeps its corners when it grows.
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(27),
+                ),
               ),
-              child: Text(
+              child: ButtonLabel(
                 noShow ? tr.csDriverMarkNoShow : tr.keepTrip,
                 style: const TextStyle(
                   fontSize: 15.5,
@@ -134,7 +138,7 @@ extension _AcceptRideCancelConfirm on _AcceptRideState {
             ),
           ),
           const SizedBox(height: 4),
-          SizedBox(
+          HeightOrMore(
             height: 46,
             child: TextButton(
               key: noShow
@@ -144,7 +148,7 @@ extension _AcceptRideCancelConfirm on _AcceptRideState {
               style: TextButton.styleFrom(
                 foregroundColor: const Color(0xFF111111),
               ),
-              child: Text(
+              child: ButtonLabel(
                 noShow
                     ? tr.csDriverWaitMore
                     : nextTrip

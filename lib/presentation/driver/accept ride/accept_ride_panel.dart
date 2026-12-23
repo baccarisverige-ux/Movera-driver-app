@@ -671,7 +671,7 @@ extension _AcceptRidePanel on _AcceptRideState {
     required Key key,
     required String label,
     required Future<void> Function() onTap,
-  }) => SizedBox(
+  }) => HeightOrMore(
     width: double.infinity,
     height: 48,
     child: OutlinedButton(
@@ -682,7 +682,10 @@ extension _AcceptRidePanel on _AcceptRideState {
         side: const BorderSide(color: Color(0xFF146B45)),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),
-      child: Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
+      child: ButtonLabel(
+        label,
+        style: const TextStyle(fontWeight: FontWeight.w600),
+      ),
     ),
   );
 
@@ -842,7 +845,7 @@ extension _AcceptRidePanel on _AcceptRideState {
                     ),
               // Contract v0.7.1 §3.8: at a middle stop the tap is the server's
               // arrived-at-stop, from which the stop wait is paid.
-              child: Text(
+              child: OneLineLabel(
                 driverText(
                   _stage == ActiveRideStage.onTrip
                       ? DriverTexts.tripArriveAtStop
@@ -894,7 +897,7 @@ extension _AcceptRidePanel on _AcceptRideState {
           ),
           child: tripStepLabel(
             busy: _stepBusy,
-            child: Text(
+            child: OneLineLabel(
               driverText(
                 collect
                     ? DriverTexts.tripCollectCash

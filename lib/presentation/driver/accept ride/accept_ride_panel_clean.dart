@@ -1,8 +1,11 @@
 part of 'accept_ride.dart';
 
 class _CleanSheet extends StatelessWidget {
-  const _CleanSheet({super.key, required this.child});
+  const _CleanSheet({super.key, this.scrolls = false, required this.child});
 
+  /// The child scrolls when large text leaves it too little room (not for a
+  /// child that has its own list).
+  final bool scrolls;
   final Widget child;
 
   static const TextStyle title = TextStyle(
@@ -45,7 +48,10 @@ class _CleanSheet extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 18),
-              child,
+              if (scrolls)
+                Flexible(child: SingleChildScrollView(child: child))
+              else
+                child,
             ],
           ),
         ),

@@ -19,7 +19,7 @@ import 'package:flutter/material.dart';
 import 'package:movera/presentation/driver/content/driver_content_gate.dart';
 import 'package:movera/presentation/driver/content/driver_online_strip.dart';
 import 'package:movera/presentation/driver/content/stale_position_banner.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:movera/core/l10n/driver_framework_texts.dart';
 import 'package:http/http.dart' as http;
 import 'package:movera/core/account/driver_account_repository.dart';
 import 'package:movera/core/account/driver_account_session.dart';
@@ -528,9 +528,8 @@ class _MoveraAppState extends State<MoveraApp> {
             supportedLocales: AppLocalizations.supportedLocales,
             localizationsDelegates: const [
               AppLocalizations.delegate,
-              GlobalMaterialLocalizations.delegate,
-              GlobalWidgetsLocalizations.delegate,
-              GlobalCupertinoLocalizations.delegate,
+              // en, fr and sv only: the web build carries no other language.
+              ...driverFrameworkTexts,
             ],
             // G3-D7: dialogs in Movera black/green, never default purple.
             theme: ThemeData.light(useMaterial3: true)
