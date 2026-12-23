@@ -517,10 +517,14 @@ extension _AcceptRideTrip on _AcceptRideState {
       _rebuild(() {
         if (pickupChanged) {
           _islandNotice = tr.pickupMovedIsland;
+          _islandNoticeNews = TripNews.pickupMoved;
           _islandNoticeKey++;
         }
         if (alert != null) {
           _waitingAlert = alert;
+          _waitingAlertNews = alert == tr.g6AlertNoShow
+              ? TripNews.noShow
+              : TripNews.paidWaiting;
           _waitingAlertKey++;
         }
       });
@@ -881,7 +885,7 @@ extension _AcceptRideTrip on _AcceptRideState {
   /// The map's padding over a sheet this tall.
   EdgeInsets _mapPadding(double sheetHeight) =>
       MapOverlayInsets.forActiveRide(
-        safeTop: MediaQuery.paddingOf(context).top,
+        safeTop: RideEdgeFrame.topOf(context),
         collapsedSheet: sheetHeight,
         // driver-77: browsing keeps the anchor; a flip moves the map.
       ).drivingInsets(
@@ -908,7 +912,7 @@ extension _AcceptRideTrip on _AcceptRideState {
       // The camera keeps its own padding; this only places Google's logo.
       return (
         padding: padding.copyWith(
-          top: MediaQuery.paddingOf(context).top,
+          top: RideEdgeFrame.topOf(context),
           bottom: bottom,
         ),
         lift: 0,
@@ -918,7 +922,7 @@ extension _AcceptRideTrip on _AcceptRideState {
       padding: padding.copyWith(
         top: whole(
           math.min(
-            math.max(padding.top, MediaQuery.paddingOf(context).top + 210),
+            math.max(padding.top, RideEdgeFrame.topOf(context) + 210),
             height - bottom - SheetMapRule.minRoom,
           ),
         ),

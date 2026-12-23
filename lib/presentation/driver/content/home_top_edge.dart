@@ -10,8 +10,8 @@ import 'package:movera/presentation/driver/content/stale_position_banner.dart';
 import 'package:movera/widgets/layout_viewport.dart';
 
 // Owner 2026-12-23: on Home the map goes up to the top edge of the screen,
-// behind the time, the signal and the battery. Every other screen keeps the
-// black strip (DriverOnlineStrip). The strip is a part of its page: it comes
+// behind the time, the signal and the battery. A ride has its own
+// black part. Every other screen keeps the black strip (DriverOnlineStrip). The strip is a part of its page: it comes
 // and goes with the page, in one piece, in every frame.
 
 /// Around the screens of a live build: hands each page what its own top
@@ -151,7 +151,7 @@ ThemeData _sheetsUpTo(ThemeData theme, double height) => theme.copyWith(
 );
 
 /// Around one full page of a live build: the black strip on its top. Home
-/// does without ([HomeEdgeFrame]). In a demo or preview build, whose own bar
+/// and a ride do without ([HomeEdgeFrame], [RideEdgeFrame]). In a demo or preview build, whose own bar
 /// stays above every screen, this does nothing.
 class DriverPageTop extends StatefulWidget {
   const DriverPageTop({super.key, required this.child});
@@ -188,7 +188,7 @@ class DriverPageTop extends StatefulWidget {
 class _DriverPageTopState extends State<DriverPageTop> {
   final Set<Object> _homes = {};
 
-  /// Home is on this page. It paints over the strip from its very first
+  /// Home, or a ride, is on this page. It paints over the strip from its very first
   /// frame; this only gives it the touches up there, right after.
   void _home(Object home, bool here) {
     WidgetsBinding.instance
@@ -232,6 +232,75 @@ class _PageScope extends InheritedWidget {
   bool updateShouldNotify(_PageScope old) => old.page != page;
 }
 
+/// A page that draws its own top, from the very edge of the screen.
+mixin _OwnTop<T extends StatefulWidget> on State<T> {
+  _DriverPageTopState? _page;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final page = context.dependOnInheritedWidgetOfExactType<_PageScope>()?.page;
+    if (page == _page) return;
+    _page?._home(this, false);
+    _page = page?.._home(this, true);
+  }
+
+  @override
+  void dispose() {
+    _page?._home(this, false);
+    super.dispose();
+  }
+}
+
+/// Around a ride (decision 318): the full height of the screen, without the
+/// strip and its "online" line. The ride's own black part goes up to the
+/// edge, in its first frame too.
+class RideEdgeFrame extends StatefulWidget {
+  const RideEdgeFrame({super.key, required this.child});
+
+  final Widget child;
+
+  /// The ride's own top inset, for a [context] above this frame.
+  static double topOf(BuildContext context) =>
+      _TopSpace.of(context)?.top ?? MediaQuery.paddingOf(context).top;
+
+  /// "Your position is old", under the ride's black part.
+  static Widget staleBanner(BuildContext context) =>
+      _TopSpace.of(context) == null
+      ? const SizedBox.shrink()
+      : const StalePositionBanner();
+
+  @override
+  State<RideEdgeFrame> createState() => _RideEdgeFrameState();
+}
+
+class _RideEdgeFrameState extends State<RideEdgeFrame> with _OwnTop {
+  @override
+  Widget build(BuildContext context) {
+    final space = _TopSpace.of(context);
+    final ride = LayoutViewport(child: widget.child);
+    if (space == null) return ride;
+    final media = MediaQuery.of(context);
+    return OverflowBox(
+      alignment: Alignment.bottomCenter,
+      minHeight: space.height,
+      maxHeight: space.height,
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: DriverOnlineStrip.overlayStyle,
+        child: MediaQuery(
+          data: media.copyWith(
+            padding: media.padding.copyWith(top: space.top),
+            viewPadding: media.viewPadding.copyWith(
+              top: space.media.viewPadding.top,
+            ),
+          ),
+          child: ride,
+        ),
+      ),
+    );
+  }
+}
+
 /// Around Home: always the full height of the screen.
 class HomeEdgeFrame extends StatefulWidget {
   const HomeEdgeFrame({super.key, required this.map, required this.child});
@@ -260,24 +329,7 @@ class HomeEdgeFrame extends StatefulWidget {
   State<HomeEdgeFrame> createState() => _HomeEdgeFrameState();
 }
 
-class _HomeEdgeFrameState extends State<HomeEdgeFrame> {
-  _DriverPageTopState? _page;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final page = context.dependOnInheritedWidgetOfExactType<_PageScope>()?.page;
-    if (page == _page) return;
-    _page?._home(this, false);
-    _page = page?.._home(this, true);
-  }
-
-  @override
-  void dispose() {
-    _page?._home(this, false);
-    super.dispose();
-  }
-
+class _HomeEdgeFrameState extends State<HomeEdgeFrame> with _OwnTop {
   @override
   Widget build(BuildContext context) {
     final space = _TopSpace.of(context);

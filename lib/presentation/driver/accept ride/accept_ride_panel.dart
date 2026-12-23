@@ -85,7 +85,7 @@ extension _AcceptRidePanel on _AcceptRideState {
     final collapsed = MoveraSheetMetrics.activeCollapsedTotal(
       MediaQuery.paddingOf(context).bottom,
     );
-    final bannerReserve = MediaQuery.paddingOf(context).top + 210;
+    final bannerReserve = RideEdgeFrame.topOf(context) + 210;
     return _AcceptRideSheet(this)._fitRideExpanded(
       math.min(
         MoveraSheetMetrics.expandedHeight(viewport),

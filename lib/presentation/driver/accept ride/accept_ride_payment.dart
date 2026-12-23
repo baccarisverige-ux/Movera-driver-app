@@ -62,9 +62,11 @@ extension _AcceptRidePayment on _AcceptRideState {
       _islandNotice = tr.paymentSwitchedToCash(
         _AcceptRideStateGetters(this)._cashToCollect,
       );
+      _islandNoticeNews = TripNews.cash;
       _islandNoticeKey++;
     } else if (kind != kindBefore && kind == 'card') {
       _islandNotice = collectNothingText(PaidInApp.of(widget.tripId));
+      _islandNoticeNews = TripNews.paid;
       _islandNoticeKey++;
     }
     // The receipt and the saved trip keep the method now.

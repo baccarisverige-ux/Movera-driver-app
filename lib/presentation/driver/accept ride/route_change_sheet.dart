@@ -1,3 +1,4 @@
+import 'package:movera/core/island/trip_island_controller.dart';
 import 'package:movera/core/money/money.dart';
 import 'dart:async';
 
@@ -208,6 +209,14 @@ String? routeChangeIslandLine(TripRouteChange change) =>
       'withdrawn' => tr.g7RouteWithdrawnIsland,
       _ => null,
     };
+
+/// The picture beside [routeChangeIslandLine].
+TripNews routeChangeNews(TripRouteChange change) => switch (change.status) {
+  'accepted' when change.answeredBy != 'system' => TripNews.routeAccepted,
+  'refused' => TripNews.routeRefused,
+  'expired' => TripNews.unanswered,
+  _ => TripNews.routeChanged,
+};
 
 String _withNewPrice(String line, TripRouteChange change) {
   final total = change.total;

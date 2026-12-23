@@ -75,6 +75,7 @@ extension _AcceptRideRouteChange on _AcceptRideState {
     if (!mounted) return;
     _rebuild(() {
       _islandNotice = line;
+      _islandNoticeNews = routeChangeNews(change);
       _islandNoticeKey++;
     });
   }

@@ -121,6 +121,9 @@ import 'package:movera/presentation/driver/accept%20ride/trip_sheet_motion.dart'
 import 'package:movera/presentation/driver/accept%20ride/finish_soon_sheet.dart';
 import 'package:movera/core/history/prefs_trip_history_repository.dart';
 import 'package:movera/presentation/driver/accept%20ride/adaptive_trip_island.dart';
+import 'package:movera/presentation/driver/accept%20ride/ride_top.dart';
+import 'package:movera/core/island/trip_island_controller.dart';
+import 'package:movera/presentation/driver/content/home_top_edge.dart';
 import 'package:movera/presentation/driver/home/components/home_island_notices.dart';
 import 'package:movera/core/money/money.dart';
 import 'package:movera/presentation/driver/home/components/island_messages.dart';
@@ -141,7 +144,6 @@ import 'package:movera/presentation/driver/deferred_screens.dart';
 import 'package:movera/presentation/driver/side%20menu/side_menu.dart';
 import 'package:movera/widgets/custom_google_map.dart';
 import 'package:movera/widgets/sheet_map_frame.dart';
-import 'package:movera/widgets/layout_viewport.dart';
 import 'package:movera/widgets/movera_modal_sheet.dart';
 import 'package:movera/widgets/movera_sheet_metrics.dart';
 import 'package:movera/widgets/movera_vehicle_marker.dart';
@@ -692,6 +694,8 @@ class _AcceptRideState extends State<AcceptRide>
   // Strip line (moved pickup) and G6 island alert, each said once per key.
   int _islandNoticeKey = 0, _waitingAlertKey = 0;
   String? _islandNotice, _waitingAlert;
+  TripNews _islandNoticeNews = TripNews.done;
+  TripNews _waitingAlertNews = TripNews.paidWaiting;
   // cardPayments.switchMethod: the payment last shown; the cash confirmed.
   String? _paymentSeen;
   Money? _confirmedCash;
@@ -1035,7 +1039,7 @@ class _AcceptRideState extends State<AcceptRide>
 
   @override
   Widget build(BuildContext context) {
-    return LayoutViewport(
+    return RideEdgeFrame(
       // Back never leaves an active trip. canPop false also beats the open
       // side menu (a drawer), so Back closes the menu here, as Home does
       // (device run 7, 2026-11-12).
@@ -1294,12 +1298,10 @@ class _AcceptRideState extends State<AcceptRide>
                                 _navigation,
                                 _rideCheck,
                               ]),
-                              // The Ride check card grows out of the island and covers it.
-                              builder: (context, _) => IgnorePointer(
-                                ignoring: _rideCheck.covering,
-                                child: Opacity(
-                                  opacity: _rideCheck.covering ? 0 : 1,
-                                  child: AdaptiveTripIsland(
+                              builder: (context, _) => Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  AdaptiveTripIsland(
                                     banner:
                                         NavigationRouteStatus.bannerWithServerEta(
                                           _navigation.snapshot.banner,
@@ -1381,6 +1383,8 @@ class _AcceptRideState extends State<AcceptRide>
                                       this,
                                     )._openWaitingTime,
                                     rideCheck: _rideCheck.active,
+                                    // The card grew out of the pill.
+                                    rideCheckCovered: _rideCheck.covering,
                                     onRideCheckDemo: driverDemoFeatures
                                         ? _AcceptRideTripRadar(
                                             this,
@@ -1390,8 +1394,10 @@ class _AcceptRideState extends State<AcceptRide>
                                     pointLabel: _approachLabel,
                                     bags: widget.bags,
                                     notice: _islandNotice,
+                                    noticeNews: _islandNoticeNews,
                                     noticeKey: _islandNoticeKey,
                                     alert: _waitingAlert,
+                                    alertNews: _waitingAlertNews,
                                     alertKey: _waitingAlertKey,
                                     nextTripFare:
                                         _onTripRadarState ==
@@ -1401,7 +1407,8 @@ class _AcceptRideState extends State<AcceptRide>
                                     sheetPosition: _ridePanelPosition,
                                     sheetRaisedAt: snap + 0.04,
                                   ),
-                                ),
+                                  RideEdgeFrame.staleBanner(context),
+                                ],
                               ),
                             ),
                           ),

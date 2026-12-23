@@ -10,11 +10,7 @@ extension _AcceptRideOfferCard on _AcceptRideState {
     key: const ValueKey<String>('on-trip-radar-layer'),
     left: 12,
     right: 12,
-    top:
-        AdaptiveTripIsland.islandTop(context) +
-        (_offerTextLarge(context)
-            ? AdaptiveTripIsland.routeHeight
-            : AdaptiveTripIsland.stripHeight + 8),
+    top: RideTop.blackBottom(context) + 8,
     bottom: MediaQuery.paddingOf(context).bottom + 12,
     child: Column(
       mainAxisAlignment: MainAxisAlignment.end,
