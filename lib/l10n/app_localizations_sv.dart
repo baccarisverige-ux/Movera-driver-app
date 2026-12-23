@@ -1596,6 +1596,14 @@ class AppLocalizationsSv extends AppLocalizations {
       'Kortbetalning är inte tillgänglig just nu.';
 
   @override
+  String get noticePaysInCarTitle => 'Resenären betalar i bilen';
+
+  @override
+  String noticePaysInCarBody(String amount) {
+    return 'Ta emot $amount när resan är slut.';
+  }
+
+  @override
   String paymentSwitchedToCash(String amount) {
     return 'Betalningen ändrades: ta betalt $amount kontant';
   }
