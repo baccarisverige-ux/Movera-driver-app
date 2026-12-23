@@ -1652,6 +1652,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your payouts are paused. Contact Movera support.';
 
   @override
+  String get bookedPayInCar => 'Pay in car';
+
+  @override
   String get chatHeaderLine => 'Problem? Use Support or SOS';
 
   @override

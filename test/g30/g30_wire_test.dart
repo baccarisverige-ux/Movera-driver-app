@@ -83,7 +83,7 @@ void main() {
       await DriverAccountRepository(
         _api(sent, (_) => {'items': []}),
       ).reminders();
-      // The claim, never newer than the copy (both 0.18.252).
+      // The claim, never newer than the copy (0.18.254).
       expect(sent.single.headers['X-Contract-Version'], '0.18.252');
       final claim = '0.18.252'.split('.').map(int.parse).toList();
       final copy = (_contract['version'] as String)

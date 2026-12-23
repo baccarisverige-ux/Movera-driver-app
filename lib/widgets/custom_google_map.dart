@@ -6,7 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:google_maps_flutter_platform_interface/google_maps_flutter_platform_interface.dart'
-    show GoogleMapsFlutterPlatform, MarkerUpdates;
+    show GoogleMapsFlutterPlatform, MapConfiguration, MarkerUpdates;
 
 import '../core/l10n/driver_l10n.dart';
 import '../core/navigation/map_camera_report.dart';
@@ -19,6 +19,8 @@ import 'movera_vehicle_marker.dart';
 import 'driver_map_web_bridge_stub.dart'
     if (dart.library.js_interop) 'driver_map_web_bridge.dart'
     as web;
+
+export 'package:movera/widgets/rider_pin_marker.dart';
 
 /// Google Cloud Map ID (the owner's styled Movera map) baked into native
 /// builds with `--dart-define=MOVERA_GOOGLE_MAP_ID=...` (same define as the
@@ -53,6 +55,10 @@ class CustomGoogleMap extends StatefulWidget {
   /// map as a marker update of its own; the map widget is not rebuilt, so
   /// lines, pins and the rest are not sent again.
   final ValueListenable<Marker?>? liveMarker;
+
+  /// Job 16: more markers that change often (the rider's pin and its wave),
+  /// sent the same way.
+  final ValueListenable<Set<Marker>>? liveMarkers;
   final Set<Polyline>? polylines;
   final Set<Circle>? circles;
   final Set<Polygon>? polygons;
@@ -83,6 +89,11 @@ class CustomGoogleMap extends StatefulWidget {
   final ValueChanged<bool>? onTouching;
   final EdgeInsets padding;
 
+  /// Job 18: the padding while a sheet moves over the map. Each change goes
+  /// to the map as a message of its own; the map widget is not rebuilt.
+  /// Null: [padding] alone. The camera sums keep [padding].
+  final ValueListenable<EdgeInsets>? livePadding;
+
   /// Vertical screen anchor; .75 drives, clamped above sheet overlays.
   final double cameraAnchor;
 
@@ -99,6 +110,7 @@ class CustomGoogleMap extends StatefulWidget {
     this.initialPosition,
     this.markers,
     this.liveMarker,
+    this.liveMarkers,
     this.polylines,
     this.circles,
     this.polygons,
@@ -122,6 +134,7 @@ class CustomGoogleMap extends StatefulWidget {
     this.onUserGesture,
     this.onTouching,
     this.padding = EdgeInsets.zero,
+    this.livePadding,
     this.cameraAnchor = .5,
     this.webCameraControlEnabled = false,
     this.cloudMapId = moveraGoogleMapId,
@@ -211,7 +224,7 @@ class _CustomGoogleMapState extends State<CustomGoogleMap> {
     final controller = _mapController;
     final size = context.size;
     if (controller == null || size == null) return;
-    final stop = MapPoleLimit.clamp(camera, size, padding: widget.padding);
+    final stop = MapPoleLimit.clamp(camera, size, padding: _paddingNow);
     if (stop == null) {
       _poleStopSent = null;
       return;
@@ -323,11 +336,13 @@ class _CustomGoogleMapState extends State<CustomGoogleMap> {
   }
 
   /// Every marker, the live one included.
-  Iterable<Marker> get _allMarkers {
-    final live = widget.liveMarker?.value;
-    final markers = widget.markers ?? const <Marker>{};
-    return live == null ? markers : [...markers, live];
-  }
+  Iterable<Marker> get _allMarkers => [...?widget.markers, ..._live];
+
+  /// The markers that go to the map on their own.
+  Iterable<Marker> get _live => [
+    ?widget.liveMarker?.value,
+    ...?widget.liveMarkers?.value,
+  ];
 
   Set<Marker> get _mapMarkers => _shown(_allMarkers);
 
@@ -340,9 +355,25 @@ class _CustomGoogleMapState extends State<CustomGoogleMap> {
   /// The live marker as last given to the map.
   Set<Marker> _liveShown = const <Marker>{};
 
-  Set<Marker> get _liveNow {
-    final live = widget.liveMarker?.value;
-    return live == null ? const <Marker>{} : _shown([live]);
+  /// With [CustomGoogleMap.livePadding]: the padding the map was made with.
+  EdgeInsets? _bornPadding;
+
+  /// The padding the map has now.
+  EdgeInsets get _paddingNow => widget.livePadding?.value ?? widget.padding;
+
+  Set<Marker> get _liveNow => _shown(_live);
+
+  void _onLivePadding() {
+    final padding = widget.livePadding?.value;
+    final controller = _mapController;
+    // No map yet: it gets the value of now once it is there.
+    if (!mounted || padding == null || controller == null) return;
+    unawaited(
+      GoogleMapsFlutterPlatform.instance.updateMapConfiguration(
+        MapConfiguration(padding: padding),
+        mapId: controller.mapId,
+      ),
+    );
   }
 
   bool _livePushQueued = false;
@@ -410,6 +441,9 @@ class _CustomGoogleMapState extends State<CustomGoogleMap> {
   void initState() {
     super.initState();
     widget.liveMarker?.addListener(_onLiveMarker);
+    widget.livePadding?.addListener(_onLivePadding);
+    _bornPadding = widget.livePadding?.value;
+    widget.liveMarkers?.addListener(_onLiveMarker);
     if (!kIsWeb && MoveraVehicleMarker.haloIcon == null) {
       unawaited(
         MoveraVehicleMarker.createHaloIcon().then((_) {
@@ -449,6 +483,15 @@ class _CustomGoogleMapState extends State<CustomGoogleMap> {
   @override
   void didUpdateWidget(CustomGoogleMap oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.livePadding, widget.livePadding)) {
+      oldWidget.livePadding?.removeListener(_onLivePadding);
+      widget.livePadding?.addListener(_onLivePadding);
+      _bornPadding = widget.livePadding?.value;
+    }
+    if (!identical(oldWidget.liveMarkers, widget.liveMarkers)) {
+      oldWidget.liveMarkers?.removeListener(_onLiveMarker);
+      widget.liveMarkers?.addListener(_onLiveMarker);
+    }
     if (!identical(oldWidget.liveMarker, widget.liveMarker)) {
       oldWidget.liveMarker?.removeListener(_onLiveMarker);
       widget.liveMarker?.addListener(_onLiveMarker);
@@ -615,7 +658,8 @@ class _CustomGoogleMapState extends State<CustomGoogleMap> {
               rotateGesturesEnabled: widget.rotateGesturesEnabled,
               tiltGesturesEnabled: widget.tiltGesturesEnabled,
               mapType: widget.mapType,
-              padding: widget.padding,
+              // Live: only [_onLivePadding] changes it, never a rebuild too.
+              padding: _bornPadding ?? widget.padding,
               gestureRecognizers: {
                 Factory<OneSequenceGestureRecognizer>(
                   () => EagerGestureRecognizer(),
@@ -643,6 +687,9 @@ class _CustomGoogleMapState extends State<CustomGoogleMap> {
                 });
                 _updateWebVehicle(controller.mapId);
                 web.gestures(controller.mapId, _cameraGesturesEnabled);
+                if (_paddingNow != (_bornPadding ?? widget.padding)) {
+                  _onLivePadding();
+                }
                 // Call the provided onMapCreated callback
                 if (widget.onMapCreated != null) {
                   widget.onMapCreated!(controller);
@@ -664,6 +711,8 @@ class _CustomGoogleMapState extends State<CustomGoogleMap> {
   @override
   void dispose() {
     widget.liveMarker?.removeListener(_onLiveMarker);
+    widget.livePadding?.removeListener(_onLivePadding);
+    widget.liveMarkers?.removeListener(_onLiveMarker);
     _mapsReadyPoll?.cancel();
     _removeWebGesture?.call();
     // A map replaced under a finger must not leave the camera held.

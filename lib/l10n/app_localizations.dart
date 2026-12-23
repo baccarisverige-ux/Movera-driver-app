@@ -2878,6 +2878,12 @@ abstract class AppLocalizations {
   /// **'Your payouts are paused. Contact Movera support.'**
   String get payoutPausedByMovera;
 
+  /// The driver's booked ride, before the server's amount. Verbatim contract.json#finish.paymentMethods.texts.cash.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay in car'**
+  String get bookedPayInCar;
+
   /// v0.18.56 §78 G9 part 2 chat (owner Q79–Q85, 2026-11-10).
   ///
   /// In en, this message translates to:

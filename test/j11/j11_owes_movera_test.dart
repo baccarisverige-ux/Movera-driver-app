@@ -101,7 +101,7 @@ void main() {
   test('J11: the app sends X-Contract-Version 0.18.84 or later, so the '
       'server sends the owes line (debtModel.oldApps)', () {
     expect(_atLeast(ApiClient.contractVersion, '0.18.84'), isTrue);
-    // The claim is never newer than the copy (both 0.18.252).
+    // The claim is never newer than the copy (0.18.254).
     expect(ApiClient.contractVersion, '0.18.252');
     expect(
       _atLeast(_contract['version'] as String, ApiClient.contractVersion),

@@ -1013,8 +1013,20 @@ abstract final class DetailsStyle {
         );
     final fill = white ? Colors.white : field;
     return InputDecoration(
-      hintText: hint,
-      hintStyle: AuthText.urbanist(size: 16, color: const Color(0xFF9AA49D)),
+      // One line, smaller where it does not fit (large text).
+      hint: hint == null
+          ? null
+          : FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(
+                hint,
+                style: AuthText.urbanist(
+                  size: 16,
+                  color: const Color(0xFF9AA49D),
+                ),
+              ),
+            ),
       errorText: error,
       errorStyle: AuthText.urbanist(size: 12.5, color: AccountStyle.error),
       filled: true,
