@@ -711,4 +711,47 @@ void main() {
       },
     );
   });
+
+  // Contract longRide.driverLine (v0.18.245): a part of the base price,
+  // right under it; only when it is above 0.
+  for (final (language, words) in const [
+    ('en', 'of which longer ride'),
+    ('sv', 'varav längre resa'),
+    ('fr', 'dont trajet plus long'),
+  ]) {
+    testWidgets('$language: a longer ride has its line under the base price', (
+      tester,
+    ) async {
+      final json =
+          jsonDecode(jsonEncode(_closedJson())) as Map<String, dynamic>;
+      final summary = json['summary'] as Map<String, dynamic>;
+      for (final (minor, shown) in const [(3000, true), (0, false)]) {
+        summary['lines'] = [
+          {'code': 'base', 'amount': _money(6500), 'group': 'base'},
+          {'code': 'delay', 'amount': _money(minor), 'group': 'base'},
+        ];
+        await _pump(tester, _page(json), language: language);
+        await _open(tester);
+        final line = find.byKey(
+          const ValueKey<String>('trip-details-longer-ride'),
+        );
+        expect(line, shown ? findsOneWidget : findsNothing);
+        if (!shown) continue;
+        expect(
+          _text(tester, 'trip-details-longer-ride').replaceAll('\u00a0', ' '),
+          '$words | 30,00 kr',
+        );
+        double y(String key) =>
+            tester.getCenter(find.byKey(ValueKey<String>(key))).dy;
+        expect(
+          y('trip-details-longer-ride'),
+          greaterThan(y('trip-details-base')),
+        );
+        expect(
+          y('trip-details-longer-ride'),
+          lessThan(y('trip-details-extras')),
+        );
+      }
+    });
+  }
 }

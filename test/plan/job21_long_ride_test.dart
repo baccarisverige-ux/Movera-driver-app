@@ -448,6 +448,16 @@ void main() {
     expect(done, contains('380,00'));
     expect(done, isNot(contains('300,00')));
     expect(done, isNot(contains('420,00')));
+    // Contract longRide.driverLine: a part of the total, right under it.
+    final longer = find.byKey(
+      const ValueKey<String>('ride-completed-longer-ride'),
+    );
+    expect(_plain(t.widget<Text>(longer).data!), '80,00 kr');
+    expect(find.textContaining('of which longer ride'), findsOneWidget);
+    final total = find.byKey(const ValueKey<String>('ride-completed-total'));
+    final fee = find.byKey(const ValueKey<String>('ride-completed-commission'));
+    expect(t.getCenter(longer).dy, greaterThan(t.getCenter(total).dy));
+    expect(t.getCenter(longer).dy, lessThan(t.getCenter(fee).dy));
     await _leave(t);
   });
 
