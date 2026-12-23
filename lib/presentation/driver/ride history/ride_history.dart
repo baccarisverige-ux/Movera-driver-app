@@ -829,9 +829,11 @@ class _DriverRideHistoryState extends State<DriverRideHistory> {
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
-          tr.allRides,
-          style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700),
+        Flexible(
+          child: Text(
+            tr.allRides,
+            style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700),
+          ),
         ),
         const SizedBox(width: 3),
         _solarIcon(AppAssets.solarAltArrowRight, size: 14),

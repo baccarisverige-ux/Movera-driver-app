@@ -19,6 +19,7 @@ import 'package:movera/presentation/driver/ride%20completed/ride_completed.dart'
 import 'package:movera/presentation/driver/ride%20history/history%20detail/history_detail.dart';
 
 import '../../integration_test/headless_map_platform.dart';
+import '../large_text_walk/whole_labels.dart';
 
 /// v0.18.113 BQ-S13 (owner 2026-11-01 "Keep call open for 1 hour but not
 /// chat", Rules decisions/driver-g9.md:38): the finished trip shows "Call
@@ -207,6 +208,21 @@ void main() {
     await history(tester);
     expect(_historyCall, findsNothing);
     expect(find.text('Call rider'), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('L-BUTTON-HEIGHT-54: Call rider keeps its words at large text', (
+    tester,
+  ) async {
+    _live(DateTime.now().add(const Duration(minutes: 55)), <String>[]);
+    await tester.pumpWidget(
+      _app(DriverRideCompleted(waybillRepository: _finished())),
+    );
+    await _settle(tester);
+    await expectWholeLabels(tester, _call);
+    await tester.pumpWidget(const SizedBox());
+    await history(tester);
+    await expectWholeLabels(tester, _historyCall);
     await tester.pumpWidget(const SizedBox());
   });
 }

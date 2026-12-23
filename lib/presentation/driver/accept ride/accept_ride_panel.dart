@@ -492,6 +492,20 @@ extension _AcceptRidePanel on _AcceptRideState {
   }
 
   Widget _buildRideFace(TripSheetFace face) {
+    // While the wait is paused the middle sheet has one button more. The
+    // sheet cannot be higher (the map above it stays), so its text is held
+    // where "I'm back" and the slide under it are still on the screen.
+    final paused =
+        _AcceptRidePickup(this)._waitPausedAway ||
+        _AcceptRideRouteChange(this)._stopPausedAway;
+    if (face != TripSheetFace.middle || !paused) return _rideFace(face);
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: MediaQuery.sizeOf(context).height < 700 ? 1.1 : 1.8,
+      child: _rideFace(face),
+    );
+  }
+
+  Widget _rideFace(TripSheetFace face) {
     // Three faces: the flat bar, the middle sheet with the rider and
     // the next action, and the clean full sheet with trip details.
     final compact = face == TripSheetFace.compact;
@@ -674,6 +688,7 @@ extension _AcceptRidePanel on _AcceptRideState {
   }) => HeightOrMore(
     width: double.infinity,
     height: 48,
+    from: 1.2,
     child: OutlinedButton(
       key: key,
       onPressed: _stepBusy ? null : () => unawaited(onTap()),
