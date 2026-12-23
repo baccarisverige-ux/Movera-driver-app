@@ -330,6 +330,8 @@ extension _AcceptRideTrip on _AcceptRideState {
         clearTip: money.tip == null,
         debtCollected: money.debtCollected,
         clearDebtCollected: money.debtCollected == null,
+        longerRide: money.longerRide,
+        clearLongerRide: money.longerRide == null,
         endedEarlyBy: money.finish?.endedEarly == true
             ? money.finish?.endedBy ?? 'driver'
             : null,

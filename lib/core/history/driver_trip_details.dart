@@ -187,6 +187,7 @@ class TripDetailsSummary {
     this.cancelFee,
     this.fare,
     this.base,
+    this.longerRide,
     this.extras,
     this.tip,
     this.pickupPay,
@@ -206,6 +207,9 @@ class TripDetailsSummary {
   final Money? cancelFee;
   final Money? fare;
   final Money? base;
+
+  /// Contract longRide.driverLine: the line `delay`, a part of [base].
+  final Money? longerRide;
   final Money? extras;
   final Money? tip;
   final Money? pickupPay;
@@ -249,6 +253,7 @@ class TripDetailsSummary {
       cancelFee: _money(raw['cancelFee']),
       fare: _money(raw['fare']),
       base: _money(raw['base']),
+      longerRide: LiveTripMoney.longerRideOf(raw['lines'], earnings.currency),
       extras: _money(raw['extras']),
       tip: _money(raw['tip']),
       pickupPay: _money(raw['pickupPay']),

@@ -579,6 +579,17 @@ class _DriverRideCompletedState extends State<DriverRideCompleted> {
             style: _value,
           ),
         ),
+        // Contract longRide.driverLine: a part of the total above it.
+        if (record.longerRide case final longer?
+            when longer.currency == get.currency)
+          _row(
+            '   ${tr.longerRideLine}',
+            Text(
+              longer.formatted,
+              key: const ValueKey<String>('ride-completed-longer-ride'),
+              style: const TextStyle(color: _muted, fontSize: 13.5),
+            ),
+          ),
         if (debt != null)
           _row(
             tr.g8DebtLine,

@@ -32,6 +32,7 @@ class LiveTripMoney {
     this.moveraCredit,
     this.walletApplied,
     this.taximeter,
+    this.longerRide,
   }) : _cashToCollect = cashToCollect;
 
   /// The projection's money, or null without a `fare` and
@@ -72,6 +73,7 @@ class LiveTripMoney {
     final rideCommission = money(projection['moveraCommission']);
     final wallet = money(projection['walletApplied']);
     return LiveTripMoney(
+      longerRide: longerRideOf(lines, fare.currency),
       // v0.18.209 (contract.json#moveraCredit.taximeter): driver view only,
       // pay in the car only; as sent, never worked out here.
       taximeter: projection['paymentMethod'] == 'cash'
@@ -120,6 +122,29 @@ class LiveTripMoney {
       cashToCollect:
           money(projection['cashToCollect']) ?? finish?.cashToCollect,
     );
+  }
+
+  /// Contract v0.18.245 `longRide.driverLine`: the fare line `delay`, the
+  /// part of [riderFare] above the agreed price (inside it, never added);
+  /// null for none.
+  final Money? longerRide;
+
+  static Money? longerRideOf(Object? lines, String currency) {
+    if (lines is! List) return null;
+    for (final line in lines) {
+      if (line is! Map || line['code'] != 'delay') continue;
+      final amount = line['amount'];
+      if (amount is! Map) return null;
+      try {
+        final money = Money.fromJson(Map<String, dynamic>.from(amount));
+        return money.currency == currency && money.minorUnits > 0
+            ? money
+            : null;
+      } on FormatException {
+        return null;
+      }
+    }
+    return null;
   }
 
   /// What the rider pays (`fare`).

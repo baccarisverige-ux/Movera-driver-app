@@ -3,5 +3,6 @@
   "waitingBackAtStop": "Je suis de retour à l’arrêt",
   "liveTripNotAtStop": "Vous n’êtes pas encore à l’arrêt.",
   "tripNewPrice": "Nouveau prix : {amount}",
-  "longRideAccepted": "Le passager a accepté un prix jusqu'à {max}. Le prix final s'affiche à la fin."
+  "longRideAccepted": "Le passager a accepté un prix jusqu'à {max}. Le prix final s'affiche à la fin.",
+  "longerRideLine": "dont trajet plus long"
 }

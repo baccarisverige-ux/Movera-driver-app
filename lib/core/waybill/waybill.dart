@@ -29,6 +29,7 @@ class WaybillRecord {
     this.earningsBreakdown = const [],
     this.tip,
     this.debtCollected,
+    this.longerRide,
     this.endedEarlyBy,
     this.commission,
     this.moveraKeepsNow,
@@ -100,6 +101,10 @@ class WaybillRecord {
   /// An earlier unpaid fee in [riderFare] that goes to that trip, not to
   /// Movera's commission; null for none.
   final Money? debtCollected;
+
+  /// The part of [riderFare] above the agreed price of a longer ride
+  /// (contract longRide.driverLine); null for none.
+  final Money? longerRide;
 
   /// Owner 2026-11-21 14:40 (3), v0.18.140 M3: the server's split of the
   /// cash to collect when it holds the rider's earlier unpaid fee
@@ -274,6 +279,8 @@ class WaybillRecord {
     List<EarningsLine>? earningsBreakdown,
     TripTipInfo? tip,
     Money? debtCollected,
+    Money? longerRide,
+    bool clearLongerRide = false,
     String? endedEarlyBy,
     bool clearTip = false,
     bool clearDebtCollected = false,
@@ -314,6 +321,7 @@ class WaybillRecord {
       debtCollected: clearDebtCollected
           ? null
           : debtCollected ?? this.debtCollected,
+      longerRide: clearLongerRide ? null : longerRide ?? this.longerRide,
       endedEarlyBy: clearEndedEarlyBy
           ? null
           : endedEarlyBy ?? this.endedEarlyBy,
@@ -356,6 +364,7 @@ class WaybillRecord {
         earningsBreakdown: earningsBreakdown,
         tip: tip,
         debtCollected: debtCollected,
+        longerRide: longerRide,
         endedEarlyBy: endedEarlyBy,
         commission: commission,
         moveraKeepsNow: moveraKeepsNow,

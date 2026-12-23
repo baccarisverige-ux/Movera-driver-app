@@ -10432,6 +10432,12 @@ abstract class AppLocalizations {
   /// **'The rider accepted a price up to {max}. The final price shows at the end.'**
   String longRideAccepted(String max);
 
+  /// Contract longRide.driverLineTexts, word for word: the part of the price above the agreed one, under the trip total (Ride completed) and the base price (Trip details).
+  ///
+  /// In en, this message translates to:
+  /// **'of which longer ride'**
+  String get longerRideLine;
+
   /// No description provided for @call112.
   ///
   /// In en, this message translates to:
