@@ -1934,6 +1934,23 @@ class AppLocalizationsFr extends AppLocalizations {
   String get fleetInvitePending => 'Ce numéro a déjà une invitation en cours.';
 
   @override
+  String fleetInviteLimitSent(String max) {
+    return 'Votre flotte a envoyé $max invitations au cours des dernières 24 heures.';
+  }
+
+  @override
+  String get fleetInviteLimitReached =>
+      'Votre flotte a envoyé le nombre maximal d’invitations autorisé en 24 heures.';
+
+  @override
+  String get fleetInviteLimitLater => 'Réessayez plus tard.';
+
+  @override
+  String fleetInviteLimitAfter(String time) {
+    return 'Réessayez après $time.';
+  }
+
+  @override
   String get fleetOwnPhone => 'C’est votre propre numéro.';
 
   @override

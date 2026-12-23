@@ -10,9 +10,11 @@ import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:movera/core/account/account_error_message.dart';
 import 'package:movera/core/account/driver_account_repository.dart';
 import 'package:movera/core/account/driver_account_session.dart';
 import 'package:movera/core/api/api_client.dart';
+import 'package:movera/core/api/api_error.dart';
 import 'package:movera/core/auth/token_store.dart';
 import 'package:movera/core/content/driver_app_texts.dart';
 import 'package:movera/presentation/driver/account/fleet_invitations.dart';
@@ -133,6 +135,32 @@ void main() {
       DriverAppTexts.language = language;
       await _said(tester, details: const []);
       expect(_whole, isTrue);
+    });
+  }
+
+  for (final (language, today, tomorrow) in const [
+    ('en', 'Try again after 16:31.', 'Try again after Wed 08:01.'),
+    ('sv', 'Försök igen efter 16:31.', 'Försök igen efter ons 08:01.'),
+    ('fr', 'Réessayez après 16:31.', 'Réessayez après mer. 08:01.'),
+  ]) {
+    test('$language: the time is never too early, with the day when it is '
+        'not today', () {
+      DriverAppTexts.language = language;
+      String said(Duration wait) => accountErrorMessage(
+        ApiError(
+          code: 'rate_limited',
+          reason: 'fleet_invite_limit',
+          message: 'x',
+          statusCode: 429,
+          details: const ['max=35'],
+          retryAfter: wait,
+        ),
+        fallback: 'try again',
+        // Tuesday.
+        now: DateTime(2026, 10, 6, 14, 0, 20),
+      );
+      expect(said(const Duration(hours: 2, minutes: 30)), endsWith(today));
+      expect(said(const Duration(hours: 18)), endsWith(tomorrow));
     });
   }
 

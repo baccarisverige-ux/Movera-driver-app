@@ -133,6 +133,24 @@
   "fleetVehiclesAwait": "Your fleet adds its cars; you pick the one you drive here.",
   "fleetRequestPending": "You already asked a fleet. Wait for its answer or cancel that request.",
   "fleetInvitePending": "That number already has an open invitation.",
+  "fleetInviteLimitSent": "Your fleet has sent {max} invitations in the last 24 hours.",
+  "@fleetInviteLimitSent": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "fleetInviteLimitReached": "Your fleet has sent the most invitations allowed in 24 hours.",
+  "fleetInviteLimitLater": "Try again later.",
+  "fleetInviteLimitAfter": "Try again after {time}.",
+  "@fleetInviteLimitAfter": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "fleetOwnPhone": "That is your own number.",
   "fleetInvalidPhone": "Enter the number in international form, e.g. +46 70 123 45 67.",
   "fleetNotApprovedYet": "Movera has not approved your fleet yet. You can invite drivers after that.",
