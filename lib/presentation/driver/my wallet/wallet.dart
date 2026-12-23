@@ -562,7 +562,24 @@ class _LiveWeekBalanceState extends State<_LiveWeekBalance> {
             ),
             // Bug D5 (contract v0.18.139 driverWalletBalance; owner
             // 2026-11-20): the cash he collected and what he owes Movera.
-            if (done && !failed && report != null) _WalletCashBalance(report),
+            if (done && !failed && report != null)
+              _WalletCashBalance(report)
+            // Job 33: while the week is read, the place of the cash line is
+            // kept (empty), so the payouts below do not jump.
+            else if (!done)
+              Visibility(
+                visible: false,
+                maintainSize: true,
+                maintainAnimation: true,
+                maintainState: true,
+                child: _WalletCashBalance.box([
+                  _WalletCashBalance._line(
+                    'wallet-cash-pending',
+                    tr.cashCollected,
+                    '—',
+                  ),
+                ]),
+              ),
             // Owner 2026-11-10: couldn't load → "—" and Retry, never a
             // made-up number.
             if (failed)
@@ -624,81 +641,79 @@ class _WalletCashBalance extends StatelessWidget {
                 : WalletScreen._text,
             chevron: balance.driverOwes,
           );
-    return Padding(
-      padding: const EdgeInsets.only(top: 14),
-      child: Container(
-        key: const ValueKey<String>('wallet-cash-balance'),
-        width: double.infinity,
-        padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-        decoration: BoxDecoration(
-          color: WalletScreen._tile,
-          borderRadius: BorderRadius.circular(16),
+    return box(key: const ValueKey<String>('wallet-cash-balance'), [
+      if (cash != null)
+        _line('wallet-cash-collected', tr.cashCollected, cash.formatted),
+      // v0.18.209 (contract.json#moveraCredit.earnings, .labels):
+      // the week's Movera promotions (the part of fares Movera paid
+      // for riders; never a bonus), paid in the payout.
+      if (credit != null) ...[
+        const SizedBox(height: 8),
+        _line(
+          'wallet-movera-credit',
+          tr.creditPromotionLine,
+          credit.minorUnits > 0 ? '+${credit.formatted}' : credit.formatted,
+          color: credit.minorUnits > 0 ? _due : _owe,
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (cash != null)
-              _line('wallet-cash-collected', tr.cashCollected, cash.formatted),
-            // v0.18.209 (contract.json#moveraCredit.earnings, .labels):
-            // the week's Movera promotions (the part of fares Movera paid
-            // for riders; never a bonus), paid in the payout.
-            if (credit != null) ...[
-              const SizedBox(height: 8),
-              _line(
-                'wallet-movera-credit',
-                tr.creditPromotionLine,
-                credit.minorUnits > 0
-                    ? '+${credit.formatted}'
-                    : credit.formatted,
-                color: credit.minorUnits > 0 ? _due : _owe,
-              ),
-              if (credit.minorUnits > 0)
-                Text(
-                  tr.creditWalletPaidOut,
-                  key: const ValueKey<String>('wallet-credit-paid-out'),
-                  style: const TextStyle(
-                    color: WalletScreen._muted,
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-            ],
-            if (cash != null && owes != null) const SizedBox(height: 8),
-            if (owes != null && balance!.driverOwes)
-              // What he owes opens Pay Movera (the amount, the reference
-              // and, when his country asks monthly, the payment link).
-              InkWell(
-                key: const ValueKey<String>('wallet-pay-movera'),
-                onTap: () => pushSingle(
-                  context,
-                  MaterialPageRoute<void>(
-                    builder: (_) => const PayMoveraScreen(),
-                  ),
-                ),
-                child: owes,
-              )
-            else
-              ?owes,
-            // Only when something is owed either way ("Settled" needs no
-            // "settled in your next payout").
-            if (balance != null &&
-                (balance.driverOwes || balance.moveraOwes)) ...[
-              const SizedBox(height: 8),
-              Text(
-                tr.settledInYourNextPayout2,
-                key: const ValueKey<String>('wallet-balance-settles'),
-                style: const TextStyle(
-                  color: WalletScreen._muted,
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
-          ],
+        if (credit.minorUnits > 0)
+          Text(
+            tr.creditWalletPaidOut,
+            key: const ValueKey<String>('wallet-credit-paid-out'),
+            style: const TextStyle(
+              color: WalletScreen._muted,
+              fontSize: 11.5,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+      ],
+      if (cash != null && owes != null) const SizedBox(height: 8),
+      if (owes != null && balance!.driverOwes)
+        // What he owes opens Pay Movera (the amount, the reference
+        // and, when his country asks monthly, the payment link).
+        InkWell(
+          key: const ValueKey<String>('wallet-pay-movera'),
+          onTap: () => pushSingle(
+            context,
+            MaterialPageRoute<void>(builder: (_) => const PayMoveraScreen()),
+          ),
+          child: owes,
+        )
+      else
+        ?owes,
+      // Only when something is owed either way ("Settled" needs no
+      // "settled in your next payout").
+      if (balance != null && (balance.driverOwes || balance.moveraOwes)) ...[
+        const SizedBox(height: 8),
+        Text(
+          tr.settledInYourNextPayout2,
+          key: const ValueKey<String>('wallet-balance-settles'),
+          style: const TextStyle(
+            color: WalletScreen._muted,
+            fontSize: 11.5,
+            fontWeight: FontWeight.w600,
+          ),
         ),
-      ),
-    );
+      ],
+    ]);
   }
+
+  /// The grey box under the week's earnings.
+  static Widget box(List<Widget> children, {Key? key}) => Padding(
+    padding: const EdgeInsets.only(top: 14),
+    child: Container(
+      key: key,
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+      decoration: BoxDecoration(
+        color: WalletScreen._tile,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: children,
+      ),
+    ),
+  );
 
   /// "Label ……… amount": the label wraps, the amount never breaks.
   static Widget _line(
@@ -799,8 +814,19 @@ class _LivePayoutsState extends State<_LivePayouts> {
           // v0.18.226 (payoutHold.bankChange): a bank change pause.
           LivePayoutBankHold(load: () => _account),
           // Never the old "not available" line while the read is on its way.
+          // Job 33: its place is kept, the size of a strip with a date, so
+          // the list below does not jump when the read ends.
           if (snap.connectionState != ConnectionState.done)
-            const SizedBox(height: 64)
+            Visibility(
+              visible: false,
+              maintainSize: true,
+              maintainAnimation: true,
+              maintainState: true,
+              child: WalletScreen._payoutInfoStrip(
+                context,
+                next: DateTime(2026, 1, 5, 8),
+              ),
+            )
           else
             WalletScreen._payoutInfoStrip(
               context,

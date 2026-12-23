@@ -544,7 +544,7 @@
   "fleetCancelling": "Annulation…",
   "fleetPendingInvitations": "{count, plural, =1{1 invitation attend votre réponse} other{{count} invitations attendent votre réponse}}",
   "fleetInviteDriver": "Inviter un chauffeur",
-  "fleetInviteDriverBody": "Le numéro de téléphone du chauffeur, celui avec lequel il se connecte. Il accepte dans son application ; un numéro sans compte reçoit un SMS avec le lien de l’application.",
+  "fleetInviteDriverBody": "Le numéro de téléphone du chauffeur, celui avec lequel il se connecte. Il accepte dans son application.",
   "fleetInviteDriverHint": "L’invitation est valable 7 jours.",
   "fleetSendInvite": "Envoyer l’invitation",
   "fleetAskToJoin": "Demander à rejoindre",

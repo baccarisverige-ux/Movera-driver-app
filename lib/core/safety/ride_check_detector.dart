@@ -155,8 +155,12 @@ class RideCheckDetector {
     return _longStop(at, place) ?? _longer(at);
   }
 
+  /// The most room an old position gives at the finish (job 31, M31).
+  static const double maxAgeRoomMeters = 5000;
+
   /// The driver finishes the trip at [driver], a position [age] old: the car
-  /// may have driven 1 km more in each minute since (v0.18.233).
+  /// may have driven 1 km more in each minute since (v0.18.233), at most
+  /// [maxAgeRoomMeters] in all.
   RideCheckEvent? finish({
     required GeoPoint driver,
     required GeoPoint dropoff,
@@ -166,7 +170,11 @@ class RideCheckDetector {
   }) {
     const trigger = RideCheckTrigger.droppedFar;
     final meters = driver.distanceMetersTo(dropoff);
-    final sinceThen = age.isNegative ? 0 : age.inSeconds / 60 * 1000;
+    // Job 31 (M31, L-FAR-FINISH-OLD-POSITION): 1 km per minute of age,
+    // never more than 5 km in all.
+    final sinceThen = age.isNegative
+        ? 0.0
+        : math.min(age.inSeconds / 60 * 1000, maxAgeRoomMeters);
     if (meters <= rules.farDropMeters + sinceThen) return null;
     return _fire(trigger, at, droppedFarReason(meters, dropoffAddress));
   }

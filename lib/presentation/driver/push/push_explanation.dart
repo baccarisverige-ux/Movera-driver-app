@@ -12,7 +12,7 @@ Future<bool> showPushExplanation(BuildContext context) async {
       child: AlertDialog(
         key: const ValueKey('push-explanation'),
         icon: const Icon(Icons.notifications_active_outlined),
-        title: Text(tr.pushAskTitle),
+        title: WholeWordsText(tr.pushAskTitle),
         content: Text(tr.pushAskBody),
         actions: [
           TextButton(

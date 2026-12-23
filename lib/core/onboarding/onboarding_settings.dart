@@ -393,6 +393,10 @@ class OnboardingSettingsStore extends ChangeNotifier {
   OnboardingSettings? _settings;
   Future<OnboardingSettings>? _loading;
 
+  /// Job 40 (L-LATE-ANSWERS-ALL): raised by [clear]; an answer asked
+  /// before a sign-out is dropped when it comes after it.
+  int _cleared = 0;
+
   OnboardingSettings? get settings => _settings;
 
   /// The signed-in account's country (`SE`, `FR`), for names before the
@@ -405,7 +409,9 @@ class OnboardingSettingsStore extends ChangeNotifier {
   ) {
     final active = _loading;
     if (active != null) return active;
+    final cleared = _cleared;
     final pending = load().then((settings) {
+      if (cleared != _cleared) throw StateError('Signed out meanwhile');
       _settings = settings;
       notifyListeners();
       return settings;
@@ -433,6 +439,8 @@ class OnboardingSettingsStore extends ChangeNotifier {
   }
 
   void clear() {
+    _cleared++;
+    _loading = null;
     _settings = null;
     country = null;
     notifyListeners();

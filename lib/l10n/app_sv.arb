@@ -544,7 +544,7 @@
   "fleetCancelling": "Återkallar…",
   "fleetPendingInvitations": "{count, plural, =1{1 inbjudan väntar på ditt svar} other{{count} inbjudningar väntar på ditt svar}}",
   "fleetInviteDriver": "Bjud in förare",
-  "fleetInviteDriverBody": "Förarens telefonnummer, det han loggar in med. Han tackar ja i sin app; ett nummer utan konto får ett sms med länk till appen.",
+  "fleetInviteDriverBody": "Förarens telefonnummer, det han loggar in med. Han tackar ja i sin app.",
   "fleetInviteDriverHint": "Inbjudan gäller i 7 dagar.",
   "fleetSendInvite": "Skicka inbjudan",
   "fleetAskToJoin": "Be om att gå med",

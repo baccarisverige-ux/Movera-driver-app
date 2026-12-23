@@ -237,80 +237,91 @@ class _LiveDocumentsScreenState extends State<LiveDocumentsScreen>
         onBack: () => maybePopOwned(context),
       ),
       body: SafeArea(
-        child: RefreshIndicator(
-          color: AccountStyle.ink,
-          onRefresh: _load,
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
-            children: [
-              if (_loading)
-                const LinearProgressIndicator(color: AccountStyle.ink),
-              if (_error != null) ...[
-                AccountErrorLine(_error!),
-                const SizedBox(height: 10),
-                AccountButton(
-                  label: tr.retry,
-                  outlined: true,
-                  onPressed: _load,
-                ),
-              ],
-              if (me != null) ...[
-                _section(tr.docYou),
-                if (me.requiredDocuments.isEmpty)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 6),
-                    child: Text(tr.docNoneYet, style: AccountStyle.hint()),
-                  )
-                else
-                  DocumentCard(
-                    key: const ValueKey('doc-card-you'),
-                    children: [
-                      for (final type in me.requiredDocuments)
-                        _row(
-                          me.driverId,
-                          type,
-                          me.documents,
-                          language,
-                          isCar: false,
-                        ),
+        // Job 33: the reading bar lies in the list's top space, over the
+        // page, so the list does not move up when the read ends.
+        child: Stack(
+          children: [
+            RefreshIndicator(
+              color: AccountStyle.ink,
+              onRefresh: _load,
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
+                children: [
+                  if (_error != null) ...[
+                    AccountErrorLine(_error!),
+                    const SizedBox(height: 10),
+                    AccountButton(
+                      label: tr.retry,
+                      outlined: true,
+                      onPressed: _load,
+                    ),
+                  ],
+                  if (me != null) ...[
+                    _section(tr.docYou),
+                    if (me.requiredDocuments.isEmpty)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        child: Text(tr.docNoneYet, style: AccountStyle.hint()),
+                      )
+                    else
+                      DocumentCard(
+                        key: const ValueKey('doc-card-you'),
+                        children: [
+                          for (final type in me.requiredDocuments)
+                            _row(
+                              me.driverId,
+                              type,
+                              me.documents,
+                              language,
+                              isCar: false,
+                            ),
+                        ],
+                      ),
+                    if (me.requiredFleetDocuments.isNotEmpty) ...[
+                      _section(tr.docCompany),
+                      DocumentCard(
+                        key: const ValueKey('doc-card-company'),
+                        children: [
+                          for (final type in me.requiredFleetDocuments)
+                            _row(
+                              me.driverId,
+                              type,
+                              me.documents,
+                              language,
+                              isCar: false,
+                            ),
+                        ],
+                      ),
                     ],
-                  ),
-                if (me.requiredFleetDocuments.isNotEmpty) ...[
-                  _section(tr.docCompany),
-                  DocumentCard(
-                    key: const ValueKey('doc-card-company'),
-                    children: [
-                      for (final type in me.requiredFleetDocuments)
-                        _row(
-                          me.driverId,
-                          type,
-                          me.documents,
-                          language,
-                          isCar: false,
-                        ),
+                    // The fleet owner's "Car PLATE" sections, the same style.
+                    for (final car in cars) ...[
+                      _section(tr.docCar(car.plate)),
+                      DocumentCard(
+                        key: ValueKey('doc-card-${car.vehicleId}'),
+                        children: [
+                          for (final type in car.requiredDocuments)
+                            _row(
+                              car.vehicleId,
+                              type,
+                              car.documents,
+                              language,
+                              isCar: true,
+                            ),
+                        ],
+                      ),
                     ],
-                  ),
+                  ],
                 ],
-                // The fleet owner's "Car PLATE" sections, the same style.
-                for (final car in cars) ...[
-                  _section(tr.docCar(car.plate)),
-                  DocumentCard(
-                    key: ValueKey('doc-card-${car.vehicleId}'),
-                    children: [
-                      for (final type in car.requiredDocuments)
-                        _row(
-                          car.vehicleId,
-                          type,
-                          car.documents,
-                          language,
-                          isCar: true,
-                        ),
-                    ],
-                  ),
-                ],
-              ],
-            ],
-          ),
+              ),
+            ),
+            if (_loading)
+              const Positioned(
+                top: 0,
+                left: 16,
+                right: 16,
+                child: LinearProgressIndicator(color: AccountStyle.ink),
+              ),
+          ],
         ),
       ),
     );

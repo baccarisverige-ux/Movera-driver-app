@@ -14,6 +14,7 @@ import 'package:movera/core/support/ticket_error_text.dart';
 import 'package:movera/presentation/driver/notifications/notice_tile.dart';
 import 'package:movera/presentation/driver/support/support_rating_panel.dart';
 import 'package:movera/widgets/movera_dialog_theme.dart';
+import 'package:movera/widgets/single_route_entry.dart';
 
 /// The live build's Support (contract v0.9.0, owner 2026-10-27): the driver
 /// writes to Movera, Admin › Support answers, and the answer shows here.
@@ -132,20 +133,23 @@ class _LiveSupportInboxState extends State<LiveSupportInbox>
   }
 
   Future<void> _write() async {
-    // v0.18.15 (owner QO-4): the same seven topics as the rider app, as the
-    // server has them on for the driver's country.
-    final topics = await widget.tickets.topics();
-    if (!mounted) return;
-    final sent = await showModalBottomSheet<bool>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.white,
-      builder: (_) => _WriteSheet(
-        tickets: widget.tickets,
-        categories: topics,
-        phoneDrafts: LocalSupportRepository(),
-      ),
-    );
+    // Job 34: one write sheet for four quick taps (the topics read first).
+    final sent = await openSingle(context, () async {
+      // v0.18.15 (owner QO-4): the same seven topics as the rider app, as
+      // the server has them on for the driver's country.
+      final topics = await widget.tickets.topics();
+      if (!mounted) return null;
+      return showModalBottomSheet<bool>(
+        context: context,
+        isScrollControlled: true,
+        backgroundColor: Colors.white,
+        builder: (_) => _WriteSheet(
+          tickets: widget.tickets,
+          categories: topics,
+          phoneDrafts: LocalSupportRepository(),
+        ),
+      );
+    });
     if (sent == true && mounted) {
       ScaffoldMessenger.of(
         context,

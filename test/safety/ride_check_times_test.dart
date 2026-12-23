@@ -211,6 +211,23 @@ void main() {
       );
     });
 
+    // Job 36 (L-OFFROUTE-SIDEWAYS), owner choice (a) 2026-12-22 22:09: the
+    // app stays as it is. With no road line only the server asks (D14), so
+    // the driver gets one question, never two. This pins the app's side.
+    test('job 36: with no road line the app itself never asks, also with '
+        'the car 3 km to the side for long', () {
+      final detector = _detector(); // no road line came: no planLeg
+      final aside = _at(north: 4000, east: 3000);
+      expect(detector.observe(_at(north: 500), _s(0)), isNull);
+      for (var t = 60; t <= 1800; t += 15) {
+        expect(
+          detector.observe(aside, _s(t))?.trigger,
+          isNot(RideCheckTrigger.offRoute),
+          reason: 'only the server asks without a road line',
+        );
+      }
+    });
+
     test('a new route after a change replaces the plan', () {
       final detector = _detector()
         ..planLeg('0', [_at(), _at(north: 9000)], 3000, wholeTrip: true)
@@ -251,6 +268,26 @@ void main() {
       expect(end(4900, Duration.zero), isNull);
       expect(end(6900, const Duration(minutes: 2)), isNull);
       expect(end(7100, const Duration(minutes: 2)), isNotNull);
+    });
+
+    test('job 31 (L-FAR-FINISH-OLD-POSITION): an old position gets at most '
+        '5 km more in all', () {
+      RideCheckEvent? end(double meters, int minutes) => _detector().finish(
+        driver: _at(north: meters),
+        dropoff: _at(),
+        dropoffAddress: 'B',
+        at: _s(600),
+        age: Duration(minutes: minutes),
+      );
+      // The zone gives 5 km; 1 km per minute of age, never past 5 km more.
+      expect(end(6900, 2), isNull);
+      expect(end(7100, 2)?.trigger, RideCheckTrigger.droppedFar);
+      expect(end(9900, 5), isNull);
+      expect(end(10100, 5)?.trigger, RideCheckTrigger.droppedFar);
+      expect(end(9900, 6), isNull);
+      expect(end(10100, 6)?.trigger, RideCheckTrigger.droppedFar);
+      expect(end(10100, 30)?.trigger, RideCheckTrigger.droppedFar);
+      expect(end(34000, 30)?.trigger, RideCheckTrigger.droppedFar);
     });
 
     test('a car waiting up to 300 m from a stop or the drop-off is at a '
@@ -304,6 +341,25 @@ void main() {
       expect(answered, isTrue);
       expect(controller.active, isFalse);
       expect(RideCheckGate.open, isFalse);
+    });
+
+    testWidgets('job 36: the server\'s off-route question opens once', (
+      tester,
+    ) async {
+      var brought = 0;
+      controller.serverAsked(
+        event(RideCheckTrigger.offRoute),
+        checkId: 'srv_side',
+        stillOpen: () => true,
+        onOpen: () => brought++,
+      );
+      await tester.pump(const Duration(seconds: 2));
+      expect(controller.record!.id, 'srv_side');
+      expect(brought, 1);
+      unawaited(controller.imOk());
+      await tester.pump(const Duration(seconds: 2));
+      expect(controller.active, isFalse, reason: 'no second question');
+      expect(brought, 1);
     });
 
     testWidgets('never holds Finish for ever: its answer time passes on the '

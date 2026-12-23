@@ -495,6 +495,8 @@ extension _AcceptRideTrip on _AcceptRideState {
             movedTo.longitude != _pickupPosition.longitude);
     if (pickupChanged) {
       _pickupPosition = movedTo;
+      // Job 32: no old road time until the new road answers.
+      _routeDurationSeconds = null;
       if (moved?.address case final address?) {
         _resolvedPickup = address;
       }

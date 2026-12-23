@@ -142,7 +142,9 @@ class TripLiveDetails {
           rider: rider ?? older.rider,
           guestName: guestName ?? older.guestName,
           terms: terms ?? older.terms,
-          eta: eta ?? older.eta,
+          // Job 32 (L-MOVED-ETA-JUMP): a moved pickup with no new time
+          // keeps no time of the old place.
+          eta: eta ?? (_movedFrom(older) ? null : older.eta),
           waiting: waiting ?? older.waiting,
           cancellation: cancellation ?? older.cancellation,
           pickup: pickup ?? older.pickup,
@@ -151,6 +153,11 @@ class TripLiveDetails {
           stopVisits: stopVisits ?? older.stopVisits,
           fare: fare ?? older.fare,
         );
+
+  bool _movedFrom(TripLiveDetails older) {
+    final now = pickup?.point, before = older.pickup?.point;
+    return now != null && before != null && now != before;
+  }
 
   TripLiveDetails withEta(TripEta? eta) => TripLiveDetails(
     status: status,

@@ -18,6 +18,8 @@ import 'in_app_call_test.dart' show FakeEngine;
 void main() {
   late LiveTripCalls calls;
   late ApiDriverRealtime realtime;
+  // Job 38: the phone's own clock when a message arrives.
+  var phoneNow = DateTime.utc(2026, 12, 22, 23);
 
   setUp(() {
     final client = MockClient((_) async => http.Response(jsonEncode({}), 200));
@@ -33,19 +35,20 @@ void main() {
       accessToken: () async => 't',
       calls: calls,
       reconnectDelay: (_) => const Duration(hours: 1),
+      now: () => phoneNow,
     );
     realtime.subscribe('trip-1').listen((_) {});
   });
   tearDown(() => realtime.dispose());
 
-  Map<String, dynamic> ring(int seq, String occurred, String server) => {
+  Map<String, dynamic> ring(int seq, String occurred, String? server) => {
     'eventId': 'e$seq',
     'tripId': 'trip-1',
     'sequence': seq,
     'version': 1,
     'kind': 'call_ringing',
     'occurredAt': occurred,
-    'serverTime': server,
+    if (server != null) 'serverTime': server,
     'call': {
       'callId': 'call-$seq',
       'tripId': 'trip-1',
@@ -66,6 +69,20 @@ void main() {
 
   test('at exactly 120 s it still opens (the longest ring allowed)', () {
     realtime.ingest(ring(1, '2026-12-22T20:00:00Z', '2026-12-22T20:02:00Z'));
+    expect(calls.incoming.value?.callId, 'call-1');
+  });
+
+  // Job 38 (L-RING-NO-SERVERTIME): with no server time a ring was never too
+  // old and opened after hours. Then the phone's own arrival time counts.
+  test('job 38: no server time, a ring from hours ago does not open', () {
+    phoneNow = DateTime.utc(2026, 12, 22, 23);
+    realtime.ingest(ring(1, '2026-12-22T20:00:00Z', null));
+    expect(calls.incoming.value, isNull);
+  });
+
+  test('job 38: no server time, a fresh ring still opens', () {
+    phoneNow = DateTime.utc(2026, 12, 22, 20, 0, 30);
+    realtime.ingest(ring(1, '2026-12-22T20:00:00Z', null));
     expect(calls.incoming.value?.callId, 'call-1');
   });
 }

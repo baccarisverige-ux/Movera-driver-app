@@ -18,6 +18,7 @@ import 'package:movera/presentation/driver/ride%20history/history%20detail/trip_
 import 'package:movera/presentation/driver/support/live_support_inbox.dart';
 import 'package:movera/presentation/driver/waybill/waybill_sheet.dart';
 import 'package:movera/widgets/owned_route_exit.dart';
+import 'package:movera/widgets/single_route_entry.dart';
 
 /// The masked /path of a past trip for the Trip details map (owner Q1: never
 /// the list record's exact pins); null without the live API or a line.
@@ -65,17 +66,17 @@ class TripDetailsPage extends StatefulWidget {
 /// the demo build (no server tickets).
 Future<void> openTripHelp(BuildContext context, String tripId) async {
   final tickets = ServerSupportTickets.fromApp();
-  if (tickets == null) {
-    await Navigator.of(
-      context,
-    ).push(MaterialPageRoute<void>(builder: (_) => supportScreen()));
-    return;
-  }
-  final sent = await showSupportWriteSheet(
-    context,
-    tickets: tickets,
-    tripId: tripId,
-  );
+  // Job 34: one page or sheet for four quick taps on either help button
+  // (the write sheet reads the topics first).
+  final sent = await openSingle(context, () async {
+    if (tickets == null) {
+      await Navigator.of(
+        context,
+      ).push(MaterialPageRoute<void>(builder: (_) => supportScreen()));
+      return null;
+    }
+    return showSupportWriteSheet(context, tickets: tickets, tripId: tripId);
+  });
   // Job 19 N11: told as on Support's own page, and where the answer comes.
   if (sent == true && context.mounted) {
     ScaffoldMessenger.of(

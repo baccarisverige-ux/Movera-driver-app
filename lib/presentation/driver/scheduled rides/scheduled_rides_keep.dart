@@ -14,7 +14,7 @@ Future<bool?> askKeepAtNewTime(BuildContext context, ServerReservation ride) =>
       builder: (dialogContext) => MoveraDialogTheme(
         child: AlertDialog(
           key: const ValueKey<String>('scheduled-keep-dialog'),
-          title: Text(tr.schedKeepTitle),
+          title: WholeWordsText(tr.schedKeepTitle),
           content: _KeepWords(ride: ride),
           actions: [
             TextButton(
