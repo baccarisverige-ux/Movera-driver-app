@@ -841,22 +841,23 @@ void main() {
       });
     }
 
-    test('an open offer past its expiresAt is gone', () async {
+    // The supervisor 2026-12-23: such an "open" can be from before the
+    // Accept landed, so it is asked again; only the server says "gone".
+    test('an open offer past its expiresAt is asked again; the server says '
+        'expired: gone', () async {
       final api = _Api();
       await api.open([_wire()]);
+      final past = DateTime.now().subtract(const Duration(seconds: 1));
       api.answers
         ..add((_) => http.ClientException('connection dropped'))
+        ..add((_) => _json({'offer': _wire(expiresAt: past)}))
         ..add(
-          (_) => _json({
-            'offer': _wire(
-              expiresAt: DateTime.now().subtract(const Duration(seconds: 1)),
-            ),
-          }),
+          (_) => _json({'offer': _wire(status: 'expired', expiresAt: past)}),
         );
       final result = await api.repo.claimOffer('o1');
       expect(result.outcome, ClaimOutcome.expired);
       expect(result.afterCheck, isTrue);
-      expect(api.paths, [_accept, _check]);
+      expect(api.paths, [_accept, _check, _check]);
     });
 
     test('404 offer_not_found: gone', () async {
@@ -909,16 +910,9 @@ void main() {
         (_) => Completer<Object>().future,
       );
       expect(result.outcome, ClaimOutcome.networkError);
-      expect(asked.length, greaterThan(1));
-      for (var i = 1; i < asked.length; i++) {
-        expect(
-          asked[i] - asked[i - 1],
-          lessThan(8),
-          reason: 'a check that hangs is not waited for 8 s',
-        );
-      }
-      // The 20 seconds and the wait of the last check.
-      expect(took, lessThanOrEqualTo(const Duration(seconds: 22)));
+      // L-ACCEPT-HANG-4S: every checkEverySeconds (it was every 4 s).
+      expect(asked, [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20]);
+      expect(took, const Duration(seconds: 22));
     });
 
     testWidgets('Home: the first tap locks Accept and says "Accepting…"; '
