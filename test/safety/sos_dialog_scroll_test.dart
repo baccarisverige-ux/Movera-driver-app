@@ -1,9 +1,8 @@
 // L-SOS-DIALOG-SCROLL (safety): at large text the "SOS not sent" dialog did
 // not scroll, so its OK button could be out of reach; the same for Home's
-// "saved trip cannot be read" dialog. At 320x568 and text 3.12 the dialog
+// "saved trip cannot be read" dialog (that one: 3B's
+// claude/acct3-b-home-dialogs-scroll). At 320x568 and text 3.12 the dialog
 // must lay out without overflow and OK must be on screen and tappable.
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -72,13 +71,4 @@ void main() {
       expect(find.byKey(const ValueKey('sos-not-sent-notice')), findsNothing);
     });
   }
-
-  test('Home: the "saved trip cannot be read" dialog scrolls', () {
-    final home = File(
-      'lib/presentation/driver/home/home.dart',
-    ).readAsStringSync();
-    final start = home.indexOf('_offerUnreadableTripClosure(');
-    final dialog = home.substring(start, home.indexOf('actions:', start));
-    expect(dialog, contains('scrollable: true'));
-  });
 }
