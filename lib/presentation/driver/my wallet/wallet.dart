@@ -815,27 +815,30 @@ class _LivePayoutsState extends State<_LivePayouts> {
       builder: (context, snap) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // v0.18.226 (payoutHold.bankChange): a bank change pause.
-          LivePayoutBankHold(load: () => _account),
-          // Never the old "not available" line while the read is on its way.
-          // Job 33: its place is kept, the size of a strip with a date, so
-          // the list below does not jump when the read ends.
-          if (snap.connectionState != ConnectionState.done)
-            Visibility(
-              visible: false,
-              maintainSize: true,
-              maintainAnimation: true,
-              maintainState: true,
-              child: WalletScreen._payoutInfoStrip(
-                context,
-                next: DateTime(2026, 1, 5, 8),
-              ),
-            )
-          else
-            WalletScreen._payoutInfoStrip(
-              context,
-              next: snap.data?.nextPayoutLocal,
-            ),
+          // v0.18.226 (payoutHold.bankChange) and payoutPause: a pause says
+          // why; then no "next payout" is shown under it.
+          LivePayoutBankHold(
+            // One read for the pause and the bank row.
+            load: () => _account,
+            // Never the old "not available" line while the read is on its
+            // way. Job 33: its place is kept, the size of a strip with a
+            // date, so the list below does not jump when the read ends.
+            next: snap.connectionState != ConnectionState.done
+                ? Visibility(
+                    visible: false,
+                    maintainSize: true,
+                    maintainAnimation: true,
+                    maintainState: true,
+                    child: WalletScreen._payoutInfoStrip(
+                      context,
+                      next: DateTime(2026, 1, 5, 8),
+                    ),
+                  )
+                : WalletScreen._payoutInfoStrip(
+                    context,
+                    next: snap.data?.nextPayoutLocal,
+                  ),
+          ),
           const SizedBox(height: 28),
           // driver-u147: no 'See all' until there is a payouts list.
           WalletScreen._sectionHeader(title: tr.recentPayouts),
