@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:movera/core/calls/trip_calls_on.dart';
 import 'package:movera/core/api/api_client.dart';
 import 'package:movera/core/api/api_error.dart';
 import 'package:movera/core/live/live_error_message.dart';
@@ -318,6 +319,7 @@ class LiveTripCommands {
     // v0.18.229 (appPaymentMethods.viewers.driver): the INCOMING projection (the
     // merge below keeps old keys, so nothing reads appPaymentMethod from it).
     PaidInApp.note(id, projection);
+    TripCallsOn.note(id, projection);
     _trips[id] = {...?_trips[id], ...projection};
     // v0.18.229 (P2 K4 fix 1): the island's words follow the driver's active
     // trip as this store knows it (the same rule as [activeZoneId]), so an
