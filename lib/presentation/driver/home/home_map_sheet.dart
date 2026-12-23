@@ -1040,7 +1040,7 @@ extension _HomeMapSheet on _DriverHomeState {
             Positioned(
               left: 0,
               right: 0,
-              top: _islandTop(context) - HomeIslandLook.slop,
+              top: _islandTop(context) - HomeIslandLook.above,
               // Opening the sheet pushes the island off the top; it comes
               // back as the sheet goes down.
               child: ValueListenableBuilder<double>(

@@ -8,6 +8,7 @@ import 'package:movera/core/live/fix_freshness.dart';
 import 'package:movera/core/session/driver_session_controller.dart';
 import 'package:movera/presentation/driver/content/driver_online_strip.dart';
 import 'package:movera/presentation/driver/content/stale_position_banner.dart';
+import 'package:movera/widgets/layout_viewport.dart';
 
 /// Owner 2026-12-23: on Home the map goes up to the top edge of the screen,
 /// behind the time, the signal and the battery. Every other screen keeps
@@ -74,7 +75,11 @@ class HomeTopEdge extends ChangeNotifier {
     _changed();
   }
 
+  bool get _homeOnTop =>
+      _screens.isNotEmpty && _homes.containsValue(_screens.last);
+
   void _changed() {
+    if (_homeOnTop == _onHome) return;
     if (SchedulerBinding.instance.schedulerPhase ==
         SchedulerPhase.persistentCallbacks) {
       // In the middle of a frame: tell it right after.
@@ -92,7 +97,7 @@ class HomeTopEdge extends ChangeNotifier {
   }
 
   void _tell() {
-    final now = _screens.isNotEmpty && _homes.containsValue(_screens.last);
+    final now = _homeOnTop;
     if (now == _onHome) return;
     _onHome = now;
     notifyListeners();
@@ -237,7 +242,8 @@ class _HomeEdgeFrameState extends State<HomeEdgeFrame> {
   Widget build(BuildContext context) {
     final space = context.dependOnInheritedWidgetOfExactType<_HomeTopSpace>();
     // A demo or preview build: its own bar stays above every screen.
-    if (space == null) return widget.child;
+    final home = LayoutViewport(child: widget.child);
+    if (space == null) return home;
     final full = widget.map && space.fills;
     final media = MediaQuery.of(context);
     return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -253,7 +259,7 @@ class _HomeEdgeFrameState extends State<HomeEdgeFrame> {
                   viewPadding: media.viewPadding.copyWith(top: space.top),
                 )
               : media,
-          child: widget.child,
+          child: home,
         ),
       ),
     );

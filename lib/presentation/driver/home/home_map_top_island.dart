@@ -134,9 +134,10 @@ extension _HomeMapTopIsland on _DriverHomeState {
     const buttonInset = HomeIslandLook.side - HomeIslandLook.slop;
     return SizedBox(
       width: viewportWidth,
-      height: HomeIslandLook.touch,
+      height:
+          HomeIslandLook.above + HomeIslandLook.height + HomeIslandLook.slop,
       child: Stack(
-        alignment: Alignment.center,
+        alignment: Alignment.topCenter,
         children: [
           PointerInterceptor(
             child: Listener(
@@ -258,6 +259,7 @@ extension _HomeMapTopIsland on _DriverHomeState {
           ),
           Positioned(
             left: buttonInset,
+            bottom: 0,
             child: PointerInterceptor(
               child: Builder(
                 builder: (context) => Tooltip(
@@ -272,6 +274,7 @@ extension _HomeMapTopIsland on _DriverHomeState {
           ),
           Positioned(
             right: buttonInset,
+            bottom: 0,
             child: PointerInterceptor(
               child: Tooltip(
                 message: tr.searchDestination,

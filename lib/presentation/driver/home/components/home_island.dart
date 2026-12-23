@@ -25,6 +25,9 @@ abstract final class HomeIslandLook {
   static const double touch = 48;
   static const double slop = (touch - height) / 2;
 
+  /// The island takes touches this much above it (44 in all).
+  static const double above = 12;
+
   /// The island's top edge under the phone's own status bar.
   static const double underStatusBar = 14;
 
@@ -248,13 +251,12 @@ class HomeIslandShell extends StatelessWidget {
     duration: const Duration(milliseconds: 680),
     curve: Curves.easeOutCubic,
     width: width,
-    height: HomeIslandLook.touch,
-    padding: const EdgeInsets.only(bottom: HomeIslandLook.slop),
+    height: HomeIslandLook.above + HomeIslandLook.height,
     child: Material(
       type: MaterialType.transparency,
       child: touch(
         Padding(
-          padding: const EdgeInsets.only(top: HomeIslandLook.slop),
+          padding: const EdgeInsets.only(top: HomeIslandLook.above),
           child: HomeTopSurface(
             key: const ValueKey<String>('home-island'),
             ring: offers ? HomeIslandLook.grey : null,
@@ -359,8 +361,11 @@ class HomeFaceSwitcher extends StatelessWidget {
     duration: MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
         : const Duration(milliseconds: 380),
-    switchInCurve: const Interval(0.4, 1, curve: Curves.easeOut),
-    switchOutCurve: const Interval(0.6, 1, curve: Curves.easeIn),
+    // The old words are gone before the new ones show.
+    reverseDuration: MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 140),
+    switchInCurve: const Interval(0.37, 1, curve: Curves.easeOut),
     child: OverflowBox(
       key: ValueKey<Key?>(child.key),
       minWidth: 0,

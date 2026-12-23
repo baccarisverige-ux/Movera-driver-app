@@ -141,7 +141,6 @@ import 'package:movera/presentation/driver/side%20menu/side_menu.dart';
 import 'package:movera/presentation/driver/waybill/waybill_sheet.dart';
 import 'package:movera/widgets/navigation_transition.dart';
 import 'package:movera/widgets/responsive_size.dart';
-import 'package:movera/widgets/layout_viewport.dart';
 import 'package:movera/widgets/custom_google_map.dart';
 import 'package:movera/widgets/sheet_map_frame.dart';
 import 'package:movera/widgets/movera_radar_orb.dart';
@@ -861,218 +860,213 @@ class _DriverHomeState extends State<DriverHome>
       onPointerDown: (_) => _HomeSoundNotice(this)._homeTapped(),
       child: HomeEdgeFrame(
         map: !showRideRequests && !hideMainPanel,
-        child: LayoutViewport(
-          // UI-03: Back closes the overlay on top before it leaves Home.
-          child: _HomeBack(this)._backScope(
-            Scaffold(
-              key: _scaffoldKey,
-              onDrawerChanged: (open) =>
-                  _HomeExclusive(this)._drawerChanged(open),
-              drawer: DriverSideMenu(
-                isOnline: _isOnline,
-                accountActive: isAccountActivated,
-                dispatchRepository: _dispatch,
-              ),
-              body: showRideRequests
-                  ? Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        AbsorbPointer(
-                          child: _HomeMapSheet(this)._buildRadarMapBackdrop(),
-                        ),
-                        ClipRect(
-                          child: BackdropFilter(
-                            filter: ui.ImageFilter.blur(
-                              sigmaX: 9.5,
-                              sigmaY: 9.5,
-                            ),
-                            child: Container(
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  begin: Alignment.topCenter,
-                                  end: Alignment.bottomCenter,
-                                  colors: [
-                                    const Color(
-                                      0xFF172027,
-                                    ).withValues(alpha: 0.46),
-                                    const Color(
-                                      0xFF6F7D80,
-                                    ).withValues(alpha: 0.16),
-                                    const Color(
-                                      0xFFF4F7F8,
-                                    ).withValues(alpha: 0.24),
-                                  ],
-                                  stops: const [0.0, 0.45, 1.0],
-                                ),
+        // UI-03: Back closes the overlay on top before it leaves Home.
+        child: _HomeBack(this)._backScope(
+          Scaffold(
+            key: _scaffoldKey,
+            onDrawerChanged: (open) =>
+                _HomeExclusive(this)._drawerChanged(open),
+            drawer: DriverSideMenu(
+              isOnline: _isOnline,
+              accountActive: isAccountActivated,
+              dispatchRepository: _dispatch,
+            ),
+            body: showRideRequests
+                ? Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      AbsorbPointer(
+                        child: _HomeMapSheet(this)._buildRadarMapBackdrop(),
+                      ),
+                      ClipRect(
+                        child: BackdropFilter(
+                          filter: ui.ImageFilter.blur(sigmaX: 9.5, sigmaY: 9.5),
+                          child: Container(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [
+                                  const Color(
+                                    0xFF172027,
+                                  ).withValues(alpha: 0.46),
+                                  const Color(
+                                    0xFF6F7D80,
+                                  ).withValues(alpha: 0.16),
+                                  const Color(
+                                    0xFFF4F7F8,
+                                  ).withValues(alpha: 0.24),
+                                ],
+                                stops: const [0.0, 0.45, 1.0],
                               ),
                             ),
                           ),
                         ),
-                        PointerInterceptor(child: const SizedBox.expand()),
-                        RideRequests(
-                          destinationModeActive: _destinationModeActive,
-                          destinationAddress: _destinationAddress,
-                          destinationPosition: _destinationPosition,
-                          sessionController: _driverSession,
-                          waybillRepository: _waybills,
-                          locationRepository: _driverLocationService,
-                          routeRepository: _roadRouteService,
-                          dispatchRepository: _dispatch,
-                          activeRideRepository: widget.activeRideRepository,
-                          offerFilter: _HomeOfferRules(this)._rideAllowed,
-                          followsDestination: (o) => _HomeOfferRadar(
-                            this,
-                          )._followsDestination(o.dropoffPosition.toLatLng()),
-                          towardPickupTime: _HomeScheduled(
-                            this,
-                          )._towardPickupTime,
-                          claimPending: _radarListClaiming,
-                          hiddenTrips: _radarHidden,
-                          onCloseRides: (hasOffers) {
-                            setState(() {
-                              showRideRequests = false;
-                              _hasRideOffers =
-                                  hasOffers || _radarHomeOffers.isNotEmpty;
-                            });
-                          },
-                        ),
-                      ],
-                    )
-                  : hideMainPanel
-                  ? DestinationSetPanel(
-                      key: const ValueKey<String>('destination-set-panel'),
-                      address: _destinationAddress?.trim() ?? '',
-                      controller: _destinationPanelController,
-                      onClose: () {
-                        setState(() {
-                          hideMainPanel = false;
-                        });
-                      },
-                      body: _HomeMapSheet(this).body(isDestinationPanel: true),
-                    )
-                  : Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        SlidingUpPanel(
-                          color: Colors.transparent,
-                          backdropColor: Colors.transparent,
-                          backdropOpacity: 0,
-                          backdropEnabled: false,
-                          backdropTapClosesPanel: false,
-                          controller: _panelController,
-                          margin: EdgeInsets.all(0),
-                          minHeight: MoveraSheetMetrics.collapsedHeight,
-                          padding: EdgeInsets.zero,
-                          boxShadow: [],
-                          isDraggable: _outsideRadarOffer == null,
-                          // Our spring settles the sheet (see _snapHomeSheet): closed or
-                          // open, never in between.
-                          panelSnapping: false,
-                          defaultPanelState: PanelState.CLOSED,
-                          maxHeight: _HomeMapSheet(
-                            this,
-                          )._homeExpandedHeight(context),
-                          // The map rises with the sheet, about a third as far, on the
-                          // same spring.
-                          parallaxEnabled: true,
-                          parallaxOffset: _homeMapShare,
-                          onPanelSlide: (double pos) {
-                            _mainPanelPosition = pos;
-                            _panelSlidePosition.value = pos;
-                            if (!_sheetPointerActive) {
-                              _HomeMapSheet(
-                                this,
-                              )._scheduleHomeSheetPositionGuard();
-                            }
-                            if (pos > 0.04) {
-                              _HomeMapSheet(
-                                this,
-                              )._closeHomeFloatingPopupsForSheet();
-                            }
-                            final nextPanelOpen = pos > 0.3;
-                            // A settled sheet covers only its own region. The exposed map
-                            // remains pinchable; block input only during a sheet drag.
-                            final nextBlockMap = _sheetPointerActive;
-                            if (isPanelOpen != nextPanelOpen ||
-                                _blockMapGestures != nextBlockMap) {
-                              setState(() {
-                                isPanelOpen = nextPanelOpen;
-                                _blockMapGestures = nextBlockMap;
-                              });
-                            }
-                          },
-                          onPanelOpened: () {
-                            _homeSheetPositionGuardTimer?.cancel();
-                            _mainPanelPosition = 1;
-                            _panelSlidePosition.value = 1;
+                      ),
+                      PointerInterceptor(child: const SizedBox.expand()),
+                      RideRequests(
+                        destinationModeActive: _destinationModeActive,
+                        destinationAddress: _destinationAddress,
+                        destinationPosition: _destinationPosition,
+                        sessionController: _driverSession,
+                        waybillRepository: _waybills,
+                        locationRepository: _driverLocationService,
+                        routeRepository: _roadRouteService,
+                        dispatchRepository: _dispatch,
+                        activeRideRepository: widget.activeRideRepository,
+                        offerFilter: _HomeOfferRules(this)._rideAllowed,
+                        followsDestination: (o) => _HomeOfferRadar(
+                          this,
+                        )._followsDestination(o.dropoffPosition.toLatLng()),
+                        towardPickupTime: _HomeScheduled(
+                          this,
+                        )._towardPickupTime,
+                        claimPending: _radarListClaiming,
+                        hiddenTrips: _radarHidden,
+                        onCloseRides: (hasOffers) {
+                          setState(() {
+                            showRideRequests = false;
+                            _hasRideOffers =
+                                hasOffers || _radarHomeOffers.isNotEmpty;
+                          });
+                        },
+                      ),
+                    ],
+                  )
+                : hideMainPanel
+                ? DestinationSetPanel(
+                    key: const ValueKey<String>('destination-set-panel'),
+                    address: _destinationAddress?.trim() ?? '',
+                    controller: _destinationPanelController,
+                    onClose: () {
+                      setState(() {
+                        hideMainPanel = false;
+                      });
+                    },
+                    body: _HomeMapSheet(this).body(isDestinationPanel: true),
+                  )
+                : Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      SlidingUpPanel(
+                        color: Colors.transparent,
+                        backdropColor: Colors.transparent,
+                        backdropOpacity: 0,
+                        backdropEnabled: false,
+                        backdropTapClosesPanel: false,
+                        controller: _panelController,
+                        margin: EdgeInsets.all(0),
+                        minHeight: MoveraSheetMetrics.collapsedHeight,
+                        padding: EdgeInsets.zero,
+                        boxShadow: [],
+                        isDraggable: _outsideRadarOffer == null,
+                        // Our spring settles the sheet (see _snapHomeSheet): closed or
+                        // open, never in between.
+                        panelSnapping: false,
+                        defaultPanelState: PanelState.CLOSED,
+                        maxHeight: _HomeMapSheet(
+                          this,
+                        )._homeExpandedHeight(context),
+                        // The map rises with the sheet, about a third as far, on the
+                        // same spring.
+                        parallaxEnabled: true,
+                        parallaxOffset: _homeMapShare,
+                        onPanelSlide: (double pos) {
+                          _mainPanelPosition = pos;
+                          _panelSlidePosition.value = pos;
+                          if (!_sheetPointerActive) {
+                            _HomeMapSheet(
+                              this,
+                            )._scheduleHomeSheetPositionGuard();
+                          }
+                          if (pos > 0.04) {
                             _HomeMapSheet(
                               this,
                             )._closeHomeFloatingPopupsForSheet();
-                            _HomeMapSheet(
-                              this,
-                            )._setMapGesturesBlocked(_sheetPointerActive);
-                          },
-                          onPanelClosed: () {
-                            _homeSheetPositionGuardTimer?.cancel();
-                            _mainPanelPosition = 0;
-                            _panelSlidePosition.value = 0;
-                            _sheetPointerActive = false;
-                            if (isPanelOpen) {
-                              setState(() {
-                                isPanelOpen = false;
-                              });
-                            }
-                            _HomeMapSheet(this)._setMapGesturesBlocked(false);
-                          },
-                          // Account on hold keeps its red dock face.
-                          collapsed: _HomeMapTopIsland(this)._inactiveDock(),
-                          // The dock is the sheet's own bottom: it never moves or fades,
-                          // so the sheet keeps one shape from closed to open.
-                          footer: _HomeMapSheet(this)._homeDockFooter(),
+                          }
+                          final nextPanelOpen = pos > 0.3;
+                          // A settled sheet covers only its own region. The exposed map
+                          // remains pinchable; block input only during a sheet drag.
+                          final nextBlockMap = _sheetPointerActive;
+                          if (isPanelOpen != nextPanelOpen ||
+                              _blockMapGestures != nextBlockMap) {
+                            setState(() {
+                              isPanelOpen = nextPanelOpen;
+                              _blockMapGestures = nextBlockMap;
+                            });
+                          }
+                        },
+                        onPanelOpened: () {
+                          _homeSheetPositionGuardTimer?.cancel();
+                          _mainPanelPosition = 1;
+                          _panelSlidePosition.value = 1;
+                          _HomeMapSheet(
+                            this,
+                          )._closeHomeFloatingPopupsForSheet();
+                          _HomeMapSheet(
+                            this,
+                          )._setMapGesturesBlocked(_sheetPointerActive);
+                        },
+                        onPanelClosed: () {
+                          _homeSheetPositionGuardTimer?.cancel();
+                          _mainPanelPosition = 0;
+                          _panelSlidePosition.value = 0;
+                          _sheetPointerActive = false;
+                          if (isPanelOpen) {
+                            setState(() {
+                              isPanelOpen = false;
+                            });
+                          }
+                          _HomeMapSheet(this)._setMapGesturesBlocked(false);
+                        },
+                        // Account on hold keeps its red dock face.
+                        collapsed: _HomeMapTopIsland(this)._inactiveDock(),
+                        // The dock is the sheet's own bottom: it never moves or fades,
+                        // so the sheet keeps one shape from closed to open.
+                        footer: _HomeMapSheet(this)._homeDockFooter(),
 
-                          panelBuilder: (ScrollController sc) =>
-                              PointerInterceptor(
-                                child: Listener(
-                                  behavior: HitTestBehavior.opaque,
-                                  onPointerDown: _HomeMapSheet(
-                                    this,
-                                  )._onSheetPointerDown,
-                                  onPointerMove: _HomeMapSheet(
-                                    this,
-                                  )._onSheetPointerMove,
-                                  onPointerUp: _HomeMapSheet(
-                                    this,
-                                  )._onSheetPointerEnd,
-                                  onPointerCancel: _HomeMapSheet(
-                                    this,
-                                  )._onSheetPointerEnd,
-                                  child: _activationHold && !isAccountActivated
-                                      ? _HomeMapSheet(this)._inactiveSheetFace()
-                                      : _HomeMapSheet(this).panelColumn(sc),
-                                ),
+                        panelBuilder: (ScrollController sc) =>
+                            PointerInterceptor(
+                              child: Listener(
+                                behavior: HitTestBehavior.opaque,
+                                onPointerDown: _HomeMapSheet(
+                                  this,
+                                )._onSheetPointerDown,
+                                onPointerMove: _HomeMapSheet(
+                                  this,
+                                )._onSheetPointerMove,
+                                onPointerUp: _HomeMapSheet(
+                                  this,
+                                )._onSheetPointerEnd,
+                                onPointerCancel: _HomeMapSheet(
+                                  this,
+                                )._onSheetPointerEnd,
+                                child: _activationHold && !isAccountActivated
+                                    ? _HomeMapSheet(this)._inactiveSheetFace()
+                                    : _HomeMapSheet(this).panelColumn(sc),
                               ),
-                          body: Stack(
-                            fit: StackFit.expand,
-                            children: [
-                              AbsorbPointer(
-                                absorbing: _blockMapGestures,
-                                child: _HomeMapSheet(this).body(),
-                              ),
-                              _HomeMapTopIsland(this)._homeMapDim(),
-                            ],
-                          ),
+                            ),
+                        body: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            AbsorbPointer(
+                              absorbing: _blockMapGestures,
+                              child: _HomeMapSheet(this).body(),
+                            ),
+                            _HomeMapTopIsland(this)._homeMapDim(),
+                          ],
                         ),
-                        _HomeMapPanels(this)._sheetDeadZoneLayer(),
-                        _HomeOnlineGate(this)._reasonLayer(), // over radar
-                        _HomeMapTopIsland(this)._homeRadarLayer(),
-                        // A reservation request: its sheet over the dock, its orb on top.
-                        _HomeReservation(this)._reservationLayer(),
-                        // An Exclusive offer: the same sheet, its grey orb on top.
-                        _HomeExclusive(this)._exclusiveLayer(),
-                        _HomeSoundNotice(this)._soundNoticeLayer(), // G4 d.2
-                      ],
-                    ),
-            ),
+                      ),
+                      _HomeMapPanels(this)._sheetDeadZoneLayer(),
+                      _HomeOnlineGate(this)._reasonLayer(), // over radar
+                      _HomeMapTopIsland(this)._homeRadarLayer(),
+                      // A reservation request: its sheet over the dock, its orb on top.
+                      _HomeReservation(this)._reservationLayer(),
+                      // An Exclusive offer: the same sheet, its grey orb on top.
+                      _HomeExclusive(this)._exclusiveLayer(),
+                      _HomeSoundNotice(this)._soundNoticeLayer(), // G4 d.2
+                    ],
+                  ),
           ),
         ),
       ),

@@ -1,7 +1,7 @@
 // The device run's HISTORY step (integration_test/staging/trip_money.dart
 // `_history`) could not open the menu after Rate → Done: online and
-// waiting, the island says "Finding trips" and tucks the menu button
-// until it is touched (R13-1). Test Lab run 44951732597.
+// waiting, the island said "Finding trips" and tucked the menu button until
+// it was touched. Test Lab run 44951732597. The menu now stays in place.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -17,8 +17,9 @@ const _budget = Duration(seconds: 30);
 void main() {
   registerCommonSetUp();
 
-  testWidgets('Finding trips: the harness touches the island, then the menu '
-      'takes the tap', (WidgetTester tester) async {
+  testWidgets('Finding trips: the menu stays in place and takes the tap', (
+    WidgetTester tester,
+  ) async {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await pumpHome(tester, const Size(375, 812));
     await wakeIsland(tester);
@@ -30,15 +31,16 @@ void main() {
     await advanceAnimation(tester, const Duration(milliseconds: 520));
     expect(find.text('Finding trips'), findsOneWidget);
 
-    // What the step did before: waiting alone never brings the menu back.
-    expect(menu, findsNothing);
-    await tester.pump(const Duration(seconds: 3));
-    expect(menu, findsNothing);
-
-    expect(await homeMenuTappable(tester, menu, timeout: _budget), isTrue);
+    // Owner 2026-12-23: the menu is a button of its own beside the island,
+    // which is not touched for it.
     expect(menu, findsOneWidget);
+    expect(await homeMenuTappable(tester, menu, timeout: _budget), isTrue);
+    expect(find.text('Finding trips'), findsOneWidget);
+
+    await tester.tap(byKey('last-trip-launcher'));
     await advanceAnimation(tester, const Duration(milliseconds: 520));
     expect(find.text('Finding trips'), findsNothing);
+    expect(menu, findsOneWidget);
     // The touch only closed the waiting face: the island did not move on.
     expect(find.text('•••• kr'), findsOneWidget);
 

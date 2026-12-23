@@ -886,30 +886,31 @@ void main() {
   });
 
   group('driver-u124: Menu and Search with a screen reader while waiting', () {
-    testWidgets('a semantic tap on "Finding trips" brings them back', (
-      tester,
-    ) async {
-      final handle = tester.ensureSemantics();
-      await _pumpHome(tester);
-      bool side(SemanticsNode node) =>
-          node.tooltip == 'Menu' || node.tooltip == 'Search destination';
-      // The demo Exclusive offer passes first.
-      await _frames(tester, const Duration(seconds: 20));
-      expect(
-        find.byKey(const ValueKey<String>('island-finding')),
-        findsOneWidget,
-      );
-      expect(
-        find.semantics.byPredicate(side),
-        findsNothing,
-        reason: 'tucked behind "Finding trips"',
-      );
-      tester.semantics.tap(find.semantics.byLabel(RegExp('Finding')));
-      await _frames(tester, const Duration(milliseconds: 600));
-      expect(find.semantics.byPredicate(side), findsExactly(2));
-      handle.dispose();
-      await _end(tester);
-    });
+    testWidgets(
+      'they stay beside "Finding trips" and after a semantic tap on it',
+      (tester) async {
+        final handle = tester.ensureSemantics();
+        await _pumpHome(tester);
+        bool side(SemanticsNode node) =>
+            node.tooltip == 'Menu' || node.tooltip == 'Search destination';
+        // The demo Exclusive offer passes first.
+        await _frames(tester, const Duration(seconds: 20));
+        expect(
+          find.byKey(const ValueKey<String>('island-finding')),
+          findsOneWidget,
+        );
+        expect(
+          find.semantics.byPredicate(side),
+          findsExactly(2),
+          reason: 'beside "Finding trips"',
+        );
+        tester.semantics.tap(find.semantics.byLabel(RegExp('Finding')));
+        await _frames(tester, const Duration(milliseconds: 600));
+        expect(find.semantics.byPredicate(side), findsExactly(2));
+        handle.dispose();
+        await _end(tester);
+      },
+    );
   });
 
   group('driver-u125: the island\'s money faces', () {
