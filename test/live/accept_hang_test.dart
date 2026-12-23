@@ -15,13 +15,16 @@ import 'package:movera/core/dispatch/dispatch_repository.dart';
 const _s = Duration(seconds: 1);
 final _start = DateTime.utc(2026, 11, 13, 12);
 
-Map<String, dynamic> _offer(String status) => {
+Map<String, dynamic> _offer(
+  String status, {
+  Duration ends = const Duration(minutes: 5),
+}) => {
   'offerId': 'o1',
   'tripId': 'trip-o1',
   'kind': 'exclusive',
   'status': status,
   'version': 1,
-  'expiresAt': _start.add(const Duration(minutes: 5)).toIso8601String(),
+  'expiresAt': _start.add(ends).toIso8601String(),
   'fare': {'amountMinor': 8810, 'currency': 'SEK'},
   'source': 'system',
   'pickup': {'address': 'A', 'lat': 59.3335, 'lng': 18.0610},
@@ -150,9 +153,10 @@ void main() {
     expect(run.server.accepts, [0]);
   });
 
-  test('at most 6 checks are open at once; none stays open at the end', () {
+  test('no check is given up before the end (11 at most); none stays open '
+      'after it', () {
     final run = _run(check: (_) => _hang());
-    expect(run.server.mostOpen, 6);
+    expect(run.server.mostOpen, 11);
     expect(run.server.open, 0);
   });
 
@@ -255,5 +259,72 @@ void main() {
     final run = _run(check: (_) => Future.value(_json({}, 503)));
     expect(run.server.checks.last, 20);
     expect(run.took, 20);
+  });
+
+  // The supervisor's fault of 2026-12-23: an "open" read at the server
+  // before the Accept landed never means that the offer is gone.
+  test('an offer of 8 s, the Accept landed at 3 s, the first check\'s "open" '
+      'comes at 9 s: never "gone", the ride is his', () {
+    http.Response open8() => _json({'offer': _offer('open', ends: _s * 8)});
+    final run = _run(
+      check: (n) => switch (n) {
+        0 => _after(_s * 9, open8()),
+        5 => _after(_s, _his), // left at 10
+        _ => _hang(),
+      },
+    );
+    expect(run.result!.outcome, ClaimOutcome.success);
+    expect(run.took, 11);
+    expect(run.server.accepts, [0]);
+    expect(run.opened, [_trip]);
+  });
+
+  test('an "open" that waited behind a second Accept that won: the ride is '
+      'his, not gone', () {
+    http.Response open8() => _json({'offer': _offer('open', ends: _s * 8)});
+    final run = _run(
+      check: (n) => switch (n) {
+        0 => _after(_s * 3, open8()), // sends the second Accept, lost
+        1 => _after(_s * 5, open8()), // read at 2, waits behind it
+        2 => Future.value(_his), // left at 11
+        _ => _hang(),
+      },
+    );
+    expect(run.server.accepts, [0, 3]);
+    expect(run.result!.outcome, ClaimOutcome.success);
+    expect(run.opened, [_trip]);
+  });
+
+  test('the second Accept is told "409, claimed": claimed by HIM, so it is '
+      'asked, not gone', () {
+    final run = _run(
+      check: (n) => n == 0 ? Future.value(_open) : Future.value(_his),
+      accept: (_) async => _json({
+        'code': 'conflict',
+        'reason': 'offer_claimed',
+        'projection': _offer('claimed'),
+      }, 409),
+    );
+    expect(run.result!.outcome, ClaimOutcome.success);
+    expect(run.opened, [_trip]);
+  });
+
+  test('"open" after the offer\'s end, then the server says expired: gone, by '
+      'the server\'s word', () {
+    final run = _run(
+      check: (n) => n < 2
+          ? _after(_s * 9, _json({'offer': _offer('open', ends: _s * 8)}))
+          : n == 5
+          ? Future.value(_json({'offer': _offer('expired', ends: _s * 8)}))
+          : _hang(),
+    );
+    expect(run.result!.outcome, ClaimOutcome.expired);
+    expect(run.took, 10);
+  });
+
+  test('every answer takes 13 s: the trip opens at 13 s', () {
+    final run = _run(check: (_) => _after(_s * 13, _his));
+    expect(run.took, 13);
+    expect(run.result!.isSuccess, isTrue);
   });
 }
