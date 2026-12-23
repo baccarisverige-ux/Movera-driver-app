@@ -80,7 +80,9 @@ class MoveraWordmark extends StatelessWidget {
             Positioned(
               left: l.mLeft,
               top: 0,
-              child: Text('M', style: style),
+              // A logo, not a text: its letters keep the pin's own scale at
+              // every text size of the phone.
+              child: Text('M', style: style, textScaler: TextScaler.noScaling),
             ),
             Positioned(
               left: l.pinRect.left,
@@ -119,6 +121,7 @@ class MoveraWordmark extends StatelessWidget {
                     ),
                   ],
                 ),
+                textScaler: TextScaler.noScaling,
               ),
             ),
           ],

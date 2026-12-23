@@ -21,6 +21,7 @@ import 'package:movera/presentation/driver/auth/widgets/balloon_brand_intro.dart
 import 'package:movera/presentation/driver/auth/widgets/slow_server_note.dart';
 import 'package:movera/presentation/driver/profile/legal_document.dart';
 import 'package:movera/widgets/keep_above_keyboard.dart';
+import 'package:movera/widgets/large_text.dart';
 import 'package:movera/widgets/navigation_transition.dart';
 import 'package:movera/widgets/single_route_entry.dart';
 
@@ -283,7 +284,7 @@ class _DriverSignInState extends State<DriverSignIn>
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const SignedOutLine(),
-                Text(tr.authEnterPhone, style: AuthText.cardTitle()),
+                KeepWordsText(tr.authEnterPhone, style: AuthText.cardTitle()),
                 const SizedBox(height: 2),
                 Text(
                   // After Apple / Google: the phone is confirmed once.
@@ -352,7 +353,7 @@ class _DriverSignInState extends State<DriverSignIn>
                       Expanded(
                         // Owner G1-B5 ("Same in both"): "By continuing you accept
                         // the terms and privacy policy", as the rider app.
-                        child: Text.rich(
+                        child: KeepWordsText.rich(
                           TextSpan(
                             text: tr.authConsentPrefix,
                             children: [
@@ -376,6 +377,9 @@ class _DriverSignInState extends State<DriverSignIn>
                           style: AuthText.small().copyWith(
                             fontSize: 13,
                             height: 1.4,
+                          ),
+                          widestStyle: const TextStyle(
+                            fontWeight: FontWeight.w800,
                           ),
                         ),
                       ),

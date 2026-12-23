@@ -3,7 +3,6 @@
 // or break inside a word, the logo stays one mark above the word "Driver",
 // and the number the driver types is never cut.
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:movera/core/auth/otp_challenge.dart';
 import 'package:movera/core/content/driver_app_texts.dart';
