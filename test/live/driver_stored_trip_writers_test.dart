@@ -72,7 +72,9 @@ void main() {
     const shown = {
       'accept_ride_live.dart': {'start', 'begin', 'follow'},
       'accept_ride_route_change.dart': {'answerRouteChange', 'refresh'},
-      'accept_ride_trip.dart': {'previewComplete'},
+      // `follow` (job 21) only reads the ride before the longer-ride notice;
+      // with no answer nothing is shown; the next ride update asks again.
+      'accept_ride_trip.dart': {'previewComplete', 'follow'},
       'accept_ride_credit.dart': {'previewComplete'},
       // The booked ride after this one, not the trip on the screen.
       'next_booked_ride_card.dart': {'cancel', 'refreshQueuedAfter'},
