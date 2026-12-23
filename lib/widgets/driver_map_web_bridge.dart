@@ -2,6 +2,8 @@ import 'dart:js_interop';
 import 'dart:js_interop_unsafe';
 import 'dart:typed_data';
 
+import 'package:movera/widgets/web_map_legal.dart';
+
 @JS('Blob')
 extension type _Blob._(JSObject _) implements JSObject {
   external factory _Blob(JSArray<JSAny?> parts, JSObject options);
@@ -65,6 +67,33 @@ external void _configure(
 external void _gestures(JSNumber mapId, JSBoolean enabled);
 void gestures(int mapId, bool enabled) {
   if (ready) _gestures(mapId.toJS, enabled.toJS);
+}
+
+@JS('driverMapCamera.legal')
+external void _legal(
+  JSNumber mapId,
+  JSNumber up,
+  JSNumber top,
+  JSNumber left,
+  JSNumber right,
+  JSNumber above,
+  JSNumber floor,
+);
+
+/// Google's logo and legal text [up] over the map's lower edge, below its
+/// covered [top].
+void legal(int mapId, WebMapLegal legal, {required double up, double top = 0}) {
+  // An older adapter kept by the browser may not know it.
+  if (!ready || !_adapter!.has('legal')) return;
+  _legal(
+    mapId.toJS,
+    up.toJS,
+    top.toJS,
+    legal.logoLeft.toJS,
+    legal.textRight.toJS,
+    legal.textAbove.toJS,
+    legal.textFloor.toJS,
+  );
 }
 
 @JS('driverMapCamera.tiltFollowsZoom')

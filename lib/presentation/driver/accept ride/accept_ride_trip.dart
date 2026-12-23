@@ -904,6 +904,16 @@ extension _AcceptRideTrip on _AcceptRideState {
     double whole(double v) => (v * pixel).roundToDouble() / pixel;
     // Not padding.bottom: it is a share of the screen when nothing is left.
     final bottom = whole(sheet + 10);
+    if (SheetMapRule.onWebPage) {
+      // The camera keeps its own padding; this only places Google's logo.
+      return (
+        padding: padding.copyWith(
+          top: MediaQuery.paddingOf(context).top,
+          bottom: bottom,
+        ),
+        lift: 0,
+      );
+    }
     return (
       padding: padding.copyWith(
         top: whole(
