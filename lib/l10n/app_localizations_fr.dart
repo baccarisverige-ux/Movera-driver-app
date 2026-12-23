@@ -1479,6 +1479,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get driverEndedEarlyCollect => 'Vous avez terminé la course plus tôt';
 
   @override
+  String get csDriverReasonLabel => 'Motif';
+
+  @override
+  String get csDriverChangeReason => 'Modifier';
+
+  @override
+  String get csDriverEndEarly => 'Terminer plus tôt';
+
+  @override
   String get csDriverWhySub => 'Choisissez le motif qui convient le mieux.';
 
   @override

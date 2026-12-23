@@ -1242,6 +1242,18 @@
   "@driverEndedEarlyCollect": {
     "description": "Finder L8 (owner 2026-11-07): subtitle of the cash sheet when the driver ended the trip with the rider on board (End trip early)."
   },
+  "csDriverReasonLabel": "Reason",
+  "@csDriverReasonLabel": {
+    "description": "The pop-up after a cancel reason: the small word over the reason."
+  },
+  "csDriverChangeReason": "Change",
+  "@csDriverChangeReason": {
+    "description": "The pop-up after a cancel reason: back to the reasons."
+  },
+  "csDriverEndEarly": "End early",
+  "@csDriverEndEarly": {
+    "description": "The pop-up after a reason with the rider in the car: the red button."
+  },
   "csDriverWhySub": "Choose the reason that fits best.",
   "@csDriverWhySub": {
     "description": "v0.18.186 contract.json#upgradeWhileSearching.texts.driverWhySub (cancel screens, owner 2026-11-29 mockup-v1)."

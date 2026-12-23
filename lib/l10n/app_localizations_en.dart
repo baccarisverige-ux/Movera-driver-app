@@ -1447,6 +1447,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get driverEndedEarlyCollect => 'You ended the trip early';
 
   @override
+  String get csDriverReasonLabel => 'Reason';
+
+  @override
+  String get csDriverChangeReason => 'Change';
+
+  @override
+  String get csDriverEndEarly => 'End early';
+
+  @override
   String get csDriverWhySub => 'Choose the reason that fits best.';
 
   @override

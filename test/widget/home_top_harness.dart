@@ -24,6 +24,9 @@ import '../../integration_test/headless_map_platform.dart';
 const topShots = String.fromEnvironment('TOP_SHOTS');
 const topMapFile = String.fromEnvironment('TOP_MAP');
 
+/// With pictures: `<folder>/Inter-` instead of Roboto, near the iPhone's font.
+const topFontFiles = String.fromEnvironment('TOP_FONT');
+
 class PaintedMap extends HeadlessMapPlatform {
   PaintedMap(this.picture);
 
@@ -65,8 +68,11 @@ Future<void> topFonts(WidgetTester tester) => tester.runAsync(() async {
       '${Platform.environment['FLUTTER_ROOT']}/bin/cache/artifacts/'
       'material_fonts';
   final roboto = FontLoader('Roboto');
-  for (final weight in ['Regular', 'Medium', 'Bold']) {
-    final bytes = File('$dir/Roboto-$weight.ttf').readAsBytesSync();
+  final own = topFontFiles.isEmpty;
+  for (final weight in ['Regular', 'Medium', if (!own) 'SemiBold', 'Bold']) {
+    final bytes = File(
+      '${own ? '$dir/Roboto-' : topFontFiles}$weight.ttf',
+    ).readAsBytesSync();
     roboto.addFont(Future.value(ByteData.sublistView(bytes)));
   }
   await roboto.load();

@@ -1,0 +1,741 @@
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+import 'package:movera/core/l10n/driver_l10n.dart';
+import 'package:movera/presentation/driver/accept%20ride/cancel_reason_icons.dart';
+import 'package:movera/widgets/large_text.dart';
+
+// Owner 2026-12-23 (decision 319, approved cancel-reasons-4.png and
+// cancel-popups-4.png): the driver's cancel reasons and the pop-up after a
+// reason. Only the look: what each button does comes from the ride.
+
+const _ink = Color(0xFF1B1D21);
+const _ground = Color(0xFFEFF0F5);
+const _blue = Color(0xFF058CFF);
+const _red = Color(0xFFFF4848);
+
+/// The dark over the map and the ride's top behind these sheets.
+const cancelBarrier = Color(0xA3000000);
+
+/// The picture of each reason. Before the pickup two of them differ, so
+/// that no picture comes twice in one list.
+CancelIcon cancelIconOf(String code, {bool toPickup = false}) => switch (code) {
+  'rider_no_show' => CancelIcon.personCross,
+  'rider_requested_cancel' =>
+    toPickup ? CancelIcon.personCross : CancelIcon.chatCross,
+  'rider_not_at_pickup' => CancelIcon.person,
+  'unsafe_pickup' || 'safety_concern_on_trip' => CancelIcon.shield,
+  'vehicle_issue_before_start' => CancelIcon.car,
+  'driver_emergency_before_start' =>
+    toPickup ? CancelIcon.person : CancelIcon.personAlert,
+  'rider_requested_early_end' ||
+  'next_trip_rider_requested' => CancelIcon.chatCross,
+  'vehicle_issue_on_trip' || 'next_trip_vehicle_issue' => CancelIcon.wrench,
+  'accident_or_road_emergency' => CancelIcon.carAlert,
+  'rider_behavior' || 'next_trip_driver_emergency' => CancelIcon.personAlert,
+  'trip_or_destination_issue' => CancelIcon.flag,
+  'next_trip_current_running_late' => CancelIcon.clock,
+  'next_trip_pickup_too_far' => CancelIcon.pin,
+  _ => CancelIcon.dots,
+};
+
+/// One row of the reasons.
+typedef CancelReasonItem = ({
+  String code,
+  String title,
+  String detail,
+  CancelIcon icon,
+
+  /// "Doesn't count": only the no-show.
+  bool notCounted,
+  VoidCallback onTap,
+});
+
+/// White head, light grey middle, white foot with the buttons: the head and
+/// the middle scroll together when the screen is too small for them.
+class _CancelSheet extends StatelessWidget {
+  const _CancelSheet({
+    required this.maxHeight,
+    required this.head,
+    required this.body,
+    required this.buttons,
+  });
+
+  /// Up to the ride's black part.
+  final double maxHeight;
+  final Widget head, body, buttons;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: BoxConstraints(maxHeight: maxHeight),
+    child: Material(
+      color: Colors.white,
+      clipBehavior: Clip.antiAlias,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(14)),
+      ),
+      child: DefaultTextStyle.merge(
+        style: const TextStyle(color: _ink, letterSpacing: 0),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Flexible(
+              child: ColoredBox(
+                color: _ground,
+                child: SingleChildScrollView(
+                  physics: const ClampingScrollPhysics(),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      ColoredBox(color: Colors.white, child: head),
+                      body,
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                const PositionedDirectional(
+                  start: 0,
+                  end: 0,
+                  top: -20,
+                  height: 20,
+                  child: IgnorePointer(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.bottomCenter,
+                          end: Alignment.topCenter,
+                          stops: [0, .2, .48, 1],
+                          colors: [
+                            Color(0x2A121622),
+                            Color(0x18121622),
+                            Color(0x0A121622),
+                            Color(0x00121622),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                ColoredBox(
+                  color: Colors.white,
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      16,
+                      8,
+                      16,
+                      math.max(
+                        16,
+                        MediaQuery.viewPaddingOf(context).bottom + 8,
+                      ),
+                    ),
+                    child: buttons,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+class _Grip extends StatelessWidget {
+  const _Grip(this.width, this.height, this.color);
+
+  final double width, height;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: Container(
+      width: width,
+      height: height,
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(height / 2),
+      ),
+    ),
+  );
+}
+
+class _Pill extends StatelessWidget {
+  const _Pill({
+    super.key,
+    required this.label,
+    required this.color,
+    required this.onTap,
+  });
+
+  final String label;
+  final Color color;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => FilledButton(
+    onPressed: onTap,
+    style: FilledButton.styleFrom(
+      elevation: 0,
+      backgroundColor: color,
+      foregroundColor: Colors.white,
+      minimumSize: const Size(0, 50),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
+    ),
+    child: KeepWordsText(
+      label,
+      from: 0,
+      textAlign: TextAlign.center,
+      style: const TextStyle(
+        fontSize: 16,
+        height: 20 / 16,
+        fontWeight: FontWeight.w600,
+        letterSpacing: 0,
+      ),
+    ),
+  );
+}
+
+/// [text] without one lonely word on its last line ([even]: with lines of
+/// about the same length), as the pictures break it. It never takes a line
+/// more than it needs, and its words stay whole.
+class _WrappedText extends StatelessWidget {
+  const _WrappedText(
+    this.text, {
+    required this.style,
+    this.even = false,
+    this.align = TextAlign.start,
+  });
+
+  final String text;
+  final TextStyle style;
+  final bool even;
+  final TextAlign align;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final painter = TextPainter(
+        text: TextSpan(
+          text: text,
+          style: DefaultTextStyle.of(context).style.merge(style),
+        ),
+        textAlign: align,
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+        locale: Localizations.maybeLocaleOf(context),
+      )..layout(maxWidth: box.maxWidth);
+      final lines = painter.computeLineMetrics().length;
+      bool lonely() {
+        final last = painter.getPositionForOffset(
+          Offset(painter.width / 2, painter.height - 1),
+        );
+        final line = painter.getLineBoundary(last);
+        return !text.substring(line.start, line.end).trim().contains(' ');
+      }
+
+      var width = box.maxWidth;
+      if (lines > 1) {
+        final least = math.max(painter.minIntrinsicWidth, width * .5);
+        for (var w = width; w >= least && (even || lonely()); w -= 6) {
+          painter.layout(maxWidth: w);
+          if (painter.computeLineMetrics().length > lines) break;
+          width = w;
+        }
+      }
+      painter.dispose();
+      return Align(
+        heightFactor: 1,
+        alignment: align == TextAlign.center
+            ? Alignment.topCenter
+            : AlignmentDirectional.topStart,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: width),
+          child: KeepWordsText(text, from: 0, style: style, textAlign: align),
+        ),
+      );
+    },
+  );
+}
+
+/// The line under the title stands without its full stop.
+String _noStop(String text) =>
+    text.endsWith('.') ? text.substring(0, text.length - 1) : text;
+
+/// "Why are you cancelling?": one tap picks the reason.
+class CancelReasonsSheet extends StatelessWidget {
+  const CancelReasonsSheet({
+    super.key,
+    required this.maxHeight,
+    required this.title,
+    required this.subtitle,
+    required this.reasons,
+    required this.onKeep,
+  });
+
+  final double maxHeight;
+  final String title, subtitle;
+  final List<CancelReasonItem> reasons;
+  final VoidCallback onKeep;
+
+  @override
+  Widget build(BuildContext context) => _CancelSheet(
+    maxHeight: maxHeight,
+    head: Padding(
+      padding: const EdgeInsets.fromLTRB(24, 9, 24, 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const _Grip(40, 5, Color(0xFFC9CCD3)),
+          const SizedBox(height: 11),
+          Semantics(
+            header: true,
+            child: _WrappedText(
+              title,
+              even: true,
+              align: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 23,
+                height: 29 / 23,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -.3,
+              ),
+            ),
+          ),
+          const SizedBox(height: 3),
+          _WrappedText(
+            _noStop(subtitle),
+            align: TextAlign.center,
+            style: const TextStyle(
+              color: Color(0xFF5D636B),
+              fontSize: 15,
+              height: 21 / 15,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ],
+      ),
+    ),
+    body: Padding(
+      padding: const EdgeInsets.all(16),
+      child: Material(
+        color: Colors.white,
+        clipBehavior: Clip.antiAlias,
+        borderRadius: BorderRadius.circular(16),
+        child: Column(
+          children: [
+            for (final (i, reason) in reasons.indexed)
+              _ReasonRow(
+                key: ValueKey<String>('trip-cancel-reason-${reason.code}'),
+                reason: reason,
+                first: i == 0,
+                height: switch (reasons.length) {
+                  > 6 => 59,
+                  6 => 66,
+                  _ => 72,
+                },
+              ),
+          ],
+        ),
+      ),
+    ),
+    buttons: _Pill(
+      key: const ValueKey<String>('trip-cancel-keep'),
+      label: tr.keepTrip,
+      color: _blue,
+      onTap: onKeep,
+    ),
+  );
+}
+
+class _ReasonRow extends StatelessWidget {
+  const _ReasonRow({
+    super.key,
+    required this.reason,
+    required this.first,
+    required this.height,
+  });
+
+  final CancelReasonItem reason;
+  final bool first;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+    child: Semantics(
+      button: true,
+      child: InkWell(
+        onTap: reason.onTap,
+        child: Stack(
+          children: [
+            if (!first)
+              const PositionedDirectional(
+                start: 64,
+                end: 0,
+                top: 0,
+                height: 1,
+                child: ColoredBox(color: Color(0xFFE9EBEF)),
+              ),
+            ConstrainedBox(
+              constraints: BoxConstraints(minHeight: height),
+              child: Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(12, 7, 14, 7),
+                child: Row(
+                  children: [
+                    CancelReasonIcon(reason.icon, circle: 40, size: 22),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Wrap(
+                            spacing: 8,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              KeepWordsText(
+                                reason.title,
+                                from: 0,
+                                style: const TextStyle(
+                                  fontSize: 15.5,
+                                  height: 21 / 15.5,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              if (reason.notCounted) const _NotCounted(),
+                            ],
+                          ),
+                          if (reason.detail.isNotEmpty)
+                            _WrappedText(
+                              reason.detail,
+                              style: const TextStyle(
+                                color: Color(0xFF6A7079),
+                                fontSize: 12.8,
+                                height: 17 / 12.8,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Transform.flip(
+                      flipX: Directionality.of(context) == TextDirection.rtl,
+                      child: const CustomPaint(
+                        size: Size(8, 14),
+                        painter: _ChevronPainter(),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+class _NotCounted extends StatelessWidget {
+  const _NotCounted();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    key: const ValueKey<String>('cancel-reason-not-counted'),
+    padding: const EdgeInsets.symmetric(horizontal: 8),
+    decoration: BoxDecoration(
+      color: const Color(0xFFD9F2E1),
+      borderRadius: BorderRadius.circular(9),
+    ),
+    child: Text(
+      tr.doesnTCount,
+      style: const TextStyle(
+        color: Color(0xFF1F8A4C),
+        fontSize: 12,
+        height: 19 / 12,
+        fontWeight: FontWeight.w600,
+      ),
+    ),
+  );
+}
+
+class _ChevronPainter extends CustomPainter {
+  const _ChevronPainter();
+
+  @override
+  bool shouldRepaint(_ChevronPainter old) => false;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.scale(size.width / 9, size.height / 16);
+    canvas.drawPath(
+      Path()
+        ..moveTo(1.5, 1.5)
+        ..lineTo(7.5, 8)
+        ..lineTo(1.5, 14.5),
+      Paint()
+        ..color = const Color(0xFFB4B9C1)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.2
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
+    );
+  }
+}
+
+/// "Cancel this ride?" after a reason: the red button does it, the blue one
+/// keeps the trip, "Change" goes back to the reasons.
+class CancelConfirmSheet extends StatelessWidget {
+  const CancelConfirmSheet({
+    super.key,
+    required this.maxHeight,
+    required this.title,
+    required this.reason,
+    required this.icon,
+    required this.onChange,
+    this.noShowFee,
+    this.youGet,
+    required this.note,
+    required this.confirmLabel,
+    required this.onConfirm,
+    required this.keepLabel,
+    required this.onKeep,
+  });
+
+  final double maxHeight;
+  final String title, reason;
+  final CancelIcon icon;
+
+  /// Null where no list of reasons came before.
+  final VoidCallback? onChange;
+
+  /// A no-show's amounts, the server's: they take the place of the reason.
+  final String? noShowFee, youGet;
+  final String note, confirmLabel, keepLabel;
+  final VoidCallback onConfirm, onKeep;
+
+  @override
+  Widget build(BuildContext context) => _CancelSheet(
+    maxHeight: maxHeight,
+    head: Padding(
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 23),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const _Grip(54, 4, Color(0xFFD3D5D9)),
+          const SizedBox(height: 22),
+          Semantics(
+            header: true,
+            child: _WrappedText(
+              title,
+              even: true,
+              align: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 25,
+                height: 34 / 25,
+                fontWeight: FontWeight.w600,
+                letterSpacing: -.4,
+              ),
+            ),
+          ),
+        ],
+      ),
+    ),
+    body: Padding(
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 21),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x121E283C),
+                  blurRadius: 8,
+                  offset: Offset(0, 2),
+                ),
+              ],
+            ),
+            child: noShowFee == null && youGet == null
+                ? _reason(context)
+                : _amounts(),
+          ),
+          const SizedBox(height: 22),
+          ConstrainedBox(
+            // The sheet has one height, with one line here or two.
+            constraints: const BoxConstraints(minHeight: 42),
+            child: KeepWordsText(
+              note,
+              from: 0,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: Color(0xFF2A2D32),
+                fontSize: 15.2,
+                height: 21 / 15.2,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+        ],
+      ),
+    ),
+    buttons: IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: _Pill(
+              key: const ValueKey<String>('confirm-trip-cancellation'),
+              label: confirmLabel,
+              color: _red,
+              onTap: onConfirm,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: _Pill(
+              key: const ValueKey<String>('keep-trip-cancellation'),
+              label: keepLabel,
+              color: _blue,
+              onTap: onKeep,
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+
+  Widget _reason(BuildContext context) {
+    // A small phone or large text: "Change" stands under the reason, so
+    // that its words have the room.
+    final large = isLargeText(context);
+    final narrow = MediaQuery.sizeOf(context).width < 360;
+    final change = onChange == null
+        ? null
+        : TextButton(
+            key: const ValueKey<String>('change-cancel-reason'),
+            onPressed: onChange,
+            style: TextButton.styleFrom(
+              foregroundColor: _blue,
+              minimumSize: const Size(44, 44),
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            child: Text(
+              tr.csDriverChangeReason,
+              style: const TextStyle(
+                fontSize: 17.5,
+                height: 24 / 17.5,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          );
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 116),
+      child: Padding(
+        padding: EdgeInsetsDirectional.fromSTEB(narrow ? 14 : 18, 12, 14, 12),
+        child: Row(
+          children: [
+            CancelReasonIcon(
+              icon,
+              circle: narrow ? 52 : 68,
+              size: narrow ? 28 : 36,
+            ),
+            SizedBox(width: narrow ? 12 : 18),
+            Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    tr.csDriverReasonLabel,
+                    style: const TextStyle(
+                      color: Color(0xFF80868E),
+                      fontSize: 14.5,
+                      height: 21 / 14.5,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  _WrappedText(
+                    reason,
+                    style: const TextStyle(
+                      fontSize: 17.5,
+                      height: 23 / 17.5,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: -.2,
+                    ),
+                  ),
+                  if (large) ?change,
+                ],
+              ),
+            ),
+            if (!large && change != null) ...[const SizedBox(width: 4), change],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _amounts() {
+    Widget line(String label, String amount, {bool mine = false}) =>
+        ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 58),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+            child: Row(
+              children: [
+                Expanded(
+                  child: KeepWordsText(
+                    label,
+                    from: 0,
+                    style: TextStyle(
+                      fontSize: mine ? 17.5 : 16.5,
+                      height: 22 / (mine ? 17.5 : 16.5),
+                      fontWeight: mine ? FontWeight.w600 : FontWeight.w500,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: Text(
+                      amount,
+                      style: TextStyle(
+                        color: mine ? const Color(0xFF2FB35C) : null,
+                        fontSize: 20,
+                        height: 24 / 20,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+    return Column(
+      key: const ValueKey<String>('no-show-amounts'),
+      children: [
+        if (noShowFee case final fee?) line(tr.csDriverNoShowFee, fee),
+        if (noShowFee != null && youGet != null)
+          const Padding(
+            padding: EdgeInsetsDirectional.only(start: 18),
+            child: Divider(height: 1, thickness: 1, color: Color(0xFFE8EAEE)),
+          ),
+        if (youGet case final share?) line(tr.rcYouGet, share, mine: true),
+      ],
+    );
+  }
+}

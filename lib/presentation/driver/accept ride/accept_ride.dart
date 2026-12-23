@@ -113,6 +113,8 @@ import 'package:movera/presentation/driver/accept%20ride/ride_check_card.dart';
 import 'package:movera/presentation/driver/accept%20ride/navigation_instruction_banner.dart';
 import 'package:movera/presentation/driver/accept%20ride/pickup_pin_sheet.dart';
 import 'package:movera/presentation/driver/accept%20ride/waiting_time_sheet.dart';
+import 'package:movera/presentation/driver/accept%20ride/cancel_reason_icons.dart';
+import 'package:movera/presentation/driver/accept%20ride/cancel_sheets.dart';
 import 'package:movera/presentation/driver/accept%20ride/cash_collect_sheet.dart';
 import 'package:movera/presentation/driver/accept%20ride/trip_bottom_bar.dart';
 import 'package:movera/presentation/driver/accept%20ride/trip_card.dart';
@@ -442,13 +444,11 @@ class _TripCancellationReason {
     required this.code,
     required this.title,
     required this.subtitle,
-    required this.icon,
   });
 
   final String code;
   final String title;
   final String subtitle;
-  final MoveraMark icon;
 
   /// The line under the title. L-c (owner 2026-11-06): every give-back
   /// counts, so no reason says "Doesn't count".
@@ -469,28 +469,12 @@ class _AcceptRideState extends State<AcceptRide>
   static const double _nextTripRadarRadiusMeters = 30000;
 
   /// Q21: the reasons come from the admin's list for this country and
-  /// language; the app only adds an icon to each.
-  static const Map<String, MoveraMark> _reasonIcons = {
-    'rider_requested_cancel': MoveraMark.user,
-    'rider_not_at_pickup': MoveraMark.pin,
-    'unsafe_pickup': MoveraMark.warning,
-    'vehicle_issue_before_start': MoveraMark.car,
-    'driver_emergency_before_start': MoveraMark.bolt,
-    'rider_no_show': MoveraMark.user,
-    'rider_requested_early_end': MoveraMark.user,
-    'safety_concern_on_trip': MoveraMark.shield,
-    'vehicle_issue_on_trip': MoveraMark.car,
-    'accident_or_road_emergency': MoveraMark.warning,
-    'rider_behavior': MoveraMark.message,
-    'trip_or_destination_issue': MoveraMark.route,
-  };
-
+  /// language; the app only adds a picture to each (cancel_sheets.dart).
   static _TripCancellationReason _reason(CancelReason reason) =>
       _TripCancellationReason(
         code: reason.code,
         title: reason.title,
         subtitle: reason.subtitle,
-        icon: _reasonIcons[reason.code] ?? MoveraMark.more,
       );
 
   static List<_TripCancellationReason> get _preTripCancellationReasons => [
