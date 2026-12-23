@@ -275,7 +275,7 @@ void main() {
   }
 
   for (final (code, said) in [
-    ('fr', 'Ensuite : Arrêt 1'),
+    ('fr', 'Ensuite\u00a0: Arrêt 1'),
     ('sv', 'Härnäst: Stopp 1'),
   ]) {
     testWidgets('driver-17: the next stop in $code', (tester) async {

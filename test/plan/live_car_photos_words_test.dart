@@ -147,7 +147,10 @@ void main() {
   const one = {
     'en': ('Add 1 photo of your car', 'Still needed: inside.'),
     'sv': ('Lägg till 1 foto av din bil', 'Behövs fortfarande: inifrån.'),
-    'fr': ('Ajoutez 1 photo de votre voiture', 'Encore à envoyer : intérieur.'),
+    'fr': (
+      'Ajoutez 1 photo de votre voiture',
+      'Encore à envoyer\u00a0: intérieur.',
+    ),
   };
   const three = {
     'en': (
@@ -161,7 +164,7 @@ void main() {
     ),
     'fr': (
       'Ajoutez 3 photos de votre voiture',
-      'Encore à envoyer : avant avec plaque, arrière avec plaque, côté.',
+      'Encore à envoyer\u00a0: avant avec plaque, arrière avec plaque, côté.',
     ),
   };
   for (final language in ['en', 'sv', 'fr']) {

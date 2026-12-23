@@ -96,7 +96,7 @@ void main() {
     final expected = {
       'en': 'Installed: 1.4.0 (583)',
       'sv': 'Installerad: 1.4.0 (583)',
-      'fr': 'Installée : 1.4.0 (583)',
+      'fr': 'Installée\u00a0: 1.4.0 (583)',
     };
     for (final MapEntry(key: lang, value: text) in expected.entries) {
       DriverAppTexts.language = lang;

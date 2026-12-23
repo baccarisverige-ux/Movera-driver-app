@@ -501,7 +501,7 @@ void main() {
   group('4. free wait at each stop', () {
     for (final (language, text) in [
       ('sv', 'Gratis väntan vid stopp: 3 min'),
-      ('fr', 'Attente gratuite à l’arrêt : 3 min'),
+      ('fr', 'Attente gratuite à l’arrêt\u00a0: 3 min'),
       ('en', 'Free wait at this stop: 3 min'),
     ]) {
       test('the stop line in $language', () {

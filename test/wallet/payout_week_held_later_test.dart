@@ -157,8 +157,8 @@ void main() {
     ('en', 'sent', 'Sent later: ', 50000),
     ('sv', 'held', 'Hålls kvar, skickas senare: ', 46000),
     ('sv', 'sent', 'Skickat senare: ', 50000),
-    ('fr', 'held', 'Retenu, envoyé plus tard : ', 46000),
-    ('fr', 'sent', 'Envoyé plus tard : ', 50000),
+    ('fr', 'held', 'Retenu, envoyé plus tard\u00a0: ', 46000),
+    ('fr', 'sent', 'Envoyé plus tard\u00a0: ', 50000),
   ]) {
     testWidgets('real flow ($lang): a paid week whose transfer was $state '
         'shows "$line{amount}" and what reached the bank', (tester) async {

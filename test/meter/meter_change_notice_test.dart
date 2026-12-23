@@ -134,7 +134,7 @@ void main() {
       expect(find.text(text), findsOneWidget);
       expect(text, switch (language) {
         'sv' => 'Nytt pris: ${_sek(24000)}',
-        'fr' => 'Nouveau prix : ${_sek(24000)}',
+        'fr' => 'Nouveau prix\u00a0: ${_sek(24000)}',
         _ => 'New price: ${_sek(24000)}',
       });
       // Never blocks the map or the navigation: taps go through it.
