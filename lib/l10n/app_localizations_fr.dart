@@ -149,7 +149,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get anaPreview => 'Aperçu des statistiques';
 
   @override
-  String get anaSample3Rides => 'Exemple : 3 courses terminées';
+  String get anaSample3Rides => 'Exemple : 3 courses terminées';
 
   @override
   String get anaSampleLastTrip => 'Dernière course (exemple)';
@@ -189,7 +189,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get bankCheckClearing =>
-      'Vérifiez le numéro de clearing : 4 chiffres, ou 5 commençant par 8 pour Swedbank.';
+      'Vérifiez le numéro de clearing : 4 chiffres, ou 5 commençant par 8 pour Swedbank.';
 
   @override
   String get bankAccountDigits =>
@@ -218,7 +218,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get bankDemoNotSaved =>
-      'Démo : compte non enregistré ni envoyé à une banque';
+      'Démo : compte non enregistré ni envoyé à une banque';
 
   @override
   String get bankPreviewAccountDetails => 'Aperçu des coordonnées bancaires';
@@ -511,7 +511,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String walletNextPayout(String when) {
-    return 'Prochain versement : $when';
+    return 'Prochain versement : $when';
   }
 
   @override
@@ -621,7 +621,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String tipAirportQueuePlace(Object place) {
-    return 'File de l\'aéroport : vous êtes numéro $place';
+    return 'File de l\'aéroport : vous êtes numéro $place';
   }
 
   @override
@@ -729,7 +729,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String authPhoneCountryCode(Object country, Object dial) {
-    return 'Indicatif : $country, $dial';
+    return 'Indicatif : $country, $dial';
   }
 
   @override
@@ -1489,7 +1489,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String csDriverReasonLine(String reason) {
-    return 'Motif : $reason';
+    return 'Motif : $reason';
   }
 
   @override
@@ -1581,7 +1581,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String payoutHeldBalance(String amount) {
-    return 'En attente pour vous : $amount';
+    return 'En attente pour vous : $amount';
   }
 
   @override
@@ -1592,11 +1592,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get payoutActiveTitle =>
-      'Banque ajoutée : les courses par carte sont versées chaque semaine';
+      'Banque ajoutée : les courses par carte sont versées chaque semaine';
 
   @override
   String payoutNextPayout(String date) {
-    return 'Prochain versement : $date';
+    return 'Prochain versement : $date';
   }
 
   @override
@@ -1642,7 +1642,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String paymentSwitchedToCash(String amount) {
-    return 'Paiement modifié : encaissez $amount en espèces';
+    return 'Paiement modifié : encaissez $amount en espèces';
   }
 
   @override
@@ -1671,7 +1671,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get payErrPayoutGoesToFleet =>
-      'Vous conduisez pour une flotte : vos versements vont donc à la flotte. Pour votre rémunération, adressez-vous au responsable de la flotte. Pour de l\'argent gagné avant votre arrivée dans la flotte, contactez l\'assistance Movera.';
+      'Vous conduisez pour une flotte : vos versements vont donc à la flotte. Pour votre rémunération, adressez-vous au responsable de la flotte. Pour de l\'argent gagné avant votre arrivée dans la flotte, contactez l\'assistance Movera.';
 
   @override
   String get payoutToFleet =>
@@ -1797,7 +1797,7 @@ class AppLocalizationsFr extends AppLocalizations {
     Object owner,
     Object email,
   ) {
-    return 'Rejoignez $name sur Movera Driver. Code : $code. Responsable : $owner, $email.';
+    return 'Rejoignez $name sur Movera Driver. Code : $code. Responsable : $owner, $email.';
   }
 
   @override
@@ -2199,7 +2199,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String headToYourPickupTimePickup(Object pickupTime, Object pickupAddress) {
-    return 'Rendez-vous dès maintenant au lieu de prise en charge prévu à $pickupTime : $pickupAddress.';
+    return 'Rendez-vous dès maintenant au lieu de prise en charge prévu à $pickupTime : $pickupAddress.';
   }
 
   @override
@@ -2895,12 +2895,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String docsNotApprovedCar(String names) {
-    return 'Cette voiture ne peut pas rouler tant que ses documents ne sont pas approuvés. Manquants : $names';
+    return 'Cette voiture ne peut pas rouler tant que ses documents ne sont pas approuvés. Manquants : $names';
   }
 
   @override
   String docsNotApprovedAccount(String names) {
-    return 'Votre compte ne peut pas être utilisé tant que ces documents ne sont pas approuvés : $names';
+    return 'Votre compte ne peut pas être utilisé tant que ces documents ne sont pas approuvés : $names';
   }
 
   @override
@@ -2966,7 +2966,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String feeKindNoShow(Object amount) {
-    return 'Frais de non-présentation du passager : $amount';
+    return 'Frais de non-présentation du passager : $amount';
   }
 
   @override
@@ -2996,7 +2996,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String etaLastKnown(Object eta) {
-    return 'Dernière estimation : $eta';
+    return 'Dernière estimation : $eta';
   }
 
   @override
@@ -3054,7 +3054,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String g6StopFreeWait(Object min) {
-    return 'Attente gratuite à l’arrêt : $min min';
+    return 'Attente gratuite à l’arrêt : $min min';
   }
 
   @override
@@ -3084,7 +3084,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String g7StopPrice(String perMin) {
-    return 'Attente à un arrêt : $perMin/min';
+    return 'Attente à un arrêt : $perMin/min';
   }
 
   @override
@@ -3107,7 +3107,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String g7RouteStops(int count, int max) {
-    return 'Arrêts : $count (max $max)';
+    return 'Arrêts : $count (max $max)';
   }
 
   @override
@@ -3144,7 +3144,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String g8TipGot(String amount) {
-    return 'Pourboire du passager : $amount';
+    return 'Pourboire du passager : $amount';
   }
 
   @override
@@ -3232,7 +3232,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String versionInstalled(String version) {
-    return 'Installée : $version';
+    return 'Installée : $version';
   }
 
   @override
@@ -4144,7 +4144,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get legalTermsBody =>
-      'Vous vous engagez à conduire uniquement avec un permis et une assurance valides et un véhicule conforme aux documents de cette application.\n\nLes offres Radar vont au premier qui les prend. Accepter une autre course pendant un trajet est facultatif. Terminer une course crée une fiche de course que vous pouvez rouvrir depuis l’accueil.\n\nMovera peut suspendre un compte de démo qui utilise abusivement les outils de sécurité ou les appels aux secours.\n\nRapports de plantage et d’erreur : quand l’application plante ou affiche une erreur, elle envoie automatiquement un rapport à Movera pour que nous puissions corriger le problème : l’erreur, l’endroit de l’application où elle s’est produite, la version, la plateforme et l’heure. Les noms, numéros de téléphone, adresses e-mail, adresses et positions sont retirés avant que le rapport ne quitte votre appareil. Les rapports sont conservés 30 jours.';
+      'Vous vous engagez à conduire uniquement avec un permis et une assurance valides et un véhicule conforme aux documents de cette application.\n\nLes offres Radar vont au premier qui les prend. Accepter une autre course pendant un trajet est facultatif. Terminer une course crée une fiche de course que vous pouvez rouvrir depuis l’accueil.\n\nMovera peut suspendre un compte de démo qui utilise abusivement les outils de sécurité ou les appels aux secours.\n\nRapports de plantage et d’erreur : quand l’application plante ou affiche une erreur, elle envoie automatiquement un rapport à Movera pour que nous puissions corriger le problème : l’erreur, l’endroit de l’application où elle s’est produite, la version, la plateforme et l’heure. Les noms, numéros de téléphone, adresses e-mail, adresses et positions sont retirés avant que le rapport ne quitte votre appareil. Les rapports sont conservés 30 jours.';
 
   @override
   String get privacyPolicyTitle => 'Politique de confidentialité';
@@ -4254,7 +4254,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get locationNotAllowed =>
-      'Movera ne voit pas votre position : aucune course ne peut vous parvenir.';
+      'Movera ne voit pas votre position : aucune course ne peut vous parvenir.';
 
   @override
   String get locationBlockedSettings =>
@@ -4784,7 +4784,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String islandLateReassigned(Object minutes) {
-    return 'Confiée à un autre chauffeur : $minutes min de retard';
+    return 'Confiée à un autre chauffeur : $minutes min de retard';
   }
 
   @override
@@ -5226,7 +5226,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get queueAirportPreview => 'Aperçu de la file d’attente aéroport';
 
   @override
-  String get queueSample10Ahead => 'Exemple : 10 chauffeurs devant vous';
+  String get queueSample10Ahead => 'Exemple : 10 chauffeurs devant vous';
 
   @override
   String get queueViewSampleDetails => 'voir les détails de l’exemple';
@@ -5426,7 +5426,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get legalMapDataSourcesBody =>
-      'Zones de la carte : Suède © SCB (Statistiques Suède), CC0. France © IGN – ADMIN EXPRESS, Licence Ouverte 2.0.';
+      'Zones de la carte : Suède © SCB (Statistiques Suède), CC0. France © IGN – ADMIN EXPRESS, Licence Ouverte 2.0.';
 
   @override
   String schedPreferredAreasTooMany(int max) {
@@ -5477,7 +5477,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String schedClashBody(String time) {
-    return 'Elle chevauche votre prise en charge de $time : pas assez de temps pour y aller.';
+    return 'Elle chevauche votre prise en charge de $time : pas assez de temps pour y aller.';
   }
 
   @override
@@ -5614,7 +5614,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String schedLateCancelUnder(String hours) {
-    return 'Annulation tardive : moins de $hours h avant la prise en charge.';
+    return 'Annulation tardive : moins de $hours h avant la prise en charge.';
   }
 
   @override
@@ -5682,7 +5682,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get remBlocksOnlineLegend =>
-      'Rouge : vous ne pouvez pas passer en ligne avant que ce soit réglé';
+      'Rouge : vous ne pouvez pas passer en ligne avant que ce soit réglé';
 
   @override
   String remDocOfCar(Object document, Object car) {
@@ -5692,8 +5692,8 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String remDocumentNeeded(Object document, String plural) {
     String _temp0 = intl.Intl.selectLogic(plural, {
-      'yes': 'Documents manquants : $document',
-      'other': 'Document manquant : $document',
+      'yes': 'Documents manquants : $document',
+      'other': 'Document manquant : $document',
     });
     return '$_temp0';
   }
@@ -5701,8 +5701,8 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String remDocumentRejected(Object document, String plural) {
     String _temp0 = intl.Intl.selectLogic(plural, {
-      'yes': 'Documents refusés : $document',
-      'other': 'Document refusé : $document',
+      'yes': 'Documents refusés : $document',
+      'other': 'Document refusé : $document',
     });
     return '$_temp0';
   }
@@ -5710,8 +5710,8 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String remDocumentExpired(Object document, String plural) {
     String _temp0 = intl.Intl.selectLogic(plural, {
-      'yes': 'Documents expirés : $document',
-      'other': 'Document expiré : $document',
+      'yes': 'Documents expirés : $document',
+      'other': 'Document expiré : $document',
     });
     return '$_temp0';
   }
@@ -5719,15 +5719,15 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String remDocumentExpiring(Object document, Object when, String plural) {
     String _temp0 = intl.Intl.selectLogic(plural, {
-      'yes': 'Expiration des documents $when : $document',
-      'other': 'Expiration du document $when : $document',
+      'yes': 'Expiration des documents $when : $document',
+      'other': 'Expiration du document $when : $document',
     });
     return '$_temp0';
   }
 
   @override
   String remDocumentInReview(Object document) {
-    return '$document : Movera le vérifie';
+    return '$document : Movera le vérifie';
   }
 
   @override
@@ -5772,7 +5772,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String remCantGoOnline(Object reason) {
-    return 'Vous ne pouvez pas encore passer en ligne : $reason';
+    return 'Vous ne pouvez pas encore passer en ligne : $reason';
   }
 
   @override
@@ -5858,7 +5858,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String schedRideChanged(String time, String price) {
-    return 'Cette course a changé : prise en charge à $time, vous recevez $price. Vérifiez et appuyez de nouveau sur Accepter.';
+    return 'Cette course a changé : prise en charge à $time, vous recevez $price. Vérifiez et appuyez de nouveau sur Accepter.';
   }
 
   @override
@@ -5876,7 +5876,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String schedKeepNewPrice(String price) {
-    return 'Nouveau prix pour vous : $price';
+    return 'Nouveau prix pour vous : $price';
   }
 
   @override
@@ -5950,7 +5950,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String remCarPhotosMissing(String photos) {
-    return 'Encore à envoyer : $photos.';
+    return 'Encore à envoyer : $photos.';
   }
 
   @override
@@ -5970,11 +5970,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get safetyAlertKeptOnPhoneDemo =>
-      'Démo : alerte gardée uniquement sur ce téléphone. Personne chez Movera n’a été prévenu.';
+      'Démo : alerte gardée uniquement sur ce téléphone. Personne chez Movera n’a été prévenu.';
 
   @override
   String get safetyAlertNotSentLive =>
-      'Non envoyée : Movera ne peut pas encore recevoir les alertes de contrôle de course. En cas de danger, appelez le 112.';
+      'Non envoyée : Movera ne peut pas encore recevoir les alertes de contrôle de course. En cas de danger, appelez le 112.';
 
   @override
   String get safety => 'Sécurité';
@@ -6007,7 +6007,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get safetySosSentNoDialer =>
-      'SOS envoyé. Impossible d’ouvrir le composeur : composez le 112 sur votre téléphone.';
+      'SOS envoyé. Impossible d’ouvrir le composeur : composez le 112 sur votre téléphone.';
 
   @override
   String get safetySosNotSent =>
@@ -6128,7 +6128,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String rrTripsToward(String place) {
-    return 'Destination : $place · courses sur votre chemin marquées';
+    return 'Destination : $place · courses sur votre chemin marquées';
   }
 
   @override
@@ -6224,7 +6224,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String waitingPausedAtStop(int leave, int arrive) {
-    return 'Attente en pause : vous êtes à plus de $leave m de l’arrêt. Revenez à moins de $arrive m pour continuer.';
+    return 'Attente en pause : vous êtes à plus de $leave m de l’arrêt. Revenez à moins de $arrive m pour continuer.';
   }
 
   @override
@@ -6235,7 +6235,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String tripNewPrice(String amount) {
-    return 'Nouveau prix : $amount';
+    return 'Nouveau prix : $amount';
   }
 
   @override
@@ -6339,7 +6339,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String supportLocalDraftSubject(String subject) {
-    return 'Brouillon local : $subject';
+    return 'Brouillon local : $subject';
   }
 
   @override
@@ -6578,7 +6578,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String guideCurrentStatus(Object status) {
-    return 'Actuellement : $status';
+    return 'Actuellement : $status';
   }
 
   @override
@@ -6588,7 +6588,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String guideSelectedFile(Object name) {
-    return 'Sélectionné : $name';
+    return 'Sélectionné : $name';
   }
 
   @override
@@ -6810,17 +6810,17 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String taximeterFixed(String fare) {
-    return 'Taximètre : $fare (prix fixe)';
+    return 'Taximètre : $fare (prix fixe)';
   }
 
   @override
   String taximeterCollect(String cash) {
-    return 'Encaissez auprès du passager : $cash';
+    return 'Encaissez auprès du passager : $cash';
   }
 
   @override
   String taximeterMoveraPart(String credit) {
-    return 'Facture/crédit Movera : $credit';
+    return 'Facture/crédit Movera : $credit';
   }
 
   @override
@@ -6829,7 +6829,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String taximeterRekey(String fare) {
-    return 'Le prix a changé. Nouveau prix fixe dans le taximètre : $fare.';
+    return 'Le prix a changé. Nouveau prix fixe dans le taximètre : $fare.';
   }
 
   @override
@@ -6847,7 +6847,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String taximeterEarlierFee(String fee) {
-    return 'Frais impayés antérieurs (hors taximètre) : $fee';
+    return 'Frais impayés antérieurs (hors taximètre) : $fee';
   }
 
   @override
@@ -6855,7 +6855,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String tripMinutesMinTrip(Object tripMinutes) {
-    return 'Durée de la course : $tripMinutes min';
+    return 'Durée de la course : $tripMinutes min';
   }
 
   @override
@@ -6936,7 +6936,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get tripStorageUnavailable =>
-      'Le stockage des courses de cet appareil n’a pas pu être ouvert : aucune course enregistrée ne peut être restaurée pour l’instant. Vous pouvez quand même passer en ligne.';
+      'Le stockage des courses de cet appareil n’a pas pu être ouvert : aucune course enregistrée ne peut être restaurée pour l’instant. Vous pouvez quand même passer en ligne.';
 
   @override
   String get tripSavedOnThisDeviceIs =>
@@ -7246,7 +7246,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get cashMatchedYourEarnings =>
-      'Les espèces correspondent à vos gains : rien à régler';
+      'Les espèces correspondent à vos gains : rien à régler';
 
   @override
   String get rideCompletedOn => 'Course terminée le';
@@ -7749,7 +7749,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String tipAirportQueue(String count) {
-    return 'File aéroport : $count chauffeurs';
+    return 'File aéroport : $count chauffeurs';
   }
 
   @override
@@ -7775,7 +7775,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get rcCalled112 => '112 appelé';
 
   @override
-  String get rcDialer112 => 'Composeur du 112 :';
+  String get rcDialer112 => 'Composeur du 112 :';
 
   @override
   String get rcDialerOpened => 'ouvert';
@@ -7794,7 +7794,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String stopNext(String stop) {
-    return 'Ensuite : $stop';
+    return 'Ensuite : $stop';
   }
 
   @override
@@ -7820,7 +7820,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get liveOnlineNotActive =>
-      'Votre compte n\'est pas encore actif : vous ne pouvez pas passer en ligne.';
+      'Votre compte n\'est pas encore actif : vous ne pouvez pas passer en ligne.';
 
   @override
   String get liveOnlineNoFleet =>
@@ -7828,7 +7828,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get liveOnlineFleetNotApproved =>
-      'Votre flotte n\'est pas encore approuvée : vous ne pouvez pas passer en ligne.';
+      'Votre flotte n\'est pas encore approuvée : vous ne pouvez pas passer en ligne.';
 
   @override
   String get liveOnlineNoVehicle =>
@@ -7836,7 +7836,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get liveOnlineVehicleNotApproved =>
-      'Votre véhicule n\'est pas encore approuvé : vous ne pouvez pas passer en ligne.';
+      'Votre véhicule n\'est pas encore approuvé : vous ne pouvez pas passer en ligne.';
 
   @override
   String get liveOnlineVehicleInUse =>
@@ -7889,7 +7889,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String liveOnlineDocumentsExpired(Object documents) {
-    return 'Un document a expiré : $documents. Envoyez le nouveau pour passer en ligne.';
+    return 'Un document a expiré : $documents. Envoyez le nouveau pour passer en ligne.';
   }
 
   @override
@@ -7919,7 +7919,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get startCompanyIntro =>
-      'Votre compte devient un compte entreprise (flotte). Vos documents déjà envoyés sont conservés : vous ajoutez seulement ceux de l’entreprise et des voitures. Movera le valide ensuite comme une nouvelle flotte.';
+      'Votre compte devient un compte entreprise (flotte). Vos documents déjà envoyés sont conservés : vous ajoutez seulement ceux de l’entreprise et des voitures. Movera le valide ensuite comme une nouvelle flotte.';
 
   @override
   String startCompanyLeavesFleet(Object fleet) {
@@ -8039,7 +8039,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String waitingChargedSoFar(Object amount) {
-    return 'Attente facturée jusqu’ici : $amount';
+    return 'Attente facturée jusqu’ici : $amount';
   }
 
   @override
@@ -8072,7 +8072,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String nextBookedRideAt(String time) {
-    return 'Suivante : course programmée à $time';
+    return 'Suivante : course programmée à $time';
   }
 
   @override
@@ -8081,7 +8081,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String nextTripAfterThis(String rider) {
-    return 'Suivante : $rider · après cette course';
+    return 'Suivante : $rider · après cette course';
   }
 
   @override
@@ -8107,7 +8107,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String waitingPausedAway(int leave, int arrive) {
-    return 'Attente en pause : vous êtes à plus de $leave m du point de prise en charge. Revenez à moins de $arrive m pour continuer.';
+    return 'Attente en pause : vous êtes à plus de $leave m du point de prise en charge. Revenez à moins de $arrive m pour continuer.';
   }
 
   @override
@@ -8206,7 +8206,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String tripDetailsAnswer(String answer) {
-    return 'Réponse : $answer';
+    return 'Réponse : $answer';
   }
 
   @override
@@ -8244,7 +8244,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String docNewTitle(String title) {
-    return 'Nouveau document : $title';
+    return 'Nouveau document : $title';
   }
 
   @override
@@ -8256,7 +8256,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get docDemoNoFileLeaves =>
-      'Démo : aucun fichier ne quitte le téléphone.';
+      'Démo : aucun fichier ne quitte le téléphone.';
 
   @override
   String get docSentForReview => 'Envoyé pour vérification';
@@ -8450,7 +8450,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get vehBeforeSavingCheck =>
-      'Avant d’enregistrer la photo, vérifiez les points suivants :';
+      'Avant d’enregistrer la photo, vérifiez les points suivants :';
 
   @override
   String get plateUnavailable => 'Immatriculation indisponible';
@@ -8556,7 +8556,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get vehDocsMissingCantDrive =>
-      'Véhicule indisponible : documents à transmettre';
+      'Véhicule indisponible : documents à transmettre';
 
   @override
   String get docOpenGuide => 'Ouvrir le guide et envoyer';
@@ -8615,15 +8615,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get carExtraNeedsRide =>
-      'Le rehausseur est une option supplémentaire : sélectionnez aussi une catégorie de véhicule.';
+      'Le rehausseur est une option supplémentaire : sélectionnez aussi une catégorie de véhicule.';
 
   @override
   String get carRulesNotMet =>
-      'Ce véhicule ne respecte pas les règles Movera :';
+      'Ce véhicule ne respecte pas les règles Movera :';
 
   @override
   String carProblemLine(Object category, Object problem) {
-    return '$category : $problem';
+    return '$category : $problem';
   }
 
   @override
@@ -8721,7 +8721,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get payoutDetailFootnote =>
-      'Les espèces reçues sont l\'argent que vous avez déjà reçu dans la voiture. Autres : litiges, bonus et autres corrections de Movera.';
+      'Les espèces reçues sont l\'argent que vous avez déjà reçu dans la voiture. Autres : litiges, bonus et autres corrections de Movera.';
 
   @override
   String get payoutPrevWeek => 'Semaine précédente';
@@ -8767,12 +8767,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String payoutHeldSentLater(String amount) {
-    return 'Retenu, envoyé plus tard : $amount';
+    return 'Retenu, envoyé plus tard : $amount';
   }
 
   @override
   String payoutSentLater(String amount) {
-    return 'Envoyé plus tard : $amount';
+    return 'Envoyé plus tard : $amount';
   }
 
   @override

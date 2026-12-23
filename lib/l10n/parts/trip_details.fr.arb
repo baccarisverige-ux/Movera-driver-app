@@ -18,5 +18,5 @@
   "tripDetailsEndedAt": "Terminée {when}",
   "tripDetailsCancelledAt": "Annulée {when}",
   "tripDetailsMinutes": "{minutes} min",
-  "tripDetailsAnswer": "Réponse : {answer}"
+  "tripDetailsAnswer": "Réponse\u00a0: {answer}"
 }

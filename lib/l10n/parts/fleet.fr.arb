@@ -16,7 +16,7 @@
   "fleetCode": "Code de la flotte",
   "fleetCodeHint": "Partagez-le avec vos chauffeurs, avec votre nom et votre e-mail.",
   "fleetCodeWaiting": "En attente de l’approbation de Movera",
-  "fleetCodeShareText": "Rejoignez {name} sur Movera Driver. Code : {code}. Responsable : {owner}, {email}.",
+  "fleetCodeShareText": "Rejoignez {name} sur Movera Driver. Code\u00a0: {code}. Responsable\u00a0: {owner}, {email}.",
   "fleetShare": "Partager",
   "fleetCopy": "Copier",
   "fleetCodeCopied": "Code copié",

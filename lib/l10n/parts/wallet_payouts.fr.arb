@@ -14,7 +14,7 @@
   "payoutAdjDispute": "Litige",
   "payoutAdjBonus": "Bonus",
   "payoutAdjCorrection": "Correction",
-  "payoutDetailFootnote": "Les espèces reçues sont l'argent que vous avez déjà reçu dans la voiture. Autres : litiges, bonus et autres corrections de Movera.",
+  "payoutDetailFootnote": "Les espèces reçues sont l'argent que vous avez déjà reçu dans la voiture. Autres\u00a0: litiges, bonus et autres corrections de Movera.",
   "payoutPrevWeek": "Semaine précédente",
   "payoutNextWeek": "Semaine suivante",
   "payoutChipPending": "En attente · {date}",
@@ -23,6 +23,6 @@
   "payoutDueNote": "Versé sur votre compte bancaire {date}.",
   "payoutPaidNote": "Envoyé sur votre compte bancaire le {date}.",
   "payoutTripCount": "{count, plural, =1{1 course} other{{count} courses}}",
-  "payoutHeldSentLater": "Retenu, envoyé plus tard : {amount}",
-  "payoutSentLater": "Envoyé plus tard : {amount}"
+  "payoutHeldSentLater": "Retenu, envoyé plus tard\u00a0: {amount}",
+  "payoutSentLater": "Envoyé plus tard\u00a0: {amount}"
 }

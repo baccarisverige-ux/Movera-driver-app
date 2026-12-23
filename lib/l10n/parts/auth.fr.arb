@@ -27,7 +27,7 @@
   "authChooseCountry": "Choisissez votre pays",
   "authSearchCountry": "Rechercher un pays ou un indicatif",
   "authNoCountryFound": "Aucun pays ne correspond à votre recherche.",
-  "authPhoneCountryCode": "Indicatif : {country}, {dial}",
+  "authPhoneCountryCode": "Indicatif\u00a0: {country}, {dial}",
   "authChangeCountryCode": "Changer de pays",
   "authEnterYourCodeHead": "Saisissez votre ",
   "authEnterYourCodeAccent": "code",
