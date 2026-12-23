@@ -7,6 +7,8 @@ import 'package:movera/presentation/driver/scheduled rides/preferred_areas.dart'
 
 import 'preferred_areas_fakes.dart';
 
+import '../large_text_walk/whole_labels.dart';
+
 /// v0.18.172 (mockup v4 row B): multi-select, "Spara (n)" only when changed,
 /// "Rensa", the empty state ("Du får bokade resor i hela zonen").
 void main() {
@@ -84,4 +86,16 @@ void main() {
       );
     },
   );
+
+  testWidgets('L-BUTTON-HEIGHT-54: Save keeps its words at large text', (
+    tester,
+  ) async {
+    await open(tester, saved: const [sodermalm]);
+    await tester.tap(find.byKey(const ValueKey('preferred-area-SE-K-0184')));
+    await tester.pump();
+    await expectWholeLabels(
+      tester,
+      find.byKey(const ValueKey('preferred-areas-save')),
+    );
+  });
 }

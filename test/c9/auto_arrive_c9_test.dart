@@ -24,6 +24,7 @@ import 'package:movera/presentation/driver/home/components/island_messages.dart'
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../integration_test/headless_map_platform.dart';
+import '../large_text_walk/whole_labels.dart';
 
 /// Job C9 (contract v0.18.93 §91, `contract.json#autoArrive`; owner
 /// 2026-11-02 review Q3 "Both: auto + button", Rules
@@ -377,4 +378,37 @@ void main() {
     expect(back, findsNothing, reason: 'the button goes with the stop');
     await tester.pumpWidget(const SizedBox.shrink());
   });
+
+  testWidgets(
+    'L-BUTTON-HEIGHT-54: "I\'m back at the pickup" keeps its words at large '
+    'text',
+    (tester) async {
+      final realtime = await _pump(tester, ActiveRideStage.waitingForRider);
+      _now = DateTime.utc(2026, 11, 14, 10, 3);
+      _emit(
+        realtime,
+        _projection({
+          ..._arrived,
+          'freeUntil': '2026-11-14T10:05:00Z',
+          'noShowAt': '2026-11-14T10:05:00Z',
+          'away': {'since': '2026-11-14T10:02:00Z'},
+        }),
+      );
+      await _frames(tester);
+      await tester.tap(
+        find.byKey(const ValueKey<String>('active-ride-compact-dock')),
+      );
+      await _frames(tester);
+      await expectWholeLabels(
+        tester,
+        find.byKey(const ValueKey<String>('active-ride-back-at-pickup')),
+      );
+      // And the trip's own step under it is still on the screen.
+      await expectWholeLabels(
+        tester,
+        find.byKey(const ValueKey<String>('active-ride-primary-action')),
+      );
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
 }

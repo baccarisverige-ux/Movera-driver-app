@@ -3,6 +3,8 @@ import 'package:movera/widgets/owned_route_exit.dart';
 import 'package:flutter/material.dart';
 import 'package:movera/core/contracts/trip_status.dart';
 import 'package:movera/widgets/movera_modal_sheet.dart';
+import 'package:movera/widgets/large_text.dart';
+import 'package:movera/widgets/button_label.dart';
 
 const Color _ink = Color(0xFF202A31);
 const Color _muted = Color(0xFF6D797F);
@@ -139,14 +141,20 @@ class TripOutcomeSheet extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 12),
-              SizedBox(
+              HeightOrMore(
                 width: double.infinity,
                 height: 54,
                 child: FilledButton(
                   key: const ValueKey<String>('trip-outcome-acknowledge'),
                   onPressed: onAcknowledge,
-                  style: FilledButton.styleFrom(backgroundColor: _ink),
-                  child: Text(hasNext ? tr.goToNextTrip : tr.ok),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: _ink,
+                    // The same pill; it keeps its corners when it grows.
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(27),
+                    ),
+                  ),
+                  child: ButtonLabel(hasNext ? tr.goToNextTrip : tr.ok),
                 ),
               ),
             ],

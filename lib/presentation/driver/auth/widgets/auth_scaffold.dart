@@ -329,16 +329,20 @@ class AuthTopBar extends StatelessWidget {
             ),
             SizedBox(
               width: 40,
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerRight,
-                child: Text(
-                  '$step / $totalSteps',
-                  textAlign: TextAlign.right,
-                  style: AuthText.urbanist(
-                    size: 13,
-                    color: const Color(0xFF647069),
-                    fontFeatures: const [FontFeature.tabularFigures()],
+              child: Padding(
+                // Large text fills the box: air before the globe.
+                padding: EdgeInsets.only(right: isLargeText(context) ? 5 : 0),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerRight,
+                  child: Text(
+                    '$step / $totalSteps',
+                    textAlign: TextAlign.right,
+                    style: AuthText.urbanist(
+                      size: 13,
+                      color: const Color(0xFF647069),
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
                   ),
                 ),
               ),
