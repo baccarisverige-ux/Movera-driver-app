@@ -41,6 +41,19 @@ void main() {
     );
   });
 
+  testWidgets('a bar with nothing under it', (tester) async {
+    expect(
+      await _kindAfterPushing(
+        tester,
+        Scaffold(
+          appBar: AppBar(title: const Text('My bank')),
+          body: const SizedBox.expand(),
+        ),
+      ),
+      'empty page',
+    );
+  });
+
   testWidgets('no way out: back refused and nothing to tap', (tester) async {
     expect(
       await _kindAfterPushing(

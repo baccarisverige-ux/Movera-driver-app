@@ -212,6 +212,9 @@ void _checkPage(
     var visible = 0;
     void visit(Element e) {
       final w = e.widget;
+      // The bar alone is not content: a page with a bar and nothing under
+      // it is empty too.
+      if (w is AppBar || w is SliverAppBar) return;
       if (w is Text ||
           w is RichText ||
           w is Icon ||
