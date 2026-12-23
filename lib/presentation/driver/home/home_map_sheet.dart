@@ -933,9 +933,7 @@ extension _HomeMapSheet on _DriverHomeState {
                     buildingsEnabled: true,
                     indoorViewEnabled: false,
                     mapType: MapType.normal,
-                    padding: _HomeOfferRoute(
-                      this,
-                    )._homeMapInsets(context).edgeInsets,
+                    padding: _HomeOfferRoute(this)._homeMapPadding(context),
                     onMapCreated: (GoogleMapController controller) {
                       _mapController = controller;
                       _cameraPort = GoogleDriverCameraPort(

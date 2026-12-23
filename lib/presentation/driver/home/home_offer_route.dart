@@ -168,6 +168,9 @@ extension _HomeOfferRoute on _DriverHomeState {
     return 138 + _homeMapButtonSize + 12 + deck;
   }
 
+  EdgeInsets _homeMapPadding(BuildContext context) =>
+      _homeMapInsets(context).edgeInsets;
+
   /// Insets for the Home map; with an offer up the top clears the island.
   MapOverlayInsets _homeMapInsets(BuildContext context) =>
       MapOverlayInsets.forHome(

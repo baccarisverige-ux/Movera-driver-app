@@ -1189,6 +1189,7 @@ class _AcceptRideState extends State<AcceptRide>
                               key: const ValueKey<String>(
                                 'active-ride-throttled-map',
                               ),
+                              ride: _mapRide,
                               vehicle: _vehicle,
                               vehicleIcon: _driverVehicleIcon,
                               stage: _stage,

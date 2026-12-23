@@ -1,8 +1,17 @@
 part of 'accept_ride.dart';
 
+/// The ride on the map: its id, and whether it is over or cancelled (the
+/// rider's place is then forgotten).
+typedef _MapRide = ({String id, bool ended});
+
+extension on _AcceptRideState {
+  _MapRide get _mapRide => (id: widget.tripId, ended: _rideLifecycle.terminal);
+}
+
 class _ThrottledVehicleMap extends StatefulWidget {
   const _ThrottledVehicleMap({
     super.key,
+    required this.ride,
     required this.vehicle,
     required this.vehicleIcon,
     required this.stage,
@@ -26,6 +35,7 @@ class _ThrottledVehicleMap extends StatefulWidget {
     required this.onUserGesture,
   });
 
+  final _MapRide ride;
   final LiveVehicleAnimator vehicle;
   final BitmapDescriptor vehicleIcon;
   final ActiveRideStage stage;
@@ -54,7 +64,8 @@ class _ThrottledVehicleMap extends StatefulWidget {
   State<_ThrottledVehicleMap> createState() => _ThrottledVehicleMapState();
 }
 
-class _ThrottledVehicleMapState extends State<_ThrottledVehicleMap> {
+class _ThrottledVehicleMapState extends State<_ThrottledVehicleMap>
+    with WidgetsBindingObserver {
   Timer? _ticker;
   late LiveVehiclePose _pose;
 
@@ -65,12 +76,9 @@ class _ThrottledVehicleMapState extends State<_ThrottledVehicleMap> {
   @override
   void initState() {
     super.initState();
-    // v0.18.144: the rider's live dot (when the rider shares) redraws the pins.
-    LiveLocationHub.riderDot.addListener(_riderDotChanged);
-    // A rider dot older than staleAfter leaves the map even with no new frame.
-    _riderDotExpiry = Timer.periodic(const Duration(seconds: 8), (_) {
-      if (LiveLocationHub.riderDot.value != null) _riderDotChanged();
-    });
+    // v0.18.144: the rider's live point (when the rider shares).
+    LiveLocationHub.riderDot.addListener(_syncRider);
+    WidgetsBinding.instance.addObserver(this);
     _pose = widget.vehicle.current;
     _car = ValueNotifier<Marker?>(_carMarker);
     if (!DriverRuntimeConfig.current.liveMapTicker) {
@@ -92,9 +100,18 @@ class _ThrottledVehicleMapState extends State<_ThrottledVehicleMap> {
     });
   }
 
+  /// Also when a page covers the trip and when reduced motion changes.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncRider();
+  }
+
   @override
   void didUpdateWidget(covariant _ThrottledVehicleMap oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.ride.id != widget.ride.id) _lastRider = null;
+    _syncRider();
     if (!identical(oldWidget.vehicle, widget.vehicle)) {
       _pose = widget.vehicle.current;
     }
@@ -106,8 +123,10 @@ class _ThrottledVehicleMapState extends State<_ThrottledVehicleMap> {
 
   @override
   void dispose() {
-    LiveLocationHub.riderDot.removeListener(_riderDotChanged);
+    LiveLocationHub.riderDot.removeListener(_syncRider);
     _riderDotExpiry?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    _rider.dispose();
     _ticker?.cancel();
     _car.dispose();
     super.dispose();
@@ -130,8 +149,61 @@ class _ThrottledVehicleMapState extends State<_ThrottledVehicleMap> {
 
   Timer? _riderDotExpiry;
 
-  void _riderDotChanged() {
-    if (mounted) setState(() {});
+  /// In the background the rider's wave rests (no timer).
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) => _syncRider();
+
+  /// Job 16 (owner 2026-12-22): the rider until pickup. Blue at the rider
+  /// while the rider shares the location, gliding to each new place. No live
+  /// location any more (sharing stopped, or no point for
+  /// [LiveLocationHub.staleAfter]): grey at the last known place. Never one:
+  /// grey at the pickup point, in place of the green pickup pin.
+  late final _rider = RiderPinMarkers(onDrawn: _syncRider);
+  bool _greenPickup = true;
+
+  /// In memory only, for this ride, until pickup, its end or a cancel.
+  LatLng? _lastRider;
+
+  void _syncRider() {
+    if (!mounted) return;
+    final dot = LiveLocationHub.freshFor(widget.ride.id);
+    _riderDotExpiry?.cancel();
+    if (widget.ride.ended || widget.stage == ActiveRideStage.onTrip) {
+      _lastRider = null;
+      _rider.hide();
+    } else {
+      if (dot != null) {
+        // It turns grey when it gets old, also with no new frame.
+        final age = DateTime.now().difference(dot.at);
+        _riderDotExpiry = Timer(
+          LiveLocationHub.staleAfter - age + const Duration(milliseconds: 50),
+          _syncRider,
+        );
+      }
+      final known = _lastRider != null;
+      _lastRider = dot?.point.toLatLng() ?? _lastRider;
+      final app = WidgetsBinding.instance.lifecycleState;
+      _rider.show(
+        at: _lastRider ?? widget.pickupPosition,
+        shared: dot != null,
+        glide: known,
+        // Nobody sees it, or reduced motion: it stands still, no timer.
+        moving:
+            DriverRuntimeConfig.current.liveMapTicker &&
+            TickerMode.valuesOf(context).enabled &&
+            !MediaQuery.disableAnimationsOf(context) &&
+            (app == null ||
+                app == AppLifecycleState.resumed ||
+                app == AppLifecycleState.inactive),
+        info: dot == null
+            ? InfoWindow.noText
+            : InfoWindow(title: tr.liveRiderLive(LiveLocationHub.riderLabel)),
+      );
+    }
+    // The green pin also stands in while the grey one is being painted.
+    final green = _lastRider != null || !_rider.shown;
+    if (green == _greenPickup) return;
+    setState(() => _greenPickup = green);
   }
 
   /// The pins; they change only with the trip's step.
@@ -149,25 +221,8 @@ class _ThrottledVehicleMapState extends State<_ThrottledVehicleMap> {
     // Pins in the colour of what they mark: green pickup, orange stops,
     // black drop-off.
     if (widget.stage != ActiveRideStage.onTrip) {
-      markers.add(pin('pickup', widget.pickupPosition, RouteMarkKind.pickup));
-      // Contract v0.18.144 (approved mockup screen 8): the rider's precise
-      // live dot while the rider shares, until pickup.
-      final dot = LiveLocationHub.riderDot.value;
-      if (dot != null &&
-          DateTime.now().difference(dot.at) <= LiveLocationHub.staleAfter) {
-        markers.add(
-          Marker(
-            markerId: const MarkerId('rider-live'),
-            position: LatLng(dot.point.latitude, dot.point.longitude),
-            icon: BitmapDescriptor.defaultMarkerWithHue(
-              BitmapDescriptor.hueAzure,
-            ),
-            zIndexInt: 10,
-            infoWindow: InfoWindow(
-              title: tr.liveRiderLive(LiveLocationHub.riderLabel),
-            ),
-          ),
-        );
+      if (_greenPickup) {
+        markers.add(pin('pickup', widget.pickupPosition, RouteMarkKind.pickup));
       }
     } else {
       for (var i = widget.stopCursor; i < widget.stopPositions.length; i++) {
@@ -204,6 +259,7 @@ class _ThrottledVehicleMapState extends State<_ThrottledVehicleMap> {
             ),
             markers: _pins,
             liveMarker: _car,
+            liveMarkers: _rider,
             polylines: lines,
             cameraAnchor: widget.cameraAnchor,
             myLocationEnabled: false,

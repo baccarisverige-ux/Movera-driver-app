@@ -331,7 +331,11 @@ class RouteMarkPins {
   /// [png] painted at [size] (logical) as a map icon. Web: one URL per
   /// picture, not a new Blob URL on every marker update, e.g. each step of
   /// a route fade (driver-r4-21, like the car in driver-u174).
-  static BitmapDescriptor bitmapOf(Uint8List png, Size size) =>
+  static BitmapDescriptor bitmapOf(
+    Uint8List png,
+    Size size, {
+    double ratio = _ratio,
+  }) =>
       WebMapBitmaps.of(png, width: size.width, height: size.height) ??
-      BitmapDescriptor.bytes(png, imagePixelRatio: _ratio);
+      BitmapDescriptor.bytes(png, imagePixelRatio: ratio);
 }
