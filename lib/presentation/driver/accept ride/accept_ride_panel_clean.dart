@@ -15,7 +15,7 @@ class _CleanSheet extends StatelessWidget {
     letterSpacing: -0.4,
   );
   static const TextStyle note = TextStyle(
-    color: Color(0xFF8A9390),
+    color: Color(0xFF5F6B72),
     fontSize: 14,
     height: 1.35,
   );
@@ -113,7 +113,7 @@ class _CleanRow extends StatelessWidget {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          color: Color(0xFF8A9390),
+                          color: Color(0xFF5F6B72),
                           fontSize: 13.5,
                         ),
                       ),

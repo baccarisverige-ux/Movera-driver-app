@@ -17,7 +17,7 @@ class DriverDocuments extends StatelessWidget {
   const DriverDocuments({super.key});
 
   static const Color _ink = Color(0xFF111614);
-  static const Color _muted = Color(0xFF7D898F);
+  static const Color _muted = Color(0xFF5F6B72);
   static const Color _line = Color(0xFFECEEEF);
   static const Color _green = Color(0xFF1FA463);
 
@@ -286,7 +286,7 @@ class DriverDocuments extends StatelessWidget {
                   ),
                   const Icon(
                     Icons.chevron_right_rounded,
-                    color: Color(0xFFB4BBB8),
+                    color: Color(0xFF869198),
                     size: 22,
                   ),
                 ],

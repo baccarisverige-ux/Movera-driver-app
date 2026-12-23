@@ -14,7 +14,7 @@ class SoundAndVoice extends StatefulWidget {
 
 class _SoundAndVoiceState extends State<SoundAndVoice> {
   static const Color _ink = Color(0xFF252E3A);
-  static const Color _muted = Color(0xFF7D898F);
+  static const Color _muted = Color(0xFF5F6B72);
   static const Color _line = Color(0xFFE6E8EA);
 
   double generalVolume = 0.35;

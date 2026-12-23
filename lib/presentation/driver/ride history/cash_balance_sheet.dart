@@ -34,7 +34,7 @@ class CashBalanceSheet extends StatelessWidget {
   final List<TripHistoryRecord> trips;
 
   static const Color _ink = Color(0xFF1F2933);
-  static const Color _muted = Color(0xFF7C868D);
+  static const Color _muted = Color(0xFF5F6B72);
   static const Color _line = Color(0xFFECEEF0);
   static const Color _tile = Color(0xFFF4F5F6);
   static const Color _owe = Color(0xFFB4232C);

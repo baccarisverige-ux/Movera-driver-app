@@ -55,7 +55,7 @@ class NoticeChips extends StatelessWidget {
   final NoticeUnreadCounts? counts;
 
   static const Color _ink = Color(0xFF111214);
-  static const Color _grey = Color(0xFF8A9096);
+  static const Color _grey = Color(0xFF5F6B72);
   static const Color _green = Color(0xFF147A50);
 
   int _badge(NoticeTab tab) =>

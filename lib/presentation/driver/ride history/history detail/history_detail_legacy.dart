@@ -72,7 +72,7 @@ class LegacyRideHistoryDetail extends StatefulWidget {
 
 class _LegacyRideHistoryDetailState extends State<LegacyRideHistoryDetail> {
   static const Color _ink = Color(0xFF1F2933);
-  static const Color _muted = Color(0xFF7C868D);
+  static const Color _muted = Color(0xFF5F6B72);
   static const Color _tile = Color(0xFFF4F5F6);
   static const Color _line = Color(0xFFECEEF0);
   static const Color _done = Color(0xFF05663F);
@@ -429,7 +429,7 @@ class _LegacyRideHistoryDetailState extends State<LegacyRideHistoryDetail> {
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                     text: tr.pickupFrom,
-                    color: const Color(0xffA3A3A3),
+                    color: const Color(0xFF6B6B6B),
                   ),
                   Row(
                     children: [
@@ -453,7 +453,7 @@ class _LegacyRideHistoryDetailState extends State<LegacyRideHistoryDetail> {
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                     text: tr.dropOffLocation,
-                    color: const Color(0xffA3A3A3),
+                    color: const Color(0xFF6B6B6B),
                   ),
                   Row(
                     children: [
@@ -622,7 +622,7 @@ class _LegacyRideHistoryDetailState extends State<LegacyRideHistoryDetail> {
                   : tr.cashMatchedYourEarnings,
               key: const ValueKey<String>('history-owed-note'),
               style: const TextStyle(
-                color: Color(0xFF7D898F),
+                color: Color(0xFF5F6B72),
                 fontSize: 12.5,
                 fontWeight: FontWeight.w600,
               ),

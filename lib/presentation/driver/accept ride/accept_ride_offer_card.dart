@@ -160,7 +160,7 @@ extension _AcceptRideOfferCard on _AcceptRideState {
                   ? const TextScaler.linear(2.0)
                   : null,
               style: const TextStyle(
-                color: Color(0xFF6F7B82),
+                color: Color(0xFF5F6B72),
                 fontSize: 11.5,
                 fontWeight: FontWeight.w700,
               ),

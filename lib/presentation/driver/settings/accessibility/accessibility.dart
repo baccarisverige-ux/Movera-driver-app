@@ -17,7 +17,7 @@ class Accessibility extends StatefulWidget {
 
 class _AccessibilityState extends State<Accessibility> {
   static const Color _ink = Color(0xFF252E3A);
-  static const Color _muted = Color(0xFF7D898F);
+  static const Color _muted = Color(0xFF5F6B72);
   static const Color _line = Color(0xFFE6E8EA);
 
   bool _flash = false;
@@ -162,7 +162,7 @@ class _AccessibilityState extends State<Accessibility> {
             detail: tr.tellRidersIfYouAreDeaf,
             trailing: const Icon(
               Icons.chevron_right_rounded,
-              color: Color(0xFFB0B8BC),
+              color: Color(0xFF869198),
             ),
             onTap: () {
               if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;

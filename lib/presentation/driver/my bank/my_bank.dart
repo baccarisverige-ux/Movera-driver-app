@@ -85,17 +85,17 @@ class MyBank extends StatelessWidget {
             if (LiveDriverServices.active && _showOldLiveLine)
               Text(
                 tr.liveBankSoon,
-                style: TextStyle(color: Color(0xFF7D898F), height: 1.4),
+                style: TextStyle(color: Color(0xFF5F6B72), height: 1.4),
               )
             else if (!LiveDriverServices.active) ...[
               KeepWordsText(
                 tr.bankLocalPreviewOnly,
-                style: TextStyle(color: Color(0xFF7D898F), height: 1.4),
+                style: TextStyle(color: Color(0xFF5F6B72), height: 1.4),
               ),
               const SizedBox(height: 16),
               KeepWordsText(
                 tr.bankCheckInPreview,
-                style: TextStyle(color: Color(0xFF7D898F), height: 1.4),
+                style: TextStyle(color: Color(0xFF5F6B72), height: 1.4),
               ),
             ],
           ],

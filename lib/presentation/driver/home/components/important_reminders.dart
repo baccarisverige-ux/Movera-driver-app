@@ -48,7 +48,7 @@ class ImportantRemindersBox extends StatefulWidget {
 
   static const red = Color(0xFFD03A2B);
   static const orange = Color(0xFFE08A00);
-  static const grey = Color(0xFF7D898F);
+  static const grey = Color(0xFF5F6B72);
 
   static Color colorOf(ReminderLevel level) => switch (level) {
     ReminderLevel.blocksOnline => red,

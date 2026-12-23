@@ -11,7 +11,7 @@ abstract final class AccountStyle {
   static const field = Color(0xFFF6F7F5);
   static const green = AuthColors.green;
   static const error = AuthColors.error;
-  static const amber = Color(0xFFB8740F);
+  static const amber = Color(0xFF9A6414);
 
   static TextStyle title() =>
       AuthText.urbanist(size: 24, weight: FontWeight.w800, height: 1.15);
@@ -184,7 +184,8 @@ class StatusChip extends StatelessWidget {
         style: AuthText.urbanist(
           size: 12,
           weight: FontWeight.w700,
-          color: color,
+          // 3A item 3: green's word in its darker tone (4.5:1 on the tint).
+          color: color == AccountStyle.green ? const Color(0xFF1C6B45) : color,
         ),
       ),
     );

@@ -22,7 +22,7 @@ class TripStatusBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const ink = Color(0xFF252E3A);
-    const muted = Color(0xFF7D898F);
+    const muted = Color(0xFF5F6B72);
     final pad = MediaQuery.paddingOf(context);
 
     return Material(

@@ -23,7 +23,7 @@ class TripSettings extends StatefulWidget {
 
 class _TripSettingsState extends State<TripSettings> {
   static const Color _ink = Color(0xFF252E3A);
-  static const Color _muted = Color(0xFF7D898F);
+  static const Color _muted = Color(0xFF5F6B72);
   static const Color _line = Color(0xFFE6E8EA);
 
   late final _settings = widget.repository ?? SettingsRepository();
@@ -154,7 +154,7 @@ class _TripSettingsState extends State<TripSettings> {
                     ),
                     const Icon(
                       Icons.chevron_right_rounded,
-                      color: Color(0xFFB0B8BC),
+                      color: Color(0xFF869198),
                       size: 20,
                     ),
                   ],
@@ -226,7 +226,7 @@ class _TripSettingsState extends State<TripSettings> {
                 selected
                     ? Icons.radio_button_checked_rounded
                     : Icons.radio_button_off_rounded,
-                color: selected ? _ink : const Color(0xFFB0B8BC),
+                color: selected ? _ink : const Color(0xFF869198),
                 size: 22,
               ),
             ],

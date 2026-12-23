@@ -9,8 +9,8 @@ class AppColor {
   static const Color bg = Color(0xFFFFFFFF);
   static const Color title = Color(0xFF333333);
   static const Color darkTitle = Color(0xFF161616);
-  static const Color hintText = Color(0xFF909090);
-  static const Color subtitle = Color(0xFF909090);
+  static const Color hintText = Color(0xFF6B6B6B);
+  static const Color subtitle = Color(0xFF6B6B6B);
   static const Color border = Color(0xFF909090);
   static const Color red = Color(0xFFE31E37);
   static const Color green = Color(0xFF0FA85B);

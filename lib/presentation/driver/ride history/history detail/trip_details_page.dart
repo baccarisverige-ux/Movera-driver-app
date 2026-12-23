@@ -89,7 +89,7 @@ Future<void> openTripHelp(BuildContext context, String tripId) async {
 
 class _TripDetailsPageState extends State<TripDetailsPage> {
   static const Color _ink = Color(0xFF1F2933);
-  static const Color _muted = Color(0xFF7C868D);
+  static const Color _muted = Color(0xFF5F6B72);
   static const Color _line = Color(0xFFECEEF0);
   static const Color _chip = Color(0xFFF1F2F3);
 
@@ -532,7 +532,7 @@ class _TripDetailsPageState extends State<TripDetailsPage> {
     final when = ended == null
         ? null
         : '${DriverDates.numericDate(ended)} ${DriverDates.time(ended)}';
-    const style = TextStyle(color: Color(0xFF9AA1A6), fontSize: 13);
+    const style = TextStyle(color: Color(0xFF5F6B72), fontSize: 13);
     return Column(
       key: const ValueKey<String>('trip-details-footer'),
       crossAxisAlignment: CrossAxisAlignment.start,

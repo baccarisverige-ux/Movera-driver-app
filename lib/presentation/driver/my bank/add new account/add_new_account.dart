@@ -16,7 +16,7 @@ class AddNewAccount extends StatefulWidget {
 
 class _AddNewAccountState extends State<AddNewAccount> {
   static const Color _ink = Color(0xFF111614);
-  static const Color _muted = Color(0xFF8A9390);
+  static const Color _muted = Color(0xFF5F6B72);
   static const Color _line = Color(0xFFE7E9EA);
   static const Color _green = Color(0xFF1FA463);
   static const Color _red = Color(0xFFC2453A);

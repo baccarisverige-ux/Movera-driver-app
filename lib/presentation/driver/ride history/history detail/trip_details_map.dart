@@ -286,7 +286,7 @@ class _TripDetailsMapState extends State<_TripDetailsMap> {
         Polyline(
           polylineId: const PolylineId('trip-details-route'),
           points: latLngs,
-          color: const Color(0xFF9AA1A6),
+          color: const Color(0xFF5F6B72),
           width: 4,
           patterns: [PatternItem.dash(12), PatternItem.gap(8)],
         ),

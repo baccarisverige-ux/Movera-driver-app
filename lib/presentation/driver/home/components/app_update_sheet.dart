@@ -152,7 +152,7 @@ class _AppUpdateSheetState extends State<AppUpdateSheet> {
                 update.message,
                 textAlign: TextAlign.center,
                 style: const TextStyle(
-                  color: Color(0xFF7D898F),
+                  color: Color(0xFF5F6B72),
                   fontSize: 11.5,
                   height: 1.45,
                   fontWeight: FontWeight.w600,
@@ -173,7 +173,7 @@ class _AppUpdateSheetState extends State<AppUpdateSheet> {
                 key: const ValueKey<String>('app-update-installed'),
                 textAlign: TextAlign.center,
                 style: const TextStyle(
-                  color: Color(0xFF7D898F),
+                  color: Color(0xFF5F6B72),
                   fontSize: 10,
                   fontWeight: FontWeight.w700,
                 ),

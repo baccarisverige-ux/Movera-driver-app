@@ -462,7 +462,7 @@ class _AcceptRideState extends State<AcceptRide>
   static const Color _black = Color(0xFF111614);
   static const Color _panel = Color(0xFFFFFFFF);
   static const Color _canvas = Color(0xFFF4F6F7);
-  static const Color _muted = Color(0xFF7D898F);
+  static const Color _muted = Color(0xFF5F6B72);
   static const Color _line = Color(0xFFE5E9EB);
   static const double _nextTripRadarRadiusMeters = 30000;
 

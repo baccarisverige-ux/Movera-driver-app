@@ -258,7 +258,7 @@ class _ScheduledRidesScreenState extends State<ScheduledRidesScreen> {
                         const Icon(
                           Icons.event_available_rounded,
                           key: ValueKey<String>('scheduled-rides-empty-icon'),
-                          color: Color(0xFF6F7B82),
+                          color: Color(0xFF5F6B72),
                           size: 30,
                         ),
                         const SizedBox(height: 12),
@@ -266,7 +266,7 @@ class _ScheduledRidesScreenState extends State<ScheduledRidesScreen> {
                           tr.schedNoneYet,
                           textAlign: TextAlign.center,
                           style: const TextStyle(
-                            color: Color(0xFF6F7B82),
+                            color: Color(0xFF5F6B72),
                             fontSize: 14,
                           ),
                         ),
@@ -511,7 +511,7 @@ class _ScheduledRidesScreenState extends State<ScheduledRidesScreen> {
                 Text(
                   tr.schedPlanAhead,
                   style: TextStyle(
-                    color: Color(0xFF869198),
+                    color: Color(0xFF5F6B72),
                     fontSize: 11,
                     fontWeight: FontWeight.w500,
                   ),
@@ -582,7 +582,7 @@ class _ScheduledRidesScreenState extends State<ScheduledRidesScreen> {
               style: TextStyle(
                 color: selected
                     ? const Color(0xFF252E3A)
-                    : const Color(0xFF808B91),
+                    : const Color(0xFF5F6B72),
                 fontSize: 13,
                 fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
               ),

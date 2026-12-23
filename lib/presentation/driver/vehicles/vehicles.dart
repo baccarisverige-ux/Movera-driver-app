@@ -49,7 +49,7 @@ class _DriverVehiclesState extends State<DriverVehicles> {
   }
 
   static const Color _ink = Color(0xFF252E3A);
-  static const Color _muted = Color(0xFF7D898F);
+  static const Color _muted = Color(0xFF5F6B72);
   static const Color _line = Color(0xFFE6E8EA);
 
   @override

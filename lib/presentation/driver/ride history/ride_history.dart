@@ -66,7 +66,7 @@ enum _HistoryPeriod { today, week, month }
 
 class _DriverRideHistoryState extends State<DriverRideHistory> {
   static const Color _ink = Color(0xFF1F2933);
-  static const Color _muted = Color(0xFF7C868D);
+  static const Color _muted = Color(0xFF5F6B72);
   static const Color _subtle = Color(0xFF5F6B72);
   static const Color _tile = Color(0xFFF4F5F6);
   static const Color _line = Color(0xFFECEEF0);
@@ -1077,7 +1077,7 @@ class _PeriodButton extends StatelessWidget {
             style: TextStyle(
               color: selected
                   ? const Color(0xFF1F2933)
-                  : const Color(0xFF7C868D),
+                  : const Color(0xFF5F6B72),
               fontSize: 11.5,
               fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
             ),
@@ -1128,7 +1128,7 @@ class _MetricCard extends StatelessWidget {
                 KeepWordsText(
                   label,
                   style: const TextStyle(
-                    color: Color(0xFF7C868D),
+                    color: Color(0xFF5F6B72),
                     fontSize: 9.5,
                     fontWeight: FontWeight.w600,
                   ),
@@ -1174,7 +1174,7 @@ class _BreakdownRow extends StatelessWidget {
           child: KeepWordsText(
             label,
             style: TextStyle(
-              color: strong ? const Color(0xFF1F2933) : const Color(0xFF7C868D),
+              color: strong ? const Color(0xFF1F2933) : const Color(0xFF5F6B72),
               fontSize: strong ? 12.5 : 11.5,
               fontWeight: strong ? FontWeight.w900 : FontWeight.w600,
             ),
@@ -1264,7 +1264,7 @@ class _HistoryRideCard extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                            color: Color(0xFF7C868D),
+                            color: Color(0xFF5F6B72),
                             fontSize: 9.5,
                             fontWeight: FontWeight.w600,
                           ),
@@ -1309,7 +1309,7 @@ class _HistoryRideCard extends StatelessWidget {
                       Text(
                         ride.time,
                         style: const TextStyle(
-                          color: Color(0xFF7C868D),
+                          color: Color(0xFF5F6B72),
                           fontSize: 9.5,
                           fontWeight: FontWeight.w600,
                         ),

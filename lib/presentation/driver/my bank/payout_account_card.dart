@@ -48,7 +48,7 @@ class PayoutAccountCard extends StatefulWidget {
 
 class _PayoutAccountCardState extends State<PayoutAccountCard> {
   static const Color _ink = Color(0xFF252E3A);
-  static const Color _muted = Color(0xFF7D898F);
+  static const Color _muted = Color(0xFF5F6B72);
 
   late Future<DriverPayoutAccount> _view = _load();
   bool _busy = false;

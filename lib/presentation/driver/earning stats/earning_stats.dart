@@ -331,7 +331,7 @@ class _EarningStatsScreenState extends State<EarningStatsScreen> {
                           fontSize: 12,
                           fontWeight: fwSemiBold,
                           text: tr.pickupFrom,
-                          color: Color(0xffA3A3A3),
+                          color: Color(0xFF6B6B6B),
                         ),
                         Row(
                           children: [
@@ -359,7 +359,7 @@ class _EarningStatsScreenState extends State<EarningStatsScreen> {
                           fontSize: 12,
                           fontWeight: fwSemiBold,
                           text: tr.dropOffLocation,
-                          color: Color(0xffA3A3A3),
+                          color: Color(0xFF6B6B6B),
                         ),
                         Row(
                           children: [

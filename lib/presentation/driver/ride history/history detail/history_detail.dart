@@ -132,7 +132,7 @@ class _DriverRideHistoryDetailState extends State<DriverRideHistoryDetail> {
                           tr.tripDetailsCouldNotLoad,
                           textAlign: TextAlign.center,
                           style: const TextStyle(
-                            color: Color(0xFF7C868D),
+                            color: Color(0xFF5F6B72),
                             fontSize: 14,
                           ),
                         ),

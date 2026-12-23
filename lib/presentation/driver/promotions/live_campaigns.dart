@@ -47,7 +47,7 @@ String campaignDuration(int minutes) {
 
 class _LiveCampaignsState extends State<LiveCampaigns> {
   static const Color _ink = Color(0xFF252E3A);
-  static const Color _muted = Color(0xFF7D898F);
+  static const Color _muted = Color(0xFF5F6B72);
   static const Color _line = Color(0xFFE6E8EA);
   static const Color _green = Color(0xFF1C6B45);
   static const Color _newRed = Color(0xFFD64545);

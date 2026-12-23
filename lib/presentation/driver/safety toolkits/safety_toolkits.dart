@@ -130,7 +130,7 @@ class SafetyToolKits extends StatefulWidget {
 
 class _SafetyToolKitsState extends State<SafetyToolKits> {
   static const Color _ink = Color(0xFF252E3A);
-  static const Color _muted = Color(0xFF7D898F);
+  static const Color _muted = Color(0xFF5F6B72);
   static const Color _green = Color(0xFF19865C);
   static const Color _line = Color(0xFFE5E9EB);
   static const Color _canvas = Color(0xFFF4F6F7);

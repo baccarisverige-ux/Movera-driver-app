@@ -87,7 +87,7 @@ class WaitingTimeSheet extends StatefulWidget {
 
 class _WaitingTimeSheetState extends State<WaitingTimeSheet> {
   static const _ink = Color(0xFF1C242C);
-  static const _muted = Color(0xFF7D898F);
+  static const _muted = Color(0xFF5F6B72);
   Timer? _tick;
 
   int get _seconds => widget.readSeconds();
@@ -486,7 +486,7 @@ class _PhaseCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const ink = Color(0xFF1C242C);
-    const muted = Color(0xFF7D898F);
+    const muted = Color(0xFF5F6B72);
     final active = state == _PhaseState.now;
     final label = switch (state) {
       _PhaseState.now => tr.now,

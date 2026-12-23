@@ -36,7 +36,7 @@ class DriverSideMenu extends StatelessWidget {
   final DispatchRepository? dispatchRepository;
 
   static const Color _ink = Color(0xFF252E3A);
-  static const Color _muted = Color(0xFF7D898F);
+  static const Color _muted = Color(0xFF5F6B72);
   static const Color _green = Color(0xFF19865C);
   static const Color _canvas = Colors.white;
   static const Color _gap = Color(0xFFF1F2F2);
@@ -249,7 +249,7 @@ class DriverSideMenu extends StatelessWidget {
     const green = Color(0xFF1FA463);
     final statusColor = isOnline
         ? MoveraRadarOrb.onlineGreen
-        : const Color(0xFF8A9390);
+        : const Color(0xFF5F6B72);
     // The pill's word in a darker tone of its tint: 4.5:1 or more.
     final statusInk = isOnline
         ? const Color(0xFF1C6B45)
@@ -419,9 +419,11 @@ class DriverSideMenu extends StatelessWidget {
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
+                                      // 3A item 3: the words in darker
+                                      // tones of the dot (4.5:1).
                                       color: accountActive
-                                          ? green
-                                          : const Color(0xFFB8661A),
+                                          ? const Color(0xFF1C6B45)
+                                          : const Color(0xFF9A6414),
                                       fontSize: 14.5,
                                       fontWeight: FontWeight.w600,
                                     ),
@@ -479,7 +481,7 @@ class DriverSideMenu extends StatelessWidget {
       child: Text(
         text,
         style: const TextStyle(
-          color: Color(0xFF9AA4A9),
+          color: Color(0xFF5F6B72),
           fontSize: 9,
           fontWeight: FontWeight.w900,
           letterSpacing: 1.15,
@@ -529,7 +531,7 @@ class DriverSideMenu extends StatelessWidget {
     Widget badge() => Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
       decoration: BoxDecoration(
-        color: const Color(0xFFE0474C),
+        color: const Color(0xFFC8372D),
         borderRadius: BorderRadius.circular(99),
       ),
       child: Text(

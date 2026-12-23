@@ -38,7 +38,7 @@ class _Promo {
 
 class _PromotionsState extends State<Promotions> {
   static const Color _ink = Color(0xFF252E3A);
-  static const Color _muted = Color(0xFF7D898F);
+  static const Color _muted = Color(0xFF5F6B72);
   static const Color _line = Color(0xFFE6E8EA);
 
   static List<_Promo> get _catalog => [

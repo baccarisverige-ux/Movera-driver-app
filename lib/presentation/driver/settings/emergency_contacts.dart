@@ -44,7 +44,7 @@ class _EmergencyContact {
 
 class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
   static const Color _ink = Color(0xFF252E3A);
-  static const Color _muted = Color(0xFF7D898F);
+  static const Color _muted = Color(0xFF5F6B72);
 
   final _dialAction = OwnedExternalAction();
   final List<_EmergencyContact> _contacts = [

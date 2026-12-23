@@ -190,7 +190,7 @@ class _DriverProfileState extends State<DriverProfile> {
   // Profile redesign (owner 2026-11-28, mockup v1): white, black text,
   // cards with a 1 px #ECECEC border and 16 px corners.
   static const Color _ink = Colors.black;
-  static const Color _muted = Color(0xFF8A8A8A);
+  static const Color _muted = Color(0xFF6B6B6B);
   static const Color _line = Color(0xFFECECEC);
   static const Color _divider = Color(0xFFF2F2F2);
   static const Color _chevron = Color(0xFFC4C4C4);

@@ -157,7 +157,7 @@ class PickupPinField extends StatefulWidget {
   });
 
   static const ink = Color(0xFF1C242C);
-  static const muted = Color(0xFF7D898F);
+  static const muted = Color(0xFF5F6B72);
   static const red = Color(0xFF9E2B33);
 
   final Future<PickupPinOutcome> Function(String pin) submit;

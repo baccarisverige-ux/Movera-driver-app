@@ -309,7 +309,7 @@ class NoticeTile extends StatelessWidget {
   final VoidCallback? onAction;
 
   static const Color ink = Color(0xFF111214);
-  static const Color grey = Color(0xFF8A9096);
+  static const Color grey = Color(0xFF5F6B72);
   static const Color green = Color(0xFF147A50);
   static const Color markTint = Color(0xFFF1F4F2);
   static const Color dotNormal = green;

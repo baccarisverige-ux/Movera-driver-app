@@ -178,7 +178,7 @@ class _NextTripCardState extends State<NextTripCard> {
   }
 
   static const _ink = Color(0xFF303A3F);
-  static const _muted = Color(0xFF7D898F);
+  static const _muted = Color(0xFF5F6B72);
 
   @override
   Widget build(BuildContext context) {

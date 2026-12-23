@@ -62,7 +62,7 @@ class DriverDestinationPicker extends StatefulWidget {
 
 class _DriverDestinationPickerState extends State<DriverDestinationPicker> {
   static const Color _ink = Color(0xFF252E3A);
-  static const Color _muted = Color(0xFF7D898F);
+  static const Color _muted = Color(0xFF5F6B72);
   static const Color _line = Color(0xFFE3E8E5);
   static const Color _softGreen = Color(0xFFF0F6F2);
 
@@ -636,7 +636,7 @@ class _NoDestinationResults extends StatelessWidget {
               body ?? tr.destTryAnother,
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: Color(0xFF7D898F),
+                color: Color(0xFF5F6B72),
                 fontSize: 11,
                 height: 1.35,
                 fontWeight: FontWeight.w500,

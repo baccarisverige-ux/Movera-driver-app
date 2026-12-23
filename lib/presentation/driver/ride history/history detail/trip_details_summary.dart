@@ -28,7 +28,7 @@ class TripDetailsSummaryBlock extends StatefulWidget {
 
 class _TripDetailsSummaryBlockState extends State<TripDetailsSummaryBlock> {
   static const Color _ink = Color(0xFF1F2933);
-  static const Color _muted = Color(0xFF7C868D);
+  static const Color _muted = Color(0xFF5F6B72);
   static const Color _line = Color(0xFFECEEF0);
   bool _open = false;
 

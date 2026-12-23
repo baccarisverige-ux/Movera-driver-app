@@ -642,7 +642,7 @@ class _TicketCard extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        color: Color(0xFF6F7B82),
+                        color: Color(0xFF5F6B72),
                         fontSize: 12,
                         height: 1.35,
                       ),
@@ -680,7 +680,7 @@ class _TicketCard extends StatelessWidget {
                           Text(
                             _supportCategoryLabel(category),
                             style: const TextStyle(
-                              color: Color(0xFF6F7B82),
+                              color: Color(0xFF5F6B72),
                               fontSize: 11,
                               fontWeight: FontWeight.w600,
                             ),
@@ -859,7 +859,7 @@ class _SupportIcon extends StatelessWidget {
     height: 46,
     width: 46,
     decoration: BoxDecoration(
-      color: const Color(0xFF2FBE7B),
+      color: const Color(0xFF147A50),
       borderRadius: BorderRadius.circular(15),
     ),
     child: const Icon(Icons.support_agent_rounded, color: Colors.white),

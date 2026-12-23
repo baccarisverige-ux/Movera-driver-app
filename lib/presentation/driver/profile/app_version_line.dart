@@ -37,7 +37,7 @@ class AppVersionLine extends StatelessWidget {
       text(raw),
       key: const ValueKey<String>('account-app-version'),
       textAlign: TextAlign.center,
-      style: const TextStyle(color: Color(0xFF8A8A8A), fontSize: 12),
+      style: const TextStyle(color: Color(0xFF6B6B6B), fontSize: 12),
     ),
   );
 }

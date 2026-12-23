@@ -105,13 +105,13 @@ class AcceptanceRate extends StatelessWidget {
               children: [
                 Image.asset(
                   AppAssets.triangle,
-                  color: AppColor.green,
+                  color: const Color(0xFF1E7B3A),
                   height: 17 * ResSize.h,
                 ),
                 6.width,
                 TextWidget(
                   text: tr.sample,
-                  color: AppColor.green,
+                  color: const Color(0xFF1E7B3A),
                   fontSize: 16,
                   fontWeight: fwMedium,
                 ),

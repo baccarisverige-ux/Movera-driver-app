@@ -41,7 +41,7 @@ class TripBottomBar extends StatelessWidget {
   final VoidCallback onTap;
 
   static const _ink = Color(0xFF303A3F);
-  static const _muted = Color(0xFF7D898F);
+  static const _muted = Color(0xFF5F6B72);
 
   static const _instructionStyle = TextStyle(
     color: _ink,

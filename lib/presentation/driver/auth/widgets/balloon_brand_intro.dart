@@ -67,7 +67,8 @@ class BalloonBrandIntro extends StatelessWidget {
                       height: 1.2,
                       weight: FontWeight.w600,
                       letterSpacing: 2.2,
-                      color: AuthColors.muted,
+                      // 3A item 3: 4.5:1 on the green-white ground.
+                      color: const Color(0xFF5F6B72),
                     ),
                   ),
                   const SizedBox(height: 12),

@@ -15,7 +15,7 @@ class PinVerification extends StatefulWidget {
 
 class _PinVerificationState extends State<PinVerification> {
   static const Color _ink = Color(0xFF252E3A);
-  static const Color _muted = Color(0xFF7D898F);
+  static const Color _muted = Color(0xFF5F6B72);
   static const Color _line = Color(0xFFE6E8EA);
 
   static List<(String, String)> get _options => [
@@ -147,7 +147,7 @@ class _PinVerificationState extends State<PinVerification> {
               ),
               Icon(
                 selected ? Icons.check_circle_rounded : Icons.circle_outlined,
-                color: selected ? _ink : const Color(0xFFC5CCCF),
+                color: selected ? _ink : const Color(0xFF869198),
                 size: 20,
               ),
             ],

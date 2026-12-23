@@ -30,7 +30,7 @@ class RideCheckHistoryEntry extends StatefulWidget {
 
 class _RideCheckHistoryEntryState extends State<RideCheckHistoryEntry> {
   static const Color _ink = Color(0xFF1F2933);
-  static const Color _muted = Color(0xFF7C868D);
+  static const Color _muted = Color(0xFF5F6B72);
   static const Color _tile = Color(0xFFF4F5F6);
   static const Color _red = Color(0xFFC2453A);
 

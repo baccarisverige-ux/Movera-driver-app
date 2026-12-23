@@ -1198,7 +1198,7 @@ class _AdaptiveTripIslandState extends State<AdaptiveTripIsland>
                     child: Text(
                       tr.rideCheckDemo,
                       style: TextStyle(
-                        color: Color(0xFF7D898F),
+                        color: Color(0xFF5F6B72),
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
                       ),

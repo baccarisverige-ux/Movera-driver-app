@@ -46,7 +46,7 @@ class _RideGroupHeader extends StatelessWidget {
       child: Text(
         text,
         style: const TextStyle(
-          color: Color(0xFF6F7B82),
+          color: Color(0xFF5F6B72),
           fontSize: 13,
           fontWeight: FontWeight.w700,
         ),

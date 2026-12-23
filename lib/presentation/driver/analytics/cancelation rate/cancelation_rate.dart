@@ -105,13 +105,13 @@ class CancelationRate extends StatelessWidget {
               children: [
                 Image.asset(
                   AppAssets.triangle,
-                  color: AppColor.red,
+                  color: const Color(0xFFC8372D),
                   height: 17 * ResSize.h,
                 ),
                 6.width,
                 TextWidget(
                   text: tr.sample,
-                  color: AppColor.red,
+                  color: const Color(0xFFC8372D),
                   fontSize: 16,
                   fontWeight: fwMedium,
                 ),

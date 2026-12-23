@@ -71,7 +71,7 @@ Future<void> showMoveraWaybillSheet(
 }
 
 const _ink = Color(0xFF303A3F);
-const _muted = Color(0xFF7D898F);
+const _muted = Color(0xFF5F6B72);
 
 // How the rider pays, what the rider pays, (G32, owner 2026-11-12)
 // Movera's commission, then (BQ-F1b, owner s06:1164 "all details in

@@ -448,7 +448,7 @@ class _ServerNotificationsScreenState extends State<ServerNotificationsScreen>
                   ? Icons.chat_bubble_outline_rounded
                   : Icons.notifications_none_rounded,
               size: 40,
-              color: AuthColors.muted.withValues(alpha: 0.6),
+              color: AuthColors.muted,
             ),
             const SizedBox(height: 12),
             Text(

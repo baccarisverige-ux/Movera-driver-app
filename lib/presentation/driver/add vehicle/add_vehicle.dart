@@ -866,7 +866,7 @@ class _VehicleDocumentsState extends State<VehicleDocuments> {
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right_rounded, color: Color(0xFFB0B8BC)),
+            const Icon(Icons.chevron_right_rounded, color: Color(0xFF869198)),
           ],
         ),
       ),

@@ -366,7 +366,7 @@ class _MyFleetScreenState extends State<MyFleetScreen>
         const Icon(
           Icons.directions_car_filled_rounded,
           size: 44,
-          color: Color(0xFF7D898F),
+          color: Color(0xFF5F6B72),
         ),
         const SizedBox(height: 10),
         Text(

@@ -215,7 +215,7 @@ class AuthStepHeader extends StatelessWidget {
                     height: 1.2,
                     weight: FontWeight.w600,
                     letterSpacing: 1.8,
-                    color: AuthColors.muted,
+                    color: const Color(0xFF5F6B72),
                   ),
                 ),
               ],

@@ -264,13 +264,13 @@ class _RideMeta extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        _solar(icon, const Color(0xFF89949B), 15),
+        _solar(icon, const Color(0xFF5F6B72), 15),
         const SizedBox(width: 4),
         Flexible(
           child: KeepWordsText(
             label,
             style: const TextStyle(
-              color: Color(0xFF89949B),
+              color: Color(0xFF5F6B72),
               fontSize: 10,
               fontWeight: FontWeight.w600,
             ),
