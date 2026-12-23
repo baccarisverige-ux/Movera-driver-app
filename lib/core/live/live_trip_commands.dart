@@ -287,6 +287,11 @@ class LiveTripCommands {
     return known == null ? null : Map<String, dynamic>.unmodifiable(known);
   }
 
+  /// L-CALLS-HIDDEN (contract v0.18.252 `TripProjection.callsOn`): true when
+  /// the newest projection of [tripId] says its zone has calls switched off.
+  /// Absent (an older server) or an unknown trip: false, calls as before.
+  bool callsOff(String tripId) => _trips[tripId]?['callsOn'] == false;
+
   /// Fix job 5 (contract v0.18.33): the live trip this driver accepted while
   /// on [tripId], queued behind it (`nextAfterTripId`), or null.
   Map<String, dynamic>? queuedAfter(String tripId) {

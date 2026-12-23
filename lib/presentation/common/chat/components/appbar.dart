@@ -14,7 +14,11 @@ class ChatAppBar extends StatelessWidget {
     required this.riderDisplayName,
     this.tripId,
     this.onCall,
+    this.showCall = true,
   });
+
+  /// L-CALLS-HIDDEN: false when the trip's zone has calls switched off.
+  final bool showCall;
 
   final String riderDisplayName;
 
@@ -64,18 +68,20 @@ class ChatAppBar extends StatelessWidget {
         ],
       ),
       actions: [
-        IconButton(
-          tooltip: tr.callRider,
-          onPressed: () {
-            if (!context.mounted || ModalRoute.of(context)?.isCurrent != true) {
-              return;
-            }
-            // Contract v0.13.0 §22: a masked call, never the rider's number.
-            if (onCall case final call?) return call();
-            callRider(context, tripId: tripId);
-          },
-          icon: Image.asset(AppAssets.phoneOutl, height: ResSize.h * 23),
-        ),
+        if (showCall)
+          IconButton(
+            tooltip: tr.callRider,
+            onPressed: () {
+              if (!context.mounted ||
+                  ModalRoute.of(context)?.isCurrent != true) {
+                return;
+              }
+              // Contract v0.13.0 §22: a masked call, never the rider's number.
+              if (onCall case final call?) return call();
+              callRider(context, tripId: tripId);
+            },
+            icon: Image.asset(AppAssets.phoneOutl, height: ResSize.h * 23),
+          ),
         8.width,
       ],
     );

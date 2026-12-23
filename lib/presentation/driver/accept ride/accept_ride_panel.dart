@@ -773,13 +773,16 @@ extension _AcceptRidePanel on _AcceptRideState {
               ),
             ),
           ),
-          TripRoundButton(
-            key: const ValueKey<String>('active-ride-call-rider'),
-            tooltip: tr.callRider,
-            onTap: _callRider,
-            asset: AppAssets.solarPhoneCalling,
-          ),
-          const SizedBox(width: 12),
+          // L-CALLS-HIDDEN: no call button when the trip's zone has calls off.
+          if (!_callsOff) ...[
+            TripRoundButton(
+              key: const ValueKey<String>('active-ride-call-rider'),
+              tooltip: tr.callRider,
+              onTap: _callRider,
+              asset: AppAssets.solarPhoneCalling,
+            ),
+            const SizedBox(width: 12),
+          ],
           _chatButton(),
         ],
       ),

@@ -84,6 +84,11 @@ extension _AcceptRideTripChat on _AcceptRideState {
     );
   }
 
+  /// L-CALLS-HIDDEN (contract v0.18.252 `callsOn`): the trip's zone has
+  /// calls switched off.
+  bool get _callsOff =>
+      _AcceptRideLive(this)._liveTrips?.callsOff(widget.tripId) ?? false;
+
   /// Contract v0.13.0 §22: a masked call, never the rider's number.
   void _callRider() {
     unawaited(

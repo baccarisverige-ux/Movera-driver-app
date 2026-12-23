@@ -290,6 +290,11 @@ class _ChatState extends State<Chat> {
     return ShieldOverSheet(sheetHeight: 0.7, child: _page(context));
   }
 
+  bool get _callsOff => switch (widget.tripId) {
+    final id? => LiveDriverServices.instance?.trips.callsOff(id) ?? false,
+    null => false,
+  };
+
   Widget _page(BuildContext context) {
     final thread = _thread;
     final live = thread != null;
@@ -306,6 +311,8 @@ class _ChatState extends State<Chat> {
         child: ChatAppBar(
           riderDisplayName: widget.riderDisplayName,
           tripId: widget.tripId,
+          // L-CALLS-HIDDEN: no call button when the trip's zone has calls off.
+          showCall: !_callsOff,
           onCall: () => callRider(
             context,
             tripId: widget.tripId,
