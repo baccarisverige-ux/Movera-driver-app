@@ -363,7 +363,7 @@ class _DestinationConfirmScreenState extends State<DestinationConfirmScreen> {
                       ),
                       const SizedBox(width: 10),
                       Expanded(
-                        child: Text(
+                        child: KeepWordsText(
                           tr.destFastestRoute,
                           style: TextStyle(
                             color: _ink,

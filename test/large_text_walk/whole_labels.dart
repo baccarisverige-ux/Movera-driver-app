@@ -9,7 +9,11 @@ import 'large_text_sweep.dart';
 
 /// No label of [button] is cut, loses words or breaks inside a word, and
 /// nothing on the page overflows.
-Future<void> expectWholeLabels(WidgetTester t, Finder button) async {
+Future<void> expectWholeLabels(
+  WidgetTester t,
+  Finder button, {
+  List<double> texts = const [1.0, 2.0, 3.12],
+}) async {
   await t.runAsync(loadRealFonts);
   final language = DriverAppTexts.language;
   final found = <String>[];
@@ -21,7 +25,7 @@ Future<void> expectWholeLabels(WidgetTester t, Finder button) async {
     found.add('$at ${message.split('\n').first}');
   };
   for (final size in const [Size(320, 568), Size(390, 844)]) {
-    for (final text in const [1.0, 2.0, 3.12]) {
+    for (final text in texts) {
       for (final code in const ['en', 'sv', 'fr']) {
         at = '${size.width.toInt()} $text $code';
         DriverAppTexts.language = code;

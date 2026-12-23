@@ -14,6 +14,7 @@ import 'package:movera/widgets/navigation_transition.dart';
 import 'package:movera/widgets/owned_route_exit.dart';
 import 'package:movera/widgets/single_route_entry.dart';
 import 'package:movera/widgets/keep_above_keyboard.dart';
+import 'package:movera/widgets/large_text.dart';
 
 /// A fleet owner adds a car (`POST /driver/vehicles`); Movera reviews it.
 /// Contract v0.17.0 (owner item 11, "Make them real"): the admin's car
@@ -335,7 +336,7 @@ class _AddCarScreenState extends State<AddCarScreen> {
       children: [
         Padding(
           padding: const EdgeInsets.only(bottom: 6),
-          child: Text(label, style: CarFormStyle.label()),
+          child: KeepWordsText(label, style: CarFormStyle.label()),
         ),
         child,
       ],

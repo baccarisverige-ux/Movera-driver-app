@@ -187,7 +187,7 @@ class _ScheduledRideCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        KeepWordsText(
                           ride.pickup,
                           style: const TextStyle(
                             color: Color(0xFF344047),
@@ -231,7 +231,7 @@ class _RideMeta extends StatelessWidget {
         _solar(icon, const Color(0xFF89949B), 15),
         const SizedBox(width: 4),
         Flexible(
-          child: Text(
+          child: KeepWordsText(
             label,
             style: const TextStyle(
               color: Color(0xFF89949B),

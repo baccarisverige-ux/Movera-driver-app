@@ -239,7 +239,7 @@ class _AddVehicleState extends State<AddVehicle> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(
+                  KeepWordsText(
                     tr.vehRequirements,
                     style: TextStyle(
                       color: _ink,
@@ -259,7 +259,7 @@ class _AddVehicleState extends State<AddVehicle> {
                     ),
                   ),
                   const SizedBox(height: 28),
-                  Text(
+                  KeepWordsText(
                     tr.vehEnterInformation,
                     style: TextStyle(
                       color: _ink,

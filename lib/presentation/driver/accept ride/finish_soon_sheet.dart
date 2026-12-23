@@ -101,7 +101,7 @@ class FinishSoonSheet extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
+                          KeepWordsText(
                             tr.finishSoSoonQuestion,
                             style: TextStyle(
                               color: _ink,

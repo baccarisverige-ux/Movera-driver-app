@@ -59,7 +59,7 @@ class _PinVerificationState extends State<PinVerification> {
             // preference; no preview options.
             ? [LiveSoonNotice(message: tr.livePinSoon)]
             : [
-                Text(
+                KeepWordsText(
                   tr.pinPreviewNotSaved,
                   style: TextStyle(
                     color: _muted,

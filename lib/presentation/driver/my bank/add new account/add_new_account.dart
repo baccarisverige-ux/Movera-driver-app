@@ -162,7 +162,7 @@ class _AddNewAccountState extends State<AddNewAccount> {
         children: [
           SizedBox(
             width: 92,
-            child: Text(
+            child: KeepWordsText(
               label,
               style: const TextStyle(color: _muted, fontSize: 15),
             ),
