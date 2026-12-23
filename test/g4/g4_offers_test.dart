@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -104,11 +105,13 @@ http.Response _json(Object body, [int status = 200]) => http.Response(
 class _Api {
   _Api({
     Duration answerTimeout = const Duration(seconds: 8),
+    this.checkEvery = const Duration(milliseconds: 10),
     this.checkFor = const Duration(milliseconds: 60),
     this.stopwatch,
   }) : _answerTimeout = answerTimeout;
 
   final Duration _answerTimeout;
+  final Duration checkEvery;
   final Duration checkFor;
   final Stopwatch Function()? stopwatch;
   final List<http.BaseRequest> requests = <http.BaseRequest>[];
@@ -128,7 +131,7 @@ class _Api {
     idempotencyKey: () => 'key-${++_keys}',
     onAccepted: accepted.add,
     acceptAnswerTimeout: _answerTimeout,
-    acceptCheckEvery: const Duration(milliseconds: 10),
+    acceptCheckEvery: checkEvery,
     acceptCheckFor: checkFor,
     stopwatch: stopwatch,
   );
@@ -169,6 +172,43 @@ class _JumpingStopwatch implements Stopwatch {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
+
+/// One Accept whose answer is lost and whose checks get [answer], with the
+/// contract's own 2 and 20 seconds in fake time: the result, how long it
+/// took and when each check went out. Real time made these tests count the
+/// machine's speed: 60 ms hold two checks only when each takes 30 ms.
+(ClaimResult, Duration, List<int>) _lostAccept(
+  FutureOr<Object> Function(int check) answer,
+) => fakeAsync((async) {
+  final clock = async.getClock(DateTime.utc(2026));
+  final api = _Api(
+    checkEvery: const Duration(seconds: 2),
+    checkFor: const Duration(seconds: 20),
+    stopwatch: clock.stopwatch,
+  );
+  unawaited(api.open([_wire()]));
+  async.flushMicrotasks();
+  final asked = <int>[];
+  final start = async.elapsed;
+  api.answers.add((_) => http.ClientException('connection dropped'));
+  for (var i = 0; i < 20; i++) {
+    api.answers.add((_) {
+      asked.add((async.elapsed - start).inSeconds);
+      return answer(i);
+    });
+  }
+  ClaimResult? result;
+  Duration? took;
+  unawaited(
+    api.repo.claimOffer('o1').then((r) {
+      result = r;
+      took = async.elapsed - start;
+    }),
+  );
+  async.elapse(const Duration(minutes: 1));
+  expect(api.paths.where((p) => p == _check), hasLength(asked.length));
+  return (result!, took!, asked);
+});
 
 const _accept = 'POST /api/v1/offers/o1/accept';
 const _check = 'GET /api/v1/driver/offers/o1';
@@ -829,21 +869,14 @@ void main() {
     });
 
     test('the check itself fails: asked again every checkEverySeconds, '
-        'then a network error after checkForSeconds', () async {
-      final api = _Api();
-      await api.open([_wire()]);
-      api.answers.add((_) => http.ClientException('connection dropped'));
-      for (var i = 0; i < 20; i++) {
-        api.answers.add(
-          (_) =>
-              i.isEven ? http.ClientException('still offline') : _json({}, 503),
-        );
-      }
-      final result = await api.repo.claimOffer('o1');
+        'then a network error after checkForSeconds (fake time)', () {
+      final (result, took, asked) = _lostAccept(
+        (i) =>
+            i.isEven ? http.ClientException('still offline') : _json({}, 503),
+      );
       expect(result.outcome, ClaimOutcome.networkError);
-      final checks = api.paths.where((p) => p == _check).length;
-      expect(checks, greaterThanOrEqualTo(3));
-      expect(checks, lessThanOrEqualTo(8));
+      expect(asked, [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20]);
+      expect(took, const Duration(seconds: 20));
       final check = _contract['driverOffers']['acceptCheck'];
       expect([check['checkEverySeconds'], check['checkForSeconds']], [2, 20]);
     });
@@ -868,22 +901,22 @@ void main() {
       expect(checks, inInclusiveRange(3, 4));
     });
 
-    test('a check that hangs is given up when the next one is due', () async {
-      final api = _Api();
-      await api.open([_wire()]);
-      api.answers.add((_) => http.ClientException('connection dropped'));
-      for (var i = 0; i < 20; i++) {
-        api.answers.add((_) => Completer<Object>().future);
-      }
-      final started = DateTime.now();
-      final result = await api.repo.claimOffer('o1');
-      expect(result.outcome, ClaimOutcome.networkError);
-      expect(api.paths.where((p) => p == _check).length, greaterThan(1));
-      expect(
-        DateTime.now().difference(started),
-        lessThan(const Duration(seconds: 3)),
-        reason: 'each check waits checkEverySeconds at most, not 8 s',
+    test('a check that hangs is given up when the next one is due '
+        '(fake time)', () {
+      final (result, took, asked) = _lostAccept(
+        (_) => Completer<Object>().future,
       );
+      expect(result.outcome, ClaimOutcome.networkError);
+      expect(asked.length, greaterThan(1));
+      for (var i = 1; i < asked.length; i++) {
+        expect(
+          asked[i] - asked[i - 1],
+          lessThan(8),
+          reason: 'a check that hangs is not waited for 8 s',
+        );
+      }
+      // The 20 seconds and the wait of the last check.
+      expect(took, lessThanOrEqualTo(const Duration(seconds: 22)));
     });
 
     testWidgets('Home: the first tap locks Accept and says "Accepting…"; '
