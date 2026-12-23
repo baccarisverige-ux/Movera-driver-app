@@ -133,9 +133,11 @@ class AccountButton extends StatelessWidget {
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(14),
     );
-    // Job 35: from text 1.6 the button grows with its words.
+    // Job 35: from text 1.5 the button grows with its words (French
+    // labels were cut at 1.5; answer 2026-12-23 00:19).
     return HeightOrMore(
       height: 52,
+      from: 1.5,
       child: outlined
           ? OutlinedButton(
               onPressed: busy ? null : onPressed,
