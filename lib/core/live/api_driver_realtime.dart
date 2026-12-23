@@ -308,9 +308,11 @@ class ApiDriverRealtime implements DriverRealtime {
   bool _staleRing(Map<String, dynamic> json) {
     final at = DateTime.tryParse('${json['occurredAt']}');
     if (at == null) return false;
-    final server =
-        DateTime.tryParse('${json['serverTime']}') ??
-        _now().toUtc().add(ServerClock.offset);
+    final stamped = DateTime.tryParse('${json['serverTime']}');
+    // L-RING-CLOCK-AHEAD: no server time and the server's clock not known
+    // yet: the phone's clock alone cannot tell; a doubtful ring rings.
+    if (stamped == null && !ServerClock.known) return false;
+    final server = stamped ?? _now().toUtc().add(ServerClock.offset);
     return server.difference(at) > maxRing;
   }
 
