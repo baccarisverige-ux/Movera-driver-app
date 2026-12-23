@@ -428,13 +428,13 @@ class _RideRequestsState extends State<RideRequests> {
         _resolveMatchLost(trip, _RadarGone.lostOwnMatch);
       // J11 (v0.18.84): a cash trip he may not take while he owes Movera
       // over the limit: the banner says so, not "taken by another driver".
-      case ClaimOutcome.unavailable when result.owesMovera != null:
+      case ClaimOutcome.unavailable when result.refusalText != null:
         _resolveMatchLost(trip, _RadarGone.unavailable);
         setState(
           () => _matchNotice = _RadarMatchNotice(
             type: _RadarMatchNoticeType.error,
             title: tr.islandNoLongerAvailable,
-            message: result.owesMovera!.text,
+            message: result.refusalText!,
           ),
         );
       case ClaimOutcome.expired:
