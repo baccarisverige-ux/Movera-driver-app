@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:movera/widgets/large_text.dart';
 import 'package:movera/core/contracts/trip_status.dart';
 import 'package:movera/core/history/driver_trip_details.dart';
 import 'package:movera/core/history/trip_history.dart';
@@ -252,9 +253,9 @@ class _TripDetailsPageState extends State<TripDetailsPage> {
           style: const TextStyle(color: _muted, fontSize: 15),
         ),
         const SizedBox(height: 6),
-        Text(
+        KeepWordsText(
           _d.summary.earnings.formatted,
-          key: const ValueKey<String>('trip-details-amount'),
+          textKey: const ValueKey<String>('trip-details-amount'),
           textAlign: TextAlign.center,
           style: const TextStyle(
             color: _ink,
@@ -322,12 +323,19 @@ class _TripDetailsPageState extends State<TripDetailsPage> {
         ),
         const SizedBox(width: 12),
         Expanded(
-          child: Text(
-            text,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: _ink, fontSize: 16.5),
-          ),
+          // Job 35 (H2): from text 1.6 the place shows whole, its words
+          // never broken inside.
+          child: isLargeText(context)
+              ? KeepWordsText(
+                  text,
+                  style: const TextStyle(color: _ink, fontSize: 16.5),
+                )
+              : Text(
+                  text,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: _ink, fontSize: 16.5),
+                ),
         ),
         if (time != null) ...[
           const SizedBox(width: 12),
@@ -384,9 +392,9 @@ class _TripDetailsPageState extends State<TripDetailsPage> {
         ),
         Padding(
           padding: const EdgeInsets.only(left: 30, top: 2),
-          child: Text(
+          child: KeepWordsText(
             tr.tripDetailsPrivacyNote,
-            key: const ValueKey<String>('trip-details-privacy'),
+            textKey: const ValueKey<String>('trip-details-privacy'),
             style: const TextStyle(color: _muted, fontSize: 13),
           ),
         ),
