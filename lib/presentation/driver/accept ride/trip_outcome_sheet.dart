@@ -116,7 +116,7 @@ class TripOutcomeSheet extends StatelessWidget {
                     children: [
                       Semantics(
                         header: true,
-                        child: Text(
+                        child: KeepWordsText(
                           copy.title,
                           style: const TextStyle(
                             color: _ink,

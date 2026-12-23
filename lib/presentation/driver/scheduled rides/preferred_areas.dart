@@ -338,7 +338,7 @@ class _PreferredAreasScreenState extends State<PreferredAreasScreen> {
       ),
       Padding(
         padding: const EdgeInsets.fromLTRB(24, 6, 24, 0),
-        child: Text(tr.schedPreferredAreasTitle, style: _title(28)),
+        child: KeepWordsText(tr.schedPreferredAreasTitle, style: _title(28)),
       ),
       if (!_showEmptyState)
         Padding(
@@ -427,13 +427,13 @@ class _PreferredAreasScreenState extends State<PreferredAreasScreen> {
       children: [
         const Icon(Icons.location_on_outlined, color: _ink, size: 34),
         const SizedBox(height: 16),
-        Text(
+        KeepWordsText(
           tr.schedPreferredAreasEmptyTitle,
           textAlign: TextAlign.center,
           style: _title(20),
         ),
         const SizedBox(height: 8),
-        Text(
+        KeepWordsText(
           tr.schedPreferredAreasEmptyBody,
           textAlign: TextAlign.center,
           style: _body(14, color: _grey),
@@ -450,7 +450,7 @@ class _PreferredAreasScreenState extends State<PreferredAreasScreen> {
             decoration: const BoxDecoration(
               border: Border(bottom: BorderSide(color: _ink)),
             ),
-            child: Text(
+            child: KeepWordsText(
               tr.schedPreferredAreasChoose,
               style: _body(14, weight: FontWeight.w500),
             ),

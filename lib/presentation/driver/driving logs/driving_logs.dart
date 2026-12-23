@@ -3,6 +3,7 @@ import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/widgets/owned_route_exit.dart';
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/large_text.dart';
 
 class DrivingLogs extends StatelessWidget {
   const DrivingLogs({super.key});
@@ -169,7 +170,7 @@ class DrivingLogs extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                KeepWordsText(
                   day,
                   style: const TextStyle(
                     color: _ink,
@@ -178,7 +179,7 @@ class DrivingLogs extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 2),
-                Text(
+                KeepWordsText(
                   detail,
                   style: const TextStyle(
                     color: _muted,

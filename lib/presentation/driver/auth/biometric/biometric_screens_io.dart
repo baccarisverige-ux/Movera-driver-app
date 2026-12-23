@@ -959,7 +959,7 @@ class BiometricQuickBlock extends StatelessWidget {
     key: const ValueKey('bio-quick'),
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      Text(
+      KeepWordsText(
         tr.bioWelcomeBack,
         style: _font(22, FontWeight.w600, AuthColors.ink),
       ),

@@ -351,3 +351,32 @@ Widget keepWordsText(
 }) => isLargeText(context)
     ? KeepWordsText(data, style: style, textAlign: textAlign)
     : Text(data, style: style, textAlign: textAlign);
+
+/// A row of a label and its value ("Accepted offers  94%"): below large text
+/// exactly `Row([...lead, Expanded(label), ...value])`; from [largeTextFrom]
+/// the value stands under the label, so the label's words have the width.
+class LabelValueRow extends StatelessWidget {
+  const LabelValueRow({
+    super.key,
+    this.lead = const [],
+    required this.label,
+    required this.value,
+  });
+
+  final List<Widget> lead;
+  final Widget label;
+  final List<Widget> value;
+
+  @override
+  Widget build(BuildContext context) {
+    final head = [...lead, Expanded(child: label)];
+    if (!isLargeText(context)) return Row(children: [...head, ...value]);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(children: head),
+        Row(children: value),
+      ],
+    );
+  }
+}

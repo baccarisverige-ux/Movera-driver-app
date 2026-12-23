@@ -2,6 +2,7 @@ import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/widgets/owned_route_exit.dart';
 import 'package:movera/core/settings/settings_repository.dart';
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/large_text.dart';
 
 class SoundAndVoice extends StatefulWidget {
   const SoundAndVoice({super.key, this.repository});
@@ -265,7 +266,7 @@ class _SoundAndVoiceState extends State<SoundAndVoice> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                KeepWordsText(
                   title,
                   style: const TextStyle(
                     color: _ink,
@@ -274,7 +275,7 @@ class _SoundAndVoiceState extends State<SoundAndVoice> {
                   ),
                 ),
                 const SizedBox(height: 2),
-                Text(
+                KeepWordsText(
                   detail,
                   style: const TextStyle(
                     color: _muted,

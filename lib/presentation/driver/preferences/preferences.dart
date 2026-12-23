@@ -12,6 +12,7 @@ import 'package:movera/constants/appassets.dart';
 import 'package:movera/core/dispatch/claim_lock.dart';
 import 'package:movera/core/settings/settings_repository.dart';
 import 'package:movera/core/vehicle/ride_categories.dart';
+import 'package:movera/widgets/large_text.dart';
 
 class Preferences extends StatefulWidget {
   const Preferences({super.key, this.repository});
@@ -373,7 +374,7 @@ class _PreferencesState extends State<Preferences> {
           ),
         ),
         const SizedBox(height: 4),
-        Text(
+        KeepWordsText(
           tr.prefChooseRideOptions,
           style: TextStyle(
             color: _heading,
@@ -445,7 +446,7 @@ class _PreferencesState extends State<Preferences> {
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: Text(
+              child: KeepWordsText(
                 tr.cashRides,
                 style: const TextStyle(
                   color: _heading,

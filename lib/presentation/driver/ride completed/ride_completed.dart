@@ -278,7 +278,7 @@ class _DriverRideCompletedState extends State<DriverRideCompleted> {
                       ),
                     ),
                     const SizedBox(height: 16),
-                    Text(
+                    KeepWordsText(
                       tr.rideCompleted,
                       textAlign: TextAlign.center,
                       style: TextStyle(
@@ -654,7 +654,7 @@ class _DriverRideCompletedState extends State<DriverRideCompleted> {
 
   Widget _fare(String? fare) {
     if (fare == null) {
-      return Text(
+      return KeepWordsText(
         tr.completed,
         textAlign: TextAlign.center,
         style: TextStyle(
@@ -836,7 +836,7 @@ class _DriverRideCompletedState extends State<DriverRideCompleted> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
+              KeepWordsText(
                 street,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
@@ -867,7 +867,7 @@ class _DriverRideCompletedState extends State<DriverRideCompleted> {
       child: Row(
         children: [
           Expanded(
-            child: Text(
+            child: KeepWordsText(
               label,
               style: const TextStyle(color: _muted, fontSize: 15),
             ),

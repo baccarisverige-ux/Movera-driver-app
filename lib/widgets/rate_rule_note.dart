@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:movera/constants/appassets.dart';
+import 'package:movera/widgets/large_text.dart';
 
 /// The rule under a rate on the Analytics screens (Round 3, Q16/Q22): a
 /// short title and a line, with a Solar info icon.
@@ -37,7 +38,7 @@ class RateRuleNote extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                KeepWordsText(
                   title,
                   style: const TextStyle(
                     color: Color(0xFF252E3A),
