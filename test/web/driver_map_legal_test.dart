@@ -283,4 +283,74 @@ void main() {
       });
     }
   }
+
+  // Small find 2026-12-23 (live picture of #822): with the next-trip offer
+  // open during a ride, the card must not cover Google's logo or its text.
+  for (final size in const [Size(320, 640), Size(390, 844)]) {
+    testWidgets('the ride, ${size.width.round()} wide, an offer card open: '
+        'the logo and its text stand above the card', (t) async {
+      SharedPreferences.setMockInitialValues({});
+      SheetMapRule.onWebPage = true;
+      addTearDown(() => SheetMapRule.onWebPage = false);
+      useLogoMap();
+      ({WebMapLegal legal, double up, double top})? told;
+      page.onLegal = (_, legal, up, top) =>
+          told = (legal: legal, up: up, top: top);
+      addTearDown(() => page.onLegal = null);
+      phone(t, size);
+      await t.pumpWidget(
+        LayoutViewport(
+          child: ScreenUtilInit(
+            designSize: const Size(375, 812),
+            useInheritedMediaQuery: true,
+            builder: (_, _) => MaterialApp(
+              home: AcceptRide(
+                tripId: 't1',
+                riderName: 'Alva',
+                initialStage: ActiveRideStage.onTrip,
+                locationRepository: _Gps(),
+                activeRideRepository: MemoryActiveRideRepository(),
+              ),
+            ),
+          ),
+        ),
+      );
+      final layer = find.byKey(const ValueKey<String>('on-trip-radar-layer'));
+      for (var i = 0; i < 80 && layer.evaluate().isEmpty; i++) {
+        await t.pump(const Duration(milliseconds: 100));
+      }
+      expect(layer, findsOneWidget, reason: 'the demo offer came');
+      for (var i = 0; i < 10; i++) {
+        await t.pump(const Duration(milliseconds: 100));
+      }
+      final (:legal, :up, top: _) = told!;
+      final foot = t.getRect(find.byType(CustomGoogleMap).last).bottom;
+      final logo = Rect.fromLTWH(legal.logoLeft, foot - up - 26, 66, 26);
+      final right = size.width - legal.textRight;
+      final textFoot = foot - math.max(up + legal.textAbove, legal.textFloor);
+      final text = Rect.fromLTRB(
+        math.max(10, right - _textWide(size.width)),
+        textFoot - 14,
+        right,
+        textFoot,
+      );
+      // The card: from under the shield above it to the layer's foot.
+      final shield = t.getRect(
+        find.byKey(const ValueKey<String>('active-ride-safety-above-offer')),
+      );
+      final box = t.getRect(layer);
+      final card = Rect.fromLTRB(
+        box.left,
+        shield.bottom + 12,
+        box.right,
+        box.bottom,
+      );
+      expect(logo.overlaps(card), isFalse, reason: 'logo $logo card $card');
+      expect(text.overlaps(card), isFalse, reason: 'text $text card $card');
+      await t.pumpWidget(const SizedBox());
+      for (var i = 0; i < 12; i++) {
+        await t.pump(const Duration(milliseconds: 100));
+      }
+    });
+  }
 }
