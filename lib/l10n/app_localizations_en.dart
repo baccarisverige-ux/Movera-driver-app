@@ -8620,6 +8620,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get waybillTrip => 'Trip';
+
+  @override
   String get yearStatementTitle => 'Year statement';
 
   @override

@@ -168,6 +168,7 @@ extension _AcceptRideTripCover on _AcceptRideState {
       if (record != null &&
           (record.vehicle != _vehicleLabel ||
               record.licensePlate != _vehiclePlate ||
+              record.passengerCapacity != _vehicleSeats ||
               record.driverName != _driverName) &&
           (record.tripId == widget.tripId ||
               record.tripId == _nextTripRadarOffer?.id)) {
@@ -175,6 +176,7 @@ extension _AcceptRideTripCover on _AcceptRideState {
           record.copyWith(
             vehicle: _vehicleLabel,
             licensePlate: _vehiclePlate,
+            passengerCapacity: _vehicleSeats,
             driverName: _driverName,
           ),
         );
@@ -209,6 +211,7 @@ extension _AcceptRideTripCover on _AcceptRideState {
       );
       _vehicleLabel = car.title;
       _vehiclePlate = car.plate;
+      _vehicleSeats = car.seats;
     } catch (error) {
       DriverLog.warn('waybill car not read: $error', name: 'live');
     }

@@ -8,6 +8,7 @@ import 'package:movera/widgets/owned_route_exit.dart';
 import 'package:movera/widgets/single_route_entry.dart';
 import 'package:movera/presentation/driver/sheets/sheet_trace.dart';
 import 'package:movera/core/ride/completion_journal.dart';
+import 'package:movera/presentation/driver/accept%20ride/route_change_sheet.dart';
 import 'package:movera/core/contracts/trip_status.dart';
 import 'package:movera/core/contracts/trip_transitions.dart';
 
@@ -798,7 +799,10 @@ class _DriverHomeState extends State<DriverHome>
       service: snapshot.category ?? 'Movera',
       riderName: snapshot.riderName ?? WaybillRecord.riderUnavailable,
       pickup: snapshot.pickupAddress ?? '',
-      dropoff: snapshot.dropoffAddress ?? '',
+      dropoff: waybillRouteLabel(
+        snapshot.dropoffAddress ?? '',
+        snapshot.stopAddresses,
+      ),
       source: snapshot.matchedVia ?? WaybillRecord.moveraRadarSource,
       driverName:
           WaybillRecord.moveraDriverName, // driver-r5-38: as a live trip

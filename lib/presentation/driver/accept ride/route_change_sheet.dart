@@ -228,6 +228,9 @@ String _withNewPrice(String line, TripRouteChange change) {
 String waybillRouteLabel(String dropoff, List<String> stops) =>
     stops.isEmpty ? dropoff : [...stops, dropoff].join(' → ');
 
+/// The places of a [waybillRouteLabel]: the stops, then the drop-off.
+List<String> waybillRoutePlaces(String label) => label.split(' → ');
+
 /// The card's trigger and reason line for the server's "Is everything OK?":
 /// the contract's words. No number: the server sends none, and the zone's
 /// setting is not what was measured (contract v0.18.233 `textsRule`).

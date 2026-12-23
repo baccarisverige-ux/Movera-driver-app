@@ -2428,6 +2428,7 @@
   "payoutTripCount": "{count, plural, =1{1 resa} other{{count} resor}}",
   "payoutHeldSentLater": "Hålls kvar, skickas senare: {amount}",
   "payoutSentLater": "Skickat senare: {amount}",
+  "waybillTrip": "Resa",
   "yearStatementTitle": "Årsbesked",
   "yearStatementReported": "Det Movera rapporterar till Skatteverket för {year}",
   "yearStatementEmpty": "Inga intäkter detta år.",

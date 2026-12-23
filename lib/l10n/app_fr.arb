@@ -2428,6 +2428,7 @@
   "payoutTripCount": "{count, plural, =1{1 course} other{{count} courses}}",
   "payoutHeldSentLater": "Retenu, envoyé plus tard : {amount}",
   "payoutSentLater": "Envoyé plus tard : {amount}",
+  "waybillTrip": "Course",
   "yearStatementTitle": "Relevé annuel",
   "yearStatementReported": "Ce que Movera déclare à l'administration fiscale pour {year}",
   "yearStatementEmpty": "Aucun revenu cette année.",

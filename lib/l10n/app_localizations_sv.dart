@@ -8633,6 +8633,9 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String get waybillTrip => 'Resa';
+
+  @override
   String get yearStatementTitle => 'Årsbesked';
 
   @override

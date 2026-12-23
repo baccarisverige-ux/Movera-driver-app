@@ -8785,6 +8785,9 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get waybillTrip => 'Course';
+
+  @override
   String get yearStatementTitle => 'Relevé annuel';
 
   @override

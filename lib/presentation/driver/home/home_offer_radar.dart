@@ -32,6 +32,9 @@ class _HomeDirectOffer {
   /// never sees it (owner decision 2026-10-26): the card shows and the
   /// trip keeps [driverPay]; a cash trip collects [riderCash].
   final String fare;
+
+  /// What the rider pays, for the waybill ([RideOffer.riderFareLabel]).
+  final String? riderFare;
   final String rating;
   final int pickupMinutes;
   final double pickupKm;
@@ -141,6 +144,7 @@ class _HomeDirectOffer {
     required this.category,
     this.reason = '',
     required this.fare,
+    this.riderFare,
     required this.rating,
     required this.pickupMinutes,
     required this.pickupKm,
@@ -187,6 +191,7 @@ class _HomeDirectOffer {
     category: offer.category,
     reason: reason,
     fare: offer.fareLabel,
+    riderFare: offer.riderFareLabel,
     rating: offer.rating,
     pickupMinutes: offer.pickupMinutes,
     pickupKm: offer.pickupKm,
@@ -1021,7 +1026,7 @@ extension _HomeOfferRadar on _DriverHomeState {
           cashToCollect: terms.cashToCollect,
           driverBonus: terms.driverBonus,
           pickupPay: terms.pickupPay,
-          riderFare: offer.fare,
+          riderFare: offer.riderFare,
           category: offer.category,
           matchedVia: matchedVia,
           waybillRepository: _waybills,
