@@ -165,4 +165,25 @@ void main() {
     }
     tester.takeException();
   });
+
+  testWidgets('the feed says "claimed" (by him) after a lost Match: the card '
+      'leaves the list without "Taken by another driver"', (tester) async {
+    final dispatch = _Dispatch();
+    await _mount(tester, dispatch);
+    await _tapMatch(tester, 'a');
+    dispatch.claims.single.complete(const ClaimResult.networkError());
+    await tester.pump(const Duration(seconds: 3));
+    expect(find.byKey(const ValueKey('radar-match-a')), findsOneWidget);
+    dispatch.withdrawals.add(
+      OfferWithdrawal(
+        offerId: 'a',
+        reason: OfferGoneReason.fromWire('claimed'),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.byKey(_notice), findsNothing);
+    expect(find.byKey(const ValueKey('radar-match-a')), findsNothing);
+    expect(find.byKey(const ValueKey('radar-match-b')), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
 }

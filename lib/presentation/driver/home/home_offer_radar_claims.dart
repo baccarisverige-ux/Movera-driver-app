@@ -455,6 +455,11 @@ extension _HomeOfferRadarClaims on _DriverHomeState {
       if (_exclusive.claimingId == up.id || _exclusive.leaving) {
         return;
       }
+      // Won by him: his trip opens (home_accept_net.dart), nothing to say.
+      if (gone.reason == OfferGoneReason.his) {
+        _dismissOutsideRadarOffer();
+        return;
+      }
       // Ran out on the server: a miss, like the phone's own time out.
       if (gone.reason == OfferGoneReason.expired) {
         _dismissOutsideRadarOffer(missed: true);
@@ -478,6 +483,10 @@ extension _HomeOfferRadarClaims on _DriverHomeState {
     for (final offer in _radarHomeOffers.toList()) {
       if (offer.id == gone.offerId &&
           _homeRadarStateFor(offer.id) == _HomeRadarMatchState.available) {
+        if (gone.reason == OfferGoneReason.his) {
+          _dismissRadarHomeOffer(offer);
+          continue;
+        }
         _resolveHomeRadarMatchLost(
           offer,
           taken ? _RadarOfferGone.takenElsewhere : _RadarOfferGone.unavailable,
