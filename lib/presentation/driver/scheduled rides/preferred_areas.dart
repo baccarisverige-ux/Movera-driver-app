@@ -9,6 +9,8 @@ import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/core/live/live_reservations.dart';
 import 'package:movera/core/scheduled/preferred_areas.dart';
+import 'package:movera/widgets/large_text.dart';
+import 'package:movera/widgets/button_label.dart';
 
 /// Contract v0.18.172 (`contract.json#preferredAreas`, owner 2026-11-27
 /// and 2026-11-28 "Yes, both ways"; mockup v4 row B): the driver picks the
@@ -302,68 +304,90 @@ class _PreferredAreasScreenState extends State<PreferredAreasScreen> {
   @override
   Widget build(BuildContext context) {
     final searching = _query.text.trim().isNotEmpty;
+    final head = <Widget>[
+      Padding(
+        padding: const EdgeInsets.fromLTRB(8, 4, 16, 0),
+        child: Row(
+          children: [
+            IconButton(
+              key: const ValueKey('preferred-areas-back'),
+              tooltip: tr.back,
+              onPressed: () => Navigator.of(context).maybePop(),
+              icon: const Icon(Icons.chevron_left, color: _ink, size: 28),
+            ),
+            // The button may take more lines at large text.
+            Expanded(
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: _showEmptyState
+                    ? null
+                    : TextButton(
+                        key: const ValueKey('preferred-areas-clear'),
+                        onPressed: _chosen.isEmpty
+                            ? null
+                            : () => setState(_chosen.clear),
+                        child: ButtonLabel(
+                          tr.schedPreferredAreasClear,
+                          style: _body(14, color: _grey),
+                        ),
+                      ),
+              ),
+            ),
+          ],
+        ),
+      ),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(24, 6, 24, 0),
+        child: KeepWordsText(tr.schedPreferredAreasTitle, style: _title(28)),
+      ),
+      if (!_showEmptyState)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(24, 6, 24, 0),
+          child: Text(
+            tr.schedPreferredAreasSubtitle,
+            style: _body(14, color: _grey),
+          ),
+        ),
+    ];
+    final content = _loading
+        ? const Center(
+            child: CircularProgressIndicator(color: _ink, strokeWidth: 2),
+          )
+        : _showEmptyState
+        ? _empty()
+        : _list(searching);
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(8, 4, 16, 0),
-              child: Row(
-                children: [
-                  IconButton(
-                    key: const ValueKey('preferred-areas-back'),
-                    tooltip: tr.back,
-                    onPressed: () => Navigator.of(context).maybePop(),
-                    icon: const Icon(Icons.chevron_left, color: _ink, size: 28),
-                  ),
-                  const Spacer(),
-                  if (!_showEmptyState)
-                    TextButton(
-                      key: const ValueKey('preferred-areas-clear'),
-                      onPressed: _chosen.isEmpty
-                          ? null
-                          : () => setState(_chosen.clear),
-                      child: Text(
-                        tr.schedPreferredAreasClear,
-                        style: _body(14, color: _grey),
+            if (isLargeText(context))
+              // The title goes with the list, so the list has room.
+              Expanded(
+                child: NestedScrollView(
+                  headerSliverBuilder: (_, _) => [
+                    SliverToBoxAdapter(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: head,
                       ),
                     ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 6, 24, 0),
-              child: Text(tr.schedPreferredAreasTitle, style: _title(28)),
-            ),
-            if (!_showEmptyState)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(24, 6, 24, 0),
-                child: Text(
-                  tr.schedPreferredAreasSubtitle,
-                  style: _body(14, color: _grey),
+                  ],
+                  body: content,
                 ),
-              ),
-            Expanded(
-              child: _loading
-                  ? const Center(
-                      child: CircularProgressIndicator(
-                        color: _ink,
-                        strokeWidth: 2,
-                      ),
-                    )
-                  : _showEmptyState
-                  ? _empty()
-                  : _list(searching),
-            ),
+              )
+            else ...[
+              ...head,
+              Expanded(child: content),
+            ],
             if (_changed && !_showEmptyState)
               Container(
                 decoration: const BoxDecoration(
                   border: Border(top: BorderSide(color: _line)),
                 ),
                 padding: const EdgeInsets.fromLTRB(24, 14, 24, 14),
-                child: SizedBox(
+                child: HeightOrMore(
                   height: 52,
                   child: FilledButton(
                     key: const ValueKey('preferred-areas-save'),
@@ -374,7 +398,7 @@ class _PreferredAreasScreenState extends State<PreferredAreasScreen> {
                       ),
                     ),
                     onPressed: _saving ? null : _save,
-                    child: Text(
+                    child: ButtonLabel(
                       tr.schedPreferredAreasSave(_chosen.length),
                       style: _body(
                         15,
@@ -391,20 +415,25 @@ class _PreferredAreasScreenState extends State<PreferredAreasScreen> {
     );
   }
 
-  Widget _empty() => Padding(
+  Widget _empty() {
+    if (!isLargeText(context)) return _emptyText();
+    return SingleChildScrollView(child: _emptyText());
+  }
+
+  Widget _emptyText() => Padding(
     padding: const EdgeInsets.symmetric(horizontal: 32),
     child: Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         const Icon(Icons.location_on_outlined, color: _ink, size: 34),
         const SizedBox(height: 16),
-        Text(
+        KeepWordsText(
           tr.schedPreferredAreasEmptyTitle,
           textAlign: TextAlign.center,
           style: _title(20),
         ),
         const SizedBox(height: 8),
-        Text(
+        KeepWordsText(
           tr.schedPreferredAreasEmptyBody,
           textAlign: TextAlign.center,
           style: _body(14, color: _grey),
@@ -421,7 +450,7 @@ class _PreferredAreasScreenState extends State<PreferredAreasScreen> {
             decoration: const BoxDecoration(
               border: Border(bottom: BorderSide(color: _ink)),
             ),
-            child: Text(
+            child: KeepWordsText(
               tr.schedPreferredAreasChoose,
               style: _body(14, weight: FontWeight.w500),
             ),

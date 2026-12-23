@@ -10,6 +10,7 @@ import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/presentation/driver/auth/auth_navigation.dart';
 import 'package:movera/presentation/driver/auth/widgets/auth_style.dart';
 import 'package:movera/widgets/whole_words_text.dart';
+import 'package:movera/widgets/button_label.dart';
 
 /// Contract v0.18.189 (`contract.json#biometricSignIn.apps`; owner
 /// 2026-11-29 "Build now", mockups v5 + flow video "Yes, build"): the opt-in
@@ -144,7 +145,7 @@ class _BlackButton extends StatelessWidget {
   final VoidCallback? onPressed;
 
   @override
-  Widget build(BuildContext context) => SizedBox(
+  Widget build(BuildContext context) => HeightOrMore(
     width: double.infinity,
     height: 48,
     child: FilledButton(
@@ -159,7 +160,7 @@ class _BlackButton extends StatelessWidget {
           fontWeight: FontWeight.w500,
         ),
       ),
-      child: Text(label),
+      child: ButtonLabel(label),
     ),
   );
 }
@@ -958,7 +959,7 @@ class BiometricQuickBlock extends StatelessWidget {
     key: const ValueKey('bio-quick'),
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      Text(
+      KeepWordsText(
         tr.bioWelcomeBack,
         style: _font(22, FontWeight.w600, AuthColors.ink),
       ),
@@ -984,7 +985,7 @@ class BiometricQuickBlock extends StatelessWidget {
         label: tr.bioQuickButton(biometricMethodName(method)),
         excludeSemantics: true,
         onTap: busy ? null : onUnlock,
-        child: SizedBox(
+        child: HeightOrMore(
           height: 56,
           child: Material(
             color: AuthColors.ink,
@@ -999,11 +1000,16 @@ class BiometricQuickBlock extends StatelessWidget {
                   BiometricGlyph(method: method, color: Colors.white, size: 24),
                   const SizedBox(width: 12),
                   Flexible(
-                    child: Text(
-                      tr.bioQuickButton(biometricMethodName(method)),
-                      overflow: TextOverflow.ellipsis,
-                      style: _font(16, FontWeight.w600, Colors.white),
-                    ),
+                    child: isLargeText(context)
+                        ? ButtonLabel(
+                            tr.bioQuickButton(biometricMethodName(method)),
+                            style: _font(16, FontWeight.w600, Colors.white),
+                          )
+                        : Text(
+                            tr.bioQuickButton(biometricMethodName(method)),
+                            overflow: TextOverflow.ellipsis,
+                            style: _font(16, FontWeight.w600, Colors.white),
+                          ),
                   ),
                 ],
               ),
@@ -1012,7 +1018,7 @@ class BiometricQuickBlock extends StatelessWidget {
         ),
       ),
       const SizedBox(height: 12),
-      SizedBox(
+      HeightOrMore(
         height: 52,
         child: OutlinedButton(
           key: const ValueKey('bio-quick-other'),
@@ -1025,7 +1031,7 @@ class BiometricQuickBlock extends StatelessWidget {
               borderRadius: BorderRadius.circular(16),
             ),
           ),
-          child: Text(
+          child: ButtonLabel(
             tr.bioOtherMethod,
             style: _font(16, FontWeight.w600, AuthColors.ink),
           ),
@@ -1065,7 +1071,7 @@ class BiometricSigningInBlock extends StatelessWidget {
         style: _font(17, FontWeight.w600, AuthColors.ink),
       ),
       const SizedBox(height: 22),
-      SizedBox(
+      HeightOrMore(
         height: 52,
         child: OutlinedButton(
           key: const ValueKey('bio-signing-in-cancel'),
@@ -1078,7 +1084,7 @@ class BiometricSigningInBlock extends StatelessWidget {
               borderRadius: BorderRadius.circular(16),
             ),
           ),
-          child: Text(
+          child: ButtonLabel(
             tr.bioSigningInCancel,
             style: _font(16, FontWeight.w600, AuthColors.ink),
           ),

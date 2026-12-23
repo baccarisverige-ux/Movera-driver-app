@@ -13,6 +13,7 @@ import 'package:movera/core/geo/geo_point.dart';
 import 'package:movera/core/money/money.dart';
 import 'package:movera/core/session/driver_session_controller.dart';
 import 'package:movera/presentation/driver/accept%20ride/accept_ride.dart';
+import 'package:movera/presentation/driver/home/components/home_island_notices.dart';
 import 'package:movera/presentation/driver/home/components/island_messages.dart';
 import 'package:movera/presentation/driver/home/home.dart';
 import 'package:movera/presentation/driver/scheduled%20rides/scheduled_rides.dart';
@@ -155,6 +156,13 @@ Future<void> _leave(WidgetTester tester) async {
 }
 
 Iterable<String> get _said => IslandMessages.posted.map((m) => m.title);
+
+/// The island's words for an offer that is gone.
+final _gone = {
+  HomeIslandNotices.takenByOther.title,
+  HomeIslandNotices.tripUnavailable.title,
+  HomeIslandNotices.offerGone.title,
+};
 
 const _assignCard = ValueKey<String>('exclusive-offer-card-admin-assign-1');
 const _groupCard = ValueKey<String>('radar-offer-priority-admin-group-1');
@@ -712,5 +720,43 @@ void main() {
       expect(ExclusiveAnswers.instance.missedInRow, before);
       await _leave(tester);
     });
+  });
+
+  // L-ACCEPT-HANG-4S: the feed's `offer_updated` with status `claimed` goes
+  // to the driver who WON (movera-server dispatch/runtime/answers.ts); the
+  // others get `claimed_elsewhere`.
+  group('the feed says "claimed" (by him) after "No connection"', () {
+    for (final (name, offer, card, match) in [
+      ('Exclusive', DemoAdminOffers.directAssign, _assignCard, null),
+      ('Radar', DemoAdminOffers.radarGroup, _groupCard, 'radar-match-'),
+    ]) {
+      testWidgets('$name card: it leaves without a word, never "Taken by '
+          'another driver"', (tester) async {
+        final dispatch = await _online(tester, [offer]);
+        dispatch.answer = (_) => const ClaimResult.networkError();
+        await _until(tester, find.byKey(card));
+        if (match == null) {
+          await _accept(tester);
+        } else {
+          await tester.tap(find.byKey(ValueKey('$match${offer.id}')));
+          await _frames(tester, const Duration(milliseconds: 900));
+        }
+        expect(dispatch.claims, [offer.id]);
+        expect(find.byKey(card), findsOneWidget);
+        final missed = ExclusiveAnswers.instance.missedInRow;
+        final said = _said.toList();
+        dispatch.withdraw(
+          offer.id,
+          OfferGoneReason.fromWire('claimed'),
+          tripId: offer.tripId,
+        );
+        await _frames(tester, const Duration(milliseconds: 1200));
+        expect(find.byKey(card), findsNothing);
+        await _frames(tester, const Duration(seconds: 2));
+        expect(_said.skip(said.length).where(_gone.contains), isEmpty);
+        expect(ExclusiveAnswers.instance.missedInRow, missed);
+        await _leave(tester);
+      });
+    }
   });
 }

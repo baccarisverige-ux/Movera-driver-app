@@ -10,6 +10,7 @@ import 'package:movera/presentation/driver/account/account_style.dart';
 import 'package:movera/widgets/owned_route_exit.dart';
 import 'package:movera/widgets/single_route_entry.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:movera/widgets/large_text.dart';
 
 /// Contract v0.18.139 `driverPayRequest.driver` (owner 2026-11-20 "ask
 /// driver monthly to pay how much due to Movera, so adding notification and
@@ -385,7 +386,7 @@ class _PayMoveraScreenState extends State<PayMoveraScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
+              KeepWordsText(
                 label,
                 style: const TextStyle(
                   color: _muted,

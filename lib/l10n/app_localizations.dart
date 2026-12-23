@@ -2794,6 +2794,18 @@ abstract class AppLocalizations {
   /// **'Card payment is not available now.'**
   String get payErrPaymentsUnavailable;
 
+  /// No description provided for @noticePaysInCarTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The rider pays in the car'**
+  String get noticePaysInCarTitle;
+
+  /// contract.json#cardPayments.renewalRefused.texts.driver_rider_pays_in_car, word for word
+  ///
+  /// In en, this message translates to:
+  /// **'Take {amount} at the end of the ride.'**
+  String noticePaysInCarBody(String amount);
+
   /// Trip island: the rider switched the ride to pay in car during the ride (from the Movera wallet, contract v0.18.223 cardPayments.switchMethod / methodLocked); amount = the server's cashToCollect.
   ///
   /// In en, this message translates to:
@@ -3290,6 +3302,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'That number already has an open invitation.'**
   String get fleetInvitePending;
+
+  /// No description provided for @fleetInviteLimitSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Your fleet has sent {max} invitations in the last 24 hours.'**
+  String fleetInviteLimitSent(String max);
+
+  /// No description provided for @fleetInviteLimitReached.
+  ///
+  /// In en, this message translates to:
+  /// **'Your fleet has sent the most invitations allowed in 24 hours.'**
+  String get fleetInviteLimitReached;
+
+  /// No description provided for @fleetInviteLimitLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again later.'**
+  String get fleetInviteLimitLater;
+
+  /// No description provided for @fleetInviteLimitAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again after {time}.'**
+  String fleetInviteLimitAfter(String time);
 
   /// No description provided for @fleetOwnPhone.
   ///
@@ -7549,7 +7585,7 @@ abstract class AppLocalizations {
   /// Contract status word statusWords.families.ticketStatus.resolved (tool/gen_status_words.py).
   ///
   /// In en, this message translates to:
-  /// **'Resolved'**
+  /// **'Solved'**
   String get swTicketStatusResolved;
 
   /// Contract status word statusWords.families.ticketStatus.closed (tool/gen_status_words.py).

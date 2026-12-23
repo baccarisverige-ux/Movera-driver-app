@@ -244,9 +244,15 @@ class _RideRequestsState extends State<RideRequests> {
   /// Dispatch withdrew a trip: when another driver took it (a radar
   /// group's first Accept), it leaves with tr.islandTakenByOther.
   void _onWithdrawn(OfferWithdrawal gone) {
-    if (!mounted || gone.reason != OfferGoneReason.claimedElsewhere) {
+    if (!mounted) return;
+    if (gone.reason == OfferGoneReason.his) {
+      // Won by him: it leaves without a word, Home opens his trip.
+      if (_stateFor(gone.offerId) == _RadarOfferState.available) {
+        setState(() => _offers.removeWhere((o) => o.id == gone.offerId));
+      }
       return;
     }
+    if (gone.reason != OfferGoneReason.claimedElsewhere) return;
     for (final trip in _offers.toList()) {
       if (trip.id == gone.offerId &&
           _stateFor(trip.id) == _RadarOfferState.available) {

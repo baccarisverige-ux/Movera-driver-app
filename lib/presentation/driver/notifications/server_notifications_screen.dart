@@ -24,6 +24,7 @@ import 'package:movera/presentation/driver/notifications/notice_chips.dart';
 import 'package:movera/widgets/navigation_transition.dart';
 import 'package:movera/widgets/owned_route_exit.dart';
 import 'package:movera/widgets/single_route_entry.dart';
+import 'package:movera/core/ride/open_trip_screens.dart';
 
 export 'package:movera/presentation/driver/notifications/notice_source.dart'
     show DemoNoticeSource;
@@ -298,7 +299,16 @@ class _ServerNotificationsScreenState extends State<ServerNotificationsScreen>
       await _openDemo(notice);
       return;
     }
-    if (notice.opensFleet) {
+    if (notice.riderPaysInCar) {
+      // Decision 122: his trip already = its own screen, which says the
+      // cash to take; else Booked rides, where he holds the ride.
+      if (OpenTripScreens.bringToFront(notice.tripId ?? '')) return;
+      await pushSingle(
+        context,
+        RightToLeftTransition(const ScheduledRidesScreen()),
+      );
+      if (mounted) await _reload();
+    } else if (notice.opensFleet) {
       await pushSingle(
         context,
         RightToLeftTransition(MyFleetScreen(account: account)),
@@ -321,14 +331,6 @@ class _ServerNotificationsScreenState extends State<ServerNotificationsScreen>
             status: 'rejected',
           ),
         ),
-      );
-      if (mounted) await _reload();
-    } else if (notice.isRiderPaysInCar) {
-      // L-REHOLD-SILENT: the booked ride, now paid in the car, is in
-      // Booked rides.
-      await pushSingle(
-        context,
-        RightToLeftTransition(const ScheduledRidesScreen()),
       );
       if (mounted) await _reload();
     } else if (notice.kind.startsWith('reservation_')) {

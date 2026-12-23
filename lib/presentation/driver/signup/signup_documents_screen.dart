@@ -12,6 +12,8 @@ import 'package:movera/presentation/driver/documents/document_scanner.dart';
 import 'package:movera/presentation/driver/signup/signup_common.dart';
 import 'package:movera/presentation/driver/signup/signup_texts.dart';
 import 'package:movera/presentation/driver/signup/solar_icons.dart';
+import 'package:movera/widgets/large_text.dart';
+import 'package:movera/widgets/button_label.dart';
 
 /// Contract v0.18.166 (`signupV2.documentsScreen`, mockup screen 4):
 /// "Vos documents" / "Dina dokument", optional. Sections "Vous" (the
@@ -643,7 +645,7 @@ class _DocumentAddScreenState extends State<DocumentAddScreen> {
     String label,
     VoidCallback onTap, {
     bool outline = false,
-  }) => SizedBox(
+  }) => HeightOrMore(
     height: 52,
     child: outline
         ? OutlinedButton(
@@ -656,7 +658,7 @@ class _DocumentAddScreenState extends State<DocumentAddScreen> {
               ),
             ),
             onPressed: onTap,
-            child: Text(
+            child: ButtonLabel(
               label,
               style: AuthText.urbanist(
                 size: 15,
@@ -675,7 +677,7 @@ class _DocumentAddScreenState extends State<DocumentAddScreen> {
               ),
             ),
             onPressed: onTap,
-            child: Text(
+            child: ButtonLabel(
               label,
               style: AuthText.urbanist(size: 15, weight: FontWeight.w700),
             ),

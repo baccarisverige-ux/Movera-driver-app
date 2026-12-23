@@ -210,6 +210,36 @@ Iterable<Cut> cutsNow(WidgetTester t) sync* {
   }
 }
 
+/// Waits until every picture on the page is decoded, however busy the
+/// machine is. Decoding runs in REAL time, next to the test's fake clock,
+/// and a picture with only a height has no width before it: the texts next
+/// to it (AcceptanceRate's "Sample" line) stood elsewhere when the machine
+/// was slow.
+Future<void> _picturesReady(WidgetTester t) async {
+  final waiting = [
+    for (final e in find.byType(Image).evaluate())
+      if (find
+          .descendant(
+            of: find.byElementPredicate((x) => x == e),
+            matching: find.byWidgetPredicate(
+              (w) => w is RawImage && w.image == null,
+            ),
+          )
+          .evaluate()
+          .isNotEmpty)
+        e,
+  ];
+  if (waiting.isEmpty) return;
+  await t.runAsync(
+    () => Future.wait([
+      for (final e in waiting)
+        // A picture that cannot be had shows what the page shows then.
+        precacheImage((e.widget as Image).image, e, onError: (_, _) {}),
+    ]),
+  );
+  await t.pump();
+}
+
 /// Opens [page], walks it through and returns every cut once.
 Future<Set<String>> walk(
   WidgetTester t,
@@ -246,6 +276,11 @@ Future<Set<String>> walk(
   };
   addTearDown(() => FlutterError.onError = previous);
   await t.pumpWidget(const SizedBox());
+  // No picture is left over from the page, language or test before: every
+  // walk starts the same, whatever ran before it and however fast.
+  imageCache
+    ..clear()
+    ..clearLiveImages();
   await t.pumpWidget(
     MaterialApp(
       theme: ThemeData(fontFamily: 'Roboto'),
@@ -268,12 +303,13 @@ Future<Set<String>> walk(
     await t.pump(const Duration(milliseconds: 100));
   }
   final found = <String>{};
-  void take() {
+  Future<void> take() async {
+    await _picturesReady(t);
     found.addAll(cutsNow(t).map((c) => c.toString()));
     places?.addAll(placesNow(t));
   }
 
-  take();
+  await take();
   final scroll = find.byType(Scrollable);
   for (var i = 0; i < 14 && scroll.evaluate().isNotEmpty; i++) {
     // The largest vertical scroll view of the page.
@@ -295,7 +331,7 @@ Future<Set<String>> walk(
       ),
     );
     await t.pump(const Duration(milliseconds: 100));
-    take();
+    await take();
   }
   found.addAll(stripes);
   await t.pumpWidget(const SizedBox());

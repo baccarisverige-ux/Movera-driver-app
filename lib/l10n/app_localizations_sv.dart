@@ -1596,6 +1596,14 @@ class AppLocalizationsSv extends AppLocalizations {
       'Kortbetalning är inte tillgänglig just nu.';
 
   @override
+  String get noticePaysInCarTitle => 'Resenären betalar i bilen';
+
+  @override
+  String noticePaysInCarBody(String amount) {
+    return 'Ta emot $amount när resan är slut.';
+  }
+
+  @override
   String paymentSwitchedToCash(String amount) {
     return 'Betalningen ändrades: ta betalt $amount kontant';
   }
@@ -1906,6 +1914,23 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get fleetInvitePending => 'Det numret har redan en öppen inbjudan.';
+
+  @override
+  String fleetInviteLimitSent(String max) {
+    return 'Ditt åkeri har skickat $max inbjudningar det senaste dygnet.';
+  }
+
+  @override
+  String get fleetInviteLimitReached =>
+      'Ditt åkeri har skickat så många inbjudningar som går på ett dygn.';
+
+  @override
+  String get fleetInviteLimitLater => 'Försök igen senare.';
+
+  @override
+  String fleetInviteLimitAfter(String time) {
+    return 'Försök igen efter $time.';
+  }
 
   @override
   String get fleetOwnPhone => 'Det är ditt eget nummer.';

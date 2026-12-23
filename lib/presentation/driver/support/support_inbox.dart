@@ -8,6 +8,7 @@ import 'package:movera/core/support/local_support_repository.dart';
 import 'package:movera/core/support/server_support_tickets.dart';
 import 'package:movera/presentation/driver/support/live_support_inbox.dart';
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/large_text.dart';
 
 class SupportInboxScreen extends StatefulWidget {
   const SupportInboxScreen({super.key, this.repository});
@@ -513,7 +514,7 @@ class _SupportInboxScreenState extends State<SupportInboxScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    KeepWordsText(
                       tr.supportLocalPreview,
                       style: TextStyle(
                         color: Colors.white,
@@ -522,7 +523,7 @@ class _SupportInboxScreenState extends State<SupportInboxScreen> {
                       ),
                     ),
                     SizedBox(height: 3),
-                    Text(
+                    KeepWordsText(
                       tr.supportLocalDraftsNoService,
                       style: TextStyle(color: Color(0xFFBFC8CD), fontSize: 12),
                     ),
@@ -545,7 +546,7 @@ class _SupportInboxScreenState extends State<SupportInboxScreen> {
             child: Text(tr.supportRecoverPreserve),
           ),
         ],
-        Text(
+        KeepWordsText(
           tr.supportYourConversations,
           style: TextStyle(
             fontSize: 22,

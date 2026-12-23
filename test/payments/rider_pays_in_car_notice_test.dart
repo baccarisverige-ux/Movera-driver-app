@@ -43,13 +43,13 @@ void main() {
     final notice = ServerNotification.fromJson(
       _notice(moment: 'rider_pays_in_car'),
     );
-    expect(notice.isRiderPaysInCar, isTrue);
+    expect(notice.riderPaysInCar, isTrue);
     expect(notice.isTripWarning, isFalse, reason: 'the ride did not end');
   });
 
   test('a trip-ended driver_trip_update stays a warning', () {
     final notice = ServerNotification.fromJson(_notice());
-    expect(notice.isRiderPaysInCar, isFalse);
+    expect(notice.riderPaysInCar, isFalse);
     expect(notice.isTripWarning, isTrue);
   });
 
@@ -94,7 +94,7 @@ void main() {
     final screen = File(
       'lib/presentation/driver/notifications/server_notifications_screen.dart',
     ).readAsStringSync();
-    final at = screen.indexOf('notice.isRiderPaysInCar');
+    final at = screen.indexOf('notice.riderPaysInCar');
     expect(at, isNot(-1));
     final branch = screen.substring(at, screen.indexOf('} else', at));
     expect(branch, contains('ScheduledRidesScreen()'));
