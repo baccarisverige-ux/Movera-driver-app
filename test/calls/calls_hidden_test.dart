@@ -5,6 +5,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -56,15 +57,18 @@ void main() {
   group('chat top', () {
     Future<void> pump(WidgetTester tester, {required bool showCall}) =>
         tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              appBar: PreferredSize(
-                preferredSize: const Size.fromHeight(56),
-                child: ChatAppBar(
-                  riderDisplayName: 'Anna',
-                  tripId: 't1',
-                  showCall: showCall,
-                  onCall: () {},
+          ScreenUtilInit(
+            designSize: const Size(390, 844),
+            builder: (_, _) => MaterialApp(
+              home: Scaffold(
+                appBar: PreferredSize(
+                  preferredSize: const Size.fromHeight(56),
+                  child: ChatAppBar(
+                    riderDisplayName: 'Anna',
+                    tripId: 't1',
+                    showCall: showCall,
+                    onCall: () {},
+                  ),
                 ),
               ),
             ),
