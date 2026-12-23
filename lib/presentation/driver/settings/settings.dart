@@ -13,6 +13,7 @@ import 'package:movera/presentation/driver/settings/emergency_contacts.dart';
 import 'package:movera/presentation/driver/settings/sound%20&%20voice/sound_voice.dart';
 import 'package:movera/presentation/driver/settings/trip_settings.dart';
 import 'package:movera/widgets/navigation_transition.dart';
+import 'package:movera/widgets/large_text.dart';
 
 class Settings extends StatefulWidget {
   const Settings({super.key, this.repository});
@@ -167,7 +168,7 @@ class _SettingsState extends State<Settings> {
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: Text(
+              child: KeepWordsText(
                 title,
                 style: const TextStyle(
                   color: _ink,
@@ -180,7 +181,7 @@ class _SettingsState extends State<Settings> {
               Flexible(
                 child: Padding(
                   padding: const EdgeInsets.only(right: 6),
-                  child: Text(
+                  child: KeepWordsText(
                     detail,
                     style: const TextStyle(
                       color: _muted,

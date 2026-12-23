@@ -56,7 +56,7 @@ extension _AcceptRideCancelConfirm on _AcceptRideState {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
+          KeepWordsText(
             nextTrip
                 ? tr.cancelNextTripQuestion
                 : noShow

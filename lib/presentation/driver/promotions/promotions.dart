@@ -5,6 +5,7 @@ import 'package:movera/widgets/owned_route_exit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:movera/presentation/driver/promotions/promotions_badge.dart';
+import 'package:movera/widgets/large_text.dart';
 
 /// Plain promotion rows. An admin panel can replace [_catalog] with the
 /// same fields: title, detail, reward, window, and whether it is live.
@@ -189,7 +190,7 @@ class _PromotionsState extends State<Promotions> {
           borderRadius: BorderRadius.circular(99),
           border: Border.all(color: selected ? _ink : _line),
         ),
-        child: Text(
+        child: KeepWordsText(
           label,
           style: TextStyle(
             color: selected ? Colors.white : _ink,
@@ -213,19 +214,17 @@ class _PromotionsState extends State<Promotions> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  promo.title,
-                  style: const TextStyle(
-                    color: _ink,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.2,
-                  ),
-                ),
+          LabelValueRow(
+            label: KeepWordsText(
+              promo.title,
+              style: const TextStyle(
+                color: _ink,
+                fontSize: 16,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.2,
               ),
+            ),
+            value: [
               Text(
                 promo.reward,
                 style: const TextStyle(

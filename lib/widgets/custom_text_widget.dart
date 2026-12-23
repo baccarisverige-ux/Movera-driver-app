@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:movera/constants/appcolors.dart';
+import 'package:movera/widgets/large_text.dart';
 import 'package:movera/widgets/responsive_size.dart';
 
 // ignore: must_be_immutable
@@ -28,9 +29,10 @@ class TextWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text(
-      textAlign: textAlign,
+    // From text 1.6 its words stay whole.
+    return KeepWordsText(
       text!,
+      textAlign: textAlign,
       style: GoogleFonts.poppins(
         foreground: foreground,
         letterSpacing: letterSpacing,

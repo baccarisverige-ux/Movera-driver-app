@@ -11,6 +11,7 @@ import 'package:movera/presentation/driver/analytics/cancelation%20rate/cancelat
 import 'package:movera/presentation/driver/earning%20stats/earning_stats.dart';
 import 'package:movera/widgets/movera_line_icon.dart';
 import 'package:movera/widgets/navigation_transition.dart';
+import 'package:movera/widgets/large_text.dart';
 
 class Analytics extends StatelessWidget {
   const Analytics({super.key});
@@ -101,41 +102,39 @@ class Analytics extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             _card(
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          tr.anaSampleLastTrip,
-                          style: TextStyle(
-                            color: _muted,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        SizedBox(height: 4),
-                        Text(
-                          tr.anaSampleTripRoute,
-                          style: TextStyle(
-                            color: _ink,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        SizedBox(height: 2),
-                        Text(
-                          'Comfort · 21:42',
-                          style: TextStyle(
-                            color: _muted,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ],
+              child: LabelValueRow(
+                label: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    KeepWordsText(
+                      tr.anaSampleLastTrip,
+                      style: TextStyle(
+                        color: _muted,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
-                  ),
+                    SizedBox(height: 4),
+                    KeepWordsText(
+                      tr.anaSampleTripRoute,
+                      style: TextStyle(
+                        color: _ink,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    SizedBox(height: 2),
+                    KeepWordsText(
+                      'Comfort · 21:42',
+                      style: TextStyle(
+                        color: _muted,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+                value: [
                   Text(
                     '126 kr',
                     style: TextStyle(
@@ -234,8 +233,8 @@ class Analytics extends StatelessWidget {
             ),
             borderRadius: BorderRadius.circular(18),
           ),
-          child: Row(
-            children: [
+          child: LabelValueRow(
+            lead: [
               Container(
                 height: 36,
                 width: 36,
@@ -250,29 +249,29 @@ class Analytics extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      tr.anaSampleStrongestArea,
-                      style: TextStyle(
-                        color: Color(0xFFBFD5CC),
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    Text(
-                      strongest.name,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                  ],
+            ],
+            label: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                KeepWordsText(
+                  tr.anaSampleStrongestArea,
+                  style: TextStyle(
+                    color: Color(0xFFBFD5CC),
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
-              ),
+                KeepWordsText(
+                  strongest.name,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              ],
+            ),
+            value: [
               Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 12,
@@ -366,8 +365,8 @@ class Analytics extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Row(
-            children: [
+          LabelValueRow(
+            lead: [
               Container(
                 height: 8,
                 width: 8,
@@ -377,16 +376,16 @@ class Analytics extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  area.name,
-                  style: const TextStyle(
-                    color: _ink,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
+            ],
+            label: KeepWordsText(
+              area.name,
+              style: const TextStyle(
+                color: _ink,
+                fontSize: 14,
+                fontWeight: FontWeight.w800,
               ),
+            ),
+            value: [
               Flexible(
                 child: Container(
                   padding: const EdgeInsets.symmetric(
@@ -399,7 +398,7 @@ class Analytics extends StatelessWidget {
                         : const Color(0xFFF3F5F4),
                     borderRadius: BorderRadius.circular(99),
                   ),
-                  child: Text(
+                  child: KeepWordsText(
                     area.demandText,
                     style: TextStyle(
                       color: busy
@@ -477,7 +476,7 @@ class Analytics extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
+            KeepWordsText(
               label,
               style: const TextStyle(
                 color: _muted,
@@ -486,7 +485,7 @@ class Analytics extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 4),
-            Text(
+            KeepWordsText(
               value,
               style: const TextStyle(
                 color: _ink,
@@ -536,7 +535,7 @@ class Analytics extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    KeepWordsText(
                       title,
                       style: const TextStyle(
                         color: _ink,
