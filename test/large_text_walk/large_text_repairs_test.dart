@@ -30,6 +30,11 @@ const _targets = <(String, String, String)>[
   ('RideHistory', 'cut', 'ride history/ride_history.dart'),
   ('TripDetails', 'cut', 'history detail/trip_details_map.dart'),
   ('TripDetails', 'cut', 'history detail/trip_details_page.dart'),
+  // H2 (answer 2026-12-23 00:50): the route pill runs off both sides, and
+  // a stop row breaks inside a word or loses its end.
+  ('TripDetails', 'clipped', 'history detail/trip_details_map.dart'),
+  ('TripDetails', 'split', 'history detail/trip_details_page.dart'),
+  ('TripDetails', 'dots', 'history detail/trip_details_page.dart'),
   ('SideMenu', 'cut', 'side menu/side_menu.dart'),
   // Words broken inside (L-DETAILS-LABEL-BREAKS and the same on the
   // pages' titles and rows).
@@ -101,6 +106,9 @@ void main() {
               text: text,
             );
             for (final cut in cuts) {
+              // A cut on this page that no app file made: the check could
+              // not look, so it fails (answer 2026-12-23 00:55).
+              if (cut.contains(noAppFile)) found.add('$language $cut');
               for (final (kind, file) in targets) {
                 if (cut.startsWith('$kind ') && cut.contains('$file:')) {
                   found.add('$language $cut');
