@@ -32,20 +32,28 @@ const _blocked = {
       "tant que Movera n'a pas validé les 4 photos.",
 };
 
-/// The line as the server sends it: only the first missing photo is named.
-DriverReminder _line() => DriverReminder.fromJson({
-  'kind': 'vehicle_photos_needed',
-  'level': 'blocks_online',
-  'scope': 'vehicle',
-  'vehicleId': 'veh_1',
-  'documentType': 'vehicle_photo_front',
-  'fix': {
-    'target': 'document',
-    'documentType': 'vehicle_photo_front',
-    'scope': 'vehicle',
-    'vehicleId': 'veh_1',
-  },
-});
+const _front = 'vehicle_photo_front';
+const _back = 'vehicle_photo_back';
+const _side = 'vehicle_photo_side';
+const _inside = 'vehicle_photo_inside';
+
+/// The line as the server sends it: only the first missing photo is named,
+/// or (v0.18.252 `documentTypes`) every one still to do in [missing].
+DriverReminder _line({Object? missing, String first = _front}) =>
+    DriverReminder.fromJson({
+      'kind': 'vehicle_photos_needed',
+      'level': 'blocks_online',
+      'scope': 'vehicle',
+      'vehicleId': 'veh_1',
+      'documentType': first,
+      'documentTypes': ?missing,
+      'fix': {
+        'target': 'document',
+        'documentType': first,
+        'scope': 'vehicle',
+        'vehicleId': 'veh_1',
+      },
+    });
 
 String _contractText(String language) {
   final contract =
@@ -56,13 +64,14 @@ String _contractText(String language) {
   return (reminders['vehicle_photos_needed'] as Map)[language] as String;
 }
 
-ReminderWords _words({bool active = true, String? car}) => reminderWords(
-  _line(),
-  nameOf: (type) =>
-      OnboardingSettingsStore.instance.nameOf(type, tr.localeName),
-  carName: (_) => car,
-  active: active,
-);
+ReminderWords _words({bool active = true, String? car, Object? missing}) =>
+    reminderWords(
+      _line(missing: missing),
+      nameOf: (type) =>
+          OnboardingSettingsStore.instance.nameOf(type, tr.localeName),
+      carName: (_) => car,
+      active: active,
+    );
 
 void main() {
   setUpAll(() async {
@@ -133,11 +142,123 @@ void main() {
     });
   }
 
+  // L-PHOTOS-MISSING-LIST (contract v0.18.252 photosList): with the
+  // server's list only the photos still to do are named.
+  const one = {
+    'en': ('Add 1 photo of your car', 'Still needed: inside.'),
+    'sv': ('Lägg till 1 foto av din bil', 'Behövs fortfarande: inifrån.'),
+    'fr': ('Ajoutez 1 photo de votre voiture', 'Encore à envoyer : intérieur.'),
+  };
+  const three = {
+    'en': (
+      'Add 3 photos of your car',
+      'Still needed: front with plate, back with plate, side.',
+    ),
+    'sv': (
+      'Lägg till 3 foton av din bil',
+      'Behövs fortfarande: framifrån med registreringsskylt, bakifrån med '
+          'registreringsskylt, från sidan.',
+    ),
+    'fr': (
+      'Ajoutez 3 photos de votre voiture',
+      'Encore à envoyer : avant avec plaque, arrière avec plaque, côté.',
+    ),
+  };
+  for (final language in ['en', 'sv', 'fr']) {
+    test('$language: only the photos still to do, when the server lists '
+        'them', () {
+      DriverAppTexts.language = language;
+      for (final (missing, words) in [
+        ([_inside], one[language]!),
+        ([_front, _back, _side], three[language]!),
+      ]) {
+        final said = _words(missing: missing);
+        expect(said.title, words.$1);
+        expect(said.detail, '${words.$2} ${_blocked[language]}');
+        expect(said.action, tr.remUpload);
+        expect(_words(missing: missing, active: false).detail, words.$2);
+        expect(
+          _words(missing: missing, car: 'ABC 123').title,
+          '${words.$1} · ABC 123',
+        );
+      }
+    });
+
+    test('$language: no list, all four, or a list that cannot be read: '
+        'exactly as before', () {
+      DriverAppTexts.language = language;
+      for (final missing in [
+        null,
+        <Object>[],
+        [_front, _back, _side, _inside],
+        'x',
+        [3, null],
+      ]) {
+        final said = _words(missing: missing);
+        expect(said.title, _contractText(language), reason: '$missing');
+        expect(said.detail, '${_which[language]} ${_blocked[language]}');
+      }
+    });
+  }
+
+  test('a photo type this app does not know has the server\'s name for it', () {
+    DriverAppTexts.language = 'en';
+    final said = reminderWords(
+      _line(
+        missing: ['vehicle_photo_roof', _side],
+        first: 'vehicle_photo_roof',
+      ),
+      nameOf: (type) => 'Photo: roof',
+      active: false,
+    );
+    expect(said.title, 'Add 2 photos of your car');
+    expect(said.detail, 'Still needed: Photo: roof, side.');
+  });
+
+  testWidgets('Home shows one missing photo; Upload opens that one', (t) async {
+    DriverAppTexts.language = 'en';
+    final store = DriverRemindersStore()
+      ..replace(
+        DriverReminderList([
+          _line(missing: [_inside], first: _inside),
+        ]),
+      );
+    final fixed = <String?>[];
+    await t.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ListView(
+            children: [
+              ImportantRemindersBox(
+                store: store,
+                onFix: (r) => fixed.add(r.fix?.documentType),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(find.text('Add 1 photo of your car'), findsOneWidget);
+    expect(find.textContaining('front with plate'), findsNothing);
+    await t.tap(find.text(tr.remUpload));
+    expect(fixed, [_inside]);
+  });
+
   test('the hold sheet names the four photos too', () {
     DriverAppTexts.language = 'en';
     expect(
       holdHeadline(DriverReminderList([_line()]), nameOf: (type) => type),
       _contractText('en'),
+    );
+    expect(
+      holdHeadline(
+        DriverReminderList([
+          _line(missing: [_inside], first: _inside),
+        ]),
+        nameOf: (type) => type,
+      ),
+      'Add 1 photo of your car',
     );
   });
 }
