@@ -173,6 +173,7 @@ class _ThrottledVehicleMapState extends State<_ThrottledVehicleMap>
     _riderDotExpiry?.cancel();
     if (widget.ride.ended || widget.stage == ActiveRideStage.onTrip) {
       _lastRider = null;
+      LiveLocationHub.forgetPlace(widget.ride.id);
       _rider.hide();
     } else {
       if (dot != null) {
@@ -183,7 +184,10 @@ class _ThrottledVehicleMapState extends State<_ThrottledVehicleMap>
           _syncRider,
         );
       }
+      // A trip screen built again: the place seen before, if any.
+      _lastRider ??= LiveLocationHub.lastPlaceOf(widget.ride.id)?.toLatLng();
       final known = _lastRider != null;
+      if (dot != null) LiveLocationHub.rememberPlace(widget.ride.id, dot.point);
       _lastRider = dot?.point.toLatLng() ?? _lastRider;
       final app = WidgetsBinding.instance.lifecycleState;
       _rider.show(

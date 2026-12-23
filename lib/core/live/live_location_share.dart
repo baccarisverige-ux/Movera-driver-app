@@ -61,8 +61,24 @@ abstract final class LiveLocationHub {
     return true;
   }
 
+  /// The rider's last fresh place per trip, until pickup, the ride's end,
+  /// a cancel or the screen's close; in memory only, never stored. It keeps
+  /// the grey pin at the last known place when the trip screen is built
+  /// again after the rider stopped sharing.
+  static final Map<String, GeoPoint> _lastPlace = {};
+
+  static GeoPoint? lastPlaceOf(String tripId) => _lastPlace[tripId];
+
+  static void rememberPlace(String tripId, GeoPoint point) =>
+      _lastPlace[tripId] = point;
+
+  static void forgetPlace(String tripId) => _lastPlace.remove(tripId);
+
   /// The trip ended or the screen closed: forget the point.
-  static void clear() => riderDot.value = null;
+  static void clear() {
+    riderDot.value = null;
+    _lastPlace.clear();
+  }
 
   /// The fresh point of [tripId], or null.
   static RiderLiveDot? freshFor(String? tripId, {DateTime? now}) {
