@@ -4363,7 +4363,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get swTicketStatusPending => 'Pending';
 
   @override
-  String get swTicketStatusResolved => 'Resolved';
+  String get swTicketStatusResolved => 'Solved';
 
   @override
   String get swTicketStatusClosed => 'Closed';

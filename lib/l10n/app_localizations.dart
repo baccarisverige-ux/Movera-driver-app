@@ -7573,7 +7573,7 @@ abstract class AppLocalizations {
   /// Contract status word statusWords.families.ticketStatus.resolved (tool/gen_status_words.py).
   ///
   /// In en, this message translates to:
-  /// **'Resolved'**
+  /// **'Solved'**
   String get swTicketStatusResolved;
 
   /// Contract status word statusWords.families.ticketStatus.closed (tool/gen_status_words.py).
