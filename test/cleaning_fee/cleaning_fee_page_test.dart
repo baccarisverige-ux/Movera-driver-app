@@ -102,15 +102,13 @@ Future<void> _addPhoto(WidgetTester t, {String how = 'gallery'}) async {
   await t.pumpAndSettle();
 }
 
-/// Moves the amount to [units] whole kronor by dragging the slider.
-Future<void> _setAmount(WidgetTester t, num units, {num max = 2000}) async {
+/// Sets the amount to [units] whole kronor the way the slider hands a
+/// value to the page (raw, before the page rounds it to the zone's step).
+/// The drag itself is checked in its own test.
+Future<void> _setAmount(WidgetTester t, num units) async {
   final slider = find.byKey(const ValueKey('cleaning-amount'));
   await t.ensureVisible(slider);
-  final box = t.getRect(slider);
-  // The slider's track is inset by its overlay on both sides.
-  final inset = (t.widget<Slider>(slider).padding?.horizontal ?? 48) / 2;
-  final left = box.left + inset, width = box.width - 2 * inset;
-  await t.tapAt(Offset(left + width * units / max, box.center.dy));
+  t.widget<Slider>(slider).onChanged!(units * 100.0);
   await t.pumpAndSettle();
 }
 
@@ -168,12 +166,15 @@ void main() {
       FakeCleaningClaimService(maxAmount: _kr(1500), step: _kr(50)),
     );
     expect(find.text(_kr(1500).formatted), findsOneWidget);
-    await _setAmount(t, 610, max: 1500);
+    await _setAmount(t, 610);
     expect(_amountShown(t), _kr(600).formatted);
     final slider = find.byKey(const ValueKey('cleaning-amount'));
     await t.drag(slider, const Offset(2000, 0));
     await t.pumpAndSettle();
     expect(_amountShown(t), _kr(1500).formatted);
+    await t.drag(slider, const Offset(-2000, 0));
+    await t.pumpAndSettle();
+    expect(_amountShown(t), _kr(0).formatted);
   });
 
   testWidgets('photos go up when they are taken; Send sends the amount and '
@@ -213,7 +214,7 @@ void main() {
     expect(find.text('Not sent. Tap to try again.'), findsNothing);
     expect(service.uploaded, hasLength(1));
     expect(_sendOn(t), isTrue);
-    await t.tap(find.bySemanticsLabel('Remove photo'));
+    await t.tap(find.byTooltip('Remove photo'));
     await t.pumpAndSettle();
     expect(_sendOn(t), isFalse, reason: 'no photo left');
   });
