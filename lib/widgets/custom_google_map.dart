@@ -16,11 +16,13 @@ import '../core/navigation/map_zoom_limit.dart';
 import '../styles/movera_map_palette.dart';
 import '../styles/movera_map_style.dart';
 import 'movera_vehicle_marker.dart';
+import 'web_map_legal.dart';
 import 'driver_map_web_bridge_stub.dart'
     if (dart.library.js_interop) 'driver_map_web_bridge.dart'
     as web;
 
 export 'package:movera/widgets/rider_pin_marker.dart';
+export 'package:movera/widgets/web_map_legal.dart';
 
 /// Google Cloud Map ID (the owner's styled Movera map) baked into native
 /// builds with `--dart-define=MOVERA_GOOGLE_MAP_ID=...` (same define as the
@@ -94,6 +96,10 @@ class CustomGoogleMap extends StatefulWidget {
   /// Null: [padding] alone. The camera sums keep [padding].
   final ValueListenable<EdgeInsets>? livePadding;
 
+  /// Web: where Google's logo and legal text stand (the web map itself has
+  /// no padding), at the height of the bottom padding.
+  final WebMapLegal webLegal;
+
   /// Vertical screen anchor; .75 drives, clamped above sheet overlays.
   final double cameraAnchor;
 
@@ -135,6 +141,7 @@ class CustomGoogleMap extends StatefulWidget {
     this.onTouching,
     this.padding = EdgeInsets.zero,
     this.livePadding,
+    this.webLegal = const WebMapLegal(),
     this.cameraAnchor = .5,
     this.webCameraControlEnabled = false,
     this.cloudMapId = moveraGoogleMapId,
@@ -368,11 +375,23 @@ class _CustomGoogleMapState extends State<CustomGoogleMap> {
     final controller = _mapController;
     // No map yet: it gets the value of now once it is there.
     if (!mounted || padding == null || controller == null) return;
+    _placeWebLegal(controller.mapId);
+    if (kIsWeb) return; // The plugin has no padding there.
     unawaited(
       GoogleMapsFlutterPlatform.instance.updateMapConfiguration(
         MapConfiguration(padding: padding),
         mapId: controller.mapId,
       ),
+    );
+  }
+
+  void _placeWebLegal(int mapId) {
+    final padding = _paddingNow;
+    web.legal(
+      mapId,
+      widget.webLegal,
+      up: padding.bottom > 0 ? padding.bottom + WebMapLegal.inset : 0,
+      top: padding.top,
     );
   }
 
@@ -524,6 +543,7 @@ class _CustomGoogleMapState extends State<CustomGoogleMap> {
         widget.padding.bottom,
         widget.cameraAnchor,
       );
+      _placeWebLegal(controller.mapId);
       _updateWebVehicle(controller.mapId);
       web.gestures(controller.mapId, _cameraGesturesEnabled);
     }
@@ -685,6 +705,7 @@ class _CustomGoogleMapState extends State<CustomGoogleMap> {
                     widget.onUserGesture?.call();
                   }
                 });
+                _placeWebLegal(controller.mapId);
                 _updateWebVehicle(controller.mapId);
                 web.gestures(controller.mapId, _cameraGesturesEnabled);
                 if (_paddingNow != (_bornPadding ?? widget.padding)) {

@@ -718,7 +718,7 @@
       const {div} = state;
       if (typeof Observer !== 'function' || !div) return;
       let pending = false;
-      const run = () => { pending = false; remeasure(state); };
+      const run = () => { pending = false; remeasure(state); placeLegal(state); };
       const observer = new Observer(entries => {
         const box = entries[entries.length - 1]?.contentRect;
         if (!box || !(box.width > 0) || !(box.height > 0)) return;
@@ -737,6 +737,48 @@
   function unwatchSize(div) {
     try { div.__moveraSizeWatch?.disconnect(); } catch (_) { /* best effort */ }
     try { delete div.__moveraSizeWatch; } catch (_) { /* best effort */ }
+  }
+  // Plan job 18 (owner 2026-12-22, the Google logo goes with the sheet "like
+  // it's one part"): Maps JavaScript has no map padding, so the page moves
+  // the two elements Google makes, its logo and its legal text, by the rule
+  // in index.html. That rule sets their place only, never their size, colour
+  // or link, and it finds nothing (and moves nothing) if Google builds them
+  // another way. They stay inside the free part of the map, the logo with
+  // Google's clear space: 10 left, right and above, 5 below. The page's
+  // movera-map-logo-with-sheet switch set to "off" leaves them where Google
+  // puts them.
+  const LOGO_AT = 5, LOGO_HEIGHT = 26, TEXT_HEIGHT = 14, CLEAR = 10, CLEAR_BELOW = 5;
+  const LEGAL_VARS = ['--movera-logo-x', '--movera-logo-y', '--movera-text-x', '--movera-text-y'];
+  const legalMoves = () => {
+    try {
+      return globalThis.document?.querySelector?.(
+        'meta[name="movera-map-logo-with-sheet"]')?.content?.trim() !== 'off';
+    } catch (_) { return true; }
+  };
+  function placeLegal(state) {
+    try {
+      const {div, legal} = state;
+      if (!div?.style?.setProperty) return;
+      const height = div.clientHeight;
+      if (!legal || !(legal.up > 0) || !height || !legalMoves()) {
+        for (const name of LEGAL_VARS) div.style.removeProperty(name);
+        return;
+      }
+      // The text stands [above] over the logo's foot and at least [floor]
+      // over the map's; together they keep clear of the map's free top.
+      const {top, left, right, above, floor} = legal;
+      const tall = Math.max(LOGO_HEIGHT, above + TEXT_HEIGHT);
+      const logo = clamp(legal.up, CLEAR_BELOW,
+        Math.max(CLEAR_BELOW, height - top - CLEAR - tall));
+      const most = Math.max(logo + above, height - top - CLEAR - TEXT_HEIGHT);
+      const text = Math.min(Math.max(logo + above, floor), most);
+      // Never past the left edge, however long the text is in his language.
+      const words = div.querySelector?.('.gm-style > div > div > .gm-style-cc, ' +
+        '.gm-style > div > div > .gmnoprint > .gm-style-cc')?.closest('.gm-style > div > div');
+      const room = words ? Math.max(0, div.clientWidth - words.offsetWidth - CLEAR) : right;
+      const values = [Math.max(CLEAR, left) - LOGO_AT, -logo, -Math.min(right, room), -text];
+      LEGAL_VARS.forEach((name, i) => div.style.setProperty(name, `${values[i]}px`));
+    } catch (_) { /* best effort: they stay where Google puts them */ }
   }
   // Q3 (owner 2026-11-07, "Free each map, no reuse"): google.maps.Map has
   // no destroy(). A map whose <div> Flutter has removed keeps its tiles, its
@@ -975,6 +1017,12 @@
     listen(id, callback) {
       const state = states.get(id); state?.callbacks.add(callback);
       return () => state?.callbacks.delete(callback);
+    },
+    // Google's logo and legal text, `up` over the map's lower edge.
+    legal(id, up, top, left, right, above, floor) {
+      const state = states.get(id); if (!state) return;
+      state.legal = {up, top, left, right, above, floor};
+      placeLegal(state);
     },
     // The arrow's rotation on screen (for checks; see vehicleRotation).
     vehicleRotation(heading, mapHeading) { return vehicleRotation(heading, mapHeading); },

@@ -8,6 +8,9 @@ extension on _AcceptRideState {
   _MapRide get _mapRide => (id: widget.tripId, ended: _rideLifecycle.terminal);
 }
 
+/// Web: Google's legal text over its logo, left of our round buttons.
+const _webRideLegal = WebMapLegal(textRight: 14 + 56 + 10, textAbove: 36);
+
 class _ThrottledVehicleMap extends StatefulWidget {
   const _ThrottledVehicleMap({
     super.key,
@@ -249,6 +252,7 @@ class _ThrottledVehicleMapState extends State<_ThrottledVehicleMap>
           builder: (livePadding) => CustomGoogleMap(
             key: const ValueKey<String>('active-ride-map'),
             livePadding: livePadding,
+            webLegal: _webRideLegal,
             initialPosition: CameraPosition(
               target: widget.initialTarget,
               zoom: DriverCameraPolicy.guidanceStartZoom,

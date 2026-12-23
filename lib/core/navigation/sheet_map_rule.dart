@@ -15,9 +15,14 @@ import 'package:flutter/foundation.dart';
 /// The same file as the rider app's lib/core/maps/sheet_map_rule.dart, plus
 /// [logoFollowsSheet].
 abstract final class SheetMapRule {
-  /// The logo goes with the sheet in every frame. Off (and on the web, where
-  /// Maps takes no padding): it moves only at rest, as before (Rule 21).
-  static bool logoFollowsSheet = !kIsWeb;
+  /// The logo goes with the sheet in every frame. Off: it moves only at
+  /// rest, as before (Rule 21). The web page has a switch of its own
+  /// (movera-map-logo-with-sheet in web/index.html).
+  static bool logoFollowsSheet = true;
+
+  /// The web page: Maps takes no padding there, the page moves Google's
+  /// elements itself (web/driver_map_camera.js). A test may set it.
+  static bool onWebPage = kIsWeb;
 
   /// The least height the padded map keeps (never an empty map).
   static const double minRoom = 48;

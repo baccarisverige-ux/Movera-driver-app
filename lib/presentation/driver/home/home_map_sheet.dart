@@ -889,6 +889,7 @@ extension _HomeMapSheet on _DriverHomeState {
                   (livePadding) => CustomGoogleMap(
                     key: _homeMapKey,
                     livePadding: livePadding,
+                    webLegal: _webHomeLegal,
                     initialPosition: _initialPosition,
                     markers: withEventMarkers(
                       _HomeExclusive(this)._exclusiveFadedPins(
@@ -931,7 +932,6 @@ extension _HomeMapSheet on _DriverHomeState {
                       }
                     },
                     buildingsEnabled: true,
-                    indoorViewEnabled: false,
                     mapType: MapType.normal,
                     padding: _HomeOfferRoute(this)._homeMapPadding(context),
                     onMapCreated: (GoogleMapController controller) {
