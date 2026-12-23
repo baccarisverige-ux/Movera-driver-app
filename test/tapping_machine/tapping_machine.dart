@@ -178,6 +178,18 @@ Future<void> runMachine(WidgetTester tester, int seed, {int steps = 60}) async {
   }
 }
 
+/// The page checks alone, for the machine's own break-on-purpose tests:
+/// throws a [MachineFault] whose kind names the broken rule.
+void checkPagesForTest(WidgetTester tester) {
+  _spinPage = null;
+  _spinSteps = 0;
+  for (var step = 0; step < 12; step++) {
+    _checkPage(tester, _Routes(), step, (st, kind, detail) {
+      throw MachineFault(0, st, kind, detail, const <String>[]);
+    });
+  }
+}
+
 void _checkPage(
   WidgetTester tester,
   _Routes routes,
@@ -200,6 +212,9 @@ void _checkPage(
     var visible = 0;
     void visit(Element e) {
       final w = e.widget;
+      // The bar alone is not content: a page with a bar and nothing under
+      // it is empty too.
+      if (w is AppBar || w is SliverAppBar) return;
       if (w is Text ||
           w is RichText ||
           w is Icon ||
@@ -218,9 +233,17 @@ void _checkPage(
   }
   // A loading page that never loads: the same page shows only a spinner
   // for more than 10 steps.
-  final spinning =
-      find.byType(ProgressIndicator).hitTestable().evaluate().isNotEmpty &&
-      find.byType(Text).hitTestable().evaluate().isEmpty;
+  var spinner = false;
+  var words = false;
+  void scan(Element e) {
+    final w = e.widget;
+    if (w is ProgressIndicator) spinner = true;
+    if (w is Text || w is RichText) words = true;
+    if (!words) e.visitChildElements(scan);
+  }
+
+  if (ctx != null) (ctx as Element).visitChildElements(scan);
+  final spinning = spinner && !words;
   if (spinning && identical(top, _spinPage)) {
     _spinSteps++;
     if (_spinSteps > 10) {
@@ -253,19 +276,11 @@ void _checkPage(
   for (final r in pages) {
     final c = r.subtreeContext;
     if (c == null) continue;
-    String? name;
-    void first(Element e) {
-      if (name != null) return;
-      final t = e.widget.runtimeType.toString();
-      if (!t.startsWith('_') && e.widget is StatefulWidget ||
-          e.widget is StatelessWidget) {
-        if (!_wrappers.contains(t)) name = t;
-      }
-      if (name == null) e.visitChildElements(first);
-    }
-
-    (c as Element).visitChildElements(first);
-    if (name != null) names.add(name!);
+    // The page's own widget: what a MaterialPageRoute builds.
+    final String name = r is MaterialPageRoute
+        ? r.builder(c).runtimeType.toString()
+        : r.runtimeType.toString();
+    names.add(name);
   }
   for (var i = 1; i < names.length; i++) {
     if (names[i] == names[i - 1]) {
@@ -273,59 +288,6 @@ void _checkPage(
     }
   }
 }
-
-const _wrappers = <String>{
-  'Semantics',
-  'Builder',
-  'MediaQuery',
-  'Material',
-  'Scaffold',
-  'PopScope',
-  'Directionality',
-  'Theme',
-  'AnnotatedRegion',
-  'SafeArea',
-  'Padding',
-  'DefaultTextStyle',
-  'ListenableBuilder',
-  'ValueListenableBuilder',
-  'AnimatedBuilder',
-  'Container',
-  'ColoredBox',
-  'SizedBox',
-  'Stack',
-  'Column',
-  'Row',
-  'Center',
-  'Align',
-  'Positioned',
-  'Expanded',
-  'Flexible',
-  'GestureDetector',
-  'Listener',
-  'KeyedSubtree',
-  'RepaintBoundary',
-  'ClipRRect',
-  'DecoratedBox',
-  'Opacity',
-  'FadeTransition',
-  'IconTheme',
-  'Focus',
-  'FocusScope',
-  'Actions',
-  'Shortcuts',
-  'Localizations',
-  'StreamBuilder',
-  'FutureBuilder',
-  'LayoutBuilder',
-  'Offstage',
-  'TickerMode',
-  'IgnorePointer',
-  'AbsorbPointer',
-  'MouseRegion',
-  'Title',
-  'Overlay',
-};
 
 /// A step of the real work (online, accept, arrived, slide, finish, Done),
 /// so the hand reaches offers, rides in a row, cash and finish.
