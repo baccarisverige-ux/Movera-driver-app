@@ -950,6 +950,53 @@ class _AdaptiveTripIslandState extends State<AdaptiveTripIsland>
     return '${widget.eta} · ${two(at.hour)}:${two(at.minute)}';
   }
 
+  /// Row L-DRIVER-ROUTE-LINE-CUT: a title that does not fit on one line at
+  /// its size is not cut. It takes one or two lines, whichever keeps the
+  /// letters larger, inside the island's own height (the map below it stays
+  /// as free as before).
+  static (int, double) _wholeTitle(
+    BuildContext context,
+    String title,
+    TextStyle style,
+    Size room,
+  ) {
+    final painter = TextPainter(
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      textAlign: TextAlign.center,
+      locale: Localizations.maybeLocaleOf(context),
+    );
+    bool fits(int lines, double size) {
+      painter
+        ..maxLines = lines
+        ..text = TextSpan(
+          text: title,
+          style: style.copyWith(fontSize: size),
+        )
+        ..layout(maxWidth: room.width);
+      return !painter.didExceedMaxLines &&
+          painter.height <= room.height &&
+          painter.minIntrinsicWidth <= room.width;
+    }
+
+    final full = style.fontSize!;
+    var best = (1, full);
+    if (!fits(1, full)) {
+      // Never smaller than 40 % (a name longer than the island).
+      search:
+      for (var size = full; size >= full * 0.4; size -= full * 0.02) {
+        for (final lines in const [1, 2]) {
+          if (fits(lines, size)) {
+            best = (lines, size);
+            break search;
+          }
+        }
+      }
+    }
+    painter.dispose();
+    return best;
+  }
+
   Widget _message(
     String title,
     String subtitle,
@@ -979,6 +1026,15 @@ class _AdaptiveTripIslandState extends State<AdaptiveTripIsland>
           fontSize *= math.max(0.0, constraints.maxWidth - 2) / metrics.width;
         }
       }
+      var lines = 1;
+      if (!clock && !showSubtitle) {
+        (lines, fontSize) = _wholeTitle(
+          context,
+          title,
+          heading.copyWith(fontSize: fontSize),
+          Size(constraints.maxWidth, titleHeight),
+        );
+      }
       return Semantics(
         label: [title, if (subtitle.isNotEmpty) subtitle].join(', '),
         excludeSemantics: true,
@@ -1001,7 +1057,7 @@ class _AdaptiveTripIslandState extends State<AdaptiveTripIsland>
                 Text(
                   title,
                   textAlign: TextAlign.center,
-                  maxLines: 1,
+                  maxLines: lines,
                   overflow: TextOverflow.ellipsis,
                   style: heading.copyWith(fontSize: fontSize),
                 ),
