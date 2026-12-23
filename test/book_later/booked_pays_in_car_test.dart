@@ -69,11 +69,7 @@ Future<void> _open(WidgetTester t, Map<String, dynamic> row) async {
   await _sync(t, row);
   await t.binding.setSurfaceSize(const Size(320, 1400));
   addTearDown(() => t.binding.setSurfaceSize(null));
-  await t.pumpWidget(
-    MaterialApp(
-      home: ScheduledRidesScreen(key: UniqueKey()),
-    ),
-  );
+  await t.pumpWidget(MaterialApp(home: ScheduledRidesScreen(key: UniqueKey())));
   await t.pump(const Duration(milliseconds: 400));
   await t.tap(find.textContaining(tr.schedAcceptedTab).first);
   await t.pump(const Duration(milliseconds: 400));

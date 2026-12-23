@@ -399,6 +399,7 @@ class _ScheduledRideDetailsScreen extends StatelessWidget {
                         fontWeight: FontWeight.w700,
                       ),
                     ),
+                    _PayInCarLine(rideId: ride.id, size: 14),
                   ],
                 ),
               ),
