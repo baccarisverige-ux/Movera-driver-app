@@ -104,17 +104,13 @@ const _trip = {
   'upgrade': _notDriver,
   'cardPayment': _notDriver,
   'cardHold': _notDriver,
-  // v0.18.247: the rider's own reads only (contract switchCardHold).
+  'longRide': 'ignored: v0.18.236, not read yet',
+  // Contract 0.18.252.
   'switchCardHold': _notDriver,
-  // v0.18.252: the rider's and the admin's views only (renewalRefused.state).
   'cardRenewal': _notDriver,
   'callsOn':
       'ignored: not news on its own; v0.18.252 (L-CALLS-HIDDEN): stored with '
       'the trip and read when the trip panel or the chat is built',
-  // The copy is 0.18.252, the app claims 0.18.233.
-  'longRide':
-      'ignored: v0.18.236, newer than the app\'s claim (0.18.233); '
-      'not read yet',
 };
 
 const _waiting = {

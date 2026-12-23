@@ -8,6 +8,8 @@ import 'package:movera/constants/appassets.dart';
 import 'package:movera/core/vehicle/local_vehicle_store.dart';
 import 'package:movera/presentation/driver/add vehicle/add_vehicle.dart';
 
+import '../large_text_walk/whole_labels.dart';
+
 class _PhotoStore extends LocalVehicleStore {
   int writes = 0;
 
@@ -120,5 +122,12 @@ void main() {
     expect(calls, 2);
     expect(store.writes, 0);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('L-BUTTON-HEIGHT-54: Take photo keeps its words at large text', (
+    tester,
+  ) async {
+    await _open(tester, _PhotoStore(), () async => null);
+    await expectWholeLabels(tester, find.byType(FilledButton));
   });
 }

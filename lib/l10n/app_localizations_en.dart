@@ -1594,6 +1594,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get payErrPaymentsUnavailable => 'Card payment is not available now.';
 
   @override
+  String get noticePaysInCarTitle => 'The rider pays in the car';
+
+  @override
+  String noticePaysInCarBody(String amount) {
+    return 'Take $amount at the end of the ride.';
+  }
+
+  @override
   String paymentSwitchedToCash(String amount) {
     return 'Payment changed: collect $amount in cash';
   }
@@ -1905,6 +1913,23 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get fleetInvitePending =>
       'That number already has an open invitation.';
+
+  @override
+  String fleetInviteLimitSent(String max) {
+    return 'Your fleet has sent $max invitations in the last 24 hours.';
+  }
+
+  @override
+  String get fleetInviteLimitReached =>
+      'Your fleet has sent the most invitations allowed in 24 hours.';
+
+  @override
+  String get fleetInviteLimitLater => 'Try again later.';
+
+  @override
+  String fleetInviteLimitAfter(String time) {
+    return 'Try again after $time.';
+  }
 
   @override
   String get fleetOwnPhone => 'That is your own number.';
@@ -4346,7 +4371,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get swTicketStatusPending => 'Pending';
 
   @override
-  String get swTicketStatusResolved => 'Resolved';
+  String get swTicketStatusResolved => 'Solved';
 
   @override
   String get swTicketStatusClosed => 'Closed';

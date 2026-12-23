@@ -1040,8 +1040,11 @@ class _ReadOnlyBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // From text 1.6 the box grows with the number.
+    final large = isLargeText(context);
     return Container(
-      height: 52,
+      height: large ? null : 52,
+      constraints: large ? const BoxConstraints(minHeight: 52) : null,
       padding: const EdgeInsets.symmetric(horizontal: 16),
       decoration: BoxDecoration(
         color: DetailsStyle.field,

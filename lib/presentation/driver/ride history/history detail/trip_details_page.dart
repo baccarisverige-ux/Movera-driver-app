@@ -20,6 +20,7 @@ import 'package:movera/presentation/driver/support/live_support_inbox.dart';
 import 'package:movera/presentation/driver/waybill/waybill_sheet.dart';
 import 'package:movera/widgets/owned_route_exit.dart';
 import 'package:movera/widgets/single_route_entry.dart';
+import 'package:movera/widgets/button_label.dart';
 
 /// The masked /path of a past trip for the Trip details map (owner Q1: never
 /// the list record's exact pins); null without the live API or a line.
@@ -405,7 +406,7 @@ class _TripDetailsPageState extends State<TripDetailsPage> {
   /// Q2: today's "Ring resenär" button, only inside the call window.
   Widget _callButton() => Padding(
     padding: const EdgeInsets.only(top: 16),
-    child: SizedBox(
+    child: HeightOrMore(
       height: 48,
       width: double.infinity,
       child: OutlinedButton.icon(
@@ -423,7 +424,7 @@ class _TripDetailsPageState extends State<TripDetailsPage> {
           ),
         ),
         icon: const Icon(Icons.call),
-        label: Text(
+        label: ButtonLabel(
           tr.callRider,
           style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
         ),

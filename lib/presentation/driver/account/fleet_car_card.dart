@@ -7,6 +7,7 @@ import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/onboarding/onboarding_settings.dart';
 import 'package:movera/presentation/driver/account/account_style.dart';
 import 'package:movera/presentation/driver/auth/widgets/auth_style.dart';
+import 'package:movera/widgets/large_text.dart';
 
 /// A fleet's car as My fleet and Vehicles show it: make, model, plate,
 /// its review status, who drives it, and "Choose this car" for an
@@ -80,7 +81,7 @@ class FleetCarCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text(
+                child: KeepWordsText(
                   vehicle.title,
                   style: AuthText.urbanist(size: 17, weight: FontWeight.w800),
                 ),
@@ -113,12 +114,14 @@ class FleetCarCard extends StatelessWidget {
                     color: AccountStyle.green,
                   ),
                   const SizedBox(width: 6),
-                  Text(
-                    tr.fleetYourCar,
-                    style: AuthText.urbanist(
-                      size: 14,
-                      weight: FontWeight.w700,
-                      color: AccountStyle.green,
+                  Flexible(
+                    child: Text(
+                      tr.fleetYourCar,
+                      style: AuthText.urbanist(
+                        size: 14,
+                        weight: FontWeight.w700,
+                        color: AccountStyle.green,
+                      ),
                     ),
                   ),
                 ],
@@ -190,7 +193,7 @@ class FleetCarCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 2),
-                  Text(
+                  KeepWordsText(
                     {
                       for (final type in vehicle.missingDocuments)
                         OnboardingSettingsStore.instance.nameOf(

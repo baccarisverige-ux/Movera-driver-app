@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/ride/pickup_pin.dart';
 import 'package:movera/presentation/driver/accept%20ride/shield_over_sheet.dart';
+import 'package:movera/widgets/large_text.dart';
 
 /// Contract v0.18.8 (owner G6 decision 2) and v0.18.175 (owner FINAL PIN UX
 /// 2026-11-29, decisions/session-2026-11-06.md end): before "Start trip" on
@@ -385,7 +386,8 @@ class _PickupPinFieldState extends State<PickupPinField>
           ),
         ),
         const SizedBox(height: 14),
-        SizedBox(
+        // From text 1.6 the box grows: a refusal is read to its end.
+        HeightOrMore(
           height: 44,
           child: _sending
               ? const Center(
@@ -398,7 +400,7 @@ class _PickupPinFieldState extends State<PickupPinField>
               : Text(
                   hasError ? error : tr.g6PinFourDigits,
                   textAlign: TextAlign.center,
-                  maxLines: 3,
+                  maxLines: isLargeText(context) ? null : 3,
                   style: TextStyle(
                     color: hasError ? _red : _muted,
                     fontSize: 15,

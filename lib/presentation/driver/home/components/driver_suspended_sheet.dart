@@ -10,6 +10,8 @@ import 'package:movera/presentation/driver/auth/driver_sign_out.dart';
 import 'package:movera/presentation/driver/safety%20toolkits/safety_toolkits.dart';
 import 'package:movera/widgets/movera_modal_sheet.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:movera/widgets/large_text.dart';
+import 'package:movera/widgets/button_label.dart';
 
 const Color _ink = Color(0xFF202A31);
 const Color _muted = Color(0xFF667177);
@@ -114,7 +116,7 @@ class DriverSuspendedSheet extends StatelessWidget {
                   ),
                   const SizedBox(width: 14),
                   Expanded(
-                    child: Text(
+                    child: KeepWordsText(
                       tr.accountAccessPaused,
                       style: const TextStyle(
                         color: _ink,
@@ -128,7 +130,7 @@ class DriverSuspendedSheet extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 16),
-              Text(
+              KeepWordsText(
                 tr.suspendedShortBody,
                 style: const TextStyle(
                   color: _muted,
@@ -140,7 +142,7 @@ class DriverSuspendedSheet extends StatelessWidget {
               const SizedBox(height: 20),
               _EmergencyCall(dialNumber: dialNumber),
               const SizedBox(height: 12),
-              SizedBox(
+              HeightOrMore(
                 width: double.infinity,
                 height: 54,
                 child: FilledButton(
@@ -154,7 +156,7 @@ class DriverSuspendedSheet extends StatelessWidget {
                       borderRadius: BorderRadius.circular(17),
                     ),
                   ),
-                  child: Text(
+                  child: ButtonLabel(
                     tr.contactSupport,
                     style: const TextStyle(
                       fontSize: 14,
@@ -164,14 +166,14 @@ class DriverSuspendedSheet extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 10),
-              SizedBox(
+              HeightOrMore(
                 width: double.infinity,
                 height: 50,
                 child: TextButton(
                   key: const ValueKey<String>('driver-suspended-sign-out'),
                   onPressed: onSignOut,
                   style: TextButton.styleFrom(foregroundColor: _ink),
-                  child: Text(
+                  child: ButtonLabel(
                     tr.logOut,
                     style: const TextStyle(
                       fontSize: 14,

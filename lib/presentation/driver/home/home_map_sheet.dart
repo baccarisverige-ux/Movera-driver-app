@@ -1445,6 +1445,7 @@ extension _HomeMapSheet on _DriverHomeState {
                       tr.today,
                       key: ValueKey<String>('home-sheet-today'),
                       textAlign: TextAlign.center,
+                      textScaler: textUpTo2(context),
                       style: _todayStyle,
                     ),
                   ),

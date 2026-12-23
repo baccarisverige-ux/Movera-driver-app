@@ -33,6 +33,7 @@ import 'package:movera/core/admin/driver_home_admin_content.dart';
 import 'package:movera/core/admin/driver_home_config_repository.dart';
 import 'package:movera/core/admin/trip_rules_admin_config.dart';
 import 'package:movera/core/dispatch/claim_lock.dart';
+import 'package:movera/core/dispatch/api_dispatch_repository.dart';
 import 'package:movera/core/dispatch/dispatch_repository.dart';
 import 'package:movera/core/dispatch/demo_dispatch_repository.dart';
 import 'package:movera/core/dispatch/demo_destination_trips.dart';
@@ -147,6 +148,7 @@ import 'package:movera/presentation/driver/sheets/movera_snap_sheet_controller.d
 import 'package:movera/presentation/driver/overlays/map_overlay_insets.dart';
 import 'package:sliding_up_panel/sliding_up_panel.dart';
 import 'package:pointer_interceptor/pointer_interceptor.dart';
+import 'package:movera/widgets/large_text.dart';
 
 part 'home_offer_radar.dart';
 part 'home_offer_radar_claims.dart';
@@ -170,6 +172,7 @@ part 'home_radar_motion.dart';
 part 'home_updates.dart';
 part 'home_online_gate.dart';
 part 'home_offline_hold.dart';
+part 'home_accept_net.dart';
 
 class DriverHome extends StatefulWidget {
   const DriverHome({
@@ -618,6 +621,7 @@ class _DriverHomeState extends State<DriverHome>
     RideCheckGate.listenable.addListener(_rideCheckGateListener);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       unawaited(_restoreActiveRideIfNeeded());
+      _HomeAcceptNet(this)._startAcceptNet();
       _HomeMapSheet(this)._maybeShowAppUpdatePrompt();
       _HomeMapSheet(this)._showNextIslandMessage();
       _HomeReservation(this)._scheduleReservationPopup();
@@ -710,6 +714,13 @@ class _DriverHomeState extends State<DriverHome>
     }
 
     setState(() => _recoveryResolved = true);
+    _openRestoredRide(repo, snapshot);
+  }
+
+  void _openRestoredRide(
+    ActiveRideRepository? repo,
+    PersistedActiveRide snapshot,
+  ) {
     DriverLog.info(
       'Restoring active ride ${snapshot.tripId} at ${snapshot.stage.name}',
     );
@@ -719,9 +730,6 @@ class _DriverHomeState extends State<DriverHome>
       _waybills.secureNext(_waybillFromQueued(next));
     }
 
-    if (!mounted) {
-      return;
-    }
     pushSingle(
       context,
       BottomToTopTransition(
@@ -1336,6 +1344,7 @@ class _DriverHomeState extends State<DriverHome>
     _scheduled.dispose();
     _HomeAccount(this)._stopAccount();
     _HomeOnlineGate(this)._stopOnlineGate();
+    _HomeAcceptNet(this)._stopAcceptNet();
     WidgetsBinding.instance.removeObserver(this);
     driverRouteObserver.unsubscribe(this);
     driverRouteObserver.pages.unsubscribe(_pageCover);

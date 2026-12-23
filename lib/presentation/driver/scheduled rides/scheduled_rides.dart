@@ -41,6 +41,7 @@ import 'package:movera/widgets/offer_badges.dart';
 import 'package:movera/widgets/large_text.dart';
 import 'package:movera/presentation/driver/scheduled%20rides/scheduled_rides_title.dart';
 import 'package:movera/core/geo/driver_distance.dart';
+import 'package:movera/widgets/button_label.dart';
 
 part 'scheduled_rides_notes.dart';
 part 'scheduled_rides_cards.dart';
