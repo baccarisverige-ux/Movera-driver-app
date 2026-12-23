@@ -46,6 +46,15 @@ const _targets = <(String, String, String)>[
   ('LiveDocuments', 'split', 'documents/live_documents_screen.dart'),
   ('ScheduledRides', 'split', 'scheduled rides/scheduled_rides.dart'),
   ('SideMenu', 'split', 'side menu/side_menu.dart'),
+  // 3A, owner 2026-12-23 19:25 (item 3, largest text, 320 wide): what the
+  // walk still finds on the pages a driver uses, from 1.6 on.
+  ('ScheduledRides', 'dots', 'scheduled rides/scheduled_rides_cards.dart'),
+  ('ScheduledRides', 'dots', 'widgets/offer_badges.dart'),
+  ('LiveSupport', 'clipped', 'support/live_support_inbox.dart'),
+  ('SideMenu', 'dots', 'side menu/side_menu.dart'),
+  ('Preferences', 'dots', 'preferences/preferences.dart'),
+  ('EmergencyContacts', 'dots', 'widgets/custom_text_widget.dart'),
+  ('Settings', 'dots', 'settings/settings.dart'),
 ];
 
 void main() {
