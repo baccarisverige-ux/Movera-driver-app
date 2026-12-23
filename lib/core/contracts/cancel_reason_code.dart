@@ -124,9 +124,8 @@ enum CancelReasonCode {
   systemPaymentFailed('system_payment_failed', CancelReasonGroupId.system),
   systemZoneClosed('system_zone_closed', CancelReasonGroupId.system),
   systemError('system_error', CancelReasonGroupId.system),
-  // v0.18.246 (15): a booked ride of a rider still blocked at its search
-  // time is cancelled, free of charge
-  // (`riderModeration.limitedSession.bookedRide.cancelledByBlock`).
+
+  /// A blocked rider's searching ride (contract v0.18.252).
   systemRiderBlocked('system_rider_blocked', CancelReasonGroupId.system);
 
   const CancelReasonCode(this.wireName, this.group);

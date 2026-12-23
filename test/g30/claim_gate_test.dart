@@ -13,18 +13,7 @@ import 'package:movera/core/contracts/trip_transitions.dart';
 
 /// A claim lower than the copy, on purpose. Take the entry out when the
 /// claim is raised to the copy.
-const heldBack = <String, ({String reason, String since})>{
-  '0.18.233': (
-    reason:
-        'Job 9 (#804, support train) raised the contract copy to 0.18.245 '
-        'and kept the claim at 0.18.233 on purpose: raising the claim '
-        "changes what the server sends this app (status words 'Resolved' "
-        "→ 'Solved', status_words_contract_test reads textsBefore0_18_245 "
-        'for the claim). Raising it is its own owner step; no ledger row '
-        'names it yet (builder 3).',
-    since: '2026-12-22',
-  ),
-};
+const heldBack = <String, ({String reason, String since})>{};
 
 List<int> _parts(String v) => v.split('.').map(int.parse).toList();
 

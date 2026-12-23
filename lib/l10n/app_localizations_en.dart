@@ -1594,6 +1594,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get payErrPaymentsUnavailable => 'Card payment is not available now.';
 
   @override
+  String get noticePaysInCarTitle => 'The rider pays in the car';
+
+  @override
+  String noticePaysInCarBody(String amount) {
+    return 'Take $amount at the end of the ride.';
+  }
+
+  @override
   String paymentSwitchedToCash(String amount) {
     return 'Payment changed: collect $amount in cash';
   }
@@ -4363,7 +4371,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get swTicketStatusPending => 'Pending';
 
   @override
-  String get swTicketStatusResolved => 'Resolved';
+  String get swTicketStatusResolved => 'Solved';
 
   @override
   String get swTicketStatusClosed => 'Closed';

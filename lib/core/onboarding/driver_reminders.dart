@@ -524,6 +524,12 @@ ReminderWords reminderWords(
       detail: tr.swDocumentStatusWaitingForMovera,
       action: tr.infoHowToBookShort,
     ),
+    // v0.18.240: only to an app that claims it, where the identity check is
+    // on: a person at Movera looks at his scan; nothing for him to do.
+    'info_session_checking' => ReminderWords(
+      document,
+      detail: tr.swDocumentStatusWaitingForMovera,
+    ),
     'admin_check_waiting' => ReminderWords(
       document,
       detail: tr.swDocumentStatusWaitingForMovera,
