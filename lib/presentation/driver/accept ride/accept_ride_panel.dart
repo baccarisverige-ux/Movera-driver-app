@@ -594,7 +594,7 @@ extension _AcceptRidePanel on _AcceptRideState {
                       // the server stopped the stop wait; his tap restarts
                       // it within the trip's leaveMeters.
                       if (_AcceptRideRouteChange(this)._stopPausedAway) ...[
-                        _backButton(
+                        _AcceptRidePickup(this)._backButton(
                           key: const ValueKey<String>(
                             'active-ride-back-at-stop',
                           ),
@@ -615,7 +615,7 @@ extension _AcceptRidePanel on _AcceptRideState {
                         const SizedBox(height: 8),
                         // Round 2 (autoArrive.texts.driverBack, M2): the
                         // contract's "or his tap" restart.
-                        _backButton(
+                        _AcceptRidePickup(this)._backButton(
                           key: const ValueKey<String>(
                             'active-ride-back-at-pickup',
                           ),
@@ -679,30 +679,6 @@ extension _AcceptRidePanel on _AcceptRideState {
     ],
     _AcceptRideSheet(this)._buildRadarDock(),
   ];
-
-  /// "I'm back at the pickup / stop" under the paused note.
-  Widget _backButton({
-    required Key key,
-    required String label,
-    required Future<void> Function() onTap,
-  }) => HeightOrMore(
-    width: double.infinity,
-    height: 48,
-    from: 1.2,
-    child: OutlinedButton(
-      key: key,
-      onPressed: _stepBusy ? null : () => unawaited(onTap()),
-      style: OutlinedButton.styleFrom(
-        foregroundColor: const Color(0xFF146B45),
-        side: const BorderSide(color: Color(0xFF146B45)),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-      ),
-      child: ButtonLabel(
-        label,
-        style: const TextStyle(fontWeight: FontWeight.w600),
-      ),
-    ),
-  );
 
   Widget _waitPhaseChip({Key key = const ValueKey('active-ride-wait-phase')}) {
     final color = _waitBarColor;

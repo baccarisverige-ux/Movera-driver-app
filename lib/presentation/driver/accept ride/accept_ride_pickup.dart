@@ -198,4 +198,28 @@ extension _AcceptRidePickup on _AcceptRideState {
   /// counts for the Arrive button and what its hint names. 100 m (the
   /// contract default) only when the server sends none.
   int get _arriveMeters => _live?.terms?.autoArriveMeters ?? 100;
+
+  /// "I'm back at the pickup / stop" under the paused note.
+  Widget _backButton({
+    required Key key,
+    required String label,
+    required Future<void> Function() onTap,
+  }) => HeightOrMore(
+    width: double.infinity,
+    height: 48,
+    from: 1.2,
+    child: OutlinedButton(
+      key: key,
+      onPressed: _stepBusy ? null : () => unawaited(onTap()),
+      style: OutlinedButton.styleFrom(
+        foregroundColor: const Color(0xFF146B45),
+        side: const BorderSide(color: Color(0xFF146B45)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      ),
+      child: ButtonLabel(
+        label,
+        style: const TextStyle(fontWeight: FontWeight.w600),
+      ),
+    ),
+  );
 }
