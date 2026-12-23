@@ -130,7 +130,9 @@ class _ScheduledRideCard extends StatelessWidget {
                       ),
                     ],
                   ),
-                  _PayInCarLine(rideId: ride.id, size: 12),
+                  if (ScheduledRideStore.serverRow(ride.id) case final row?
+                      when row.paysInCar)
+                    _PayInCarLine(row: row, size: 12),
                   const SizedBox(height: 7),
                   Row(
                     children: [
@@ -219,17 +221,15 @@ class _ScheduledRideCard extends StatelessWidget {
 }
 
 /// Decision 122 (contract v0.18.254 `driverBookedRide`): "Pay in car ·
-/// 249,00 kr", the server's amount; nothing for any other booked ride.
+/// 249,00 kr", the server's amount.
 class _PayInCarLine extends StatelessWidget {
-  const _PayInCarLine({required this.rideId, required this.size});
+  const _PayInCarLine({required this.row, required this.size});
 
-  final String rideId;
+  final ServerReservation row;
   final double size;
 
   @override
   Widget build(BuildContext context) {
-    final row = ScheduledRideStore.serverRow(rideId);
-    if (row == null || !row.paysInCar) return const SizedBox.shrink();
     return Padding(
       key: const ValueKey<String>('scheduled-pay-in-car'),
       padding: const EdgeInsets.only(top: 6),
