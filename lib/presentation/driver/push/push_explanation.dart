@@ -26,6 +26,8 @@ Future<bool> showPushExplanation(BuildContext context) async {
             child: Text(tr.pushAskAllow),
           ),
         ],
+        // Job 35: from text 1.6 a long dialog scrolls; its buttons stay.
+        scrollable: isLargeText(dialog),
       ),
     ),
   );

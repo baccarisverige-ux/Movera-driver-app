@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:movera/widgets/large_text.dart';
 import 'package:movera/constants/appassets.dart';
 import 'package:movera/core/account/account_error_message.dart';
 import 'package:movera/core/account/driver_account.dart';
@@ -593,102 +595,137 @@ class DocumentRow extends StatelessWidget {
       onTap: uploading ? null : onTap,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: 34,
-                  height: 34,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    border: Border.all(color: DocumentCard.border),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: SvgPicture.asset(
-                    icon ?? AppAssets.solarDocumentText,
-                    width: 20,
-                    height: 20,
-                    colorFilter: const ColorFilter.mode(black, BlendMode.srcIn),
-                  ),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            // Job 35 (row L-DETAILS-LABEL-BREAKS): from text 1.6, when the
+            // name's words do not fit beside the status, the status goes
+            // under the name.
+            final under =
+                isLargeText(context) &&
+                keepWordsScale(
+                      context,
+                      title,
+                      _titleStyle,
+                      constraints.maxWidth -
+                          (34 + 12 + 6 + 6 + 6 + 12 + 16) -
+                          math.min(
+                            128,
+                            textWidth(context, label, _statusStyle),
+                          ),
+                    ) !=
+                    null;
+            final status = [
+              Container(
+                key: ValueKey('doc-dot-$shown'),
+                width: 6,
+                height: 6,
+                decoration: BoxDecoration(
+                  color: dot,
+                  borderRadius: BorderRadius.circular(3),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        style: AuthText.urbanist(
-                          size: 15,
-                          weight: FontWeight.w500,
-                          height: 1.3,
-                          color: black,
+              ),
+              const SizedBox(width: 6),
+              // A long label (French) wraps instead of overflowing.
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 128),
+                child: KeepWordsText(
+                  label,
+                  textKey: ValueKey('doc-status-$shown'),
+                  textAlign: under ? TextAlign.start : TextAlign.end,
+                  style: _statusStyle.copyWith(color: text),
+                ),
+              ),
+            ];
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      width: 34,
+                      height: 34,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        border: Border.all(color: DocumentCard.border),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: SvgPicture.asset(
+                        icon ?? AppAssets.solarDocumentText,
+                        width: 20,
+                        height: 20,
+                        colorFilter: const ColorFilter.mode(
+                          black,
+                          BlendMode.srcIn,
                         ),
                       ),
-                      if (note != null && note!.isNotEmpty)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 2),
-                          child: Text(
-                            note!,
-                            style: AuthText.urbanist(
-                              size: 12.5,
-                              height: 1.35,
-                              weight: FontWeight.w400,
-                              color: red ? DocumentRow.red : grey,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          KeepWordsText(title, style: _titleStyle),
+                          if (note != null && note!.isNotEmpty)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 2),
+                              child: KeepWordsText(
+                                note!,
+                                style: AuthText.urbanist(
+                                  size: 12.5,
+                                  height: 1.35,
+                                  weight: FontWeight.w400,
+                                  color: red ? DocumentRow.red : grey,
+                                ),
+                              ),
                             ),
-                          ),
+                          if (under)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 4),
+                              child: Row(
+                                children: [
+                                  ...status.take(2),
+                                  Flexible(child: status.last),
+                                ],
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    if (!under) ...[const SizedBox(width: 6), ...status],
+                    const SizedBox(width: 12),
+                    if (onTap != null && !uploading)
+                      SvgPicture.asset(
+                        AppAssets.solarAltArrowRight,
+                        width: 16,
+                        height: 16,
+                        colorFilter: const ColorFilter.mode(
+                          chevron,
+                          BlendMode.srcIn,
                         ),
-                    ],
-                  ),
+                      )
+                    else
+                      const SizedBox(width: 16),
+                  ],
                 ),
-                const SizedBox(width: 6),
-                Container(
-                  key: ValueKey('doc-dot-$shown'),
-                  width: 6,
-                  height: 6,
-                  decoration: BoxDecoration(
-                    color: dot,
-                    borderRadius: BorderRadius.circular(3),
-                  ),
-                ),
-                const SizedBox(width: 6),
-                // A long label (French) wraps instead of overflowing.
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 128),
-                  child: Text(
-                    label,
-                    key: ValueKey('doc-status-$shown'),
-                    textAlign: TextAlign.end,
-                    style: AuthText.urbanist(
-                      size: 12,
-                      weight: FontWeight.w500,
-                      color: text,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                if (onTap != null && !uploading)
-                  SvgPicture.asset(
-                    AppAssets.solarAltArrowRight,
-                    width: 16,
-                    height: 16,
-                    colorFilter: const ColorFilter.mode(
-                      chevron,
-                      BlendMode.srcIn,
-                    ),
-                  )
-                else
-                  const SizedBox(width: 16),
+                if (uploading) _progress(),
               ],
-            ),
-            if (uploading) _progress(),
-          ],
+            );
+          },
         ),
       ),
     );
   }
+
+  static final _titleStyle = AuthText.urbanist(
+    size: 15,
+    weight: FontWeight.w500,
+    height: 1.3,
+    color: black,
+  );
+  static final _statusStyle = AuthText.urbanist(
+    size: 12,
+    weight: FontWeight.w500,
+  );
 
   Widget _plain(BuildContext context) {
     final (label, color) = chipOf(status);
