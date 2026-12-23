@@ -1154,6 +1154,11 @@ class ApiDispatchRepository implements DispatchRepository, OfferFeedHealth {
           if (OwesMoveraRefusal.fromConflict(body) case final owes?) {
             return ClaimResult.owesMovera(owes, afterCheck: afterCheck);
           }
+          // L-CLASH-WORDS: a booked ride of his is too close to this one;
+          // gone for him, not taken by another driver.
+          if (body?['reason'] == 'reservation_clash') {
+            return ClaimResult.clash(afterCheck: afterCheck);
+          }
           return status == 'expired'
               ? ClaimResult.expired(afterCheck: afterCheck)
               : status == 'claimed_elsewhere' || body?['code'] == 'conflict'
