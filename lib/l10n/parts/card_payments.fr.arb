@@ -28,5 +28,6 @@
   "payoutToFleet": "L'argent de vos courses par carte revient à votre flotte.",
   "payoutToFleetNamed": "L'argent de vos courses par carte revient à votre flotte, {name}.",
   "payoutPausedLeftFleet": "Vos versements sont suspendus. Vous ne faites plus partie de la flotte. L'argent de vos courses par carte dans cette flotte revient à la flotte, et Movera le vérifie d'abord. Des questions ? Contactez l'assistance Movera.",
-  "payoutPausedByMovera": "Vos versements sont suspendus. Contactez l'assistance Movera."
+  "payoutPausedByMovera": "Vos versements sont suspendus. Contactez l'assistance Movera.",
+  "bookedPayInCar": "Payer à bord"
 }

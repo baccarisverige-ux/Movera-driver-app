@@ -13,7 +13,16 @@ import 'package:movera/core/contracts/trip_transitions.dart';
 
 /// A claim lower than the copy, on purpose. Take the entry out when the
 /// claim is raised to the copy.
-const heldBack = <String, ({String reason, String since})>{};
+const heldBack = <String, ({String reason, String since})>{
+  '0.18.252': (
+    reason:
+        'L-DRIVER-CARD-PAYS raised the copy to 0.18.254 for the two optional '
+        'fields of DriverReservation. The claim waits: 0.18.254 also brings '
+        'the company payouts (Payout.payee, "Paid to {company}"), which this '
+        "app does not read yet and would show as the driver's own money.",
+    since: '2026-12-23',
+  ),
+};
 
 List<int> _parts(String v) => v.split('.').map(int.parse).toList();
 

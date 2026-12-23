@@ -356,6 +356,42 @@ class Analytics extends StatelessWidget {
   Widget _areaRow(StockholmAreaConfig area) {
     final busy = area.demandPercent >= 75;
     final accent = busy ? const Color(0xFF1C7D5B) : const Color(0xFF67A98C);
+    const nameStyle = TextStyle(
+      color: _ink,
+      fontSize: 14,
+      fontWeight: FontWeight.w800,
+    );
+    final lead = [
+      Container(
+        height: 8,
+        width: 8,
+        decoration: BoxDecoration(color: accent, shape: BoxShape.circle),
+      ),
+      const SizedBox(width: 8),
+    ];
+    final chip = Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: busy ? const Color(0xFFE8F5EF) : const Color(0xFFF3F5F4),
+        borderRadius: BorderRadius.circular(99),
+      ),
+      child: KeepWordsText(
+        area.demandText,
+        style: TextStyle(
+          color: busy ? const Color(0xFF155F47) : const Color(0xFF737F7A),
+          fontSize: 11,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
+    );
+    final percent = Text(
+      '${area.demandPercent}%',
+      style: const TextStyle(
+        color: _ink,
+        fontSize: 14,
+        fontWeight: FontWeight.w900,
+      ),
+    );
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 11, 12, 11),
       decoration: BoxDecoration(
@@ -365,63 +401,42 @@ class Analytics extends StatelessWidget {
       ),
       child: Column(
         children: [
-          LabelValueRow(
-            lead: [
-              Container(
-                height: 8,
-                width: 8,
-                decoration: BoxDecoration(
-                  color: accent,
-                  shape: BoxShape.circle,
-                ),
-              ),
-              const SizedBox(width: 8),
-            ],
-            label: KeepWordsText(
-              area.name,
-              style: const TextStyle(
-                color: _ink,
-                fontSize: 14,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-            value: [
-              Flexible(
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 3,
-                  ),
-                  decoration: BoxDecoration(
-                    color: busy
-                        ? const Color(0xFFE8F5EF)
-                        : const Color(0xFFF3F5F4),
-                    borderRadius: BorderRadius.circular(99),
-                  ),
-                  child: KeepWordsText(
-                    area.demandText,
-                    style: TextStyle(
-                      color: busy
-                          ? const Color(0xFF155F47)
-                          : const Color(0xFF737F7A),
-                      fontSize: 11,
-                      fontWeight: FontWeight.w800,
+          LayoutBuilder(
+            builder: (context, constraints) {
+              // Name, chip and percent share the row evenly. Where a word of
+              // the name needs more than its third, the other two take only
+              // their own width (a small phone); from text 1.6 they stand
+              // under it.
+              final third = (constraints.maxWidth - 24) / 3;
+              if (!isLargeText(context) &&
+                  keepWordsScale(context, area.name, nameStyle, third) !=
+                      null) {
+                return Row(
+                  children: [
+                    ...lead,
+                    Expanded(
+                      child: KeepWordsText(
+                        area.name,
+                        from: 1,
+                        style: nameStyle,
+                      ),
                     ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Flexible(
-                child: Text(
-                  '${area.demandPercent}%',
-                  style: const TextStyle(
-                    color: _ink,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-              ),
-            ],
+                    chip,
+                    const SizedBox(width: 8),
+                    percent,
+                  ],
+                );
+              }
+              return LabelValueRow(
+                lead: lead,
+                label: KeepWordsText(area.name, style: nameStyle),
+                value: [
+                  Flexible(child: chip),
+                  const SizedBox(width: 8),
+                  Flexible(child: percent),
+                ],
+              );
+            },
           ),
           const SizedBox(height: 8),
           ClipRRect(
@@ -478,6 +493,7 @@ class Analytics extends StatelessWidget {
           children: [
             KeepWordsText(
               label,
+              from: 1,
               style: const TextStyle(
                 color: _muted,
                 fontSize: 11,

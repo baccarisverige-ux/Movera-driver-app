@@ -13,6 +13,7 @@ import 'package:movera/core/admin/trip_rules_admin_config.dart';
 import 'package:movera/core/contracts/driver_app_config.dart';
 import 'package:movera/core/dispatch/one_stream_fallback.dart';
 import 'package:movera/core/logging/driver_log.dart';
+import 'package:movera/core/live/quiet_cancel.dart';
 import 'package:movera/core/realtime/reconnect_backoff.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -333,7 +334,7 @@ class LiveDriverConfig extends ChangeNotifier {
       _generation++;
       _retry?.cancel();
       _retry = null;
-      unawaited(_stream?.cancel());
+      unawaited(_stream?.cancelQuietly());
       _stream = null;
       _lastLine = null;
     }
@@ -433,7 +434,7 @@ class LiveDriverConfig extends ChangeNotifier {
       _retry?.cancel();
       _retry = null;
       _endUptime();
-      unawaited(_stream?.cancel());
+      unawaited(_stream?.cancelQuietly());
       _stream = null;
       _lastLine = null;
     } else if (_watching && !_disposed) {
@@ -564,7 +565,7 @@ class LiveDriverConfig extends ChangeNotifier {
       if (stale()) {
         // A newer connect (or stop) took over while this one waited: its
         // response is closed at once, never kept open beside the new one.
-        unawaited(response.stream.listen(null).cancel());
+        unawaited(response.stream.listen(null).cancelQuietly());
         return;
       }
       if (response.statusCode != 200) {
@@ -597,13 +598,13 @@ class LiveDriverConfig extends ChangeNotifier {
       // at once, never kept open beside the next one.
       if (stale()) {
         _openedAt = null;
-        unawaited(response.stream.listen(null).cancel());
+        unawaited(response.stream.listen(null).cancelQuietly());
         return;
       }
       // D12-5: only a received line shows the stream is alive.
       _lastLine = null;
       // L20 fix: never two open: one kept before is closed first.
-      unawaited(_stream?.cancel());
+      unawaited(_stream?.cancelQuietly());
       _stream = response.stream
           .transform(utf8.decoder)
           .transform(const LineSplitter())
@@ -691,7 +692,7 @@ class LiveDriverConfig extends ChangeNotifier {
     if (_watching && !_disposed) {
       _retry?.cancel();
       _retry = null;
-      unawaited(_stream?.cancel());
+      unawaited(_stream?.cancelQuietly());
       _stream = null;
       unawaited(_connect());
     }
@@ -706,7 +707,7 @@ class LiveDriverConfig extends ChangeNotifier {
     _openedAt = null;
     _retry?.cancel();
     _retry = null;
-    unawaited(_stream?.cancel());
+    unawaited(_stream?.cancelQuietly());
     _stream = null;
   }
 
@@ -736,7 +737,7 @@ class LiveDriverConfig extends ChangeNotifier {
     _disposed = true;
     _watching = false;
     _retry?.cancel();
-    unawaited(_stream?.cancel());
+    unawaited(_stream?.cancelQuietly());
     super.dispose();
   }
 }

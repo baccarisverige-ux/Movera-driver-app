@@ -25,6 +25,8 @@ class ServerReservation {
     required this.status,
     required this.mustBeOnlineAt,
     this.driverTotal,
+    this.paysInCar = false,
+    this.payInCarAmount,
     this.popup = false,
     this.changeAskUntil,
     this.previousAt,
@@ -92,6 +94,13 @@ class ServerReservation {
   /// Never [earnings], never worked out on the phone.
   String get driverPayLabel => driverTotal?.formatted ?? '—';
 
+  /// Contract v0.18.254 (`cardPayments.renewalRefused.driverBookedRide`):
+  /// the rider pays this ride in the car (`paymentMethod` cash), and the
+  /// server's amount to take, never worked out on the phone; null when it
+  /// was not sent. False from an older server.
+  final bool paysInCar;
+  final Money? payInCarAmount;
+
   final String status;
   final DateTime mustBeOnlineAt;
   final bool popup;
@@ -125,15 +134,17 @@ class ServerReservation {
     if (earnings is! Map) {
       throw const FormatException('DriverReservation.earnings missing');
     }
-    Money? driverTotal;
-    final total = json['driverTotal'];
-    if (total is Map) {
+    Money? money(String key) {
+      final value = json[key];
+      if (value is! Map) return null;
       try {
-        driverTotal = Money.fromJson(Map<String, dynamic>.from(total));
+        return Money.fromJson(Map<String, dynamic>.from(value));
       } on FormatException {
-        driverTotal = null;
+        return null;
       }
     }
+
+    final paysInCar = json['paymentMethod'] == 'cash';
     final reservation = json['reservation'];
     final ask =
         json['changeAsk'] ??
@@ -158,7 +169,9 @@ class ServerReservation {
       distanceMeters: (json['distanceMeters'] as num?)?.toInt() ?? 0,
       durationSeconds: (json['durationSeconds'] as num?)?.toInt() ?? 0,
       earnings: Money.fromJson(Map<String, dynamic>.from(earnings)),
-      driverTotal: driverTotal,
+      driverTotal: money('driverTotal'),
+      paysInCar: paysInCar,
+      payInCarAmount: paysInCar ? money('payInCarAmount') : null,
       status: text('status'),
       mustBeOnlineAt: time('mustBeOnlineAt'),
       leaveAt: reservation is Map && reservation['leaveAt'] is String
