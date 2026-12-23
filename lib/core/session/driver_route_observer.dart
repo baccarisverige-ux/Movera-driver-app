@@ -3,6 +3,7 @@ import 'package:movera/core/logging/crash_breadcrumbs.dart';
 import 'package:movera/core/logging/crash_reports.dart';
 import 'package:movera/core/logging/restart_watch.dart';
 import 'package:movera/core/logging/trace_log.dart';
+import 'package:movera/presentation/driver/content/home_top_edge.dart';
 
 /// The app's route observer. Subscribers hear about every modal route,
 /// dialogs and bottom sheets included; [pages] only about full screens,
@@ -16,6 +17,7 @@ class DriverRouteObserver extends RouteObserver<ModalRoute<void>> {
   void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
     super.didPush(route, previousRoute);
     pages.didPush(route, previousRoute);
+    HomeTopEdge.instance.pushed(route);
     _top(route);
   }
 
@@ -23,6 +25,7 @@ class DriverRouteObserver extends RouteObserver<ModalRoute<void>> {
   void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
     super.didPop(route, previousRoute);
     pages.didPop(route, previousRoute);
+    HomeTopEdge.instance.popped(route);
     _top(previousRoute);
   }
 
@@ -30,12 +33,14 @@ class DriverRouteObserver extends RouteObserver<ModalRoute<void>> {
   void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) {
     super.didRemove(route, previousRoute);
     pages.didRemove(route, previousRoute);
+    HomeTopEdge.instance.removed(route);
   }
 
   @override
   void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
     super.didReplace(newRoute: newRoute, oldRoute: oldRoute);
     pages.didReplace(newRoute: newRoute, oldRoute: oldRoute);
+    HomeTopEdge.instance.replaced(oldRoute, newRoute);
     _top(newRoute);
   }
 

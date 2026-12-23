@@ -1,24 +1,17 @@
 import 'package:movera/core/l10n/driver_l10n.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:movera/constants/appassets.dart';
 import 'package:pointer_interceptor/pointer_interceptor.dart';
+import 'package:movera/presentation/driver/home/components/home_island.dart';
 import 'package:movera/widgets/large_text.dart';
 import 'package:movera/widgets/button_label.dart';
 
-const TextStyle _placeStyle = TextStyle(
-  color: Colors.white,
-  fontSize: 15,
-  fontWeight: FontWeight.w700,
-  letterSpacing: -0.1,
-);
-const TextStyle _etaStyle = TextStyle(
-  color: Color(0xFFA9B0B8),
-  fontSize: 14,
-  fontWeight: FontWeight.w600,
-);
+const TextStyle _placeStyle = HomeIslandLook.words;
+const TextStyle _etaStyle = HomeIslandLook.quiet;
 
 /// Destination mode on the island: map pin, "Centralplan 15 · 35 min".
 class DigitalDestinationFace extends StatelessWidget {
@@ -33,23 +26,22 @@ class DigitalDestinationFace extends StatelessWidget {
   /// "35 min", or null while unknown.
   final String? eta;
 
-  static const double _icon = 20;
-  static const double _gap = 8;
+  static const double _icon = HomeIslandLook.icon;
+  static const double _gap = HomeIslandLook.gap;
 
   /// Width the face needs: icon, gap and words.
   static double widthFor(BuildContext context, String place, String? eta) {
-    final painter = TextPainter(
-      text: TextSpan(
-        children: [
-          TextSpan(text: place, style: _placeStyle),
-          if (eta != null) TextSpan(text: ' · $eta', style: _etaStyle),
-        ],
-      ),
-      textDirection: TextDirection.ltr,
-      textScaler: MediaQuery.textScalerOf(context),
-      maxLines: 1,
-    )..layout();
-    return _icon + _gap + painter.width + 4;
+    return _icon +
+        _gap +
+        HomeIslandLook.widthOf(
+          context,
+          TextSpan(
+            children: [
+              TextSpan(text: place, style: _placeStyle),
+              if (eta != null) TextSpan(text: ' · $eta', style: _etaStyle),
+            ],
+          ),
+        );
   }
 
   @override
@@ -62,7 +54,10 @@ class DigitalDestinationFace extends StatelessWidget {
             AppAssets.solarMapPoint,
             width: _icon,
             height: _icon,
-            colorFilter: const ColorFilter.mode(Colors.white, BlendMode.srcIn),
+            colorFilter: const ColorFilter.mode(
+              HomeIslandLook.icons,
+              BlendMode.srcIn,
+            ),
           ),
           const SizedBox(width: _gap),
           Flexible(

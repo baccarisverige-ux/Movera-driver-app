@@ -131,10 +131,7 @@ extension _HomeSoundNotice on _DriverHomeState {
     if (!_soundNotice.off) {
       return const Positioned(top: 0, left: 0, child: SizedBox.shrink());
     }
-    final top =
-        math.max(MediaQuery.paddingOf(context).top - 4, 10.0) +
-        DigitalIslandParts.height * _islandScale +
-        10;
+    final top = _islandTop(context) + HomeIslandLook.height + 10;
     return Positioned(
       key: const ValueKey<String>('home-sound-off-slot'),
       left: 16,

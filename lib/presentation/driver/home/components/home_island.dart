@@ -1,0 +1,546 @@
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+import 'package:movera/constants/appassets.dart';
+import 'package:movera/presentation/driver/home/components/island_messages.dart';
+
+/// Sizes, colours and texts at the top of Home (owner 2026-12-23): a nearly
+/// white island between two round buttons. The trip's black island keeps
+/// its own look (DigitalIslandShell).
+abstract final class HomeIslandLook {
+  /// The island and the two buttons are equally high.
+  static const double height = 32;
+
+  /// The island at rest.
+  static const double width = 155;
+
+  /// A message: at least this wide where the phone has the room.
+  static const double messageWidth = 250;
+
+  /// The buttons from the screen's sides, and the least room to the island.
+  static const double side = 16;
+  static const double room = 8;
+
+  /// Touch area, taller and wider than what is painted.
+  static const double touch = 48;
+  static const double slop = (touch - height) / 2;
+
+  /// The island's top edge under the phone's own status bar.
+  static const double underStatusBar = 14;
+
+  /// Free space inside the island's two round ends.
+  static const double ends = 12;
+
+  static const double icon = 19;
+  static const double gap = 7;
+
+  static const Color ink = Color(0xFF0D1118);
+  static const Color icons = Color(0xFF14181F);
+  static const Color grey = Color(0xFF5D646C);
+  static const Color green = Color(0xFF15803D);
+  static const Color blue = Color(0xFF1D5FD6);
+
+  static const TextStyle words = TextStyle(
+    color: ink,
+    fontSize: 13.5,
+    height: 1.2,
+    fontWeight: FontWeight.w700,
+    letterSpacing: 0,
+  );
+  static const TextStyle quiet = TextStyle(
+    color: grey,
+    fontSize: 13,
+    height: 1.2,
+    fontWeight: FontWeight.w600,
+    letterSpacing: 0,
+  );
+
+  /// The hidden total, "•••• kr".
+  static const TextStyle hidden = TextStyle(
+    color: ink,
+    fontSize: 13.5,
+    height: 1.2,
+    fontWeight: FontWeight.w700,
+    letterSpacing: 1.2,
+  );
+  static const TextStyle amount = TextStyle(
+    color: ink,
+    fontSize: 14,
+    height: 1.15,
+    fontWeight: FontWeight.w700,
+    letterSpacing: 0,
+    fontFeatures: [FontFeature.tabularFigures()],
+  );
+  static const TextStyle label = TextStyle(
+    color: grey,
+    fontSize: 8,
+    height: 1.2,
+    fontWeight: FontWeight.w700,
+    letterSpacing: 1.2,
+  );
+
+  /// The widest the island gets: the buttons stay free on both sides.
+  static double widest(double screen) =>
+      math.max(0, screen - 2 * (side + height + room));
+
+  /// Large system text grows the words as far as the island's height goes.
+  static TextScaler scaler(BuildContext context) =>
+      MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.35);
+
+  /// Width of [span] on one line, in the app's font.
+  static double widthOf(BuildContext context, TextSpan span) {
+    final painter = TextPainter(
+      text: TextSpan(
+        style: Theme.of(context).textTheme.bodyMedium,
+        children: [span],
+      ),
+      textDirection: TextDirection.ltr,
+      textScaler: scaler(context),
+      maxLines: 1,
+    )..layout();
+    final width = painter.width.ceilToDouble();
+    painter.dispose();
+    return width;
+  }
+
+  /// In the middle, and smaller rather than cut off.
+  static Widget fit(Widget child, {Key? key}) => Center(
+    key: key,
+    child: FittedBox(fit: BoxFit.scaleDown, child: child),
+  );
+
+  /// The owner's icon of a message.
+  static String pictureOf(IslandMessage message) => message.icon != null
+      ? AppAssets.islandBolt
+      : switch (message.tone) {
+          IslandTone.success => AppAssets.islandGood,
+          IslandTone.info => AppAssets.islandInfo,
+          IslandTone.warning => AppAssets.islandLook,
+          IslandTone.alert => AppAssets.islandProblem,
+        };
+}
+
+/// One of the owner's round message icons.
+class HomeIslandPicture extends StatelessWidget {
+  const HomeIslandPicture(this.asset, {super.key});
+
+  final String asset;
+
+  @override
+  Widget build(BuildContext context) => Image.asset(
+    asset,
+    width: HomeIslandLook.icon,
+    height: HomeIslandLook.icon,
+    filterQuality: FilterQuality.medium,
+    excludeFromSemantics: true,
+  );
+}
+
+/// The nearly white surface of the island and of the two round buttons.
+class HomeTopSurface extends StatelessWidget {
+  const HomeTopSurface({super.key, required this.child, this.ring});
+
+  final Widget child;
+
+  /// A 2 px ring while Radar offers are up.
+  final Color? ring;
+
+  static const _radius = BorderRadius.all(
+    Radius.circular(HomeIslandLook.height / 2),
+  );
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: const BoxDecoration(
+      borderRadius: _radius,
+      gradient: LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        stops: [0, 0.55, 1],
+        colors: [Color(0xFFFFFFFF), Color(0xFFFEFEFD), Color(0xFFFBFAF8)],
+      ),
+      boxShadow: [
+        BoxShadow(
+          color: Color(0x1F1E1E1E),
+          offset: Offset(0, 0.6),
+          blurRadius: 1,
+        ),
+        BoxShadow(
+          color: Color(0x211E1E1E),
+          offset: Offset(0, 3),
+          blurRadius: 7,
+        ),
+      ],
+    ),
+    child: CustomPaint(
+      foregroundPainter: _EdgePainter(ring),
+      child: ClipRRect(borderRadius: _radius, child: child),
+    ),
+  );
+}
+
+/// The very light edge, a touch darker along the bottom.
+class _EdgePainter extends CustomPainter {
+  const _EdgePainter(this.ring);
+
+  final Color? ring;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final shape = RRect.fromRectAndRadius(
+      Offset.zero & size,
+      Radius.circular(size.height / 2),
+    );
+    canvas
+      ..drawPath(
+        Path.combine(
+          PathOperation.difference,
+          Path()..addRRect(shape),
+          Path()..addRRect(shape.shift(const Offset(0, -0.8))),
+        ),
+        Paint()..color = const Color(0x1C6E6C64),
+      )
+      ..drawRRect(
+        shape.deflate(0.25),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 0.5
+          ..color = const Color(0x146E6C64),
+      );
+    final ring = this.ring;
+    if (ring != null) {
+      canvas.drawRRect(
+        shape.deflate(1),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2
+          ..color = ring,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_EdgePainter oldDelegate) => oldDelegate.ring != ring;
+}
+
+/// The island in the middle. Only its width changes, with a soft glide; the
+/// touch area is [HomeIslandLook.touch] high.
+class HomeIslandShell extends StatelessWidget {
+  const HomeIslandShell({
+    super.key,
+    required this.width,
+    required this.offers,
+    required this.touch,
+    required this.child,
+  });
+
+  final double width;
+
+  /// Radar offers are up on Home: a ring around the island.
+  final bool offers;
+
+  /// Makes the whole island, [HomeIslandLook.touch] high, take touches.
+  final Widget Function(Widget island) touch;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => AnimatedContainer(
+    duration: const Duration(milliseconds: 680),
+    curve: Curves.easeOutCubic,
+    width: width,
+    height: HomeIslandLook.touch,
+    child: Material(
+      type: MaterialType.transparency,
+      child: touch(
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: HomeIslandLook.slop),
+          child: HomeTopSurface(
+            key: const ValueKey<String>('home-island'),
+            ring: offers ? HomeIslandLook.grey : null,
+            child: SizedBox.expand(child: child),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+/// One round button beside the island: [HomeIslandLook.height] across, with
+/// a 48 x 48 touch area that ends where the widest island begins.
+class HomeTopButton extends StatelessWidget {
+  const HomeTopButton({
+    super.key,
+    this.tapKey,
+    required this.onTap,
+    required this.child,
+  });
+
+  final Key? tapKey;
+  final VoidCallback? onTap;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    type: MaterialType.transparency,
+    child: InkWell(
+      key: tapKey,
+      onTap: onTap,
+      // The button is painted over any ink: none is asked for.
+      splashFactory: NoSplash.splashFactory,
+      highlightColor: Colors.transparent,
+      child: SizedBox.square(
+        dimension: HomeIslandLook.touch,
+        child: Padding(
+          padding: const EdgeInsets.all(HomeIslandLook.slop),
+          child: HomeTopSurface(child: Center(child: child)),
+        ),
+      ),
+    ),
+  );
+}
+
+/// Three simple lines with round ends.
+class HomeMenuIcon extends StatelessWidget {
+  const HomeMenuIcon({super.key});
+
+  @override
+  Widget build(BuildContext context) => const CustomPaint(
+    key: ValueKey<String>('home-menu-icon'),
+    size: Size.square(18),
+    painter: _MenuPainter(),
+  );
+}
+
+class _MenuPainter extends CustomPainter {
+  const _MenuPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final line = Paint()
+      ..color = HomeIslandLook.icons
+      ..strokeWidth = 2.1
+      ..strokeCap = StrokeCap.round;
+    for (final y in const [4.4, 9.0, 13.6]) {
+      canvas.drawLine(Offset(2.6, y), Offset(15.4, y), line);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_MenuPainter oldDelegate) => false;
+}
+
+/// The owner's magnifier.
+class HomeSearchIcon extends StatelessWidget {
+  const HomeSearchIcon({super.key});
+
+  @override
+  Widget build(BuildContext context) => Image.asset(
+    AppAssets.homeSearch,
+    width: 18,
+    height: 18,
+    filterQuality: FilterQuality.medium,
+    excludeFromSemantics: true,
+  );
+}
+
+/// Changes the island's words with a short, soft fade. Every face is laid
+/// out at its island's final [width], so nothing moves while it glides.
+class HomeFaceSwitcher extends StatelessWidget {
+  const HomeFaceSwitcher({super.key, required this.width, required this.child});
+
+  final double width;
+
+  /// Give each face its own key; a new key plays the change.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => AnimatedSwitcher(
+    duration: MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 380),
+    switchInCurve: const Interval(0.4, 1, curve: Curves.easeOut),
+    switchOutCurve: const Interval(0.6, 1, curve: Curves.easeIn),
+    child: OverflowBox(
+      key: ValueKey<Key?>(child.key),
+      minWidth: 0,
+      maxWidth: math.max(0, width - 2 * HomeIslandLook.ends),
+      child: MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1.35,
+        child: child,
+      ),
+    ),
+  );
+}
+
+/// A message on the island: the owner's icon and a few words, centred; a
+/// small arrow when tapping does something.
+class HomeMessageFace extends StatefulWidget {
+  const HomeMessageFace({
+    super.key,
+    required this.title,
+    required this.picture,
+    required this.islandWidth,
+    this.tappable = false,
+  });
+
+  final String title;
+  final String picture;
+
+  /// The island's final width.
+  final double islandWidth;
+
+  /// Shows a small arrow: tapping the island acts on the message.
+  final bool tappable;
+
+  static const double _arrow = 18;
+
+  static double _around(bool tappable) =>
+      HomeIslandLook.icon + HomeIslandLook.gap + (tappable ? _arrow : 0);
+
+  /// Width the face needs: icon, gap, words and arrow.
+  static double widthFor(
+    BuildContext context,
+    String title, {
+    bool tappable = false,
+  }) =>
+      _around(tappable) +
+      HomeIslandLook.widthOf(
+        context,
+        TextSpan(text: title, style: HomeIslandLook.words),
+      );
+
+  @override
+  State<HomeMessageFace> createState() => _HomeMessageFaceState();
+}
+
+class _HomeMessageFaceState extends State<HomeMessageFace>
+    with SingleTickerProviderStateMixin {
+  /// The words are written in from left to right while the island resizes.
+  late final AnimationController _write = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 640),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _write.value = 1;
+    } else if (_write.value == 0 && !_write.isAnimating) {
+      _write.forward();
+    }
+  }
+
+  @override
+  void dispose() {
+    _write.dispose();
+    super.dispose();
+  }
+
+  Widget _written(Widget text) => AnimatedBuilder(
+    animation: _write,
+    child: text,
+    builder: (context, child) {
+      final v = Curves.easeOutCubic.transform(_write.value);
+      if (v >= 1) {
+        return child!;
+      }
+      return ShaderMask(
+        blendMode: BlendMode.dstIn,
+        shaderCallback: (rect) => LinearGradient(
+          colors: const [Colors.white, Colors.white, Color(0x00FFFFFF)],
+          stops: [0, v, math.min(1.0, v + 0.14)],
+        ).createShader(rect),
+        child: child,
+      );
+    },
+  );
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        HomeIslandPicture(widget.picture),
+        const SizedBox(width: HomeIslandLook.gap),
+        Flexible(
+          child: _written(
+            _MessageWords(
+              widget.title,
+              room:
+                  widget.islandWidth -
+                  2 * HomeIslandLook.ends -
+                  HomeMessageFace._around(widget.tappable),
+            ),
+          ),
+        ),
+        if (widget.tappable)
+          const Icon(
+            Icons.chevron_right_rounded,
+            size: HomeMessageFace._arrow,
+            color: HomeIslandLook.grey,
+          ),
+      ],
+    ),
+  );
+}
+
+/// The words of a message, always whole: one line at the normal size, then
+/// a little smaller, then two lines, at the largest size that fits [room].
+class _MessageWords extends StatelessWidget {
+  const _MessageWords(this.text, {required this.room});
+
+  final String text;
+  final double room;
+
+  /// One line never gets smaller than this while two lines can do better.
+  static const double _oneLine = 12;
+  static const double _twoLines = 12;
+  static const double _smallest = 7;
+
+  (int, TextStyle) _fit(BuildContext context) {
+    final base = DefaultTextStyle.of(context).style;
+    bool fits(TextStyle style, int lines) {
+      final painter = TextPainter(
+        text: TextSpan(text: text, style: base.merge(style)),
+        textDirection: Directionality.of(context),
+        maxLines: lines,
+      )..layout(maxWidth: math.max(0, room));
+      final ok =
+          !painter.didExceedMaxLines &&
+          painter.height <= HomeIslandLook.height - 2;
+      painter.dispose();
+      return ok;
+    }
+
+    const words = HomeIslandLook.words;
+    final normal = MediaQuery.textScalerOf(context).scale(words.fontSize!);
+    for (var size = normal; size >= _oneLine; size -= 0.5) {
+      final style = words.copyWith(fontSize: size);
+      if (fits(style, 1)) return (1, style);
+    }
+    var two = words.copyWith(fontSize: _twoLines, height: 1.15);
+    for (var size = _twoLines; size >= _smallest; size -= 0.5) {
+      two = two.copyWith(fontSize: size);
+      if (fits(two, 2)) break;
+    }
+    return (2, two);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final (lines, style) = _fit(context);
+    return Tooltip(
+      message: text,
+      child: Text(
+        text,
+        textAlign: TextAlign.center,
+        // The size already follows the system's text size.
+        textScaler: TextScaler.noScaling,
+        maxLines: lines,
+        overflow: TextOverflow.ellipsis,
+        style: style,
+      ),
+    );
+  }
+}

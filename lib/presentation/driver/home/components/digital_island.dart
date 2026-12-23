@@ -5,6 +5,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:movera/core/history/today_earnings.dart';
+import 'package:movera/presentation/driver/home/components/home_island.dart';
 import 'package:movera/presentation/driver/home/components/island_messages.dart';
 import 'package:movera/widgets/movera_radar_orb.dart';
 
@@ -378,11 +379,14 @@ class _SweepPainter extends CustomPainter {
 /// "Updating" face: the four dots of the hidden total ripple while the
 /// last trip's money is still coming in.
 class DigitalUpdatingFace extends StatefulWidget {
-  const DigitalUpdatingFace({super.key, this.unit});
+  const DigitalUpdatingFace({super.key, this.unit, this.light = false});
 
   /// The money's symbol, e.g. `kr` or `€` ([DigitalIslandParts.unitOf]).
   /// Null: the zone's currency (Job 3 / L12).
   final String? unit;
+
+  /// On Home's white island.
+  final bool light;
 
   @override
   State<DigitalUpdatingFace> createState() => _DigitalUpdatingFaceState();
@@ -413,19 +417,16 @@ class _DigitalUpdatingFaceState extends State<DigitalUpdatingFace>
 
   @override
   Widget build(BuildContext context) {
-    return Column(
+    final light = widget.light;
+    final face = Column(
+      mainAxisSize: light ? MainAxisSize.min : MainAxisSize.max,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Text(
           tr.updating,
-          style: TextStyle(
-            color: Color(0xFF9AA4AA),
-            fontSize: 9.5,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 1.6,
-          ),
+          style: light ? HomeIslandLook.label : DigitalIslandParts._label,
         ),
-        const SizedBox(height: 4),
+        SizedBox(height: light ? 1 : 4),
         AnimatedBuilder(
           animation: _wave,
           builder: (context, _) => Row(
@@ -435,18 +436,21 @@ class _DigitalUpdatingFaceState extends State<DigitalUpdatingFace>
               const SizedBox(width: 6),
               Text(
                 widget.unit ?? Money.zoneSymbol,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 17,
-                  fontWeight: FontWeight.w700,
-                  shadows: DigitalIslandShell.glow,
-                ),
+                style: light
+                    ? HomeIslandLook.amount
+                    : const TextStyle(
+                        color: Colors.white,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w700,
+                        shadows: DigitalIslandShell.glow,
+                      ),
               ),
             ],
           ),
         ),
       ],
     );
+    return light ? HomeIslandLook.fit(face) : face;
   }
 
   /// Each dot lifts and brightens in turn, like a signal passing through.
@@ -454,24 +458,30 @@ class _DigitalUpdatingFaceState extends State<DigitalUpdatingFace>
     final phase = (_wave.value - i * 0.16) % 1.0;
     final lift = math.sin(phase * math.pi * 2).clamp(0.0, 1.0);
     return Transform.translate(
-      offset: Offset(0, -4 * lift),
+      offset: Offset(0, (widget.light ? -2.5 : -4) * lift),
       child: Container(
-        width: 6,
-        height: 6,
+        width: widget.light ? 4.6 : 6,
+        height: widget.light ? 4.6 : 6,
         margin: const EdgeInsets.symmetric(horizontal: 2.5),
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: Color.lerp(
-            const Color(0xFF7F8A90),
-            const Color(0xFF7FB6FF),
-            lift,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFF3B8BFF).withValues(alpha: 0.6 * lift),
-              blurRadius: 6,
-            ),
-          ],
+          color: widget.light
+              ? Color.lerp(HomeIslandLook.grey, HomeIslandLook.blue, lift)
+              : Color.lerp(
+                  const Color(0xFF7F8A90),
+                  const Color(0xFF7FB6FF),
+                  lift,
+                ),
+          boxShadow: widget.light
+              ? null
+              : [
+                  BoxShadow(
+                    color: const Color(
+                      0xFF3B8BFF,
+                    ).withValues(alpha: 0.6 * lift),
+                    blurRadius: 6,
+                  ),
+                ],
         ),
       ),
     );
@@ -788,15 +798,17 @@ class DigitalIslandParts {
 
   /// TODAY: the trips completed today on this phone (driver-u125: it was
   /// a sample figure).
-  static Widget todayFace() => ValueListenableBuilder<String?>(
-    key: const ValueKey<String>('island-today'),
-    valueListenable: TodayEarnings.label,
-    builder: (context, total, _) => amountFace(
-      'island-today-amount',
-      tr.todayCaps,
-      total ?? TodayEarnings.unknown,
-    ),
-  );
+  static Widget todayFace({bool light = false}) =>
+      ValueListenableBuilder<String?>(
+        key: const ValueKey<String>('island-today'),
+        valueListenable: TodayEarnings.label,
+        builder: (context, total, _) => amountFace(
+          'island-today-amount',
+          tr.todayCaps,
+          total ?? TodayEarnings.unknown,
+          light: light,
+        ),
+      );
 
   /// Menu icon; its arrow points right, the way the menu slides in.
   static Widget menuIcon() => Transform.flip(
@@ -874,7 +886,7 @@ class DigitalIslandParts {
   /// The hidden total, "•••• kr" (or "•••• €"): [unit], else the symbol of
   /// [label] (the last trip's fare) or the zone's. P26: it rebuilds when
   /// the zone currency or today's total arrives later.
-  static Widget hiddenFace({String? unit, String? label}) =>
+  static Widget hiddenFace({String? unit, String? label, bool light = false}) =>
       ValueListenableBuilder<String?>(
         key: const ValueKey<String>('island-hidden'),
         valueListenable: Money.zoneCurrencyChanges,
@@ -886,13 +898,15 @@ class DigitalIslandParts {
               child: _fit(
                 Text(
                   shown.isEmpty ? '••••' : '•••• $shown',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 17,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1.5,
-                    shadows: DigitalIslandShell.glow,
-                  ),
+                  style: light
+                      ? HomeIslandLook.hidden
+                      : const TextStyle(
+                          color: Colors.white,
+                          fontSize: 17,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 1.5,
+                          shadows: DigitalIslandShell.glow,
+                        ),
                 ),
               ),
             );
@@ -901,60 +915,89 @@ class DigitalIslandParts {
       );
 
   /// A small label over an amount, e.g. "TODAY" / "183.25 kr".
-  static Widget amountFace(String key, String label, String value) => Column(
-    key: ValueKey<String>(key),
-    mainAxisAlignment: MainAxisAlignment.center,
-    children: [
-      Text(label, style: _label),
-      const SizedBox(height: 2),
-      _fit(
-        Text(
-          value,
-          maxLines: 1,
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 18,
-            fontWeight: FontWeight.w700,
-            letterSpacing: -0.2,
-            fontFeatures: [FontFeature.tabularFigures()],
-            shadows: DigitalIslandShell.glow,
-          ),
-        ),
-      ),
-    ],
+  static Widget amountFace(
+    String key,
+    String label,
+    String value, {
+    bool light = false,
+  }) => _labelled(
+    key,
+    label,
+    Text(
+      value,
+      maxLines: 1,
+      style: light
+          ? HomeIslandLook.amount
+          : const TextStyle(
+              color: Colors.white,
+              fontSize: 18,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.2,
+              fontFeatures: [FontFeature.tabularFigures()],
+              shadows: DigitalIslandShell.glow,
+            ),
+    ),
+    light: light,
   );
 
   /// "SLIDE TO OPEN / Ride history".
-  static Widget historyFace() => Column(
-    key: const ValueKey<String>('island-history'),
-    mainAxisAlignment: MainAxisAlignment.center,
-    children: [
-      Text(tr.slideToOpen, style: _label),
-      const SizedBox(height: 2),
-      _fit(
-        Row(
+  static Widget historyFace({bool light = false}) => _labelled(
+    'island-history',
+    tr.slideToOpen,
+    Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          tr.rideHistory,
+          style: light
+              ? HomeIslandLook.amount
+              : const TextStyle(
+                  color: Colors.white,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  shadows: DigitalIslandShell.glow,
+                ),
+        ),
+        const SizedBox(width: 4),
+        Icon(
+          Icons.keyboard_double_arrow_right_rounded,
+          size: light ? 14 : 18,
+          color: light ? HomeIslandLook.blue : const Color(0xFF3B8BFF),
+        ),
+      ],
+    ),
+    light: light,
+  );
+
+  /// Two lines: a small label, and what it is about.
+  static Widget _labelled(
+    String key,
+    String label,
+    Widget value, {
+    required bool light,
+  }) {
+    if (light) {
+      return HomeIslandLook.fit(
+        key: ValueKey<String>(key),
+        Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              tr.rideHistory,
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-                shadows: DigitalIslandShell.glow,
-              ),
-            ),
-            SizedBox(width: 4),
-            Icon(
-              Icons.keyboard_double_arrow_right_rounded,
-              size: 18,
-              color: Color(0xFF3B8BFF),
-            ),
+            Text(label, style: HomeIslandLook.label),
+            value,
           ],
         ),
-      ),
-    ],
-  );
+      );
+    }
+    return Column(
+      key: ValueKey<String>(key),
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Text(label, style: _label),
+        const SizedBox(height: 2),
+        _fit(value),
+      ],
+    );
+  }
 
   /// Colour and icon of a message tone.
   static (Color, IconData) toneLook(IslandTone tone) => switch (tone) {

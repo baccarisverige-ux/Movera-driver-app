@@ -17,7 +17,7 @@ import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform, kIsWeb, kReleaseMode;
 import 'package:flutter/material.dart';
 import 'package:movera/presentation/driver/content/driver_content_gate.dart';
-import 'package:movera/presentation/driver/content/driver_online_strip.dart';
+import 'package:movera/presentation/driver/content/home_top_edge.dart';
 import 'package:movera/presentation/driver/content/stale_position_banner.dart';
 import 'package:movera/core/l10n/driver_framework_texts.dart';
 import 'package:http/http.dart' as http;
@@ -559,38 +559,44 @@ class _MoveraAppState extends State<MoveraApp> {
                     // without viewport-fit=cover the page's insets are 0.
                     child: SafeAreaFromPage(
                       child: LayoutViewport(
-                        child: Column(
-                          children: [
-                            // A live build (round 4) has an account: no demo
-                            // banner, only the status-bar inset it would take.
-                            if (PreviewMode.current.active)
-                              const PreviewBanner()
-                            else if (DriverRuntimeConfig.current.authRequired)
-                              // Owner 2026-11-27: black, white icons, and
-                              // "Du är online" under the clock while online.
-                              DriverOnlineStrip(
+                        // A live build (round 4) has an account: no demo
+                        // banner. Owner 2026-11-27: a black strip with white
+                        // icons, and "Du är online" under the clock while
+                        // online. Owner 2026-12-23: not on Home.
+                        child:
+                            DriverRuntimeConfig.current.authRequired &&
+                                !PreviewMode.current.active
+                            ? DriverTopFrame(
                                 session: _session,
                                 navigatorKey: _navigatorKey,
-                                sosOpen: DriverOnlineStrip.sosScreenOpen,
+                                child: child ?? const SizedBox.shrink(),
                               )
-                            else
-                              const DemoModeBanner(),
-                            // Stale standing fix: "Your position is old".
-                            if (DriverRuntimeConfig.current.authRequired)
-                              const StalePositionBanner(),
-                            // The banner took the status-bar inset: the
-                            // screens below must not pad for it again.
-                            Expanded(
-                              child: Builder(
-                                builder: (viewport) => MediaQuery.removePadding(
-                                  context: viewport,
-                                  removeTop: true,
-                                  child: child ?? const SizedBox.shrink(),
-                                ),
+                            : Column(
+                                children: [
+                                  if (PreviewMode.current.active)
+                                    const PreviewBanner()
+                                  else
+                                    const DemoModeBanner(),
+                                  // Stale standing fix: "Your position is
+                                  // old".
+                                  if (DriverRuntimeConfig.current.authRequired)
+                                    const StalePositionBanner(),
+                                  // The banner took the status-bar inset: the
+                                  // screens below must not pad for it again.
+                                  Expanded(
+                                    child: Builder(
+                                      builder: (viewport) =>
+                                          MediaQuery.removePadding(
+                                            context: viewport,
+                                            removeTop: true,
+                                            child:
+                                                child ??
+                                                const SizedBox.shrink(),
+                                          ),
+                                    ),
+                                  ),
+                                ],
                               ),
-                            ),
-                          ],
-                        ),
                       ),
                     ),
                   ),

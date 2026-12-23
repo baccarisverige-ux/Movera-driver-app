@@ -5,6 +5,13 @@ class AppAssets {
   static const String phoneOutl = 'assets/icons/phone_outl.png';
   static const String wallet2 = 'assets/icons/wallet2.png';
   static const String menu = 'assets/icons/menu.png';
+  // The owner's pictures for the top of Home: search and message icons.
+  static const String homeSearch = 'assets/icons/home_search.png';
+  static const String islandGood = 'assets/icons/island_good.png';
+  static const String islandInfo = 'assets/icons/island_info.png';
+  static const String islandBolt = 'assets/icons/island_bolt.png';
+  static const String islandLook = 'assets/icons/island_look.png';
+  static const String islandProblem = 'assets/icons/island_problem.png';
   // Lucide (ISC) bottom-sheet nav icons — see assets/icons/NAV_ICONS_LICENSE.txt
   static const String navMenuBranch = 'assets/icons/nav_menu_branch.svg';
   static const String navCreditCard = 'assets/icons/nav_credit_card.svg';

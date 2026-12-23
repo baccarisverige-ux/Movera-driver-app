@@ -12,14 +12,9 @@ enum _IslandFace { hidden, lastTrip, today, history }
 
 const Duration _islandIdleTimeout = Duration(seconds: 5);
 
-/// The whole island, its content included, is drawn at 80 % of its design
-/// size.
-const double _islandScale = 0.8;
-// UI-12: room around the island, before the scale, that makes each side
-// button's touch area 48 x 48 on screen (the buttons draw 54 x 50.4).
-const double _islandSideSlopX = IslandSideHitSlop.minTarget / _islandScale - 54;
-const double _islandSideSlopBottom =
-    IslandSideHitSlop.minTarget / _islandScale - DigitalIslandParts.height;
+/// The top of the round buttons and the island on Home.
+double _islandTop(BuildContext context) =>
+    MediaQuery.paddingOf(context).top + HomeIslandLook.underStatusBar;
 
 /// Set once the first-launch hint has been shown.
 const String _islandHintSeenKey = 'home_island_hint_seen';
@@ -915,6 +910,7 @@ extension _HomeMapSheet on _DriverHomeState {
                 );
               },
             ),
+          if (!isDestinationPanel) const HomeTopFade(),
           isDestinationPanel
               ? Align(
                   alignment: Alignment.center,
@@ -945,10 +941,12 @@ extension _HomeMapSheet on _DriverHomeState {
           Visibility(
             visible: true,
             child: Padding(
-              padding: EdgeInsets.symmetric(
-                vertical: ResSize.h * 55,
-                horizontal: screenHorizPadding,
-              ),
+              padding:
+                  EdgeInsets.symmetric(
+                    vertical: ResSize.h * 55,
+                    horizontal: screenHorizPadding,
+                  ) +
+                  EdgeInsets.only(top: MediaQuery.paddingOf(context).top),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -1038,28 +1036,23 @@ extension _HomeMapSheet on _DriverHomeState {
               ),
             ),
           if (!isDestinationPanel) ...[
-            // As high as the phone allows: tucked just under the clock
-            // and notch (the safe area keeps a few spare pixels below).
+            // Just under the clock and the notch.
             Positioned(
               left: 0,
               right: 0,
-              top: math.max(MediaQuery.paddingOf(context).top - 4, 10.0),
+              top: _islandTop(context) - HomeIslandLook.slop,
               // Opening the sheet pushes the island off the top; it comes
               // back as the sheet goes down.
               child: ValueListenableBuilder<double>(
                 valueListenable: _panelSlidePosition,
-                child: Transform.scale(
-                  scale: _islandScale,
-                  alignment: Alignment.topCenter,
-                  child: _buildTopIsland(viewportWidth / _islandScale),
-                ),
+                child: _buildTopIsland(viewportWidth),
                 builder: (context, panelPosition, island) {
                   final push = Curves.easeIn.transform(
                     ((panelPosition - 0.12) / 0.6).clamp(0.0, 1.0),
                   );
                   final lift =
                       MediaQuery.paddingOf(context).top +
-                      DigitalIslandParts.height +
+                      HomeIslandLook.touch +
                       24;
                   return IgnorePointer(
                     key: const ValueKey<String>('home-island-push'),
