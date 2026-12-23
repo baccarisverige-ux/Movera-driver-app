@@ -1,3 +1,4 @@
+import 'package:movera/widgets/large_text.dart';
 import 'package:movera/core/geo/compact_address.dart';
 import 'package:movera/core/contracts/category_name_text.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
@@ -531,7 +532,7 @@ class _DriverRideHistoryState extends State<DriverRideHistory> {
                 key: ValueKey<_HistoryView>(_view),
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  KeepWordsText(
                     _view == _HistoryView.overview
                         ? tr.earningsHistory
                         : tr.allRides,
@@ -617,42 +618,40 @@ class _DriverRideHistoryState extends State<DriverRideHistory> {
         const SizedBox(height: 9),
         _buildBreakdownCard(),
         const SizedBox(height: 18),
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                tr.latestRides,
-                style: TextStyle(
-                  color: _ink,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: -0.2,
+        // Job 35: from text 1.6 "All rides" goes under a title that does
+        // not fit beside it.
+        LabelBesideOrUnder(
+          label: tr.latestRides,
+          labelStyle: _latestStyle,
+          besideWidth:
+              16 +
+              14 +
+              3 +
+              textWidth(
+                context,
+                tr.allRides,
+                const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700),
+              ),
+          under: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: _allRidesButton(),
+          ),
+          beside: Row(
+            children: [
+              Expanded(
+                child: KeepWordsText(
+                  tr.latestRides,
+                  style: TextStyle(
+                    color: _ink,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: -0.2,
+                  ),
                 ),
               ),
-            ),
-            TextButton(
-              key: const ValueKey<String>('history-all-rides-button'),
-              onPressed: _showAllRides,
-              style: TextButton.styleFrom(
-                foregroundColor: _ink,
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    tr.allRides,
-                    style: TextStyle(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(width: 3),
-                  _solarIcon(AppAssets.solarAltArrowRight, size: 14),
-                ],
-              ),
-            ),
-          ],
+              _allRidesButton(),
+            ],
+          ),
         ),
         const SizedBox(height: 3),
         // driver-85: the 'Rides' metric and this note count completed
@@ -668,13 +667,16 @@ class _DriverRideHistoryState extends State<DriverRideHistory> {
           const SizedBox(height: 8),
         ],
         const SizedBox(height: 10),
-        SizedBox(
+        HeightOrMore(
           height: 48,
           child: OutlinedButton.icon(
             key: const ValueKey<String>('history-view-all-rides'),
             onPressed: _showAllRides,
             icon: _solarIcon(AppAssets.solarList),
-            label: Text(tr.viewAllVisibleRideCountRides(visibleRideCount)),
+            label: KeepWordsText(
+              tr.viewAllVisibleRideCountRides(visibleRideCount),
+              textAlign: TextAlign.center,
+            ),
             style: OutlinedButton.styleFrom(
               foregroundColor: _ink,
               side: const BorderSide(color: _line),
@@ -810,35 +812,75 @@ class _DriverRideHistoryState extends State<DriverRideHistory> {
     );
   }
 
+  static const _latestStyle = TextStyle(
+    color: _ink,
+    fontSize: 15,
+    fontWeight: FontWeight.w900,
+    letterSpacing: -0.2,
+  );
+
+  Widget _allRidesButton() => TextButton(
+    key: const ValueKey<String>('history-all-rides-button'),
+    onPressed: _showAllRides,
+    style: TextButton.styleFrom(
+      foregroundColor: _ink,
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          tr.allRides,
+          style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700),
+        ),
+        const SizedBox(width: 3),
+        _solarIcon(AppAssets.solarAltArrowRight, size: 14),
+      ],
+    ),
+  );
+
   Widget _buildPeriodTabs() {
+    // Job 35: from text 1.6 the tabs grow with their words.
+    final large = isLargeText(context);
     return Container(
-      height: 40,
+      height: large ? null : 40,
+      constraints: large ? const BoxConstraints(minHeight: 40) : null,
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
         color: _tile,
         borderRadius: BorderRadius.circular(14),
       ),
-      child: Row(
-        children: [
-          _PeriodButton(
-            label: tr.today,
-            selected: _period == _HistoryPeriod.today,
-            onTap: () => _selectPeriod(_HistoryPeriod.today),
-          ),
-          _PeriodButton(
-            label: tr.week,
-            selected: _period == _HistoryPeriod.week,
-            onTap: () => _selectPeriod(_HistoryPeriod.week),
-          ),
-          _PeriodButton(
-            label: tr.month,
-            selected: _period == _HistoryPeriod.month,
-            onTap: () => _selectPeriod(_HistoryPeriod.month),
-          ),
-        ],
+      child: _tabsRow(
+        large,
+        Row(
+          crossAxisAlignment: large
+              ? CrossAxisAlignment.stretch
+              : CrossAxisAlignment.center,
+          children: [
+            _PeriodButton(
+              label: tr.today,
+              selected: _period == _HistoryPeriod.today,
+              onTap: () => _selectPeriod(_HistoryPeriod.today),
+            ),
+            _PeriodButton(
+              label: tr.week,
+              selected: _period == _HistoryPeriod.week,
+              onTap: () => _selectPeriod(_HistoryPeriod.week),
+            ),
+            _PeriodButton(
+              label: tr.month,
+              selected: _period == _HistoryPeriod.month,
+              onTap: () => _selectPeriod(_HistoryPeriod.month),
+            ),
+          ],
+        ),
       ),
     );
   }
+
+  /// Job 35: from text 1.6 the three tabs take the height of the tallest.
+  static Widget _tabsRow(bool large, Widget row) =>
+      large ? IntrinsicHeight(child: row) : row;
 
   Widget _buildEarningsHero() {
     return TweenAnimationBuilder<double>(
@@ -882,7 +924,7 @@ class _DriverRideHistoryState extends State<DriverRideHistory> {
                     ),
                   ),
                   const SizedBox(height: 3),
-                  Text(
+                  KeepWordsText(
                     _periodEarnings,
                     style: const TextStyle(
                       color: _ink,
@@ -893,7 +935,7 @@ class _DriverRideHistoryState extends State<DriverRideHistory> {
                     ),
                   ),
                   const SizedBox(height: 5),
-                  Text(
+                  KeepWordsText(
                     _totalLabel,
                     style: TextStyle(
                       color: _subtle,
@@ -1027,8 +1069,9 @@ class _PeriodButton extends StatelessWidget {
                   ]
                 : null,
           ),
-          child: Text(
+          child: KeepWordsText(
             label,
+            textAlign: TextAlign.center,
             style: TextStyle(
               color: selected
                   ? const Color(0xFF1F2933)
@@ -1080,7 +1123,7 @@ class _MetricCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                KeepWordsText(
                   label,
                   style: const TextStyle(
                     color: Color(0xFF7C868D),
@@ -1126,7 +1169,7 @@ class _BreakdownRow extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          child: Text(
+          child: KeepWordsText(
             label,
             style: TextStyle(
               color: strong ? const Color(0xFF1F2933) : const Color(0xFF7C868D),

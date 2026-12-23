@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:movera/presentation/driver/auth/widgets/auth_style.dart';
+import 'package:movera/widgets/large_text.dart';
 
 /// The plain, professional look of the account screens (details, fleet,
 /// live documents): white ground, Urbanist, ink buttons, boxed fields.
@@ -120,8 +121,9 @@ class AccountButton extends StatelessWidget {
               color: outlined ? AccountStyle.ink : Colors.white,
             ),
           )
-        : Text(
+        : KeepWordsText(
             label,
+            textAlign: TextAlign.center,
             style: AuthText.urbanist(
               size: 15,
               weight: FontWeight.w700,
@@ -131,8 +133,11 @@ class AccountButton extends StatelessWidget {
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(14),
     );
-    return SizedBox(
+    // Job 35: from text 1.5 the button grows with its words (French
+    // labels were cut at 1.5; answer 2026-12-23 00:19).
+    return HeightOrMore(
       height: 52,
+      from: 1.5,
       child: outlined
           ? OutlinedButton(
               onPressed: busy ? null : onPressed,

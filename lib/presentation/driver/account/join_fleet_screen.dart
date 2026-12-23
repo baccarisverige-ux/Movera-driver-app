@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/large_text.dart';
 import 'package:movera/core/account/account_error_message.dart';
 import 'package:movera/core/account/driver_account.dart';
 import 'package:movera/core/account/driver_account_session.dart';
@@ -127,7 +128,7 @@ class _JoinFleetFormState extends State<JoinFleetForm> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(tr.fleetJoinTitle, style: AccountStyle.title()),
+        KeepWordsText(tr.fleetJoinTitle, style: AccountStyle.title()),
         const SizedBox(height: 8),
         Text(tr.fleetJoinBody, style: AccountStyle.hint()),
         const SizedBox(height: 20),

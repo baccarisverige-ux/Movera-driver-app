@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/large_text.dart';
 import 'package:movera/widgets/owned_route_exit.dart';
 import 'package:movera/widgets/whole_words_text.dart';
 
 // Job 39: every dialog title keeps its words whole.
 export 'package:movera/widgets/whole_words_text.dart';
+
+// Job 35: the dialogs in home.dart's parts use it (home.dart has no room
+// for another import line).
+export 'package:movera/widgets/large_text.dart' show isLargeText;
 
 /// G3-D7 (owner 2026-10-30, "Black/green"): every dialog of the driver
 /// app ("Go offline?" and every similar box) in Movera's black/green
@@ -141,6 +146,8 @@ Future<bool?> showMoveraConfirm(
           child: Text(confirm),
         ),
       ],
+      // Job 35: from text 1.6 a long dialog scrolls; its buttons stay.
+      scrollable: isLargeText(context),
     ),
   ),
 );

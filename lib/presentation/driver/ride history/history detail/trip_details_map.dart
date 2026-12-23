@@ -5,6 +5,7 @@ import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:intl/intl.dart';
+import 'package:movera/widgets/large_text.dart';
 import 'package:movera/core/geo/geo_point.dart';
 import 'package:movera/core/geo/geo_point_maps.dart';
 import 'package:movera/core/history/driver_trip_details.dart';
@@ -54,6 +55,29 @@ class TripDetailsMapCard extends StatelessWidget {
     TripPathSource.pins || null => tr.pastRideRouteUnavailable,
   };
 
+  /// The route source pill ("Route not available", ...).
+  Widget _sourcePill(TripPath? line, {required bool large}) => Container(
+    key: const ValueKey<String>('trip-details-route-source'),
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(20),
+    ),
+    child: large
+        ? KeepWordsText(
+            chipText(line),
+            textAlign: TextAlign.center,
+            style: _pillStyle,
+          )
+        : Text(chipText(line), style: _pillStyle),
+  );
+
+  static const _pillStyle = TextStyle(
+    color: _ink,
+    fontSize: 12.5,
+    fontWeight: FontWeight.w700,
+  );
+
   @override
   Widget build(BuildContext context) {
     final band = bandText(details);
@@ -79,29 +103,23 @@ class TripDetailsMapCard extends StatelessWidget {
                   ),
                 ),
                 if (snapshot.connectionState == ConnectionState.done)
-                  Positioned(
-                    right: 12,
-                    top: 12,
-                    child: Container(
-                      key: const ValueKey<String>('trip-details-route-source'),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Text(
-                        chipText(line),
-                        style: const TextStyle(
-                          color: _ink,
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w700,
+                  // Job 35 (H2): from text 1.6 the pill keeps inside the map,
+                  // 12 from both sides, and its words wrap whole.
+                  isLargeText(context)
+                      ? Positioned(
+                          left: 12,
+                          right: 12,
+                          top: 12,
+                          child: Align(
+                            alignment: AlignmentDirectional.centerEnd,
+                            child: _sourcePill(line, large: true),
+                          ),
+                        )
+                      : Positioned(
+                          right: 12,
+                          top: 12,
+                          child: _sourcePill(line, large: false),
                         ),
-                      ),
-                    ),
-                  ),
                 if (band != null)
                   Positioned(
                     left: 0,
@@ -110,13 +128,21 @@ class TripDetailsMapCard extends StatelessWidget {
                     child: ClipRect(
                       child: BackdropFilter(
                         filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+                        // Job 35: from text 1.6 the band grows with its
+                        // words.
                         child: Container(
-                          height: 36,
+                          height: isLargeText(context) ? null : 36,
+                          constraints: isLargeText(context)
+                              ? const BoxConstraints(minHeight: 36)
+                              : null,
                           color: Colors.white.withValues(alpha: 0.72),
                           alignment: Alignment.center,
-                          child: Text(
+                          child: KeepWordsText(
                             band,
-                            key: const ValueKey<String>('trip-details-band'),
+                            textAlign: TextAlign.center,
+                            textKey: const ValueKey<String>(
+                              'trip-details-band',
+                            ),
                             style: const TextStyle(
                               color: _ink,
                               fontSize: 13.5,
