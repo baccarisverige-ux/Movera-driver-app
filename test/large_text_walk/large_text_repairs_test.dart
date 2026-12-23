@@ -55,6 +55,32 @@ void main() {
   });
 
   final pages = {...demoPages, ...livePages};
+
+  // Answer 2026-12-23 00:19: the account buttons (French words cut at 1.5)
+  // are repaired from 1.5 too.
+  for (final page in const ['MyFleet', 'MyFleetNoFleet', 'JoinFleet']) {
+    for (final size in const [Size(320, 568), Size(390, 844)]) {
+      testWidgets('$page ${size.width.toInt()}x${size.height.toInt()} text '
+          '1.5: account buttons never cut', (t) async {
+        final found = <String>[];
+        for (final language in const ['sv', 'fr', 'en']) {
+          for (final cut in await walk(
+            t,
+            pages[page]!,
+            language: language,
+            size: size,
+            text: 1.5,
+          )) {
+            if (cut.startsWith('cut ') &&
+                cut.contains('account/account_style.dart:')) {
+              found.add('$language $cut');
+            }
+          }
+        }
+        expect(found, isEmpty);
+      });
+    }
+  }
   final byPage = <String, List<(String, String)>>{};
   for (final (page, kind, file) in _targets) {
     (byPage[page] ??= []).add((kind, file));
