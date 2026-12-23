@@ -5839,6 +5839,34 @@ class AppLocalizationsSv extends AppLocalizations {
       'Du kan inte gå online förrän Movera har godkänt alla 4.';
 
   @override
+  String remCarPhotosSome(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Lägg till $count foton av din bil',
+      one: 'Lägg till 1 foto av din bil',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String remCarPhotosMissing(String photos) {
+    return 'Behövs fortfarande: $photos.';
+  }
+
+  @override
+  String get remPhotoFront => 'framifrån med registreringsskylt';
+
+  @override
+  String get remPhotoBack => 'bakifrån med registreringsskylt';
+
+  @override
+  String get remPhotoSide => 'från sidan';
+
+  @override
+  String get remPhotoInside => 'inifrån';
+
+  @override
   String get safetyToolkit => 'Säkerhetsverktyg';
 
   @override
