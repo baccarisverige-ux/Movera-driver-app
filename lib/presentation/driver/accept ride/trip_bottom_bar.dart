@@ -125,6 +125,13 @@ class TripBottomBar extends StatelessWidget {
           );
   }
 
+  /// The booked badge's largest width: half of the row beside the paddings
+  /// (20 + 8) and the settings button (48 + 8).
+  static double _badgeMax(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
+    return math.max(0, (width - 20 - 8 - 48 - 8) / 2);
+  }
+
   Widget _headerRow(BuildContext context, double? held) => SizedBox(
     height: held != null ? 76 : _height(context, instruction, address),
     child: Row(
@@ -163,12 +170,22 @@ class TripBottomBar extends StatelessWidget {
             ),
           ),
         ),
+        // Tapping machine fault 4: at large text the badge was wider than
+        // the room left. It keeps its own width as before, up to half the
+        // room beside the settings button, and shrinks past that (never
+        // grows, never cut); the text keeps all the rest.
         if (bookedTime case final time?)
-          Padding(
-            padding: const EdgeInsets.only(right: 4),
-            child: OfferBadge.reservation(
-              time,
-              key: const ValueKey<String>('trip-bar-booked'),
+          ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: _badgeMax(context)),
+            child: Padding(
+              padding: const EdgeInsets.only(right: 4),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: OfferBadge.reservation(
+                  time,
+                  key: const ValueKey<String>('trip-bar-booked'),
+                ),
+              ),
             ),
           ),
         Tooltip(
