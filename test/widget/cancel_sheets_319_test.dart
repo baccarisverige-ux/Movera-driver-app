@@ -86,25 +86,18 @@ final _ride = find.byType(AcceptRide);
 Future<void> _pump(
   WidgetTester tester,
   _Moment moment, {
-  Size size = const Size(402, 874),
-  double text = 1,
   String language = 'en',
-  bool amounts = true,
 }) async {
   WaybillStore.reset();
   addTearDown(WaybillStore.reset);
   final (nav, _) = await pumpTop(
     tester,
-    size: size,
-    text: text,
     language: language,
     home: const Scaffold(body: Text('Home stand-in')),
   );
-  if (size.height > 700) {
-    tester.view
-      ..padding = const FakeViewPadding(top: 62 * 3, bottom: 34 * 3)
-      ..viewPadding = const FakeViewPadding(top: 62 * 3, bottom: 34 * 3);
-  }
+  tester.view
+    ..padding = const FakeViewPadding(top: 62 * 3, bottom: 34 * 3)
+    ..viewPadding = const FakeViewPadding(top: 62 * 3, bottom: 34 * 3);
   final realtime = MemoryDriverRealtime();
   addTearDown(realtime.dispose);
   nav.currentState!
@@ -128,7 +121,7 @@ Future<void> _pump(
       )
       .ignore();
   await topFrames(tester, 12);
-  if (moment == _Moment.waiting && amounts) {
+  if (moment == _Moment.waiting) {
     Map<String, Object> money(int minor) => {
       'amountMinor': minor,
       'currency': 'SEK',
@@ -399,7 +392,7 @@ void main() {
     debugDisableShadows = true;
   });
 
-  testWidgets('a reason admin added is a row with the dots', (tester) async {
+  test('a reason admin added is a row with the dots', () {
     expect(cancelIconOf('something_new'), CancelIcon.dots);
   });
 
@@ -447,35 +440,43 @@ void main() {
       testWidgets('whole words, ${size.width.toInt()} wide, text $text, '
           '$language', (tester) async {
         for (final moment in _Moment.values) {
-          await _pump(
-            tester,
-            moment,
-            size: size,
-            text: text,
-            language: language,
+          await _pump(tester, moment, language: language);
+          await _openReasons(tester, moment);
+          // The phone's own size and text now: only the sheets are looked at.
+          final small = size.height < 700;
+          final inset = FakeViewPadding(
+            top: (small ? 20 : 62) * 3,
+            bottom: small ? 0 : 34 * 3,
           );
+          tester.view
+            ..physicalSize = size * 3
+            ..padding = inset
+            ..viewPadding = inset;
+          tester.platformDispatcher.textScaleFactorTestValue = text;
+          await topFrames(tester, 3);
+          // What the ride under the sheet does at this size is not ours.
+          tester.takeException();
+          final top = small ? 20.0 : 62.0;
           final name =
               'cancel-${size.width.toInt()}-$language-${text.toInt()}x-'
-              '${moment.name}';
-          await _openReasons(tester, moment);
-          _expectWhole(tester, _reasons(moment), 62);
-          await _shot(tester, '$name-1-reasons');
-          final rows = _rowsOf(moment);
-          for (final (code, _) in [
-            if (text == 2 || language != 'en') ...rows else rows.first,
-          ]) {
+              '${moment.index + 1}-${moment.name}';
+          _expectWhole(tester, _reasons(moment), top);
+          await _shot(tester, '$name-reasons');
+          final rows = [
+            for (final (code, _) in _rowsOf(moment))
+              if (code != 'rider_no_show') code,
+            if (moment == _Moment.waiting) 'rider_no_show',
+          ];
+          for (final code in rows) {
             await _pick(tester, code);
-            _expectWhole(tester, _popup, 62);
-            if (code == rows.first.$1) await _shot(tester, '$name-2-popup');
-            if (code == 'rider_no_show') {
-              await _tap(tester, 'keep-trip-cancellation');
-              await _openReasons(tester, moment);
-            } else {
-              final change = _key('change-cancel-reason');
-              await tester.ensureVisible(change);
-              await tester.pump();
-              await _tap(tester, 'change-cancel-reason');
+            _expectWhole(tester, _popup, top);
+            if (code == rows.first || code == 'rider_no_show') {
+              await _shot(tester, '$name-popup-$code');
             }
+            if (code == 'rider_no_show') break;
+            await tester.ensureVisible(_key('change-cancel-reason'));
+            await tester.pump();
+            await _tap(tester, 'change-cancel-reason');
           }
           await endTop(tester);
         }

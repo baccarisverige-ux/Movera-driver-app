@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/presentation/driver/accept%20ride/cancel_reason_icons.dart';
+import 'package:movera/widgets/even_text.dart';
 import 'package:movera/widgets/large_text.dart';
 
 // Owner 2026-12-23 (decision 319, approved cancel-reasons-4.png and
@@ -98,6 +99,7 @@ class _CancelSheet extends StatelessWidget {
             ),
             Stack(
               clipBehavior: Clip.none,
+              fit: StackFit.passthrough,
               children: [
                 const PositionedDirectional(
                   start: 0,
@@ -203,68 +205,6 @@ class _Pill extends StatelessWidget {
   );
 }
 
-/// [text] without one lonely word on its last line ([even]: with lines of
-/// about the same length), as the pictures break it. It never takes a line
-/// more than it needs, and its words stay whole.
-class _WrappedText extends StatelessWidget {
-  const _WrappedText(
-    this.text, {
-    required this.style,
-    this.even = false,
-    this.align = TextAlign.start,
-  });
-
-  final String text;
-  final TextStyle style;
-  final bool even;
-  final TextAlign align;
-
-  @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, box) {
-      final painter = TextPainter(
-        text: TextSpan(
-          text: text,
-          style: DefaultTextStyle.of(context).style.merge(style),
-        ),
-        textAlign: align,
-        textDirection: Directionality.of(context),
-        textScaler: MediaQuery.textScalerOf(context),
-        locale: Localizations.maybeLocaleOf(context),
-      )..layout(maxWidth: box.maxWidth);
-      final lines = painter.computeLineMetrics().length;
-      bool lonely() {
-        final last = painter.getPositionForOffset(
-          Offset(painter.width / 2, painter.height - 1),
-        );
-        final line = painter.getLineBoundary(last);
-        return !text.substring(line.start, line.end).trim().contains(' ');
-      }
-
-      var width = box.maxWidth;
-      if (lines > 1) {
-        final least = math.max(painter.minIntrinsicWidth, width * .5);
-        for (var w = width; w >= least && (even || lonely()); w -= 6) {
-          painter.layout(maxWidth: w);
-          if (painter.computeLineMetrics().length > lines) break;
-          width = w;
-        }
-      }
-      painter.dispose();
-      return Align(
-        heightFactor: 1,
-        alignment: align == TextAlign.center
-            ? Alignment.topCenter
-            : AlignmentDirectional.topStart,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: width),
-          child: KeepWordsText(text, from: 0, style: style, textAlign: align),
-        ),
-      );
-    },
-  );
-}
-
 /// The line under the title stands without its full stop.
 String _noStop(String text) =>
     text.endsWith('.') ? text.substring(0, text.length - 1) : text;
@@ -297,7 +237,7 @@ class CancelReasonsSheet extends StatelessWidget {
           const SizedBox(height: 11),
           Semantics(
             header: true,
-            child: _WrappedText(
+            child: EvenText(
               title,
               even: true,
               align: TextAlign.center,
@@ -310,7 +250,7 @@ class CancelReasonsSheet extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 3),
-          _WrappedText(
+          EvenText(
             _noStop(subtitle),
             align: TextAlign.center,
             style: const TextStyle(
@@ -329,6 +269,9 @@ class CancelReasonsSheet extends StatelessWidget {
         color: Colors.white,
         clipBehavior: Clip.antiAlias,
         borderRadius: BorderRadius.circular(16),
+        textStyle: Theme.of(
+          context,
+        ).textTheme.bodyMedium?.copyWith(color: _ink, letterSpacing: 0),
         child: Column(
           children: [
             for (final (i, reason) in reasons.indexed)
@@ -413,7 +356,7 @@ class _ReasonRow extends StatelessWidget {
                             ],
                           ),
                           if (reason.detail.isNotEmpty)
-                            _WrappedText(
+                            EvenText(
                               reason.detail,
                               style: const TextStyle(
                                 color: Color(0xFF6A7079),
@@ -534,7 +477,7 @@ class CancelConfirmSheet extends StatelessWidget {
           const SizedBox(height: 22),
           Semantics(
             header: true,
-            child: _WrappedText(
+            child: EvenText(
               title,
               even: true,
               align: TextAlign.center,
@@ -568,16 +511,16 @@ class CancelConfirmSheet extends StatelessWidget {
             ),
             child: noShowFee == null && youGet == null
                 ? _reason(context)
-                : _amounts(),
+                : _amounts(context),
           ),
           const SizedBox(height: 22),
           ConstrainedBox(
             // The sheet has one height, with one line here or two.
             constraints: const BoxConstraints(minHeight: 42),
-            child: KeepWordsText(
+            child: EvenText(
               note,
-              from: 0,
-              textAlign: TextAlign.center,
+              even: true,
+              align: TextAlign.center,
               style: const TextStyle(
                 color: Color(0xFF2A2D32),
                 fontSize: 15.2,
@@ -631,8 +574,9 @@ class CancelConfirmSheet extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 4),
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),
-            child: Text(
+            child: KeepWordsText(
               tr.csDriverChangeReason,
+              from: 0,
               style: const TextStyle(
                 fontSize: 17.5,
                 height: 24 / 17.5,
@@ -666,7 +610,7 @@ class CancelConfirmSheet extends StatelessWidget {
                       fontWeight: FontWeight.w500,
                     ),
                   ),
-                  _WrappedText(
+                  EvenText(
                     reason,
                     style: const TextStyle(
                       fontSize: 17.5,
@@ -686,45 +630,54 @@ class CancelConfirmSheet extends StatelessWidget {
     );
   }
 
-  Widget _amounts() {
-    Widget line(String label, String amount, {bool mine = false}) =>
-        ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 58),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
-            child: Row(
-              children: [
-                Expanded(
-                  child: KeepWordsText(
-                    label,
-                    from: 0,
-                    style: TextStyle(
-                      fontSize: mine ? 17.5 : 16.5,
-                      height: 22 / (mine ? 17.5 : 16.5),
-                      fontWeight: mine ? FontWeight.w600 : FontWeight.w500,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Flexible(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: Text(
-                      amount,
-                      style: TextStyle(
-                        color: mine ? const Color(0xFF2FB35C) : null,
-                        fontSize: 20,
-                        height: 24 / 20,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
+  Widget _amounts(BuildContext context) {
+    Widget line(String label, String amount, {bool mine = false}) {
+      final words = KeepWordsText(
+        label,
+        from: 0,
+        style: TextStyle(
+          fontSize: mine ? 17.5 : 16.5,
+          height: 22 / (mine ? 17.5 : 16.5),
+          fontWeight: mine ? FontWeight.w600 : FontWeight.w500,
+        ),
+      );
+      final money = FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          amount,
+          style: TextStyle(
+            color: mine ? const Color(0xFF2FB35C) : null,
+            fontSize: 20,
+            height: 24 / 20,
+            fontWeight: FontWeight.w600,
           ),
-        );
+        ),
+      );
+      return Container(
+        constraints: const BoxConstraints(minHeight: 58),
+        alignment: AlignmentDirectional.centerStart,
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+        child: isLargeText(context)
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  words,
+                  Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: money,
+                  ),
+                ],
+              )
+            : Row(
+                children: [
+                  Expanded(child: words),
+                  const SizedBox(width: 12),
+                  money,
+                ],
+              ),
+      );
+    }
+
     return Column(
       key: const ValueKey<String>('no-show-amounts'),
       children: [
