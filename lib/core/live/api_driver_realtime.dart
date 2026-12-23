@@ -15,6 +15,7 @@ import 'package:movera/core/live/live_trip_commands.dart';
 import 'package:movera/core/live/live_trip_news.dart';
 import 'package:movera/core/logging/driver_log.dart';
 import 'package:movera/core/realtime/driver_realtime.dart';
+import 'package:movera/core/live/quiet_cancel.dart';
 import 'package:movera/core/ride/trip_live_details.dart';
 
 /// The trip's live events from the server: `GET /trips/{tripId}/events`
@@ -173,7 +174,7 @@ class ApiDriverRealtime implements DriverRealtime {
     // the new stream.
     final old = _feed;
     _feed = null;
-    unawaited(old?.cancel());
+    unawaited(old?.cancelQuietly());
     _open = false;
     // The stream replays the trip from its first event. What this phone
     // already knows (the accept answer, or the trip read here) tells the
@@ -202,7 +203,7 @@ class ApiDriverRealtime implements DriverRealtime {
       // ends, so the orphan connection would stay open beside the new one
       // (and count against the server's per-session limit).
       if (response.statusCode == 200) {
-        unawaited(response.stream.listen(null).cancel());
+        unawaited(response.stream.listen(null).cancelQuietly());
       } else {
         unawaited(response.stream.drain<void>().catchError((_) {}));
       }
@@ -249,7 +250,7 @@ class ApiDriverRealtime implements DriverRealtime {
       if (generation != _generation) return;
       final feed = _feed;
       _feed = null;
-      unawaited(feed?.cancel());
+      unawaited(feed?.cancelQuietly());
       DriverLog.warn('trip events silent, reopening', name: 'live');
       _lost();
     }
@@ -476,7 +477,7 @@ class ApiDriverRealtime implements DriverRealtime {
     final feed = _feed;
     _feed = null;
     _open = false;
-    unawaited(feed?.cancel());
+    unawaited(feed?.cancelQuietly());
   }
 
   @override

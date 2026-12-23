@@ -100,6 +100,7 @@ class _DrivingTimeRowState extends State<DrivingTimeRow> {
       onTap: widget.onTap,
       child: HeightOrMore(
         height: 72,
+        from: 1,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Row(
@@ -130,14 +131,14 @@ class _DrivingTimeRowState extends State<DrivingTimeRow> {
                           ],
                         ),
                       )
-                    : Text(
-                        left,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: leftStyle,
-                      ),
+                    : KeepWordsText(left, from: 1, style: leftStyle),
               ),
-              if (!large) ...[dot, const SizedBox(width: 6), worked],
+              if (!large) ...[
+                const SizedBox(width: 6),
+                dot,
+                const SizedBox(width: 6),
+                worked,
+              ],
             ],
           ),
         ),

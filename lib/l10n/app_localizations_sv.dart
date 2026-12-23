@@ -1654,6 +1654,9 @@ class AppLocalizationsSv extends AppLocalizations {
       'Dina utbetalningar är pausade. Kontakta Movera support.';
 
   @override
+  String get bookedPayInCar => 'Betala i bilen';
+
+  @override
   String get chatHeaderLine => 'Problem? Använd Support eller SOS';
 
   @override

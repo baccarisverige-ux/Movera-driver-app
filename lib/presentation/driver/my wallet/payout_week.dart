@@ -271,9 +271,26 @@ class _PayoutWeekScreenState extends State<PayoutWeekScreen> {
         ),
       );
 
+  /// "30 nov. – 6 déc.": on one line, a little smaller where it does not
+  /// fit; from text 1.6 on as many lines as it needs.
+  Widget _range(BuildContext context, DriverPayout w) {
+    final range = Text(
+      payoutRange(w),
+      key: const ValueKey<String>('wallet-week-range'),
+      style: PayoutStyle.s(17, FontWeight.w800),
+    );
+    return isLargeText(context)
+        ? range
+        : FittedBox(fit: BoxFit.scaleDown, child: range);
+  }
+
   /// The week's total: the amount beside its word, from text 1.6 under it.
   Widget _total(BuildContext context, String label, String amount) {
-    final word = Text(label, style: PayoutStyle.s(17, FontWeight.w900));
+    final word = KeepWordsText(
+      label,
+      from: 1,
+      style: PayoutStyle.s(17, FontWeight.w900),
+    );
     final sum = Text(amount, style: PayoutStyle.s(19, FontWeight.w900));
     if (isLargeText(context)) {
       return Column(
@@ -346,14 +363,7 @@ class _PayoutWeekScreenState extends State<PayoutWeekScreen> {
                 Flexible(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 4),
-                    child: Text(
-                      payoutRange(w),
-                      key: const ValueKey<String>('wallet-week-range'),
-                      overflow: isLargeText(context)
-                          ? null
-                          : TextOverflow.ellipsis,
-                      style: PayoutStyle.s(17, FontWeight.w800),
-                    ),
+                    child: _range(context, w),
                   ),
                 ),
                 _arrow(

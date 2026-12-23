@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:movera/constants/appcolors.dart';
 import 'package:movera/constants/appfontweight.dart';
+import 'package:movera/widgets/large_text.dart';
 import 'package:movera/widgets/responsive_size.dart';
 
 class CustomExpansionTile extends StatelessWidget {
@@ -68,10 +69,10 @@ class CustomExpansionTile extends StatelessWidget {
                 size: iconSize ?? 20 * ResSize.h,
                 color: iconColor ?? AppColor.title,
               ),
-        title: Text(
+        // All its words: a long one takes a second line.
+        title: KeepWordsText(
           title,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
+          from: 1,
           style: GoogleFonts.poppins(
             fontSize: ResSize.setSp(titleFontSize ?? 16),
             color: titleColor ?? AppColor.title,

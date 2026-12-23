@@ -88,7 +88,7 @@ extension _HomeLive on _DriverHomeState {
     _tripReadFailed[this] = read.failed;
     final found = read.found;
     if (found == null) return null;
-    live.trips.observe(found.projection);
+    live.trips.observe(found.projection, tripRead: true);
     // Audit 2026-11-07 B2: a server slower than this phone still names a
     // trip that is over here (a newer projection is kept): not re-opened.
     if (_tripIsOver(found.ride.tripId)) return null;
