@@ -533,8 +533,8 @@ class DocumentRow extends StatelessWidget {
   final bool inCard;
 
   // The approved mockup's colours (2026-11-29).
-  static const green = Color(0xFF1E7B3A);
-  static const grey = Color(0xFF6B6B6B);
+  static const green = Color(0xFF1F9D55);
+  static const grey = Color(0xFF8A8A8A);
   static const greyDot = Color(0xFFB5B5B5);
   static const black = Color(0xFF111111);
   static const red = Color(0xFFC8372D);

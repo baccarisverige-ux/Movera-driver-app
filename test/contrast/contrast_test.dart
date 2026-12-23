@@ -154,6 +154,10 @@ const _askedOwner = {
   'Analytics #98A49F on #F7FBFA',
   'Analytics #65A98B on #F7FBFA',
   'Analytics #737F7A on #F3F5F4',
+  // Documents keeps the mockup's colours, pinned by
+  // live_documents_redesign_test.dart ("the mockup colours").
+  'LiveDocuments #8A8A8A on #FFFFFF',
+  'LiveDocuments #1F9D55 on #FFFFFF',
 };
 
 void main() {
