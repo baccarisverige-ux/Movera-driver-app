@@ -5,6 +5,7 @@ import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/core/payments/payment_error_text.dart';
 import 'package:movera/core/payout/payout_account.dart';
+import 'package:movera/core/session/driver_runtime_scope.dart';
 import 'package:movera/presentation/driver/my%20bank/payout_bank_hold_line.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -79,6 +80,23 @@ class _PayoutAccountCardState extends State<PayoutAccountCard> {
   /// The server answered 409 `payout_country_not_supported`.
   bool _countryRefused = false;
 
+  /// The server answered 409 `payout_goes_to_company`.
+  bool _fleetRefused = false;
+
+  /// The profile already on the phone: in a fleet, not its owner. Then the
+  /// promise of his money is not shown; the button still asks the server.
+  bool _fleetMember(BuildContext context) {
+    final me = DriverRuntimeScope.maybeOf(context)?.account?.account;
+    final fleet = me?.fleet;
+    return me != null && fleet != null && !fleet.isOwner && !me.isFleetAccount;
+  }
+
+  Widget _fleetText() => Text(
+    tr.payErrPayoutGoesToFleet,
+    key: const ValueKey<String>('payout-goes-to-fleet'),
+    style: const TextStyle(color: _ink, fontSize: 16, height: 1.4),
+  );
+
   bool _cashOnly(DriverPayoutAccount account) =>
       _countryRefused ||
       isCashOnlyCountry(
@@ -119,6 +137,9 @@ class _PayoutAccountCardState extends State<PayoutAccountCard> {
       if (error is ApiError && error.detail == 'payout_country_not_supported') {
         _countryRefused = true;
       }
+      if (error is ApiError && error.detail == payoutGoesToFleet) {
+        _fleetRefused = true;
+      }
     }
     if (!mounted) return;
     setState(() {
@@ -126,7 +147,8 @@ class _PayoutAccountCardState extends State<PayoutAccountCard> {
       // Back from Stripe: read again (the status may have changed).
       if (opened) _view = _load();
     });
-    if (!opened) {
+    // The fleet's text stands on the card itself.
+    if (!opened && !_fleetRefused) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
@@ -194,35 +216,41 @@ class _PayoutAccountCardState extends State<PayoutAccountCard> {
             style: const TextStyle(color: _ink, fontSize: 16, height: 1.4),
           );
         }
+        if (_fleetRefused) return _fleetText();
+        final member = _fleetMember(context);
         return Column(
           key: const ValueKey<String>('payout-add-bank'),
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              tr.payoutAddBankTitle,
-              style: const TextStyle(
-                color: _ink,
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-            if (account.heldBalance.minorUnits > 0) ...[
-              const SizedBox(height: 8),
+            if (member)
+              _fleetText()
+            else ...[
               Text(
-                tr.payoutHeldBalance(account.heldBalance.formatted),
-                key: const ValueKey<String>('payout-held'),
+                tr.payoutAddBankTitle,
                 style: const TextStyle(
                   color: _ink,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
                 ),
               ),
+              if (account.heldBalance.minorUnits > 0) ...[
+                const SizedBox(height: 8),
+                Text(
+                  tr.payoutHeldBalance(account.heldBalance.formatted),
+                  key: const ValueKey<String>('payout-held'),
+                  style: const TextStyle(
+                    color: _ink,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+              const SizedBox(height: 8),
+              Text(
+                tr.payoutAddBankBody,
+                style: const TextStyle(color: _muted, height: 1.4),
+              ),
             ],
-            const SizedBox(height: 8),
-            Text(
-              tr.payoutAddBankBody,
-              style: const TextStyle(color: _muted, height: 1.4),
-            ),
             const SizedBox(height: 16),
             SizedBox(
               width: double.infinity,

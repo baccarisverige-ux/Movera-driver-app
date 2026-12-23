@@ -1662,6 +1662,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get payoutBankAdded => 'Banque ajoutée';
 
   @override
+  String get payErrPayoutGoesToFleet =>
+      'Vous conduisez pour une flotte : vos versements vont donc à la flotte. Pour votre rémunération, adressez-vous au responsable de la flotte. Pour de l\'argent gagné avant votre arrivée dans la flotte, contactez l\'assistance Movera.';
+
+  @override
   String get chatHeaderLine => 'Un problème ? Utilisez Support ou SOS';
 
   @override

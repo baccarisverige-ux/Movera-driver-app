@@ -19,6 +19,10 @@ bool isCashOnlyCountry(String? country) =>
 /// (`payments_unavailable` 503, `payment_processing` and `nothing_owed` 409,
 /// which `errorTexts` does not have); `no_country` 404 answers both. Null for
 /// any other reason.
+/// The onboarding link's 409 for a fleet's driver who is not its owner
+/// (server #444): his payouts go to the fleet.
+const payoutGoesToFleet = 'payout_goes_to_company';
+
 String? paymentErrorText(String? reason) =>
     switch (reason?.trim().toLowerCase()) {
       'payout_country_not_supported' => tr.payErrPayoutCountryNotSupported,
@@ -31,6 +35,7 @@ String? paymentErrorText(String? reason) =>
       'payment_processing' => tr.payErrPaymentProcessing,
       'nothing_owed' => tr.payErrNothingOwed,
       'no_country' => tr.payErrNoCountry,
+      payoutGoesToFleet => tr.payErrPayoutGoesToFleet,
       _ => null,
     };
 

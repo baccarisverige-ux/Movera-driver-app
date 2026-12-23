@@ -456,6 +456,7 @@
   "payErrNothingOwed": "Du är inte skyldig Movera något just nu.",
   "payErrNoCountry": "Ditt konto har inget land än. Kontakta Movera support för att lägga till det.",
   "payoutBankAdded": "Bank tillagd",
+  "payErrPayoutGoesToFleet": "Du kör för ett åkeri, så dina utbetalningar går till åkeriet. Fråga åkeriets ägare om din ersättning. Gäller det pengar från innan du gick med, kontakta Movera support.",
   "chatHeaderLine": "Problem? Använd Support eller SOS",
   "chatTranslateTo": "Översätt till {language}",
   "chatSeeOriginal": "Visa original",

@@ -1623,6 +1623,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get payoutBankAdded => 'Bank added';
 
   @override
+  String get payErrPayoutGoesToFleet =>
+      'You drive for a fleet, so your payouts go to the fleet. Ask the fleet owner about your pay. For money from before you joined, contact Movera support.';
+
+  @override
   String get chatHeaderLine => 'Problem? Use Support or SOS';
 
   @override

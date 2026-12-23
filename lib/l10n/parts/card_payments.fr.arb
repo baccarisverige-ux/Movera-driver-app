@@ -21,5 +21,6 @@
   "payErrPaymentProcessing": "Votre dernier paiement est encore en cours de traitement. Vous pourrez en faire un autre quand il sera terminé.",
   "payErrNothingOwed": "Vous ne devez rien à Movera pour le moment.",
   "payErrNoCountry": "Votre compte n'a pas encore de pays. Contactez l'assistance Movera pour l'ajouter.",
-  "payoutBankAdded": "Banque ajoutée"
+  "payoutBankAdded": "Banque ajoutée",
+  "payErrPayoutGoesToFleet": "Vous conduisez pour une flotte : vos versements vont donc à la flotte. Pour votre rémunération, adressez-vous au responsable de la flotte. Pour de l'argent gagné avant votre arrivée dans la flotte, contactez l'assistance Movera."
 }
