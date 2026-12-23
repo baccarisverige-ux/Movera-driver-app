@@ -46,7 +46,7 @@ final _pages = <String, (Widget Function(), List<double>, String)>{
     const [1.0, 1.5, 2.0, 3.12],
     'expantion_tile.dart',
   ),
-  'Analytics, the areas': (demoPages['Analytics']!, _normal, 'analytics.dart'),
+  'Analytics, no word broken': (demoPages['Analytics']!, _normal, 'split '),
   for (var month = 1; month <= 12; month++)
     'the payout week, month $month': (
       () => _payout(month),

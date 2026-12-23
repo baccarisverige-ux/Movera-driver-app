@@ -65,8 +65,7 @@ extension _HomeMapPanels on _DriverHomeState {
       key: key,
       onTap: onTap,
       child: Container(
-        height: large ? null : 54,
-        constraints: large ? const BoxConstraints(minHeight: 54) : null,
+        constraints: const BoxConstraints(minHeight: 54),
         padding: const EdgeInsets.symmetric(horizontal: 16),
         decoration: BoxDecoration(
           border: last
@@ -99,7 +98,7 @@ extension _HomeMapPanels on _DriverHomeState {
               ),
               const SizedBox(width: 6),
             ],
-            if (words != null && !large) words,
+            if (words != null && !large) ...[const SizedBox(width: 6), words],
             if (onTap != null)
               const Padding(
                 padding: EdgeInsets.only(left: 6),
@@ -115,16 +114,11 @@ extension _HomeMapPanels on _DriverHomeState {
     );
   }
 
-  /// A row's label: one line as before; from text 1.6 all its words, and
-  /// [under] it.
+  /// A row's label with all its words, on a second line where they do not
+  /// fit; from text 1.6 [under] stands below it.
   Widget _rowLabel(String label, TextStyle style, {Widget? under}) {
     if (!isLargeText(context)) {
-      return Text(
-        label,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: style,
-      );
+      return KeepWordsText(label, from: 1, style: style);
     }
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
