@@ -1892,6 +1892,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible d’ajouter la voiture. Réessayez.';
 
   @override
+  String get fleetCarListRenewed =>
+      'La liste des voitures a été renouvelée. Choisissez à nouveau la marque.';
+
+  @override
   String get fleetCouldNotPick =>
       'Impossible de choisir la voiture. Réessayez.';
 

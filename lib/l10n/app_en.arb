@@ -1680,6 +1680,7 @@
   "fleetPlateTaken": "A car with this plate is already registered.",
   "fleetCarAdded": "Car added. Movera checks it.",
   "fleetCouldNotAddCar": "Couldn’t add the car. Try again.",
+  "fleetCarListRenewed": "The car list was renewed. Choose make again.",
   "fleetCouldNotPick": "Couldn’t choose the car. Try again.",
   "fleetColour": "Colour",
   "fleetPlate": "Plate",

@@ -1846,6 +1846,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get fleetCouldNotAddCar => 'Kunde inte lägga till bilen. Försök igen.';
 
   @override
+  String get fleetCarListRenewed => 'Billistan har förnyats. Välj märke igen.';
+
+  @override
   String get fleetCouldNotPick => 'Kunde inte välja bilen. Försök igen.';
 
   @override

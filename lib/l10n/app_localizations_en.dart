@@ -1844,6 +1844,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fleetCouldNotAddCar => 'Couldn’t add the car. Try again.';
 
   @override
+  String get fleetCarListRenewed =>
+      'The car list was renewed. Choose make again.';
+
+  @override
   String get fleetCouldNotPick => 'Couldn’t choose the car. Try again.';
 
   @override

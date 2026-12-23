@@ -95,6 +95,13 @@ class CarCatalogueStore {
 
   CarCatalogue? get cached => _cached;
 
+  /// The server refused an id of this list (`unknown_make`,
+  /// `unknown_model`): the list is old; the next [load] reads it again.
+  void forget() {
+    _cached = null;
+    _loading = null;
+  }
+
   /// Tests only.
   void reset([CarCatalogue? value]) {
     _cached = value;

@@ -3219,6 +3219,12 @@ abstract class AppLocalizations {
   /// **'Couldn’t add the car. Try again.'**
   String get fleetCouldNotAddCar;
 
+  /// No description provided for @fleetCarListRenewed.
+  ///
+  /// In en, this message translates to:
+  /// **'The car list was renewed. Choose make again.'**
+  String get fleetCarListRenewed;
+
   /// No description provided for @fleetCouldNotPick.
   ///
   /// In en, this message translates to:

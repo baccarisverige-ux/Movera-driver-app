@@ -43,6 +43,7 @@
   "fleetPlateTaken": "Une voiture avec cette plaque est déjà enregistrée.",
   "fleetCarAdded": "Voiture ajoutée. Movera la vérifie.",
   "fleetCouldNotAddCar": "Impossible d’ajouter la voiture. Réessayez.",
+  "fleetCarListRenewed": "La liste des voitures a été renouvelée. Choisissez à nouveau la marque.",
   "fleetCouldNotPick": "Impossible de choisir la voiture. Réessayez.",
   "fleetColour": "Couleur",
   "fleetPlate": "Plaque",

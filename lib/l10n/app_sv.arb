@@ -519,6 +519,7 @@
   "fleetPlateTaken": "En bil med det här registreringsnumret finns redan.",
   "fleetCarAdded": "Bilen är tillagd. Movera kontrollerar den.",
   "fleetCouldNotAddCar": "Kunde inte lägga till bilen. Försök igen.",
+  "fleetCarListRenewed": "Billistan har förnyats. Välj märke igen.",
   "fleetCouldNotPick": "Kunde inte välja bilen. Försök igen.",
   "fleetColour": "Färg",
   "fleetPlate": "Registreringsnummer",

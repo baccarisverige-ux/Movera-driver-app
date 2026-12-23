@@ -8,6 +8,7 @@ import 'package:movera/presentation/driver/account/account_style.dart';
 import 'package:movera/core/onboarding/onboarding_settings.dart';
 import 'package:movera/presentation/driver/account/car_photos_screen.dart';
 import 'package:movera/presentation/driver/account/car_picker.dart';
+import 'package:movera/core/api/api_error.dart';
 import 'package:movera/core/vehicle/car_catalogue.dart';
 import 'package:movera/presentation/driver/documents/onboarding_refresh.dart';
 import 'package:movera/widgets/navigation_transition.dart';
@@ -67,6 +68,22 @@ class _AddCarScreenState extends State<AddCarScreen> {
       widget.account.repository.api,
     );
     if (mounted && c != null) setState(() => _catalogue = c);
+  }
+
+  /// Owner 2026-12-23: this phone's car list is older than the server's
+  /// (contract.json#carCatalogue.vehicleIds). It is read again, make and
+  /// model are emptied, and the driver chooses the make again.
+  Future<void> _renewCatalogue() async {
+    CarCatalogueStore.instance.forget();
+    _make.clear();
+    _model.clear();
+    _makeId.value = null;
+    _modelId.value = null;
+    setState(() {
+      _catalogue = null;
+      _error = tr.fleetCarListRenewed;
+    });
+    await _loadCatalogue();
   }
 
   String? _lastMakeId;
@@ -166,6 +183,11 @@ class _AddCarScreenState extends State<AddCarScreen> {
       }
     } catch (error) {
       if (!mounted) return;
+      if (error is ApiError &&
+          (error.detail == 'unknown_make' || error.detail == 'unknown_model')) {
+        await _renewCatalogue();
+        return;
+      }
       setState(
         () => _error = accountErrorMessage(
           error,

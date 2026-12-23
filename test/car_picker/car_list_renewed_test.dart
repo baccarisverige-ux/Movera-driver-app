@@ -143,6 +143,7 @@ void main() {
 
         expect(catalogueReads(), 2, reason: 'the list is read again');
         expect(find.text(tr.fleetCouldNotAddCar), findsNothing);
+        expect(find.text(tr.fleetCarListRenewed), findsOneWidget);
         expect(find.text('Volkswagen'), findsNothing, reason: 'make emptied');
         expect(find.text('Golf'), findsNothing, reason: 'model emptied');
 
