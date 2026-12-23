@@ -93,6 +93,7 @@ class DriverLocationService implements DriverLocationRepository {
     _declined = false;
     _online = null;
     _reopening = null;
+    _watches.clear();
     clock = DateTime.now;
     appResumed = _bindingResumed;
   }
@@ -443,25 +444,34 @@ class DriverLocationService implements DriverLocationRepository {
 
   static Future<void>? _reopening;
 
+  /// The longest a stream may take to close. A phone that never answers must
+  /// not leave the driver without a position.
+  static const Duration closeLimit = Duration(seconds: 2);
+
   /// Closes every open position stream, then opens them again. All of them:
   /// the phone has one native stream for all listeners, and it only starts
   /// again when none is left (Home or the trip screen kept a silent one
-  /// alive). One reopening at a time.
+  /// alive). One reopening at a time; the next one runs also after one that
+  /// failed, and each ends within [closeLimit].
   static Future<void> reopenStreams() {
     final running = _reopening;
     late final Future<void> mine;
-    mine = (running == null ? _reopenAll() : running.then((_) => _reopenAll()))
-        .whenComplete(() {
-          if (identical(_reopening, mine)) _reopening = null;
-        });
+    mine =
+        (running == null
+                ? _reopenAll()
+                : running.then(
+                    (_) => _reopenAll(),
+                    onError: (_) => _reopenAll(),
+                  ))
+            .whenComplete(() {
+              if (identical(_reopening, mine)) _reopening = null;
+            });
     return _reopening = mine;
   }
 
   static Future<void> _reopenAll() async {
     final open = _watches.toList();
-    for (final watch in open) {
-      await watch.pause();
-    }
+    await Future.wait([for (final watch in open) watch.pause()]);
     for (final watch in open) {
       if (_watches.contains(watch)) watch.resume();
     }
@@ -471,23 +481,38 @@ class DriverLocationService implements DriverLocationRepository {
   static bool get onlineBackground => _online != null;
 
   @override
-  Stream<DriverLocation> watchPosition({int distanceFilterMeters = 8}) async* {
-    await _ensurePermission();
+  Stream<DriverLocation> watchPosition({int distanceFilterMeters = 8}) {
     late final _PositionWatch watch;
     watch = _PositionWatch(
       () => _streamSettings(distanceFilterMeters, watch),
       _toDriverLocation,
     );
-    _watches.add(watch);
-    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) {
-      _observeLifecycle();
-    }
-    watch.output.onCancel = () {
-      _watches.remove(watch);
-      return watch.pause();
-    };
-    watch.resume();
-    yield* watch.output.stream;
+    // Not an async* stream: closing that waits for the permission answer,
+    // and then opens a stream nobody hears.
+    var closed = false;
+    watch.output
+      ..onListen = () async {
+        try {
+          await _ensurePermission();
+        } catch (error, stack) {
+          if (closed) return;
+          watch.output.addError(error, stack);
+          unawaited(watch.output.close());
+          return;
+        }
+        if (closed) return;
+        _watches.add(watch);
+        if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) {
+          _observeLifecycle();
+        }
+        watch.resume();
+      }
+      ..onCancel = () {
+        closed = true;
+        _watches.remove(watch);
+        return watch.pause();
+      };
+    return watch.output.stream;
   }
 
   /// D14-18: the monochrome status-bar icon of the "Movera is online"
@@ -703,7 +728,13 @@ class _PositionWatch {
     final inner = _inner;
     _inner = null;
     foregroundService = false;
-    await inner?.cancel();
+    if (inner == null) return;
+    // From here on [inner] gives nothing more, closed in time or not.
+    try {
+      await inner.cancel().timeout(DriverLocationService.closeLimit);
+    } catch (error) {
+      DriverLog.warn('Location stream not closed: ${error.runtimeType}');
+    }
   }
 }
 

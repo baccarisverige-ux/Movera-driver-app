@@ -33,14 +33,21 @@ class _Phone extends GeolocatorPlatform {
   final answers = <Future<Position> Function()>[];
   final limits = <Duration?>[];
   int starts = 0;
+
+  /// The phone's answer to closing a stream (null: at once).
+  Future<void> Function()? closing;
+  final heard = <StreamController<Position>>[];
+
+  /// The phone never answers "is location allowed".
+  Completer<LocationPermission>? permission;
   StreamController<Position>? native;
   Stream<Position>? _shared;
 
   @override
   Future<bool> isLocationServiceEnabled() async => true;
   @override
-  Future<LocationPermission> checkPermission() async =>
-      LocationPermission.whileInUse;
+  Future<LocationPermission> checkPermission() =>
+      permission?.future ?? Future.value(LocationPermission.whileInUse);
   @override
   Future<LocationAccuracyStatus> getLocationAccuracy() async =>
       LocationAccuracyStatus.precise;
@@ -56,6 +63,12 @@ class _Phone extends GeolocatorPlatform {
 
   @override
   Stream<Position> getPositionStream({LocationSettings? locationSettings}) {
+    if (closing case final answer?) {
+      starts++;
+      final mine = StreamController<Position>(onCancel: answer);
+      heard.add(mine);
+      return mine.stream;
+    }
     if (_shared case final running?) return running;
     starts++;
     native = StreamController<Position>();
@@ -142,23 +155,31 @@ void main() {
     expect(sender.single.point.latitude, 5);
   });
 
+  Future<void> never() => Completer<void>().future;
+
+  LiveLocationReporter sender(
+    DateTime Function() now, {
+    Future<void> Function()? reopen,
+  }) => LiveLocationReporter(
+    api: ApiClient(
+      client: MockClient((_) async => http.Response('{}', 200)),
+      baseUri: Uri.parse('https://api.test.movera.se'),
+      tokens: MemoryTokenStore()..save(access: 'a', refresh: 'r'),
+    ),
+    location: service,
+    every: const Duration(hours: 1),
+    now: now,
+    restampHeldFix: false,
+    inFront: () => true,
+    recoveryRead: () async => throw TimeoutException('nothing'),
+    reopenStreams: reopen,
+  );
+
   test('the sender finds the stream quiet while Home or the trip screen '
       'listens too: the phone really starts again', () async {
     var now = DateTime.utc(2026, 12, 23, 12);
     final screen = await listen(8);
-    final reporter = LiveLocationReporter(
-      api: ApiClient(
-        client: MockClient((_) async => http.Response('{}', 200)),
-        baseUri: Uri.parse('https://api.test.movera.se'),
-        tokens: MemoryTokenStore()..save(access: 'a', refresh: 'r'),
-      ),
-      location: service,
-      every: const Duration(hours: 1),
-      now: () => now,
-      restampHeldFix: false,
-      inFront: () => true,
-      recoveryRead: () async => throw TimeoutException('nothing'),
-    );
+    final reporter = sender(() => now);
     phone.answers.addAll(
       List.filled(9, () async => throw TimeoutException('nothing')),
     );
@@ -173,6 +194,74 @@ void main() {
     phone.native!.add(_position(7));
     await pumpEventQueue();
     expect(screen.single.point.latitude, 7);
+  });
+
+  for (final (what, answer) in [
+    ('never says that a stream is closed', never),
+    ('fails to close a stream', () async => throw StateError('close')),
+  ]) {
+    testWidgets('the phone $what: this reopening and the next one open them '
+        'again, and only the new ones are heard', (tester) async {
+      phone.closing = answer;
+      final home = <DriverLocation>[], trip = <DriverLocation>[];
+      service.watchPosition().listen(home.add);
+      service.watchPosition(distanceFilterMeters: 0).listen(trip.add);
+      await tester.pump();
+      expect(phone.starts, 2);
+      var ended = 0;
+      // The second one is asked meanwhile and waits its turn.
+      for (var i = 0; i < 2; i++) {
+        unawaited(DriverLocationService.reopenStreams().then((_) => ended++));
+      }
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pump(const Duration(seconds: 3));
+      expect(ended, 2);
+      expect(phone.starts, 6);
+      for (final stream in phone.heard) {
+        stream.add(_position(5));
+      }
+      await tester.pump();
+      expect(home, hasLength(1), reason: 'never two streams at once');
+      expect(trip, hasLength(1));
+      debugDefaultTargetPlatformOverride = null;
+    });
+  }
+
+  for (final own in [true, false]) {
+    testWidgets('the sender opens its stream again although '
+        '${own ? 'its old one' : 'the others'} never close', (tester) async {
+      var now = DateTime.utc(2026, 12, 23, 12);
+      if (own) phone.closing = never;
+      phone.answers.addAll(
+        List.filled(9, () async => throw TimeoutException('nothing')),
+      );
+      final reporter = sender(() => now, reopen: own ? null : never)..start();
+      await tester.pump();
+      expect(phone.starts, 1);
+      now = now.add(const Duration(seconds: 30));
+      unawaited(reporter.sendNow());
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pump(const Duration(seconds: 3));
+      expect(phone.starts, 2);
+      reporter.stop();
+      await tester.pump(const Duration(seconds: 6));
+      debugDefaultTargetPlatformOverride = null;
+    });
+  }
+
+  testWidgets('closed before the phone said that location is allowed: the '
+      'late answer opens nothing', (tester) async {
+    final asked = phone.permission = Completer<LocationPermission>();
+    final sub = service.watchPosition().listen((_) {});
+    await tester.pump();
+    var closed = false;
+    unawaited(sub.cancel().then((_) => closed = true));
+    await tester.pump(const Duration(seconds: 3));
+    expect(closed, isTrue);
+    asked.complete(LocationPermission.whileInUse);
+    await tester.pump(const Duration(seconds: 1));
+    expect(phone.starts, 0, reason: 'a stream nobody hears');
+    debugDefaultTargetPlatformOverride = null;
   });
 
   testWidgets('back in front with a silent stream: it is started again; a '

@@ -1400,15 +1400,20 @@ class LiveLocationReporter {
     // stream; it only starts again when all of them let go.
     _watchOpenedAt = _now();
     unawaited(() async {
-      try {
-        await old?.cancel();
-        await others();
-      } catch (error) {
-        DriverLog.warn('stream restart: ${error.runtimeType}', name: 'live');
+      // Whatever the phone answers, or if it never does: a new stream.
+      for (final close in [() async => old?.cancel(), others]) {
+        try {
+          await close().timeout(restartLimit);
+        } catch (error) {
+          DriverLog.warn('stream restart: ${error.runtimeType}', name: 'live');
+        }
       }
       if (running && _watch == null) _openWatch();
     }());
   }
+
+  /// The longest each step of a restart may take.
+  static const restartLimit = Duration(seconds: 3);
 
   /// The server drops a fix measured longer ago than this (10 min).
   static const maxResendAge = Duration(minutes: 10);
