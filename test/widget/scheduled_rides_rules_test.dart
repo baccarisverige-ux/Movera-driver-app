@@ -5,6 +5,8 @@ import 'package:movera/core/scheduled/scheduled_clock.dart';
 import 'package:movera/core/scheduled/scheduled_ride_rules.dart';
 import 'package:movera/presentation/driver/scheduled%20rides/scheduled_rides.dart';
 
+import '../large_text_walk/whole_labels.dart';
+
 // Scheduled rides, Round 3: clashing rides leave the list (Q9), the cancel
 // rules (Q11), the pause and admin's off switch (Q11), the fare boost
 // (Q13) and rides Movera assigned (Q29). The demo day starts at 07:00.
@@ -364,4 +366,32 @@ void main() {
     expect(find.text('Assigned by Movera'), findsOneWidget);
     expect(ScheduledRideStore.upcoming.first, same(demoAssignedReservation));
   });
+
+  testWidgets(
+    'L-BUTTON-HEIGHT-54: the buttons of a booked ride cancel keep their words at '
+    'large text',
+    (tester) async {
+      await _open(tester);
+      await tester.tap(find.text('Accepted'));
+      await tester.pumpAndSettle();
+      await _openRide(tester, 'Södermalm, Stockholm');
+      await expectWholeLabels(tester, find.bySubtype<ButtonStyleButton>());
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(
+        find.widgetWithText(OutlinedButton, 'Cancel reservation'),
+      );
+      await tester.tap(
+        find.widgetWithText(OutlinedButton, 'Cancel reservation'),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Personal emergency'));
+      await tester.pumpAndSettle();
+      await expectWholeLabels(tester, find.bySubtype<FilledButton>());
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Continue'));
+      await tester.tap(find.text('Continue'));
+      await tester.pumpAndSettle();
+      await expectWholeLabels(tester, find.bySubtype<ButtonStyleButton>());
+    },
+  );
 }

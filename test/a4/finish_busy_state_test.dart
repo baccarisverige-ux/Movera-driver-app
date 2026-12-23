@@ -21,6 +21,8 @@ import 'package:movera/presentation/driver/ride%20completed/ride_completed.dart'
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sliding_up_panel/sliding_up_panel.dart';
 
+import '../large_text_walk/whole_labels.dart';
+
 /// Finder A4 (2026-11-07): while a live trip step waits for the server
 /// (Arrived, Collect cash's price, the cash Complete) the button looked
 /// alive and more taps were silently ignored; after a successful complete
@@ -281,6 +283,27 @@ void main() {
     await frames(tester, 10);
     await close(tester);
   });
+
+  testWidgets(
+    'L-BUTTON-HEIGHT-54: Finish trip and Collect cash keep their words at large '
+    'text',
+    (tester) async {
+      await open(tester, ActiveRideStage.onTrip);
+      final finish = find.byKey(
+        const ValueKey<String>('active-ride-finish-trip'),
+      );
+      await expectWholeLabels(tester, finish);
+      await frames(tester, 10);
+      await tester.ensureVisible(finish);
+      await tester.tap(finish);
+      await frames(tester, 2);
+      await expectWholeLabels(
+        tester,
+        find.byKey(const ValueKey<String>('active-ride-collect-cash')),
+      );
+      await close(tester);
+    },
+  );
 }
 
 class _NoGps implements DriverLocationRepository {

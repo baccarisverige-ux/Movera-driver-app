@@ -32,6 +32,8 @@ import 'package:movera/presentation/driver/signup/signup_profile_screen.dart';
 import 'package:movera/presentation/driver/signup/signup_texts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../large_text_walk/whole_labels.dart';
+
 /// Contract v0.18.166 (`contract.json#signupV2`; owner 2026-11-26 "Oui,
 /// tout construire", "Peut pas", "Oui, ajouter l'adresse (Recommandé)"):
 /// the new sign-up against a fake movera-server. With `SIGNUP_SHOTS=dir`
@@ -824,4 +826,27 @@ Future<void> _loadFonts() async {
   await load('Roboto', [
     '$root/bin/cache/artifacts/material_fonts/Roboto-Regular.ttf',
   ]);
+
+  testWidgets(
+    'L-BUTTON-HEIGHT-54: the buttons that pick a document keep their words at '
+    'large text',
+    (tester) async {
+      final flow = _flow(_Server(), phone: '+33612345678', pages: [_page(5)])
+        ..data.country = 'FR';
+      for (final mode in const ['pick', 'scan']) {
+        await _pump(
+          tester,
+          DocumentAddScreen(
+            key: ValueKey(mode),
+            flow: flow,
+            type: 'company_registration',
+            name: 'Kbis',
+            twoSided: false,
+            mode: mode,
+          ),
+        );
+        await expectWholeLabels(tester, find.bySubtype<ButtonStyleButton>());
+      }
+    },
+  );
 }
