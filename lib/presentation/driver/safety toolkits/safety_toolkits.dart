@@ -13,6 +13,7 @@ import 'package:movera/core/safety/emergency_numbers.dart';
 import 'package:movera/core/safety/safety_audio_option.dart';
 import 'package:movera/presentation/driver/accept%20ride/ride_check_card.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:movera/widgets/large_text.dart';
 
 /// Contract v0.18.5 `safety.onlyDuringTrip` (owner 2026-10-30 "Only during
 /// a trip (Recommended)"): [duringTrip] false (Home, Settings) shows only
@@ -63,7 +64,7 @@ class EmergencyCallButton extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  KeepWordsText(
                     EmergencyNumbers.labelFor(number, tr.safetyCall112),
                     style: const TextStyle(
                       color: Colors.white,

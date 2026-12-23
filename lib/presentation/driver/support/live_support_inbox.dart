@@ -15,6 +15,7 @@ import 'package:movera/presentation/driver/notifications/notice_tile.dart';
 import 'package:movera/presentation/driver/support/support_rating_panel.dart';
 import 'package:movera/widgets/movera_dialog_theme.dart';
 import 'package:movera/widgets/single_route_entry.dart';
+import 'package:movera/widgets/large_text.dart';
 
 /// The live build's Support (contract v0.9.0, owner 2026-10-27): the driver
 /// writes to Movera, Admin › Support answers, and the answer shows here.
@@ -212,7 +213,7 @@ class _LiveSupportInboxState extends State<LiveSupportInbox>
               color: Colors.white,
               child: ListTile(
                 key: ValueKey<String>('live-ticket-${ticket.id}'),
-                title: Text(
+                title: KeepWordsText(
                   ticket.subject,
                   style: ticket.unread
                       ? const TextStyle(fontWeight: FontWeight.w800)

@@ -222,7 +222,7 @@ class _PointRow extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 1),
-                Text(
+                KeepWordsText(
                   point.address,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,

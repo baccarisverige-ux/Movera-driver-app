@@ -9,6 +9,7 @@ import 'package:movera/core/account/driver_account_rules.dart';
 import 'package:movera/presentation/driver/documents/info_session_screen.dart';
 import 'package:movera/presentation/driver/documents/upload_guide_screen.dart';
 import 'package:movera/widgets/navigation_transition.dart';
+import 'package:movera/widgets/large_text.dart';
 
 enum DocStatus { approved, inReview, needed }
 
@@ -96,7 +97,7 @@ class DriverDocuments extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text(
+                KeepWordsText(
                   tr.docStockholmTrips,
                   style: TextStyle(
                     color: _ink,
@@ -133,9 +134,9 @@ class DriverDocuments extends StatelessWidget {
                 Row(
                   children: [
                     Expanded(
-                      child: Text(
+                      child: KeepWordsText(
                         tr.docApprovedOfTotal(approved, all.length),
-                        key: const ValueKey<String>('documents-progress'),
+                        textKey: const ValueKey<String>('documents-progress'),
                         style: const TextStyle(
                           color: _ink,
                           fontSize: 14.5,
@@ -147,7 +148,7 @@ class DriverDocuments extends StatelessWidget {
                     // audit Phase 5).
                     const SizedBox(width: 8),
                     Flexible(
-                      child: Text(
+                      child: KeepWordsText(
                         tr.docLeftCount(left),
                         textAlign: TextAlign.end,
                         style: const TextStyle(
@@ -258,7 +259,7 @@ class DriverDocuments extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        KeepWordsText(
                           items[i].title,
                           style: const TextStyle(
                             color: _ink,

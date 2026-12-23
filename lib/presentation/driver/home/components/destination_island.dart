@@ -164,7 +164,7 @@ Future<void> showDestinationDetailsSheet(
                 ),
                 if (summary != null || until != null) ...[
                   const SizedBox(height: 14),
-                  Text(
+                  KeepWordsText(
                     [
                       if (summary != null) summary,
                       if (until != null) tr.destinationModeUntilUntil(until),

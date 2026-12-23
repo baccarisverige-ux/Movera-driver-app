@@ -116,7 +116,7 @@ class DriverSuspendedSheet extends StatelessWidget {
                   ),
                   const SizedBox(width: 14),
                   Expanded(
-                    child: Text(
+                    child: KeepWordsText(
                       tr.accountAccessPaused,
                       style: const TextStyle(
                         color: _ink,
@@ -130,7 +130,7 @@ class DriverSuspendedSheet extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 16),
-              Text(
+              KeepWordsText(
                 tr.suspendedShortBody,
                 style: const TextStyle(
                   color: _muted,
