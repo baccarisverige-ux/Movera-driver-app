@@ -278,6 +278,69 @@ void main() {
     await leave(tester, live);
   });
 
+  void feed(
+    LiveDriverServices live,
+    int sequence,
+    String kind,
+    String status,
+  ) => live.dispatch.ingest({
+    'sequence': sequence,
+    'kind': kind,
+    'offer': offer(status),
+  });
+
+  testWidgets('the feed says "claimed" (by him) long after "No connection": '
+      'the server is asked again and the trip opens', (tester) async {
+    final live = await pumpHome(tester);
+    acceptAnswer = dropped;
+    await accept(tester, live);
+    await run(tester, const Duration(seconds: 20));
+    expect(profileReads, 2);
+    activeTripId = 'srv-trip-9';
+    final gone = <OfferGoneReason>[];
+    live.dispatch.watchWithdrawals().listen((g) => gone.add(g.reason));
+    feed(live, 2, 'offer_updated', 'claimed');
+    await run(tester, const Duration(seconds: 2));
+    opened(tester);
+    expect(gone, isNot(contains(OfferGoneReason.claimedElsewhere)));
+    await leave(tester, live);
+  });
+
+  testWidgets('the same word after a clear "yours", or while the Accept is '
+      'on its way: nothing is asked', (tester) async {
+    final live = await pumpHome(tester);
+    final answer = Completer<http.Response>();
+    acceptAnswer = () => answer.future;
+    ClaimResult? result;
+    live.dispatch.claimOffer('o1').then((r) => result = r).ignore();
+    await run(tester, const Duration(seconds: 1));
+    feed(live, 2, 'offer_updated', 'claimed');
+    await run(tester, const Duration(seconds: 1));
+    answer.complete(json(200, projection('accepted')));
+    await run(tester, const Duration(seconds: 1));
+    expect(result!.isSuccess, isTrue);
+    feed(live, 3, 'offer_updated', 'claimed');
+    await run(tester, const Duration(seconds: 10));
+    expect(profileReads, 0);
+    await leave(tester, live);
+  });
+
+  // `offer_withdrawn, claimed`: no known server sends it; it keeps the
+  // meaning it had.
+  for (final status in ['claimed_elsewhere', 'claimed']) {
+    testWidgets('another driver took it ("offer_withdrawn, $status"): still '
+        '"taken", nothing is asked', (tester) async {
+      final live = await pumpHome(tester);
+      final gone = <OfferGoneReason>[];
+      live.dispatch.watchWithdrawals().listen((g) => gone.add(g.reason));
+      feed(live, 2, 'offer_withdrawn', status);
+      await run(tester, const Duration(seconds: 6));
+      expect(gone, [OfferGoneReason.claimedElsewhere]);
+      expect(profileReads, 0);
+      await leave(tester, live);
+    });
+  }
+
   testWidgets('a page is open over Home: it closes and the trip opens', (
     tester,
   ) async {
