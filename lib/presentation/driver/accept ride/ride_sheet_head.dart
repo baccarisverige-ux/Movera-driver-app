@@ -97,27 +97,6 @@ class RideSheetHead extends StatelessWidget {
         child: Stack(
           clipBehavior: Clip.none,
           children: [
-            Positioned.fill(
-              left: 72,
-              right: 72,
-              child: Semantics(
-                button: true,
-                label: [
-                  line.time,
-                  ...line.way,
-                  if (line.paidInCash) tr.cash else tr.rideSheetPaidInApp,
-                  line.name,
-                  tr.tripDetails,
-                ].join(', '),
-                excludeSemantics: true,
-                onTap: onTap,
-                child: GestureDetector(
-                  key: const ValueKey<String>('ride-sheet-head'),
-                  behavior: HitTestBehavior.opaque,
-                  onTap: onTap,
-                ),
-              ),
-            ),
             Positioned(
               top: 10,
               left: 0,
@@ -170,6 +149,28 @@ class RideSheetHead extends StatelessWidget {
                   ),
                 ),
               ),
+            // Over the words, so that a touch on them counts too.
+            Positioned.fill(
+              left: 72,
+              right: 72,
+              child: Semantics(
+                button: true,
+                label: [
+                  line.time,
+                  ...line.way,
+                  if (line.paidInCash) tr.cash else tr.rideSheetPaidInApp,
+                  line.name,
+                  tr.tripDetails,
+                ].join(', '),
+                excludeSemantics: true,
+                onTap: onTap,
+                child: GestureDetector(
+                  key: const ValueKey<String>('ride-sheet-head'),
+                  behavior: HitTestBehavior.opaque,
+                  onTap: onTap,
+                ),
+              ),
+            ),
             PositionedDirectional(
               start: 16,
               top: 24,

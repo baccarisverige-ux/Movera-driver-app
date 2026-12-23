@@ -12,7 +12,13 @@ extension _AcceptRideNewSheet on _AcceptRideState {
         small +
         pos * (_AcceptRidePanel(this)._rideExpandedHeight(context) - small);
     return _sizes
-        .openness(height, _AcceptRidePanel(this)._rideMiddleTotal(context))
+        .openness(
+          height,
+          math.min(
+            _AcceptRidePanel(this)._rideMiddleTotal(context),
+            _AcceptRidePanel(this)._rideExpandedHeight(context),
+          ),
+        )
         .clamp(0.0, 1.0);
   }
 
@@ -238,8 +244,16 @@ extension _AcceptRideNewSheet on _AcceptRideState {
     final pins = _pinsLeft;
     final notes = _sheetNotes();
     final waybill = _waybills.current;
+    // A short phone: less air, so that the white card is in sight.
+    final short = MediaQuery.sizeOf(context).height < 640;
+    final long = _tripBarInstruction.length > 40;
+    final (size, line) = long
+        ? (19.0, 26.0)
+        : short
+        ? (22.0, 28.0)
+        : (26.0, 36.0);
     return [
-      const SizedBox(height: 20),
+      SizedBox(height: short ? 8 : 20),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
         child: Text(
@@ -266,22 +280,22 @@ extension _AcceptRideNewSheet on _AcceptRideState {
           textAlign: TextAlign.center,
           style: TextStyle(
             color: RideSheet.ink,
-            fontSize: _tripBarInstruction.length > 40 ? 19 : 26,
+            fontSize: size,
             fontWeight: FontWeight.w700,
-            height: _tripBarInstruction.length > 40 ? 26 / 19 : 36 / 26,
+            height: line / size,
             letterSpacing: -.4,
           ),
         ),
       ),
       if (notes.isEmpty)
-        SizedBox(height: pins.length > 1 ? 15 : 28)
+        SizedBox(height: short ? 6 : pins.length > 1 ? 15 : 28)
       else ...[
         const SizedBox(height: 4),
         ...notes,
         const SizedBox(height: 6),
       ],
       RideSheetLine(pins: pins),
-      const SizedBox(height: 12),
+      SizedBox(height: short ? 2 : 12),
       _contactLine(),
       const SizedBox(height: 5),
       Padding(
@@ -984,7 +998,7 @@ extension _AcceptRideNewSheet on _AcceptRideState {
   /// The white card's own safety button is on the screen (open sheet).
   bool get _cardInSight =>
       _AcceptRidePanel(this)._rideMiddleTotal(context) <=
-      _AcceptRidePanel(this)._rideCap(context) + 20;
+      _AcceptRidePanel(this)._rideCap(context) + 11;
 
   // --- heights -----------------------------------------------------------
 
