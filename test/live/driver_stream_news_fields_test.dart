@@ -104,10 +104,11 @@ const _trip = {
   'upgrade': _notDriver,
   'cardPayment': _notDriver,
   'cardHold': _notDriver,
-  // Driver support release: the copy is 0.18.245, the app claims 0.18.233.
-  'longRide':
-      'ignored: v0.18.236, newer than the app\'s claim (0.18.233); '
-      'not read yet',
+  'longRide': 'ignored: v0.18.236, not read yet',
+  // Contract 0.18.252.
+  'switchCardHold': _notDriver,
+  'cardRenewal': _notDriver,
+  'callsOn': 'ignored: v0.18.252 (L-CALLS-HIDDEN), not read yet',
 };
 
 const _waiting = {
