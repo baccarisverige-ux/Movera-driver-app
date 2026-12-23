@@ -182,11 +182,7 @@ void main() {
         final whole = t.renderObject<RenderBox>(find.text(words));
         expect(whole.size.height, greaterThan(16 * text));
         await _shot(t, '$language-$text-at-once');
-        await t.ensureVisible(_key('payout-add-bank-button'));
-        await t.pumpAndSettle();
-        await t.tap(_key('payout-add-bank-button'));
-        await t.pumpAndSettle();
-        expect(find.text(words), findsOneWidget);
+        expect(_key('payout-add-bank-button'), findsNothing);
         expect(t.takeException(), isNull);
         // A new visit to the page: the refusal belongs to the old one.
         await t.pumpWidget(const SizedBox());
@@ -221,31 +217,22 @@ void main() {
     });
   }
 
-  testWidgets('a fleet\'s driver: the text at once, no promise of his money; '
-      'the tap still asks, and a link opens', (t) async {
-    var asked = 0;
-    Uri? opened;
-    await _show(
-      t,
-      role: 'member',
-      link: () async {
-        asked++;
-        return PayoutOnboardingLink(url: Uri.parse('https://stripe.example/x'));
-      },
-      open: (uri) async {
-        opened = uri;
-        return true;
-      },
-    );
-    expect(asked, 0);
-    expect(find.text(_fleet['en']!), findsOneWidget);
-    expect(_key('payout-held'), findsNothing);
-    expect(find.textContaining('all of it is paid out'), findsNothing);
-    await t.tap(_key('payout-add-bank-button'));
-    await t.pumpAndSettle();
-    expect(asked, 1);
-    expect(opened, isNotNull);
-  });
+  // Row L-FLEET-ADD-BANK: the server refuses a bank from him, so the card
+  // offers none, whatever the bank status is.
+  for (final status in const [
+    PayoutAccountStatus.none,
+    PayoutAccountStatus.pending,
+  ]) {
+    testWidgets('a fleet\'s driver (${status.name}): the text at once, no '
+        'promise of his money, no button', (t) async {
+      await _show(t, role: 'member', status: status);
+      expect(find.text(_fleet['en']!), findsOneWidget);
+      expect(_key('payout-held'), findsNothing);
+      expect(find.textContaining('all of it is paid out'), findsNothing);
+      expect(_key('payout-add-bank-button'), findsNothing);
+      expect(find.bySubtype<ButtonStyleButton>(), findsNothing);
+    });
+  }
 
   for (final (name, role, type) in const [
     ('a fleet owner', 'owner', 'fleet'),
@@ -258,6 +245,33 @@ void main() {
       expect(find.text('Add bank to get paid'), findsOneWidget);
       expect(_key('payout-held'), findsOneWidget);
       expect(_key('payout-add-bank-button'), findsOneWidget);
+    });
+
+    testWidgets('$name: the button asks the server and the link opens', (
+      t,
+    ) async {
+      var asked = 0;
+      Uri? opened;
+      await _show(
+        t,
+        role: role,
+        accountType: type,
+        link: () async {
+          asked++;
+          return PayoutOnboardingLink(
+            url: Uri.parse('https://stripe.example/x'),
+          );
+        },
+        open: (uri) async {
+          opened = uri;
+          return true;
+        },
+      );
+      expect(asked, 0);
+      await t.tap(_key('payout-add-bank-button'));
+      await t.pumpAndSettle();
+      expect(asked, 1);
+      expect(opened, isNotNull);
     });
   }
 

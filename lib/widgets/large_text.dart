@@ -380,3 +380,8 @@ class LabelValueRow extends StatelessWidget {
     );
   }
 }
+
+/// The driver's text size, but 2 x at most: for a word in a bar that keeps
+/// its height (Home's "Today").
+TextScaler textUpTo2(BuildContext context) =>
+    MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 2);
