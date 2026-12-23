@@ -5119,6 +5119,157 @@
   "@remPhotoInside": {
     "description": "vehicle_photo_inside, inside remCarPhotosMissing."
   },
+  "rideSheetTo": "To {address}",
+  "@rideSheetTo": {
+    "description": "The ride sheet: where the driver drives",
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "rideSheetStops": "{count, plural, =0{No stops} one{1 stop} other{{count} stops}}",
+  "@rideSheetStops": {
+    "description": "The ride sheet: stops left on the way",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rideSheetContact": "Contact {name}",
+  "@rideSheetContact": {
+    "description": "The ride sheet: over the call and message buttons",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rideSheetCancel": "Cancel",
+  "@rideSheetCancel": {
+    "description": "The ride sheet: the red button before the rider is in the car"
+  },
+  "rideSheetEndEarly": "End early",
+  "@rideSheetEndEarly": {
+    "description": "The ride sheet: the red button with the rider in the car"
+  },
+  "rideSheetArrived": "Arrived",
+  "@rideSheetArrived": {
+    "description": "The ride sheet: at the drop-off, under the time"
+  },
+  "rideSheetLower": "Lower the trip sheet",
+  "@rideSheetLower": {
+    "description": "Screen reader: a touch on the dark map"
+  },
+  "rideHoldStart": "Hold to start trip",
+  "@rideHoldStart": {
+    "description": "After a short touch on Start trip"
+  },
+  "rideHoldFinish": "Hold to finish trip",
+  "@rideHoldFinish": {
+    "description": "After a short touch on Finish trip"
+  },
+  "rideHoldDriveOn": "Hold to drive on",
+  "@rideHoldDriveOn": {
+    "description": "After a short touch on the button that leaves a stop"
+  },
+  "rideHoldKeep": "Keep holding",
+  "@rideHoldKeep": {
+    "description": "While the driver holds the button"
+  },
+  "rideHoldStarted": "Trip started",
+  "@rideHoldStarted": {
+    "description": "The held button, once the trip has started"
+  },
+  "rideHoldFinished": "Trip finished",
+  "@rideHoldFinished": {
+    "description": "The held button, once the trip is finished"
+  },
+  "rideRadarOff": "Radar is off",
+  "@rideRadarOff": {
+    "description": "The ride sheet: the driver turned the radar off"
+  },
+  "rideRadarOffNote": "No offers during this trip",
+  "@rideRadarOffNote": {
+    "description": "Under \"Radar is off\""
+  },
+  "rideRadarOn": "Radar is on",
+  "@rideRadarOn": {
+    "description": "The ride sheet: the driver turned the radar on"
+  },
+  "rideRadarOnNote": "You get offers for the next trip",
+  "@rideRadarOnNote": {
+    "description": "Under \"Radar is on\""
+  },
+  "rideRadarButton": "Offers for the next trip",
+  "@rideRadarButton": {
+    "description": "Screen reader: the radar button of the ride sheet, a switch"
+  },
+  "rideMessage": "Message",
+  "@rideMessage": {
+    "description": "The ride sheet: over the message card"
+  },
+  "rideMessageHere": "Tell {name} you are here",
+  "@rideMessageHere": {
+    "description": "The message card after the arrival at the pickup",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rideMessageTo": "Write to {name}",
+  "@rideMessageTo": {
+    "description": "The message card, when there is no text that says that the driver is here",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rideMessageOneTouch": "One touch sends it",
+  "@rideMessageOneTouch": {
+    "description": "Under the title of the message card"
+  },
+  "rideMessageWrite": "Write",
+  "@rideMessageWrite": {
+    "description": "The message card: opens the chat"
+  },
+  "rideMessageSentTo": "Sent to {name}",
+  "@rideMessageSentTo": {
+    "description": "The message card after an answer",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rideMessageNow": "{name} · now",
+  "@rideMessageNow": {
+    "description": "The message card: who wrote just now",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rideMessageMinutes": "{name} · {minutes} min",
+  "@rideMessageMinutes": {
+    "description": "The message card: who wrote, and how many minutes ago",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "rideSheetPaidInApp": "Paid in the app",
+  "@rideSheetPaidInApp": {
+    "description": "Screen reader: the payment picture beside the distance"
+  },
   "safetyToolkit": "Safety toolkit",
   "safetyAlertKeptOnPhoneDemo": "Demo: alert kept on this phone only. No one at Movera was notified.",
   "safetyAlertNotSentLive": "Not sent: Movera cannot receive ride-check alerts yet. In danger, call 112.",

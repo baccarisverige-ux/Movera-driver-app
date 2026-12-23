@@ -37,28 +37,15 @@ extension _AcceptRideTripChat on _AcceptRideState {
     );
   }
 
-  /// The message card under the rider row (G9-2.8).
-  Widget _chatCard() {
-    final alerts = _chatAlerts;
-    if (alerts == null) return const SizedBox.shrink();
-    return TripChatCard(
-      alerts: alerts,
-      riderFirstName: _riderName.split(' ').first,
-      onOpen: () {
-        alerts.dismiss();
-        _messageRider();
-      },
-    );
-  }
-
   /// Chat with the rider; a live build counts their unread messages on it.
   Widget _chatButton() {
     final chat = LiveDriverServices.instance?.chat;
-    TripRoundButton button(String tooltip) => TripRoundButton(
+    Widget button(String tooltip) => RideRoundButton(
       key: const ValueKey<String>('active-ride-message-rider'),
       tooltip: tooltip,
+      size: 52,
       onTap: _messageRider,
-      asset: AppAssets.solarChatRoundDots,
+      child: RideSheet.picture(RideSheet.message, 25),
     );
     if (chat == null) {
       return button(tr.messageRider);

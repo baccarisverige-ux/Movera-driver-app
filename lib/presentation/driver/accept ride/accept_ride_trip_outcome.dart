@@ -269,6 +269,7 @@ extension _AcceptRideTripOutcome on _AcceptRideState {
         BottomToTopTransition(
           AcceptRide.fromPersisted(
             next,
+            justAccepted: true,
             waybillRepository: _waybills,
             sessionController: widget.sessionController,
             locationRepository: widget.locationRepository,
@@ -495,6 +496,7 @@ extension _AcceptRideTripOutcome on _AcceptRideState {
         BottomToTopTransition(
           AcceptRide.fromPersisted(
             next,
+            justAccepted: true,
             waybillRepository: _waybills,
             sessionController: widget.sessionController,
             locationRepository: widget.locationRepository,

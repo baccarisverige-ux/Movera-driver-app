@@ -117,6 +117,7 @@ flutter:
   assets:
     - assets/flags/
     - assets/icons/
+    - assets/icons/ride_sheet/
     - assets/icons/ride_top/
     - assets/images/
     - assets/sounds/

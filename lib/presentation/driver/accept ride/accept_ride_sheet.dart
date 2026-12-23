@@ -9,89 +9,15 @@ part of 'accept_ride.dart';
 final Expando<double> _rideExpandedNoKeyboard = Expando<double>();
 
 extension _AcceptRideSheet on _AcceptRideState {
-  /// The full sheet's height: its content, never taller than [expanded]
-  /// and never lower than just above the middle sheet.
-  ///
   /// L-START-TRIP-HIDDEN: while a keyboard is up (the rider's code page
   /// over the trip), the height stays as it was without the keyboard. Else
-  /// the shorter screen moved the middle stop near the top, the sheet ended
-  /// fully up when the page closed, and "Start trip" was out of sight.
-  double _fitRideExpanded(double expanded) {
-    final fitted = _fitRideExpandedNow(expanded);
+  /// the shorter screen moved the open sheet's place.
+  double _keptRideExpanded(double fitted) {
     if (MediaQuery.viewInsetsOf(context).bottom > 0) {
       return _rideExpandedNoKeyboard[this] ?? fitted;
     }
     _rideExpandedNoKeyboard[this] = fitted;
     return fitted;
-  }
-
-  double _fitRideExpandedNow(double expanded) {
-    final measured = _fullMeasured;
-    if (measured == null) {
-      return expanded;
-    }
-    final floor = math.min(
-      expanded,
-      _AcceptRidePanel(this)._rideMiddleTotal(context) + 40,
-    );
-    return measured.clamp(floor, expanded);
-  }
-
-  /// The full sheet's details, laid out but not shown, under the middle
-  /// sheet's header: measured ahead, the full sheet's height is right
-  /// from the first pull and never jumps when the sheet gets there.
-  Widget _buildFullAhead() {
-    return Offstage(
-      child: TickerMode(
-        enabled: false,
-        child: ExcludeSemantics(
-          child: Column(
-            key: _tripMotion.aheadKey,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: _AcceptRidePanel(this)._fullDetails(),
-          ),
-        ),
-      ),
-    );
-  }
-
-  void _measureRideFull({bool ahead = false}) {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) {
-        return;
-      }
-      final scroll = (ahead ? _tripMotion.aheadKey : _fullScrollKey)
-          .currentContext
-          ?.findRenderObject();
-      final content = (ahead ? _tripMotion.aheadKey : _fullContentKey)
-          .currentContext
-          ?.findRenderObject();
-      final panel = _ridePanelKey.currentContext?.findRenderObject();
-      if (scroll is! RenderBox ||
-          content is! RenderBox ||
-          panel is! RenderBox ||
-          !scroll.attached ||
-          !content.attached ||
-          !panel.attached) {
-        return;
-      }
-      final top =
-          scroll.localToGlobal(Offset.zero).dy -
-          panel.localToGlobal(Offset.zero).dy;
-      // Content, the scroll's bottom padding and the safe area.
-      final measured =
-          top +
-          _tripMotion.gripMissing() +
-          content.size.height +
-          16 +
-          MediaQuery.paddingOf(context).bottom;
-      final old = _fullMeasured;
-      // Fine: a change keeps the sheet's height and glides (see keep).
-      if (old != null && (old - measured).abs() < 0.5) {
-        return;
-      }
-      _rebuild(() => _fullMeasured = measured);
-    });
   }
 
   /// The server's ETA counts even when the phone's own route failed.
@@ -134,26 +60,15 @@ extension _AcceptRideSheet on _AcceptRideState {
         square: true,
       ),
     ];
-    return ValueListenableBuilder<WaybillRecord?>(
-      valueListenable: _waybills.currentListenable,
-      builder: (context, record, _) => TripCard(
-        key: const ValueKey<String>('active-ride-current-trip-card'),
-        title: onTrip ? tr.currentTrip : tr.yourTrip,
-        fare: _fare,
-        points: points,
-        footer:
-            '${categoryNameText(widget.category)} · ${_passengerName.split(' ').first}',
-        moreKey: const ValueKey<String>('current-trip-more'),
-        onMore: _AcceptRideTripOptions(this)._showTripOptions,
-        waybillKey: const ValueKey<String>('current-waybill-shortcut'),
-        onWaybill: record == null
-            ? null
-            : () => showMoveraWaybillSheet(
-                context,
-                record,
-                title: tr.currentTripWaybill,
-              ),
-      ),
+    return TripCard(
+      key: const ValueKey<String>('active-ride-current-trip-card'),
+      title: onTrip ? tr.currentTrip : tr.yourTrip,
+      fare: _fare,
+      points: points,
+      footer:
+          '${categoryNameText(widget.category)} · ${_passengerName.split(' ').first}',
+      moreKey: const ValueKey<String>('current-trip-more'),
+      onMore: _AcceptRideTripOptions(this)._showTripOptions,
     );
   }
 
@@ -195,8 +110,6 @@ extension _AcceptRideSheet on _AcceptRideState {
         moreKey: const ValueKey<String>('next-trip-more'),
         moreTooltip: tr.nextTripOptions,
         onMore: _showNextTripOptions,
-        waybillKey: const ValueKey<String>('next-trip-waybill'),
-        onWaybill: _openNextWaybill,
       ),
     );
   }
@@ -207,35 +120,6 @@ extension _AcceptRideSheet on _AcceptRideState {
       return;
     }
     showMoveraWaybillSheet(context, record, title: tr.nextTripWaybill);
-  }
-
-  /// Next trips are possible now: on the trip, allowed by admin, and
-  /// none secured or on screen yet.
-  bool get _nextTripOffersPossible =>
-      _stage == ActiveRideStage.onTrip &&
-      DriverOfferRules.current.exclusiveWhileDriving &&
-      DriverOfferRules.current.exclusiveWhileDrivingCount >= 1 &&
-      (_onTripRadarState == _OnTripRadarState.scanning ||
-          _onTripRadarState == _OnTripRadarState.off ||
-          _onTripRadarState == _OnTripRadarState.stopped);
-
-  /// The next-trip radar at the bottom middle; hold it to stop or start
-  /// next-trip offers (the island's long-press menu does the same).
-  Widget _buildRadarDock() {
-    if (!_nextTripOffersPossible) {
-      return const SizedBox.shrink();
-    }
-    return Padding(
-      key: const ValueKey<String>('trip-radar-dock'),
-      padding: const EdgeInsets.only(top: 18, bottom: 4),
-      child: SizedBox(
-        width: double.infinity,
-        child: TripRadarDock(
-          on: _onTripRadarOn,
-          onToggle: _AcceptRideTripRadar(this)._toggleOnTripRadar,
-        ),
-      ),
-    );
   }
 
   /// ••• on the next trip card.

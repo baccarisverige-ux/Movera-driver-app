@@ -176,6 +176,7 @@ extension _AcceptRideTripDrive on _AcceptRideState {
       _camera.vehicleCourse,
     );
     _syncRouteLines();
+    _sheet.look();
 
     final lastSnap = _lastSnapshotAt;
     if (lastSnap == null ||

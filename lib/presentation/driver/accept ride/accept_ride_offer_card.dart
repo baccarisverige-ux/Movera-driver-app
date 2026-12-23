@@ -5,7 +5,8 @@ part of 'accept_ride.dart';
 extension _AcceptRideOfferCard on _AcceptRideState {
   /// The next-trip offer over the ride. A rider is on board, so the shield
   /// (Call 112) stands above the card, never under it, with room between
-  /// them so that no finger takes the offer by mistake.
+  /// them so that no finger takes the offer by mistake. The sheet is away
+  /// while the offer is up, so its red button stands on the other side.
   Widget _buildOfferLayer(BuildContext context) => Positioned(
     key: const ValueKey<String>('on-trip-radar-layer'),
     left: 12,
@@ -16,10 +17,22 @@ extension _AcceptRideOfferCard on _AcceptRideState {
       mainAxisAlignment: MainAxisAlignment.end,
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        _AcceptRidePanel(this)._mapOverlay(
-          child: _AcceptRidePanel(
-            this,
-          )._shieldButton('active-ride-safety-above-offer'),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            _AcceptRidePanel(this)._mapOverlay(
+              child: RideRedButton(
+                key: const ValueKey<String>('active-ride-cancel-above-offer'),
+                label: _AcceptRideNewSheet(this)._cancelWord,
+                onTap: _AcceptRideTripOptions(this)._showCancellationReasons,
+              ),
+            ),
+            _AcceptRidePanel(this)._mapOverlay(
+              child: _AcceptRidePanel(
+                this,
+              )._shieldButton('active-ride-safety-above-offer'),
+            ),
+          ],
         ),
         const SizedBox(height: 12),
         Flexible(
