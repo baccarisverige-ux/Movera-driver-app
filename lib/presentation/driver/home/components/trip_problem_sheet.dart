@@ -100,6 +100,9 @@ Future<bool?> askCloseUnreadableTrip(BuildContext context) => showDialog<bool>(
           child: Text(tr.closeUnreadableTrip),
         ),
       ],
+      // From text 1.6 the long message scrolls and both buttons stay on
+      // the screen (as every other dialog since job 35); no text smaller.
+      scrollable: isLargeText(context),
     ),
   ),
 );
