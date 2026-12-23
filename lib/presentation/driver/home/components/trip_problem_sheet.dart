@@ -1,6 +1,7 @@
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/widgets/owned_route_exit.dart';
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/movera_dialog_theme.dart';
 
 /// A saved-trip problem the driver has to act on. The island only flashes
 /// a heads-up; this sheet stays until the driver retries or closes it.
@@ -78,3 +79,27 @@ Future<void> showTripProblemSheet(
     ),
   );
 }
+
+/// A saved trip that cannot be read: close it (the raw record stays in
+/// quarantine) or not now. True = close. Moved out of home.dart (its line
+/// limit) for L-SOS-DIALOG-SCROLL-REST.
+Future<bool?> askCloseUnreadableTrip(BuildContext context) => showDialog<bool>(
+  context: context,
+  barrierDismissible: false,
+  builder: (context) => MoveraDialogTheme(
+    child: AlertDialog(
+      title: WholeWordsText(tr.savedTripCannotBeRead),
+      content: Text(tr.tripSavedOnThisDeviceIs),
+      actions: [
+        TextButton(
+          onPressed: () => popOwned(context, false),
+          child: Text(tr.notNow),
+        ),
+        FilledButton(
+          onPressed: () => popOwned(context, true),
+          child: Text(tr.closeUnreadableTrip),
+        ),
+      ],
+    ),
+  ),
+);
