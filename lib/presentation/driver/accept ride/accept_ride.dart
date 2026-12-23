@@ -1135,7 +1135,6 @@ class _AcceptRideState extends State<AcceptRide>
                     onPanelClosed: () {
                       _rideSheetPositionGuardTimer?.cancel();
                       _ridePanelPosition.value = 0;
-                      _sheet.closed();
                     },
                     panel: offerOpen
                         ? const SizedBox.shrink()

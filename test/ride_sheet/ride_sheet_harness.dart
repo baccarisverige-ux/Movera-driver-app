@@ -76,7 +76,11 @@ class _Road implements RouteRepository {
     required GeoPoint origin,
     required GeoPoint destination,
   }) async => RoadRoute(
-    points: [origin, GeoPoint(origin.latitude, destination.longitude), destination],
+    points: [
+      origin,
+      GeoPoint(origin.latitude, destination.longitude),
+      destination,
+    ],
     distanceMeters: 2400,
     durationSeconds: 350,
     instructions: const [],
@@ -238,7 +242,11 @@ class RideServer {
     ),
   );
 
+  bool _closed = false;
+
   Future<void> close() async {
+    if (_closed) return;
+    _closed = true;
     LiveDriverServices.instance = null;
     OfflineAfterTrips.pending.value = false;
     NextTripsSwitch.off.value = false;

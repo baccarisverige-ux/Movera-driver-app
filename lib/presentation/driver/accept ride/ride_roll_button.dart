@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
@@ -38,6 +39,8 @@ class _RideRollButtonState extends State<RideRollButton>
     vsync: this,
   );
 
+  double _from = 0;
+
   int get _face => _roll.value.round() % 3;
 
   void _open() => switch (_face) {
@@ -62,10 +65,14 @@ class _RideRollButtonState extends State<RideRollButton>
   void _end(DragEndDetails details) {
     final speed = -(details.primaryVelocity ?? 0) / RideSheet.buttonHeight;
     final now = _roll.value;
+    // A quick push, or a third of the way, rolls on.
+    final on = speed.abs() > 3 ? speed : now - _from;
     _rollTo(
-      speed.abs() > 3
-          ? (speed > 0 ? now.ceilToDouble() : now.floorToDouble())
-          : now.roundToDouble(),
+      speed.abs() <= 3 && (now - _from).abs() < .3
+          ? _from
+          : on > 0
+          ? now.ceilToDouble()
+          : now.floorToDouble(),
     );
   }
 
@@ -124,7 +131,11 @@ class _RideRollButtonState extends State<RideRollButton>
                   excludeFromSemantics: true,
                   behavior: HitTestBehavior.opaque,
                   onTap: _open,
-                  onVerticalDragStart: (_) => _roll.stop(),
+                  dragStartBehavior: DragStartBehavior.down,
+                  onVerticalDragStart: (_) {
+                    _roll.stop();
+                    _from = _roll.value.roundToDouble();
+                  },
                   onVerticalDragUpdate: (d) =>
                       _roll.value -= d.primaryDelta! / RideSheet.buttonHeight,
                   onVerticalDragEnd: _end,

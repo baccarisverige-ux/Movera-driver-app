@@ -58,6 +58,7 @@ class _RideSheetControl {
   /// The screen is there: 1.5 seconds after an accept the sheet opens. A
   /// ride that comes back after a restart stays as it is.
   void start() {
+    _s._ridePanelPosition.addListener(_followPosition);
     _openedAt = _here ? _point : null;
     if (!_s.widget.justAccepted ||
         _s._stage != ActiveRideStage.headingToPickup) {
@@ -147,9 +148,13 @@ class _RideSheetControl {
   }
 
   /// A new sheet: the rolling button is at cancel again.
-  void closed() {
-    rolls++;
+  void _followPosition() {
+    final down = _s._ridePanelPosition.value < .002;
+    if (down && !_down) rolls++;
+    _down = down;
   }
+
+  bool _down = true;
 
   // --- the held button --------------------------------------------------
 

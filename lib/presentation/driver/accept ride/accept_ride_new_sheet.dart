@@ -7,6 +7,8 @@ extension _AcceptRideNewSheet on _AcceptRideState {
   RideSheetSizes get _sizes => RideSheetSizes(context);
 
   double _openness(double pos) {
+    // A spring ends a hair from its place.
+    if (pos < .002) return 0;
     final small = _sizes.small;
     final height =
         small +
@@ -288,7 +290,13 @@ extension _AcceptRideNewSheet on _AcceptRideState {
         ),
       ),
       if (notes.isEmpty)
-        SizedBox(height: short ? 6 : pins.length > 1 ? 15 : 28)
+        SizedBox(
+          height: short
+              ? 6
+              : pins.length > 1
+              ? 15
+              : 28,
+        )
       else ...[
         const SizedBox(height: 4),
         ...notes,
