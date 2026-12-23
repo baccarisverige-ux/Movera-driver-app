@@ -741,26 +741,7 @@ class _DriverHomeState extends State<DriverHome>
   /// Unreadable data never decodes on retry; offer an explicit closure that
   /// keeps the raw record in quarantine instead of a dead-end Retry loop.
   Future<void> _offerUnreadableTripClosure(ActiveRideRepository repo) async {
-    final close = await showDialog<bool>(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) => MoveraDialogTheme(
-        child: AlertDialog(
-          title: WholeWordsText(tr.savedTripCannotBeRead),
-          content: Text(tr.tripSavedOnThisDeviceIs),
-          actions: [
-            TextButton(
-              onPressed: () => popOwned(context, false),
-              child: Text(tr.notNow),
-            ),
-            FilledButton(
-              onPressed: () => popOwned(context, true),
-              child: Text(tr.closeUnreadableTrip),
-            ),
-          ],
-        ),
-      ),
-    );
+    final close = await askCloseUnreadableTrip(context);
     if (!mounted) {
       return;
     }
