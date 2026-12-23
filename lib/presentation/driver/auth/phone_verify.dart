@@ -17,6 +17,7 @@ import 'package:movera/presentation/driver/auth/widgets/auth_scaffold.dart';
 import 'package:movera/presentation/driver/auth/widgets/auth_style.dart';
 import 'package:movera/presentation/driver/auth/widgets/slow_server_note.dart';
 import 'package:movera/widgets/keep_above_keyboard.dart';
+import 'package:movera/widgets/large_text.dart';
 import 'package:movera/widgets/owned_route_exit.dart';
 import 'package:pinput/pinput.dart';
 
@@ -320,6 +321,8 @@ class _DriverPhoneVerificationState extends State<DriverPhoneVerification> {
   /// share the row, at most 68 and never under 36 each.
   static const _boxWidth = 68.0;
   static const _boxGap = 8.0;
+  static const _boxHeight = 66.0;
+  static const _digitSize = 26.0;
 
   /// The code boxes: [_codeLength] of them, one row.
   Widget _codeBoxes() {
@@ -334,7 +337,17 @@ class _DriverPhoneVerificationState extends State<DriverPhoneVerification> {
         : ((room - (length - 1) * _boxGap) / length)
               .clamp(36.0, _boxWidth)
               .toDouble();
-    return Pinput(
+    // From text 1.6 a digit is held to the width of its box, and the box
+    // grows to its height.
+    final phone = MediaQuery.textScalerOf(context);
+    final large = isLargeText(context);
+    final digits = large
+        ? phone.clamp(maxScaleFactor: width * 1.4 / _digitSize)
+        : phone;
+    final height = large
+        ? max(_boxHeight, digits.scale(_digitSize) * 1.45 + 4)
+        : _boxHeight;
+    final boxes = Pinput(
       key: const ValueKey('auth-code'),
       length: length,
       controller: _pin,
@@ -351,10 +364,15 @@ class _DriverPhoneVerificationState extends State<DriverPhoneVerification> {
       // Verify stays, and [_verify] sends one call at a time.
       onCompleted: (_) => _verify(),
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      defaultPinTheme: _box(width: width),
-      focusedPinTheme: _box(width: width, focused: true),
-      submittedPinTheme: _box(width: width),
-      errorPinTheme: _box(width: width, error: true),
+      defaultPinTheme: _box(width: width, height: height),
+      focusedPinTheme: _box(width: width, height: height, focused: true),
+      submittedPinTheme: _box(width: width, height: height),
+      errorPinTheme: _box(width: width, height: height, error: true),
+    );
+    if (!large) return boxes;
+    return MediaQuery(
+      data: MediaQuery.of(context).copyWith(textScaler: digits),
+      child: boxes,
     );
   }
 
@@ -373,13 +391,14 @@ class _DriverPhoneVerificationState extends State<DriverPhoneVerification> {
   /// Each digit on its own underline, ink while focused.
   PinTheme _box({
     double width = _boxWidth,
+    double height = _boxHeight,
     bool focused = false,
     bool error = false,
   }) {
     return PinTheme(
       width: width,
-      height: 66,
-      textStyle: AuthText.urbanist(size: 26, weight: FontWeight.w800),
+      height: height,
+      textStyle: AuthText.urbanist(size: _digitSize, weight: FontWeight.w800),
       decoration: BoxDecoration(
         border: Border(
           bottom: BorderSide(
