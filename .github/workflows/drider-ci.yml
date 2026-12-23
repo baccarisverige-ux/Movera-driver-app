@@ -126,10 +126,12 @@ jobs:
         run: python3 tool/check_web_budget.py build/web --variant demo
 
   # 2026-12-22: the suite took 19 to 30 of the 40 minutes of the job "verify", so one slow runner could cut it while
-  # every test was green. It now runs in 4 parts at the same time (tool/test_parts.py deals the files out by measured
+  # every test was green. It now runs in 8 parts at the same time (tool/test_parts.py deals the files out by measured
   # time), and the job "test" below puts the parts together. "verify" keeps everything else and its name.
+  # L-CI-MORE-PARTS (2026-12-23): 8 parts, not 4. By the measured seconds the longest part goes from 712 s to 356 s of
+  # tests; every test file is still in exactly one part (tool/tests).
   test-parts:
-    name: Unit and widget tests, part ${{ matrix.part }} of 4
+    name: Unit and widget tests, part ${{ matrix.part }} of 8
     needs: [changes]
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
@@ -138,7 +140,7 @@ jobs:
       # A red part does not stop the others, so one run shows every failing test.
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4]
+        part: [1, 2, 3, 4, 5, 6, 7, 8]
     steps:
       - name: Checkout Drider
         uses: actions/checkout@v4
