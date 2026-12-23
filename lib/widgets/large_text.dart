@@ -20,16 +20,21 @@ class HeightOrMore extends StatelessWidget {
     super.key,
     required this.height,
     this.width,
+    this.from = largeTextFrom,
     required this.child,
   });
 
   final double height;
   final double? width;
+
+  /// The text size from which the height grows ([largeTextFrom] unless a
+  /// box is cut earlier).
+  final double from;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    if (!isLargeText(context)) {
+    if (MediaQuery.textScalerOf(context).scale(100) / 100 < from - 1e-9) {
       return SizedBox(width: width, height: height, child: child);
     }
     return SizedBox(
