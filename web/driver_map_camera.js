@@ -914,6 +914,12 @@
         // Checks: the layers' markers and the halo.
         parts: () => ({under, halo}),
       };
+      // Its place is old (opacity below 1): faded as a whole, no halo.
+      const fade = () => {
+        const opacity = marker.getOpacity?.() ?? 1;
+        for (const name of LAYERS) under[name].setOpacity?.(opacity);
+        halo.setVisible(opacity >= 1 && marker.getVisible() !== false);
+      };
       const attach = () => {
         listeners.forEach(l => l?.remove()); listeners = [];
         if (state?.car === car) state.car = null;
@@ -941,14 +947,16 @@
         drawn = '';
         draw();
         for (const name of LAYERS) if (!visible) under[name].setVisible(false);
-        halo.setVisible(visible);
+        fade();
       });
+      marker.addListener('opacity_changed', fade);
       marker.addListener('zindex_changed', () => {
         // The halo stays at 0, under the trip pins.
         for (const name of LAYERS) under[name].setZIndex((marker.getZIndex() ?? 0) - 1);
       });
       marker.addListener('map_changed', attach);
       attach();
+      if ((marker.getOpacity?.() ?? 1) < 1) fade();
       return car;
     };
     // The plugin sends the car's raster icon (drawn in Dart) and its title

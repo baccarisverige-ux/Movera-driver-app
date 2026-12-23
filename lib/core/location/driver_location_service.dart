@@ -92,6 +92,8 @@ class DriverLocationService implements DriverLocationRepository {
     _prompt = null;
     _declined = false;
     _online = null;
+    _reopening = null;
+    clock = DateTime.now;
     appResumed = _bindingResumed;
   }
 
@@ -138,10 +140,12 @@ class DriverLocationService implements DriverLocationRepository {
       // geolocator_web passes it to the browser in the wrong unit (8 s
       // becomes 8,000 s) and adds no timeout of its own, so a browser that
       // never answers would block Home and the trip. Enforce it here too.
+      final clock = Stopwatch()..start();
       final position = await Geolocator.getCurrentPosition(
         locationSettings: _settings,
       ).timeout(oneShotLimit);
-      return _toDriverLocation(position);
+      final first = _toDriverLocation(position);
+      return await _askAgainIfOld(first, clock.elapsed) ?? first;
     } catch (error, stack) {
       DriverLog.warn('Current GPS failed, trying last known: $error');
       final last = await _lastKnown();
@@ -161,6 +165,46 @@ class DriverLocationService implements DriverLocationRepository {
         DriverLog.error('No recent accurate GPS fix available', error, stack);
       }
       rethrow;
+    }
+  }
+
+  /// Decision 274: on an iPhone a running position stream answers the first
+  /// read with the fix it already had, minutes old when the app was away.
+  static const Duration oldAnswer = Duration(seconds: 5);
+
+  /// Both reads end this long before [oneShotLimit], so a caller that waits
+  /// just as long still gets the first answer.
+  static const Duration askAgainMargin = Duration(seconds: 1);
+
+  /// One more read when an iPhone answered with an old fix, in what is left
+  /// of [oneShotLimit]. Null: the first answer stands (it was new, or
+  /// nothing newer came).
+  Future<DriverLocation?> _askAgainIfOld(
+    DriverLocation first,
+    Duration used,
+  ) async {
+    final at = first.measuredAt;
+    if (kIsWeb ||
+        defaultTargetPlatform != TargetPlatform.iOS ||
+        at == null ||
+        DateTime.now().difference(at) <= oldAnswer) {
+      return null;
+    }
+    final left = oneShotLimit - askAgainMargin - used;
+    if (left <= Duration.zero) return null;
+    try {
+      final again = _toDriverLocation(
+        await Geolocator.getCurrentPosition(
+          locationSettings: LocationSettings(
+            accuracy: LocationAccuracy.bestForNavigation,
+            timeLimit: left,
+          ),
+        ).timeout(left),
+      );
+      return again.measuredAt?.isAfter(at) == true ? again : null;
+    } catch (error) {
+      DriverLog.warn('Second GPS read failed: ${error.runtimeType}');
+      return null;
     }
   }
 
@@ -229,11 +273,12 @@ class DriverLocationService implements DriverLocationRepository {
       fix != null && fix.isUsableAt(now) ? fix : null;
 
   /// D12-9: the offline Home map on a phone (not online, not navigating):
-  /// balanced accuracy, a fix about every 20 s and after 20 m, to save the
-  /// battery. Online and navigation keep their own settings.
+  /// a fix about every 20 s and after 20 m, to save the battery. High
+  /// accuracy (decision 274): the car takes no fix wider than 50 m, and
+  /// medium asks an iPhone for 100 m, so the car stood still for good. Online and navigation keep their own settings.
   @visibleForTesting
   static LocationSettings offlineSettings({required TargetPlatform platform}) {
-    const accuracy = LocationAccuracy.medium; // Android: balanced power.
+    const accuracy = LocationAccuracy.high;
     const distance = 20;
     if (platform == TargetPlatform.android) {
       return AndroidSettings(
@@ -284,9 +329,19 @@ class DriverLocationService implements DriverLocationRepository {
   /// D14-17: on resume, re-open every stream that is online but was
   /// opened without the location service (it was asked for in the
   /// background).
+  /// Decision 274, iPhone: iOS may leave a stream silent after the app was
+  /// away. Back in front, a stream with nothing new is opened again; that
+  /// alone makes iOS give the phone's place now.
   @visibleForTesting
   static void handleAppLifecycle(AppLifecycleState state) {
-    if (state != AppLifecycleState.resumed || _online == null) return;
+    if (state != AppLifecycleState.resumed) return;
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) {
+      if (_watches.any((w) => w.isOpen && w.quietFor > quietOnResume)) {
+        unawaited(reopenStreams());
+      }
+      return;
+    }
+    if (_online == null) return;
     for (final watch in _watches.toList()) {
       if (!watch.foregroundService && watch.isOpen) {
         unawaited(
@@ -376,6 +431,33 @@ class DriverLocationService implements DriverLocationRepository {
     if (notification == _online) return;
     _online = notification;
     if (kIsWeb) return;
+    await reopenStreams();
+  }
+
+  /// A stream this quiet is opened again when the app comes back (iPhone).
+  static const Duration quietOnResume = Duration(seconds: 10);
+
+  /// The time a stream was last heard. Tests replace it.
+  @visibleForTesting
+  static DateTime Function() clock = DateTime.now;
+
+  static Future<void>? _reopening;
+
+  /// Closes every open position stream, then opens them again. All of them:
+  /// the phone has one native stream for all listeners, and it only starts
+  /// again when none is left (Home or the trip screen kept a silent one
+  /// alive). One reopening at a time.
+  static Future<void> reopenStreams() {
+    final running = _reopening;
+    late final Future<void> mine;
+    mine = (running == null ? _reopenAll() : running.then((_) => _reopenAll()))
+        .whenComplete(() {
+          if (identical(_reopening, mine)) _reopening = null;
+        });
+    return _reopening = mine;
+  }
+
+  static Future<void> _reopenAll() async {
     final open = _watches.toList();
     for (final watch in open) {
       await watch.pause();
@@ -397,6 +479,9 @@ class DriverLocationService implements DriverLocationRepository {
       _toDriverLocation,
     );
     _watches.add(watch);
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) {
+      _observeLifecycle();
+    }
     watch.output.onCancel = () {
       _watches.remove(watch);
       return watch.pause();
@@ -581,15 +666,24 @@ class _PositionWatch {
 
   bool get isOpen => _inner != null;
 
+  /// Since the last fix, or since it was opened.
+  Duration get quietFor =>
+      DriverLocationService.clock().difference(_heardAt).abs();
+  DateTime _heardAt = DriverLocationService.clock();
+
   void resume() {
     if (_inner != null || output.isClosed) return;
+    _heardAt = DriverLocationService.clock();
     final settings = _settings();
     foregroundService =
         settings is AndroidSettings &&
         settings.foregroundNotificationConfig != null;
     try {
       _inner = Geolocator.getPositionStream(locationSettings: settings).listen(
-        (position) => output.add(_map(position)),
+        (position) {
+          _heardAt = DriverLocationService.clock();
+          output.add(_map(position));
+        },
         onError: (Object error, StackTrace stack) {
           // D14-17: a refused service start must never crash the app.
           if (foregroundService) {

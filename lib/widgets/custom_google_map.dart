@@ -328,7 +328,8 @@ class _CustomGoogleMapState extends State<CustomGoogleMap> {
   /// web/driver_map_camera.js.
   Marker? _halo(Marker own) {
     final icon = MoveraVehicleMarker.haloIcon;
-    if (kIsWeb || icon == null || !own.visible) return null;
+    // Its place is old (alpha below 1): no halo, that is the live car's.
+    if (kIsWeb || icon == null || !own.visible || own.alpha < 1) return null;
     return Marker(
       markerId: const MarkerId(MoveraVehicleMarker.haloId),
       position: own.position,

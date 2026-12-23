@@ -79,6 +79,7 @@ class MarkerMock {
   getMap() { return this.options.map; } getPosition() { return this.options.position; }
   getIcon() { return this.options.icon; } getVisible() { return this.options.visible; }
   setVisible(visible) { this.setOptions({visible}); }
+  getOpacity() { return this.options.opacity; } setOpacity(opacity) { this.setOptions({opacity}); }
   setIcon(icon) { this.setOptions({icon}); }
   setPosition(position) { this.setOptions({position}); }
   getZIndex() { return this.options.zIndex; } setZIndex(zIndex) { this.setOptions({zIndex}); }
@@ -591,6 +592,15 @@ assert.equal(halo.getVisible(), false, 'Hidden car: hidden halo');
 marker.setVisible(true);
 assert.equal(layer('outline').getVisible(), true);
 assert.equal(halo.getVisible(), true);
+// Decision 274: an old place. The whole arrow fades and has no halo.
+marker.setOptions({opacity: .4});
+assert.equal(layer('outline').getOpacity(), .4, 'Old place: the layers fade with the face');
+assert.equal(halo.getVisible(), false, 'Old place: no halo');
+marker.setVisible(false); marker.setVisible(true);
+assert.equal(halo.getVisible(), false, 'Shown again on an old place: still no halo');
+marker.setOptions({opacity: 1});
+assert.equal(layer('outline').getOpacity(), 1);
+assert.equal(halo.getVisible(), true, 'A good fix brings the halo back');
 map.moveCamera({heading:0, tilt:0, zoom: 16});
 marker.setMap(null);
 assert.equal(layer('outline').getMap(), null, 'The layers leave with the car');

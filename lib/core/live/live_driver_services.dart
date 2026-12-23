@@ -903,6 +903,7 @@ class LiveLocationReporter {
     bool? markResent,
     bool Function()? inFront,
     Future<DriverLocation> Function()? recoveryRead,
+    Future<void> Function()? reopenStreams,
     int? Function()? staleFixMaxMinutes,
     bool Function()? riderOnBoard,
   }) : _api = api,
@@ -919,6 +920,11 @@ class LiveLocationReporter {
            (location is DriverLocationService
                ? location.getRecoveryPosition
                : location.getCurrentPosition),
+       _reopenStreams =
+           reopenStreams ??
+           (location is DriverLocationService
+               ? DriverLocationService.reopenStreams
+               : null),
        _recovery = FixRecovery(now: now),
        _staleFixMaxMinutes =
            staleFixMaxMinutes ??
@@ -944,6 +950,9 @@ class LiveLocationReporter {
   final bool Function() _inFront;
   final Future<DriverLocation> Function() _recoveryRead;
   final FixRecovery _recovery;
+
+  /// Restarts the phone's one native stream for every listener.
+  final Future<void> Function()? _reopenStreams;
 
   /// When the position stream was last (re)opened.
   DateTime? _watchOpenedAt;
@@ -1381,8 +1390,24 @@ class LiveLocationReporter {
     DriverLog.info('position stream quiet: restarted', name: 'live');
     final old = _watch;
     _watch = null;
-    unawaited(old?.cancel());
-    _openWatch();
+    final others = _reopenStreams;
+    if (others == null) {
+      unawaited(old?.cancel());
+      _openWatch();
+      return;
+    }
+    // Decision 274: Home or the trip screen listens to the same native
+    // stream; it only starts again when all of them let go.
+    _watchOpenedAt = _now();
+    unawaited(() async {
+      try {
+        await old?.cancel();
+        await others();
+      } catch (error) {
+        DriverLog.warn('stream restart: ${error.runtimeType}', name: 'live');
+      }
+      if (running && _watch == null) _openWatch();
+    }());
   }
 
   /// The server drops a fix measured longer ago than this (10 min).
