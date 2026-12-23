@@ -20,6 +20,8 @@ import 'driver_map_web_bridge_stub.dart'
     if (dart.library.js_interop) 'driver_map_web_bridge.dart'
     as web;
 
+export 'package:movera/widgets/rider_pin_marker.dart';
+
 /// Google Cloud Map ID (the owner's styled Movera map) baked into native
 /// builds with `--dart-define=MOVERA_GOOGLE_MAP_ID=...` (same define as the
 /// rider app). Empty means no Map ID: the map keeps the in-app Movera style.

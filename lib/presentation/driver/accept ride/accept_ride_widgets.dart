@@ -1,10 +1,17 @@
 part of 'accept_ride.dart';
 
+/// The ride on the map: its id, and whether it is over or cancelled (the
+/// rider's place is then forgotten).
+typedef _MapRide = ({String id, bool ended});
+
+extension on _AcceptRideState {
+  _MapRide get _mapRide => (id: widget.tripId, ended: _rideLifecycle.terminal);
+}
+
 class _ThrottledVehicleMap extends StatefulWidget {
   const _ThrottledVehicleMap({
     super.key,
-    required this.tripId,
-    required this.ended,
+    required this.ride,
     required this.vehicle,
     required this.vehicleIcon,
     required this.stage,
@@ -26,10 +33,7 @@ class _ThrottledVehicleMap extends StatefulWidget {
     required this.onUserGesture,
   });
 
-  final String tripId;
-
-  /// The ride is over or cancelled: the rider's place is forgotten.
-  final bool ended;
+  final _MapRide ride;
   final LiveVehicleAnimator vehicle;
   final BitmapDescriptor vehicleIcon;
   final ActiveRideStage stage;
@@ -100,7 +104,7 @@ class _ThrottledVehicleMapState extends State<_ThrottledVehicleMap>
   @override
   void didUpdateWidget(covariant _ThrottledVehicleMap oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.tripId != widget.tripId) _lastRider = null;
+    if (oldWidget.ride.id != widget.ride.id) _lastRider = null;
     _syncRider();
     if (!identical(oldWidget.vehicle, widget.vehicle)) {
       _pose = widget.vehicle.current;
@@ -156,9 +160,9 @@ class _ThrottledVehicleMapState extends State<_ThrottledVehicleMap>
 
   void _syncRider() {
     if (!mounted) return;
-    final dot = LiveLocationHub.freshFor(widget.tripId);
+    final dot = LiveLocationHub.freshFor(widget.ride.id);
     _riderDotExpiry?.cancel();
-    if (widget.ended || widget.stage == ActiveRideStage.onTrip) {
+    if (widget.ride.ended || widget.stage == ActiveRideStage.onTrip) {
       _lastRider = null;
       _rider.hide();
     } else {

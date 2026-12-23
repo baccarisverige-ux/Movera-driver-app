@@ -11,6 +11,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_maps_flutter_platform_interface/google_maps_flutter_platform_interface.dart';
+import 'package:movera/core/contracts/trip_status.dart';
+import 'package:movera/core/realtime/driver_realtime.dart';
 import 'package:movera/core/geo/geo_point.dart';
 import 'package:movera/core/live/live_location_share.dart';
 import 'package:movera/core/location/driver_location_repository.dart';
@@ -287,6 +289,7 @@ void main() {
     WidgetTester tester, {
     bool stillMotion = false,
     ActiveRideStage stage = ActiveRideStage.headingToPickup,
+    DriverRealtime? realtime,
   }) async {
     tester.view.physicalSize = const Size(390, 844) * 2;
     tester.view.devicePixelRatio = 2;
@@ -312,6 +315,7 @@ void main() {
             locationRepository: _Loc(),
             routeRepository: _Routes(),
             initialStage: stage,
+            realtime: realtime,
           ),
         ),
       ),
@@ -485,6 +489,28 @@ void main() {
     map.markers.clear();
     await openTrip(tester);
     await expectGrey(tester);
+    await close(tester);
+  });
+
+  testWidgets('the rider cancels: the pin goes at once, still on the ride '
+      'screen', (tester) async {
+    final realtime = MemoryDriverRealtime();
+    addTearDown(realtime.dispose);
+    await openTrip(tester, realtime: realtime);
+    _frame(sharing: true);
+    await settle(tester);
+    await expectBlue(tester);
+    realtime.emit(
+      tripId: _trip,
+      kind: DriverRealtimeKind.riderCancelled,
+      status: TripStatus.cancelledByRider,
+    );
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 20));
+    }
+    expect(find.byType(AcceptRide), findsOneWidget);
+    expect(map.markers, isNot(contains('rider-live')));
+    expect(map.markers, isNot(contains('rider-wave')));
     await close(tester);
   });
 
