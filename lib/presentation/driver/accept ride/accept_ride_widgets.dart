@@ -15,6 +15,8 @@ class _ThrottledVehicleMap extends StatefulWidget {
     required this.dropoffAddress,
     required this.routeLines,
     required this.padding,
+    required this.sheet,
+    required this.place,
     required this.cameraAnchor,
     required this.blockGestures,
     required this.initialTarget,
@@ -36,6 +38,10 @@ class _ThrottledVehicleMap extends StatefulWidget {
   final Map<RouteMarkKind, BitmapDescriptor> pinIcons;
   final TripRouteLines routeLines;
   final EdgeInsets padding;
+
+  /// Job 18: the sheet over the map, and where the map stands under it.
+  final Listenable sheet;
+  final SheetMapPlace Function() place;
   final double cameraAnchor;
   final bool blockGestures;
   final LatLng initialTarget;
@@ -182,38 +188,43 @@ class _ThrottledVehicleMapState extends State<_ThrottledVehicleMap> {
     return ValueListenableBuilder<Set<Polyline>>(
       valueListenable: widget.routeLines,
       builder: (context, lines, _) => RepaintBoundary(
-        child: CustomGoogleMap(
-          key: const ValueKey<String>('active-ride-map'),
-          initialPosition: CameraPosition(
-            target: widget.initialTarget,
-            zoom: DriverCameraPolicy.guidanceStartZoom,
-            // Opens already tilted: no tilt-up flight when the trip starts.
-            tilt: DriverCameraPolicy.tiltForZoom(
-              DriverCameraPolicy.guidanceStartZoom,
+        child: SheetMapFrame(
+          sheet: widget.sheet,
+          place: widget.place,
+          builder: (livePadding) => CustomGoogleMap(
+            key: const ValueKey<String>('active-ride-map'),
+            livePadding: livePadding,
+            initialPosition: CameraPosition(
+              target: widget.initialTarget,
+              zoom: DriverCameraPolicy.guidanceStartZoom,
+              // Opens already tilted: no tilt-up flight when the trip starts.
+              tilt: DriverCameraPolicy.tiltForZoom(
+                DriverCameraPolicy.guidanceStartZoom,
+              ),
             ),
+            markers: _pins,
+            liveMarker: _car,
+            polylines: lines,
+            cameraAnchor: widget.cameraAnchor,
+            myLocationEnabled: false,
+            myLocationButtonEnabled: false,
+            zoomControlsEnabled: false,
+            webCameraControlEnabled: false,
+            mapToolbarEnabled: false,
+            compassEnabled: false,
+            buildingsEnabled: true,
+            indoorViewEnabled: false,
+            scrollGesturesEnabled: !widget.blockGestures,
+            zoomGesturesEnabled: !widget.blockGestures,
+            rotateGesturesEnabled: !widget.blockGestures,
+            tiltGesturesEnabled: !widget.blockGestures,
+            mapType: MapType.normal,
+            padding: widget.padding,
+            onCameraMove: widget.onCameraMove,
+            onCameraIdle: widget.onCameraIdle,
+            onUserGesture: widget.onUserGesture,
+            onMapCreated: widget.onMapCreated,
           ),
-          markers: _pins,
-          liveMarker: _car,
-          polylines: lines,
-          cameraAnchor: widget.cameraAnchor,
-          myLocationEnabled: false,
-          myLocationButtonEnabled: false,
-          zoomControlsEnabled: false,
-          webCameraControlEnabled: false,
-          mapToolbarEnabled: false,
-          compassEnabled: false,
-          buildingsEnabled: true,
-          indoorViewEnabled: false,
-          scrollGesturesEnabled: !widget.blockGestures,
-          zoomGesturesEnabled: !widget.blockGestures,
-          rotateGesturesEnabled: !widget.blockGestures,
-          tiltGesturesEnabled: !widget.blockGestures,
-          mapType: MapType.normal,
-          padding: widget.padding,
-          onCameraMove: widget.onCameraMove,
-          onCameraIdle: widget.onCameraIdle,
-          onUserGesture: widget.onUserGesture,
-          onMapCreated: widget.onMapCreated,
         ),
       ),
     );

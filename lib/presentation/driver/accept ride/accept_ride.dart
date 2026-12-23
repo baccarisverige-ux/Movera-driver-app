@@ -139,6 +139,7 @@ import 'package:movera/presentation/driver/home/components/digital_island.dart';
 import 'package:movera/presentation/driver/deferred_screens.dart';
 import 'package:movera/presentation/driver/side%20menu/side_menu.dart';
 import 'package:movera/widgets/custom_google_map.dart';
+import 'package:movera/widgets/sheet_map_frame.dart';
 import 'package:movera/widgets/layout_viewport.dart';
 import 'package:movera/widgets/movera_modal_sheet.dart';
 import 'package:movera/widgets/movera_sheet_metrics.dart';
@@ -1199,20 +1200,13 @@ class _AcceptRideState extends State<AcceptRide>
                               stopCursor: _stopCursor,
                               pinIcons: _pinIcons,
                               routeLines: _routeLines,
-                              padding:
-                                  MapOverlayInsets.forActiveRide(
-                                    safeTop: safeTop,
-                                    collapsedSheet: _cameraSheet.resolve(
-                                      collapsed,
-                                    ),
-                                    // driver-77: browsing keeps the anchor; a flip moves the map.
-                                  ).drivingInsets(
-                                    MediaQuery.sizeOf(context).height,
-                                    following:
-                                        _camera.isGuidance &&
-                                        _camera.mode !=
-                                            DriverCameraMode.overview,
-                                  ),
+                              padding: _AcceptRideTrip(
+                                this,
+                              )._mapPadding(_cameraSheet.resolve(collapsed)),
+                              sheet: _ridePanelPosition,
+                              place: () => _AcceptRideTrip(
+                                this,
+                              )._mapPlace(collapsed, expanded),
                               cameraAnchor:
                                   _camera.isGuidance &&
                                       _camera.mode == DriverCameraMode.following
