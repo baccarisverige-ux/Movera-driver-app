@@ -94,6 +94,14 @@ class _TripDetailsSummaryBlockState extends State<TripDetailsSummaryBlock> {
             key: const ValueKey<String>('trip-details-base'),
             indent: true,
           ),
+        // Contract longRide.driverLine: a part of the base price above it.
+        if (s.longerRide case final longer?)
+          _row(
+            tr.longerRideLine,
+            longer.formatted,
+            key: const ValueKey<String>('trip-details-longer-ride'),
+            indent: true,
+          ),
         if (s.extras case final extras? when extras.minorUnits != 0)
           _row(
             tr.tripDetailsExtras,

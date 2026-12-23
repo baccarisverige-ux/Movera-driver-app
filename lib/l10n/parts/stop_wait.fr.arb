@@ -2,5 +2,7 @@
   "waitingPausedAtStop": "Attente en pause : vous êtes à plus de {leave} m de l’arrêt. Revenez à moins de {arrive} m pour continuer.",
   "waitingBackAtStop": "Je suis de retour à l’arrêt",
   "liveTripNotAtStop": "Vous n’êtes pas encore à l’arrêt.",
-  "tripNewPrice": "Nouveau prix : {amount}"
+  "tripNewPrice": "Nouveau prix : {amount}",
+  "longRideAccepted": "Le passager a accepté un prix jusqu'à {max}. Le prix final s'affiche à la fin.",
+  "longerRideLine": "dont trajet plus long"
 }

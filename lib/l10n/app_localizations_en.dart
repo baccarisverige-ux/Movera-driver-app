@@ -6132,6 +6132,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String longRideAccepted(String max) {
+    return 'The rider accepted a price up to $max. The final price shows at the end.';
+  }
+
+  @override
+  String get longerRideLine => 'of which longer ride';
+
+  @override
   String get call112 => 'Call 112';
 
   @override
