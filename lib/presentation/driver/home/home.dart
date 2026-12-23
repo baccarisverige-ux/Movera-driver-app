@@ -714,6 +714,13 @@ class _DriverHomeState extends State<DriverHome>
     }
 
     setState(() => _recoveryResolved = true);
+    _openRestoredRide(repo, snapshot);
+  }
+
+  void _openRestoredRide(
+    ActiveRideRepository? repo,
+    PersistedActiveRide snapshot,
+  ) {
     DriverLog.info(
       'Restoring active ride ${snapshot.tripId} at ${snapshot.stage.name}',
     );
@@ -723,9 +730,6 @@ class _DriverHomeState extends State<DriverHome>
       _waybills.secureNext(_waybillFromQueued(next));
     }
 
-    if (!mounted) {
-      return;
-    }
     pushSingle(
       context,
       BottomToTopTransition(
