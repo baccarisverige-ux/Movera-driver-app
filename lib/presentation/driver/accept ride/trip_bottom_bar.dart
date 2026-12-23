@@ -163,12 +163,19 @@ class TripBottomBar extends StatelessWidget {
             ),
           ),
         ),
+        // Tapping machine fault 4: at large text the badge was wider than
+        // the room left; it shrinks (never grows, never cut).
         if (bookedTime case final time?)
-          Padding(
-            padding: const EdgeInsets.only(right: 4),
-            child: OfferBadge.reservation(
-              time,
-              key: const ValueKey<String>('trip-bar-booked'),
+          Flexible(
+            child: Padding(
+              padding: const EdgeInsets.only(right: 4),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: OfferBadge.reservation(
+                  time,
+                  key: const ValueKey<String>('trip-bar-booked'),
+                ),
+              ),
             ),
           ),
         Tooltip(
