@@ -173,7 +173,7 @@ class _CancelReasonSheetState extends State<_CancelReasonSheet> {
               Container(
                 padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
                 color: Colors.white,
-                child: SizedBox(
+                child: HeightOrMore(
                   width: double.infinity,
                   height: 52,
                   child: FilledButton(
@@ -187,7 +187,7 @@ class _CancelReasonSheetState extends State<_CancelReasonSheet> {
                         borderRadius: BorderRadius.circular(17),
                       ),
                     ),
-                    child: Text(
+                    child: ButtonLabel(
                       tr.navContinue,
                       style: TextStyle(
                         fontSize: 14,

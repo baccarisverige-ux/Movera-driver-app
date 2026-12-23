@@ -8,6 +8,8 @@ import 'package:movera/core/dispatch/offer_rules.dart';
 import 'package:movera/core/dispatch/pickup_pay.dart';
 import 'package:movera/widgets/offer_badges.dart';
 import 'package:movera/core/geo/driver_distance.dart';
+import 'package:movera/widgets/large_text.dart';
+import 'package:movera/widgets/button_label.dart';
 
 /// What a Radar offer card shows. The same card is used on Home (the deck
 /// above the radar) and in the full-screen Live list.
@@ -590,7 +592,7 @@ class RadarOfferCard extends StatelessWidget {
                 const SizedBox(width: 10),
               ],
               Expanded(
-                child: SizedBox(
+                child: HeightOrMore(
                   height: 54,
                   child: FilledButton(
                     key: ValueKey<String>('radar-match-${offer.id}'),
@@ -624,16 +626,18 @@ class RadarOfferCard extends StatelessWidget {
                                 ),
                               ),
                               const SizedBox(width: 8),
-                              Text(
-                                driverText(DriverTexts.offerMatching),
-                                style: const TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w600,
+                              Flexible(
+                                child: ButtonLabel(
+                                  driverText(DriverTexts.offerMatching),
+                                  style: const TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w600,
+                                  ),
                                 ),
                               ),
                             ],
                           )
-                        : Text(
+                        : ButtonLabel(
                             driverText(DriverTexts.offerMatch),
                             style: const TextStyle(
                               fontSize: 16.5,
