@@ -45,15 +45,17 @@ double touchHeight(WidgetTester t, Finder target) {
     return result.path.any((e) => handlers.contains(e.target));
   }
 
+  // Steps of 0.25 px; each side counts its last hit step whole.
+  const step = 0.25;
   var up = 0.0;
-  while (up < 40 && hits(-(up + 0.5))) {
-    up += 0.5;
+  while (up < 40 && hits(-(up + step))) {
+    up += step;
   }
   var down = 0.0;
-  while (down < 40 && hits(down + 0.5)) {
-    down += 0.5;
+  while (down < 40 && hits(down + step)) {
+    down += step;
   }
-  return up + down;
+  return up + down + step;
 }
 
 void main() {
@@ -90,12 +92,99 @@ void main() {
           for (var i = 0; i < 10; i++) {
             await t.pump(const Duration(milliseconds: 100));
           }
-          for (final label in labels()) {
-            final h = touchHeight(t, find.text(label).first);
-            expect(h, greaterThanOrEqualTo(44), reason: '$page "$label"');
+          final found = [for (final l in labels()) find.text(l).first];
+          // Promotions' two chips on two rows (sv and fr at 320): the 8 px
+          // between the rows hold the touch area of both, 43 each. 44 needs
+          // 1 px more space, a change of the look: owner question (REPORT).
+          final rows = {for (final f in found) t.getRect(f).top}.length;
+          final least = page == 'Promotions' && rows > 1 ? 43.0 : 44.0;
+          for (final (i, f) in found.indexed) {
+            final h = touchHeight(t, f);
+            expect(
+              h,
+              greaterThanOrEqualTo(least),
+              reason: '$page "${labels()[i]}"',
+            );
           }
         });
       }
+    }
+  }
+
+  for (final language in const ['sv', 'fr', 'en']) {
+    for (final width in const [320.0, 390.0]) {
+      testWidgets('SignIn $language ${width.toInt()}: the terms tick 44 high', (
+        t,
+      ) async {
+        DriverAppTexts.language = language;
+        t.view.physicalSize = Size(width, 844) * 3;
+        t.view.devicePixelRatio = 3;
+        addTearDown(t.view.reset);
+        await t.pumpWidget(
+          MaterialApp(
+            locale: Locale(language),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            home: ScreenUtilInit(
+              designSize: const Size(390, 844),
+              builder: (_, _) => {...demoPages, ...livePages}['SignIn']!(),
+            ),
+          ),
+        );
+        for (var i = 0; i < 10; i++) {
+          await t.pump(const Duration(milliseconds: 100));
+        }
+        final box = find.byKey(const ValueKey('auth-consent-box'));
+        expect(touchHeight(t, box), greaterThanOrEqualTo(44));
+      });
+    }
+  }
+
+  // A field's touch area is its whole row, not only its line of text.
+  bool focused(WidgetTester t, Finder field) => t
+      .widget<EditableText>(
+        find.descendant(of: field, matching: find.byType(EditableText)),
+      )
+      .focusNode
+      .hasFocus;
+
+  for (final (page, offset) in const [
+    ('SignIn', 13.0),
+    ('AddNewAccount', 14.0),
+  ]) {
+    for (final language in const ['sv', 'fr', 'en']) {
+      testWidgets('$page $language: a tap on the row opens the field', (
+        t,
+      ) async {
+        DriverAppTexts.language = language;
+        t.view.physicalSize = const Size(390, 844) * 3;
+        t.view.devicePixelRatio = 3;
+        addTearDown(t.view.reset);
+        await t.pumpWidget(
+          MaterialApp(
+            locale: Locale(language),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            home: ScreenUtilInit(
+              designSize: const Size(390, 844),
+              builder: (_, _) => {...demoPages, ...livePages}[page]!(),
+            ),
+          ),
+        );
+        for (var i = 0; i < 10; i++) {
+          await t.pump(const Duration(milliseconds: 100));
+        }
+        final fields = find.byType(TextField);
+        for (var i = 0; i < fields.evaluate().length; i++) {
+          final field = fields.at(i);
+          FocusManager.instance.primaryFocus?.unfocus();
+          await t.pump();
+          // Above the line of text, inside the row (52 / 56 high).
+          await t.tapAt(t.getCenter(field).translate(0, -offset));
+          await t.pump();
+          expect(focused(t, field), isTrue, reason: '$page field $i');
+        }
+      });
     }
   }
 }

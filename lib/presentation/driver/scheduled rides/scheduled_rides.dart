@@ -549,7 +549,8 @@ class _ScheduledRidesScreenState extends State<ScheduledRidesScreen> {
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 15),
       child: Container(
         height: 46 * MediaQuery.textScalerOf(context).scale(13) / 13,
-        padding: const EdgeInsets.all(4),
+        // 3A item 2: the 4 px edge belongs to the tabs' touch area (46 high),
+        // the white pill is drawn where it was.
         decoration: BoxDecoration(
           color: const Color(0xFFF0F2F3),
           borderRadius: BorderRadius.circular(16),
@@ -567,24 +568,36 @@ class _ScheduledRidesScreenState extends State<ScheduledRidesScreen> {
   Widget _tabButton(int index, String label) {
     final selected = _selectedTab == index;
     return Expanded(
-      child: Material(
-        color: selected ? Colors.white : Colors.transparent,
-        borderRadius: BorderRadius.circular(13),
-        elevation: selected ? 1 : 0,
-        shadowColor: const Color(0xFF1A2730).withValues(alpha: 0.12),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(13),
-          onTap: () => setState(() => _selectedTab = index),
-          child: Center(
-            child: keepWordsText(
-              context,
-              label,
-              style: TextStyle(
-                color: selected
-                    ? const Color(0xFF252E3A)
-                    : const Color(0xFF808B91),
-                fontSize: 13,
-                fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => setState(() => _selectedTab = index),
+        child: Padding(
+          padding: EdgeInsets.only(
+            top: 4,
+            bottom: 4,
+            left: index == 0 ? 4 : 0,
+            right: index == 1 ? 4 : 0,
+          ),
+          child: Material(
+            color: selected ? Colors.white : Colors.transparent,
+            borderRadius: BorderRadius.circular(13),
+            elevation: selected ? 1 : 0,
+            shadowColor: const Color(0xFF1A2730).withValues(alpha: 0.12),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(13),
+              onTap: () => setState(() => _selectedTab = index),
+              child: Center(
+                child: keepWordsText(
+                  context,
+                  label,
+                  style: TextStyle(
+                    color: selected
+                        ? const Color(0xFF252E3A)
+                        : const Color(0xFF808B91),
+                    fontSize: 13,
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                  ),
+                ),
               ),
             ),
           ),

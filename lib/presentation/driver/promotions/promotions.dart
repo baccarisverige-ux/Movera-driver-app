@@ -142,10 +142,12 @@ class _PromotionsState extends State<Promotions> {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+            // 3A item 2: 6 px above and 4 below each chip are its touch area
+            // (44 high); the chips are drawn where they were.
+            padding: const EdgeInsets.fromLTRB(16, 12 - 6, 16, 4 - 4),
             child: Wrap(
               spacing: 8,
-              runSpacing: 8,
+              runSpacing: 8 - 6 - 4,
               children: [
                 _tabChip(tr.preview, 0),
                 _tabChip(tr.promoSavedTab, 1),
@@ -179,23 +181,27 @@ class _PromotionsState extends State<Promotions> {
   Widget _tabChip(String label, int index) {
     final selected = _tab == index;
     return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: () {
         if (!_ownsRoute) return;
         setState(() => _tab = index);
       },
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        decoration: BoxDecoration(
-          color: selected ? _ink : Colors.white,
-          borderRadius: BorderRadius.circular(99),
-          border: Border.all(color: selected ? _ink : _line),
-        ),
-        child: KeepWordsText(
-          label,
-          style: TextStyle(
-            color: selected ? Colors.white : _ink,
-            fontSize: 12,
-            fontWeight: FontWeight.w800,
+      child: Padding(
+        padding: const EdgeInsets.only(top: 6, bottom: 4),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          decoration: BoxDecoration(
+            color: selected ? _ink : Colors.white,
+            borderRadius: BorderRadius.circular(99),
+            border: Border.all(color: selected ? _ink : _line),
+          ),
+          child: KeepWordsText(
+            label,
+            style: TextStyle(
+              color: selected ? Colors.white : _ink,
+              fontSize: 12,
+              fontWeight: FontWeight.w800,
+            ),
           ),
         ),
       ),
