@@ -195,6 +195,24 @@ void _checkPage(
       fault(step, 'empty page', '${top.settings.name ?? top.runtimeType}');
     }
   }
+  // No way out: a page above Home that back does not close and that has
+  // nothing to tap.
+  if (pages.length > 1 && top.popDisposition == RoutePopDisposition.doNotPop) {
+    final tappable = find
+        .byWidgetPredicate(
+          (w) =>
+              w is InkWell ||
+              w is ButtonStyleButton ||
+              w is IconButton ||
+              (w is GestureDetector && w.onTap != null),
+        )
+        .hitTestable()
+        .evaluate()
+        .length;
+    if (tappable == 0) {
+      fault(step, 'no way out', '${top.settings.name ?? top.runtimeType}');
+    }
+  }
   // Double page: the same page widget type open twice on the stack.
   final names = <String>[];
   for (final r in pages) {
