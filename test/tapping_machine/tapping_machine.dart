@@ -184,7 +184,11 @@ void _checkPage(
   int step,
   void Function(int, String, String) fault,
 ) {
-  final pages = routes.stack.whereType<PageRoute<dynamic>>().toList();
+  // A removed page still fades out for a moment: only live pages count.
+  final pages = routes.stack
+      .whereType<PageRoute<dynamic>>()
+      .where((r) => r.isActive)
+      .toList();
   if (pages.isEmpty) return;
   final top = pages.last;
   final ctx = top.subtreeContext;
