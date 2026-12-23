@@ -3291,6 +3291,30 @@ abstract class AppLocalizations {
   /// **'That number already has an open invitation.'**
   String get fleetInvitePending;
 
+  /// No description provided for @fleetInviteLimitSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Your fleet has sent {max} invitations in the last 24 hours.'**
+  String fleetInviteLimitSent(String max);
+
+  /// No description provided for @fleetInviteLimitReached.
+  ///
+  /// In en, this message translates to:
+  /// **'Your fleet has sent the most invitations allowed in 24 hours.'**
+  String get fleetInviteLimitReached;
+
+  /// No description provided for @fleetInviteLimitLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again later.'**
+  String get fleetInviteLimitLater;
+
+  /// No description provided for @fleetInviteLimitAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again after {time}.'**
+  String fleetInviteLimitAfter(String time);
+
   /// No description provided for @fleetOwnPhone.
   ///
   /// In en, this message translates to:

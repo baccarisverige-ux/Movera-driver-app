@@ -183,7 +183,8 @@ class _PayoutAccountCardState extends State<PayoutAccountCard> {
           );
         }
         // The profile already on the phone: his payouts go to his fleet.
-        // Then no promise of his money; the button still asks the server.
+        // Then no promise of his money and no button: the server refuses a
+        // bank from him (row L-FLEET-ADD-BANK).
         final toFleet = payoutToFleetText(context);
         final pause = account.pause;
         final fleetLines = [
@@ -255,19 +256,21 @@ class _PayoutAccountCardState extends State<PayoutAccountCard> {
                 style: const TextStyle(color: _muted, height: 1.4),
               ),
             ],
-            const SizedBox(height: 16),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton(
-                key: const ValueKey<String>('payout-add-bank-button'),
-                onPressed: _busy ? null : _addBank,
-                child: Text(
-                  account.status == PayoutAccountStatus.pending
-                      ? tr.payoutFinishBankButton
-                      : tr.payoutAddBankButton,
+            if (toFleet == null) ...[
+              const SizedBox(height: 16),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  key: const ValueKey<String>('payout-add-bank-button'),
+                  onPressed: _busy ? null : _addBank,
+                  child: Text(
+                    account.status == PayoutAccountStatus.pending
+                        ? tr.payoutFinishBankButton
+                        : tr.payoutAddBankButton,
+                  ),
                 ),
               ),
-            ),
+            ],
           ],
         );
       },

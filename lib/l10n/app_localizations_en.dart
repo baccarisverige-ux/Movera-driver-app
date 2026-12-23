@@ -1907,6 +1907,23 @@ class AppLocalizationsEn extends AppLocalizations {
       'That number already has an open invitation.';
 
   @override
+  String fleetInviteLimitSent(String max) {
+    return 'Your fleet has sent $max invitations in the last 24 hours.';
+  }
+
+  @override
+  String get fleetInviteLimitReached =>
+      'Your fleet has sent the most invitations allowed in 24 hours.';
+
+  @override
+  String get fleetInviteLimitLater => 'Try again later.';
+
+  @override
+  String fleetInviteLimitAfter(String time) {
+    return 'Try again after $time.';
+  }
+
+  @override
   String get fleetOwnPhone => 'That is your own number.';
 
   @override
