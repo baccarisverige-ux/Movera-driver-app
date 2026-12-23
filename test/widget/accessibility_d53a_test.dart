@@ -139,10 +139,11 @@ void main() {
       const ValueKey<String>('active-ride-arrived-button'),
     );
     final style = tester.widget<FilledButton>(button).style!;
-    // 5F6B72 on EEEFF1 is about 5:1 (8E979B was 2.6:1).
+    // Decision 319: the button is blue in every distance, its words white.
+    expect(style.foregroundColor!.resolve(<WidgetState>{}), Colors.white);
     expect(
-      style.foregroundColor!.resolve(<WidgetState>{}),
-      const Color(0xFF5F6B72),
+      style.backgroundColor!.resolve(<WidgetState>{}),
+      const Color(0xFF058CFF),
     );
     expect(
       tester.getSemantics(button).hint,

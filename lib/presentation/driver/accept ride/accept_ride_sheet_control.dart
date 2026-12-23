@@ -68,7 +68,10 @@ class _RideSheetControl {
         _s._stage != ActiveRideStage.headingToPickup) {
       return;
     }
-    _openTimer = Timer(opensAfterAccept, open);
+    _openTimer = Timer(opensAfterAccept, () {
+      // Not over a map he is looking around on.
+      if (_s.mounted && !_s._browsing) open();
+    });
   }
 
   /// The driver took the sheet himself.

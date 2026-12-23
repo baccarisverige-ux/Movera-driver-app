@@ -253,22 +253,27 @@ extension _AcceptRidePanel on _AcceptRideState {
   Widget _shieldButton(String key) => tripShieldButton(context, key: key);
 
   /// The map buttons leave while the sheet opens; the open sheet has its own
-  /// safety button. Where that one does not fit (a small phone, large text)
-  /// the shield stays, just above the sheet, never on it.
+  /// safety button. Until that one is whole on the screen (also a small
+  /// phone, large text) the shield stays, just above the sheet, never on it.
   Widget _buildShieldAboveSheet({
     required double Function(double pos) bottom,
-  }) => ValueListenableBuilder<double>(
-    valueListenable: _ridePanelPosition,
-    builder: (context, pos, _) => Positioned(
-      right: 14,
-      bottom: bottom(pos.clamp(0.0, 1.0)),
-      child:
-          _AcceptRideNewSheet(this)._cardInSight ||
-              _AcceptRideNewSheet(this)._openness(pos) < .5 ||
-              _incomingOfferOpen
-          ? const SizedBox.shrink()
-          : _mapOverlay(child: _shieldButton('active-ride-safety-above-sheet')),
-    ),
+  }) => ListenableBuilder(
+    listenable: Listenable.merge([_ridePanelPosition, _tripMotion.fullScroll]),
+    builder: (context, _) {
+      final pos = _ridePanelPosition.value.clamp(0.0, 1.0);
+      return Positioned(
+        right: 14,
+        bottom: bottom(pos),
+        child:
+            _AcceptRideNewSheet(this)._openness(pos) < .5 ||
+                _AcceptRideNewSheet(this)._safetyInSight(pos) ||
+                _incomingOfferOpen
+            ? const SizedBox.shrink()
+            : _mapOverlay(
+                child: _shieldButton('active-ride-safety-above-sheet'),
+              ),
+      );
+    },
   );
 
   /// driver-u66: the label is bounded to the screen and lets touches

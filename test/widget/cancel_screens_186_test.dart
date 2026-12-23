@@ -41,7 +41,10 @@ void main() {
         .controller!
         .open();
     await _settle(tester, 17);
-    await tester.tap(find.byKey(const ValueKey('current-trip-more')));
+    final more = find.byKey(const ValueKey('current-trip-more'));
+    await tester.ensureVisible(more);
+    await _settle(tester, 2);
+    await tester.tap(more);
     await _settle(tester, 6);
     await tester.tap(find.byKey(const ValueKey('active-ride-cancel-option')));
     await _settle(tester, 6);

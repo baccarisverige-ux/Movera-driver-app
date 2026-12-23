@@ -239,6 +239,8 @@ void main() {
     await show(
       t,
       AcceptRide(
+        // The sheet stays down (it opens by itself after an accept).
+        justAccepted: false,
         locationRepository: _Gps(),
         activeRideRepository: MemoryActiveRideRepository(),
       ),
@@ -321,6 +323,8 @@ void main() {
     await show(
       t,
       AcceptRide(
+        // The sheet stays down (it opens by itself after an accept).
+        justAccepted: false,
         locationRepository: _Gps(drive.stream),
         activeRideRepository: MemoryActiveRideRepository(),
       ),
@@ -393,6 +397,8 @@ void main() {
       await show(
         t,
         AcceptRide(
+          // The sheet stays down (it opens by itself after an accept).
+          justAccepted: false,
           locationRepository: _Gps(),
           activeRideRepository: MemoryActiveRideRepository(),
         ),

@@ -68,22 +68,16 @@ void main() {
       findsNothing,
     );
     // Tapping the bar lifts it to the middle sheet with the action.
-    await tester.tap(
-      find.byKey(const ValueKey<String>('trip-bar-next-address')),
-    );
+    await tester.tap(find.byKey(const ValueKey<String>('ride-sheet-head')));
     await advanceAnimation(tester, const Duration(milliseconds: 520));
     expect(dock, findsNothing);
     expect(
       find.byKey(const ValueKey<String>('active-ride-arrived-button')),
       findsOneWidget,
     );
-    // No details button: tapping the middle sheet's header opens the full
-    // trip details.
+    // No details button: the trip's details are further up on the sheet.
     expect(find.byTooltip('Trip details'), findsNothing);
-    await tester.tap(find.byKey(const ValueKey<String>('trip-bar-details')));
-    for (var i = 0; i < 12; i++) {
-      await tester.pump(const Duration(milliseconds: 50));
-    }
+    await expandActiveRideSheet(tester);
     expect(
       find.byKey(const ValueKey<String>('active-ride-current-trip-card')),
       findsOneWidget,
@@ -101,7 +95,8 @@ void main() {
   });
 
   for (final seconds in [30, 150, 330]) {
-    testWidgets('Trip sheet excludes the waiting clock at ${seconds}s', (
+    // Decision 319 (2026-12-23): the waiting clock is on the sheet now.
+    testWidgets('The small sheet shows the waiting clock at ${seconds}s', (
       WidgetTester tester,
     ) async {
       addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -127,7 +122,16 @@ void main() {
         findsNothing,
       );
       expect(
-        find.descendant(of: dock, matching: find.textContaining('Waiting for')),
+        find.descendant(of: dock, matching: find.text('Waiting time')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: dock,
+          matching: find.text(
+            '0${seconds ~/ 60}:${'${seconds % 60}'.padLeft(2, '0')}',
+          ),
+        ),
         findsOneWidget,
       );
       await expandActiveRideSheet(tester);
