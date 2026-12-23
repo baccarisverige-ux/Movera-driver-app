@@ -49,11 +49,24 @@ extension _HomeMapPanels on _DriverHomeState {
     bool last = false,
   }) {
     const ink = Color(0xFF111614);
+    // From text 1.6 the row grows and the value stands under its label.
+    final large = isLargeText(context);
+    final words = value == null
+        ? null
+        : Text(
+            value,
+            style: TextStyle(
+              color: valueColor,
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+            ),
+          );
     return InkWell(
       key: key,
       onTap: onTap,
       child: Container(
-        height: 54,
+        height: large ? null : 54,
+        constraints: large ? const BoxConstraints(minHeight: 54) : null,
         padding: const EdgeInsets.symmetric(horizontal: 16),
         decoration: BoxDecoration(
           border: last
@@ -65,15 +78,14 @@ extension _HomeMapPanels on _DriverHomeState {
             MoveraLineIcon(mark: mark, size: 20, color: ink),
             const SizedBox(width: 14),
             Expanded(
-              child: Text(
+              child: _rowLabel(
                 label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                const TextStyle(
                   color: ink,
                   fontSize: 15.5,
                   fontWeight: FontWeight.w500,
                 ),
+                under: words,
               ),
             ),
             if (dot) ...[
@@ -87,15 +99,7 @@ extension _HomeMapPanels on _DriverHomeState {
               ),
               const SizedBox(width: 6),
             ],
-            if (value != null)
-              Text(
-                value,
-                style: TextStyle(
-                  color: valueColor,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
+            if (words != null && !large) words,
             if (onTap != null)
               const Padding(
                 padding: EdgeInsets.only(left: 6),
@@ -107,6 +111,30 @@ extension _HomeMapPanels on _DriverHomeState {
               ),
           ],
         ),
+      ),
+    );
+  }
+
+  /// A row's label: one line as before; from text 1.6 all its words, and
+  /// [under] it.
+  Widget _rowLabel(String label, TextStyle style, {Widget? under}) {
+    if (!isLargeText(context)) {
+      return Text(
+        label,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: style,
+      );
+    }
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          KeepWordsText(label, style: style),
+          ?under,
+        ],
       ),
     );
   }
@@ -314,7 +342,7 @@ extension _HomeMapPanels on _DriverHomeState {
     return InkWell(
       key: key,
       onTap: onTap,
-      child: SizedBox(
+      child: HeightOrMore(
         height: 72,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -323,18 +351,18 @@ extension _HomeMapPanels on _DriverHomeState {
               SizedBox(width: 32, child: Center(child: icon)),
               const SizedBox(width: 18),
               Expanded(
-                child: Text(
+                child: _rowLabel(
                   label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  const TextStyle(
                     color: _HomeMapSheet._sheetText,
                     fontSize: 15.5,
                     fontWeight: FontWeight.w500,
                   ),
+                  under: trailing,
                 ),
               ),
-              if (trailing != null) Flexible(child: trailing),
+              if (trailing != null && !isLargeText(context))
+                Flexible(child: trailing),
             ],
           ),
         ),
@@ -428,8 +456,10 @@ extension _HomeMapPanels on _DriverHomeState {
                   trailing: lastWaybill == null
                       ? Text(
                           tr.noneYet,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                          maxLines: isLargeText(context) ? null : 1,
+                          overflow: isLargeText(context)
+                              ? null
+                              : TextOverflow.ellipsis,
                           style: TextStyle(
                             color: _HomeMapSheet._sheetSub,
                             fontSize: 13,
@@ -477,7 +507,7 @@ extension _HomeMapPanels on _DriverHomeState {
             children: [
               Padding(
                 padding: const EdgeInsets.only(bottom: 14),
-                child: Text(
+                child: KeepWordsText(
                   title,
                   textAlign: TextAlign.center,
                   style: const TextStyle(

@@ -1441,11 +1441,15 @@ extension _HomeMapSheet on _DriverHomeState {
                         child: child,
                       ),
                     ),
-                    child: Text(
-                      tr.today,
-                      key: ValueKey<String>('home-sheet-today'),
-                      textAlign: TextAlign.center,
-                      style: _todayStyle,
+                    // The bar keeps its height: the word grows to 2 x.
+                    child: MediaQuery.withClampedTextScaling(
+                      maxScaleFactor: 2,
+                      child: Text(
+                        tr.today,
+                        key: ValueKey<String>('home-sheet-today'),
+                        textAlign: TextAlign.center,
+                        style: _todayStyle,
+                      ),
                     ),
                   ),
                 ),

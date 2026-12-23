@@ -147,6 +147,7 @@ import 'package:movera/presentation/driver/sheets/movera_snap_sheet_controller.d
 import 'package:movera/presentation/driver/overlays/map_overlay_insets.dart';
 import 'package:sliding_up_panel/sliding_up_panel.dart';
 import 'package:pointer_interceptor/pointer_interceptor.dart';
+import 'package:movera/widgets/large_text.dart';
 
 part 'home_offer_radar.dart';
 part 'home_offer_radar_claims.dart';
