@@ -1,5 +1,6 @@
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/large_text.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:movera/constants/appassets.dart';
 
@@ -144,6 +145,14 @@ class OfferBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Booked rides (3A, 2026-12-23): from text 1.6 its badges show their
+    // whole words; the offer cards and trip sheets keep one line.
+    final whole = isLargeText(context) && WholeBadgesFromLarge.isOn(context);
+    final style = TextStyle(
+      color: foreground,
+      fontSize: 12,
+      fontWeight: FontWeight.w600,
+    );
     final asset = icon;
     return Container(
       padding: EdgeInsets.fromLTRB(
@@ -173,16 +182,14 @@ class OfferBadge extends StatelessWidget {
             const SizedBox(width: 5),
           ],
           Flexible(
-            child: Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: foreground,
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
+            child: whole
+                ? KeepWordsText(label, style: style)
+                : Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: style,
+                  ),
           ),
         ],
       ),
@@ -192,3 +199,15 @@ class OfferBadge extends StatelessWidget {
 
 /// Where an [OfferBadge]'s text comes from.
 enum _BadgeText { given, cash, priority, exclusive }
+
+/// Around badges that show their whole words from text 1.6 (the Booked
+/// rides cards). Below 1.6, and everywhere else, a badge stays one line.
+class WholeBadgesFromLarge extends InheritedWidget {
+  const WholeBadgesFromLarge({super.key, required super.child});
+
+  static bool isOn(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<WholeBadgesFromLarge>() != null;
+
+  @override
+  bool updateShouldNotify(WholeBadgesFromLarge oldWidget) => false;
+}

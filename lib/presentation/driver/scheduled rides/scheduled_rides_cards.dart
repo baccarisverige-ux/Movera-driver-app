@@ -28,139 +28,141 @@ class _ScheduledRideCard extends StatelessWidget {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 16, 14, 13),
-              child: Column(
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Wrap(
-                          spacing: 8,
-                          runSpacing: 4,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            Text(
-                              ride.price,
-                              style: const TextStyle(
-                                color: Color(0xFF252E3A),
-                                fontSize: 20,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: -0.4,
-                              ),
-                            ),
-                            // Owner 2026-11-03: a booked ride always
-                            // shows its badge, here too.
-                            OfferBadge.reservation(
-                              RegExp(
-                                r'\d{1,2}:\d{2}',
-                              ).firstMatch(ride.time)?.group(0),
-                              key: ValueKey<String>(
-                                'scheduled-booked-${ride.pickup}',
-                              ),
-                            ),
-                            // Admin raised the fare; the price has it.
-                            if (ride.route?.fareBoost case final boost?)
-                              OfferBadge.boost(
-                                boost,
-                                key: ValueKey<String>(
-                                  'scheduled-boost-${ride.pickup}',
+              child: WholeBadgesFromLarge(
+                child: Column(
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Wrap(
+                            spacing: 8,
+                            runSpacing: 4,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              Text(
+                                ride.price,
+                                style: const TextStyle(
+                                  color: Color(0xFF252E3A),
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: -0.4,
                                 ),
                               ),
-                            // v0.18.172 (preferredAreas.order): the pickup is
-                            // in one of his preferred areas (the server says).
-                            if (ScheduledRideStore.serverRow(
-                                  ride.id,
-                                )?.inPreferredArea ==
-                                true)
-                              const _InYourAreaLabel(),
-                          ],
-                        ),
-                      ),
-                      if (claiming)
-                        Row(
-                          key: ValueKey<String>('scheduled-ride-matching'),
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            SizedBox(
-                              width: 14,
-                              height: 14,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 1.6,
-                                color: Color(0xFF4E5A61),
+                              // Owner 2026-11-03: a booked ride always
+                              // shows its badge, here too.
+                              OfferBadge.reservation(
+                                RegExp(
+                                  r'\d{1,2}:\d{2}',
+                                ).firstMatch(ride.time)?.group(0),
+                                key: ValueKey<String>(
+                                  'scheduled-booked-${ride.pickup}',
+                                ),
                               ),
-                            ),
-                            SizedBox(width: 6),
-                            Text(
-                              tr.islandMatching,
-                              style: TextStyle(
-                                color: Color(0xFF4E5A61),
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ],
-                        )
-                      else
-                        _solar(
-                          AppAssets.solarAltArrowRight,
-                          const Color(0xFFA3ADB2),
-                          18,
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      _solar(
-                        AppAssets.solarClockCircle,
-                        const Color(0xFF19865C),
-                        17,
-                      ),
-                      const SizedBox(width: 6),
-                      Expanded(
-                        child: Text(
-                          ride.when,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Color(0xFF4E5A61),
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
+                              // Admin raised the fare; the price has it.
+                              if (ride.route?.fareBoost case final boost?)
+                                OfferBadge.boost(
+                                  boost,
+                                  key: ValueKey<String>(
+                                    'scheduled-boost-${ride.pickup}',
+                                  ),
+                                ),
+                              // v0.18.172 (preferredAreas.order): the pickup is
+                              // in one of his preferred areas (the server says).
+                              if (ScheduledRideStore.serverRow(
+                                    ride.id,
+                                  )?.inPreferredArea ==
+                                  true)
+                                const _InYourAreaLabel(),
+                            ],
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                  if (ScheduledRideStore.serverRow(ride.id) case final row?
-                      when row.paysInCar)
-                    _PayInCarLine(row: row, size: 12),
-                  const SizedBox(height: 7),
-                  Row(
-                    children: [
-                      Flexible(
-                        child: _RideMeta(
-                          icon: AppAssets.solarCar,
-                          label: categoryNameText(ride.category),
+                        if (claiming)
+                          Row(
+                            key: ValueKey<String>('scheduled-ride-matching'),
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              SizedBox(
+                                width: 14,
+                                height: 14,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 1.6,
+                                  color: Color(0xFF4E5A61),
+                                ),
+                              ),
+                              SizedBox(width: 6),
+                              Text(
+                                tr.islandMatching,
+                                style: TextStyle(
+                                  color: Color(0xFF4E5A61),
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
+                          )
+                        else
+                          _solar(
+                            AppAssets.solarAltArrowRight,
+                            const Color(0xFFA3ADB2),
+                            18,
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        _solar(
+                          AppAssets.solarClockCircle,
+                          const Color(0xFF19865C),
+                          17,
                         ),
-                      ),
-                      const SizedBox(width: 12),
-                      Flexible(
-                        child: _RideMeta(
-                          icon: AppAssets.solarRoute,
-                          label: ride.distance,
-                        ),
-                      ),
-                      if (ride.assigned) ...[
-                        const SizedBox(width: 12),
-                        Flexible(
-                          child: _RideMeta(
-                            icon: AppAssets.solarBolt,
-                            label: tr.assignedByMovera,
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            ride.when,
+                            maxLines: oneLineBelowLarge(context),
+                            overflow: dotsBelowLarge(context),
+                            style: const TextStyle(
+                              color: Color(0xFF4E5A61),
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                       ],
-                    ],
-                  ),
-                ],
+                    ),
+                    if (ScheduledRideStore.serverRow(ride.id) case final row?
+                        when row.paysInCar)
+                      _PayInCarLine(row: row, size: 12),
+                    const SizedBox(height: 7),
+                    Row(
+                      children: [
+                        Flexible(
+                          child: _RideMeta(
+                            icon: AppAssets.solarCar,
+                            label: categoryNameText(ride.category),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Flexible(
+                          child: _RideMeta(
+                            icon: AppAssets.solarRoute,
+                            label: ride.distance,
+                          ),
+                        ),
+                        if (ride.assigned) ...[
+                          const SizedBox(width: 12),
+                          Flexible(
+                            child: _RideMeta(
+                              icon: AppAssets.solarBolt,
+                              label: tr.assignedByMovera,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
             _RoutePreview(ride: ride),

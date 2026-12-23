@@ -538,10 +538,10 @@ class _PreferencesState extends State<Preferences> {
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 6,
                               ),
-                              child: Text(
+                              child: KeepWordsText(
                                 categoryNameText(category.title),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
+                                maxLines: oneLineBelowLarge(context),
+                                overflow: dotsBelowLarge(context),
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                   color: _heading,
@@ -559,8 +559,8 @@ class _PreferencesState extends State<Preferences> {
                               ),
                               child: Text(
                                 category.subtitle,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
+                                maxLines: oneLineBelowLarge(context),
+                                overflow: dotsBelowLarge(context),
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                   color: _text,

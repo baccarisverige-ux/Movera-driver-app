@@ -50,11 +50,12 @@ const _targets = <(String, String, String)>[
   // walk still finds on the pages a driver uses, from 1.6 on.
   ('ScheduledRides', 'dots', 'scheduled rides/scheduled_rides_cards.dart'),
   ('ScheduledRides', 'dots', 'widgets/offer_badges.dart'),
-  ('LiveSupport', 'clipped', 'support/live_support_inbox.dart'),
   ('SideMenu', 'dots', 'side menu/side_menu.dart'),
   ('Preferences', 'dots', 'preferences/preferences.dart'),
-  ('EmergencyContacts', 'dots', 'widgets/custom_text_widget.dart'),
-  ('Settings', 'dots', 'settings/settings.dart'),
+  // Not here, owner question (REPORT 3A): the app bar titles of Settings
+  // and Emergency contacts (a bar of fixed height) and the floating
+  // "Write to Movera" button of Support (fixed height) would need a taller
+  // bar or button, a new look.
 ];
 
 void main() {

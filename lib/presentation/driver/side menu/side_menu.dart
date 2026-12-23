@@ -336,11 +336,11 @@ class DriverSideMenu extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        KeepWordsText(
                           _personName(session),
-                          key: const ValueKey<String>('menu-profile-name'),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                          textKey: const ValueKey<String>('menu-profile-name'),
+                          maxLines: oneLineBelowLarge(context),
+                          overflow: dotsBelowLarge(context),
                           style: TextStyle(
                             color: const Color(0xFF111614),
                             fontSize: compact ? 19 : 22,
@@ -411,13 +411,13 @@ class DriverSideMenu extends StatelessWidget {
                                 ),
                                 const SizedBox(width: 7),
                                 Flexible(
-                                  child: Text(
+                                  child: KeepWordsText(
                                     accountActive ? tr.active : tr.pending,
-                                    key: const ValueKey<String>(
+                                    textKey: const ValueKey<String>(
                                       'menu-account-state',
                                     ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
+                                    maxLines: oneLineBelowLarge(context),
+                                    overflow: dotsBelowLarge(context),
                                     style: TextStyle(
                                       color: accountActive
                                           ? green
@@ -606,10 +606,10 @@ class DriverSideMenu extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 2),
-                    Text(
+                    KeepWordsText(
                       action.subtitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                      maxLines: oneLineBelowLarge(context),
+                      overflow: dotsBelowLarge(context),
                       style: const TextStyle(
                         color: _muted,
                         fontSize: 12,

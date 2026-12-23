@@ -12,6 +12,15 @@ const double largeTextFrom = 1.6;
 bool isLargeText(BuildContext context) =>
     MediaQuery.textScalerOf(context).scale(100) / 100 >= largeTextFrom - 1e-9;
 
+/// A text kept on one line, ending in "…", below text 1.6 exactly as
+/// before; from 1.6 the whole text, on as many lines as it needs (3A,
+/// owner 2026-12-23: nothing cut at the largest text).
+int? oneLineBelowLarge(BuildContext context) => isLargeText(context) ? null : 1;
+
+/// The overflow that goes with [oneLineBelowLarge].
+TextOverflow? dotsBelowLarge(BuildContext context) =>
+    isLargeText(context) ? null : TextOverflow.ellipsis;
+
 /// A fixed [height] below large text (exactly a `SizedBox`); from
 /// [largeTextFrom] the least height, so a box grows with its words instead
 /// of cutting them (row L-BUTTON-HEIGHT-54).
