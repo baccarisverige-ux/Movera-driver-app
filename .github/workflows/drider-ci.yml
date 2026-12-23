@@ -361,7 +361,7 @@ jobs:
       - name: Production release fails closed without signing secrets
         run: |
           set +e
-          flutter build apk --release > /tmp/movera-release.txt 2>&1
+          bash tool/download_retry.sh flutter build apk --release > /tmp/movera-release.txt 2>&1
           code=$?
           set -e
           cat /tmp/movera-release.txt
@@ -375,7 +375,7 @@ jobs:
         run: |
           set +e
           MOVERA_ALLOW_DEBUG_SIGNED_PREVIEW=true MOVERA_REQUIRE_MAPS_KEY=true \
-            flutter build apk --release > /tmp/movera-maps.txt 2>&1
+            bash tool/download_retry.sh flutter build apk --release > /tmp/movera-maps.txt 2>&1
           code=$?
           set -e
           cat /tmp/movera-maps.txt
@@ -398,7 +398,7 @@ jobs:
             exit 1
           fi
           # v0.18.154 P16c: the build knows its version (minimum app version check).
-          MOVERA_ALLOW_DEBUG_SIGNED_PREVIEW=true flutter build apk --release \
+          bash tool/download_retry.sh env MOVERA_ALLOW_DEBUG_SIGNED_PREVIEW=true flutter build apk --release \
             --dart-define=MOVERA_GOOGLE_MAP_ID="${DRIVER_MAP_ID:-}" \
             --dart-define=MOVERA_APP_VERSION="$(sh tool/app_version.sh "${GITHUB_RUN_NUMBER:-}")" \
             --dart-define=SENTRY_DSN="$(printf '%s' "${SENTRY_DSN:-}" | tr -d '[:space:]')"

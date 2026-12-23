@@ -10,6 +10,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:movera/core/api/api_client.dart';
 import 'package:movera/core/auth/token_store.dart';
+import 'package:movera/core/contracts/server_clock.dart';
 import 'package:movera/core/live/api_driver_realtime.dart';
 import 'package:movera/core/live/live_trip_calls.dart';
 
@@ -39,7 +40,10 @@ void main() {
     );
     realtime.subscribe('trip-1').listen((_) {});
   });
-  tearDown(() => realtime.dispose());
+  tearDown(() {
+    realtime.dispose();
+    ServerClock.reset();
+  });
 
   Map<String, dynamic> ring(int seq, String occurred, String? server) => {
     'eventId': 'e$seq',
@@ -76,12 +80,26 @@ void main() {
   // old and opened after hours. Then the phone's own arrival time counts.
   test('job 38: no server time, a ring from hours ago does not open', () {
     phoneNow = DateTime.utc(2026, 12, 22, 23);
+    // The server's clock is known (a Date header came): it agrees.
+    ServerClock.observeDateHeader(
+      'Tue, 22 Dec 2026 23:00:00 GMT',
+      receivedAt: phoneNow,
+    );
     realtime.ingest(ring(1, '2026-12-22T20:00:00Z', null));
     expect(calls.incoming.value, isNull);
   });
 
   test('job 38: no server time, a fresh ring still opens', () {
     phoneNow = DateTime.utc(2026, 12, 22, 20, 0, 30);
+    realtime.ingest(ring(1, '2026-12-22T20:00:00Z', null));
+    expect(calls.incoming.value?.callId, 'call-1');
+  });
+
+  // L-RING-CLOCK-AHEAD: before any answer told the server's time, a phone
+  // clock far ahead makes a fresh ring look hours old. A doubtful ring rings.
+  test('no server time and no server clock yet: the ring rings', () {
+    ServerClock.reset();
+    phoneNow = DateTime.utc(2026, 12, 22, 23); // 3 h ahead of the server
     realtime.ingest(ring(1, '2026-12-22T20:00:00Z', null));
     expect(calls.incoming.value?.callId, 'call-1');
   });

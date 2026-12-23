@@ -66,11 +66,15 @@ class Cut {
   String toString() => '$kind "$text"${where.isEmpty ? '' : ' [$where]'}';
 }
 
+/// Said when no file of the app's own lib/ made a cut text: a check that
+/// names files must then fail, never pass by seeing nothing.
+const noAppFile = 'NO-APP-FILE';
+
 /// The app's own file and line that made [o] (the nearest widget created
 /// in lib/), as the widget inspector knows it.
 String _creator(RenderObject o) {
   final c = o.debugCreator;
-  if (c is! DebugCreator) return o.runtimeType.toString();
+  if (c is! DebugCreator) return noAppFile;
   final delegate = InspectorSerializationDelegate(
     service: WidgetInspectorService.instance,
     groupName: 'job35',
@@ -80,12 +84,14 @@ String _creator(RenderObject o) {
     final json = e.toDiagnosticsNode().toJsonMap(delegate);
     final at = json['creationLocation'];
     if (at is Map) {
-      final file = at['file'].toString();
-      const app = '/Movera-driver-app/lib/';
-      final i = file.indexOf(app) + app.length - 5;
+      // The app's own lib/, whatever the checkout's folder is called
+      // (answer 2026-12-23 00:55: a folder of another name saw nothing).
+      final file = Uri.decodeFull(at['file'].toString());
+      final app = '${Directory.current.path}/lib/';
+      final i = file.indexOf(app);
       // The repairs' own helper is not the page that uses it.
-      if (i >= app.length - 5 && !file.endsWith('widgets/large_text.dart')) {
-        found = '${Uri.decodeFull(file.substring(i + 5))}:${at['line']}';
+      if (i >= 0 && !file.endsWith('widgets/large_text.dart')) {
+        found = '${file.substring(i + app.length)}:${at['line']}';
       }
     }
   }
@@ -97,7 +103,7 @@ String _creator(RenderObject o) {
       return found == null;
     });
   }
-  return found ?? o.runtimeType.toString();
+  return found ?? noAppFile;
 }
 
 /// The cuts of every paragraph laid out now.
