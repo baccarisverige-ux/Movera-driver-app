@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:movera/core/api/comes_back_online.dart';
 import 'package:movera/widgets/large_text.dart';
 import 'package:movera/constants/appassets.dart';
 import 'package:movera/core/account/account_error_message.dart';
@@ -47,7 +48,7 @@ class LiveDocumentsScreen extends StatefulWidget {
 }
 
 class _LiveDocumentsScreenState extends State<LiveDocumentsScreen>
-    with WidgetsBindingObserver {
+    with WidgetsBindingObserver, ComesBackOnline<LiveDocumentsScreen> {
   List<AccountDocument> _docs = const [];
   List<FleetVehicle> _cars = const [];
   bool _loading = true;
@@ -125,8 +126,10 @@ class _LiveDocumentsScreenState extends State<LiveDocumentsScreen>
         _docs = results[0] as List<AccountDocument>;
         _cars = results[1] as List<FleetVehicle>;
       });
+      backOnline();
     } catch (error) {
       if (!mounted) return;
+      retryWhenOffline(error, _load);
       setState(
         () => _error = accountErrorMessage(error, fallback: tr.docCouldNotLoad),
       );
