@@ -8,6 +8,7 @@ import 'package:movera/core/live/payout_breakdown.dart';
 import 'package:movera/core/money/money.dart';
 import 'package:movera/presentation/driver/my%20wallet/payout_movera_parts.dart';
 import 'package:movera/widgets/owned_route_exit.dart';
+import 'package:movera/widgets/large_text.dart';
 
 /// DRIVER-WALLET-PAYOUT-DETAILS (owner 2026-12-14, mockups
 /// Rules/mockups/driver-wallet-payouts-2026-12-14 wallet-1..4): one week
@@ -270,6 +271,25 @@ class _PayoutWeekScreenState extends State<PayoutWeekScreen> {
         ),
       );
 
+  /// The week's total: the amount beside its word, from text 1.6 under it.
+  Widget _total(BuildContext context, String label, String amount) {
+    final word = Text(label, style: PayoutStyle.s(17, FontWeight.w900));
+    final sum = Text(amount, style: PayoutStyle.s(19, FontWeight.w900));
+    if (isLargeText(context)) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [word, sum],
+      );
+    }
+    return Row(
+      children: [
+        Expanded(child: word),
+        sum,
+        const SizedBox(width: 24),
+      ],
+    );
+  }
+
   Widget _topBar(
     BuildContext context,
     DriverPayout w,
@@ -277,7 +297,8 @@ class _PayoutWeekScreenState extends State<PayoutWeekScreen> {
     bool newer,
   ) => Padding(
     padding: const EdgeInsets.fromLTRB(12, 8, 18, 8),
-    child: SizedBox(
+    // From text 1.6 the bar grows with the week.
+    child: HeightOrMore(
       height: 54,
       child: Row(
         children: [
@@ -328,7 +349,9 @@ class _PayoutWeekScreenState extends State<PayoutWeekScreen> {
                     child: Text(
                       payoutRange(w),
                       key: const ValueKey<String>('wallet-week-range'),
-                      overflow: TextOverflow.ellipsis,
+                      overflow: isLargeText(context)
+                          ? null
+                          : TextOverflow.ellipsis,
                       style: PayoutStyle.s(17, FontWeight.w800),
                     ),
                   ),
@@ -544,21 +567,11 @@ class _PayoutWeekScreenState extends State<PayoutWeekScreen> {
               Padding(
                 key: const ValueKey<String>('wallet-week-total'),
                 padding: const EdgeInsets.symmetric(vertical: 15),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        w.paid ? tr.payoutPaidOut : tr.payoutToBePaid,
-                        style: PayoutStyle.s(17, FontWeight.w900),
-                      ),
-                    ),
-                    Text(
-                      // driverPayoutDetails.debt: last week's debt taken off.
-                      w.toBePaid.formatted,
-                      style: PayoutStyle.s(19, FontWeight.w900),
-                    ),
-                    const SizedBox(width: 24),
-                  ],
+                child: _total(
+                  context,
+                  w.paid ? tr.payoutPaidOut : tr.payoutToBePaid,
+                  // driverPayoutDetails.debt: last week's debt taken off.
+                  w.toBePaid.formatted,
                 ),
               ),
               // movera-contracts #255: the part of the transfer held out

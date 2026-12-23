@@ -2,6 +2,8 @@ import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:movera/constants/appassets.dart';
+import 'package:movera/widgets/button_label.dart';
+import 'package:movera/widgets/large_text.dart';
 
 // Fix job 5: the booked-next card, shown under the trip cards (re-exported
 // so the trip sheet can use it without growing accept_ride.dart, rule 25).
@@ -65,6 +67,31 @@ class TripCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    const footerStyle = TextStyle(
+      color: muted,
+      fontSize: 13,
+      fontWeight: FontWeight.w500,
+    );
+    final waybill = onWaybill == null
+        ? null
+        : TextButton.icon(
+            key: waybillKey,
+            onPressed: onWaybill,
+            icon: SvgPicture.asset(
+              AppAssets.solarDocumentText,
+              width: 17,
+              height: 17,
+              colorFilter: const ColorFilter.mode(ink, BlendMode.srcIn),
+            ),
+            label: ButtonLabel(
+              tr.waybill,
+              style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700),
+            ),
+            style: TextButton.styleFrom(
+              foregroundColor: ink,
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+            ),
+          );
     return Container(
       width: double.infinity,
       // driver-u94: the ••• touch box is 48 x 48; the padding gives back
@@ -134,49 +161,25 @@ class TripCard extends StatelessWidget {
             _PointRow(point: points[i]),
           ],
           const SizedBox(height: 4),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  footer,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: muted,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
+          if (isLargeText(context)) ...[
+            // Side by side they do not fit a small phone: one below the other.
+            Text(footer, style: footerStyle),
+            if (waybill != null)
+              Align(alignment: Alignment.centerLeft, child: waybill),
+          ] else
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    footer,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: footerStyle,
                   ),
                 ),
-              ),
-              if (onWaybill != null)
-                TextButton.icon(
-                  key: waybillKey,
-                  onPressed: onWaybill,
-                  icon: SvgPicture.asset(
-                    AppAssets.solarDocumentText,
-                    width: 17,
-                    height: 17,
-                    colorFilter: const ColorFilter.mode(ink, BlendMode.srcIn),
-                  ),
-                  label: Text(
-                    tr.waybill,
-                    style: TextStyle(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  style: TextButton.styleFrom(
-                    foregroundColor: ink,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 6,
-                    ),
-                  ),
-                )
-              else
-                const SizedBox(height: 40),
-            ],
-          ),
+                waybill ?? const SizedBox(height: 40),
+              ],
+            ),
         ],
       ),
     );

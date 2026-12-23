@@ -113,12 +113,14 @@ class FleetCarCard extends StatelessWidget {
                     color: AccountStyle.green,
                   ),
                   const SizedBox(width: 6),
-                  Text(
-                    tr.fleetYourCar,
-                    style: AuthText.urbanist(
-                      size: 14,
-                      weight: FontWeight.w700,
-                      color: AccountStyle.green,
+                  Flexible(
+                    child: Text(
+                      tr.fleetYourCar,
+                      style: AuthText.urbanist(
+                        size: 14,
+                        weight: FontWeight.w700,
+                        color: AccountStyle.green,
+                      ),
                     ),
                   ),
                 ],

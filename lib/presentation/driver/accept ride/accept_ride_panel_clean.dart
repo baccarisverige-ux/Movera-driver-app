@@ -1,8 +1,11 @@
 part of 'accept_ride.dart';
 
 class _CleanSheet extends StatelessWidget {
-  const _CleanSheet({super.key, required this.child});
+  const _CleanSheet({super.key, this.scrolls = false, required this.child});
 
+  /// The child scrolls when large text leaves it too little room (not for a
+  /// child that has its own list).
+  final bool scrolls;
   final Widget child;
 
   static const TextStyle title = TextStyle(
@@ -45,7 +48,10 @@ class _CleanSheet extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 18),
-              child,
+              if (scrolls)
+                Flexible(child: SingleChildScrollView(child: child))
+              else
+                child,
             ],
           ),
         ),
@@ -292,6 +298,57 @@ class _CancelNoteBox extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// The pieces of the ride panel that belong to the wait.
+extension _AcceptRideWaitPanel on _AcceptRideState {
+  /// "I'm back at the pickup / stop" under the paused note.
+  Widget _backButton({
+    required Key key,
+    required String label,
+    required Future<void> Function() onTap,
+  }) => HeightOrMore(
+    width: double.infinity,
+    height: 48,
+    from: 1.2,
+    child: OutlinedButton(
+      key: key,
+      onPressed: _stepBusy ? null : () => unawaited(onTap()),
+      style: OutlinedButton.styleFrom(
+        foregroundColor: const Color(0xFF146B45),
+        side: const BorderSide(color: Color(0xFF146B45)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      ),
+      child: ButtonLabel(
+        label,
+        style: const TextStyle(fontWeight: FontWeight.w600),
+      ),
+    ),
+  );
+
+  Widget _waitPhaseChip({Key key = const ValueKey('active-ride-wait-phase')}) {
+    final color = _waitBarColor;
+    return InkWell(
+      key: key,
+      onTap: _openWaitingTime,
+      borderRadius: BorderRadius.circular(99),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.08),
+          borderRadius: BorderRadius.circular(99),
+        ),
+        child: Text(
+          _waitBarStatus,
+          style: TextStyle(
+            color: color,
+            fontSize: 12.5,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
       ),
     );
   }

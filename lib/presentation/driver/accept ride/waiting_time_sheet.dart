@@ -10,6 +10,8 @@ import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/core/money/money.dart';
 import 'package:movera/core/ride/waiting_rules.dart';
 import 'package:movera/widgets/movera_modal_sheet.dart';
+import 'package:movera/widgets/large_text.dart';
+import 'package:movera/widgets/button_label.dart';
 
 /// Opens the pickup-wait screen. It reads live seconds from the active trip.
 Future<void> showWaitingTimeSheet(
@@ -337,63 +339,70 @@ class _WaitingTimeSheetState extends State<WaitingTimeSheet> {
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // G6 live fix 6: "Rider didn't show" sits in the fixed bottom
-                // bar above Close, never under it at the end of the list.
-                if (canNoShow) ...[
-                  SizedBox(
-                    width: double.infinity,
-                    height: 48,
-                    child: OutlinedButton(
-                      key: const ValueKey<String>('waiting-no-show-cancel'),
-                      onPressed: () {
-                        if (!popOwned(context)) return;
-                        widget.onNoShow?.call();
-                      },
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: const Color(0xFF9E2B33),
-                        side: const BorderSide(color: Color(0xFF9E2B33)),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
+            child: // The bar stays on the screen: above twice the size its long label
+                // would take the room of the waiting time itself.
+                MediaQuery.withClampedTextScaling(
+                  maxScaleFactor: 2,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      // G6 live fix 6: "Rider didn't show" sits in the fixed bottom
+                      // bar above Close, never under it at the end of the list.
+                      if (canNoShow) ...[
+                        HeightOrMore(
+                          width: double.infinity,
+                          height: 48,
+                          child: OutlinedButton(
+                            key: const ValueKey<String>(
+                              'waiting-no-show-cancel',
+                            ),
+                            onPressed: () {
+                              if (!popOwned(context)) return;
+                              widget.onNoShow?.call();
+                            },
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: const Color(0xFF9E2B33),
+                              side: const BorderSide(color: Color(0xFF9E2B33)),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                            ),
+                            child: ButtonLabel(
+                              tr.riderDidnTShow,
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                      ],
+                      HeightOrMore(
+                        width: double.infinity,
+                        height: 52,
+                        child: FilledButton(
+                          onPressed: () => popOwned(context),
+                          style: FilledButton.styleFrom(
+                            elevation: 0,
+                            backgroundColor: _ink,
+                            foregroundColor: Colors.white,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                          ),
+                          child: ButtonLabel(
+                            tr.close,
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
                         ),
                       ),
-                      child: Text(
-                        tr.riderDidnTShow,
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                ],
-                SizedBox(
-                  width: double.infinity,
-                  height: 52,
-                  child: FilledButton(
-                    onPressed: () => popOwned(context),
-                    style: FilledButton.styleFrom(
-                      elevation: 0,
-                      backgroundColor: _ink,
-                      foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                    ),
-                    child: Text(
-                      tr.close,
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
+                    ],
                   ),
                 ),
-              ],
-            ),
           ),
         ],
       ),

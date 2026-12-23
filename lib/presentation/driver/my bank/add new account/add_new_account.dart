@@ -3,6 +3,8 @@ import 'package:movera/widgets/owned_route_exit.dart';
 import 'package:flutter/material.dart';
 import 'package:movera/core/money/bank_account.dart';
 import 'package:movera/widgets/keep_above_keyboard.dart';
+import 'package:movera/widgets/large_text.dart';
+import 'package:movera/widgets/button_label.dart';
 
 /// Local-only validation preview; no account details are persisted or sent.
 class AddNewAccount extends StatefulWidget {
@@ -116,7 +118,7 @@ class _AddNewAccountState extends State<AddNewAccount> {
                           : Colors.transparent,
                     ),
                   ),
-                  child: Text(
+                  child: KeepWordsText(
                     label,
                     textAlign: TextAlign.center,
                     style: TextStyle(
@@ -331,7 +333,7 @@ class _AddNewAccountState extends State<AddNewAccount> {
             ),
             const SizedBox(height: 30),
             KeepAboveKeyboard(
-              child: SizedBox(
+              child: HeightOrMore(
                 height: 52,
                 child: FilledButton(
                   key: const ValueKey<String>('bank-save'),
@@ -343,7 +345,7 @@ class _AddNewAccountState extends State<AddNewAccount> {
                       borderRadius: BorderRadius.circular(26),
                     ),
                   ),
-                  child: Text(
+                  child: ButtonLabel(
                     tr.checkDetails,
                     style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                   ),
