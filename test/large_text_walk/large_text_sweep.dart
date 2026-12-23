@@ -246,6 +246,11 @@ Future<Set<String>> walk(
   };
   addTearDown(() => FlutterError.onError = previous);
   await t.pumpWidget(const SizedBox());
+  // No picture is left over from the page, language or test before: every
+  // walk starts the same, whatever ran before it and however fast.
+  imageCache
+    ..clear()
+    ..clearLiveImages();
   await t.pumpWidget(
     MaterialApp(
       theme: ThemeData(fontFamily: 'Roboto'),
