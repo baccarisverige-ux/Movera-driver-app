@@ -62,6 +62,7 @@ class KeepWordsText extends StatelessWidget {
     this.textAlign,
     this.maxLines,
     this.overflow,
+    this.from = largeTextFrom,
   }) : span = null,
        widestStyle = null;
 
@@ -74,6 +75,7 @@ class KeepWordsText extends StatelessWidget {
     this.style,
     this.widestStyle,
     this.textAlign,
+    this.from = largeTextFrom,
   }) : data = '',
        maxLines = null,
        overflow = null;
@@ -89,6 +91,10 @@ class KeepWordsText extends StatelessWidget {
   final int? maxLines;
   final TextOverflow? overflow;
 
+  /// The text size from which words are held ([largeTextFrom] unless one
+  /// breaks earlier).
+  final double from;
+
   @override
   Widget build(BuildContext context) {
     final span = this.span;
@@ -102,7 +108,9 @@ class KeepWordsText extends StatelessWidget {
             maxLines: maxLines,
             overflow: overflow,
           );
-    if (!isLargeText(context)) return text;
+    if (MediaQuery.textScalerOf(context).scale(100) / 100 < from - 1e-9) {
+      return text;
+    }
     return _HoldWords(
       scaler: MediaQuery.textScalerOf(context),
       widestStyle: widestStyle,

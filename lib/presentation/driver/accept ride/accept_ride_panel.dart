@@ -743,13 +743,18 @@ extension _AcceptRidePanel on _AcceptRideState {
               ),
             ),
           ),
-          TripRoundButton(
-            key: const ValueKey<String>('active-ride-call-rider'),
-            tooltip: tr.callRider,
-            onTap: _callRider,
-            asset: AppAssets.solarPhoneCalling,
+          CallsOnGate(
+            tripId: widget.tripId,
+            child: Padding(
+              padding: const EdgeInsets.only(right: 12),
+              child: TripRoundButton(
+                key: const ValueKey<String>('active-ride-call-rider'),
+                tooltip: tr.callRider,
+                onTap: _callRider,
+                asset: AppAssets.solarPhoneCalling,
+              ),
+            ),
           ),
-          const SizedBox(width: 12),
           _chatButton(),
         ],
       ),

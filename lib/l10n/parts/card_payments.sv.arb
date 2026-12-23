@@ -28,5 +28,6 @@
   "payoutToFleet": "Pengarna från dina kortresor går till ditt åkeri.",
   "payoutToFleetNamed": "Pengarna från dina kortresor går till ditt åkeri, {name}.",
   "payoutPausedLeftFleet": "Dina utbetalningar är pausade. Du är inte längre med i åkeriet. Pengarna från dina kortresor där går till åkeriet, och Movera kontrollerar det först. Frågor? Kontakta Movera support.",
-  "payoutPausedByMovera": "Dina utbetalningar är pausade. Kontakta Movera support."
+  "payoutPausedByMovera": "Dina utbetalningar är pausade. Kontakta Movera support.",
+  "bookedPayInCar": "Betala i bilen"
 }

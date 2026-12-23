@@ -108,7 +108,8 @@ const _trip = {
   // Contract 0.18.252.
   'switchCardHold': _notDriver,
   'cardRenewal': _notDriver,
-  'callsOn': 'ignored: v0.18.252 (L-CALLS-HIDDEN), not read yet',
+  'callsOn':
+      'covered: read from every projection before the news (TripCallsOn)',
 };
 
 const _waiting = {

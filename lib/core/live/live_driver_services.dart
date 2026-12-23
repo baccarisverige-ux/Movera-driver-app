@@ -1,3 +1,4 @@
+import 'package:movera/core/calls/trip_calls_on.dart';
 import 'package:movera/core/airport/airport_queue.dart';
 import 'package:movera/core/live/live_reservations.dart';
 import 'package:movera/core/app_update/min_app_version.dart';
@@ -357,6 +358,7 @@ class LiveDriverServices {
     TodayEarnings.reset();
     // v0.18.229 (P2 K4): the next driver starts with no paid-in-app trips.
     PaidInApp.reset();
+    TripCallsOn.reset();
   }
 
   /// The app is on screen again ([LivePresence.resumed]); the events are
