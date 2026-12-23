@@ -104,7 +104,7 @@ const _trip = {
   'upgrade': _notDriver,
   'cardPayment': _notDriver,
   'cardHold': _notDriver,
-  'longRide': 'ignored: v0.18.236, not read yet',
+  'longRide': 'covered: once per askId it is never an echo (job 21)',
   // Contract 0.18.252.
   'switchCardHold': _notDriver,
   'cardRenewal': _notDriver,

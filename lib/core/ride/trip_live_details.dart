@@ -39,6 +39,7 @@ class TripLiveDetails {
     this.routeChange,
     this.stopVisits,
     this.fare,
+    this.longRideAccepted,
   });
 
   /// Reads the fields it knows; anything missing or broken is simply
@@ -69,6 +70,7 @@ class TripLiveDetails {
         visits: json['stopVisits'],
       ),
       fare: _fareOf(json['fare']),
+      longRideAccepted: TripLongRideAccepted.tryParse(json['longRide']),
     );
   }
 
@@ -99,6 +101,10 @@ class TripLiveDetails {
   /// Owner 2026-11-20 "Change meter to app (Rec.)": the rider's price as
   /// the server has it now (`TripProjection.fare`); null when absent.
   final Money? fare;
+
+  /// Contract `TripProjection.longRide` (plan job 21): only once the rider
+  /// accepted; null for every other state.
+  final TripLongRideAccepted? longRideAccepted;
 
   static Money? _fareOf(Object? value) {
     if (value is! Map) return null;
@@ -152,6 +158,7 @@ class TripLiveDetails {
           routeChange: routeChange ?? older.routeChange,
           stopVisits: stopVisits ?? older.stopVisits,
           fare: fare ?? older.fare,
+          longRideAccepted: longRideAccepted ?? older.longRideAccepted,
         );
 
   bool _movedFrom(TripLiveDetails older) {
@@ -173,7 +180,26 @@ class TripLiveDetails {
     routeChange: routeChange,
     stopVisits: stopVisits,
     fare: fare,
+    longRideAccepted: longRideAccepted,
   );
+}
+
+/// Contract `longRide` (plan job 21): the rider accepted a longer ride, up
+/// to [maxPrice]. It is not the price of the ride: that is the server's at
+/// the end.
+class TripLongRideAccepted {
+  const TripLongRideAccepted({required this.askId, required this.maxPrice});
+
+  static TripLongRideAccepted? tryParse(Object? value) {
+    if (value is! Map || value['state'] != 'accepted') return null;
+    final askId = value['askId'];
+    final max = TripLiveDetails._fareOf(value['maxPrice']);
+    if (askId is! String || askId.isEmpty || max == null) return null;
+    return TripLongRideAccepted(askId: askId, maxPrice: max);
+  }
+
+  final String askId;
+  final Money maxPrice;
 }
 
 /// One `TripProjection.stops[i]`: when the driver arrived at and left it.

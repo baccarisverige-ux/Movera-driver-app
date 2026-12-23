@@ -6132,6 +6132,11 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String longRideAccepted(String max) {
+    return 'Resenären har godkänt ett pris upp till $max. Slutpriset visas i slutet.';
+  }
+
+  @override
   String get call112 => 'Ring 112';
 
   @override

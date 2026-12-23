@@ -10426,6 +10426,12 @@ abstract class AppLocalizations {
   /// **'New price: {amount}'**
   String tripNewPrice(String amount);
 
+  /// Plan job 21 (contract longRide; words Fable 3 2026-12-22): notice for 8 s when the rider accepted a longer ride. max = longRide.maxPrice, formatted; the server decides the final price at the end.
+  ///
+  /// In en, this message translates to:
+  /// **'The rider accepted a price up to {max}. The final price shows at the end.'**
+  String longRideAccepted(String max);
+
   /// No description provided for @call112.
   ///
   /// In en, this message translates to:
