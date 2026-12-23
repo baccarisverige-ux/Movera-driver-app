@@ -147,6 +147,8 @@ import 'package:movera/widgets/movera_line_icon.dart';
 import 'package:movera/widgets/navigation_transition.dart';
 import 'package:pointer_interceptor/pointer_interceptor.dart';
 import 'package:sliding_up_panel/sliding_up_panel.dart';
+import 'package:movera/widgets/large_text.dart';
+import 'package:movera/widgets/button_label.dart';
 
 part 'accept_ride_trip.dart';
 part 'accept_ride_trip_radar.dart';

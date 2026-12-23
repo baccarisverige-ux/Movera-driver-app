@@ -3,6 +3,8 @@ import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/widgets/owned_route_exit.dart';
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/large_text.dart';
+import 'package:movera/widgets/button_label.dart';
 
 class PinVerification extends StatefulWidget {
   const PinVerification({super.key});
@@ -57,7 +59,7 @@ class _PinVerificationState extends State<PinVerification> {
             // preference; no preview options.
             ? [LiveSoonNotice(message: tr.livePinSoon)]
             : [
-                Text(
+                KeepWordsText(
                   tr.pinPreviewNotSaved,
                   style: TextStyle(
                     color: _muted,
@@ -72,14 +74,14 @@ class _PinVerificationState extends State<PinVerification> {
                   if (i != _options.length - 1) const SizedBox(height: 8),
                 ],
                 const SizedBox(height: 18),
-                SizedBox(
+                HeightOrMore(
                   height: 50,
                   child: FilledButton(
                     onPressed: () {
                       final messenger = ScaffoldMessenger.of(context);
                       if (!popOwned(context)) return;
                       messenger.showSnackBar(
-                        SnackBar(content: Text(tr.pinNotConnected)),
+                        SnackBar(content: ButtonLabel(tr.pinNotConnected)),
                       );
                     },
                     style: FilledButton.styleFrom(
@@ -88,7 +90,7 @@ class _PinVerificationState extends State<PinVerification> {
                         borderRadius: BorderRadius.circular(16),
                       ),
                     ),
-                    child: Text(
+                    child: ButtonLabel(
                       tr.closePreview,
                       style: TextStyle(fontWeight: FontWeight.w800),
                     ),

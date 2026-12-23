@@ -120,7 +120,7 @@ class _DriverVehiclesState extends State<DriverVehicles> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  KeepWordsText(
                     '${vehicle['year']} ${vehicle['make']} ${vehicle['model']}',
                     style: TextStyle(
                       color: _ink,
@@ -201,7 +201,7 @@ class _DriverVehiclesState extends State<DriverVehicles> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                KeepWordsText(
                   tr.vehExploreOpportunities,
                   style: TextStyle(
                     color: Colors.white,
@@ -210,7 +210,7 @@ class _DriverVehiclesState extends State<DriverVehicles> {
                   ),
                 ),
                 SizedBox(height: 6),
-                Text(
+                KeepWordsText(
                   tr.vehConnectFleetPartner,
                   style: TextStyle(
                     color: Color(0xFFD5DCE0),

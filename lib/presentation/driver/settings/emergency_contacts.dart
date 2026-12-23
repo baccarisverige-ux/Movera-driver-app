@@ -11,6 +11,7 @@ import 'package:movera/constants/appfontweight.dart';
 import 'package:movera/widgets/custom_text_widget.dart';
 import 'package:movera/widgets/responsive_size.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:movera/widgets/large_text.dart';
 
 class EmergencyContactsScreen extends StatefulWidget {
   const EmergencyContactsScreen({
@@ -262,14 +263,16 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
                 color: const Color(0xFFF7FBF9),
                 borderRadius: BorderRadius.circular(16),
                 child: ListTile(
-                  title: Text(
+                  title: KeepWordsText(
                     contact.name,
                     style: const TextStyle(
                       color: _ink,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
-                  subtitle: Text('${contact.relation} · ${contact.phone}'),
+                  subtitle: KeepWordsText(
+                    '${contact.relation} · ${contact.phone}',
+                  ),
                   trailing: IconButton(
                     tooltip: tr.callName(contact.name),
                     icon: const Icon(Icons.phone_outlined),

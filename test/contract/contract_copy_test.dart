@@ -44,9 +44,8 @@ void main() {
     }
   });
 
-  // 2026-12-23: the COPY is the released v0.18.252 (before: v0.18.250, driver train J;
-  // before it v0.18.245, support release); the app CLAIMS 0.18.233 (support chat 0.18.231 and Ride
-  // Check 0.18.233), nothing newer. Copy and claim are two different things.
+  // Owner decision 122 (2026-12-23): the copy is the released v0.18.252 and
+  // the app claims it.
   test('the copy is contract v0.18.252', () {
     expect(
       File('contracts/contract.json').readAsStringSync(),
@@ -54,9 +53,9 @@ void main() {
     );
   });
 
-  test('the app claims contract 0.18.233, not the copy\'s number', () {
-    expect(ApiClient.contractVersion, '0.18.233');
-    expect(TripTransitions.contractVersion, '0.18.233');
+  test('the app claims contract 0.18.252, the copy\'s number', () {
+    expect(ApiClient.contractVersion, '0.18.252');
+    expect(TripTransitions.contractVersion, '0.18.252');
   });
 
   // v0.18.87 (owner 2026-11-13 "Movera commission is how much movera

@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:movera/widgets/movera_modal_sheet.dart';
 import 'package:movera/core/money/money.dart';
 import 'package:movera/presentation/driver/home/components/home_island_notices.dart';
+import 'package:movera/widgets/large_text.dart';
+import 'package:movera/widgets/button_label.dart';
 
 const Color _ink = Color(0xFF202A31);
 const Color _muted = Color(0xFF6D797F);
@@ -150,7 +152,7 @@ class RiderCancelledSheet extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
+                                KeepWordsText(
                                   tr.tripUpdate,
                                   style: TextStyle(
                                     color: _muted,
@@ -160,7 +162,7 @@ class RiderCancelledSheet extends StatelessWidget {
                                   ),
                                 ),
                                 const SizedBox(height: 3),
-                                Text(
+                                KeepWordsText(
                                   title,
                                   style: const TextStyle(
                                     color: _ink,
@@ -176,7 +178,7 @@ class RiderCancelledSheet extends StatelessWidget {
                         ],
                       ),
                       const SizedBox(height: 16),
-                      Text(
+                      KeepWordsText(
                         body,
                         style: const TextStyle(
                           color: _muted,
@@ -209,7 +211,7 @@ class RiderCancelledSheet extends StatelessWidget {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(
+                                  KeepWordsText(
                                     status,
                                     style: const TextStyle(
                                       color: _ink,
@@ -267,7 +269,7 @@ class RiderCancelledSheet extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 12),
-              SizedBox(
+              HeightOrMore(
                 width: double.infinity,
                 height: 54,
                 child: FilledButton(
@@ -281,7 +283,7 @@ class RiderCancelledSheet extends StatelessWidget {
                       borderRadius: BorderRadius.circular(17),
                     ),
                   ),
-                  child: Text(
+                  child: ButtonLabel(
                     wasOnTrip ? tr.iHaveStoppedSafely : tr.returnToRequests,
                     style: const TextStyle(
                       fontSize: 14,

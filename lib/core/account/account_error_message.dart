@@ -40,11 +40,13 @@ DetailsField? detailsFieldOf(Object error) {
 /// A plain text for an account, fleet, car or document failure
 /// (contract v0.5.3 §14 reasons); [fallback] for anything else that the
 /// server refused. [baseYear] is the country's base year for a car that
-/// is too old (contract v0.18.3 R2), when known.
+/// is too old (contract v0.18.3 R2), when known. [now] is the phone's clock
+/// (tests).
 String accountErrorMessage(
   Object error, {
   required String fallback,
   int? baseYear,
+  DateTime? now,
 }) {
   if (error is TimeoutException || error is http.ClientException) {
     return tr.authErrOffline;
@@ -52,6 +54,10 @@ String accountErrorMessage(
   if (error is! ApiError) return fallback;
   if (error.neverReachedServer) return tr.authErrOffline;
   final status = error.statusCode ?? 0;
+  // The fleet's own daily limit has its own words, before the general wait.
+  if (error.detail == 'fleet_invite_limit') {
+    return _inviteLimitMessage(error, now ?? DateTime.now());
+  }
   if (status == 429 || error.detail == 'rate_limited') {
     final wait = error.retryAfter;
     if (wait != null && wait >= const Duration(minutes: 30)) {
@@ -115,6 +121,32 @@ String accountErrorMessage(
     'version_mismatch' => tr.acctChangedReload,
     _ => fallback,
   };
+}
+
+/// Row L-INVITE-DAY-LIMIT (contract driverOnboarding.fleetInvitations
+/// .dailyLimit): `429 fleet_invite_limit` with `details` ["max=<n>"] and the
+/// wait until the next invitation. The number is always the server's; the
+/// time is the phone's own, with the day when it is not today.
+String _inviteLimitMessage(ApiError error, DateTime now) {
+  String? max;
+  for (final item in error.details) {
+    max ??= RegExp(r'^max=(\d+)$').firstMatch(item)?.group(1);
+  }
+  final sent = max == null
+      ? tr.fleetInviteLimitReached
+      : tr.fleetInviteLimitSent(max);
+  final wait = error.retryAfter;
+  if (wait == null || wait <= Duration.zero) {
+    return '$sent ${tr.fleetInviteLimitLater}';
+  }
+  // Up to the next whole minute: never a time that is still too early.
+  final at = now.toLocal().add(wait + const Duration(seconds: 59));
+  final today =
+      at.year == now.toLocal().year &&
+      at.month == now.toLocal().month &&
+      at.day == now.toLocal().day;
+  final time = today ? DriverDates.time(at) : DriverDates.weekdayTime(at);
+  return '$sent ${tr.fleetInviteLimitAfter(time)}';
 }
 
 /// Contract v0.18.3 (R2, owner 2026-10-30): `400 category_not_allowed`

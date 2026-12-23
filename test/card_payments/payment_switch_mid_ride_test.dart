@@ -45,6 +45,7 @@ void main() {
   late String method;
   late int cashMinor;
   late int version;
+  late String status;
   Map<String, dynamic> money(int minor) => {
     'amountMinor': minor,
     'currency': 'SEK',
@@ -82,6 +83,7 @@ void main() {
     InMemoryWaybillRepository.instance.reset();
     requests = [];
     version = 8;
+    status = 'in_trip';
     final tokens = MemoryTokenStore()..save(access: 'a1', refresh: 'r1');
     final client = MockClient((request) async {
       final path = request.url.path;
@@ -98,7 +100,7 @@ void main() {
         });
       }
       if (request.method == 'GET' && path == '/api/v1/trips/pay-trip') {
-        return json(200, trip('in_trip'));
+        return json(200, trip(status));
       }
       if (request.method == 'GET' &&
           path == '/api/v1/driver/trips/pay-trip/complete-preview') {
@@ -191,7 +193,7 @@ void main() {
     'kind': 'payment_updated',
     'occurredAt': '2026-12-15T10:00:00Z',
     'serverTime': '2026-12-15T10:00:00Z',
-    'projection': trip('in_trip'),
+    'projection': trip(status),
   });
 
   Future<void> slideToFinish(WidgetTester tester) async {
@@ -276,6 +278,28 @@ void main() {
     final bodies = completeBodies();
     expect(bodies, hasLength(1));
     expect(bodies.single['cashCollected'], money(12000));
+    await close(tester, rt);
+  });
+
+  // Owner decision 122: the server moves a booked card ride to pay in the
+  // car 2 hours before pickup at the latest; a driver already on his way
+  // sees it on the trip screen before he meets the rider.
+  testWidgets('before pickup: a card ride that becomes pay in car says the '
+      'cash to take, and the receipt follows', (tester) async {
+    status = 'driver_to_pickup';
+    method = 'card';
+    cashMinor = 0;
+    final rt = live.realtime() as ApiDriverRealtime;
+    await open(tester, rt);
+    method = 'cash';
+    cashMinor = 24900;
+    version = 9;
+    pushSwitch(rt, 1);
+    await frames(tester, 10);
+    final cash = const Money(minorUnits: 24900, currency: 'SEK').formatted;
+    expect(find.text(tr.paymentSwitchedToCash(cash)), findsOneWidget);
+    expect(InMemoryWaybillRepository.instance.current?.paidByCash, isTrue);
+    await frames(tester, 120);
     await close(tester, rt);
   });
 

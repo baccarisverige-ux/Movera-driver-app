@@ -11,6 +11,7 @@ import 'package:movera/widgets/expantion_tile.dart';
 import 'package:movera/widgets/responsive_size.dart';
 import 'package:movera/widgets/rate_rule_note.dart';
 import 'package:movera/widgets/sizedbox_extention.dart';
+import 'package:movera/widgets/large_text.dart';
 
 class AcceptanceRate extends StatelessWidget {
   const AcceptanceRate({super.key, DriverPerformanceConfig? performance})
@@ -138,16 +139,14 @@ class AcceptanceRate extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: TextWidget(
-                  text: tr.exclusiveOffers,
-                  color: AppColor.title,
-                  fontSize: 20,
-                  fontWeight: fwSemiBold,
-                ),
-              ),
+          LabelValueRow(
+            label: TextWidget(
+              text: tr.exclusiveOffers,
+              color: AppColor.title,
+              fontSize: 20,
+              fontWeight: fwSemiBold,
+            ),
+            value: [
               TextWidget(
                 text: '100%',
                 color: AppColor.title,
@@ -159,22 +158,22 @@ class AcceptanceRate extends StatelessWidget {
           14.height,
           Divider(color: AppColor.subtitle, height: 0, thickness: 0.2),
           14.height,
-          Row(
-            children: [
+          LabelValueRow(
+            lead: [
               Icon(
                 Icons.check_rounded,
                 color: AppColor.green,
                 size: 22 * ResSize.h,
               ),
               12.width,
-              Expanded(
-                child: TextWidget(
-                  text: tr.acceptedOffersLower,
-                  color: AppColor.title,
-                  fontSize: 16,
-                  fontWeight: fwMedium,
-                ),
-              ),
+            ],
+            label: TextWidget(
+              text: tr.acceptedOffersLower,
+              color: AppColor.title,
+              fontSize: 16,
+              fontWeight: fwMedium,
+            ),
+            value: [
               TextWidget(
                 text: _rateShare,
                 color: AppColor.title,

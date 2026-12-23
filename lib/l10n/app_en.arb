@@ -1450,6 +1450,16 @@
   "@payErrPaymentsUnavailable": {
     "description": "Pay Movera by card: POST /driver/pay-movera/pay 503 reason payments_unavailable. Verbatim contract.json#cardPayments.errorTexts."
   },
+  "noticePaysInCarTitle": "The rider pays in the car",
+  "noticePaysInCarBody": "Take {amount} at the end of the ride.",
+  "@noticePaysInCarBody": {
+    "description": "contract.json#cardPayments.renewalRefused.texts.driver_rider_pays_in_car, word for word",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "paymentSwitchedToCash": "Payment changed: collect {amount} in cash",
   "@paymentSwitchedToCash": {
     "description": "Trip island: the rider switched the ride to pay in car during the ride (from the Movera wallet, contract v0.18.223 cardPayments.switchMethod / methodLocked); amount = the server's cashToCollect.",
@@ -1709,6 +1719,24 @@
   "fleetVehiclesAwait": "Your fleet adds its cars; you pick the one you drive here.",
   "fleetRequestPending": "You already asked a fleet. Wait for its answer or cancel that request.",
   "fleetInvitePending": "That number already has an open invitation.",
+  "fleetInviteLimitSent": "Your fleet has sent {max} invitations in the last 24 hours.",
+  "@fleetInviteLimitSent": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "fleetInviteLimitReached": "Your fleet has sent the most invitations allowed in 24 hours.",
+  "fleetInviteLimitLater": "Try again later.",
+  "fleetInviteLimitAfter": "Try again after {time}.",
+  "@fleetInviteLimitAfter": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "fleetOwnPhone": "That is your own number.",
   "fleetInvalidPhone": "Enter the number in international form, e.g. +46 70 123 45 67.",
   "fleetNotApprovedYet": "Movera has not approved your fleet yet. You can invite drivers after that.",
@@ -3482,7 +3510,7 @@
   "@swTicketStatusPending": {
     "description": "Contract status word statusWords.families.ticketStatus.pending (tool/gen_status_words.py)."
   },
-  "swTicketStatusResolved": "Resolved",
+  "swTicketStatusResolved": "Solved",
   "@swTicketStatusResolved": {
     "description": "Contract status word statusWords.families.ticketStatus.resolved (tool/gen_status_words.py)."
   },

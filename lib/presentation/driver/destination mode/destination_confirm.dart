@@ -15,6 +15,8 @@ import 'package:movera/presentation/driver/destination%20mode/destination_picker
 import 'package:movera/widgets/custom_google_map.dart';
 import 'package:movera/widgets/movera_destination_marker.dart';
 import 'package:pointer_interceptor/pointer_interceptor.dart';
+import 'package:movera/widgets/large_text.dart';
+import 'package:movera/widgets/button_label.dart';
 
 /// "38.1 km · 34 min" (confirm sheet); "38,1 km" in French and Swedish.
 String destinationDistanceTimeLabel(double meters, double seconds) =>
@@ -290,121 +292,133 @@ class _DestinationConfirmScreenState extends State<DestinationConfirmScreen> {
     final bottom = MediaQuery.paddingOf(context).bottom;
     return Container(
       width: double.infinity,
+      // Large text on a small phone: the sheet stops below the close button
+      // and scrolls to its own.
+      constraints: BoxConstraints(
+        maxHeight:
+            MediaQuery.sizeOf(context).height -
+            MediaQuery.paddingOf(context).top -
+            72,
+      ),
       padding: EdgeInsets.fromLTRB(20, 22, 20, 16 + bottom),
       decoration: const BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         boxShadow: [BoxShadow(color: Color(0x2211181C), blurRadius: 16)],
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            _place,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: _ink,
-              fontSize: 24,
-              fontWeight: FontWeight.w900,
-              letterSpacing: -0.4,
-            ),
-          ),
-          const SizedBox(height: 3),
-          Text(
-            _seconds > 0 ? destinationDistanceTimeLabel(_meters, _seconds) : '',
-            key: const ValueKey<String>('destination-confirm-summary'),
-            style: const TextStyle(
-              color: _muted,
-              fontSize: 14,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-          const SizedBox(height: 16),
-          Container(
-            key: const ValueKey<String>('destination-confirm-option'),
-            width: double.infinity,
-            padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: _ink, width: 2),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.only(top: 2),
-                      child: SvgPicture.asset(
-                        AppAssets.solarClockCircle,
-                        width: 20,
-                        height: 20,
-                        colorFilter: const ColorFilter.mode(
-                          _ink,
-                          BlendMode.srcIn,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        tr.destFastestRoute,
-                        style: TextStyle(
-                          color: _ink,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w800,
-                          height: 1.2,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  tr.destOnlyTripsYourWay(_place),
-                  style: const TextStyle(
-                    color: _muted,
-                    fontSize: 13,
-                    height: 1.4,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  _seconds > 0 ? tr.destArriveBy(arrive) : '',
-                  key: const ValueKey<String>('destination-confirm-arrive'),
-                  style: const TextStyle(
-                    color: _ink,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 14),
-          SizedBox(
-            width: double.infinity,
-            height: 54,
-            child: FilledButton(
-              key: const ValueKey<String>('destination-confirm'),
-              onPressed: _confirm,
-              style: FilledButton.styleFrom(
-                backgroundColor: _ink,
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
-              ),
-              child: Text(
-                tr.destConfirm,
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              _place,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: _ink,
+                fontSize: 24,
+                fontWeight: FontWeight.w900,
+                letterSpacing: -0.4,
               ),
             ),
-          ),
-        ],
+            const SizedBox(height: 3),
+            Text(
+              _seconds > 0
+                  ? destinationDistanceTimeLabel(_meters, _seconds)
+                  : '',
+              key: const ValueKey<String>('destination-confirm-summary'),
+              style: const TextStyle(
+                color: _muted,
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            const SizedBox(height: 16),
+            Container(
+              key: const ValueKey<String>('destination-confirm-option'),
+              width: double.infinity,
+              padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: _ink, width: 2),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child: SvgPicture.asset(
+                          AppAssets.solarClockCircle,
+                          width: 20,
+                          height: 20,
+                          colorFilter: const ColorFilter.mode(
+                            _ink,
+                            BlendMode.srcIn,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: KeepWordsText(
+                          tr.destFastestRoute,
+                          style: TextStyle(
+                            color: _ink,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
+                            height: 1.2,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    tr.destOnlyTripsYourWay(_place),
+                    style: const TextStyle(
+                      color: _muted,
+                      fontSize: 13,
+                      height: 1.4,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    _seconds > 0 ? tr.destArriveBy(arrive) : '',
+                    key: const ValueKey<String>('destination-confirm-arrive'),
+                    style: const TextStyle(
+                      color: _ink,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 14),
+            HeightOrMore(
+              width: double.infinity,
+              height: 54,
+              child: FilledButton(
+                key: const ValueKey<String>('destination-confirm'),
+                onPressed: _confirm,
+                style: FilledButton.styleFrom(
+                  backgroundColor: _ink,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+                child: ButtonLabel(
+                  tr.destConfirm,
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

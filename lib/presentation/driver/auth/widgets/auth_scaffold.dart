@@ -4,6 +4,7 @@ import 'package:movera/presentation/driver/auth/widgets/auth_language_button.dar
 import 'package:movera/presentation/driver/auth/widgets/auth_scene.dart';
 import 'package:movera/presentation/driver/auth/widgets/auth_style.dart';
 import 'package:movera/presentation/driver/auth/widgets/movera_wordmark.dart';
+import 'package:movera/widgets/large_text.dart';
 
 /// Shared layout of both sign-in steps: progress, wordmark, a headline whose
 /// last word is green, the illustration, and a white card holding the form.
@@ -225,7 +226,7 @@ class AuthStepHeader extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(24, 14, 24, 0),
           child: Semantics(
             header: true,
-            child: Text.rich(
+            child: KeepWordsText.rich(
               TextSpan(
                 text: headline,
                 children: [
@@ -328,16 +329,20 @@ class AuthTopBar extends StatelessWidget {
             ),
             SizedBox(
               width: 40,
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerRight,
-                child: Text(
-                  '$step / $totalSteps',
-                  textAlign: TextAlign.right,
-                  style: AuthText.urbanist(
-                    size: 13,
-                    color: const Color(0xFF647069),
-                    fontFeatures: const [FontFeature.tabularFigures()],
+              child: Padding(
+                // Large text fills the box: air before the globe.
+                padding: EdgeInsets.only(right: isLargeText(context) ? 5 : 0),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerRight,
+                  child: Text(
+                    '$step / $totalSteps',
+                    textAlign: TextAlign.right,
+                    style: AuthText.urbanist(
+                      size: 13,
+                      color: const Color(0xFF647069),
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
                   ),
                 ),
               ),

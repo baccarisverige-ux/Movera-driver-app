@@ -1633,6 +1633,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le paiement par carte n\'est pas disponible pour le moment.';
 
   @override
+  String get noticePaysInCarTitle => 'Le passager paie à bord';
+
+  @override
+  String noticePaysInCarBody(String amount) {
+    return 'Encaissez $amount à la fin de la course.';
+  }
+
+  @override
   String paymentSwitchedToCash(String amount) {
     return 'Paiement modifié : encaissez $amount en espèces';
   }
@@ -1953,6 +1961,23 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get fleetInvitePending => 'Ce numéro a déjà une invitation en cours.';
+
+  @override
+  String fleetInviteLimitSent(String max) {
+    return 'Votre flotte a envoyé $max invitations au cours des dernières 24 heures.';
+  }
+
+  @override
+  String get fleetInviteLimitReached =>
+      'Votre flotte a envoyé le nombre maximal d’invitations autorisé en 24 heures.';
+
+  @override
+  String get fleetInviteLimitLater => 'Réessayez plus tard.';
+
+  @override
+  String fleetInviteLimitAfter(String time) {
+    return 'Réessayez après $time.';
+  }
 
   @override
   String get fleetOwnPhone => 'C’est votre propre numéro.';

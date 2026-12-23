@@ -12,6 +12,8 @@ import 'package:image_picker/image_picker.dart';
 import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/core/vehicle/car_catalogue.dart';
 import 'package:movera/presentation/driver/account/car_picker.dart';
+import 'package:movera/widgets/large_text.dart';
+import 'package:movera/widgets/button_label.dart';
 
 // Mounted routes can still be closing or covered by another route.
 void _popVehicleRoute<T>(BuildContext context, [T? result]) {
@@ -237,7 +239,7 @@ class _AddVehicleState extends State<AddVehicle> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(
+                  KeepWordsText(
                     tr.vehRequirements,
                     style: TextStyle(
                       color: _ink,
@@ -257,7 +259,7 @@ class _AddVehicleState extends State<AddVehicle> {
                     ),
                   ),
                   const SizedBox(height: 28),
-                  Text(
+                  KeepWordsText(
                     tr.vehEnterInformation,
                     style: TextStyle(
                       color: _ink,
@@ -355,7 +357,7 @@ class _AddVehicleState extends State<AddVehicle> {
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-            child: SizedBox(
+            child: HeightOrMore(
               width: double.infinity,
               height: 52,
               child: FilledButton(
@@ -369,7 +371,7 @@ class _AddVehicleState extends State<AddVehicle> {
                     borderRadius: BorderRadius.circular(14),
                   ),
                 ),
-                child: Text(
+                child: ButtonLabel(
                   tr.navContinue,
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
                 ),
@@ -1030,7 +1032,7 @@ class _VehiclePhotoPageState extends State<_VehiclePhotoPage> {
                       ),
                     ),
                   ),
-                SizedBox(
+                HeightOrMore(
                   width: double.infinity,
                   height: 52,
                   child: FilledButton(
@@ -1041,7 +1043,7 @@ class _VehiclePhotoPageState extends State<_VehiclePhotoPage> {
                         borderRadius: BorderRadius.circular(14),
                       ),
                     ),
-                    child: Text(
+                    child: ButtonLabel(
                       _taking ? tr.takingPhoto : tr.takePhoto,
                       style: const TextStyle(
                         fontSize: 16,

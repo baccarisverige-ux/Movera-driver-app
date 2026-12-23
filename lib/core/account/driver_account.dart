@@ -4,6 +4,7 @@ library;
 
 import 'package:movera/core/admin/driver_home_admin_content.dart';
 import 'package:movera/core/notifications/notice_groups.dart';
+import 'package:movera/core/money/money.dart';
 
 String? _text(Object? value) =>
     value is String && value.isNotEmpty ? value : null;
@@ -701,6 +702,8 @@ class ServerNotification {
     this.important = false,
     this.ticketId,
     this.deviceName,
+    this.moment,
+    this.amount,
   });
 
   factory ServerNotification.fromJson(Map<String, dynamic> json) =>
@@ -721,7 +724,22 @@ class ServerNotification {
         deviceName: json['data'] is Map
             ? _text((json['data'] as Map)['deviceName'])
             : null,
+        moment: json['data'] is Map
+            ? _text((json['data'] as Map)['moment'])
+            : null,
+        amount: json['data'] is Map
+            ? _money((json['data'] as Map)['amount'])
+            : null,
       );
+
+  static Money? _money(Object? raw) {
+    if (raw is! Map) return null;
+    try {
+      return Money.fromJson(Map<String, dynamic>.from(raw));
+    } catch (_) {
+      return null;
+    }
+  }
 
   final String notificationId;
 
@@ -740,6 +758,18 @@ class ServerNotification {
   /// Contract v0.18.202 `data.deviceName` (signed_in_elsewhere): the other
   /// phone, e.g. "iPhone"; null when unknown.
   final String? deviceName;
+
+  /// `data.moment` of a `driver_trip_update` (what happened to the trip).
+  final String? moment;
+
+  /// `data.amount` of [riderPaysInCar]: the booked price to take.
+  final Money? amount;
+
+  /// Contract v0.18.252 `cardPayments.renewalRefused.driverNotice` (owner
+  /// decision 122): the booked ride he holds moved from card to pay in the
+  /// car. The ride goes on: news about his money, not a trip that ended.
+  bool get riderPaysInCar =>
+      kind == 'driver_trip_update' && moment == 'rider_pays_in_car';
 
   /// `fleet_invitation`, …
   final String kind;
@@ -772,7 +802,7 @@ class ServerNotification {
   /// (`driver_trip_update`: rider cancel or early end, admin cancel,
   /// reassign or no-show).
   bool get isTripWarning =>
-      kind == 'driver_trip_update' ||
+      (kind == 'driver_trip_update' && !riderPaysInCar) ||
       kind == 'heading_not_to_rider' ||
       kind == 'reservation_taken_back' ||
       kind == 'trip_taken_back';
