@@ -85,7 +85,7 @@ void main() {
     for (final (path, command) in [
       (
         '.github/workflows/drider-ci.yml',
-        'bash tool/download_retry.sh env MOVERA_ALLOW_DEBUG_SIGNED_PREVIEW=true flutter build apk --release \\',
+        'MOVERA_ALLOW_DEBUG_SIGNED_PREVIEW=true flutter build apk --release \\',
       ),
       (
         '.github/workflows/drider-ios.yml',
