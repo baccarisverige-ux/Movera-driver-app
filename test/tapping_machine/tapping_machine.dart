@@ -61,12 +61,15 @@ class _Routes {
       WidgetsBinding.instance.rootElement!,
       skipOffstage: false,
     )) {
-      if (!e.widget.runtimeType.toString().startsWith('_ModalScope<')) continue;
-      final r = ModalRoute.of(e);
+      // _ModalScopeStatus is the route's own inherited scope: a child of it
+      // reads the route.
+      if (e.widget.runtimeType.toString() != '_ModalScopeStatus') continue;
+      ModalRoute<dynamic>? r;
+      e.visitChildElements((c) => r ??= ModalRoute.of(c));
       if (r == null) continue;
-      root ??= Navigator.maybeOf(e, rootNavigator: true);
-      if (r.navigator != root) continue;
-      if (!out.contains(r)) out.add(r);
+      root ??= r!.navigator;
+      if (r!.navigator != root) continue;
+      if (!out.contains(r)) out.add(r!);
     }
     return out;
   }
@@ -88,10 +91,18 @@ void setUpMachine() {
   WaybillStore.reset();
 }
 
+/// The pages of the root Navigator, bottom first (for the machine's own test).
+List<Route<dynamic>> machinePages() => _Routes().stack;
+
+Route<dynamic>? _spinPage;
+var _spinSteps = 0;
+
 const _textSizes = <double>[1.0, 1.3, 2.0, 0.85];
 
 Future<void> runMachine(WidgetTester tester, int seed, {int steps = 60}) async {
   final rnd = Random(seed);
+  _spinPage = null;
+  _spinSteps = 0;
   final log = <String>[];
   final routes = _Routes();
   addTearDown(() async {
@@ -185,7 +196,13 @@ void _checkPage(
     var visible = 0;
     void visit(Element e) {
       final w = e.widget;
-      if (w is Text || w is RichText || w is Icon || w is Image) visible++;
+      if (w is Text ||
+          w is RichText ||
+          w is Icon ||
+          w is Image ||
+          w is ProgressIndicator) {
+        visible++;
+      }
       if (visible < 1) e.visitChildElements(visit);
     }
 
@@ -194,6 +211,20 @@ void _checkPage(
         find.byKey(const ValueKey('headless-map')).evaluate().isEmpty) {
       fault(step, 'empty page', '${top.settings.name ?? top.runtimeType}');
     }
+  }
+  // A loading page that never loads: the same page shows only a spinner
+  // for more than 10 steps.
+  final spinning =
+      find.byType(ProgressIndicator).hitTestable().evaluate().isNotEmpty &&
+      find.byType(Text).hitTestable().evaluate().isEmpty;
+  if (spinning && identical(top, _spinPage)) {
+    _spinSteps++;
+    if (_spinSteps > 10) {
+      fault(step, 'loading forever', '${top.settings.name ?? top.runtimeType}');
+    }
+  } else {
+    _spinPage = spinning ? top : null;
+    _spinSteps = 0;
   }
   // No way out: a page above Home that back does not close and that has
   // nothing to tap.
@@ -351,7 +382,7 @@ Future<String> _tapSomething(WidgetTester tester, Random rnd) async {
 }
 
 Future<String> _dragSomething(WidgetTester tester, Random rnd) async {
-  final size = tester.view.physicalSize / tester.view.devicePixelRatio;
+  const size = Size(390, 844);
   final from = Offset(
     20 + rnd.nextDouble() * (size.width - 40),
     80 + rnd.nextDouble() * (size.height - 160),
