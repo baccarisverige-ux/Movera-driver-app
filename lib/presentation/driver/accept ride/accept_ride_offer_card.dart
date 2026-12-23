@@ -27,9 +27,14 @@ extension _AcceptRideOfferCard on _AcceptRideState {
         ),
         const SizedBox(height: 12),
         Flexible(
-          child: _AcceptRidePanel(
-            this,
-          )._mapOverlay(child: _buildIncomingRideCard()),
+          child: _AcceptRidePanel(this)._mapOverlay(
+            child: SheetMapRule.onWebPage
+                ? _TopReport(
+                    onTop: (top) => _offerCardTop.value = top,
+                    child: _buildIncomingRideCard(),
+                  )
+                : _buildIncomingRideCard(),
+          ),
         ),
       ],
     ),
@@ -521,5 +526,33 @@ extension _AcceptRideOfferCard on _AcceptRideState {
         ),
       ],
     );
+  }
+}
+
+/// Web page: tells where its child's top is on the screen after each layout
+/// (a closed offer is not read: [_AcceptRideState._incomingOfferOpen]).
+class _TopReport extends StatefulWidget {
+  const _TopReport({required this.onTop, required this.child});
+
+  final ValueChanged<double?> onTop;
+  final Widget child;
+
+  @override
+  State<_TopReport> createState() => _TopReportState();
+}
+
+class _TopReportState extends State<_TopReport> {
+  void _report(Duration _) {
+    if (!mounted) return;
+    final box = context.findRenderObject();
+    if (box is RenderBox && box.hasSize && box.attached) {
+      widget.onTop(box.localToGlobal(Offset.zero).dy);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    WidgetsBinding.instance.addPostFrameCallback(_report);
+    return widget.child;
   }
 }

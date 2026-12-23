@@ -906,10 +906,14 @@ extension _AcceptRideTrip on _AcceptRideState {
     final bottom = whole(sheet + 10);
     if (SheetMapRule.onWebPage) {
       // The camera keeps its own padding; this only places Google's logo.
+      // An open next-trip offer card: the logo stands above the card.
+      final cardTop = _incomingOfferOpen ? _offerCardTop.value : null;
       return (
         padding: padding.copyWith(
           top: MediaQuery.paddingOf(context).top,
-          bottom: bottom,
+          bottom: cardTop == null
+              ? bottom
+              : whole(math.max(bottom, height - cardTop + 10)),
         ),
         lift: 0,
       );

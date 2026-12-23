@@ -561,6 +561,9 @@ class _AcceptRideState extends State<AcceptRide>
   late LatLng? _destinationPosition = widget.destinationPosition;
   final PanelController _ridePanelController = PanelController();
   final ValueNotifier<double> _ridePanelPosition = ValueNotifier<double>(0);
+
+  /// Web page: the open offer card's top; Google's logo stands above it.
+  final ValueNotifier<double?> _offerCardTop = ValueNotifier<double?>(null);
   late final MoveraSnapSheetController _snapSheet;
   late final TripSheetMotion _tripMotion = _AcceptRidePanel(
     this,
@@ -998,6 +1001,7 @@ class _AcceptRideState extends State<AcceptRide>
     _snapSheet.dispose();
     _tripMotion.dispose();
     _ridePanelPosition.dispose();
+    _offerCardTop.dispose();
     super.dispose();
   }
 
@@ -1205,7 +1209,7 @@ class _AcceptRideState extends State<AcceptRide>
                               padding: _AcceptRideTrip(
                                 this,
                               )._mapPadding(_cameraSheet.resolve(collapsed)),
-                              sheet: _ridePanelPosition,
+                              sheet: _mapSheet,
                               place: () => _AcceptRideTrip(
                                 this,
                               )._mapPlace(collapsed, expanded),

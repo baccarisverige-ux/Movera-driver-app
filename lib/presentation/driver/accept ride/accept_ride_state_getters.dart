@@ -275,6 +275,11 @@ extension _AcceptRideStateGetters on _AcceptRideState {
     dropoffPosition: _AcceptRideState._demoNextTripOffer.dropoffPosition,
   );
 
+  /// What moves Google's logo on the map: the sheet, and on the web page an
+  /// open offer card.
+  Listenable get _mapSheet =>
+      Listenable.merge([_ridePanelPosition, _offerCardTop]);
+
   bool get _incomingOfferOpen =>
       _stage == ActiveRideStage.onTrip &&
       _onTripRadarState == _OnTripRadarState.offerAvailable &&
