@@ -30,6 +30,11 @@ const _targets = <(String, String, String)>[
   ('RideHistory', 'cut', 'ride history/ride_history.dart'),
   ('TripDetails', 'cut', 'history detail/trip_details_map.dart'),
   ('TripDetails', 'cut', 'history detail/trip_details_page.dart'),
+  // H2 (answer 2026-12-23 00:50): the route pill runs off both sides, and
+  // a stop row breaks inside a word or loses its end.
+  ('TripDetails', 'clipped', 'history detail/trip_details_map.dart'),
+  ('TripDetails', 'split', 'history detail/trip_details_page.dart'),
+  ('TripDetails', 'dots', 'history detail/trip_details_page.dart'),
   ('SideMenu', 'cut', 'side menu/side_menu.dart'),
   // Words broken inside (L-DETAILS-LABEL-BREAKS and the same on the
   // pages' titles and rows).
@@ -55,6 +60,32 @@ void main() {
   });
 
   final pages = {...demoPages, ...livePages};
+
+  // Answer 2026-12-23 00:19: the account buttons (French words cut at 1.5)
+  // are repaired from 1.5 too.
+  for (final page in const ['MyFleet', 'MyFleetNoFleet', 'JoinFleet']) {
+    for (final size in const [Size(320, 568), Size(390, 844)]) {
+      testWidgets('$page ${size.width.toInt()}x${size.height.toInt()} text '
+          '1.5: account buttons never cut', (t) async {
+        final found = <String>[];
+        for (final language in const ['sv', 'fr', 'en']) {
+          for (final cut in await walk(
+            t,
+            pages[page]!,
+            language: language,
+            size: size,
+            text: 1.5,
+          )) {
+            if (cut.startsWith('cut ') &&
+                cut.contains('account/account_style.dart:')) {
+              found.add('$language $cut');
+            }
+          }
+        }
+        expect(found, isEmpty);
+      });
+    }
+  }
   final byPage = <String, List<(String, String)>>{};
   for (final (page, kind, file) in _targets) {
     (byPage[page] ??= []).add((kind, file));
@@ -75,6 +106,9 @@ void main() {
               text: text,
             );
             for (final cut in cuts) {
+              // A cut on this page that no app file made: the check could
+              // not look, so it fails (answer 2026-12-23 00:55).
+              if (cut.contains(noAppFile)) found.add('$language $cut');
               for (final (kind, file) in targets) {
                 if (cut.startsWith('$kind ') && cut.contains('$file:')) {
                   found.add('$language $cut');
