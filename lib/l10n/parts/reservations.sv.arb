@@ -116,5 +116,11 @@
   "remFleetNotApprovedDetail": "Vi granskar det när din bil och dina dokument är inne.",
   "remCarPhotos": "Lägg till 4 foton av din bil",
   "remCarPhotosWhich": "Framifrån och bakifrån med registreringsskylt, från sidan och inifrån.",
-  "remCarPhotosBlocked": "Du kan inte gå online förrän Movera har godkänt alla 4."
+  "remCarPhotosBlocked": "Du kan inte gå online förrän Movera har godkänt alla 4.",
+  "remCarPhotosSome": "{count, plural, =1{Lägg till 1 foto av din bil} other{Lägg till {count} foton av din bil}}",
+  "remCarPhotosMissing": "Behövs fortfarande: {photos}.",
+  "remPhotoFront": "framifrån med registreringsskylt",
+  "remPhotoBack": "bakifrån med registreringsskylt",
+  "remPhotoSide": "från sidan",
+  "remPhotoInside": "inifrån"
 }
