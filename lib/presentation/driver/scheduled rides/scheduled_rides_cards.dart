@@ -130,6 +130,9 @@ class _ScheduledRideCard extends StatelessWidget {
                       ),
                     ],
                   ),
+                  if (ScheduledRideStore.serverRow(ride.id) case final row?
+                      when row.paysInCar)
+                    _PayInCarLine(row: row, size: 12),
                   const SizedBox(height: 7),
                   Row(
                     children: [
@@ -212,6 +215,39 @@ class _ScheduledRideCard extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Decision 122 (contract v0.18.254 `driverBookedRide`): "Pay in car ·
+/// 249,00 kr", the server's amount.
+class _PayInCarLine extends StatelessWidget {
+  const _PayInCarLine({required this.row, required this.size});
+
+  final ServerReservation row;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      key: const ValueKey<String>('scheduled-pay-in-car'),
+      padding: const EdgeInsets.only(top: 6),
+      child: Row(
+        children: [
+          _solar(AppAssets.solarWadOfMoney, const Color(0xFF19865C), size + 5),
+          const SizedBox(width: 6),
+          Expanded(
+            child: KeepWordsText(
+              [tr.bookedPayInCar, ?row.payInCarAmount?.formatted].join(' · '),
+              style: TextStyle(
+                color: const Color(0xFF252E3A),
+                fontSize: size,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

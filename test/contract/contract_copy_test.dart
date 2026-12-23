@@ -44,16 +44,16 @@ void main() {
     }
   });
 
-  // Owner decision 122 (2026-12-23): the copy is the released v0.18.252 and
-  // the app claims it.
-  test('the copy is contract v0.18.252', () {
+  // L-DRIVER-CARD-PAYS (2026-12-23): the copy is the released v0.18.254; the
+  // app claims 0.18.252 (g30/claim_gate_test.dart says why).
+  test('the copy is contract v0.18.254', () {
     expect(
       File('contracts/contract.json').readAsStringSync(),
-      contains('"version": "0.18.252"'),
+      contains('"version": "0.18.254"'),
     );
   });
 
-  test('the app claims contract 0.18.252, the copy\'s number', () {
+  test('the app claims contract 0.18.252, not the copy\'s number', () {
     expect(ApiClient.contractVersion, '0.18.252');
     expect(TripTransitions.contractVersion, '0.18.252');
   });
