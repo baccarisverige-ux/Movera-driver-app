@@ -40,6 +40,7 @@ const _targets = <(String, String, String)>[
   ('Profile', 'split', 'profile/profile.dart'),
   ('LiveDocuments', 'split', 'documents/live_documents_screen.dart'),
   ('ScheduledRides', 'split', 'scheduled rides/scheduled_rides.dart'),
+  ('SideMenu', 'split', 'side menu/side_menu.dart'),
 ];
 
 void main() {

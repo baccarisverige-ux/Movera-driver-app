@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/large_text.dart';
 import 'package:movera/core/contracts/status_words.g.dart';
 import 'package:flutter/services.dart';
 import 'package:movera/core/account/account_error_message.dart';
@@ -322,7 +323,7 @@ class _MyFleetScreenState extends State<MyFleetScreen>
         children: [
           Text(tr.startCompanyTitle, style: AccountStyle.rowTitle()),
           const SizedBox(height: 4),
-          Text(tr.startCompanyIntro, style: AccountStyle.hint()),
+          KeepWordsText(tr.startCompanyIntro, style: AccountStyle.hint()),
           const SizedBox(height: 12),
           AccountButton(
             key: const ValueKey('fleet-start-company-open'),
@@ -480,7 +481,10 @@ class _MyFleetScreenState extends State<MyFleetScreen>
             if (invites.isEmpty)
               Padding(
                 padding: const EdgeInsets.only(bottom: 10),
-                child: Text(tr.fleetNoInvites, style: AccountStyle.hint()),
+                child: KeepWordsText(
+                  tr.fleetNoInvites,
+                  style: AccountStyle.hint(),
+                ),
               ),
             for (final invitation in invites) ...[
               FleetInvitationCard(
@@ -666,15 +670,26 @@ class _MyFleetScreenState extends State<MyFleetScreen>
     );
   }
 
+  // Job 35: from text 1.6 the count goes under a title that does not fit
+  // beside it.
   Widget _section(String title, String count) => Padding(
     padding: const EdgeInsets.only(bottom: 10),
-    child: Row(
-      children: [
-        Expanded(
-          child: Text(title.toUpperCase(), style: AccountStyle.section()),
-        ),
-        Text(count, style: AccountStyle.hint()),
-      ],
+    child: LabelBesideOrUnder(
+      label: title.toUpperCase(),
+      labelStyle: AccountStyle.section(),
+      besideWidth: textWidth(context, count, AccountStyle.hint()),
+      under: Text(count, style: AccountStyle.hint()),
+      beside: Row(
+        children: [
+          Expanded(
+            child: KeepWordsText(
+              title.toUpperCase(),
+              style: AccountStyle.section(),
+            ),
+          ),
+          Text(count, style: AccountStyle.hint()),
+        ],
+      ),
     ),
   );
 }
@@ -715,7 +730,7 @@ class _FleetCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text(
+                child: KeepWordsText(
                   fleet.name,
                   style: AuthText.urbanist(size: 20, weight: FontWeight.w800),
                 ),
@@ -769,9 +784,9 @@ class _CodeCard extends StatelessWidget {
           Text(tr.fleetCode.toUpperCase(), style: AccountStyle.section()),
           const SizedBox(height: 8),
           if (code == null)
-            Text(
+            KeepWordsText(
               tr.fleetCodeWaiting,
-              key: const ValueKey('fleet-code-waiting'),
+              textKey: const ValueKey('fleet-code-waiting'),
               style: AuthText.urbanist(
                 size: 16,
                 weight: FontWeight.w600,
@@ -856,8 +871,8 @@ class _DriverRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(driver.fullName, style: AccountStyle.rowTitle()),
-                Text(
+                KeepWordsText(driver.fullName, style: AccountStyle.rowTitle()),
+                KeepWordsText(
                   '${online ? tr.fleetOnline : tr.fleetOffline} · '
                   '${statusWord(tr, 'driverAccountStatus', driver.accountStatus) ?? tr.swDriverAccountStatusPending}',
                   style: AccountStyle.hint(),

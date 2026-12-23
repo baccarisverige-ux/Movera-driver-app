@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/large_text.dart';
 import 'package:movera/core/earnings/cash_balance.dart';
 import 'package:movera/core/history/driver_trip_details.dart';
 import 'package:movera/core/history/trip_history.dart';
@@ -171,6 +172,70 @@ class _TripDetailsSummaryBlockState extends State<TripDetailsSummaryBlock> {
   static Money _flip(Money owed) =>
       Money(minorUnits: -owed.minorUnits, currency: owed.currency);
 
+  static const _labelStyle = TextStyle(color: _ink, fontSize: 17);
+  static const _totalStyle = TextStyle(
+    color: _ink,
+    fontSize: 17,
+    fontWeight: FontWeight.w700,
+  );
+
+  /// "Summary ……… total ˅". Job 35 (row L-DETAILS-LABEL-BREAKS): from text
+  /// 1.6, when a word of the label does not fit beside the total, the label
+  /// takes its own line and the total with the arrow goes under it, at the
+  /// end; the label never breaks inside a word.
+  Widget _summaryLine(BuildContext context, BoxConstraints constraints) {
+    final total = Text(
+      _s.earnings.formatted,
+      key: const ValueKey<String>('trip-details-summary-total'),
+      style: _totalStyle,
+    );
+    final arrow = Icon(
+      _open
+          ? Icons.keyboard_arrow_up_rounded
+          : Icons.keyboard_arrow_down_rounded,
+      color: _muted,
+    );
+    if (isLargeText(context)) {
+      final painter = TextPainter(
+        text: TextSpan(
+          text: _s.earnings.formatted,
+          style: DefaultTextStyle.of(context).style.merge(_totalStyle),
+        ),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+        maxLines: 1,
+      )..layout();
+      final beside = constraints.maxWidth - painter.width - 8 - 24;
+      painter.dispose();
+      if (keepWordsScale(context, tr.tripDetailsSummary, _labelStyle, beside) !=
+          null) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            KeepWordsText(tr.tripDetailsSummary, style: _labelStyle),
+            const SizedBox(height: 4),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                Flexible(child: total),
+                const SizedBox(width: 8),
+                arrow,
+              ],
+            ),
+          ],
+        );
+      }
+    }
+    return Row(
+      children: [
+        Expanded(child: Text(tr.tripDetailsSummary, style: _labelStyle)),
+        total,
+        const SizedBox(width: 8),
+        arrow,
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) => Column(
     key: const ValueKey<String>('trip-details-summary'),
@@ -181,32 +246,7 @@ class _TripDetailsSummaryBlockState extends State<TripDetailsSummaryBlock> {
         onTap: () => setState(() => _open = !_open),
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 16),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  tr.tripDetailsSummary,
-                  style: const TextStyle(color: _ink, fontSize: 17),
-                ),
-              ),
-              Text(
-                _s.earnings.formatted,
-                key: const ValueKey<String>('trip-details-summary-total'),
-                style: const TextStyle(
-                  color: _ink,
-                  fontSize: 17,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Icon(
-                _open
-                    ? Icons.keyboard_arrow_up_rounded
-                    : Icons.keyboard_arrow_down_rounded,
-                color: _muted,
-              ),
-            ],
-          ),
+          child: LayoutBuilder(builder: _summaryLine),
         ),
       ),
       if (_open) ..._rows(),

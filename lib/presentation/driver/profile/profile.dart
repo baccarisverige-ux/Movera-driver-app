@@ -38,6 +38,7 @@ import 'package:movera/core/l10n/profile_l10n.dart';
 import 'package:movera/presentation/driver/vehicles/vehicles.dart';
 import 'package:movera/widgets/navigation_transition.dart';
 import 'package:movera/presentation/driver/profile/profile_solar_icons.dart';
+import 'package:movera/widgets/large_text.dart';
 
 class DriverProfile extends StatefulWidget {
   const DriverProfile({super.key});
@@ -268,9 +269,9 @@ class _DriverProfileState extends State<DriverProfile> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        KeepWordsText(
                           _headerName,
-                          key: const ValueKey('profile-header-name'),
+                          textKey: const ValueKey('profile-header-name'),
                           style: const TextStyle(
                             color: _ink,
                             fontSize: 19,
@@ -491,7 +492,7 @@ class _DriverProfileState extends State<DriverProfile> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    KeepWordsText(
                       title,
                       style: TextStyle(
                         color: titleColor,
@@ -664,6 +665,8 @@ class _DriverProfileState extends State<DriverProfile> {
                 child: Text(tr.logOut),
               ),
             ],
+            // Job 35: from text 1.6 a long dialog scrolls; its buttons stay.
+            scrollable: isLargeText(dialogContext),
           ),
         );
       },

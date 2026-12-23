@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/large_text.dart';
 import 'package:movera/core/account/driver_account_session.dart';
 import 'package:movera/core/api/api_error.dart';
 import 'package:movera/core/auth/biometric/biometric_sign_in.dart';
@@ -54,6 +55,8 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
             child: Text(ptr.acctDeleteConfirm),
           ),
         ],
+        // Job 35: from text 1.6 a long dialog scrolls; its buttons stay.
+        scrollable: isLargeText(dialogContext),
       ),
     );
     if (yes != true || !mounted) return;

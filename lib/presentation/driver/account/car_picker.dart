@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/large_text.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/vehicle/car_catalogue.dart';
 import 'package:movera/presentation/driver/auth/widgets/auth_style.dart';
@@ -58,7 +59,8 @@ class CarFormButton extends StatelessWidget {
   final bool busy;
 
   @override
-  Widget build(BuildContext context) => SizedBox(
+  // Job 35: from text 1.6 the button grows with its words.
+  Widget build(BuildContext context) => HeightOrMore(
     width: double.infinity,
     height: 52,
     child: FilledButton(
@@ -79,8 +81,9 @@ class CarFormButton extends StatelessWidget {
                 color: Colors.white,
               ),
             )
-          : Text(
+          : KeepWordsText(
               label,
+              textAlign: TextAlign.center,
               style: AuthText.urbanist(
                 size: 16,
                 weight: FontWeight.w700,

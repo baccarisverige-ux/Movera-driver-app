@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/large_text.dart';
 import 'package:movera/core/auth/auth_controller.dart';
 import 'package:movera/core/auth/biometric/biometric_sign_in.dart';
 import 'package:movera/core/auth/signed_out_notice.dart';
@@ -391,6 +392,8 @@ class _BiometricChoiceScreenState extends State<BiometricChoiceScreen> {
           ),
         ),
       ],
+      // Job 35: from text 1.6 a long dialog scrolls; its buttons stay.
+      scrollable: isLargeText(context),
     ),
   );
 

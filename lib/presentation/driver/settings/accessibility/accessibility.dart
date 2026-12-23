@@ -190,6 +190,8 @@ class _AccessibilityState extends State<Accessibility> {
                           ),
                         ),
                       ],
+                      // Job 35: from text 1.6 a long dialog scrolls; its buttons stay.
+                      scrollable: isLargeText(dialogContext),
                     ),
                   );
                 },

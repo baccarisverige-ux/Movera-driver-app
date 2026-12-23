@@ -4,17 +4,36 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:google_maps_flutter_platform_interface/google_maps_flutter_platform_interface.dart';
+import 'package:movera/l10n/app_localizations.dart';
 import 'package:movera/core/content/driver_app_texts.dart';
 import 'package:movera/presentation/driver/scheduled%20rides/scheduled_rides.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'large_text_live_pages.dart';
 import 'large_text_pages.dart';
 import 'large_text_sweep.dart';
+import '../../integration_test/headless_map_platform.dart';
 
 void main() {
-  setUpAll(loadRealFonts);
+  setUpAll(() async {
+    await loadRealFonts();
+    // Pictures only: the icons' own font (the checks run without it).
+    final root = Platform.environment['FLUTTER_ROOT'];
+    final icons = File(
+      '$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
+    );
+    if (icons.existsSync()) {
+      await (FontLoader('MaterialIcons')..addFont(
+            Future.value(ByteData.sublistView(icons.readAsBytesSync())),
+          ))
+          .load();
+    }
+    GoogleMapsFlutterPlatform.instance = HeadlessMapPlatform();
+  });
   setUp(() => SharedPreferences.setMockInitialValues({}));
   tearDown(() {
     DriverAppTexts.language = 'en';
@@ -37,6 +56,9 @@ void main() {
           child: MaterialApp(
             debugShowCheckedModeBanner: false,
             theme: ThemeData(fontFamily: 'Roboto'),
+            locale: Locale(p[4]),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
             builder: (context, child) => MediaQuery(
               data: MediaQuery.of(
                 context,
@@ -45,7 +67,7 @@ void main() {
             ),
             home: ScreenUtilInit(
               designSize: const Size(390, 844),
-              builder: (_, _) => demoPages[p[0]]!(),
+              builder: (_, _) => {...demoPages, ...livePages}[p[0]]!(),
             ),
           ),
         ),

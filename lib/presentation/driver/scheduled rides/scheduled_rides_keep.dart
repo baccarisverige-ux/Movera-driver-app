@@ -28,6 +28,8 @@ Future<bool?> askKeepAtNewTime(BuildContext context, ServerReservation ride) =>
               child: Text(tr.schedKeepYes),
             ),
           ],
+          // Job 35: from text 1.6 a long dialog scrolls; its buttons stay.
+          scrollable: isLargeText(dialogContext),
         ),
       ),
     );

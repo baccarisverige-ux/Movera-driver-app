@@ -70,6 +70,8 @@ Future<bool> confirmAccountAction(
             child: Text(yes),
           ),
         ],
+        // Job 35: from text 1.6 a long dialog scrolls; its buttons stay.
+        scrollable: isLargeText(dialog),
       ),
     ),
   );

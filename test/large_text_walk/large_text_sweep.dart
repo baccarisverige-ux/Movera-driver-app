@@ -83,7 +83,8 @@ String _creator(RenderObject o) {
       final file = at['file'].toString();
       const app = '/Movera-driver-app/lib/';
       final i = file.indexOf(app) + app.length - 5;
-      if (i >= app.length - 5) {
+      // The repairs' own helper is not the page that uses it.
+      if (i >= app.length - 5 && !file.endsWith('widgets/large_text.dart')) {
         found = '${Uri.decodeFull(file.substring(i + 5))}:${at['line']}';
       }
     }

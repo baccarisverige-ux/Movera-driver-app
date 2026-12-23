@@ -31,6 +31,8 @@ Future<bool> showGoOfflineConfirm(BuildContext context) async {
             child: Text(tr.goOffline),
           ),
         ],
+        // Job 35: from text 1.6 a long dialog scrolls; its buttons stay.
+        scrollable: isLargeText(context),
       ),
     ),
   );

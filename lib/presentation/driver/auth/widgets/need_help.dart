@@ -57,6 +57,8 @@ class NeedHelpLink extends StatelessWidget {
               child: Text(tr.authHelpClose),
             ),
           ],
+          // Job 35: from text 1.6 a long dialog scrolls; its buttons stay.
+          scrollable: isLargeText(context),
         ),
       ),
     );
