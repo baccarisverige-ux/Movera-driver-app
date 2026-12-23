@@ -246,11 +246,18 @@ class RideTopRoad extends StatelessWidget {
     required this.title,
     this.under = '',
     this.shields = const <RoadShield>[],
+    this.cue = '',
+    this.progress,
   });
 
   final Widget icon;
   final String above, title, under;
   final List<RoadShield> shields;
+
+  /// Only read out: what the picture says, and the way left ("8 min") with
+  /// its percent.
+  final String cue;
+  final (String, String)? progress;
 
   static const _titleStyle = TextStyle(
     color: Colors.white,
@@ -277,11 +284,14 @@ class RideTopRoad extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
     container: true,
+    value: progress?.$2,
     label: [
+      if (cue.isNotEmpty && !title.contains(cue)) cue,
       if (above.isNotEmpty) above,
       title,
       for (final shield in shields) shield.label,
       if (under.isNotEmpty) under,
+      if (progress case (final left, _)) ...[left, tr.routeProgress],
     ].join(', '),
     excludeSemantics: true,
     child: Padding(

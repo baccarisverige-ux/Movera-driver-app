@@ -50,7 +50,7 @@ void main() {
       findsOneWidget,
     );
 
-    // The relocated island action remains available while the radar offer is visible.
+    // The trip card's options (decision 318: no touch on the top any more).
     await advanceAnimation(tester, const Duration(milliseconds: 700));
     await openTripOptions(tester);
     await tester.pump(const Duration(milliseconds: 220));
@@ -93,6 +93,15 @@ void main() {
 
     await tester.tap(find.text('Keep trip'));
     await tester.pump(const Duration(milliseconds: 220));
+
+    // The options opened from the full sheet: put it down again.
+    await refuseTripOffer(tester);
+    tester
+        .widgetList<SlidingUpPanel>(find.byType(SlidingUpPanel))
+        .last
+        .controller!
+        .close();
+    await advanceAnimation(tester, const Duration(milliseconds: 700));
 
     expect(
       find.byKey(const ValueKey<String>('active-ride-panel-onTrip')),

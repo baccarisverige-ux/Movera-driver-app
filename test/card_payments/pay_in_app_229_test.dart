@@ -24,6 +24,8 @@ import 'package:movera/presentation/driver/accept%20ride/cash_collect_sheet.dart
 import 'package:movera/presentation/driver/ride%20history/ride_history.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../integration_test/trip_options_way.dart';
+
 /// Contract v0.18.229 `appPaymentMethods.viewers.driver` / `.driverTexts`
 /// (P2 step K4, Fable K4 GO with 4 corrections): a ride paid with Klarna,
 /// Revolut Pay or Link reaches the driver as paymentMethod "card" (every card
@@ -658,7 +660,7 @@ void main() {
         ),
       );
       Future<void> openTools(WidgetTester tester) async {
-        await tester.longPress(find.byType(AdaptiveTripIsland));
+        openIslandTools(tester);
         await tester.pumpAndSettle();
       }
 

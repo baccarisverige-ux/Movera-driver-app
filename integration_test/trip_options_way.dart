@@ -16,22 +16,31 @@ Future<void> openTripOptions(WidgetTester tester) async {
     }
   }
 
-  final deny = find.byKey(const ValueKey('on-trip-radar-deny')).hitTestable();
-  if (deny.evaluate().isNotEmpty) {
-    await tester.tap(deny);
-    await frames(8);
+  final more = find.byKey(const ValueKey<String>('current-trip-more'));
+  for (var attempt = 0; attempt < 4; attempt++) {
+    await refuseTripOffer(tester);
+    tester
+        .widgetList<SlidingUpPanel>(find.byType(SlidingUpPanel))
+        .last
+        .controller!
+        .open();
+    await frames(16);
+    if (more.evaluate().isNotEmpty) break;
   }
-  tester
-      .widgetList<SlidingUpPanel>(find.byType(SlidingUpPanel))
-      .last
-      .controller!
-      .open();
-  await frames(16);
-  final more = find.byKey(const ValueKey<String>('current-trip-more')).first;
-  await tester.ensureVisible(more);
+  await tester.ensureVisible(more.first);
   await frames(2);
-  await tester.tap(more);
+  await tester.tap(more.first);
   await tester.pump();
+}
+
+/// Refuses the on-trip offer lying over the ride, when there is one.
+Future<void> refuseTripOffer(WidgetTester tester) async {
+  final deny = find.byKey(const ValueKey('on-trip-radar-deny')).hitTestable();
+  if (deny.evaluate().isEmpty) return;
+  await tester.tap(deny);
+  for (var i = 0; i < 8; i++) {
+    await tester.pump(const Duration(milliseconds: 50));
+  }
 }
 
 /// The island's old tools (Ride check demo and more): no touch opens them

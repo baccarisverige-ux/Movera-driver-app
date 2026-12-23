@@ -20,6 +20,8 @@ import 'package:movera/core/ride/active_ride_repository.dart';
 import 'package:movera/core/routing/route_instruction.dart';
 import 'package:movera/core/routing/route_repository.dart';
 import 'package:movera/presentation/driver/accept%20ride/accept_ride.dart';
+import 'package:movera/core/safety/ride_check.dart';
+import 'package:movera/presentation/driver/accept%20ride/adaptive_trip_island.dart';
 import 'package:movera/presentation/driver/accept%20ride/meter_change_notice.dart';
 import 'package:movera/presentation/driver/accept%20ride/waiting_time_sheet.dart';
 import 'package:movera/presentation/driver/safety%20toolkits/safety_toolkits.dart';
@@ -304,6 +306,30 @@ void main() {
     await topFrames(tester, 8);
     expect(_online, findsNothing);
     _expectOneBlackPart(await _pixels(tester), 'back on the ride');
+    await endTop(tester);
+    debugDisableShadows = true;
+  });
+
+  testWidgets('a ride check: its pill, then its card, over the black that '
+      'stays', (tester) async {
+    debugDisableShadows = false;
+    await pumpTop(tester, home: _ride(stage: ActiveRideStage.onTrip));
+    tester
+        .widget<AdaptiveTripIsland>(find.byType(AdaptiveTripIsland))
+        .onRideCheckDemo!(RideCheckTrigger.longStop);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    final pill = tester.getRect(find.byKey(const ValueKey('ride-check-pill')));
+    expect(pill.top, 58);
+    expect(pill.bottom, lessThan(159));
+    _expectOneBlackPart(await _pixels(tester, 'ride-check-pill'), 'pill');
+    await topFrames(tester, 40);
+    expect(find.byKey(const ValueKey('ride-check-card')), findsOneWidget);
+    expect(tester.getRect(_black), const Rect.fromLTWH(0, 0, 402, 159));
+    final raw = await _pixels(tester, 'ride-check-card');
+    for (var y = 0; y < 50; y++) {
+      expect(_at(raw, 200, y), 0x000000FF);
+    }
     await endTop(tester);
     debugDisableShadows = true;
   });

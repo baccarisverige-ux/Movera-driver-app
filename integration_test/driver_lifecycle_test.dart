@@ -224,7 +224,8 @@ void main() {
       findsOneWidget,
     );
 
-    // The island keeps trip options reachable even while Radar covers the sheet.
+    // The trip card's options; an on-trip offer over the sheet is answered
+    // first (decision 318: no touch on the top any more).
     await _elapse(tester, const Duration(milliseconds: 700));
     await openTripOptions(tester);
     await _elapse(tester, const Duration(milliseconds: 250));

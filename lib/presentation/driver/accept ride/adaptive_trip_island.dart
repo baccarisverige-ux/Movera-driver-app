@@ -519,6 +519,8 @@ class AdaptiveTripIslandState extends State<AdaptiveTripIsland>
     return RideTopRoad(
       key: const ValueKey('trip-guidance-island'),
       icon: _cue(live),
+      cue: _cueWords(live),
+      progress: _progress,
       above: _distanceLine(distance),
       title: title,
       under: line2,
@@ -558,7 +560,18 @@ class AdaptiveTripIslandState extends State<AdaptiveTripIsland>
           : live?.distanceLabel ?? '',
       title: title,
       under: _streetAndArea.$1,
+      progress: _progress,
     );
+  }
+
+  (String, String) get _progress =>
+      (widget.eta, tr.rcPercent((widget.progress.clamp(0, 1) * 100).round()));
+
+  static String _cueWords(NavigationBanner? live) {
+    if (live == null) return '';
+    final cue = live.symbol.cueLabel();
+    final exit = live.exitNumber ?? live.exitRef;
+    return exit == null ? cue : tr.navExitSemantics(cue, exit);
   }
 
   /// The picture of the next maneuver.
