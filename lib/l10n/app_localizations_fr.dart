@@ -511,7 +511,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String walletNextPayout(String when) {
-    return 'Prochain versement : $when';
+    return 'Prochain versement : $when';
   }
 
   @override
@@ -1489,7 +1489,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String csDriverReasonLine(String reason) {
-    return 'Motif : $reason';
+    return 'Motif : $reason';
   }
 
   @override
@@ -1596,7 +1596,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String payoutNextPayout(String date) {
-    return 'Prochain versement : $date';
+    return 'Prochain versement : $date';
   }
 
   @override
@@ -1671,7 +1671,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get payErrPayoutGoesToFleet =>
-      'Vous conduisez pour une flotte : vos versements vont donc à la flotte. Pour votre rémunération, adressez-vous au responsable de la flotte. Pour de l\'argent gagné avant votre arrivée dans la flotte, contactez l\'assistance Movera.';
+      'Vous conduisez pour une flotte : vos versements vont donc à la flotte. Pour votre rémunération, adressez-vous au responsable de la flotte. Pour de l\'argent gagné avant votre arrivée dans la flotte, contactez l\'assistance Movera.';
 
   @override
   String get payoutToFleet =>
@@ -2199,7 +2199,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String headToYourPickupTimePickup(Object pickupTime, Object pickupAddress) {
-    return 'Rendez-vous dès maintenant au lieu de prise en charge prévu à $pickupTime : $pickupAddress.';
+    return 'Rendez-vous dès maintenant au lieu de prise en charge prévu à $pickupTime : $pickupAddress.';
   }
 
   @override
@@ -2966,7 +2966,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String feeKindNoShow(Object amount) {
-    return 'Frais de non-présentation du passager : $amount';
+    return 'Frais de non-présentation du passager : $amount';
   }
 
   @override
@@ -3084,7 +3084,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String g7StopPrice(String perMin) {
-    return 'Attente à un arrêt : $perMin/min';
+    return 'Attente à un arrêt : $perMin/min';
   }
 
   @override
@@ -3144,7 +3144,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String g8TipGot(String amount) {
-    return 'Pourboire du passager : $amount';
+    return 'Pourboire du passager : $amount';
   }
 
   @override
@@ -5426,7 +5426,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get legalMapDataSourcesBody =>
-      'Zones de la carte : Suède © SCB (Statistiques Suède), CC0. France © IGN – ADMIN EXPRESS, Licence Ouverte 2.0.';
+      'Zones de la carte : Suède © SCB (Statistiques Suède), CC0. France © IGN – ADMIN EXPRESS, Licence Ouverte 2.0.';
 
   @override
   String schedPreferredAreasTooMany(int max) {
@@ -5719,8 +5719,8 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String remDocumentExpiring(Object document, Object when, String plural) {
     String _temp0 = intl.Intl.selectLogic(plural, {
-      'yes': 'Expiration des documents $when : $document',
-      'other': 'Expiration du document $when : $document',
+      'yes': 'Expiration des documents $when : $document',
+      'other': 'Expiration du document $when : $document',
     });
     return '$_temp0';
   }
@@ -6224,7 +6224,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String waitingPausedAtStop(int leave, int arrive) {
-    return 'Attente en pause : vous êtes à plus de $leave m de l’arrêt. Revenez à moins de $arrive m pour continuer.';
+    return 'Attente en pause : vous êtes à plus de $leave m de l’arrêt. Revenez à moins de $arrive m pour continuer.';
   }
 
   @override
@@ -6810,17 +6810,17 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String taximeterFixed(String fare) {
-    return 'Taximètre : $fare (prix fixe)';
+    return 'Taximètre : $fare (prix fixe)';
   }
 
   @override
   String taximeterCollect(String cash) {
-    return 'Encaissez auprès du passager : $cash';
+    return 'Encaissez auprès du passager : $cash';
   }
 
   @override
   String taximeterMoveraPart(String credit) {
-    return 'Facture/crédit Movera : $credit';
+    return 'Facture/crédit Movera : $credit';
   }
 
   @override
@@ -6829,7 +6829,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String taximeterRekey(String fare) {
-    return 'Le prix a changé. Nouveau prix fixe dans le taximètre : $fare.';
+    return 'Le prix a changé. Nouveau prix fixe dans le taximètre : $fare.';
   }
 
   @override
@@ -6847,7 +6847,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String taximeterEarlierFee(String fee) {
-    return 'Frais impayés antérieurs (hors taximètre) : $fee';
+    return 'Frais impayés antérieurs (hors taximètre) : $fee';
   }
 
   @override
@@ -8072,7 +8072,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String nextBookedRideAt(String time) {
-    return 'Suivante : course programmée à $time';
+    return 'Suivante : course programmée à $time';
   }
 
   @override
@@ -8081,7 +8081,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String nextTripAfterThis(String rider) {
-    return 'Suivante : $rider · après cette course';
+    return 'Suivante : $rider · après cette course';
   }
 
   @override
@@ -8107,7 +8107,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String waitingPausedAway(int leave, int arrive) {
-    return 'Attente en pause : vous êtes à plus de $leave m du point de prise en charge. Revenez à moins de $arrive m pour continuer.';
+    return 'Attente en pause : vous êtes à plus de $leave m du point de prise en charge. Revenez à moins de $arrive m pour continuer.';
   }
 
   @override

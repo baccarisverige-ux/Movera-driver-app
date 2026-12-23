@@ -61,7 +61,7 @@
   "remDocumentNeeded": "{plural, select, yes{Documents manquants\u00a0: {document}} other{Document manquant\u00a0: {document}}}",
   "remDocumentRejected": "{plural, select, yes{Documents refusés\u00a0: {document}} other{Document refusé\u00a0: {document}}}",
   "remDocumentExpired": "{plural, select, yes{Documents expirés\u00a0: {document}} other{Document expiré\u00a0: {document}}}",
-  "remDocumentExpiring": "{plural, select, yes{Expiration des documents {when}\u00a0: {document}} other{Expiration du document {when}\u00a0: {document}}}",
+  "remDocumentExpiring": "{plural, select, yes{Expiration des documents {when} : {document}} other{Expiration du document {when} : {document}}}",
   "remDocumentInReview": "{document}\u00a0: Movera le vérifie",
   "remCantGoOnlineUntil": "Vous ne pouvez pas passer en ligne avant que Movera valide le nouveau.",
   "remAccountNotActive": "Movera vérifie votre compte",

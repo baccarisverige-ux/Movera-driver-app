@@ -1,13 +1,13 @@
 {
-  "taximeterFixed": "Taximètre\u00a0: {fare} (prix fixe)",
-  "taximeterCollect": "Encaissez auprès du passager\u00a0: {cash}",
-  "taximeterMoveraPart": "Facture/crédit Movera\u00a0: {credit}",
+  "taximeterFixed": "Taximètre : {fare} (prix fixe)",
+  "taximeterCollect": "Encaissez auprès du passager : {cash}",
+  "taximeterMoveraPart": "Facture/crédit Movera : {credit}",
   "taximeterNeverDiscount": "N'utilisez jamais le bouton de remise du taximètre.",
-  "taximeterRekey": "Le prix a changé. Nouveau prix fixe dans le taximètre\u00a0: {fare}.",
+  "taximeterRekey": "Le prix a changé. Nouveau prix fixe dans le taximètre : {fare}.",
   "taximeterLockedAtStart": "Le montant est fixé au début de la course.",
   "payoutMoveraPartsTitle": "Facture/crédit Movera par course",
   "receiptNumberLabel": "Numéro de reçu",
   "taximeterNoMoveraPart": "Pas de part Movera sur cette course.",
-  "taximeterEarlierFee": "Frais impayés antérieurs (hors taximètre)\u00a0: {fee}",
+  "taximeterEarlierFee": "Frais impayés antérieurs (hors taximètre) : {fee}",
   "taximeterRekeyDone": "Nouveau prix saisi"
 }
