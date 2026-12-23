@@ -239,12 +239,24 @@ extension _HomeAccount on _DriverHomeState {
 
   /// R10 (owner 2026-10-30): the hold sheet's first line names the real
   /// first reason.
-  String _holdHeadline() => holdHeadline(
-    DriverRemindersStore.instance.list,
-    nameOf: (type) =>
-        OnboardingSettingsStore.instance.nameOf(type, tr.localeName),
-    owner: accountSessionOf(context)?.account?.fleet?.isOwner ?? false,
-  );
+  String _holdHeadline() {
+    // The approved picture (owner 2026-12-23): a document to send is said
+    // as such; its own row names it. Else the first red reminder (R10).
+    if (DriverRemindersStore.instance.items.any(
+      (item) =>
+          item.blocksOnline &&
+          item.renewalStatus != 'in_review' &&
+          item.fix?.target == ReminderFixTarget.document,
+    )) {
+      return tr.holdBeingChecked;
+    }
+    return holdHeadline(
+      DriverRemindersStore.instance.list,
+      nameOf: (type) =>
+          OnboardingSettingsStore.instance.nameOf(type, tr.localeName),
+      owner: accountSessionOf(context)?.account?.fleet?.isOwner ?? false,
+    );
+  }
 
   /// Opens the Home sheet on the reminders.
   void _showReminders() {

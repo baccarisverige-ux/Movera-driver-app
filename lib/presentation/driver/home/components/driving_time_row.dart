@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:movera/widgets/movera_radar_orb.dart';
 import 'package:movera/core/scheduled/scheduled_clock.dart';
 import 'package:movera/core/session/driving_time_clock.dart';
+import 'package:movera/presentation/driver/home/components/home_sheet_look.dart';
 import 'package:movera/widgets/driving_time_gauge.dart';
 import 'package:movera/widgets/large_text.dart';
 
@@ -64,18 +65,13 @@ class _DrivingTimeRowState extends State<DrivingTimeRow> {
   @override
   Widget build(BuildContext context) {
     final clock = widget.clock;
-    const sub = Color(0xFF80888E);
     // From text 1.6 the row grows; the clock stands under the time left.
     final large = isLargeText(context);
     final left = switch (clock.restUntil) {
       final until? => tr.restUntilTime(clockLabel(until)),
       null => tr.timeLeftToDrive(DrivingTimeClock.hoursMinutes(clock.left)),
     };
-    const leftStyle = TextStyle(
-      color: Color(0xFF3A4247),
-      fontSize: 15.5,
-      fontWeight: FontWeight.w500,
-    );
+    const leftStyle = HomeSheetLook.rowStyle;
     final dot = Container(
       width: 6,
       height: 6,
@@ -83,35 +79,27 @@ class _DrivingTimeRowState extends State<DrivingTimeRow> {
         shape: BoxShape.circle,
         color: widget.running
             ? MoveraRadarOrb.onlineGreen
-            : const Color(0xFFB6BDC2),
+            : const Color(0xFFA9AFB9),
       ),
     );
     final worked = Text(
       widget.running ? DrivingTimeClock.clock(clock.worked) : tr.paused,
-      style: const TextStyle(
-        color: sub,
-        fontSize: 12.5,
-        fontWeight: FontWeight.w600,
-        fontFeatures: [FontFeature.tabularFigures()],
+      style: HomeSheetLook.valueStyle.copyWith(
+        fontFeatures: const [FontFeature.tabularFigures()],
       ),
     );
     return InkWell(
       key: const ValueKey<String>('home-sheet-driving-time'),
       onTap: widget.onTap,
       child: HeightOrMore(
-        height: 72,
+        height: HomeSheetLook.rowHeight,
         from: 1,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
+          padding: const EdgeInsets.symmetric(horizontal: HomeSheetLook.pad),
           child: Row(
             children: [
-              SizedBox(
-                width: 32,
-                child: Center(
-                  child: DrivingTimeGauge(used: clock.usedFraction, size: 28),
-                ),
-              ),
-              const SizedBox(width: 18),
+              HomeSheetIcon(child: DrivingTimeGauge(used: clock.usedFraction)),
+              const SizedBox(width: HomeSheetLook.gap),
               Expanded(
                 child: large
                     ? Padding(

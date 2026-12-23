@@ -430,127 +430,138 @@ extension _HomeMapSheet on _DriverHomeState {
     }
   }
 
+  /// Account on hold: the same white and grey sheet (owner 2026-12-23),
+  /// with what is missing, Documents and My fleet.
   Widget _inactiveSheetFace() {
-    return PhysicalShape(
-      clipper: const RadarSheetClipper(
-        notchWidth: 126,
-        notchDepth: 58,
-        cornerRadius: 24,
+    final invitations =
+        accountSessionOf(context)?.account?.pendingFleetInvitations ?? 0;
+    final list = SingleChildScrollView(
+      key: const ValueKey('hold-sheet-scroll'),
+      padding: const EdgeInsets.fromLTRB(
+        HomeSheetLook.side,
+        11,
+        HomeSheetLook.side,
+        16,
       ),
-      color: MoveraRadarOrb.holdSheet,
-      elevation: 8,
-      shadowColor: const Color(0x3311181C),
-      clipBehavior: Clip.antiAlias,
-      child: Padding(
-        // Starts below the red dock, which stays on top of the sheet's
-        // first [collapsedHeight] and takes its taps (UI-02). Owner
-        // 2026-11-24: the scroll area itself starts here, so scrolled
-        // content is clipped at this line and never passes under the
-        // radar HOLD button riding the notch (its bottom edge is 50 px
-        // below the sheet top). Resting layout unchanged.
-        padding: const EdgeInsets.only(
-          top: MoveraSheetMetrics.collapsedHeight + 4,
-        ),
-        child: SingleChildScrollView(
-          key: const ValueKey('hold-sheet-scroll'),
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Round 4 (live): the account is on hold with Movera; the
-              // driver uploads documents and sees the fleet meanwhile.
-              if (_liveHold) ...[
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
-                  child: Text(
-                    _HomeAccount(this)._holdHeadline(),
-                    key: const ValueKey('hold-being-checked'),
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 14,
-                      height: 1.35,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Round 4 (live): the account is on hold with Movera; the
+          // driver uploads documents and sees the fleet meanwhile.
+          if (_liveHold) ...[
+            Padding(
+              padding: const EdgeInsets.fromLTRB(13, 0, 13, 11),
+              child: Text(
+                _HomeAccount(this)._holdHeadline(),
+                key: const ValueKey('hold-being-checked'),
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: HomeSheetLook.text,
+                  fontSize: 13.4,
+                  height: 1.36,
+                  letterSpacing: 0,
+                  fontWeight: FontWeight.w500,
                 ),
-                // Owner group 2 item 3 (and group 1): why the account
-                // cannot go online yet, each with its fix.
-                _HomeAccount(this)._remindersBox(),
-                if (_liveAwaitsFleet)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 6),
-                    child: Text(
-                      tr.holdWaitingFleetVehicle,
-                      key: const ValueKey('hold-awaiting-fleet'),
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: Color(0xFFF2D9D4),
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w600,
-                      ),
+              ),
+            ),
+            // Owner group 2 item 3 (and group 1): why the account cannot
+            // go online yet, each with its fix.
+            _HomeAccount(this)._remindersBox(),
+            HomeSheetCard(
+              child: Column(
+                children: [
+                  if (_liveAwaitsFleet) ...[
+                    HomeSheetRow(
+                      asset: AppAssets.homeDuoTaxi,
+                      name: tr.vehicle,
+                      status: tr.holdWaitingFleetVehicle,
+                      statusKey: const ValueKey('hold-awaiting-fleet'),
                     ),
-                  ),
-                TextButton(
-                  key: const ValueKey('hold-documents'),
-                  onPressed: _openHoldDocuments,
-                  child: Text(
-                    tr.documents,
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ),
-                TextButton(
-                  key: const ValueKey('hold-fleet'),
-                  onPressed: _openHoldFleet,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        tr.myFleet,
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      // Round 4b: invitations waiting for an answer.
-                      if ((accountSessionOf(
-                                context,
-                              )?.account?.pendingFleetInvitations ??
-                              0) >
-                          0)
-                        Padding(
-                          padding: const EdgeInsets.only(left: 8),
-                          child: InvitationBadge(
-                            accountSessionOf(
-                              context,
-                            )!.account!.pendingFleetInvitations,
-                          ),
-                        ),
+                    const HomeSheetLine(small: true),
+                  ],
+                  HomeSheetRow(
+                    key: const ValueKey('hold-documents'),
+                    asset: AppAssets.homeDuoDocument,
+                    name: tr.documents,
+                    onTap: _openHoldDocuments,
+                    trailing: const [
+                      HomeSheetChevron(Icons.chevron_right_rounded),
                     ],
                   ),
+                  const HomeSheetLine(small: true),
+                  HomeSheetRow(
+                    key: const ValueKey('hold-fleet'),
+                    asset: AppAssets.homeDuoFleet,
+                    name: tr.myFleet,
+                    onTap: _openHoldFleet,
+                    trailing: [
+                      // Round 4b: invitations waiting for an answer.
+                      if (invitations > 0) ...[
+                        InvitationBadge(invitations),
+                        const SizedBox(width: 8),
+                      ],
+                      const HomeSheetChevron(Icons.chevron_right_rounded),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+          // Owner 2026-11-24: no "Contact support" link here; support
+          // stays in the side menu (Support).
+          if (!_liveHold)
+            TextButton(
+              onPressed: _skipActivationDemo,
+              child: Text(
+                tr.skipDemo,
+                style: const TextStyle(
+                  color: HomeSheetLook.ink,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w800,
                 ),
-              ],
-              // Owner 2026-11-24: no "Contact support" link here; support
-              // stays in the side menu (Support).
-              if (!_liveHold)
-                TextButton(
-                  onPressed: _skipActivationDemo,
-                  child: Text(
-                    tr.skipDemo,
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w800,
+              ),
+            ),
+        ],
+      ),
+    );
+    return _sheetShape(
+      // Owner 2026-11-24: scrolled content never passes under the radar
+      // HOLD button. The button now stands at the bottom, so the list ends
+      // above it wherever the sheet rests.
+      ValueListenableBuilder<double>(
+        valueListenable: _panelSlidePosition,
+        child: Stack(
+          children: [
+            Positioned.fill(child: list),
+            const Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              height: 10,
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Color(0x00EFF0F5), HomeSheetLook.body],
                     ),
                   ),
                 ),
-            ],
+              ),
+            ),
+          ],
+        ),
+        builder: (context, position, child) => Padding(
+          padding: EdgeInsets.only(
+            bottom:
+                _orbTop +
+                4 +
+                (1 - position.clamp(0.0, 1.0)) *
+                    (_homeExpandedHeight(context) -
+                        MoveraSheetMetrics.collapsedHeight),
           ),
+          child: child,
         ),
       ),
     );
@@ -676,10 +687,24 @@ extension _HomeMapSheet on _DriverHomeState {
     await _snapSheet.easeTo(0);
   }
 
-  /// Account on hold: the red sheet still rests a little open to show
-  /// its buttons. Every other Home sheet is closed or open, nothing else.
+  /// Account on hold: the sheet still rests a little open to show what is
+  /// missing. Every other Home sheet is closed or open, nothing else.
   bool get _homeSheetInactive => _activationHold && !isAccountActivated;
-  static const double _inactiveSheetStop = 0.28;
+
+  /// That resting stop. The radar and the icons now stand at the bottom of
+  /// this sheet too, so it rests high enough to show 134 pt of the list
+  /// above the radar.
+  double get _inactiveSheetStop {
+    final range =
+        _homeExpandedHeight(context) - MoveraSheetMetrics.collapsedHeight;
+    const shown = _headHeight + 134 + 4 + _orbTop;
+    return range <= 0
+        ? 0.28
+        : ((shown - MoveraSheetMetrics.collapsedHeight) / range).clamp(
+            0.28,
+            0.8,
+          );
+  }
 
   /// Open, the sheet fills the screen up to the status bar.
   double _homeExpandedHeight(BuildContext context) {
@@ -1208,10 +1233,7 @@ extension _HomeMapSheet on _DriverHomeState {
   /// The four dock icons, fixed at the bottom of the sheet from closed to
   /// open. Closed, it carries the notch for the radar; as the sheet opens
   /// over it the notch flattens into plain white.
-  Widget? _homeDockFooter() {
-    if (_homeSheetInactive) {
-      return null;
-    }
+  Widget _homeDockFooter() {
     return _sheetPointer(
       SizedBox(
         width: MediaQuery.sizeOf(context).width,
@@ -1232,7 +1254,7 @@ extension _HomeMapSheet on _DriverHomeState {
               notchDepth: 58 * (1 - cover),
               elevation: 8 * (1 - cover),
               edgeOpacity: 1 - cover,
-              topRuleOpacity: cover,
+              openOpacity: cover,
             );
           },
         ),
@@ -1240,48 +1262,48 @@ extension _HomeMapSheet on _DriverHomeState {
     );
   }
 
-  /// How far "Idag" sits above the centre of its header row.
-  static const double _todayLift = 10;
+  /// The sheet's white head: its height, and the middle of the line that
+  /// "Idag" and the arrow button share.
+  static const double _headHeight = 82;
+  static const double _headLine = 45.5;
+
+  /// The top of the radar orb, from the bottom of the screen.
+  static const double _orbTop = MoveraSheetMetrics.collapsedHeight - 50 + 104;
 
   static const TextStyle _todayStyle = TextStyle(
-    color: _sheetInk,
-    fontSize: 18,
+    color: HomeSheetLook.ink,
+    fontSize: 24.8,
+    height: 1.25,
     fontWeight: FontWeight.w700,
-    letterSpacing: -0.3,
+    letterSpacing: -0.5,
   );
 
   /// The sheet position from which "Idag" starts to fade in: before it,
-  /// its line would still be behind the fixed radar orb (top at
-  /// collapsedHeight - 50 + 104 from the bottom); 4 pt gap. Closed, the
-  /// text's bottom sits 54 pt (+ the lift) above the screen bottom at
-  /// normal text size (same as before); large accessibility text is
-  /// measured, so it never shows behind the orb either.
+  /// its line would still be behind the fixed radar orb; 4 pt gap. The text
+  /// is measured at the phone's own text size, so large text never shows
+  /// behind the orb either.
   double _todayShowFrom(BuildContext context) {
-    const orbTop = MoveraSheetMetrics.collapsedHeight - 50 + 104;
-    double measure(TextScaler scaler) => (TextPainter(
+    final painter = TextPainter(
       text: TextSpan(text: tr.today, style: _todayStyle),
       textDirection: Directionality.of(context),
-      textScaler: scaler,
+      // The phone's own text-size setting (not the app's layout scaling).
+      textScaler: MediaQueryData.fromView(
+        View.of(context),
+      ).textScaler.clamp(maxScaleFactor: 2),
       maxLines: 1,
-    )..layout()).height;
-    // Normal text: exactly 54 pt as before. Larger text sits lower by half
-    // of what it grew, so the fade starts later by that much.
-    final grown =
-        // The phone's own text-size setting (not the app's layout scaling).
-        measure(MediaQueryData.fromView(View.of(context)).textScaler) -
-        measure(TextScaler.noScaling);
-    final todayBottom = 54 + _todayLift - (grown > 0 ? grown / 2 : 0);
+    )..layout();
+    final todayBottom =
+        MoveraSheetMetrics.collapsedHeight - _headLine - painter.height / 2;
+    painter.dispose();
     final range =
         _homeExpandedHeight(context) - MoveraSheetMetrics.collapsedHeight;
     if (range <= 0) return 0.02;
-    final clear = (orbTop + 4 - todayBottom) / range;
+    final clear = (_orbTop + 4 - todayBottom) / range;
     return clear > 0.02 ? clear : 0.02;
   }
 
   static const Color _sheetInk = Color(0xFF121619);
-  static const Color _sheetText = Color(0xFF3A4247);
   static const Color _sheetSub = Color(0xFF80888E);
-  static const Color _sheetLine = Color(0xFFEEF0F2);
 
   void _openDrivingTime() {
     final clock = DrivingTimeClock.instance;
@@ -1339,88 +1361,121 @@ extension _HomeMapSheet on _DriverHomeState {
     );
   }
 
-  Widget panelColumn(ScrollController sc) {
-    final content = Container(
+  /// The white head: the grab handle, the arrow that closes the sheet and
+  /// "Idag" on one line.
+  Widget _sheetHead() {
+    const button = 47.0;
+    return Container(
+      height: _headHeight,
       color: Colors.white,
-      child: Column(
+      child: Stack(
         children: [
-          const SizedBox(height: 8),
-          Container(
-            width: 40,
-            height: 5,
-            decoration: BoxDecoration(
-              color: const Color(0xFFDADEE1),
-              borderRadius: BorderRadius.circular(3),
+          Positioned(
+            top: 9,
+            left: 0,
+            right: 0,
+            child: Center(
+              child: Container(
+                width: 55,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: HomeSheetLook.handle,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
             ),
           ),
-          Container(
-            height: 56,
-            padding: const EdgeInsets.symmetric(horizontal: 6),
-            decoration: const BoxDecoration(
-              border: Border(bottom: BorderSide(color: _sheetLine)),
-            ),
-            child: Row(
-              children: [
-                IconButton(
-                  key: const ValueKey<String>('home-sheet-close'),
-                  tooltip: tr.closeSheet,
-                  onPressed: () => unawaited(_closeDriverSheet()),
-                  icon: const Icon(
-                    Icons.keyboard_arrow_down_rounded,
-                    color: _sheetInk,
-                    size: 28,
-                  ),
+          Positioned(
+            left: HomeSheetLook.side,
+            top: _headLine - button / 2,
+            width: button,
+            height: button,
+            child: Material(
+              color: HomeSheetLook.body,
+              shape: const CircleBorder(),
+              clipBehavior: Clip.antiAlias,
+              child: IconButton(
+                key: const ValueKey<String>('home-sheet-close'),
+                tooltip: tr.closeSheet,
+                onPressed: () => unawaited(_closeDriverSheet()),
+                padding: EdgeInsets.zero,
+                icon: const Icon(
+                  Icons.keyboard_arrow_down_rounded,
+                  color: HomeSheetLook.arrow,
+                  size: 30,
                 ),
-                Expanded(
-                  // Owner 2026-11-26: never shown while the sheet rests
-                  // down beside the radar; only once it is raised.
-                  child: ValueListenableBuilder<double>(
-                    valueListenable: _panelSlidePosition,
-                    // Owner 2026-12-03: "Idag" sits a little higher and
-                    // only shows once it is fully above the radar orb,
-                    // with a small gap (never half behind it).
-                    builder: (context, position, child) => Transform.translate(
-                      offset: const Offset(0, -_todayLift),
-                      child: Opacity(
-                        opacity: ((position - _todayShowFrom(context)) / 0.1)
-                            .clamp(0.0, 1.0),
-                        child: child,
-                      ),
-                    ),
-                    child: Text(
-                      tr.today,
-                      key: ValueKey<String>('home-sheet-today'),
-                      textAlign: TextAlign.center,
-                      textScaler: textUpTo2(context),
-                      style: _todayStyle,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 48),
-              ],
+              ),
             ),
           ),
-          Expanded(
-            child: ListenableBuilder(
-              listenable: DriverContentStore.instance,
-              builder: (context, _) => ListView(
-                key: const PageStorageKey<String>('driver-overview-list'),
-                controller: sc,
-                physics: const ClampingScrollPhysics(),
-                padding: EdgeInsets.fromLTRB(
-                  12,
-                  20,
-                  12,
-                  MoveraSheetMetrics.collapsedHeight + 70,
+          Positioned(
+            left: HomeSheetLook.side + button + 8,
+            right: HomeSheetLook.side + button + 8,
+            top: 0,
+            height: _headLine * 2,
+            // Owner 2026-11-26: never shown while the sheet rests down
+            // beside the radar; only once it is raised.
+            child: ValueListenableBuilder<double>(
+              valueListenable: _panelSlidePosition,
+              // Owner 2026-12-03: "Idag" only shows once it is fully above
+              // the radar orb, with a small gap (never half behind it).
+              builder: (context, position, child) => Opacity(
+                opacity: ((position - _todayShowFrom(context)) / 0.1).clamp(
+                  0.0,
+                  1.0,
                 ),
-                children: _todayList(),
+                child: child,
+              ),
+              child: Center(
+                child: MediaQuery.withClampedTextScaling(
+                  maxScaleFactor: 2,
+                  child: KeepWordsText(
+                    tr.today,
+                    textKey: const ValueKey<String>('home-sheet-today'),
+                    from: 1,
+                    textAlign: TextAlign.center,
+                    style: _todayStyle,
+                  ),
+                ),
               ),
             ),
           ),
         ],
       ),
     );
-    // One white shape from closed to open: the top notch the radar sits
+  }
+
+  Widget panelColumn(ScrollController sc) {
+    return _sheetShape(
+      ListenableBuilder(
+        listenable: DriverContentStore.instance,
+        builder: (context, _) => ListView(
+          key: const PageStorageKey<String>('driver-overview-list'),
+          controller: sc,
+          physics: const ClampingScrollPhysics(),
+          padding: EdgeInsets.fromLTRB(
+            HomeSheetLook.side,
+            16,
+            HomeSheetLook.side,
+            MoveraSheetMetrics.collapsedHeight + 70,
+          ),
+          children: _todayList(),
+        ),
+      ),
+    );
+  }
+
+  /// The sheet: its white head over [list] on the grey body.
+  Widget _sheetShape(Widget list) {
+    final content = ColoredBox(
+      color: HomeSheetLook.body,
+      child: Column(
+        children: [
+          _sheetHead(),
+          Expanded(child: list),
+        ],
+      ),
+    );
+    // One shape from closed to open: the top notch the radar sits
     // in closed flattens as soon as the sheet rises.
     return ValueListenableBuilder<double>(
       valueListenable: _panelSlidePosition,
@@ -1429,8 +1484,8 @@ extension _HomeMapSheet on _DriverHomeState {
         clipper: RadarSheetClipper(
           notchWidth: 126,
           notchDepth: 58 * (1 - _notchCover(position)),
-          // The top corners flatten as the sheet reaches the top.
-          cornerRadius: 24 * (1 - ((position - 0.9) / 0.1).clamp(0.0, 1.0)),
+          // The top corners get a little smaller at the top.
+          cornerRadius: 24 - 6 * ((position - 0.9) / 0.1).clamp(0.0, 1.0),
         ),
         color: Colors.white,
         elevation: 8,

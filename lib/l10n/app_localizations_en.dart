@@ -4518,6 +4518,49 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get homeRowCarPhotos => 'Car photos';
+
+  @override
+  String get homeRowNotVerified => 'Not verified';
+
+  @override
+  String get homeRowEmailForApproval => 'It is needed for approval.';
+
+  @override
+  String get homeRowNotApproved => 'Not approved';
+
+  @override
+  String get homeRowMoveraChecks => 'Movera is checking it';
+
+  @override
+  String homeRowExpires(String when) {
+    return 'Expires $when';
+  }
+
+  @override
+  String get homeRowNoFleet => 'You are not in a fleet';
+
+  @override
+  String get homeRowInvited => 'Invited you';
+
+  @override
+  String get homeRowDebt => 'Debt to Movera';
+
+  @override
+  String homeRowOwes(String owed, String limit) {
+    return '$owed (limit $limit)';
+  }
+
+  @override
+  String get homeRowOwesDetail => 'You get no cash trips until you pay Movera.';
+
+  @override
+  String get homeRowToDo => 'Needs action';
+
+  @override
+  String get homeRowChoose => 'Choose';
+
+  @override
   String get liveShareSwitch => 'Share my location';
 
   @override

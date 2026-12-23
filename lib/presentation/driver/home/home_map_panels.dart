@@ -158,7 +158,6 @@ extension _HomeMapPanels on _DriverHomeState {
   /// reaches neither the sheet's drag nor the dock buttons. Nothing else
   /// changes from 8 pt up.
   Widget _sheetDeadZoneLayer() {
-    if (_homeSheetInactive) return const SizedBox.shrink();
     return Positioned(
       left: 0,
       right: 0,
@@ -328,7 +327,7 @@ extension _HomeMapPanels on _DriverHomeState {
 
   Widget _sheetRow({
     required Key key,
-    required Widget icon,
+    required String asset,
     required String label,
     Widget? trailing,
     VoidCallback? onTap,
@@ -337,42 +336,39 @@ extension _HomeMapPanels on _DriverHomeState {
       key: key,
       onTap: onTap,
       child: HeightOrMore(
-        height: 72,
+        height: HomeSheetLook.rowHeight,
+        from: 1,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
+          padding: const EdgeInsets.symmetric(horizontal: HomeSheetLook.pad),
           child: Row(
             children: [
-              SizedBox(width: 32, child: Center(child: icon)),
-              const SizedBox(width: 18),
+              HomeSheetIcon.asset(asset),
+              const SizedBox(width: HomeSheetLook.gap),
               Expanded(
                 child: _rowLabel(
                   label,
-                  const TextStyle(
-                    color: _HomeMapSheet._sheetText,
-                    fontSize: 15.5,
-                    fontWeight: FontWeight.w500,
-                  ),
+                  HomeSheetLook.rowStyle,
                   under: trailing,
                 ),
               ),
-              if (trailing != null && !isLargeText(context))
-                Flexible(child: trailing),
+              if (trailing != null && !isLargeText(context)) ...[
+                const SizedBox(width: 8),
+                // At the right edge; the label keeps the rest of the line.
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: MediaQuery.sizeOf(context).width * 0.36,
+                  ),
+                  child: trailing,
+                ),
+              ],
+              const SizedBox(width: 8),
+              const HomeSheetChevron(Icons.chevron_right_rounded),
             ],
           ),
         ),
       ),
     );
   }
-
-  Widget _solarIcon(String asset) => SvgPicture.asset(
-    asset,
-    width: 26,
-    height: 26,
-    colorFilter: const ColorFilter.mode(
-      _HomeMapSheet._sheetInk,
-      BlendMode.srcIn,
-    ),
-  );
 
   /// Home sheet, open: "Today", then one card with driving time,
   /// Performance and the latest waybill. Each row opens its details.
@@ -389,34 +385,20 @@ extension _HomeMapPanels on _DriverHomeState {
       // Contract v0.10.0 §19: the Content page's driver-home and
       // driver-event texts (live builds; the demo has none).
       for (final item in DriverContentStore.instance.home)
-        DriverContentCard(item: item),
+        DriverContentCard(item: item, onHomeSheet: true),
       Padding(
-        padding: EdgeInsets.only(bottom: 14),
+        padding: const EdgeInsets.fromLTRB(8, 6, 8, 10),
         child: Text(
           tr.rightNow,
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            color: _HomeMapSheet._sheetSub,
-            fontSize: 13.5,
-            fontWeight: FontWeight.w600,
+          style: const TextStyle(
+            color: HomeSheetLook.text,
+            fontSize: 15,
+            fontWeight: FontWeight.w500,
+            letterSpacing: 0,
           ),
         ),
       ),
-      Container(
-        padding: const EdgeInsets.symmetric(vertical: 4),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: _HomeMapSheet._sheetLine),
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0x0811181C),
-              blurRadius: 6,
-              offset: Offset(0, 1),
-            ),
-          ],
-        ),
-        clipBehavior: Clip.antiAlias,
+      HomeSheetCard(
         child: Column(
           children: [
             DrivingTimeRow(
@@ -428,13 +410,16 @@ extension _HomeMapPanels on _DriverHomeState {
             ),
             // Contract 0.18.185: no Cash rides switch here any more; cash
             // is always on (locked row in Ride preferences).
-            if (showPerformance)
+            if (showPerformance) ...[
+              const HomeSheetLine(),
               _sheetRow(
                 key: const ValueKey<String>('home-sheet-performance'),
-                icon: _solarIcon(AppAssets.solarMedalRibbonStar),
+                asset: AppAssets.homeDuoMedal,
                 label: tr.performance,
                 onTap: _openPerformance,
               ),
+            ],
+            const HomeSheetLine(),
             ValueListenableBuilder<WaybillRecord?>(
               valueListenable: _waybills.lastListenable,
               // Owner 2026-11-26: a last trip restored after a restart
@@ -445,7 +430,7 @@ extension _HomeMapPanels on _DriverHomeState {
                     : last;
                 return _sheetRow(
                   key: const ValueKey<String>('home-sheet-last-waybill'),
-                  icon: _solarIcon(AppAssets.solarBillList),
+                  asset: AppAssets.homeDuoReceipt,
                   label: tr.latestWaybill,
                   trailing: lastWaybill == null
                       ? Text(
@@ -454,11 +439,7 @@ extension _HomeMapPanels on _DriverHomeState {
                           overflow: isLargeText(context)
                               ? null
                               : TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: _HomeMapSheet._sheetSub,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                          ),
+                          style: HomeSheetLook.valueStyle,
                         )
                       : null,
                   onTap: lastWaybill == null

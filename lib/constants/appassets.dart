@@ -17,6 +17,21 @@ class AppAssets {
   static const String navCreditCard = 'assets/icons/nav_credit_card.svg';
   static const String navMessagesSquare =
       'assets/icons/nav_messages_square.svg';
+  // Original Movera drawings in two tones: the Home sheet and its dock.
+  static const String homeDuoBell = 'assets/icons/home_duo_bell.svg';
+  static const String homeDuoMedal = 'assets/icons/home_duo_medal.svg';
+  static const String homeDuoReceipt = 'assets/icons/home_duo_receipt.svg';
+  static const String homeDuoMenu = 'assets/icons/home_duo_menu.svg';
+  static const String homeDuoCard = 'assets/icons/home_duo_card.svg';
+  static const String homeDuoMessages = 'assets/icons/home_duo_messages.svg';
+  static const String homeDuoCalendar = 'assets/icons/home_duo_calendar.svg';
+  static const String homeDuoMail = 'assets/icons/home_duo_mail.svg';
+  static const String homeDuoId = 'assets/icons/home_duo_id.svg';
+  static const String homeDuoLicence = 'assets/icons/home_duo_licence.svg';
+  static const String homeDuoTaxi = 'assets/icons/home_duo_taxi.svg';
+  static const String homeDuoPerson = 'assets/icons/home_duo_person.svg';
+  static const String homeDuoDocument = 'assets/icons/home_duo_document.svg';
+  static const String homeDuoFleet = 'assets/icons/home_duo_fleet.svg';
   static const String solarMedalRibbonStar =
       'assets/icons/solar_medal_ribbon_star.svg';
   static const String solarBillList = 'assets/icons/solar_bill_list.svg';

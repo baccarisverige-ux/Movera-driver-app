@@ -1,17 +1,26 @@
 import 'package:flutter/material.dart';
+import 'package:movera/constants/appassets.dart';
+import 'package:movera/presentation/driver/home/components/home_sheet_look.dart';
 import 'package:movera/core/content/driver_content.dart';
 import 'package:movera/core/content/driver_app_texts.dart';
 
 /// One admin text from the Content page (driver-home, driver-event, help):
 /// its title, its text in the driver's language and its https image.
 class DriverContentCard extends StatelessWidget {
-  const DriverContentCard({super.key, required this.item});
+  const DriverContentCard({
+    super.key,
+    required this.item,
+    this.onHomeSheet = false,
+  });
 
   final DriverContentItem item;
 
+  /// On the Home sheet it is a row like every message there.
+  final bool onHomeSheet;
+
   @override
   Widget build(BuildContext context) {
-    final image = item.image;
+    if (onHomeSheet) return _homeSheetRow();
     return Container(
       key: ValueKey<String>('content-card-${item.slot}'),
       margin: const EdgeInsets.only(bottom: 12),
@@ -24,14 +33,7 @@ class DriverContentCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (image != null)
-            Image.network(
-              image,
-              key: ValueKey<String>('content-image-${item.slot}'),
-              height: 120,
-              fit: BoxFit.cover,
-              errorBuilder: (_, _, _) => const SizedBox.shrink(),
-            ),
+          ?_image(120),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
             child: Column(
@@ -59,6 +61,40 @@ class DriverContentCard extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget? _image(double height) => switch (item.image) {
+    final image? => Image.network(
+      image,
+      key: ValueKey<String>('content-image-${item.slot}'),
+      height: height,
+      fit: BoxFit.cover,
+      errorBuilder: (_, _, _) => const SizedBox.shrink(),
+    ),
+    null => null,
+  };
+
+  Widget _homeSheetRow() {
+    final text = item.textIn(DriverAppTexts.language);
+    return Padding(
+      key: ValueKey<String>('content-card-${item.slot}'),
+      padding: const EdgeInsets.only(bottom: 14),
+      child: HomeSheetCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ?_image(120),
+            HomeSheetRow(
+              asset: item.slot == DriverContentSlots.event
+                  ? AppAssets.homeDuoCalendar
+                  : AppAssets.homeDuoDocument,
+              name: item.title.isEmpty ? text : item.title,
+              status: item.title.isEmpty ? null : text,
+            ),
+          ],
+        ),
       ),
     );
   }
