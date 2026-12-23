@@ -109,8 +109,8 @@ const _trip = {
   // v0.18.252: the rider's and the admin's views only (renewalRefused.state).
   'cardRenewal': _notDriver,
   'callsOn':
-      'ignored: v0.18.252 (L-CALLS-HIDDEN), newer than the app\'s claim '
-      '(0.18.233); not read yet',
+      'ignored: not news on its own; v0.18.252 (L-CALLS-HIDDEN): stored with '
+      'the trip and read when the trip panel or the chat is built',
   // The copy is 0.18.252, the app claims 0.18.233.
   'longRide':
       'ignored: v0.18.236, newer than the app\'s claim (0.18.233); '
