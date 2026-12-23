@@ -21,6 +21,7 @@ extension _HomeAcceptNet on _DriverHomeState {
   /// An ask the server did not answer does not count: it is made again, the
   /// wait doubled up to 32 s, this many times at most.
   static const _mostUnanswered = 6;
+  static const _mostOpenings = 10;
 
   void _startAcceptNet() {
     final dispatch = _dispatch;
@@ -46,6 +47,7 @@ extension _HomeAcceptNet on _DriverHomeState {
         dispatch.acceptsWon == won &&
         _recoveryResolved &&
         _driverSession.activeTripId == null &&
+        !_coveredByTrip &&
         _claimedHomeOffer == null;
     var wait = Duration.zero;
     var answered = 0, unanswered = 0;
@@ -54,7 +56,15 @@ extension _HomeAcceptNet on _DriverHomeState {
       if (!mayOpen()) return;
       final trip = await _HomeLive(this)._serverActiveTrip();
       if (!mayOpen()) return;
-      if (trip != null) return _openTripOfLostAccept(trip.tripId);
+      if (trip != null) {
+        // Opened from what was read: the line may be down again. Another
+        // page's own move can swallow it, so it is tried until it is there.
+        for (var i = 0; i < _mostOpenings && mayOpen(); i++) {
+          _openTripOfLostAccept(trip);
+          await Future<void>.delayed(const Duration(seconds: 1));
+        }
+        return;
+      }
       if (_tripReadFailed[this] ?? false) {
         wait = _again * (1 << unanswered.clamp(0, 3));
         unanswered++;
@@ -67,17 +77,16 @@ extension _HomeAcceptNet on _DriverHomeState {
 
   /// The rider waits: a page or a sheet over Home closes, as for a new
   /// Exclusive offer, and the trip opens the way a restored one does.
-  void _openTripOfLostAccept(String tripId) {
+  void _openTripOfLostAccept(PersistedActiveRide trip) {
     // Its Exclusive card may be counting down again after "No connection":
     // it goes, and is not a miss.
-    if (_outsideRadarOffer?.tripId == tripId) {
+    if (_outsideRadarOffer?.tripId == trip.tripId) {
       _HomeOfferRadar(this)._dismissOutsideRadarOffer();
     }
     final home = ModalRoute.of(context);
     if (home != null && !home.isCurrent) {
       Navigator.of(context).popUntil((route) => route == home);
     }
-    _didAttemptActiveRideRestore = false;
-    unawaited(_restoreActiveRideIfNeeded());
+    _openRestoredRide(widget.activeRideRepository, trip);
   }
 }

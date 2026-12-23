@@ -22,6 +22,7 @@ import 'package:movera/presentation/driver/home/components/island_messages.dart'
 import 'package:movera/presentation/driver/home/home.dart';
 import 'package:movera/presentation/driver/scheduled%20rides/scheduled_rides.dart';
 import 'package:movera/widgets/layout_viewport.dart';
+import 'package:movera/widgets/single_route_entry.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../integration_test/headless_map_platform.dart';
@@ -58,6 +59,12 @@ void main() {
   late String? activeTripId;
   late int profileStatus;
   late int profileReads;
+
+  /// The server answers this many reads of the profile (the trip), then
+  /// none; -1 = every one.
+  late int profileAnswers;
+  late int tripAnswers;
+  late _Storage saved;
   late FutureOr<http.Response> Function() acceptAnswer;
 
   Map<String, Object?> offer(String status) => {
@@ -92,11 +99,15 @@ void main() {
     activeTripId = null;
     profileStatus = 200;
     profileReads = 0;
+    profileAnswers = tripAnswers = -1;
+    saved = _Storage();
     final tokens = MemoryTokenStore()..save(access: 'a1', refresh: 'r1');
     final client = MockClient((request) async {
       switch (request.url.path) {
         case '/api/v1/driver/profile':
           profileReads++;
+          if (profileAnswers == 0) return http.Response('', 503);
+          if (profileAnswers > 0) profileAnswers--;
           return json(profileStatus, {
             'driverId': 'd1',
             'onlineStatus': 'offline',
@@ -104,6 +115,8 @@ void main() {
             'activeTripId': ?activeTripId,
           });
         case '/api/v1/trips/srv-trip-9':
+          if (tripAnswers == 0) return http.Response('', 503);
+          if (tripAnswers > 0) tripAnswers--;
           return json(200, projection('accepted'));
         case '/api/v1/driver/offers':
           return json(200, {
@@ -145,7 +158,7 @@ void main() {
               sessionController: DriverSessionController(),
               dispatchRepository: live.dispatch,
               locationRepository: _Gps(),
-              activeRideRepository: MemoryActiveRideRepository(),
+              activeRideRepository: saved,
             ),
           ),
         ),
@@ -278,6 +291,60 @@ void main() {
     await leave(tester, live);
   });
 
+  // The supervisor 2026-12-23: the trip was read a second time to open it,
+  // and when that read failed nothing opened and nobody asked again.
+  Route<void> page() => MaterialPageRoute<void>(
+    builder: (_) => const Scaffold(body: Text('list')),
+  );
+  for (final covered in [false, true]) {
+    for (final what in ['trip', 'profile']) {
+      testWidgets('${covered ? 'a page over Home' : 'Home on top'}: the $what '
+          'is read once and the line drops: his trip opens', (tester) async {
+        final live = await pumpHome(tester);
+        if (covered) {
+          unawaited(
+            Navigator.of(tester.element(find.byType(DriverHome))).push(page()),
+          );
+        }
+        await run(tester, const Duration(seconds: 1));
+        acceptAnswer = gone;
+        activeTripId = 'srv-trip-9';
+        if (what == 'trip') tripAnswers = 1;
+        if (what == 'profile') profileAnswers = 1;
+        await accept(tester, live);
+        await run(tester, const Duration(seconds: 60));
+        opened(tester);
+        await leave(tester, live);
+      });
+    }
+  }
+
+  testWidgets("the phone's own storage does not answer: the trip opens", (
+    tester,
+  ) async {
+    final live = await pumpHome(tester);
+    saved.broken = true;
+    acceptAnswer = gone;
+    activeTripId = 'srv-trip-9';
+    await accept(tester, live);
+    await run(tester, const Duration(seconds: 60));
+    opened(tester);
+    await leave(tester, live);
+  });
+
+  testWidgets('a page is just sliding in over Home: it closes and the trip '
+      'opens, once', (tester) async {
+    final live = await pumpHome(tester);
+    acceptAnswer = gone;
+    activeTripId = 'srv-trip-9';
+    live.dispatch.claimOffer('o1').ignore();
+    unawaited(pushSingle(tester.element(find.byType(DriverHome)), page()));
+    await run(tester, const Duration(seconds: 10));
+    expect(find.byType(AcceptRide, skipOffstage: false), findsOneWidget);
+    expect(find.text('list', skipOffstage: false), findsNothing);
+    await leave(tester, live);
+  });
+
   void feed(
     LiveDriverServices live,
     int sequence,
@@ -360,6 +427,14 @@ void main() {
     expect(find.text('list', skipOffstage: false), findsNothing);
     await leave(tester, live);
   });
+}
+
+/// The saved trip's storage, which the test can break.
+class _Storage extends MemoryActiveRideRepository {
+  bool broken = false;
+  @override
+  Future<PersistedActiveRide?> read() async =>
+      broken ? throw ActiveRideStorageUnavailable('test') : await super.read();
 }
 
 class _Gps implements DriverLocationRepository {
