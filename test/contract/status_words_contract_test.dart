@@ -17,9 +17,8 @@ void main() {
   final families =
       (contract['statusWords'] as Map<String, dynamic>)['families']
           as Map<String, dynamic>;
-  // The app claims 0.18.233 (ApiClient.contractVersion), the copy is
-  // 0.18.245: the words in force for the claim are the ones the copy keeps
-  // word for word under textsBefore0_18_245 (Rule 21), so those are used.
+  // For a claim older than 0.18.245 the words in force are the ones the copy
+  // keeps word for word under textsBefore0_18_245 (Rule 21).
   if (_before(ApiClient.contractVersion, '0.18.245')) {
     final old = contract['textsBefore0_18_245'] as Map<String, dynamic>;
     for (final entry in old.entries) {

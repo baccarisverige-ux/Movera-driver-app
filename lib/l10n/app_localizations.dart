@@ -2794,6 +2794,18 @@ abstract class AppLocalizations {
   /// **'Card payment is not available now.'**
   String get payErrPaymentsUnavailable;
 
+  /// No description provided for @noticePaysInCarTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The rider pays in the car'**
+  String get noticePaysInCarTitle;
+
+  /// contract.json#cardPayments.renewalRefused.texts.driver_rider_pays_in_car, word for word
+  ///
+  /// In en, this message translates to:
+  /// **'Take {amount} at the end of the ride.'**
+  String noticePaysInCarBody(String amount);
+
   /// Trip island: the rider switched the ride to pay in car during the ride (from the Movera wallet, contract v0.18.223 cardPayments.switchMethod / methodLocked); amount = the server's cashToCollect.
   ///
   /// In en, this message translates to:
@@ -7573,7 +7585,7 @@ abstract class AppLocalizations {
   /// Contract status word statusWords.families.ticketStatus.resolved (tool/gen_status_words.py).
   ///
   /// In en, this message translates to:
-  /// **'Resolved'**
+  /// **'Solved'**
   String get swTicketStatusResolved;
 
   /// Contract status word statusWords.families.ticketStatus.closed (tool/gen_status_words.py).

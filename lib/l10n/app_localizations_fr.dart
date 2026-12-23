@@ -1633,6 +1633,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le paiement par carte n\'est pas disponible pour le moment.';
 
   @override
+  String get noticePaysInCarTitle => 'Le passager paie à bord';
+
+  @override
+  String noticePaysInCarBody(String amount) {
+    return 'Encaissez $amount à la fin de la course.';
+  }
+
+  @override
   String paymentSwitchedToCash(String amount) {
     return 'Paiement modifié : encaissez $amount en espèces';
   }

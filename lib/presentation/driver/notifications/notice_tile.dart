@@ -152,15 +152,24 @@ class NoticeTileData {
     id: notice.notificationId,
     title: notice.title.isEmpty && notice.isRefundTaken
         ? tr.noticeRefundTakenTitle
+        : notice.title.isEmpty && notice.riderPaysInCar
+        ? tr.noticePaysInCarTitle
         : notice.title,
     body: notice.body.isEmpty && notice.isRefundTaken
         ? tr.noticeRefundTakenBody
+        : notice.body.isEmpty && notice.riderPaysInCar && notice.amount != null
+        ? tr.noticePaysInCarBody(notice.amount!.formatted)
         : _withDevice(notice),
     at: notice.at,
     unread: !notice.read,
     important: notice.important,
-    mark: noticeMark(group: notice.group, kind: notice.kind),
-    tone: _serverTone(notice.group, notice.kind),
+    // Decision 122: the mark and colour of cash, not of a trip that ended.
+    mark: notice.riderPaysInCar
+        ? const NoticeMark.icon(AppAssets.solarWadOfMoney)
+        : noticeMark(group: notice.group, kind: notice.kind),
+    tone: notice.riderPaysInCar
+        ? _greenTone
+        : _serverTone(notice.group, notice.kind),
   );
 
   /// A demo notice ([fresh]: new since the list opened).
