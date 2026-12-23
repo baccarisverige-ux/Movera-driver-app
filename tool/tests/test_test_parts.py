@@ -55,7 +55,7 @@ class Split(unittest.TestCase):
 
 
 class Join(unittest.TestCase):
-    files = [f'test/{c}_test.dart' for c in 'abcd']
+    files = [f'test/{c}_test.dart' for c in 'abcdefghijkl'[:tp.PARTS]]  # one file per part
 
     def check(self, **change):
         reports = {n: report([f]) for n, f in enumerate(self.files, 1)}
@@ -63,6 +63,7 @@ class Join(unittest.TestCase):
         return tp.problems(self.files, {n: r for n, r in reports.items() if r})
 
     def test_all_parts_green(self):
+        self.assertEqual(len(self.files), tp.PARTS)  # the fixture has a file for every part
         self.assertEqual(self.check(), [])
 
     def test_a_lost_file(self):
@@ -105,6 +106,11 @@ class Workflow(unittest.TestCase):
     def test_the_workflow_starts_every_part(self):
         self.assertEqual(re.findall(r'part: \[(.*?)\]', self.text), [', '.join(str(n) for n in range(1, tp.PARTS + 1))])
         self.assertIn('python3 tool/test_parts.py join', self.text)
+
+    def test_eight_parts(self):
+        """L-CI-MORE-PARTS: 4 parts took 440 to 608 s each and decided the wait of every release."""
+        self.assertEqual(tp.PARTS, 8)
+        self.assertIn('part ${{ matrix.part }} of %d' % tp.PARTS, self.text)
 
     def test_the_gate_waits_for_the_parts_and_the_join(self):
         gate = self.text[self.text.index('\n  gate:\n'):]

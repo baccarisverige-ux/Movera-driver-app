@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:movera/core/auth/phone_country.dart';
 import 'package:movera/core/content/driver_app_texts.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
+import 'package:movera/presentation/driver/auth/widgets/auth_scaffold.dart';
 import 'package:movera/presentation/driver/auth/widgets/auth_style.dart';
 import 'package:movera/presentation/driver/auth/widgets/phone_country_picker.dart';
 
@@ -143,7 +144,8 @@ class AuthProviderButton extends StatelessWidget {
           : tr.authContinueWith(label),
       onTap: enabled ? onPressed : null,
       excludeSemantics: true,
-      child: SizedBox(
+      // From text 1.6 the button grows with its words.
+      child: HeightOrMore(
         height: 52,
         child: Material(
           color: comingSoon ? AuthColors.noteGround : Colors.white,
@@ -170,6 +172,7 @@ class AuthProviderButton extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(horizontal: 8),
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
+                        mainAxisSize: MainAxisSize.min,
                         children: [
                           Row(
                             mainAxisSize: MainAxisSize.min,
@@ -184,7 +187,7 @@ class AuthProviderButton extends StatelessWidget {
                               ),
                               const SizedBox(width: 8),
                               Flexible(
-                                child: Text(
+                                child: KeepWordsText(
                                   label,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
@@ -200,9 +203,10 @@ class AuthProviderButton extends StatelessWidget {
                             ],
                           ),
                           if (comingSoon)
-                            Text(
+                            KeepWordsText(
                               tr.acctComingSoon.toUpperCase(),
-                              key: ValueKey('auth-provider-soon-$label'),
+                              textKey: ValueKey('auth-provider-soon-$label'),
+                              textAlign: TextAlign.center,
                               style: AuthText.urbanist(
                                 size: 9.5,
                                 weight: FontWeight.w800,
@@ -292,9 +296,12 @@ class _AuthInputShellState extends State<AuthInputShell> {
   @override
   Widget build(BuildContext context) {
     final focused = widget.focusNode.hasFocus;
+    // From text 1.6 the line grows with what is typed.
+    final large = isLargeText(context);
     return AnimatedContainer(
       duration: const Duration(milliseconds: 160),
-      height: 52,
+      height: large ? null : 52,
+      constraints: large ? const BoxConstraints(minHeight: 52) : null,
       padding: EdgeInsets.only(
         left: widget.leadingFlush && widget.leading != null ? 0 : 2,
         right: 2,
@@ -426,80 +433,138 @@ class AuthPhoneField extends StatelessWidget {
     final onChanged = onCountryChanged;
     // Three underlined parts: flag with a chevron, the dial code, the
     // number.
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        _CountryButton(
-          country: current,
-          onTap: onChanged == null
-              ? null
-              : () async {
-                  final picked = await showPhoneCountryPicker(
-                    context,
-                    selected: current,
-                  );
-                  if (picked != null && picked.iso != current.iso) {
-                    onChanged(picked);
-                  }
-                },
-        ),
-        const SizedBox(width: 14),
-        _Underlined(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 6),
-            child: Text(
-              current.dialLabel,
-              key: const ValueKey('auth-phone-dial'),
-              style: AuthText.input(),
-            ),
+    final code = <Widget>[
+      _CountryButton(
+        country: current,
+        onTap: onChanged == null
+            ? null
+            : () async {
+                final picked = await showPhoneCountryPicker(
+                  context,
+                  selected: current,
+                );
+                if (picked != null && picked.iso != current.iso) {
+                  onChanged(picked);
+                }
+              },
+      ),
+      const SizedBox(width: 14),
+      _Underlined(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          child: Text(
+            current.dialLabel,
+            key: const ValueKey('auth-phone-dial'),
+            style: AuthText.input(),
           ),
         ),
-        const SizedBox(width: 14),
-        Expanded(
-          child: AuthInputShell(
-            focusNode: focusNode,
-            hasError: hasError,
-            // Owner G1-B6: a screen reader says what the field is for
-            // (not only the example number).
-            child: Semantics(
-              label: tr.authPhoneFieldLabel(current.dialLabel),
-              child: TextField(
-                key: const ValueKey('auth-phone-field'),
-                controller: controller,
-                focusNode: focusNode,
-                autofocus: autofocus,
-                keyboardType: TextInputType.phone,
-                textInputAction: TextInputAction.done,
-                autofillHints: const [AutofillHints.telephoneNumber],
-                inputFormatters: [
-                  // Before the filter drops the '+'.
-                  NationalNumberFormatter(
-                    country: current,
-                    onCountry: onChanged,
-                  ),
-                  FilteringTextInputFormatter.allow(RegExp(r'[0-9 ]')),
-                  LengthLimitingTextInputFormatter(18),
-                ],
-                onSubmitted: onSubmitted,
-                style: AuthText.input().copyWith(
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
-                cursorColor: AuthColors.ink,
-                decoration: InputDecoration(
-                  isCollapsed: true,
-                  border: InputBorder.none,
-                  hintText: phoneHintOf(current),
-                  hintStyle: AuthText.input().copyWith(
-                    color: const Color(0xFF9AA79F),
-                    fontWeight: FontWeight.w400,
-                  ),
-                  semanticCounterText: '',
-                ),
-              ),
+      ),
+    ];
+    final number = AuthInputShell(
+      focusNode: focusNode,
+      hasError: hasError,
+      // Owner G1-B6: a screen reader says what the field is for
+      // (not only the example number).
+      child: Semantics(
+        label: tr.authPhoneFieldLabel(current.dialLabel),
+        child: TextField(
+          key: const ValueKey('auth-phone-field'),
+          controller: controller,
+          focusNode: focusNode,
+          autofocus: autofocus,
+          keyboardType: TextInputType.phone,
+          textInputAction: TextInputAction.done,
+          autofillHints: const [AutofillHints.telephoneNumber],
+          inputFormatters: [
+            // Before the filter drops the '+'.
+            NationalNumberFormatter(country: current, onCountry: onChanged),
+            FilteringTextInputFormatter.allow(RegExp(r'[0-9 ]')),
+            LengthLimitingTextInputFormatter(18),
+          ],
+          onSubmitted: onSubmitted,
+          style: AuthText.input().copyWith(
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+          cursorColor: AuthColors.ink,
+          decoration: InputDecoration(
+            isCollapsed: true,
+            border: InputBorder.none,
+            hintText: phoneHintOf(current),
+            hintStyle: AuthText.input().copyWith(
+              color: const Color(0xFF9AA79F),
+              fontWeight: FontWeight.w400,
             ),
+            semanticCounterText: '',
+          ),
+        ),
+      ),
+    );
+    if (!isLargeText(context)) {
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          ...code,
+          const SizedBox(width: 14),
+          Expanded(child: number),
+        ],
+      );
+    }
+    final (width, scaler) = _numberRoom(context, current);
+    return Wrap(
+      spacing: 14,
+      runSpacing: 4,
+      crossAxisAlignment: WrapCrossAlignment.end,
+      children: [
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: code,
+        ),
+        SizedBox(
+          width: width,
+          child: MediaQuery(
+            data: MediaQuery.of(context).copyWith(textScaler: scaler),
+            child: number,
           ),
         ),
       ],
+    );
+  }
+
+  /// Large text: how wide the number is and its text size. It stays beside
+  /// the dial code while a whole number fits there; else it takes its own
+  /// line below, and only there its text size is held so that every digit
+  /// is in view. (No LayoutBuilder: the page measures the card first. The
+  /// card is as wide as the screen.)
+  static (double, TextScaler) _numberRoom(
+    BuildContext context,
+    PhoneCountry c,
+  ) {
+    final phone = MediaQuery.textScalerOf(context);
+    double widthOf(String text) {
+      final painter = TextPainter(
+        text: TextSpan(text: text, style: AuthText.input()),
+        textDirection: TextDirection.ltr,
+        textScaler: phone,
+        maxLines: 1,
+      )..layout();
+      final width = painter.width;
+      painter.dispose();
+      return width;
+    }
+
+    final hint = phoneHintOf(c);
+    // Two points of padding on each side and the cursor.
+    final need = widthOf(hint.isEmpty ? '00 000 00 00' : hint) * 1.06 + 8;
+    final room =
+        MediaQuery.sizeOf(context).width - 2 * AuthScaffold.cardSidePadding;
+    final beside =
+        room - _CountryButton.width - 14 - widthOf(c.dialLabel) - 12 - 14 - 1;
+    if (need <= beside) return (beside, phone);
+    final factor = phone.scale(16) / 16;
+    return (
+      room,
+      need <= room ? phone : phone.clamp(maxScaleFactor: factor * room / need),
     );
   }
 }
@@ -533,6 +598,9 @@ class _CountryButton extends StatelessWidget {
 
   final PhoneCountry country;
   final VoidCallback? onTap;
+
+  /// Flag, chevron and the air around them.
+  static const width = 58.0;
 
   @override
   Widget build(BuildContext context) {

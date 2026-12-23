@@ -40,6 +40,8 @@ abstract final class AccountStyle {
         hintStyle: AuthText.urbanist(size: 15, color: const Color(0xFF9AA79F)),
         errorText: error,
         errorStyle: AuthText.urbanist(size: 12.5, color: AccountStyle.error),
+        // A long reason takes the lines it needs, also at the largest text.
+        errorMaxLines: 12,
         filled: true,
         fillColor: field,
         isDense: true,

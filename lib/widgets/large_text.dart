@@ -60,9 +60,25 @@ class KeepWordsText extends StatelessWidget {
     this.textAlign,
     this.maxLines,
     this.overflow,
-  });
+  }) : span = null,
+       widestStyle = null;
+
+  /// The same for a text with styled parts (links); [widestStyle] is the
+  /// widest of those styles, so a bold word is measured as it is drawn.
+  const KeepWordsText.rich(
+    InlineSpan this.span, {
+    super.key,
+    this.textKey,
+    this.style,
+    this.widestStyle,
+    this.textAlign,
+  }) : data = '',
+       maxLines = null,
+       overflow = null;
 
   final String data;
+  final InlineSpan? span;
+  final TextStyle? widestStyle;
 
   /// The key of the [Text] itself (tests find it by its key).
   final Key? textKey;
@@ -73,16 +89,23 @@ class KeepWordsText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = Text(
-      data,
-      key: textKey,
-      style: style,
-      textAlign: textAlign,
-      maxLines: maxLines,
-      overflow: overflow,
-    );
+    final span = this.span;
+    final text = span != null
+        ? Text.rich(span, key: textKey, style: style, textAlign: textAlign)
+        : Text(
+            data,
+            key: textKey,
+            style: style,
+            textAlign: textAlign,
+            maxLines: maxLines,
+            overflow: overflow,
+          );
     if (!isLargeText(context)) return text;
-    return _HoldWords(scaler: MediaQuery.textScalerOf(context), child: text);
+    return _HoldWords(
+      scaler: MediaQuery.textScalerOf(context),
+      widestStyle: widestStyle,
+      child: text,
+    );
   }
 }
 
@@ -90,22 +113,36 @@ class KeepWordsText extends StatelessWidget {
 /// LayoutBuilder: a parent may ask its intrinsic size, which a
 /// LayoutBuilder cannot answer).
 class _HoldWords extends SingleChildRenderObjectWidget {
-  const _HoldWords({required this.scaler, required super.child});
+  const _HoldWords({
+    required this.scaler,
+    this.widestStyle,
+    required super.child,
+  });
 
   final TextScaler scaler;
+  final TextStyle? widestStyle;
 
   @override
   RenderObject createRenderObject(BuildContext context) =>
-      _RenderHoldWords(scaler);
+      _RenderHoldWords(scaler, widestStyle);
 
   @override
   void updateRenderObject(BuildContext context, _RenderHoldWords renderObject) {
-    renderObject.scaler = scaler;
+    renderObject
+      ..scaler = scaler
+      ..widestStyle = widestStyle;
   }
 }
 
 class _RenderHoldWords extends RenderProxyBox {
-  _RenderHoldWords(this._scaler);
+  _RenderHoldWords(this._scaler, this._widestStyle);
+
+  TextStyle? _widestStyle;
+  set widestStyle(TextStyle? value) {
+    if (value == _widestStyle) return;
+    _widestStyle = value;
+    markNeedsLayout();
+  }
 
   TextScaler _scaler;
   set scaler(TextScaler value) {
@@ -122,7 +159,7 @@ class _RenderHoldWords extends RenderProxyBox {
   /// The phone's text size, or the size held so the longest word fits
   /// [width].
   TextScaler _for(RenderParagraph p, double width) {
-    final style = p.text.style;
+    final style = p.text.style?.merge(_widestStyle) ?? _widestStyle;
     final words = p.text
         .toPlainText()
         .split(RegExp(r'\s+'))
