@@ -25,6 +25,8 @@ import 'package:movera/presentation/driver/content/driver_online_strip.dart';
 import 'package:movera/presentation/driver/waybill/waybill_sheet.dart';
 import 'package:movera/presentation/driver/accept%20ride/guest_name_block.dart';
 import 'package:movera/widgets/navigation_transition.dart';
+import 'package:movera/widgets/large_text.dart';
+import 'package:movera/widgets/button_label.dart';
 
 /// Ride completed: a plain white page. Check, fare, rating, route, a few
 /// rows and Done. After Done the driver is back on Home, online.
@@ -429,7 +431,7 @@ class _DriverRideCompletedState extends State<DriverRideCompleted> {
                 tripId: record.tripId,
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(24, 10, 24, 0),
-                  child: SizedBox(
+                  child: HeightOrMore(
                     height: 48,
                     width: double.infinity,
                     child: OutlinedButton.icon(
@@ -440,7 +442,7 @@ class _DriverRideCompletedState extends State<DriverRideCompleted> {
                         riderName: record.riderName,
                         // Above the Call rider and Done buttons, never over them.
                         snackBar: (text) => SnackBar(
-                          content: Text(text),
+                          content: ButtonLabel(text),
                           behavior: SnackBarBehavior.floating,
                           margin: EdgeInsets.fromLTRB(
                             24,
@@ -463,7 +465,7 @@ class _DriverRideCompletedState extends State<DriverRideCompleted> {
                         ),
                       ),
                       icon: const Icon(Icons.call),
-                      label: Text(
+                      label: ButtonLabel(
                         tr.callRider,
                         style: const TextStyle(
                           fontSize: 16,
@@ -481,7 +483,7 @@ class _DriverRideCompletedState extends State<DriverRideCompleted> {
                 24,
                 MediaQuery.paddingOf(context).bottom + 16,
               ),
-              child: SizedBox(
+              child: HeightOrMore(
                 height: 56,
                 width: double.infinity,
                 child: FilledButton(
@@ -495,7 +497,7 @@ class _DriverRideCompletedState extends State<DriverRideCompleted> {
                       borderRadius: BorderRadius.circular(16),
                     ),
                   ),
-                  child: Text(
+                  child: ButtonLabel(
                     tr.done,
                     style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
                   ),

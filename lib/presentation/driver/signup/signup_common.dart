@@ -16,6 +16,8 @@ import 'package:movera/presentation/driver/documents/document_file_picker.dart';
 import 'package:movera/presentation/driver/documents/document_scanner.dart';
 import 'package:movera/presentation/driver/signup/signup_texts.dart';
 import 'package:movera/presentation/driver/signup/solar_icons.dart';
+import 'package:movera/widgets/large_text.dart';
+import 'package:movera/widgets/button_label.dart';
 
 /// Contract v0.18.166 (`contract.json#signupV2`): what the driver typed on
 /// "Vos informations" and chose on "Votre profil", kept on the phone (the
@@ -393,7 +395,7 @@ class SignupButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
+    return HeightOrMore(
       height: 54,
       width: double.infinity,
       child: FilledButton(
@@ -415,7 +417,7 @@ class SignupButton extends StatelessWidget {
                   color: Colors.white,
                 ),
               )
-            : Text(
+            : ButtonLabel(
                 label,
                 style: AuthText.urbanist(
                   size: 16,
