@@ -491,71 +491,76 @@ class _SafetyToolKitsState extends State<SafetyToolKits> {
                   color: _canvas,
                   borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
                 ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      width: 38,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFD6DDE0),
-                        borderRadius: BorderRadius.circular(8),
+                // Tapping machine fault 2: from text 2.0 the rows are taller
+                // than the phone; the sheet scrolls instead of cutting off
+                // Ride check. Below that it looks as before.
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 38,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFD6DDE0),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 16),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                tr.safetyPreferences,
-                                style: TextStyle(
-                                  color: _ink,
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.w800,
-                                  letterSpacing: -0.3,
+                      const SizedBox(height: 16),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  tr.safetyPreferences,
+                                  style: TextStyle(
+                                    color: _ink,
+                                    fontSize: 20,
+                                    fontWeight: FontWeight.w800,
+                                    letterSpacing: -0.3,
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
-                        ),
-                        IconButton(
-                          tooltip: tr.close,
-                          onPressed: () => popOwned(sheetContext),
-                          icon: const Icon(Icons.close_rounded),
-                          color: _muted,
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 14),
-                    _preferenceTile(
-                      icon: Icons.pin_outlined,
-                      title: tr.pinVerification,
-                      subtitle: tr.safetyUnavailableWithoutVerification,
-                      value: false,
-                      onChanged: null,
-                    ),
-                    const SizedBox(height: 10),
-                    _preferenceTile(
-                      icon: Icons.ios_share_outlined,
-                      title: tr.safetyAutoTripSharing,
-                      subtitle: tr.safetyUnavailableWithoutSharing,
-                      value: false,
-                      onChanged: null,
-                    ),
-                    const SizedBox(height: 10),
-                    _preferenceTile(
-                      key: const ValueKey('ride-check-preference'),
-                      icon: Icons.shield_outlined,
-                      leading: _rideCheckIcon(),
-                      title: tr.rideCheck,
-                      subtitle: tr.safetyOnSetByMovera,
-                      value: true,
-                      onChanged: null,
-                    ),
-                  ],
+                          IconButton(
+                            tooltip: tr.close,
+                            onPressed: () => popOwned(sheetContext),
+                            icon: const Icon(Icons.close_rounded),
+                            color: _muted,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+                      _preferenceTile(
+                        icon: Icons.pin_outlined,
+                        title: tr.pinVerification,
+                        subtitle: tr.safetyUnavailableWithoutVerification,
+                        value: false,
+                        onChanged: null,
+                      ),
+                      const SizedBox(height: 10),
+                      _preferenceTile(
+                        icon: Icons.ios_share_outlined,
+                        title: tr.safetyAutoTripSharing,
+                        subtitle: tr.safetyUnavailableWithoutSharing,
+                        value: false,
+                        onChanged: null,
+                      ),
+                      const SizedBox(height: 10),
+                      _preferenceTile(
+                        key: const ValueKey('ride-check-preference'),
+                        icon: Icons.shield_outlined,
+                        leading: _rideCheckIcon(),
+                        title: tr.rideCheck,
+                        subtitle: tr.safetyOnSetByMovera,
+                        value: true,
+                        onChanged: null,
+                      ),
+                    ],
+                  ),
                 ),
               ),
             );

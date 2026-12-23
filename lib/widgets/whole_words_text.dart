@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 
 /// Job 39: a title that never breaks inside a word ("Connectio / n lost").
 ///
@@ -25,22 +26,42 @@ class WholeWordsText extends StatelessWidget {
     if (scale <= untouchedUpTo) {
       return Text(data, style: style, textAlign: textAlign);
     }
-    return LayoutBuilder(
-      builder: (context, box) {
-        final fitting = fittingScale(
-          context,
-          data,
-          style: style,
-          scale: scale,
-          maxWidth: box.maxWidth,
-        );
-        return Text(
-          data,
-          style: style,
-          textAlign: textAlign,
-          textScaler: fitting == scale ? null : TextScaler.linear(fitting),
-        );
-      },
+    // A scrolling dialog (from text 1.6) asks its title for its intrinsic
+    // size, which a LayoutBuilder cannot answer: _Measured answers it.
+    double fitFor(double width) => fittingScale(
+      context,
+      data,
+      style: style,
+      scale: scale,
+      maxWidth: width,
+    );
+    return _Measured(
+      painterFor: (width) => TextPainter(
+        text: TextSpan(
+          text: data,
+          style: DefaultTextStyle.of(context).style.merge(style),
+        ),
+        textAlign: textAlign ?? TextAlign.start,
+        textDirection: Directionality.maybeOf(context) ?? TextDirection.ltr,
+        textScaler: TextScaler.linear(fitFor(width)),
+      ),
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final fitting = fittingScale(
+            context,
+            data,
+            style: style,
+            scale: scale,
+            maxWidth: box.maxWidth,
+          );
+          return Text(
+            data,
+            style: style,
+            textAlign: textAlign,
+            textScaler: fitting == scale ? null : TextScaler.linear(fitting),
+          );
+        },
+      ),
     );
   }
 
@@ -88,4 +109,53 @@ class WholeWordsText extends StatelessWidget {
     }
     return low;
   }
+}
+
+/// Answers the intrinsic sizes of the [LayoutBuilder] below it by measuring
+/// the text itself, so a parent that asks (IntrinsicWidth in a scrolling
+/// AlertDialog) gets an answer instead of an exception. Layout and paint are
+/// the child's own.
+class _Measured extends SingleChildRenderObjectWidget {
+  const _Measured({required this.painterFor, required super.child});
+
+  final TextPainter Function(double width) painterFor;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderMeasured(painterFor);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderMeasured renderObject) {
+    renderObject.painterFor = painterFor;
+  }
+}
+
+class _RenderMeasured extends RenderProxyBox {
+  _RenderMeasured(this.painterFor);
+
+  TextPainter Function(double width) painterFor;
+
+  T _measure<T>(double width, T Function(TextPainter p) read) {
+    final painter = painterFor(width)
+      ..layout(maxWidth: width.isFinite ? width : double.infinity);
+    final value = read(painter);
+    painter.dispose();
+    return value;
+  }
+
+  @override
+  double computeMinIntrinsicWidth(double height) =>
+      _measure(double.infinity, (p) => p.minIntrinsicWidth);
+
+  @override
+  double computeMaxIntrinsicWidth(double height) =>
+      _measure(double.infinity, (p) => p.maxIntrinsicWidth);
+
+  @override
+  double computeMinIntrinsicHeight(double width) =>
+      _measure(width, (p) => p.height);
+
+  @override
+  double computeMaxIntrinsicHeight(double width) =>
+      _measure(width, (p) => p.height);
 }
