@@ -307,6 +307,21 @@ void main() {
     debugDisableShadows = true;
   });
 
+  testWidgets('over Home\'s map: white up to the edge, dark status icons', (
+    tester,
+  ) async {
+    await pumpTop(tester);
+    final home = tester.element(find.byKey(const ValueKey('painted-map')));
+    showMoveraWaybillSheet(home, _record()).ignore();
+    await topFrames(tester, 5);
+    expect(tester.getRect(_page()), const Rect.fromLTWH(0, 0, 402, 874));
+    expect(tester.getTopLeft(find.text('Waybill')).dy, greaterThan(62));
+    expect(statusIcons(), Brightness.dark);
+    await _shot(tester, 'waybill-402-en-home');
+    await endTop(tester);
+    debugDisableShadows = true;
+  });
+
   testWidgets('on a ride: right under the black part, down to the end', (
     tester,
   ) async {
