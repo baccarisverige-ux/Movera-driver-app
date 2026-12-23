@@ -99,4 +99,40 @@ void main() {
       });
     }
   }
+
+  testWidgets('hidden, it does not try again; back on screen, it does', (
+    t,
+  ) async {
+    online = false;
+    calls = 0;
+    DriverAppTexts.language = 'en';
+    await t.pumpWidget(MaterialApp(home: MyFleetScreen(account: session())));
+    await t.pump(const Duration(seconds: 2));
+    expect(texts(t), contains(tr.authErrOffline));
+    for (final state in const [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+    ]) {
+      t.binding.handleAppLifecycleStateChanged(state);
+    }
+    online = true;
+    final before = calls;
+    for (var i = 0; i < 120; i++) {
+      await t.pump(const Duration(seconds: 1));
+    }
+    expect(calls, before, reason: 'hidden: no tries (battery and data)');
+    for (final state in const [
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      t.binding.handleAppLifecycleStateChanged(state);
+    }
+    for (var i = 0; i < 5; i++) {
+      await t.pump(const Duration(seconds: 1));
+    }
+    expect(texts(t), isNot(contains(tr.authErrOffline)));
+    await t.pumpWidget(const SizedBox());
+  });
 }
