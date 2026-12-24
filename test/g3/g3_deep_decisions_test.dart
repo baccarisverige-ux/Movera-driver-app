@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import '../menu/menu_pages.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -329,13 +330,16 @@ void main() {
 
   group('G3-D6 campaigns NEW', () {
     testWidgets('NEW only until the campaigns are opened', (tester) async {
+      // New design: Campaigns is on the menu's second page.
       await pumpMenu(tester);
+      await showMenuSecondPage(tester);
       expect(find.text('NEW'), findsOneWidget);
       await tester.tap(find.text('Promotions'));
       await tester.pumpAndSettle();
       await tester.pageBack();
       await tester.pumpAndSettle();
       await pumpMenu(tester);
+      await showMenuSecondPage(tester);
       expect(find.text('NEW'), findsNothing);
     });
   });

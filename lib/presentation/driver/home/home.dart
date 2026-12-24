@@ -10,7 +10,6 @@ import 'package:movera/presentation/driver/sheets/sheet_trace.dart';
 import 'package:movera/core/ride/completion_journal.dart';
 import 'package:movera/core/contracts/trip_status.dart';
 import 'package:movera/core/contracts/trip_transitions.dart';
-
 import 'dart:async';
 
 import 'package:movera/core/navigation/driver_camera_controller.dart';

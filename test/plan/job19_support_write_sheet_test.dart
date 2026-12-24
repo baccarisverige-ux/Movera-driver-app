@@ -89,7 +89,13 @@ void main() {
   }
 
   String text(WidgetTester tester, String key) =>
-      tester.widget<TextField>(_key(key)).controller!.text;
+      // New design: the shared field (MoveraField) around the text field.
+      tester
+          .widget<EditableText>(
+            find.descendant(of: _key(key), matching: find.byType(EditableText)),
+          )
+          .controller
+          .text;
 
   testWidgets('the topics cannot be read: "Something else" and "Try again", '
       'which reads them again and keeps what he wrote', (tester) async {
@@ -176,7 +182,15 @@ void main() {
       await openInbox(tester);
       server.refuseWrites = true;
       await openForm(tester);
-      expect(find.text(supportCategoryLabel('payment')), findsOneWidget);
+      // In the form's topic field (Support's own topic rows, new design
+      // wsup1, stay behind the form).
+      expect(
+        find.descendant(
+          of: _key('live-ticket-category'),
+          matching: find.text(supportCategoryLabel('payment')),
+        ),
+        findsOneWidget,
+      );
       expect(text(tester, 'live-ticket-subject'), 'Old subject');
       expect(text(tester, 'live-ticket-message'), 'Old message');
       await send(tester);
