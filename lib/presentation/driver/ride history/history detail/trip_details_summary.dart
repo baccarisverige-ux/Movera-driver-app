@@ -49,16 +49,30 @@ class _TripDetailsSummaryBlockState extends State<TripDetailsSummaryBlock> {
       fontWeight: bold ? FontWeight.w800 : FontWeight.w500,
       fontFeatures: const [FontFeature.tabularFigures()],
     );
+    final beside = Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(child: Text(label, style: style)),
+        const SizedBox(width: 12),
+        Text(value, style: style),
+      ],
+    );
     return Padding(
       key: key,
       padding: EdgeInsets.only(left: indent ? 16 : 0, top: 6, bottom: 6),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(child: Text(label, style: style)),
-          const SizedBox(width: 12),
-          Text(value, style: style),
-        ],
+      // N2's open point 2 (French, 320 wide, text 2.0): "Moveras avgift"'s
+      // value ran 11 px out of the card. From large text, when the label's
+      // words do not fit beside the value, the value stands under the label
+      // (as the Summary line above does); below it the row is as today.
+      child: LabelBesideOrUnder(
+        beside: beside,
+        label: label,
+        labelStyle: style,
+        besideWidth: textWidth(context, value, style) + 12,
+        under: Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: KeepWordsText(value, style: style),
+        ),
       ),
     );
   }
@@ -207,8 +221,11 @@ class _TripDetailsSummaryBlockState extends State<TripDetailsSummaryBlock> {
       )..layout();
       final beside = constraints.maxWidth - painter.width - 8 - 24;
       painter.dispose();
-      if (keepWordsScale(context, tr.tripDetailsSummary, _labelStyle, beside) !=
-          null) {
+      // N2's open point 2 (French, 320, text 3.12): the total alone took
+      // more than the line, so there was no room at all beside it.
+      if (beside <= 0 ||
+          keepWordsScale(context, tr.tripDetailsSummary, _labelStyle, beside) !=
+              null) {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
