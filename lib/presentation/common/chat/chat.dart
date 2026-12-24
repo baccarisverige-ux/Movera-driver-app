@@ -2,25 +2,23 @@ import 'dart:async';
 
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:movera/constants/appassets.dart';
-import 'package:movera/constants/appcolors.dart';
-import 'package:movera/constants/appfontweight.dart';
 import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/core/live/live_trip_chat.dart';
 import 'package:movera/core/live/live_trip_commands.dart';
 import 'package:movera/core/live/trip_chat_options.dart';
 import 'package:movera/presentation/common/chat/chat_g92.dart';
-import 'package:movera/presentation/common/chat/components/appbar.dart';
+import 'package:movera/presentation/common/chat/components/chat_look.dart';
 import 'package:movera/presentation/common/chat/trip_call.dart';
 import 'package:movera/presentation/common/chat/local_chat_messages.dart';
-import 'package:movera/widgets/custom_text_widget.dart';
-import 'package:movera/widgets/custom_textfield.dart';
-import 'package:movera/widgets/responsive_size.dart';
-import 'package:movera/widgets/sizedbox_extention.dart';
+import 'package:movera/presentation/driver/support/support_chat_parts.dart';
+import 'package:movera/widgets/large_text.dart';
+import 'package:movera/widgets/movera_page.dart';
+import 'package:movera/widgets/owned_route_exit.dart';
 
 // Moved to its own file (LT-4) so the app can clear it at sign-out without
 // loading Chat; still exported here for older imports.
+export 'package:movera/presentation/common/chat/components/chat_look.dart'
+    show RiderMessage, SenderMessage;
 export 'package:movera/presentation/common/chat/local_chat_messages.dart';
 
 class Chat extends StatefulWidget {
@@ -215,24 +213,37 @@ class _ChatState extends State<Chat> {
   }
 
   Widget _notice(String text, {VoidCallback? onRetry}) => Container(
-    margin: EdgeInsets.symmetric(horizontal: screenHorizPadding, vertical: 10),
-    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+    margin: const EdgeInsets.fromLTRB(15.6, 0, 15.6, 17),
+    padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
     decoration: BoxDecoration(
-      color: const Color(0xffF6F6F6),
-      borderRadius: BorderRadius.circular(14),
+      color: SupportBubble.grey,
+      borderRadius: BorderRadius.circular(13.7),
     ),
     child: Row(
       children: [
-        Icon(Icons.info_outline_rounded, size: 18),
-        SizedBox(width: 8),
+        const ExcludeSemantics(
+          child: Icon(
+            Icons.info_outline_rounded,
+            size: 18,
+            color: MoveraPageColors.icon,
+          ),
+        ),
+        const SizedBox(width: 8),
         Expanded(
-          child: Text(text, style: TextStyle(fontSize: 12.5, height: 1.3)),
+          child: KeepWordsText(
+            text,
+            style: MoveraPageText.style(
+              13,
+              color: MoveraPageColors.notice,
+              line: 17.6,
+            ),
+          ),
         ),
         if (onRetry != null)
-          TextButton(
+          MoveraTextButton(
             key: const ValueKey<String>('chat-history-retry'),
-            onPressed: onRetry,
-            child: Text(tr.retry),
+            onTap: onRetry,
+            label: tr.retry,
           ),
       ],
     ),
@@ -289,36 +300,47 @@ class _ChatState extends State<Chat> {
     // Contract v0.13.0 §22: the chat closes at drop-off; the history stays.
     final closed = thread?.closed ?? false;
     final canSend = showSendIcon && !closed;
-    return Scaffold(
-      backgroundColor: const Color(0xffFAFAFA),
-      appBar: PreferredSize(
-        preferredSize: Size.fromHeight(
-          (ResSize.h * 75).clamp(kToolbarHeight, double.infinity),
-        ),
-        child: ChatAppBar(
-          riderDisplayName: widget.riderDisplayName,
+    final options = thread?.options ?? TripChatOptions.defaults;
+    final chips = live && !closed && options.chips.isNotEmpty;
+    final notice = _callNotice;
+    // At large text the line under the header would take half of a small
+    // phone for good: there it scrolls away with the messages.
+    final large = isLargeText(context);
+    return MoveraPage(
+      white: true,
+      title: widget.riderDisplayName,
+      onBack: () => popOwned(context),
+      action: ChatCallButton(
+        tripId: widget.tripId,
+        // Contract v0.13.0 §22: a masked call, never the rider's number.
+        onCall: () => callRider(
+          context,
           tripId: widget.tripId,
-          onCall: () => callRider(
-            context,
-            tripId: widget.tripId,
-            chat: widget.liveChat,
-            onSay: _showCallNotice,
-          ),
+          chat: widget.liveChat,
+          onSay: _showCallNotice,
         ),
       ),
       body: Column(
         children: [
-          if (live) ChatHeaderLine(options: thread.options),
+          if (live && !large) ChatHeaderLine(options: thread.options),
           Expanded(
             child: ListView.builder(
               controller: _scroll,
+              padding: EdgeInsets.only(top: live && large ? 0 : 19.5),
               itemCount: count + 1,
               itemBuilder: (_, index) {
                 if (index == 0) {
                   if (!live) return _localNotice();
-                  return _historyFailed
-                      ? _notice(tr.chatHistoryFailed, onRetry: _loadAgain)
-                      : const SizedBox.shrink();
+                  return Column(
+                    children: [
+                      if (large) ...[
+                        ChatHeaderLine(options: thread.options),
+                        const SizedBox(height: 19.5),
+                      ],
+                      if (_historyFailed)
+                        _notice(tr.chatHistoryFailed, onRetry: _loadAgain),
+                    ],
+                  );
                 }
                 return live
                     ? _liveMessage(thread.messages[index - 1])
@@ -326,269 +348,66 @@ class _ChatState extends State<Chat> {
               },
             ),
           ),
-          ColoredBox(
-            color: AppColor.white,
-            child: SafeArea(
-              top: false,
-              child: Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: screenHorizPadding,
-                  vertical: 12,
+          ChatBottomBar(
+            chipsFirst: chips && notice == null,
+            children: [
+              if (notice != null)
+                Container(
+                  key: const ValueKey<String>('chat-call-notice'),
+                  margin: EdgeInsets.only(bottom: chips ? 0 : 8.5),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF252E3A),
+                    borderRadius: BorderRadius.circular(13.7),
+                  ),
+                  child: KeepWordsText(
+                    notice,
+                    style: MoveraPageText.style(13, color: Colors.white),
+                  ),
                 ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (_callNotice case final notice?)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 10),
-                        child: Container(
-                          key: const ValueKey<String>('chat-call-notice'),
-                          width: double.infinity,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 10,
-                          ),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF252E3A),
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          child: Text(
-                            notice,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 13,
-                            ),
-                          ),
-                        ),
-                      ),
-                    if (live && !closed && thread.options.chips.isNotEmpty)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 10),
-                        child: QuickReplyChips(
-                          replies: thread.options.chips,
-                          onTap: _sendQuickReply,
-                        ),
-                      ),
-                    if (closed)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 10),
-                        child: Text(
-                          tr.chatClosedAfterTrip,
-                          key: const ValueKey<String>('chat-closed'),
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            color: Color(0xFF5C656C),
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ),
-                    ChatLengthCounter(
+              if (chips)
+                QuickReplyChips(replies: options.chips, onTap: _sendQuickReply),
+              if (closed)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8.5),
+                  child: KeepWordsText(
+                    tr.chatClosedAfterTrip,
+                    textKey: const ValueKey<String>('chat-closed'),
+                    textAlign: TextAlign.center,
+                    style: MoveraPageText.style(
+                      13,
+                      weight: FontWeight.w500,
+                      color: MoveraPageColors.label,
+                    ),
+                  ),
+                ),
+              ChatLengthCounter(
+                controller: _messageController,
+                maxLength: options.maxLength,
+              ),
+              Row(
+                children: [
+                  Expanded(
+                    child: ChatField(
                       controller: _messageController,
-                      maxLength: (thread?.options ?? TripChatOptions.defaults)
-                          .maxLength,
+                      enabled: !closed,
+                      maxLength: options.maxLength,
+                      onSubmitted: _sendMessage,
                     ),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: customTextfield(
-                            borderColor: Colors.transparent,
-                            borderWidth: 0,
-                            textColor: AppColor.black,
-                            controller: _messageController,
-                            fontSize: 14,
-                            hint: tr.chatSendMessageHint,
-                            fillColor: const Color(0xffF6F6F6),
-                            borderRadius: 32,
-                            hintTextColor: const Color(0xff969696),
-                            contentHorizPadding: 14,
-                            contentVertPadding: 12,
-                            enabled: !closed,
-                            textInputAction: TextInputAction.send,
-                            onFieldSubmitted: (_) => _sendMessage(),
-                            // §78: the country's chat max length; the
-                            // server refuses longer messages.
-                            inputFormatters: [
-                              LengthLimitingTextInputFormatter(
-                                (thread?.options ?? TripChatOptions.defaults)
-                                    .maxLength,
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Semantics(
-                          container: true,
-                          label: live ? tr.chatSend : tr.chatSaveLocally,
-                          button: true,
-                          enabled: canSend,
-                          onTap: canSend ? _sendMessage : null,
-                          child: ExcludeSemantics(
-                            child: Container(
-                              width: 48,
-                              height: 48,
-                              decoration: const BoxDecoration(
-                                color: Color(0xffF6F6F6),
-                                shape: BoxShape.circle,
-                              ),
-                              child: IconButton(
-                                tooltip: live
-                                    ? tr.chatSend
-                                    : tr.chatSaveLocally,
-                                onPressed: canSend ? _sendMessage : null,
-                                padding: const EdgeInsets.all(12),
-                                icon: Image.asset(
-                                  AppAssets.send,
-                                  excludeFromSemantics: true,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
+                  ),
+                  const SizedBox(width: 7.2),
+                  ChatSendButton(
+                    says: live ? tr.chatSend : tr.chatSaveLocally,
+                    onSend: canSend ? _sendMessage : null,
+                    pale: closed,
+                  ),
+                ],
               ),
-            ),
+            ],
           ),
-        ],
-      ),
-    );
-  }
-}
-
-/// The driver's own message: on the right, in the dark bubble, with no
-/// avatar, like the driver's replies in Support (driver-u55). The rider's
-/// messages sit on the left ([RiderMessage]).
-class SenderMessage extends StatelessWidget {
-  final String text;
-
-  /// Under the bubble: when it was sent, or where it is. The demo's "not
-  /// sent" when not given.
-  final String? label;
-
-  /// Set when the message was not sent: a tap sends it again.
-  final VoidCallback? onTap;
-
-  const SenderMessage({super.key, required this.text, this.label, this.onTap});
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.only(
-        top: ResSize.h * 10,
-        left: 80,
-        right: screenHorizPadding,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          Semantics(
-            button: onTap != null,
-            onTap: onTap,
-            child: GestureDetector(
-              onTap: onTap,
-              child: Container(
-                key: const ValueKey<String>('chat-own-message'),
-                padding: EdgeInsets.symmetric(
-                  horizontal: ResSize.w * 12,
-                  vertical: ResSize.h * 10,
-                ),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF202A30),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: TextWidget(
-                  text: text,
-                  fontSize: 14,
-                  color: AppColor.white,
-                  fontWeight: fwNormal,
-                ),
-              ),
-            ),
-          ),
-          5.height,
-          TextWidget(
-            text: label ?? tr.chatLocalNotSent,
-            color: Color(0xff858F94),
-            fontSize: 12,
-            fontWeight: fwNormal,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// The rider's (or support's) message: on the left, in a white bubble,
-/// with the time under it.
-class RiderMessage extends StatelessWidget {
-  const RiderMessage({
-    super.key,
-    required this.text,
-    required this.label,
-    this.sender,
-    this.footer,
-  });
-
-  /// Under the time: the translate link (§78).
-  final Widget? footer;
-
-  /// Over the bubble: "Movera" for a support message, so it never looks
-  /// like the rider's (G9 live 2026-11-02). None for the rider.
-  final String? sender;
-
-  final String text;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.only(
-        top: ResSize.h * 10,
-        left: screenHorizPadding,
-        right: 80,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (sender case final name?) ...[
-            Text(
-              name,
-              key: const ValueKey<String>('chat-support-sender'),
-              style: const TextStyle(
-                color: Color(0xFF5C656C),
-                fontSize: 12.5,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            4.height,
-          ],
-          Container(
-            key: const ValueKey<String>('chat-rider-message'),
-            padding: EdgeInsets.symmetric(
-              horizontal: ResSize.w * 12,
-              vertical: ResSize.h * 10,
-            ),
-            decoration: BoxDecoration(
-              color: AppColor.white,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: TextWidget(
-              text: text,
-              fontSize: 14,
-              color: const Color(0xFF283138),
-              fontWeight: fwNormal,
-            ),
-          ),
-          5.height,
-          TextWidget(
-            text: label,
-            color: Color(0xff858F94),
-            fontSize: 12,
-            fontWeight: fwNormal,
-          ),
-          ?footer,
         ],
       ),
     );

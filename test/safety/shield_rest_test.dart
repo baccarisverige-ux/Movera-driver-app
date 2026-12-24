@@ -264,7 +264,7 @@ void main() {
             page: find.byType(Chat),
             out: find.descendant(
               of: find.byType(Chat),
-              matching: find.byIcon(Icons.arrow_back_rounded),
+              matching: find.byTooltip('Back'),
             ),
           );
           await close(t);
