@@ -1126,25 +1126,30 @@ class _AcceptRideState extends State<AcceptRide>
                     panel: offerOpen
                         ? const SizedBox.shrink()
                         : _AcceptRidePanel(this)._mapOverlay(
-                            child: Listener(
-                              behavior: HitTestBehavior.translucent,
-                              onPointerDown: _AcceptRidePanel(
-                                this,
-                              )._onRideSheetPointerDown,
-                              onPointerMove: _AcceptRidePanel(
-                                this,
-                              )._onRideSheetPointerMove,
-                              onPointerUp: _AcceptRidePanel(
-                                this,
-                              )._onRideSheetPointerEnd,
-                              onPointerCancel: _AcceptRidePanel(
-                                this,
-                              )._onRideSheetPointerEnd,
-                              child: KeyedSubtree(
-                                key: _ridePanelKey,
-                                child: _AcceptRideNewSheet(
+                            // On the iPhone and the web the interceptor
+                            // loosens the panel's size; without this the
+                            // sheet shrank to nothing there (build 94).
+                            child: SizedBox.expand(
+                              child: Listener(
+                                behavior: HitTestBehavior.translucent,
+                                onPointerDown: _AcceptRidePanel(
                                   this,
-                                )._buildRidePanel(),
+                                )._onRideSheetPointerDown,
+                                onPointerMove: _AcceptRidePanel(
+                                  this,
+                                )._onRideSheetPointerMove,
+                                onPointerUp: _AcceptRidePanel(
+                                  this,
+                                )._onRideSheetPointerEnd,
+                                onPointerCancel: _AcceptRidePanel(
+                                  this,
+                                )._onRideSheetPointerEnd,
+                                child: KeyedSubtree(
+                                  key: _ridePanelKey,
+                                  child: _AcceptRideNewSheet(
+                                    this,
+                                  )._buildRidePanel(),
+                                ),
                               ),
                             ),
                           ),
