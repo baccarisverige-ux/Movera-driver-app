@@ -68,6 +68,7 @@ class RideOffer {
     this.paymentMethod,
     this.reservationTime,
     this.bookedTime,
+    this.bookedAt,
     this.riderName = '',
     this.riderTrips = 0,
     this.stops = const <ReservationStop>[],
@@ -133,6 +134,7 @@ class RideOffer {
       followsDestination: false,
       payment: cash ? 'Cash' : 'Card',
       reservationTime: reservation.pickupTime,
+      bookedAt: reservation.scheduledAt,
       riderName: reservation.riderName,
       riderTrips: reservation.riderTrips,
       stops: reservation.stops,
@@ -331,6 +333,10 @@ class RideOffer {
   /// (`Offer.reservation`): its pickup time, for the "Booked ride" badge.
   /// It changes no flow; [isReservation] still decides that.
   final String? bookedTime;
+
+  /// The whole pickup time of a booked ride (`Offer.scheduledAt`), for when
+  /// that is ("In 28 min"); null when it is not known.
+  final DateTime? bookedAt;
 
   /// The time on the "Booked ride" badge, whatever way the ride came.
   String? get badgeTime => reservationTime ?? bookedTime;

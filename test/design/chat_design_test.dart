@@ -285,6 +285,27 @@ void main() {
     await t.pump(const Duration(seconds: 5));
   });
 
+  for (final width in [393.0, 320.0]) {
+    testWidgets('no messages yet and the keyboard up, $width wide', (t) async {
+      final key = GlobalKey();
+      await _openAt(t, key, _Server()..items = [], Size(width, 760));
+      expect(find.byType(SenderMessage), findsNothing);
+      await designShot(t, key, 'wmsg1-empty-${width.round()}');
+      t.view.viewInsets = const FakeViewPadding(bottom: 300);
+      await t.enterText(find.byType(TextFormField), 'By the gate');
+      await t.pumpAndSettle();
+      for (final part in [
+        find.byType(TextFormField),
+        find.byTooltip('Send message'),
+        _key('chat-quick-reply-c0'),
+      ]) {
+        expect(t.getRect(part).bottom, lessThanOrEqualTo(760 - 300));
+        expect(part.hitTestable(), findsOneWidget);
+      }
+      await designShot(t, key, 'wmsg1-keyboard-${width.round()}');
+    });
+  }
+
   for (final language in ['en', 'sv', 'fr']) {
     for (final width in [320.0, 393.0]) {
       for (final scale in [1.0, 2.0, 3.12]) {
