@@ -29,9 +29,12 @@ class Analytics extends StatelessWidget {
       children: [
         // Audit 2026-11-01: the example total and last trip are the
         // demo's; a live build says what will come instead.
-        if (LiveDriverServices.active)
-          MoveraInset(child: LiveSoonNotice(message: tr.liveAnalyticsSoon))
-        else ...[
+        // With his numbers on the page (approved picture wsta1) nothing is
+        // still to come, so the words go; without them they stay.
+        if (LiveDriverServices.active) ...[
+          if (!DriverPerformanceConfig.featureOn)
+            MoveraInset(child: LiveSoonNotice(message: tr.liveAnalyticsSoon)),
+        ] else ...[
           MoveraSection(tr.demoDataBadge),
           MoveraBand(
             separator: MoveraSeparator.text,

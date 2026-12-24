@@ -413,7 +413,7 @@ class AcceptRide extends StatefulWidget {
       matchedVia: snapshot.matchedVia ?? WaybillRecord.demoRadarSource,
       pickupAddress: pickup,
       pickupArea: snapshot.pickupArea ?? pickup.split(',').last.trim(),
-      dropoffAddress: snapshot.dropoffAddress ?? 'Stockholm',
+      dropoffAddress: snapshot.dropoffAddress ?? tr.addressUnavailable,
       stopAddresses: snapshot.stopAddresses,
       stopPositions: snapshot.stopPoints
           .map((point) => point.toLatLng())
