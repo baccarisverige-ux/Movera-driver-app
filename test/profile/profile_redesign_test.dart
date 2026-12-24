@@ -1,8 +1,9 @@
-// Profile redesign (owner 2026-11-28, mockup v1 approved): a look change
-// only. White, black text, cards with a 1 px #ECECEC border, Solar Linear
-// icons, a green dot before "Aktiv", the "Not verified" e-mail line black.
-// No colour of the screen is orange or blue, and every row is still there
-// and opens its page.
+// Profile in the new design (approved picture wprof1, 2026-12-24; before:
+// the redesign of 2026-11-28). A look change only: a white page, black
+// words, thin icons, the active status green, the "Not verified" e-mail
+// line black, Log out red. No colour of the screen is orange or blue (but
+// the circle behind the initials), and every row is still there, in its
+// order, and opens its page.
 //
 // No real name or address: only example.test.
 import 'dart:convert';
@@ -24,7 +25,8 @@ import 'package:movera/core/session/driver_runtime_config.dart';
 import 'package:movera/core/session/driver_runtime_scope.dart';
 import 'package:movera/core/session/driver_session_controller.dart';
 import 'package:movera/presentation/driver/profile/profile.dart';
-import 'package:movera/presentation/driver/profile/profile_solar_icons.dart';
+import 'package:movera/presentation/driver/profile/profile_look.dart';
+import 'package:movera/widgets/movera_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const _email = 'namn@example.test';
@@ -123,6 +125,8 @@ void main() {
     final profile = find.byType(DriverProfile);
     final bad = <String>[];
     void check(String what, Color? color) {
+      // The circle behind the initials, as in the picture.
+      if (color == const Color(0xFF465F78)) return;
       if (_orangeOrBlue(color)) bad.add('$what $color');
     }
 
@@ -136,10 +140,10 @@ void main() {
       final w = e.widget;
       if (w is Text) check('Text "${w.data}"', w.style?.color);
       if (w is Icon) check('Icon', w.color);
-      if (w is ProfileSolarIcon) check('Solar ${w.icon}', w.color);
+      if (w is MoveraPageIcon) check('Icon ${w.icon}', w.color);
+      if (w is MoveraStrokeIcon) check('Stroke ${w.stroke}', w.color);
       if (w is Material) check('Material', w.color);
       if (w is Scaffold) check('Scaffold', w.backgroundColor);
-      if (w is CircleAvatar) check('Avatar', w.backgroundColor);
       if (w is Container && w.decoration is BoxDecoration) {
         final d = w.decoration! as BoxDecoration;
         check('Box', d.color);
@@ -161,26 +165,31 @@ void main() {
     );
   });
 
-  testWidgets('the "Not verified" line is black; the active dot is green', (
+  testWidgets('the "Not verified" line is black; Active is green', (
     tester,
   ) async {
     await pump(tester, _session('active'));
     final line = tester.widget<Text>(
       find.text(ptr.contactEmailNotVerified(_email)),
     );
-    expect(line.style?.color, Colors.black);
-    final dot = tester.widget<Container>(
-      find.byKey(const ValueKey('profile-header-dot')),
-    );
-    expect((dot.decoration! as BoxDecoration).color, const Color(0xFF2FBF5B));
+    expect(line.style?.color, MoveraPageColors.ink);
+    expect(line.style?.fontWeight, FontWeight.w500);
+    Color? status() => tester
+        .widget<Text>(find.byKey(const ValueKey('profile-header-status')))
+        .style
+        ?.color;
+    expect(status(), MoveraPageColors.green);
+    await tester.pumpWidget(const SizedBox());
+    await pump(tester, _session('suspended'));
+    expect(status(), isNot(MoveraPageColors.green));
   });
 
-  // Owner 2026-11-29: "Logga ut" stays red (#B84F3D) as before. Red (hue
-  // about 9) is outside the orange band of the colour scan above.
-  testWidgets('"Log out" stays red #B84F3D', (tester) async {
+  // Owner 2026-11-29: "Logga ut" stays red (wprof1: #D03A2B). Red (hue
+  // about 5) is outside the orange band of the colour scan above.
+  testWidgets('"Log out" stays red', (tester) async {
     await pump(tester, _session('active'));
     final text = tester.widget<Text>(find.text(tr.logOut));
-    expect(text.style?.color, const Color(0xFFB84F3D));
+    expect(text.style?.color, const Color(0xFFD03A2B));
     expect(_orangeOrBlue(text.style?.color), isFalse);
   });
 
@@ -216,8 +225,11 @@ void main() {
         reason: '$title is tappable',
       );
     }
-    // Each row has its Solar icon on a 34 px square.
-    expect(find.byType(ProfileSolarIcon), findsWidgets);
+    // Each row has its thin icon and is 44 pt or more to touch.
+    expect(find.byType(ProfileRow), findsNWidgets(titles.length));
+    for (final row in find.byType(ProfileRow).evaluate()) {
+      expect(row.size!.height, greaterThanOrEqualTo(44));
+    }
   });
 
   // Owner 2026-11-29: the avatar is the driver's real sign-up photo when he

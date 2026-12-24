@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations_profile.dart';
 
 // ignore_for_file: type=lint
@@ -146,6 +145,10 @@ class ProfileLocalizationsEn extends ProfileLocalizations {
   String get acctDeleteFailed => 'Could not delete the account. Try again.';
 
   @override
+  String get profLogOutLive =>
+      'You go back to the sign-in screen. Your trips and earnings stay saved in your account.';
+
+  @override
   String get profLogOutClears =>
       'Local preview data on this device will be cleared, including trip history, contacts, and drafts. You will return to the sign-in screen offline.';
 
@@ -191,6 +194,7 @@ class ProfileLocalizationsEn extends ProfileLocalizations {
   String get acctReactivatedWelcome =>
       'Welcome back! Your account is active again.';
 
+  @override
   String mppLanguagesCount(int count) {
     return '$count of 6';
   }

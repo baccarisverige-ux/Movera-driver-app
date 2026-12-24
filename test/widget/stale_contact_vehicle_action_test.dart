@@ -97,13 +97,13 @@ void main() {
     });
     final navigator = await _root(tester, const DriverVehicles());
     final retry = tester
-        .widget<TextButton>(
+        .widget<MoveraButton>(
           find.widgetWithText(
-            TextButton,
+            MoveraButton,
             'Could not load local vehicle drafts — Retry',
           ),
         )
-        .onPressed!;
+        .onTap!;
     navigator.currentState!.pop();
     await tester.pumpAndSettle();
     retry();
