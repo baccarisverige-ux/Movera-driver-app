@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:ui' show ImageFilter;
 
+import 'package:movera/widgets/movera_page.dart';
 import 'package:flutter/material.dart';
 import 'package:movera/widgets/large_text.dart';
 import 'package:movera/core/auth/auth_controller.dart';
@@ -339,17 +340,17 @@ class _BiometricChoiceScreenState extends State<BiometricChoiceScreen> {
               Text(
                 tr.bioDoneTitle,
                 textAlign: TextAlign.center,
-                style: _choiceFont(
-                  25,
-                  FontWeight.w700,
-                  const Color(0xFF111111),
-                ),
+                style: _heading,
               ),
               const SizedBox(height: 6),
               Text(
                 face ? tr.bioDoneBodyFace : tr.bioDoneBodyFinger,
                 textAlign: TextAlign.center,
-                style: _choiceFont(15, FontWeight.w500, AuthColors.green),
+                style: MoveraPageText.style(
+                  15.64,
+                  weight: FontWeight.w500,
+                  color: MoveraPageColors.green,
+                ),
               ),
             ],
           )
@@ -358,10 +359,26 @@ class _BiometricChoiceScreenState extends State<BiometricChoiceScreen> {
               key: const ValueKey('bio-choice-glyph'),
               opacity: _scanning ? 0 : 1,
               duration: const Duration(milliseconds: 300),
-              child: BiometricGlyph(
-                method: method,
-                color: AuthColors.green,
-                size: 72,
+              // Picture 26: the blue face in a light blue circle.
+              child: Container(
+                width: 84,
+                height: 84,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: MoveraPageColors.blue.withValues(alpha: .1),
+                ),
+                alignment: Alignment.center,
+                child: face
+                    ? const MoveraPageIcon(
+                        MoveraIcon.faceScanSquare,
+                        size: 42,
+                        color: MoveraPageColors.blue,
+                      )
+                    : BiometricGlyph(
+                        method: method,
+                        color: MoveraPageColors.blue,
+                        size: 42,
+                      ),
               ),
             ),
           ),
@@ -399,138 +416,159 @@ class _BiometricChoiceScreenState extends State<BiometricChoiceScreen> {
     ),
   );
 
+  static final _heading = MoveraPageText.style(
+    22.8,
+    weight: FontWeight.w600,
+    line: 28.7,
+    spacing: -.3,
+  );
+
   @override
   Widget build(BuildContext context) {
     final name = biometricMethodName(method);
     final face = method == null || method!.isFace;
+    final grey = MoveraPageText.style(
+      14.3,
+      color: MoveraPageColors.second,
+      line: 19.5,
+    );
+    // Picture 26 (wall5, approved 24 Dec): white, back over a grey line;
+    // the face in a light blue circle, the title, the grey text; Use (blue)
+    // and Don't use (white) buttons, the grey lines, the blue privacy
+    // link. Same words, keys and answers as before; "Set up later" stays
+    // at the bottom (the picture has none, its answer is Back's).
     return Scaffold(
       key: const ValueKey('bio-choice'),
-      // Owner 2026-12-02 (mockup-faceid-choice-white.png): plain white.
       backgroundColor: Colors.white,
-      body: DecoratedBox(
-        decoration: const BoxDecoration(color: Colors.white),
-        child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Align(
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          DecoratedBox(
+            decoration: const BoxDecoration(
+              border: Border(
+                bottom: BorderSide(
+                  color: MoveraPageColors.headerLine,
+                  width: 1.6,
+                ),
+              ),
+            ),
+            child: SafeArea(
+              bottom: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(4, 4, 4, 6),
+                child: Align(
                   alignment: Alignment.centerLeft,
-                  child: TextButton(
+                  child: IconButton(
                     key: const ValueKey('bio-choice-back'),
+                    tooltip: tr.bioChoiceBack,
                     onPressed: () =>
                         Navigator.of(context).pop(BiometricChoice.later),
-                    style: TextButton.styleFrom(
-                      foregroundColor: AuthColors.green,
-                      padding: EdgeInsets.zero,
-                    ),
-                    child: Text(
-                      '‹ ${tr.bioChoiceBack}',
-                      style: _choiceFont(16, FontWeight.w500, AuthColors.green),
+                    icon: const MoveraStrokeIcon(
+                      MoveraStroke.back,
+                      size: 21.5,
+                      color: MoveraPageColors.ink,
                     ),
                   ),
                 ),
-                Expanded(
-                  child: SingleChildScrollView(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        const SizedBox(height: 36),
-                        _glyphArea(face),
-                        const SizedBox(height: 22),
-                        Text(
-                          tr.bioQuickButton(name),
-                          textAlign: TextAlign.center,
-                          style: _choiceFont(
-                            25,
-                            FontWeight.w600,
-                            AuthColors.ink,
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-                        Text(
-                          face ? tr.bioChoiceBodyFace : tr.bioChoiceBodyFinger,
-                          textAlign: TextAlign.center,
-                          style: _choiceFont(
-                            15,
-                            FontWeight.w400,
-                            const Color(0xFF3A3F3C),
-                            height: 1.45,
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-                        Center(
-                          child: TextButton(
-                            key: const ValueKey('bio-choice-privacy'),
-                            onPressed: () => _privacy(context),
-                            style: TextButton.styleFrom(
-                              foregroundColor: AuthColors.green,
-                            ),
-                            child: Text(
-                              tr.bioChoicePrivacyLink(name),
-                              style: _choiceFont(
-                                15,
-                                FontWeight.w400,
-                                AuthColors.green,
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 18),
-                        _ChoiceCard(
-                          key: const ValueKey('bio-choice-use'),
-                          leading: BiometricGlyph(
-                            method: method,
-                            color: AuthColors.green,
-                            size: 30,
-                          ),
-                          title: tr.bioChoiceUseTitle(name),
-                          line: tr.bioOptInBody,
-                          onTap: _use,
-                        ),
-                        const SizedBox(height: 12),
-                        _ChoiceCard(
-                          key: const ValueKey('bio-choice-no'),
-                          leading: const _CrossedGlyph(size: 30),
-                          title: tr.bioChoiceNoTitle(name),
-                          line: tr.bioChoiceNoLine,
-                          onTap: () =>
-                              Navigator.of(context).pop(BiometricChoice.never),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                Center(
-                  child: TextButton(
-                    key: const ValueKey('bio-choice-later'),
-                    onPressed: () =>
-                        Navigator.of(context).pop(BiometricChoice.later),
-                    style: TextButton.styleFrom(
-                      foregroundColor: const Color(0xFF111111),
-                    ),
-                    child: Text(
-                      tr.bioChoiceLater,
-                      style: _choiceFont(
-                        16,
-                        FontWeight.w500,
-                        const Color(0xFF111111),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
-        ),
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(16, 56, 16, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _glyphArea(face),
+                  const SizedBox(height: 18),
+                  KeepWordsText(
+                    tr.bioQuickButton(name),
+                    textAlign: TextAlign.center,
+                    style: _heading,
+                  ),
+                  const SizedBox(height: 8),
+                  KeepWordsText(
+                    face ? tr.bioChoiceBodyFace : tr.bioChoiceBodyFinger,
+                    textAlign: TextAlign.center,
+                    style: MoveraPageText.style(
+                      15.64,
+                      color: MoveraPageColors.second,
+                      line: 21.5,
+                    ),
+                  ),
+                  const SizedBox(height: 22),
+                  MoveraButton(
+                    key: const ValueKey('bio-choice-use'),
+                    label: tr.bioChoiceUseTitle(name),
+                    onTap: _use,
+                  ),
+                  const SizedBox(height: 8),
+                  MoveraButton.white(
+                    key: const ValueKey('bio-choice-no'),
+                    label: tr.bioChoiceNoTitle(name),
+                    onTap: () =>
+                        Navigator.of(context).pop(BiometricChoice.never),
+                  ),
+                  const SizedBox(height: 10),
+                  KeepWordsText(
+                    tr.bioOptInBody,
+                    textAlign: TextAlign.center,
+                    style: grey,
+                  ),
+                  KeepWordsText(
+                    tr.bioChoiceNoLine,
+                    textAlign: TextAlign.center,
+                    style: grey,
+                  ),
+                  const SizedBox(height: 4),
+                  Center(
+                    child: MoveraTextButton(
+                      key: const ValueKey('bio-choice-privacy'),
+                      label: tr.bioChoicePrivacyLink(name),
+                      onTap: () => _privacy(context),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Center(
+                child: TextButton(
+                  key: const ValueKey('bio-choice-later'),
+                  onPressed: () =>
+                      Navigator.of(context).pop(BiometricChoice.later),
+                  style: TextButton.styleFrom(
+                    foregroundColor: MoveraPageColors.second,
+                    minimumSize: const Size(44, 44),
+                  ),
+                  child: KeepWordsText(
+                    tr.bioChoiceLater,
+                    textAlign: TextAlign.center,
+                    style: MoveraPageText.style(
+                      15.64,
+                      color: MoveraPageColors.second,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
 }
 
+// The old choice card and crossed glyph: unused since picture 26 (24 Dec),
+// kept (Rule 21).
+// ignore: unused_element
 class _ChoiceCard extends StatelessWidget {
   const _ChoiceCard({
+    // ignore: unused_element_parameter
     super.key,
     required this.leading,
     required this.title,
@@ -586,6 +624,7 @@ class _ChoiceCard extends StatelessWidget {
 }
 
 /// Corner brackets crossed by one line: "Använd inte Face ID".
+// ignore: unused_element
 class _CrossedGlyph extends StatelessWidget {
   const _CrossedGlyph({required this.size});
   final double size;

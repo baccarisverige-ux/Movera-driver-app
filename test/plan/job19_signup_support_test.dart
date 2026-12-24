@@ -220,7 +220,15 @@ void main() {
     expect(posted.single['text'], 'I chose the wrong country');
     await tester.pageBack();
     await settle(tester);
-    expect(tester.widget<TextField>(first).controller!.text, 'Ana');
+    expect(
+      tester
+          .widget<TextField>(
+            find.descendant(of: first, matching: find.byType(TextField)),
+          )
+          .controller!
+          .text,
+      'Ana',
+    );
     await close(tester);
   });
 

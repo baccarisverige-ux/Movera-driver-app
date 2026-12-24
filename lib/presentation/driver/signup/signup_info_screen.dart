@@ -7,13 +7,12 @@ import 'package:movera/core/contracts/driver_onboarding_rules.dart';
 import 'package:movera/core/destination/destination_search.dart';
 import 'package:movera/core/l10n/driver_language.dart';
 import 'package:movera/core/onboarding/onboarding_settings.dart';
-import 'package:movera/presentation/driver/account/account_style.dart';
 import 'package:movera/presentation/driver/account/details_pickers.dart';
-import 'package:movera/presentation/driver/auth/widgets/auth_style.dart';
 import 'package:movera/presentation/driver/signup/signup_checklist_screen.dart';
 import 'package:movera/presentation/driver/signup/signup_common.dart';
 import 'package:movera/presentation/driver/signup/signup_texts.dart';
-import 'package:movera/presentation/driver/signup/solar_icons.dart';
+import 'package:movera/presentation/driver/signup/signup_look.dart';
+import 'package:movera/widgets/movera_page.dart';
 
 /// Contract v0.18.166 (`signupV2.infoScreen`, owner 2026-11-26 "Oui, tout
 /// construire" + "Oui, ajouter l'adresse (Recommandé)"): after the SMS code,
@@ -401,34 +400,49 @@ class _SignupInfoScreenState extends State<SignupInfoScreen> {
   Widget _field(
     String key,
     TextEditingController controller, {
+    required String label,
     String? hint,
     TextInputType? keyboard,
     ValueChanged<String>? onChanged,
     bool locked = false,
   }) {
-    return TextField(
+    return MoveraField(
       key: ValueKey('signup-$key'),
+      label: label,
       controller: controller,
       readOnly: locked,
+      enabled: !locked,
       keyboardType: keyboard,
+      hintText: hint,
+      errorText: _errors[key],
       onChanged: onChanged ?? (_) => _keep(),
-      style: AuthText.urbanist(
-        size: 15,
-        color: locked ? AccountStyle.muted : AccountStyle.ink,
-      ),
-      decoration: AccountStyle.decoration(hint: hint, error: _errors[key])
-          .copyWith(
-            suffixIcon: locked ? const SolarIcon(Solar.lock, size: 18) : null,
-          ),
     );
   }
+
+  Widget _pick({
+    required String key,
+    required String label,
+    required String? value,
+    String? error,
+    VoidCallback? onTap,
+  }) => MoveraFieldRow(
+    key: ValueKey('signup-$key'),
+    label: label,
+    value: value ?? st('choose'),
+    placeholder: value == null,
+    errorText: error,
+    onTap: onTap,
+  );
 
   @override
   Widget build(BuildContext context) {
     if (!_ready) {
-      return const Scaffold(
-        backgroundColor: Colors.white,
-        body: Center(child: CircularProgressIndicator(color: AccountStyle.ink)),
+      return MoveraPage(
+        key: const ValueKey('signup-info-screen'),
+        title: st('infoTitle'),
+        closeButton: false,
+        backButton: false,
+        children: const [MoveraLoadingLine()],
       );
     }
     final country = data.country;
@@ -440,165 +454,156 @@ class _SignupInfoScreenState extends State<SignupInfoScreen> {
         .map((c) => c.name)
         .firstOrNull;
     final phone = TextEditingController(text: flow.phone ?? '');
-    return SignupScaffold(
+    final canBack = Navigator.of(context).canPop();
+    // Picture 20 (wall4, approved 24 Dec): the title in the header, the
+    // grey line, Country and Region in a band, You in a band of fields
+    // (first and last name side by side), the home address in a band
+    // (postal code and city side by side), Language, Continue.
+    return MoveraPage(
       key: const ValueKey('signup-info-screen'),
-      support: _busy ? SignupSupport.off : SignupSupport.on,
       title: st('infoTitle'),
-      body: st('infoBody'),
-      onBack: Navigator.of(context).canPop()
-          ? () => Navigator.of(context).maybePop()
-          : null,
-      topRight: Text(st('step1'), style: AccountStyle.hint()),
-      button: SignupButton(
-        key: const ValueKey('signup-info-continue'),
-        label: st('continue'),
-        busy: _busy,
-        onPressed: _continue,
+      backButton: canBack,
+      onBack: canBack ? () => Navigator.of(context).maybePop() : null,
+      action: Center(
+        child: Padding(
+          padding: const EdgeInsets.only(right: 16),
+          child: Text(st('step1'), style: MoveraPageText.value),
+        ),
       ),
       children: [
-        SignupLabel(st('country')),
-        SignupSelectBox(
-          key: const ValueKey('signup-country'),
-          value: country == null ? null : countryName(country),
-          placeholder: st('choose'),
-          error: _errors['country'],
-          onTap: _busy ? null : _pickCountry,
-        ),
-        if (_countryFromPhone && flow.phone != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 6, left: 4),
-            child: Text(
-              st('countryFromPhone', [flow.phone!.substring(0, 3)]),
-              style: AccountStyle.hint().copyWith(fontSize: 12),
-            ),
-          ),
-        SignupLabel(st('region')),
-        SignupSelectBox(
-          key: const ValueKey('signup-region'),
-          value: regionName,
-          placeholder: st('choose'),
-          error: _errors['region'],
-          onTap: country == null || _busy ? null : _pickRegion,
-        ),
-        const SizedBox(height: 20),
-        Text(st('you'), style: AccountStyle.section()),
-        if (flow.phone != null) ...[
-          SignupLabel(st('phone')),
-          _field('phone', phone, locked: true),
-        ],
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        MoveraNotice(st('infoBody')),
+        MoveraBand(
+          separator: MoveraSeparator.full,
           children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SignupLabel(st('firstName')),
-                  _field('firstName', _first, hint: st('firstName')),
-                ],
-              ),
+            _pick(
+              key: 'country',
+              label: st('country'),
+              value: country == null ? null : countryName(country),
+              error: _errors['country'],
+              onTap: _busy ? null : _pickCountry,
             ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SignupLabel(st('lastName')),
-                  _field('lastName', _last, hint: st('lastName')),
-                ],
-              ),
+            _pick(
+              key: 'region',
+              label: st('region'),
+              value: regionName,
+              error: _errors['region'],
+              onTap: country == null || _busy ? null : _pickRegion,
             ),
           ],
         ),
-        SignupLabel(st('email')),
-        _field(
-          'email',
-          _email,
-          hint: st('emailHint'),
-          keyboard: TextInputType.emailAddress,
-        ),
-        if (_on('dateOfBirth')) ...[
-          SignupLabel(st('dateOfBirth')),
-          _field(
-            'dateOfBirth',
-            _date,
-            hint: st('dateHint'),
-            keyboard: TextInputType.datetime,
-          ),
-        ],
-        if (_on('personalNumber')) ...[
-          SignupLabel(st('personalNumber')),
-          _field(
-            'personalNumber',
-            _personal,
-            hint: st('personalNumberHint'),
-            keyboard: TextInputType.number,
-          ),
-        ],
-        // Owner 2026-11-26: the address under the date of birth (SE: under
-        // the personnummer).
-        if (_on('address')) ...[
-          SignupLabel(st('address')),
-          _field(
-            'address',
-            _street,
-            hint: st('streetHint'),
-            keyboard: TextInputType.streetAddress,
-            onChanged: _streetChanged,
-          ),
-          for (final place in _suggestions)
-            ListTile(
-              key: ValueKey('address-suggestion-${place.id}'),
-              dense: true,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 6),
-              leading: const SolarIcon(Solar.pin, size: 20),
-              title: Text(place.name, style: AccountStyle.body()),
-              subtitle: Text(place.address, style: AccountStyle.hint()),
-              onTap: () => _pickSuggestion(place),
+        if (_countryFromPhone && flow.phone != null)
+          MoveraNotice(st('countryFromPhone', [flow.phone!.substring(0, 3)])),
+        MoveraSection(sentenceCase(st('you'))),
+        MoveraBand(
+          separator: MoveraSeparator.full,
+          children: [
+            if (flow.phone != null)
+              _field('phone', phone, label: st('phone'), locked: true),
+            SignupFieldPair(
+              _field('firstName', _first, label: st('firstName')),
+              _field('lastName', _last, label: st('lastName')),
             ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(
-                flex: 2,
-                child: _field(
-                  'postalCode',
-                  _postal,
-                  hint: st('postalCode'),
-                  keyboard: TextInputType.number,
-                ),
+            _field(
+              'email',
+              _email,
+              label: st('email'),
+              hint: st('emailHint'),
+              keyboard: TextInputType.emailAddress,
+            ),
+            if (_on('dateOfBirth'))
+              _field(
+                'dateOfBirth',
+                _date,
+                label: st('dateOfBirth'),
+                hint: st('dateHint'),
+                keyboard: TextInputType.datetime,
               ),
-              const SizedBox(width: 10),
-              Expanded(flex: 3, child: _field('city', _city, hint: st('city'))),
+            if (_on('personalNumber'))
+              _field(
+                'personalNumber',
+                _personal,
+                label: st('personalNumber'),
+                hint: st('personalNumberHint'),
+                keyboard: TextInputType.number,
+              ),
+            if (_on('taxiLicenseNumber'))
+              _field(
+                'taxiLicenseNumber',
+                _taxi,
+                label: st('taxiNumber'),
+                hint: st('taxiNumberHint'),
+              ),
+          ],
+        ),
+        // Owner 2026-11-26: the address after the driver's own fields.
+        if (_on('address')) MoveraSection(st('address')),
+        if (_on('address') || _on('language'))
+          MoveraBand(
+            separator: MoveraSeparator.full,
+            children: [
+              if (_on('address')) ...[
+                _field(
+                  'address',
+                  _street,
+                  label: st('address'),
+                  hint: st('streetHint'),
+                  keyboard: TextInputType.streetAddress,
+                  onChanged: _streetChanged,
+                ),
+                for (final place in _suggestions)
+                  MoveraRow(
+                    key: ValueKey('address-suggestion-${place.id}'),
+                    icon: MoveraIcon.mapPoint,
+                    title: place.name,
+                    subtitle: place.address,
+                    chevron: false,
+                    onTap: () => _pickSuggestion(place),
+                  ),
+                SignupFieldPair(
+                  _field(
+                    'postalCode',
+                    _postal,
+                    label: st('postalCode'),
+                    keyboard: TextInputType.number,
+                  ),
+                  _field('city', _city, label: st('city')),
+                ),
+              ],
+              if (_on('language'))
+                _pick(
+                  key: 'language',
+                  label: st('language'),
+                  value: DriverLanguage.names[data.language] ?? data.language,
+                  onTap: _busy ? null : _pickLanguage,
+                ),
             ],
           ),
-        ],
-        if (_on('taxiLicenseNumber')) ...[
-          SignupLabel(st('taxiNumber')),
-          _field('taxiLicenseNumber', _taxi, hint: st('taxiNumberHint')),
-        ],
-        if (_on('language')) ...[
-          SignupLabel(st('language')),
-          SignupSelectBox(
-            key: const ValueKey('signup-language'),
-            value: DriverLanguage.names[data.language] ?? data.language,
-            placeholder: st('choose'),
-            onTap: _busy ? null : _pickLanguage,
-          ),
-        ],
         if (_formError != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 14),
+          MoveraInset(
             child: Text(
               _formError!,
               key: const ValueKey('signup-info-error'),
-              style: AuthText.urbanist(size: 13.5, color: AccountStyle.error),
+              style: MoveraPageText.style(13.7, color: MoveraPageColors.red),
             ),
           ),
+        MoveraButtons([
+          MoveraButton(
+            key: const ValueKey('signup-info-continue'),
+            label: st('continue'),
+            busy: _busy,
+            onTap: _continue,
+          ),
+        ]),
+        SignupSupportLink(off: _busy),
       ],
     );
   }
 }
+
+/// "YOU" / "VOUS" / "DU" as the section's sentence case ("You").
+String sentenceCase(String text) => text.isEmpty
+    ? text
+    : text[0].toUpperCase() + text.substring(1).toLowerCase();
 
 /// A suggestion's street, postal code and city: the title is the street,
 /// the line after it starts with the postal code (SE "111 22", FR
