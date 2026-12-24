@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:movera/core/calls/trip_call_session.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/sound/app_tones.dart';
-import 'package:movera/presentation/driver/accept%20ride/shield_over_sheet.dart';
 
 /// v0.18.38 §62 (fix job 8, owner G15 2026-11-05 "In-app calls only",
 /// "Just 'Call failed'"): the in-app call with the rider. Calling… →
@@ -32,12 +31,7 @@ class TripCallScreen extends StatefulWidget {
   }) => Navigator.of(context).push(
     MaterialPageRoute<void>(
       fullscreenDialog: true,
-      // Order M23 (L-SHIELD-OTHER-SCREENS): the shield with Call 112 stays
-      // in reach over the call, at the top, across from the back button.
-      builder: (_) => ShieldOverSheet(
-        sheetHeight: 1,
-        child: TripCallScreen(session: session, name: name),
-      ),
+      builder: (_) => TripCallScreen(session: session, name: name),
     ),
   );
 
