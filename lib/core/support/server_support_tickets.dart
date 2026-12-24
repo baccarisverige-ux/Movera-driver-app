@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:movera/core/history/driver_trip_details.dart';
+
 import 'package:movera/core/api/api_client.dart';
 import 'package:movera/core/api/api_error.dart';
 import 'package:movera/core/live/live_driver_services.dart';
@@ -73,9 +75,14 @@ class ServerTicket {
     this.feedbackStars,
     this.origin = 'person',
     this.unread = false,
+    this.tripId,
   });
 
   final String id;
+
+  /// SC-2: the trip the ticket is about (POST tripId, given back by the
+  /// server); the sent chat shows its ride card. Null: no trip.
+  final String? tripId;
 
   /// Contract v0.18.202 `SupportTicket.origin`: `movera` = a message from
   /// Movera (a ticket Movera opened), `person` = opened by the driver (the
@@ -110,6 +117,10 @@ class ServerTicket {
     feedback: (json['feedback'] as Map?)?['text']?.toString(),
     feedbackStars: ((json['feedback'] as Map?)?['stars'] as num?)?.toInt(),
     unread: json['unread'] == true,
+    tripId: switch (json['tripId']) {
+      final String id when id.isNotEmpty => id,
+      _ => null,
+    },
     origin: json['origin'] == 'movera' ? 'movera' : 'person',
     messages: [
       for (final item in (json['messages'] as List? ?? const []))
@@ -177,6 +188,22 @@ class ServerSupportTickets {
       for (final item in (page['items'] as List? ?? const []))
         if (item is Map) ServerTicket.fromJson(Map<String, dynamic>.from(item)),
     ];
+  }
+
+  /// The ride card's facts (whelp1): the same `GET /driver/trips/{id}/
+  /// details` that Trip details reads (no new server call). Null when it
+  /// cannot be read (offline, not found, an older server): the card then
+  /// shows the trip number alone.
+  Future<DriverTripDetails?> rideFacts(String tripId) async {
+    try {
+      return DriverTripDetails.tryParse(
+        await _api.get(
+          '/api/v1/driver/trips/${Uri.encodeComponent(tripId)}/details',
+        ),
+      );
+    } catch (_) {
+      return null;
+    }
   }
 
   Future<ServerTicket> one(String ticketId) async => ServerTicket.fromJson(

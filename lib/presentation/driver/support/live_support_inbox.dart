@@ -16,6 +16,8 @@ import 'package:movera/widgets/movera_dialog_theme.dart';
 import 'package:movera/widgets/movera_page.dart';
 import 'package:movera/presentation/driver/support/support_chat_parts.dart';
 import 'package:movera/presentation/driver/support/trip_picker_page.dart';
+import 'package:movera/presentation/driver/support/support_ride_card.dart';
+import 'package:movera/core/history/trip_history.dart';
 import 'package:movera/widgets/single_route_entry.dart';
 
 /// The live build's Support (contract v0.9.0, owner 2026-10-27): the driver
@@ -157,19 +159,13 @@ class _LiveSupportInboxState extends State<LiveSupportInbox>
     _shown = ++_asked;
   }
 
-  static const _rideTopic = 'ride_dispute';
-
-  /// P2 (wtrip5): "Problem with a ride" first asks which trip; the ticket
-  /// carries its tripId (POST /support/tickets, already live). Back on the
-  /// picker writes nothing.
-  Future<void> _pickTripThenWrite() async {
-    final tripId = await Navigator.of(context).push<String>(
-      MaterialPageRoute(
-        builder: (_) => widget.tripPicker?.call() ?? const TripPickerPage(),
-      ),
-    );
-    if (tripId == null || !mounted) return;
-    await _write(category: _rideTopic, tripId: tripId);
+  /// P2 (wtrip5): "Problem with a ride" and, owner 24 Dec 12:38, "Lost or
+  /// found item" first ask which trip; the ticket carries its tripId (POST
+  /// /support/tickets, already live). Back on the picker writes nothing.
+  Future<void> _pickTripThenWrite(String category) async {
+    final trip = await pickSupportTrip(context, widget.tripPicker);
+    if (trip == null || !mounted) return;
+    await _write(category: category, tripId: trip.tripId);
   }
 
   Future<void> _write({String? category, String? tripId}) async {
@@ -194,6 +190,7 @@ class _LiveSupportInboxState extends State<LiveSupportInbox>
           categories: topics,
           initialCategory: category,
           tripId: tripId,
+          tripPicker: widget.tripPicker,
           // Help with one trip does not look for an older phone draft.
           phoneDrafts: tripId == null ? LocalSupportRepository() : null,
         ),
@@ -224,8 +221,8 @@ class _LiveSupportInboxState extends State<LiveSupportInbox>
     tickets: _list,
     topics: _topics,
     onWrite: () => _write(),
-    onTopic: (category) => category == _rideTopic
-        ? _pickTripThenWrite()
+    onTopic: (category) => supportRideTopics.contains(category)
+        ? _pickTripThenWrite(category)
         : _write(category: category),
     onRetry: _reloadAll,
     onTicket: (ticket) async {
@@ -426,6 +423,13 @@ class _LiveTicketState extends State<_LiveTicket>
           return page(Center(child: Text(tr.supportCouldNotLoadRetry)));
         }
         final chat = <Widget>[
+          // whelp1: the ride card on top of the sent chat, read by the
+          // ticket's tripId (SC-2).
+          if (ticket.tripId case final tripId?)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: SupportRideCard(tripId: tripId, tickets: widget.tickets),
+            ),
           // The subject is the page's title (wsup2); the state under it.
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
@@ -651,7 +655,11 @@ class _WriteSheet extends StatefulWidget {
     this.initialCategory,
     this.tripId,
     this.phoneDrafts,
+    this.tripPicker,
   });
+
+  /// The picker for "Choose the ride" (tests give their own).
+  final Widget Function()? tripPicker;
 
   /// The topic the driver tapped on Support (wsup1); null: the first one.
   final String? initialCategory;
@@ -686,6 +694,22 @@ class _WriteSheetState extends State<_WriteSheet> {
       ? widget.initialCategory
       : _categories.first;
   SupportPhoneDraft? _draft;
+
+  /// The ride of the ticket: from Trip details or the picker; chosen here
+  /// when a ride topic needs one (SC-1, every door).
+  late String? _tripId = widget.tripId;
+
+  bool get _needsRide =>
+      _tripId == null && supportRideTopics.contains(_category);
+
+  Future<void> _chooseRide() async {
+    final trip = await pickSupportTrip(context, widget.tripPicker);
+    if (trip == null || !mounted) return;
+    setState(() {
+      _tripId = trip.tripId;
+      if (_error == tr.supportRideNeeded) _error = null;
+    });
+  }
 
   @override
   void initState() {
@@ -793,6 +817,11 @@ class _WriteSheetState extends State<_WriteSheet> {
       setState(() => _error = tr.supportTopicClosed);
       return;
     }
+    // Owner 24 Dec 12:38: a ride topic is not sendable without a ride.
+    if (_needsRide) {
+      setState(() => _error = tr.supportRideNeeded);
+      return;
+    }
     setState(() {
       _sending = true;
       _error = null;
@@ -807,8 +836,8 @@ class _WriteSheetState extends State<_WriteSheet> {
         category: topic,
         subject: subject,
         text: text,
-        tripId: widget.tripId,
-        idempotencyKey: _sendKey.of([topic, subject, text, widget.tripId]),
+        tripId: _tripId,
+        idempotencyKey: _sendKey.of([topic, subject, text, _tripId]),
       );
       // Also when he closed the form meanwhile.
       await _draftHandled();
@@ -852,6 +881,11 @@ class _WriteSheetState extends State<_WriteSheet> {
           ),
         ),
         children: [
+          if (_tripId case final tripId?)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+              child: SupportRideCard(tripId: tripId, tickets: widget.tickets),
+            ),
           MoveraBand(
             separator: MoveraSeparator.full,
             children: [
@@ -874,8 +908,15 @@ class _WriteSheetState extends State<_WriteSheet> {
                           ),
                         ),
                     ],
-                    onChanged: (value) => _category = value ?? _category,
+                    onChanged: (value) =>
+                        setState(() => _category = value ?? _category),
                   ),
+                ),
+              if (_needsRide)
+                MoveraTextButton(
+                  key: const ValueKey<String>('support-choose-ride'),
+                  label: tr.supportChooseRide,
+                  onTap: _sending ? null : _chooseRide,
                 ),
               MoveraField(
                 key: const ValueKey<String>('live-ticket-subject'),
@@ -913,3 +954,15 @@ class _WriteSheetState extends State<_WriteSheet> {
     ),
   );
 }
+
+/// The topics that ask for the ride first (owner 24 Dec 12:38): "Problem
+/// with a ride" and "Lost or found item".
+const supportRideTopics = {'ride_dispute', 'lost_item'};
+
+/// The support trip picker; the chosen trip, null when closed without one.
+Future<TripHistoryRecord?> pickSupportTrip(
+  BuildContext context,
+  Widget Function()? picker,
+) => Navigator.of(context).push<TripHistoryRecord>(
+  MaterialPageRoute(builder: (_) => picker?.call() ?? const TripPickerPage()),
+);

@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:movera/core/l10n/driver_l10n.dart';
+import 'package:movera/core/history/trip_history.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:movera/core/api/api_client.dart';
@@ -110,13 +112,15 @@ void main() {
       LiveSupportInbox(tickets: _Server().tickets),
     );
     await t.pumpAndSettle();
-    await t.ensureVisible(_key('support-topic-lost_item'));
-    await t.tap(_key('support-topic-lost_item'));
+    // Owner 24 Dec 12:38: Lost or found item asks for the ride first now
+    // (test/audit/support_ride_card_test.dart); a topic without a ride.
+    await t.ensureVisible(_key('support-topic-payment'));
+    await t.tap(_key('support-topic-payment'));
     await t.pumpAndSettle();
     expect(_key('live-ticket-send'), findsOneWidget);
     // wsup2: the chosen topic is the page's title, no topic list.
     expect(_key('live-ticket-category'), findsNothing);
-    expect(find.text('Lost item'), findsWidgets);
+    expect(find.text(tr.supportTopicPayment), findsWidgets);
     await designShot(t, key, 'wsup2-built-form');
   });
 
@@ -149,7 +153,17 @@ void main() {
           children: [
             TextButton(
               key: const ValueKey('pick'),
-              onPressed: () => Navigator.of(context).pop('trip_42'),
+              onPressed: () => Navigator.of(context).pop(
+                const TripHistoryRecord(
+                  tripId: 'trip_42',
+                  riderName: '',
+                  whenLabel: '',
+                  pickup: '',
+                  dropoff: '',
+                  fare: '',
+                  category: '',
+                ),
+              ),
               child: const Text('pick'),
             ),
             TextButton(

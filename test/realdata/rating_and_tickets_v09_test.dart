@@ -220,6 +220,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('live-ticket-send')));
     await tester.pumpAndSettle();
     expect(seen.where((r) => r.method == 'POST'), isEmpty);
+    await chooseTopic(tester, tr.supportTopicPayment);
     await tester.enterText(
       find.byKey(const ValueKey('live-ticket-subject')),
       'Utbetalning',
@@ -232,7 +233,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       jsonDecode(seen.firstWhere((r) => r.method == 'POST').body)['category'],
-      'ride_dispute',
+      'payment',
     );
     expect(find.byKey(const ValueKey('live-ticket-tkt_1')), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('live-ticket-tkt_1')));
@@ -492,4 +493,13 @@ void main() {
       expect(find.text('Home owner'), findsOneWidget);
     });
   });
+}
+
+/// Owner 24 Dec 12:38: the first topic ("Problem with a ride") is not sent
+/// without a ride; this message is about [topic], chosen in the list.
+Future<void> chooseTopic(WidgetTester tester, String label) async {
+  await tester.tap(find.byKey(const ValueKey('live-ticket-category')));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(label).last);
+  await tester.pumpAndSettle();
 }

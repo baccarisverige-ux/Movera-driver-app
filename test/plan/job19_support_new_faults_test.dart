@@ -142,6 +142,7 @@ void main() {
     await openInbox(tester);
     await tester.tap(key('live-ticket-new'));
     await tester.pumpAndSettle();
+    await chooseTopic(tester, tr.supportTopicHelp);
     await fill(tester);
     desk.loseNextAnswer = true;
     await tester.tap(key('live-ticket-send'));
@@ -447,4 +448,13 @@ void main() {
     expect(key('live-support-inbox'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+}
+
+/// Owner 24 Dec 12:38: the first topic ("Problem with a ride") is not sent
+/// without a ride; this message is about [topic], chosen in the list.
+Future<void> chooseTopic(WidgetTester tester, String label) async {
+  await tester.tap(find.byKey(const ValueKey('live-ticket-category')));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(label).last);
+  await tester.pumpAndSettle();
 }

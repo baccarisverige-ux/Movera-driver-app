@@ -3,6 +3,7 @@
 // else. C connects "Problem with a ride" to it.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:movera/core/history/trip_history.dart';
 import 'package:movera/core/content/driver_app_texts.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/presentation/driver/support/trip_picker_page.dart';
@@ -21,14 +22,14 @@ void main() {
         home: Builder(
           builder: (c) => TextButton(
             onPressed: () async => picked.add(
-              await Navigator.of(c).push<String>(
+              (await Navigator.of(c).push<TripHistoryRecord>(
                 MaterialPageRoute(
                   builder: (_) => TripPickerPage(
                     clock: () => pickerNow,
                     load: () async => pickerTrips(),
                   ),
                 ),
-              ),
+              ))?.tripId,
             ),
             child: const Text('open'),
           ),

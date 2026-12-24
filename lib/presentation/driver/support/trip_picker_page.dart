@@ -9,8 +9,8 @@ import 'package:movera/widgets/movera_page.dart';
 
 /// The support trip picker, driver new design P2 (wtrip5; calendar wtrip3,
 /// right). The driver's recent trips, the week before this one, or chosen
-/// days; "Choose" closes the page with that trip's id (null: closed without
-/// a trip). It only picks: "Problem with a ride" (C) opens it and sends the
+/// days; "Choose" closes the page with that trip (null: closed without a
+/// trip; owner 24 Dec: the trip itself, not only its id). It only picks: "Problem with a ride" (C) opens it and sends the
 /// id with the ticket (POST /support/tickets tripId, contract 0.18.226).
 /// Sizes: wtrip5.cjs / wtrip3.cjs, px / 3.069.
 class TripPickerPage extends StatefulWidget {
@@ -189,7 +189,7 @@ class _TripPickerPageState extends State<TripPickerPage> {
               trip: trip,
               now: now,
               last: i == trips.length - 1,
-              onChoose: () => Navigator.of(context).pop(trip.tripId),
+              onChoose: () => Navigator.of(context).pop(trip),
             ),
         ],
       ),

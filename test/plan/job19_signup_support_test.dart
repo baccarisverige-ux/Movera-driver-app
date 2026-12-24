@@ -14,6 +14,7 @@ import 'package:movera/core/account/driver_account_repository.dart';
 import 'package:movera/core/account/driver_account_session.dart';
 import 'package:movera/core/api/api_client.dart';
 import 'package:movera/core/auth/token_store.dart';
+import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/core/location/driver_location_repository.dart';
 import 'package:movera/core/onboarding/onboarding_settings.dart';
@@ -206,6 +207,11 @@ void main() {
     await tester.tap(find.byKey(_link));
     await settle(tester);
     await tester.tap(find.byKey(const ValueKey('live-ticket-new')));
+    await settle(tester);
+    // Owner 24 Dec 12:38: "Problem with a ride" (first) needs a ride.
+    await tester.tap(find.byKey(const ValueKey('live-ticket-category')));
+    await settle(tester);
+    await tester.tap(find.text(tr.supportTopicAccount).last);
     await settle(tester);
     await tester.enterText(
       find.byKey(const ValueKey('live-ticket-subject')),

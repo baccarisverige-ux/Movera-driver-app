@@ -27,7 +27,8 @@ const _trip = TripHistoryRecord(
   category: 'Movera',
 );
 
-class _Server {
+/// The server the card reads (shared with the card's design test).
+class SupportRideServer {
   bool detailsFail = false;
   final sent = <Map<String, dynamic>>[];
   final paths = <String>[];
@@ -50,8 +51,8 @@ class _Server {
     'riderFirstName': 'Rider Secret',
     'paymentMethod': 'card',
     'summary': {
-      'earnings': {'minorUnits': 19900, 'currency': 'SEK'},
-      'fare': {'minorUnits': 24400, 'currency': 'SEK'},
+      'earnings': {'amountMinor': 19900, 'currency': 'SEK'},
+      'fare': {'amountMinor': 24400, 'currency': 'SEK'},
     },
   };
 
@@ -100,7 +101,7 @@ class _Server {
 Finder _key(String name) => find.byKey(ValueKey<String>(name));
 
 /// The picker as the driver uses it: it closes with the chosen trip.
-Widget _picker() => Builder(
+Widget supportRidePicker() => Builder(
   builder: (context) => Scaffold(
     body: Center(
       child: TextButton(
@@ -113,9 +114,9 @@ Widget _picker() => Builder(
 );
 
 void main() {
-  late _Server server;
+  late SupportRideServer server;
   setUp(() {
-    server = _Server();
+    server = SupportRideServer();
     SharedPreferences.setMockInitialValues({});
   });
 
@@ -126,7 +127,7 @@ void main() {
       MaterialApp(
         home: LiveSupportInbox(
           tickets: server.tickets,
-          tripPicker: _picker,
+          tripPicker: supportRidePicker,
           openTicketId: ticket,
         ),
       ),
