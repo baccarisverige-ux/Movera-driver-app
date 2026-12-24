@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:movera/core/content/driver_app_texts.dart';
 import 'package:movera/presentation/driver/signup/signup_checklist_screen.dart';
+import 'package:movera/presentation/driver/signup/signup_documents_screen.dart';
 import 'package:movera/presentation/driver/signup/signup_info_screen.dart';
 import 'package:movera/presentation/driver/signup/signup_profile_screen.dart';
 
@@ -158,5 +159,58 @@ void main() {
     expect(first.top, last.top);
     expect(last.left, greaterThan(first.right - 1));
     expect(find.byKey(const ValueKey('signup-country')), findsOneWidget);
+  });
+
+  testWidgets('23 your documents, 24 the add sheet, 25 check', (tester) async {
+    final server = FakeSignupServer();
+    final flow =
+        fakeFlow(
+            server,
+            phone: '+46700000000',
+            pages: [fakePage(200), fakePage(210)],
+          )
+          ..data.country = 'FR'
+          ..data.accountType = 'fleet';
+    await _picture(tester, '23-documents', SignupDocumentsScreen(flow: flow));
+    expect(find.text('Your documents'), findsOneWidget);
+    expect(find.text('With Kbis'), findsOneWidget);
+    final add = find.byKey(const ValueKey('doc-add-driving_license'));
+    expect(add, findsOneWidget);
+    await tester.tap(add);
+    await settle(tester);
+    await _picture(
+      tester,
+      '24-add-sheet',
+      SignupDocumentsScreen(flow: flow),
+      before: () async {
+        await tester.tap(add);
+        await settle(tester);
+      },
+    );
+    expect(find.text('Front and back · 2 photos'), findsOneWidget);
+    expect(find.byKey(const ValueKey('add-option-scan')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('add-option-scan')));
+    await settle(tester);
+    for (var i = 0; i < 2; i++) {
+      await tester.tap(find.byKey(const ValueKey('doc-open-scanner')));
+      await settle(tester);
+    }
+    expect(find.text('Check'), findsOneWidget);
+    expect(find.text('Both sides are sharp'), findsOneWidget);
+    final send = tester.getRect(find.byKey(const ValueKey('doc-send')));
+    final retake = tester.getRect(find.byKey(const ValueKey('doc-retake')));
+    expect(retake.top, greaterThan(send.bottom));
+    if (_out != null) {
+      final render =
+          tester.renderObject(find.byType(RepaintBoundary).first)
+              as RenderRepaintBoundary;
+      await tester.runAsync(() async {
+        final image = await render.toImage(pixelRatio: 3.069);
+        final png = await image.toByteData(format: ui.ImageByteFormat.png);
+        File('$_out/25-check.png').writeAsBytesSync(png!.buffer.asUint8List());
+        image.dispose();
+      });
+    }
+    expect(server.uploads, isEmpty);
   });
 }

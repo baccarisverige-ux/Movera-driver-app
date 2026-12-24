@@ -271,7 +271,8 @@ void main() {
         ..country = 'FR'
         ..accountType = 'fleet';
       await pumpScreen(tester, SignupDocumentsScreen(flow: flow));
-      expect(find.text('Votre société'), findsOneWidget);
+      // The company section (picture 23: "With own company" / Avec Kbis).
+      expect(find.text(st('withKbis')), findsOneWidget);
       expect(find.byKey(const ValueKey('doc-row-info_session')), findsNothing);
       await tapKey(tester, 'doc-add-driving_license');
       expect(find.text(st('scanner')), findsOneWidget);
