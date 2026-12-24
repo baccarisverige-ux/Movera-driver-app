@@ -70,10 +70,9 @@ void main() {
         expect(painter, contains(use));
       }
     }
-    // The route preview: no colours of its own; the route line and the pins
-    // of the booked rides' new look (RidePins, approved 2026-12-24).
+    // The route preview: no colours of its own, the app's route line and pins.
     expect(preview, isNot(contains('Color(0x')));
-    expect(preview, contains('RidePins.paintRoute('));
+    expect(preview, contains('DriverRouteStyle.paintOn('));
     expect(preview, contains('RidePins.paint('));
     expect(preview, contains('RouteMarkKind.pickup'));
     expect(preview, contains('RouteMarkKind.dropoff'));
