@@ -10078,6 +10078,168 @@ abstract class AppLocalizations {
   /// **'inside'**
   String get remPhotoInside;
 
+  /// The ride sheet: where the driver drives
+  ///
+  /// In en, this message translates to:
+  /// **'To {address}'**
+  String rideSheetTo(String address);
+
+  /// The ride sheet: stops left on the way
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No stops} one{1 stop} other{{count} stops}}'**
+  String rideSheetStops(int count);
+
+  /// The ride sheet: over the call and message buttons
+  ///
+  /// In en, this message translates to:
+  /// **'Contact {name}'**
+  String rideSheetContact(String name);
+
+  /// The ride sheet: the red button before the rider is in the car
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get rideSheetCancel;
+
+  /// The ride sheet: the red button with the rider in the car
+  ///
+  /// In en, this message translates to:
+  /// **'End early'**
+  String get rideSheetEndEarly;
+
+  /// The ride sheet: at the drop-off, under the time
+  ///
+  /// In en, this message translates to:
+  /// **'Arrived'**
+  String get rideSheetArrived;
+
+  /// Screen reader: a touch on the dark map
+  ///
+  /// In en, this message translates to:
+  /// **'Lower the trip sheet'**
+  String get rideSheetLower;
+
+  /// After a short touch on Start trip
+  ///
+  /// In en, this message translates to:
+  /// **'Hold to start trip'**
+  String get rideHoldStart;
+
+  /// After a short touch on Finish trip
+  ///
+  /// In en, this message translates to:
+  /// **'Hold to finish trip'**
+  String get rideHoldFinish;
+
+  /// After a short touch on the button that leaves a stop
+  ///
+  /// In en, this message translates to:
+  /// **'Hold to drive on'**
+  String get rideHoldDriveOn;
+
+  /// While the driver holds the button
+  ///
+  /// In en, this message translates to:
+  /// **'Keep holding'**
+  String get rideHoldKeep;
+
+  /// The held button, once the trip has started
+  ///
+  /// In en, this message translates to:
+  /// **'Trip started'**
+  String get rideHoldStarted;
+
+  /// The held button, once the trip is finished
+  ///
+  /// In en, this message translates to:
+  /// **'Trip finished'**
+  String get rideHoldFinished;
+
+  /// The ride sheet: the driver turned the radar off
+  ///
+  /// In en, this message translates to:
+  /// **'Radar is off'**
+  String get rideRadarOff;
+
+  /// Under "Radar is off"
+  ///
+  /// In en, this message translates to:
+  /// **'No offers during this trip'**
+  String get rideRadarOffNote;
+
+  /// The ride sheet: the driver turned the radar on
+  ///
+  /// In en, this message translates to:
+  /// **'Radar is on'**
+  String get rideRadarOn;
+
+  /// Under "Radar is on"
+  ///
+  /// In en, this message translates to:
+  /// **'You get offers for the next trip'**
+  String get rideRadarOnNote;
+
+  /// Screen reader: the radar button of the ride sheet, a switch
+  ///
+  /// In en, this message translates to:
+  /// **'Offers for the next trip'**
+  String get rideRadarButton;
+
+  /// The ride sheet: over the message card
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get rideMessage;
+
+  /// The message card after the arrival at the pickup
+  ///
+  /// In en, this message translates to:
+  /// **'Tell {name} you are here'**
+  String rideMessageHere(String name);
+
+  /// The message card, when there is no text that says that the driver is here
+  ///
+  /// In en, this message translates to:
+  /// **'Write to {name}'**
+  String rideMessageTo(String name);
+
+  /// Under the title of the message card
+  ///
+  /// In en, this message translates to:
+  /// **'One touch sends it'**
+  String get rideMessageOneTouch;
+
+  /// The message card: opens the chat
+  ///
+  /// In en, this message translates to:
+  /// **'Write'**
+  String get rideMessageWrite;
+
+  /// The message card after an answer
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to {name}'**
+  String rideMessageSentTo(String name);
+
+  /// The message card: who wrote just now
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · now'**
+  String rideMessageNow(String name);
+
+  /// The message card: who wrote, and how many minutes ago
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · {minutes} min'**
+  String rideMessageMinutes(String name, int minutes);
+
+  /// Screen reader: the payment picture beside the distance
+  ///
+  /// In en, this message translates to:
+  /// **'Paid in the app'**
+  String get rideSheetPaidInApp;
+
   /// No description provided for @safetyToolkit.
   ///
   /// In en, this message translates to:

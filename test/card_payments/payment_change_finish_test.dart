@@ -23,6 +23,8 @@ import 'package:movera/presentation/driver/ride%20completed/ride_completed.dart'
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sliding_up_panel/sliding_up_panel.dart';
 
+import '../../integration_test/hold_ride_button.dart';
+
 /// Contract v0.18.223 `cardPayments.switchMethod`: the rider changes how
 /// the ride is paid while the driver finishes it.
 ///
@@ -210,7 +212,7 @@ void main() {
       const ValueKey<String>('active-ride-primary-action'),
     );
     await tester.ensureVisible(action);
-    await tester.drag(action, const Offset(320, 0));
+    await holdRideButton(tester, action);
     await frames(tester, 12);
   }
 
@@ -219,7 +221,7 @@ void main() {
       const ValueKey<String>('active-ride-finish-trip'),
     );
     await tester.ensureVisible(finish);
-    await tester.tap(finish);
+    await holdRideButton(tester, finish);
     await frames(tester, 2);
     final collect = find.byKey(
       const ValueKey<String>('active-ride-collect-cash'),

@@ -307,6 +307,8 @@ void main() {
             child: RepaintBoundary(key: shotKey, child: child),
           ),
           home: AcceptRide(
+            // The sheet stays down (it opens by itself after an accept).
+            justAccepted: false,
             tripId: _trip,
             riderName: 'Sara',
             pickupAddress: 'Skeppsbron 10',

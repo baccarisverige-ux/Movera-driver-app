@@ -221,7 +221,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('4.9'), findsWidgets);
-      expect(find.text('Camille'), findsWidgets);
+      expect(find.text('Contact Camille'), findsOneWidget);
 
       // The ETA tick every 30 s on a location event.
       realtime.emit(
@@ -355,7 +355,7 @@ void main() {
     );
     await _frames(tester);
     await _middle(tester);
-    expect(find.text('Rider'), findsWidgets);
+    expect(find.text('Contact Rider'), findsOneWidget);
     expect(
       find.byKey(const ValueKey<String>('active-ride-rider-rating')),
       findsNothing,
@@ -371,7 +371,7 @@ void main() {
       projection: _projection(version: 3),
     );
     await _frames(tester);
-    expect(find.text('Camille'), findsWidgets);
+    expect(find.text('Contact Camille'), findsOneWidget);
     expect(
       find.byKey(const ValueKey<String>('active-ride-rider-rating')),
       findsNothing,

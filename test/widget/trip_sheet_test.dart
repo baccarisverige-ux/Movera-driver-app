@@ -8,6 +8,8 @@ import 'package:movera/presentation/driver/accept%20ride/accept_ride.dart';
 import 'package:movera/presentation/driver/accept%20ride/finish_soon_sheet.dart';
 import 'package:sliding_up_panel/sliding_up_panel.dart';
 
+import '../../integration_test/hold_ride_button.dart';
+
 SlidingUpPanel _panel(WidgetTester tester) =>
     tester.widget<SlidingUpPanel>(find.byType(SlidingUpPanel));
 
@@ -44,7 +46,7 @@ Future<void> _startTrip(WidgetTester tester) async {
   await _settle(tester, 6);
   await _middle(tester);
   final slide = find.byKey(const ValueKey('active-ride-primary-action'));
-  await tester.drag(slide, const Offset(320, 0));
+  await holdRideButton(tester, slide);
   await _settle(tester, 6);
 }
 

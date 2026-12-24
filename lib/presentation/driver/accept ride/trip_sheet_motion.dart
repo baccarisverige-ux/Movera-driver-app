@@ -19,12 +19,14 @@ class TripSheetMotion {
     required void Function(double velocityPxPerSec, double start) onRelease,
     required bool Function() canDrag,
     required RenderObject? Function() scrollArea,
+    void Function(double pixels)? onOver,
   }) : _scrollArea = scrollArea {
     drag = SheetDragDriver(
       sheet: sheet,
       onRelease: onRelease,
       canDrag: canDrag,
       scrollOwns: _scrollOwns,
+      onOver: onOver,
     );
     face = ValueNotifier<TripSheetFace>(faceAt(position.value));
     position.addListener(_onPosition);
@@ -82,7 +84,11 @@ class TripSheetMotion {
   /// The face shown before the current one.
   TripSheetFace previousFace = TripSheetFace.compact;
 
+  /// The sheet is as high as it goes: its content may scroll.
+  final ValueNotifier<bool> atTop = ValueNotifier<bool>(false);
+
   void _onPosition() {
+    atTop.value = position.value > .996;
     final next = faceAt(position.value);
     if (next == face.value) {
       return;
@@ -134,6 +140,7 @@ class TripSheetMotion {
   void dispose() {
     position.removeListener(_onPosition);
     face.dispose();
+    atTop.dispose();
     fullScroll.dispose();
   }
 }

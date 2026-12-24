@@ -54,7 +54,7 @@ void main() {
         find.byKey(const ValueKey<String>('active-ride-panel-onTrip')),
         findsOneWidget,
       );
-      expect(find.text('Complete trip'), findsOneWidget);
+      expect(find.text('Finish trip'), findsOneWidget);
       expect(
         find.byKey(const ValueKey<String>('active-ride-panel-onTrip')),
         findsOneWidget,

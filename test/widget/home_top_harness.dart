@@ -81,16 +81,18 @@ Future<(GlobalKey<NavigatorState>, DriverSessionController)> pumpTop(
   WidgetTester tester, {
   Size size = const Size(402, 874),
   double top = 62,
+  double bottom = 0,
   double text = 1,
   String language = 'en',
   Widget? home,
+  int settle = 25,
 }) async {
   await topFonts(tester);
   tester.view
     ..devicePixelRatio = 3
     ..physicalSize = size * 3
-    ..padding = FakeViewPadding(top: top * 3)
-    ..viewPadding = FakeViewPadding(top: top * 3);
+    ..padding = FakeViewPadding(top: top * 3, bottom: bottom * 3)
+    ..viewPadding = FakeViewPadding(top: top * 3, bottom: bottom * 3);
   tester.platformDispatcher.textScaleFactorTestValue = text;
   addTearDown(tester.view.reset);
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
@@ -147,7 +149,7 @@ Future<(GlobalKey<NavigatorState>, DriverSessionController)> pumpTop(
       await precacheImage(AssetImage('assets/icons/island_$name.png'), context);
     }
   });
-  await topFrames(tester, 25);
+  await topFrames(tester, settle);
   return (nav, session);
 }
 

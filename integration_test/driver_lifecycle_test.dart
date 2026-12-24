@@ -21,6 +21,8 @@ import 'headless_map_platform.dart';
 
 import 'trip_options_way.dart';
 
+import 'hold_ride_button.dart';
+
 /// Fresh fixes in central Stockholm. Never touches the host location stack,
 /// so the test does not depend on D-Bus/GeoClue on Linux runners.
 class _ScriptedLocation implements DriverLocationRepository {
@@ -96,7 +98,7 @@ Future<void> _slide(WidgetTester tester) async {
   }
   expect(action, findsOneWidget);
   await tester.ensureVisible(action);
-  await tester.drag(action, const Offset(320, 0));
+  await holdRideButton(tester, action);
   await _elapse(tester, const Duration(milliseconds: 300));
 }
 

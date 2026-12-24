@@ -158,7 +158,7 @@ Finder _inSheet(String text) => find.descendant(
 );
 
 Finder _inDock(String text) => find.descendant(
-  of: find.byKey(const ValueKey<String>('active-ride-compact-dock')),
+  of: find.byKey(const ValueKey<String>('active-ride-panel')),
   matching: find.textContaining(text),
 );
 

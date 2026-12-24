@@ -6022,6 +6022,110 @@ class AppLocalizationsFr extends AppLocalizations {
   String get remPhotoInside => 'intérieur';
 
   @override
+  String rideSheetTo(String address) {
+    return 'Vers $address';
+  }
+
+  @override
+  String rideSheetStops(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count arrêts',
+      one: '1 arrêt',
+      zero: 'Aucun arrêt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String rideSheetContact(String name) {
+    return 'Contacter $name';
+  }
+
+  @override
+  String get rideSheetCancel => 'Annuler';
+
+  @override
+  String get rideSheetEndEarly => 'Arrêter';
+
+  @override
+  String get rideSheetArrived => 'Arrivé';
+
+  @override
+  String get rideSheetLower => 'Abaisser la course';
+
+  @override
+  String get rideHoldStart => 'Maintenez pour démarrer';
+
+  @override
+  String get rideHoldFinish => 'Maintenez pour terminer';
+
+  @override
+  String get rideHoldDriveOn => 'Maintenez pour repartir';
+
+  @override
+  String get rideHoldKeep => 'Continuez à maintenir';
+
+  @override
+  String get rideHoldStarted => 'Course démarrée';
+
+  @override
+  String get rideHoldFinished => 'Course terminée';
+
+  @override
+  String get rideRadarOff => 'Radar désactivé';
+
+  @override
+  String get rideRadarOffNote => 'Aucune offre pendant cette course';
+
+  @override
+  String get rideRadarOn => 'Radar activé';
+
+  @override
+  String get rideRadarOnNote => 'Vous recevez des offres pour la suite';
+
+  @override
+  String get rideRadarButton => 'Offres pour la course suivante';
+
+  @override
+  String get rideMessage => 'Message';
+
+  @override
+  String rideMessageHere(String name) {
+    return 'Dites à $name que vous êtes là';
+  }
+
+  @override
+  String rideMessageTo(String name) {
+    return 'Écrire à $name';
+  }
+
+  @override
+  String get rideMessageOneTouch => 'Un appui suffit';
+
+  @override
+  String get rideMessageWrite => 'Écrire';
+
+  @override
+  String rideMessageSentTo(String name) {
+    return 'Envoyé à $name';
+  }
+
+  @override
+  String rideMessageNow(String name) {
+    return '$name · maintenant';
+  }
+
+  @override
+  String rideMessageMinutes(String name, int minutes) {
+    return '$name · $minutes min';
+  }
+
+  @override
+  String get rideSheetPaidInApp => 'Payé dans l’appli';
+
+  @override
   String get safetyToolkit => 'Outils de sécurité';
 
   @override

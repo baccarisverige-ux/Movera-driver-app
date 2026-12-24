@@ -62,7 +62,8 @@ extension _AcceptRideTrip on _AcceptRideState {
       pickupKm: widget.pickupKm,
       bags: widget.bags,
       rideCheckFired: _rideCheckDetector.firedNames,
-      nextOffersStopped: _onTripRadarState == _OnTripRadarState.stopped,
+      nextOffersStopped:
+          _sheet.radarOff || _onTripRadarState == _OnTripRadarState.stopped,
       nextTripId: securedOffer?.id,
       riderName: _riderName,
       guestName: _guestName,
@@ -220,6 +221,7 @@ extension _AcceptRideTrip on _AcceptRideState {
             LiveDriverServices.active &&
             NextTripsSwitch.off.value)) {
       _onTripRadarState = _OnTripRadarState.stopped;
+      _sheet.radarOff = true;
     }
     final next = widget.restoredSnapshot?.next;
     if (next == null) {
@@ -1170,7 +1172,10 @@ extension _AcceptRideTrip on _AcceptRideState {
         _rideCheckDetector.startTrip(_rideCheckNow);
         _demoDrive?.startTrip();
         await _rideLifecycle.persistNow();
-        _onTripRadarState = _OnTripRadarState.scanning;
+        // Turned off on the way to the pickup: it stays off.
+        _onTripRadarState = _sheet.radarOff
+            ? _OnTripRadarState.stopped
+            : _OnTripRadarState.scanning;
         _nextTripRadarOffer = null;
         if (mounted) {
           _rebuild(() {});
@@ -1355,6 +1360,8 @@ extension _AcceptRideTrip on _AcceptRideState {
       return;
     }
     _waybills.completeCurrent();
+    await _sheet.finished();
+    if (!mounted) return;
     // Fix job 5 (owner 2026-11-05): the next trip — a live one he accepted
     // during this trip, or a booked ride whose time to drive is near — opens
     // on screen after this one, with an information popup (OK only).
@@ -1371,6 +1378,7 @@ extension _AcceptRideTrip on _AcceptRideState {
                 next: opened.next,
                 child: AcceptRide.fromPersisted(
                   opened.ride,
+                  justAccepted: true,
                   locationRepository: screen.locationRepository,
                   routeRepository: screen.routeRepository,
                   waybillRepository: waybills,

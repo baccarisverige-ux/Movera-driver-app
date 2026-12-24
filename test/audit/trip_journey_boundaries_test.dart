@@ -15,6 +15,8 @@ import 'package:movera/presentation/driver/accept%20ride/adaptive_trip_island.da
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sliding_up_panel/sliding_up_panel.dart';
 
+import '../../integration_test/hold_ride_button.dart';
+
 class _Location implements DriverLocationRepository {
   @override
   Future<DriverLocation> getCurrentPosition() =>
@@ -192,7 +194,7 @@ void main() {
       const ValueKey<String>('active-ride-primary-action'),
     );
     await tester.ensureVisible(action);
-    await tester.drag(action, const Offset(320, 0));
+    await holdRideButton(tester, action);
     await _frames(tester);
     expect((await store.read())?.stopIndex, 1);
     expect((await store.read())?.paidStopWait, isFalse);
@@ -216,7 +218,7 @@ void main() {
     expect(_wait(tester), 95);
     await _middle(tester);
     await tester.ensureVisible(action);
-    await tester.drag(action, const Offset(320, 0));
+    await holdRideButton(tester, action);
     await _frames(tester);
     expect((await store.read())?.stopIndex, 2);
     expect((await store.read())?.paidStopWait, isFalse);

@@ -80,6 +80,8 @@ List<Finder> _shields(WidgetTester t) => [
     'active-ride-safety-button',
     'active-ride-safety-above-sheet',
     'active-ride-safety-above-offer',
+    // Decision 319: the open sheet's own safety button.
+    'ride-sheet-safety',
   ])
     if (_free(t, find.byKey(ValueKey<String>(key))))
       find.byKey(ValueKey<String>(key)),

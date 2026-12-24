@@ -303,16 +303,15 @@ void main() {
         find.byKey(const ValueKey<String>('active-ride-compact-dock')),
         findsOneWidget,
       );
-      // The flat bar names the next step and where it is.
+      // The small sheet (decision 319) says when, and who.
       expect(
         find.descendant(
           of: find.byKey(const ValueKey<String>('active-ride-compact-dock')),
-          matching: find.text('Kungsgatan 44, Stockholm'),
+          matching: find.text('Angelica'),
         ),
         findsOneWidget,
       );
-      // The flat bar keeps only the arrived pill; the slide action is on
-      // the middle sheet.
+      // The step's button is on the open sheet.
       expect(
         find.byKey(const ValueKey<String>('active-ride-primary-action')),
         findsNothing,
@@ -354,7 +353,7 @@ void main() {
         closeTo(0, .01),
       );
       // Tapping the bar lifts it to the middle sheet with the action.
-      await tester.tap(find.byKey(const ValueKey('trip-bar-details')));
+      await tester.tap(find.byKey(const ValueKey('ride-sheet-head')));
       await advanceAnimation(tester, const Duration(milliseconds: 520));
       expect(
         find.byKey(const ValueKey('active-ride-arrived-button')),

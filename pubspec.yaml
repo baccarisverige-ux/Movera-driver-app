@@ -117,6 +117,7 @@ flutter:
   assets:
     - assets/flags/
     - assets/icons/
+    - assets/icons/ride_sheet/
     - assets/icons/ride_top/
     # The page icons (lib/widgets/movera_page_icons.dart): files, not Dart
     # strings, so they add nothing to main.dart.js.

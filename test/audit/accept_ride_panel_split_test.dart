@@ -20,8 +20,13 @@ void main() {
       expect(ride, isNot(contains('Widget _buildRiderRow')));
       expect(panel, contains("part of 'accept_ride.dart';"));
       expect(panel, contains('extension _AcceptRidePanel on _AcceptRideState'));
-      expect(panel, contains('Widget _buildRidePanel'));
-      expect(panel, contains('Widget _buildRiderRow'));
+      // Decision 319 (2026-12-23): the sheet's look has its own part file.
+      final sheet = File(
+        'lib/presentation/driver/accept ride/accept_ride_new_sheet.dart',
+      ).readAsStringSync();
+      expect(sheet, contains('Widget _buildRidePanel'));
+      expect(sheet, contains('Widget _contactLine'));
+      expect(sheet, isNot(contains('setState(')));
       // Owner Q84 (2026-11-10): the chat and call handling moved word for
       // word into accept_ride_trip_chat.dart (no behaviour change).
       final chat = File(

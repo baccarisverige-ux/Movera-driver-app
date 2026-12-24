@@ -24,6 +24,8 @@ import 'package:movera/presentation/driver/ride%20history/ride_history.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sliding_up_panel/sliding_up_panel.dart';
 
+import '../../integration_test/hold_ride_button.dart';
+
 /// Contract v0.18.223 `cardPayments.driverApp`: on a trip whose
 /// paymentMethod is card / apple_pay / google_pay the driver sees "Paid by
 /// card – collect nothing" on the collect sheet and the finished ride, and
@@ -190,7 +192,7 @@ void main() {
         const ValueKey<String>('active-ride-primary-action'),
       );
       await tester.ensureVisible(action);
-      await tester.drag(action, const Offset(320, 0));
+      await holdRideButton(tester, action);
       await frames(tester, 12);
 
       // 1. The collect sheet: paid by card, no cash to take.

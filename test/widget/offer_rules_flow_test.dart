@@ -24,6 +24,7 @@ import 'package:sliding_up_panel/sliding_up_panel.dart';
 import '../../integration_test/headless_map_platform.dart';
 
 import '../../integration_test/trip_options_way.dart';
+import '../../integration_test/hold_ride_button.dart';
 
 // Round 3 (D2) flows: missed Exclusive offers take the driver offline
 // (Q16), a hidden Live trip comes back (Q17), only Exclusive offers while
@@ -403,7 +404,7 @@ void main() {
         const ValueKey<String>('active-ride-primary-action'),
       );
       await tester.ensureVisible(action);
-      await tester.drag(action, const Offset(320, 0));
+      await holdRideButton(tester, action);
       await settle(tester);
     }
 
@@ -516,7 +517,7 @@ void main() {
         findsNothing,
       );
       await tester.ensureVisible(finish);
-      await tester.tap(finish);
+      await holdRideButton(tester, finish);
       await tester.pump();
       final collect = find.byKey(
         const ValueKey<String>('active-ride-collect-cash'),

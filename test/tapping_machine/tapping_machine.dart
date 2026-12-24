@@ -13,6 +13,7 @@ import 'package:movera/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../integration_test/headless_map_platform.dart';
+import '../../integration_test/hold_ride_button.dart';
 
 /// The tapping machine: the real demo app, driven by a seeded random hand.
 ///
@@ -310,7 +311,7 @@ Future<String> _guided(WidgetTester tester, Random rnd) async {
     final f = find.byKey(ValueKey<String>(k)).hitTestable();
     if (f.evaluate().isEmpty) continue;
     if (k == 'active-ride-primary-action') {
-      await tester.drag(f.first, const Offset(320, 0));
+      await holdRideButton(tester, f.first);
     } else if (k == 'trip-radar-touch-target') {
       final r = tester.getRect(f.first);
       await tester.tapAt(Offset(r.center.dx, r.top + 12));

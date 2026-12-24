@@ -41,6 +41,7 @@ import 'package:sliding_up_panel/sliding_up_panel.dart';
 import '../../integration_test/headless_map_platform.dart';
 
 import '../../integration_test/trip_options_way.dart';
+import '../../integration_test/hold_ride_button.dart';
 
 /// GPS the test feeds by hand, standing near the default drop-off.
 class _Loc implements DriverLocationRepository {
@@ -128,7 +129,7 @@ Future<void> _slide(WidgetTester tester) async {
     await _settle(tester, 18);
   }
   await tester.ensureVisible(action);
-  await tester.drag(action, const Offset(320, 0));
+  await holdRideButton(tester, action);
   await _settle(tester, 6);
 }
 
