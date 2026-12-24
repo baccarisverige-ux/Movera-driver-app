@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_maps_flutter_platform_interface/google_maps_flutter_platform_interface.dart';
 import 'package:http/http.dart' as http;
@@ -247,12 +248,29 @@ void main() {
     await leave(tester, home.live);
   });
 
+  /// Q106 (b), owner 2026-12-24: the bell left Home; a driver opens
+  /// Notifications from the main menu.
+  Future<void> openNotificationsFromMenu(WidgetTester tester) async {
+    final row = find.text(tr.notifications).hitTestable();
+    // Back from Notifications, the driver is in the open menu again.
+    if (row.evaluate().isEmpty) {
+      // The island's own animation ends first (as wakeIsland in
+      // test/widget/home_suite); then the menu button a finger reaches.
+      for (var i = 0; i < 4; i++) {
+        await tester.pump(const Duration(milliseconds: 450));
+      }
+      await tester.tap(find.byTooltip(tr.menu).hitTestable().first);
+      await frames(tester, 10);
+    }
+    await tester.tap(row.last);
+    await frames(tester, 10);
+  }
+
   testWidgets('G27: back from Notifications reads the bell once, at once '
       '(also within 60 s)', (tester) async {
     final home = await pumpHome(tester);
     now = now.add(const Duration(seconds: 61));
-    await tester.tap(find.byKey(const ValueKey('home-notifications-bell')));
-    await frames(tester, 10);
+    await openNotificationsFromMenu(tester);
     final from = home.sent.length;
     tester.state<NavigatorState>(find.byType(Navigator)).pop();
     await frames(tester);
@@ -263,8 +281,7 @@ void main() {
     expect(after.where((k) => k == profile), isEmpty, reason: '$after');
     // Within 60 s of that read: the Notifications screen still refreshes.
     now = now.add(const Duration(seconds: 10));
-    await tester.tap(find.byKey(const ValueKey('home-notifications-bell')));
-    await frames(tester, 10);
+    await openNotificationsFromMenu(tester);
     final again = home.sent.length;
     tester.state<NavigatorState>(find.byType(Navigator)).pop();
     await frames(tester);
