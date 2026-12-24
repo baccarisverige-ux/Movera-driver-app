@@ -113,6 +113,8 @@ class _RealReservationMap extends StatelessWidget {
     request: request,
     route: bookedRoutePoints(request),
     fitPadding: 36,
+    // Join (ANSWERS-G 02:17): the details map's route line is blue.
+    lineColor: const Color(0xFF058CFF),
     markerIcon: _pin,
     markerAnchor: RidePins.anchor,
   );
