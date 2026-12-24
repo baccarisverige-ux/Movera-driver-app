@@ -5,7 +5,6 @@ import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/widgets/owned_route_exit.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:movera/constants/appassets.dart';
 import 'package:movera/core/safety/driver_sos.dart';
 import 'package:movera/core/safety/emergency_dial.dart';
@@ -13,7 +12,7 @@ import 'package:movera/core/safety/emergency_numbers.dart';
 import 'package:movera/core/safety/safety_audio_option.dart';
 import 'package:movera/presentation/driver/accept%20ride/ride_check_card.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:movera/widgets/large_text.dart';
+import 'package:movera/widgets/movera_page.dart';
 
 /// Contract v0.18.5 `safety.onlyDuringTrip` (owner 2026-10-30 "Only during
 /// a trip (Recommended)"): [duringTrip] false (Home, Settings) shows only
@@ -27,12 +26,16 @@ Future<T?> showSafetyToolKitSheet<T>(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
-    barrierColor: const Color(0xFF172027).withValues(alpha: 0.30),
+    barrierColor: duringTrip
+        ? const Color(0xFF172027).withValues(alpha: 0.30)
+        : moveraSheetBarrier,
     builder: (_) => SafetyToolKits(duringTrip: duringTrip),
   );
 }
 
 /// The red "Call 112" button of the shield; the Suspended sheet has it too.
+/// In the new design (approved picture wsaf1): the full-round red button
+/// with the phone icon.
 class EmergencyCallButton extends StatelessWidget {
   const EmergencyCallButton({
     super.key,
@@ -44,50 +47,10 @@ class EmergencyCallButton extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Material(
-    color: RideCheckStyle.red,
-    borderRadius: BorderRadius.circular(18),
-    clipBehavior: Clip.antiAlias,
-    child: InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Row(
-          children: [
-            _SafetyToolKitsState._iconCircle(
-              AppAssets.solarDangerTriangle,
-              RideCheckStyle.white(.18),
-              Colors.white,
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  KeepWordsText(
-                    EmergencyNumbers.labelFor(number, tr.safetyCall112),
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    tr.yourDialerOpensWith112Movera,
-                    style: TextStyle(
-                      color: RideCheckStyle.white(.92),
-                      fontSize: 12.5,
-                      height: 1.3,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    ),
+  Widget build(BuildContext context) => MoveraButton.red(
+    icon: MoveraIcon.phone,
+    label: EmergencyNumbers.labelFor(number, tr.safetyCall112),
+    onTap: onTap,
   );
 }
 
@@ -133,7 +96,6 @@ class _SafetyToolKitsState extends State<SafetyToolKits> {
   static const Color _muted = Color(0xFF7D898F);
   static const Color _green = Color(0xFF19865C);
   static const Color _line = Color(0xFFE5E9EB);
-  static const Color _canvas = Color(0xFFF4F6F7);
   static const Color _red = Color(0xFFCB424B);
 
   String? _status;
@@ -293,17 +255,6 @@ class _SafetyToolKitsState extends State<SafetyToolKits> {
       _emergencyInFlight = false;
     }
   }
-
-  /// v0.18.57 §79: one call button per emergency number of the country.
-  Widget _callButtons() => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      for (final (i, row) in EmergencyNumbers.current.indexed) ...[
-        if (i > 0) const SizedBox(height: 10),
-        _call112Button(row),
-      ],
-    ],
-  );
 
   /// The extra numbers on "SOS sent".
   Widget _otherNumbers() => Column(
@@ -474,163 +425,85 @@ class _SafetyToolKitsState extends State<SafetyToolKits> {
     );
   }
 
+  /// Safety preferences in the new design (approved picture wsaf1): the
+  /// same three switches, all fixed (Ride check on, set by Movera).
   Future<void> _openPreferences() {
     if (!_ownsRoute) return Future<void>.value();
     return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       backgroundColor: Colors.transparent,
-      builder: (sheetContext) {
-        return StatefulBuilder(
-          builder: (context, _) {
-            return SafeArea(
-              top: false,
-              child: Container(
-                padding: const EdgeInsets.fromLTRB(20, 10, 20, 22),
-                decoration: const BoxDecoration(
-                  color: _canvas,
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
-                ),
-                // Tapping machine fault 2: from text 2.0 the rows are taller
-                // than the phone; the sheet scrolls instead of cutting off
-                // Ride check. Below that it looks as before.
-                child: SingleChildScrollView(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Container(
-                        width: 38,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFD6DDE0),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  tr.safetyPreferences,
-                                  style: TextStyle(
-                                    color: _ink,
-                                    fontSize: 20,
-                                    fontWeight: FontWeight.w800,
-                                    letterSpacing: -0.3,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          IconButton(
-                            tooltip: tr.close,
-                            onPressed: () => popOwned(sheetContext),
-                            icon: const Icon(Icons.close_rounded),
-                            color: _muted,
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 14),
-                      _preferenceTile(
-                        icon: Icons.pin_outlined,
-                        title: tr.pinVerification,
-                        subtitle: tr.safetyUnavailableWithoutVerification,
-                        value: false,
-                        onChanged: null,
-                      ),
-                      const SizedBox(height: 10),
-                      _preferenceTile(
-                        icon: Icons.ios_share_outlined,
-                        title: tr.safetyAutoTripSharing,
-                        subtitle: tr.safetyUnavailableWithoutSharing,
-                        value: false,
-                        onChanged: null,
-                      ),
-                      const SizedBox(height: 10),
-                      _preferenceTile(
-                        key: const ValueKey('ride-check-preference'),
-                        icon: Icons.shield_outlined,
-                        leading: _rideCheckIcon(),
-                        title: tr.rideCheck,
-                        subtitle: tr.safetyOnSetByMovera,
-                        value: true,
-                        onChanged: null,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            );
-          },
-        );
-      },
-    );
-  }
-
-  static Widget _rideCheckIcon({double size = 21}) => SvgPicture.asset(
-    AppAssets.solarShieldWarning,
-    width: size,
-    height: size,
-    colorFilter: const ColorFilter.mode(Color(0xFF4D5A61), BlendMode.srcIn),
-  );
-
-  Widget _preferenceTile({
-    Key? key,
-    required IconData icon,
-    Widget? leading,
-    required String title,
-    required String subtitle,
-    required bool value,
-    required ValueChanged<bool>? onChanged,
-  }) {
-    return Container(
-      key: key,
-      padding: const EdgeInsets.fromLTRB(14, 10, 8, 10),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(19),
-        border: Border.all(color: _line),
-      ),
-      child: Row(
-        children: [
-          leading ?? Icon(icon, color: const Color(0xFF4D5A61), size: 21),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: const TextStyle(
-                    color: _ink,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  subtitle,
-                  style: const TextStyle(
-                    color: _muted,
-                    fontSize: 10,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ],
+      barrierColor: moveraSheetBarrier,
+      elevation: 0,
+      builder: (sheetContext) => MoveraSheet(
+        title: tr.safetyPreferences,
+        onClose: () => popOwned(sheetContext),
+        child: MoveraBand(
+          bottomLine: false,
+          children: [
+            MoveraSwitchRow(
+              icon: MoveraIcon.password,
+              title: tr.pinVerification,
+              subtitle: tr.safetyUnavailableWithoutVerification,
+              value: false,
+              onChanged: null,
             ),
-          ),
-          Switch.adaptive(
-            value: value,
-            activeThumbColor: _green,
-            onChanged: onChanged,
-          ),
-        ],
+            MoveraSwitchRow(
+              icon: MoveraIcon.squareShareLine,
+              title: tr.safetyAutoTripSharing,
+              subtitle: tr.safetyUnavailableWithoutSharing,
+              value: false,
+              onChanged: null,
+            ),
+            MoveraSwitchRow(
+              key: const ValueKey('ride-check-preference'),
+              icon: MoveraIcon.shieldCheck,
+              title: tr.rideCheck,
+              subtitle: tr.safetyOnSetByMovera,
+              value: true,
+              onChanged: null,
+            ),
+          ],
+        ),
       ),
     );
   }
+
+  /// The sheet without a trip in the new design (approved picture wsaf1):
+  /// the same call buttons (one per emergency number) and Safety
+  /// preferences.
+  Widget _toolsSheet(BuildContext context) => MoveraSheet(
+    title: tr.safetyTools,
+    onClose: () => popOwned(context),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: 2),
+        MoveraButtons([
+          for (final row in EmergencyNumbers.current) _call112Button(row),
+        ]),
+        if (_status != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(15.64, 10, 15.64, 0),
+            child: _statusBanner(),
+          ),
+        const SizedBox(height: 15),
+        MoveraBand(
+          bottomLine: false,
+          children: [
+            MoveraRow(
+              key: const ValueKey('safety-preferences'),
+              icon: MoveraIcon.tuning2,
+              title: tr.safetyPreferences,
+              onTap: _openPreferences,
+            ),
+          ],
+        ),
+      ],
+    ),
+  );
 
   /// One list row: icon, title, a short hint, and what sits on the right.
   Widget _row({
@@ -684,6 +557,9 @@ class _SafetyToolKitsState extends State<SafetyToolKits> {
 
   @override
   Widget build(BuildContext context) {
+    // A trip's sheet (SOS, Share trip, Ride check) has no approved picture
+    // yet; it keeps its look.
+    if (!widget.duringTrip) return _toolsSheet(context);
     final bottomInset = MediaQuery.paddingOf(context).bottom;
     const divider = Divider(height: 1, thickness: 1, color: _line, indent: 52);
 
@@ -704,7 +580,7 @@ class _SafetyToolKitsState extends State<SafetyToolKits> {
               const SizedBox(height: 12),
               _header(context),
               const SizedBox(height: 12),
-              if (widget.duringTrip) _sosButton() else _callButtons(),
+              _sosButton(),
               if (widget.duringTrip && _sosSent) _otherNumbers(),
               if (_status != null) ...[
                 const SizedBox(height: 10),

@@ -43,7 +43,7 @@ class MoveraSheet extends StatelessWidget {
     required this.child,
     this.onClose,
     this.closeKey,
-    this.bottomSpace = 24,
+    this.bottomSpace = 0,
   });
 
   final String title;
@@ -53,7 +53,8 @@ class MoveraSheet extends StatelessWidget {
   final VoidCallback? onClose;
   final Key? closeKey;
 
-  /// Air under the last row.
+  /// Air under the last row, above the phone's bottom edge (on the
+  /// approved sheets wsaf1 and wpl1 that edge alone is the air: 0).
   final double bottomSpace;
 
   @override
