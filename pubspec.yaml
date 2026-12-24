@@ -123,6 +123,9 @@ flutter:
     - assets/icons/solar/bold/
     - assets/icons/solar/linear/
     - assets/images/
+    - assets/images/cars/
+    # P3: car brand logos, simple-icons 9.21.0 (CC0 1.0), only our catalogue's makes.
+    - assets/brands/
     - assets/sounds/
 
   # DSEG7 Classic (SIL OFL 1.1) — see assets/fonts/DSEG-LICENSE.txt

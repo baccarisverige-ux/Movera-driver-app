@@ -4,8 +4,8 @@ import 'package:movera/core/account/account_error_message.dart';
 import 'package:movera/core/account/driver_account.dart';
 import 'package:movera/core/account/driver_account_session.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
-import 'package:movera/presentation/driver/account/account_style.dart';
-import 'package:movera/presentation/driver/auth/widgets/auth_style.dart';
+import 'package:movera/presentation/driver/account/account_look.dart';
+import 'package:movera/widgets/movera_page.dart';
 import 'package:movera/widgets/owned_route_exit.dart';
 import 'package:movera/widgets/keep_above_keyboard.dart';
 
@@ -24,27 +24,15 @@ class JoinFleetScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AccountStyle.appBar(
-        context,
-        tr.myFleet,
-        onBack: () => maybePopOwned(context),
-      ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              JoinFleetForm(
-                account: account,
-                onRequested:
-                    onRequested ?? (context, _) => maybePopOwned(context),
-              ),
-            ],
+    return MoveraPage(
+      title: tr.myFleet,
+      body: FormPageBody(
+        children: [
+          JoinFleetForm(
+            account: account,
+            onRequested: onRequested ?? (context, _) => maybePopOwned(context),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -124,85 +112,68 @@ class _JoinFleetFormState extends State<JoinFleetForm> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        KeepWordsText(tr.fleetJoinTitle, style: AccountStyle.title()),
-        const SizedBox(height: 8),
-        Text(tr.fleetJoinBody, style: AccountStyle.hint()),
-        const SizedBox(height: 20),
-        _field(
-          'join-code',
-          tr.acctFleetCode,
-          _code,
-          hint: 'MV-',
-          capitalization: TextCapitalization.characters,
-        ),
-        _field(
-          'join-owner',
-          tr.acctOwnerName,
-          _owner,
-          capitalization: TextCapitalization.words,
-        ),
-        _field(
-          'join-email',
-          tr.acctOwnerEmail,
-          _email,
-          keyboard: TextInputType.emailAddress,
-        ),
-        if (_error != null) AccountErrorLine(_error!),
-        const SizedBox(height: 12),
-        KeepAboveKeyboard(
-          child: ListenableBuilder(
-            listenable: Listenable.merge([_code, _owner, _email]),
-            builder: (context, _) => AccountButton(
-              key: const ValueKey('join-submit'),
-              label: tr.fleetAskToJoin,
-              busy: _busy,
-              onPressed: _complete ? _join : null,
-            ),
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      MoveraInset(
+        child: Semantics(
+          header: true,
+          child: KeepWordsText(
+            tr.fleetJoinTitle,
+            style: MoveraPageText.heading,
           ),
         ),
-        const SizedBox(height: 10),
-        Text(
-          tr.fleetAskToJoinHint,
-          textAlign: TextAlign.center,
-          style: AccountStyle.hint(),
-        ),
-      ],
-    );
-  }
-
-  Widget _field(
-    String key,
-    String label,
-    TextEditingController controller, {
-    String? hint,
-    TextInputType? keyboard,
-    TextCapitalization capitalization = TextCapitalization.none,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      ),
+      const SizedBox(height: 4),
+      MoveraNotice(tr.fleetJoinBody),
+      const SizedBox(height: 12.1),
+      MoveraBand(
+        separator: MoveraSeparator.full,
         children: [
-          Padding(
-            padding: const EdgeInsets.only(bottom: 6),
-            child: Text(label, style: AccountStyle.label()),
-          ),
-          TextField(
-            key: ValueKey(key),
-            controller: controller,
+          MoveraField(
+            key: const ValueKey('join-code'),
+            label: tr.acctFleetCode,
+            controller: _code,
             enabled: !_busy,
-            keyboardType: keyboard,
-            textCapitalization: capitalization,
-            style: AuthText.urbanist(size: 15),
-            cursorColor: AccountStyle.ink,
-            decoration: AccountStyle.decoration(hint: hint),
+            hintText: 'MV-',
+            textCapitalization: TextCapitalization.characters,
+          ),
+          MoveraField(
+            key: const ValueKey('join-owner'),
+            label: tr.acctOwnerName,
+            controller: _owner,
+            enabled: !_busy,
+            textCapitalization: TextCapitalization.words,
+          ),
+          MoveraField(
+            key: const ValueKey('join-email'),
+            label: tr.acctOwnerEmail,
+            controller: _email,
+            enabled: !_busy,
+            keyboardType: TextInputType.emailAddress,
           ),
         ],
       ),
-    );
-  }
+      if (_error != null) ...[
+        const SizedBox(height: 9.5),
+        ErrorNotice(_error!),
+      ],
+      const SizedBox(height: 16),
+      MoveraButtons([
+        KeepAboveKeyboard(
+          child: ListenableBuilder(
+            listenable: Listenable.merge([_code, _owner, _email]),
+            builder: (context, _) => MoveraButton(
+              key: const ValueKey('join-submit'),
+              label: tr.fleetAskToJoin,
+              busy: _busy,
+              onTap: _complete ? _join : null,
+            ),
+          ),
+        ),
+      ]),
+      const SizedBox(height: 4),
+      MoveraNotice(tr.fleetAskToJoinHint, center: true),
+    ],
+  );
 }
