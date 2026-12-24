@@ -185,13 +185,9 @@ extension _HomeMapSheet on _DriverHomeState {
             key: const ValueKey<String>('driver-location-zoom'),
             tooltip: tr.recenter,
             size: _homeMapButtonSize,
-            fill: MapControlButton.recenterBlue,
             onTap: _zoomToDriverLocation,
-            child: SvgPicture.asset(
-              AppAssets.mapRecenter,
-              width: 22,
-              height: 22,
-            ),
+            // The driver's own arrow, the same as his pin.
+            child: const PositionArrowIcon(),
           ),
           // Live GPS indicator.
           Positioned(
@@ -203,7 +199,7 @@ extension _HomeMapSheet on _DriverHomeState {
                 height: 11,
                 decoration: BoxDecoration(
                   color: _hasLiveDriverLocation && !_place.old
-                      ? const Color(0xFF2FBE7B)
+                      ? const Color(0xFF2F8F55)
                       : const Color(0xFFAAB2B6),
                   shape: BoxShape.circle,
                   border: Border.all(color: Colors.white, width: 2),
@@ -437,12 +433,7 @@ extension _HomeMapSheet on _DriverHomeState {
         accountSessionOf(context)?.account?.pendingFleetInvitations ?? 0;
     final list = SingleChildScrollView(
       key: const ValueKey('hold-sheet-scroll'),
-      padding: const EdgeInsets.fromLTRB(
-        HomeSheetLook.side,
-        11,
-        HomeSheetLook.side,
-        16,
-      ),
+      padding: const EdgeInsets.only(bottom: 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -450,48 +441,51 @@ extension _HomeMapSheet on _DriverHomeState {
           // driver uploads documents and sees the fleet meanwhile.
           if (_liveHold) ...[
             Padding(
-              padding: const EdgeInsets.fromLTRB(13, 0, 13, 11),
+              padding: const EdgeInsets.fromLTRB(
+                HomeSheetLook.pad,
+                9.8,
+                HomeSheetLook.pad,
+                0,
+              ),
               child: Text(
                 _HomeAccount(this)._holdHeadline(),
                 key: const ValueKey('hold-being-checked'),
-                textAlign: TextAlign.center,
                 style: const TextStyle(
                   color: HomeSheetLook.text,
-                  fontSize: 13.4,
-                  height: 1.36,
+                  fontSize: 13.7,
+                  height: 1.38,
                   letterSpacing: 0,
-                  fontWeight: FontWeight.w500,
+                  fontWeight: FontWeight.w400,
                 ),
               ),
             ),
             // Owner group 2 item 3 (and group 1): why the account cannot
             // go online yet, each with its fix.
             _HomeAccount(this)._remindersBox(),
-            HomeSheetCard(
+            const SizedBox(height: 14.3),
+            HomeSheetBand(
               child: Column(
                 children: [
                   if (_liveAwaitsFleet) ...[
                     HomeSheetRow(
-                      asset: AppAssets.homeDuoTaxi,
+                      asset: AppAssets.homeBoldTaxi,
                       name: tr.vehicle,
                       status: tr.holdWaitingFleetVehicle,
                       statusKey: const ValueKey('hold-awaiting-fleet'),
                     ),
-                    const HomeSheetLine(small: true),
+                    const HomeSheetLine(),
                   ],
                   HomeSheetRow(
                     key: const ValueKey('hold-documents'),
-                    asset: AppAssets.homeDuoDocument,
+                    asset: AppAssets.homeBoldDocument,
                     name: tr.documents,
                     onTap: _openHoldDocuments,
-                    trailing: const [
-                      HomeSheetChevron(Icons.chevron_right_rounded),
-                    ],
+                    trailing: const [HomeSheetChevron()],
                   ),
-                  const HomeSheetLine(small: true),
+                  const HomeSheetLine(),
                   HomeSheetRow(
                     key: const ValueKey('hold-fleet'),
-                    asset: AppAssets.homeDuoFleet,
+                    asset: AppAssets.homeBoldFleet,
                     name: tr.myFleet,
                     onTap: _openHoldFleet,
                     trailing: [
@@ -500,7 +494,7 @@ extension _HomeMapSheet on _DriverHomeState {
                         InvitationBadge(invitations),
                         const SizedBox(width: 8),
                       ],
-                      const HomeSheetChevron(Icons.chevron_right_rounded),
+                      const HomeSheetChevron(),
                     ],
                   ),
                 ],
@@ -544,7 +538,7 @@ extension _HomeMapSheet on _DriverHomeState {
                     gradient: LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
-                      colors: [Color(0x00EFF0F5), HomeSheetLook.body],
+                      colors: [Color(0x00F1F2F7), HomeSheetLook.body],
                     ),
                   ),
                 ),
@@ -1011,16 +1005,6 @@ extension _HomeMapSheet on _DriverHomeState {
               bottom: 138,
               child: _buildDriverLocationButton(),
             ),
-          // Round 4b (live): the server's notifications, with the unread
-          // count; above the safety button, under the Radar deck.
-          if (!isDestinationPanel && _liveHold && _radarHomeOffers.isEmpty)
-            AnimatedPositioned(
-              duration: const Duration(milliseconds: 320),
-              curve: Curves.easeOutCubic,
-              left: 16,
-              bottom: HomeMapButtonLayout.bellBottom,
-              child: _HomeAccount(this)._buildNotificationsBell(),
-            ),
           if (!isDestinationPanel)
             AnimatedPositioned(
               duration: const Duration(milliseconds: 320),
@@ -1033,9 +1017,9 @@ extension _HomeMapSheet on _DriverHomeState {
                 size: _homeMapButtonSize,
                 onTap: () => showSafetyToolKitSheet(context),
                 child: SvgPicture.asset(
-                  AppAssets.mapSafety,
-                  width: 24,
-                  height: 24,
+                  AppAssets.homeDuoShield,
+                  width: 25,
+                  height: 25,
                 ),
               ),
             ),
@@ -1262,20 +1246,20 @@ extension _HomeMapSheet on _DriverHomeState {
     );
   }
 
-  /// The sheet's white head: its height, and the middle of the line that
-  /// "Idag" and the arrow button share.
-  static const double _headHeight = 82;
-  static const double _headLine = 45.5;
+  /// The sheet's white head: its height with its line, and the middle of
+  /// the line that "Idag" and the arrow share.
+  static const double _headHeight = 64;
+  static const double _headLine = 40;
 
   /// The top of the radar orb, from the bottom of the screen.
   static const double _orbTop = MoveraSheetMetrics.collapsedHeight - 50 + 104;
 
   static const TextStyle _todayStyle = TextStyle(
     color: HomeSheetLook.ink,
-    fontSize: 24.8,
-    height: 1.25,
-    fontWeight: FontWeight.w700,
-    letterSpacing: -0.5,
+    fontSize: 19,
+    height: 1.31,
+    fontWeight: FontWeight.w500,
+    letterSpacing: -0.33,
   );
 
   /// The sheet position from which "Idag" starts to fade in: before it,
@@ -1364,10 +1348,16 @@ extension _HomeMapSheet on _DriverHomeState {
   /// The white head: the grab handle, the arrow that closes the sheet and
   /// "Idag" on one line.
   Widget _sheetHead() {
-    const button = 47.0;
+    // The arrow's touch area; its middle is 26 pt from the edge.
+    const button = 48.0;
     return Container(
       height: _headHeight,
-      color: Colors.white,
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        border: Border(
+          bottom: BorderSide(color: HomeSheetLook.headLine, width: 1.6),
+        ),
+      ),
       child: Stack(
         children: [
           Positioned(
@@ -1386,30 +1376,29 @@ extension _HomeMapSheet on _DriverHomeState {
             ),
           ),
           Positioned(
-            left: HomeSheetLook.side,
+            left: 26 - button / 2,
             top: _headLine - button / 2,
             width: button,
             height: button,
             child: Material(
-              color: HomeSheetLook.body,
-              shape: const CircleBorder(),
-              clipBehavior: Clip.antiAlias,
+              color: Colors.transparent,
               child: IconButton(
                 key: const ValueKey<String>('home-sheet-close'),
                 tooltip: tr.closeSheet,
                 onPressed: () => unawaited(_closeDriverSheet()),
                 padding: EdgeInsets.zero,
-                icon: const Icon(
-                  Icons.keyboard_arrow_down_rounded,
-                  color: HomeSheetLook.arrow,
-                  size: 30,
+                icon: const HomeSheetChevron(
+                  quarterTurns: 1,
+                  size: 24.8,
+                  stroke: 2,
+                  color: HomeSheetLook.ink,
                 ),
               ),
             ),
           ),
           Positioned(
-            left: HomeSheetLook.side + button + 8,
-            right: HomeSheetLook.side + button + 8,
+            left: button + 8,
+            right: button + 8,
             top: 0,
             height: _headLine * 2,
             // Owner 2026-11-26: never shown while the sheet rests down
@@ -1453,9 +1442,9 @@ extension _HomeMapSheet on _DriverHomeState {
           controller: sc,
           physics: const ClampingScrollPhysics(),
           padding: EdgeInsets.fromLTRB(
-            HomeSheetLook.side,
-            16,
-            HomeSheetLook.side,
+            0,
+            0,
+            0,
             MoveraSheetMetrics.collapsedHeight + 70,
           ),
           children: _todayList(),

@@ -83,7 +83,6 @@ ReminderRowWords reminderRowWords(
     'email_not_verified' => ReminderRowWords(
       tr.acctEmail,
       tr.homeRowNotVerified,
-      detail: reminder.blocksOnline ? tr.homeRowEmailForApproval : null,
       action: words.action == null ? null : tr.authVerify,
     ),
     DriverReminder.owesMoveraKind => row(

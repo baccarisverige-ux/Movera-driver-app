@@ -2,11 +2,11 @@ import 'package:movera/core/l10n/driver_l10n.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:movera/constants/appassets.dart';
 import 'package:movera/widgets/movera_radar_orb.dart';
 import 'package:movera/core/scheduled/scheduled_clock.dart';
 import 'package:movera/core/session/driving_time_clock.dart';
 import 'package:movera/presentation/driver/home/components/home_sheet_look.dart';
-import 'package:movera/widgets/driving_time_gauge.dart';
 import 'package:movera/widgets/large_text.dart';
 
 /// Driving time row: the small stopwatch, time left before the rest (or
@@ -98,7 +98,7 @@ class _DrivingTimeRowState extends State<DrivingTimeRow> {
           padding: const EdgeInsets.symmetric(horizontal: HomeSheetLook.pad),
           child: Row(
             children: [
-              HomeSheetIcon(child: DrivingTimeGauge(used: clock.usedFraction)),
+              const HomeSheetIcon(AppAssets.homeBoldWatch),
               const SizedBox(width: HomeSheetLook.gap),
               Expanded(
                 child: large

@@ -17,21 +17,27 @@ class AppAssets {
   static const String navCreditCard = 'assets/icons/nav_credit_card.svg';
   static const String navMessagesSquare =
       'assets/icons/nav_messages_square.svg';
-  // Original Movera drawings in two tones: the Home sheet and its dock.
-  static const String homeDuoBell = 'assets/icons/home_duo_bell.svg';
-  static const String homeDuoMedal = 'assets/icons/home_duo_medal.svg';
-  static const String homeDuoReceipt = 'assets/icons/home_duo_receipt.svg';
+  // Home's dock and shield in two tones, and the solid grey icons of its
+  // sheet (Solar, see SOLAR_LICENSE.txt; menu and taxi are Movera's own).
   static const String homeDuoMenu = 'assets/icons/home_duo_menu.svg';
   static const String homeDuoCard = 'assets/icons/home_duo_card.svg';
   static const String homeDuoMessages = 'assets/icons/home_duo_messages.svg';
   static const String homeDuoCalendar = 'assets/icons/home_duo_calendar.svg';
-  static const String homeDuoMail = 'assets/icons/home_duo_mail.svg';
-  static const String homeDuoId = 'assets/icons/home_duo_id.svg';
-  static const String homeDuoLicence = 'assets/icons/home_duo_licence.svg';
-  static const String homeDuoTaxi = 'assets/icons/home_duo_taxi.svg';
-  static const String homeDuoPerson = 'assets/icons/home_duo_person.svg';
-  static const String homeDuoDocument = 'assets/icons/home_duo_document.svg';
-  static const String homeDuoFleet = 'assets/icons/home_duo_fleet.svg';
+  static const String homeDuoShield = 'assets/icons/home_duo_shield.svg';
+  static const String homeBoldBell = 'assets/icons/home_bold_bell.svg';
+  static const String homeBoldMedal = 'assets/icons/home_bold_medal.svg';
+  static const String homeBoldReceipt = 'assets/icons/home_bold_receipt.svg';
+  static const String homeBoldWatch = 'assets/icons/home_bold_watch.svg';
+  static const String homeBoldMail = 'assets/icons/home_bold_mail.svg';
+  static const String homeBoldId = 'assets/icons/home_bold_id.svg';
+  static const String homeBoldLicence = 'assets/icons/home_bold_licence.svg';
+  static const String homeBoldTaxi = 'assets/icons/home_bold_taxi.svg';
+  static const String homeBoldPerson = 'assets/icons/home_bold_person.svg';
+  static const String homeBoldDocument = 'assets/icons/home_bold_document.svg';
+  static const String homeBoldFleet = 'assets/icons/home_bold_fleet.svg';
+  static const String homeBoldCard = 'assets/icons/home_bold_card.svg';
+  static const String homeBoldCalendar = 'assets/icons/home_bold_calendar.svg';
+  static const String homeBoldPause = 'assets/icons/home_bold_pause.svg';
   static const String solarMedalRibbonStar =
       'assets/icons/solar_medal_ribbon_star.svg';
   static const String solarBillList = 'assets/icons/solar_bill_list.svg';

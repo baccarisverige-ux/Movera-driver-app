@@ -26,6 +26,9 @@ class _HomeAccountState {
   Timer? refreshTimer;
 
   VoidCallback? feedListener;
+
+  /// A push while the app is open: the unread count is read again.
+  VoidCallback? pushListener;
   VoidCallback? remindersListener;
   VoidCallback? categoriesListener;
 
@@ -54,6 +57,9 @@ class _HomeAccountState {
       timer.cancel();
     }
     arrivalTimers.clear();
+    if (pushListener case final listener?) {
+      ForegroundNotices.instance.pushes.removeListener(listener);
+    }
     if (feedListener case final listener?) {
       DriverNotificationFeed.instance.changes.removeListener(listener);
     }
@@ -86,6 +92,13 @@ extension _HomeAccount on _DriverHomeState {
     final account = _account..suspended = _driverSession.isSuspended;
     final onFeed = account.feedListener = _showNoticePopups;
     _feed.changes.addListener(onFeed);
+    // The bell on the map did this until it left the map (owner 2026-12-24):
+    // the side menu's count stays right.
+    final onPush = account.pushListener = () {
+      final session = mounted ? accountSessionOf(context) : null;
+      if (session != null) unawaited(session.refreshUnread());
+    };
+    ForegroundNotices.instance.pushes.addListener(onPush);
     final onReminders = account.remindersListener = _onRemindersChanged;
     DriverRemindersStore.instance.addListener(onReminders);
     final onCategories = account.categoriesListener = _HomeOfferRules(
@@ -464,20 +477,6 @@ extension _HomeAccount on _DriverHomeState {
   }
 
   // Round 4b (live): the server's notifications and the invitation badge.
-
-  /// The bell on the map (job 4 step 6c): the important unread count from
-  /// `GET /notifications/unread-counts`.
-  Widget _buildNotificationsBell() {
-    final session = accountSessionOf(context);
-    if (session == null) {
-      return const SizedBox.shrink();
-    }
-    return NotificationsBell(
-      session: session,
-      size: _homeMapButtonSize,
-      onTap: () => _openServerNotifications(session),
-    );
-  }
 
   Future<void> _openServerNotifications(DriverAccountSession session) async {
     if (!mounted) {

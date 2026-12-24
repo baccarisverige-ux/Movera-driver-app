@@ -342,7 +342,7 @@ extension _HomeMapPanels on _DriverHomeState {
           padding: const EdgeInsets.symmetric(horizontal: HomeSheetLook.pad),
           child: Row(
             children: [
-              HomeSheetIcon.asset(asset),
+              HomeSheetIcon(asset),
               const SizedBox(width: HomeSheetLook.gap),
               Expanded(
                 child: _rowLabel(
@@ -361,8 +361,9 @@ extension _HomeMapPanels on _DriverHomeState {
                   child: trailing,
                 ),
               ],
-              const SizedBox(width: 8),
-              const HomeSheetChevron(Icons.chevron_right_rounded),
+              // 18 between a value and the arrow, as in the picture.
+              SizedBox(width: trailing == null ? 8 : 17),
+              const HomeSheetChevron(),
             ],
           ),
         ),
@@ -370,7 +371,7 @@ extension _HomeMapPanels on _DriverHomeState {
     );
   }
 
-  /// Home sheet, open: "Today", then one card with driving time,
+  /// Home sheet, open: "Today", then one band with driving time,
   /// Performance and the latest waybill. Each row opens its details.
   List<Widget> _todayList() {
     final performance = DriverPerformanceConfig.current;
@@ -386,19 +387,8 @@ extension _HomeMapPanels on _DriverHomeState {
       // driver-event texts (live builds; the demo has none).
       for (final item in DriverContentStore.instance.home)
         DriverContentCard(item: item, onHomeSheet: true),
-      Padding(
-        padding: const EdgeInsets.fromLTRB(8, 6, 8, 10),
-        child: Text(
-          tr.rightNow,
-          style: const TextStyle(
-            color: HomeSheetLook.text,
-            fontSize: 15,
-            fontWeight: FontWeight.w500,
-            letterSpacing: 0,
-          ),
-        ),
-      ),
-      HomeSheetCard(
+      HomeSheetSection(tr.rightNow),
+      HomeSheetBand(
         child: Column(
           children: [
             DrivingTimeRow(
@@ -414,7 +404,7 @@ extension _HomeMapPanels on _DriverHomeState {
               const HomeSheetLine(),
               _sheetRow(
                 key: const ValueKey<String>('home-sheet-performance'),
-                asset: AppAssets.homeDuoMedal,
+                asset: AppAssets.homeBoldMedal,
                 label: tr.performance,
                 onTap: _openPerformance,
               ),
@@ -430,7 +420,7 @@ extension _HomeMapPanels on _DriverHomeState {
                     : last;
                 return _sheetRow(
                   key: const ValueKey<String>('home-sheet-last-waybill'),
-                  asset: AppAssets.homeDuoReceipt,
+                  asset: AppAssets.homeBoldReceipt,
                   label: tr.latestWaybill,
                   trailing: lastWaybill == null
                       ? Text(

@@ -80,16 +80,16 @@ class DriverContentCard extends StatelessWidget {
     final text = item.textIn(DriverAppTexts.language);
     return Padding(
       key: ValueKey<String>('content-card-${item.slot}'),
-      padding: const EdgeInsets.only(bottom: 14),
-      child: HomeSheetCard(
+      padding: const EdgeInsets.only(top: 14),
+      child: HomeSheetBand(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             ?_image(120),
             HomeSheetRow(
               asset: item.slot == DriverContentSlots.event
-                  ? AppAssets.homeDuoCalendar
-                  : AppAssets.homeDuoDocument,
+                  ? AppAssets.homeBoldCalendar
+                  : AppAssets.homeBoldDocument,
               name: item.title.isEmpty ? text : item.title,
               status: item.title.isEmpty ? null : text,
             ),

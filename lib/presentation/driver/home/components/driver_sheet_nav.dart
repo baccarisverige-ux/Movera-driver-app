@@ -343,8 +343,8 @@ class DriverSheetNav {
                     customIcon ??
                         SvgPicture.asset(
                           asset!,
-                          width: 25,
-                          height: 25,
+                          width: 28,
+                          height: 28,
                           colorFilter: hasAlert
                               ? const ColorFilter.mode(
                                   Color(0xFF19865C),
@@ -486,7 +486,7 @@ class _ScheduledRideIcon extends StatelessWidget {
         child: Stack(
           alignment: Alignment.center,
           children: [
-            SvgPicture.asset(AppAssets.homeDuoCalendar, width: 25, height: 25),
+            SvgPicture.asset(AppAssets.homeDuoCalendar, width: 28, height: 28),
             // New reservations: the green dot.
             if (animateClock)
               Positioned(

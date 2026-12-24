@@ -14,7 +14,7 @@ import 'package:movera/widgets/large_text.dart';
 /// soon, grey when Movera acts next; a tap on a line fixes it. Hidden when
 /// there is nothing to remind.
 ///
-/// Owner 2026-12-23 (new look): one reminder shows its full sentence with a
+/// Owner 2026-12-24 (new look): one reminder shows its full sentence with a
 /// full-width blue button; several are rows with an icon, a name, a status
 /// line and their own button.
 class ImportantRemindersBox extends StatefulWidget {
@@ -54,8 +54,8 @@ class ImportantRemindersBox extends StatefulWidget {
   final String? Function(String vehicleId)? carName;
   final bool initiallyOpen;
 
-  static const red = Color(0xFFD03A2B);
-  static const orange = Color(0xFFE08A00);
+  static const red = HomeSheetLook.red;
+  static const orange = HomeSheetLook.amber;
   static const grey = Color(0xFF7D898F);
 
   static Color colorOf(ReminderLevel level) => switch (level) {
@@ -80,29 +80,29 @@ class ImportantRemindersBox extends StatefulWidget {
   /// The picture of a line; a kind or document this app does not know has
   /// the document or the bell.
   static String iconOf(DriverReminder item) => switch (item.kind) {
-    'email_not_verified' => AppAssets.homeDuoMail,
+    'email_not_verified' => AppAssets.homeBoldMail,
     'vehicle_photos_needed' ||
     'fleet_no_car' ||
-    'no_vehicle' => AppAssets.homeDuoTaxi,
+    'no_vehicle' => AppAssets.homeBoldTaxi,
     'fleet_not_approved' ||
     'fleet_no_approved_car' ||
     'no_fleet' ||
-    'fleet_invitation' => AppAssets.homeDuoFleet,
-    'account_not_active' => AppAssets.homeDuoPerson,
-    DriverReminder.owesMoveraKind => AppAssets.homeDuoCard,
+    'fleet_invitation' => AppAssets.homeBoldFleet,
+    'account_not_active' => AppAssets.homeBoldPerson,
+    DriverReminder.owesMoveraKind => AppAssets.homeBoldCard,
     _ => switch (item.documentType) {
-      'national_id' || 'vtc_card' => AppAssets.homeDuoId,
-      'driving_license' => AppAssets.homeDuoLicence,
+      'national_id' || 'vtc_card' => AppAssets.homeBoldId,
+      'driving_license' => AppAssets.homeBoldLicence,
       'taxi_driver_license' ||
       'taxi_traffic_permit' ||
-      'vtc_sticker' => AppAssets.homeDuoTaxi,
-      'profile_photo' => AppAssets.homeDuoPerson,
-      'info_session' => AppAssets.homeDuoCalendar,
-      'company_registration' => AppAssets.homeDuoFleet,
-      'bank_statement' => AppAssets.homeDuoCard,
+      'vtc_sticker' => AppAssets.homeBoldTaxi,
+      'profile_photo' => AppAssets.homeBoldPerson,
+      'info_session' => AppAssets.homeBoldCalendar,
+      'company_registration' => AppAssets.homeBoldFleet,
+      'bank_statement' => AppAssets.homeBoldCard,
       _ when item.documentType != null || item.kind.startsWith('document_') =>
-        AppAssets.homeDuoDocument,
-      _ => AppAssets.homeDuoBell,
+        AppAssets.homeBoldDocument,
+      _ => AppAssets.homeBoldBell,
     },
   };
 
@@ -135,107 +135,59 @@ class _ImportantRemindersBoxState extends State<ImportantRemindersBox> {
         final items = widget.store.items;
         if (items.isEmpty) return const SizedBox.shrink();
         final single = items.length == 1;
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 14),
-          child: HomeSheetCard(
-            key: const ValueKey('home-reminders'),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _head(items, single: single),
-                if (_open)
-                  if (single)
-                    _single(items.first)
-                  else
-                    for (final (i, item) in items.indexed) ...[
-                      const HomeSheetLine(small: true),
-                      _row(item, i),
-                    ],
-              ],
-            ),
-          ),
+        return Column(
+          key: const ValueKey('home-reminders'),
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _head(items),
+            if (_open)
+              HomeSheetBand(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (single)
+                      _single(items.first)
+                    else
+                      for (final (i, item) in items.indexed) ...[
+                        if (i > 0) const HomeSheetLine(),
+                        _row(item, i),
+                      ],
+                  ],
+                ),
+              ),
+          ],
         );
       },
     );
   }
 
-  Widget _head(List<DriverReminder> items, {required bool single}) {
-    // The dot on the bell: red when he must act, orange when due soon,
-    // grey when Movera acts next.
-    final colors = {for (final item in items) _colorOf(item)};
-    final dot = [
-      ImportantRemindersBox.red,
-      ImportantRemindersBox.orange,
-      ImportantRemindersBox.grey,
-    ].firstWhere(colors.contains);
-    return Semantics(
-      button: true,
-      expanded: _open,
-      label: _open ? tr.remHide : tr.remShow,
-      child: InkWell(
-        key: const ValueKey('home-reminders-toggle'),
-        onTap: () => setState(() => _open = !_open),
-        child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: single ? 63 : 54),
-          child: Padding(
-            // Open, a single reminder's words follow close under its head.
-            padding: EdgeInsets.fromLTRB(
-              HomeSheetLook.pad,
-              single ? 12 : 6,
-              HomeSheetLook.pad,
-              !single
-                  ? 6
-                  : _open
-                  ? 5
-                  : 12,
-            ),
-            child: Row(
-              children: [
-                Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    HomeSheetIcon.asset(AppAssets.homeDuoBell, small: !single),
-                    Positioned(
-                      right: 0,
-                      top: 1,
-                      child: Container(
-                        key: single
-                            ? ValueKey(
-                                'home-reminder-0-${items.first.level.name}',
-                              )
-                            : const ValueKey('home-reminders-dot'),
-                        width: 9,
-                        height: 9,
-                        decoration: BoxDecoration(
-                          color: dot,
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(width: HomeSheetLook.gap),
-                Expanded(
-                  child: KeepWordsText(
-                    tr.remTitle(items.length),
-                    textKey: const ValueKey('home-reminders-title'),
-                    from: 1,
-                    style: HomeSheetLook.rowStyle,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                HomeSheetChevron(
-                  _open
-                      ? Icons.keyboard_arrow_up_rounded
-                      : Icons.keyboard_arrow_down_rounded,
-                ),
-              ],
+  /// "Important reminders (N)" over the band; the whole line opens and
+  /// closes it.
+  Widget _head(List<DriverReminder> items) => Semantics(
+    button: true,
+    expanded: _open,
+    label: _open ? tr.remHide : tr.remShow,
+    child: InkWell(
+      key: const ValueKey('home-reminders-toggle'),
+      onTap: () => setState(() => _open = !_open),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 44),
+        child: Align(
+          alignment: Alignment.bottomCenter,
+          heightFactor: 1,
+          child: HomeSheetSection(
+            tr.remTitle(items.length),
+            textKey: const ValueKey('home-reminders-title'),
+            trailing: HomeSheetChevron(
+              quarterTurns: _open ? 3 : 1,
+              size: 16.3,
+              stroke: 1.5,
             ),
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
 
   ReminderWords _words(DriverReminder item) => reminderWords(
     item,
@@ -246,69 +198,67 @@ class _ImportantRemindersBoxState extends State<ImportantRemindersBox> {
     ownerOfPendingFleet: widget.ownerOfPendingFleet,
   );
 
-  /// The only reminder: its full sentence and full-width buttons.
+  /// The only reminder: its full sentence and full-width buttons. Its
+  /// first sentence is the name, the rest stands under it.
   Widget _single(DriverReminder item) {
     final words = _words(item);
     final canFix = item.fix != null;
-    final start = isLargeText(context)
-        ? HomeSheetLook.pad
-        : HomeSheetLook.textStart;
-    Widget wide(Widget button) => Padding(
-      padding: const EdgeInsets.fromLTRB(
-        HomeSheetLook.pad,
-        12,
-        HomeSheetLook.pad,
-        0,
-      ),
-      child: button,
+    final (title, rest) = _firstSentence(words.title);
+    final color = _colorOf(item);
+    const wide = EdgeInsets.fromLTRB(
+      HomeSheetLook.pad,
+      0,
+      HomeSheetLook.pad,
+      14.3,
     );
     return InkWell(
       key: const ValueKey('home-reminder-0'),
       onTap: canFix ? () => widget.onFix(item) : null,
-      child: Padding(
-        padding: const EdgeInsets.only(bottom: HomeSheetLook.pad),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: EdgeInsets.only(left: start, right: HomeSheetLook.pad),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  KeepWordsText(
-                    words.title,
-                    from: 1,
-                    style: const TextStyle(
-                      color: HomeSheetLook.text,
-                      fontSize: 14,
-                      height: 1.4,
-                      letterSpacing: -0.1,
-                    ),
-                  ),
-                  if (words.detail case final detail?)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 3),
-                      child: KeepWordsText(
-                        detail,
-                        from: 1,
-                        style: const TextStyle(
-                          color: HomeSheetLook.status,
-                          fontSize: 13,
-                          height: 1.35,
-                          letterSpacing: 0,
-                        ),
-                      ),
-                    ),
-                ],
-              ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 66),
+            child: HomeSheetRow(
+              asset: ImportantRemindersBox.iconOf(item),
+              name: title,
+              status: [?rest, ?words.detail].join('\n').orNull,
+              statusKey: ValueKey('home-reminder-0-${item.level.name}'),
+              // "Tap to verify it" says what the button does: grey, as in
+              // the approved picture.
+              statusColor:
+                  item.kind == 'email_not_verified' ||
+                      color == ImportantRemindersBox.grey
+                  ? HomeSheetLook.status
+                  : color,
+              spoken: [words.title, ?words.detail].join('\n'),
             ),
-            if (canFix && words.action != null)
-              wide(HomeSheetButton(words.action!, wide: true)),
-            for (final action in item.actions)
-              wide(_actionButton(item, 0, action, wide: true)),
-          ],
-        ),
+          ),
+          if (canFix && words.action != null)
+            Padding(
+              padding: wide,
+              child: HomeSheetButton(words.action!, wide: true),
+            ),
+          for (final action in item.actions)
+            Padding(
+              padding: wide,
+              child: _actionButton(item, 0, action, wide: true),
+            ),
+        ],
       ),
+    );
+  }
+
+  /// "Your e-mail is not verified. Tap to verify it." in two parts; a text
+  /// of one sentence stays whole.
+  static (String, String?) _firstSentence(String text) {
+    final at = text.indexOf('. ');
+    if (at < 0) return (text, null);
+    final rest = text.substring(at + 2);
+    final one = !rest.contains('. ') && rest.endsWith('.');
+    return (
+      text.substring(0, at),
+      one ? rest.substring(0, rest.length - 1) : rest,
     );
   }
 
@@ -372,4 +322,8 @@ class _ImportantRemindersBoxState extends State<ImportantRemindersBox> {
       ),
     );
   }
+}
+
+extension on String {
+  String? get orNull => isEmpty ? null : this;
 }
