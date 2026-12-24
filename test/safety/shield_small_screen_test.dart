@@ -198,7 +198,9 @@ void main() {
       }
 
       // A finger on its way to the shield when the offer comes: where the
-      // shield was, no button of the card may be.
+      // shield was, "Match next" may never be. The x may be there (the owner
+      // chose it at the top right, wnext1, 24 Dec), but a tap on it in the
+      // first half second must refuse nothing.
       for (final up in const [0, 1, 2]) {
         testWidgets('no offer button where the shield was, $name, sheet '
             '${const ['down', 'in the middle', 'fully up'][up]}', (t) async {
@@ -230,16 +232,20 @@ void main() {
           final finger = last!.inflate(8);
           // From the first frame of the card until it has settled.
           for (var i = 0; i < 40; i++) {
-            for (final key in const [
-              'on-trip-radar-deny',
-              'on-trip-radar-match-next',
-            ]) {
-              final button = t.getRect(_key(key));
-              expect(
-                finger.overlaps(button),
-                isFalse,
-                reason: '$key $button, the shield was at $last',
-              );
+            final match = t.getRect(_key('on-trip-radar-match-next'));
+            expect(
+              finger.overlaps(match),
+              isFalse,
+              reason: 'match-next $match, the shield was at $last',
+            );
+            // The finger lands: right away, and again just inside the half
+            // second. The offer stays both times.
+            if (i == 0 || i == 28) {
+              await t.tapAt(last.center);
+              await t.tap(_key('on-trip-radar-deny'), warnIfMissed: false);
+              await t.pump();
+              expect(layer, findsOneWidget, reason: 'refused at frame $i');
+              expect(_key('on-trip-radar-deny'), findsOneWidget);
             }
             await t.pump(const Duration(milliseconds: 16));
           }

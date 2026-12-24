@@ -7,10 +7,14 @@ import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:movera/widgets/route_mark_pins.dart';
 
+/// Where a pill stands beside its mark.
+enum PillSide { right, left, above, below }
+
 /// The marks of an offer's route on the Home map (owner 24 Dec, wres3,
 /// wexc-final and wrad12): a green dot with a white ring at the pickup with
 /// a small green pill right of it, a black rounded square with a white edge
-/// at the drop-off under a small black pill, and a small white dot with a
+/// at the drop-off under a small black pill (on another side where the line
+/// runs there: `OfferPillPlaces`), and a small white dot with a
 /// black ring on the road for each stop, without a pill.
 ///
 /// The pills say only the value ("4 min": the drive there, "19 min": the
@@ -83,55 +87,96 @@ class OfferRouteMarks {
     textDirection: TextDirection.ltr,
   )..layout();
 
+  /// The approved pictures: right of the pickup, above the drop-off.
+  static PillSide usualSide(RouteMarkKind kind) =>
+      kind == RouteMarkKind.pickup ? PillSide.right : PillSide.above;
+
+  /// The pill of [width] around its mark's centre.
+  static Rect _pillOn(PillSide side, RouteMarkKind kind, double width) {
+    final pickup = kind == RouteMarkKind.pickup;
+    final away = pickup ? _pillRight : _pillAbove;
+    final lower = pickup ? _pillLower : 0.0;
+    return switch (side) {
+      PillSide.right => Rect.fromLTWH(
+        away,
+        lower - _pillHeight / 2,
+        width,
+        _pillHeight,
+      ),
+      PillSide.left => Rect.fromLTWH(
+        -away - width,
+        lower - _pillHeight / 2,
+        width,
+        _pillHeight,
+      ),
+      PillSide.above => Rect.fromLTWH(
+        -width / 2,
+        -away - _pillHeight,
+        width,
+        _pillHeight,
+      ),
+      PillSide.below => Rect.fromLTWH(-width / 2, away, width, _pillHeight),
+    };
+  }
+
+  static double _pillWidth(TextPainter words) =>
+      math.max(_pillHeight, words.width + _pillSide * 2);
+
+  /// The pill saying [value] around its mark's centre, on [side].
+  static Rect pillAt(RouteMarkKind kind, String value, PillSide side) {
+    final words = _words(value);
+    final pill = _pillOn(side, kind, _pillWidth(words));
+    words.dispose();
+    return pill;
+  }
+
   /// The mark's centre inside its picture, and the pill's place there.
   static ({Size size, Offset centre, Rect pill}) _place(
     RouteMarkKind kind,
     TextPainter words,
+    PillSide? side,
   ) {
-    final width = math.max(_pillHeight, words.width + _pillSide * 2);
-    if (kind == RouteMarkKind.pickup) {
-      const centre = Offset(_dot + 2, _over + _pillHeight / 2 - _pillLower);
-      final pill = Rect.fromLTWH(
-        centre.dx + _pillRight,
-        _over,
-        width,
-        _pillHeight,
-      );
-      return (
-        size: Size(pill.right + _aside, pill.bottom + _under),
-        centre: centre,
-        pill: pill,
-      );
-    }
-    final pill = Rect.fromLTWH(_aside, _over, width, _pillHeight);
-    final centre = Offset(pill.center.dx, pill.bottom + _pillAbove);
+    final pill = _pillOn(side ?? usualSide(kind), kind, _pillWidth(words));
+    final half = (kind == RouteMarkKind.pickup ? _dot : _square) + 2;
+    // The pill with its shadow, and the mark.
+    final all = Rect.fromLTRB(
+      pill.left - _aside,
+      pill.top - _over,
+      pill.right + _aside,
+      pill.bottom + _under,
+    ).expandToInclude(Rect.fromCircle(center: Offset.zero, radius: half));
     return (
-      size: Size(width + _aside * 2, centre.dy + _square + 2),
-      centre: centre,
-      pill: pill,
+      size: all.size,
+      centre: -all.topLeft,
+      pill: pill.shift(-all.topLeft),
     );
   }
 
   /// Logical size of the pickup or drop-off pin showing [value].
-  static Size pinSize(RouteMarkKind kind, String value) {
+  static Size pinSize(RouteMarkKind kind, String value, [PillSide? side]) {
     final words = _words(value);
-    final size = _place(kind, words).size;
+    final size = _place(kind, words, side).size;
     words.dispose();
     return size;
   }
 
   /// The mark's centre inside the pin, as a marker anchor.
-  static Offset pinAnchor(RouteMarkKind kind, String value) {
+  static Offset pinAnchor(RouteMarkKind kind, String value, [PillSide? side]) {
     final words = _words(value);
-    final (:size, :centre, pill: _) = _place(kind, words);
+    final (:size, :centre, pill: _) = _place(kind, words, side);
     words.dispose();
     return Offset(centre.dx / size.width, centre.dy / size.height);
   }
 
   /// The mark of [kind] with its pill saying [value], from the corner.
-  static void paintPin(Canvas canvas, RouteMarkKind kind, String value) {
+  static void paintPin(
+    Canvas canvas,
+    RouteMarkKind kind,
+    String value, [
+    PillSide? side,
+  ]) {
     final words = _words(value);
-    final (size: _, :centre, :pill) = _place(kind, words);
+    final (size: _, :centre, :pill) = _place(kind, words, side);
     final colour = kind == RouteMarkKind.pickup ? pickupColor : dropoffColor;
     final shape = RRect.fromRectAndRadius(
       pill,
@@ -199,13 +244,17 @@ class OfferRouteMarks {
   /// painting still under way is never shared: if its owner goes away
   /// first (a test ending, a closed zone) a shared future could never
   /// complete, and every later pin would wait on it forever.
-  static Future<BitmapDescriptor> pin(RouteMarkKind kind, String value) async {
-    final key = '${kind.name}|$value';
+  static Future<BitmapDescriptor> pin(
+    RouteMarkKind kind,
+    String value, [
+    PillSide? side,
+  ]) async {
+    final key = '${kind.name}|${(side ?? usualSide(kind)).name}|$value';
     final painted = _cache[key];
     if (painted != null) return painted;
     return _cache[key] = await _bitmap(
-      pinSize(kind, value),
-      (canvas) => paintPin(canvas, kind, value),
+      pinSize(kind, value, side),
+      (canvas) => paintPin(canvas, kind, value, side),
     );
   }
 
@@ -245,10 +294,12 @@ class OfferRouteMarks {
     required String pickupValue,
     required String dropoffValue,
     List<LatLng> stops = const <LatLng>[],
+    PillSide? pickupSide,
+    PillSide? dropoffSide,
   }) async {
     final icons = await Future.wait([
-      pin(RouteMarkKind.pickup, pickupValue),
-      pin(RouteMarkKind.dropoff, dropoffValue),
+      pin(RouteMarkKind.pickup, pickupValue, pickupSide),
+      pin(RouteMarkKind.dropoff, dropoffValue, dropoffSide),
       if (stops.isNotEmpty) stop(),
     ]);
     return {
@@ -269,7 +320,7 @@ class OfferRouteMarks {
           title: spoken(RouteMarkKind.pickup, pickupValue),
         ),
         icon: icons[0],
-        anchor: pinAnchor(RouteMarkKind.pickup, pickupValue),
+        anchor: pinAnchor(RouteMarkKind.pickup, pickupValue, pickupSide),
         consumeTapEvents: true,
         zIndexInt: 14,
       ),
@@ -280,7 +331,7 @@ class OfferRouteMarks {
           title: spoken(RouteMarkKind.dropoff, dropoffValue),
         ),
         icon: icons[1],
-        anchor: pinAnchor(RouteMarkKind.dropoff, dropoffValue),
+        anchor: pinAnchor(RouteMarkKind.dropoff, dropoffValue, dropoffSide),
         consumeTapEvents: true,
         zIndexInt: 14,
       ),
