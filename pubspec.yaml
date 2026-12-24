@@ -118,6 +118,10 @@ flutter:
     - assets/flags/
     - assets/icons/
     - assets/icons/ride_top/
+    # The page icons (lib/widgets/movera_page_icons.dart): files, not Dart
+    # strings, so they add nothing to main.dart.js.
+    - assets/icons/solar/bold/
+    - assets/icons/solar/linear/
     - assets/images/
     - assets/images/cars/
     # P3: car brand logos, simple-icons 9.21.0 (CC0 1.0), only our catalogue's makes.
@@ -140,6 +144,15 @@ flutter:
           weight: 600
         - asset: assets/fonts/urbanist/Urbanist-800.ttf
           weight: 800
+    # The driver pages (lib/widgets/movera_page.dart); Latin letters only.
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/inter/Inter-400.ttf
+          weight: 400
+        - asset: assets/fonts/inter/Inter-500.ttf
+          weight: 500
+        - asset: assets/fonts/inter/Inter-600.ttf
+          weight: 600
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
