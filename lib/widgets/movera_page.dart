@@ -301,6 +301,9 @@ class _Header extends StatelessWidget {
                   header: true,
                   child: KeepWordsText(
                     page.title,
+                    // A long word breaks beside the buttons from 1.5 already
+                    // ("Förhandsvisning"); no title that fits changes.
+                    from: 0,
                     textAlign: TextAlign.center,
                     style: MoveraPageText.title,
                   ),
