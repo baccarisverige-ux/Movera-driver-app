@@ -141,6 +141,7 @@
   "walletLiveUnavailable": "Impossible de charger vos gains. Réessayez plus tard.",
   "walletPayoutPaid": "Versé",
   "walletPayoutPending": "En attente",
+  "walletSeeMorePayouts": "Voir plus de versements",
   "walletPayoutDriverGets": "Le chauffeur reçoit",
   "walletPayoutMoveraGets": "Movera reçoit",
   "walletNextPayout": "Prochain versement : {when}",

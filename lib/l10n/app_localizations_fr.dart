@@ -504,6 +504,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get walletPayoutPending => 'En attente';
 
   @override
+  String get walletSeeMorePayouts => 'Voir plus de versements';
+
+  @override
   String get walletPayoutDriverGets => 'Le chauffeur reçoit';
 
   @override
