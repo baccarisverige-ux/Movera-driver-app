@@ -31,7 +31,7 @@ Color? carTintFor(String? colour) {
 }
 
 const _tints = <(List<String>, Color)>[
-  (['black', 'svart', 'noir'], Color(0xFF3A3C40)),
+  (['black', 'svart', 'noir'], Color(0xFF2A2C30)),
   (['gray', 'grey', 'grå', 'gris', 'grise'], Color(0xFF9A9DA3)),
   (['silver', 'argent', 'argenté', 'silvrig'], Color(0xFFC9CCD1)),
   (['red', 'röd', 'rouge'], Color(0xFFC8352B)),

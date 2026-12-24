@@ -3,7 +3,7 @@ import 'package:movera/core/account/account_error_message.dart';
 import 'package:movera/core/account/driver_account.dart';
 import 'package:movera/core/account/driver_account_session.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
-import 'package:movera/presentation/driver/account/account_style.dart';
+import 'package:movera/widgets/movera_page.dart';
 import 'package:movera/presentation/driver/account/add_car_screen.dart';
 import 'package:movera/presentation/driver/account/fleet_actions.dart';
 import 'package:movera/presentation/driver/account/fleet_car_card.dart';
@@ -104,75 +104,101 @@ class _LiveVehiclesScreenState extends State<LiveVehiclesScreen> {
   Widget build(BuildContext context) {
     final me = widget.account.account;
     final owner = me?.fleet?.isOwner ?? false;
-    return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AccountStyle.appBar(
-        context,
-        tr.vehicles,
-        onBack: () => maybePopOwned(context),
-        actions: [
-          if (owner)
-            IconButton(
+    // Driver new design (P3, wveh3.png): the shared page; the owner's +
+    // takes the X's place (as today, only the owner adds cars).
+    return MoveraPage(
+      title: tr.vehicles,
+      onBack: () => maybePopOwned(context),
+      action: owner
+          ? IconButton(
               key: const ValueKey('vehicles-add'),
               tooltip: tr.fleetAddCar,
               onPressed: _addCar,
-              icon: const Icon(Icons.add_rounded, color: AccountStyle.ink),
-            ),
-        ],
-      ),
-      body: SafeArea(
-        child: RefreshIndicator(
-          color: AccountStyle.ink,
-          onRefresh: _load,
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
-            children: [
-              if (_loading)
-                const LinearProgressIndicator(color: AccountStyle.ink),
-              if (_error != null) ...[
-                AccountErrorLine(_error!),
-                const SizedBox(height: 10),
-                AccountButton(
-                  label: tr.retry,
-                  outlined: true,
-                  onPressed: _load,
-                ),
-              ],
-              if (me != null && me.awaitsFleet) ...[
-                Text(
-                  tr.holdWaitingFleetVehicle,
-                  key: const ValueKey('vehicles-awaiting-fleet'),
-                  style: AccountStyle.rowTitle(),
-                ),
-                const SizedBox(height: 6),
-                Text(tr.fleetVehiclesAwait, style: AccountStyle.hint()),
-                const SizedBox(height: 16),
-                AccountButton(
+              icon: const CustomPaint(
+                size: Size.square(24.76),
+                painter: _Plus(),
+              ),
+            )
+          : null,
+      body: RefreshIndicator(
+        color: MoveraPageColors.ink,
+        onRefresh: _load,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: EdgeInsets.only(
+            top: _loading ? 0 : 22.81,
+            bottom: 28 + MediaQuery.paddingOf(context).bottom,
+          ),
+          children: [
+            if (_loading) ...[
+              const MoveraLoadingLine(),
+              const SizedBox(height: 22.81),
+            ],
+            if (_error != null) ...[
+              MoveraNotice(_error!),
+              const SizedBox(height: 14),
+              MoveraButtons([
+                MoveraButton.white(label: tr.retry, onTap: _load),
+              ]),
+              const SizedBox(height: 22.81),
+            ],
+            if (me != null && me.awaitsFleet) ...[
+              MoveraBand(
+                children: [
+                  MoveraRow(
+                    icon: MoveraIcon.taxi,
+                    title: tr.holdWaitingFleetVehicle,
+                    titleKey: const ValueKey('vehicles-awaiting-fleet'),
+                    subtitle: tr.fleetVehiclesAwait,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 22.81),
+              MoveraButtons([
+                MoveraButton.white(
                   key: const ValueKey('vehicles-join'),
                   label: tr.fleetJoinLink,
-                  outlined: true,
-                  onPressed: _join,
+                  onTap: _join,
                 ),
-              ] else if (!_loading && _cars.isEmpty && _error == null)
-                Text(
-                  owner ? tr.fleetNoCars : tr.fleetNoCarsMember,
-                  style: AccountStyle.hint(),
-                ),
-              for (final car in _cars) ...[
-                FleetCarCard(
-                  vehicle: car,
-                  myDriverId: me?.driverId ?? '',
-                  activeVehicleId: me?.vehicleId,
-                  busy: _busyId == car.vehicleId,
-                  owner: owner,
-                  onPick: () => _pick(car),
-                ),
-                const SizedBox(height: 10),
-              ],
+              ]),
+            ] else if (!_loading && _cars.isEmpty && _error == null)
+              MoveraNotice(owner ? tr.fleetNoCars : tr.fleetNoCarsMember),
+            for (final car in _cars) ...[
+              FleetCarCard(
+                vehicle: car,
+                myDriverId: me?.driverId ?? '',
+                activeVehicleId: me?.vehicleId,
+                busy: _busyId == car.vehicleId,
+                owner: owner,
+                onPick: () => _pick(car),
+              ),
+              const SizedBox(height: 14.34),
             ],
-          ),
+          ],
         ),
       ),
     );
   }
+}
+
+/// wveh3.png: the header's + (76 px, stroke 1.9 on 24, #1B1C20). Not a
+/// shared part yet (asked of 3B in the report).
+class _Plus extends CustomPainter {
+  const _Plus();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final k = size.width / 24;
+    final paint = Paint()
+      ..color = MoveraPageColors.ink
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.9 * k
+      ..strokeCap = StrokeCap.round;
+    canvas
+      ..drawLine(Offset(12 * k, 5 * k), Offset(12 * k, 19 * k), paint)
+      ..drawLine(Offset(5 * k, 12 * k), Offset(19 * k, 12 * k), paint);
+  }
+
+  @override
+  bool shouldRepaint(_Plus oldDelegate) => false;
 }

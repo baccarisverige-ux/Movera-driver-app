@@ -5,8 +5,9 @@ import 'package:movera/core/contracts/category_catalog.dart';
 import 'package:movera/core/contracts/category_name_text.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/onboarding/onboarding_settings.dart';
-import 'package:movera/presentation/driver/account/account_style.dart';
-import 'package:movera/presentation/driver/auth/widgets/auth_style.dart';
+import 'package:movera/core/vehicle/car_look.dart';
+import 'package:movera/widgets/car_picture.dart';
+import 'package:movera/widgets/movera_page.dart';
 import 'package:movera/widgets/large_text.dart';
 
 /// A fleet's car as My fleet and Vehicles show it: make, model, plate,
@@ -42,18 +43,47 @@ class FleetCarCard extends StatelessWidget {
   final VoidCallback? onPick;
   final bool busy;
 
+  /// Driver new design (P3, wveh3.png): the shared status colours.
   static (String, Color) statusOf(String status) => switch (status) {
     // v0.10.4: contract words (statusWords vehicleReviewStatus).
-    'approved' => (tr.swVehicleReviewStatusApproved, AccountStyle.green),
-    'rejected' => (tr.swVehicleReviewStatusRejected, AccountStyle.error),
-    'blocked' => (tr.vehStatusBlocked, AccountStyle.error),
-    _ => (tr.swVehicleReviewStatusInReview, AccountStyle.amber),
+    'approved' => (tr.swVehicleReviewStatusApproved, MoveraPageColors.green),
+    'rejected' => (tr.swVehicleReviewStatusRejected, MoveraPageColors.red),
+    'blocked' => (tr.vehStatusBlocked, MoveraPageColors.red),
+    _ => (tr.swVehicleReviewStatusInReview, MoveraPageColors.amber),
   };
+
+  // Sizes of wveh3.png (.vc, .vt, .vl, .vb) / 3.069.
+  static const _second = Color(0xFF666A73);
+  static const _line = Color(0xFFE9EBEF);
+  static const _red = MoveraPageColors.red;
+
+  static TextStyle get _sub =>
+      MoveraPageText.style(13.69, color: _second, line: 18.9);
+  static TextStyle _foot({Color color = MoveraPageColors.ink}) =>
+      MoveraPageText.style(
+        14.34,
+        weight: color == MoveraPageColors.ink || color == _red
+            ? FontWeight.w500
+            : FontWeight.w400,
+        color: color,
+        line: 18.25,
+      );
+
+  /// The lower part of the card, under a line (wveh3 .vl).
+  static Widget _footer(Widget child) => Container(
+    width: double.infinity,
+    margin: const EdgeInsets.only(top: 11.08),
+    padding: const EdgeInsets.only(top: 10.43),
+    decoration: const BoxDecoration(
+      border: Border(top: BorderSide(color: _line, width: 0.98)),
+    ),
+    child: child,
+  );
 
   @override
   Widget build(BuildContext context) {
-    final active = activeVehicleId;
     // v0.18.14: the server says which car is the active one.
+    final active = activeVehicleId;
     final mine = vehicle.active != null
         ? vehicle.active!
         : active != null
@@ -67,130 +97,156 @@ class FleetCarCard extends StatelessWidget {
         if (id.trim().isNotEmpty)
           categoryNameText(CategoryCatalog.driverLabels[id] ?? id).trim(),
     ].where((s) => s.isNotEmpty).toSet().join(' · ');
+    final details = [
+      vehicle.plate,
+      localizedCarColor(vehicle.color),
+      tr.fleetCarSeatsCount(vehicle.seats),
+    ].where((s) => s.isNotEmpty).join(' · ');
+    final large = isLargeText(context);
+    final texts = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(bottom: 1.95),
+          child: Row(
+            children: [
+              if (brandLogoAsset(vehicle.make) != null) ...[
+                BrandLogo(make: vehicle.make, size: 18.9),
+                const SizedBox(width: 6.52),
+              ],
+              Expanded(
+                child: KeepWordsText(
+                  vehicle.title,
+                  style: MoveraPageText.style(
+                    16.29,
+                    weight: FontWeight.w600,
+                    line: 20.85,
+                    spacing: -0.2,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        if (details.isNotEmpty) KeepWordsText(details, style: _sub),
+        // Categories left, status right; at large text the
+        // status goes under them when the line is full.
+        SizedBox(
+          width: double.infinity,
+          child: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.end,
+            spacing: 8,
+            children: [
+              if (types.isNotEmpty) KeepWordsText(types, style: _sub),
+              KeepWordsText(
+                statusLabel,
+                style: MoveraPageText.style(
+                  13.69,
+                  weight: FontWeight.w500,
+                  color: statusColor,
+                  line: 18.9,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
     return Container(
       key: ValueKey('car-${vehicle.vehicleId}'),
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-      decoration: BoxDecoration(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(15.64, 14.34, 15.64, 14.34),
+      decoration: const BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: mine ? AccountStyle.ink : AccountStyle.line),
+        border: Border.symmetric(
+          horizontal: BorderSide(color: MoveraPageColors.bandLine, width: 0.98),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: KeepWordsText(
-                  vehicle.title,
-                  style: AuthText.urbanist(size: 17, weight: FontWeight.w800),
+          // Job 35: from text 1.6 the car stands above the words, so they
+          // keep the card's width; below 1.6 they are side by side.
+          if (large) ...[
+            CarPicture(
+              colour: vehicle.color,
+              seats: vehicle.seats,
+              width: 74.94,
+            ),
+            const SizedBox(height: 8),
+            texts,
+          ] else
+            Row(
+              children: [
+                CarPicture(
+                  colour: vehicle.color,
+                  seats: vehicle.seats,
+                  width: 74.94,
                 ),
-              ),
-              StatusChip(statusLabel, color: statusColor),
-            ],
-          ),
-          const SizedBox(height: 4),
-          Text(
-            [
-              vehicle.plate,
-              localizedCarColor(vehicle.color),
-              tr.fleetCarSeatsCount(vehicle.seats),
-            ].where((s) => s.isNotEmpty).join(' · '),
-            style: AccountStyle.hint(),
-          ),
-          if (types.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(top: 2),
-              child: Text(types, style: AccountStyle.hint()),
+                const SizedBox(width: 11.73),
+                Expanded(child: texts),
+              ],
             ),
           if (mine)
-            Padding(
-              padding: const EdgeInsets.only(top: 10),
-              child: Row(
+            _footer(
+              Row(
                 children: [
-                  const Icon(
-                    Icons.check_circle_rounded,
-                    size: 18,
-                    color: AccountStyle.green,
+                  const MoveraPageIcon(
+                    MoveraIcon.checkCircle,
+                    size: 18.25,
+                    color: MoveraPageColors.green,
                   ),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: 5.87),
                   Flexible(
-                    child: Text(
-                      tr.fleetYourCar,
-                      style: AuthText.urbanist(
-                        size: 14,
-                        weight: FontWeight.w700,
-                        color: AccountStyle.green,
-                      ),
-                    ),
+                    child: KeepWordsText(tr.fleetYourCar, style: _foot()),
                   ),
                 ],
               ),
             )
           else if (takenByOther && vehicle.inUse)
-            Padding(
-              padding: const EdgeInsets.only(top: 10),
-              child: Text(
+            _footer(
+              KeepWordsText(
                 tr.fleetInUse,
-                key: ValueKey('car-in-use-${vehicle.vehicleId}'),
-                style: AuthText.urbanist(
-                  size: 13.5,
-                  weight: FontWeight.w600,
-                  color: AccountStyle.muted,
-                ),
+                textKey: ValueKey('car-in-use-${vehicle.vehicleId}'),
+                style: _foot(color: MoveraPageColors.second),
               ),
             )
           else if (takenByOther && pickedByName != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 10),
-              child: Text(
+            _footer(
+              KeepWordsText(
                 tr.fleetPickedBy(pickedByName!),
-                style: AccountStyle.hint(),
+                style: _foot(color: MoveraPageColors.second),
               ),
             ),
           if (!owner && vehicle.cantDriveReason == 'vehicle_not_approved')
-            Padding(
-              padding: const EdgeInsets.only(top: 10),
-              child: Text(
+            _footer(
+              KeepWordsText(
                 tr.vehNotApprovedCantDrive,
-                key: ValueKey('car-not-approved-${vehicle.vehicleId}'),
-                style: AuthText.urbanist(
-                  size: 14,
-                  weight: FontWeight.w700,
-                  color: AccountStyle.error,
-                ),
+                textKey: ValueKey('car-not-approved-${vehicle.vehicleId}'),
+                style: _foot(color: _red),
               ),
             ),
           if (!owner &&
               vehicle.cantDriveReason == 'vehicle_documents_not_approved')
-            Padding(
-              padding: const EdgeInsets.only(top: 10),
-              child: Text(
+            _footer(
+              KeepWordsText(
                 tr.vehDocsMissingOwnerUploads,
-                key: ValueKey('car-docs-missing-${vehicle.vehicleId}'),
-                style: AuthText.urbanist(
-                  size: 14,
-                  weight: FontWeight.w700,
-                  color: AccountStyle.error,
-                ),
+                textKey: ValueKey('car-docs-missing-${vehicle.vehicleId}'),
+                style: _foot(color: _red),
               ),
             ),
           if (vehicle.isApproved &&
               vehicle.missingDocuments.isNotEmpty &&
               owner)
-            Padding(
-              padding: const EdgeInsets.only(top: 10),
-              child: Column(
+            _footer(
+              Column(
                 key: ValueKey('car-docs-missing-${vehicle.vehicleId}'),
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  KeepWordsText(
                     tr.vehDocsMissingCantDrive,
-                    style: AuthText.urbanist(
-                      size: 14,
-                      weight: FontWeight.w700,
-                      color: AccountStyle.error,
-                    ),
+                    style: _foot(color: _red),
                   ),
                   const SizedBox(height: 2),
                   KeepWordsText(
@@ -201,24 +257,25 @@ class FleetCarCard extends StatelessWidget {
                           tr.localeName,
                         ),
                     }.join(', '),
-                    style: AccountStyle.hint(),
+                    style: _sub,
                   ),
                 ],
               ),
             ),
-          if (!mine && onPick != null && vehicle.canBeDriven)
+          // wveh3.png: a car in use by another driver shows that line and no
+          // button (before: a pale button that could not be tapped).
+          if (!mine &&
+              onPick != null &&
+              vehicle.canBeDriven &&
+              !(takenByOther && vehicle.inUse))
             Padding(
-              padding: const EdgeInsets.only(top: 12),
-              child: SizedBox(
-                width: double.infinity,
-                child: AccountButton(
-                  key: ValueKey('car-pick-${vehicle.vehicleId}'),
-                  label: tr.fleetChooseCar,
-                  outlined: true,
-                  busy: busy,
-                  // In use by another driver: shown, not tappable.
-                  onPressed: takenByOther && vehicle.inUse ? null : onPick,
-                ),
+              padding: const EdgeInsets.only(top: 11.73),
+              child: MoveraButton(
+                key: ValueKey('car-pick-${vehicle.vehicleId}'),
+                label: tr.fleetChooseCar,
+                height: 41.06,
+                busy: busy,
+                onTap: onPick,
               ),
             ),
         ],
