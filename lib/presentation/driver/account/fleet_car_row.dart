@@ -15,7 +15,7 @@ import 'package:movera/widgets/movera_page.dart';
 /// its own colour, the make's logo and name, plate, colour and seats, its
 /// categories and review status; under a line who drives it, what is
 /// missing and "Choose this car". The same rules and keys as
-/// [FleetCarCard], which Vehicles shows.
+/// [FleetCarCard]. Vehicles shows it too, each car in a band of its own.
 class FleetCarRow extends StatelessWidget {
   const FleetCarRow({
     super.key,
@@ -26,6 +26,7 @@ class FleetCarRow extends StatelessWidget {
     this.busy = false,
     this.owner = true,
     this.activeVehicleId,
+    this.ownBand = false,
   });
 
   final FleetVehicle vehicle;
@@ -35,6 +36,11 @@ class FleetCarRow extends StatelessWidget {
   final bool busy;
   final bool owner;
   final String? activeVehicleId;
+
+  /// The car has a band of its own (Vehicles, wveh3): no line above
+  /// "Choose this car" alone, and no such button while another driver
+  /// uses the car, only the words.
+  final bool ownBand;
 
   static final _grey = MoveraPageText.style(
     13.7,
@@ -116,6 +122,9 @@ class FleetCarRow extends StatelessWidget {
           ),
       ],
     );
+    final inUse = takenByOther && vehicle.inUse;
+    final choose =
+        !mine && onPick != null && vehicle.canBeDriven && !(ownBand && inUse);
     // What stands under the line; none of it, no line.
     final below = <Widget>[
       if (mine)
@@ -130,7 +139,7 @@ class FleetCarRow extends StatelessWidget {
             Expanded(child: KeepWordsText(tr.fleetYourCar, style: _strong)),
           ],
         )
-      else if (takenByOther && vehicle.inUse)
+      else if (inUse)
         KeepWordsText(
           tr.fleetInUse,
           textKey: ValueKey('car-in-use-${vehicle.vehicleId}'),
@@ -165,14 +174,14 @@ class FleetCarRow extends StatelessWidget {
             ),
           ],
         ),
-      if (!mine && onPick != null && vehicle.canBeDriven)
+      if (choose)
         MoveraButton(
           key: ValueKey('car-pick-${vehicle.vehicleId}'),
           label: tr.fleetChooseCar,
           height: 44,
           busy: busy,
           // In use by another driver: shown, not tappable.
-          onTap: takenByOther && vehicle.inUse ? null : onPick,
+          onTap: inUse ? null : onPick,
         ),
     ];
     final picture = CarPicture(colour: vehicle.color, seats: vehicle.seats);
@@ -195,11 +204,13 @@ class FleetCarRow extends StatelessWidget {
               ],
             ),
           if (below.isNotEmpty) ...[
-            const SizedBox(height: 11),
-            const SizedBox(
-              height: .98,
-              child: ColoredBox(color: MoveraPageColors.separator),
-            ),
+            if (!(ownBand && choose && below.length == 1)) ...const [
+              SizedBox(height: 11),
+              SizedBox(
+                height: .98,
+                child: ColoredBox(color: MoveraPageColors.separator),
+              ),
+            ],
             for (final part in below) ...[const SizedBox(height: 10.4), part],
           ],
         ],

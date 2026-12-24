@@ -298,7 +298,7 @@ void main() {
         await tester.tap(find.byKey(const ValueKey('home-reminder-0')));
         await _settle(tester);
         expect(find.byType(AddCarScreen), findsOneWidget);
-        await tester.pageBack();
+        await tester.tap(find.byTooltip(tr.back).last);
         await _settle(tester);
         expect(find.byType(MyFleetScreen), findsOneWidget);
         expect(find.byKey(const ValueKey('fleet-no-car-card')), findsOneWidget);
@@ -312,7 +312,7 @@ void main() {
         final reminder = _store().items.first;
         await _host(tester, reminderFixPage(session, reminder, reminder.fix!));
         expect(find.byType(AddCarScreen), findsOneWidget);
-        await tester.pageBack();
+        await tester.tap(find.byTooltip(tr.back).last);
         await _settle(tester);
         expect(find.byType(MyFleetScreen), findsOneWidget);
         expect(find.byType(AddCarScreen), findsNothing);

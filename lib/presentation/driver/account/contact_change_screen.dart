@@ -237,6 +237,7 @@ class _ContactChangeScreenState extends State<ContactChangeScreen> {
                     )
                   : error,
               button: button,
+              gap: 18.2,
             )
           else ...[
             value,
@@ -259,6 +260,7 @@ class _ContactChangeScreenState extends State<ContactChangeScreen> {
               ),
               notice: error,
               button: button,
+              gap: 18.2,
             ),
           ],
         ],

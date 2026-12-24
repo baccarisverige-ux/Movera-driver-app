@@ -42,6 +42,7 @@
   "acctDeleteConfirm": "Supprimer le compte",
   "acctDeleteOpenTrip": "Terminez ou annulez d’abord votre course, puis supprimez votre compte.",
   "acctDeleteFailed": "Impossible de supprimer le compte. Réessayez.",
+  "profLogOutLive": "Vous revenez à l’écran de connexion. Vos courses et vos revenus restent enregistrés sur votre compte.",
   "profLogOutClears": "Les données d’aperçu de cet appareil seront effacées, y compris l’historique des courses, les contacts et les brouillons. Vous reviendrez à l’écran de connexion hors ligne.",
   "profCouldNotClear": "Impossible d’effacer les données locales. Vous êtes toujours connecté. Réessayez.",
   "profLiveNoNameYet": "Vos informations ne sont pas encore envoyées",
