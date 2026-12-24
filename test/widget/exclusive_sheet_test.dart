@@ -346,17 +346,22 @@ void main() {
     await _end(tester);
   });
 
-  testWidgets('the round buttons go away with the offer and come back', (
-    tester,
-  ) async {
+  testWidgets('the round buttons go away with the offer and come back; '
+      'Safety stays above the sheet', (tester) async {
     await _pumpHome(tester);
     final safety = find.byKey(const ValueKey<String>('home-safety-button'));
     final search = find.byKey(const ValueKey<String>('destination-mode-open'));
     expect(safety, findsOneWidget);
     expect(search, findsOneWidget);
     await _untilUp(tester);
-    expect(safety, findsNothing);
+    await _frames(tester, const Duration(milliseconds: 900));
     expect(search, findsNothing);
+    expect(safety, findsOneWidget);
+    expect(
+      tester.getRect(safety).bottom,
+      lessThanOrEqualTo(tester.getRect(find.byKey(_card)).top),
+    );
+    expect(safety.hitTestable(), findsOneWidget);
     expect(find.byKey(const ValueKey<String>('home-island')), findsOneWidget);
     await tester.tap(find.byKey(_hide));
     await _frames(tester, const Duration(milliseconds: 1200));

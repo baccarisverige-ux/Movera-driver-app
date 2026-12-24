@@ -457,6 +457,8 @@ extension _HomeOfferRoute on _DriverHomeState {
       frame.reservationHeight = reservation;
     }
     if (!_isDirectOfferRoutePreview) {
+      // The Safety button stands on the sheet's measured top.
+      _rebuild(() {});
       return;
     }
     frame.refit?.cancel();

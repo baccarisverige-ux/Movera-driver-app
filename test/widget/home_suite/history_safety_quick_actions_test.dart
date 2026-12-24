@@ -1,6 +1,7 @@
 // Split from test/widget_test.dart (step 54, Rule 25: no file over 1500 lines).
 import 'package:movera/core/safety/safety_audio_option.dart';
 import 'package:flutter/material.dart';
+import 'package:movera/core/dispatch/offer_rules.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:movera/presentation/driver/accept%20ride/accept_ride.dart';
 import 'package:movera/presentation/driver/home/home.dart';
@@ -138,6 +139,35 @@ void main() {
     await advanceAnimation(tester, const Duration(milliseconds: 900));
     expect(find.text('Kungsgatan 42'), findsNothing);
     expect(safetyPosition().bottom, 138);
+    expectNoException(tester);
+  });
+
+  testWidgets('Safety button stays above the Radar trip deck', (
+    WidgetTester tester,
+  ) async {
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await pumpHome(tester, const Size(375, 812));
+    final safety = find.byKey(const ValueKey<String>('home-safety-button'));
+
+    await tester.tap(find.text('OFF'));
+    await tester.pump(const Duration(milliseconds: 3850));
+    // The Exclusive offer's time runs out; the Radar trips come.
+    await tester.pump(DriverOfferRules.current.exclusiveAcceptTime);
+    await tester.pump(const Duration(milliseconds: 900));
+    await advanceAnimation(tester, const Duration(milliseconds: 900));
+
+    final deck = find.byKey(const ValueKey<String>('radar-home-deck'));
+    expect(
+      find.byKey(const ValueKey<String>('radar-offer-card-nearby-1')),
+      findsOneWidget,
+    );
+    expect(safety, findsOneWidget);
+    expect(
+      tester.getRect(safety).bottom,
+      lessThanOrEqualTo(tester.getRect(deck).top),
+      reason: 'the Safety button is above the Radar deck',
+    );
+    expect(safety.hitTestable(), findsOneWidget);
     expectNoException(tester);
   });
 

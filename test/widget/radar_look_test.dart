@@ -215,13 +215,14 @@ void main() {
     expect(second.left, closeTo(14, 1));
     expect(third.left, closeTo(27, 1));
     // Away while trips show, as in the picture.
-    for (final key in [
-      'driver-location-zoom',
-      'home-safety-button',
-      'radar-route-a',
-    ]) {
+    for (final key in ['driver-location-zoom', 'radar-route-a']) {
       expect(_key(key), findsNothing, reason: key);
     }
+    // The Safety button stays, above the deck (Home's place rule).
+    final safety = _key('home-safety-button');
+    expect(safety, findsOneWidget);
+    expect(tester.getRect(safety).bottom, lessThanOrEqualTo(third.top));
+    expect(safety.hitTestable(), findsOneWidget);
     expect(_key('trip-radar-touch-target').hitTestable(), findsNothing);
     expect(find.text('3 offers · radar'), findsOneWidget);
     await endTop(tester);

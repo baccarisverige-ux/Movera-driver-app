@@ -1008,12 +1008,17 @@ extension _HomeMapSheet on _DriverHomeState {
               bottom: 138,
               child: _buildDriverLocationButton(),
             ),
-          if (!isDestinationPanel && _mapButtons)
+          // The Safety button stays while an offer is up, with Home's place
+          // rule: 30 pt above the sheet's top, never under it (138 over the
+          // 108 Home sheet).
+          if (!isDestinationPanel)
             AnimatedPositioned(
               duration: const Duration(milliseconds: 320),
               curve: Curves.easeOutCubic,
               left: 16,
-              bottom: 138,
+              bottom: _mapButtons
+                  ? 138
+                  : math.max(138.0, _homeMapObscuredBottom(context) + 30),
               child: MapControlButton(
                 key: const ValueKey<String>('home-safety-button'),
                 tooltip: tr.safetyToolkit,
