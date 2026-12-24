@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:movera/core/api/api_error.dart';
 import 'package:movera/core/destination/destination_search.dart';
 import 'package:movera/core/geo/geo_point.dart';
@@ -10,7 +10,8 @@ import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/core/live/live_reservations.dart';
 import 'package:movera/core/scheduled/preferred_areas.dart';
 import 'package:movera/widgets/large_text.dart';
-import 'package:movera/widgets/button_label.dart';
+import 'package:movera/widgets/movera_page.dart';
+import 'package:movera/presentation/driver/scheduled%20rides/ride_look.dart';
 
 /// Contract v0.18.172 (`contract.json#preferredAreas`, owner 2026-11-27
 /// and 2026-11-28 "Yes, both ways"; mockup v4 row B): the driver picks the
@@ -56,24 +57,6 @@ class PreferredAreasScreen extends StatefulWidget {
   @override
   State<PreferredAreasScreen> createState() => _PreferredAreasScreenState();
 }
-
-const _ink = Color(0xFF12201C);
-const _grey = Color(0xFF7A848A);
-const _line = Color(0xFFE6E9EB);
-
-TextStyle _title(double size, {FontWeight weight = FontWeight.w600}) =>
-    GoogleFonts.poppins(
-      fontSize: size,
-      fontWeight: weight,
-      color: _ink,
-      letterSpacing: -0.4,
-    );
-TextStyle _body(double size, {Color color = _ink, FontWeight? weight}) =>
-    GoogleFonts.poppins(
-      fontSize: size,
-      color: color,
-      fontWeight: weight ?? FontWeight.w400,
-    );
 
 class _PreferredAreasScreenState extends State<PreferredAreasScreen> {
   final TextEditingController _query = TextEditingController();
@@ -303,333 +286,202 @@ class _PreferredAreasScreenState extends State<PreferredAreasScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final searching = _query.text.trim().isNotEmpty;
-    final head = <Widget>[
-      Padding(
-        padding: const EdgeInsets.fromLTRB(8, 4, 16, 0),
-        child: Row(
-          children: [
-            IconButton(
-              key: const ValueKey('preferred-areas-back'),
-              tooltip: tr.back,
-              onPressed: () => Navigator.of(context).maybePop(),
-              icon: const Icon(Icons.chevron_left, color: _ink, size: 28),
-            ),
-            // The button may take more lines at large text.
-            Expanded(
-              child: Align(
-                alignment: Alignment.centerRight,
-                child: _showEmptyState
-                    ? null
-                    : TextButton(
-                        key: const ValueKey('preferred-areas-clear'),
-                        onPressed: _chosen.isEmpty
-                            ? null
-                            : () => setState(_chosen.clear),
-                        child: ButtonLabel(
-                          tr.schedPreferredAreasClear,
-                          style: _body(14, color: _grey),
-                        ),
-                      ),
-              ),
-            ),
-          ],
-        ),
-      ),
-      Padding(
-        padding: const EdgeInsets.fromLTRB(24, 6, 24, 0),
-        child: KeepWordsText(tr.schedPreferredAreasTitle, style: _title(28)),
-      ),
-      if (!_showEmptyState)
-        Padding(
-          padding: const EdgeInsets.fromLTRB(24, 6, 24, 0),
-          child: Text(
-            tr.schedPreferredAreasSubtitle,
-            style: _body(14, color: _grey),
-          ),
-        ),
-    ];
-    final content = _loading
-        ? const Center(
-            child: CircularProgressIndicator(color: _ink, strokeWidth: 2),
-          )
-        : _showEmptyState
-        ? _empty()
-        : _list(searching);
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (isLargeText(context))
-              // The title goes with the list, so the list has room.
-              Expanded(
-                child: NestedScrollView(
-                  headerSliverBuilder: (_, _) => [
-                    SliverToBoxAdapter(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: head,
-                      ),
-                    ),
-                  ],
-                  body: content,
-                ),
-              )
-            else ...[
-              ...head,
-              Expanded(child: content),
-            ],
-            if (_changed && !_showEmptyState)
-              Container(
-                decoration: const BoxDecoration(
-                  border: Border(top: BorderSide(color: _line)),
-                ),
-                padding: const EdgeInsets.fromLTRB(24, 14, 24, 14),
-                child: HeightOrMore(
-                  height: 52,
-                  child: FilledButton(
-                    key: const ValueKey('preferred-areas-save'),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: _ink,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                    ),
-                    onPressed: _saving ? null : _save,
-                    child: ButtonLabel(
-                      tr.schedPreferredAreasSave(_chosen.length),
-                      style: _body(
-                        15,
-                        color: Colors.white,
-                        weight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ),
+    final large = isLargeText(context);
+    final clear = MoveraButton.white(
+      key: const ValueKey('preferred-areas-clear'),
+      label: tr.schedPreferredAreasClear,
+      onTap: _chosen.isEmpty ? null : () => setState(_chosen.clear),
     );
-  }
-
-  Widget _empty() {
-    if (!isLargeText(context)) return _emptyText();
-    return SingleChildScrollView(child: _emptyText());
-  }
-
-  Widget _emptyText() => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 32),
-    child: Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        const Icon(Icons.location_on_outlined, color: _ink, size: 34),
-        const SizedBox(height: 16),
-        KeepWordsText(
-          tr.schedPreferredAreasEmptyTitle,
-          textAlign: TextAlign.center,
-          style: _title(20),
-        ),
-        const SizedBox(height: 8),
-        KeepWordsText(
-          tr.schedPreferredAreasEmptyBody,
-          textAlign: TextAlign.center,
-          style: _body(14, color: _grey),
-        ),
-        const SizedBox(height: 18),
-        InkWell(
-          key: const ValueKey('preferred-areas-choose'),
-          onTap: () {
-            setState(() => _showEmptyState = false);
-            _focus.requestFocus();
-          },
-          child: Container(
-            padding: const EdgeInsets.only(bottom: 2),
-            decoration: const BoxDecoration(
-              border: Border(bottom: BorderSide(color: _ink)),
-            ),
-            child: KeepWordsText(
-              tr.schedPreferredAreasChoose,
-              style: _body(14, weight: FontWeight.w500),
-            ),
-          ),
-        ),
-        const SizedBox(height: 80),
-      ],
-    ),
-  );
-
-  Widget _list(bool searching) {
-    final rows = <Widget>[
-      Padding(
-        padding: const EdgeInsets.fromLTRB(24, 22, 24, 0),
-        child: TextField(
-          key: const ValueKey('preferred-areas-search'),
-          controller: _query,
-          focusNode: _focus,
-          onChanged: _onQuery,
-          style: _body(15),
-          textInputAction: TextInputAction.search,
-          decoration: InputDecoration(
-            isDense: true,
-            hintText: tr.schedPreferredAreasSearchHint,
-            hintStyle: _body(15, color: _grey),
-            prefixIcon: const Icon(Icons.search, color: _grey, size: 20),
-            prefixIconConstraints: const BoxConstraints(minWidth: 30),
-            enabledBorder: const UnderlineInputBorder(
-              borderSide: BorderSide(color: _ink, width: 1.25),
-            ),
-            focusedBorder: const UnderlineInputBorder(
-              borderSide: BorderSide(color: _ink, width: 1.5),
-            ),
-          ),
-        ),
-      ),
-      Padding(
-        padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
-        child: Text(
-          tr.schedPreferredAreasAddressPrivacy,
-          style: _body(11.5, color: _grey),
-        ),
-      ),
-    ];
-    if (!searching) {
-      rows.add(_header(tr.schedPreferredAreasSuggestions));
-      rows.addAll(_suggestions.map(_areaRow));
-    } else {
-      if (_areas.isNotEmpty) {
-        rows.add(_header(tr.schedPreferredAreasAreasHeader));
-        rows.addAll(_areas.map(_areaRow));
-      }
-      if (_addresses.isNotEmpty) {
-        rows.add(_header(tr.schedPreferredAreasAddressesHeader));
-        rows.addAll(_addresses.map(_addressRow));
-      }
-      if (_areas.isEmpty && _addresses.isEmpty) {
-        rows.add(
-          Padding(
-            padding: const EdgeInsets.fromLTRB(24, 28, 24, 0),
-            child: Text(
-              tr.schedPreferredAreasNoMatch,
-              style: _body(14, color: _grey),
-            ),
-          ),
-        );
-      }
-    }
-    return ListView(
-      padding: const EdgeInsets.only(bottom: 24),
-      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      children: rows,
+    final save = MoveraButton(
+      key: const ValueKey('preferred-areas-save'),
+      label: tr.schedPreferredAreasSave(_chosen.length),
+      onTap: _saving ? null : _save,
     );
-  }
-
-  Widget _header(String text) => Padding(
-    padding: const EdgeInsets.fromLTRB(24, 26, 24, 4),
-    child: Text(
-      text.toUpperCase(),
-      style: _body(
-        11,
-        color: _grey,
-        weight: FontWeight.w500,
-      ).copyWith(letterSpacing: 1.1),
-    ),
-  );
-
-  Widget _areaRow(PreferredArea area) {
-    final on = _chosen.contains(area);
-    return InkWell(
-      key: ValueKey('preferred-area-${area.areaId}'),
-      onTap: () => _toggle(area),
-      child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 24),
-        padding: const EdgeInsets.symmetric(vertical: 14),
-        decoration: const BoxDecoration(
-          border: Border(bottom: BorderSide(color: _line)),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(area.name, style: _body(15.5, weight: FontWeight.w500)),
-                  const SizedBox(height: 2),
-                  Text(
-                    area.parentName == null || area.kind == 'kommun'
-                        ? area.kindLabel
-                        : '${area.kindLabel} · ${area.parentName}',
-                    style: _body(12, color: _grey),
-                  ),
-                ],
-              ),
-            ),
-            _Check(on: on),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _addressRow(DestinationPlace place) => InkWell(
-    key: ValueKey('preferred-address-${place.id}'),
-    onTap: () => _pickAddress(place),
-    child: Container(
-      margin: const EdgeInsets.symmetric(horizontal: 24),
-      padding: const EdgeInsets.symmetric(vertical: 13),
-      decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: _line)),
-      ),
-      child: Row(
-        children: [
-          const Icon(Icons.place_outlined, color: _grey, size: 20),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+    return MoveraPage(
+      title: tr.schedPreferredAreasTitle,
+      body: _loading
+          ? const Align(
+              alignment: Alignment.topCenter,
+              child: MoveraLoadingLine(),
+            )
+          : _showEmptyState
+          ? _empty()
+          // The buttons stand under a short list (wall3 no. 15) and stay in
+          // sight under a long one. At large text only Save stays.
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(place.name, style: _body(15, weight: FontWeight.w500)),
-                if (place.address.isNotEmpty && place.address != place.name)
-                  Text(
-                    place.address,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: _body(12, color: _grey),
+                Flexible(
+                  child: _list(_query.text.trim().isNotEmpty, [
+                    if (large) MoveraButtons([clear]),
+                  ]),
+                ),
+                if (_changed || !large)
+                  Padding(
+                    padding: EdgeInsets.only(
+                      top: 6,
+                      bottom: 10 + MediaQuery.paddingOf(context).bottom,
+                    ),
+                    child: MoveraButtons([
+                      if (_changed) save,
+                      if (!large) clear,
+                    ]),
                   ),
               ],
             ),
+    );
+  }
+
+  Widget _empty() => Center(
+    child: SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(16, 24, 16, 80),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const MoveraPageIcon(MoveraIcon.mapPoint, size: 34),
+          const SizedBox(height: 14),
+          KeepWordsText(
+            tr.schedPreferredAreasEmptyTitle,
+            textAlign: TextAlign.center,
+            style: MoveraPageText.heading,
           ),
-          const Icon(Icons.add, color: _ink, size: 20),
+          const SizedBox(height: 6),
+          KeepWordsText(
+            tr.schedPreferredAreasEmptyBody,
+            textAlign: TextAlign.center,
+            style: MoveraPageText.notice,
+          ),
+          const SizedBox(height: 20),
+          MoveraButton(
+            key: const ValueKey('preferred-areas-choose'),
+            label: tr.schedPreferredAreasChoose,
+            onTap: () {
+              setState(() => _showEmptyState = false);
+              _focus.requestFocus();
+            },
+          ),
         ],
       ),
     ),
   );
-}
 
-class _Check extends StatelessWidget {
-  const _Check({required this.on});
-  final bool on;
+  Widget _list(bool searching, List<Widget> end) => ListView(
+    shrinkWrap: true,
+    padding: const EdgeInsets.only(bottom: 6),
+    keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+    children: [
+      const SizedBox(height: 18.2),
+      MoveraNotice(tr.schedPreferredAreasSubtitle),
+      const SizedBox(height: 7.2),
+      MoveraInset(child: _searchField()),
+      if (!searching)
+        ..._part(tr.schedPreferredAreasAreasHeader, [
+          for (final area in _suggestions) _areaRow(area, _suggestions),
+        ])
+      else ...[
+        ..._part(tr.schedPreferredAreasAreasHeader, [
+          for (final area in _areas) _areaRow(area, null),
+        ]),
+        ..._part(
+          tr.schedPreferredAreasAddressesHeader,
+          _addresses.map(_addressRow).toList(),
+        ),
+        if (_areas.isEmpty && _addresses.isEmpty) ...[
+          const SizedBox(height: 18),
+          MoveraNotice(tr.schedPreferredAreasNoMatch),
+        ],
+      ],
+      const SizedBox(height: 11),
+      MoveraNotice(tr.schedPreferredAreasAddressPrivacy),
+      const SizedBox(height: 4),
+      ...end,
+    ],
+  );
 
-  @override
-  Widget build(BuildContext context) => AnimatedContainer(
-    duration: const Duration(milliseconds: 150),
-    width: 24,
-    height: 24,
-    decoration: BoxDecoration(
-      shape: BoxShape.circle,
-      color: on ? _ink : Colors.white,
-      border: Border.all(
-        color: on ? _ink : const Color(0xFFC9CED1),
-        width: 1.25,
+  /// A header and its band; nothing when it has no rows.
+  List<Widget> _part(String title, List<Widget> rows) => [
+    if (rows.isNotEmpty) ...[
+      const SizedBox(height: 14.3),
+      MoveraSection(title),
+      const SizedBox(height: 6.5),
+      MoveraBand(separator: MoveraSeparator.text, children: rows),
+    ],
+  ];
+
+  Widget _searchField() {
+    OutlineInputBorder line(Color color) => OutlineInputBorder(
+      borderRadius: BorderRadius.circular(22),
+      borderSide: BorderSide(color: color, width: .98),
+    );
+    return TextField(
+      key: const ValueKey('preferred-areas-search'),
+      controller: _query,
+      focusNode: _focus,
+      onChanged: _onQuery,
+      cursorColor: MoveraPageColors.blue,
+      style: MoveraPageText.style(15),
+      textInputAction: TextInputAction.search,
+      decoration: InputDecoration(
+        isDense: true,
+        filled: true,
+        fillColor: Colors.white,
+        contentPadding: const EdgeInsets.symmetric(vertical: 10),
+        hintText: tr.schedPreferredAreasSearchHint,
+        hintStyle: MoveraPageText.style(15, color: MoveraPageColors.second),
+        prefixIcon: Padding(
+          padding: const EdgeInsets.only(left: 15.3, right: 9.5),
+          child: SvgPicture.asset(
+            'assets/icons/search_thin.svg',
+            width: 18,
+            height: 18,
+            colorFilter: const ColorFilter.mode(
+              MoveraPageColors.second,
+              BlendMode.srcIn,
+            ),
+          ),
+        ),
+        prefixIconConstraints: const BoxConstraints(minHeight: 44),
+        enabledBorder: line(MoveraPageColors.whiteButtonLine),
+        focusedBorder: line(MoveraPageColors.blue),
       ),
+    );
+  }
+
+  /// In the list of his zone the kind and the town stand under a name only
+  /// when another row has the same name; among search answers ([among]
+  /// null) always.
+  Widget _areaRow(PreferredArea area, List<PreferredArea>? among) {
+    final kind = area.parentName == null || area.kind == 'kommun'
+        ? area.kindLabel
+        : '${area.kindLabel} · ${area.parentName}';
+    final alone =
+        among != null && among.where((a) => a.name == area.name).length < 2;
+    return MoveraCheckRow(
+      key: ValueKey('preferred-area-${area.areaId}'),
+      title: area.name,
+      subtitle: alone ? null : kind,
+      selected: _chosen.contains(area),
+      onTap: () => _toggle(area),
+    );
+  }
+
+  Widget _addressRow(DestinationPlace place) => MoveraRow(
+    key: ValueKey('preferred-address-${place.id}'),
+    icon: MoveraIcon.mapPoint,
+    title: place.name,
+    subtitle: place.address.isNotEmpty && place.address != place.name
+        ? place.address
+        : null,
+    trailing: const MoveraPageIcon(
+      MoveraIcon.addCircle,
+      size: 22,
+      color: MoveraPageColors.blue,
     ),
-    child: on ? const Icon(Icons.check, size: 15, color: Colors.white) : null,
+    onTap: () => _pickAddress(place),
   );
 }
 
-/// The house-pin icon on Booked rides with the black count badge ("2" =
+/// The house on Booked rides (wsch3) with the black count badge ("2" =
 /// two areas set). Opens [PreferredAreasScreen].
 class PreferredAreasButton extends StatelessWidget {
   const PreferredAreasButton({super.key, required this.onPressed});
@@ -644,40 +496,53 @@ class PreferredAreasButton extends StatelessWidget {
           label: tr.schedPreferredAreasTitle,
           child: InkWell(
             key: const ValueKey('preferred-areas-house'),
-            borderRadius: BorderRadius.circular(12),
+            customBorder: const CircleBorder(),
             onTap: onPressed,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
+            child: SizedBox(
+              width: 52,
+              height: 48,
+              child: Stack(
+                alignment: Alignment.center,
                 children: [
-                  const Icon(
-                    Icons.home_work_outlined,
-                    color: Color(0xFF425058),
-                    size: 22,
+                  Container(
+                    width: 39.1,
+                    height: 39.1,
+                    alignment: Alignment.center,
+                    decoration: const BoxDecoration(
+                      color: MoveraPageColors.body,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const HouseIcon(size: 22.2),
                   ),
-                  if (saved.isNotEmpty) ...[
-                    const SizedBox(width: 4),
-                    Container(
-                      key: const ValueKey('preferred-areas-count'),
-                      constraints: const BoxConstraints(minWidth: 18),
-                      height: 18,
-                      padding: const EdgeInsets.symmetric(horizontal: 5),
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: _ink,
-                        borderRadius: BorderRadius.circular(9),
-                      ),
-                      child: Text(
-                        '${saved.length}',
-                        style: _body(
-                          11,
-                          color: Colors.white,
-                          weight: FontWeight.w600,
+                  if (saved.isNotEmpty)
+                    PositionedDirectional(
+                      end: 1,
+                      top: 1,
+                      child: Container(
+                        key: const ValueKey('preferred-areas-count'),
+                        constraints: const BoxConstraints(
+                          minWidth: 17,
+                          minHeight: 17,
+                        ),
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: MoveraPageColors.ink,
+                          borderRadius: BorderRadius.circular(9),
+                        ),
+                        child: Text(
+                          '${saved.length}',
+                          textScaler: MediaQuery.textScalerOf(
+                            context,
+                          ).clamp(maxScaleFactor: 1.3),
+                          style: MoveraPageText.style(
+                            11,
+                            weight: FontWeight.w600,
+                            color: Colors.white,
+                          ),
                         ),
                       ),
                     ),
-                  ],
                 ],
               ),
             ),

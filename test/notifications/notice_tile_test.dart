@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:movera/constants/appassets.dart';
 import 'package:movera/core/account/driver_account.dart';
 import 'package:movera/core/notifications/driver_notifications.dart';
 import 'package:movera/core/notifications/notice_groups.dart';
 import 'package:movera/presentation/driver/notifications/notice_tile.dart';
+import 'package:movera/widgets/movera_page.dart';
 
 /// Job 4 step 5b: one tile for the server's notices and the demo's.
 void main() {
@@ -61,46 +61,41 @@ void main() {
       tester.widget<SvgPicture>(find.byType(SvgPicture)).bytesLoader,
       demoIcon.bytesLoader,
     );
-    expect(find.text(noticeClockLabel(at, now)), findsOneWidget);
+    expect(find.text(noticeTimeLabel(at, now)), findsOneWidget);
   });
 
   test('the icon is picked by group first, then by kind', () {
     expect(
-      noticeMark(group: NoticeGroup.money, kind: 'other').asset,
-      AppAssets.solarWallet,
+      noticeMark(group: NoticeGroup.money, kind: 'other').icon,
+      MoveraIcon.wallet,
     );
     expect(
-      noticeMark(group: NoticeGroup.trips, kind: 'reservation_new').asset,
-      AppAssets.solarCalendarMark,
+      noticeMark(group: NoticeGroup.trips, kind: 'reservation_new').icon,
+      MoveraIcon.calendar,
     );
-    // Mockup: a cancelled ride shows an X.
+    // A cancelled ride shows an X.
     expect(
-      noticeMark(group: NoticeGroup.trips, kind: 'reservation_cancelled').asset,
-      AppAssets.solarClose,
-    );
-    expect(
-      noticeMark(group: NoticeGroup.messages, kind: 'support_reply').asset,
-      AppAssets.solarChatRoundDots,
+      noticeMark(group: NoticeGroup.trips, kind: 'reservation_cancelled').icon,
+      MoveraIcon.closeCircle,
     );
     expect(
-      noticeMark(group: NoticeGroup.messages, kind: 'movera_message').monogram,
-      'M',
+      noticeMark(group: NoticeGroup.messages, kind: 'support_reply').icon,
+      MoveraIcon.letter,
     );
     expect(
-      noticeMark(group: NoticeGroup.account, kind: 'signed_in_elsewhere').asset,
-      AppAssets.solarShieldUser,
+      noticeMark(group: NoticeGroup.messages, kind: 'movera_message').icon,
+      MoveraIcon.letter,
+    );
+    expect(
+      noticeMark(group: NoticeGroup.account, kind: 'signed_in_elsewhere').icon,
+      MoveraIcon.shieldWarning,
     );
     // No group (an older row): by kind as before.
-    expect(
-      noticeMark(kind: 'fleet_invitation').asset,
-      AppAssets.solarBuildings2,
-    );
-    expect(noticeMark(kind: 'unknown').asset, AppAssets.solarBellBing);
+    expect(noticeMark(kind: 'fleet_invitation').icon, MoveraIcon.buildings2);
+    expect(noticeMark(kind: 'unknown').icon, MoveraIcon.bell);
   });
 
-  testWidgets('unread is bold with a dot; important unread has the red dot', (
-    tester,
-  ) async {
+  testWidgets('unread is bold with a dot; the dot is red', (tester) async {
     ServerNotification row({bool read = false, bool important = false}) =>
         ServerNotification(
           notificationId: 'n1',
@@ -115,24 +110,24 @@ void main() {
     await show(tester, NoticeTileData.server(row()));
     expect(
       tester.widget<Text>(find.text('Ny bokning')).style!.fontWeight,
-      FontWeight.w800,
+      FontWeight.w600,
     );
     final dot = find.byKey(const ValueKey('notification-unread-n1'));
     expect(dot, findsOneWidget);
     expect(
       (tester.widget<Container>(dot).decoration! as BoxDecoration).color,
-      NoticeTile.dotNormal,
+      NoticeTile.dot,
     );
     await show(tester, NoticeTileData.server(row(important: true)));
     expect(
       (tester.widget<Container>(dot).decoration! as BoxDecoration).color,
-      NoticeTile.dotImportant,
+      NoticeTile.dot,
     );
     await show(tester, NoticeTileData.server(row(read: true)));
     expect(dot, findsNothing);
     expect(
       tester.widget<Text>(find.text('Ny bokning')).style!.fontWeight,
-      FontWeight.w600,
+      FontWeight.w500,
     );
   });
 

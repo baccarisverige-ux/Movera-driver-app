@@ -155,8 +155,12 @@ void main() {
     await t.ensureVisible(find.byKey(const ValueKey('trip-details-waybill')));
     await t.tap(find.byKey(const ValueKey('trip-details-waybill')));
     await t.pumpAndSettle();
-    // Decision 319: the waybill opens over the page, with the
-    // full addresses and what the rider pays.
+    // Decision 319: the waybill is a full white page (no longer a sheet),
+    // with the full addresses and what the rider pays.
+    expect(
+      find.byKey(ValueKey<String>('waybill-${_record.tripId}')),
+      findsOneWidget,
+    );
     expect(find.text(_record.pickup), findsOneWidget);
     expect(find.text(_record.dropoff), findsOneWidget);
     expect(

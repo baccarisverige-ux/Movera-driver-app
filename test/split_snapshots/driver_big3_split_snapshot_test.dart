@@ -66,15 +66,12 @@ void main() {
     );
     await _settle(tester);
     expectTreeSnapshot(tester, 'driver_scheduled_requests');
-    final cards = find.byType(InkWell);
-    if (cards.evaluate().length > 3) {
-      await tester.tap(cards.at(3), warnIfMissed: false);
-      await _settle(tester);
-      expectTreeSnapshot(tester, 'driver_scheduled_details');
-      final nav = Navigator.of(tester.element(find.byType(Scaffold).last));
-      if (nav.canPop()) nav.pop();
-      await _settle(tester);
-    }
+    await tester.tap(find.text('Gamla vägen, Stockholm'));
+    await _settle(tester);
+    expectTreeSnapshot(tester, 'driver_scheduled_details');
+    final nav = Navigator.of(tester.element(find.byType(Scaffold).last));
+    if (nav.canPop()) nav.pop();
+    await _settle(tester);
     await tester.pumpWidget(
       ScreenUtilInit(
         designSize: const Size(375, 812),
