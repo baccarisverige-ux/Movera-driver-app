@@ -1,6 +1,5 @@
 import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
-import 'package:movera/widgets/owned_route_exit.dart';
 import 'package:movera/widgets/single_route_entry.dart';
 import 'package:flutter/material.dart';
 import 'package:movera/core/l10n/driver_language.dart';
@@ -13,7 +12,7 @@ import 'package:movera/presentation/driver/settings/emergency_contacts.dart';
 import 'package:movera/presentation/driver/settings/sound%20&%20voice/sound_voice.dart';
 import 'package:movera/presentation/driver/settings/trip_settings.dart';
 import 'package:movera/widgets/navigation_transition.dart';
-import 'package:movera/widgets/large_text.dart';
+import 'package:movera/widgets/movera_page.dart';
 
 class Settings extends StatefulWidget {
   const Settings({super.key, this.repository});
@@ -23,49 +22,21 @@ class Settings extends StatefulWidget {
   State<Settings> createState() => _SettingsState();
 }
 
+/// App settings in the new design (approved picture wset3, 2026-12-24):
+/// the shared parts of movera_page.dart; the same rows, order, keys and
+/// handlers as before.
 class _SettingsState extends State<Settings> {
-  static const Color _ink = Color(0xFF252E3A);
-  static const Color _muted = Color(0xFF7D898F);
-  static const Color _line = Color(0xFFE6E8EA);
-
   late final _settings = widget.repository ?? SettingsRepository();
 
   @override
-  void initState() {
-    super.initState();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFF4F6F7),
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        backgroundColor: Colors.white,
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        leading: IconButton(
-          tooltip: tr.back,
-          onPressed: () => maybePopOwned(context),
-          icon: const Icon(Icons.arrow_back_rounded, color: _ink),
-        ),
-        titleSpacing: 0,
-        title: Text(
-          tr.appSettings,
-          style: TextStyle(
-            color: _ink,
-            fontSize: 18,
-            fontWeight: FontWeight.w800,
-            letterSpacing: -0.3,
-          ),
-        ),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
-        children: [
-          _group([
-            _row(
-              icon: Icons.volume_up_outlined,
+    return MoveraPage(
+      title: tr.appSettings,
+      children: [
+        MoveraBand(
+          children: [
+            MoveraRow(
+              icon: MoveraIcon.volumeLoud,
               title: tr.soundVoice,
               onTap: () => pushSingle(
                 context,
@@ -73,133 +44,63 @@ class _SettingsState extends State<Settings> {
               ),
             ),
             // G5 status item 3: the navigation app (Google Maps / Waze).
-            _row(
+            MoveraRow(
               key: const ValueKey<String>('settings-trip-settings'),
-              icon: Icons.navigation_outlined,
+              icon: MoveraIcon.routing2,
               title: tr.tripSettings,
               onTap: () => pushSingle(
                 context,
                 RightToLeftTransition(const TripSettings()),
               ),
             ),
-            _row(
-              icon: Icons.dark_mode_outlined,
+            MoveraRow(
+              icon: MoveraIcon.moon,
               title: tr.darkMode,
-              detail: LiveDriverServices.active
+              value: LiveDriverServices.active
                   ? tr.acctComingSoon
                   : tr.unavailableInDemo,
             ),
             _languageRow(),
-          ]),
-          const SizedBox(height: 12),
-          _group([
-            _row(
-              icon: Icons.accessibility_new_rounded,
+          ],
+        ),
+        MoveraBand(
+          children: [
+            MoveraRow(
+              icon: MoveraIcon.accessibility,
               title: tr.accessibility,
               onTap: () => pushSingle(
                 context,
                 RightToLeftTransition(const Accessibility()),
               ),
             ),
-            _row(
-              icon: Icons.pin_outlined,
+            MoveraRow(
+              icon: MoveraIcon.password,
               title: tr.pinVerification,
               onTap: () => pushSingle(
                 context,
                 RightToLeftTransition(const PinVerification()),
               ),
             ),
-            _row(
-              icon: Icons.contact_phone_outlined,
+            MoveraRow(
+              icon: MoveraIcon.phone,
               title: tr.emergencyContacts,
               onTap: () => pushSingle(
                 context,
                 RightToLeftTransition(const EmergencyContactsScreen()),
               ),
             ),
-            _row(
-              icon: Icons.shield_outlined,
+            MoveraRow(
+              icon: MoveraIcon.shield,
               title: tr.safety,
               onTap: () => showSafetyToolKitSheet(context),
             ),
             // v0.18.189 (contract.json#biometricSignIn.apps.switch): hidden
-            // on the web, in the demo and without biometrics.
+            // on the web, in the demo and without biometrics. Its own look
+            // is package P6's (sign-in), not changed here.
             const BiometricSettingRow(),
-          ]),
-        ],
-      ),
-    );
-  }
-
-  Widget _group(List<Widget> children) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: _line),
-      ),
-      child: Column(children: children),
-    );
-  }
-
-  Widget _row({
-    Key? key,
-    required IconData icon,
-    required String title,
-    String? detail,
-    Widget? trailing,
-    VoidCallback? onTap,
-  }) {
-    return InkWell(
-      key: key,
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
-        child: Row(
-          children: [
-            Container(
-              width: 34,
-              height: 34,
-              decoration: BoxDecoration(
-                color: const Color(0xFFF4F5F6),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Icon(icon, size: 18, color: _ink),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: KeepWordsText(
-                title,
-                style: const TextStyle(
-                  color: _ink,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-            if (detail != null)
-              Flexible(
-                child: Padding(
-                  padding: const EdgeInsets.only(right: 6),
-                  child: KeepWordsText(
-                    detail,
-                    style: const TextStyle(
-                      color: _muted,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ),
-            trailing ??
-                const Icon(
-                  Icons.chevron_right_rounded,
-                  color: Color(0xFFB0B8BC),
-                  size: 20,
-                ),
           ],
         ),
-      ),
+      ],
     );
   }
 
@@ -210,10 +111,10 @@ class _SettingsState extends State<Settings> {
       valueListenable: DriverLanguage.current,
       builder: (context, code, _) => KeyedSubtree(
         key: const ValueKey<String>('settings-language'),
-        child: _row(
-          icon: Icons.language_rounded,
+        child: MoveraRow(
+          icon: MoveraIcon.global,
           title: tr.language,
-          detail: DriverLanguage.label(code),
+          value: DriverLanguage.label(code),
           onTap: _pickLanguage,
         ),
       ),
@@ -221,52 +122,26 @@ class _SettingsState extends State<Settings> {
   }
 
   Future<void> _pickLanguage() async {
-    final picked = await showModalBottomSheet<String>(
+    final picked = await showMoveraSheet<String>(
       context: context,
-      backgroundColor: Colors.white,
-      showDragHandle: true,
-      builder: (sheet) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-              child: Text(
-                tr.languageTitle,
-                style: const TextStyle(
-                  color: _ink,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ),
-            for (final code in DriverLanguage.available)
-              ListTile(
-                key: ValueKey<String>('settings-language-$code'),
-                title: Text(
-                  DriverLanguage.label(code),
-                  style: const TextStyle(
-                    color: _ink,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
+      title: tr.languageTitle,
+      builder: (sheet) => MoveraBand(
+        bottomLine: false,
+        separator: MoveraSeparator.text,
+        children: [
+          for (final code in DriverLanguage.available)
+            KeyedSubtree(
+              key: ValueKey<String>('settings-language-$code'),
+              child: MoveraCheckRow(
+                title: DriverLanguage.label(code),
                 subtitle: code == DriverLanguage.zoneDefault
-                    ? Text(
-                        tr.languageZoneDefault,
-                        style: const TextStyle(color: _muted, fontSize: 12),
-                      )
-                    : null,
-                trailing: code == DriverLanguage.current.value
-                    ? const Icon(Icons.check_rounded, color: _ink)
+                    ? tr.languageZoneDefault
                     : null,
                 selected: code == DriverLanguage.current.value,
                 onTap: () => Navigator.of(sheet).pop(code),
               ),
-            const SizedBox(height: 8),
-          ],
-        ),
+            ),
+        ],
       ),
     );
     if (picked == null || !mounted) return;
