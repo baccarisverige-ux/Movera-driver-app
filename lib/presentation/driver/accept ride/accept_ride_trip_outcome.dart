@@ -252,6 +252,7 @@ extension _AcceptRideTripOutcome on _AcceptRideState {
         widget.restoredSnapshot != null &&
         !_sawOpenTrip;
     final session = widget.sessionController;
+    final tripId = widget.tripId;
     if (!endedBeforeOpen) {
       await showTripOutcomeSheet(
         context,
@@ -260,7 +261,7 @@ extension _AcceptRideTripOutcome on _AcceptRideState {
       );
     }
     // L-RADAR-STUCK: the trip is over also when its page went meanwhile.
-    session?.stayOnlineAfterTrip();
+    session?.stayOnlineAfterTrip(tripId);
     if (!mounted) {
       return;
     }
@@ -372,6 +373,7 @@ extension _AcceptRideTripOutcome on _AcceptRideState {
     _navigatorAtTripRoute().pushReplacement(
       BottomToTopTransition(
         DriverRideCompleted(
+          tripId: widget.tripId,
           waybillRepository: _waybills,
           sessionController: widget.sessionController,
           activeRideRepository: widget.activeRideRepository,
@@ -472,12 +474,13 @@ extension _AcceptRideTripOutcome on _AcceptRideState {
           feeKind: riderFee != null && !riderFee.isZero ? feeKind : null,
         ),
       );
-      widget.sessionController?.stayOnlineAfterTrip();
+      widget.sessionController?.stayOnlineAfterTrip(widget.tripId);
       home.pop();
       return;
     }
 
     final session = widget.sessionController;
+    final tripId = widget.tripId;
     await showRiderCancelledSheet(
       context,
       riderName: _riderName,
@@ -487,7 +490,7 @@ extension _AcceptRideTripOutcome on _AcceptRideState {
       riderFee: riderFee,
     );
     // L-RADAR-STUCK: the trip is over also when its page went meanwhile.
-    session?.stayOnlineAfterTrip();
+    session?.stayOnlineAfterTrip(tripId);
     if (!mounted) {
       return;
     }

@@ -496,7 +496,7 @@ extension _AcceptRideTripNext on _AcceptRideState {
 
     // Like every other trip exit: the session is free again, so Home takes
     // offers and the queued trip can begin.
-    widget.sessionController?.stayOnlineAfterTrip();
+    widget.sessionController?.stayOnlineAfterTrip(widget.tripId);
     final navigator = _navigatorAtTripRoute();
     if (nextRide != null) {
       navigator.pushReplacement(BottomToTopTransition(nextRide));
@@ -597,6 +597,7 @@ extension _AcceptRideTripNext on _AcceptRideState {
     _navigatorAtTripRoute().pushReplacement(
       BottomToTopTransition(
         DriverRideCompleted(
+          tripId: widget.tripId,
           waybillRepository: _waybills,
           sessionController: widget.sessionController,
           activeRideRepository: widget.activeRideRepository,
