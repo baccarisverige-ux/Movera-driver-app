@@ -454,7 +454,9 @@ extension _HomeOnlineGate on _DriverHomeState {
     if (_isOnline &&
         (_hasRideOffers ||
             _radarHomeOffers.isNotEmpty ||
-            _outsideRadarOffer != null)) {
+            _outsideRadarOffer != null ||
+            // It would look out behind the booked ride's sheet.
+            _HomeReservation(this)._reservationUp)) {
       return const SizedBox.shrink();
     }
     return Positioned(

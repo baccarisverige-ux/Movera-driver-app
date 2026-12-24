@@ -2,9 +2,8 @@ part of 'home.dart';
 
 // The reservation request on Home (notes R11–R26). It first sits in every
 // driver's Scheduled rides; untaken after a demo delay it is also sent to
-// Home, where the Home sheet rises to about 40 % of the screen with its
-// details while Radar is live. The grey radar orb on the sheet's top edge
-// is its Accept; Decline only hides it. The Home map shows its route with
+// Home, where its sheet rises over the dock with its details while Radar is
+// live. The blue Match bar is its Accept; the × only hides it. The Home map shows its route with
 // clock times on the pins. Close to pickup it becomes an Exclusive offer
 // and a Radar trip.
 // Every take goes through dispatch, which gives it to the first claim.
@@ -17,7 +16,7 @@ class _HomeReservationState {
   ReservationRequestPreview? request;
 
   /// The requests sent to Home this round, in order. One shows at a time;
-  /// after Accept or × the next one rises ("2 of 2").
+  /// after Accept or × the next one rises.
   List<ReservationRequestPreview> round = const <ReservationRequestPreview>[];
 
   /// Hidden (×) or answered this round: it does not rise again.
@@ -29,7 +28,7 @@ class _HomeReservationState {
   /// The island said "New reservation" for this round.
   bool announced = false;
 
-  /// The sheet is (nearly) up: its orb is Accept, the island says when.
+  /// The sheet is (nearly) up: Match accepts, the island says when.
   bool raised = false;
 
   /// The reservation whose route the Home map shows.
@@ -149,15 +148,15 @@ extension _HomeReservation on _DriverHomeState {
             _reservation.claimingId == request.id);
   }
 
-  /// Risen: the orb is Accept and the island shows the pickup time,
+  /// Risen: Match accepts and the island shows the pickup time,
   /// from the moment the sheet is nearly up.
   bool get _reservationOnDock => _reservation.raised && _reservationUp;
 
-  /// The sheet over the dock, its orb on the top edge. Only the sheet
-  /// and the orb take touches: the map above stays free to move.
+  /// The sheet over the dock. Only the sheet takes touches: the map
+  /// above stays free to move.
   Widget _reservationLayer() {
     final viewport = MediaQuery.sizeOf(context);
-    final safeTop = _homeTop;
+    final claiming = _reservation.claimingId != null;
     return Positioned(
       key: const ValueKey<String>('home-reservation-slot'),
       left: 0,
@@ -170,17 +169,13 @@ extension _HomeReservation on _DriverHomeState {
             request: _reservation.request,
             visible: _reservationUp,
             clock: ScheduledClock.instance.now,
-            position: _reservationPosition,
-            count: _reservation.round.length,
-            orb: _reserveRadar(),
-            // Leaves the top island and some map above the sheet.
-            maxHeight: math.max(
-              240.0,
-              viewport.height - safeTop - 72 - HomeReservationSheet.orbSize,
-            ),
-            onDecline: _reservation.claimingId != null
+            claiming: claiming,
+            onAccept: claiming
                 ? null
-                : _hideHomeReservation,
+                : () => unawaited(_acceptHomeReservation()),
+            // Leaves the top island and some map above the sheet.
+            maxHeight: math.max(240.0, viewport.height - _homeTop - 72),
+            onDecline: claiming ? null : _hideHomeReservation,
             onShown: _onReservationRising,
             onSettled: _onReservationSettled,
             onLeaving: _fadeReservationRoute,
@@ -201,17 +196,7 @@ extension _HomeReservation on _DriverHomeState {
     );
   }
 
-  /// "2 of 2": the shown request's place in this round.
-  int get _reservationPosition {
-    final request = _reservation.request;
-    if (request == null) {
-      return 1;
-    }
-    final index = _reservation.round.indexWhere((r) => r.id == request.id);
-    return index < 0 ? 1 : index + 1;
-  }
-
-  /// The sheet is nearly up: its orb turns into Accept and the Home map
+  /// The sheet is nearly up: Match accepts and the Home map
   /// shows the route; once per round the island says so.
   void _onReservationRising() {
     if (!mounted) {
@@ -350,36 +335,6 @@ extension _HomeReservation on _DriverHomeState {
     });
   }
 
-  /// While the reservation is up its orb, on the sheet's top edge, is the
-  /// normal Radar-offer orb with grey waves and "MATCH" in light black
-  /// ("Accept / MATCH / Tap to accept"); tapping it takes the
-  /// reservation.
-  Widget _reserveRadar() {
-    final claiming = _reservation.claimingId != null;
-    return KeyedSubtree(
-      key: const ValueKey<String>('home-radar-reserve'),
-      child: AnimatedBuilder(
-        // The normal radar's pulse and sweep, in grey.
-        animation: Listenable.merge([
-          _goOnlinePulseController,
-          _radarSweepController,
-        ]),
-        builder: (context, child) => MoveraRadarOrb(
-          title: claiming ? tr.matching : tr.accept,
-          status: claiming ? tr.orbWait : tr.orbMatch,
-          subtitle: claiming ? tr.pleaseWait : tr.tapToAccept,
-          reserve: true,
-          active: true,
-          touchKey: const ValueKey<String>('reservation-radar-touch-target'),
-          loading: claiming,
-          pulse: _goOnlinePulseController.value,
-          sweep: _radarSweepController.value,
-          onTap: claiming ? null : () => unawaited(_acceptHomeReservation()),
-        ),
-      ),
-    );
-  }
-
   /// Asks dispatch for reservation [id]; the server gives it to one
   /// driver (R25). A failed call decides nothing.
   Future<ClaimResult> _claimReservation(String id) async {
@@ -415,7 +370,7 @@ extension _HomeReservation on _DriverHomeState {
     return result;
   }
 
-  /// The radar's Accept: won, the reservation is only saved to Scheduled
+  /// The Match bar: won, the reservation is only saved to Scheduled
   /// rides › Accepted; it becomes the trip at its time ("Leave now" by
   /// the real clock), never right after Accept. Lost, it is gone. Either
   /// way the sheet goes down and the next request, if any, rises.
@@ -429,7 +384,7 @@ extension _HomeReservation on _DriverHomeState {
     }
     final result = await _claimReservation(request.id);
     if (!mounted || result.outcome == ClaimOutcome.networkError) {
-      // Nothing was decided; the driver can tap Accept again.
+      // Nothing was decided; the driver can tap Match again.
       return;
     }
     if (result.isSuccess) {
@@ -448,7 +403,7 @@ extension _HomeReservation on _DriverHomeState {
     _closeHomeReservation();
   }
 
-  /// The down arrow: the sheet goes back down; the reservation only leaves Home
+  /// The ×: the sheet goes back down; the reservation only leaves Home
   /// and stays open in Scheduled rides (R20).
   void _hideHomeReservation() {
     if (_reservation.claimingId != null) {

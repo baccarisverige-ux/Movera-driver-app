@@ -168,16 +168,10 @@ void main() {
       );
       await _sheet(tester, () => 7 * 60, terms);
       expect(_amount(tester), '+0.600 DT');
-      expect(
-        find.byKey(const ValueKey('waiting-driver-share')),
-        findsOneWidget,
-      );
-      expect(
-        tester
-            .widget<Text>(find.byKey(const ValueKey('waiting-driver-share')))
-            .data,
-        contains('80% of the no-show fee (4.000 DT)'),
-      );
+      // The driver's 80 % of the no-show fee stands on its card; the line
+      // that said it again is away (owner 2026-12-24, wwait9b.png).
+      expect(find.text('4.000 DT'), findsOneWidget);
+      expect(find.byKey(const ValueKey('waiting-driver-share')), findsNothing);
     });
 
     testWidgets('a stop wait is paid from its first second', (tester) async {

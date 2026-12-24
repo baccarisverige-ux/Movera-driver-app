@@ -948,6 +948,7 @@ class _RideRequestsState extends State<RideRequests> {
         dropoff: trip.dropoff,
         bags: trip.bags,
         reservationTime: trip.reservationTime ?? trip.source.bookedTime,
+        bookedAt: trip.source.bookedAt,
         fareBoost: trip.source.fareBoostLabel,
         stops: trip.source.stops.length,
         riderTrips: trip.source.riderTrips,

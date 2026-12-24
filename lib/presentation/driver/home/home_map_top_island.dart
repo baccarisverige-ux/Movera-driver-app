@@ -370,15 +370,17 @@ extension _HomeMapTopIsland on _DriverHomeState {
       bottom: MoveraSheetMetrics.collapsedHeight - 50,
       // Under an offer's sheet nothing of it is read out.
       child: ExcludeSemantics(
-        excluding: !_HomeRadarSheet(this)._mapButtonsShown,
+        excluding:
+            !_HomeRadarSheet(this)._mapButtonsShown ||
+            _HomeReservation(this)._reservationOnDock,
         child: Center(
           child: _radarDragToSheet(
             child: ValueListenableBuilder<double>(
               valueListenable: _panelSlidePosition,
               builder: (context, position, _) {
                 final holdOff = _isOnline && position >= 0.5;
-                // A reservation request brings its own Accept orb on its
-                // sheet, an Exclusive offer its Accept bar, over this one.
+                // A reservation request brings its own Match bar, an
+                // Exclusive offer its Accept bar, over this one.
                 // Offers on the deck: the radar takes the front trip.
                 final front =
                     !holdOff && _isOnline && _outsideRadarOffer == null

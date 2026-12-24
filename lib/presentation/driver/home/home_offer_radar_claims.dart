@@ -548,6 +548,7 @@ extension _HomeOfferRadarClaims on _DriverHomeState {
     dropoff: offer.dropoff,
     bags: offer.bags,
     reservationTime: offer.reservation ? offer.pickupTime : offer.bookedTime,
+    bookedAt: offer.bookedAt,
     fareBoost: offer.fareBoost,
     stops: offer.stops.length,
     riderTrips: offer.riderTrips,
