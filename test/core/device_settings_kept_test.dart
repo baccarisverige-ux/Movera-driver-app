@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:movera/widgets/movera_page.dart';
 import 'package:movera/core/privacy/local_data.dart';
 import 'package:movera/core/settings/navigation_app.dart';
 import 'package:movera/core/settings/settings_repository.dart';
@@ -74,12 +75,17 @@ void main() {
     await tester.runAsync(() => SettingsRepository.settle());
     await tester.pumpAndSettle();
     expect(NavigationAppSetting.current.value, NavigationApp.waze);
+    // The new design (wtset1): Waze's check row is the chosen one.
     expect(
-      find.descendant(
-        of: find.byKey(const ValueKey<String>('trip-settings-waze')),
-        matching: find.byIcon(Icons.radio_button_checked_rounded),
-      ),
-      findsOneWidget,
+      tester
+          .widget<MoveraCheckRow>(
+            find.descendant(
+              of: find.byKey(const ValueKey<String>('trip-settings-waze')),
+              matching: find.byType(MoveraCheckRow),
+            ),
+          )
+          .selected,
+      isTrue,
     );
   });
 }
