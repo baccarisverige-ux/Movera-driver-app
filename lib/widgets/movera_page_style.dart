@@ -25,6 +25,8 @@ abstract final class MoveraPageColors {
   static const red = Color(0xFFC2352A);
   static const redButton = Color(0xFFD93A30);
   static const whiteButtonLine = Color(0xFFDDE0E7);
+  static const greyButton = Color(0xFFEFF0F5);
+  static const greyButtonIcon = Color(0xFF46586F);
   static const switchOff = Color(0xFFC9CCD3);
   static const track = Color(0xFFDFE2E8);
 }

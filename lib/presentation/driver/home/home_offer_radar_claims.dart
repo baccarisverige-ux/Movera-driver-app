@@ -165,6 +165,7 @@ extension _HomeOfferRadarClaims on _DriverHomeState {
           _showRadarHomeOffer(_homeOfferFromDispatch(offer));
         }
       }
+      _HomeOfferRoute(this)._offerRoadCame();
       // An admin direct assign on screen that left dispatch is gone.
       final up = _outsideRadarOffer;
       if (up != null &&
@@ -548,6 +549,7 @@ extension _HomeOfferRadarClaims on _DriverHomeState {
     dropoff: offer.dropoff,
     bags: offer.bags,
     reservationTime: offer.reservation ? offer.pickupTime : offer.bookedTime,
+    bookedAt: offer.bookedAt,
     fareBoost: offer.fareBoost,
     stops: offer.stops.length,
     riderTrips: offer.riderTrips,

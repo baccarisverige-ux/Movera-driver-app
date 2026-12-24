@@ -6,30 +6,32 @@ import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/presentation/common/chat/call_window_gate.dart';
 import 'package:movera/presentation/common/chat/trip_call.dart';
 import 'package:movera/core/money/money.dart';
+import 'package:movera/core/history/driver_trip_details.dart';
 import 'package:movera/core/history/trip_history.dart';
 import 'package:movera/core/payments/card_method.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:intl/intl.dart';
 import 'package:movera/constants/appassets.dart';
 import 'package:movera/core/ratings/dont_match_again.dart';
 import 'package:movera/core/ratings/rider_rating.dart';
 import 'package:movera/core/ride/active_ride_repository.dart';
 import 'package:movera/core/session/driver_session_controller.dart';
 import 'package:movera/core/waybill/waybill.dart';
-import 'package:movera/presentation/driver/accept%20ride/island_morph.dart';
-import 'package:movera/presentation/driver/accept%20ride/trip_island.dart';
-import 'package:movera/presentation/driver/home/components/home_offer_sheet.dart';
 import 'package:movera/presentation/driver/home/home.dart';
 import 'package:movera/presentation/driver/content/driver_online_strip.dart';
+import 'package:movera/presentation/driver/ride%20history/history%20detail/trip_details_page.dart';
 import 'package:movera/presentation/driver/waybill/waybill_sheet.dart';
 import 'package:movera/presentation/driver/accept%20ride/guest_name_block.dart';
 import 'package:movera/widgets/navigation_transition.dart';
 import 'package:movera/widgets/large_text.dart';
 import 'package:movera/widgets/button_label.dart';
+import 'package:movera/widgets/movera_page.dart';
 
-/// Ride completed: a plain white page. Check, fare, rating, route, a few
-/// rows and Done. After Done the driver is back on Home, online.
+/// Ride completed: the menu pages' shared page (wdone7). Trip total,
+/// rating, route, the trip's rows, Call rider and Done. After Done the
+/// driver is back on Home, online.
 class DriverRideCompleted extends StatefulWidget {
   const DriverRideCompleted({
     super.key,
@@ -44,6 +46,8 @@ class DriverRideCompleted extends StatefulWidget {
     this.ratingSender,
     this.ratingAllowed = true,
     this.receiptNumber,
+    this.onHelp,
+    this.loadDetails,
   });
 
   /// The trip that ended; Done ends only this one in the session.
@@ -78,19 +82,20 @@ class DriverRideCompleted extends StatefulWidget {
   /// printed on the trip end; null hides the row (older trip or server).
   final String? receiptNumber;
 
+  /// "Get help with the trip": today's trip help ([openTripHelp]); a test
+  /// gives its own.
+  final Future<void> Function(BuildContext context, String tripId)? onHelp;
+
+  /// Order 12:39 UTC 24 Dec: Date, Ended at, Minutes and Distance come from
+  /// the server's trip details after the ride ends (default:
+  /// GET /api/v1/driver/trips/{id}/details), never the offer's estimate.
+  final Future<TripDetailsResult> Function(String tripId)? loadDetails;
+
   @override
   State<DriverRideCompleted> createState() => _DriverRideCompletedState();
 }
 
 class _DriverRideCompletedState extends State<DriverRideCompleted> {
-  static const Color _ink = Color(0xFF111111);
-  static const Color _muted = Color(0xFF7A848A);
-  static const Color _green = Color(0xFF2E9E5B);
-  static const Color _soft = Color(0xFFF1F2F4);
-  static const Color _line = Color(0xFFECEEF0);
-  static const Color _star = Color(0xFFC3C8CD);
-  static const Color _starOn = Color(0xFFF2A12E);
-
   double _rating = 0;
 
   /// Fix job 10 (v0.18.43 §64): "Don't match me with this rider again".
@@ -111,6 +116,19 @@ class _DriverRideCompletedState extends State<DriverRideCompleted> {
   void initState() {
     super.initState();
     _waybills = widget.waybillRepository ?? InMemoryWaybillRepository.instance;
+    final id = widget.tripId ?? _record?.tripId;
+    if (id != null) unawaited(_readDetails(id));
+  }
+
+  /// The server's trip details of the ride that ended; null while they load
+  /// or when the server has none (an older server, offline): no rows then.
+  DriverTripDetails? _details;
+
+  Future<void> _readDetails(String tripId) async {
+    final result = await (widget.loadDetails ?? loadDriverTripDetails)(tripId);
+    if (!mounted || result is! TripDetailsLoaded) return;
+    if (result.details.tripId != tripId) return;
+    setState(() => _details = result.details);
   }
 
   /// The "Du är online" strip never pops the ride-completed screen.
@@ -219,7 +237,7 @@ class _DriverRideCompletedState extends State<DriverRideCompleted> {
 
   static String _two(int value) => value.toString().padLeft(2, '0');
 
-  static (String, String) _place(String text) {
+  static (String, String) _split(String text) {
     final comma = text.indexOf(',');
     if (comma <= 0) {
       return (text.trim(), '');
@@ -230,6 +248,13 @@ class _DriverRideCompletedState extends State<DriverRideCompleted> {
   static String _shortId(String id) =>
       id.length > 12 ? '…${id.substring(id.length - 9)}' : id;
 
+  /// RIDE COMPLETED (approved 11:58 UTC 24 Dec, wdone7.png): the menu
+  /// pages' shared parts, title only (no back, no X), the grey middle that
+  /// scrolls, Call rider and Done fixed. Money: only Trip total (what the
+  /// rider pays). A fact the app does not have = no row, never a dash or a
+  /// guess. Today's cases stay in this look: stars with tags, comment and
+  /// "don't match again", the guest line, the ended-early line, "collect
+  /// nothing" for a card, the tip note and the earlier fee.
   @override
   Widget build(BuildContext context) {
     final record = _record;
@@ -243,271 +268,21 @@ class _DriverRideCompletedState extends State<DriverRideCompleted> {
         ? tr.justNow
         : '${_two(issued.hour)}:${_two(issued.minute)}';
 
-    final page = Scaffold(
-      backgroundColor: Colors.white,
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            Expanded(
-              child: SingleChildScrollView(
-                key: const PageStorageKey<String>('ride-completed-scroll'),
-                physics: const ClampingScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(24, 18, 24, 24),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const Center(child: _CompletedIsland()),
-                    const SizedBox(height: 28),
-                    Center(
-                      child: Container(
-                        key: const ValueKey<String>('ride-completed-check'),
-                        width: 60,
-                        height: 60,
-                        alignment: Alignment.center,
-                        decoration: const BoxDecoration(
-                          color: _soft,
-                          shape: BoxShape.circle,
-                        ),
-                        child: SvgPicture.asset(
-                          AppAssets.solarCheckCircle,
-                          width: 30,
-                          height: 30,
-                          colorFilter: const ColorFilter.mode(
-                            _green,
-                            BlendMode.srcIn,
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    KeepWordsText(
-                      tr.rideCompleted,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: _ink,
-                        fontSize: 26,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.6,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      '$passenger · $when',
-                      key: const ValueKey<String>('ride-completed-subtitle'),
-                      textAlign: TextAlign.center,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: _muted, fontSize: 14),
-                    ),
-                    if (guest != null)
-                      Text(
-                        tr.guestOfName(GuestNameBlock.firstOf(rider)),
-                        key: const ValueKey<String>('ride-completed-guest-of'),
-                        textAlign: TextAlign.center,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: GuestNameBlock.grey,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    if (record?.endedEarlyBy case final by?) ...[
-                      const SizedBox(height: 8),
-                      Text(
-                        '${tr.g8EndedEarly} · '
-                        '${by == 'rider' ? tr.g8RiderEnded : tr.g8DriverEnded}',
-                        key: const ValueKey<String>('ride-completed-early'),
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: Color(0xFF7A5200),
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
-                    const SizedBox(height: 22),
-                    _money(record),
-                    const SizedBox(height: 12),
-                    Center(child: _chip(record)),
-                    const SizedBox(height: 26),
-                    if (widget.ratingAllowed) ...[
-                      _stars(rider),
-                      const SizedBox(height: 22),
-                    ],
-                    const Divider(height: 1, thickness: 1, color: _line),
-                    const SizedBox(height: 20),
-                    _stop(
-                      mark: const OfferStopMark.pickup(),
-                      text: record?.pickup ?? tr.pickup,
-                    ),
-                    const SizedBox(height: 14),
-                    _stop(
-                      mark: const OfferStopMark.dropoff(),
-                      text: record?.dropoff ?? tr.dropOff,
-                    ),
-                    const SizedBox(height: 20),
-                    const Divider(height: 1, thickness: 1, color: _line),
-                    const SizedBox(height: 16),
-                    _row(
-                      tr.payment,
-                      Text(switch (widget.paidByCash) {
-                        true => tr.cash,
-                        false when isCardPaymentMethod(widget.paymentMethod) =>
-                          paymentMethodText(widget.paymentMethod),
-                        false => tr.inApp,
-                        null => '—',
-                      }, style: _value),
-                    ),
-                    if (widget.paidByCash != true &&
-                        isCardPaymentMethod(widget.paymentMethod))
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: Text(
-                          collectNothingText(PaidInApp.of(record?.tripId)),
-                          key: const ValueKey<String>(
-                            'ride-completed-paid-by-card',
-                          ),
-                          style: const TextStyle(
-                            color: _green,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                    _row(
-                      tr.waybill,
-                      record == null
-                          ? const Text('—', style: _value)
-                          : InkWell(
-                              key: const ValueKey<String>(
-                                'ride-completed-waybill',
-                              ),
-                              onTap: () => showMoveraWaybillSheet(
-                                context,
-                                record,
-                                title: tr.lastWaybill,
-                              ),
-                              child: Padding(
-                                padding: EdgeInsets.symmetric(vertical: 2),
-                                child: Text(
-                                  tr.open,
-                                  style: TextStyle(
-                                    color: _ink,
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w700,
-                                    decoration: TextDecoration.underline,
-                                  ),
-                                ),
-                              ),
-                            ),
-                    ),
-                    _row(
-                      tr.tripId,
-                      Text(
-                        record == null ? '—' : _shortId(record.tripId),
-                        style: _value,
-                      ),
-                    ),
-                    if (widget.receiptNumber case final number?)
-                      _row(
-                        tr.receiptNumberLabel,
-                        Text(
-                          number,
-                          key: const ValueKey<String>(
-                            'ride-completed-receipt-number',
-                          ),
-                          style: _value,
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ),
-            // v0.18.38 §62 (fix job 8, owner G15): the rider can be called
-            // in the app for a while after the drop-off. v0.18.113 BQ-S13
-            // (owner "Keep call open for 1 hour but not chat"): shown only
-            // until the server's callOpenUntil, then hidden by itself.
-            if (record != null && LiveDriverServices.instance != null)
-              CallWindowGate(
-                tripId: record.tripId,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 10, 24, 0),
-                  child: HeightOrMore(
-                    height: 48,
-                    width: double.infinity,
-                    child: OutlinedButton.icon(
-                      key: const ValueKey<String>('ride-completed-call'),
-                      onPressed: () => callRider(
-                        context,
-                        tripId: record.tripId,
-                        riderName: record.riderName,
-                        // Above the Call rider and Done buttons, never over them.
-                        snackBar: (text) => SnackBar(
-                          content: ButtonLabel(text),
-                          behavior: SnackBarBehavior.floating,
-                          margin: EdgeInsets.fromLTRB(
-                            24,
-                            0,
-                            24,
-                            MediaQuery.paddingOf(context).bottom +
-                                16 +
-                                56 +
-                                10 +
-                                48 +
-                                12,
-                          ),
-                        ),
-                      ),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: _ink,
-                        side: const BorderSide(color: _ink, width: 1.5),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                      ),
-                      icon: const Icon(Icons.call),
-                      label: ButtonLabel(
-                        tr.callRider,
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            Padding(
-              padding: EdgeInsets.fromLTRB(
-                24,
-                10,
-                24,
-                MediaQuery.paddingOf(context).bottom + 16,
-              ),
-              child: HeightOrMore(
-                height: 56,
-                width: double.infinity,
-                child: FilledButton(
-                  key: const ValueKey<String>('ride-completed-done'),
-                  onPressed: _finishing ? null : _done,
-                  style: FilledButton.styleFrom(
-                    elevation: 0,
-                    backgroundColor: _ink,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                  ),
-                  child: ButtonLabel(
-                    tr.done,
-                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
-                  ),
-                ),
-              ),
-            ),
-          ],
+    final page = MoveraPage(
+      title: tr.rideCompleted,
+      backButton: false,
+      closeButton: false,
+      bottom: MoveraBottomBar(color: Colors.white, child: _buttons(record)),
+      // The rows give their value at most half of the screen's width; the
+      // page tells them its own width (the same on a phone, narrower on a
+      // test surface or a window), so a long value ("Movera partner
+      // vehicle") wraps instead of running out of the row.
+      body: LayoutBuilder(
+        builder: (context, box) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(
+            size: Size(box.maxWidth, MediaQuery.sizeOf(context).height),
+          ),
+          child: _body(record, rider, passenger, guest, when),
         ),
       ),
     );
@@ -524,406 +299,674 @@ class _DriverRideCompletedState extends State<DriverRideCompleted> {
     );
   }
 
-  /// What Movera keeps now, as the server sent it
-  /// (`TripProjection.moveraKeepsNow`, contract v0.18.87 commissionRow) in
-  /// the trip's currency; null (no row) when unknown — never the stored
-  /// commission.
-  static Money? _serverCommission(WaybillRecord record, String currency) {
-    final label = record.commissionText;
-    return label == null ? null : Money.parseLabel(label, currency: currency);
-  }
-
-  static const TextStyle _value = TextStyle(
-    color: _ink,
-    fontSize: 15,
-    fontWeight: FontWeight.w600,
-  );
-
-  /// Owner decision 2026-10-27: Trip total (what the rider pays), Movera
-  /// commission (minus) and the driver's money. v0.18.10 (owner G8 Q3):
-  /// the driver's money is "Din andel" (driverTotal) with its lines under
-  /// it; an earlier unpaid fee the rider paid with this trip is its own
-  /// line and never Movera's commission (live bug 318 kr / −257,95 kr); a
-  /// tip is all the driver's, outside the fare.
-  /// S5 J5d (contract v0.18.82 `moneyBase.commission`): the commission is
-  /// the server's number (`TripProjection.commission`, kept on the record)
-  /// and is never worked out on the phone: a record without it (an older
-  /// save, a sample trip) shows no commission row.
-  Widget _money(WaybillRecord? record) {
-    final get = record == null ? null : Money.parseLabel(record.fare);
-    final paid = record?.riderFare == null || get == null
-        ? null
-        : Money.parseLabel(record!.riderFare!, currency: get.currency);
-    if (get == null || paid == null) return _fare(record?.fare);
-    final debt = record!.debtCollected?.currency == get.currency
-        ? record.debtCollected
-        : null;
-    final tip = record.tip?.amount.currency == get.currency
-        ? record.tip!.amount
-        : null;
-    final commission = _serverCommission(record, get.currency);
-    final share = commission == null
-        ? null
-        // v0.18.226 P1c: 0,00 has no sign (as the Trip details page).
-        : commission.minorUnits == 0
-        ? commission.formatted
-        : commission.minorUnits < 0
-        ? '+${Money(minorUnits: -commission.minorUnits, currency: get.currency).formatted}'
-        : '−${commission.formatted}';
-    final lines = record.earningsBreakdown;
-    return Column(
-      key: const ValueKey<String>('ride-completed-money'),
+  Widget _body(
+    WaybillRecord? record,
+    String rider,
+    String passenger,
+    String? guest,
+    String when,
+  ) => SingleChildScrollView(
+    key: const PageStorageKey<String>('ride-completed-scroll'),
+    physics: const ClampingScrollPhysics(),
+    padding: const EdgeInsets.only(bottom: 28),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _row(
-          tr.rcTripTotal,
-          Text(
-            paid.formatted,
-            key: const ValueKey<String>('ride-completed-total'),
-            style: _value,
-          ),
-        ),
-        if (debt != null)
-          _row(
-            tr.g8DebtLine,
-            Text(
-              '−${debt.formatted}',
-              key: const ValueKey<String>('ride-completed-debt'),
-              style: _value,
-            ),
-          ),
-        // Fix job 0 (owner A2-2, contract 0.18.29 outstandingFee.receiptText):
-        // the rider's earlier unpaid fee was added by itself to this trip.
-        if (debt != null)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Text(
-              tr.fixJob0DebtNote,
-              key: const ValueKey<String>('ride-completed-debt-note'),
-              style: const TextStyle(fontSize: 12, color: Color(0xFF6F7B82)),
-            ),
-          ),
-        if (share != null)
-          _row(
-            tr.rcMoveraCommission,
-            Text(
-              share,
-              key: const ValueKey<String>('ride-completed-commission'),
-              style: _value,
-            ),
-          ),
-        if (tip != null)
-          _row(
-            tr.g8LineTip,
-            Text(
-              '+${tip.formatted}',
-              key: const ValueKey<String>('ride-completed-tip'),
-              style: _value,
-            ),
-          ),
-        const Divider(height: 14, thickness: 1, color: _line),
-        _row(
-          tr.g8YourShare,
-          Text.rich(
-            key: const ValueKey<String>('ride-completed-fare'),
-            TextSpan(text: get.formatted),
-            style: const TextStyle(
-              color: _ink,
-              fontSize: 24,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-        ),
-        if (lines.length > 1)
-          for (final line in lines)
-            _row(
-              '   ${line.label}',
-              Text(
-                line.amount.formatted,
-                key: ValueKey<String>('ride-completed-line-${line.code}'),
-                style: const TextStyle(color: _muted, fontSize: 13.5),
+        const SizedBox(height: 13),
+        MoveraInset(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              KeepWordsText(
+                '$passenger · $when',
+                textKey: const ValueKey<String>('ride-completed-subtitle'),
+                textAlign: TextAlign.center,
+                style: MoveraPageText.style(
+                  14.5,
+                  weight: FontWeight.w500,
+                  color: _grey,
+                ),
               ),
-            ),
-        if (record.tip case final tipInfo?) ...[
-          const SizedBox(height: 6),
-          Text(
-            tipInfo.text,
-            key: const ValueKey<String>('ride-completed-tip-note'),
-            style: const TextStyle(color: _muted, fontSize: 13.5),
+              if (guest != null)
+                KeepWordsText(
+                  tr.guestOfName(GuestNameBlock.firstOf(rider)),
+                  textKey: const ValueKey<String>('ride-completed-guest-of'),
+                  textAlign: TextAlign.center,
+                  style: MoveraPageText.style(
+                    13,
+                    weight: FontWeight.w600,
+                    color: GuestNameBlock.grey,
+                  ),
+                ),
+              if (record?.endedEarlyBy case final by?) ...[
+                const SizedBox(height: 6),
+                KeepWordsText(
+                  '${tr.g8EndedEarly} · '
+                  '${by == 'rider' ? tr.g8RiderEnded : tr.g8DriverEnded}',
+                  textKey: const ValueKey<String>('ride-completed-early'),
+                  textAlign: TextAlign.center,
+                  style: MoveraPageText.style(
+                    13.5,
+                    weight: FontWeight.w700,
+                    color: const Color(0xFF7A5200),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(height: 11),
+        MoveraBand(children: [_money(record)]),
+        if (widget.ratingAllowed) ...[
+          const SizedBox(height: _gap),
+          MoveraBand(children: [_stars(rider)]),
+        ],
+        if (record != null) ...[
+          const SizedBox(height: _gap),
+          MoveraBand(
+            key: const ValueKey<String>('ride-completed-route'),
+            children: [
+              _place(MoveraIcon.mapPoint, record.pickup),
+              _place(MoveraIcon.flag, record.dropoff),
+            ],
           ),
         ],
-      ],
-    );
-  }
-
-  Widget _fare(String? fare) {
-    if (fare == null) {
-      return KeepWordsText(
-        tr.completed,
-        textAlign: TextAlign.center,
-        style: TextStyle(
-          color: _ink,
-          fontSize: 34,
-          fontWeight: FontWeight.w800,
-        ),
-      );
-    }
-    final (whole, rest) = OfferSheetBody.fareParts(fare);
-    return FittedBox(
-      fit: BoxFit.scaleDown,
-      child: Text.rich(
-        key: const ValueKey<String>('ride-completed-fare'),
-        TextSpan(
+        const SizedBox(height: _gap),
+        MoveraBand(
+          key: const ValueKey<String>('ride-completed-facts'),
           children: [
-            TextSpan(
-              text: whole,
-              style: const TextStyle(
-                color: _ink,
-                fontSize: 52,
-                height: 1.05,
-                fontWeight: FontWeight.w800,
-                letterSpacing: -2,
-              ),
-            ),
-            TextSpan(
-              text: rest,
-              style: const TextStyle(
-                color: _muted,
-                fontSize: 24,
-                fontWeight: FontWeight.w700,
-                letterSpacing: -0.6,
-              ),
+            ..._facts(),
+            _FitRow(
+              icon: MoveraIcon.user,
+              title: tr.passenger,
+              value: passenger,
             ),
           ],
         ),
+        ..._payment(record),
+        ..._ride(record),
+        const SizedBox(height: _gap),
+        MoveraBand(
+          children: [
+            if (record != null)
+              _FitRow(
+                key: const ValueKey<String>('ride-completed-waybill'),
+                icon: MoveraIcon.documentText,
+                title: tr.waybill,
+                value: tr.open,
+                onTap: () => showMoveraWaybillSheet(
+                  context,
+                  record,
+                  title: tr.lastWaybill,
+                ),
+              ),
+            if (widget.receiptNumber case final number?)
+              _FitRow(
+                key: const ValueKey<String>('ride-completed-receipt-number'),
+                icon: MoveraIcon.billCheck,
+                title: tr.receiptNumberLabel,
+                value: number,
+              ),
+            if (record != null)
+              _FitRow(
+                icon: MoveraIcon.hashtag,
+                title: tr.tripId,
+                value: _shortId(record.tripId),
+              ),
+            if (record != null)
+              MoveraRow(
+                key: const ValueKey<String>('ride-completed-help'),
+                icon: MoveraIcon.questionCircle,
+                title: tr.tripDetailsGetHelp,
+                onTap: () =>
+                    (widget.onHelp ?? openTripHelp)(context, record.tripId),
+              ),
+          ],
+        ),
+      ],
+    ),
+  );
+
+  static const double _gap = 22;
+  static const Color _grey = Color(0xFF6F737B);
+  static const Color _green = Color(0xFF2E9E5B);
+  static const Color _starOff = Color(0xFFAAB0BB);
+  static const Color _starOn = Color(0xFFF2A12E);
+
+  /// Date, Ended at, Minutes and Distance, from the server's trip details
+  /// (the picture's order); a value the server does not send = no row.
+  List<Widget> _facts() {
+    final d = _details;
+    if (d == null) return const [];
+    final ended = d.endedAt;
+    final seconds = d.durationSeconds;
+    final meters = d.distanceMeters;
+    return [
+      if (ended != null) ...[
+        _FitRow(
+          key: const ValueKey<String>('ride-completed-date'),
+          icon: MoveraIcon.calendar,
+          title: tr.rcDateLabel,
+          value: DriverDates.dayMonthYear(ended),
+        ),
+        _FitRow(
+          key: const ValueKey<String>('ride-completed-ended-at'),
+          icon: MoveraIcon.clockCircle,
+          title: tr.rcEndedAtLabel,
+          value: DriverDates.time(ended),
+        ),
+      ],
+      if (seconds != null)
+        _FitRow(
+          key: const ValueKey<String>('ride-completed-minutes'),
+          icon: MoveraIcon.stopwatch,
+          title: tr.rcMinutesLabel,
+          value: tr.tripDetailsMinutes((seconds / 60).round()),
+        ),
+      // Trip details' "9,4 km": one decimal, in the driver's language.
+      if (meters != null)
+        _FitRow(
+          key: const ValueKey<String>('ride-completed-distance'),
+          icon: MoveraIcon.route,
+          title: tr.rcDistanceLabel,
+          value:
+              '${NumberFormat('0.0', tr.localeName).format(meters / 1000)} km',
+        ),
+    ];
+  }
+
+  /// A stop: the street, its area grey at the end.
+  Widget _place(MoveraIcon icon, String text) {
+    final (street, area) = _split(text);
+    return _FitRow(
+      icon: icon,
+      title: street,
+      value: area.isEmpty ? null : area,
+    );
+  }
+
+  /// Payment and, only when paid in cash, the cash collected (the rider's
+  /// fare as the server sent it). A card names its method and says
+  /// "collect nothing" under it, as today. Unknown: no band.
+  List<Widget> _payment(WaybillRecord? record) {
+    final card =
+        widget.paidByCash != true && isCardPaymentMethod(widget.paymentMethod);
+    final method = switch (widget.paidByCash) {
+      true => tr.cash,
+      false when card => paymentMethodText(widget.paymentMethod),
+      false => tr.inApp,
+      null => null,
+    };
+    if (method == null) return const [];
+    final collected = widget.paidByCash == true ? _riderFare(record) : null;
+    return [
+      const SizedBox(height: _gap),
+      MoveraBand(
+        key: const ValueKey<String>('ride-completed-payment'),
+        children: [
+          MoveraRow(
+            icon: MoveraIcon.banknote2,
+            title: tr.payment,
+            value: method,
+            subtitleWidget: card
+                ? KeepWordsText(
+                    collectNothingText(PaidInApp.of(record?.tripId)),
+                    textKey: const ValueKey<String>(
+                      'ride-completed-paid-by-card',
+                    ),
+                    style: MoveraPageText.style(
+                      14,
+                      weight: FontWeight.w700,
+                      color: _green,
+                    ),
+                  )
+                : null,
+          ),
+          if (collected != null)
+            _FitRow(
+              key: const ValueKey<String>('ride-completed-cash-collected'),
+              icon: MoveraIcon.walletMoney,
+              title: tr.cashCollected,
+              value: collected.formatted,
+            ),
+        ],
+      ),
+    ];
+  }
+
+  /// Ride type, vehicle and plate; a vehicle or plate the app does not
+  /// have is no row.
+  List<Widget> _ride(WaybillRecord? record) {
+    if (record == null) return const [];
+    final vehicle = record.vehicle.trim();
+    final plate = record.licensePlate.trim();
+    return [
+      const SizedBox(height: _gap),
+      MoveraBand(
+        children: [
+          _FitRow(
+            icon: MoveraIcon.starCircle,
+            title: tr.rideTypeLabel,
+            value: categoryNameText(record.service),
+          ),
+          if (vehicle.isNotEmpty && vehicle != WaybillRecord.vehicleUnavailable)
+            _FitRow(icon: MoveraIcon.car, title: tr.vehicle, value: vehicle),
+          if (plate.isNotEmpty && plate != WaybillRecord.plateUnavailable)
+            _FitRow(
+              icon: MoveraIcon.card2,
+              title: tr.licensePlate,
+              value: plate,
+            ),
+        ],
+      ),
+    ];
+  }
+
+  /// What the rider pays (`riderFare`, the server's final fare after a
+  /// live finish); null when the record does not have it.
+  static Money? _riderFare(WaybillRecord? record) {
+    final fare = record?.riderFare;
+    if (fare == null) return null;
+    final own = Money.parseLabel(record!.fare);
+    return Money.parseLabel(fare, currency: own?.currency);
+  }
+
+  /// Owner, 11:58 UTC 24 Dec: Trip total only (what the rider pays); the
+  /// driver's share and Movera's fee are on the waybill and in Trip
+  /// details, not here. Today's earlier-fee line and its note and the tip
+  /// note stay. Without the rider's fare (an older save) no amount.
+  Widget _money(WaybillRecord? record) {
+    final paid = _riderFare(record);
+    final debt =
+        paid != null && record!.debtCollected?.currency == paid.currency
+        ? record.debtCollected
+        : null;
+    return Padding(
+      key: const ValueKey<String>('ride-completed-money'),
+      padding: const EdgeInsets.symmetric(vertical: 15),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (paid != null) ...[
+            KeepWordsText(
+              tr.rcTripTotal,
+              textAlign: TextAlign.center,
+              style: MoveraPageText.style(
+                15,
+                weight: FontWeight.w500,
+                color: _grey,
+              ),
+            ),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                paid.formatted,
+                key: const ValueKey<String>('ride-completed-total'),
+                style: MoveraPageText.style(
+                  44,
+                  weight: FontWeight.w700,
+                  line: 52,
+                ).copyWith(letterSpacing: -1.1),
+              ),
+            ),
+          ] else
+            KeepWordsText(
+              tr.completed,
+              textAlign: TextAlign.center,
+              style: MoveraPageText.style(26, weight: FontWeight.w700),
+            ),
+          const SizedBox(height: 4),
+          MoveraInset(child: _chip(record)),
+          if (debt != null) ...[
+            const SizedBox(height: 10),
+            MoveraValueRow(
+              label: tr.g8DebtLine,
+              value: '−${debt.formatted}',
+              valueKey: const ValueKey<String>('ride-completed-debt'),
+              second: tr.fixJob0DebtNote,
+              secondKey: const ValueKey<String>('ride-completed-debt-note'),
+            ),
+          ],
+          if (record?.tip case final tipInfo?) ...[
+            const SizedBox(height: 8),
+            MoveraInset(
+              child: KeepWordsText(
+                tipInfo.text,
+                textKey: const ValueKey<String>('ride-completed-tip-note'),
+                textAlign: TextAlign.center,
+                style: MoveraPageText.style(13.5, color: _grey),
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }
 
+  /// The category badge (dark, white words) and where the ride came from.
   Widget _chip(WaybillRecord? record) {
-    final label = [
-      categoryNameText(record?.service ?? 'Movera'),
-      if (record != null && record.source.trim().isNotEmpty) record.sourceText,
-    ].join(' · ');
-    return Container(
+    final source = record != null && record.source.trim().isNotEmpty
+        ? record.sourceText
+        : null;
+    return Wrap(
       key: const ValueKey<String>('ride-completed-chip'),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(
-        color: _soft,
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Text(
-        label,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: const TextStyle(
-          color: _ink,
-          fontSize: 14,
-          fontWeight: FontWeight.w700,
+      alignment: WrapAlignment.center,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: 8,
+      runSpacing: 4,
+      children: [
+        DecoratedBox(
+          decoration: BoxDecoration(
+            color: const Color(0xFF55585F),
+            borderRadius: BorderRadius.circular(7),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Text(
+              categoryNameText(record?.service ?? 'Movera'),
+              style: MoveraPageText.style(
+                14,
+                weight: FontWeight.w600,
+                line: 23,
+                color: Colors.white,
+              ),
+            ),
+          ),
         ),
-      ),
+        if (source != null)
+          Text(
+            source,
+            style: MoveraPageText.style(
+              14.5,
+              weight: FontWeight.w500,
+              color: _grey,
+            ),
+          ),
+      ],
     );
   }
 
   Widget _starIcon(String asset, Color color) => SvgPicture.asset(
     asset,
-    width: 32,
-    height: 32,
+    width: 40,
+    height: 40,
     colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
   );
 
   Widget _stars(String rider) {
-    return Column(
-      children: [
-        // Q37/Q38: optional, whole stars 1–5; Done without a rating skips.
-        // Live G8 a11y: each star is a named button ("3 of 5 stars").
-        RatingBar.builder(
-          initialRating: _rating,
-          minRating: 1,
-          allowHalfRating: false,
-          glow: false,
-          itemCount: 5,
-          itemSize: 34,
-          itemPadding: const EdgeInsets.symmetric(horizontal: 6),
-          itemBuilder: (context, index) => Semantics(
-            key: ValueKey<String>('rider-rating-star-${index + 1}'),
-            button: true,
-            selected: index < _rating.round(),
-            label: tr.g8StarLabel(index + 1),
-            child: index < _rating.round()
-                ? _starIcon(AppAssets.offerStar, _starOn)
-                : _starIcon(AppAssets.solarStar, _star),
-          ),
-          onRatingUpdate: (rating) {
-            setState(() {
-              _rating = rating;
-              // More stars than the tick allows clear it (fix job 10).
-              if (!DontMatchAgain.current.offeredAt(rating.round())) {
-                _dontMatch = false;
-              }
-            });
-            // Only the demo says the rating is not sent; live sends it on Done.
-            if (_ratingNoticeShown || _ratings.live) return;
-            _ratingNoticeShown = true;
-            ScaffoldMessenger.of(
-              context,
-            ).showSnackBar(SnackBar(content: Text(tr.ratingNotSentDemo)));
-          },
-          updateOnDrag: true,
-        ),
-        const SizedBox(height: 8),
-        Text(
-          tr.rateRider(rider),
-          style: const TextStyle(color: _muted, fontSize: 14),
-        ),
-        // Fix job 10 (v0.18.43 §64, owner "Never told"): only at a low rating.
-        if (DontMatchAgain.current.offeredAt(_rating.round()))
-          CheckboxListTile(
-            key: const ValueKey<String>('dont-match-again'),
-            value: _dontMatch,
-            controlAffinity: ListTileControlAffinity.leading,
-            contentPadding: EdgeInsets.zero,
-            title: Text(
-              tr.dontMatchRiderAgain,
-              style: const TextStyle(color: _ink, fontSize: 14),
-            ),
-            onChanged: (value) => setState(() => _dontMatch = value ?? false),
-          ),
-        // Contract v0.9.0: optional tags and comment once a star is given.
-        if (_rating >= 1) ...[
-          const SizedBox(height: 14),
-          Wrap(
-            key: const ValueKey<String>('rider-rating-tags'),
-            alignment: WrapAlignment.center,
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final tag in RiderRatingTags.aboutRider)
-                FilterChip(
-                  key: ValueKey<String>('rider-rating-tag-$tag'),
-                  label: Text(RiderRatingTags.label(tag)),
-                  selected: _tags.contains(tag),
-                  onSelected: (_) => setState(() {
-                    if (!_tags.remove(tag)) _tags.add(tag);
-                  }),
-                ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            key: const ValueKey<String>('rider-rating-comment'),
-            controller: _comment,
-            maxLength: RiderRatingTags.commentMaxLength,
-            minLines: 1,
-            maxLines: 3,
-            decoration: InputDecoration(
-              labelText: tr.ratingCommentOptional,
-              border: const OutlineInputBorder(),
-            ),
-          ),
-        ],
-      ],
-    );
-  }
-
-  Widget _stop({required Widget mark, required String text}) {
-    final (street, area) = _place(text);
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(
-          width: 22,
-          height: 22,
-          child: Align(alignment: Alignment.centerLeft, child: mark),
-        ),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              KeepWordsText(
-                street,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: _ink,
-                  fontSize: 16,
-                  height: 1.35,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              if (area.isNotEmpty)
-                Text(
-                  area,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: _muted, fontSize: 13.5),
-                ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _row(String label, Widget value) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 7),
-      child: Row(
+      padding: const EdgeInsets.fromLTRB(15.64, 14, 15.64, 13),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Expanded(
-            child: KeepWordsText(
-              label,
-              style: const TextStyle(color: _muted, fontSize: 15),
+          KeepWordsText(
+            tr.rateRider(rider),
+            textAlign: TextAlign.center,
+            style: MoveraPageText.style(16, weight: FontWeight.w600),
+          ),
+          const SizedBox(height: 7),
+          // Q37/Q38: optional, whole stars 1–5; Done without a rating skips.
+          // Live G8 a11y: each star is a named button ("3 of 5 stars").
+          Center(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: RatingBar.builder(
+                initialRating: _rating,
+                minRating: 1,
+                allowHalfRating: false,
+                glow: false,
+                itemCount: 5,
+                // The picture's 38 pt stars 55 pt apart; the touch area is
+                // the star's box, so most of the gap belongs to a star.
+                itemSize: 40,
+                itemPadding: const EdgeInsets.symmetric(horizontal: 7),
+                itemBuilder: (context, index) => Semantics(
+                  key: ValueKey<String>('rider-rating-star-${index + 1}'),
+                  button: true,
+                  selected: index < _rating.round(),
+                  label: tr.g8StarLabel(index + 1),
+                  child: index < _rating.round()
+                      ? _starIcon(AppAssets.offerStar, _starOn)
+                      : _starIcon(AppAssets.solarStar, _starOff),
+                ),
+                onRatingUpdate: (rating) {
+                  setState(() {
+                    _rating = rating;
+                    // More stars than the tick allows clear it (fix job 10).
+                    if (!DontMatchAgain.current.offeredAt(rating.round())) {
+                      _dontMatch = false;
+                    }
+                  });
+                  // Only the demo says the rating is not sent; live sends
+                  // it on Done.
+                  if (_ratingNoticeShown || _ratings.live) return;
+                  _ratingNoticeShown = true;
+                  ScaffoldMessenger.of(
+                    context,
+                  ).showSnackBar(SnackBar(content: Text(tr.ratingNotSentDemo)));
+                },
+                updateOnDrag: true,
+              ),
             ),
           ),
-          const SizedBox(width: 12),
-          Flexible(
-            child: Align(alignment: Alignment.centerRight, child: value),
-          ),
+          // Fix job 10 (v0.18.43 §64, owner "Never told"): only at a low
+          // rating.
+          if (DontMatchAgain.current.offeredAt(_rating.round()))
+            CheckboxListTile(
+              key: const ValueKey<String>('dont-match-again'),
+              value: _dontMatch,
+              controlAffinity: ListTileControlAffinity.leading,
+              contentPadding: EdgeInsets.zero,
+              title: Text(
+                tr.dontMatchRiderAgain,
+                style: MoveraPageText.style(14),
+              ),
+              onChanged: (value) => setState(() => _dontMatch = value ?? false),
+            ),
+          // Contract v0.9.0: optional tags and comment once a star is given.
+          if (_rating >= 1) ...[
+            const SizedBox(height: 14),
+            Wrap(
+              key: const ValueKey<String>('rider-rating-tags'),
+              alignment: WrapAlignment.center,
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final tag in RiderRatingTags.aboutRider)
+                  MoveraChoiceChip(
+                    key: ValueKey<String>('rider-rating-tag-$tag'),
+                    label: RiderRatingTags.label(tag),
+                    selected: _tags.contains(tag),
+                    onTap: () => setState(() {
+                      if (!_tags.remove(tag)) _tags.add(tag);
+                    }),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            MoveraField(
+              key: const ValueKey<String>('rider-rating-comment'),
+              label: tr.ratingCommentOptional,
+              controller: _comment,
+              maxLength: RiderRatingTags.commentMaxLength,
+              minLines: 1,
+              maxLines: 3,
+            ),
+          ],
         ],
       ),
     );
   }
+
+  /// Call rider (only inside the call window, as today) and Done, side by
+  /// side; from large text one under the other.
+  Widget _buttons(WaybillRecord? record) {
+    final large = isLargeText(context);
+    final done = MoveraButton(
+      key: const ValueKey<String>('ride-completed-done'),
+      label: tr.done,
+      height: 50,
+      onTap: _finishing ? null : _done,
+    );
+    // v0.18.38 §62 (fix job 8, owner G15): the rider can be called in the
+    // app for a while after the drop-off. v0.18.113 BQ-S13 (owner "Keep
+    // call open for 1 hour but not chat"): shown only until the server's
+    // callOpenUntil, then hidden by itself.
+    final canCall = record != null && LiveDriverServices.instance != null;
+    Widget call() => MoveraButton.grey(
+      key: const ValueKey<String>('ride-completed-call'),
+      label: tr.callRider,
+      icon: MoveraIcon.phone,
+      onTap: () => callRider(
+        context,
+        tripId: record!.tripId,
+        riderName: record.riderName,
+        // Above the Call rider and Done buttons, never over them.
+        snackBar: (text) => SnackBar(
+          content: ButtonLabel(text),
+          behavior: SnackBarBehavior.floating,
+          margin: EdgeInsets.fromLTRB(
+            24,
+            0,
+            24,
+            MediaQuery.paddingOf(context).bottom + 16 + 50 + 9 + 50 + 12,
+          ),
+        ),
+      ),
+    );
+    Widget gated(Widget child) => canCall
+        ? CallWindowGate(tripId: record.tripId, child: child)
+        : const SizedBox.shrink();
+    Widget column() => Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        gated(
+          Padding(padding: const EdgeInsets.only(bottom: 9), child: call()),
+        ),
+        done,
+      ],
+    );
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
+      child: large || !canCall
+          ? column()
+          : LayoutBuilder(
+              builder: (context, box) {
+                // Call rider keeps its words whole: the picture's share
+                // (100 : 135) when they fit, else the room they need,
+                // else one under the other (sv "Ring resenären", 320 wide).
+                final need = _callWidth(context);
+                final room = box.maxWidth - 12;
+                final share = room * 100 / 235;
+                if (need > room - _doneLeast) return column();
+                return Row(
+                  children: [
+                    gated(
+                      need <= share
+                          ? Expanded(
+                              flex: 100,
+                              child: Padding(
+                                padding: const EdgeInsets.only(right: 12),
+                                child: call(),
+                              ),
+                            )
+                          : Padding(
+                              padding: const EdgeInsets.only(right: 12),
+                              child: SizedBox(width: need, child: call()),
+                            ),
+                    ),
+                    Expanded(flex: 135, child: done),
+                  ],
+                );
+              },
+            ),
+    );
+  }
+
+  /// The least room for Done beside Call rider.
+  static const double _doneLeast = 110;
+
+  /// The width Call rider needs for its icon and its words on one line.
+  double _callWidth(BuildContext context) {
+    final painter = TextPainter(
+      text: TextSpan(text: tr.callRider, style: MoveraPageText.button),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    final words = painter.width;
+    painter.dispose();
+    // Button padding 18 + 18, icon 20 and its gap 8.5, and a little air.
+    return words + 36 + 28.5 + 4;
+  }
 }
 
-/// The trip island, closing on "Trip completed".
-class _CompletedIsland extends StatelessWidget {
-  const _CompletedIsland();
+/// A row of the shared parts whose value stands under its words when the
+/// longest word of its title would not fit beside the value (a long word
+/// at 320 wide, or Swedish and French at text 1.3 to 1.5): the same place
+/// the shared row gives the value from text 1.6, so no word is broken.
+/// Otherwise the shared row as it is.
+class _FitRow extends StatelessWidget {
+  const _FitRow({
+    super.key,
+    required this.icon,
+    required this.title,
+    this.value,
+    this.onTap,
+  });
+
+  final MoveraIcon icon;
+  final String title;
+  final String? value;
+  final VoidCallback? onTap;
+
+  /// The shared row's room round the words: its side padding, the icon
+  /// and the gap after it, the gap before the value and after it, and a
+  /// chevron with its gap when the row can be tapped.
+  static const double _sides = 15.64 * 2 + 27.4 + 15 + 12 + 2.6;
+  static const double _chevron = 9 + 8;
 
   @override
   Widget build(BuildContext context) {
-    return IslandMorph(
-      size: const Size(TripIslandGeometry.width, TripIslandGeometry.height),
-      face: 'trip-completed',
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            SvgPicture.asset(
-              AppAssets.solarCheckCircle,
-              width: 20,
-              height: 20,
-              colorFilter: const ColorFilter.mode(
-                Color(0xFF6EDBB0),
-                BlendMode.srcIn,
-              ),
-            ),
-            const SizedBox(width: 6),
-            Expanded(
-              child: Text(
-                tr.tripCompleted,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w600,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-            const SizedBox(width: 28),
-          ],
+    final value = this.value;
+    if (value == null || isLargeText(context)) {
+      return MoveraRow(icon: icon, title: title, value: value, onTap: onTap);
+    }
+    final width = MediaQuery.sizeOf(context).width;
+    final scaler = MediaQuery.textScalerOf(context);
+    double measure(String text, TextStyle style) {
+      final painter = TextPainter(
+        text: TextSpan(text: text, style: style),
+        textDirection: Directionality.of(context),
+        textScaler: scaler,
+        maxLines: 1,
+      )..layout();
+      final w = painter.width;
+      painter.dispose();
+      return w;
+    }
+
+    final words = title.split(RegExp(r'\s+'));
+    final longest = words
+        .map((w) => measure(w, MoveraPageText.row))
+        .fold<double>(0, (a, b) => a > b ? a : b);
+    final shown = measure(value, MoveraPageText.value);
+    final valueRoom = shown + 12 + 2.6 > width * .5 ? width * .5 : shown;
+    final room = width - _sides - valueRoom - (onTap == null ? 0 : _chevron);
+    if (longest <= room) {
+      return MoveraRow(icon: icon, title: title, value: value, onTap: onTap);
+    }
+    return MoveraRow(
+      icon: icon,
+      title: title,
+      onTap: onTap,
+      subtitleWidget: Padding(
+        padding: const EdgeInsets.only(top: 2),
+        child: KeepWordsText(
+          value,
+          textKey: const ValueKey<String>('ride-completed-value-under'),
+          style: MoveraPageText.value,
         ),
       ),
     );

@@ -6057,6 +6057,18 @@ class AppLocalizationsSv extends AppLocalizations {
   String get remPhotoInside => 'inifrån';
 
   @override
+  String get rcDateLabel => 'Datum';
+
+  @override
+  String get rcEndedAtLabel => 'Avslutad';
+
+  @override
+  String get rcMinutesLabel => 'Minuter';
+
+  @override
+  String get rcDistanceLabel => 'Sträcka';
+
+  @override
   String rideSheetTo(String address) {
     return 'Till $address';
   }

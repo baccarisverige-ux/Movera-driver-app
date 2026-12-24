@@ -370,6 +370,8 @@ class LiveDriverServices {
       unawaited(events.refreshIfStale());
       // Job 3 / L19: settings changed while the app was away apply now.
       unawaited(config.resumed());
+      // A booked ride marked for the Home pop-up meanwhile sends no hint.
+      onReservationsStale?.call();
     }
   }
 

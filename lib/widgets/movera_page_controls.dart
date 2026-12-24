@@ -229,7 +229,8 @@ class _Knob extends SliderComponentShape {
   }
 }
 
-enum MoveraButtonKind { blue, white, red }
+/// grey: the light grey one beside a blue one (Ride completed's Call rider).
+enum MoveraButtonKind { blue, white, red, grey }
 
 /// The big round button, as wide as its room. [onTap] null = pale.
 class MoveraButton extends StatelessWidget {
@@ -263,6 +264,16 @@ class MoveraButton extends StatelessWidget {
     this.height = 48.9,
   }) : kind = MoveraButtonKind.red;
 
+  /// The light grey one beside a blue one ("Call rider", wdone7).
+  const MoveraButton.grey({
+    super.key,
+    required this.label,
+    required this.onTap,
+    this.icon,
+    this.busy = false,
+    this.height = 50,
+  }) : kind = MoveraButtonKind.grey;
+
   final String label;
   final VoidCallback? onTap;
   final MoveraButtonKind kind;
@@ -281,17 +292,21 @@ class MoveraButton extends StatelessWidget {
       MoveraButtonKind.blue => MoveraPageColors.blue,
       MoveraButtonKind.white => Colors.white,
       MoveraButtonKind.red => MoveraPageColors.redButton,
+      MoveraButtonKind.grey => MoveraPageColors.greyButton,
     };
-    final ink = white ? MoveraPageColors.ink : Colors.white;
+    final grey = kind == MoveraButtonKind.grey;
+    final ink = white || grey ? MoveraPageColors.ink : Colors.white;
     return FilledButton(
       onPressed: busy ? null : onTap,
       style: FilledButton.styleFrom(
         backgroundColor: fill,
         foregroundColor: ink,
-        disabledBackgroundColor: white
-            ? Colors.white
+        disabledBackgroundColor: white || grey
+            ? fill
             : Color.alphaBlend(fill.withValues(alpha: .45), Colors.white),
-        disabledForegroundColor: white ? MoveraPageColors.off : Colors.white,
+        disabledForegroundColor: white || grey
+            ? MoveraPageColors.off
+            : Colors.white,
         elevation: 0,
         minimumSize: Size(double.infinity, height),
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
@@ -310,6 +325,7 @@ class MoveraButton extends StatelessWidget {
             MoveraButtonKind.blue => 16.3,
             MoveraButtonKind.white => 15,
             MoveraButtonKind.red => 16.9,
+            MoveraButtonKind.grey => 16.3,
           },
         ),
       ),
@@ -324,7 +340,11 @@ class MoveraButton extends StatelessWidget {
             ),
             const SizedBox(width: 8.5),
           ] else if (icon != null) ...[
-            MoveraPageIcon(icon!, size: 22.2, color: ink),
+            MoveraPageIcon(
+              icon!,
+              size: grey ? 20 : 22.2,
+              color: grey ? MoveraPageColors.greyButtonIcon : ink,
+            ),
             const SizedBox(width: 8.5),
           ],
           Flexible(child: KeepWordsText(label, textAlign: TextAlign.center)),
@@ -355,8 +375,10 @@ class MoveraPillButton extends StatelessWidget {
         MoveraButtonKind.blue => MoveraPageColors.blue,
         MoveraButtonKind.white => MoveraPageColors.body,
         MoveraButtonKind.red => MoveraPageColors.redButton,
+        MoveraButtonKind.grey => MoveraPageColors.greyButton,
       },
-      foregroundColor: kind == MoveraButtonKind.white
+      foregroundColor:
+          kind == MoveraButtonKind.white || kind == MoveraButtonKind.grey
           ? MoveraPageColors.ink
           : Colors.white,
       elevation: 0,

@@ -630,7 +630,7 @@ void main() {
       find.byKey(const ValueKey<String>('waiting-time-sheet')),
       findsOneWidget,
     );
-    // Q5 + Q2 on the waiting sheet: the server's running cost and the rule.
+    // Q5 on the waiting sheet: the server's running cost.
     expect(find.text('Waiting charged so far: 1,10 €'), findsOneWidget);
     final sheetList = find.descendant(
       of: find.byKey(const ValueKey<String>('waiting-time-sheet')),
@@ -639,14 +639,16 @@ void main() {
     final rule = find.byKey(
       const ValueKey<String>('waiting-cancel-after-arrived'),
     );
-    await tester.scrollUntilVisible(rule, 120, scrollable: sheetList.first);
-    expect(rule, findsOneWidget);
+    // The rule is not said on this page any more (owner 2026-12-24,
+    // wwait9b.png); what it does stays.
+    expect(rule, findsNothing);
     expect(
       find.text(
         'Cancelling after the driver has arrived and the free waiting is '
         'over counts as a no-show',
+        skipOffstage: false,
       ),
-      findsOneWidget,
+      findsNothing,
     );
     final noShow = find.byKey(const ValueKey('waiting-no-show-cancel'));
     await tester.scrollUntilVisible(noShow, 120, scrollable: sheetList.first);

@@ -22,6 +22,7 @@ class RadarOfferView {
     required this.dropoff,
     this.bags = 0,
     this.reservationTime,
+    this.bookedAt,
     this.fareBoost,
     this.stops = 0,
     this.riderTrips = 0,
@@ -59,6 +60,9 @@ class RadarOfferView {
   /// time, e.g. "07:40". The card then shows a "Reservation" badge, and
   /// never "Exclusive" (notes E5).
   final String? reservationTime;
+
+  /// A booked ride's whole pickup time, for when it is ("In 28 min").
+  final DateTime? bookedAt;
 
   /// Admin raised the fare because no driver was near the pickup, e.g.
   /// "+40 kr". [fare] is already the new fare (Q13).

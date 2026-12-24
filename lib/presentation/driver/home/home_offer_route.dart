@@ -29,6 +29,13 @@ class _OfferRouteFrame {
   /// first fit of a new offer (which takes the map over).
   RouteCameraFit? fitted;
 
+  /// The camera stands at [fitted]; false while it is on its way, or when
+  /// it was stopped there.
+  bool arrived = false;
+
+  /// Pickup, stops and drop-off of the trip on the map.
+  List<LatLng> via = const <LatLng>[];
+
   /// R14-2: the road the line motion runs along, and its clock.
   List<GeoPoint> road = const <GeoPoint>[];
   Timer? line;
@@ -166,8 +173,7 @@ extension _HomeOfferRoute on _DriverHomeState {
   double? _offerCardObscured() {
     if (_reservation.routeId != null) {
       return _offerRouteFrame.reservationHeight ??
-          MediaQuery.sizeOf(context).height * 0.4 +
-              HomeReservationSheet.orbSize / 2;
+          HomeReservationSheet.usualHeight(context);
     }
     if (_outsideRadarOffer != null) {
       return _offerRouteFrame.exclusiveHeight ??
@@ -343,7 +349,11 @@ extension _HomeOfferRoute on _DriverHomeState {
   /// never once the driver moved the map.
   Future<void> _fitOfferRoute() async {
     final frame = _offerRouteFrame;
-    if (!mounted || !_isDirectOfferRoutePreview || frame.framing.isEmpty) {
+    // Hidden, the camera does not move: [_resumeHomeUpdates] fits it then.
+    if (!mounted ||
+        !_liveVisible ||
+        !_isDirectOfferRoutePreview ||
+        frame.framing.isEmpty) {
       return;
     }
     final size = MediaQuery.sizeOf(context);
@@ -361,16 +371,71 @@ extension _HomeOfferRoute on _DriverHomeState {
     }
     final last = frame.fitted;
     if (last != null &&
-        (fit.closeTo(last) || _camera.mode == DriverCameraMode.browsing)) {
+        ((frame.arrived && fit.closeTo(last)) ||
+            _camera.mode == DriverCameraMode.browsing)) {
       return;
     }
-    frame.fitted = fit;
-    await _camera.previewFit(
+    frame
+      ..fitted = fit
+      ..arrived = false;
+    final arrived = await _camera.previewFit(
       fit,
       points: frame.framing.map(GeoPointMaps.fromLatLng).toList(),
       // The shortest inset until job 18 moved the left one.
       padding: math.min(36, insets.boundsPadding),
       takeOver: last == null,
+    );
+    // A newer fit answers for itself.
+    if (identical(frame.fitted, fit)) frame.arrived = arrived;
+  }
+
+  /// Draws [road] with its motion, and fits the map to it.
+  Future<void> _drawOfferRoad(List<LatLng> road) async {
+    final frame = _offerRouteFrame;
+    if (road.length >= 2) {
+      _rebuild(() {
+        _directOfferRoutePolylines = OfferRouteLine.polylines(road);
+      });
+      _startRouteLine(road);
+      final via = frame.via;
+      frame.framing = [
+        ...MapPreviewGeneration.framingPoints(via.first, via.last, road),
+        ...via.sublist(1, via.length - 1),
+      ];
+    }
+    await _fitOfferRoute();
+  }
+
+  /// The dispatch list changed. An offer on the map that came without its
+  /// road gets it when a newer one brings it; nothing is asked for.
+  void _offerRoadCame() {
+    final via = _offerRouteFrame.via;
+    if (!mounted ||
+        !_isDirectOfferRoutePreview ||
+        _directOfferRoutePolylines.isNotEmpty ||
+        via.length < 2) {
+      return;
+    }
+    for (var i = 1; i < via.length; i++) {
+      if (OfferRoutes.leg(
+            GeoPointMaps.fromLatLng(via[i - 1]),
+            GeoPointMaps.fromLatLng(via[i]),
+          ) ==
+          null) {
+        return;
+      }
+    }
+    final generation = _mapPreviews.current;
+    unawaited(
+      _offerRoad(via.first, via.sublist(1, via.length - 1), via.last).then((
+        road,
+      ) async {
+        if (mounted &&
+            _mapPreviews.owns(generation) &&
+            _isDirectOfferRoutePreview) {
+          await _drawOfferRoad(road);
+        }
+      }),
     );
   }
 

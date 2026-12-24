@@ -26,6 +26,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../integration_test/headless_map_platform.dart';
 
+import 'home_top_harness.dart' show topFonts;
+
 const _request = ReservationRequestPreview(
   category: 'Comfort',
   fare: '126.75 kr',
@@ -73,10 +75,8 @@ const _radarTouch = ValueKey<String>('trip-radar-touch-target');
 
 Future<void> _pumpSheet(
   WidgetTester tester,
-  ReservationRequestPreview request, {
-  int position = 1,
-  int count = 1,
-}) async {
+  ReservationRequestPreview request,
+) async {
   await tester.binding.setSurfaceSize(const Size(375, 812));
   addTearDown(() => tester.binding.setSurfaceSize(null));
   await tester.pumpWidget(
@@ -84,12 +84,7 @@ Future<void> _pumpSheet(
       home: Scaffold(
         body: Align(
           alignment: Alignment.bottomCenter,
-          child: ReservationRequestSheet(
-            request: request,
-            clock: _sixOhSeven,
-            position: position,
-            count: count,
-          ),
+          child: ReservationRequestSheet(request: request, clock: _sixOhSeven),
         ),
       ),
     ),
@@ -230,12 +225,13 @@ void main() {
     );
   });
 
-  testWidgets('the sheet holds every detail, a picture and when, no map', (
+  testWidgets('the sheet holds every detail, the badges and Match, no map', (
     tester,
   ) async {
+    await topFonts(tester);
     await _pumpSheet(tester, _request);
-    // Only one request waits: no "1 of 1", and no "New reservation".
-    expect(find.text('New reservation'), findsNothing);
+    // Owner 24 Dec (wres9): its title; no count.
+    expect(find.text('New reservation'), findsOneWidget);
     expect(
       find.byKey(const ValueKey<String>('reservation-count')),
       findsNothing,
@@ -245,9 +241,8 @@ void main() {
       find.byKey(const ValueKey<String>('reservation-fare')),
     );
     // The driver's share of the 126,75 kr fare (owner decision 2026-10-26).
-    expect(fare.textSpan!.toPlainText(), '95,06 kr');
-    expect(find.text('19 min trip'), findsOneWidget);
-    // Pickup with its clock time, drop-off with the trip distance.
+    expect(fare.data, '95,06 kr');
+    // Pickup with its clock time, drop-off with the trip.
     final pickup = find.byKey(const ValueKey<String>('reservation-pickup'));
     final dropoff = find.byKey(const ValueKey<String>('reservation-dropoff'));
     expect(
@@ -263,51 +258,60 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.descendant(of: dropoff, matching: find.text('9.4 km')),
+      find.descendant(of: dropoff, matching: find.text('19 min · 9.4 km')),
       findsOneWidget,
     );
     expect(find.text('1 stop'), findsOneWidget);
-    // A booked-calendar picture right of the fare, about 98 x 75.
-    final picture = find.byKey(const ValueKey<String>('reservation-picture'));
-    expect(picture, findsOneWidget);
+    // Owner 24 Dec 11:47: its small picture beside the price.
     expect(
-      find.byKey(const ValueKey<String>('reservation-picture-booked')),
+      find.byKey(const ValueKey<String>('reservation-picture')),
       findsOneWidget,
     );
-    expect(tester.getSize(picture), const Size(98, 75));
-    expect(
-      tester.getRect(picture).left,
-      greaterThan(tester.getRect(find.text('19 min trip')).right),
-    );
-    // No map inside the sheet: the Home map shows the route.
+    // No map inside the sheet.
     expect(find.byType(ReservationRouteMap), findsNothing);
-    // The radar accepts; the bottom says when the ride is (1 h 33 min
-    // away: "In 2 h"), full width, grey, not a button.
-    expect(find.text('Accept'), findsNothing);
+    // The blue bar accepts; over it "Booked ride" with its time beside
+    // when the ride is (1 h 33 min away: "In 2 h"), white on red, not a
+    // button.
+    expect(find.text('Match'), findsOneWidget);
     expect(find.text('Decline'), findsNothing);
     expect(find.text('Cash'), findsNothing);
+    final booked = find.byKey(const ValueKey<String>('reservation-booked'));
     final when = find.byKey(const ValueKey<String>('reservation-when'));
-    expect(tester.getSize(when).width, closeTo(375 - 44, 1));
-    final box = tester.widget<Container>(when).decoration! as BoxDecoration;
-    expect(box.color, const Color(0xFFF1F2F4));
+    Color? fill(Finder badge) =>
+        (tester
+                    .widget<Container>(
+                      find.descendant(
+                        of: badge,
+                        matching: find.byType(Container),
+                      ),
+                    )
+                    .decoration!
+                as BoxDecoration)
+            .color;
+    expect(fill(booked), const Color(0xFF55585F));
+    expect(fill(when), const Color(0xFFE5342B));
+    expect(
+      find.descendant(of: booked, matching: find.text('Booked ride · 07:40')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: booked, matching: find.byType(SvgPicture)),
+      findsOneWidget,
+    );
     expect(
       find.descendant(of: when, matching: find.text('In 2 h')),
       findsOneWidget,
     );
-    expect(
-      find.byKey(const ValueKey<String>('reservation-when-icon')),
-      findsOneWidget,
-    );
-    expect(
-      find.ancestor(of: when, matching: find.byType(InkWell)),
-      findsNothing,
-    );
+    for (final badge in [booked, when]) {
+      expect(
+        find.ancestor(of: badge, matching: find.byType(GestureDetector)),
+        findsNothing,
+      );
+    }
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('the down arrow takes the sheet smoothly back down', (
-    tester,
-  ) async {
+  testWidgets('the × takes the sheet smoothly back down', (tester) async {
     await tester.binding.setSurfaceSize(const Size(375, 812));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     var visible = true;
@@ -329,7 +333,6 @@ void main() {
                       request: _airportRequest,
                       visible: visible,
                       clock: _sixOhSeven,
-                      orb: const SizedBox(width: 104, height: 104),
                       onDecline: () => update(() => visible = false),
                       onSettled: () => settled++,
                       onLeaving: () => leaving++,
@@ -352,23 +355,15 @@ void main() {
     final up = tester.getRect(sheet).top;
     expect(rising, greaterThan(up));
     expect(settled, 1);
-    // The airport ride: plane and traveller; "Today 07:40".
-    expect(
-      find.byKey(const ValueKey<String>('reservation-picture-airport')),
-      findsOneWidget,
-    );
-    expect(find.text('40.8 km'), findsNothing);
-    expect(find.text('41 km'), findsOneWidget);
+    expect(find.text('36 min · 40.8 km'), findsNothing);
+    expect(find.text('36 min · 41 km'), findsOneWidget);
     expect(find.text('In 2 h'), findsOneWidget);
-    // A small grey down arrow in the top-right corner.
-    // driver-u111: a 48 px touch box around the 34 px mark, which stays
-    // 18 px from the right and 14 px below the top.
+    // The small × in the top-right corner, as on the other offers: a 48 px
+    // touch box.
     final arrow = find.byKey(_hide);
     expect(tester.getSize(arrow), const Size(48, 48));
-    final mark = find.descendant(of: arrow, matching: find.byType(Material));
-    expect(tester.getSize(mark), const Size(34, 34));
-    expect(tester.getRect(mark).right, closeTo(375 - 18, 1));
-    expect(tester.getRect(mark).top, closeTo(up + 14, 1));
+    expect(tester.getRect(arrow).right, lessThanOrEqualTo(375));
+    expect(tester.getRect(arrow).top, greaterThanOrEqualTo(up));
 
     await tester.tap(arrow);
     await tester.pump();
@@ -385,15 +380,6 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     expect(sheet, findsNothing);
     expect(hidden, 1);
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('the count shows only while more requests wait', (tester) async {
-    await _pumpSheet(tester, _request, count: 1);
-    expect(find.textContaining('of 1'), findsNothing);
-    await _pumpSheet(tester, _airportRequest, position: 2, count: 2);
-    expect(find.text('2 of 2'), findsOneWidget);
-    expect(find.text('Arlanda Terminal 5'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -448,8 +434,7 @@ void main() {
       await tester.pump();
       return tester
           .widget<Text>(find.byKey(const ValueKey<String>('reservation-fare')))
-          .textSpan!
-          .toPlainText();
+          .data!;
     }
 
     final pay = PickupPayQuote(
@@ -546,13 +531,16 @@ void main() {
     await _frames(tester, const Duration(milliseconds: 1500));
     expect(_popup, findsOneWidget);
     expect(find.byKey(_reserveRadar), findsOneWidget);
-    expect(_said.where((t) => t == 'New reservation'), hasLength(1));
+    // Owner 24 Dec (wres9): said by the sheet itself, not by the island.
+    expect(find.text('New reservation'), findsOneWidget);
+    expect(_said.where((t) => t == 'New reservation'), isEmpty);
     await _end(tester, dispatch);
   });
 
   testWidgets(
-    'the sheet rises to 40 %, the orb on its edge, route on the map',
+    'the sheet rises over the dock, Match at its foot, dark map without a route',
     (tester) async {
+      await topFonts(tester);
       final dispatch = await _pumpHome(tester);
       await _frames(
         tester,
@@ -565,27 +553,25 @@ void main() {
       final rising = tester.getRect(sheet).top;
       await _frames(tester, const Duration(milliseconds: 1200));
       final settled = tester.getRect(sheet);
-      // It came up from below and settled about 40 % of the screen high,
-      // over the dock, edge to edge.
+      // It came up from below and settled over the dock, edge to edge.
       expect(rising, greaterThan(settled.top));
-      expect(settled.height, inInclusiveRange(812 * 0.38, 812 * 0.5));
+      expect(settled.height, inInclusiveRange(812 * 0.45, 812 * 0.58));
       expect(settled.left, lessThanOrEqualTo(0));
       expect(settled.right, greaterThanOrEqualTo(375));
       expect(settled.bottom, closeTo(812, 1));
-      final box = tester.widget<DecoratedBox>(sheet);
-      final decoration = box.decoration as BoxDecoration;
-      expect(decoration.color, Colors.white);
+      final face = tester.widget<Material>(_popup);
+      expect(face.color, Colors.white);
       expect(
-        decoration.borderRadius,
-        const BorderRadius.vertical(top: Radius.circular(28)),
+        face.borderRadius,
+        const BorderRadius.vertical(top: Radius.circular(22 / 3)),
       );
-      // Every detail is in the sheet, with the down arrow; no map is dimmed.
+      // Every detail is in the sheet, with the ×.
       for (final key in [
         'reservation-fare',
         'reservation-when',
         'reservation-pickup',
         'reservation-dropoff',
-        'reservation-picture',
+        'reservation-booked',
         'reservation-hide',
       ]) {
         expect(
@@ -605,83 +591,57 @@ void main() {
         findsNothing,
       );
 
-      // The radar orb sits centred on the sheet's top edge: the normal
-      // Radar-offer orb with grey waves and MATCH in light black, no icon.
-      final radar = find.byKey(_reserveRadar);
-      final orb = tester.getRect(radar);
-      expect(orb.center.dy, closeTo(settled.top, 2));
-      expect(orb.center.dx, closeTo(375 / 2, 1));
-      for (final text in ['Accept', 'MATCH', 'Tap here']) {
-        expect(
-          find.descendant(of: radar, matching: find.text(text)),
-          findsOneWidget,
-        );
-      }
-      final match = tester.widget<Text>(
-        find.descendant(of: radar, matching: find.text('MATCH')),
-      );
-      expect(match.style!.color, MoveraRadarOrb.offerInk);
+      // The blue Match bar is the sheet's foot, to the screen's edges; no
+      // round orb (owner 24 Dec).
+      final match = find.byKey(_reserveRadar);
+      final bar = tester.getRect(match);
+      expect(bar.bottom, closeTo(812, 1));
+      expect(bar.width, closeTo(375, 1));
       expect(
-        tester
-            .widget<MoveraRadarOrb>(
-              find.descendant(of: radar, matching: find.byType(MoveraRadarOrb)),
-            )
-            .reserve,
-        isTrue,
+        find.descendant(of: match, matching: find.text('Match')),
+        findsOneWidget,
       );
-      // driver-u190: the orb draws no icon (the Exclusive check carries
-      // this key).
       expect(
-        find.descendant(
-          of: radar,
-          matching: find.byKey(const ValueKey<String>('radar-exclusive-icon')),
-        ),
+        find.descendant(of: sheet, matching: find.byType(MoveraRadarOrb)),
         findsNothing,
       );
 
-      // The Home map shows the route with clock times on the pins.
-      // The pins draw in real time and then fade in; a slow machine gets
-      // a little longer.
-      // (The map itself waits for the start position, also in real time.)
-      bool pinsShown() =>
-          find.byType(CustomGoogleMap).evaluate().isNotEmpty &&
-          tester
-              .widget<CustomGoogleMap>(find.byType(CustomGoogleMap))
-              .markers!
-              .any((m) => m.markerId.value == 'radar_dropoff');
-      for (var i = 0; i < 30 && !pinsShown(); i++) {
+      // Owner 24 Dec 12:29 and wres9: the Home map alone, darkened, with no
+      // route, no pins and no island; the sheet says when it is.
+      for (var i = 0; i < 12; i++) {
         await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 100)),
         );
-        await tester.pump(const Duration(milliseconds: 50));
+        await tester.pump(const Duration(milliseconds: 400));
       }
-      await tester.pump(const Duration(milliseconds: 400));
       final map = tester.widget<CustomGoogleMap>(find.byType(CustomGoogleMap));
-      String? chip(String id) => map.markers!
-          .firstWhere((m) => m.markerId.value == id)
-          .infoWindow
-          .title;
-      final ride = demoReservationRequest;
-      expect(chip('radar_pickup'), ride.pickupTime);
-      expect(chip('radar_dropoff'), ride.arrivalTime);
-
-      // Once "New reservation" has passed, the island says when.
-      await _frames(tester, const Duration(seconds: 4));
-      // Under 3 hours away: "In 36 min · 07:40 · Reservation".
-      final said = tester
-          .widget<Text>(
-            find.byKey(const ValueKey<String>('island-reservation')),
-          )
-          .textSpan!
-          .toPlainText();
-      expect(said, startsWith('In '));
-      expect(said, endsWith(' · ${ride.pickupTime} · Reservation'));
       expect(
-        find.byKey(const ValueKey<String>('island-reservation-icon')),
+        map.markers!.where((m) => m.markerId.value.startsWith('radar_')),
+        isEmpty,
+      );
+      expect(map.polylines, isEmpty);
+      double shown(String key) => tester
+          .widget<AnimatedOpacity>(find.byKey(ValueKey<String>(key)))
+          .opacity;
+      expect(shown('home-reservation-dim'), 1);
+      expect(shown('home-island-away'), 0);
+      expect(
+        tester
+            .widget<ColoredBox>(
+              find.descendant(
+                of: find.byKey(const ValueKey<String>('home-reservation-dim')),
+                matching: find.byType(ColoredBox),
+              ),
+            )
+            .color,
+        const Color(0x99000000),
+      );
+      expect(
+        find.descendant(of: sheet, matching: find.textContaining('In ')),
         findsOneWidget,
       );
 
-      // The down arrow: the route fades, the sheet goes down, and the map
+      // The ×: the sheet goes down, the map is bright again and the map
       // is normal Home again.
       await tester.tap(find.byKey(_hide));
       await _frames(tester, const Duration(milliseconds: 800));
@@ -697,39 +657,40 @@ void main() {
         find.byKey(const ValueKey<String>('island-reservation-face')),
         findsNothing,
       );
+      expect(shown('home-reservation-dim'), 0);
+      expect(shown('home-island-away'), 1);
       await _end(tester, dispatch);
     },
   );
 
-  testWidgets(
-    'the down arrow only hides the popup: it stays in Scheduled rides',
-    (tester) async {
-      final dispatch = await _pumpHome(tester);
-      await _waitForPopup(tester);
-      expect(_popup, findsOneWidget);
+  testWidgets('the × only hides the popup: it stays in Scheduled rides', (
+    tester,
+  ) async {
+    final dispatch = await _pumpHome(tester);
+    await _waitForPopup(tester);
+    expect(_popup, findsOneWidget);
 
-      await tester.tap(find.byKey(_hide));
-      await _frames(tester, const Duration(milliseconds: 800));
-      expect(_popup, findsNothing);
-      // Not declined: still open to take, and the radar is Radar again.
-      expect(ScheduledRideStore.isOpen(demoReservationId), isTrue);
-      expect(ScheduledRideStore.openRequests.value, 2);
-      expect(find.byKey(_reserveRadar), findsNothing);
-      expect(find.text('LIVE'), findsOneWidget);
-      expect(
-        find.byKey(const ValueKey<String>('dock-contour-custom')),
-        findsNothing,
-      );
-      expect(_said, isNot(contains('Reservation declined')));
+    await tester.tap(find.byKey(_hide));
+    await _frames(tester, const Duration(milliseconds: 800));
+    expect(_popup, findsNothing);
+    // Not declined: still open to take, and the radar is Radar again.
+    expect(ScheduledRideStore.isOpen(demoReservationId), isTrue);
+    expect(ScheduledRideStore.openRequests.value, 2);
+    expect(find.byKey(_reserveRadar), findsNothing);
+    expect(find.text('LIVE'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey<String>('dock-contour-custom')),
+      findsNothing,
+    );
+    expect(_said, isNot(contains('Reservation declined')));
 
-      // It does not come back by itself.
-      await _frames(tester, const Duration(seconds: 5));
-      expect(_popup, findsNothing);
-      await _end(tester, dispatch);
-    },
-  );
+    // It does not come back by itself.
+    await _frames(tester, const Duration(seconds: 5));
+    expect(_popup, findsNothing);
+    await _end(tester, dispatch);
+  });
 
-  testWidgets('the radar Accept takes the reservation for this driver', (
+  testWidgets('the Match bar takes the reservation for this driver', (
     tester,
   ) async {
     final dispatch = await _pumpHome(tester);
@@ -740,7 +701,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byKey(_reserveRadar),
-        matching: find.text('Matching'),
+        matching: find.text('Matching…'),
       ),
       findsOneWidget,
     );
@@ -863,37 +824,34 @@ void main() {
       ScheduledRideStore.reset();
     });
 
-    testWidgets(
-      'one at a time: after the down arrow the next one rises, "2 of 2"',
-      (tester) async {
-        final dispatch = await _pumpHome(tester);
-        await _waitForPopup(tester);
-        expect(_popup, findsOneWidget);
-        expect(find.text('1 of 2'), findsOneWidget);
-        expect(find.text('Gamla vägen'), findsOneWidget);
+    testWidgets('one at a time: after the × the next one rises', (
+      tester,
+    ) async {
+      final dispatch = await _pumpHome(tester);
+      await _waitForPopup(tester);
+      expect(_popup, findsOneWidget);
+      expect(find.text('Gamla vägen'), findsOneWidget);
 
-        await tester.tap(find.byKey(_hide));
-        await _frames(
-          tester,
-          HomeReservationSheet.riseDelay + const Duration(milliseconds: 1600),
-        );
-        expect(_popup, findsOneWidget);
-        expect(find.text('2 of 2'), findsOneWidget);
-        expect(find.text('Arlanda Terminal 5'), findsOneWidget);
-        expect(find.byKey(_reserveRadar), findsOneWidget);
+      await tester.tap(find.byKey(_hide));
+      await _frames(
+        tester,
+        HomeReservationSheet.riseDelay + const Duration(milliseconds: 1600),
+      );
+      expect(_popup, findsOneWidget);
+      expect(find.text('Arlanda Terminal 5'), findsOneWidget);
+      expect(find.byKey(_reserveRadar), findsOneWidget);
 
-        // Accept takes the airport ride for later; nothing else waits.
-        await tester.tap(find.byKey(_reserveRadar));
-        await _frames(tester, const Duration(milliseconds: 1500));
-        expect(_said, contains('Accepted · pickup 12:00'));
-        expect(ScheduledRideStore.isOpen(demoAirportReservationId), isFalse);
-        expect(ScheduledRideStore.isOpen(demoReservationId), isTrue);
-        await _frames(tester, const Duration(seconds: 3));
-        expect(_popup, findsNothing);
-        expect(find.byKey(_reserveRadar), findsNothing);
-        await _end(tester, dispatch);
-      },
-    );
+      // Accept takes the airport ride for later; nothing else waits.
+      await tester.tap(find.byKey(_reserveRadar));
+      await _frames(tester, const Duration(milliseconds: 1500));
+      expect(_said, contains('Accepted · pickup 12:00'));
+      expect(ScheduledRideStore.isOpen(demoAirportReservationId), isFalse);
+      expect(ScheduledRideStore.isOpen(demoReservationId), isTrue);
+      await _frames(tester, const Duration(seconds: 3));
+      expect(_popup, findsNothing);
+      expect(find.byKey(_reserveRadar), findsNothing);
+      await _end(tester, dispatch);
+    });
   });
 
   group('on the real clock', () {
@@ -933,7 +891,6 @@ void main() {
         ride.pickupAt(now)!.difference(now).inMinutes,
         inInclusiveRange(115, 125),
       );
-      expect(find.text('1 of 2'), findsOneWidget);
       await tester.tap(find.byKey(_reserveRadar));
       await _frames(tester, const Duration(milliseconds: 1500));
       expect(_said, contains('Accepted · pickup ${ride.pickupTime}'));

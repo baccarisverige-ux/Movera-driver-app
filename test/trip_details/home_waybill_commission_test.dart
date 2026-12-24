@@ -114,10 +114,20 @@ Future<String> _rideCompletedCommission(
     ),
   );
   await tester.pump();
-  final text = tester.widget<Text>(
+  // RIDE COMPLETED wdone7 (owner, approved 11:58 UTC 24 Dec): only Trip
+  // total on the screen, no fee row and no fee amount; the fee the server
+  // sent stays on the record (history, waybill data) as it came.
+  expect(
     find.byKey(const ValueKey<String>('ride-completed-commission')),
+    findsNothing,
   );
-  return text.data ?? '';
+  expect(find.text("Movera's fee"), findsNothing);
+  final kept = repo.last!.commissionText!;
+  final amount = kept.replaceAll(RegExp(r'^[\u2212+-]'), '');
+  for (final shown in [amount, '\u2212$amount', '+$amount']) {
+    expect(find.text(shown), findsNothing, reason: shown);
+  }
+  return kept;
 }
 
 void main() {
@@ -156,17 +166,18 @@ void main() {
     expect(_row(tester, 'Fare'), '100,00 kr');
   });
 
-  testWidgets('Ride completed follows: −20,00 kr (today +20,00 kr)', (
-    tester,
-  ) async {
+  testWidgets('Ride completed shows no fee; the record keeps the real 20,00 kr '
+      '(today +20,00 kr)', (tester) async {
     final shown = await _rideCompletedCommission(
       tester,
       _record(LiveTripMoney.tryParse(_bonusProjection())!),
     );
-    expect(shown, '\u221220,00 kr');
+    expect(shown, '20,00 kr');
   });
 
-  testWidgets('Ride completed: a 0,00 commission has no sign', (tester) async {
+  testWidgets('Ride completed shows no fee; a 0,00 commission has no sign', (
+    tester,
+  ) async {
     final projection = _bonusProjection()..['moveraCommission'] = _m(0);
     final shown = await _rideCompletedCommission(
       tester,

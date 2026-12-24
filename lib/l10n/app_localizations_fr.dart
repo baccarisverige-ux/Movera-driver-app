@@ -6155,6 +6155,18 @@ class AppLocalizationsFr extends AppLocalizations {
   String get remPhotoInside => 'intérieur';
 
   @override
+  String get rcDateLabel => 'Date';
+
+  @override
+  String get rcEndedAtLabel => 'Terminée à';
+
+  @override
+  String get rcMinutesLabel => 'Minutes';
+
+  @override
+  String get rcDistanceLabel => 'Distance';
+
+  @override
   String rideSheetTo(String address) {
     return 'Vers $address';
   }

@@ -171,4 +171,8 @@ class AppAssets {
   static const String reservationAircraft = 'assets/images/aircraft_usu4.svg';
   static const String reservationTraveller =
       'assets/images/travel_mode_103y.svg';
+
+  /// The same traveller in the owner's colours (24 Dec, wbook-dark).
+  static const String reservationTravellerCoat =
+      'assets/images/travel_mode_coat.svg';
 }

@@ -270,7 +270,7 @@ void main() {
       final fare = tester.widget<Text>(
         find.byKey(const ValueKey<String>('reservation-fare')),
       );
-      expect(fare.textSpan!.toPlainText(), '95,06 kr');
+      expect(fare.data, '95,06 kr');
       expect(find.textContaining('126,75', findRichText: true), findsNothing);
     });
   });
@@ -338,11 +338,14 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    final summary = tester.widget<Text>(
+    // RIDE COMPLETED wdone7 (owner, approved 11:58 UTC 24 Dec): Trip total
+    // only; the driver's 179,00 kr stays on the record, not on this screen.
+    expect(
       find.byKey(const ValueKey<String>('ride-completed-fare')),
+      findsNothing,
     );
-    expect(summary.textSpan!.toPlainText(), '179,00 kr');
-    // Owner decision 2026-10-27: Trip total − Movera commission = You get.
+    expect(InMemoryWaybillRepository.instance.last!.fare, '179,00 kr');
+    expect(find.textContaining('179,00'), findsNothing);
     expect(
       tester
           .widget<Text>(

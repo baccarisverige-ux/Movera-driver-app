@@ -6,7 +6,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:movera/widgets/offer_route_line.dart';
-import 'package:movera/widgets/driver_route_style.dart';
 import 'package:google_maps_flutter_platform_interface/google_maps_flutter_platform_interface.dart'
     show GoogleMapsFlutterPlatform;
 import 'package:movera/core/admin/driver_home_admin_content.dart';
@@ -205,11 +204,14 @@ void main() {
     expect(route, isNotEmpty);
     const pickup = LatLng(59.3335, 18.0610);
     const dropoff = LatLng(59.3428, 18.0475);
-    // Owner round 4: the dark coloured line is drawn in pieces that
-    // together run pickup → drop-off; no outline, nothing white.
+    // Owner 24 Dec (wres3): one near-black line pickup → drop-off over its
+    // white edge.
     final core = route.where(OfferRouteLine.isCore).toList();
-    expect(core, hasLength(DriverRouteStyle.gradientSteps));
-    expect(route.where((l) => !OfferRouteLine.isCore(l)), isEmpty);
+    expect(core, hasLength(1));
+    final edge = route.where((l) => !OfferRouteLine.isCore(l)).single;
+    expect(OfferRouteLine.isEdge(edge), isTrue);
+    expect(edge.points, core.single.points);
+    expect(edge.zIndex, lessThan(core.single.zIndex));
     expect(core.map((l) => l.points.first), contains(pickup));
     expect(core.map((l) => l.points.last), contains(dropoff));
     expect(
@@ -225,12 +227,12 @@ void main() {
     final dropoffPin = marker('radar_dropoff');
     expect(pickupPin.position, pickup);
     expect(dropoffPin.position, dropoff);
-    expect(pickupPin.infoWindow.title, '7 min');
-    expect(dropoffPin.infoWindow.title, '30 min');
-    // R14-1: the bubble stands above each mark, centred on it.
-    expect(pickupPin.anchor.dx, 0.5);
+    expect(pickupPin.infoWindow.title, 'Pickup 7 min');
+    expect(dropoffPin.infoWindow.title, 'Drop-off 30 min');
+    // Owner 24 Dec: the pill right of the pickup, above the drop-off.
+    expect(pickupPin.anchor.dx, lessThan(0.3));
     expect(dropoffPin.anchor.dx, 0.5);
-    expect(pickupPin.anchor.dy, greaterThan(0.5));
+    expect(dropoffPin.anchor.dy, greaterThan(0.5));
 
     // R13-3: the last card leaving takes its route and pins along.
     // The driver closes the only card with its ×.

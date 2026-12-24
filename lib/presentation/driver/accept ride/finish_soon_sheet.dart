@@ -1,21 +1,26 @@
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:movera/constants/appassets.dart';
 import 'package:movera/widgets/movera_modal_sheet.dart';
 import 'package:movera/widgets/owned_route_exit.dart';
 import 'package:movera/widgets/large_text.dart';
-import 'package:movera/widgets/button_label.dart';
+import 'package:movera/widgets/movera_page.dart';
+import 'package:movera/presentation/driver/accept%20ride/cancel_sheets.dart';
+import 'package:movera/presentation/driver/accept%20ride/ride_sheet_style.dart';
 
 /// "Finish so soon?": asked when the driver finishes a trip right after
 /// pickup. A compact sheet that fits its content. True finishes the trip.
+///
+/// Owner, approved 12:01 UTC 24 Dec (wsoon1.png, soon1.cjs): the Collect
+/// cash sheet's parts (white head with the grip and the title, light grey
+/// middle with one white card, white foot with two round buttons); today's
+/// words and rules.
 Future<bool?> showFinishSoonSheet(
   BuildContext context, {
   required int minutesSincePickup,
 }) {
   return showMoveraModalSheet<bool>(
     context: context,
-    barrierColor: Colors.black.withValues(alpha: 0.32),
+    barrierColor: cancelBarrier,
     // Sized to its content; the room up to 0.9 is for long words and
     // large text (Round 4: French and Swedish at 130 %).
     heightFactor: 0.9,
@@ -40,149 +45,131 @@ class FinishSoonSheet extends StatelessWidget {
   final VoidCallback onBack;
   final VoidCallback onFinish;
 
-  static const Color _ink = Color(0xFF111518);
-  static const Color _muted = Color(0xFF6E767C);
-  static const Color _grey = Color(0xFFF1F2F4);
+  static const Color _noteInk = Color(0xFF33363D);
 
   @override
   Widget build(BuildContext context) {
     final minutes = minutesSincePickup < 1 ? 1 : minutesSincePickup;
-    return Material(
-      color: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: SafeArea(
-        top: false,
-        minimum: const EdgeInsets.only(bottom: 16),
-        child: // Large text on a small phone: the sheet scrolls to its buttons.
-        SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 10, 20, 4),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Center(
-                  child: Container(
-                    width: 36,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFD9DDDB),
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
+    return RideQuestionSheet(
+      maxHeight: MediaQuery.sizeOf(context).height * 0.9,
+      corner: 16,
+      head: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 22),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const RideQuestionGrip(54, 4, Color(0xFFD0D2D8)),
+            const SizedBox(height: 24),
+            Semantics(
+              header: true,
+              child: KeepWordsText(
+                tr.finishSoSoonQuestion,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: RideSheet.ink,
+                  fontSize: 25,
+                  height: 30 / 25,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: -0.4,
                 ),
-                const SizedBox(height: 18),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      width: 46,
-                      height: 46,
-                      decoration: const BoxDecoration(
-                        color: _grey,
-                        shape: BoxShape.circle,
-                      ),
-                      alignment: Alignment.center,
-                      child: SvgPicture.asset(
-                        AppAssets.solarClockCircle,
-                        width: 23,
-                        height: 23,
-                        colorFilter: const ColorFilter.mode(
-                          _ink,
-                          BlendMode.srcIn,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          KeepWordsText(
-                            tr.finishSoSoonQuestion,
-                            style: TextStyle(
-                              color: _ink,
-                              fontSize: 20,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: -0.3,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            tr.youPickedUpRiderMinutesMin(minutes),
-                            style: const TextStyle(
-                              color: _muted,
-                              fontSize: 14,
-                              height: 1.35,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 20),
-                Row(
-                  children: [
-                    Expanded(
-                      child: HeightOrMore(
-                        height: 50,
-                        child: FilledButton(
-                          key: const ValueKey<String>('finish-soon-back'),
-                          onPressed: onBack,
-                          style: FilledButton.styleFrom(
-                            elevation: 0,
-                            backgroundColor: _grey,
-                            foregroundColor: _ink,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                          ),
-                          child: ButtonLabel(
-                            tr.backToRide,
-                            style: TextStyle(
-                              fontSize: 15.5,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: HeightOrMore(
-                        height: 50,
-                        child: FilledButton(
-                          key: const ValueKey<String>('finish-soon-finish'),
-                          onPressed: onFinish,
-                          style: FilledButton.styleFrom(
-                            elevation: 0,
-                            backgroundColor: _ink,
-                            foregroundColor: Colors.white,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                          ),
-                          child: ButtonLabel(
-                            tr.finishTrip,
-                            style: TextStyle(
-                              fontSize: 15.5,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
+              ),
             ),
-          ),
+          ],
         ),
       ),
+      body: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+        child: _card(context, tr.youPickedUpRiderMinutesMin(minutes)),
+      ),
+      buttons: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: RideQuestionPill(
+                key: const ValueKey<String>('finish-soon-back'),
+                label: tr.backToRide,
+                color: RideSheet.grey,
+                ink: RideSheet.ink,
+                fontSize: 16.5,
+                onTap: onBack,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: RideQuestionPill(
+                key: const ValueKey<String>('finish-soon-finish'),
+                label: tr.finishTrip,
+                color: RideSheet.blue,
+                fontSize: 16.5,
+                onTap: onFinish,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// The white card: the clock in its grey circle, the words beside it;
+  /// a small phone or large text puts the clock above the words, as the
+  /// Collect cash case does.
+  Widget _card(BuildContext context, String note) {
+    final narrow = MediaQuery.sizeOf(context).width < 360;
+    final under = isLargeText(context);
+    final circle = narrow || under ? 52.0 : 58.0;
+    final icon = Container(
+      key: const ValueKey<String>('finish-soon-icon'),
+      width: circle,
+      height: circle,
+      alignment: Alignment.center,
+      decoration: const BoxDecoration(
+        color: RideSheet.grey,
+        shape: BoxShape.circle,
+      ),
+      // wsoon1: Solar's bold clock, in blue.
+      child: MoveraPageIcon(
+        MoveraIcon.clockCircle,
+        size: circle * 32 / 58,
+        color: RideSheet.blue,
+      ),
+    );
+    final words = KeepWordsText(
+      note,
+      textKey: const ValueKey<String>('finish-soon-note'),
+      style: const TextStyle(
+        color: _noteInk,
+        fontSize: 16,
+        height: 22 / 16,
+        fontWeight: FontWeight.w500,
+      ),
+    );
+    return Container(
+      padding: EdgeInsets.all(narrow ? 14 : 18),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x0D141E32),
+            blurRadius: 8,
+            offset: Offset(0, 2),
+          ),
+        ],
+      ),
+      child: under
+          ? Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [icon, const SizedBox(height: 8), words],
+            )
+          : Row(
+              children: [
+                icon,
+                SizedBox(width: narrow ? 12 : 15),
+                Expanded(child: words),
+              ],
+            ),
     );
   }
 }

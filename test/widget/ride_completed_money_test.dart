@@ -5,11 +5,13 @@ import 'package:movera/core/session/driver_session_controller.dart';
 import 'package:movera/core/waybill/waybill.dart';
 import 'package:movera/presentation/driver/ride%20completed/ride_completed.dart';
 
-/// Owner decision 2026-10-27: Ride completed shows exactly three money
-/// lines, Trip total, Movera commission (minus) and You get, and they add
-/// up. No waiting, pickup pay or bonus line. S5 J5d (contract v0.18.82
-/// moneyBase.commission): the commission is the server's number on the
-/// record; without it the row is not shown (never worked out on the phone).
+/// Owner decision 2026-10-27: Ride completed showed three money lines (Trip
+/// total, Movera commission, You get). REPLACED by RIDE COMPLETED wdone7
+/// (owner, approved 11:58 UTC 24 Dec): ONLY Trip total (what the rider
+/// pays); no 'Your share', no 'Movera's fee' here. Still no waiting, pickup
+/// pay or bonus line. S5 J5d (contract v0.18.82 moneyBase.commission): the
+/// commission is the server's number on the record and is never worked out
+/// on the phone; it stays on the record, not on this screen.
 WaybillRecord _record({
   String? riderFare = '184,00 kr',
   String? commission = '17,00 kr',
@@ -70,14 +72,23 @@ void main() {
     InMemoryWaybillRepository.instance.reset();
   });
 
-  testWidgets('three lines that add up, nothing else', (tester) async {
+  testWidgets('wdone7: Trip total only, nothing else', (tester) async {
     await _pump(tester, _record());
     expect(find.text('Trip total'), findsOneWidget);
-    expect(find.text("Movera's fee"), findsOneWidget);
-    expect(find.text('Your share'), findsOneWidget);
+    expect(find.text("Movera's fee"), findsNothing);
+    expect(find.text('Your share'), findsNothing);
     expect(_text(tester, 'ride-completed-total'), '184,00 kr');
-    expect(_text(tester, 'ride-completed-commission'), '−17,00 kr');
-    expect(_text(tester, 'ride-completed-fare'), '167,00 kr');
+    expect(
+      find.byKey(const ValueKey('ride-completed-commission')),
+      findsNothing,
+    );
+    expect(find.byKey(const ValueKey('ride-completed-fare')), findsNothing);
+    expect(find.textContaining('17,00'), findsNothing);
+    expect(find.textContaining('167,00'), findsNothing);
+    // The server's numbers stay on the record as they came.
+    final last = InMemoryWaybillRepository.instance.last!;
+    expect(last.fare, '167,00 kr');
+    expect(last.moveraKeepsNow, '17,00 kr');
     for (final gone in ['waiting', 'pickup', 'bonus', 'paid by Movera']) {
       expect(
         find.textContaining(gone, findRichText: true),
@@ -93,8 +104,8 @@ void main() {
     DriverAppTexts.language = 'sv';
     await _pump(tester, _record());
     expect(find.text('Resans totalpris'), findsOneWidget);
-    expect(find.text('Moveras avgift'), findsOneWidget);
-    expect(find.text('Din andel'), findsOneWidget);
+    expect(find.text('Moveras avgift'), findsNothing);
+    expect(find.text('Din andel'), findsNothing);
   });
 
   testWidgets(
@@ -102,7 +113,8 @@ void main() {
     (tester) async {
       await _pump(tester, _record(commission: null));
       expect(_text(tester, 'ride-completed-total'), '184,00 kr');
-      expect(_text(tester, 'ride-completed-fare'), '167,00 kr');
+      expect(find.byKey(const ValueKey('ride-completed-fare')), findsNothing);
+      expect(InMemoryWaybillRepository.instance.last!.commission, isNull);
       expect(
         find.byKey(const ValueKey('ride-completed-commission')),
         findsNothing,
@@ -113,11 +125,16 @@ void main() {
     },
   );
 
-  testWidgets('an older save without the rider fare shows the amount only', (
-    tester,
-  ) async {
-    await _pump(tester, _record(riderFare: null));
-    expect(find.byKey(const ValueKey('ride-completed-money')), findsNothing);
-    expect(_text(tester, 'ride-completed-fare'), '167,00 kr');
-  });
+  testWidgets(
+    'wdone7: an older save without the rider fare shows no amount, never '
+    'the driver\'s share in its place',
+    (tester) async {
+      await _pump(tester, _record(riderFare: null));
+      expect(find.byKey(const ValueKey('ride-completed-total')), findsNothing);
+      expect(find.byKey(const ValueKey('ride-completed-fare')), findsNothing);
+      expect(find.text('Trip total'), findsNothing);
+      expect(find.textContaining('167,00'), findsNothing);
+      expect(find.text('Completed'), findsOneWidget);
+    },
+  );
 }

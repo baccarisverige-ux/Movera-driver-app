@@ -198,8 +198,8 @@ void main() {
     final map = tester.widget<CustomGoogleMap>(find.byType(CustomGoogleMap));
     String? chip(String id) =>
         map.markers!.firstWhere((m) => m.markerId.value == id).infoWindow.title;
-    expect(chip('radar_pickup'), '3 min');
-    expect(chip('radar_dropoff'), '14 min');
+    expect(chip('radar_pickup'), 'Pickup 3 min');
+    expect(chip('radar_dropoff'), 'Drop-off 14 min');
     await _end(tester);
   });
 

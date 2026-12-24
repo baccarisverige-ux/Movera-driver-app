@@ -54,6 +54,8 @@ class DriverPerformanceConfig {
     this.showAcceptanceRate = true,
     this.showCancellationRate = true,
     this.isSample = false,
+    this.offersAccepted,
+    this.offersAnswerable,
   });
 
   /// G3-D2: `Driver.performance` from `GET /driver/profile` (contract
@@ -68,6 +70,8 @@ class DriverPerformanceConfig {
       rating: number(json['rating']),
       acceptanceRate: number(json['acceptancePct']),
       cancellationRate: number(json['cancellationPct']),
+      offersAccepted: number(json['offersAccepted'])?.toInt(),
+      offersAnswerable: number(json['offersAnswerable'])?.toInt(),
     );
   }
 
@@ -114,6 +118,11 @@ class DriverPerformanceConfig {
   /// The demo's invented numbers (labelled "Sample" on screen).
   final bool isSample;
 
+  /// The offers behind [acceptanceRate], counted by the server: accepted,
+  /// and all he could answer. Null in the demo or from an older server.
+  final int? offersAccepted;
+  final int? offersAnswerable;
+
   DriverPerformanceConfig withFeature(bool on) => on
       ? this
       : DriverPerformanceConfig(
@@ -124,6 +133,8 @@ class DriverPerformanceConfig {
           showAcceptanceRate: false,
           showCancellationRate: false,
           isSample: isSample,
+          offersAccepted: offersAccepted,
+          offersAnswerable: offersAnswerable,
         );
 
   /// "4.88", "4,88" in French and Swedish; "—" without a rating.
@@ -258,7 +269,11 @@ class ReservationRequestPreview {
     this.routePolyline,
     this.leaveAt,
     this.driveSeconds,
+    this.stopCount = 0,
   });
+
+  /// How many stops, when the server names no places ([stops] is empty).
+  final int stopCount;
 
   /// Fable round 4: the server's time to leave and drive time to the
   /// pickup (`ReservationInfo.leaveAt` / `driveSeconds`, its road ETA);

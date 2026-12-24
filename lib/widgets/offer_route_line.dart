@@ -30,11 +30,10 @@ class OfferLinePhase {
   String toString() => 'OfferLinePhase(front: $front, resting: $resting)';
 }
 
-/// R14-2 / owner round 4: the offer route line on Home (Reservation,
-/// Exclusive and Radar). The line is the Movera route in its dark colours
-/// ([DriverRouteStyle]), no outline; the motion is a soft band in the same
-/// hues' bright shades that flows from the pickup to the drop-off, rests,
-/// and repeats. Nothing turns white.
+/// The offer route line on Home (owner 24 Dec, wres3): near-black with a
+/// thin white edge on both sides, round ends and joins. Its motion is as it
+/// was (R14-2 / owner round 4): a soft band in the Movera greens that flows
+/// from the pickup to the drop-off, rests, and repeats.
 ///
 /// Cycle 2.6 s: 0–2.0 s the band's centre runs from just before the pickup
 /// to just past the drop-off (ease-in-out cubic); 2.0–2.6 s the line rests.
@@ -56,10 +55,19 @@ abstract final class OfferRouteLine {
   static const String coreId = 'direct_offer_road_route';
   static const String bandId = 'offer_route_band';
 
-  /// Line width at a [DriverRouteStyle.stepZoom] step (R15-8): the same 5
-  /// on every offer, however far the map zooms out to fit the trip; 7 only
-  /// close up.
-  static int widthAt(double zoom) => zoom < 16 ? 5 : 7;
+  /// The white edge under the line.
+  static const String edgeId = '$coreId-edge';
+
+  static const Color ink = Color(0xFF22262B);
+  static const Color edge = Color(0xFFFFFFFF);
+
+  /// Line width at a [DriverRouteStyle.stepZoom] step (R15-8): the same 6
+  /// (17 of the drawing's pixels, 3 a point) on every offer, however far
+  /// the map zooms out to fit the trip; 8 only close up.
+  static int widthAt(double zoom) => zoom < 16 ? 6 : 8;
+
+  /// The line with its white edge: 26 of the drawing's pixels.
+  static int edgeWidthAt(double zoom) => widthAt(zoom) + 3;
 
   static double _ease(double t) => t < 0.5
       ? 4 * t * t * t
@@ -94,19 +102,21 @@ abstract final class OfferRouteLine {
     endCap: endCap,
   );
 
-  /// The still line: the dark gradient pieces (the first keeps [coreId]).
-  /// With reduced motion this is all there is.
+  /// The still line and its white edge. With reduced motion this is all
+  /// there is. Nothing for two points or fewer: that is no road.
   static Set<Polyline> polylines(List<LatLng> points, {double zoom = 14}) =>
-      DriverRouteStyle.gradientPieces(
-        id: coreId,
-        points: points,
-        width: widthAt(zoom),
-      );
+      DriverRouteStyle.isRoadLine(points)
+      ? {
+          _line(edgeId, points, edge, edgeWidthAt(zoom), 1),
+          _line(coreId, points, ink, widthAt(zoom), 2),
+        }
+      : const <Polyline>{};
 
-  /// Whether [line] is a piece of the offer line itself.
-  static bool isCore(Polyline line) =>
-      line.polylineId.value == coreId ||
-      line.polylineId.value.startsWith('$coreId-g');
+  /// Whether [line] is the offer line itself.
+  static bool isCore(Polyline line) => line.polylineId.value == coreId;
+
+  /// Whether [line] is its white edge.
+  static bool isEdge(Polyline line) => line.polylineId.value == edgeId;
 
   /// Whether [line] is a piece of the moving band.
   static bool isBand(Polyline line) => line.polylineId.value.startsWith(bandId);
@@ -141,11 +151,7 @@ abstract final class OfferRouteLine {
         _line(
           '$bandId-$i',
           points,
-          Color.lerp(
-            DriverRouteStyle.at(centre),
-            DriverRouteStyle.lightAt(centre),
-            bright,
-          )!,
+          Color.lerp(ink, DriverRouteStyle.lightAt(centre), bright)!,
           width,
           3,
           startCap: a <= 0 ? Cap.roundCap : Cap.buttCap,
@@ -156,12 +162,14 @@ abstract final class OfferRouteLine {
     return lines;
   }
 
-  /// [lines] with the offer line's pieces and band resized for [zoom];
+  /// [lines] with the offer line, its edge and band resized for [zoom];
   /// other polylines pass through unchanged.
   static Set<Polyline> sized(Set<Polyline> lines, double zoom) => {
     for (final line in lines)
       isCore(line) || isBand(line)
           ? line.copyWith(widthParam: widthAt(zoom))
+          : isEdge(line)
+          ? line.copyWith(widthParam: edgeWidthAt(zoom))
           : line,
   };
 }
