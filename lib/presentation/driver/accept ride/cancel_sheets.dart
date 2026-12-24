@@ -54,15 +54,25 @@ typedef CancelReasonItem = ({
   VoidCallback onTap,
 });
 
-/// White head, light grey middle, white foot with the buttons: the head and
+/// The cancel sheets and Collect cash: white head, light grey middle, white
+/// foot with the buttons: the head and
 /// the middle scroll together when the screen is too small for them.
-class _CancelSheet extends StatelessWidget {
-  const _CancelSheet({
+class RideQuestionSheet extends StatelessWidget {
+  const RideQuestionSheet({
+    super.key,
+    this.sheetKey,
+    this.scrollKey,
+    this.viewKey,
     required this.maxHeight,
     required this.head,
     required this.body,
     required this.buttons,
+    this.corner = 14,
   });
+
+  /// [viewKey]: the part that scrolls, as high as it is seen.
+  final Key? sheetKey, scrollKey, viewKey;
+  final double corner;
 
   /// Up to the ride's black part.
   final double maxHeight;
@@ -73,10 +83,11 @@ class _CancelSheet extends StatelessWidget {
     child: ConstrainedBox(
       constraints: BoxConstraints(maxHeight: maxHeight),
       child: Material(
+        key: sheetKey,
         color: Colors.white,
         clipBehavior: Clip.antiAlias,
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(14)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(corner)),
         ),
         child: DefaultTextStyle.merge(
           style: const TextStyle(color: _ink, letterSpacing: 0),
@@ -86,8 +97,10 @@ class _CancelSheet extends StatelessWidget {
             children: [
               Flexible(
                 child: ColoredBox(
+                  key: viewKey,
                   color: _ground,
                   child: SingleChildScrollView(
+                    key: scrollKey,
                     physics: const ClampingScrollPhysics(),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
@@ -152,8 +165,8 @@ class _CancelSheet extends StatelessWidget {
   );
 }
 
-class _Grip extends StatelessWidget {
-  const _Grip(this.width, this.height, this.color);
+class RideQuestionGrip extends StatelessWidget {
+  const RideQuestionGrip(this.width, this.height, this.color, {super.key});
 
   final double width, height;
   final Color color;
@@ -171,16 +184,19 @@ class _Grip extends StatelessWidget {
   );
 }
 
-class _Pill extends StatelessWidget {
-  const _Pill({
+class RideQuestionPill extends StatelessWidget {
+  const RideQuestionPill({
     super.key,
     required this.label,
     required this.color,
+    this.ink = Colors.white,
+    this.fontSize = 16,
     required this.onTap,
   });
 
   final String label;
-  final Color color;
+  final Color color, ink;
+  final double fontSize;
   final VoidCallback onTap;
 
   @override
@@ -189,7 +205,7 @@ class _Pill extends StatelessWidget {
     style: FilledButton.styleFrom(
       elevation: 0,
       backgroundColor: color,
-      foregroundColor: Colors.white,
+      foregroundColor: ink,
       minimumSize: const Size(0, 50),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -199,9 +215,9 @@ class _Pill extends StatelessWidget {
       label,
       from: 0,
       textAlign: TextAlign.center,
-      style: const TextStyle(
-        fontSize: 16,
-        height: 20 / 16,
+      style: TextStyle(
+        fontSize: fontSize,
+        height: 20 / fontSize,
         fontWeight: FontWeight.w600,
         letterSpacing: 0,
       ),
@@ -230,14 +246,14 @@ class CancelReasonsSheet extends StatelessWidget {
   final VoidCallback onKeep;
 
   @override
-  Widget build(BuildContext context) => _CancelSheet(
+  Widget build(BuildContext context) => RideQuestionSheet(
     maxHeight: maxHeight,
     head: Padding(
       padding: const EdgeInsets.fromLTRB(24, 9, 24, 14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const _Grip(40, 5, Color(0xFFC9CCD3)),
+          const RideQuestionGrip(40, 5, Color(0xFFC9CCD3)),
           const SizedBox(height: 11),
           Semantics(
             header: true,
@@ -295,7 +311,7 @@ class CancelReasonsSheet extends StatelessWidget {
         ),
       ),
     ),
-    buttons: _Pill(
+    buttons: RideQuestionPill(
       key: const ValueKey<String>('trip-cancel-keep'),
       label: tr.keepTrip,
       color: _blue,
@@ -472,14 +488,14 @@ class CancelConfirmSheet extends StatelessWidget {
   final VoidCallback onConfirm, onKeep;
 
   @override
-  Widget build(BuildContext context) => _CancelSheet(
+  Widget build(BuildContext context) => RideQuestionSheet(
     maxHeight: maxHeight,
     head: Padding(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 23),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const _Grip(54, 4, Color(0xFFD3D5D9)),
+          const RideQuestionGrip(54, 4, Color(0xFFD3D5D9)),
           const SizedBox(height: 22),
           Semantics(
             header: true,
@@ -543,7 +559,7 @@ class CancelConfirmSheet extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Expanded(
-            child: _Pill(
+            child: RideQuestionPill(
               key: const ValueKey<String>('confirm-trip-cancellation'),
               label: confirmLabel,
               color: _red,
@@ -552,7 +568,7 @@ class CancelConfirmSheet extends StatelessWidget {
           ),
           const SizedBox(width: 12),
           Expanded(
-            child: _Pill(
+            child: RideQuestionPill(
               key: const ValueKey<String>('keep-trip-cancellation'),
               label: keepLabel,
               color: _blue,
