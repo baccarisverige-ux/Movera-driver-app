@@ -16,6 +16,7 @@ import 'package:movera/core/l10n/driver_language.dart';
 import 'package:movera/core/onboarding/driver_reminders.dart';
 import 'package:movera/presentation/driver/account/add_car_screen.dart';
 import 'package:movera/presentation/driver/account/my_fleet_screen.dart';
+import 'package:movera/presentation/driver/home/components/home_sheet_look.dart';
 import 'package:movera/presentation/driver/home/components/important_reminders.dart';
 import 'package:movera/presentation/driver/home/reminder_fix_page.dart';
 
@@ -232,13 +233,10 @@ void main() {
           findsOneWidget,
         );
         // Mockup A: the fleet line is grey (Movera acts next).
-        final dot = tester.widget<Container>(
+        final status = tester.widget<Text>(
           find.byKey(const ValueKey('home-reminder-1-blocksOnline')),
         );
-        expect(
-          (dot.decoration! as BoxDecoration).color,
-          ImportantRemindersBox.grey,
-        );
+        expect(status.style?.color, HomeSheetLook.status);
         expect(find.text(tr.remFleetNotApprovedDetail), findsOneWidget);
         await tester.tap(find.byKey(const ValueKey('home-reminder-0')));
         await tester.tap(find.byKey(const ValueKey('home-reminder-1')));
@@ -264,13 +262,10 @@ void main() {
               ),
             ),
           );
-          final dot = tester.widget<Container>(
+          final status = tester.widget<Text>(
             find.byKey(const ValueKey('home-reminder-1-blocksOnline')),
           );
-          expect(
-            (dot.decoration! as BoxDecoration).color,
-            ImportantRemindersBox.red,
-          );
+          expect(status.style?.color, ImportantRemindersBox.red);
           expect(find.text(tr.remFleetNotApproved), findsOneWidget);
           expect(find.text(tr.remFleetNotApprovedDetail), findsNothing);
         });
