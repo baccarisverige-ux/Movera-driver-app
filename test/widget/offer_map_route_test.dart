@@ -30,6 +30,7 @@ import 'package:movera/core/session/driver_session_controller.dart';
 import 'package:movera/presentation/driver/home/home.dart';
 import 'package:movera/widgets/custom_google_map.dart';
 import 'package:movera/widgets/movera_radar_orb.dart';
+import 'package:movera/widgets/offer_pill_sides.dart';
 import 'package:movera/widgets/offer_route_line.dart';
 import 'package:movera/widgets/offer_route_marks.dart';
 import 'package:movera/widgets/route_mark_pins.dart';
@@ -187,6 +188,7 @@ RideOffer _offer({
   String? road,
   int version = 1,
   int pickupSeconds = 60,
+  List<GeoPoint> way = _road,
 }) => OfferWire.parse({
   'offerId': 'ofr_1',
   'tripId': 'trp_1',
@@ -202,13 +204,13 @@ RideOffer _offer({
   'source': 'system',
   'pickup': {
     'address': 'Storgatan 1, Stockholm',
-    'lat': _pickup.latitude,
-    'lng': _pickup.longitude,
+    'lat': way.first.latitude,
+    'lng': way.first.longitude,
   },
   'dropoff': {
     'address': 'Hamngatan 2, Stockholm',
-    'lat': _dropoff.latitude,
-    'lng': _dropoff.longitude,
+    'lat': way.last.latitude,
+    'lng': way.last.longitude,
   },
   'categoryId': 'comfort',
   'paymentMethod': 'card',
@@ -218,6 +220,17 @@ RideOffer _offer({
   'tripMeters': 40000,
   'routePolyline': ?road,
 });
+
+/// The side [marker]'s pill was painted on: its anchor says it.
+PillSide _sideOf(
+  Marker marker,
+  RouteMarkKind kind,
+  String value,
+) => PillSide.values.firstWhere(
+  (side) =>
+      (OfferRouteMarks.pinAnchor(kind, value, side) - marker.anchor).distance <
+      1e-6,
+);
 
 void main() {
   late _Dispatch dispatch;
@@ -302,23 +315,24 @@ void main() {
 
   /// Where [id]'s picture stands on the screen, with the map's own camera
   /// and padding.
-  Rect place(WidgetTester tester, String id, RouteMarkKind kind, String value) {
+  Offset onScreen(WidgetTester tester, LatLng point) {
     final size = tester.view.physicalSize / tester.view.devicePixelRatio;
-    final padding = shown(tester).livePadding!.value;
     final camera = map.camera!;
-    final at = routeFitProject(
+    return routeFitProject(
       RouteCameraFit(
         GeoPoint(camera.target.latitude, camera.target.longitude),
         camera.zoom,
       ),
-      padding.deflateRect(Offset.zero & size).center,
-      GeoPoint(
-        marker(tester, id).position.latitude,
-        marker(tester, id).position.longitude,
-      ),
+      shown(tester).livePadding!.value.deflateRect(Offset.zero & size).center,
+      GeoPoint(point.latitude, point.longitude),
     );
-    final picture = OfferRouteMarks.pinSize(kind, value);
-    final anchor = OfferRouteMarks.pinAnchor(kind, value);
+  }
+
+  Rect place(WidgetTester tester, String id, RouteMarkKind kind, String value) {
+    final at = onScreen(tester, marker(tester, id).position);
+    final side = _sideOf(marker(tester, id), kind, value);
+    final picture = OfferRouteMarks.pinSize(kind, value, side);
+    final anchor = OfferRouteMarks.pinAnchor(kind, value, side);
     return Rect.fromLTWH(
       at.dx - picture.width * anchor.dx,
       at.dy - picture.height * anchor.dy,
@@ -353,6 +367,80 @@ void main() {
     await online(tester, size: size, language: language);
   }
 
+  /// The pills stand free: off the line, the other mark and each other.
+  void free(WidgetTester tester) {
+    final line = lines(tester).singleWhere(OfferRouteLine.isCore).points;
+    final pills = [
+      for (final (id, kind, value) in [
+        ('radar_pickup', RouteMarkKind.pickup, '1 min'),
+        ('radar_dropoff', RouteMarkKind.dropoff, '40 min'),
+      ])
+        OfferRouteMarks.pillAt(
+          kind,
+          value,
+          _sideOf(marker(tester, id), kind, value),
+        ).shift(onScreen(tester, marker(tester, id).position)),
+    ];
+    for (final pill in pills) {
+      for (var i = 1; i < line.length; i++) {
+        expect(
+          OfferPillPlaces.lengthInside(
+            // The line with its white edge is 9 wide.
+            pill.inflate(4),
+            onScreen(tester, line[i - 1]),
+            onScreen(tester, line[i]),
+          ),
+          0,
+          reason: '$pill, piece $i',
+        );
+      }
+    }
+    expect(pills[0].overlaps(pills[1]), isFalse);
+  }
+
+  for (final (to, side, north, east) in const [
+    ('right', PillSide.left, .0, 1.0),
+    ('left', PillSide.right, .0, -1.0),
+    ('up', PillSide.right, 1.0, .0),
+    ('down', PillSide.right, -1.0, .0),
+  ]) {
+    for (final kind in ['exclusive', 'radar']) {
+      testWidgets('$kind: the road goes $to: both pills stand free', (
+        tester,
+      ) async {
+        final way = [
+          for (final (along, aside) in const [
+            (.0, .0),
+            (.03, .001),
+            (.07, -.002),
+            (.12, .001),
+            (.16, .0),
+          ])
+            GeoPoint(
+              59.33 + (north * along + east.abs() * aside) / 2,
+              18.06 + east * along + north.abs() * aside,
+            ),
+        ];
+        await start(tester);
+        dispatch.send([
+          _offer(kind: kind, road: encodePolyline(way), way: way),
+        ]);
+        await live(tester, 30);
+        whole(tester);
+        free(tester);
+        expect(
+          _sideOf(
+            marker(tester, 'radar_pickup'),
+            RouteMarkKind.pickup,
+            '1 min',
+          ),
+          side,
+        );
+        await closeApp(tester);
+      });
+    }
+  }
+
   for (final kind in ['exclusive', 'radar']) {
     testWidgets("$kind: the offer's own road, at once, no route call", (
       tester,
@@ -369,6 +457,7 @@ void main() {
       expect(edge.zIndex, lessThan(line.zIndex));
       expect(routes.calls, 0);
       whole(tester);
+      free(tester);
       // The words are for the screen reader only.
       expect(
         marker(tester, 'radar_pickup').infoWindow.title,
@@ -449,6 +538,7 @@ void main() {
       dispatch.send([_offer(road: encodePolyline(_road))]);
       await live(tester, 30);
       whole(tester);
+      free(tester);
       await _shot(
         tester,
         'offer-map-$language-${size.width.toInt()}',
@@ -504,14 +594,15 @@ Future<void> _shot(
       ('radar_dropoff', RouteMarkKind.dropoff, '40 min'),
     ]) {
       final marker = map.markers!.firstWhere((m) => m.markerId.value == id);
-      final size = OfferRouteMarks.pinSize(kind, value);
+      final side = _sideOf(marker, kind, value);
+      final size = OfferRouteMarks.pinSize(kind, value, side);
       final corner =
           at(marker.position) -
           Offset(size.width * marker.anchor.dx, size.height * marker.anchor.dy);
       canvas
         ..save()
         ..translate(corner.dx, corner.dy);
-      OfferRouteMarks.paintPin(canvas, kind, value);
+      OfferRouteMarks.paintPin(canvas, kind, value, side);
       canvas.restore();
     }
     final image = await recorder.endRecording().toImage(
