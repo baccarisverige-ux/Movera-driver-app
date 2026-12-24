@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:movera/core/content/driver_app_texts.dart';
@@ -9,11 +11,13 @@ import 'package:movera/core/live/live_earnings.dart';
 import 'package:movera/core/live/live_trip_commands.dart';
 import 'package:movera/core/money/money.dart';
 import 'package:movera/core/safety/emergency_numbers.dart';
+import 'package:movera/presentation/driver/home/components/island_waiting.dart';
 import 'package:movera/presentation/driver/home/components/exclusive_request_sheet.dart';
 import 'package:movera/presentation/driver/home/home.dart';
 import 'package:movera/presentation/driver/ride%20history/history%20detail/history_detail.dart';
 import 'package:movera/presentation/driver/ride%20history/ride_history.dart';
 import 'package:movera/presentation/driver/safety%20toolkits/safety_toolkits.dart';
+import 'package:movera/widgets/movera_radar_orb.dart';
 import 'package:movera/widgets/radar_offer_card.dart';
 
 import 'check_log.dart';
@@ -29,6 +33,7 @@ import 'type_text.dart';
 part 'trip_ends.dart';
 part 'trip_extras.dart';
 part 'trip_cleanup.dart';
+part 'trip_cold.dart';
 part 'trip_money.dart';
 part 'trip_scheduled.dart';
 part 'trip_frozen.dart';
@@ -206,6 +211,12 @@ class TripRun extends StagingSession {
 
   /// A picture in the local run only (it shows names and places).
   Future<void> look(String name) async {}
+
+  /// How often the app asked the phone to play a sound (local run only).
+  int get soundsAsked => 0;
+
+  /// The drawn pixels of [part], in the local run only.
+  Future<List<int>?> pixels(Element part) async => null;
 
   Future<Map<String, dynamic>?> riderView() async {
     final id = tripId;
@@ -616,6 +627,7 @@ class TripRun extends StagingSession {
       return true;
     });
     final detail = 'Arrived tapped=$tapped server=$status';
+    await look('arrived');
     status == 'arrived'
         ? log.pass('ARRIVE', title, detail)
         : log.fail(
@@ -644,6 +656,7 @@ class TripRun extends StagingSession {
     });
     started = onBoardStatuses.contains(status);
     if (started) onBoardAt = DateTime.now();
+    await look('started');
     final detail =
         'held=$held server=$status pinRequired=${view?['pinRequired']}';
     started
@@ -670,6 +683,7 @@ class TripRun extends StagingSession {
       tester,
       byKey('active-ride-finish-trip'),
     );
+    await look('dropoff');
     final detail =
         'moved=$drove server=$status finish button=$collect '
         'screen on top=${onTripTop()}';

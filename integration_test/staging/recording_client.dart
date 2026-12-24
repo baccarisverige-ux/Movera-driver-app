@@ -115,6 +115,10 @@ class RecordingClient extends http.BaseClient {
   /// Calls made since [mark] (an earlier [length]).
   List<RecordedCall> since(int mark) => calls.sublist(mark);
 
+  /// The local run's slow line: how long a call to a path waits before it
+  /// leaves. Never set on Test Lab.
+  static Duration Function(String path)? slowLine;
+
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
     final url = request.url;
@@ -130,6 +134,8 @@ class RecordingClient extends http.BaseClient {
           request.headers['Authorization'] ?? request.headers['authorization'];
       if (auth != null && auth.startsWith('Bearer ')) _authorization = auth;
     }
+    final slow = slowLine?.call(url.path);
+    if (slow != null) await Future<void>.delayed(slow);
     final watch = Stopwatch()..start();
     http.StreamedResponse response;
     try {

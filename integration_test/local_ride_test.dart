@@ -1,6 +1,9 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,11 +14,17 @@ import 'package:movera/core/geo/geo_point.dart';
 import 'package:movera/core/l10n/driver_language.dart';
 import 'package:movera/core/location/driver_location_repository.dart';
 import 'package:movera/core/session/driver_runtime_config.dart';
+import 'package:movera/core/sound/offer_alert.dart';
 import 'package:movera/main.dart';
+import 'package:pointer_interceptor/pointer_interceptor.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../test/harness/iphone_interceptor.dart';
 import 'headless_map_platform.dart';
+import 'local/phone_memory.dart';
+import 'local/sheet_probe.dart';
 import 'staging/check_log.dart';
+import 'staging/recording_client.dart';
 import 'staging/session.dart';
 import 'staging/trip_run.dart';
 
@@ -28,7 +37,11 @@ import 'staging/trip_run.dart';
 /// MOVERA_TL_RIDER_PHONE, MOVERA_TL_MOCK_FILE (the position file),
 /// MOVERA_TL_OUT (pictures), MOVERA_LOCAL_LANGUAGE (en, sv, fr),
 /// MOVERA_LOCAL_WIDTH (390, 320), MOVERA_LOCAL_SCENARIO (live, ends),
-/// MOVERA_LOCAL_ONLY (some of `ends`, by name, with commas).
+/// MOVERA_LOCAL_LINE (ms each call of the app waits, and more for a part of
+/// a path: `150,profile=600`),
+/// MOVERA_LOCAL_ONLY (some of `ends`, by name, with commas; for `cold` the
+/// one stage of this process), MOVERA_LOCAL_PHONE (iphone, android): the
+/// iPhone has its own PointerInterceptor and 59 / 34 of safe area.
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
@@ -58,24 +71,76 @@ void main() {
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = Size(width, width < 360 ? 640 : 844);
       addTearDown(tester.view.reset);
+      final iphone = tlEnv('MOVERA_LOCAL_PHONE') != 'android';
+      if (iphone) {
+        PointerInterceptorPlatform.instance = IPhonePointerInterceptor();
+        const safe = FakeViewPadding(top: 59, bottom: 34);
+        tester.view
+          ..padding = safe
+          ..viewPadding = safe;
+        debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      }
 
-      final log = _LocalLog(binding: binding, outDir: tlEnv('MOVERA_TL_OUT'));
+      RecordingClient.slowLine = _line(tlEnv('MOVERA_LOCAL_LINE'));
+      final scenario = tlEnv('MOVERA_LOCAL_SCENARIO');
+      final cold = scenario == 'cold';
+      final probe = SheetProbe(tester);
+      final log = _LocalLog(
+        binding: binding,
+        outDir: tlEnv('MOVERA_TL_OUT'),
+        probe: probe,
+      );
+      final memory = PhoneMemory(
+        tlEnv('MOVERA_LOCAL_MEMORY') ?? '${tlEnv('MOVERA_TL_OUT')}/phone',
+      )..install();
       final run = _LocalRun(
         tester,
         log,
         language: tlEnv('MOVERA_LOCAL_LANGUAGE') ?? 'en',
-        ends: tlEnv('MOVERA_LOCAL_SCENARIO') == 'ends',
+        ends: scenario == 'ends',
+        tokens: cold ? FileTokenStore(memory) : MemoryTokenStore(),
       );
       try {
-        await run.start();
-        await run.all(
-          phone: phone!,
-          code: tlEnv('MOVERA_TL_CODE') ?? '1234',
-          riderPhone: riderPhone!,
-        );
+        if (cold) {
+          await run.whileDead(tlEnv('MOVERA_LOCAL_ONLY')!, memory.read('left'));
+        }
+        await run.start(again: cold && memory.read('left').isNotEmpty);
+        if (cold) {
+          await run.coldStage(
+            tlEnv('MOVERA_LOCAL_ONLY')!,
+            phone: phone!,
+            code: tlEnv('MOVERA_TL_CODE') ?? '1234',
+            riderPhone: riderPhone!,
+          );
+        } else {
+          await run.all(
+            phone: phone!,
+            code: tlEnv('MOVERA_TL_CODE') ?? '1234',
+            riderPhone: riderPhone!,
+          );
+        }
       } finally {
+        probe.end(log);
+        if (iphone) {
+          final small = IPhoneSizes.smaller.toSet();
+          small.isEmpty
+              ? log.pass('IPHONE-SIZES', 'no part shrinks on the iPhone', '')
+              : log.fail(
+                  'IPHONE-SIZES',
+                  'no part shrinks on the iPhone',
+                  small.join(' | '),
+                );
+        }
         await run.writeResults();
       }
+      if (cold) {
+        memory.write('left', {'tripId': run.tripId, 'rider': run.rider.token});
+        CheckLog.say('KILLED');
+        await Future<void>.delayed(const Duration(seconds: 1));
+        // As the phone does it: at once, nothing is closed or saved.
+        Process.killPid(pid, ProcessSignal.sigkill);
+      }
+      debugDefaultTargetPlatformOverride = null;
       expect([
         for (final f in log.failures)
           // The server's seeded accounts have no photo file (404).
@@ -92,27 +157,74 @@ final _noPhotoFile = RegExp(
   r'exceptions=\[\]$',
 );
 
+Duration Function(String path)? _line(String? text) {
+  if (text == null) return null;
+  final parts = text.split(',');
+  final all = int.parse(parts.first);
+  return (path) {
+    for (final part in parts.skip(1)) {
+      final [name, ms] = part.split('=');
+      if (path.contains(name)) return Duration(milliseconds: int.parse(ms));
+    }
+    return Duration(milliseconds: all);
+  };
+}
+
 class _LocalRun extends TripRun {
   _LocalRun(
     super.tester,
     super.log, {
     required this.language,
     required super.ends,
+    required this.tokens,
   });
 
   final String language;
+  final TokenStore tokens;
+
+  /// The offer sound and its vibration start together
+  /// (home_offer_sound.dart); this phone has no sound, so its vibration
+  /// is what tells that the offer rang.
+  int _rang = 0;
+
+  @override
+  int get soundsAsked => _rang;
+
+  @override
+  Future<List<int>?> pixels(Element part) async {
+    final box = part.renderObject! as RenderBox;
+    final area = box.localToGlobal(Offset.zero) & box.size;
+    // ignore: invalid_use_of_protected_member
+    final layer = tester.binding.renderViews.first.layer! as OffsetLayer;
+    final image = await layer.toImage(area);
+    final bytes = await image.toByteData();
+    image.dispose();
+    return bytes!.buffer.asUint8List();
+  }
 
   @override
   Future<void> look(String name) => log.screenshot(tester, name);
 
   @override
-  Future<void> start() async {
+  Future<void> start({bool again = false}) async {
     DriverLanguage.applyDevice(phoneLanguage: language, startCountry: 'SE');
-    mock.hold();
+    OfferVibration.debugVibrate = (_) => _rang++;
+    if (again) {
+      // The car stands where the killed app left it.
+      final at = File(tlEnv('MOVERA_TL_MOCK_FILE')!).readAsStringSync();
+      mock
+        ..lat = double.parse(at.split(',')[0])
+        ..lng = double.parse(at.split(',')[1]);
+      try {
+        await DriverLanguage.restore().timeout(const Duration(seconds: 2));
+      } catch (_) {}
+    } else {
+      mock.hold();
+    }
     await tester.pumpWidget(
       MoveraApp(
         httpClient: rec,
-        tokenStore: MemoryTokenStore(),
+        tokenStore: tokens,
         locationRepository: _FilePosition(lat, lng),
       ),
     );
@@ -156,8 +268,13 @@ class _FilePosition implements DriverLocationRepository {
 
 /// Pictures come from the drawn layers: there is no phone screen here.
 class _LocalLog extends CheckLog {
-  _LocalLog({required super.binding, required super.outDir})
-    : super(shots: false);
+  _LocalLog({
+    required super.binding,
+    required super.outDir,
+    required this.probe,
+  }) : super(shots: false);
+
+  final SheetProbe probe;
 
   int _number = 0;
 
@@ -166,6 +283,7 @@ class _LocalLog extends CheckLog {
     final dir = outDir;
     if (dir == null) return;
     await tester.pump(const Duration(milliseconds: 300));
+    probe.check(this, name);
     final view = tester.binding.renderViews.first;
     // ignore: invalid_use_of_protected_member
     final layer = view.layer! as OffsetLayer;
@@ -192,7 +310,8 @@ Future<void> _fonts() async {
       ByteData.sublistView(File(path).readAsBytesSync());
   final inter = FontLoader('Inter');
   for (final w in ['400', '500', '600']) {
-    inter.addFont(bytes('assets/fonts/inter/Inter-$w.ttf'));
+    final file = File('assets/fonts/inter/Inter-$w.ttf');
+    if (file.existsSync()) inter.addFont(bytes(file.path));
   }
   await inter.load();
   final kit =

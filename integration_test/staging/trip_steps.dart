@@ -219,11 +219,45 @@ Future<bool> holdTripControl(
 }
 
 /// Start trip: only after the server says arrived.
-Future<bool> holdPrimary(WidgetTester tester) => holdTripControl(
-  tester,
-  'active-ride-primary-action',
-  timeout: const Duration(seconds: 30),
-);
+Future<bool> holdPrimary(WidgetTester tester) async {
+  await pumpUntil(
+    tester,
+    () =>
+        shows(byKey('active-ride-primary-action')) ||
+        shows(byKey('active-ride-slide-action')),
+    timeout: const Duration(seconds: 5),
+  );
+  // Before the new design (driver main) Start trip is a slide; the new hold
+  // button has the same outer key.
+  final slides = byKey('active-ride-slide-action').evaluate();
+  if (slides.isNotEmpty &&
+      '${slides.first.widget.runtimeType}'.contains('Slide')) {
+    return _slidePrimary(tester);
+  }
+  return holdTripControl(
+    tester,
+    'active-ride-primary-action',
+    timeout: const Duration(seconds: 30),
+  );
+}
+
+Future<bool> _slidePrimary(WidgetTester tester) async {
+  final action = byKey('active-ride-slide-action');
+  if (!await revealTripControl(tester, action)) return false;
+  final rect = tester.getRect(action.hitTestable().first);
+  final gesture = await tester.startGesture(
+    Offset(rect.left + 28, rect.center.dy),
+  );
+  for (var i = 1; i <= 12; i++) {
+    await gesture.moveTo(
+      Offset(rect.left + 28 + (rect.width - 40) * i / 12, rect.center.dy),
+    );
+    await tester.pump(const Duration(milliseconds: 40));
+  }
+  await gesture.up();
+  await tester.pump(const Duration(milliseconds: 500));
+  return true;
+}
 
 /// Answers the sheets a trip step may raise on its way: the pickup PIN
 /// (with [pin] from the rider's view), "finish already?" on a short trip.
