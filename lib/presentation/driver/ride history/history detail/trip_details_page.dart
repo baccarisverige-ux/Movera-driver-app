@@ -20,6 +20,7 @@ import 'package:movera/presentation/driver/ride%20history/history%20detail/trip_
 import 'package:movera/presentation/driver/ride%20history/history%20detail/trip_details_waybill.dart';
 import 'package:movera/presentation/driver/support/live_support_inbox.dart';
 import 'package:movera/presentation/driver/waybill/waybill_sheet.dart';
+import 'package:movera/widgets/movera_page.dart';
 import 'package:movera/widgets/owned_route_exit.dart';
 import 'package:movera/widgets/single_route_entry.dart';
 import 'package:movera/widgets/button_label.dart';
@@ -95,8 +96,6 @@ Future<void> openTripHelp(BuildContext context, String tripId) async {
 
 class _TripDetailsPageState extends State<TripDetailsPage> {
   static const Color _ink = Color(0xFF1F2933);
-  static const Color _muted = Color(0xFF7C868D);
-  static const Color _line = Color(0xFFECEEF0);
   static const Color _chip = Color(0xFFF1F2F3);
 
   late final Future<TripPath?> _path = (widget.loadPath ?? loadTripDetailsPath)(
@@ -131,127 +130,112 @@ class _TripDetailsPageState extends State<TripDetailsPage> {
     return status == null ? null : tripOutcomeText(status);
   }
 
+  // The new design (wall3 13): the shared header, a white band with the
+  // amount, the map and the route, a band of rows (Summary, Ride check,
+  // help, cleaning, waybill) and the trip id under it. Same reads, words,
+  // keys and handlers.
   @override
-  Widget build(BuildContext context) {
-    final safe = MediaQuery.paddingOf(context);
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: SingleChildScrollView(
-        key: const ValueKey<String>('trip-details-scroll'),
-        padding: EdgeInsets.fromLTRB(20, safe.top + 8, 20, safe.bottom + 28),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _topBar(),
-            const SizedBox(height: 20),
-            _header(context),
-            const SizedBox(height: 22),
-            TripDetailsMapCard(details: _d, path: _path),
-            const SizedBox(height: 20),
-            _route(),
-            if (_d.guestName case final guest?) ...[
-              const SizedBox(height: 8),
-              Text(
-                tr.guestOfName(_d.riderFirstName ?? '—').isEmpty
-                    ? guest
-                    : '$guest · ${tr.guestOfName(_d.riderFirstName ?? '—')}',
-                key: const ValueKey<String>('trip-details-guest'),
-                style: const TextStyle(color: _ink, fontSize: 14.5),
+  Widget build(BuildContext context) => MoveraPage(
+    title: tr.tripDetails,
+    onBack: () => popOwned(context),
+    action: IconButton(
+      key: const ValueKey<String>('trip-details-help-top'),
+      tooltip: tr.tripDetailsGetHelp,
+      onPressed: _help,
+      // Job 35: the "?" is a sign like an icon: held at text 1.5 (its
+      // tooltip says the words).
+      icon: MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1.5,
+        child: Text(
+          '?',
+          style: MoveraPageText.style(20.9, weight: FontWeight.w500),
+        ),
+      ),
+    ),
+    body: SingleChildScrollView(
+      key: const ValueKey<String>('trip-details-scroll'),
+      padding: const EdgeInsets.only(top: 20, bottom: 28),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          MoveraBand(
+            children: [
+              DefaultTextStyle.merge(
+                style: MoveraPageText.style(15),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const SizedBox(height: 14),
+                    _header(context),
+                    const SizedBox(height: 12),
+                    TripDetailsMapCard(details: _d, path: _path),
+                  ],
+                ),
               ),
             ],
-            if (_d.callOpenUntil case final until? when _now().isBefore(until))
-              _callButton(),
-            const SizedBox(height: 16),
-            const Divider(height: 1, color: _line),
-            TripDetailsSummaryBlock(details: _d),
-            const Divider(height: 1, color: _line),
-            if (_d.pickedUp) _rideCheckRow(context),
-            _helpRow(),
-            CleaningFeeLink(
-              tripId: _d.tripId,
-              completed: _d.status == 'completed',
-              rideEndedAt: _d.endedAt,
-              riderFirstName: _d.riderFirstName,
-              service: widget.cleaningClaims,
-              now: widget.now,
-            ),
-            const Divider(height: 1, color: _line),
-            if (tripDetailsWaybill(_d) case final waybill?)
-              Padding(
-                padding: const EdgeInsets.only(top: 20),
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: InkWell(
-                    key: const ValueKey<String>('trip-details-waybill'),
-                    onTap: () => showMoveraWaybillSheet(context, waybill),
-                    child: Text(
-                      tr.tripDetailsGetWaybill,
-                      style: const TextStyle(
-                        color: _ink,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        decoration: TextDecoration.underline,
-                      ),
-                    ),
+          ),
+          const SizedBox(height: 14),
+          MoveraBand(
+            children: [
+              MoveraInset(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _route(),
+                      if (_d.guestName case final guest?) ...[
+                        const SizedBox(height: 8),
+                        KeepWordsText(
+                          tr.guestOfName(_d.riderFirstName ?? '—').isEmpty
+                              ? guest
+                              : '$guest · ${tr.guestOfName(_d.riderFirstName ?? '—')}',
+                          textKey: const ValueKey<String>('trip-details-guest'),
+                          style: MoveraPageText.style(15),
+                        ),
+                      ],
+                      if (_d.callOpenUntil case final until?
+                          when _now().isBefore(until))
+                        _callButton(),
+                    ],
                   ),
                 ),
               ),
-            const SizedBox(height: 24),
-            _footer(),
-          ],
-        ),
-      ),
-    );
-  }
-
-  /// A plain grey circle button, as the v5 pictures.
-  Widget _circle({
-    required Key key,
-    required String tooltip,
-    required VoidCallback onTap,
-    required Widget child,
-  }) => Tooltip(
-    message: tooltip,
-    child: Material(
-      color: _chip,
-      shape: const CircleBorder(),
-      child: InkWell(
-        key: key,
-        customBorder: const CircleBorder(),
-        onTap: onTap,
-        child: SizedBox(width: 44, height: 44, child: Center(child: child)),
+            ],
+          ),
+          const SizedBox(height: 14),
+          MoveraBand(
+            separator: MoveraSeparator.full,
+            children: [
+              MoveraInset(
+                child: DefaultTextStyle.merge(
+                  style: MoveraPageText.style(15),
+                  child: TripDetailsSummaryBlock(details: _d),
+                ),
+              ),
+              if (_d.pickedUp) _rideCheckRow(context),
+              _helpRow(),
+              CleaningFeeLink(
+                tripId: _d.tripId,
+                completed: _d.status == 'completed',
+                rideEndedAt: _d.endedAt,
+                riderFirstName: _d.riderFirstName,
+                service: widget.cleaningClaims,
+                now: widget.now,
+              ),
+              if (tripDetailsWaybill(_d) case final waybill?)
+                MoveraRow(
+                  key: const ValueKey<String>('trip-details-waybill'),
+                  title: tr.tripDetailsGetWaybill,
+                  onTap: () => showMoveraWaybillSheet(context, waybill),
+                ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          MoveraInset(child: _footer()),
+        ],
       ),
     ),
-  );
-
-  Widget _topBar() => Row(
-    children: [
-      _circle(
-        key: const ValueKey<String>('history-detail-back'),
-        tooltip: tr.back,
-        onTap: () => popOwned(context),
-        child: const Icon(Icons.arrow_back_rounded, color: _ink, size: 22),
-      ),
-      const Spacer(),
-      _circle(
-        key: const ValueKey<String>('trip-details-help-top'),
-        tooltip: tr.tripDetailsGetHelp,
-        onTap: _help,
-        // Job 35: the "?" is a sign like an icon: held at text 1.5 (its
-        // tooltip says the words).
-        child: MediaQuery.withClampedTextScaling(
-          maxScaleFactor: 1.5,
-          child: const Text(
-            '?',
-            style: TextStyle(
-              color: _ink,
-              fontSize: 18,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ),
-      ),
-    ],
   );
 
   Widget _header(BuildContext context) {
@@ -265,26 +249,20 @@ class _TripDetailsPageState extends State<TripDetailsPage> {
         Text(
           '${_d.categoryText} · $date · ${DriverDates.time(at)}',
           textAlign: TextAlign.center,
-          style: const TextStyle(color: _muted, fontSize: 15),
+          style: MoveraPageText.style(13.7, color: MoveraPageColors.second),
         ),
-        const SizedBox(height: 6),
         KeepWordsText(
           _d.summary.earnings.formatted,
           textKey: const ValueKey<String>('trip-details-amount'),
           textAlign: TextAlign.center,
-          style: const TextStyle(
-            color: _ink,
-            fontSize: 44,
-            fontWeight: FontWeight.w800,
-            letterSpacing: -0.5,
-          ),
+          style: MoveraPageText.style(31.3, weight: FontWeight.w700, line: 38),
         ),
         Text(
           feeOnly
               ? tr.tripDetailsYourEarningsCancelFee
               : tr.tripDetailsYourEarnings,
           textAlign: TextAlign.center,
-          style: const TextStyle(color: _muted, fontSize: 15),
+          style: MoveraPageText.style(14.3, color: MoveraPageColors.second),
         ),
         if (chip != null) ...[
           const SizedBox(height: 10),
@@ -329,7 +307,7 @@ class _TripDetailsPageState extends State<TripDetailsPage> {
               width: 9,
               height: 9,
               decoration: BoxDecoration(
-                color: _ink,
+                color: start ? MoveraPageColors.green : MoveraPageColors.red,
                 shape: start ? BoxShape.circle : BoxShape.rectangle,
                 borderRadius: start ? null : BorderRadius.circular(1.5),
               ),
@@ -341,20 +319,17 @@ class _TripDetailsPageState extends State<TripDetailsPage> {
           // Job 35 (H2): from text 1.6 the place shows whole, its words
           // never broken inside.
           child: isLargeText(context)
-              ? KeepWordsText(
-                  text,
-                  style: const TextStyle(color: _ink, fontSize: 16.5),
-                )
+              ? KeepWordsText(text, style: MoveraPageText.style(14.3))
               : Text(
                   text,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: _ink, fontSize: 16.5),
+                  style: MoveraPageText.style(14.3),
                 ),
         ),
         if (time != null) ...[
           const SizedBox(width: 12),
-          Text(time, style: const TextStyle(color: _muted, fontSize: 15)),
+          Text(time, style: MoveraPageText.style(14.3)),
         ],
       ],
     ),
@@ -410,7 +385,7 @@ class _TripDetailsPageState extends State<TripDetailsPage> {
           child: KeepWordsText(
             tr.tripDetailsPrivacyNote,
             textKey: const ValueKey<String>('trip-details-privacy'),
-            style: const TextStyle(color: _muted, fontSize: 13),
+            style: MoveraPageText.style(12.4, color: MoveraPageColors.second),
           ),
         ),
       ],
@@ -484,10 +459,7 @@ class _TripDetailsPageState extends State<TripDetailsPage> {
       }
       return Container(
         key: const ValueKey<String>('trip-details-ride-check'),
-        decoration: const BoxDecoration(
-          border: Border(bottom: BorderSide(color: _line)),
-        ),
-        padding: const EdgeInsets.symmetric(vertical: 16),
+        padding: const EdgeInsets.symmetric(horizontal: 15.64, vertical: 14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -496,18 +468,14 @@ class _TripDetailsPageState extends State<TripDetailsPage> {
                 Expanded(
                   child: Text(
                     tr.rideCheck,
-                    style: const TextStyle(
-                      color: _ink,
-                      fontSize: 17,
-                      fontWeight: FontWeight.w700,
-                    ),
+                    style: MoveraPageText.style(15.6, weight: FontWeight.w500),
                   ),
                 ),
-                Text(time, style: const TextStyle(color: _muted, fontSize: 15)),
+                Text(time, style: MoveraPageText.style(14.3)),
               ],
             ),
             const SizedBox(height: 4),
-            Text(line, style: const TextStyle(color: _muted, fontSize: 14.5)),
+            KeepWordsText(line, style: MoveraPageText.second),
           ],
         ),
       );
@@ -522,23 +490,10 @@ class _TripDetailsPageState extends State<TripDetailsPage> {
     _ => null,
   };
 
-  Widget _helpRow() => InkWell(
+  Widget _helpRow() => MoveraRow(
     key: const ValueKey<String>('trip-details-help'),
+    title: tr.tripDetailsGetHelp,
     onTap: _help,
-    child: Padding(
-      padding: const EdgeInsets.symmetric(vertical: 18),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              tr.tripDetailsGetHelp,
-              style: const TextStyle(color: _ink, fontSize: 17),
-            ),
-          ),
-          const Icon(Icons.chevron_right_rounded, color: _muted),
-        ],
-      ),
-    ),
   );
 
   Widget _footer() {
@@ -546,7 +501,7 @@ class _TripDetailsPageState extends State<TripDetailsPage> {
     final when = ended == null
         ? null
         : '${DriverDates.numericDate(ended)} ${DriverDates.time(ended)}';
-    const style = TextStyle(color: Color(0xFF9AA1A6), fontSize: 13);
+    final style = MoveraPageText.style(12.4, color: MoveraPageColors.second);
     return Column(
       key: const ValueKey<String>('trip-details-footer'),
       crossAxisAlignment: CrossAxisAlignment.start,
