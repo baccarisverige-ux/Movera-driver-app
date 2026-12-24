@@ -295,7 +295,10 @@ class _BookedRoutePreviewPainter extends CustomPainter {
         final o = at(p);
         path.lineTo(o.dx, o.dy);
       }
-      RidePins.paintRoute(canvas, path);
+      // Blue with a white edge.
+      for (final (color, width) in [(Colors.white, 5.5), (rideLine, 3.6)]) {
+        DriverRouteStyle.paintOn(canvas, path, width: width, color: color);
+      }
     }
     for (final (point, kind) in [
       (pickup, RouteMarkKind.pickup),

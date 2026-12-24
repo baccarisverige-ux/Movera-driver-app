@@ -298,21 +298,6 @@ abstract final class RidePins {
       shown,
     );
   }
-
-  /// The route on a drawn map: blue with a white edge.
-  static void paintRoute(Canvas canvas, Path path) {
-    for (final (color, width) in [(Colors.white, 5.5), (rideLine, 3.6)]) {
-      canvas.drawPath(
-        path,
-        Paint()
-          ..color = color
-          ..style = PaintingStyle.stroke
-          ..strokeCap = StrokeCap.round
-          ..strokeJoin = StrokeJoin.round
-          ..strokeWidth = width,
-      );
-    }
-  }
 }
 
 /// The round white "open the map" button. Only drawn: the whole map opens.
