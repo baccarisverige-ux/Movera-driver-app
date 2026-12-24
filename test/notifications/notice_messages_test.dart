@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:movera/core/content/driver_app_texts.dart';
-import 'package:movera/presentation/driver/notifications/notice_tile.dart';
 import 'package:movera/presentation/driver/notifications/server_notifications_screen.dart';
+import 'package:movera/widgets/movera_page.dart';
 import 'package:movera/presentation/driver/support/support_inbox.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -106,21 +105,22 @@ void main() {
     expect(find.byKey(const ValueKey('notification-unread-s0')), findsNothing);
     expect(
       tester.widget<Text>(find.text('Movera Support').first).style!.fontWeight,
-      FontWeight.w800,
+      FontWeight.w600,
     );
-    final m = find.descendant(
-      of: find.byKey(const ValueKey('notification-m1')),
-      matching: find.text('M'),
-    );
-    expect(m, findsOneWidget);
-    expect(tester.widget<Text>(m).style!.color, NoticeTile.green);
-    expect(
-      find.descendant(
-        of: find.byKey(const ValueKey('notification-s1')),
-        matching: find.byType(SvgPicture),
-      ),
-      findsOneWidget,
-    );
+    // Both are letters: a reply of support and a message from Movera.
+    for (final id in ['s1', 'm1']) {
+      expect(
+        tester
+            .widget<MoveraPageIcon>(
+              find.descendant(
+                of: find.byKey(ValueKey('notification-$id')),
+                matching: find.byType(MoveraPageIcon),
+              ),
+            )
+            .icon,
+        MoveraIcon.letter,
+      );
+    }
   });
 
   testWidgets('notices of one ticket collapse into one row: the latest '
