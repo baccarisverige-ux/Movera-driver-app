@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:movera/widgets/large_text.dart';
 import 'package:movera/core/account/account_error_message.dart';
 import 'package:movera/core/account/driver_account.dart';
 import 'package:movera/core/account/driver_account_session.dart';
@@ -115,18 +114,8 @@ class _JoinFleetFormState extends State<JoinFleetForm> {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      MoveraInset(
-        child: Semantics(
-          header: true,
-          child: KeepWordsText(
-            tr.fleetJoinTitle,
-            style: MoveraPageText.heading,
-          ),
-        ),
-      ),
-      const SizedBox(height: 4),
-      MoveraNotice(tr.fleetJoinBody),
-      const SizedBox(height: 12.1),
+      LeadWords(tr.fleetJoinTitle, tr.fleetJoinBody),
+      const SizedBox(height: 14.3),
       MoveraBand(
         separator: MoveraSeparator.full,
         children: [
@@ -158,7 +147,7 @@ class _JoinFleetFormState extends State<JoinFleetForm> {
         const SizedBox(height: 9.5),
         ErrorNotice(_error!),
       ],
-      const SizedBox(height: 16),
+      const SizedBox(height: 18.2),
       MoveraButtons([
         KeepAboveKeyboard(
           child: ListenableBuilder(
@@ -172,7 +161,7 @@ class _JoinFleetFormState extends State<JoinFleetForm> {
           ),
         ),
       ]),
-      const SizedBox(height: 4),
+      const SizedBox(height: 9.8),
       MoveraNotice(tr.fleetAskToJoinHint, center: true),
     ],
   );

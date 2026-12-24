@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/logging/crash_reports.dart';
+import 'package:movera/widgets/movera_page_style.dart';
 
 /// Owner 2026-11-11 (set 2 "Yes, both apps"; contract v0.18.66 §87, app
 /// only, Rule 43(1)): the last line of the Account screen, the app version
@@ -37,7 +38,7 @@ class AppVersionLine extends StatelessWidget {
       text(raw),
       key: const ValueKey<String>('account-app-version'),
       textAlign: TextAlign.center,
-      style: const TextStyle(color: Color(0xFF8A8A8A), fontSize: 12),
+      style: MoveraPageText.style(12, color: MoveraPageColors.second),
     ),
   );
 }

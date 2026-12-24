@@ -176,6 +176,10 @@
   "@acctDeleteFailed": {
     "description": "v0.18.134 (contract.json#accountDeletion.driver, owner button 2026-11-20 \"Accept, keep debt (Rec.)\"): Profile > Delete my account. other error."
   },
+  "profLogOutLive": "You go back to the sign-in screen. Your trips and earnings stay saved in your account.",
+  "@profLogOutLive": {
+    "description": "Shown when he logs out of the live app (words: Rules plan/REMINDERS.md, 2026-12-24)."
+  },
   "profLogOutClears": "Local preview data on this device will be cleared, including trip history, contacts, and drafts. You will return to the sign-in screen offline.",
   "@profLogOutClears": {
     "description": "Moved from AppLocalizations (fleet #679 web budget, text unchanged): read only by the deferred Profile screens."
