@@ -155,6 +155,13 @@ void main() {
     await t.ensureVisible(find.byKey(const ValueKey('trip-details-waybill')));
     await t.tap(find.byKey(const ValueKey('trip-details-waybill')));
     await t.pumpAndSettle();
-    expect(find.byType(BottomSheet), findsOneWidget);
+    // Decision 319: the waybill opens over the page, with the
+    // full addresses and what the rider pays.
+    expect(find.text(_record.pickup), findsOneWidget);
+    expect(find.text(_record.dropoff), findsOneWidget);
+    expect(
+      t.widget<Text>(find.byKey(const ValueKey('waybill-fare'))).data,
+      '110,00 kr',
+    );
   });
 }

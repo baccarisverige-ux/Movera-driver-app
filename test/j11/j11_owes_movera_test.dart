@@ -169,14 +169,20 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text(_contractLine('en')), findsOneWidget);
-      final dot = tester.widget<Container>(
+      // The whole contract line in two parts: its first sentence is the
+      // name, the rest stands under it in the level's colour.
+      final line = _contractLine('en');
+      final at = line.indexOf('. ');
+      final status = tester.widget<Text>(
         find.byKey(const ValueKey('home-reminder-0-dueSoon')),
       );
+      expect(find.text(line.substring(0, at)), findsOneWidget);
       expect(
-        (dot.decoration! as BoxDecoration).color,
-        ImportantRemindersBox.orange,
+        '${status.data}.',
+        line.substring(at + 2),
+        reason: 'one sentence under the name, without its full stop',
       );
+      expect(status.style?.color, ImportantRemindersBox.orange);
       await tester.tap(find.byKey(const ValueKey('home-reminder-0')));
       await tester.pumpAndSettle();
       expect(fixes, 0);
