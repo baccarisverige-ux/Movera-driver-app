@@ -132,14 +132,35 @@ class _PromotionsState extends State<Promotions> {
     );
   }
 
-  Widget _tabChip(String label, int index) => MoveraChoiceChip(
-    label: label,
-    selected: _tab == index,
-    onTap: () {
-      if (!_ownsRoute) return;
-      setState(() => _tab = index);
-    },
-  );
+  // The look of MoveraChoiceChip, with words kept whole at large text
+  // (the shared chip splits "Förhandsvisning" at 1.6; asked of 3B in the
+  // P5b report). Back to MoveraChoiceChip once it keeps words.
+  Widget _tabChip(String label, int index) {
+    final selected = _tab == index;
+    return Semantics(
+      selected: selected,
+      child: FilledButton(
+        onPressed: () {
+          if (!_ownsRoute) return;
+          setState(() => _tab = index);
+        },
+        style: FilledButton.styleFrom(
+          backgroundColor: selected
+              ? MoveraPageColors.blue
+              : MoveraPageColors.body,
+          foregroundColor: selected ? Colors.white : MoveraPageColors.ink,
+          elevation: 0,
+          minimumSize: const Size(44, 32.6),
+          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 4),
+          tapTargetSize: MaterialTapTargetSize.padded,
+          visualDensity: VisualDensity.standard,
+          shape: const StadiumBorder(),
+          textStyle: MoveraPageText.style(14, weight: FontWeight.w500),
+        ),
+        child: KeepWordsText(label),
+      ),
+    );
+  }
 
   Widget _card(_Promo promo) {
     final saved = _saved.contains(promo.id);
