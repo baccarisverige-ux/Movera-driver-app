@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:movera/core/account/driver_account_session.dart';
@@ -156,60 +157,67 @@ class _DriverSideMenuState extends State<DriverSideMenu> {
         ),
         const SizedBox(height: 22),
         Expanded(
-          child: PageView(
-            key: const ValueKey<String>('menu-pages'),
-            controller: _pager,
-            onPageChanged: (page) => setState(() => _page = page),
-            children: [
-              _list('driver-menu-list', [
-                _profileRow(context, session),
-                MoveraRow.thin(
-                  icon: MoveraIcon.wallet,
-                  title: tr.wallet,
-                  onTap: () => _open(context, walletScreen()),
-                ),
-                MoveraRow.thin(
-                  icon: MoveraIcon.history,
-                  title: tr.rideHistory,
-                  onTap: () => _open(context, rideHistoryScreen()),
-                ),
-                _notificationsRow(context, session),
-                MoveraRow.thin(
-                  icon: MoveraIcon.calendar,
-                  title: tr.scheduledRides,
-                  onTap: () => _open(
-                    context,
-                    ScheduledRidesScreen(
-                      dispatchRepository: widget.dispatchRepository,
+          // Walk 2026-12-24, point 14: on the web page a mouse drags the
+          // pages too (Flutter's default takes touch only).
+          child: ScrollConfiguration(
+            behavior: ScrollConfiguration.of(
+              context,
+            ).copyWith(dragDevices: PointerDeviceKind.values.toSet()),
+            child: PageView(
+              key: const ValueKey<String>('menu-pages'),
+              controller: _pager,
+              onPageChanged: (page) => setState(() => _page = page),
+              children: [
+                _list('driver-menu-list', [
+                  _profileRow(context, session),
+                  MoveraRow.thin(
+                    icon: MoveraIcon.wallet,
+                    title: tr.wallet,
+                    onTap: () => _open(context, walletScreen()),
+                  ),
+                  MoveraRow.thin(
+                    icon: MoveraIcon.history,
+                    title: tr.rideHistory,
+                    onTap: () => _open(context, rideHistoryScreen()),
+                  ),
+                  _notificationsRow(context, session),
+                  MoveraRow.thin(
+                    icon: MoveraIcon.calendar,
+                    title: tr.scheduledRides,
+                    onTap: () => _open(
+                      context,
+                      ScheduledRidesScreen(
+                        dispatchRepository: widget.dispatchRepository,
+                      ),
                     ),
                   ),
-                ),
-              ]),
-              _list('driver-menu-list-2', [
-                MoveraRow.thin(
-                  // The car-types icon of wmenu5 (wsup1.cjs TX), thin like the rest.
-                  leading: SvgPicture.asset(
-                    'assets/icons/car_types_thin.svg',
-                    width: 24.1,
-                    height: 24.1,
+                ]),
+                _list('driver-menu-list-2', [
+                  MoveraRow.thin(
+                    // The car-types icon of wmenu5 (wsup1.cjs TX), thin like the rest.
+                    leading: SvgPicture.asset(
+                      'assets/icons/car_types_thin.svg',
+                      width: 24.1,
+                      height: 24.1,
+                    ),
+                    title: tr.ridePreferences,
+                    subtitle: tr.chooseCategoriesYouWantToReceive,
+                    onTap: () => _open(context, const Preferences()),
                   ),
-                  title: tr.ridePreferences,
-                  subtitle: tr.chooseCategoriesYouWantToReceive,
-                  onTap: () => _open(context, const Preferences()),
-                ),
-                _campaignsRow(context, session),
-                MoveraRow.thin(
-                  icon: MoveraIcon.stopwatch,
-                  title: tr.drivingLogs,
-                  onTap: () => _open(context, drivingLogsScreen()),
-                ),
-                MoveraRow.thin(
-                  icon: MoveraIcon.settings,
-                  title: tr.settings,
-                  onTap: () => _open(context, settingsScreen()),
-                ),
-              ]),
-            ],
+                  _campaignsRow(context, session),
+                  MoveraRow.thin(
+                    icon: MoveraIcon.stopwatch,
+                    title: tr.drivingLogs,
+                    onTap: () => _open(context, drivingLogsScreen()),
+                  ),
+                  MoveraRow.thin(
+                    icon: MoveraIcon.settings,
+                    title: tr.settings,
+                    onTap: () => _open(context, settingsScreen()),
+                  ),
+                ]),
+              ],
+            ),
           ),
         ),
       ],
@@ -218,33 +226,80 @@ class _DriverSideMenuState extends State<DriverSideMenu> {
 
   Widget _list(String key, List<Widget> rows) => ListView(
     key: PageStorageKey<String>(key),
-    padding: EdgeInsets.only(bottom: 24 + MediaQuery.paddingOf(context).bottom),
+    // The dots' touch row reaches (48 − 6.5) / 2 below the dots; the
+    // bottom padding gives it back, so the list is exactly as long as before.
+    padding: EdgeInsets.only(
+      bottom:
+          24 -
+          (_dotTouch - _dotSize) / 2 +
+          MediaQuery.paddingOf(context).bottom,
+    ),
     // wmenu5: the dots stand under the rows.
     children: [
       MoveraThinList(children: rows),
-      const SizedBox(height: 70),
+      // The dots' 48-point touch row takes its middle from this gap, so the
+      // dots stand where they stood (wmenu5).
+      const SizedBox(height: 70 - (_dotTouch - _dotSize) / 2),
       _dots(),
     ],
   );
 
-  Widget _dots() => ExcludeSemantics(
-    child: Row(
-      key: const ValueKey<String>('menu-page-dots'),
-      mainAxisAlignment: MainAxisAlignment.center,
+  static const double _dotSize = 6.5;
+  static const double _dotTouch = 48;
+
+  /// Walk 2026-12-24, point 14: each dot is a button to its page (the web
+  /// page with a mouse had no other way to the second page). The look is
+  /// the same; the touch areas lie over the dots.
+  Widget _dots() => SizedBox(
+    height: _dotTouch,
+    child: Stack(
+      alignment: Alignment.center,
       children: [
-        for (var i = 0; i < 2; i++)
-          AnimatedContainer(
-            duration: MediaQuery.disableAnimationsOf(context)
-                ? Duration.zero
-                : const Duration(milliseconds: 200),
-            margin: const EdgeInsets.symmetric(horizontal: 3.2),
-            width: i == _page ? 19.7 : 6.5,
-            height: 6.5,
-            decoration: BoxDecoration(
-              color: i == _page ? _dotOn : _dotOff,
-              borderRadius: BorderRadius.circular(3.25),
-            ),
+        ExcludeSemantics(
+          child: Row(
+            key: const ValueKey<String>('menu-page-dots'),
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              for (var i = 0; i < 2; i++)
+                AnimatedContainer(
+                  duration: MediaQuery.disableAnimationsOf(context)
+                      ? Duration.zero
+                      : const Duration(milliseconds: 200),
+                  margin: const EdgeInsets.symmetric(horizontal: 3.2),
+                  width: i == _page ? 19.7 : _dotSize,
+                  height: _dotSize,
+                  decoration: BoxDecoration(
+                    color: i == _page ? _dotOn : _dotOff,
+                    borderRadius: BorderRadius.circular(3.25),
+                  ),
+                ),
+            ],
           ),
+        ),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            for (var i = 0; i < 2; i++)
+              Semantics(
+                button: true,
+                selected: i == _page,
+                label: tr.positionOfCount(i + 1, 2),
+                excludeSemantics: true,
+                child: GestureDetector(
+                  key: ValueKey<String>('menu-page-dot-$i'),
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => _pager.animateToPage(
+                    i,
+                    duration: MediaQuery.disableAnimationsOf(context)
+                        ? const Duration(milliseconds: 1)
+                        : const Duration(milliseconds: 300),
+                    curve: Curves.easeOutCubic,
+                  ),
+                  child: const SizedBox(width: _dotTouch, height: _dotTouch),
+                ),
+              ),
+          ],
+        ),
       ],
     ),
   );
