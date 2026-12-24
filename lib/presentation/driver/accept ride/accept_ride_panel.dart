@@ -777,7 +777,10 @@ extension _AcceptRidePanel on _AcceptRideState {
     if (arrival) {
       // G7 live fix: an aged fix is no reason to look disabled; the tap
       // asks for a fresh one and only then decides near or far.
-      final near = _nearArrivalTarget || _AcceptRideTrip(this)._arrivalFixAged;
+      final near =
+          _nearArrivalTarget ||
+          _AcceptRideLive(this)._wideFixReachesTarget ||
+          _AcceptRideTrip(this)._arrivalFixAged;
       // driver-u67: still a live button when not near (it says why), so
       // its label stays readable, and a screen reader hears the reason.
       return SizedBox(
