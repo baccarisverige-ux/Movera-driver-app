@@ -475,6 +475,29 @@ class _SupportInboxScreenState extends State<SupportInboxScreen> {
     );
   }
 
+  /// Night row 3B (owner: no button may run off the edge): from large
+  /// text the same button takes the screen's width less 16 pt each side,
+  /// and its words wrap whole; below that it is the floating one.
+  Widget _largeTextNewTicket(BuildContext context) => SizedBox(
+    width: MediaQuery.sizeOf(context).width - 32,
+    child: FilledButton.icon(
+      onPressed: _loading || _restoreFailed || _opening ? null : _newTicket,
+      style: FilledButton.styleFrom(
+        backgroundColor: const Color(0xFF202A30),
+        foregroundColor: Colors.white,
+        minimumSize: const Size(0, 56),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      ),
+      icon: const Icon(Icons.add_rounded),
+      label: KeepWordsText(
+        tr.supportDraftLocalTicket,
+        textAlign: TextAlign.center,
+        style: const TextStyle(fontWeight: FontWeight.w700),
+      ),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: const Color(0xFFF2F4F5),
@@ -487,18 +510,31 @@ class _SupportInboxScreenState extends State<SupportInboxScreen> {
       ),
       centerTitle: true,
     ),
-    floatingActionButton: FloatingActionButton.extended(
-      onPressed: _loading || _restoreFailed || _opening ? null : _newTicket,
-      backgroundColor: const Color(0xFF202A30),
-      foregroundColor: Colors.white,
-      icon: const Icon(Icons.add_rounded),
-      label: Text(
-        tr.supportDraftLocalTicket,
-        style: TextStyle(fontWeight: FontWeight.w700),
-      ),
-    ),
+    floatingActionButton: isLargeText(context)
+        ? _largeTextNewTicket(context)
+        : FloatingActionButton.extended(
+            onPressed: _loading || _restoreFailed || _opening
+                ? null
+                : _newTicket,
+            backgroundColor: const Color(0xFF202A30),
+            foregroundColor: Colors.white,
+            icon: const Icon(Icons.add_rounded),
+            label: Text(
+              tr.supportDraftLocalTicket,
+              style: TextStyle(fontWeight: FontWeight.w700),
+            ),
+          ),
     body: ListView(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 100),
+      // From large text the button above grows with its words: room for
+      // it under the last card, so it never covers one.
+      padding: EdgeInsets.fromLTRB(
+        16,
+        14,
+        16,
+        isLargeText(context)
+            ? MediaQuery.textScalerOf(context).scale(64) + 48
+            : 100,
+      ),
       children: [
         Container(
           padding: const EdgeInsets.all(18),
