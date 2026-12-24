@@ -291,6 +291,8 @@ class _InviteDriverFormState extends State<_InviteDriverForm> {
             ),
           ],
         ),
+        // Under the field, not in it: there a long line is cut after four
+        // lines.
         if (_error != null) ...[
           const SizedBox(height: 11.5),
           ErrorNotice(_error!, textKey: const ValueKey('invite-error')),

@@ -470,7 +470,11 @@ void main() {
       expect(t.getRect(text).bottom, greaterThan(t.getRect(view).bottom));
       await t.drag(view, const Offset(0, -3000));
       await t.pumpAndSettle();
-      expect(t.getRect(text).bottom, lessThanOrEqualTo(t.getRect(view).bottom));
+      // The thousandth is the rounding of the sum of the heights.
+      expect(
+        t.getRect(text).bottom,
+        lessThanOrEqualTo(t.getRect(view).bottom + .001),
+      );
       await _shot(t, 'leave-$language-largest-end');
       await t.tap(find.byType(MoveraButton).last);
       await t.pumpAndSettle();

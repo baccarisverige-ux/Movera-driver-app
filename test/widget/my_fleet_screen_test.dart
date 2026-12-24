@@ -347,7 +347,7 @@ void main() {
       );
       // Cancel takes it back: the form is back.
       await tester.tap(find.byKey(const ValueKey('invitation-cancel-inv_7')));
-      await tester.pump();
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('confirm-yes')));
       for (var i = 0; i < 6; i++) {
         await tester.pump(const Duration(milliseconds: 100));
@@ -411,10 +411,10 @@ void main() {
       );
       // Decline asks first; Stay keeps it.
       await tester.tap(find.byKey(const ValueKey('invitation-decline-inv_1')));
-      await tester.pump();
+      await tester.pumpAndSettle();
       expect(find.text(tr.fleetDeclineInviteQ('Nord AB')), findsOneWidget);
       await tester.tap(find.text(tr.cancel).last);
-      await tester.pump();
+      await tester.pumpAndSettle();
       expect(actions, isEmpty);
       await tester.tap(find.byKey(const ValueKey('invitation-accept-inv_1')));
       for (var i = 0; i < 8; i++) {

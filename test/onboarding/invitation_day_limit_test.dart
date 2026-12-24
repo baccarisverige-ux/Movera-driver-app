@@ -18,7 +18,6 @@ import 'package:movera/core/api/api_error.dart';
 import 'package:movera/core/auth/token_store.dart';
 import 'package:movera/core/content/driver_app_texts.dart';
 import 'package:movera/presentation/driver/account/fleet_invitations.dart';
-import 'package:movera/widgets/movera_page.dart';
 
 /// Whether every word of the last error line was on the screen.
 bool _whole = true;
@@ -83,8 +82,8 @@ Future<String> _said(
   await tester.tap(find.byKey(const ValueKey('invite-send')));
   await tester.pumpAndSettle();
   final said = tester
-      .widget<MoveraField>(find.byKey(const ValueKey('invite-phone')))
-      .errorText;
+      .widget<Text>(find.byKey(const ValueKey('invite-error')))
+      .data;
   _whole = !tester
       .renderObject<RenderParagraph>(find.text(said!))
       .didExceedMaxLines;
