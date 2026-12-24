@@ -54,10 +54,8 @@ Future<void> _pump(WidgetTester tester, Widget card) async {
 Widget _radar(PickupPayDisplay display) =>
     RadarOfferCard(offer: _offer(display), onMatch: () {});
 
-Widget _exclusive(PickupPayDisplay display) => ExclusiveRequestSheet(
-  offer: _offer(display),
-  clock: ExclusiveClock.still(12),
-);
+Widget _exclusive(PickupPayDisplay display) =>
+    ExclusiveRequestSheet(offer: _offer(display), clock: OfferClock.still(12));
 
 void main() {
   for (final (name, card) in [

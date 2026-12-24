@@ -5313,6 +5313,23 @@ class AppLocalizationsEn extends AppLocalizations {
       'Type a street, a place or a city. Your last 5 destinations show here.';
 
   @override
+  String get offerMatched => 'Matched';
+
+  @override
+  String get offerNotAvailable => 'Not available';
+
+  @override
+  String radarOffersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count offers',
+      one: '1 offer',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get paidInAppCollectNothing => 'Paid in the app – collect nothing';
 
   @override

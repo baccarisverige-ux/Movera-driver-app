@@ -53,7 +53,7 @@ ExclusiveRequestSheet _exclusive({
   offer: offer ?? _offer(),
   reservation: reservation,
   reservationTime: reservationTime,
-  clock: ExclusiveClock.still(secondsLeft),
+  clock: OfferClock.still(secondsLeft),
 );
 
 const _cashKey = ValueKey<String>('exclusive-offer-cash-o1');
@@ -61,7 +61,9 @@ const _reservationKey = ValueKey<String>('exclusive-offer-reservation-o1');
 
 void main() {
   group('Radar offer card: payment only when it is cash (R2)', () {
-    testWidgets('cash shows a Cash badge next to the category', (tester) async {
+    testWidgets('cash shows "Cash" on its own line, as today only for cash', (
+      tester,
+    ) async {
       await _pump(
         tester,
         RadarOfferCard(
@@ -83,8 +85,7 @@ void main() {
         find.byKey(const ValueKey<String>('radar-offer-category-o1')),
       );
       final badge = tester.getRect(cash);
-      expect(badge.left, greaterThan(category.right));
-      expect(badge.center.dy, closeTo(category.center.dy, 1));
+      expect(badge.top, greaterThan(category.bottom));
       expect(tester.takeException(), isNull);
     });
 
@@ -194,7 +195,7 @@ void main() {
       expect(
         tester
             .widget<ColoredBox>(
-              find.byKey(const ValueKey<String>('exclusive-accept-bar')),
+              find.byKey(const ValueKey<String>('offer-action-bar')),
             )
             .color,
         const Color(0xFF0099FF),
@@ -207,7 +208,7 @@ void main() {
     ) async {
       await _pump(tester, _exclusive(secondsLeft: 3));
       expect(find.text('3 s'), findsOneWidget);
-      expect(ExclusiveClock.still(-1).label, '0 s');
+      expect(OfferClock.still(-1).label, '0 s');
     });
 
     testWidgets('reservation: "Booked ride · 07:40" badge (owner 2026-11-03)', (

@@ -606,7 +606,7 @@ void main() {
     final match = find.byKey(const ValueKey<String>('radar-match-second'));
     expect(
       match.evaluate().isEmpty ||
-          tester.widget<FilledButton>(match).onPressed == null,
+          tester.widget<GestureDetector>(match).onTap == null,
       isTrue,
       reason: 'before: it stayed on the deck with Match enabled',
     );
@@ -932,13 +932,13 @@ void main() {
     await tester.tap(find.text('OFF'));
     final match = find.byKey(const ValueKey<String>('radar-match-o1'));
     await _until(tester, match, const Duration(seconds: 24));
-    expect(tester.widget<FilledButton>(match).onPressed, isNotNull);
+    expect(tester.widget<GestureDetector>(match).onTap, isNotNull);
     for (var i = 0; i < 36; i++) {
       wall = wall.add(const Duration(milliseconds: 250));
       await tester.pump(const Duration(milliseconds: 250));
     }
     expect(
-      tester.widget<FilledButton>(match).onPressed,
+      tester.widget<GestureDetector>(match).onTap,
       isNull,
       reason: 'before: Match stayed on for the app\'s full 15 s',
     );

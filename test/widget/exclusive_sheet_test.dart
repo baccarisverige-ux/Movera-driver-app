@@ -150,9 +150,7 @@ double _down(WidgetTester tester) => tester
     .dy;
 
 Color _barColour(WidgetTester tester) => tester
-    .widget<ColoredBox>(
-      find.byKey(const ValueKey<String>('exclusive-accept-bar')),
-    )
+    .widget<ColoredBox>(find.byKey(const ValueKey<String>('offer-action-bar')))
     .color;
 
 String _timer(WidgetTester tester) => tester
@@ -290,7 +288,7 @@ void main() {
                       ),
                     )
                     .painter!
-                as ExclusiveRingPainter)
+                as OfferRingPainter)
             .timeLeft;
     expect(left(), greaterThan(0.9));
     await _frames(tester, lifetime ~/ 2 - const Duration(milliseconds: 886));

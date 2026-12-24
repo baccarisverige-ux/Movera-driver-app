@@ -13,6 +13,7 @@ import 'package:movera/core/scheduled/scheduled_ride_rules.dart';
 import 'package:movera/core/session/driver_session_controller.dart';
 import 'package:movera/presentation/driver/home/components/island_messages.dart';
 import 'package:movera/presentation/driver/home/home.dart';
+import 'package:movera/presentation/driver/ride%20requests/ride_requests.dart';
 import 'package:movera/presentation/driver/scheduled%20rides/scheduled_rides.dart';
 import 'package:movera/widgets/layout_viewport.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -205,26 +206,38 @@ void main() {
           const Duration(milliseconds: 3500),
     );
     final homeMatch = find.byKey(const ValueKey<String>('radar-match-booked'));
+    // The first 0.4 s after the sheet is up take no touch (owner 24 Dec).
+    await _frames(tester, const Duration(milliseconds: 900));
     expect(homeMatch.hitTestable(), findsOneWidget);
     await tester.tap(homeMatch.hitTestable());
     await tester.pump();
     expect(dispatch.claims, hasLength(1), reason: 'the booked Match is sent');
 
-    // As the machine did: the radar ring (twice), not the island button,
-    // which is already held during a claim.
+    // The machine went on by the radar ring to the full list. Under the
+    // Radar trips' sheet the ring takes no touch now (owner 24 Dec), and the
+    // island is held during a claim: there is no way to a second Match.
+    final ring = find.byKey(const ValueKey<String>('trip-radar-touch-target'));
+    expect(ring.hitTestable(), findsNothing);
     for (var i = 0; i < 2; i++) {
-      final ring = find
-          .byKey(const ValueKey<String>('trip-radar-touch-target'))
-          .hitTestable();
-      if (ring.evaluate().isNotEmpty) {
-        final r = tester.getRect(ring.first);
-        await tester.tapAt(Offset(r.center.dx, r.top + 12));
-      }
+      final r = tester.getRect(ring.first);
+      await tester.tapAt(Offset(r.center.dx, r.top + 12));
+      await _frames(tester, const Duration(milliseconds: 800));
+      // The island: its offers line or the claim's own notice.
+      await tester.tapAt(
+        Offset(tester.getSize(find.byType(DriverHome)).width / 2, 60),
+      );
       await _frames(tester, const Duration(milliseconds: 800));
     }
-    final listMatch = find.byKey(const ValueKey<String>('radar-match-toward'));
-    expect(listMatch.hitTestable(), findsWidgets, reason: 'the list shows it');
-    await tester.tap(listMatch.hitTestable().first);
+    expect(find.byType(RideRequests), findsNothing);
+    for (final match
+        in find
+            .byWidgetPredicate(
+              (w) =>
+                  w is GestureDetector && '${w.key}'.contains('radar-match-'),
+            )
+            .evaluate()) {
+      expect((match.widget as GestureDetector).onTap, isNull);
+    }
     await tester.pump();
     expect(
       dispatch.claims,

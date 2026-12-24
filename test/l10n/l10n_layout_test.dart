@@ -140,7 +140,7 @@ void main() {
             alignment: Alignment.bottomCenter,
             child: ExclusiveRequestSheet(
               offer: _offer,
-              clock: ExclusiveClock.still(12),
+              clock: OfferClock.still(12),
             ),
           ),
         ),
@@ -149,7 +149,7 @@ void main() {
             alignment: Alignment.bottomCenter,
             child: ExclusiveRequestSheet(
               offer: _offer,
-              clock: ExclusiveClock.still(9),
+              clock: OfferClock.still(9),
               reservation: true,
               reservationTime: '07:40',
             ),

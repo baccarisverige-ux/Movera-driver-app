@@ -195,7 +195,7 @@ void main() {
                     pickup: 'Kungsgatan 42, Stockholm',
                     dropoff: 'Hornstull, Stockholm',
                   ),
-                  clock: ExclusiveClock.still(13),
+                  clock: OfferClock.still(13),
                 ),
               ),
             ),

@@ -65,10 +65,6 @@ extension _HomeExclusive on _DriverHomeState {
       _exclusive.claimingId != null ||
       _claimedHomeOffer != null;
 
-  /// The round buttons on the map and beside the island: away while an
-  /// Exclusive offer is up.
-  bool get _mapButtonsShown => _exclusive.shown == null;
-
   /// The Exclusive offer is up and may be accepted.
   bool get _exclusiveLive => _outsideRadarOffer != null && !_exclusive.leaving;
 
@@ -92,10 +88,10 @@ extension _HomeExclusive on _DriverHomeState {
       _exclusive.onDown = null;
       _exclusive.timeoutIsMiss = true;
     });
-    _startExclusiveClock(lifetime);
+    _startOfferClock(lifetime);
   }
 
-  void _startExclusiveClock(Duration lifetime) {
+  void _startOfferClock(Duration lifetime) {
     _exclusive.clock.duration = lifetime;
     _exclusive.deadline = ScheduledClock.realNow().add(lifetime);
     unawaited(_exclusive.clock.reverse(from: 1));
@@ -261,7 +257,7 @@ extension _HomeExclusive on _DriverHomeState {
   Widget _exclusiveLayer() {
     final viewport = MediaQuery.sizeOf(context);
     final offer = _exclusive.shown;
-    final clock = ExclusiveClock(
+    final clock = OfferClock(
       _exclusive.clock,
       seconds: () => _exclusiveSecondsLeft,
     );

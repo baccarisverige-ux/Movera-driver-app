@@ -212,7 +212,7 @@ extension _HomeMapSheet on _DriverHomeState {
     );
   }
 
-  bool get _mapButtons => _HomeExclusive(this)._mapButtonsShown;
+  bool get _mapButtons => _HomeRadarSheet(this)._mapButtonsShown;
 
   double _homeMapObscuredBottom(BuildContext context) {
     // R11-7: the measured top of the offer card or deck, once known.
@@ -224,7 +224,9 @@ extension _HomeMapSheet on _DriverHomeState {
       return ExclusiveRequestSheet.usualHeight(context);
     }
     if (_isDirectOfferRoutePreview || _radarHomeOffers.isNotEmpty) {
-      return 188;
+      return _HomeRadarSheet(this)._radarSheetUp
+          ? RadarOfferCard.usualHeight(context)
+          : 188;
     }
     return MoveraSheetMetrics.collapsedHeight;
   }
@@ -1022,33 +1024,6 @@ extension _HomeMapSheet on _DriverHomeState {
                   width: 20,
                   height: 24,
                   excludeFromSemantics: true,
-                ),
-              ),
-            ),
-          if (!isDestinationPanel &&
-              _mainPanelPosition <= 0.04 &&
-              _outsideRadarOffer == null &&
-              _radarHomeOffers.isNotEmpty)
-            Positioned(
-              // Keyed so the deck keeps its order when siblings come and go.
-              key: const ValueKey<String>('radar-home-deck-slot'),
-              left: 14,
-              width: math.max(0, viewportWidth - 28),
-              // Clears the safety and recenter buttons below it.
-              bottom: 138 + _homeMapButtonSize + 12,
-              // R10-12: the deck keeps its drags and flings, gaps and
-              // peeking cards included; the map moves only outside it.
-              // On web the interceptor keeps pointers off the map view.
-              child: PointerInterceptor(
-                child: GestureDetector(
-                  key: const ValueKey<String>('radar-home-deck-guard'),
-                  behavior: HitTestBehavior.opaque,
-                  onVerticalDragUpdate: (_) {},
-                  child: _HomeOfferRoute(this)._measureOfferCard(
-                    _HomeOfferRadar(this)._buildRadarOffersTray(),
-                    (height) =>
-                        _HomeOfferRoute(this)._offerCardMeasured(deck: height),
-                  ),
                 ),
               ),
             ),

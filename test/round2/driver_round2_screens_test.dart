@@ -5,7 +5,6 @@ import 'package:movera/core/money/money.dart';
 import 'package:movera/core/ride/waiting_rules.dart';
 import 'package:movera/presentation/driver/accept%20ride/waiting_time_sheet.dart';
 import 'package:movera/presentation/driver/home/components/exclusive_request_sheet.dart';
-import 'package:movera/widgets/offer_badges.dart';
 import 'package:movera/widgets/radar_offer_card.dart';
 
 // G5 checker round 1: the zone's served terms (the app has no prices).
@@ -85,7 +84,7 @@ Future<void> _card(WidgetTester tester, Widget card) async {
   );
 }
 
-void _expectRedBadge(WidgetTester tester, String key) {
+void _expectPriority(WidgetTester tester, String key) {
   final badge = find.byKey(ValueKey<String>(key));
   expect(badge, findsOneWidget);
   expect(
@@ -95,11 +94,12 @@ void _expectRedBadge(WidgetTester tester, String key) {
   final box = tester.widget<Container>(
     find.descendant(of: badge, matching: find.byType(Container)).first,
   );
-  expect((box.decoration! as BoxDecoration).color, OfferBadge.priorityRed);
+  // Every badge has the quiet look now (owner 24 Dec; was red).
+  expect((box.decoration! as BoxDecoration).color, OfferLook.pale);
   final label = tester.widget<Text>(
     find.descendant(of: badge, matching: find.text('Priority')),
   );
-  expect(label.style!.color, Colors.white);
+  expect(label.style!.color, OfferLook.dark);
 }
 
 void main() {
@@ -188,11 +188,9 @@ void main() {
   });
 
   group('admin offers (Q18)', () {
-    testWidgets('Radar card: total fare and a red Priority badge', (
-      tester,
-    ) async {
+    testWidgets('Radar card: total fare and a Priority badge', (tester) async {
       await _card(tester, RadarOfferCard(offer: _offer(priority: true)));
-      _expectRedBadge(tester, 'radar-offer-priority-p1');
+      _expectPriority(tester, 'radar-offer-priority-p1');
       // The driver's share of the 152,40 kr total (owner decision
       // 2026-10-26; no bonus label given here, so the demo's 25 % on all).
       expect(find.text('114,30 kr', findRichText: true), findsOneWidget);
@@ -200,17 +198,17 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('Exclusive sheet: total fare and a red Priority badge', (
+    testWidgets('Exclusive sheet: total fare and a Priority badge', (
       tester,
     ) async {
       await _card(
         tester,
         ExclusiveRequestSheet(
           offer: _offer(priority: true),
-          clock: ExclusiveClock.still(12),
+          clock: OfferClock.still(12),
         ),
       );
-      _expectRedBadge(tester, 'exclusive-offer-priority-p1');
+      _expectPriority(tester, 'exclusive-offer-priority-p1');
       expect(find.textContaining('114'), findsWidgets);
       expect(find.textContaining('152'), findsNothing);
       expect(tester.takeException(), isNull);
@@ -221,7 +219,7 @@ void main() {
       expect(find.text('Priority'), findsNothing);
       await _card(
         tester,
-        ExclusiveRequestSheet(offer: _offer(), clock: ExclusiveClock.still(12)),
+        ExclusiveRequestSheet(offer: _offer(), clock: OfferClock.still(12)),
       );
       expect(find.text('Priority'), findsNothing);
     });

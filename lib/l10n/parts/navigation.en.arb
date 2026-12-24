@@ -610,5 +610,11 @@
   "destSearchUnavailable": "Address search is not available",
   "destSearchTryAgain": "Check your connection and try again.",
   "destSearchStart": "Search for an address",
-  "destSearchStartBody": "Type a street, a place or a city. Your last 5 destinations show here."
+  "destSearchStartBody": "Type a street, a place or a city. Your last 5 destinations show here.",
+  "offerMatched": "Matched",
+  "@offerMatched": {"description": "On the Match bar, once the trip is won."},
+  "offerNotAvailable": "Not available",
+  "@offerNotAvailable": {"description": "On the Match bar of an offer that is gone."},
+  "radarOffersCount": "{count, plural, =1{1 offer} other{{count} offers}}",
+  "@radarOffersCount": {"description": "How many offers the Radar list shows.", "placeholders": {"count": {"type": "int"}}}
 }

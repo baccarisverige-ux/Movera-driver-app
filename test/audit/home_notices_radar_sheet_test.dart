@@ -634,13 +634,12 @@ void main() {
         tester.widget<Text>(face).textSpan!.toPlainText(),
         '1 offer · radar',
       );
-      // The menu and the destination search stay beside it, with their
-      // own actions (not tucked away as for a passing message).
-      expect(find.byTooltip('Menu'), findsOneWidget);
-      final search = tester.widget<InkWell>(
-        find.byKey(const ValueKey<String>('destination-mode-open')),
+      // The round buttons are away while offers are up (owner 24 Dec).
+      final search = find.byKey(
+        const ValueKey<String>('destination-mode-open'),
       );
-      expect(search.onTap, isNotNull);
+      expect(find.byTooltip('Menu'), findsNothing);
+      expect(search, findsNothing);
       // A second trip on Radar only: the count follows.
       home.dispatch.publish([_trip('a'), _trip('b')]);
       await _frames(tester, const Duration(milliseconds: 300));
@@ -668,6 +667,9 @@ void main() {
         find.byKey(const ValueKey<String>('island-finding')),
         findsOneWidget,
       );
+      // And the menu and the search are back, with their own actions.
+      expect(find.byTooltip('Menu'), findsOneWidget);
+      expect(tester.widget<InkWell>(search).onTap, isNotNull);
       await _end(tester);
     });
   });

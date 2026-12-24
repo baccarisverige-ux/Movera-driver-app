@@ -74,7 +74,7 @@ Future<void> _pump(
               constraints: BoxConstraints(maxHeight: size.height - 72),
               child: ExclusiveRequestSheet(
                 offer: _offer(full: full),
-                clock: ExclusiveClock.still(12, share: .8),
+                clock: OfferClock.still(12, share: .8),
                 details: details,
                 claiming: claiming,
                 lead: lead,
@@ -146,7 +146,7 @@ void main() {
     );
     at('label', 2220, tester.getRect(_key('exclusive-lead')).top);
     at('timer', 1206 - 62, tester.getRect(_key('exclusive-timer')).right);
-    at('Accept', 2358, tester.getRect(_key('exclusive-accept-bar')).top);
+    at('Accept', 2358, tester.getRect(_key('offer-action-bar')).top);
     at('word', 2358 + 108, tester.getRect(find.text('Accept')).center.dy);
     at(
       'x',
@@ -169,10 +169,10 @@ void main() {
     ]) {
       expect(tester.widget<GestureDetector>(_key(key)).onTap, isNull);
     }
-    final bar = tester.widget<ColoredBox>(_key('exclusive-accept-bar'));
+    final bar = tester.widget<ColoredBox>(_key('offer-action-bar'));
     await tester.pump(const Duration(milliseconds: 500));
     expect(
-      tester.widget<ColoredBox>(_key('exclusive-accept-bar')).color,
+      tester.widget<ColoredBox>(_key('offer-action-bar')).color,
       bar.color,
     );
   });
@@ -198,22 +198,22 @@ void main() {
 
   test('contrast: words on white and pale, the big word on the blue', () {
     for (final color in [
-      ExclusiveLook.ink,
-      ExclusiveLook.text,
-      ExclusiveLook.quiet,
-      ExclusiveLook.dark,
+      OfferLook.ink,
+      OfferLook.text,
+      OfferLook.quiet,
+      OfferLook.dark,
     ]) {
       expect(_contrast(color, Colors.white), greaterThanOrEqualTo(4.5));
     }
     expect(
-      _contrast(ExclusiveLook.dark, ExclusiveLook.pale),
+      _contrast(OfferLook.dark, OfferLook.pale),
       greaterThanOrEqualTo(4.5),
     );
     // Approved as drawn: under 4.5:1, so the word is big and bold.
-    final accept = _contrast(Colors.white, ExclusiveLook.accept);
+    final accept = _contrast(Colors.white, OfferLook.accept);
     debugPrint(
       'white on Accept: ${accept.toStringAsFixed(2)}:1, at its lightest '
-      '${_contrast(Colors.white, ExclusiveLook.acceptLight).toStringAsFixed(2)}',
+      '${_contrast(Colors.white, OfferLook.acceptLight).toStringAsFixed(2)}',
     );
     expect(accept, greaterThanOrEqualTo(2.95));
   });
@@ -244,7 +244,7 @@ void main() {
           for (final key in [
             'exclusive-lead',
             'exclusive-timer',
-            'exclusive-accept-bar',
+            'offer-action-bar',
             'direct-offer-dismiss',
           ]) {
             final rect = tester.getRect(_key(key));

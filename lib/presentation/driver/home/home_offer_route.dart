@@ -177,8 +177,8 @@ extension _HomeOfferRoute on _DriverHomeState {
     if (deck == null || _radarHomeOffers.isEmpty) {
       return null;
     }
-    // The deck sits above the map buttons (see the deck's slot).
-    return 138 + _homeMapButtonSize + 12 + deck;
+    // The front sheet and the edges behind it.
+    return deck + RadarOfferDeck.edgesOf(_radarHomeOffers.length);
   }
 
   EdgeInsets _homeMapPadding(BuildContext context) =>

@@ -59,7 +59,7 @@ void main() {
                     child: RadarOfferCard(
                       offer: _offer(fare),
                       onMatch: () {},
-                      onClose: () {},
+                      onDismiss: () {},
                     ),
                   ),
                 ),

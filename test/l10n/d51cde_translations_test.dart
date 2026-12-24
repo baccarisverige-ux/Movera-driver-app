@@ -305,18 +305,18 @@ void main() {
     }
   });
 
-  testWidgets('driver-90: the Radar list count says OFFERS in the driver\'s '
+  testWidgets('driver-90: the Radar list count says offers in the driver\'s '
       'language', (tester) async {
-    for (final (code, offers) in [('fr', 'OFFRES'), ('sv', 'ERBJUDANDEN')]) {
+    for (final (code, offers) in [('fr', 'offre'), ('sv', 'erbjudande')]) {
       await show(tester, code, const RideRequests());
       await tester.pump(const Duration(milliseconds: 120));
       final count = find.byKey(const ValueKey<String>('radar-live-count'));
       expect(
-        find.descendant(of: count, matching: find.text(offers)),
-        findsOneWidget,
+        tester.widget<Text>(count).data,
+        matches(RegExp('^\\d+ $offers(s|n)?\$')),
         reason: code,
       );
-      expect(find.text('OFFERS'), findsNothing);
+      expect(find.textContaining('offers'), findsNothing);
     }
     await tester.pumpWidget(const SizedBox());
   });

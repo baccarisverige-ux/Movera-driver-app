@@ -152,7 +152,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 3800));
 
     expect(find.text('79,60 kr'), findsOneWidget);
-    // The grey Exclusive orb is up on its sheet.
+    // The Exclusive offer's Accept bar is up.
     expect(
       find.byKey(const ValueKey<String>('home-radar-exclusive')),
       findsOneWidget,
@@ -167,13 +167,20 @@ void main() {
 
     expect(find.text('79,60 kr'), findsNothing);
     expect(find.text('Kungsgatan 42'), findsNothing);
-    // The radar is itself again (the demo's Radar trips may follow at
-    // once, their sheet having gone down first).
+    // The radar is itself again, or the demo's Radar trips follow at once
+    // and it stands ready behind their sheet.
     expect(
       find.byKey(const ValueKey<String>('home-radar-exclusive')),
       findsNothing,
     );
-    expect(find.byKey(const ValueKey<String>('radar-online')), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (w) =>
+            w.key == const ValueKey<String>('radar-online') ||
+            w.key == const ValueKey<String>('radar-accept'),
+      ),
+      findsWidgets,
+    );
     expectNoException(tester);
   });
 

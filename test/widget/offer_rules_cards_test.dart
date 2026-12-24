@@ -60,7 +60,7 @@ Future<void> _pump(WidgetTester tester, Widget child) async {
 ExclusiveRequestSheet _exclusive(OfferCardDetails details) =>
     ExclusiveRequestSheet(
       offer: _offer,
-      clock: ExclusiveClock.still(12),
+      clock: OfferClock.still(12),
       reservation: true,
       reservationTime: '07:40',
       details: details,
@@ -76,8 +76,8 @@ void main() {
       expect(find.text('100,00 kr', findRichText: true), findsNothing);
       expect(find.text('Gamla vägen'), findsOneWidget);
       expect(find.text('Solna centrum'), findsOneWidget);
-      expect(find.text('19 min trip'), findsOneWidget);
-      expect(find.text('9.4 km'), findsOneWidget);
+      expect(find.text('19 min · 9.4 km'), findsOneWidget);
+      expect(find.text('4 min · 1.6 km'), findsOneWidget);
       expect(find.text('1 stop'), findsOneWidget);
       expect(find.text('Cash'), findsOneWidget);
       expect(find.text('Booked ride · 07:40'), findsOneWidget);
@@ -116,15 +116,25 @@ void main() {
       expect(find.text('+20 kr'), findsNothing);
       // The pickup minutes and the countdown stay.
       expect(find.text('4 min'), findsOneWidget);
-      expect(find.text('Exclusive for you · 12 s'), findsOneWidget);
+      expect(find.text('Exclusive for you'), findsOneWidget);
+      expect(find.text('12 s'), findsOneWidget);
+      expect(find.textContaining('19 min'), findsNothing);
       expect(tester.takeException(), isNull);
     });
 
     testWidgets('the Radar card follows the same switches', (tester) async {
       await _pump(tester, RadarOfferCard(offer: _offer, onMatch: () {}));
       expect(find.text('128 trips'), findsOneWidget);
-      expect(find.text('19 min trip · 9.4 km · 1 stop'), findsOneWidget);
-      expect(find.text('1.6 km away'), findsOneWidget);
+      expect(find.text('19 min · 9.4 km'), findsOneWidget);
+      expect(find.text('1 stop'), findsOneWidget);
+      expect(find.text('4 min · 1.6 km'), findsOneWidget);
+      expect(find.text('Cash'), findsOneWidget);
+      expect(find.text('+20 kr'), findsOneWidget);
+      expect(find.text('Booked ride · 07:40'), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey<String>('radar-offer-bags-o1')),
+        findsOneWidget,
+      );
       await _pump(
         tester,
         RadarOfferCard(
@@ -139,7 +149,7 @@ void main() {
           onMatch: () {},
         ),
       );
-      expect(find.text('YOUR SHARE'), findsOneWidget);
+      expect(find.text('Your share'), findsOneWidget);
       expect(find.text('75,00 kr', findRichText: true), findsOneWidget);
       expect(find.text('4.94'), findsNothing);
       expect(find.text('128 trips'), findsNothing);

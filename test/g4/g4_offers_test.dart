@@ -680,10 +680,7 @@ void main() {
           ),
           (
             'Exclusive sheet',
-            (v) => ExclusiveRequestSheet(
-              offer: v,
-              clock: ExclusiveClock.still(12),
-            ),
+            (v) => ExclusiveRequestSheet(offer: v, clock: OfferClock.still(12)),
             'exclusive-offer-rating-r1',
           ),
         ]) {
@@ -995,7 +992,16 @@ void main() {
     for (var i = 0; i < 50; i++) {
       await tester.pump(const Duration(milliseconds: 100));
       for (final text in ['Accepting…', 'Trip matched']) {
-        if (find.text(text).evaluate().isNotEmpty && !stale.contains(text)) {
+        // Its own sheet may still be sliding away; the island is asked here.
+        final said = find
+            .text(text)
+            .evaluate()
+            .where(
+              (e) =>
+                  e.findAncestorWidgetOfExactType<ExclusiveRequestSheet>() ==
+                  null,
+            );
+        if (said.isNotEmpty && !stale.contains(text)) {
           stale = [...stale, text];
         }
       }

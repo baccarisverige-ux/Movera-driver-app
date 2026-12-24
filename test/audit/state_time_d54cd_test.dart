@@ -606,7 +606,7 @@ void main() {
     dispatch.claims.single.complete(const ClaimResult.networkError());
     await _settle(tester);
     final match = find.byKey(const ValueKey<String>('radar-match-first'));
-    expect(tester.widget<FilledButton>(match).onPressed, isNull);
+    expect(tester.widget<GestureDetector>(match).onTap, isNull);
     await _unmount(tester);
   });
 

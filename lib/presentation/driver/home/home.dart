@@ -156,6 +156,7 @@ import 'package:pointer_interceptor/pointer_interceptor.dart';
 import 'package:movera/widgets/large_text.dart';
 
 part 'home_offer_radar.dart';
+part 'home_radar_sheet.dart';
 part 'home_offer_radar_claims.dart';
 part 'home_map_sheet.dart';
 part 'home_map_destination.dart';
@@ -1058,6 +1059,8 @@ class _DriverHomeState extends State<DriverHome>
                       _HomeMapPanels(this)._sheetDeadZoneLayer(),
                       _HomeOnlineGate(this)._reasonLayer(), // over radar
                       _HomeMapTopIsland(this)._homeRadarLayer(),
+                      // Radar trips: their sheet over the dock.
+                      _HomeRadarSheet(this)._radarSheetLayer(),
                       // A reservation request: its sheet over the dock, its orb on top.
                       _HomeReservation(this)._reservationLayer(),
                       // An Exclusive offer: the same sheet, its grey orb on top.

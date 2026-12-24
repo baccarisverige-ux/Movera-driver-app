@@ -183,6 +183,8 @@ void main() {
       final session = await _pumpHome(tester, _Dispatch());
       await _frames(tester, const Duration(milliseconds: 2600));
       expect(find.byKey(_closeOffer), findsOneWidget);
+      // The first 0.4 s after the sheet is up take no touch (owner 24 Dec).
+      await _frames(tester, const Duration(milliseconds: 900));
       await tester.tap(
         find.byKey(const ValueKey<String>('direct-offer-dismiss')),
       );
@@ -248,7 +250,9 @@ void main() {
       ExclusiveAnswers.instance.missed();
       await _pumpHome(tester, _Dispatch());
       await _frames(tester, const Duration(milliseconds: 2600));
-      // The blue radar is the Accept.
+      // The blue bar is the Accept.
+      // The first 0.4 s after the sheet is up take no touch (owner 24 Dec).
+      await _frames(tester, const Duration(milliseconds: 900));
       await tester.tap(
         find.byKey(const ValueKey<String>('home-radar-exclusive')),
       );

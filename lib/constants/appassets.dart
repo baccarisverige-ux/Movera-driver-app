@@ -47,9 +47,12 @@ class AppAssets {
   static const String offerRoute = 'assets/icons/offer_route.svg';
   static const String offerBags = 'assets/icons/offer_bags.svg';
 
-  /// The owner's icons of the Exclusive sheet (24 Dec).
+  /// The owner's icons of the offer sheets (24 Dec); [offerOnTheWay] is
+  /// Solar's compass (CC BY 4.0).
   static const String offerGoldStar = 'assets/icons/offers/star.svg';
   static const String offerCash = 'assets/icons/offers/cash.svg';
+  static const String offerListBack = 'assets/icons/offers/back.svg';
+  static const String offerOnTheWay = 'assets/icons/offers/on_the_way.svg';
   static const String offerExclusive = 'assets/icons/offers/exclusive.svg';
   static const String offerStar = 'assets/icons/offer_star.svg';
   static const String offerRefresh = 'assets/icons/offer_refresh.svg';
