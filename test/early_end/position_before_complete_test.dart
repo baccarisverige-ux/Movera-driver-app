@@ -120,19 +120,18 @@ void main() {
     );
   });
 
-  test('no position was ever sent: one is read and sent first', () async {
+  // "No position ever sent: read one too" (L, 06:26) waits for an answer:
+  // it makes every finish without any GPS wait up to 5 s (REPORT-B 07:05).
+  test('no position was ever sent: the price is asked at once', () async {
     final commands = LiveTripCommands(
       api: api(),
-      freshFix: () async => now,
+      freshFix: () async => throw StateError('no read wanted'),
       now: clock,
     );
     await commands.previewComplete('t1');
     expect(
       [for (final r in requests) '${r.method} ${r.url.path}'],
-      [
-        'POST /api/v1/driver/location',
-        'GET /api/v1/driver/trips/t1/complete-preview',
-      ],
+      ['GET /api/v1/driver/trips/t1/complete-preview'],
     );
   });
 
@@ -175,16 +174,16 @@ void main() {
     ]);
   });
 
-  test('a card ride, no position ever: one is read before complete', () async {
+  test('a card ride, no position ever: complete as before', () async {
     final commands = LiveTripCommands(
       api: api(),
-      freshFix: () async => now,
+      freshFix: () async => throw StateError('no read wanted'),
       now: clock,
     )..observe(cardTrip);
     await commands.complete('t1');
     expect(
       [for (final r in requests) '${r.method} ${r.url.path}'],
-      ['POST /api/v1/driver/location', 'POST /api/v1/trips/t1/complete'],
+      ['POST /api/v1/trips/t1/complete'],
     );
   });
 

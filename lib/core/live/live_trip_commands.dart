@@ -541,6 +541,10 @@ class LiveTripCommands {
     bool cash = false,
     Money? cashCollected,
   }) async {
+    // A card ride asks no preview and comes straight here: the position
+    // goes out now, unless the preview of this finish already sent it.
+    if (!_positionSentForFinish(tripId)) await _sendPositionNow();
+    _finishPositionAt.remove(tripId);
     final paidByCard = isCardPaymentMethod(
       wirePaymentMethod(_trips[tripId]?['paymentMethod']),
     );
@@ -652,6 +656,16 @@ class LiveTripCommands {
     return _now().difference(at) > positionOldAfter;
   }
 
+  /// When the preview of [tripId]'s finish last tried to send a position.
+  final Map<String, DateTime> _finishPositionAt = {};
+
+  /// The preview of this finish already tried (within [positionOldAfter]):
+  /// complete reads no second position.
+  bool _positionSentForFinish(String tripId) {
+    final at = _finishPositionAt[tripId];
+    return at != null && _now().difference(at) <= positionOldAfter;
+  }
+
   /// The fresh price of a `409 price_changed`, once: the sheet shows it.
   CompletePreview? takePriceChanged(String tripId) => _changed.remove(tripId);
 
@@ -664,6 +678,7 @@ class LiveTripCommands {
     _unsupported.remove(tripId);
     _offline.remove(tripId);
     await _sendPositionNow();
+    _finishPositionAt[tripId] = _now();
     try {
       final answer = await _api.get(
         '/api/v1/driver/trips/${Uri.encodeComponent(tripId)}/complete-preview',
