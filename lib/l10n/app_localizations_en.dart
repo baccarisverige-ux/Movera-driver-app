@@ -6744,6 +6744,46 @@ class AppLocalizationsEn extends AppLocalizations {
       'Money was taken from your next payout because the rider got money back for a trip.';
 
   @override
+  String get tripPickerTitle => 'Choose trip';
+
+  @override
+  String get tripPickerLatest => 'Your latest trips';
+
+  @override
+  String get tripPickerChoose => 'Choose';
+
+  @override
+  String get tripPickerOneDay => 'One day';
+
+  @override
+  String get tripPickerSeveralDays => 'Several days';
+
+  @override
+  String get tripPickerWholeWeek => 'Whole week';
+
+  @override
+  String tripPickerShow(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count trips',
+      one: '1 trip',
+    );
+    return 'Show $_temp0';
+  }
+
+  @override
+  String tripPickerRange(String range, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count trips',
+      one: '1 trip',
+    );
+    return '$range · $_temp0';
+  }
+
+  @override
   String taximeterFixed(String fare) {
     return 'Taximeter: $fare (fixed price)';
   }

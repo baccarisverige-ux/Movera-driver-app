@@ -158,5 +158,13 @@
   "supportRatingTitle": "Hur var vår support?",
   "supportRatingThanks": "Tack för ditt betyg.",
   "noticeRefundTakenTitle": "Avdrag från din utbetalning",
-  "noticeRefundTakenBody": "Pengar drogs från din nästa utbetalning eftersom resenären fick pengar tillbaka för en resa."
+  "noticeRefundTakenBody": "Pengar drogs från din nästa utbetalning eftersom resenären fick pengar tillbaka för en resa.",
+  "tripPickerTitle": "Välj resa",
+  "tripPickerLatest": "Dina senaste resor",
+  "tripPickerChoose": "Välj",
+  "tripPickerOneDay": "En dag",
+  "tripPickerSeveralDays": "Flera dagar",
+  "tripPickerWholeWeek": "Hel vecka",
+  "tripPickerShow": "Visa {count, plural, =1{1 resa} other{{count} resor}}",
+  "tripPickerRange": "{range} · {count, plural, =1{1 resa} other{{count} resor}}"
 }

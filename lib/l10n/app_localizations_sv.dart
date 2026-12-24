@@ -6752,6 +6752,46 @@ class AppLocalizationsSv extends AppLocalizations {
       'Pengar drogs från din nästa utbetalning eftersom resenären fick pengar tillbaka för en resa.';
 
   @override
+  String get tripPickerTitle => 'Välj resa';
+
+  @override
+  String get tripPickerLatest => 'Dina senaste resor';
+
+  @override
+  String get tripPickerChoose => 'Välj';
+
+  @override
+  String get tripPickerOneDay => 'En dag';
+
+  @override
+  String get tripPickerSeveralDays => 'Flera dagar';
+
+  @override
+  String get tripPickerWholeWeek => 'Hel vecka';
+
+  @override
+  String tripPickerShow(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count resor',
+      one: '1 resa',
+    );
+    return 'Visa $_temp0';
+  }
+
+  @override
+  String tripPickerRange(String range, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count resor',
+      one: '1 resa',
+    );
+    return '$range · $_temp0';
+  }
+
+  @override
   String taximeterFixed(String fare) {
     return 'Taxameter: $fare (fast pris)';
   }
