@@ -475,44 +475,47 @@ extension _HomeOnlineGate on _DriverHomeState {
         valueListenable: _panelSlidePosition,
         builder: (context, position, child) =>
             position > 0.05 ? const SizedBox.shrink() : child!,
-        child: PointerInterceptor(
-          child: Column(
-            key: const ValueKey<String>('home-reason-layer'),
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (reason != null)
-                HomeReasonCard(
-                  key: ValueKey<String>('home-reason-${reason.id}'),
-                  text: reason.text,
-                  actionLabel: reason.action,
-                  onAction: reason.onAction,
-                  onTap: reason.onTap,
-                  tone: reason.tone,
-                  onClose: reason.closable ? () => _clearReason() : null,
-                ),
-              if (oldPlace)
-                _notePill(
-                  key: const ValueKey<String>('home-location-updating'),
-                  text: tr.locationUpdatingEllipsis,
-                ),
-              if (slow)
-                Padding(
-                  padding: EdgeInsets.only(
-                    top: reason == null && !oldPlace ? 0 : 8,
+        // As wide as its note on every phone, not only on the iPhone.
+        child: Center(
+          child: PointerInterceptor(
+            child: Column(
+              key: const ValueKey<String>('home-reason-layer'),
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (reason != null)
+                  HomeReasonCard(
+                    key: ValueKey<String>('home-reason-${reason.id}'),
+                    text: reason.text,
+                    actionLabel: reason.action,
+                    onAction: reason.onAction,
+                    onTap: reason.onTap,
+                    tone: reason.tone,
+                    onClose: reason.closable ? () => _clearReason() : null,
                   ),
-                  child: _notePill(
-                    key: const ValueKey<String>('home-slow-server'),
-                    text: tr.authStartingServer,
-                    leading: const SizedBox.square(
-                      dimension: 14,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Color(0xFF7D898F),
+                if (oldPlace)
+                  _notePill(
+                    key: const ValueKey<String>('home-location-updating'),
+                    text: tr.locationUpdatingEllipsis,
+                  ),
+                if (slow)
+                  Padding(
+                    padding: EdgeInsets.only(
+                      top: reason == null && !oldPlace ? 0 : 8,
+                    ),
+                    child: _notePill(
+                      key: const ValueKey<String>('home-slow-server'),
+                      text: tr.authStartingServer,
+                      leading: const SizedBox.square(
+                        dimension: 14,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Color(0xFF7D898F),
+                        ),
                       ),
                     ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
