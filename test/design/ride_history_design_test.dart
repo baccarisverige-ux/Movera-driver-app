@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:movera/core/history/trip_history.dart';
 import 'package:movera/presentation/driver/deferred_screens.dart';
+import 'package:movera/presentation/driver/ride%20history/cash_balance_sheet.dart';
 import 'package:movera/presentation/driver/ride%20history/history%20detail/history_detail.dart';
 import 'package:movera/presentation/driver/ride%20history/ride_history.dart';
 import 'package:movera/widgets/movera_page.dart';
@@ -68,5 +70,45 @@ void main() {
     await t.tap(find.byKey(const ValueKey('ride-001')));
     await t.pumpAndSettle();
     expect(find.byType(DriverRideHistoryDetail), findsOneWidget);
+  });
+
+  testWidgets('Other earnings: the picture, the trips, the total', (t) async {
+    TripHistoryRecord trip(String id, String fare, String cash) =>
+        TripHistoryRecord(
+          tripId: id,
+          riderName: 'Anna',
+          whenLabel: '21/11/2026, 15:00',
+          pickup: 'Central Station',
+          dropoff: 'Arlanda',
+          fare: fare,
+          category: 'Comfort',
+          paymentMethod: 'Cash',
+          cashCollected: cash,
+        );
+    final key = await pumpDesignPage(
+      t,
+      Scaffold(
+        body: Align(
+          alignment: Alignment.bottomCenter,
+          child: CashBalanceSheet(
+            live: false,
+            trips: [
+              trip('a', '150,00 kr', '250,00 kr'),
+              trip('b', '200,00 kr', '120,00 kr'),
+            ],
+          ),
+        ),
+      ),
+    );
+    await designShot(t, key, 'wall3-14-built-other-earnings');
+    expect(find.text('Other earnings'), findsOneWidget);
+    expect(find.byKey(const ValueKey('cash-balance-trip-a')), findsOneWidget);
+    expect(find.byKey(const ValueKey('cash-balance-trip-b')), findsOneWidget);
+    expect(find.byKey(const ValueKey('cash-balance-total')), findsOneWidget);
+    // −100 + 80: the driver owes Movera 20 kr, as today.
+    expect(
+      find.text('Total you owe Movera', findRichText: true),
+      findsOneWidget,
+    );
   });
 }
