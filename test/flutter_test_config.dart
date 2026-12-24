@@ -21,6 +21,9 @@ import 'package:movera/core/scheduled/scheduled_clock.dart';
 import 'package:movera/core/session/driver_runtime_config.dart';
 import 'package:movera/core/session/driving_time_clock.dart';
 import 'package:movera/core/vehicle/ride_categories.dart';
+import 'package:pointer_interceptor/pointer_interceptor.dart';
+
+import 'harness/iphone_interceptor.dart';
 
 /// Widget tests run without GPS hardware, network routing or an activated
 /// demo account. These are explicit test policies, not binding detection.
@@ -63,6 +66,9 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   // run out, no notifications, every allowed category on and the app's
   // own texts.
   setUp(() {
+    // The iPhone's own wrapper, so that its sizes are what is tested.
+    PointerInterceptorPlatform.instance = IPhonePointerInterceptor();
+    IPhoneSizes.clear();
     // Job 3 / L12: each test starts in the home zone's currency (a config
     // applied by an earlier test never leaks into the next one).
     Money.zoneCurrency = 'SEK';
@@ -88,6 +94,11 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
     DriverEvents.instance.clear();
     // No "You're offline" card left over from the test before.
     DriverSetOfflineNotice.instance.clear();
+  });
+  tearDown(() {
+    final smaller = IPhoneSizes.smaller.toSet().toList();
+    IPhoneSizes.clear();
+    expect(smaller, isEmpty, reason: 'smaller on the iPhone than on Android');
   });
   await testMain();
 }

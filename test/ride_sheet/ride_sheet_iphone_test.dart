@@ -22,15 +22,12 @@ final Map<String, AcceptRide Function()> _rides = {
 };
 
 void main() {
-  late PointerInterceptorPlatform before;
   setUp(() {
-    before = PointerInterceptorPlatform.instance;
-    PointerInterceptorPlatform.instance = IPhonePointerInterceptor();
-    IPhoneSizes.clear();
-  });
-  tearDown(() {
-    PointerInterceptorPlatform.instance = before;
-    IPhoneSizes.clear();
+    // Every test has the iPhone's wrapper (flutter_test_config.dart).
+    expect(
+      PointerInterceptorPlatform.instance,
+      isA<IPhonePointerInterceptor>(),
+    );
   });
 
   for (final MapEntry(key: name, value: ride) in _rides.entries) {
