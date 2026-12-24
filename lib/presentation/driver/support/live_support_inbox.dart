@@ -11,6 +11,7 @@ import 'package:movera/core/notifications/foreground_notices.dart';
 import 'package:movera/core/support/local_support_repository.dart';
 import 'package:movera/core/support/server_support_tickets.dart';
 import 'package:movera/core/support/ticket_error_text.dart';
+import 'package:movera/presentation/driver/support/newest_message_scroll.dart';
 import 'package:movera/presentation/driver/support/support_rating_panel.dart';
 import 'package:movera/widgets/movera_dialog_theme.dart';
 import 'package:movera/widgets/movera_page.dart';
@@ -277,6 +278,7 @@ class _LiveTicketState extends State<_LiveTicket>
     with _ReadsAgain<_LiveTicket> {
   late Future<ServerTicket> _ticket = widget.tickets.one(widget.ticketId);
   final _reply = TextEditingController();
+  final _scroll = NewestMessageScroll();
   final _sendKey = SupportSendKey();
   bool _sending = false;
   String? _error;
@@ -303,6 +305,7 @@ class _LiveTicketState extends State<_LiveTicket>
   @override
   void dispose() {
     _reply.dispose();
+    _scroll.dispose();
     super.dispose();
   }
 
@@ -336,6 +339,7 @@ class _LiveTicketState extends State<_LiveTicket>
       if (!mounted) return;
       _sendKey.sent();
       _reply.clear();
+      _scroll.showNewest();
       setState(() {
         _ticket = SynchronousFuture(next);
         _sending = false;
@@ -492,13 +496,19 @@ class _LiveTicketState extends State<_LiveTicket>
             ),
           );
         }
+        _scroll.opensAtEnd = ticket.messages.length > 1;
         return page(
           Column(
             children: [
               Expanded(
-                child: ListView(
+                // SC-14: from the newest message, and it follows a new one.
+                child: SingleChildScrollView(
+                  controller: _scroll,
                   padding: const EdgeInsets.all(16),
-                  children: chat,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: chat,
+                  ),
                 ),
               ),
               // Step 6b: a message from Movera that Movera closed (or a send
