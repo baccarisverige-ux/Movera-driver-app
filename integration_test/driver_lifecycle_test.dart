@@ -174,6 +174,9 @@ void main() {
 
     await _tapArrived(tester);
     await _slide(tester);
+    // The button is held now (it was a slide), so the demo's next-trip
+    // offer comes before the trip can be finished: it is answered first.
+    await denyNextTripOffer(tester);
     await _slide(tester);
     await _confirmShortTripIfAsked(tester);
     expect(find.byType(DriverRideCompleted), findsOneWidget);
