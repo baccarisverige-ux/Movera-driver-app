@@ -5,13 +5,14 @@ import 'package:movera/core/content/driver_app_texts.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/presentation/driver/notifications/notice_tile.dart';
 import 'package:movera/presentation/driver/notifications/server_notifications_screen.dart';
+import 'package:movera/widgets/movera_page.dart';
 
 import 'notice_fake_server.dart';
 
-/// Owner-approved mockup (Rules plan/screens-2026-12-04-driver-messages/
-/// mockup-alla.png, mockup-meddelanden.png): big "Notiser" title, text tabs
-/// with a green underline, Nytt / Tidigare, the time on the right with the
-/// dot before it, monochrome marks, grey read titles, the device name.
+/// Approved picture wnot1 (2026-12-24): the pages' header with the "Notiser"
+/// title, white chips with the selected one black, Nytt / Tidigare bands,
+/// how long ago on the right, the red dot on the grey icon, grey read
+/// titles, the device name.
 void main() {
   late FakeNoticeServer server;
   final now = DateTime.now();
@@ -25,22 +26,23 @@ void main() {
   Future<void> open(WidgetTester tester) =>
       hostScreen(tester, ServerNotificationsScreen(account: server.session()));
 
-  testWidgets('a big bold "Notiser" title, no app bar title', (tester) async {
+  testWidgets('the header: "Notiser" centred, Back and X', (tester) async {
     await open(tester);
-    final title = tester.widget<Text>(
-      find.byKey(const ValueKey('notifications-title')),
-    );
-    expect(title.data, 'Notiser');
-    expect(title.style!.fontSize, greaterThanOrEqualTo(30));
-    expect(title.style!.fontWeight, FontWeight.w800);
+    final title = find.text('Notiser');
+    expect(title, findsOneWidget);
+    expect(tester.widget<Text>(title).style!.fontWeight, FontWeight.w500);
+    expect(tester.getCenter(title).dx, closeTo(200, 1));
     expect(find.text(tr.notifications), findsNothing);
     expect(find.byType(AppBar), findsNothing);
-    // A way out (the mockup draws none; the app keeps a back arrow).
-    expect(find.byKey(const ValueKey('notifications-back')), findsOneWidget);
+    // Two ways out.
+    expect(find.byKey(const ValueKey('movera-page-close')), findsOneWidget);
+    await tester.tap(find.byTooltip(tr.back));
+    await tester.pumpAndSettle();
+    expect(find.byType(ServerNotificationsScreen), findsNothing);
   });
 
-  testWidgets('text tabs: selected bold ink with a green underline, the '
-      'others grey; the Meddelanden badge', (tester) async {
+  testWidgets('chips: the selected one black with white words, the others '
+      'white; the Meddelanden badge', (tester) async {
     server.counts = {
       'total': 2,
       'important': 0,
@@ -49,34 +51,39 @@ void main() {
     };
     await open(tester);
     expect(find.byType(ChoiceChip), findsNothing);
+    Finder chip(String name) =>
+        find.byKey(ValueKey('notifications-chip-$name'));
     Text label(String name) => tester.widget<Text>(
-      find
-          .descendant(
-            of: find.byKey(ValueKey('notifications-chip-$name')),
-            matching: find.byType(Text),
-          )
-          .first,
+      find.descendant(of: chip(name), matching: find.byType(Text)).first,
     );
-    expect(label('all').style!.fontWeight, FontWeight.w800);
-    expect(label('all').style!.color, NoticeTile.ink);
-    expect(label('trips').style!.color, NoticeTile.grey);
-    final line = find.byKey(const ValueKey('notifications-tab-underline'));
-    expect(line, findsOneWidget);
-    expect(
-      find.descendant(
-        of: find.byKey(const ValueKey('notifications-chip-all')),
-        matching: line,
-      ),
-      findsOneWidget,
-    );
-    expect(
-      (tester.widget<Container>(line).decoration! as BoxDecoration).color,
-      NoticeTile.green,
-    );
+    Color fill(String name) =>
+        (tester
+                    .widget<Container>(
+                      find
+                          .descendant(
+                            of: chip(name),
+                            matching: find.byType(Container),
+                          )
+                          .first,
+                    )
+                    .decoration!
+                as BoxDecoration)
+            .color!;
+    expect(label('all').style!.fontWeight, FontWeight.w600);
+    expect(label('all').style!.color, Colors.white);
+    expect(fill('all'), NoticeTile.ink);
+    expect(label('trips').style!.color, NoticeTile.ink);
+    expect(fill('trips'), Colors.white);
+    // 44 pt to touch, the pill is 32.
+    expect(tester.getSize(chip('trips')).height, greaterThanOrEqualTo(44));
     expect(
       find.byKey(const ValueKey('notifications-chip-badge-messages')),
       findsOneWidget,
     );
+    await tester.tap(chip('trips'));
+    await tester.pumpAndSettle();
+    expect(fill('trips'), NoticeTile.ink);
+    expect(fill('all'), Colors.white);
   });
 
   testWidgets('Nytt holds the unread rows, Tidigare the read ones', (
@@ -136,6 +143,9 @@ void main() {
     );
     await tester.tap(find.byKey(const ValueKey('notifications-chip-account')));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('notifications-chip-all')),
+    );
     await tester.tap(find.byKey(const ValueKey('notifications-chip-all')));
     await tester.pumpAndSettle();
     expect(tidigare, findsNothing);
@@ -164,8 +174,8 @@ void main() {
     expect(noticeClockLabel(DateTime(2026, 11, 28, 23, 59), at), '28 nov');
   });
 
-  testWidgets('the dot before the time: red when important, green otherwise; '
-      'monochrome mark on light grey; read titles grey', (tester) async {
+  testWidgets('the red dot on the icon of an unread row only; the grey icon; '
+      'how long ago on the right; read titles grey', (tester) async {
     server.rows.addAll([
       FakeNoticeServer.row('i1', important: true, at: now.toUtc()),
       FakeNoticeServer.row('n1', at: now.toUtc()),
@@ -185,23 +195,31 @@ void main() {
                     .decoration!
                 as BoxDecoration)
             .color!;
-    expect(dot('i1'), NoticeTile.dotImportant);
-    expect(dot('n1'), NoticeTile.dotNormal);
+    expect(dot('i1'), NoticeTile.dot);
+    expect(dot('n1'), NoticeTile.dot);
+    expect(find.byKey(const ValueKey('notification-unread-r1')), findsNothing);
     final time = find.byKey(const ValueKey('notification-time-i1'));
+    final mark = find.byKey(const ValueKey('notification-mark-i1'));
+    expect(
+      find.descendant(
+        of: mark,
+        matching: find.byKey(const ValueKey('notification-unread-i1')),
+      ),
+      findsOneWidget,
+    );
+    expect(tester.getTopRight(time).dx, closeTo(400 - 15.64, .1));
+    expect(tester.widget<Text>(time).data, tr.now);
     expect(
       tester
-          .getTopLeft(find.byKey(const ValueKey('notification-unread-i1')))
-          .dx,
-      lessThan(tester.getTopLeft(time).dx),
+          .widget<MoveraPageIcon>(
+            find.descendant(of: mark, matching: find.byType(MoveraPageIcon)),
+          )
+          .color,
+      MoveraPageColors.icon,
     );
-    expect(tester.widget<Text>(time).data, DriverDates.time(now));
-    final circle = tester.widget<Container>(
-      find.byKey(const ValueKey('notification-mark-n1')),
-    );
-    expect((circle.decoration! as BoxDecoration).color, NoticeTile.markTint);
     expect(
       tester.widget<Text>(find.text('Läst')).style!.color,
-      NoticeTile.grey,
+      NoticeTile.readTitle,
     );
   });
 

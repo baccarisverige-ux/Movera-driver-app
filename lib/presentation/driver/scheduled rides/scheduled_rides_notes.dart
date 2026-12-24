@@ -46,66 +46,71 @@ String _freeCancelLine(ReservationRequestPreview? ride) {
   return tr.schedFreeCancelUntil(_timeFrom(until, ScheduledRideStore._now));
 }
 
-/// A short note with a Solar icon, in the card style of the list.
+/// A short note with an icon, in the card style of the list.
 class _ScheduledNote extends StatelessWidget {
   const _ScheduledNote({
     super.key,
     required this.icon,
     required this.title,
     required this.body,
-    this.tone = const Color(0xFF425058),
-    this.background = Colors.white,
+    this.warn = false,
   });
 
-  final String icon;
+  final MoveraIcon icon;
   final String title;
   final String body;
-  final Color tone;
-  final Color background;
+
+  /// Something stops him: the icon is amber.
+  final bool warn;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(14, 13, 14, 14),
+      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
       decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFE3E7E9)),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12.4),
       ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _solar(icon, tone, 20),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: TextStyle(
-                    color: tone,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  body,
-                  style: const TextStyle(
-                    color: Color(0xFF5F6B72),
-                    fontSize: 12,
-                    height: 1.35,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
+      child: _NoteWords(icon: icon, title: title, body: body, warn: warn),
     );
   }
+}
+
+/// An icon, a title and a grey text under it.
+class _NoteWords extends StatelessWidget {
+  const _NoteWords({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.body,
+    this.warn = false,
+  });
+
+  final MoveraIcon icon;
+  final String title;
+  final String body;
+  final bool warn;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      MoveraPageIcon(
+        icon,
+        color: warn ? MoveraPageColors.amber : MoveraPageColors.icon,
+      ),
+      const SizedBox(width: 12),
+      Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            KeepWordsText(title, style: MoveraPageText.row),
+            const SizedBox(height: 1),
+            KeepWordsText(body, style: MoveraPageText.second),
+          ],
+        ),
+      ),
+    ],
+  );
 }
 
 /// Scheduled rides are paused by the late-cancel rule, or admin turned
@@ -134,13 +139,10 @@ class _BlockNotice extends StatelessWidget {
           );
     return _ScheduledNote(
       key: const ValueKey<String>('scheduled-block-notice'),
-      icon: block.byAdmin
-          ? AppAssets.solarForbiddenCircle
-          : AppAssets.solarPauseCircle,
+      icon: block.byAdmin ? MoveraIcon.closeCircle : MoveraIcon.moonSleep,
       title: title,
       body: body,
-      tone: const Color(0xFF9A4B1F),
-      background: const Color(0xFFFFF8F1),
+      warn: true,
     );
   }
 }
@@ -193,55 +195,14 @@ class _CancelRulesBox extends StatelessWidget {
   Widget build(BuildContext context) {
     final late = ScheduledRideStore.isLateCancel(ride);
     final hours = _lateCancelHours();
-    return Container(
+    return _NoteWords(
       key: const ValueKey<String>('scheduled-cancel-rules'),
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 13),
-      decoration: BoxDecoration(
-        color: late ? const Color(0xFFFFF8F1) : Colors.white,
-        borderRadius: BorderRadius.circular(17),
-        border: Border.all(
-          color: late ? const Color(0xFFF1DCC6) : const Color(0xFFE3E7E9),
-        ),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _solar(
-            AppAssets.solarClockCircle,
-            late ? const Color(0xFF9A4B1F) : const Color(0xFF19865C),
-            19,
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  _freeCancelLine(ride).replaceAll(RegExp(r'\.$'), ''),
-                  style: const TextStyle(
-                    color: Color(0xFF252E3A),
-                    fontSize: 13,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  late
-                      ? tr.schedNeverPayLateCounts
-                      : tr.schedNeverPayUnderHours(hours),
-                  style: const TextStyle(
-                    color: Color(0xFF5F6B72),
-                    fontSize: 12,
-                    height: 1.35,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
+      icon: MoveraIcon.clockCircle,
+      warn: late,
+      title: _freeCancelLine(ride).replaceAll(RegExp(r'\.$'), ''),
+      body: late
+          ? tr.schedNeverPayLateCounts
+          : tr.schedNeverPayUnderHours(hours),
     );
   }
 }
@@ -272,11 +233,11 @@ class _LateCancelWarning extends StatelessWidget {
             )
           : tr.schedLateCancelCounts,
       key: const ValueKey<String>('scheduled-late-cancel'),
-      style: const TextStyle(
-        color: Color(0xFF9A4B1F),
-        fontSize: 12.5,
-        height: 1.4,
-        fontWeight: FontWeight.w700,
+      style: MoveraPageText.style(
+        14,
+        weight: FontWeight.w500,
+        color: MoveraPageColors.amber,
+        line: 19.7,
       ),
     );
   }

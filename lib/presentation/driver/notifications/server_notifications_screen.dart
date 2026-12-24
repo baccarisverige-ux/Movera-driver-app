@@ -13,16 +13,16 @@ import 'package:movera/core/account/driver_account_session.dart';
 import 'package:movera/core/history/prefs_trip_history_repository.dart';
 import 'package:movera/core/history/trip_history.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
-import 'package:movera/presentation/driver/account/account_style.dart';
 import 'package:movera/presentation/driver/account/my_fleet_screen.dart';
 import 'package:movera/presentation/driver/documents/live_documents_screen.dart';
+import 'package:movera/presentation/driver/documents/onboarding_refresh.dart';
 import 'package:movera/presentation/driver/documents/upload_guide_screen.dart';
 import 'package:movera/presentation/driver/pay_movera/pay_movera.dart';
 import 'package:movera/presentation/driver/deferred_screens.dart';
-import 'package:movera/presentation/driver/auth/widgets/auth_style.dart';
 import 'package:movera/presentation/driver/notifications/notice_chips.dart';
+import 'package:movera/widgets/large_text.dart';
+import 'package:movera/widgets/movera_page.dart';
 import 'package:movera/widgets/navigation_transition.dart';
-import 'package:movera/widgets/owned_route_exit.dart';
 import 'package:movera/widgets/single_route_entry.dart';
 import 'package:movera/core/ride/open_trip_screens.dart';
 
@@ -373,101 +373,68 @@ class _ServerNotificationsScreenState extends State<ServerNotificationsScreen>
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    // Owner-approved mockup 2026-12-04: no app bar, a big "Notiser"
-    // title; a small back arrow above it is the way out (the mockup draws
-    // none).
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
-              child: IconButton(
-                key: const ValueKey('notifications-back'),
-                tooltip: tr.back,
-                onPressed: () => maybePopOwned(context),
-                icon: const Icon(
-                  Icons.arrow_back_rounded,
-                  color: NoticeTile.ink,
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 6, 24, 6),
-              child: Semantics(
-                header: true,
-                // One line: shrinks on a small phone with large text.
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    tr.notifTitle,
-                    key: const ValueKey('notifications-title'),
-                    maxLines: 1,
-                    style: const TextStyle(
-                      fontSize: 34,
-                      fontWeight: FontWeight.w800,
-                      color: NoticeTile.ink,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            NoticeChips(selected: _tab, counts: _counts, onSelect: _select),
-            Expanded(child: _body()),
-          ],
-        ),
-      ),
-    );
+  /// L-DM4-BELL-READS: this screen closed (back, a swipe, the X), wherever
+  /// it was opened from: the badges are read once, at once. Home's own read
+  /// after the bell shares this one ([refreshHomeBadges]).
+  void _onClosed(bool didPop, Object? _) {
+    final account = widget.account;
+    if (didPop && account != null) unawaited(refreshHomeBadges(account));
   }
+
+  @override
+  Widget build(BuildContext context) => PopScope<Object?>(
+    onPopInvokedWithResult: _onClosed,
+    // Approved picture wnot1.
+    child: MoveraPage(
+      title: tr.notifTitle,
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          NoticeChips(selected: _tab, counts: _counts, onSelect: _select),
+          Expanded(child: _body()),
+        ],
+      ),
+    ),
+  );
 
   Widget _body() {
     final list = _list;
     final key = PageStorageKey<String>('notifications-list-${_tab.name}');
     if (!list.loaded && list.loading && list.error == null) {
       return const Center(
-        child: CircularProgressIndicator(color: AccountStyle.ink),
+        child: CircularProgressIndicator(color: MoveraPageColors.blue),
       );
     }
     if (list.items.isEmpty) {
       final error = list.error;
       return RefreshIndicator(
-        color: AccountStyle.ink,
+        color: MoveraPageColors.blue,
         onRefresh: _reload,
         child: ListView(
           key: key,
           padding: const EdgeInsets.all(24),
           children: [
             const SizedBox(height: 40),
-            Icon(
+            MoveraPageIcon(
               _tab == NoticeTab.messages
-                  ? Icons.chat_bubble_outline_rounded
-                  : Icons.notifications_none_rounded,
+                  ? MoveraIcon.chatRoundLine
+                  : MoveraIcon.bell,
               size: 40,
-              color: AuthColors.muted.withValues(alpha: 0.6),
             ),
             const SizedBox(height: 12),
-            Text(
+            KeepWordsText(
               error ?? _tab.emptyText,
-              key: ValueKey(
+              textKey: ValueKey(
                 error == null
                     ? 'notifications-empty-${_tab.name}'
                     : 'notifications-empty',
               ),
               textAlign: TextAlign.center,
-              style: AccountStyle.body(),
+              style: MoveraPageText.notice,
             ),
             if (error != null) ...[
               const SizedBox(height: 16),
-              AccountButton(
-                label: tr.retry,
-                outlined: true,
-                onPressed: _reload,
-              ),
+              MoveraButton.white(label: tr.retry, onTap: _reload),
             ],
           ],
         ),
@@ -496,7 +463,7 @@ class _ServerNotificationsScreenState extends State<ServerNotificationsScreen>
       if (list.pageFailed || list.loadingMore) list,
     ];
     return RefreshIndicator(
-      color: AccountStyle.ink,
+      color: MoveraPageColors.blue,
       onRefresh: _reload,
       child: NotificationListener<ScrollNotification>(
         onNotification: (n) {
@@ -513,12 +480,16 @@ class _ServerNotificationsScreenState extends State<ServerNotificationsScreen>
           padding: const EdgeInsets.only(bottom: 28),
           itemCount: entries.length,
           itemBuilder: (context, i) => switch (entries[i]) {
-            final String line => AccountErrorLine(line),
-            final _Section section => _sectionHeader(section),
+            final String line => _errorLine(line),
+            final _Section section => _sectionHeader(section, top: i == 0),
             final _TabList tail => _pageTail(tail),
             final ServerNotification notice => NoticeTile(
               data: _source.tile(notice),
               now: now,
+              first: entries[i - 1] is _Section,
+              last:
+                  i + 1 == entries.length ||
+                  entries[i + 1] is! ServerNotification,
               onTap: () => _open(notice),
             ),
             _ => const SizedBox.shrink(),
@@ -528,19 +499,31 @@ class _ServerNotificationsScreenState extends State<ServerNotificationsScreen>
     );
   }
 
-  Widget _sectionHeader(_Section section) => Padding(
-    padding: const EdgeInsets.fromLTRB(24, 18, 24, 4),
-    child: Text(
-      section == _Section.fresh ? tr.notifSectionNew : tr.notifSectionEarlier,
-      key: ValueKey(
-        section == _Section.fresh
-            ? 'notifications-section-new'
-            : 'notifications-section-earlier',
+  Widget _errorLine(String line) => Padding(
+    padding: const EdgeInsets.fromLTRB(15.64, 9, 15.64, 0),
+    child: Semantics(
+      liveRegion: true,
+      child: KeepWordsText(
+        line,
+        textKey: const ValueKey('account-error'),
+        style: MoveraPageText.notice.copyWith(color: MoveraPageColors.red),
       ),
-      style: const TextStyle(
-        fontSize: 14,
-        color: NoticeTile.grey,
-        fontWeight: FontWeight.w500,
+    ),
+  );
+
+  /// [top]: right under the chips, whose touch area has 6 pt of the air.
+  Widget _sectionHeader(_Section section, {required bool top}) => Padding(
+    padding: EdgeInsets.fromLTRB(15.64, top ? 5.65 : 11.7, 15.64, 5.9),
+    child: Semantics(
+      header: true,
+      child: Text(
+        section == _Section.fresh ? tr.notifSectionNew : tr.notifSectionEarlier,
+        key: ValueKey(
+          section == _Section.fresh
+              ? 'notifications-section-new'
+              : 'notifications-section-earlier',
+        ),
+        style: MoveraPageText.section,
       ),
     ),
   );
@@ -550,7 +533,7 @@ class _ServerNotificationsScreenState extends State<ServerNotificationsScreen>
       return const Padding(
         padding: EdgeInsets.all(16),
         child: Center(
-          child: CircularProgressIndicator(color: AccountStyle.ink),
+          child: CircularProgressIndicator(color: MoveraPageColors.blue),
         ),
       );
     }
@@ -562,14 +545,17 @@ class _ServerNotificationsScreenState extends State<ServerNotificationsScreen>
         child: Row(
           children: [
             Expanded(
-              child: Text(tr.notifPageFailed, style: AccountStyle.body()),
+              child: KeepWordsText(
+                tr.notifPageFailed,
+                style: MoveraPageText.notice,
+              ),
             ),
             Text(
               tr.retry,
-              style: AuthText.urbanist(
-                size: 14.5,
-                weight: FontWeight.w700,
-                color: AuthColors.green,
+              style: MoveraPageText.style(
+                14.3,
+                weight: FontWeight.w500,
+                color: MoveraPageColors.blueText,
               ),
             ),
           ],

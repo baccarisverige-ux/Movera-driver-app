@@ -2,13 +2,13 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:movera/widgets/movera_page.dart';
 import 'package:movera/core/session/driver_runtime_scope.dart';
 import 'package:movera/core/session/driver_session_controller.dart';
 import 'package:movera/core/vehicle/local_vehicle_store.dart';
 import 'package:movera/presentation/driver/profile/profile.dart';
 import 'package:movera/presentation/driver/scheduled%20rides/scheduled_rides.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:movera/widgets/movera_page.dart';
 
 void main() {
   setUp(() {
@@ -21,7 +21,7 @@ void main() {
     (tester) async {
       await tester.pumpWidget(const MaterialApp(home: DriverProfile()));
       await tester.pumpAndSettle();
-      expect(find.text('Mercedes-Benz E 220'), findsOneWidget);
+      expect(find.text('Mercedes-Benz E 220 · MVR 418'), findsOneWidget);
       await tester.tap(find.text('Vehicles'));
       await tester.pumpAndSettle();
       final store = LocalVehicleStore();
@@ -41,21 +41,21 @@ void main() {
       await tester.pumpAndSettle();
       for (
         var i = 0;
-        i < 30 && find.text('Volvo XC60').evaluate().isEmpty;
+        i < 30 && find.text('Volvo XC60 · NEW 123').evaluate().isEmpty;
         i++
       ) {
         await tester.pump(const Duration(milliseconds: 25));
       }
       expect(find.text('Profile'), findsOneWidget);
       expect(
-        find.text('Volvo XC60'),
+        find.text('Volvo XC60 · NEW 123'),
         findsOneWidget,
         reason: tester
             .widgetList<Text>(find.byType(Text))
             .map((w) => w.data ?? '')
             .join(' | '),
       );
-      expect(find.text('Mercedes-Benz E 220'), findsNothing);
+      expect(find.textContaining('Mercedes-Benz E 220'), findsNothing);
     },
   );
 
@@ -106,16 +106,12 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Log out'));
     await tester.pumpAndSettle();
     expect(calls, 1);
-    expect(
-      tester
-          .widget<IconButton>(
-            find.byWidgetPredicate(
-              (w) => w is IconButton && w.tooltip == 'Settings',
-            ),
-          )
-          .onPressed,
-      isNull,
-    );
+    // Neither the arrow nor the X (wprof1) leaves the page meanwhile.
+    for (final tip in ['Back', 'Close']) {
+      await tester.tap(find.byTooltip(tip));
+      await tester.pumpAndSettle();
+      expect(find.byType(DriverProfile), findsOneWidget);
+    }
     final row = find.ancestor(
       of: find.text('Log out'),
       matching: find.byType(InkWell),
@@ -225,11 +221,11 @@ void main() {
   ) async {
     await tester.pumpWidget(const MaterialApp(home: ScheduledRidesScreen()));
     await tester.pumpAndSettle();
-    expect(find.text('02'), findsOneWidget);
+    expect(find.bySemanticsLabel('2 new'), findsOneWidget);
     expect(find.text('NEW'), findsOneWidget);
     ScheduledRideStore.answer('Gamla vägen, Stockholm', accepted: false);
     await tester.pumpAndSettle();
-    expect(find.text('01'), findsOneWidget);
+    expect(find.bySemanticsLabel('1 new'), findsOneWidget);
     expect(find.text('Gamla vägen, Stockholm'), findsNothing);
   });
 
@@ -277,7 +273,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
         await tester.tap(
-          find.widgetWithText(OutlinedButton, 'Cancel reservation'),
+          find.widgetWithText(MoveraButton, 'Cancel reservation'),
         );
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
@@ -294,7 +290,10 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('Cancel this reservation?'), findsOneWidget);
         expect(tester.takeException(), isNull);
-        final confirm = find.widgetWithText(FilledButton, 'Cancel reservation');
+        final confirm = find.descendant(
+          of: find.byType(MoveraSheet),
+          matching: find.widgetWithText(MoveraButton, 'Cancel reservation'),
+        );
         await tester.ensureVisible(confirm);
         await tester.pumpAndSettle();
         expect(confirm.hitTestable(), findsOneWidget);

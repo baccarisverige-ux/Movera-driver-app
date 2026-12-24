@@ -158,16 +158,14 @@ void main() {
   testWidgets('driver-96: scheduled ride cards say Today in the driver\'s '
       'language', (tester) async {
     addTearDown(ScheduledRideStore.reset);
-    for (final (code, today) in [
-      ('sv', 'Idag 07:40'),
-      ('fr', 'Aujourd’hui, 07:40'),
-    ]) {
+    for (final (code, today) in [('sv', 'Idag'), ('fr', 'Aujourd’hui')]) {
       speak(code);
       ScheduledRideStore.reset();
       // As Home hands it over: the stored English day.
       ScheduledRideStore.acceptAssigned(assignedRide('Today'));
       await showAccepted(tester, code);
       expect(find.text(today), findsOneWidget, reason: code);
+      expect(find.text('07:40'), findsOneWidget, reason: code);
       expect(words('Today'), findsNothing);
     }
   });
@@ -201,7 +199,7 @@ void main() {
     final english = [
       tr.pickupAtPickupTimeInLeft('07:40', '1 h', 'Odlarvägen 22'),
       tr.schedBackupNote('09:10'),
-      'Today, 07:40',
+      'Today',
       '9.4 km',
     ];
     await showAccepted(tester, 'sv');
@@ -210,8 +208,8 @@ void main() {
       findsOneWidget,
     );
     expect(words(tr.schedBackupNote('09:10')), findsOneWidget);
-    expect(find.text('Idag 07:40'), findsOneWidget);
-    expect(find.text('9,4 km'), findsWidgets);
+    expect(find.text('Idag'), findsWidgets);
+    expect(find.textContaining('9,4 km'), findsWidgets);
     for (final text in english) {
       expect(words(text), findsNothing, reason: text);
     }

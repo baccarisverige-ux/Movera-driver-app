@@ -4,7 +4,7 @@ import 'package:movera/core/account/account_error_message.dart';
 import 'package:movera/core/account/driver_account.dart';
 import 'package:movera/core/account/driver_account_session.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
-import 'package:movera/presentation/driver/account/account_style.dart';
+import 'package:movera/presentation/driver/account/account_look.dart';
 import 'package:movera/core/onboarding/onboarding_settings.dart';
 import 'package:movera/presentation/driver/account/car_photos_screen.dart';
 import 'package:movera/presentation/driver/account/car_picker.dart';
@@ -15,6 +15,7 @@ import 'package:movera/widgets/owned_route_exit.dart';
 import 'package:movera/widgets/single_route_entry.dart';
 import 'package:movera/widgets/keep_above_keyboard.dart';
 import 'package:movera/widgets/large_text.dart';
+import 'package:movera/widgets/movera_page.dart';
 
 /// A fleet owner adds a car (`POST /driver/vehicles`); Movera reviews it.
 /// Contract v0.17.0 (owner item 11, "Make them real"): the admin's car
@@ -22,8 +23,8 @@ import 'package:movera/widgets/large_text.dart';
 /// which car types the car fits (year, seats, fuel); only those are
 /// offered. After the car is added the app asks its four photos.
 /// v0.18.178 (contract.json#carCatalogue): Märke / Modell open the car
-/// picker (makeId / modelId sent; typed = null) and the whole screen is
-/// black and white (owner 2026-11-28).
+/// picker (makeId / modelId sent; typed = null). The look: approved picture
+/// wadd1.
 class AddCarScreen extends StatefulWidget {
   const AddCarScreen({super.key, required this.account, this.onAdded});
 
@@ -182,32 +183,50 @@ class _AddCarScreenState extends State<AddCarScreen> {
   Widget build(BuildContext context) {
     final catalogue = _catalogue;
     final modelOptions = catalogue?.makeById(_makeId.value)?.models;
-    return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AccountStyle.appBar(
-        context,
-        tr.fleetAddCar,
-        onBack: _busy ? null : () => maybePopOwned(context),
-      ),
-      body: SafeArea(
-        child: ListenableBuilder(
-          listenable: Listenable.merge([
-            _make,
-            _model,
-            _year,
-            _color,
-            _plate,
-            _seats,
-          ]),
-          builder: (context, _) => SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _labelled(
-                  tr.make,
+    final large = isLargeText(context);
+    final year = _field(
+      'car-year',
+      tr.year,
+      _year,
+      keyboard: TextInputType.number,
+      formatters: [
+        FilteringTextInputFormatter.digitsOnly,
+        LengthLimitingTextInputFormatter(4),
+      ],
+    );
+    final seats = _field(
+      'car-seats',
+      tr.fleetSeats,
+      _seats,
+      keyboard: TextInputType.number,
+      formatters: [
+        FilteringTextInputFormatter.digitsOnly,
+        LengthLimitingTextInputFormatter(2),
+      ],
+    );
+    return MoveraPage(
+      title: tr.fleetAddCar,
+      onBack: _busy ? () {} : null,
+      onClose: _busy ? () {} : null,
+      body: ListenableBuilder(
+        listenable: Listenable.merge([
+          _make,
+          _model,
+          _year,
+          _color,
+          _plate,
+          _seats,
+        ]),
+        builder: (context, _) => FormPageBody(
+          children: [
+            BandAndButton(
+              gap: 18.2,
+              band: MoveraBand(
+                separator: MoveraSeparator.full,
+                children: [
                   CarNameField(
                     fieldKey: 'car-make',
+                    label: tr.make,
                     kind: CarPickKind.make,
                     controller: _make,
                     id: _makeId,
@@ -215,11 +234,9 @@ class _AddCarScreenState extends State<AddCarScreen> {
                     attribution: catalogue?.attribution,
                     enabled: !_busy,
                   ),
-                ),
-                _labelled(
-                  tr.model,
                   CarNameField(
                     fieldKey: 'car-model',
+                    label: tr.model,
                     kind: CarPickKind.model,
                     controller: _model,
                     id: _modelId,
@@ -232,113 +249,96 @@ class _AddCarScreenState extends State<AddCarScreen> {
                         : (modelOptions == null || modelOptions.isEmpty
                               ? null
                               : modelOptions),
-                    // GM 2026-11-28: the catalogue's attribution shows on the model sheet
-                    // too (the models come from the same EEA list).
+                    // GM 2026-11-28: the catalogue's attribution shows on the
+                    // model sheet too (the models come from the same EEA
+                    // list).
                     attribution: catalogue?.attribution,
                     // With the list: Modell waits for a make.
                     enabled:
                         !_busy &&
                         (catalogue == null || _make.text.trim().isNotEmpty),
                   ),
-                ),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: _field(
-                        'car-year',
-                        tr.year,
-                        _year,
-                        keyboard: TextInputType.number,
-                        formatters: [
-                          FilteringTextInputFormatter.digitsOnly,
-                          LengthLimitingTextInputFormatter(4),
+                  if (large) ...[
+                    year,
+                    seats,
+                  ] else
+                    IntrinsicHeight(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Expanded(child: year),
+                          const VerticalDivider(
+                            width: .98,
+                            thickness: .98,
+                            color: MoveraPageColors.bandLine,
+                          ),
+                          Expanded(child: seats),
                         ],
                       ),
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: _field(
-                        'car-seats',
-                        tr.fleetSeats,
-                        _seats,
-                        keyboard: TextInputType.number,
-                        formatters: [
-                          FilteringTextInputFormatter.digitsOnly,
-                          LengthLimitingTextInputFormatter(2),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                _field(
-                  'car-color',
-                  tr.fleetColour,
-                  _color,
-                  capitalization: TextCapitalization.words,
-                ),
-                _field(
-                  'car-plate',
-                  tr.fleetPlate,
-                  _plate,
-                  capitalization: TextCapitalization.characters,
-                ),
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Text(tr.carFuel, style: CarFormStyle.label()),
-                ),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    for (final fuel in OnboardingSettings.fuels)
-                      CarFuelChip(
-                        key: ValueKey('car-fuel-$fuel'),
-                        label: fuelLabel(fuel),
-                        selected: _fuel == fuel,
-                        onSelected: _busy
-                            ? null
-                            : (on) => setState(() => _fuel = on ? fuel : null),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                // Contract v0.18.5 (G2-D5.3): no ride-type choice here.
-                Text(
-                  tr.carTypesByMovera,
-                  key: const ValueKey('car-types-by-movera'),
-                  style: CarFormStyle.hintText(),
-                ),
-                const SizedBox(height: 12),
-                Text(tr.vehDocumentsOnDocs, style: CarFormStyle.hintText()),
-                if (_error != null) AccountErrorLine(_error!),
-                const SizedBox(height: 20),
-                KeepAboveKeyboard(
-                  child: CarFormButton(
-                    key: const ValueKey('car-save'),
-                    label: tr.fleetAddCar,
-                    busy: _busy,
-                    onPressed: _complete ? _save : null,
+                  _field(
+                    'car-color',
+                    tr.fleetColour,
+                    _color,
+                    capitalization: TextCapitalization.words,
                   ),
+                  _field(
+                    'car-plate',
+                    tr.fleetPlate,
+                    _plate,
+                    capitalization: TextCapitalization.characters,
+                  ),
+                  _fuels(),
+                ],
+              ),
+              notice: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // Contract v0.18.5 (G2-D5.3): no ride-type choice here.
+                  MoveraNotice(
+                    tr.carTypesByMovera,
+                    textKey: const ValueKey('car-types-by-movera'),
+                  ),
+                  MoveraNotice(tr.vehDocumentsOnDocs),
+                  if (_error != null) ...[
+                    const SizedBox(height: 9.5),
+                    ErrorNotice(_error!),
+                  ],
+                ],
+              ),
+              button: KeepAboveKeyboard(
+                child: MoveraButton(
+                  key: const ValueKey('car-save'),
+                  label: tr.fleetAddCar,
+                  busy: _busy,
+                  onTap: _complete ? _save : null,
                 ),
-              ],
+              ),
             ),
-          ),
+          ],
         ),
       ),
     );
   }
 
-  Widget _labelled(String label, Widget child) => Padding(
-    padding: const EdgeInsets.only(bottom: 16),
+  Widget _fuels() => Padding(
+    padding: const EdgeInsets.fromLTRB(15.64, 11, 15.64, 6),
     child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
-          padding: const EdgeInsets.only(bottom: 6),
-          child: KeepWordsText(label, style: CarFormStyle.label()),
-        ),
-        child,
+        KeepWordsText(tr.carFuel, style: MoveraPageText.second),
+        CloseChips([
+          for (final fuel in OnboardingSettings.fuels)
+            MoveraChoiceChip(
+              key: ValueKey('car-fuel-$fuel'),
+              label: fuelLabel(fuel),
+              selected: _fuel == fuel,
+              // A second tap takes the choice away, as before.
+              onTap: _busy
+                  ? null
+                  : () => setState(() => _fuel = _fuel == fuel ? null : fuel),
+            ),
+        ]),
       ],
     ),
   );
@@ -350,22 +350,15 @@ class _AddCarScreenState extends State<AddCarScreen> {
     TextInputType? keyboard,
     TextCapitalization capitalization = TextCapitalization.none,
     List<TextInputFormatter>? formatters,
-  }) {
-    return _labelled(
-      label,
-      TextField(
-        key: ValueKey(key),
-        controller: controller,
-        enabled: !_busy,
-        keyboardType: keyboard,
-        textCapitalization: capitalization,
-        inputFormatters: formatters,
-        style: CarFormStyle.text(),
-        cursorColor: CarFormStyle.ink,
-        decoration: CarFormStyle.decoration(),
-      ),
-    );
-  }
+  }) => MoveraField(
+    key: ValueKey(key),
+    label: label,
+    controller: controller,
+    enabled: !_busy,
+    keyboardType: keyboard,
+    textCapitalization: capitalization,
+    inputFormatters: formatters,
+  );
 }
 
 /// "Petrol", "Diesel", "Hybrid", "Electric" in the app's language.

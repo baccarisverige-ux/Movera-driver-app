@@ -10,6 +10,8 @@
   "schedNoneYet": "Aucune course programmée pour l’instant. Les réservations de Movera apparaîtront ici.",
   "schedAcceptedPickupAt": "Acceptée · prise en charge {time}",
   "schedReservationCancelled": "Réservation annulée",
+  "schedToAirport": "Vers l’aéroport",
+  "schedFromAirport": "Depuis l’aéroport",
   "schedPlanAhead": "Anticipez et choisissez votre prochaine course",
   "schedRequestsTab": "Demandes",
   "schedAcceptedTab": "Acceptées",

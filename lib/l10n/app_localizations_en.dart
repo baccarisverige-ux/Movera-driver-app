@@ -128,6 +128,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get prefRideTypes => 'Ride types';
+
+  @override
   String get prefChooseRideOptions => 'Choose your ride options';
 
   @override
@@ -5580,6 +5583,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get schedReservationCancelled => 'Reservation cancelled';
+
+  @override
+  String get schedToAirport => 'To airport';
+
+  @override
+  String get schedFromAirport => 'From airport';
 
   @override
   String get schedPlanAhead => 'Plan ahead and choose your next trip';

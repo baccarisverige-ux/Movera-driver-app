@@ -123,7 +123,12 @@ class ReservationRouteMap extends StatefulWidget {
     this.markerIcon,
     this.markerAnchor,
     this.tilt = 0,
+    this.lineColor,
   });
+
+  /// One colour for the whole route line (the details map of a booked
+  /// ride: #058CFF); null keeps the app's route colours.
+  final Color? lineColor;
 
   /// Anchor of every mark when [markerIcon] draws pins (tip on the point);
   /// null keeps the default.
@@ -327,11 +332,17 @@ class _ReservationRouteMapState extends State<ReservationRouteMap> {
       // route) draws no line at all, only the marks.
       polylines: widget.route.length < 2
           ? const <Polyline>{}
-          : DriverRouteStyle.polylines(
-              id: 'reservation-route',
-              points: [for (final p in widget.route) p.toLatLng()],
-              zoom: _routeZoomStep,
-            ),
+          : {
+              for (final line in DriverRouteStyle.polylines(
+                id: 'reservation-route',
+                points: [for (final p in widget.route) p.toLatLng()],
+                zoom: _routeZoomStep,
+              ))
+                switch (widget.lineColor) {
+                  final colour? => line.copyWith(colorParam: colour),
+                  null => line,
+                },
+            },
       padding: widget.padding,
       myLocationEnabled: false,
       scrollGesturesEnabled: widget.interactive,
