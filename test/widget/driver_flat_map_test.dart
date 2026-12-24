@@ -40,6 +40,8 @@ void main() {
     await tester.pump();
     final sdk = tester.widget<GoogleMap>(find.byType(GoogleMap));
     expect(sdk.tiltGesturesEnabled, isFalse);
+    // Owner 2026-12-24: the driver map without 3D, so no raised buildings.
+    expect(sdk.buildingsEnabled, isFalse);
     expect(sdk.rotateGesturesEnabled, isTrue);
     expect(sdk.zoomGesturesEnabled, isTrue);
     expect(sdk.scrollGesturesEnabled, isTrue);
@@ -54,6 +56,17 @@ void main() {
         .where(
           (f) => f.readAsStringSync().contains('tiltGesturesEnabled: true'),
         )
+        .map((f) => f.path)
+        .toList();
+    expect(hits, isEmpty);
+  });
+
+  test('no driver screen turns 3D buildings on', () {
+    final hits = Directory('lib')
+        .listSync(recursive: true)
+        .whereType<File>()
+        .where((f) => f.path.endsWith('.dart'))
+        .where((f) => f.readAsStringSync().contains('buildingsEnabled: true'))
         .map((f) => f.path)
         .toList();
     expect(hits, isEmpty);

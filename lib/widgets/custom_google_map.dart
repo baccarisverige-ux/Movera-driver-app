@@ -125,7 +125,7 @@ class CustomGoogleMap extends StatefulWidget {
     this.zoomControlsEnabled = false,
     this.mapToolbarEnabled = false,
     this.compassEnabled = false,
-    this.buildingsEnabled = true,
+    this.buildingsEnabled = false,
     this.indoorViewEnabled = false,
     this.scrollGesturesEnabled = true,
     this.zoomGesturesEnabled = true,
