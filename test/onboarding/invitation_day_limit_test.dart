@@ -82,9 +82,8 @@ Future<String> _said(
   await tester.tap(find.byKey(const ValueKey('invite-send')));
   await tester.pumpAndSettle();
   final said = tester
-      .widget<TextField>(find.byKey(const ValueKey('invite-phone')))
-      .decoration!
-      .errorText;
+      .widget<Text>(find.byKey(const ValueKey('invite-error')))
+      .data;
   _whole = !tester
       .renderObject<RenderParagraph>(find.text(said!))
       .didExceedMaxLines;

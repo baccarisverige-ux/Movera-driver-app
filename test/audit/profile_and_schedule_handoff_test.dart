@@ -8,6 +8,7 @@ import 'package:movera/core/vehicle/local_vehicle_store.dart';
 import 'package:movera/presentation/driver/profile/profile.dart';
 import 'package:movera/presentation/driver/scheduled%20rides/scheduled_rides.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:movera/widgets/movera_page.dart';
 
 void main() {
   setUp(() {
@@ -154,8 +155,8 @@ void main() {
     await tester.tap(find.text('Log out'));
     await tester.pumpAndSettle();
     final stay = tester
-        .widget<TextButton>(find.widgetWithText(TextButton, 'Stay'))
-        .onPressed!;
+        .widget<MoveraButton>(find.widgetWithText(MoveraButton, 'Stay'))
+        .onTap!;
     stay();
     stay();
     await tester.pumpAndSettle();

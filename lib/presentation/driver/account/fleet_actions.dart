@@ -1,9 +1,9 @@
-import 'package:movera/widgets/movera_dialog_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:movera/core/account/account_error_message.dart';
 import 'package:movera/core/account/driver_account.dart';
 import 'package:movera/core/account/driver_account_session.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
+import 'package:movera/presentation/driver/account/account_look.dart';
 
 /// `PATCH /driver/profile { vehicleId }`: the driver picks [vehicle]. A car
 /// another driver is out with is refused (`vehicle_in_use`); a stale
@@ -44,36 +44,19 @@ Future<bool> pickFleetCar(
   return false;
 }
 
-/// A yes/no dialog in the account screens' plain style.
+/// A yes/no question of the account screens: what happens is the sheet's
+/// title and its button, the question stands under it.
 Future<bool> confirmAccountAction(
   BuildContext context, {
   required String question,
   required String yes,
-}) async {
-  final answer = await showDialog<bool>(
-    context: context,
-    builder: (dialog) => MoveraDialogTheme(
-      child: AlertDialog(
-        backgroundColor: Colors.white,
-        // A long question scrolls instead of losing its last lines.
-        scrollable: true,
-        content: Text(question),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialog).pop(false),
-            child: Text(tr.cancel),
-          ),
-          FilledButton(
-            key: const ValueKey('confirm-yes'),
-            onPressed: () => Navigator.of(dialog).pop(true),
-            style: FilledButton.styleFrom(
-              backgroundColor: const Color(0xFF111214),
-            ),
-            child: Text(yes),
-          ),
-        ],
-      ),
-    ),
-  );
-  return answer == true;
-}
+  bool red = false,
+}) => askInSheet(
+  context,
+  title: yes,
+  body: question,
+  yes: yes,
+  no: tr.cancel,
+  red: red,
+  yesKey: const ValueKey('confirm-yes'),
+);

@@ -8,17 +8,16 @@ import 'package:movera/core/account/driver_account.dart';
 import 'package:movera/core/account/driver_account_session.dart';
 import 'package:movera/core/auth/phone_country.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
-import 'package:movera/presentation/driver/account/account_style.dart';
+import 'package:movera/presentation/driver/account/account_look.dart';
 import 'package:movera/presentation/driver/account/add_car_screen.dart';
 import 'package:movera/presentation/driver/account/fleet_actions.dart';
-import 'package:movera/presentation/driver/account/fleet_car_card.dart';
+import 'package:movera/presentation/driver/account/fleet_car_row.dart';
 import 'package:movera/presentation/driver/account/fleet_invitations.dart';
 import 'package:movera/presentation/driver/account/join_fleet_screen.dart';
 import 'package:movera/presentation/driver/account/start_company_screen.dart';
-import 'package:movera/presentation/driver/auth/widgets/auth_style.dart';
 import 'package:movera/widgets/navigation_transition.dart';
 import 'package:movera/presentation/driver/account/fleet_seller_details_screen.dart';
-import 'package:movera/widgets/owned_route_exit.dart';
+import 'package:movera/widgets/movera_page.dart';
 import 'package:movera/widgets/single_route_entry.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -167,6 +166,7 @@ class _MyFleetScreenState extends State<MyFleetScreen>
                     : invitation.fleetName,
               ),
         yes: action == 'cancel' ? tr.fleetCancelInvite : tr.fleetDecline,
+        red: true,
       );
       if (!yes || !mounted) return;
     }
@@ -254,6 +254,7 @@ class _MyFleetScreenState extends State<MyFleetScreen>
       context,
       question: tr.fleetLeaveQ(fleet.name),
       yes: tr.fleetLeave,
+      red: true,
     );
     if (!yes || !mounted) return;
     setState(() => _busyId = 'leave');
@@ -274,6 +275,7 @@ class _MyFleetScreenState extends State<MyFleetScreen>
       context,
       question: tr.fleetRemoveDriverQ(driver.fullName),
       yes: tr.fleetRemove,
+      red: true,
     );
     if (!yes || !mounted) return;
     setState(() => _busyId = driver.driverId);
@@ -301,96 +303,55 @@ class _MyFleetScreenState extends State<MyFleetScreen>
 
   /// v0.18.226 P1b (contract.json#sellerDetails, step 2G): the Company
   /// details row, read-only for the owner and the members.
-  Widget _sellerDetailsRow(Fleet fleet) => Padding(
-    padding: const EdgeInsets.only(top: 14),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        AccountButton(
-          key: const ValueKey('fleet-seller-details'),
-          label: tr.sellerTitle,
-          outlined: true,
-          onPressed: () async {
-            await pushSingle(
-              context,
-              RightToLeftTransition(
-                FleetSellerDetailsScreen(account: widget.account),
-              ),
-            );
-            if (mounted) await _refreshAll();
-          },
-        ),
-      ],
-    ),
+  Widget _sellerDetailsBand() => MoveraBand(
+    children: [
+      MoveraRow(
+        key: const ValueKey('fleet-seller-details'),
+        icon: MoveraIcon.buildings2,
+        title: tr.sellerTitle,
+        onTap: () async {
+          await pushSingle(
+            context,
+            RightToLeftTransition(
+              FleetSellerDetailsScreen(account: widget.account),
+            ),
+          );
+          if (mounted) await _refreshAll();
+        },
+      ),
+    ],
   );
 
-  Widget _startCompanyCard() => Padding(
-    padding: const EdgeInsets.only(top: 22),
-    child: Container(
+  /// "Start my own company": what it means, then the way there.
+  List<Widget> _startCompanyParts() => [
+    MoveraSection(tr.startCompanyTitle),
+    MoveraBand(
       key: const ValueKey('fleet-start-company'),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AccountStyle.field,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AccountStyle.line),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(tr.startCompanyTitle, style: AccountStyle.rowTitle()),
-          const SizedBox(height: 4),
-          KeepWordsText(tr.startCompanyIntro, style: AccountStyle.hint()),
-          const SizedBox(height: 12),
-          AccountButton(
-            key: const ValueKey('fleet-start-company-open'),
-            label: tr.startCompanyTitle,
-            outlined: true,
-            onPressed: _busyId == null ? _startCompany : null,
-          ),
-        ],
-      ),
-    ),
-  );
-
-  /// Contract v0.18.159 (fleetNeedsCar, owner 2026-11-24 mockup B): the
-  /// empty Cars card, "No car yet", with the one Add car button.
-  Widget _noCarCard() => Container(
-    key: const ValueKey('fleet-no-car-card'),
-    width: double.infinity,
-    padding: const EdgeInsets.fromLTRB(18, 22, 18, 18),
-    margin: const EdgeInsets.only(bottom: 12),
-    decoration: BoxDecoration(
-      color: const Color(0xFFF6F8F9),
-      borderRadius: BorderRadius.circular(18),
-      border: Border.all(color: const Color(0xFFE7EBED)),
-    ),
-    child: Column(
       children: [
-        const Icon(
-          Icons.directions_car_filled_rounded,
-          size: 44,
-          color: Color(0xFF7D898F),
-        ),
-        const SizedBox(height: 10),
-        Text(
-          tr.fleetNoCarYet,
-          textAlign: TextAlign.center,
-          style: AuthText.urbanist(size: 17, weight: FontWeight.w800),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          tr.fleetNoCarYetBody,
-          textAlign: TextAlign.center,
-          style: AccountStyle.hint(),
-        ),
-        const SizedBox(height: 14),
-        AccountButton(
-          key: const ValueKey('fleet-add-car'),
-          label: tr.fleetAddCar,
-          onPressed: _addCar,
+        Padding(
+          padding: const EdgeInsets.fromLTRB(15.64, 12.4, 15.64, 14.3),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              KeepWordsText(tr.startCompanyIntro, style: MoveraPageText.notice),
+              const SizedBox(height: 12),
+              MoveraButton.white(
+                key: const ValueKey('fleet-start-company-open'),
+                label: tr.startCompanyTitle,
+                onTap: _busyId == null ? _startCompany : null,
+              ),
+            ],
+          ),
         ),
       ],
     ),
+  ];
+
+  /// Contract v0.18.159 (fleetNeedsCar, owner 2026-11-24 mockup B): no car
+  /// yet; Add car is the row under it.
+  Widget _noCar() => FleetRow(
+    key: const ValueKey('fleet-no-car-card'),
+    words: FleetWords(title: tr.fleetNoCarYet, below: [tr.fleetNoCarYetBody]),
   );
 
   Future<void> _addCar() async {
@@ -402,45 +363,44 @@ class _MyFleetScreenState extends State<MyFleetScreen>
   }
 
   @override
-  Widget build(BuildContext context) {
-    final pending = _me?.pendingFleetInvitations ?? 0;
-    return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AccountStyle.appBar(
-        context,
-        tr.myFleet,
-        onBack: () => maybePopOwned(context),
-        actions: [
-          if (pending > 0)
-            Padding(
-              padding: const EdgeInsets.only(right: 16),
-              child: Center(child: InvitationBadge(pending)),
-            ),
-        ],
+  Widget build(BuildContext context) =>
+      MoveraPage(title: tr.myFleet, body: _body());
+
+  Widget _list(List<Widget> children) => RefreshIndicator(
+    color: MoveraPageColors.ink,
+    onRefresh: _refreshAll,
+    child: ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: EdgeInsets.only(
+        bottom: 28 + MediaQuery.paddingOf(context).bottom,
       ),
-      body: SafeArea(child: _body()),
-    );
+      children: moveraSpaced(children),
+    ),
+  );
+
+  /// Said by a screen reader where invitations wait for his answer.
+  String? get _waitsForMe {
+    final count = _me?.pendingFleetInvitations ?? 0;
+    return count > 0 ? tr.fleetPendingInvitations(count) : null;
   }
 
   Widget _body() {
     final me = _me;
-    if (me != null && me.awaitsFleet) {
-      return _awaitingFleet(me);
-    }
+    if (me != null && me.awaitsFleet) return _awaitingFleet(me);
     if (_loading && _view == null) {
-      return const Center(
-        child: CircularProgressIndicator(color: AccountStyle.ink),
+      return ListView(
+        padding: EdgeInsets.zero,
+        children: const [MoveraLoadingLine()],
       );
     }
     final view = _view;
     if (view == null) {
       return ListView(
-        padding: const EdgeInsets.all(20),
-        children: [
-          Text(_error ?? tr.fleetNotInOne, style: AccountStyle.body()),
-          const SizedBox(height: 16),
-          AccountButton(label: tr.retry, outlined: true, onPressed: _load),
-        ],
+        padding: EdgeInsets.zero,
+        children: moveraSpaced([
+          MoveraNotice(_error ?? tr.fleetNotInOne),
+          MoveraButtons([MoveraButton.white(label: tr.retry, onTap: _load)]),
+        ]),
       );
     }
     final owner = me?.fleet?.isOwner ?? false;
@@ -458,30 +418,33 @@ class _MyFleetScreenState extends State<MyFleetScreen>
       for (final i in view.invitations)
         if (i.status == 'expired' && i.isOwnerInvite) i,
     ];
-    return RefreshIndicator(
-      color: AccountStyle.ink,
-      onRefresh: _refreshAll,
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
+    return _list([
+      if (_error != null) ErrorNotice(_error!),
+      MoveraBand(
+        separator: MoveraSeparator.full,
         children: [
-          if (_error != null) AccountErrorLine(_error!),
-          _FleetCard(fleet: view.fleet, owner: owner),
-          if (owner) ...[
-            const SizedBox(height: 14),
-            _CodeCard(
+          _CompanyRow(fleet: view.fleet, owner: owner),
+          if (owner)
+            _CodeRow(
               fleet: view.fleet,
               onShare: () => _share(view.fleet),
               onCopy: view.fleet.code == null
                   ? null
                   : () => _copy(view.fleet.code!),
             ),
-            if (requests.isNotEmpty) ...[
-              const SizedBox(height: 22),
-              _section(
-                tr.fleetRequests,
-                tr.fleetInvitationCount(requests.length),
-              ),
-              for (final invitation in requests) ...[
+        ],
+      ),
+      if (owner) ...[
+        if (requests.isNotEmpty) ...[
+          CountedSection(
+            tr.fleetRequests,
+            tr.fleetInvitationCount(requests.length),
+            countLabel: _waitsForMe,
+          ),
+          MoveraBand(
+            separator: MoveraSeparator.full,
+            children: [
+              for (final invitation in requests)
                 FleetInvitationCard(
                   invitation: invitation,
                   owner: true,
@@ -489,97 +452,78 @@ class _MyFleetScreenState extends State<MyFleetScreen>
                   onAccept: () => _decide(invitation, 'accept'),
                   onDecline: () => _decide(invitation, 'decline'),
                 ),
-                const SizedBox(height: 10),
-              ],
             ],
-            const SizedBox(height: 22),
-            _section(tr.fleetInvites, tr.fleetInvitationCount(invites.length)),
-            if (invites.isEmpty)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: KeepWordsText(
-                  tr.fleetNoInvites,
-                  style: AccountStyle.hint(),
-                ),
-              ),
-            for (final invitation in invites) ...[
+          ),
+        ],
+        CountedSection(
+          tr.fleetInvites,
+          tr.fleetInvitationCount(invites.length),
+        ),
+        MoveraBand(
+          separator: MoveraSeparator.full,
+          children: [
+            if (invites.isEmpty) _quiet(tr.fleetNoInvites),
+            for (final invitation in invites)
               FleetInvitationCard(
                 invitation: invitation,
                 owner: true,
                 busy: _busyId == invitation.invitationId,
                 onCancel: () => _decide(invitation, 'cancel'),
               ),
-              const SizedBox(height: 10),
-            ],
             for (final invitation in ranOut)
-              Padding(
+              KeyedSubtree(
                 key: ValueKey('invitation-ran-out-${invitation.invitationId}'),
-                padding: const EdgeInsets.only(bottom: 10),
-                child: Text(
+                child: _quiet(
                   tr.fleetInviteRanOut(
                     invitation.phone == null
                         ? tr.fleetADriver
                         : displayPhoneNumber(invitation.phone!),
                   ),
-                  style: AccountStyle.hint(),
                 ),
               ),
-            AccountButton(
+            MoveraRow(
               key: const ValueKey('fleet-invite-driver'),
-              label: tr.fleetInviteDriver,
-              outlined: true,
-              onPressed: view.fleet.isApproved
+              icon: MoveraIcon.userPlus,
+              title: tr.fleetInviteDriver,
+              tone: MoveraTone.blue,
+              chevron: false,
+              onTap: view.fleet.isApproved
                   ? () => _invite(view.fleet)
                   : () => _snack(tr.fleetNotApprovedYet),
             ),
-            const SizedBox(height: 22),
-            _section(tr.fleetDrivers, tr.fleetMemberCount(view.drivers.length)),
-            if (view.drivers.isEmpty)
-              Text(tr.fleetNoDrivers, style: AccountStyle.hint())
-            else
-              for (final driver in view.drivers)
-                _DriverRow(
-                  driver: driver,
-                  isMe: driver.driverId == me?.driverId,
-                  busy: _busyId == driver.driverId,
-                  onRemove: driver.driverId == me?.driverId
-                      ? null
-                      : () => _remove(driver),
-                ),
           ],
-          const SizedBox(height: 22),
-          _section(tr.fleetCars, tr.fleetCarCount(view.vehicles.length)),
+        ),
+        CountedSection(
+          tr.fleetDrivers,
+          tr.fleetMemberCount(view.drivers.length),
+        ),
+        MoveraBand(
+          separator: MoveraSeparator.full,
+          children: [
+            if (view.drivers.isEmpty) _quiet(tr.fleetNoDrivers),
+            for (final driver in view.drivers)
+              _DriverRow(
+                driver: driver,
+                busy: _busyId == driver.driverId,
+                onRemove: driver.driverId == me?.driverId
+                    ? null
+                    : () => _remove(driver),
+              ),
+          ],
+        ),
+      ],
+      CountedSection(tr.fleetCars, tr.fleetCarCount(view.vehicles.length)),
+      MoveraBand(
+        separator: MoveraSeparator.full,
+        children: [
           // Contract v0.18.159 (fleetNeedsCar, mockup B): no car yet.
-          if (view.vehicles.isEmpty && owner) _noCarCard(),
+          if (view.vehicles.isEmpty && owner) _noCar(),
           // Owner item 9: no car can be picked yet; nobody goes online.
           if (!view.vehicles.any((v) => v.canBeDriven) &&
               (!owner || view.vehicles.isNotEmpty))
-            Padding(
-              key: const ValueKey('fleet-no-approved-car'),
-              padding: const EdgeInsets.only(bottom: 12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    tr.fleetNoCarsMember,
-                    style: AuthText.urbanist(
-                      size: 14.5,
-                      weight: FontWeight.w700,
-                      color: AccountStyle.error,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    owner
-                        ? tr.fleetNoApprovedCarOwnerHere
-                        : tr.remFleetNoApprovedCarMember,
-                    style: AccountStyle.hint(),
-                  ),
-                ],
-              ),
-            ),
-          for (final vehicle in view.vehicles) ...[
-            FleetCarCard(
+            _NoApprovedCar(owner: owner),
+          for (final vehicle in view.vehicles)
+            FleetCarRow(
               vehicle: vehicle,
               myDriverId: me?.driverId ?? '',
               activeVehicleId: me?.vehicleId,
@@ -593,33 +537,38 @@ class _MyFleetScreenState extends State<MyFleetScreen>
               owner: owner,
               onPick: () => _pick(vehicle),
             ),
-            const SizedBox(height: 10),
-          ],
-          if (owner && view.vehicles.isNotEmpty) ...[
-            const SizedBox(height: 6),
-            AccountButton(
+          if (owner)
+            MoveraRow(
               key: const ValueKey('fleet-add-car'),
-              label: tr.fleetAddCar,
-              onPressed: _addCar,
+              icon: MoveraIcon.addCircle,
+              title: tr.fleetAddCar,
+              tone: MoveraTone.blue,
+              chevron: false,
+              onTap: _addCar,
             ),
-          ] else if (!owner) ...[
-            const SizedBox(height: 18),
-            AccountButton(
-              key: const ValueKey('fleet-leave'),
-              label: tr.fleetLeave,
-              outlined: true,
-              busy: _busyId == 'leave',
-              onPressed: () => _leave(view.fleet),
-            ),
-            if (me?.accountType == 'driver') _startCompanyCard(),
-          ],
-          // v0.18.226 P1b (contract.json#sellerDetails): last; read-only
-          // for the owner and the members (step 2G).
-          _sellerDetailsRow(view.fleet),
         ],
       ),
-    );
+      if (!owner)
+        MoveraButtons([
+          MoveraButton.white(
+            key: const ValueKey('fleet-leave'),
+            label: tr.fleetLeave,
+            busy: _busyId == 'leave',
+            onTap: () => _leave(view.fleet),
+          ),
+        ]),
+      if (!owner && me?.accountType == 'driver') ..._startCompanyParts(),
+      // v0.18.226 P1b (contract.json#sellerDetails): read-only for the
+      // owner and the members (step 2G).
+      _sellerDetailsBand(),
+    ]);
   }
+
+  /// A band's only words when it is empty, or a quiet line in it.
+  Widget _quiet(String text) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 15.64, vertical: 12.4),
+    child: KeepWordsText(text, style: FleetWords.small),
+  );
 
   /// Round 4b: a driver account without a fleet. The owners' invites
   /// first (Accept / Decline), then his own open request (Cancel), else
@@ -634,16 +583,19 @@ class _MyFleetScreenState extends State<MyFleetScreen>
         if (i.isPending && i.isDriverRequest) i,
     ];
     final reading = own.isEmpty && _loading && _invitations.isEmpty;
-    return RefreshIndicator(
-      color: AccountStyle.ink,
-      onRefresh: _refreshAll,
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
-        children: [
-          if (_error != null) AccountErrorLine(_error!),
-          if (incoming.isNotEmpty) ...[
-            _section(tr.fleetInvites, tr.fleetInvitationCount(incoming.length)),
-            for (final invitation in incoming) ...[
+    return _list([
+      if (reading) const MoveraLoadingLine(),
+      if (_error != null) ErrorNotice(_error!),
+      if (incoming.isNotEmpty) ...[
+        CountedSection(
+          tr.fleetInvites,
+          tr.fleetInvitationCount(incoming.length),
+          countLabel: _waitsForMe,
+        ),
+        MoveraBand(
+          separator: MoveraSeparator.full,
+          children: [
+            for (final invitation in incoming)
               FleetInvitationCard(
                 invitation: invitation,
                 owner: false,
@@ -651,134 +603,72 @@ class _MyFleetScreenState extends State<MyFleetScreen>
                 onAccept: () => _decide(invitation, 'accept'),
                 onDecline: () => _decide(invitation, 'decline'),
               ),
-              const SizedBox(height: 10),
-            ],
-            const SizedBox(height: 12),
           ],
-          if (own.isNotEmpty) ...[
-            _section(tr.fleetYourRequest, ''),
-            for (final invitation in own) ...[
+        ),
+      ],
+      if (own.isNotEmpty) ...[
+        MoveraSection(tr.fleetYourRequest),
+        MoveraBand(
+          separator: MoveraSeparator.full,
+          children: [
+            for (final invitation in own)
               FleetInvitationCard(
                 invitation: invitation,
                 owner: false,
                 busy: _busyId == invitation.invitationId,
                 onCancel: () => _decide(invitation, 'cancel'),
               ),
-              const SizedBox(height: 10),
-            ],
-          ] else if (reading)
-            const Padding(
-              padding: EdgeInsets.all(24),
-              child: Center(
-                child: CircularProgressIndicator(color: AccountStyle.ink),
-              ),
-            )
-          else
-            JoinFleetForm(
-              account: widget.account,
-              onRequested: (context, invitation) {
-                _snack(tr.fleetRequestSent(invitation.fleetName));
-                _refreshAll();
-              },
-            ),
-          // Job 33: not under the spinner, where the join form pushed it
-          // down by its whole height when the read ended.
-          if (!reading) _startCompanyCard(),
-        ],
-      ),
-    );
+          ],
+        ),
+      ] else if (!reading)
+        JoinFleetForm(
+          account: widget.account,
+          onRequested: (context, invitation) {
+            _snack(tr.fleetRequestSent(invitation.fleetName));
+            _refreshAll();
+          },
+        ),
+      // Job 33: not while reading, where the join form pushed it down by its
+      // whole height when the read ended.
+      if (!reading) ..._startCompanyParts(),
+    ]);
   }
-
-  // Job 35: from text 1.6 the count goes under a title that does not fit
-  // beside it.
-  Widget _section(String title, String count) => Padding(
-    padding: const EdgeInsets.only(bottom: 10),
-    child: LabelBesideOrUnder(
-      label: title.toUpperCase(),
-      labelStyle: AccountStyle.section(),
-      besideWidth: textWidth(context, count, AccountStyle.hint()),
-      under: Text(count, style: AccountStyle.hint()),
-      beside: Row(
-        children: [
-          Expanded(
-            child: KeepWordsText(
-              title.toUpperCase(),
-              style: AccountStyle.section(),
-            ),
-          ),
-          Text(count, style: AccountStyle.hint()),
-        ],
-      ),
-    ),
-  );
 }
 
-(String, Color) fleetStatusOf(String status) => switch (status) {
+(String, MoveraStatus) fleetStatusOf(String status) => switch (status) {
   // v0.10.4: contract words (statusWords vehicleReviewStatus).
-  'approved' => (tr.swVehicleReviewStatusApproved, AccountStyle.green),
-  'rejected' => (tr.swVehicleReviewStatusRejected, AccountStyle.error),
-  'blocked' => (tr.fleetStatusBlocked, AccountStyle.error),
-  _ => (tr.swVehicleReviewStatusInReview, AccountStyle.amber),
+  'approved' => (tr.swVehicleReviewStatusApproved, MoveraStatus.good),
+  'rejected' => (tr.swVehicleReviewStatusRejected, MoveraStatus.bad),
+  'blocked' => (tr.fleetStatusBlocked, MoveraStatus.bad),
+  _ => (tr.swVehicleReviewStatusInReview, MoveraStatus.waiting),
 };
 
-class _FleetCard extends StatelessWidget {
-  const _FleetCard({required this.fleet, required this.owner});
+class _CompanyRow extends StatelessWidget {
+  const _CompanyRow({required this.fleet, required this.owner});
 
   final Fleet fleet;
   final bool owner;
 
   @override
   Widget build(BuildContext context) {
-    final (label, color) = fleetStatusOf(fleet.status);
-    return Container(
+    final (label, status) = fleetStatusOf(fleet.status);
+    return FleetRow(
       key: const ValueKey('fleet-card'),
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
-      decoration: BoxDecoration(
-        color: AccountStyle.field,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AccountStyle.line),
+      words: FleetWords(
+        above: owner ? tr.fleetYourCompany : tr.fleetYourFleet,
+        title: fleet.name,
+        strong: true,
+        below: [owner ? tr.fleetOrgNumber(fleet.orgNumber) : fleet.ownerName],
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            (owner ? tr.fleetYourCompany : tr.fleetYourFleet).toUpperCase(),
-            style: AccountStyle.section(),
-          ),
-          const SizedBox(height: 6),
-          Row(
-            children: [
-              Expanded(
-                child: KeepWordsText(
-                  fleet.name,
-                  style: AuthText.urbanist(size: 20, weight: FontWeight.w800),
-                ),
-              ),
-              StatusChip(label, color: color),
-            ],
-          ),
-          if (owner) ...[
-            const SizedBox(height: 4),
-            Text(
-              tr.fleetOrgNumber(fleet.orgNumber),
-              style: AccountStyle.hint(),
-            ),
-            if (fleet.address != null)
-              Text(fleet.address!, style: AccountStyle.hint()),
-          ] else ...[
-            const SizedBox(height: 4),
-            Text(fleet.ownerName, style: AccountStyle.hint()),
-          ],
-        ],
-      ),
+      end: MoveraStatusText(label, status),
     );
   }
 }
 
-/// The owner's join code, large, with Share and Copy; before approval a
-/// line says Movera has not approved the fleet yet.
-class _CodeCard extends StatelessWidget {
-  const _CodeCard({
+/// The owner's join code with Copy and Share; before approval a line says
+/// Movera has not approved the fleet yet.
+class _CodeRow extends StatelessWidget {
+  const _CodeRow({
     required this.fleet,
     required this.onShare,
     required this.onCopy,
@@ -791,130 +681,117 @@ class _CodeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final code = fleet.isApproved ? fleet.code : null;
-    return Container(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AccountStyle.ink, width: 1.2),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(tr.fleetCode.toUpperCase(), style: AccountStyle.section()),
-          const SizedBox(height: 8),
-          if (code == null)
-            KeepWordsText(
+    if (code == null) {
+      return FleetRow(
+        words: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            KeepWordsText(tr.fleetCode, style: FleetWords.small),
+            MoveraStatusText(
               tr.fleetCodeWaiting,
+              MoveraStatus.waiting,
               textKey: const ValueKey('fleet-code-waiting'),
-              style: AuthText.urbanist(
-                size: 16,
-                weight: FontWeight.w600,
-                color: AccountStyle.amber,
-              ),
-            )
-          else ...[
-            SelectableText(
-              code,
-              key: const ValueKey('fleet-code'),
-              style: AuthText.urbanist(
-                size: 36,
-                weight: FontWeight.w800,
-                letterSpacing: 2,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text(tr.fleetCodeHint, style: AccountStyle.hint()),
-            const SizedBox(height: 14),
-            Row(
-              children: [
-                Expanded(
-                  child: AccountButton(
-                    key: const ValueKey('fleet-share'),
-                    label: tr.fleetShare,
-                    onPressed: onShare,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: AccountButton(
-                    key: const ValueKey('fleet-copy'),
-                    label: tr.fleetCopy,
-                    outlined: true,
-                    onPressed: onCopy,
-                  ),
-                ),
-              ],
             ),
           ],
+        ),
+      );
+    }
+    return FleetRow(
+      words: FleetWords(
+        above: tr.fleetCode,
+        title: code,
+        titleKey: const ValueKey('fleet-code'),
+        strong: true,
+        selectable: true,
+      ),
+      end: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          RowWord(
+            key: const ValueKey('fleet-copy'),
+            label: tr.fleetCopy,
+            onTap: onCopy,
+          ),
+          const SizedBox(width: 12),
+          RowWord(
+            key: const ValueKey('fleet-share'),
+            label: tr.fleetShare,
+            onTap: onShare,
+          ),
         ],
+      ),
+      under: KeepWordsText(
+        // "e-mail" stays on one line (wfle1).
+        tr.fleetCodeHint.replaceAll('-', '\u2011'),
+        style: FleetWords.small,
       ),
     );
   }
 }
 
+class _NoApprovedCar extends StatelessWidget {
+  const _NoApprovedCar({required this.owner});
+
+  final bool owner;
+
+  @override
+  Widget build(BuildContext context) => FleetRow(
+    key: const ValueKey('fleet-no-approved-car'),
+    words: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        MoveraStatusText(tr.fleetNoCarsMember, MoveraStatus.bad),
+        KeepWordsText(
+          owner
+              ? tr.fleetNoApprovedCarOwnerHere
+              : tr.remFleetNoApprovedCarMember,
+          style: FleetWords.small,
+        ),
+      ],
+    ),
+  );
+}
+
 class _DriverRow extends StatelessWidget {
   const _DriverRow({
     required this.driver,
-    required this.isMe,
     required this.busy,
     required this.onRemove,
   });
 
   final FleetDriver driver;
-  final bool isMe;
   final bool busy;
   final VoidCallback? onRemove;
 
   @override
   Widget build(BuildContext context) {
     final online = driver.onlineStatus != 'offline';
-    return Container(
+    return FleetRow(
       key: ValueKey('fleet-driver-${driver.driverId}'),
-      padding: const EdgeInsets.symmetric(vertical: 10),
-      decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: AccountStyle.line)),
+      leading: SizedBox.square(
+        dimension: 6.5,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: online ? MoveraPageColors.green : const Color(0xFFB9BDC6),
+            shape: BoxShape.circle,
+          ),
+        ),
       ),
-      child: Row(
-        children: [
-          Container(
-            width: 8,
-            height: 8,
-            decoration: BoxDecoration(
-              color: online ? AccountStyle.green : AccountStyle.line,
-              shape: BoxShape.circle,
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                KeepWordsText(driver.fullName, style: AccountStyle.rowTitle()),
-                KeepWordsText(
-                  '${online ? tr.fleetOnline : tr.fleetOffline} · '
-                  '${statusWord(tr, 'driverAccountStatus', driver.accountStatus) ?? tr.swDriverAccountStatusPending}',
-                  style: AccountStyle.hint(),
-                ),
-              ],
-            ),
-          ),
-          if (onRemove != null)
-            TextButton(
-              key: ValueKey('fleet-remove-${driver.driverId}'),
-              onPressed: busy ? null : onRemove,
-              style: TextButton.styleFrom(foregroundColor: AccountStyle.error),
-              child: Text(
-                tr.fleetRemove,
-                style: AuthText.urbanist(
-                  size: 13.5,
-                  weight: FontWeight.w700,
-                  color: AccountStyle.error,
-                ),
-              ),
-            ),
+      words: FleetWords(
+        title: driver.fullName,
+        below: [
+          '${online ? tr.fleetOnline : tr.fleetOffline} · '
+              '${statusWord(tr, 'driverAccountStatus', driver.accountStatus) ?? tr.swDriverAccountStatusPending}',
         ],
       ),
+      end: onRemove == null
+          ? null
+          : RowWord(
+              key: ValueKey('fleet-remove-${driver.driverId}'),
+              label: tr.fleetRemove,
+              color: MoveraPageColors.red,
+              onTap: busy ? null : onRemove,
+            ),
     );
   }
 }
