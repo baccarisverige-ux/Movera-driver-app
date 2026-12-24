@@ -41,6 +41,7 @@
   "rrNoLongerOnRadar": "Cette course n’est plus sur le Radar.",
   "rrTripsTowardPickup": "Courses vers votre prise en charge de {time}",
   "rrLive": "En direct",
+  "rrOffersCount": "{count, plural, =0{0 offre} =1{1 offre} other{{count} offres}}",
   "rrFreshNew": "{count} nouvelles",
   "rrNew": "Nouveau",
   "rrDestinationRoute": "Itinéraire vers la destination",

@@ -10588,6 +10588,12 @@ abstract class AppLocalizations {
   /// **'Live'**
   String get rrLive;
 
+  /// The number of offers at the top of the Radar list (approved picture wlist12, 2026-12-24).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 offer} other{{count} offers}}'**
+  String rrOffersCount(int count);
+
   /// No description provided for @rrFreshNew.
   ///
   /// In en, this message translates to:

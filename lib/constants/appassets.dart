@@ -51,6 +51,7 @@ class AppAssets {
   static const String offerGoldStar = 'assets/icons/offers/star.svg';
   static const String offerCash = 'assets/icons/offers/cash.svg';
   static const String offerExclusive = 'assets/icons/offers/exclusive.svg';
+  static const String offerOnYourWay = 'assets/icons/offers/compass.svg';
   static const String offerStar = 'assets/icons/offer_star.svg';
   static const String offerRefresh = 'assets/icons/offer_refresh.svg';
   static const String offerBack = 'assets/icons/offer_back.svg';

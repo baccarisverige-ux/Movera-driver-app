@@ -6225,6 +6225,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rrLive => 'Live';
 
   @override
+  String rrOffersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count offers',
+      one: '1 offer',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String rrFreshNew(int count) {
     return '$count new';
   }

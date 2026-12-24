@@ -6228,6 +6228,17 @@ class AppLocalizationsSv extends AppLocalizations {
   String get rrLive => 'Live';
 
   @override
+  String rrOffersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count erbjudanden',
+      one: '1 erbjudande',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String rrFreshNew(int count) {
     return '$count nya';
   }

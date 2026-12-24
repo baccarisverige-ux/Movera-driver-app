@@ -41,6 +41,7 @@
   "rrNoLongerOnRadar": "Resan finns inte längre på radarn.",
   "rrTripsTowardPickup": "Resor mot din upphämtning {time}",
   "rrLive": "Live",
+  "rrOffersCount": "{count, plural, =1{1 erbjudande} other{{count} erbjudanden}}",
   "rrFreshNew": "{count} nya",
   "rrNew": "Ny",
   "rrDestinationRoute": "Rutt till målet",

@@ -17,13 +17,11 @@ import 'package:movera/core/ride/active_ride_repository.dart';
 import 'package:movera/core/session/driver_session_controller.dart';
 import 'package:movera/core/waybill/waybill.dart';
 import 'package:movera/presentation/driver/accept%20ride/accept_ride.dart';
-import 'package:movera/presentation/driver/overlays/trip_status_banner.dart';
 import 'package:movera/presentation/driver/scheduled%20rides/scheduled_rides.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:movera/constants/appassets.dart';
 import 'package:movera/widgets/layout_viewport.dart';
-import 'package:movera/widgets/led_count_badge.dart';
-import 'package:movera/widgets/movera_radar_orb.dart';
+import 'package:movera/presentation/driver/ride%20requests/radar_list_offer.dart';
+import 'package:movera/presentation/driver/ride%20requests/radar_list_parts.dart';
+import 'package:movera/widgets/movera_page.dart';
 import 'package:movera/widgets/radar_offer_card.dart';
 import 'package:movera/widgets/navigation_transition.dart';
 
@@ -101,14 +99,6 @@ class RideRequests extends StatefulWidget {
 }
 
 class _RideRequestsState extends State<RideRequests> {
-  // Same look as the Radar offers sheet on Home and the reservation popup.
-  static const Color _page = Color(0xFFF4F5F5);
-  static const Color _ink = Color(0xFF111614);
-  static const Color _muted = Color(0xFF5E6461);
-  static const Color _line = Color(0xFFE4E6E5);
-  static const Color _green = Color(0xFF19865C);
-  static const Color _mint = MoveraRadarOrb.onlineGreen;
-
   Timer? _matchNoticeTimer;
 
   /// Opens the trip of a won Match. Its own timer: a banner for another
@@ -396,7 +386,7 @@ class _RideRequestsState extends State<RideRequests> {
       _matchingOfferId = trip.id;
       _offerStates[trip.id] = _RadarOfferState.resolving;
       _matchNotice = _RadarMatchNotice(
-        type: _RadarMatchNoticeType.matching,
+        type: RadarListNoticeKind.matching,
         title: tr.rrMatchingTrip,
         message: tr.rrConfirmingRealTime,
       );
@@ -432,7 +422,7 @@ class _RideRequestsState extends State<RideRequests> {
         _resolveMatchLost(trip, _RadarGone.unavailable);
         setState(
           () => _matchNotice = _RadarMatchNotice(
-            type: _RadarMatchNoticeType.error,
+            type: RadarListNoticeKind.error,
             title: tr.islandNoLongerAvailable,
             message: result.refusalText!,
           ),
@@ -447,7 +437,7 @@ class _RideRequestsState extends State<RideRequests> {
           _matchingOfferId = null;
           _offerStates.remove(trip.id);
           _matchNotice = _RadarMatchNotice(
-            type: _RadarMatchNoticeType.error,
+            type: RadarListNoticeKind.error,
             title: tr.rrCouldNotMatch,
             message: tr.rrConnectionInterrupted,
           );
@@ -485,7 +475,7 @@ class _RideRequestsState extends State<RideRequests> {
     setState(() {
       _matchingOfferId = trip.id;
       _matchNotice = _RadarMatchNotice(
-        type: _RadarMatchNoticeType.success,
+        type: RadarListNoticeKind.success,
         title: tr.islandMatched,
         message: tr.rrAssignedOpening,
       );
@@ -591,12 +581,12 @@ class _RideRequestsState extends State<RideRequests> {
       _goneReasons[trip.id] = reason;
       _matchNotice = reason == _RadarGone.lostOwnMatch
           ? _RadarMatchNotice(
-              type: _RadarMatchNoticeType.error,
+              type: RadarListNoticeKind.error,
               title: tr.islandTakenByOther,
               message: tr.rrAnotherMatchedFirst,
             )
           : _RadarMatchNotice(
-              type: _RadarMatchNoticeType.error,
+              type: RadarListNoticeKind.error,
               title: tr.islandNoLongerAvailable,
               message: tr.rrNoLongerOnRadar,
             );
@@ -644,242 +634,115 @@ class _RideRequestsState extends State<RideRequests> {
   @override
   Widget build(BuildContext context) {
     final offers = _visibleOffers;
+    return LayoutViewport(
+      child: Material(
+        color: MoveraPageColors.body,
+        child: DefaultTextStyle.merge(
+          style: MoveraPageText.style(15),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              // Bottom up: the header is painted last, over the list.
+              Column(
+                verticalDirection: VerticalDirection.up,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: MediaQuery.removePadding(
+                      context: context,
+                      removeTop: true,
+                      child: offers.isEmpty
+                          ? const RadarListEmpty()
+                          : ListView.builder(
+                              padding: EdgeInsets.only(
+                                bottom: MediaQuery.paddingOf(context).bottom,
+                              ),
+                              physics: const ClampingScrollPhysics(),
+                              itemCount: offers.length,
+                              itemBuilder: (context, index) =>
+                                  _tripCard(offers[index]),
+                            ),
+                    ),
+                  ),
+                  _header(offers),
+                ],
+              ),
+              if (_matchNotice case final notice?)
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  top: 0,
+                  child: RadarListNotice(
+                    key: const ValueKey<String>('radar-match-notice'),
+                    kind: notice.type,
+                    title: notice.title,
+                    message: notice.message,
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Back, the live dot with tr.rrLive, the number of open offers, Refresh
+  /// (only when new trips are waiting) and what the trips head toward.
+  Widget _header(List<_RadarTrip> offers) {
     final openCount = offers
         .where(
           (offer) => _stateFor(offer.id) != _RadarOfferState.claimedElsewhere,
         )
         .length;
-
-    return LayoutViewport(
-      child: Material(
-        color: _page,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            SafeArea(
-              child: Column(
-                children: [
-                  _header(openCount),
-                  if (widget.destinationModeActive) _destinationModeBanner(),
-                  if (widget.towardPickupTime case final time?)
-                    _onYourWayBanner(
-                      tr.rrTripsTowardPickup(time),
-                      key: const ValueKey<String>('radar-schedule-filter'),
-                    ),
-                  Expanded(
-                    child: offers.isEmpty
-                        ? _emptyState()
-                        : ListView.separated(
-                            padding: const EdgeInsets.fromLTRB(12, 0, 12, 24),
-                            physics: const ClampingScrollPhysics(),
-                            itemCount: offers.length,
-                            separatorBuilder: (_, __) =>
-                                const SizedBox(height: 8),
-                            itemBuilder: (context, index) {
-                              return _tripCard(offers[index]);
-                            },
-                          ),
-                  ),
-                ],
-              ),
-            ),
-            if (_matchNotice != null)
-              Positioned(
-                left: 0,
-                right: 0,
-                top: 0,
-                child: _buildMatchNotice(_matchNotice!),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  /// Back, the live dot with tr.rrLive, Refresh (only when new trips are
-  /// waiting) and the total count.
-  Widget _header(int count) {
     final shown = _offers.map((trip) => trip.id).toSet();
     final fresh = _latestDispatchOffers
         .where((offer) => !shown.contains(offer.id) && _wouldShow(offer))
         .length;
-    return Container(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        border: Border(bottom: BorderSide(color: Color(0xFFECEEF0))),
-      ),
-      child: Row(
-        children: [
-          Material(
-            color: Colors.white,
-            shape: const CircleBorder(
-              side: BorderSide(color: Color(0xFFECEEF0)),
+    final destination = widget.destinationAddress?.trim() ?? '';
+    return RadarListHeader(
+      count: openCount,
+      onBack: _closeRides,
+      fresh: !_hasNewTripSignal
+          ? null
+          : fresh > 0
+          ? tr.rrFreshNew(fresh)
+          : tr.rrNew,
+      onRefresh: _refreshFromRadarSignal,
+      banners: [
+        if (widget.destinationModeActive)
+          RadarListWay(
+            tr.rrTripsToward(
+              destination.isEmpty
+                  ? tr.rrDestinationRoute
+                  : destination.split(',').first.trim(),
             ),
-            child: IconButton(
-              tooltip: tr.back,
-              onPressed: _closeRides,
-              constraints: const BoxConstraints.tightFor(width: 44, height: 44),
-              icon: SvgPicture.asset(
-                AppAssets.offerBack,
-                width: 20,
-                height: 20,
-                colorFilter: const ColorFilter.mode(_ink, BlendMode.srcIn),
-              ),
-            ),
+            key: const ValueKey<String>('radar-destination-filter'),
           ),
-          const SizedBox(width: 12),
-          const _LivePulse(),
-          const SizedBox(width: 8),
-          Text(
-            tr.rrLive,
-            style: TextStyle(
-              color: _ink,
-              fontSize: 20,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.4,
-            ),
+        if (widget.towardPickupTime case final time?)
+          RadarListWay(
+            tr.rrTripsTowardPickup(time),
+            key: const ValueKey<String>('radar-schedule-filter'),
           ),
-          const SizedBox(width: 12),
-          // Refresh pill and count shrink together on narrow phones.
-          Expanded(
-            child: Align(
-              alignment: Alignment.centerRight,
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerRight,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (_hasNewTripSignal) ...[
-                      Material(
-                        color: _ink,
-                        shape: const StadiumBorder(),
-                        child: InkWell(
-                          key: const ValueKey<String>('radar-refresh-new'),
-                          onTap: _refreshFromRadarSignal,
-                          customBorder: const StadiumBorder(),
-                          child: Padding(
-                            padding: const EdgeInsets.fromLTRB(10, 8, 12, 8),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                SvgPicture.asset(
-                                  AppAssets.offerRefresh,
-                                  width: 17,
-                                  height: 17,
-                                  colorFilter: const ColorFilter.mode(
-                                    Colors.white,
-                                    BlendMode.srcIn,
-                                  ),
-                                ),
-                                const SizedBox(width: 6),
-                                Text(
-                                  fresh > 0 ? tr.rrFreshNew(fresh) : tr.rrNew,
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                                const SizedBox(width: 6),
-                                Container(
-                                  width: 7,
-                                  height: 7,
-                                  decoration: const BoxDecoration(
-                                    color: _mint,
-                                    shape: BoxShape.circle,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                    ],
-                    LedCountBadge(
-                      key: const ValueKey<String>('radar-live-count'),
-                      count: count,
-                      label: tr.offersBadge,
-                      tone: LedCountTone.grey,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
+      ],
     );
   }
 
-  Widget _destinationModeBanner() {
-    final destination = widget.destinationAddress?.trim();
-    final label = destination == null || destination.isEmpty
-        ? tr.rrDestinationRoute
-        : destination.split(',').first.trim();
-    return _onYourWayBanner(
-      tr.rrTripsToward(label),
-      key: const ValueKey<String>('radar-destination-filter'),
-    );
-  }
+  Widget _tripCard(_RadarTrip trip) => RadarListLeaving(
+    key: ValueKey(trip.id),
+    gone: _stateFor(trip.id) == _RadarOfferState.claimedElsewhere,
+    child: ValueListenableBuilder<bool>(
+      valueListenable: ClaimLock.listenable,
+      builder: (context, locked, _) => _offerSheet(trip, locked: locked),
+    ),
+  );
 
-  /// tr.onYourWay and what the trips head toward.
-  Widget _onYourWayBanner(String text, {Key? key}) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
-      child: Container(
-        key: key,
-        padding: const EdgeInsets.fromLTRB(12, 9, 12, 9),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: _line, width: 1.5),
-        ),
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              decoration: BoxDecoration(
-                color: _ink,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Text(
-                tr.onYourWay,
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 10,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                text,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: _ink,
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _tripCard(_RadarTrip trip) {
+  /// One Match at a time (owner 24 Dec): while one is asked, here or on
+  /// Home ([locked]), every other Match and the × take no touch.
+  Widget _offerSheet(_RadarTrip trip, {required bool locked}) {
     final state = _stateFor(trip.id);
-    final claimed = state == _RadarOfferState.claimedElsewhere;
-    final resolving = state == _RadarOfferState.resolving;
-    final blockOtherOffers =
-        _matchingOfferId != null && _matchingOfferId != trip.id;
-    final card = RadarOfferCard(
+    final available = state == _RadarOfferState.available;
+    final free = available && !locked && _matchingOfferId == null;
+    return RadarListOffer(
       offer: RadarOfferView(
         id: trip.id,
         category: trip.category,
@@ -903,77 +766,15 @@ class _RideRequestsState extends State<RideRequests> {
         driverEarnings: trip.source.driverEarnings?.formatted,
         pickupPay: _pickupPayOf(trip),
       ),
-      state: claimed
-          ? RadarOfferCardState.taken
-          : resolving
-          ? RadarOfferCardState.matching
-          : RadarOfferCardState.available,
-      onMatch: claimed || resolving || blockOtherOffers
-          ? null
-          : () => _matchTrip(trip),
-      onDismiss: claimed || resolving ? null : () => _hide(trip),
-    );
-    // A trip another driver took fades out of the list.
-    return TweenAnimationBuilder<double>(
-      key: ValueKey(trip.id),
-      tween: Tween<double>(end: claimed ? 0 : 1),
-      duration: const Duration(milliseconds: 700),
-      curve: Curves.easeOutCubic,
-      builder: (context, v, child) => Opacity(opacity: v, child: child),
-      child: card,
-    );
-  }
-
-  Widget _buildMatchNotice(_RadarMatchNotice notice) {
-    final isMatching = notice.type == _RadarMatchNoticeType.matching;
-    final isSuccess = notice.type == _RadarMatchNoticeType.success;
-    final accent = isSuccess
-        ? const Color(0xFF2FBE7B)
-        : isMatching
-        ? const Color(0xFFD99B24)
-        : const Color(0xFFC75B62);
-
-    return TripStatusBanner(
-      key: const ValueKey<String>('radar-match-notice'),
-      title: notice.title,
-      subtitle: notice.message,
-      accent: accent,
-      busy: isMatching,
-      leading: isMatching
-          ? null
-          : Icon(
-              isSuccess ? Icons.check_rounded : Icons.person_off_outlined,
-              color: accent,
-              size: 22,
-            ),
-    );
-  }
-
-  Widget _emptyState() {
-    return Center(
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 36),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.radar_rounded, color: _muted, size: 30),
-            SizedBox(height: 12),
-            Text(
-              tr.rrScanningNearby,
-              style: TextStyle(
-                color: _ink,
-                fontSize: 17,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            SizedBox(height: 6),
-            Text(
-              tr.rrNewTripsAppear,
-              textAlign: TextAlign.center,
-              style: TextStyle(color: _muted, fontSize: 13, height: 1.4),
-            ),
-          ],
-        ),
+      onDismiss: free ? () => _hide(trip) : null,
+      matchBar: RadarListMatchBar(
+        key: ValueKey<String>('radar-match-${trip.id}'),
+        state: state == _RadarOfferState.claimedElsewhere
+            ? RadarListMatch.gone
+            : state == _RadarOfferState.resolving
+            ? RadarListMatch.matching
+            : RadarListMatch.open,
+        onTap: free ? () => _matchTrip(trip) : null,
       ),
     );
   }
@@ -990,8 +791,6 @@ enum _RadarGone {
 
 enum _RadarOfferState { available, resolving, claimedElsewhere }
 
-enum _RadarMatchNoticeType { matching, success, error }
-
 class _RadarMatchNotice {
   const _RadarMatchNotice({
     required this.type,
@@ -999,7 +798,7 @@ class _RadarMatchNotice {
     required this.message,
   });
 
-  final _RadarMatchNoticeType type;
+  final RadarListNoticeKind type;
   final String title;
   final String message;
 }
@@ -1061,65 +860,4 @@ class _RadarTrip {
   final LatLng dropoffPosition;
   final bool isNearby;
   final bool followsDestination;
-}
-
-/// A small green dot that waves softly: one ring grows and fades, again.
-class _LivePulse extends StatefulWidget {
-  const _LivePulse();
-
-  @override
-  State<_LivePulse> createState() => _LivePulseState();
-}
-
-class _LivePulseState extends State<_LivePulse>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _wave = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1600),
-  )..repeat();
-
-  @override
-  void dispose() {
-    _wave.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      key: const ValueKey<String>('radar-live-dot'),
-      width: 20,
-      height: 20,
-      child: AnimatedBuilder(
-        animation: _wave,
-        builder: (context, _) {
-          final k = _wave.value;
-          final e = 1 - (1 - k) * (1 - k);
-          return Stack(
-            alignment: Alignment.center,
-            children: [
-              Container(
-                width: 7 + 12 * e,
-                height: 7 + 12 * e,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: _RideRequestsState._green.withValues(
-                    alpha: 0.32 * (1 - k),
-                  ),
-                ),
-              ),
-              Container(
-                width: 7.5,
-                height: 7.5,
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: _RideRequestsState._green,
-                ),
-              ),
-            ],
-          );
-        },
-      ),
-    );
-  }
 }

@@ -48,6 +48,15 @@
     }
   },
   "rrLive": "Live",
+  "rrOffersCount": "{count, plural, =1{1 offer} other{{count} offers}}",
+  "@rrOffersCount": {
+    "description": "The number of offers at the top of the Radar list (approved picture wlist12, 2026-12-24).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "rrFreshNew": "{count} new",
   "@rrFreshNew": {
     "placeholders": {
