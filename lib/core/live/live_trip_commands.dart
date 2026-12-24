@@ -367,6 +367,24 @@ class LiveTripCommands {
     return null;
   }
 
+  /// The ride the driver is on his way to or waits at (contract
+  /// `liveLocation.window`: accept until pickup), not one of [except]. Not a
+  /// booked ride that has not started, nor one queued behind his ride.
+  String? tripBeforePickup(Set<String> except) {
+    for (final entry in _trips.entries) {
+      final trip = entry.value;
+      final status = trip['status'];
+      final waits =
+          status == 'accepted' &&
+          (trip['kind'] == 'scheduled' || trip['nextAfterTripId'] != null);
+      if (waits || except.contains(entry.key)) continue;
+      if (const {'accepted', 'driver_to_pickup', 'arrived'}.contains(status)) {
+        return entry.key;
+      }
+    }
+    return null;
+  }
+
   /// The same rule, the zone of that trip.
   String? get activeZoneId {
     for (final trip in _trips.values) {

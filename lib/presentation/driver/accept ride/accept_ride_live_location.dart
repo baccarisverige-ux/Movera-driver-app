@@ -5,20 +5,16 @@ part of 'accept_ride.dart';
 /// rider is on board. A quiet row under the drawn ones (decision 319).
 extension _AcceptRideLiveLocation on _AcceptRideState {
   Widget _riderLocationLine() {
-    final api = LiveDriverServices.instance?.api;
-    if (api == null || _stage == ActiveRideStage.onTrip) {
+    final share = LiveDriverServices.instance?.share;
+    if (share == null || _stage == ActiveRideStage.onTrip) {
       return const SizedBox.shrink();
     }
     return DriverLiveLocationCard(
       key: ValueKey<String>('live-location-${widget.tripId}'),
-      api: api,
+      share: share,
       tripId: widget.tripId,
       riderName: _riderName,
       pickup: GeoPoint(_pickupPosition.latitude, _pickupPosition.longitude),
-      // Only a real, recent GPS fix the phone sent (never the screen's
-      // start point, which may be the pickup itself).
-      position: () =>
-          freshDriverPoint(LiveDriverServices.instance?.reporter.lastFix),
     );
   }
 }

@@ -1,8 +1,4 @@
-import 'dart:async';
-
 import 'package:flutter/foundation.dart';
-import 'package:movera/core/api/api_client.dart';
-import 'package:movera/core/api/api_error.dart';
 import 'package:movera/core/geo/geo_point.dart';
 
 /// Contract v0.18.144 (`contract.json#liveLocation`, owner 2026-11-20 "on
@@ -76,8 +72,6 @@ abstract final class LiveLocationHub {
   }
 }
 
-enum LiveShareStop { zoneOff, rideOver }
-
 /// The phone's last sent GPS fix (`GeoFix` map) as a point, only when it is
 /// at most [maxAge] old; else null (then nothing is sent).
 GeoPoint? freshDriverPoint(
@@ -94,71 +88,19 @@ GeoPoint? freshDriverPoint(
   return point.isValid ? point : null;
 }
 
-/// The driver's "Share my location" switch: `PUT /trips/{tripId}/
-/// live-location` every [every] (5–10 s) only while the trip screen is open.
-class LiveLocationSender {
-  LiveLocationSender({
-    required ApiClient api,
-    required this.tripId,
-    required this.position,
-    this.every = const Duration(seconds: 8),
-    this.onStopped,
-  }) : _api = api;
+/// A place that may go to the rider, and how wide it is.
+typedef LivePoint = ({GeoPoint point, double? accuracyM});
 
-  final ApiClient _api;
-  final String tripId;
-  final Duration every;
-  final GeoPoint? Function() position;
-  final void Function(LiveShareStop why)? onStopped;
-  Timer? _timer;
-  bool _sending = false;
+/// A place wider than this is not shared (the server's number for a rider's).
+const double widestLivePointM = 100;
 
-  bool get running => _timer != null;
-  String get _path =>
-      '/api/v1/trips/${Uri.encodeComponent(tripId)}/live-location';
-
-  void start() {
-    if (_timer != null) return;
-    _timer = Timer.periodic(every, (_) => unawaited(tick()));
-    unawaited(tick());
-  }
-
-  Future<void> stop({bool tellServer = true}) async {
-    final was = _timer != null;
-    _timer?.cancel();
-    _timer = null;
-    if (!was || !tellServer) return;
-    try {
-      await _api.put(_path, body: {'sharing': false});
-    } catch (_) {
-      // The rider drops a point older than 3 × every anyway.
-    }
-  }
-
-  Future<void> tick() async {
-    if (_sending || _timer == null) return;
-    final at = position();
-    if (at == null) return;
-    _sending = true;
-    try {
-      await _api.put(
-        _path,
-        body: {'sharing': true, 'lat': at.latitude, 'lng': at.longitude},
-      );
-    } on ApiError catch (error) {
-      final stop = switch (error.reason) {
-        'live_location_off' => LiveShareStop.zoneOff,
-        'live_location_not_active' => LiveShareStop.rideOver,
-        _ => null,
-      };
-      if (stop != null) {
-        await this.stop(tellServer: false);
-        onStopped?.call(stop);
-      }
-    } catch (_) {
-      // Network: the next tick tries again.
-    } finally {
-      _sending = false;
-    }
-  }
+/// [fix] (`GeoFix`) as a point to share: recent ([freshDriverPoint]), of a
+/// known width (0 is a phone that does not know it) and not wider than
+/// [widestLivePointM]; else null.
+LivePoint? freshLivePoint(Map<String, Object?>? fix, {DateTime? now}) {
+  final point = freshDriverPoint(fix, now: now);
+  if (point == null) return null;
+  final wide = fix?['accuracy'];
+  if (wide is! num || wide <= 0 || wide > widestLivePointM) return null;
+  return (point: point, accuracyM: wide.toDouble());
 }

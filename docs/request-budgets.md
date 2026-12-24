@@ -25,7 +25,7 @@ What runs in each state (the code the harness drives):
 | offline | settings stream (`lib/core/live/live_driver_config.dart`), airport queue (`lib/core/airport/airport_queue.dart`, v0.18.145: on the `airport_queue_changed` hint and each stream (re)connect, at most every 5 s, with a 60 s fallback poll (was 20 s), only while online and in a queue or within ~2 km of an airport zone, `AirportQueueCard.wantedFor`; owner 2026-11-10: not read in any state measured here, the phone is far from any airport), Home badges (`home_account.dart:83`, 60 s, v0.18.145: one `GET /driver/home-badges` = profile + unread notifications + reminders + onboarding settings; the four reads only on an older server's 404) |
 | onlineIdle | offline + location sender (`live_driver_services.dart:667/747`, 10 s) + offer feed (`api_dispatch_repository.dart`, SSE + one offer list) + surge zones (`surge_map.dart:284`, 60 s, online and Home in front) |
 | offerShown | onlineIdle + the offer's road on the map, once (`home_offer_route.dart:103`) |
-| toPickup / onTrip | Home under the trip: airport queue only near an airport (badges and surge stop, Home not visible); location sender; offer feed stays open; trip screen (`accept_ride.dart:697-716`): trip read + trip stream (`api_driver_realtime.dart`), follow poll only while the stream is down (`accept_ride_pickup.dart:76`, `accept_ride_live.dart:20`), road route refresh on GPS fixes (`navigation_controller.dart:194`, 90 s) |
+| toPickup / onTrip | Home under the trip: airport queue only near an airport (badges and surge stop, Home not visible); location sender; offer feed stays open; trip screen (`accept_ride.dart:697-716`): trip read + trip stream (`api_driver_realtime.dart`), follow poll only while the stream is down (`accept_ride_pickup.dart:76`, `accept_ride_live.dart:20`), road route refresh on GPS fixes (`navigation_controller.dart:194`, 90 s). Until the pickup also the driver's shared place (`driver_location_share.dart`, owner 2026-12-24: on by default, also in the background): one every `sendEverySeconds` (8 s) where the zone allows sharing, one call per ride where it does not; the phone's position is reused, no GPS read |
 | atPickup | toPickup without the route: no route while waiting (`accept_ride_trip_drive.dart:184`, `navigation_controller.dart:374`) |
 | tripFinished | receipt over Home, driver still online: airport queue (near an airport), location sender, offer feed (trip screen gone) |
 | background | online, app in the background: location sender (decision 1), airport queue (near an airport), offer feed, settings stream; badges and surge stop (`home.dart:205` `_liveVisible`) |
@@ -81,6 +81,7 @@ What runs in each state (the code the harness drives):
 | toPickup | `GET /api/v1/trips/{tripId}` | 0 | 0.00 | 2 |
 | toPickup | `GET /api/v1/trips/{tripId}/events (SSE open)` | 0 | 0.00 | 1 |
 | toPickup | `POST /api/v1/driver/location` | 6.0 | 6.00 | 1 |
+| toPickup | `PUT /api/v1/trips/{tripId}/live-location` | 7.5 | 7.50 | 1 |
 | atPickup | `GET /api/v1/driver/config` | 0 | 0.00 | 1 |
 | atPickup | `GET /api/v1/driver/config/stream (SSE open)` | 0 | 0.00 | 1 |
 | atPickup | `GET /api/v1/driver/content` | 0 | 0.00 | 1 |
@@ -92,6 +93,7 @@ What runs in each state (the code the harness drives):
 | atPickup | `GET /api/v1/trips/{tripId}` | 0 | 0.00 | 2 |
 | atPickup | `GET /api/v1/trips/{tripId}/events (SSE open)` | 0 | 0.00 | 1 |
 | atPickup | `POST /api/v1/driver/location` | 6.0 | 6.00 | 1 |
+| atPickup | `PUT /api/v1/trips/{tripId}/live-location` | 7.5 | 7.50 | 1 |
 | onTrip | `GET /api/v1/driver/config` | 0 | 0.00 | 1 |
 | onTrip | `GET /api/v1/driver/config/stream (SSE open)` | 0 | 0.00 | 1 |
 | onTrip | `GET /api/v1/driver/content` | 0 | 0.00 | 1 |
@@ -153,6 +155,7 @@ What runs in each state (the code the harness drives):
 | toPickupTripStreamDown | `GET /api/v1/trips/{tripId}` | 6.0 | 6.00 | 2 |
 | toPickupTripStreamDown | `GET /api/v1/trips/{tripId}/events (SSE open)` | 2.0 | 2.00 | 1 |
 | toPickupTripStreamDown | `POST /api/v1/driver/location` | 6.0 | 6.00 | 1 |
+| toPickupTripStreamDown | `PUT /api/v1/trips/{tripId}/live-location` | 7.5 | 7.50 | 1 |
 
 ## Totals per state (steady, per minute)
 
@@ -161,14 +164,14 @@ What runs in each state (the code the harness drives):
 | offline | 1.00 |
 | onlineIdle | 8.00 |
 | offerShown | 8.00 |
-| toPickup | 6.70 |
-| atPickup | 6.00 |
+| toPickup | 14.20 |
+| atPickup | 13.50 |
 | onTrip | 6.70 |
 | tripFinished | 6.00 |
 | background | 6.00 |
 | offlineConfigStreamDown | 3.20 |
 | onlineOffersStreamDown | 10.00 |
-| toPickupTripStreamDown | 14.70 |
+| toPickupTripStreamDown | 22.10 |
 
 ## Compared with step 60 (server load tool, `tools/loadtest/cadences.mjs`)
 

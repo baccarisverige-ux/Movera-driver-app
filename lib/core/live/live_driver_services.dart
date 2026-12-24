@@ -25,6 +25,7 @@ import 'package:movera/core/live/one_stream.dart';
 import 'package:movera/core/live/live_driver_content.dart';
 import 'package:movera/core/live/live_driver_zones.dart';
 import 'package:movera/core/content/driver_content_store.dart';
+import 'package:movera/core/live/driver_location_share.dart';
 import 'package:movera/core/live/live_bonuses.dart';
 import 'package:movera/core/live/live_earnings.dart';
 import 'package:movera/core/live/live_income_statement.dart';
@@ -98,8 +99,12 @@ class LiveDriverServices {
       freshFix: reporter.freshFix,
       onEnded: chat.markClosed,
       // G17: a trip in another zone reads that zone's settings.
-      onObserved: () => unawaited(config.zoneChanged()),
+      onObserved: () {
+        share.sync();
+        unawaited(config.zoneChanged());
+      },
     );
+    share = DriverLocationShare.live(api, trips, reporter);
     places = LiveAddressLookup(api: api);
     activeTrip = LiveActiveTrip(api: api);
     // v0.18.17 Book later: Scheduled rides from the server; a started ride
@@ -164,6 +169,7 @@ class LiveDriverServices {
   void _onMoved() {
     _positionZone.observe(_zoneAtPosition());
     unawaited(config.zoneChanged());
+    share.sync();
   }
 
   /// The open zone around the current position, unheld.
@@ -216,6 +222,7 @@ class LiveDriverServices {
 
   late final LiveLocationReporter reporter;
   late final LiveTripCommands trips;
+  late final DriverLocationShare share;
 
   /// The trip's chat with the rider (messages and unread count per trip).
   late final LiveTripChat chat;
@@ -348,6 +355,7 @@ class LiveDriverServices {
     config.stop();
     events.events.clear();
     presence.signedOut();
+    share.reset();
     // D-B (2026-12-12): presence keeps the reporter during a trip, but with
     // the session gone every position post is refused (401) every 10 s.
     reporter.stop();
@@ -381,6 +389,7 @@ class LiveDriverServices {
     }
     presence.detach();
     reporter.stop();
+    share.dispose();
     config.dispose();
     await dispatch.dispose();
   }
@@ -1029,6 +1038,7 @@ class LiveLocationReporter {
 
   StreamSubscription<DriverLocation>? _watch;
   DriverLocation? _held;
+  LiveFix? get heldFix => _held?.measuredAt == null ? null : _wire(_held!);
   static const locationPath = '/api/v1/driver/location';
 
   /// The longest one GPS read may take.

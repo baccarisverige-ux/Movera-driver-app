@@ -14,6 +14,7 @@ import 'package:movera/presentation/driver/destination%20mode/destination_picker
 import 'package:movera/presentation/driver/safety%20toolkits/safety_toolkits.dart';
 import 'package:movera/presentation/driver/side%20menu/side_menu.dart';
 import 'package:movera/widgets/movera_page_controls.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../widget/home_top_harness.dart' show topFrames, endTop;
 import 'ride_sheet_harness.dart';
@@ -119,7 +120,14 @@ void main() {
   ]) {
     testWidgets('"Share my location" is under the drawn rows until the rider '
         'is on board, ${size.width} wide, text $text', (tester) async {
+      SharedPreferences.setMockInitialValues({});
       final server = RideServer();
+      server.services.reporter.start();
+      server.services.trips.observe({
+        'tripId': 't1',
+        'version': 1,
+        'status': 'driver_to_pickup',
+      });
       await pumpSheet(
         tester,
         (_) => sheetRide(justAccepted: false, realtime: MemoryDriverRealtime()),
@@ -135,16 +143,16 @@ void main() {
         greaterThan(tester.getBottomLeft(byKey('current-waybill-shortcut')).dy),
       );
       bool on() => tester.widget<MoveraSwitch>(row).value;
-      expect(on(), isFalse);
+      expect(on(), isTrue, reason: 'on by itself (owner 2026-12-24)');
       await tester.ensureVisible(row);
       await tester.pump();
       await shoot(tester, 'share-location-${size.width.toInt()}');
       await tester.tap(row);
       await topFrames(tester, 3);
-      expect(on(), isTrue);
+      expect(on(), isFalse);
       await tester.tap(row);
       await topFrames(tester, 3);
-      expect(on(), isFalse);
+      expect(on(), isTrue);
       expect(tester.takeException(), isNull);
       await endTop(tester);
       await server.close();
