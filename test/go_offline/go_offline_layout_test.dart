@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:movera/widgets/movera_page.dart';
 import 'package:movera/constants/appcolors.dart';
 import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/core/live/offline_after_trips.dart';
@@ -96,19 +97,20 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       final row = find.byKey(const ValueKey('trip-settings-go-offline'));
       expect(row, findsOneWidget);
-      final card = find.ancestor(
-        of: row,
-        matching: find.byWidgetPredicate((w) {
-          if (w is! Container || w.decoration is! BoxDecoration) return false;
-          final d = w.decoration! as BoxDecoration;
-          return d.color == Colors.white &&
-              d.borderRadius == BorderRadius.circular(18);
-        }),
-      );
+      // The new design (wtset1): a row of the shared parts in a white
+      // band, as Ride preferences.
+      final card = find.ancestor(of: row, matching: find.byType(MoveraBand));
       expect(
         card,
         findsOneWidget,
-        reason: 'inside the same white card as the other rows',
+        reason: 'inside the same white band as the other rows',
+      );
+      expect(
+        find.ancestor(
+          of: find.text('Ride preferences'),
+          matching: find.byType(MoveraBand),
+        ),
+        findsOneWidget,
       );
       final title = tester.widget<Text>(
         find.byKey(const ValueKey('trip-settings-go-offline-title')),

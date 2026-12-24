@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:movera/widgets/movera_page.dart';
 import 'package:movera/core/settings/settings_repository.dart';
 import 'package:movera/presentation/driver/settings/emergency_contacts.dart';
 
@@ -52,8 +53,8 @@ VoidCallback _retry(WidgetTester tester) => tester
 void _expectAddBlocked(WidgetTester tester) {
   expect(
     tester
-        .widget<IconButton>(find.byKey(const ValueKey('add-emergency-contact')))
-        .onPressed,
+        .widget<MoveraRow>(find.byKey(const ValueKey('add-emergency-contact')))
+        .onTap,
     isNull,
   );
 }
@@ -111,10 +112,10 @@ void main() {
     expect(find.text('Saved person'), findsOneWidget);
     expect(
       tester
-          .widget<IconButton>(
+          .widget<MoveraRow>(
             find.byKey(const ValueKey('add-emergency-contact')),
           )
-          .onPressed,
+          .onTap,
       isNotNull,
     );
     expect(tester.takeException(), isNull);
