@@ -10,6 +10,7 @@ import 'package:movera/core/auth/token_store.dart';
 import 'package:movera/core/content/driver_app_texts.dart';
 import 'package:movera/core/live/live_reservations.dart';
 import 'package:movera/core/scheduled/preferred_areas.dart';
+import 'package:movera/widgets/movera_page.dart';
 import 'package:movera/presentation/driver/scheduled rides/preferred_areas.dart';
 
 import 'preferred_areas_fakes.dart';
@@ -24,8 +25,8 @@ void main() {
   tearDown(() => DriverAppTexts.language = 'en');
 
   void press(WidgetTester tester) => tester
-      .widget<FilledButton>(find.byKey(const ValueKey('preferred-areas-save')))
-      .onPressed!();
+      .widget<MoveraButton>(find.byKey(const ValueKey('preferred-areas-save')))
+      .onTap!();
 
   testWidgets('over the max: the max is told, not "no connection"', (
     tester,

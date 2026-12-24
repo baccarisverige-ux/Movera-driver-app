@@ -298,6 +298,12 @@ abstract class AppLocalizations {
   /// **'{active} of {total} active'**
   String prefActiveOfTotal(int active, int total);
 
+  /// No description provided for @prefRideTypes.
+  ///
+  /// In en, this message translates to:
+  /// **'Ride types'**
+  String get prefRideTypes;
+
   /// No description provided for @prefChooseRideOptions.
   ///
   /// In en, this message translates to:
@@ -9579,6 +9585,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reservation cancelled'**
   String get schedReservationCancelled;
+
+  /// No description provided for @schedToAirport.
+  ///
+  /// In en, this message translates to:
+  /// **'To airport'**
+  String get schedToAirport;
+
+  /// No description provided for @schedFromAirport.
+  ///
+  /// In en, this message translates to:
+  /// **'From airport'**
+  String get schedFromAirport;
 
   /// No description provided for @schedPlanAhead.
   ///

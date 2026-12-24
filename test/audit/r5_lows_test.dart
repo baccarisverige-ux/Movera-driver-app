@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_maps_flutter_platform_interface/google_maps_flutter_platform_interface.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:movera/widgets/movera_page.dart';
 import 'package:movera/core/admin/driver_home_admin_content.dart';
 import 'package:movera/core/dispatch/api_dispatch_repository.dart';
 import 'package:movera/core/dispatch/dispatch_repository.dart';
@@ -833,7 +834,7 @@ void main() {
     await _frames(tester, 6);
     await tester.tap(find.text('Kungsholmen, Stockholm').first);
     await _frames(tester, 12);
-    await tester.tap(find.widgetWithText(OutlinedButton, 'Cancel reservation'));
+    await tester.tap(find.widgetWithText(MoveraButton, 'Cancel reservation'));
     await _frames(tester, 12);
     await tester.ensureVisible(find.text('Personal emergency'));
     await tester.tap(find.text('Personal emergency'));
