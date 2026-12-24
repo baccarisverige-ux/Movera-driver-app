@@ -1031,6 +1031,7 @@ extension _HomeMapSheet on _DriverHomeState {
               ),
             ),
           if (!isDestinationPanel) ...[
+            Positioned.fill(child: _HomeReservation(this)._reservationDim()),
             // Just under the clock and the notch.
             Positioned(
               left: 0,
@@ -1040,7 +1041,9 @@ extension _HomeMapSheet on _DriverHomeState {
               // back as the sheet goes down.
               child: ValueListenableBuilder<double>(
                 valueListenable: _panelSlidePosition,
-                child: _buildTopIsland(viewportWidth),
+                child: _HomeReservation(
+                  this,
+                )._islandOver(_buildTopIsland(viewportWidth)),
                 builder: (context, panelPosition, island) {
                   final push = Curves.easeIn.transform(
                     ((panelPosition - 0.12) / 0.6).clamp(0.0, 1.0),

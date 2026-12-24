@@ -15,7 +15,15 @@ class BookedRideBadges extends StatefulWidget {
     required this.time,
     required this.when,
     required this.keyOf,
+    this.before = const [],
+    this.small = false,
   });
+
+  /// Badges that stand first in the same row ([small]: [RideBadge]s).
+  final List<Widget> before;
+
+  /// As on the booked ride pop-up (owner 24 Dec, wres9): lower badges.
+  final bool small;
 
   /// "10:35"; null says only "Reservation".
   final String? time;
@@ -50,24 +58,27 @@ class _BookedRideBadgesState extends State<BookedRideBadges> {
 
   @override
   Widget build(BuildContext context) => Wrap(
-    spacing: 8,
+    spacing: widget.small ? 14 / 3 : 8,
     runSpacing: 6,
     children: [
+      ...widget.before,
       // Owner 2026-11-03: a booked ride always shows its badge.
-      _RideBadge(
+      RideBadge(
         OfferBadge.reservation(widget.time).label,
         key: ValueKey<String>(widget.keyOf('booked')),
         color: OfferLook.text,
+        small: widget.small,
         icon: 'assets/icons/solar/bold/calendar.svg',
       ),
       if (widget.when() case final says?)
         Semantics(
           label: tr.pickupWhenLabel(says),
           excludeSemantics: true,
-          child: _RideBadge(
+          child: RideBadge(
             says,
             key: ValueKey<String>(widget.keyOf('when')),
             color: BookedRideBadges.red,
+            small: widget.small,
           ),
         ),
     ],
@@ -75,20 +86,29 @@ class _BookedRideBadgesState extends State<BookedRideBadges> {
 }
 
 /// White bold words on [color].
-class _RideBadge extends StatelessWidget {
-  const _RideBadge(this.label, {super.key, required this.color, this.icon});
+class RideBadge extends StatelessWidget {
+  const RideBadge(
+    this.label, {
+    super.key,
+    required this.color,
+    this.icon,
+    this.small = false,
+  });
 
   final String label;
   final Color color;
   final String? icon;
+  final bool small;
 
   @override
   Widget build(BuildContext context) => Container(
-    constraints: const BoxConstraints(minHeight: 24),
-    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+    constraints: BoxConstraints(minHeight: small ? 20 : 24),
+    padding: small
+        ? const EdgeInsets.symmetric(horizontal: 20 / 3, vertical: 2 / 3)
+        : const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
     decoration: BoxDecoration(
       color: color,
-      borderRadius: BorderRadius.circular(7),
+      borderRadius: BorderRadius.circular(small ? 14 / 3 : 7),
     ),
     child: Row(
       mainAxisSize: MainAxisSize.min,
@@ -96,19 +116,27 @@ class _RideBadge extends StatelessWidget {
         if (icon case final icon?) ...[
           SvgPicture.asset(
             icon,
-            width: 46 / 3,
-            height: 46 / 3,
+            width: small ? 38 / 3 : 46 / 3,
+            height: small ? 38 / 3 : 46 / 3,
             excludeFromSemantics: true,
             colorFilter: const ColorFilter.mode(Colors.white, BlendMode.srcIn),
           ),
-          const SizedBox(width: 6),
+          SizedBox(width: small ? 14 / 3 : 6),
         ],
         Flexible(
           child: KeepWordsText(
             label,
             maxLines: 3,
             overflow: TextOverflow.ellipsis,
-            style: OfferLook.label.copyWith(color: Colors.white),
+            style: small
+                ? const TextStyle(
+                    color: Colors.white,
+                    fontSize: 37 / 3,
+                    height: 56 / 37,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: -.17,
+                  )
+                : OfferLook.label.copyWith(color: Colors.white),
           ),
         ),
       ],

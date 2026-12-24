@@ -412,8 +412,14 @@ void main() {
     server.offline = true;
     await openApp(tester);
     await tester.tap(_match);
-    await topFrames(tester, 30);
+    await topFrames(tester, 12);
     expect(_sheet, findsOneWidget);
+    // The island is away while the pop-up is up, but not for this.
+    double island() =>
+        tester.widget<AnimatedOpacity>(_key('home-island-away')).opacity;
+    expect(island(), 1);
+    await topFrames(tester, 60);
+    expect(island(), 0);
     server.offline = false;
     await tester.tap(_match);
     await topFrames(tester, 30);

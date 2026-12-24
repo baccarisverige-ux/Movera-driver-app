@@ -1,9 +1,8 @@
 // The booked ride offer on Home beside its approved picture (owner 24 Dec,
-// wbook3): places and colours at 402 x 874, every badge at once, small
+// wres9): places and colours at 402 x 874, every badge at once, small
 // phones, large text and the three languages. With TOP_SHOTS a folder gets
 // the pictures.
 import 'dart:io';
-import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -20,6 +19,7 @@ import 'package:movera/core/session/driver_session_controller.dart';
 import 'package:movera/presentation/driver/home/components/reservation_request_sheet.dart';
 import 'package:movera/presentation/driver/home/home.dart';
 import 'package:movera/widgets/booked_ride_badges.dart';
+import 'package:movera/widgets/custom_google_map.dart';
 import 'package:movera/widgets/offer_sheet.dart';
 
 import 'home_top_harness.dart';
@@ -127,77 +127,84 @@ void main() {
   testWidgets('places as in the approved picture', (tester) async {
     await _pump(tester);
     await _shot(tester, 'booked');
-    // The picture has 3 pixels a point; its sheet starts at 1778.
+    // The picture has 3 pixels a point; its card starts at 1180.
     void at(String what, double drawn, double value) =>
-        expect(value, closeTo(drawn / 3, 2.5), reason: what);
-    final sheet = tester.getRect(_key('reservation-popup'));
-    expect(sheet.width, 402);
-    at('sheet', 1778, sheet.top);
-    at('price left', 49, tester.getRect(_key('reservation-fare')).left);
-    at('price', 1894 + 61, tester.getRect(_key('reservation-fare')).center.dy);
-    at(
-      'pickup',
-      2012 + 30,
-      tester.getRect(_key('reservation-pickup')).center.dy,
+        expect(value, closeTo(drawn / 3, 1), reason: what);
+    Rect rect(String key) => tester.getRect(_key(key));
+    const card = 1180;
+    expect(rect('reservation-popup').width, 402);
+    expect(rect('reservation-popup').bottom, 874);
+    at('card', 1180, rect('reservation-popup').top);
+    at('title', 603, rect('reservation-title').center.dx);
+    at('title', card + 114, rect('reservation-title').center.dy);
+    at('x', 1206 - 96, rect('reservation-hide').center.dx);
+    at('x', card + 114, rect('reservation-hide').center.dy);
+    for (final key in ['category', 'booked', 'when']) {
+      at(key, card + 252, rect('reservation-$key').top);
+      at(key, card + 312, rect('reservation-$key').bottom);
+    }
+    at('category left', 72, rect('reservation-category').left);
+    expect(
+      rect('reservation-booked').left - rect('reservation-category').right,
+      closeTo(14 / 3, .1),
     );
-    at('stop', 2080 + 30, tester.getRect(_key('reservation-stops')).center.dy);
-    at(
-      'drop-off',
-      2148 + 30,
-      tester.getRect(_key('reservation-dropoff')).center.dy,
+    expect(
+      rect('reservation-when').left - rect('reservation-booked').right,
+      closeTo(14 / 3, .1),
     );
-    at(
-      'time right',
-      1206 - 62,
-      tester.getRect(_key('reservation-pickup-trailing')).right,
+    at('price left', 72, rect('reservation-fare').left);
+    at('price', card + 436, rect('reservation-fare').center.dy);
+    at('pickup', card + 702, rect('reservation-pickup').center.dy);
+    at('stop', card + 818, rect('reservation-stops').center.dy);
+    at('drop-off', card + 934, rect('reservation-dropoff').center.dy);
+    // Straight columns.
+    for (final key in ['pickup-place', 'stops', 'dropoff-place']) {
+      at(key, 292, rect('reservation-$key').left);
+    }
+    for (final key in ['pickup-trailing', 'dropoff-trailing']) {
+      at(key, 1206 - 72, rect('reservation-$key').right);
+    }
+    at('Match', card + 1142, rect('offer-action-bar').top);
+    expect(rect('offer-action-bar').bottom, 874);
+    expect(rect('offer-action-bar').width, 402);
+    at('word', card + 1142 + 128, tester.getRect(find.text('Match')).center.dy);
+    expect(
+      tester.widget<ColoredBox>(_key('offer-action-bar')).color,
+      const Color(0xFF058CFF),
     );
-    final booked = tester.getRect(_key('reservation-booked'));
-    final when = tester.getRect(_key('reservation-when'));
-    at('booked', 2244, booked.top);
-    at('booked left', 49, booked.left);
-    at('booked foot', 2316, booked.bottom);
-    at('when', 2244, when.top);
-    expect(when.left - booked.right, closeTo(8, .1));
-    at('Match', 2358, tester.getRect(_key('offer-action-bar')).top);
-    at('word', 2358 + 108, tester.getRect(find.text('Match')).center.dy);
-    at('x', 1206 - 82, tester.getRect(_key('reservation-hide')).center.dx);
-    at('x', 1826 + 32, tester.getRect(_key('reservation-hide')).center.dy);
+    expect(find.text('New reservation'), findsOneWidget);
     expect(find.text('Booked ride · 10:35'), findsOneWidget);
     expect(find.text('In 2 h'), findsOneWidget);
     expect(find.text('19 min · 9.4 km'), findsOneWidget);
-    // The picture (wbook7): 146 px from the right, 62 under the sheet's
-    // top, clear of the x; and no count.
-    final picture = tester.getRect(_key('reservation-picture'));
-    at('picture right', 1206 - 146, picture.right);
-    at('picture top', 1778 + 62, picture.top);
-    at('picture foot', 1778 + 62 + 172, picture.bottom);
-    expect(
-      picture.right,
-      // The drawn x is 64 px; its touch area may reach over the edge.
-      lessThan(tester.getRect(_key('reservation-hide')).center.dx - 32 / 3),
-    );
+    at('picture right', 1206 - 72, rect('reservation-picture').right);
+    at('picture top', card + 342, rect('reservation-picture').top);
+    at('picture foot', card + 542, rect('reservation-picture').bottom);
     expect(_key('reservation-picture-booked'), findsOneWidget);
     expect(find.textContaining(' of '), findsNothing);
   });
 
-  testWidgets('an airport ride has the plane and the traveller; large text '
-      'and a small phone keep the words, not the picture', (tester) async {
+  testWidgets('an airport ride has the plane and the traveller, clear of the '
+      'price', (tester) async {
     final airport = _ride(to: 'Arlanda, Terminal 5');
-    await _pump(tester, ride: airport);
-    await _shot(tester, 'booked-airport');
-    expect(_key('reservation-picture-airport'), findsOneWidget);
-    expect(
-      tester.getRect(_key('reservation-picture')).left,
-      greaterThan(tester.getRect(_key('reservation-category')).right),
-    );
-    expect(tester.takeException(), isNull);
     for (final (size, text) in const [
+      (Size(402, 874), 1.0),
       (Size(402, 874), 2.0),
       (Size(320, 568), 1.0),
+      (Size(320, 568), 3.12),
     ]) {
       await _pump(tester, ride: airport, size: size, text: text);
-      expect(_key('reservation-picture'), findsNothing);
-      expect(_key('reservation-category'), findsOneWidget);
+      if (text == 1 && size.width > 400) await _shot(tester, 'booked-airport');
+      expect(tester.takeException(), isNull);
+      final picture = _key('reservation-picture-airport');
+      // Large text: the words come first, the picture may go.
+      if (picture.evaluate().isEmpty) {
+        expect(text, greaterThan(1));
+        continue;
+      }
+      expect(
+        tester.getRect(picture).left,
+        greaterThan(tester.getRect(_key('reservation-fare')).right),
+      );
     }
   });
 
@@ -275,20 +282,24 @@ void main() {
             'booked-full-$language-${size.width.toInt()}-${(text * 100).round()}',
           );
           expect(tester.takeException(), isNull);
-          // When it is, Match and the x: in sight without a scroll.
-          for (final key in [
-            'reservation-booked',
-            'reservation-when',
-            'offer-action-bar',
-            'reservation-hide',
-          ]) {
+          // The title, Match and the x: in sight without a scroll.
+          void whole(String key) {
             final rect = tester.getRect(_key(key));
             expect(rect.top, greaterThanOrEqualTo(0), reason: key);
             expect(rect.left, greaterThanOrEqualTo(0), reason: key);
-            expect(rect.bottom, lessThanOrEqualTo(size.height), reason: key);
-            expect(rect.right, lessThanOrEqualTo(size.width), reason: key);
+            expect(rect.bottom, lessThan(size.height + .01), reason: key);
+            expect(rect.right, lessThan(size.width + .01), reason: key);
+          }
+
+          for (final key in [
+            'reservation-title',
+            'offer-action-bar',
+            'reservation-hide',
+          ]) {
+            whole(key);
           }
           for (final key in [
+            'reservation-title',
             'reservation-booked',
             'reservation-when',
             'reservation-pickup-trailing',
@@ -298,19 +309,27 @@ void main() {
           }
           await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
           await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-          // The last detail can be scrolled to, clear of the foot.
-          final scroll = tester.state<ScrollableState>(find.byType(Scrollable));
-          scroll.position.jumpTo(scroll.position.maxScrollExtent);
-          await tester.pump();
-          expect(
-            tester.getRect(_key('reservation-cash')).bottom,
-            lessThanOrEqualTo(
-              math.min(
-                tester.getRect(_key('reservation-booked')).top,
-                tester.getRect(_key('reservation-when')).top,
-              ),
-            ),
-          );
+          // Every detail can be scrolled to, clear of the title and Match.
+          for (final key in [
+            'reservation-category',
+            'reservation-booked',
+            'reservation-when',
+            'reservation-fare',
+            'reservation-boost',
+            'reservation-pickup',
+            'reservation-stops',
+            'reservation-dropoff',
+            'reservation-cash',
+          ]) {
+            await tester.ensureVisible(_key(key));
+            await tester.pump();
+            whole(key);
+            expect(
+              tester.getRect(_key(key)).bottom,
+              lessThanOrEqualTo(tester.getRect(_key('offer-action-bar')).top),
+              reason: key,
+            );
+          }
           semantics.dispose();
         });
       }
@@ -322,8 +341,8 @@ void main() {
     ('sv', Size(402, 874)),
     ('fr', Size(320, 568)),
   ]) {
-    testWidgets('on Home, $language ${size.width.toInt()}: the island, the '
-        'route and the sheet; Match asks, the x waits', (tester) async {
+    testWidgets('on Home, $language ${size.width.toInt()}: the dark '
+        'map and the sheet; Match asks, the x waits', (tester) async {
       final previous = DriverRuntimeConfig.current;
       DriverRuntimeConfig.current = DriverRuntimeConfig(
         simulatedArrival: previous.simulatedArrival,
@@ -375,6 +394,19 @@ void main() {
       expect(sheet.bottom, size.height);
       expect(sheet.width, size.width);
       expect(find.text(tr.offerMatch), findsOneWidget);
+      // The map is darkened, with no route, pins, island or buttons.
+      final map = tester.widget<CustomGoogleMap>(find.byType(CustomGoogleMap));
+      expect(
+        map.markers!.where((m) => m.markerId.value.startsWith('radar_')),
+        isEmpty,
+      );
+      expect(map.polylines, isEmpty);
+      double shown(String key) =>
+          tester.widget<AnimatedOpacity>(_key(key)).opacity;
+      expect(shown('home-reservation-dim'), 1);
+      expect(shown('home-island-away'), 0);
+      expect(_key('destination-mode-open'), findsNothing);
+      expect(_key('home-safety-button'), findsNothing);
       // Nothing of Home looks out behind the lower sheet.
       expect(_key('home-reason-layer'), findsNothing);
       await tester.tap(_key('home-radar-reserve'));
@@ -387,6 +419,9 @@ void main() {
       await _shot(tester, 'booked-home-matching-$language');
       await topFrames(tester, 15);
       expect(_key('home-reservation-sheet'), findsNothing);
+      expect(shown('home-reservation-dim'), 0);
+      expect(shown('home-island-away'), 1);
+      expect(_key('destination-mode-open'), findsOneWidget);
       expect(tester.takeException(), isNull);
       await endTop(tester);
       session.dispose();

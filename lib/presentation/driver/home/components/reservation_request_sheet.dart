@@ -13,6 +13,7 @@ import 'package:movera/core/scheduled/reservation_when.dart';
 import 'package:movera/core/scheduled/scheduled_ride_rules.dart';
 import 'package:movera/core/scheduled/smart_gap.dart';
 import 'package:movera/presentation/driver/home/components/home_offer_sheet.dart';
+import 'package:movera/presentation/driver/accept%20ride/ride_sheet_style.dart';
 import 'package:movera/widgets/booked_ride_badges.dart';
 import 'package:movera/widgets/offer_badges.dart';
 import 'package:movera/widgets/offer_sheet.dart';
@@ -83,9 +84,9 @@ enum ReservationPicture {
   }
 }
 
-/// The reservation request on Home (owner 24 Dec, wbook3): the white sheet
-/// of the other offers, with every detail inside it and no map (the Home
-/// map shows the route). The blue Match bar accepts; the × takes the
+/// The reservation request on Home (owner 24 Dec, wres9): a white card down
+/// to the screen's edge over the darkened Home map, with every detail
+/// inside it and no route. The blue Match bar accepts; the × takes the
 /// request off Home. The motion is [HomeOfferSheet]'s, shared with the
 /// Exclusive offer.
 class HomeReservationSheet extends StatelessWidget {
@@ -154,7 +155,7 @@ class HomeReservationSheet extends StatelessWidget {
 
   /// The sheet's height in the approved picture, until it is measured.
   static double usualHeight(BuildContext context) =>
-      580 / 3 + OfferActionBar.heightOf(context);
+      ReservationRequestSheet.usualHeight;
 
   @override
   Widget build(BuildContext context) {
@@ -184,10 +185,12 @@ class HomeReservationSheet extends StatelessWidget {
   }
 }
 
-/// The reservation request: the driver's price with the category, pickup
-/// (with its time), stops and drop-off (with the trip's minutes and km),
-/// "Booked ride" with its time beside when the ride is, and the blue Match
-/// bar down to the screen's edge.
+/// The reservation request (owner 24 Dec, wres9): "New reservation" with
+/// the × beside it, the badges in one row (category, "Booked ride" with its
+/// time, when that is), the driver's price with a picture, pickup, stops
+/// and drop-off in straight columns, and the blue Match bar down to the
+/// screen's edge. The middle scrolls when it is too tall; the × and Match
+/// always stay in sight.
 class ReservationRequestSheet extends StatelessWidget {
   const ReservationRequestSheet({
     super.key,
@@ -200,6 +203,9 @@ class ReservationRequestSheet extends StatelessWidget {
     this.onDecline,
     this.order = 0,
   });
+
+  /// The card in the approved picture, 402 x 874.
+  static const double usualHeight = 1442 / 3;
 
   final ReservationRequestPreview request;
 
@@ -220,8 +226,6 @@ class ReservationRequestSheet extends StatelessWidget {
   final bool claiming;
   final VoidCallback? onAccept;
   final VoidCallback? onDecline;
-
-  static const EdgeInsets _sides = EdgeInsets.only(left: 49 / 3, right: 62 / 3);
 
   OfferCardDetails get _show => details ?? DriverOfferRules.current.card;
 
@@ -247,117 +251,378 @@ class ReservationRequestSheet extends StatelessWidget {
       ? RadarOfferView.area(request.dropoffAddress)
       : RadarOfferView.street(request.dropoffAddress);
 
+  static const _corner = BorderRadius.vertical(top: Radius.circular(22 / 3));
+
+  /// How much of the picture's free room is left on a shorter phone.
+  static double _airOf(BuildContext context) =>
+      ((MediaQuery.sizeOf(context).height - 500) / (874 - 500)).clamp(.3, 1);
+
   @override
-  Widget build(BuildContext context) => OfferSheet(
-    cardKey: const ValueKey<String>('reservation-popup'),
-    details: _details(context),
-    foot: _foot(),
-    bar: OfferActionBar(
-      key: const ValueKey<String>('home-radar-reserve'),
-      touchKey: const ValueKey<String>('reservation-radar-touch-target'),
-      word: tr.offerMatch,
-      askingWord: tr.offerMatching,
-      answer: claiming ? OfferAnswer.asking : OfferAnswer.ready,
-      breathes: true,
-      onTap: onAccept,
-    ),
-    close: OfferCloseButton(
-      touchKey: const ValueKey<String>('reservation-hide'),
-      label: tr.hideReservationRequest,
-      onTap: onDecline,
-    ),
+  Widget build(BuildContext context) {
+    final side = MediaQuery.sizeOf(context).width < 360 ? 16.0 : 24.0;
+    // L-DRIVER-LARGE-TEXT (job 7b): text above 2.0 is held at 2.0.
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 2,
+      child: RideLetters(
+        child: DecoratedBox(
+          decoration: const BoxDecoration(
+            borderRadius: _corner,
+            boxShadow: [
+              BoxShadow(
+                color: Color(0x4D000000),
+                blurRadius: 40 / 3,
+                offset: Offset(0, -10 / 3),
+              ),
+            ],
+          ),
+          child: Material(
+            key: const ValueKey<String>('reservation-popup'),
+            color: Colors.white,
+            borderRadius: _corner,
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _head(context),
+                Flexible(
+                  child: SingleChildScrollView(
+                    physics: const ClampingScrollPhysics(),
+                    padding: EdgeInsets.symmetric(horizontal: side),
+                    child: _details(context),
+                  ),
+                ),
+                _MatchBar(
+                  key: const ValueKey<String>('home-radar-reserve'),
+                  claiming: claiming,
+                  onTap: onAccept,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// "New reservation" in the middle, the × at the right.
+  Widget _head(BuildContext context) => Stack(
+    children: [
+      Padding(
+        padding: EdgeInsets.fromLTRB(
+          56,
+          76 / 3 * (.5 + _airOf(context) / 2),
+          56,
+          34 / 3,
+        ),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 76 / 3),
+          child: Center(
+            heightFactor: 1,
+            // Large text: the title is big already.
+            child: MediaQuery.withClampedTextScaling(
+              maxScaleFactor: 1.5,
+              child: Semantics(
+                header: true,
+                child: Text(
+                  driverText(DriverTexts.islandNewReservation),
+                  key: const ValueKey<String>('reservation-title'),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: OfferLook.ink,
+                    fontSize: 20,
+                    height: 76 / 60,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: -.28,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+      Positioned(
+        // 32 pt drawn, 48 pt to touch.
+        top: 114 / 3 - 24 - 38 / 3 * (1 - _airOf(context)),
+        right: 32 - 24,
+        child: _CloseCircle(label: tr.hideReservationRequest, onTap: onDecline),
+      ),
+    ],
   );
 
   Widget _details(BuildContext context) {
+    final air = _airOf(context);
     final minutes = request.tripMinutes;
     final km = OfferSheetBody.km(request.tripKm);
     final stops = request.stops.isEmpty
         ? request.stopCount
         : request.stops.length;
-    // Large text on the smallest phones: the price is big already.
-    final head = MediaQuery.withClampedTextScaling(
-      maxScaleFactor: OfferSheet.shortScreen(context) ? 1.3 : 2,
-      child: Builder(builder: _headLine),
-    );
-    return Padding(
-      padding: _sides,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          head,
-          OfferStops(
-            keyOf: (part) => 'reservation-$part',
-            pickup: OfferStopLine(
-              label: driverText(DriverTexts.offerPickup),
-              place: _pickupPlace,
-              trailing: request.pickupTime,
-            ),
-            stops: _show.stops && stops > 0 ? tr.stopsCount(stops) : null,
-            dropoff: OfferStopLine(
-              label: driverText(DriverTexts.offerDropoff),
-              place: _dropoffPlace,
-              trailing: _show.tripMinutesKm ? '$minutes min · $km' : null,
-              spoken: _show.tripMinutesKm
-                  ? '${tr.tripMinutesMinTrip(minutes)} · $km'
-                  : null,
-            ),
-          ),
-          // Payment only when the rider pays cash (notes R2).
-          if (_show.badges && request.paidByCash) ...[
-            const SizedBox(height: 9.5),
-            OfferFact(
-              key: const ValueKey<String>('reservation-cash'),
-              icon: AppAssets.offerCash,
-              text: tr.cash,
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SizedBox(height: 22 * air),
+        BookedRideBadges(
+          small: true,
+          before: [
+            RideBadge(
+              categoryNameText(request.category),
+              key: const ValueKey<String>('reservation-category'),
+              color: OfferLook.text,
+              small: true,
             ),
           ],
-        ],
-      ),
-    );
-  }
-
-  /// The price with the category, and a raised fare's badge after it.
-  /// The picture stands in the free room right of them, up beside the ×.
-  Widget _headLine(BuildContext context) {
-    final width = _pictureWidth(context);
-    if (width == null) return _priceLine();
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        Padding(
-          padding: EdgeInsets.only(right: width + _pictureRight),
-          child: SizedBox(width: double.infinity, child: _priceLine()),
+          time: RegExp(
+            r'\d{1,2}:\d{2}',
+          ).firstMatch(request.pickupTime)?.group(0),
+          when: () => ReservationWhen.ofRequest(
+            request,
+            (clock ?? DateTime.now)(),
+          ).label,
+          keyOf: (part) => 'reservation-$part',
         ),
-        Positioned(
-          top: (62 - 118) / 3,
-          right: _pictureRight,
-          width: width,
-          height: 172 / 3,
-          child: IgnorePointer(
-            child: ReservationPictureView(
-              picture: ReservationPicture.forRequest(request, order: order),
-            ),
+        SizedBox(height: 10 * air),
+        // Large text on the smallest phones: the price is big already.
+        MediaQuery.withClampedTextScaling(
+          maxScaleFactor: OfferSheet.shortScreen(context) ? 1.3 : 2,
+          child: _priceLine(),
+        ),
+        SizedBox(height: math.max(12, 130 / 3 * air)),
+        _BookedStops(
+          pickup: OfferStopLine(
+            label: driverText(DriverTexts.offerPickup),
+            place: _pickupPlace,
+            trailing: request.pickupTime,
           ),
+          stops: _show.stops && stops > 0 ? tr.stopsCount(stops) : null,
+          dropoff: OfferStopLine(
+            label: driverText(DriverTexts.offerDropoff),
+            place: _dropoffPlace,
+            trailing: _show.tripMinutesKm ? '$minutes min · $km' : null,
+            spoken: _show.tripMinutesKm
+                ? '${tr.tripMinutesMinTrip(minutes)} · $km'
+                : null,
+          ),
+          gap: 56 / 3 * air,
         ),
+        // Payment only when the rider pays cash (notes R2).
+        if (_show.badges && request.paidByCash) ...[
+          SizedBox(height: math.max(10, 56 / 3 * air)),
+          OfferFact(
+            key: const ValueKey<String>('reservation-cash'),
+            icon: AppAssets.offerCash,
+            text: tr.cash,
+          ),
+          SizedBox(height: math.max(16, 62 / 3 * air)),
+        ] else
+          SizedBox(height: math.max(16, 178 / 3 * air)),
       ],
     );
   }
 
-  /// From the details' right edge: left of the ×.
-  static const double _pictureRight = (146 - 62) / 3;
+  static const TextStyle _priceStyle = TextStyle(
+    color: OfferLook.ink,
+    fontSize: 100 / 3,
+    height: 1.2,
+    fontWeight: FontWeight.w700,
+    letterSpacing: -.47,
+  );
 
-  /// The width left for the picture beside the price and its badges, up to
-  /// the approved one; null when too little is left (large text, a small
-  /// phone): the words come first.
-  double? _pictureWidth(BuildContext context) {
-    final scaler = MediaQuery.textScalerOf(context);
-    double wide(String text, TextStyle style) {
-      final painter = TextPainter(
-        text: TextSpan(
-          text: text,
-          style: DefaultTextStyle.of(context).style.merge(style),
+  /// The price, a raised fare's badge after it, and the picture at the
+  /// right in the room they leave; none when that is too little (large
+  /// text, a small phone): the words come first.
+  Widget _priceLine() => LayoutBuilder(
+    builder: (context, box) {
+      final picture = ReservationPicture.forRequest(request, order: order);
+      final boost = _show.badges ? request.fareBoost : null;
+      final scaler = MediaQuery.textScalerOf(context);
+      double wide(String text, TextStyle style) {
+        final painter = TextPainter(
+          text: TextSpan(
+            text: text,
+            style: DefaultTextStyle.of(context).style.merge(style),
+          ),
+          textDirection: TextDirection.ltr,
+          textScaler: scaler,
+          maxLines: 1,
+        )..layout();
+        final width = painter.width;
+        painter.dispose();
+        return width;
+      }
+
+      // The badge's sides, icon and the space after it: 28.
+      final words = math.max(
+        wide(_fare(), _priceStyle),
+        boost == null
+            ? 0
+            : wide(OfferBadge.boost(boost).label, OfferLook.label) + 28,
+      );
+      final free = box.maxWidth - words - 12;
+      final width = math.min(
+        free,
+        picture == ReservationPicture.airport ? 392 / 3 : 274 / 3,
+      );
+      final price = Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              _fare(),
+              key: const ValueKey<String>('reservation-fare'),
+              maxLines: 1,
+              style: _priceStyle,
+            ),
+          ),
+          // Admin raised the fare (Q13); the price has it.
+          if (boost != null) ...[
+            const SizedBox(height: 4),
+            OfferTag.of(
+              OfferBadge.boost(boost),
+              key: const ValueKey<String>('reservation-boost'),
+            ),
+          ],
+        ],
+      );
+      if (free < 64) return price;
+      return Row(
+        children: [
+          Expanded(
+            child: Padding(
+              // The price stands a little above the picture's middle.
+              padding: EdgeInsets.only(bottom: boost == null ? 4 : 0),
+              child: price,
+            ),
+          ),
+          SizedBox(
+            width: width,
+            height: 200 / 3,
+            child: ExcludeSemantics(
+              child: ReservationPictureView(picture: picture),
+            ),
+          ),
+        ],
+      );
+    },
+  );
+}
+
+/// The × in its light grey circle: 32 pt drawn, 48 pt to touch.
+class _CloseCircle extends StatelessWidget {
+  const _CloseCircle({required this.label, required this.onTap});
+
+  final String label;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    enabled: onTap != null,
+    label: label,
+    excludeSemantics: true,
+    onTap: onTap,
+    child: GestureDetector(
+      key: const ValueKey<String>('reservation-hide'),
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: SizedBox.square(
+        dimension: 48,
+        child: Center(
+          child: Container(
+            width: 32,
+            height: 32,
+            decoration: const BoxDecoration(
+              color: Color(0xFFF1F2F7),
+              shape: BoxShape.circle,
+            ),
+            child: CustomPaint(
+              painter: _CrossPainter(
+                onTap == null ? const Color(0xFFB4B8BF) : OfferLook.quiet,
+              ),
+            ),
+          ),
         ),
+      ),
+    ),
+  );
+}
+
+class _CrossPainter extends CustomPainter {
+  const _CrossPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const arm = 14 / 3;
+    final c = size.center(Offset.zero);
+    final line = Paint()
+      ..color = color
+      ..strokeWidth = 1.4
+      ..strokeCap = StrokeCap.round;
+    canvas
+      ..drawLine(c + const Offset(-arm, -arm), c + const Offset(arm, arm), line)
+      ..drawLine(
+        c + const Offset(arm, -arm),
+        c + const Offset(-arm, arm),
+        line,
+      );
+  }
+
+  @override
+  bool shouldRepaint(_CrossPainter oldDelegate) => oldDelegate.color != color;
+}
+
+/// Pickup, stops and drop-off in straight columns: grey label, bold place,
+/// time or minutes and km at the right. Where a place would get too little
+/// room (small phones, large text) every place has a line of its own.
+class _BookedStops extends StatelessWidget {
+  const _BookedStops({
+    required this.pickup,
+    required this.dropoff,
+    required this.gap,
+    this.stops,
+  });
+
+  final OfferStopLine pickup;
+  final OfferStopLine dropoff;
+  final String? stops;
+
+  /// Between two lines.
+  final double gap;
+
+  static String _key(String part) => 'reservation-$part';
+
+  static const _label = TextStyle(
+    color: OfferLook.quiet,
+    fontSize: 14,
+    height: 20 / 14,
+    letterSpacing: -.2,
+  );
+  static const _place = TextStyle(
+    color: OfferLook.ink,
+    fontSize: 44 / 3,
+    height: 60 / 44,
+    fontWeight: FontWeight.w600,
+    letterSpacing: -.2,
+  );
+  static const _value = TextStyle(
+    color: OfferLook.text,
+    fontSize: 14,
+    height: 20 / 14,
+    letterSpacing: -.2,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final base = DefaultTextStyle.of(context).style;
+    final scaler = MediaQuery.textScalerOf(context);
+    double wide(String? text, TextStyle style) {
+      if (text == null) return 0;
+      final painter = TextPainter(
+        text: TextSpan(text: text, style: base.merge(style)),
         textDirection: TextDirection.ltr,
         textScaler: scaler,
         maxLines: 1,
@@ -367,83 +632,223 @@ class ReservationRequestSheet extends StatelessWidget {
       return width;
     }
 
-    const tagSides = 32 / 3;
-    var words =
-        wide(_fare(), _priceStyle) +
-        4 +
-        8 +
-        wide(categoryNameText(request.category), OfferLook.label) +
-        tagSides;
-    if (request.fareBoost case final boost? when _show.badges) {
-      // Its small icon and the space after it: 17.
-      words +=
-          8 +
-          wide(OfferBadge.boost(boost).label, OfferLook.label) +
-          tagSides +
-          17;
-    }
-    final free =
-        MediaQuery.sizeOf(context).width -
-        _sides.horizontal -
-        _pictureRight -
-        words -
-        12;
-    return free < 48 ? null : math.min(free, 236 / 3);
-  }
+    return LayoutBuilder(
+      builder: (context, box) {
+        const space = 12.0;
+        final labels = [pickup.label, dropoff.label];
+        final whole = labels.map((l) => wide(l, _label)).reduce(math.max);
+        final word = labels
+            .expand((l) => l.split(' '))
+            .map((w) => wide(w, _label))
+            .reduce(math.max);
+        // A long label takes two lines, never a cut word.
+        final column = math.max(
+          220 / 3,
+          math.max(word, math.min(whole, box.maxWidth * .3)) + space,
+        );
+        bool tight(OfferStopLine s) {
+          final room =
+              box.maxWidth -
+              column -
+              (s.trailing == null ? 0 : wide(s.trailing, _value) + space);
+          return room < math.min(wide(s.place, _place) + 1, scaler.scale(96));
+        }
 
-  static const TextStyle _priceStyle = TextStyle(
-    color: OfferLook.ink,
-    fontSize: 92 / 3,
-    height: 117 / 92,
-    fontWeight: FontWeight.w700,
-    letterSpacing: -.43,
+        final own = tight(pickup) || tight(dropoff);
+        Widget line(OfferStopLine stop, String key) {
+          final label = Text(stop.label, style: _label);
+          final place = Text(
+            stop.place,
+            key: ValueKey<String>('$key-place'),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: _place,
+          );
+          final value = stop.trailing == null
+              ? null
+              : Text(
+                  stop.trailing!,
+                  key: ValueKey<String>('$key-trailing'),
+                  semanticsLabel: stop.spoken,
+                  style: _value,
+                );
+          return MergeSemantics(
+            key: ValueKey<String>(key),
+            child: own
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        spacing: space,
+                        children: [label, ?value],
+                      ),
+                      place,
+                    ],
+                  )
+                : Row(
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
+                    children: [
+                      SizedBox(
+                        width: column,
+                        child: Padding(
+                          padding: const EdgeInsets.only(right: space),
+                          child: label,
+                        ),
+                      ),
+                      Expanded(child: place),
+                      if (value != null) ...[
+                        const SizedBox(width: space),
+                        value,
+                      ],
+                    ],
+                  ),
+          );
+        }
+
+        final between = SizedBox(height: math.max(8, gap));
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            line(pickup, _key('pickup')),
+            between,
+            if (stops case final stops?) ...[
+              Padding(
+                padding: EdgeInsets.only(left: own ? 0 : column),
+                child: Text(
+                  stops,
+                  key: ValueKey<String>(_key('stops')),
+                  style: _place.copyWith(
+                    color: OfferLook.quiet,
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
+              ),
+              between,
+            ],
+            line(dropoff, _key('dropoff')),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// Match, edge to edge down to the screen's edge, its word above the home
+/// bar. Softly to a lighter blue and back while it can be tapped, as the
+/// other offers' bar; still with reduced motion.
+class _MatchBar extends StatefulWidget {
+  const _MatchBar({super.key, required this.claiming, required this.onTap});
+
+  final bool claiming;
+  final VoidCallback? onTap;
+
+  static const Color blue = Color(0xFF058CFF);
+
+  @override
+  State<_MatchBar> createState() => _MatchBarState();
+}
+
+class _MatchBarState extends State<_MatchBar>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _breath = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 600),
   );
 
-  Widget _priceLine() => Wrap(
-    spacing: 8,
-    runSpacing: 6,
-    crossAxisAlignment: WrapCrossAlignment.center,
-    children: [
-      Padding(
-        padding: const EdgeInsets.only(right: 4),
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(
-            _fare(),
-            key: const ValueKey<String>('reservation-fare'),
-            maxLines: 1,
-            style: _priceStyle,
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _sync();
+  }
+
+  @override
+  void didUpdateWidget(_MatchBar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _sync();
+  }
+
+  void _sync() {
+    final on =
+        widget.onTap != null &&
+        !widget.claiming &&
+        !MediaQuery.disableAnimationsOf(context);
+    if (on == _breath.isAnimating) return;
+    if (on) {
+      _breath.repeat(reverse: true);
+    } else {
+      _breath
+        ..stop()
+        ..value = 0;
+    }
+  }
+
+  @override
+  void dispose() {
+    _breath.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final says = widget.claiming ? tr.offerMatching : tr.offerMatch;
+    final word = 72 + (256 / 3 - 72) * ReservationRequestSheet._airOf(context);
+    // 100 with the iPhone's 34 pt bottom edge.
+    final edge = math.max(0.0, MediaQuery.paddingOf(context).bottom - 58 / 3);
+    return Semantics(
+      button: true,
+      enabled: widget.onTap != null,
+      liveRegion: widget.claiming,
+      label: says,
+      excludeSemantics: true,
+      onTap: widget.onTap,
+      child: GestureDetector(
+        key: const ValueKey<String>('reservation-radar-touch-target'),
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.onTap,
+        child: AnimatedBuilder(
+          animation: _breath,
+          builder: (context, child) => ColoredBox(
+            key: const ValueKey<String>('offer-action-bar'),
+            color: Color.lerp(
+              _MatchBar.blue,
+              OfferLook.acceptLight,
+              Curves.easeInOut.transform(_breath.value),
+            )!,
+            child: child,
+          ),
+          child: Padding(
+            padding: EdgeInsets.only(bottom: edge),
+            child: SizedBox(
+              height: word,
+              child: Center(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    says,
+                    maxLines: 1,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 68 / 3,
+                      height: 1.24,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: -.32,
+                    ),
+                  ),
+                ),
+              ),
+            ),
           ),
         ),
       ),
-      OfferTag.dark(
-        categoryNameText(request.category),
-        key: const ValueKey<String>('reservation-category'),
-      ),
-      // Admin raised the fare (Q13); the price has it.
-      if (request.fareBoost case final boost? when _show.badges)
-        OfferTag.of(
-          OfferBadge.boost(boost),
-          key: const ValueKey<String>('reservation-boost'),
-        ),
-    ],
-  );
-
-  /// "Booked ride · 10:35" and when that is ("In 2 h"), over the bar.
-  Widget _foot() => Padding(
-    padding: _sides.copyWith(top: 12, bottom: 14),
-    child: BookedRideBadges(
-      time: RegExp(r'\d{1,2}:\d{2}').firstMatch(request.pickupTime)?.group(0),
-      when: () =>
-          ReservationWhen.ofRequest(request, (clock ?? DateTime.now)()).label,
-      keyOf: (part) => 'reservation-$part',
-    ),
-  );
+    );
+  }
 }
 
 /// The flat picture right of the fare (owner 24 Dec 11:47: wbook-dark for
 /// an airport ride, wbook7 for the others). Airport rides combine the plane
-/// (top left) with the traveller walking with a bag (bottom right).
+/// (left) with the traveller walking with a bag (right), as in wres9.
 class ReservationPictureView extends StatelessWidget {
   const ReservationPictureView({super.key, required this.picture});
 
@@ -466,12 +871,14 @@ class ReservationPictureView extends StatelessWidget {
           AppAssets.reservationBooked,
           key: key,
           fit: BoxFit.contain,
+          alignment: Alignment.centerRight,
           colorMapper: _colors,
         ),
         ReservationPicture.calendar => SvgPicture.asset(
           AppAssets.reservationCalendar,
           key: key,
           fit: BoxFit.contain,
+          alignment: Alignment.centerRight,
           colorMapper: _colors,
         ),
         ReservationPicture.airport => LayoutBuilder(
@@ -483,9 +890,9 @@ class ReservationPictureView extends StatelessWidget {
               children: [
                 Positioned(
                   left: 0,
-                  top: 0,
-                  width: w * 0.6,
-                  height: h * 0.48,
+                  top: h * .11,
+                  width: w * 210 / 392,
+                  height: h * .64,
                   child: SvgPicture.asset(
                     AppAssets.reservationAircraft,
                     fit: BoxFit.contain,
@@ -493,10 +900,10 @@ class ReservationPictureView extends StatelessWidget {
                   ),
                 ),
                 Positioned(
-                  left: w * 0.5,
-                  top: h * 0.22,
-                  width: w * 0.5,
-                  height: h * 0.78,
+                  right: 0,
+                  top: 0,
+                  width: w * 172 / 392,
+                  height: h,
                   child: SvgPicture.asset(
                     AppAssets.reservationTravellerCoat,
                     fit: BoxFit.contain,

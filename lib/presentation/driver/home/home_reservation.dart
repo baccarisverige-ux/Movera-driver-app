@@ -3,8 +3,8 @@ part of 'home.dart';
 // The reservation request on Home (notes R11–R26). It first sits in every
 // driver's Scheduled rides; untaken after a demo delay it is also sent to
 // Home, where its sheet rises over the dock with its details while Radar is
-// live. The blue Match bar is its Accept; the × only hides it. The Home map shows its route with
-// clock times on the pins. Close to pickup it becomes an Exclusive offer
+// live, over the darkened map without a route. The blue Match bar is its
+// Accept; the × only hides it. Close to pickup it becomes an Exclusive offer
 // and a Radar trip.
 // Every take goes through dispatch, which gives it to the first claim.
 // The demo timings are in [ReservationDemoTimings].
@@ -53,6 +53,10 @@ class _HomeReservationState {
   /// Lets the Radar trips that waited behind the sheet come in, or the
   /// next request rise.
   Timer? release;
+
+  /// Owner 24 Dec 12:29: "on this reservation you don't need to put any
+  /// route": the darkened Home map alone. The route stays built.
+  static bool showsRoute = false;
 
   /// The route on the map fades in once the sheet is up and out before
   /// it goes down.
@@ -211,7 +215,7 @@ extension _HomeReservation on _DriverHomeState {
   }
 
   /// The sheet is nearly up: Match accepts and the Home map
-  /// shows the route; once per round the island says so.
+  /// darkens; once per round it is noted.
   void _onReservationRising() {
     if (!mounted) {
       return;
@@ -221,9 +225,7 @@ extension _HomeReservation on _DriverHomeState {
       return;
     }
     _reservation.announced = true;
-    IslandMessages.show(
-      HomeIslandNotices.newReservation.forRide(_reservation.request?.id),
-    );
+    // The sheet itself says "New reservation" (wres9: no island).
     // And it is in Notifications (Q31, N1).
     if (_reservation.request case final request?) {
       final feed = DriverNotificationFeed.instance;
@@ -239,9 +241,49 @@ extension _HomeReservation on _DriverHomeState {
     }
   }
 
+  /// The Home map behind the sheet, darkened (wres9). The sheet alone takes
+  /// touches, as before.
+  Widget _reservationDim() => IgnorePointer(
+    child: AnimatedOpacity(
+      key: const ValueKey<String>('home-reservation-dim'),
+      opacity: _reservationOnDock ? 1 : 0,
+      duration: _reduceMotion
+          ? Duration.zero
+          : const Duration(milliseconds: 280),
+      child: const ColoredBox(
+        color: Color(0x99000000),
+        child: SizedBox.expand(),
+      ),
+    ),
+  );
+
+  /// The top island: away while the sheet is up (wres9), but for a message
+  /// the sheet does not say itself, as "No connection".
+  Widget _islandOver(Widget island) {
+    final message = _islandMessage;
+    final away =
+        _reservationOnDock &&
+        (message == null ||
+            message.title == HomeIslandNotices.reservationMatching.title);
+    return IgnorePointer(
+      ignoring: away,
+      child: ExcludeSemantics(
+        excluding: away,
+        child: AnimatedOpacity(
+          key: const ValueKey<String>('home-island-away'),
+          opacity: away ? 0 : 1,
+          duration: _reduceMotion
+              ? Duration.zero
+              : const Duration(milliseconds: 200),
+          child: island,
+        ),
+      ),
+    );
+  }
+
   /// The sheet has settled: the route fades in on the Home map.
   void _onReservationSettled() {
-    if (!mounted) {
+    if (!mounted || !_HomeReservationState.showsRoute) {
       return;
     }
     if (_reservation.request case final request?) {
