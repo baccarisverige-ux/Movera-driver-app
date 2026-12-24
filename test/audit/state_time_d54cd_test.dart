@@ -397,6 +397,7 @@ void main() {
   ) async {
     await _pumpTrip(tester, stage: ActiveRideStage.waitingForRider);
     await _slide(tester); // Start the trip.
+    await denyNextTripOffer(tester);
     await _slide(tester); // Complete.
     final confirm = find.byKey(const ValueKey('finish-soon-finish'));
     if (confirm.evaluate().isNotEmpty) await tester.tap(confirm);

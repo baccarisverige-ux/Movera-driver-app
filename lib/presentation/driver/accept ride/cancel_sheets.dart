@@ -3,8 +3,10 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/presentation/driver/accept%20ride/cancel_reason_icons.dart';
+import 'package:movera/presentation/driver/accept%20ride/ride_sheet_style.dart';
 import 'package:movera/widgets/even_text.dart';
 import 'package:movera/widgets/large_text.dart';
+import 'package:movera/widgets/movera_page_style.dart';
 
 // Owner 2026-12-23 (decision 319, approved cancel-reasons-4.png and
 // cancel-popups-4.png): the driver's cancel reasons and the pop-up after a
@@ -67,81 +69,83 @@ class _CancelSheet extends StatelessWidget {
   final Widget head, body, buttons;
 
   @override
-  Widget build(BuildContext context) => ConstrainedBox(
-    constraints: BoxConstraints(maxHeight: maxHeight),
-    child: Material(
-      color: Colors.white,
-      clipBehavior: Clip.antiAlias,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(14)),
-      ),
-      child: DefaultTextStyle.merge(
-        style: const TextStyle(color: _ink, letterSpacing: 0),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Flexible(
-              child: ColoredBox(
-                color: _ground,
-                child: SingleChildScrollView(
-                  physics: const ClampingScrollPhysics(),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      ColoredBox(color: Colors.white, child: head),
-                      body,
-                    ],
+  Widget build(BuildContext context) => RideLetters(
+    child: ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: maxHeight),
+      child: Material(
+        color: Colors.white,
+        clipBehavior: Clip.antiAlias,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(14)),
+        ),
+        child: DefaultTextStyle.merge(
+          style: const TextStyle(color: _ink, letterSpacing: 0),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Flexible(
+                child: ColoredBox(
+                  color: _ground,
+                  child: SingleChildScrollView(
+                    physics: const ClampingScrollPhysics(),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        ColoredBox(color: Colors.white, child: head),
+                        body,
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
-            Stack(
-              clipBehavior: Clip.none,
-              fit: StackFit.passthrough,
-              children: [
-                const PositionedDirectional(
-                  start: 0,
-                  end: 0,
-                  top: -20,
-                  height: 20,
-                  child: IgnorePointer(
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.bottomCenter,
-                          end: Alignment.topCenter,
-                          stops: [0, .2, .48, 1],
-                          colors: [
-                            Color(0x2A121622),
-                            Color(0x18121622),
-                            Color(0x0A121622),
-                            Color(0x00121622),
-                          ],
+              Stack(
+                clipBehavior: Clip.none,
+                fit: StackFit.passthrough,
+                children: [
+                  const PositionedDirectional(
+                    start: 0,
+                    end: 0,
+                    top: -20,
+                    height: 20,
+                    child: IgnorePointer(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.bottomCenter,
+                            end: Alignment.topCenter,
+                            stops: [0, .2, .48, 1],
+                            colors: [
+                              Color(0x2A121622),
+                              Color(0x18121622),
+                              Color(0x0A121622),
+                              Color(0x00121622),
+                            ],
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
-                ColoredBox(
-                  color: Colors.white,
-                  child: Padding(
-                    padding: EdgeInsets.fromLTRB(
-                      16,
-                      8,
-                      16,
-                      math.max(
+                  ColoredBox(
+                    color: Colors.white,
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(
                         16,
-                        MediaQuery.viewPaddingOf(context).bottom + 8,
+                        8,
+                        16,
+                        math.max(
+                          16,
+                          MediaQuery.viewPaddingOf(context).bottom + 8,
+                        ),
                       ),
+                      child: buttons,
                     ),
-                    child: buttons,
                   ),
-                ),
-              ],
-            ),
-          ],
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     ),
@@ -269,9 +273,11 @@ class CancelReasonsSheet extends StatelessWidget {
         color: Colors.white,
         clipBehavior: Clip.antiAlias,
         borderRadius: BorderRadius.circular(16),
-        textStyle: Theme.of(
-          context,
-        ).textTheme.bodyMedium?.copyWith(color: _ink, letterSpacing: 0),
+        textStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
+          color: _ink,
+          letterSpacing: 0,
+          fontFamily: MoveraPageText.family,
+        ),
         child: Column(
           children: [
             for (final (i, reason) in reasons.indexed)

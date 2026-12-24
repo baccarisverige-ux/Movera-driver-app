@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/movera_page_style.dart';
 
 /// Owner 2026-12-23 (decision 319): the ride sheet. Sizes and colours as in
 /// the approved pictures (402 wide, the phone's bottom edge 34 high).
@@ -60,6 +61,28 @@ abstract final class RideSheet {
         excludeFromSemantics: true,
         opacity: opacity == 1 ? null : AlwaysStoppedAnimation(opacity),
       );
+}
+
+/// The letters of the approved pictures (Inter, as on the driver's other
+/// new pages) for everything in [child]. The ride's black top keeps its own.
+class RideLetters extends StatelessWidget {
+  const RideLetters({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Theme(
+      data: theme.copyWith(
+        textTheme: theme.textTheme.apply(fontFamily: MoveraPageText.family),
+      ),
+      child: DefaultTextStyle.merge(
+        style: const TextStyle(fontFamily: MoveraPageText.family),
+        child: child,
+      ),
+    );
+  }
 }
 
 /// The sheet's heights. The head keeps its size with large text up to 1.3

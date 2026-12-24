@@ -18,6 +18,7 @@ import 'package:movera/core/money/money.dart';
 import 'package:movera/core/ride/active_ride_repository.dart';
 import 'package:movera/core/session/driver_session_controller.dart';
 import 'package:movera/core/waybill/waybill.dart';
+import 'package:movera/presentation/driver/accept%20ride/ride_hold_button.dart';
 import 'package:movera/presentation/driver/accept%20ride/accept_ride.dart';
 import 'package:movera/presentation/driver/ride%20completed/ride_completed.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -359,11 +360,11 @@ void main() {
     await slideToFinish(tester);
     expect(sheet, findsOneWidget);
 
-    // A second finish (the slide's action again) while the sheet is open.
-    final slide = tester.widget(
-      find.byKey(const ValueKey<String>('active-ride-slide-action')),
+    // A second finish (the held button's action again) while it is open.
+    final held = tester.widget<RideHoldButton>(
+      find.byKey(const ValueKey<String>('active-ride-primary-action')),
     );
-    unawaited((slide as dynamic).onConfirmed() as Future<void>);
+    unawaited(held.onDone());
     await frames(tester, 12);
     expect(sheet, findsOneWidget);
     // A trip update (card → Apple Pay) while it is open.

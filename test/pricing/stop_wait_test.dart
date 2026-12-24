@@ -172,6 +172,16 @@ void main() {
       for (var i = 0; i < 20; i++) {
         await tester.pump(const Duration(milliseconds: 50));
       }
+      await denyNextTripOffer(tester);
+      if (find.byKey(const ValueKey('ride-sheet-foot')).evaluate().isEmpty) {
+        tester
+            .widgetList<SlidingUpPanel>(find.byType(SlidingUpPanel))
+            .last
+            .controller!
+            .animatePanelToSnapPoint();
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 820));
+      }
       final button = find.byKey(
         const ValueKey<String>('active-ride-arrived-button'),
       );

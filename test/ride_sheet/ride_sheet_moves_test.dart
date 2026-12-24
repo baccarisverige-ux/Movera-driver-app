@@ -215,6 +215,30 @@ void main() {
     await endTop(tester);
   });
 
+  testWidgets('the sheet moves a little under a held finger: still held', (
+    tester,
+  ) async {
+    await pumpSheet(
+      tester,
+      (_) => sheetRide(stage: ActiveRideStage.waitingForRider),
+    );
+    await openSheet(tester);
+    final open = sheetAt(tester);
+    final finger = await tester.startGesture(
+      tester.getCenter(byKey('active-ride-primary-action')),
+    );
+    await topFrames(tester, 5);
+    // Its content was measured again: a few points down and back.
+    sheetPanel(tester).controller!.panelPosition = open - .08;
+    await topFrames(tester, 2);
+    sheetPanel(tester).controller!.panelPosition = open;
+    await topFrames(tester, 12);
+    expect(byKey('ride-step-done'), findsOneWidget);
+    await finger.up();
+    await topFrames(tester, 12);
+    await endTop(tester);
+  });
+
   testWidgets('reduced motion: it is there at once', (tester) async {
     await pumpSheet(tester, (_) => _still(), stillMotion: true);
     await tester.tap(byKey('ride-sheet-head'));

@@ -12,6 +12,10 @@ class _RideSheetControl {
   static const opensAfterAccept = Duration(milliseconds: 1500);
   static const _opening = Duration(milliseconds: 550);
 
+  /// As high as the sheet may go, as laid out last: what moves the sheet
+  /// must not count with another screen than the one that is shown.
+  double? cap;
+
   /// How far the finger is past the highest place, in pixels.
   final ValueNotifier<double> over = ValueNotifier<double>(0);
   AnimationController? _overBack;

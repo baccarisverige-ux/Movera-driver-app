@@ -107,7 +107,7 @@ extension _AcceptRidePanel on _AcceptRideState {
       (content == null ? sizes.pulledGuess : sizes.head + content + sizes.foot)
           .clamp(
             sizes.small + 120,
-            math.max(sizes.small + 121, _rideCap(context)),
+            math.max(sizes.small + 121, _sheet.cap ?? _rideCap(context)),
           ),
     );
   }

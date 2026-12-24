@@ -189,6 +189,15 @@ void main() {
       ),
     );
     expect(_wait(tester), 30);
+    // The simulated next-trip offer owns the sheet until explicitly denied.
+    final deny = find.byKey(const ValueKey<String>('on-trip-radar-deny'));
+    for (var i = 0; i < 80 && deny.evaluate().isEmpty; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(deny, findsOneWidget);
+    await tester.tap(deny);
+    await _frames(tester);
+    expect(_wait(tester), 30);
     await _middle(tester);
     final action = find.byKey(
       const ValueKey<String>('active-ride-primary-action'),
@@ -203,6 +212,8 @@ void main() {
     final arrive = find.byKey(
       const ValueKey<String>('active-ride-arrived-button'),
     );
+    // The sheet closed by itself after the step.
+    await _middle(tester);
     await tester.ensureVisible(arrive);
     await tester.tap(arrive);
     await _frames(tester);
@@ -210,12 +221,7 @@ void main() {
     now = now.add(const Duration(seconds: 95));
     await tester.pump(const Duration(seconds: 1));
     expect(_wait(tester), 95);
-    // The simulated next-trip offer owns the sheet until explicitly denied.
-    final deny = find.byKey(const ValueKey<String>('on-trip-radar-deny'));
-    expect(deny, findsOneWidget);
-    await tester.tap(deny);
-    await _frames(tester);
-    expect(_wait(tester), 95);
+    expect(deny, findsNothing);
     await _middle(tester);
     await tester.ensureVisible(action);
     await holdRideButton(tester, action);

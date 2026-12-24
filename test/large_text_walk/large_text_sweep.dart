@@ -21,6 +21,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:movera/core/content/driver_app_texts.dart';
 import 'package:movera/l10n/app_localizations.dart';
 
+import '../ride_sheet/ride_letters.dart';
+
 Future<void> loadRealFonts() async {
   final root = Platform.environment['FLUTTER_ROOT'];
   if (root != null) {
@@ -48,6 +50,7 @@ Future<void> loadRealFonts() async {
     );
   }
   await urbanist.load();
+  await loadRideLetters();
 }
 
 bool _letter(int c) =>

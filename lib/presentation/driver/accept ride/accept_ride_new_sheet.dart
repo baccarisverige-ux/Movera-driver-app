@@ -103,63 +103,65 @@ extension _AcceptRideNewSheet on _AcceptRideState {
           final open = _openness(_ridePanelPosition.value);
           return Transform.translate(
             offset: Offset(0, -RideSheetRest.stretch(_sheet.over.value)),
-            child: DecoratedBox(
-              key: const ValueKey<String>('active-ride-panel'),
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.vertical(
-                  top: Radius.circular(RideSheet.corner),
+            child: RideLetters(
+              child: DecoratedBox(
+                key: const ValueKey<String>('active-ride-panel'),
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.vertical(
+                    top: Radius.circular(RideSheet.corner),
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Color(0x1A000000),
+                      blurRadius: 8,
+                      offset: Offset(0, -2),
+                    ),
+                  ],
                 ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Color(0x1A000000),
-                    blurRadius: 8,
-                    offset: Offset(0, -2),
-                  ),
-                ],
-              ),
-              child: Stack(
-                children: [
-                  KeyedSubtree(
-                    key: ValueKey<String>('active-ride-panel-${_stage.name}'),
-                    child: const SizedBox.shrink(),
-                  ),
-                  Positioned.fill(
-                    top: sizes.head,
-                    child: Opacity(
-                      opacity: open,
-                      child: TickerMode(
-                        enabled: open > 0,
-                        child: IgnorePointer(
-                          ignoring: open < .5,
-                          child: ExcludeSemantics(
-                            excluding: open < .5,
-                            child: body,
+                child: Stack(
+                  children: [
+                    KeyedSubtree(
+                      key: ValueKey<String>('active-ride-panel-${_stage.name}'),
+                      child: const SizedBox.shrink(),
+                    ),
+                    Positioned.fill(
+                      top: sizes.head,
+                      child: Opacity(
+                        opacity: open,
+                        child: TickerMode(
+                          enabled: open > 0,
+                          child: IgnorePointer(
+                            ignoring: open < .5,
+                            child: ExcludeSemantics(
+                              excluding: open < .5,
+                              child: body,
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                  Positioned(
-                    left: 0,
-                    right: 0,
-                    top: 0,
-                    child: ListenableBuilder(
-                      listenable: Listenable.merge([
-                        _navigation,
-                        _sheet.arrivedAt,
-                      ]),
-                      builder: (context, _) => KeyedSubtree(
-                        key: ValueKey<String>(
-                          open < .5
-                              ? 'active-ride-compact-dock'
-                              : 'active-ride-expanded-header',
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      top: 0,
+                      child: ListenableBuilder(
+                        listenable: Listenable.merge([
+                          _navigation,
+                          _sheet.arrivedAt,
+                        ]),
+                        builder: (context, _) => KeyedSubtree(
+                          key: ValueKey<String>(
+                            open < .5
+                                ? 'active-ride-compact-dock'
+                                : 'active-ride-expanded-header',
+                          ),
+                          child: _sheetHead(open),
                         ),
-                        child: _sheetHead(open),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           );
@@ -790,8 +792,11 @@ extension _AcceptRideNewSheet on _AcceptRideState {
         child: Stack(
           clipBehavior: Clip.none,
           children: [
+            // Keys: a sheet that moves a hair must not make a new button
+            // under a finger that holds it.
             if (open < 1 && !_incomingOfferOpen)
               Positioned(
+                key: const ValueKey<String>('ride-foot-corners'),
                 left: 0,
                 right: 0,
                 bottom: 0,
@@ -805,9 +810,10 @@ extension _AcceptRideNewSheet on _AcceptRideState {
               ),
             if (open > 0)
               Positioned.fill(
+                key: const ValueKey<String>('ride-foot-parts'),
                 child: Transform.translate(
                   offset: Offset(0, (sizes.foot + 20) * (1 - open)),
-                  child: _footParts(sizes),
+                  child: RideLetters(child: _footParts(sizes)),
                 ),
               ),
           ],

@@ -70,6 +70,7 @@ Future<void> _trip(
   );
   await _frames(tester);
   await _slide(tester); // Start the trip.
+  await denyNextTripOffer(tester);
   await _slide(tester); // Complete.
   await tester.pump(const Duration(milliseconds: 220));
   final confirm = find.byKey(const ValueKey('finish-soon-finish'));

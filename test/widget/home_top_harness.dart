@@ -19,6 +19,7 @@ import 'package:movera/widgets/layout_viewport.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../integration_test/headless_map_platform.dart';
+import '../ride_sheet/ride_letters.dart';
 
 /// A folder to write the pictures to, over a real map picture (local use).
 const topShots = String.fromEnvironment('TOP_SHOTS');
@@ -76,6 +77,7 @@ Future<void> topFonts(WidgetTester tester) => tester.runAsync(() async {
     roboto.addFont(Future.value(ByteData.sublistView(bytes)));
   }
   await roboto.load();
+  await loadRideLetters();
   final icons = File('$dir/MaterialIcons-Regular.otf').readAsBytesSync();
   await (FontLoader(
     'MaterialIcons',

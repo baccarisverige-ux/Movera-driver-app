@@ -100,6 +100,7 @@ void main() {
     expect(onTrip?.paidWaitSeconds, 90);
     expect(onTrip?.acceptedAt, isNotNull);
 
+    await denyNextTripOffer(tester);
     await _slide(tester); // Complete.
     await tester.pump(const Duration(milliseconds: 220));
     final confirm = find.byKey(const ValueKey('finish-soon-finish'));

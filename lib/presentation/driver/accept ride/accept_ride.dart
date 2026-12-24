@@ -1074,6 +1074,7 @@ class _AcceptRideState extends State<AcceptRide>
               final viewport = constraints.maxHeight;
               final collapsed = RideSheetSizes(context).small;
               final bannerReserve = MediaQuery.paddingOf(context).top + 210;
+              _sheet.cap = _AcceptRidePanel(this)._rideCap(context);
               final expanded = _AcceptRidePanel(
                 this,
               )._rideExpandedHeight(context);

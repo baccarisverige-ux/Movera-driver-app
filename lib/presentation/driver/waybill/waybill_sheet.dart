@@ -6,6 +6,7 @@ import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/money/money.dart';
 import 'package:movera/core/waybill/waybill.dart';
 import 'package:movera/core/waybill/waybill_route.dart';
+import 'package:movera/presentation/driver/accept%20ride/ride_sheet_style.dart';
 import 'package:movera/presentation/driver/accept%20ride/ride_top_end.dart';
 import 'package:movera/presentation/driver/content/home_top_edge.dart';
 import 'package:movera/widgets/even_text.dart';
@@ -37,11 +38,13 @@ Future<void> showMoveraWaybillSheet(
     transitionDuration: reduced
         ? Duration.zero
         : const Duration(milliseconds: 260),
-    pageBuilder: (context, _, _) => _WaybillPage(
-      record,
-      title: title,
-      underRide: rideTop != null,
-      underTop: rideTop != null || strip > 0,
+    pageBuilder: (context, _, _) => RideLetters(
+      child: _WaybillPage(
+        record,
+        title: title,
+        underRide: rideTop != null,
+        underTop: rideTop != null || strip > 0,
+      ),
     ),
     transitionBuilder: (context, animation, _, page) {
       // The top stays free, and in sight, while the page comes from below.

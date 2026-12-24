@@ -151,6 +151,9 @@ flutter:
           weight: 500
         - asset: assets/fonts/inter/Inter-600.ttf
           weight: 600
+        # The ride sheet, its cancel screens and the waybill (decision 319).
+        - asset: assets/fonts/inter/Inter-700.ttf
+          weight: 700
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
