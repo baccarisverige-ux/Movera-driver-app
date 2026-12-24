@@ -74,6 +74,8 @@ class _RadarOfferDeckState extends State<RadarOfferDeck>
   /// out in 0.65 s.
   late final AnimationController _blur = AnimationController(
     vsync: this,
+    // Reduced motion must not shorten this time.
+    animationBehavior: AnimationBehavior.preserve,
     duration: const Duration(milliseconds: 1950),
   );
   Animation<double>? _flyAnim;
@@ -388,6 +390,8 @@ class _RadarDeckRiseState extends State<RadarDeckRise>
     with SingleTickerProviderStateMixin {
   late final AnimationController _run = AnimationController(
     vsync: this,
+    // Reduced motion must not shorten this time.
+    animationBehavior: AnimationBehavior.preserve,
     duration: RadarDeckRise.rise + RadarDeckRise.hold,
   )..forward();
 

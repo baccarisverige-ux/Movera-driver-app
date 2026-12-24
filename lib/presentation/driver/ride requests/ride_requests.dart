@@ -1128,6 +1128,8 @@ class _LeavingTripState extends State<_LeavingTrip>
   /// 1.3 s the words, then 0.7 s on its way out.
   late final AnimationController _leave = AnimationController(
     vsync: this,
+    // Reduced motion must not shorten this time.
+    animationBehavior: AnimationBehavior.preserve,
     duration: const Duration(milliseconds: 2000),
   );
   late final Animation<double> _left = Tween<double>(begin: 1, end: 0).animate(
