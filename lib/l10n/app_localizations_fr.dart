@@ -9179,4 +9179,16 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get yearStatementOpen =>
       'Relevé annuel pour l\'administration fiscale';
+
+  @override
+  String get rcDateLabel => 'Date';
+
+  @override
+  String get rcEndedAtLabel => 'Terminée à';
+
+  @override
+  String get rcMinutesLabel => 'Minutes';
+
+  @override
+  String get rcDistanceLabel => 'Distance';
 }

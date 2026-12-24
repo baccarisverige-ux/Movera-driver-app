@@ -2535,5 +2535,9 @@
   "yearStatementBonusLine": "Campagne de bonus",
   "yearStatementShare": "Partager",
   "yearStatementYear": "Année",
-  "yearStatementOpen": "Relevé annuel pour l'administration fiscale"
+  "yearStatementOpen": "Relevé annuel pour l'administration fiscale",
+  "rcDateLabel": "Date",
+  "rcEndedAtLabel": "Terminée à",
+  "rcMinutesLabel": "Minutes",
+  "rcDistanceLabel": "Distance"
 }

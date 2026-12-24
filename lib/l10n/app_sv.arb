@@ -2535,5 +2535,9 @@
   "yearStatementBonusLine": "Bonuskampanj",
   "yearStatementShare": "Dela",
   "yearStatementYear": "År",
-  "yearStatementOpen": "Årsbesked för Skatteverket"
+  "yearStatementOpen": "Årsbesked för Skatteverket",
+  "rcDateLabel": "Datum",
+  "rcEndedAtLabel": "Avslutad",
+  "rcMinutesLabel": "Minuter",
+  "rcDistanceLabel": "Sträcka"
 }

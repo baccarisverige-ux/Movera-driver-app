@@ -6,11 +6,13 @@ import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/presentation/common/chat/call_window_gate.dart';
 import 'package:movera/presentation/common/chat/trip_call.dart';
 import 'package:movera/core/money/money.dart';
+import 'package:movera/core/history/driver_trip_details.dart';
 import 'package:movera/core/history/trip_history.dart';
 import 'package:movera/core/payments/card_method.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:intl/intl.dart';
 import 'package:movera/constants/appassets.dart';
 import 'package:movera/core/ratings/dont_match_again.dart';
 import 'package:movera/core/ratings/rider_rating.dart';
@@ -45,6 +47,7 @@ class DriverRideCompleted extends StatefulWidget {
     this.ratingAllowed = true,
     this.receiptNumber,
     this.onHelp,
+    this.loadDetails,
   });
 
   /// The trip that ended; Done ends only this one in the session.
@@ -83,6 +86,11 @@ class DriverRideCompleted extends StatefulWidget {
   /// gives its own.
   final Future<void> Function(BuildContext context, String tripId)? onHelp;
 
+  /// Order 12:39 UTC 24 Dec: Date, Ended at, Minutes and Distance come from
+  /// the server's trip details after the ride ends (default:
+  /// GET /api/v1/driver/trips/{id}/details), never the offer's estimate.
+  final Future<TripDetailsResult> Function(String tripId)? loadDetails;
+
   @override
   State<DriverRideCompleted> createState() => _DriverRideCompletedState();
 }
@@ -108,6 +116,19 @@ class _DriverRideCompletedState extends State<DriverRideCompleted> {
   void initState() {
     super.initState();
     _waybills = widget.waybillRepository ?? InMemoryWaybillRepository.instance;
+    final id = widget.tripId ?? _record?.tripId;
+    if (id != null) unawaited(_readDetails(id));
+  }
+
+  /// The server's trip details of the ride that ended; null while they load
+  /// or when the server has none (an older server, offline): no rows then.
+  DriverTripDetails? _details;
+
+  Future<void> _readDetails(String tripId) async {
+    final result = await (widget.loadDetails ?? loadDriverTripDetails)(tripId);
+    if (!mounted || result is! TripDetailsLoaded) return;
+    if (result.details.tripId != tripId) return;
+    setState(() => _details = result.details);
   }
 
   /// The "Du är online" strip never pops the ride-completed screen.
@@ -352,7 +373,9 @@ class _DriverRideCompletedState extends State<DriverRideCompleted> {
         ],
         const SizedBox(height: _gap),
         MoveraBand(
+          key: const ValueKey<String>('ride-completed-facts'),
           children: [
+            ..._facts(),
             _FitRow(
               icon: MoveraIcon.user,
               title: tr.passenger,
@@ -409,6 +432,48 @@ class _DriverRideCompletedState extends State<DriverRideCompleted> {
   static const Color _green = Color(0xFF2E9E5B);
   static const Color _starOff = Color(0xFFAAB0BB);
   static const Color _starOn = Color(0xFFF2A12E);
+
+  /// Date, Ended at, Minutes and Distance, from the server's trip details
+  /// (the picture's order); a value the server does not send = no row.
+  List<Widget> _facts() {
+    final d = _details;
+    if (d == null) return const [];
+    final ended = d.endedAt;
+    final seconds = d.durationSeconds;
+    final meters = d.distanceMeters;
+    return [
+      if (ended != null) ...[
+        _FitRow(
+          key: const ValueKey<String>('ride-completed-date'),
+          icon: MoveraIcon.calendar,
+          title: tr.rcDateLabel,
+          value: DriverDates.dayMonthYear(ended),
+        ),
+        _FitRow(
+          key: const ValueKey<String>('ride-completed-ended-at'),
+          icon: MoveraIcon.clockCircle,
+          title: tr.rcEndedAtLabel,
+          value: DriverDates.time(ended),
+        ),
+      ],
+      if (seconds != null)
+        _FitRow(
+          key: const ValueKey<String>('ride-completed-minutes'),
+          icon: MoveraIcon.stopwatch,
+          title: tr.rcMinutesLabel,
+          value: tr.tripDetailsMinutes((seconds / 60).round()),
+        ),
+      // Trip details' "9,4 km": one decimal, in the driver's language.
+      if (meters != null)
+        _FitRow(
+          key: const ValueKey<String>('ride-completed-distance'),
+          icon: MoveraIcon.route,
+          title: tr.rcDistanceLabel,
+          value:
+              '${NumberFormat('0.0', tr.localeName).format(meters / 1000)} km',
+        ),
+    ];
+  }
 
   /// A stop: the street, its area grey at the end.
   Widget _place(MoveraIcon icon, String text) {

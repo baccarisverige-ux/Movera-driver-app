@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:movera/core/content/driver_app_texts.dart';
+import 'package:movera/core/history/driver_trip_details.dart';
 import 'package:movera/core/money/money.dart';
 import 'package:movera/core/waybill/waybill.dart';
 import 'package:movera/presentation/driver/ride%20completed/ride_completed.dart';
@@ -71,6 +72,24 @@ void main() {
                 paidByCash: cash,
                 paymentMethod: record.paymentMethod,
                 receiptNumber: long ? 'SE-2026-000123' : 'SE-1042',
+                // The server's trip details (order 12:39): the four rows.
+                loadDetails: (_) async => TripDetailsLoaded(
+                  DriverTripDetails.tryParse({
+                    'tripId': record.tripId,
+                    'status': 'completed',
+                    'createdAt': '2026-12-24T07:10:00Z',
+                    'pickedUp': true,
+                    'endedAt': '2026-12-24T07:34:00Z',
+                    'durationSeconds': long ? 7260 : 960,
+                    'distanceMeters': long ? 124400 : 9400,
+                    'summary': {
+                      'earnings': {'amountMinor': 19520, 'currency': 'SEK'},
+                    },
+                    'pickup': {'address': 'Klockarvägen 37'},
+                    'dropoff': {'address': 'Centralvägen 4'},
+                    'paymentMethod': 'cash',
+                  })!,
+                ),
               );
             }
 
