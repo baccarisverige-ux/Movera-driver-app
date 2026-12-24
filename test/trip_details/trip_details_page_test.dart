@@ -150,10 +150,11 @@ Future<void> _pump(
   WidgetTester tester,
   Widget page, {
   String language = 'sv',
+  Size size = const Size(390, 844),
 }) async {
   DriverAppTexts.language = language;
   addTearDown(() => DriverAppTexts.language = 'en');
-  tester.view.physicalSize = const Size(390 * 3, 844 * 3);
+  tester.view.physicalSize = size * 3;
   tester.view.devicePixelRatio = 3;
   tester.view.padding = const FakeViewPadding(top: 47 * 3, bottom: 34 * 3);
   addTearDown(tester.view.reset);
@@ -715,5 +716,68 @@ void main() {
         expect(bodies[1]['tripId'], 'trp_1');
       },
     );
+  });
+
+  // N2's open point 2 (3B order 11:12 UTC 24 Dec, given to 3A by 3B at
+  // 13:35): N2's walk could not open the French ride's details at 320 wide
+  // (its own tap missed), so that page was never checked. Here it is, with
+  // the server's details: nothing runs out of its place, and the driver's
+  // own money (his earnings) is on it, at every text size.
+  group('N2 point 2: the French details page at 320 wide', () {
+    for (final height in const [568.0, 640.0]) {
+      for (final text in const [1.0, 1.5, 2.0, 3.12]) {
+        testWidgets('320 x ${height.toInt()}, text $text', (tester) async {
+          final stripes = <String>[];
+          final previous = FlutterError.onError;
+          FlutterError.onError = (details) {
+            final message = details.exceptionAsString();
+            if (message.contains('overflowed')) {
+              stripes.add(message);
+            } else {
+              previous?.call(details);
+            }
+          };
+          try {
+            tester.platformDispatcher.textScaleFactorTestValue = text;
+            addTearDown(
+              tester.platformDispatcher.clearTextScaleFactorTestValue,
+            );
+            await _pump(
+              tester,
+              _page(_closedJson()),
+              language: 'fr',
+              size: Size(320, height),
+            );
+            expect(_key('trip-details-header'), findsOneWidget);
+            final toggle = _key('trip-details-summary-toggle');
+            await tester.ensureVisible(toggle);
+            await tester.pump();
+            await _open(tester);
+            await tester.pump(const Duration(milliseconds: 400));
+            final earnings = _key('trip-details-earnings-row');
+            expect(earnings, findsOneWidget);
+            await tester.ensureVisible(earnings);
+            await tester.pump(const Duration(milliseconds: 400));
+            expect(_text(tester, 'trip-details-earnings-row'), contains('|'));
+            if (text == 1.0 || text == 3.12) {
+              await _shot(
+                tester,
+                'n2-fr-320x${height.toInt()}-t$text-earnings',
+              );
+            }
+            // Down to the end of the page and back to the top.
+            final list = find.byType(Scrollable).first;
+            await tester.drag(list, const Offset(0, -4000));
+            await tester.pump(const Duration(milliseconds: 400));
+            await tester.drag(list, const Offset(0, 8000));
+            await tester.pump(const Duration(milliseconds: 400));
+          } finally {
+            FlutterError.onError = previous;
+          }
+          expect(stripes, isEmpty);
+          expect(tester.takeException(), isNull);
+        });
+      }
+    }
   });
 }
