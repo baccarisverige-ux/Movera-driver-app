@@ -299,10 +299,14 @@ class _Header extends StatelessWidget {
               Expanded(
                 child: Semantics(
                   header: true,
+                  // A title word wider than the room between the buttons
+                  // holds its size at any text size (Analytics at 320, sv
+                  // 1.5: "Förhandsvisning"); else exactly a Text.
                   child: KeepWordsText(
                     page.title,
                     textAlign: TextAlign.center,
                     style: MoveraPageText.title,
+                    from: 0,
                   ),
                 ),
               ),
