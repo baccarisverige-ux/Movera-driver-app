@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:movera/widgets/movera_page.dart';
 import 'package:movera/core/settings/settings_repository.dart';
 import 'package:movera/presentation/driver/settings/emergency_contacts.dart';
 import 'package:movera/presentation/driver/vehicles/vehicles.dart';
@@ -43,10 +44,10 @@ void main() {
         EmergencyContactsScreen(repository: _Contacts()),
       );
       final add = tester
-          .widget<IconButton>(
+          .widget<MoveraRow>(
             find.byKey(const ValueKey('add-emergency-contact')),
           )
-          .onPressed!;
+          .onTap!;
       navigator.currentState!.push(
         MaterialPageRoute<void>(
           builder: (_) => const Scaffold(body: Text('Cover owner')),
@@ -74,8 +75,8 @@ void main() {
       EmergencyContactsScreen(repository: _Contacts()),
     );
     final add = tester
-        .widget<IconButton>(find.byKey(const ValueKey('add-emergency-contact')))
-        .onPressed!;
+        .widget<MoveraRow>(find.byKey(const ValueKey('add-emergency-contact')))
+        .onTap!;
     navigator.currentState!.pop();
     await tester.pumpAndSettle();
     add();
