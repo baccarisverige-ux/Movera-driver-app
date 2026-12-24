@@ -170,6 +170,15 @@ void main() {
       expect(find.text('Hornstull'), findsOneWidget);
       expect(tester.widget<Text>(value('pickup')).data, '3 min · 900 m');
       expect(tester.widget<Text>(value('dropoff')).data, '14 min · 7.6 km');
+      // A screen reader hears admin's whole words, as before the new look.
+      expect(
+        tester.widget<Text>(value('pickup')).semanticsLabel,
+        '3 min · 900 m away',
+      );
+      expect(
+        tester.widget<Text>(value('dropoff')).semanticsLabel,
+        '14 min trip · 7.6 km',
+      );
       expect(
         tester
             .widget<Text>(

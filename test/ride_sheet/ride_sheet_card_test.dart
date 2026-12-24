@@ -53,7 +53,7 @@ void main() {
       await tester.tap(roll);
       await topFrames(tester, 5);
       expect(find.byType(DriverSideMenu), findsOneWidget);
-      await tester.tapAt(const Offset(395, 300));
+      await tester.tap(byKey('movera-page-close'));
       await topFrames(tester, 5);
 
       await tester.drag(roll, const Offset(0, -45));

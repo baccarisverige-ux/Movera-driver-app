@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/presentation/driver/account/driver_details_screen.dart';
 import 'package:movera/presentation/driver/auth/phone_verify.dart';
 import 'package:movera/presentation/driver/auth/sign_in.dart';
@@ -267,16 +268,34 @@ Future<bool> atRest(
   }, timeout: timeout);
 }
 
-/// The row [title] of the open side menu, its list pulled up to it when it
-/// is further down (a list builds only the rows near the screen). Finds
-/// nothing when the menu has no such row.
+/// The row [title] of the open side menu. The menu has two pages side by
+/// side, and a list builds only the rows near the screen: page and list are
+/// pulled until the row is there. The profile's row carries the driver's
+/// name, so [title] tr.profile is found by its key. Finds nothing when the
+/// menu has no such row.
 Future<Finder> menuEntry(WidgetTester tester, String title) async {
   final drawer = byKey('driver-side-menu');
-  final entry = find.descendant(of: drawer, matching: find.text(title));
-  final list = find.descendant(of: drawer, matching: find.byType(ListView));
-  for (var i = 0; i < 6 && !shows(entry) && shows(list); i++) {
-    await tester.drag(list.first, const Offset(0, -240), warnIfMissed: false);
-    await tester.pump(const Duration(milliseconds: 300));
+  final entry = find.descendant(
+    of: drawer,
+    matching: title == tr.profile
+        ? byKey('menu-profile-header')
+        : find.text(title),
+  );
+  final pages = byKey('menu-pages');
+  // The page that is open, then the second, then the first.
+  for (final pull in const [0.0, -300.0, 300.0]) {
+    if (pull != 0 && shows(pages)) {
+      await tester.fling(pages, Offset(pull, 0), 1200, warnIfMissed: false);
+      for (var i = 0; i < 12; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+    }
+    final list = find.descendant(of: drawer, matching: find.byType(ListView));
+    for (var i = 0; i < 6 && !shows(entry) && shows(list); i++) {
+      await tester.drag(list.first, const Offset(0, -240), warnIfMissed: false);
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+    if (shows(entry)) break;
   }
   return entry;
 }

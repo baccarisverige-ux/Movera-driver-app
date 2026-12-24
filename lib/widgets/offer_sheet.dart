@@ -262,6 +262,10 @@ class OfferSheetDetails extends StatelessWidget {
                   ? '${offer.pickupMinutes} min · '
                         '${driverDistanceKm(offer.pickupKm)}'
                   : '${offer.pickupMinutes} min',
+              spoken: show.pickupDistance && offer.pickupKm > 0
+                  ? '${offer.pickupMinutes} min · '
+                        '${_distanceText(DriverTexts.offerKmAway, offer.pickupKm)}'
+                  : null,
             ),
             stops: show.stops && offer.stops > 0 ? offer.stopsLabel : null,
             dropoff: OfferStopLine(
@@ -270,6 +274,11 @@ class OfferSheetDetails extends StatelessWidget {
               trailing: show.tripMinutesKm
                   ? '${offer.tripMinutes} min · '
                         '${driverDistanceKm(offer.tripKm)}'
+                  : null,
+              spoken: show.tripMinutesKm
+                  ? _distanceText(DriverTexts.offerTripLength, offer.tripKm, {
+                      'minutes': offer.tripMinutes,
+                    })
                   : null,
             ),
           ),
@@ -336,11 +345,30 @@ class OfferStopLine {
     required this.label,
     required this.place,
     this.trailing,
+    this.spoken,
   });
 
   final String label;
   final String place;
   final String? trailing;
+
+  /// [trailing] for a screen reader, in admin's words: "4 min · 1.2 km
+  /// away", "16 min trip · 7.8 km". The sheet itself shows it short.
+  final String? spoken;
+}
+
+/// Q20: an offer text whose "{km} km" ("{km} km away") says the distance
+/// as the app writes it: "650 m away", "4.2 km away". An admin text that
+/// uses {km} without the unit still gets the km number.
+String _distanceText(
+  DriverTextKey key,
+  double km, [
+  Map<String, Object> values = const {},
+]) {
+  const mark = '\u{E000}';
+  return driverText(key, {...values, 'km': mark})
+      .replaceAll('$mark km', driverDistanceKm(km))
+      .replaceAll(mark, km.toStringAsFixed(1));
 }
 
 /// The two stop lines. The place is shortened before its minutes, never
@@ -476,6 +504,7 @@ class OfferStops extends StatelessWidget {
         : Text(
             stop.trailing!,
             key: ValueKey<String>('$key-trailing'),
+            semanticsLabel: stop.spoken,
             maxLines: 1,
             style: _value,
           );
