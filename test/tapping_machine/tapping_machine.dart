@@ -15,14 +15,16 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../integration_test/headless_map_platform.dart';
 import '../../integration_test/hold_ride_button.dart';
+import '../harness/iphone_interceptor.dart';
 
 /// The tapping machine: the real demo app, driven by a seeded random hand.
 ///
 /// Each step taps, drags, goes back, changes the text size or the language,
 /// or lets time pass (the demo offers, rides and timers arrive in their own
-/// order). After every step it checks four things: no exception, the top
-/// page has a size and something visible, the top page has a way out, and
-/// no page is open twice. The seed is printed on every failure.
+/// order). After every step it checks five things: no exception, nothing is
+/// smaller on the iPhone than on Android (its wrapper is on in every test),
+/// the top page has a size and something visible, the top page has a way
+/// out, and no page is open twice. The seed is printed on every failure.
 class _ScriptedLocation implements DriverLocationRepository {
   const _ScriptedLocation();
 
@@ -198,6 +200,11 @@ void _checkPage(
   int step,
   void Function(int, String, String) fault,
 ) {
+  if (IPhoneSizes.smaller.isNotEmpty) {
+    final first = IPhoneSizes.smaller.first;
+    IPhoneSizes.clear();
+    fault(step, 'smaller on iPhone', first);
+  }
   // A removed page still fades out for a moment: only live pages count.
   final pages = routes.stack
       .whereType<PageRoute<dynamic>>()

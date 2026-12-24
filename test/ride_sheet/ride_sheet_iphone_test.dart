@@ -102,6 +102,50 @@ void main() {
     });
   }
 
+  // A ride that comes back never opens its sheet by itself on the road, so
+  // the small one is the driver's only way to it.
+  for (final (name, ride) in [
+    ('on the way to the pickup', () => sheetRide(restored: true)),
+    (
+      'waiting',
+      () => sheetRide(stage: ActiveRideStage.waitingForRider, restored: true),
+    ),
+    (
+      'the trip is going',
+      () => sheetRide(stage: ActiveRideStage.onTrip, restored: true),
+    ),
+    (
+      'on the way to a stop',
+      () => sheetRide(stage: ActiveRideStage.onTrip, restored: true, stops: 1),
+    ),
+  ]) {
+    testWidgets('after a restart, $name: the small sheet is there and opens by '
+        'hand', (tester) async {
+      await pumpSheet(tester, (_) => ride(), top: 59);
+      await topFrames(tester, 25);
+      expect(sheetAt(tester), closeTo(0, .002));
+      expect(byKey('ride-sheet-dim'), findsNothing);
+      final sheet = tester.getRect(byKey('active-ride-panel'));
+      expect(sheet.width, _phone.width);
+      expect(_phone.height - sheet.top, 130);
+      final head = byKey('ride-sheet-head').hitTestable();
+      expect(tester.getSize(head).width, greaterThan(200));
+      await shoot(tester, 'iphone/restart-$name');
+
+      final finger = await tester.startGesture(tester.getCenter(head));
+      for (var i = 0; i < 20; i++) {
+        await finger.moveBy(const Offset(0, -10));
+        await tester.pump(const Duration(milliseconds: 30));
+      }
+      await finger.up();
+      await topFrames(tester, 15);
+      expect(sheetAt(tester), greaterThan(.3));
+      expect(byKey('ride-white-card').hitTestable(), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await endTop(tester);
+    });
+  }
+
   testWidgets('an offer over the ride: whole, and the sheet comes back', (
     tester,
   ) async {

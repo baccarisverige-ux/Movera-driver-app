@@ -30,6 +30,13 @@ class IPhonePointerInterceptor extends PointerInterceptorPlatform {
   }
 }
 
+/// Android's wrapper: the child, untouched.
+class AndroidPointerInterceptor extends PointerInterceptorPlatform {
+  @override
+  Widget buildWidget({required Widget child, bool debug = false, Key? key}) =>
+      child;
+}
+
 /// Every wrapped part that laid out smaller than on Android since the last
 /// [IPhoneSizes.clear].
 class IPhoneSizes {
