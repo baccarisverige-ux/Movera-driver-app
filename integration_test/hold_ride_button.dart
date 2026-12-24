@@ -35,6 +35,8 @@ Future<void> denyNextTripOffer(WidgetTester tester) async {
     await tester.pump(const Duration(milliseconds: 50));
   }
   expect(deny, findsOneWidget);
+  // Owner 24 Dec: a tap in the offer's first half second denies nothing.
+  await tester.pump(const Duration(milliseconds: 600));
   await tester.tap(deny);
   for (var i = 0; i < 12; i++) {
     await tester.pump(const Duration(milliseconds: 50));

@@ -264,7 +264,8 @@ void main() {
         // The card's own buttons and the count-down stay whole.
         expect(_free(t, deny), isTrue);
         expect(_free(t, accept), isTrue);
-        final count = find.textContaining('Exclusive · ');
+        // Owner 24 Dec (wnext1): the ring with the seconds.
+        final count = find.byKey(const ValueKey('exclusive-timer-text'));
         final card = t.getRect(_key('on-trip-radar-offer-button'));
         final counted = t.getRect(count);
         expect(card.contains(counted.topLeft), isTrue);

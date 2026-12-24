@@ -157,8 +157,11 @@ void main() {
     );
     await topFrames(tester, 28);
     final card = tester.getRect(byKey('on-trip-radar-offer-button'));
-    expect(card.width, _phone.width - 24);
-    expect(card.bottom, _phone.height - 34 - 12);
+    // Owner 24 Dec (wnext1): the sheet from edge to edge, its Accept bar
+    // down through the phone's bottom edge.
+    expect(card.width, _phone.width);
+    expect(card.left, 0);
+    expect(card.bottom, _phone.height);
     expect(byKey('active-ride-safety-above-offer').hitTestable(), findsOne);
     await shoot(tester, 'iphone/offer');
     await tester.tap(byKey('on-trip-radar-deny').hitTestable());

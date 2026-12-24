@@ -271,7 +271,11 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Accept'), findsOneWidget);
-    expect(find.text('Deny'), findsOneWidget);
+    // Owner 24 Dec (wnext1): Deny is the × of the sheet.
+    expect(
+      find.byKey(const ValueKey<String>('on-trip-radar-deny')),
+      findsOneWidget,
+    );
     expect(
       find.byKey(const ValueKey<String>('active-ride-panel-onTrip')),
       findsNothing,
@@ -280,8 +284,18 @@ void main() {
       find.byKey(const ValueKey<String>('on-trip-radar-offer-sheet')),
       findsNothing,
     );
-    expect(find.text('Available after your current drop-off'), findsOneWidget);
+    // Owner 24 Dec (wnext1): "After this drop-off" on the sheet, today's
+    // whole sentence as its spoken name.
+    expect(find.text('After this drop-off'), findsOneWidget);
+    final semantics = tester.ensureSemantics();
+    expect(
+      find.bySemanticsLabel('Available after your current drop-off'),
+      findsOneWidget,
+    );
+    semantics.dispose();
 
+    // Owner 24 Dec: a tap in the offer's first half second denies nothing.
+    await tester.pump(const Duration(milliseconds: 600));
     await tester.tap(find.byKey(const ValueKey<String>('on-trip-radar-deny')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));

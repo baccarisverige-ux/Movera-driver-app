@@ -273,7 +273,11 @@ void main() {
     expect(ride, findsOneWidget);
     expect(tester.getSize(ride).width, greaterThan(200));
     expect(find.text('Accept'), findsOneWidget);
-    expect(find.text('Deny'), findsOneWidget);
+    // Owner 24 Dec (wnext1): Deny is the × of the sheet.
+    expect(
+      find.byKey(const ValueKey<String>('on-trip-radar-deny')),
+      findsOneWidget,
+    );
     expectNoException(tester);
   });
 

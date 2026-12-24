@@ -3,36 +3,28 @@ part of 'accept_ride.dart';
 // Rule 25 split (owner 2026-11-07, "split first"): moved word for word out of
 // accept_ride_panel.dart (no behaviour change). The incoming next-trip offer card.
 extension _AcceptRideOfferCard on _AcceptRideState {
-  /// The next-trip offer over the ride. A rider is on board, so the shield
-  /// (Call 112) stands above the card, never under it, with room between
-  /// them so that no finger takes the offer by mistake. The sheet is away
-  /// while the offer is up, so its red button stands on the other side.
+  /// The next-trip offer over the ride (owner 24 Dec, wnext1): N5's
+  /// offer sheet from edge to edge at the bottom. A rider is on board, so
+  /// the shield (Call 112) stands above the sheet, never under it. The red
+  /// cancel button no longer stands above the offer (owner's picture): the
+  /// driver answers the offer first, then the ride sheet is back.
   Widget _buildOfferLayer(BuildContext context) => Positioned(
     key: const ValueKey<String>('on-trip-radar-layer'),
-    left: 12,
-    right: 12,
+    left: 0,
+    right: 0,
     top: RideTop.blackBottom(context) + 8,
-    bottom: MediaQuery.paddingOf(context).bottom + 12,
+    bottom: 0,
     child: Column(
       mainAxisAlignment: MainAxisAlignment.end,
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            _AcceptRidePanel(this)._mapOverlay(
-              child: RideRedButton(
-                key: const ValueKey<String>('active-ride-cancel-above-offer'),
-                label: _AcceptRideNewSheet(this)._cancelWord,
-                onTap: _AcceptRideTripOptions(this)._showCancellationReasons,
-              ),
-            ),
-            _AcceptRidePanel(this)._mapOverlay(
-              child: _AcceptRidePanel(
-                this,
-              )._shieldButton('active-ride-safety-above-offer'),
-            ),
-          ],
+        Padding(
+          padding: const EdgeInsets.only(right: 14),
+          child: _AcceptRidePanel(this)._mapOverlay(
+            child: _AcceptRidePanel(
+              this,
+            )._shieldButton('active-ride-safety-above-offer'),
+          ),
         ),
         const SizedBox(height: 12),
         Flexible(
@@ -74,446 +66,246 @@ extension _AcceptRideOfferCard on _AcceptRideState {
         ),
       );
 
-  static bool _offerTextLarge(BuildContext context) =>
-      MediaQuery.textScalerOf(context).scale(10) > 12;
-
+  /// The offer as N5's sheet: today's facts only (no km: this offer has
+  /// none). The × is Deny, the blue bar is Accept; the handlers, their
+  /// locks and every state (taken, expired, refused) are as before.
   Widget _buildIncomingRideCard() {
     final offer = _nextTripRadarOffer;
     if (offer == null) {
       return const SizedBox.shrink();
     }
-    const alertCoral = Color(0xFFFF765C);
     // On-trip Exclusive (2026-11-08): a server offer counts down to its
     // own `expiresAt`; a demo offer has the whole admin time.
     final (:left, :span) = _offerTimeLeft(offer);
-
-    // Large text: what the offer is scrolls; the count-down, Deny and Accept
-    // stay whole.
-    final large = _offerTextLarge(context);
-    // Tapping machine (seed 52): at large text the category and "On your
-    // way" badges alone were wider than the card. Normal text: the row as
-    // before. Large text: the same row, drawn smaller where it does not fit
-    // (never cut); the last badge keeps its ellipsis at the card's width.
-    Widget badgeRow(Widget Function(Widget) wrapLast) => Row(
-      children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
-          decoration: BoxDecoration(
-            color: const Color(0xFFE9EEF1),
-            borderRadius: BorderRadius.circular(11),
-          ),
-          child: Text(
-            categoryNameText(offer.category),
-            style: const TextStyle(
-              color: _AcceptRideState._ink,
-              fontSize: 11,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-        ),
-        if (_destinationActive) ...[
-          const SizedBox(width: 7),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-            decoration: BoxDecoration(
-              color: _AcceptRideState._ink,
-              borderRadius: BorderRadius.circular(9),
-            ),
-            child: Text(
-              tr.onYourWay,
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 10,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ),
-        ],
-        const SizedBox(width: 7),
-        wrapLast(
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
-            decoration: BoxDecoration(
-              color: alertCoral.withValues(alpha: 0.10),
-              borderRadius: BorderRadius.circular(11),
-            ),
-            child: Text(
-              tr.afterThisDropOff,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: Color(0xFFB84F3D),
-                fontSize: 10.5,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-    final badges = <Widget>[
-      if (large)
-        LayoutBuilder(
-          builder: (context, box) => FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: badgeRow(
-              (badge) => ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: box.maxWidth),
-                child: badge,
-              ),
-            ),
-          ),
-        )
-      else
-        badgeRow((badge) => Flexible(child: badge)),
-      const SizedBox(height: 10),
-      // Q18: while driving a rider, only Exclusive offers. G4-E7: the
-      // mark alone, no "why you got this trip" line.
-      const Row(
-        children: [
-          OfferBadge.exclusive(key: ValueKey<String>('on-trip-exclusive-mark')),
-        ],
-      ),
-    ];
-    final price = <Widget>[
-      Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          // L-DRIVER-LARGE-TEXT: the whole price with its currency on one
-          // line. Where it fits (normal text) nothing changes; where it did
-          // not, it is drawn smaller instead of cut to "10…".
-          Flexible(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.bottomLeft,
-              child: Text(
-                offer.shownFare,
-                key: const ValueKey<String>('on-trip-offer-price'),
-                maxLines: 1,
-                style: const TextStyle(
-                  color: _AcceptRideState._ink,
-                  fontSize: 30,
-                  height: 1,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: -0.9,
-                ),
-              ),
-            ),
-          ),
-          // G4 decision 3: no made-up rating when the server sent none.
-          if (offer.rating > 0) ...[
-            const SizedBox(width: 8),
-            const MoveraLineIcon(
-              mark: MoveraMark.star,
-              color: Color(0xFFD7A02C),
-              size: 16,
-            ),
-            const SizedBox(width: 4),
-            Text(
-              offer.rating.toStringAsFixed(2),
-              // L-OFFER-MINUTES-SV-FR: above text 2.0 the rating is held at
-              // 2.0 like the rest of the card; only the price grows.
-              textScaler: MediaQuery.textScalerOf(context).scale(1) > 2.0
-                  ? const TextScaler.linear(2.0)
-                  : null,
-              style: const TextStyle(
-                color: Color(0xFF6F7B82),
-                fontSize: 11.5,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ],
-        ],
-      ),
-    ];
-    final after = <Widget>[
-      const SizedBox(height: 5),
-      Text(
-        tr.availableAfterYourCurrentDropOff,
-        style: TextStyle(
-          color: _AcceptRideState._muted,
-          fontSize: 10.5,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-    ];
-    final countDown = <Widget>[
-      const SizedBox(height: 10),
-      TweenAnimationBuilder<double>(
+    final asking = _onTripRadarState == _OnTripRadarState.matching;
+    final gate = _FirstMoment.of(offer);
+    return OfferSheet(
+      cardKey: const ValueKey<String>('on-trip-radar-offer-button'),
+      details: _offerDetails(offer),
+      foot: TweenAnimationBuilder<double>(
         key: ValueKey<String>('on-trip-offer-${offer.id}'),
         tween: Tween<double>(
           begin: left.inMilliseconds / span.inMilliseconds,
           end: 0,
         ),
         duration: left,
-        builder: (context, remaining, _) {
-          final seconds = (remaining * (span.inMilliseconds / 1000)).ceil();
-          return Column(
-            children: [
-              Row(
-                children: [
-                  const MoveraLineIcon(
-                    mark: MoveraMark.timer,
-                    color: _AcceptRideState._ink,
-                    size: 14,
-                  ),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                      tr.exclusiveSecondsS(seconds),
-                      maxLines: large ? null : 1,
-                      overflow: large ? null : TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: _AcceptRideState._ink,
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-                  if (!large) ...[
-                    const SizedBox(width: 8),
-                    Flexible(
-                      child: Text(
-                        tr.onThisRide,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: Color(0xFF8A9499),
-                          fontSize: 9.5,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-              const SizedBox(height: 6),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(99),
-                child: LinearProgressIndicator(
-                  minHeight: 3,
-                  value: remaining,
-                  backgroundColor: const Color(0xFFF0E8E5),
-                  valueColor: const AlwaysStoppedAnimation<Color>(alertCoral),
-                ),
-              ),
-            ],
-          );
-        },
+        builder: (context, remaining, _) => _offerFoot(
+          OfferClock.still(
+            (remaining * (span.inMilliseconds / 1000)).ceil(),
+            share: remaining,
+          ),
+        ),
       ),
-    ];
-    // L-OFFER-MINUTES-SV-FR: above text 1.5 a minute line may take a second
-    // line, so "Durée de la course : 16 min" keeps its number. At text 1.0
-    // and 1.5 it stays one line as before.
-    final wrapMinutes = MediaQuery.textScalerOf(context).scale(1) > 1.5;
-    final places = <Widget>[
-      const SizedBox(height: 12),
-      const Divider(height: 1, color: Color(0xFFE4E8EA)),
-      const SizedBox(height: 11),
-      _offerLocationRow(
-        color: const Color(0xFF215277),
-        title: tr.pickupMinutesMinAway(offer.pickupMinutes),
-        subtitle: offer.pickup,
-        wrapTitle: wrapMinutes,
+      bar: OfferActionBar(
+        key: const ValueKey<String>('on-trip-radar-accept-bar'),
+        touchKey: const ValueKey<String>('on-trip-radar-match-next'),
+        word: driverText(DriverTexts.offerAccept),
+        askingWord: tr.offerAccepting,
+        answer: asking ? OfferAnswer.asking : OfferAnswer.ready,
+        breathes: true,
+        onTap: _AcceptRideTripRadar(this)._acceptNextTripRadar,
       ),
-      const SizedBox(height: 9),
-      _offerLocationRow(
-        color: _AcceptRideState._ink,
-        title: tr.tripMinutesMinTrip(offer.tripMinutes),
-        subtitle: offer.dropoff,
-        wrapTitle: wrapMinutes,
+      close: OfferCloseButton(
+        touchKey: const ValueKey<String>('on-trip-radar-deny'),
+        label: tr.deny,
+        // Still drawn and spoken as Deny; only the first moment's tap waits.
+        onTap: asking
+            ? null
+            : () {
+                if (gate.open) _AcceptRideTripRadar(this)._denyNextTripRadar();
+              },
       ),
-    ];
-    // L-ACCEPT-BREAKS-SV-FR: above text 1.5 a button word ("Acceptera",
-    // "Accepter") stays whole on one line; where it is too wide it is drawn
-    // a little smaller, never smaller than at text 1.0 (the button is wider
-    // than the word at 1.0). At text 1.0 and 1.5 nothing changes.
-    Widget wholeWordLabel(Widget label) =>
-        wrapMinutes ? FittedBox(fit: BoxFit.scaleDown, child: label) : label;
-    final buttons = <Widget>[
-      const SizedBox(height: 13),
-      Row(
+    );
+  }
+
+  /// The price with the category, the two stops with their minutes, and
+  /// the rider's rating when the server sent one.
+  Widget _offerDetails(_NextTripRadarOffer offer) {
+    final head = MediaQuery.withClampedTextScaling(
+      maxScaleFactor: OfferSheet.shortScreen(context) ? 1.3 : 2,
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 6,
+        crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          Expanded(
-            child: OutlinedButton(
-              key: const ValueKey<String>('on-trip-radar-deny'),
-              onPressed: _AcceptRideTripRadar(this)._denyNextTripRadar,
-              style: OutlinedButton.styleFrom(
-                foregroundColor: _AcceptRideState._ink,
-                side: const BorderSide(color: Color(0xFFD5DCDF)),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                minimumSize: const Size(0, 42),
-              ),
-              child: wholeWordLabel(
-                Text(
-                  tr.deny,
-                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
+          Padding(
+            padding: const EdgeInsets.only(right: 4),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                offer.shownFare,
+                key: const ValueKey<String>('on-trip-offer-price'),
+                maxLines: 1,
+                style: const TextStyle(
+                  color: OfferLook.ink,
+                  fontSize: 92 / 3,
+                  height: 117 / 92,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -.43,
                 ),
               ),
             ),
           ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: FilledButton(
-              key: const ValueKey<String>('on-trip-radar-match-next'),
-              onPressed: _AcceptRideTripRadar(this)._acceptNextTripRadar,
-              style: FilledButton.styleFrom(
-                elevation: 0,
-                backgroundColor: const Color(0xFF252E3A),
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                minimumSize: const Size(0, 42),
-              ),
-              child: wholeWordLabel(
-                Text(
-                  driverText(DriverTexts.offerAccept),
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ),
-            ),
-          ),
+          OfferTag.dark(categoryNameText(offer.category)),
         ],
       ),
-    ];
-
-    return Material(
-      key: const ValueKey<String>('on-trip-radar-offer-button'),
-      color: Colors.transparent,
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-        decoration: BoxDecoration(
-          color: const Color(0xFFF9FAFB),
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(
-            color: alertCoral.withValues(alpha: 0.55),
-            width: 1.2,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: alertCoral.withValues(alpha: 0.12),
-              blurRadius: 22,
-              offset: const Offset(0, 6),
-            ),
-            BoxShadow(
-              color: const Color(0xFF11181C).withValues(alpha: 0.14),
-              blurRadius: 24,
-              offset: const Offset(0, 12),
-            ),
-          ],
+    );
+    // As N5's sheet holds the price (1.3) and the foot (1.5) on the
+    // smallest phones, the stops are held at 1.5 on phones under 700 pt.
+    final short = MediaQuery.sizeOf(context).height < 700;
+    final stops = MediaQuery.withClampedTextScaling(
+      maxScaleFactor: short ? 1.5 : 2,
+      child: OfferStops(
+        keyOf: (part) => 'on-trip-offer-$part',
+        pickup: OfferStopLine(
+          label: driverText(DriverTexts.offerPickup),
+          place: offer.pickup,
+          trailing: '${offer.pickupMinutes} min',
+          spoken: tr.pickupMinutesMinAway(offer.pickupMinutes),
         ),
-        // L-DRIVER-LARGE-TEXT: where the minutes or the price did not fit
-        // (above text 2.0, or at 2.0 on a short screen such as 375 x 667) the
-        // price and the two minute lines come first in the scrolling part,
-        // the badges after them, and the buttons are held at text 2.0.
-        // Everywhere else the order is as before.
-        child: LayoutBuilder(
-          builder: (context, box) {
-            final scale = MediaQuery.textScalerOf(context).scale(1);
-            // Job 19 (a): above text 1.5 on a short box (320 x 568) the
-            // minutes come first too, so they are in sight without a scroll.
-            final first =
-                large &&
-                (scale > 2.0 ||
-                    (scale >= 2.0 && box.maxHeight < 560) ||
-                    (scale > 1.5 && box.maxHeight < 480));
-            return Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: first
-                  ? [
-                      Flexible(
-                        child: SingleChildScrollView(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              ...price,
-                              // Above text 2.0 the minute lines and the
-                              // addresses are held at text 2.0 (choice A).
-                              MediaQuery.withClampedTextScaling(
-                                maxScaleFactor: 2.0,
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  // L-OFFER-MINUTES-SV-FR: a smaller gap
-                                  // around the line (6 + 6, not 12 + 11),
-                                  // so a two-line French trip minute stays
-                                  // in view at 320 x 568.
-                                  children: [
-                                    const SizedBox(height: 6),
-                                    places[1],
-                                    const SizedBox(height: 6),
-                                    ...places.skip(3),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(height: 12),
-                              // L-OFFER-MINUTES-SV-FR: the badges, the
-                              // count-down and the buttons held at text 2.0
-                              // too ("Offre exclusive" did not fit at 3.12,
-                              // and a two-line count-down hid the minutes).
-                              MediaQuery.withClampedTextScaling(
-                                maxScaleFactor: 2.0,
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [...badges, ...after],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      MediaQuery.withClampedTextScaling(
-                        maxScaleFactor: 2.0,
-                        child: Column(children: countDown),
-                      ),
-                      MediaQuery.withClampedTextScaling(
-                        maxScaleFactor: 2.0,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: buttons,
-                        ),
-                      ),
-                    ]
-                  : large
-                  ? [
-                      Flexible(
-                        child: SingleChildScrollView(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              ...badges,
-                              const SizedBox(height: 11),
-                              ...price,
-                              ...after,
-                              ...places,
-                            ],
-                          ),
-                        ),
-                      ),
-                      ...countDown,
-                      ...buttons,
-                    ]
-                  : [
-                      ...badges,
-                      const SizedBox(height: 11),
-                      ...price,
-                      ...after,
-                      ...countDown,
-                      ...places,
-                      ...buttons,
-                    ],
-            );
-          },
+        dropoff: OfferStopLine(
+          label: driverText(DriverTexts.offerDropoff),
+          place: offer.dropoff,
+          trailing: '${offer.tripMinutes} min',
+          spoken: tr.tripMinutesMinTrip(offer.tripMinutes),
         ),
       ),
+    );
+    // L-DRIVER-LARGE-TEXT (as the card before): on short phones (under 700)
+    // with large text the two stops and their minutes come first, so they
+    // are in sight without a scroll; the price follows.
+    final stopsFirst = short && _labelsInDetails(context);
+    return Padding(
+      padding: const EdgeInsets.only(
+        left: 49 / 3,
+        right: 62 / 3,
+        bottom: 38 / 3,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (stopsFirst) ...[
+            stops,
+            const SizedBox(height: 10),
+            head,
+          ] else ...[
+            head,
+            stops,
+          ],
+          // G4 decision 3: no made-up rating when the server sent none.
+          if (offer.rating > 0) ...[
+            const SizedBox(height: 9.5),
+            Semantics(
+              label:
+                  '${tr.riderRatingLabel} ${offer.rating.toStringAsFixed(2)}',
+              excludeSemantics: true,
+              child: OfferFact(
+                icon: AppAssets.offerGoldStar,
+                text: offer.rating.toStringAsFixed(2),
+              ),
+            ),
+          ],
+          if (_labelsInDetails(context)) ...[
+            const SizedBox(height: 10),
+            Wrap(spacing: 8, runSpacing: 6, children: _tripLabels()),
+          ],
+        ],
+      ),
+    );
+  }
+
+  /// Above text 1.5 "After this drop-off" and "On your way" go with the
+  /// details (they scroll), so the foot keeps the minutes in sight.
+  bool _labelsInDetails(BuildContext context) =>
+      MediaQuery.textScalerOf(context).scale(10) > 15;
+
+  /// "After this drop-off", and "On your way" while the driver's
+  /// destination is on.
+  List<Widget> _tripLabels() => [
+    Semantics(
+      label: tr.availableAfterYourCurrentDropOff,
+      excludeSemantics: true,
+      child: OfferLabel(
+        key: const ValueKey<String>('on-trip-offer-after-drop-off'),
+        icon: const SizedBox.shrink(),
+        child: KeepWordsText(
+          tr.afterThisDropOff,
+          maxLines: 2,
+          style: OfferLook.label,
+        ),
+      ),
+    ),
+    if (_destinationActive)
+      OfferLabel(
+        key: const ValueKey<String>('on-trip-offer-on-your-way'),
+        icon: SvgPicture.asset(
+          AppAssets.offerOnTheWay,
+          width: 46 / 3,
+          height: 46 / 3,
+          excludeFromSemantics: true,
+        ),
+        child: Text(tr.onYourWay, style: OfferLook.label),
+      ),
+  ];
+
+  /// Exclusive, the trip labels (normal text), and the ring with the
+  /// seconds left.
+  Widget _offerFoot(OfferClock clock) {
+    final exclusive = OfferLabel(
+      key: const ValueKey<String>('on-trip-exclusive-mark'),
+      icon: SvgPicture.asset(
+        AppAssets.offerExclusive,
+        width: 46 / 3,
+        height: 46 / 3,
+        excludeFromSemantics: true,
+      ),
+      child: Text(
+        OfferBadge.exclusive().label,
+        maxLines: 1,
+        style: OfferLook.label,
+      ),
+    );
+    final timer = Semantics(
+      label:
+          '${tr.exclusiveSecondsS(math.max(0, clock.seconds()))}, '
+          '${tr.onThisRide}',
+      excludeSemantics: true,
+      child: OfferTimer(clock: clock),
+    );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(49 / 3, 4, 62 / 3, 22),
+      child: _labelsInDetails(context)
+          // Large text: Exclusive and the time on one line, drawn smaller
+          // where they do not fit (never cut), as the badges before.
+          ? LayoutBuilder(
+              builder: (context, box) => FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minWidth: box.maxWidth),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [exclusive, const SizedBox(width: 8), timer],
+                  ),
+                ),
+              ),
+            )
+          : Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Expanded(
+                  child: Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
+                    // Q18: while driving a rider, only Exclusive offers.
+                    children: [exclusive, ..._tripLabels()],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                timer,
+              ],
+            ),
     );
   }
 
@@ -528,56 +320,26 @@ extension _AcceptRideOfferCard on _AcceptRideState {
     }
     return (left: left, span: left > lifetime ? left : lifetime);
   }
+}
 
-  Widget _offerLocationRow({
-    required Color color,
-    required String title,
-    required String subtitle,
-    bool wrapTitle = false,
-  }) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          width: 10,
-          height: 10,
-          margin: const EdgeInsets.only(top: 3),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            shape: BoxShape.circle,
-            border: Border.all(color: color, width: 2.5),
-          ),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                maxLines: wrapTitle ? null : 1,
-                overflow: wrapTitle ? null : TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: _AcceptRideState._ink,
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                subtitle,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: _AcceptRideState._muted,
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
+/// The × of the next offer (owner 24 Dec): a tap in the first half second
+/// after the sheet comes up refuses nothing, so a finger on its way to the
+/// shield, which stands just above the sheet, never denies the offer. The
+/// sheet appears in one frame (no slide), so the half second is the
+/// driver's own time to see it. Each offer has its own half second.
+class _FirstMoment {
+  _FirstMoment() : _shown = _now();
+
+  static const length = Duration(milliseconds: 500);
+  static final _of = Expando<_FirstMoment>('next-offer first moment');
+
+  /// The gate of [offer], started the first time its sheet is built.
+  static _FirstMoment of(Object offer) => _of[offer] ??= _FirstMoment();
+
+  /// The time of the newest frame: no timer is left behind.
+  static Duration _now() => WidgetsBinding.instance.currentSystemFrameTimeStamp;
+
+  final Duration _shown;
+
+  bool get open => _now() - _shown >= length;
 }
