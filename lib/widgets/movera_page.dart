@@ -211,6 +211,8 @@ List<Widget> moveraSpaced(List<Widget> children, {bool white = false}) {
   if (white) return children;
   final spaced = <Widget>[];
   Widget? before;
+  // A notice that opens the page (nothing but a loading line above it).
+  var openingNotice = false;
   for (final child in children) {
     final gap = switch ((before, child)) {
       (null, MoveraSection()) => 15.0,
@@ -220,6 +222,8 @@ List<Widget> moveraSpaced(List<Widget> children, {bool white = false}) {
       (MoveraLoadingLine(), MoveraSection()) => 15.0,
       (MoveraLoadingLine(), _) => 22.8,
       (MoveraSection(), _) => 6.5,
+      // Measured on wemc1: a band under the notice that opens the page.
+      (MoveraNotice(), MoveraBand()) when openingNotice => 12.1,
       (MoveraNotice(), _) => 16.0,
       (_, MoveraSection()) => 14.3,
       (MoveraButtons(), _) => 14.0,
@@ -230,6 +234,9 @@ List<Widget> moveraSpaced(List<Widget> children, {bool white = false}) {
     };
     if (gap > 0) spaced.add(SizedBox(height: gap));
     spaced.add(child);
+    openingNotice =
+        child is MoveraNotice &&
+        (before == null || before is MoveraLoadingLine);
     before = child;
   }
   return spaced;
