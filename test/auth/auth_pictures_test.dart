@@ -12,11 +12,14 @@ import 'package:movera/core/api/api_client.dart';
 import 'package:movera/core/auth/auth_controller.dart';
 import 'package:movera/core/auth/auth_repository.dart';
 import 'package:movera/core/auth/token_store.dart';
+import 'package:movera/core/support/support_details.dart';
 import 'package:movera/presentation/driver/auth/phone_verify.dart';
+import 'package:movera/presentation/driver/auth/widgets/need_help.dart';
 import 'package:movera/widgets/movera_page.dart';
 import 'package:pinput/pinput.dart';
 
-/// P6 picture 18 (wall4, approved 24 Dec): the code page in the new design.
+/// P6 pictures 18 (the code page) and 19 (the Need help? sheet), wall4,
+/// approved 24 Dec, in the new design.
 /// SIGNUP_PICTURES set to a folder writes its picture (393 x 852, en) to put
 /// beside the approved one; nothing is written in CI. The checks run always.
 final String? _out = Platform.environment['SIGNUP_PICTURES'];
@@ -122,16 +125,67 @@ void main() {
       tester.getRect(find.byKey(const ValueKey('auth-resend-wait'))).top,
       greaterThan(tester.getRect(verify).bottom),
     );
-    if (_out == null) return;
-    final render =
-        key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
-    await tester.runAsync(() async {
-      final image = await render.toImage(pixelRatio: 3.069);
-      final png = await image.toByteData(format: ui.ImageByteFormat.png);
-      File('$_out/18-code.png')
-        ..createSync(recursive: true)
-        ..writeAsBytesSync(png!.buffer.asUint8List());
-      image.dispose();
-    });
+    await _write(tester, key, '18-code');
+  });
+
+  testWidgets('19 need help: the shared sheet, one row per detail, the name '
+      'at the left and the detail at the right', (tester) async {
+    tester.view.physicalSize = const Size(393, 852);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final key = GlobalKey();
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: key,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: ThemeData(fontFamily: 'Inter'),
+          home: const MediaQuery(
+            data: MediaQueryData(
+              size: Size(393, 852),
+              padding: EdgeInsets.only(top: 59, bottom: 34),
+              viewPadding: EdgeInsets.only(top: 59, bottom: 34),
+            ),
+            child: Scaffold(
+              body: Align(
+                alignment: Alignment(0, .6),
+                child: NeedHelpLink(
+                  details: SupportDetails(
+                    email: 'support@example.com',
+                    phone: '+46 8 000 00 00',
+                    company: 'Movera',
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byKey(const ValueKey('auth-need-help')));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Need help?'), findsNWidgets(2));
+    final name = tester.getRect(find.text('Company'));
+    final detail = tester.getRect(find.text('Movera'));
+    expect(detail.left, greaterThan(name.right));
+    expect((detail.center.dy - name.center.dy).abs(), lessThan(4));
+    expect(find.byKey(const ValueKey('auth-need-help-close')), findsOneWidget);
+    await _write(tester, key, '19-need-help');
+  });
+}
+
+/// Writes the picture when SIGNUP_PICTURES names a folder.
+Future<void> _write(WidgetTester tester, GlobalKey key, String name) async {
+  if (_out == null) return;
+  final render =
+      key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+  await tester.runAsync(() async {
+    final image = await render.toImage(pixelRatio: 3.069);
+    final png = await image.toByteData(format: ui.ImageByteFormat.png);
+    File('$_out/$name.png')
+      ..createSync(recursive: true)
+      ..writeAsBytesSync(png!.buffer.asUint8List());
+    image.dispose();
   });
 }
