@@ -280,92 +280,97 @@ class _DriverPhoneVerificationState extends State<DriverPhoneVerification> {
             ),
           ),
           Expanded(
-            child: ListView(
+            child: SingleChildScrollView(
               padding: EdgeInsets.fromLTRB(
                 20,
                 30,
                 20,
                 24 + MediaQuery.paddingOf(context).bottom,
               ),
-              children: [
-                Semantics(
-                  header: true,
-                  child: KeepWordsText(
-                    '${tr.authEnterYourCodeHead}${tr.authEnterYourCodeAccent}',
-                    style: MoveraPageText.style(
-                      22.8,
-                      weight: FontWeight.w600,
-                      line: 28.7,
-                      spacing: -.3,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 6),
-                KeepWordsText(tr.authCodeSentToPhone, style: grey),
-                if (phone != null && phone.trim().isNotEmpty)
-                  KeepWordsText(
-                    '${tr.authSentTo}${displayPhoneNumber(phone.trim())}',
-                    style: grey,
-                  ),
-                const SizedBox(height: 18),
-                // Owner G1-B6: the code boxes have a name for a screen reader.
-                Semantics(
-                  label: six ? tr.authCodeFieldLabelSix : tr.authCodeFieldLabel,
-                  child: _codeBoxes(),
-                ),
-                const SizedBox(height: 12),
-                ExcludeSemantics(
-                  child: KeepWordsText(
-                    six ? tr.authCodeFieldLabelSix : tr.authCodeFieldLabel,
-                    style: MoveraPageText.style(
-                      14.3,
-                      color: MoveraPageColors.second,
-                    ),
-                  ),
-                ),
-                if (_error != null) AuthErrorText(_error!),
-                if (_info != null && _error == null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 10),
-                    child: Semantics(
-                      liveRegion: true,
-                      child: Text(
-                        _info!,
-                        textAlign: TextAlign.center,
-                        style: MoveraPageText.style(
-                          14.3,
-                          color: MoveraPageColors.green,
-                        ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Semantics(
+                    header: true,
+                    child: KeepWordsText(
+                      '${tr.authEnterYourCodeHead}${tr.authEnterYourCodeAccent}',
+                      style: MoveraPageText.style(
+                        22.8,
+                        weight: FontWeight.w600,
+                        line: 28.7,
+                        spacing: -.3,
                       ),
                     ),
                   ),
-                SlowServerNote(busy: _submitting || _resending),
-                const SizedBox(height: 18),
-                // Owner 2026-10-30 (keyboard video): Verify stays visible
-                // just above the keyboard.
-                KeepAboveKeyboard(
-                  child: MoveraButton(
-                    key: const ValueKey('auth-verify'),
-                    label: tr.authVerify,
-                    busy: _submitting,
-                    // Contract v0.18.5 G1-B3 (owner "Fix it"): Verify is off
-                    // once the 5th wrong code says "Too many wrong tries".
-                    onTap: complete && !_tooManyWrong ? _verify : null,
+                  const SizedBox(height: 6),
+                  KeepWordsText(tr.authCodeSentToPhone, style: grey),
+                  if (phone != null && phone.trim().isNotEmpty)
+                    KeepWordsText(
+                      '${tr.authSentTo}${displayPhoneNumber(phone.trim())}',
+                      style: grey,
+                    ),
+                  const SizedBox(height: 18),
+                  // Owner G1-B6: the code boxes have a name for a screen reader.
+                  Semantics(
+                    label: six
+                        ? tr.authCodeFieldLabelSix
+                        : tr.authCodeFieldLabel,
+                    child: _codeBoxes(),
                   ),
-                ),
-                const SizedBox(height: 14),
-                Center(child: _resendRow()),
-                const SizedBox(height: 14),
-                KeepWordsText(
-                  tr.authNeverAskCode,
-                  textAlign: TextAlign.center,
-                  style: MoveraPageText.style(
-                    13.4,
-                    color: MoveraPageColors.second,
-                    line: 19.5,
+                  const SizedBox(height: 12),
+                  ExcludeSemantics(
+                    child: KeepWordsText(
+                      six ? tr.authCodeFieldLabelSix : tr.authCodeFieldLabel,
+                      style: MoveraPageText.style(
+                        14.3,
+                        color: MoveraPageColors.second,
+                      ),
+                    ),
                   ),
-                ),
-              ],
+                  if (_error != null) AuthErrorText(_error!),
+                  if (_info != null && _error == null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 10),
+                      child: Semantics(
+                        liveRegion: true,
+                        child: Text(
+                          _info!,
+                          textAlign: TextAlign.center,
+                          style: MoveraPageText.style(
+                            14.3,
+                            color: MoveraPageColors.green,
+                          ),
+                        ),
+                      ),
+                    ),
+                  SlowServerNote(busy: _submitting || _resending),
+                  const SizedBox(height: 18),
+                  // Owner 2026-10-30 (keyboard video): Verify stays visible
+                  // just above the keyboard.
+                  KeepAboveKeyboard(
+                    child: MoveraButton(
+                      key: const ValueKey('auth-verify'),
+                      label: tr.authVerify,
+                      busy: _submitting,
+                      // Contract v0.18.5 G1-B3 (owner "Fix it"): Verify is off
+                      // once the 5th wrong code says "Too many wrong tries".
+                      onTap: complete && !_tooManyWrong ? _verify : null,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Center(child: _resendRow()),
+                  const SizedBox(height: 14),
+                  KeepWordsText(
+                    tr.authNeverAskCode,
+                    textAlign: TextAlign.center,
+                    style: MoveraPageText.style(
+                      13.4,
+                      color: MoveraPageColors.second,
+                      line: 19.5,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ],
