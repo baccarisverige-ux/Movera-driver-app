@@ -9,6 +9,9 @@ import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/presentation/driver/account/account_style.dart';
 import 'package:movera/presentation/driver/auth/widgets/auth_style.dart';
 import 'package:movera/widgets/movera_modal_sheet.dart';
+import 'package:movera/presentation/driver/account/my_fleet_parts.dart';
+import 'package:movera/widgets/large_text.dart';
+import 'package:movera/widgets/movera_page.dart';
 
 /// Round 4b (contract v0.5.3 §14, "Joining is an invitation"): the cards
 /// My fleet shows for a pending invitation, and the owner's "Invite
@@ -62,95 +65,76 @@ class FleetInvitationCard extends StatelessWidget {
           : tr.fleetRequestWaitsOwner;
     }
     final expires = invitation.expiresAt;
-    // Large text: the chip stands under the title, else it is cut off.
-    final large = MediaQuery.textScalerOf(context).scale(16) > 22;
-    final heading = Text(
-      title,
-      style: AuthText.urbanist(size: 16, weight: FontWeight.w800),
-    );
-    final chip = StatusChip(
+    // Driver new design (P3, wfle1.png): a row of the Invitations band.
+    // The same words and buttons as before: the state word right of the
+    // name (under it at large text), the line, the end date, Accept and
+    // Decline or Cancel.
+    final large = isLargeText(context);
+    final heading = KeepWordsText(title, style: FleetLook.name);
+    final state = KeepWordsText(
       incoming ? tr.fleetInviteNew : tr.fleetInviteWaiting,
-      color: incoming ? AuthColors.green : AccountStyle.amber,
-    );
-    return Container(
-      key: ValueKey('invitation-${invitation.invitationId}'),
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-      decoration: BoxDecoration(
-        color: incoming ? const Color(0xFFF1F6F2) : AccountStyle.field,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: incoming ? AuthColors.green : AccountStyle.line,
-          width: incoming ? 1.4 : 1,
-        ),
+      style: FleetLook.action(
+        incoming ? MoveraPageColors.green : MoveraPageColors.amber,
       ),
+    );
+    return Padding(
+      key: ValueKey('invitation-${invitation.invitationId}'),
+      padding: const EdgeInsets.fromLTRB(15.64, 12.38, 15.64, 12.38),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (large) ...[
             heading,
-            const SizedBox(height: 6),
-            chip,
+            state,
           ] else
             Row(
               children: [
                 Expanded(child: heading),
-                chip,
+                const SizedBox(width: 12),
+                state,
               ],
             ),
-          const SizedBox(height: 4),
-          Text(body, style: AccountStyle.hint()),
+          FleetLine(body),
           if (expires != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Text(
-                tr.fleetInviteExpires(DriverDates.dayMonth(expires.toLocal())),
-                style: AuthText.urbanist(size: 12, color: AuthColors.muted),
-              ),
+            FleetLine(
+              tr.fleetInviteExpires(DriverDates.dayMonth(expires.toLocal())),
             ),
-          const SizedBox(height: 12),
           if (incoming)
-            Row(
-              children: [
-                Expanded(
-                  child: AccountButton(
-                    key: ValueKey(
-                      'invitation-accept-${invitation.invitationId}',
+            Padding(
+              padding: const EdgeInsets.only(top: 11.73),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: MoveraButton(
+                      key: ValueKey(
+                        'invitation-accept-${invitation.invitationId}',
+                      ),
+                      label: tr.fleetAccept,
+                      busy: busy,
+                      onTap: busy ? null : onAccept,
                     ),
-                    label: tr.fleetAccept,
-                    busy: busy,
-                    onPressed: busy ? null : onAccept,
                   ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: AccountButton(
-                    key: ValueKey(
-                      'invitation-decline-${invitation.invitationId}',
+                  const SizedBox(width: 8.47),
+                  Expanded(
+                    child: MoveraButton.white(
+                      key: ValueKey(
+                        'invitation-decline-${invitation.invitationId}',
+                      ),
+                      label: tr.fleetDecline,
+                      onTap: busy ? null : onDecline,
                     ),
-                    label: tr.fleetDecline,
-                    outlined: true,
-                    onPressed: busy ? null : onDecline,
                   ),
-                ),
-              ],
+                ],
+              ),
             )
           else
             Align(
               alignment: Alignment.centerRight,
-              child: TextButton(
+              child: FleetTextAction(
                 key: ValueKey('invitation-cancel-${invitation.invitationId}'),
-                onPressed: busy ? null : onCancel,
-                style: TextButton.styleFrom(
-                  foregroundColor: AccountStyle.error,
-                ),
-                child: Text(
-                  busy ? tr.fleetCancelling : tr.cancel,
-                  style: AuthText.urbanist(
-                    size: 13.5,
-                    weight: FontWeight.w700,
-                    color: AccountStyle.error,
-                  ),
-                ),
+                label: busy ? tr.fleetCancelling : tr.cancel,
+                color: MoveraPageColors.red,
+                onTap: busy ? null : onCancel,
               ),
             ),
         ],

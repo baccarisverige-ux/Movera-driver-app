@@ -23,7 +23,11 @@ class FleetCarCard extends StatelessWidget {
     this.busy = false,
     this.owner = true,
     this.activeVehicleId,
+    this.inBand = false,
   });
+
+  /// wfle1.png: inside My fleet's Cars band, which draws the lines.
+  final bool inBand;
 
   /// The server's active car (`Driver.vehicleId`): the one marked "Your
   /// car", whatever the car row's driver says (live sweep 2026-11-02 H-2).
@@ -157,11 +161,16 @@ class FleetCarCard extends StatelessWidget {
       key: ValueKey('car-${vehicle.vehicleId}'),
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(15.64, 14.34, 15.64, 14.34),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: Colors.white,
-        border: Border.symmetric(
-          horizontal: BorderSide(color: MoveraPageColors.bandLine, width: 0.98),
-        ),
+        border: inBand
+            ? null
+            : const Border.symmetric(
+                horizontal: BorderSide(
+                  color: MoveraPageColors.bandLine,
+                  width: 0.98,
+                ),
+              ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
