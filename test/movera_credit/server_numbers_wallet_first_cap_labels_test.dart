@@ -331,14 +331,15 @@ void main() {
         expect(CreditHarness.inCase('250,00 kr'), findsOneWidget);
         expect(
           _texts(tester, 'cash-collect-sheet'),
-          // Today's sheet, text for text: title, subtitle, the label and
-          // the amount of the case, the two buttons.
+          // Today's sheet, text for text, in the order of the owner's
+          // picture of 24 December 2026: title, the label and the amount of
+          // the case, the sentence, the two buttons.
           [
             'Collect cash',
-            'Take the cash from Passenger before you finish.',
             ..._texts(tester, 'cash-collect-case'),
-            'Finish ride',
+            'Take the cash from Passenger before you finish.',
             'Not yet',
+            'Finish ride',
           ],
         );
         expect(_texts(tester, 'cash-collect-case'), contains('250,00 kr'));
