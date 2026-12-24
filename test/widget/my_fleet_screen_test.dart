@@ -571,7 +571,8 @@ void main() {
         find.byKey(const ValueKey('fleet-invite-driver')),
       );
       await tester.tap(find.byKey(const ValueKey('fleet-invite-driver')));
-      await tester.pump();
+      // The sheet is open (approved picture wall1 no. 5).
+      await tester.pumpAndSettle();
       expect(find.text(tr.fleetInviteDriver), findsWidgets);
       await tester.enterText(
         find.byKey(const ValueKey('invite-phone')),
@@ -585,8 +586,8 @@ void main() {
       expect(calls, ['invite +46701740608']);
       expect(find.byKey(const ValueKey('invitation-inv_p')), findsOneWidget);
       // v0.18.5 (owner G2-D5.5): the number, never a name, until he accepts.
-      expect(find.text(tr.fleetInviteWaitsAnswer), findsOneWidget);
-      expect(find.textContaining('Invitation sent to +46'), findsWidgets);
+      expect(find.textContaining(tr.fleetInviteWaiting), findsOneWidget);
+      expect(find.textContaining('+46 70 174 06 08'), findsWidgets);
       expect(
         find.byKey(const ValueKey('invitation-cancel-inv_p')),
         findsOneWidget,

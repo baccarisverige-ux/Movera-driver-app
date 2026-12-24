@@ -31,6 +31,7 @@ import 'package:movera/presentation/driver/home/components/important_reminders.d
 import 'package:movera/presentation/driver/home/reminder_fix_page.dart';
 import 'package:movera/presentation/driver/profile/profile.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:movera/widgets/movera_page.dart';
 
 const _email = 'driver@example.test';
 const _verifiedAt = '2026-11-12T10:00:00Z';
@@ -176,7 +177,7 @@ void main() {
       );
       expect(screen.kind, ContactKind.email);
       expect(screen.verifyCurrent, _email);
-      final field = tester.widget<TextField>(
+      final field = tester.widget<MoveraField>(
         find.byKey(const ValueKey('contact-value')),
       );
       expect(field.controller!.text, _email);
@@ -365,7 +366,7 @@ void main() {
       );
       await tester.tap(find.byKey(const ValueKey('contact-change-instead')));
       await tester.pump();
-      final field = tester.widget<TextField>(
+      final field = tester.widget<MoveraField>(
         find.byKey(const ValueKey('contact-value')),
       );
       expect(field.controller!.text, isEmpty);

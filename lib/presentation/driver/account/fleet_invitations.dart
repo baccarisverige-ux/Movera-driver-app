@@ -1,16 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:movera/widgets/country_flag.dart';
 import 'package:flutter/services.dart';
 import 'package:movera/core/account/account_error_message.dart';
 import 'package:movera/core/account/driver_account.dart';
 import 'package:movera/core/account/driver_account_session.dart';
 import 'package:movera/core/auth/phone_country.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
-import 'package:movera/presentation/driver/account/account_style.dart';
-import 'package:movera/presentation/driver/auth/widgets/auth_style.dart';
-import 'package:movera/widgets/movera_modal_sheet.dart';
+import 'package:movera/presentation/driver/account/account_look.dart';
+import 'package:movera/widgets/large_text.dart';
+import 'package:movera/widgets/movera_page.dart';
 
-/// Round 4b (contract v0.5.3 §14, "Joining is an invitation"): the cards
+/// Round 4b (contract v0.5.3 §14, "Joining is an invitation"): the rows
 /// My fleet shows for a pending invitation, and the owner's "Invite
 /// driver" sheet.
 
@@ -47,13 +46,12 @@ class FleetInvitationCard extends StatelessWidget {
         body = tr.fleetRequestBodyOwner;
       } else {
         // Contract v0.18.5 (owner G2-D5.5 "Name after he accepts"): the
-        // owner sees only the number he invited until the driver accepts
-        // ("Invitation sent to +46 70…"), never a name, even if an older
-        // server sent one.
+        // owner sees only the number he invited until the driver accepts,
+        // never a name, even if an older server sent one.
         title = invitation.phone == null
             ? tr.fleetADriver
-            : tr.fleetInviteSent(displayPhoneNumber(invitation.phone!));
-        body = tr.fleetInviteWaitsAnswer;
+            : displayPhoneNumber(invitation.phone!);
+        body = tr.fleetInviteWaiting;
       }
     } else {
       title = invitation.fleetName;
@@ -62,101 +60,72 @@ class FleetInvitationCard extends StatelessWidget {
           : tr.fleetRequestWaitsOwner;
     }
     final expires = invitation.expiresAt;
-    // Large text: the chip stands under the title, else it is cut off.
-    final large = MediaQuery.textScalerOf(context).scale(16) > 22;
-    final heading = Text(
-      title,
-      style: AuthText.urbanist(size: 16, weight: FontWeight.w800),
-    );
-    final chip = StatusChip(
-      incoming ? tr.fleetInviteNew : tr.fleetInviteWaiting,
-      color: incoming ? AuthColors.green : AccountStyle.amber,
-    );
-    return Container(
+    final until = expires == null
+        ? null
+        : tr.fleetInviteExpires(DriverDates.dayMonth(expires.toLocal()));
+    // The owner's own invitation is one line, "Waiting for answer · Valid
+    // until 28 Dec" (wfle1); a whole sentence has its own line.
+    final List<String> below;
+    if (owner && !incoming) {
+      below = [until == null ? body : '$body · $until'];
+    } else {
+      below = [
+        if (!incoming) tr.fleetInviteWaiting,
+        body,
+        if (until != null) until,
+      ];
+    }
+    return FleetRow(
       key: ValueKey('invitation-${invitation.invitationId}'),
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-      decoration: BoxDecoration(
-        color: incoming ? const Color(0xFFF1F6F2) : AccountStyle.field,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: incoming ? AuthColors.green : AccountStyle.line,
-          width: incoming ? 1.4 : 1,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (large) ...[
-            heading,
-            const SizedBox(height: 6),
-            chip,
-          ] else
-            Row(
-              children: [
-                Expanded(child: heading),
-                chip,
-              ],
+      words: FleetWords(title: title, below: below),
+      end: incoming
+          ? MoveraStatusText(tr.fleetInviteNew, MoveraStatus.good)
+          : RowWord(
+              key: ValueKey('invitation-cancel-${invitation.invitationId}'),
+              label: busy ? tr.fleetCancelling : tr.cancel,
+              color: MoveraPageColors.red,
+              onTap: busy ? null : onCancel,
             ),
-          const SizedBox(height: 4),
-          Text(body, style: AccountStyle.hint()),
-          if (expires != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Text(
-                tr.fleetInviteExpires(DriverDates.dayMonth(expires.toLocal())),
-                style: AuthText.urbanist(size: 12, color: AuthColors.muted),
+      under: incoming
+          ? _Answers(
+              accept: MoveraButton(
+                key: ValueKey('invitation-accept-${invitation.invitationId}'),
+                label: tr.fleetAccept,
+                height: 44,
+                busy: busy,
+                onTap: onAccept,
               ),
-            ),
-          const SizedBox(height: 12),
-          if (incoming)
-            Row(
-              children: [
-                Expanded(
-                  child: AccountButton(
-                    key: ValueKey(
-                      'invitation-accept-${invitation.invitationId}',
-                    ),
-                    label: tr.fleetAccept,
-                    busy: busy,
-                    onPressed: busy ? null : onAccept,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: AccountButton(
-                    key: ValueKey(
-                      'invitation-decline-${invitation.invitationId}',
-                    ),
-                    label: tr.fleetDecline,
-                    outlined: true,
-                    onPressed: busy ? null : onDecline,
-                  ),
-                ),
-              ],
+              decline: MoveraButton.white(
+                key: ValueKey('invitation-decline-${invitation.invitationId}'),
+                label: tr.fleetDecline,
+                onTap: busy ? null : onDecline,
+              ),
             )
-          else
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton(
-                key: ValueKey('invitation-cancel-${invitation.invitationId}'),
-                onPressed: busy ? null : onCancel,
-                style: TextButton.styleFrom(
-                  foregroundColor: AccountStyle.error,
-                ),
-                child: Text(
-                  busy ? tr.fleetCancelling : tr.cancel,
-                  style: AuthText.urbanist(
-                    size: 13.5,
-                    weight: FontWeight.w700,
-                    color: AccountStyle.error,
-                  ),
-                ),
-              ),
-            ),
-        ],
-      ),
+          : null,
     );
   }
+}
+
+/// Accept and Decline beside each other; from text 1.6 under each other.
+class _Answers extends StatelessWidget {
+  const _Answers({required this.accept, required this.decline});
+
+  final Widget accept;
+  final Widget decline;
+
+  @override
+  Widget build(BuildContext context) => isLargeText(context)
+      ? Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [accept, const SizedBox(height: 9), decline],
+        )
+      : Row(
+          children: [
+            Expanded(child: accept),
+            const SizedBox(width: 8.5),
+            Expanded(child: decline),
+          ],
+        );
 }
 
 /// The count of invitations waiting for an answer, as a small red badge.
@@ -204,19 +173,11 @@ Future<FleetInvitation?> showInviteDriverSheet(
   required DriverAccountSession account,
   required String fleetCountry,
 }) {
-  return showMoveraModalSheet<FleetInvitation>(
+  return showMoveraSheet<FleetInvitation>(
     context: context,
-    fitContent: true,
-    builder: (sheet) => Material(
-      color: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: _InviteDriverForm(account: account, fleetCountry: fleetCountry),
-      ),
-    ),
+    title: tr.fleetInviteDriver,
+    builder: (_) =>
+        _InviteDriverForm(account: account, fleetCountry: fleetCountry),
   );
 }
 
@@ -234,12 +195,17 @@ class _InviteDriverFormState extends State<_InviteDriverForm> {
   late final PhoneCountry _country =
       PhoneCountries.byIso(widget.fleetCountry) ?? PhoneCountries.sweden;
   late final _phone = TextEditingController(text: '${_country.dialLabel} ');
+  final _focus = FocusNode();
   bool _busy = false;
   String? _error;
 
   @override
   void initState() {
     super.initState();
+    // The keyboard opens with the sheet.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _focus.requestFocus();
+    });
     _phone.addListener(() {
       if (_error != null) setState(() => _error = null);
       setState(() {});
@@ -249,6 +215,7 @@ class _InviteDriverFormState extends State<_InviteDriverForm> {
   @override
   void dispose() {
     _phone.dispose();
+    _focus.dispose();
     super.dispose();
   }
 
@@ -293,82 +260,62 @@ class _InviteDriverFormState extends State<_InviteDriverForm> {
   @override
   Widget build(BuildContext context) {
     final ready = _e164 != null;
-    // The form scrolls when a long reason, large text or the keyboard leaves
-    // it too little room.
-    return SingleChildScrollView(
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(
-          20,
-          12,
-          20,
-          18 + MediaQuery.viewInsetsOf(context).bottom,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        MoveraInset(
+          child: KeepWordsText(
+            tr.fleetInviteDriverBody,
+            style: MoveraPageText.notice.copyWith(
+              fontSize: 14.7,
+              height: 21 / 14.7,
+            ),
+          ),
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        const SizedBox(height: 11.5),
+        MoveraBand(
           children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFDDE3DE),
-                  borderRadius: BorderRadius.circular(4),
-                ),
-              ),
-            ),
-            const SizedBox(height: 14),
-            Semantics(
-              header: true,
-              child: Text(
-                tr.fleetInviteDriver,
-                style: AuthText.urbanist(size: 20, weight: FontWeight.w800),
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(tr.fleetInviteDriverBody, style: AuthText.cardSub()),
-            const SizedBox(height: 16),
-            TextField(
+            MoveraField(
               key: const ValueKey('invite-phone'),
+              label: tr.phoneNumber,
               controller: _phone,
-              autofocus: true,
+              focusNode: _focus,
               enabled: !_busy,
               keyboardType: TextInputType.phone,
               inputFormatters: [
                 FilteringTextInputFormatter.allow(RegExp(r'[0-9+ \-()]')),
                 LengthLimitingTextInputFormatter(22),
               ],
-              style: AuthText.urbanist(
-                size: 17,
-                weight: FontWeight.w600,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
-              cursorColor: AccountStyle.ink,
+              hintText: '${_country.dialLabel} ${phoneHintOf(_country)}',
               onSubmitted: (_) => _send(),
-              decoration:
-                  AccountStyle.decoration(
-                    hint: '${_country.dialLabel} ${phoneHintOf(_country)}',
-                    error: _error,
-                  ).copyWith(
-                    prefixIcon: Padding(
-                      padding: const EdgeInsets.only(left: 14, right: 8),
-                      child: CountryFlag(_country.iso),
-                    ),
-                    prefixIconConstraints: const BoxConstraints(minWidth: 0),
-                  ),
-            ),
-            const SizedBox(height: 8),
-            Text(tr.fleetInviteDriverHint, style: AccountStyle.hint()),
-            const SizedBox(height: 16),
-            AccountButton(
-              key: const ValueKey('invite-send'),
-              label: tr.fleetSendInvite,
-              busy: _busy,
-              onPressed: ready ? _send : null,
             ),
           ],
         ),
-      ),
+        if (_error != null) ...[
+          const SizedBox(height: 11.5),
+          ErrorNotice(_error!, textKey: const ValueKey('invite-error')),
+        ],
+        const SizedBox(height: 11.5),
+        MoveraInset(
+          child: KeepWordsText(
+            tr.fleetInviteDriverHint,
+            style: MoveraPageText.style(
+              13.7,
+              color: MoveraPageColors.second,
+              line: 18.2,
+            ),
+          ),
+        ),
+        const SizedBox(height: 14.7),
+        MoveraButtons([
+          MoveraButton(
+            key: const ValueKey('invite-send'),
+            label: tr.fleetSendInvite,
+            busy: _busy,
+            onTap: ready ? _send : null,
+          ),
+        ]),
+      ],
     );
   }
 }

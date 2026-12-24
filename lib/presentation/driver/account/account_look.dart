@@ -1,0 +1,362 @@
+import 'package:flutter/material.dart';
+import 'package:movera/core/l10n/driver_l10n.dart';
+import 'package:movera/widgets/large_text.dart';
+import 'package:movera/widgets/movera_page.dart';
+import 'package:movera/widgets/owned_route_exit.dart';
+
+/// Small parts of the fleet and account pages in the new design
+/// (approved pictures wfle1 and wall1), built on the shared parts of
+/// movera_page.dart.
+
+/// The grey words above a band with a count at the right edge ("Drivers
+/// 2 drivers"). From text 1.6 the count stands under the words.
+class CountedSection extends MoveraSection {
+  const CountedSection(super.text, this.count, {super.key, this.countLabel});
+
+  final String count;
+
+  /// What a screen reader says in place of [count] when these rows wait for
+  /// this account's answer.
+  final String? countLabel;
+
+  Widget get _count => KeepWordsText(count, style: MoveraPageText.section);
+
+  @override
+  Widget build(BuildContext context) => MoveraInset(
+    child: Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      spacing: 12,
+      children: [
+        Semantics(
+          header: true,
+          child: KeepWordsText(text, style: MoveraPageText.section),
+        ),
+        if (countLabel == null)
+          _count
+        else
+          Semantics(
+            key: const ValueKey('invitation-badge'),
+            container: true,
+            excludeSemantics: true,
+            label: countLabel,
+            child: _count,
+          ),
+      ],
+    ),
+  );
+}
+
+/// What went wrong, in red on the grey; a screen reader says it at once.
+class ErrorNotice extends MoveraNotice {
+  const ErrorNotice(
+    super.text, {
+    super.key,
+    super.textKey = const ValueKey('account-error'),
+  });
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    liveRegion: true,
+    child: MoveraInset(
+      child: KeepWordsText(
+        text,
+        textKey: textKey,
+        style: MoveraPageText.notice.copyWith(color: MoveraPageColors.red),
+      ),
+    ),
+  );
+}
+
+/// A form's page: everything is built at once (a field in a lazy list
+/// would lose its words when it scrolls away), with the shared gaps.
+class FormPageBody extends StatelessWidget {
+  const FormPageBody({super.key, required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+    padding: EdgeInsets.only(bottom: 28 + MediaQuery.paddingOf(context).bottom),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: moveraSpaced(children),
+    ),
+  );
+}
+
+/// A band with its button right under it (wall1 no. 2); [notice] between
+/// them.
+class BandAndButton extends StatelessWidget {
+  const BandAndButton({
+    super.key,
+    required this.band,
+    this.notice,
+    required this.button,
+  });
+
+  final Widget band;
+  final Widget? notice;
+  final Widget button;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      band,
+      if (notice != null) ...[const SizedBox(height: 9.5), notice!],
+      const SizedBox(height: 15),
+      MoveraInset(child: button),
+    ],
+  );
+}
+
+/// The words at the left of a row of My fleet: a small grey line, the name,
+/// a second grey line.
+class FleetWords extends StatelessWidget {
+  const FleetWords({
+    super.key,
+    this.above,
+    required this.title,
+    this.titleKey,
+    this.strong = false,
+    this.selectable = false,
+    this.below = const [],
+  });
+
+  final String? above;
+  final String title;
+  final Key? titleKey;
+  final bool strong;
+
+  /// The fleet code can be marked and copied by hand.
+  final bool selectable;
+
+  /// Small grey lines under the name.
+  final List<String> below;
+
+  static final small = MoveraPageText.style(
+    13.36,
+    color: MoveraPageColors.second,
+    line: 18.2,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final style = strong
+        ? MoveraPageText.style(
+            16.9,
+            weight: FontWeight.w600,
+            line: 22.2,
+            spacing: -.16,
+          )
+        : MoveraPageText.row.copyWith(height: 22.2 / 15.64);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (above != null) KeepWordsText(above!, style: small),
+        if (selectable)
+          SelectableText(title, key: titleKey, style: style)
+        else
+          KeepWordsText(title, textKey: titleKey, style: style),
+        for (final line in below) KeepWordsText(line, style: small),
+      ],
+    );
+  }
+}
+
+/// A row of My fleet: [words] and something at the end; from text 1.6 the
+/// end stands under the words.
+class FleetRow extends StatelessWidget {
+  const FleetRow({
+    super.key,
+    this.leading,
+    required this.words,
+    this.end,
+    this.under,
+  });
+
+  final Widget? leading;
+  final Widget words;
+  final Widget? end;
+
+  /// Under both, as wide as the row.
+  final Widget? under;
+
+  @override
+  Widget build(BuildContext context) {
+    final large = isLargeText(context);
+    // The air is the words': a word to press at the end has 44 pt to touch
+    // and leaves the row its height.
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 15.64),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              if (leading != null) ...[leading!, const SizedBox(width: 8.5)],
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 12.4),
+                  child: words,
+                ),
+              ),
+              if (end != null && !large) ...[const SizedBox(width: 12), end!],
+            ],
+          ),
+          if (end != null && large)
+            Align(alignment: AlignmentDirectional.centerStart, child: end),
+          if (under != null)
+            Padding(padding: const EdgeInsets.only(bottom: 12.4), child: under),
+        ],
+      ),
+    );
+  }
+}
+
+/// A word to press at the end of a row ("Copy", "Remove"): 44 pt to touch,
+/// while the row keeps the height of its words.
+class RowWord extends StatelessWidget {
+  const RowWord({
+    super.key,
+    required this.label,
+    required this.onTap,
+    this.color = MoveraPageColors.blueText,
+  });
+
+  final String label;
+  final VoidCallback? onTap;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => TextButton(
+    onPressed: onTap,
+    style: TextButton.styleFrom(
+      foregroundColor: color,
+      disabledForegroundColor: MoveraPageColors.off,
+      minimumSize: const Size(44, 44),
+      padding: EdgeInsets.zero,
+      alignment: AlignmentDirectional.centerEnd,
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      visualDensity: VisualDensity.standard,
+      textStyle: MoveraPageText.style(14, weight: FontWeight.w500),
+    ),
+    child: KeepWordsText(label, textAlign: TextAlign.center),
+  );
+}
+
+/// Whole sentences in a white band (wall1 no. 1 and 2).
+final bandSentence = MoveraPageText.style(
+  15,
+  color: const Color(0xFF3A3D44),
+  line: 21.8,
+);
+
+/// A yes/no question as a sheet (wall1 no. 3, Log out). The words scroll
+/// when they are longer than the screen; the buttons always stay on it.
+/// True only for [yes]; the X, [no] and a tap outside are no.
+Future<bool> askInSheet(
+  BuildContext context, {
+  required String title,
+  required String body,
+  required String yes,
+  required String no,
+  bool red = false,
+  Key? yesKey,
+  Key? noKey,
+}) async {
+  final answer = await showModalBottomSheet<bool>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    backgroundColor: Colors.transparent,
+    barrierColor: moveraSheetBarrier,
+    elevation: 0,
+    builder: (sheet) {
+      // A second tap while the sheet closes must not close what is under it.
+      void close(bool result) {
+        if (!sheet.mounted || ModalRoute.of(sheet)?.isCurrent != true) return;
+        popOwned(sheet, result);
+      }
+
+      // One white sheet behind both parts: no seam between them.
+      return DecoratedBox(
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20.9)),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Flexible(
+              child: MediaQuery.removePadding(
+                context: sheet,
+                removeBottom: true,
+                child: MoveraSheet(
+                  title: title,
+                  onClose: () => close(false),
+                  child: MoveraInset(
+                    child: KeepWordsText(
+                      body,
+                      style: MoveraPageText.notice.copyWith(
+                        fontSize: 14.7,
+                        height: 21 / 14.7,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            Material(
+              color: Colors.white,
+              child: SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 14),
+                  child: MoveraInset(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (red)
+                          MoveraButton.red(
+                            key: yesKey,
+                            label: yes,
+                            height: 45.6,
+                            onTap: () => close(true),
+                          )
+                        else
+                          MoveraButton(
+                            key: yesKey,
+                            label: yes,
+                            onTap: () => close(true),
+                          ),
+                        const SizedBox(height: 14.7),
+                        MoveraButton.white(
+                          key: noKey,
+                          label: no,
+                          height: 45.6,
+                          onTap: () => close(false),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    },
+  );
+  return answer == true;
+}
+
+/// "2026-12-16" as "16 December 2026" in the app's language; anything else
+/// as the server wrote it.
+String longDay(String day) {
+  final at = DateTime.tryParse(day);
+  return at == null ? day : DriverDates.dayMonthNameYear(at);
+}
