@@ -227,6 +227,8 @@ void main() {
     await _startTrip(tester);
     // Let the first demo offer go by so none pops up during the holds.
     await tester.pump(const Duration(milliseconds: 2400));
+    // Owner 24 Dec: a tap in the offer's first half second denies nothing.
+    await tester.pump(const Duration(milliseconds: 600));
     await tester.tap(find.byKey(const ValueKey('on-trip-radar-deny')));
     await _settle(tester, 4);
     await _full(tester);

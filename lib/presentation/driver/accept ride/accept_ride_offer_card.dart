@@ -78,6 +78,7 @@ extension _AcceptRideOfferCard on _AcceptRideState {
     // own `expiresAt`; a demo offer has the whole admin time.
     final (:left, :span) = _offerTimeLeft(offer);
     final asking = _onTripRadarState == _OnTripRadarState.matching;
+    final gate = _FirstMoment.of(offer);
     return OfferSheet(
       cardKey: const ValueKey<String>('on-trip-radar-offer-button'),
       details: _offerDetails(offer),
@@ -107,7 +108,12 @@ extension _AcceptRideOfferCard on _AcceptRideState {
       close: OfferCloseButton(
         touchKey: const ValueKey<String>('on-trip-radar-deny'),
         label: tr.deny,
-        onTap: asking ? null : _AcceptRideTripRadar(this)._denyNextTripRadar,
+        // Still drawn and spoken as Deny; only the first moment's tap waits.
+        onTap: asking
+            ? null
+            : () {
+                if (gate.open) _AcceptRideTripRadar(this)._denyNextTripRadar();
+              },
       ),
     );
   }
@@ -314,4 +320,26 @@ extension _AcceptRideOfferCard on _AcceptRideState {
     }
     return (left: left, span: left > lifetime ? left : lifetime);
   }
+}
+
+/// The × of the next offer (owner 24 Dec): a tap in the first half second
+/// after the sheet comes up refuses nothing, so a finger on its way to the
+/// shield, which stands just above the sheet, never denies the offer. The
+/// sheet appears in one frame (no slide), so the half second is the
+/// driver's own time to see it. Each offer has its own half second.
+class _FirstMoment {
+  _FirstMoment() : _shown = _now();
+
+  static const length = Duration(milliseconds: 500);
+  static final _of = Expando<_FirstMoment>('next-offer first moment');
+
+  /// The gate of [offer], started the first time its sheet is built.
+  static _FirstMoment of(Object offer) => _of[offer] ??= _FirstMoment();
+
+  /// The time of the newest frame: no timer is left behind.
+  static Duration _now() => WidgetsBinding.instance.currentSystemFrameTimeStamp;
+
+  final Duration _shown;
+
+  bool get open => _now() - _shown >= length;
 }

@@ -1,10 +1,13 @@
 // Decision 319, A.11: an on-trip offer over the ride. The offer is whole,
-// under the black top, and safety and "End early" work without answering it.
+// under the black top, and safety works without answering it. Owner 24 Dec
+// (wnext1): the red End early is not shown while the offer is up; it is
+// back the moment the offer goes.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:movera/core/ride/active_ride_repository.dart';
 import 'package:movera/presentation/driver/safety%20toolkits/safety_toolkits.dart';
 
+import '../../integration_test/trip_options_way.dart';
 import '../widget/home_top_harness.dart' show topFrames, endTop;
 import 'ride_sheet_harness.dart';
 
@@ -35,36 +38,42 @@ void main() {
         final shield = tester.getRect(
           byKey('active-ride-safety-above-offer').hitTestable(),
         );
-        final cancel = tester.getRect(
-          byKey('active-ride-cancel-above-offer').hitTestable(),
-        );
+        expect(byKey('active-ride-cancel-above-offer'), findsNothing);
+        expect(byKey('active-ride-cancel-option').hitTestable(), findsNothing);
         // Nothing under the two buttons: no grey words behind them.
         final grey = byKey('ride-top-grey').hitTestable();
         if (grey.evaluate().isNotEmpty) {
           expect(shield.top, greaterThanOrEqualTo(tester.getRect(grey).bottom));
         }
         expect(shield.top, greaterThanOrEqualTo(black.bottom));
-        expect(cancel.top, greaterThanOrEqualTo(black.bottom));
         expect(card.top - shield.bottom, greaterThanOrEqualTo(8));
-        expect(card.top - cancel.bottom, greaterThanOrEqualTo(8));
-        expect(card.bottom, lessThanOrEqualTo(size.height - 12));
-        // The words of both ways are in sight, not under the count-down.
+        // Owner 24 Dec (wnext1): the offer sheet from edge to edge, its
+        // Accept bar down through the phone's bottom edge.
+        expect(card.bottom, size.height);
+        expect(card.width, size.width);
+        // The words of both ways are in sight, above the ring's count-down.
         final minutes = tester.getRect(find.textContaining('16').first);
-        final deny = tester.getRect(byKey('on-trip-radar-deny'));
-        expect(minutes.bottom, lessThan(deny.top));
+        final count = tester.getRect(byKey('exclusive-timer'));
+        expect(minutes.bottom, lessThan(count.top));
 
-        await tester.tap(byKey('active-ride-cancel-above-offer'));
+        // Safety without answering the offer.
+        await tester.tap(byKey('active-ride-safety-above-offer'));
         await topFrames(tester, 8);
-        expect(byKey('trip-cancellation-reasons-sheet'), findsOneWidget);
-        Navigator.of(
-          tester.element(byKey('trip-cancellation-reasons-sheet')),
-        ).pop();
+        expect(find.byType(SafetyToolKits), findsOneWidget);
+        Navigator.of(tester.element(find.byType(SafetyToolKits))).pop();
         await topFrames(tester, 8);
-        if (byKey('active-ride-safety-above-offer').evaluate().isNotEmpty) {
-          await tester.tap(byKey('active-ride-safety-above-offer'));
-          await topFrames(tester, 8);
-          expect(find.byType(SafetyToolKits), findsOneWidget);
-        }
+        // The offer goes (Deny): End early is back on the ride sheet.
+        await tester.tap(byKey('on-trip-radar-deny'));
+        await topFrames(tester, 8);
+        expect(byKey('on-trip-radar-offer-button'), findsNothing);
+        await openTripOptions(tester);
+        await topFrames(tester, 8);
+        await tester.ensureVisible(byKey('active-ride-cancel-option'));
+        await topFrames(tester, 4);
+        expect(
+          byKey('active-ride-cancel-option').hitTestable(),
+          findsOneWidget,
+        );
         expect(tester.takeException(), isNull);
         await endTop(tester);
       });
