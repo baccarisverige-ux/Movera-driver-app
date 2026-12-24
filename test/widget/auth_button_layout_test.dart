@@ -45,7 +45,11 @@ void main() {
             ),
           );
           await tester.pump(const Duration(seconds: 6));
-          final button = find.byType(AuthPrimaryButton);
+          // Sign in (17, kept as today) has AuthPrimaryButton; the code page
+          // (picture 18, 24 Dec) has the shared blue MoveraButton, Verify.
+          final button = entry.key == 'verification'
+              ? find.byKey(const ValueKey('auth-verify'))
+              : find.byType(AuthPrimaryButton);
           expect(button, findsOneWidget);
           await tester.ensureVisible(button);
           await tester.pump();
