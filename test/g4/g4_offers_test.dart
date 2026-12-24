@@ -27,6 +27,7 @@ import 'package:movera/core/sound/device_sound_io.dart';
 import 'package:movera/core/sound/radar_offer_sound.dart';
 import 'package:movera/presentation/driver/accept%20ride/accept_ride.dart';
 import 'package:movera/presentation/driver/home/components/exclusive_request_sheet.dart';
+import 'package:movera/presentation/driver/home/components/home_island_notices.dart';
 import 'package:movera/presentation/driver/home/components/island_messages.dart';
 import 'package:movera/presentation/driver/home/home.dart';
 import 'package:movera/presentation/driver/scheduled%20rides/scheduled_rides.dart';
@@ -976,6 +977,12 @@ void main() {
     for (var i = 0; i < 15; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
+    // The Exclusive no longer posts "Exclusive ride" (its face says it,
+    // walk 2026-12-24 point 4). The same message is put on the island here,
+    // so the accept notices still wait in the queue behind it, as this test
+    // is about.
+    IslandMessages.show(HomeIslandNotices.exclusiveRide.forRide('x7'));
+    await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('Exclusive ride'), findsWidgets);
     // Accept within the 3 s of "Exclusive ride" on the island: the
     // accept notices wait in the queue behind it.

@@ -369,16 +369,16 @@ void main() {
     await _pumpHome(tester);
     await _untilSheet(tester);
     final face = find.byKey(const ValueKey<String>('island-exclusive'));
-    // Once "Exclusive ride" has passed.
     for (var i = 0; i < 80 && face.evaluate().isEmpty; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
     final span = tester.widget<Text>(face).textSpan!;
     expect(span.toPlainText(), 'Exclusive · Pickup 3 min');
-    final parts = (span as TextSpan).children!.cast<TextSpan>();
-    expect(parts.first.style!.color, HomeIslandLook.ink);
-    expect(parts.first.style!.fontWeight, FontWeight.w700);
-    expect(parts.last.style!.color, HomeIslandLook.grey);
+    // wexc-final (walk 2026-12-24 point 4): one line in the island's dark
+    // words, no grey half.
+    expect((span as TextSpan).children, isNull);
+    expect(span.style!.color, HomeIslandLook.ink);
+    expect(span.style!.fontWeight, FontWeight.w700);
     expect(
       find.byKey(const ValueKey<String>('island-exclusive-icon')),
       findsOneWidget,

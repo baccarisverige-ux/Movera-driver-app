@@ -3,8 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:movera/core/history/prefs_trip_history_repository.dart';
 import 'package:movera/core/ride/active_ride_repository.dart';
-import 'package:movera/constants/appassets.dart';
-import 'package:movera/presentation/driver/home/components/home_island.dart';
 import 'package:movera/presentation/driver/home/components/island_messages.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:movera/presentation/driver/accept%20ride/accept_ride.dart';
@@ -192,23 +190,27 @@ void main() {
       findsOneWidget,
     );
 
-    // The island says it too: info blue, with a bolt instead of the "i".
+    // The island says it too, as in wexc-final (walk 2026-12-24 point 4):
+    // its own face, the blue filled tick and "Exclusive · Pickup N min";
+    // no "Exclusive ride" message stands in front of it any more.
     expect(
       IslandMessages.posted.map((m) => m.title),
-      contains('Exclusive ride'),
+      isNot(contains('Exclusive ride')),
     );
-    final face = find.byType(HomeMessageFace);
+    for (
+      var i = 0;
+      i < 30 &&
+          find
+              .byKey(const ValueKey<String>('island-exclusive-face'))
+              .evaluate()
+              .isEmpty;
+      i++
+    ) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
     expect(
-      find.descendant(of: face, matching: find.text('Exclusive ride')),
+      find.byKey(const ValueKey<String>('island-exclusive-face')),
       findsOneWidget,
-    );
-    expect(
-      tester
-          .widget<HomeIslandPicture>(
-            find.descendant(of: face, matching: find.byType(HomeIslandPicture)),
-          )
-          .asset,
-      AppAssets.islandBolt,
     );
     expectNoException(tester);
 

@@ -464,7 +464,13 @@ void main() {
       final notice = DriverNotificationFeed.instance.items.first;
       expect(notice.kind, DriverNoticeKind.exclusiveOffer);
       expect(notice.body, endsWith('s to accept'));
-      expect(_said.where((t) => t == 'Exclusive ride'), hasLength(1));
+      // The island shows it with its own face (wexc-final), not a second
+      // message: walk 2026-12-24 point 4.
+      expect(_said.where((t) => t == 'Exclusive ride'), isEmpty);
+      expect(
+        find.byKey(const ValueKey<String>('island-exclusive-face')),
+        findsOneWidget,
+      );
       tester.takeException();
       await tester.pumpWidget(const SizedBox());
     });
