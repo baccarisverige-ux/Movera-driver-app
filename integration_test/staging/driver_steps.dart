@@ -7,6 +7,7 @@ import 'package:movera/presentation/driver/auth/sign_in.dart';
 import 'package:movera/presentation/driver/auth/widgets/auth_controls.dart';
 import 'package:movera/presentation/driver/home/components/island_waiting.dart';
 import 'package:movera/presentation/driver/home/home.dart';
+import 'package:movera/presentation/driver/signup/signup_entry.dart';
 
 import 'check_log.dart';
 import 'type_text.dart';
@@ -120,6 +121,15 @@ String? authError() {
   return (errors.evaluate().first.widget as AuthErrorText).message;
 }
 
+/// The sign-up page (v0.18.166; the details screen before it): what the app
+/// opens after the code for a driver who is not an active one.
+bool onSignUpPage() =>
+    shows(find.byType(SignupEntry)) || shows(find.byType(DriverDetailsScreen));
+
+const _notActive =
+    'the app opened the sign-up page: the test driver is not an active driver '
+    'on the test server (approve it in the test admin)';
+
 /// Signs in with [phone] and [code] through the real screens.
 ///
 /// Returns null on Home, else why not. Already signed in: straight to Home.
@@ -133,14 +143,14 @@ Future<String?> signIn(
     () =>
         shows(find.byType(DriverSignIn)) ||
         shows(find.byType(DriverHome)) ||
-        shows(find.byType(DriverDetailsScreen)),
+        onSignUpPage(),
     timeout: const Duration(seconds: 60),
     dismiss: false,
   );
   if (!first) return 'neither the sign-in screen nor Home showed in 60 s';
   if (shows(find.byType(DriverHome))) return null;
-  if (shows(find.byType(DriverDetailsScreen))) {
-    return 'the account asks for driver details (not an active test driver)';
+  if (onSignUpPage()) {
+    return _notActive;
   }
 
   final field = byKey('auth-phone-field');
@@ -184,13 +194,13 @@ Future<String?> signIn(
     tester,
     () =>
         shows(find.byType(DriverHome)) ||
-        shows(find.byType(DriverDetailsScreen)) ||
+        onSignUpPage() ||
         (shows(find.byType(DriverPhoneVerification)) && authError() != null),
     timeout: const Duration(seconds: 90),
     dismiss: false,
   );
-  if (shows(find.byType(DriverDetailsScreen))) {
-    return 'signed in, but the account asks for driver details';
+  if (onSignUpPage()) {
+    return 'signed in, but $_notActive';
   }
   if (!home || !shows(find.byType(DriverHome))) {
     return 'code not taken: ${authError() ?? 'Home did not open in 90 s'}';
