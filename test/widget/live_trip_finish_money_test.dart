@@ -13,6 +13,7 @@ import 'package:movera/core/account/driver_account_session.dart';
 import 'package:movera/core/api/api_client.dart';
 import 'package:movera/core/auth/token_store.dart';
 import 'package:movera/core/history/prefs_trip_history_repository.dart';
+import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/core/location/driver_location_repository.dart';
 import 'package:movera/core/ride/active_ride_repository.dart';
@@ -43,6 +44,8 @@ import '../../integration_test/hold_ride_button.dart';
 void main() {
   late List<http.Request> requests;
   late LiveDriverServices live;
+  // GET /driver/trips/live-trip/details after the ride ends (null: 404).
+  Map<String, dynamic>? details;
   late DriverAccountSession account;
   late http.Response Function() preview;
   late List<http.Response Function()> completeAnswers;
@@ -85,6 +88,7 @@ void main() {
     InMemoryWaybillRepository.instance.reset();
     requests = [];
     completeAnswers = [];
+    details = null;
     preview = () => json(200, {
       'previewId': 'cpv_first',
       'tripId': 'live-trip',
@@ -114,6 +118,11 @@ void main() {
           path == '/api/v1/trips/live-trip/complete') {
         if (completeAnswers.isNotEmpty) return completeAnswers.removeAt(0)();
         return json(200, completed);
+      }
+      if (request.method == 'GET' &&
+          path == '/api/v1/driver/trips/live-trip/details' &&
+          details != null) {
+        return json(200, details!);
       }
       if (request.method == 'GET' && path == '/api/v1/driver/profile') {
         return json(200, {
@@ -456,6 +465,22 @@ void main() {
         'finish': {'receiptNumber': 'SE-2026-000123'},
       }),
     );
+    // Owner 12:39 UTC: Date, Ended at, Minutes and Distance from the
+    // server's trip details after the ride ends, never the offer's estimate.
+    details = {
+      'tripId': 'live-trip',
+      'status': 'completed',
+      'createdAt': '2026-12-24T07:10:00Z',
+      'pickedUp': true,
+      'pickedUpAt': '2026-12-24T07:18:00Z',
+      'endedAt': '2026-12-24T07:34:00Z',
+      'durationSeconds': 960,
+      'distanceMeters': 9400,
+      'summary': {'earnings': money(4000)},
+      'pickup': {'address': 'Klockarvägen 37'},
+      'dropoff': {'address': 'Centralvägen 4'},
+      'paymentMethod': 'cash',
+    };
     final session = DriverSessionController(initialOnline: true);
     addTearDown(session.dispose);
     final rides = MemoryActiveRideRepository();
@@ -595,6 +620,24 @@ void main() {
     expect(row('Vehicle', 'Volvo V60 2021'), findsOneWidget);
     expect(row('License plate', 'TST 001'), findsOneWidget);
     expect(row('Receipt number', 'SE-2026-000123'), findsOneWidget);
+    final ended = DateTime.parse('2026-12-24T07:34:00Z').toLocal();
+    expect(row('Date', DriverDates.dayMonthYear(ended)), findsOneWidget);
+    expect(row('Ended at', DriverDates.time(ended)), findsOneWidget);
+    expect(row('Minutes', '16 min'), findsOneWidget);
+    expect(row('Distance', '9.4 km'), findsOneWidget);
+    // The picture's group and order: Date, Ended at, Minutes, Distance,
+    // Passenger.
+    final tops = [
+      for (final title in [
+        'Date',
+        'Ended at',
+        'Minutes',
+        'Distance',
+        'Passenger',
+      ])
+        tester.getTopLeft(find.text(title)).dy,
+    ];
+    expect([...tops]..sort(), tops);
     final last = InMemoryWaybillRepository.instance.last!;
     expect(last.fare, '40,00 kr');
     expect(last.riderFare, '54,00 kr');

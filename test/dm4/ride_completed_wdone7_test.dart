@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:movera/core/content/driver_app_texts.dart';
+import 'package:movera/core/history/driver_trip_details.dart';
+import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/session/driver_session_controller.dart';
 import 'package:movera/core/waybill/waybill.dart';
 import 'package:movera/presentation/driver/ride%20completed/ride_completed.dart';
@@ -42,6 +46,7 @@ Future<List<String>> _pump(
   WidgetTester tester,
   WaybillRecord record, {
   String? receiptNumber = 'SE-2026-1042',
+  Future<TripDetailsResult> Function(String tripId)? loadDetails,
 }) async {
   InMemoryWaybillRepository.instance
     ..reset()
@@ -66,6 +71,7 @@ Future<List<String>> _pump(
         paymentMethod: record.paymentMethod,
         receiptNumber: receiptNumber,
         onHelp: (_, tripId) async => helped.add(tripId),
+        loadDetails: loadDetails ?? (_) async => const TripDetailsUseLegacy(),
       ),
     ),
   );
@@ -188,5 +194,103 @@ void main() {
     final button = tester.widget(done);
     expect(button, isA<MoveraButton>());
     expect((button as MoveraButton).kind, MoveraButtonKind.blue);
+  });
+
+  group('order 12:39: Date, Ended at, Minutes, Distance from the server', () {
+    const titles = ['Date', 'Ended at', 'Minutes', 'Distance'];
+    DriverTripDetails details({int? seconds, int? meters, String? ended}) =>
+        DriverTripDetails.tryParse({
+          'tripId': 'trip-0000257077000',
+          'status': 'completed',
+          'createdAt': '2026-12-24T07:10:00Z',
+          'pickedUp': true,
+          'endedAt': ended,
+          'durationSeconds': seconds,
+          'distanceMeters': meters,
+          'summary': {
+            'earnings': {'amountMinor': 19520, 'currency': 'SEK'},
+          },
+          'pickup': {'address': 'Klockarvägen 37'},
+          'dropoff': {'address': 'Centralvägen 4'},
+          'paymentMethod': 'cash',
+        })!;
+
+    testWidgets('while the details load the page stands without the rows', (
+      tester,
+    ) async {
+      final wait = Completer<TripDetailsResult>();
+      final asked = <String>[];
+      await _pump(
+        tester,
+        _record(),
+        loadDetails: (id) {
+          asked.add(id);
+          return wait.future;
+        },
+      );
+      expect(asked, ['trip-0000257077000']);
+      for (final t in titles) {
+        expect(find.text(t), findsNothing, reason: t);
+      }
+      expect(find.text('Passenger'), findsOneWidget);
+    });
+
+    testWidgets('an older server or no answer: no rows, never the record\'s '
+        'own time or a guess', (tester) async {
+      for (final result in const <TripDetailsResult>[
+        TripDetailsUseLegacy(),
+        TripDetailsFailed(),
+      ]) {
+        await _pump(tester, _record(), loadDetails: (_) async => result);
+        for (final t in titles) {
+          expect(find.text(t), findsNothing, reason: '$result $t');
+        }
+        expect(find.text('—'), findsNothing);
+      }
+    });
+
+    testWidgets('the server\'s values; a value it does not send = no row', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        _record(),
+        loadDetails: (_) async => TripDetailsLoaded(
+          details(ended: '2026-12-24T07:34:00Z', seconds: 960),
+        ),
+      );
+      final ended = DateTime.parse('2026-12-24T07:34:00Z').toLocal();
+      expect(_value(tester, 'Date'), DriverDates.dayMonthYear(ended));
+      expect(_value(tester, 'Ended at'), DriverDates.time(ended));
+      expect(_value(tester, 'Minutes'), '16 min');
+      expect(find.text('Distance'), findsNothing);
+
+      await _pump(
+        tester,
+        _record(),
+        loadDetails: (_) async => TripDetailsLoaded(details(meters: 9400)),
+      );
+      expect(find.text('Date'), findsNothing);
+      expect(find.text('Ended at'), findsNothing);
+      expect(find.text('Minutes'), findsNothing);
+      expect(_value(tester, 'Distance'), '9.4 km');
+    });
+
+    testWidgets('Swedish and French titles', (tester) async {
+      final loaded = TripDetailsLoaded(
+        details(ended: '2026-12-24T07:34:00Z', seconds: 960, meters: 9400),
+      );
+      DriverAppTexts.language = 'sv';
+      await _pump(tester, _record(), loadDetails: (_) async => loaded);
+      for (final t in ['Datum', 'Avslutad', 'Minuter', 'Sträcka']) {
+        expect(find.text(t), findsOneWidget, reason: t);
+      }
+      expect(_value(tester, 'Sträcka'), '9,4 km');
+      DriverAppTexts.language = 'fr';
+      await _pump(tester, _record(), loadDetails: (_) async => loaded);
+      for (final t in ['Date', 'Terminée à', 'Minutes', 'Distance']) {
+        expect(find.text(t), findsOneWidget, reason: t);
+      }
+    });
   });
 }
