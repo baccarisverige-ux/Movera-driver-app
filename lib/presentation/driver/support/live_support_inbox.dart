@@ -2,20 +2,17 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:movera/presentation/driver/support/support_inbox_page.dart';
 import 'package:movera/core/api/api_error.dart';
 import 'package:movera/core/contracts/status_words.g.dart';
-import 'package:movera/core/content/driver_content_store.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/notifications/foreground_notices.dart';
-import 'package:movera/presentation/driver/content/content_card.dart';
 import 'package:movera/core/support/local_support_repository.dart';
 import 'package:movera/core/support/server_support_tickets.dart';
 import 'package:movera/core/support/ticket_error_text.dart';
-import 'package:movera/presentation/driver/notifications/notice_tile.dart';
 import 'package:movera/presentation/driver/support/support_rating_panel.dart';
 import 'package:movera/widgets/movera_dialog_theme.dart';
 import 'package:movera/widgets/single_route_entry.dart';
-import 'package:movera/widgets/large_text.dart';
 
 /// The live build's Support (contract v0.9.0, owner 2026-10-27): the driver
 /// writes to Movera, Admin › Support answers, and the answer shows here.
@@ -133,12 +130,17 @@ class _LiveSupportInboxState extends State<LiveSupportInbox>
     _shown = ++_asked;
   }
 
-  Future<void> _write() async {
+  Future<void> _write({String? category, String? tripId}) async {
     // Job 34: one write sheet for four quick taps (the topics read first).
     final sent = await openSingle(context, () async {
       // v0.18.15 (owner QO-4): the same seven topics as the rider app, as
       // the server has them on for the driver's country.
-      final topics = await widget.tickets.topics();
+      // The topics the page read for its rows (wsup1): no second read.
+      // The form waits a moment as it waited for that read before, so the
+      // second to fourth quick tap lands on the page (ignored) and not on
+      // the form's barrier, which would close it again (job 34).
+      final topics = await _topics;
+      await Future<void>.delayed(const Duration(milliseconds: 300));
       if (!mounted) return null;
       return showModalBottomSheet<bool>(
         context: context,
@@ -147,7 +149,10 @@ class _LiveSupportInboxState extends State<LiveSupportInbox>
         builder: (_) => _WriteSheet(
           tickets: widget.tickets,
           categories: topics,
-          phoneDrafts: LocalSupportRepository(),
+          initialCategory: category,
+          tripId: tripId,
+          // Help with one trip does not look for an older phone draft.
+          phoneDrafts: tripId == null ? LocalSupportRepository() : null,
         ),
       );
     });
@@ -159,96 +164,23 @@ class _LiveSupportInboxState extends State<LiveSupportInbox>
     }
   }
 
-  @override
-  Widget build(BuildContext context) => MoveraDialogTheme(
-    child: Scaffold(
-      key: const ValueKey<String>('live-support-inbox'),
-      appBar: _supportBar(),
-      floatingActionButton: FloatingActionButton.extended(
-        key: const ValueKey<String>('live-ticket-new'),
-        onPressed: _write,
-        backgroundColor: MoveraDialogTheme.ink,
-        foregroundColor: Colors.white,
-        icon: const Icon(Icons.add_rounded),
-        label: Text(tr.supportWriteToMovera),
-      ),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // Contract v0.10.0 §19: the Content page's Help text.
-          if (DriverContentStore.instance.help case final help?)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-              child: DriverContentCard(item: help),
-            ),
-          Expanded(child: _tickets()),
-        ],
-      ),
-    ),
-  );
+  /// The topics as rows on the page (wsup1), read with the tickets.
+  late Future<List<String>?> _topics = widget.tickets.topics();
 
-  Widget _tickets() => FutureBuilder<List<ServerTicket>>(
-    future: _list,
-    builder: (context, snapshot) {
-      if (snapshot.connectionState != ConnectionState.done) {
-        return const Center(child: CircularProgressIndicator());
-      }
-      if (snapshot.hasError) {
-        return Center(
-          child: TextButton(
-            onPressed: _reload,
-            child: Text(tr.supportCouldNotLoadRetry),
-          ),
-        );
-      }
-      final tickets = snapshot.data ?? const <ServerTicket>[];
-      if (tickets.isEmpty) {
-        return Center(child: Text(tr.supportNoTicketsYet));
-      }
-      return ListView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
-        children: [
-          for (final ticket in tickets)
-            Card(
-              color: Colors.white,
-              child: ListTile(
-                key: ValueKey<String>('live-ticket-${ticket.id}'),
-                title: KeepWordsText(
-                  ticket.subject,
-                  style: ticket.unread
-                      ? const TextStyle(fontWeight: FontWeight.w800)
-                      : null,
-                ),
-                subtitle: Text(liveTicketStatus(ticket.status)),
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    // v0.18.231: the dot of an unread notice.
-                    if (ticket.unread)
-                      Container(
-                        key: ValueKey<String>(
-                          'live-ticket-unread-${ticket.id}',
-                        ),
-                        margin: const EdgeInsets.only(right: 6),
-                        width: 7,
-                        height: 7,
-                        decoration: const BoxDecoration(
-                          color: NoticeTile.dotNormal,
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                    const Icon(Icons.chevron_right_rounded),
-                  ],
-                ),
-                onTap: () async {
-                  // Owner "Can't write": a solved ticket offers "New ticket".
-                  final again = await _openTicket(ticket.id);
-                  if (again == true && mounted) await _write();
-                },
-              ),
-            ),
-        ],
-      );
+  @override
+  Widget build(BuildContext context) => SupportInboxPage(
+    tickets: _list,
+    topics: _topics,
+    onWrite: () => _write(),
+    onTopic: (category) => _write(category: category),
+    onRetry: () {
+      _reload();
+      setState(() => _topics = widget.tickets.topics());
+    },
+    onTicket: (ticket) async {
+      // Owner "Can't write": a solved ticket offers "New ticket".
+      final again = await _openTicket(ticket.id);
+      if (again == true && mounted) await _write();
     },
   );
 }
@@ -686,9 +618,13 @@ class _WriteSheet extends StatefulWidget {
   const _WriteSheet({
     required this.tickets,
     required this.categories,
+    this.initialCategory,
     this.tripId,
     this.phoneDrafts,
   });
+
+  /// The topic the driver tapped on Support (wsup1); null: the first one.
+  final String? initialCategory;
 
   final ServerSupportTickets tickets;
 
@@ -716,7 +652,9 @@ class _WriteSheetState extends State<_WriteSheet> {
   bool _readingTopics = false;
 
   /// Null when his topic is closed: he picks another.
-  late String? _category = _categories.first;
+  late String? _category = _categories.contains(widget.initialCategory)
+      ? widget.initialCategory
+      : _categories.first;
   SupportPhoneDraft? _draft;
 
   @override

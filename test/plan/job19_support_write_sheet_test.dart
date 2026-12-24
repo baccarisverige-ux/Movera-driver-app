@@ -176,7 +176,15 @@ void main() {
       await openInbox(tester);
       server.refuseWrites = true;
       await openForm(tester);
-      expect(find.text(supportCategoryLabel('payment')), findsOneWidget);
+      // In the form's topic field (Support's own topic rows, new design
+      // wsup1, stay behind the form).
+      expect(
+        find.descendant(
+          of: _key('live-ticket-category'),
+          matching: find.text(supportCategoryLabel('payment')),
+        ),
+        findsOneWidget,
+      );
       expect(text(tester, 'live-ticket-subject'), 'Old subject');
       expect(text(tester, 'live-ticket-message'), 'Old message');
       await send(tester);

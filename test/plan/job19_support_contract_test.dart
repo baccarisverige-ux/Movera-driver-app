@@ -17,6 +17,8 @@ import 'package:movera/core/notifications/foreground_notices.dart';
 import 'package:movera/core/support/server_support_tickets.dart';
 import 'package:movera/presentation/driver/support/live_support_inbox.dart';
 import 'package:movera/widgets/movera_dialog_theme.dart';
+import 'package:movera/presentation/driver/support/support_chat_card.dart';
+import 'package:movera/widgets/movera_page.dart';
 
 /// Contract v0.18.231 (`contract.json#supportDesk`, job 19): the unread mark,
 /// the automatic messages and the stars of a finished conversation. With
@@ -341,28 +343,37 @@ void main() {
     }
   });
 
-  testWidgets('the top bar and "Write to Movera" are white and black, never '
-      'the default purple', (tester) async {
-    desk.finish();
-    await openInbox(tester);
-    Color? bar() => tester
-        .widget<Material>(
-          find
-              .descendant(
-                of: find.byType(AppBar).last,
-                matching: find.byType(Material),
-              )
-              .first,
-        )
-        .color;
-    expect(bar(), Colors.white);
-    final button = tester.widget<FloatingActionButton>(_key('live-ticket-new'));
-    expect(button.backgroundColor, MoveraDialogTheme.ink);
-    expect(button.foregroundColor, Colors.white);
-    await tester.tap(_key('live-ticket-T-1'));
-    await tester.pumpAndSettle();
-    expect(bar(), Colors.white);
-  });
+  testWidgets(
+    'the page and its "Write to Movera" card are white and grey, never '
+    'the default purple',
+    (tester) async {
+      desk.finish();
+      await openInbox(tester);
+      Color? fill(Finder of) => tester
+          .widget<Material>(
+            find.descendant(of: of, matching: find.byType(Material)).first,
+          )
+          .color;
+      Color? bar() => tester
+          .widget<Material>(
+            find
+                .descendant(
+                  of: find.byType(AppBar).last,
+                  matching: find.byType(Material),
+                )
+                .first,
+          )
+          .color;
+      // New design (wsup1): a white page with its own header, and the grey
+      // support card in place of the black button; never the default purple.
+      final page = tester.widget<MoveraPage>(_key('live-support-inbox'));
+      expect(page.white, isTrue);
+      expect(fill(_key('live-ticket-new')), SupportChatCard.background);
+      await tester.tap(_key('live-ticket-T-1'));
+      await tester.pumpAndSettle();
+      expect(bar(), Colors.white);
+    },
+  );
 
   testWidgets('a finished chat ends with Send, no "New ticket" (approved '
       'picture); the list has Write to Movera', (tester) async {
@@ -426,8 +437,9 @@ void main() {
         .color;
     desk.says('We look at it.', name: 'Ada');
     await openInbox(tester);
-    final card = find.byType(Card);
-    expect(fill(card), Colors.white);
+    // New design (wsup1): the ticket is a row on the white page.
+    expect(tester.widget<MoveraPage>(_key('live-support-inbox')).white, isTrue);
+    expect(fill(_key('live-ticket-new')), SupportChatCard.background);
 
     await tester.tap(_key('live-ticket-new'));
     await tester.pumpAndSettle();
