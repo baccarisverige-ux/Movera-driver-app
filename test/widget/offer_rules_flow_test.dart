@@ -441,7 +441,8 @@ void main() {
       expect(
         find.descendant(
           of: card,
-          matching: find.textContaining('Exclusive · '),
+          // Owner 24 Dec (wnext1): the ring with the seconds.
+          matching: find.byKey(const ValueKey('exclusive-timer-text')),
         ),
         findsOneWidget,
       );
