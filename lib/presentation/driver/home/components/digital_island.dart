@@ -905,9 +905,12 @@ class DigitalIslandParts {
   /// Tapping machine fault 3: from text 1.3 the two lines can be taller than
   /// the pill; the face then shrinks as a whole (never grows), so when it
   /// fits it is exactly as before.
-  static Widget amountFace(String key, String label, String value) => _fit(
-    Column(
-      key: ValueKey<String>(key),
+  static Widget amountFace(String key, String label, String value) => FittedBox(
+    // The face's key on its outermost widget, as before (a switcher between
+    // faces reads it).
+    key: ValueKey<String>(key),
+    fit: BoxFit.scaleDown,
+    child: Column(
       mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [

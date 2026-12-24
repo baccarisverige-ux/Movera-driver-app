@@ -277,8 +277,15 @@ void _checkPage(
     final c = r.subtreeContext;
     if (c == null) continue;
     // The page's own widget: what a MaterialPageRoute builds.
+    // A PageRouteBuilder (RightToLeftTransition and the like) holds many
+    // different pages: what it builds names the page, not its own type.
     final String name = r is MaterialPageRoute
         ? r.builder(c).runtimeType.toString()
+        : r is PageRouteBuilder && r.animation != null
+        ? r
+              .pageBuilder(c, r.animation!, r.secondaryAnimation!)
+              .runtimeType
+              .toString()
         : r.runtimeType.toString();
     names.add(name);
   }
