@@ -274,7 +274,9 @@ void main() {
           'You get 100% of the wait time and 80% of the no-show fee '
           '(52,00 kr).',
         ),
-        findsOneWidget,
+        // Owner 24 Dec (wwait9): the share line is no longer shown; the
+        // driver's 52 kr stays on the no-show card above.
+        findsNothing,
       );
       // Still inside the 5 free minutes.
       expect(find.text('Included minutes'), findsOneWidget);

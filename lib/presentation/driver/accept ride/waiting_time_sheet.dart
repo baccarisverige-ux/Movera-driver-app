@@ -28,6 +28,8 @@ Future<void> showWaitingTimeSheet(
   return showMoveraModalSheet<void>(
     context: context,
     heightFactor: 0.92,
+    // wwait9: as high as its content, up to 92 % of the screen.
+    fitContent: true,
     builder: (sheetContext) {
       return WaitingTimeSheet(
         readSeconds: readSeconds,
@@ -88,6 +90,12 @@ class WaitingTimeSheet extends StatefulWidget {
 class _WaitingTimeSheetState extends State<WaitingTimeSheet> {
   static const _ink = Color(0xFF1C242C);
   static const _muted = Color(0xFF7D898F);
+
+  static bool _short(BuildContext context) =>
+      MediaQuery.sizeOf(context).height < 600;
+
+  /// The blue of the new design (wwait9).
+  static const _blue = Color(0xFF058CFF);
   Timer? _tick;
 
   int get _seconds => widget.readSeconds();
@@ -132,12 +140,17 @@ class _WaitingTimeSheetState extends State<WaitingTimeSheet> {
         ? seconds
         : math.max(0, seconds - terms.freeSeconds);
 
-    return MoveraModalSheet(
+    // wwait9: the sheet is as high as its content; the page scrolls only
+    // when it is taller than 92 % of the screen.
+    return Material(
       key: const ValueKey<String>('waiting-time-sheet'),
-      heightFactor: 0.92,
       color: const Color(0xFFF6F7F8),
-      radius: 28,
+      clipBehavior: Clip.antiAlias,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
@@ -146,195 +159,168 @@ class _WaitingTimeSheetState extends State<WaitingTimeSheet> {
                 _CloseMark(onTap: () => popOwned(context)),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: KeepWordsText(
-                    widget.fullyPaid ? tr.stopWait : tr.pickupWait,
-                    style: TextStyle(
-                      color: _ink,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -0.3,
+                  // The smallest phones (under 600 pt): the title held at
+                  // 1.5 (2.0 elsewhere) so the page keeps room ("Attente à la prise en
+                  // charge" took the whole sheet at text 2.0).
+                  child: MediaQuery.withClampedTextScaling(
+                    maxScaleFactor: _short(context) ? 1.5 : 2,
+                    child: KeepWordsText(
+                      widget.fullyPaid ? tr.stopWait : tr.pickupWait,
+                      style: TextStyle(
+                        color: _ink,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.3,
+                      ),
                     ),
                   ),
                 ),
               ],
             ),
           ),
-          Expanded(
-            child: ListView(
+          Flexible(
+            child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
               physics: const ClampingScrollPhysics(),
-              children: [
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.fromLTRB(18, 22, 18, 20),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(24),
-                    border: Border.all(color: const Color(0xFFE6E8EA)),
-                  ),
-                  child: Column(
-                    children: [
-                      WaitingClock(
-                        seconds: seconds,
-                        diameter: 132,
-                        terms: terms,
-                        // A stop wait has no pickup-time countdown.
-                        beforeSeconds: widget.fullyPaid ? 0 : null,
-                      ),
-                      const SizedBox(height: 14),
-                      Text(
-                        widget.fullyPaid ? tr.everyMinuteIsPaid : phase.title,
-                        style: const TextStyle(
-                          color: _ink,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -0.4,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.fromLTRB(18, 22, 18, 20),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(24),
+                      border: Border.all(color: const Color(0xFFE6E8EA)),
+                    ),
+                    child: Column(
+                      children: [
+                        WaitingClock(
+                          seconds: seconds,
+                          diameter: 132,
+                          terms: terms,
+                          blue: true,
+                          // A stop wait has no pickup-time countdown.
+                          beforeSeconds: widget.fullyPaid ? 0 : null,
                         ),
-                      ),
-                      if (widget.fullyPaid || phase.detail.isNotEmpty) ...[
-                        const SizedBox(height: 6),
+                        const SizedBox(height: 14),
                         Text(
-                          widget.fullyPaid
-                              ? tr.thisStopHasNoFreeMinutes
-                              : phase.detail,
-                          textAlign: TextAlign.center,
+                          widget.fullyPaid ? tr.everyMinuteIsPaid : phase.title,
                           style: const TextStyle(
-                            color: _muted,
-                            fontSize: 13,
-                            height: 1.35,
-                            fontWeight: FontWeight.w600,
+                            color: _ink,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -0.4,
                           ),
                         ),
-                      ],
-                      // Q42/Q43: once the free wait is over, the waiting
-                      // fee counts up live; it is all the driver's.
-                      if (paidSeconds > 0 && terms.pricesKnown && !live) ...[
-                        const SizedBox(height: 12),
-                        WaitingFeeCounter(
-                          fee: terms.driverWaitingFee(paidSeconds),
-                          perMinute: terms.perMinute,
-                        ),
-                      ],
-                      if (widget.chargedSoFar case final charged?
-                          when !charged.isZero) ...[
-                        const SizedBox(height: 8),
-                        Text(
-                          tr.waitingChargedSoFar(charged.formatted),
-                          key: const ValueKey<String>('waiting-charged-so-far'),
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            color: _muted,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
+                        if (widget.fullyPaid || phase.detail.isNotEmpty) ...[
+                          const SizedBox(height: 6),
+                          Text(
+                            widget.fullyPaid
+                                ? tr.thisStopHasNoFreeMinutes
+                                : phase.detail,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              color: _muted,
+                              fontSize: 13,
+                              height: 1.35,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
-                        ),
+                        ],
+                        // Q42/Q43: once the free wait is over, the waiting
+                        // fee counts up live; it is all the driver's.
+                        if (paidSeconds > 0 && terms.pricesKnown && !live) ...[
+                          const SizedBox(height: 12),
+                          WaitingFeeCounter(
+                            fee: terms.driverWaitingFee(paidSeconds),
+                            perMinute: terms.perMinute,
+                          ),
+                        ],
+                        if (widget.chargedSoFar case final charged?
+                            when !charged.isZero) ...[
+                          const SizedBox(height: 8),
+                          Text(
+                            tr.waitingChargedSoFar(charged.formatted),
+                            key: const ValueKey<String>(
+                              'waiting-charged-so-far',
+                            ),
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              color: _muted,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
                       ],
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 12),
-                if (terms.rule.isNotEmpty) ...[
-                  Text(
-                    tr.ruleForThisPickupRule(terms.rule),
-                    key: const ValueKey<String>('waiting-rule'),
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: _ink,
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w700,
                     ),
                   ),
-                  const SizedBox(height: 10),
-                ],
-                if (!widget.fullyPaid) ...[
+                  const SizedBox(height: 12),
+                  if (terms.rule.isNotEmpty) ...[
+                    Text(
+                      tr.ruleForThisPickupRule(terms.rule),
+                      key: const ValueKey<String>('waiting-rule'),
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: _ink,
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                  ],
+                  if (!widget.fullyPaid) ...[
+                    _PhaseCard(
+                      title: tr.includedTime,
+                      detail: tr.openingMinutesStayInsideFare,
+                      value: '${terms.freeMinutes} min',
+                      state: seconds < terms.beforeSeconds
+                          ? _PhaseState.later
+                          : seconds < graceSeconds
+                          ? _PhaseState.now
+                          : _PhaseState.done,
+                    ),
+                    const SizedBox(height: 8),
+                  ],
                   _PhaseCard(
-                    title: tr.includedTime,
-                    detail: tr.openingMinutesStayInsideFare,
-                    value: '${terms.freeMinutes} min',
-                    state: seconds < terms.beforeSeconds
-                        ? _PhaseState.later
-                        : seconds < graceSeconds
-                        ? _PhaseState.now
-                        : _PhaseState.done,
-                  ),
-                  const SizedBox(height: 8),
-                ],
-                _PhaseCard(
-                  title: tr.waitTime,
-                  detail: widget.fullyPaid
-                      ? tr.addedFromFirstSecondAtThis
-                      : tr.addedToFareWhenThisTrip,
-                  value: terms.pricesKnown
-                      ? tr.perMinuteFormattedMin(terms.perMinute.formatted)
-                      : '',
-                  tone: const Color(0xFF146B45),
-                  state: widget.fullyPaid || seconds >= graceSeconds
-                      ? _PhaseState.now
-                      : _PhaseState.later,
-                ),
-                if (!widget.fullyPaid) ...[
-                  const SizedBox(height: 8),
-                  _PhaseCard(
-                    title: tr.noShow,
-                    detail: widget.noShowAt == null
-                        ? tr.canBeAppliedAfterNoShow(terms.noShowAfterMinutes)
-                        : tr.noShowFromTime(_clockTime(widget.noShowAt!)),
-                    // The driver's share, not the rider's fee (G6 fix 5).
+                    title: tr.waitTime,
+                    detail: widget.fullyPaid
+                        ? tr.addedFromFirstSecondAtThis
+                        : tr.addedToFareWhenThisTrip,
                     value: terms.pricesKnown
-                        ? driverNoShow?.formatted ?? '—'
+                        ? tr.perMinuteFormattedMin(terms.perMinute.formatted)
                         : '',
-                    tone: const Color(0xFF9E2B33),
-                    state: seconds < noShowSeconds
-                        ? _PhaseState.later
-                        : _PhaseState.now,
+                    // wwait9: blue when Now, the word Now #0079E6.
+                    tone: _blue,
+                    nowTone: const Color(0xFF0079E6),
+                    state: widget.fullyPaid || seconds >= graceSeconds
+                        ? _PhaseState.now
+                        : _PhaseState.later,
                   ),
-                ],
-                if (widget.cancelAfterArrivedIsNoShow) ...[
-                  const SizedBox(height: 8),
-                  Text(
-                    tr.cancelAfterArrivedNote,
-                    key: const ValueKey<String>('waiting-cancel-after-arrived'),
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: _muted,
-                      fontSize: 11.5,
-                      height: 1.3,
-                      fontWeight: FontWeight.w600,
+                  if (!widget.fullyPaid) ...[
+                    const SizedBox(height: 8),
+                    _PhaseCard(
+                      title: tr.noShow,
+                      detail: widget.noShowAt == null
+                          ? tr.canBeAppliedAfterNoShow(terms.noShowAfterMinutes)
+                          : tr.noShowFromTime(_clockTime(widget.noShowAt!)),
+                      // The driver's share, not the rider's fee (G6 fix 5).
+                      value: terms.pricesKnown
+                          ? driverNoShow?.formatted ?? '—'
+                          : '',
+                      tone: const Color(0xFF9E2B33),
+                      state: seconds < noShowSeconds
+                          ? _PhaseState.later
+                          : _PhaseState.now,
                     ),
-                  ),
+                  ],
+                  // wwait9 (owner 24 Dec): the driver's share line, the
+                  // cancelling-counts-as-no-show note and the amounts-can-
+                  // change line are no longer shown; their words stay
+                  // (Rule 21).
                 ],
-                const SizedBox(height: 14),
-                if (terms.pricesKnown)
-                  Text(
-                    widget.fullyPaid
-                        ? tr.youGetDriverShareWaitPercent(
-                            terms.driverShareWaitPercent,
-                          )
-                        : tr.youGetDriverShareWaitPercent2(
-                            terms.driverShareWaitPercent,
-                            terms.driverShareNoShowPercent,
-                            driverNoShow?.formatted ?? '—',
-                          ),
-                    key: const ValueKey<String>('waiting-driver-share'),
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: _ink,
-                      fontSize: 12.5,
-                      height: 1.35,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                const SizedBox(height: 8),
-                Text(
-                  tr.amountsCanChangeWithTaxesAnd,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: _muted,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
           Padding(
@@ -385,7 +371,7 @@ class _WaitingTimeSheetState extends State<WaitingTimeSheet> {
                           onPressed: () => popOwned(context),
                           style: FilledButton.styleFrom(
                             elevation: 0,
-                            backgroundColor: _ink,
+                            backgroundColor: _blue,
                             foregroundColor: Colors.white,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(16),
@@ -434,33 +420,38 @@ class WaitingFeeCounter extends StatelessWidget {
         borderRadius: BorderRadius.circular(99),
         border: Border.all(color: const Color(0xFFBFE3CF)),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            '+${fee.formatted}',
-            key: const ValueKey<String>('waiting-fee-amount'),
-            style: const TextStyle(
-              color: _green,
-              fontSize: 16,
-              fontWeight: FontWeight.w800,
-              fontFeatures: [FontFeature.tabularFigures()],
-            ),
-          ),
-          const SizedBox(width: 8),
-          Flexible(
-            child: Text(
-              tr.waitingFeePerMinuteFormattedMin(perMinute.formatted),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+      // Large text on narrow phones: drawn smaller where it does not fit,
+      // never cut (it overflowed at 320 wide, text 2.0).
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              '+${fee.formatted}',
+              key: const ValueKey<String>('waiting-fee-amount'),
               style: const TextStyle(
                 color: _green,
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
+                fontSize: 16,
+                fontWeight: FontWeight.w800,
+                fontFeatures: [FontFeature.tabularFigures()],
               ),
             ),
-          ),
-        ],
+            const SizedBox(width: 8),
+            Flexible(
+              child: Text(
+                tr.waitingFeePerMinuteFormattedMin(perMinute.formatted),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: _green,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -475,7 +466,11 @@ class _PhaseCard extends StatelessWidget {
     required this.value,
     required this.state,
     this.tone = const Color(0xFF1C242C),
+    this.nowTone,
   });
+
+  /// The word Now, when it differs from [tone].
+  final Color? nowTone;
 
   final String title;
   final String detail;
@@ -532,28 +527,39 @@ class _PhaseCard extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 10),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                value,
-                style: TextStyle(
-                  color: state == _PhaseState.later ? muted : ink,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w800,
-                ),
+          // Large text on narrow phones: the amount and its word are drawn
+          // smaller where they do not fit, never cut.
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: MediaQuery.sizeOf(context).width * 0.42,
+            ),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerRight,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    value,
+                    style: TextStyle(
+                      color: state == _PhaseState.later ? muted : ink,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    label,
+                    style: TextStyle(
+                      color: active ? nowTone ?? tone : muted,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 0.4,
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 4),
-              Text(
-                label,
-                style: TextStyle(
-                  color: active ? tone : muted,
-                  fontSize: 10,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 0.4,
-                ),
-              ),
-            ],
+            ),
           ),
         ],
       ),
@@ -628,7 +634,12 @@ class WaitingClock extends StatefulWidget {
     this.paid = false,
     this.terms,
     this.beforeSeconds,
+    this.blue = false,
   });
+
+  /// The pickup wait page (wwait9): the circle and its hand #058CFF, the
+  /// time in ink, in every phase. A paid stop wait keeps its green.
+  final bool blue;
 
   /// The trip's waiting terms; null: [WaitingTerms.active].
   final WaitingTerms? terms;
@@ -695,6 +706,8 @@ class _WaitingClockState extends State<WaitingClock>
         : _clockLabel(widget.seconds - before);
     final tone = paid
         ? const Color(0xFF146B45)
+        : widget.blue
+        ? const Color(0xFF058CFF)
         : _waitTone(widget.seconds, terms);
     final clock = AnimatedBuilder(
       animation: _hand,
@@ -741,6 +754,8 @@ class _WaitingClockState extends State<WaitingClock>
                         ? Colors.white
                         : paid && widget.onDark
                         ? const Color(0xFF3DDC97)
+                        : widget.blue && !paid
+                        ? const Color(0xFF1C242C)
                         : tone,
                     fontSize: widget.diameter * 0.24,
                     fontWeight: FontWeight.w800,

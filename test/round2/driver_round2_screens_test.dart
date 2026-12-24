@@ -168,16 +168,18 @@ void main() {
       );
       await _sheet(tester, () => 7 * 60, terms);
       expect(_amount(tester), '+0.600 DT');
+      // Owner 24 Dec (wwait9): the driver's share line is no longer shown.
       expect(
         find.byKey(const ValueKey('waiting-driver-share')),
-        findsOneWidget,
+        findsNothing,
       );
-      expect(
-        tester
-            .widget<Text>(find.byKey(const ValueKey('waiting-driver-share')))
-            .data,
-        contains('80% of the no-show fee (4.000 DT)'),
+      // The zone's 80 % of the no-show fee, on the no-show card.
+      await tester.scrollUntilVisible(
+        find.text('4.000 DT'),
+        120,
+        scrollable: find.byType(Scrollable).last,
       );
+      expect(find.text('4.000 DT'), findsOneWidget);
     });
 
     testWidgets('a stop wait is paid from its first second', (tester) async {

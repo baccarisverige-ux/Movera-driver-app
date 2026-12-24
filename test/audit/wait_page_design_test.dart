@@ -128,14 +128,22 @@ void main() {
   });
 
   testWidgets('the sheet is as high as its content', (tester) async {
-    await _open(tester, 265);
+    // A tall screen, so the content fits: the sheet ends where it ends.
+    await _open(tester, 265, size: const Size(402, 1400));
     final sheet = tester.getRect(
       find.byKey(const ValueKey('waiting-time-sheet')),
     );
-    expect(sheet.bottom, 874);
-    expect(sheet.height, lessThan(874 * 0.92 - 1));
+    expect(sheet.bottom, 1400);
+    expect(sheet.height, lessThan(1400 * 0.92 - 100));
     final close = tester.getRect(find.text(tr.close).last);
     expect(sheet.bottom - close.bottom, lessThan(60));
+    final list = tester.state<ScrollableState>(
+      find.descendant(
+        of: find.byKey(const ValueKey('waiting-time-sheet')),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    expect(list.position.maxScrollExtent, 0);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 

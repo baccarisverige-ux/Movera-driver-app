@@ -636,17 +636,21 @@ void main() {
       of: find.byKey(const ValueKey<String>('waiting-time-sheet')),
       matching: find.byType(Scrollable),
     );
-    final rule = find.byKey(
-      const ValueKey<String>('waiting-cancel-after-arrived'),
+    // Owner 24 Dec (wwait9): the cancelling-counts-as-no-show note is no
+    // longer shown on this page (its words stay, Rule 21).
+    final list = tester.state<ScrollableState>(sheetList.first);
+    list.position.jumpTo(list.position.maxScrollExtent);
+    await _frames(tester, 4);
+    expect(
+      find.byKey(const ValueKey<String>('waiting-cancel-after-arrived')),
+      findsNothing,
     );
-    await tester.scrollUntilVisible(rule, 120, scrollable: sheetList.first);
-    expect(rule, findsOneWidget);
     expect(
       find.text(
         'Cancelling after the driver has arrived and the free waiting is '
         'over counts as a no-show',
       ),
-      findsOneWidget,
+      findsNothing,
     );
     final noShow = find.byKey(const ValueKey('waiting-no-show-cancel'));
     await tester.scrollUntilVisible(noShow, 120, scrollable: sheetList.first);
