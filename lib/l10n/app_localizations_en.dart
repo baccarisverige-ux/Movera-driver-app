@@ -499,6 +499,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get walletSeeMorePayouts => 'See more payouts';
 
   @override
+  String get walletPayoutWeekTitle => 'Payout';
+
+  @override
   String get walletPayoutDriverGets => 'Driver gets';
 
   @override

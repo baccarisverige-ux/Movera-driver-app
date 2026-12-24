@@ -8,6 +8,7 @@ import 'package:http/testing.dart';
 import 'package:movera/core/api/api_client.dart';
 import 'package:movera/core/auth/token_store.dart';
 import 'package:movera/core/live/live_driver_services.dart';
+import 'package:movera/core/live/live_earnings.dart';
 import 'package:movera/core/location/driver_location_repository.dart';
 import 'package:movera/core/money/money.dart';
 import 'package:movera/presentation/driver/my%20bank/my_bank.dart';
@@ -234,6 +235,62 @@ void main() {
     await t.pump();
     await t.pump(const Duration(milliseconds: 600));
     expect(find.byType(YearStatementScreen), findsOneWidget);
+    t.takeException();
+  });
+
+  testWidgets('payout week (wall2 10): the picture; ‹ › and Other open', (
+    t,
+  ) async {
+    serve();
+    final pictured = {
+      ...week(
+        '2026-12-07',
+        '2026-12-14',
+        payout: 398600,
+        paidAt: '2026-12-21T07:00:00Z',
+      ),
+      'tripCount': 38,
+      'breakdown': {
+        'rides': money(390100),
+        'tips': money(8500),
+        'ridesAndTips': money(398600),
+        'other': money(6000),
+        'cashReceived': money(6000),
+        'moveraGets': money(81900),
+      },
+      'adjustments': [
+        {
+          'adjustmentId': 'ADJ1',
+          'type': 'bonus',
+          'amount': money(6000),
+          'label': 'Weekend bonus',
+        },
+      ],
+    };
+    final items = [
+      DriverPayout.tryParse(weeks[0])!,
+      DriverPayout.tryParse(pictured)!,
+    ];
+    final key = await pumpDesignPage(
+      t,
+      PayoutWeekScreen(weeks: items, index: 1),
+    );
+    await t.pump(const Duration(milliseconds: 100));
+    expect(find.text('Payout'), findsOneWidget);
+    expect(find.text('3 986,00 kr'), findsNWidgets(2));
+    expect(find.text('38 trips'), findsOneWidget);
+    expect(find.text('3 901,00 kr'), findsOneWidget);
+    expect(find.text('+60,00 kr'), findsOneWidget);
+    expect(find.text('−60,00 kr'), findsOneWidget);
+    // Movera's fee as today: no sign, outside the sum.
+    expect(find.text('819,00 kr'), findsOneWidget);
+    await designShot(t, key, 'wall2-10-built');
+    await t.tap(find.byKey(const ValueKey('wallet-week-other-toggle')));
+    await t.pump();
+    expect(find.byKey(const ValueKey('wallet-week-adj-ADJ1')), findsOneWidget);
+    await t.tap(find.byKey(const ValueKey('wallet-week-newer')));
+    await t.pump();
+    expect(find.text('14 Dec – 20 Dec'), findsOneWidget);
     t.takeException();
   });
 }

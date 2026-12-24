@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:movera/widgets/movera_page.dart';
 import 'package:movera/core/api/api_client.dart';
 import 'package:movera/core/auth/token_store.dart';
 import 'package:movera/core/l10n/driver_language.dart';
@@ -357,7 +358,18 @@ void main() {
         find.descendant(of: recent(w0), matching: find.byType(MoveraMoneyRow)),
       );
       await settle(tester);
-      String line(String k) => textOf(tester, find.byKey(ValueKey<String>(k)));
+      // New design (wall2 10): "9 trips" stands inside the Rides row; it
+      // keeps its own key and check.
+      String line(String k) {
+        final all = textOf(tester, find.byKey(ValueKey<String>(k)));
+        if (k == 'wallet-week-trips' || k != 'wallet-week-rides') return all;
+        final trips = textOf(
+          tester,
+          find.byKey(const ValueKey<String>('wallet-week-trips')),
+        );
+        return all.replaceFirst(' $trips', '');
+      }
+
       expect(line('wallet-week-rides'), 'Körningar 515,00 kr');
       expect(line('wallet-week-tips'), 'Dricks 50,00 kr');
       expect(line('wallet-week-other-line'), 'Övrigt +20,00 kr');
@@ -373,7 +385,8 @@ void main() {
           matching: find.text('−30,00 kr'),
         ),
       );
-      expect(minus.style!.color, const Color(0xFFB4232C));
+      // New design: the shared red (#C2352A).
+      expect(minus.style!.color, MoveraPageColors.red);
       // No adjustments → no Övrigt line.
       await tester.tap(find.byKey(const ValueKey('wallet-week-older')));
       await settle(tester);
@@ -408,7 +421,18 @@ void main() {
         ),
         isTrue,
       );
-      String line(String k) => textOf(tester, find.byKey(ValueKey<String>(k)));
+      // New design (wall2 10): "9 trips" stands inside the Rides row; it
+      // keeps its own key and check.
+      String line(String k) {
+        final all = textOf(tester, find.byKey(ValueKey<String>(k)));
+        if (k == 'wallet-week-trips' || k != 'wallet-week-rides') return all;
+        final trips = textOf(
+          tester,
+          find.byKey(const ValueKey<String>('wallet-week-trips')),
+        );
+        return all.replaceFirst(' $trips', '');
+      }
+
       expect(line('wallet-week-trips'), '9 resor');
       expect(line('wallet-week-rides'), 'Körningar 515,00 kr');
       expect(line('wallet-week-tips'), 'Dricks 50,00 kr');
@@ -541,7 +565,18 @@ void main() {
       await tester.ensureVisible(card);
       await tester.tap(card);
       await settle(tester);
-      String line(String k) => textOf(tester, find.byKey(ValueKey<String>(k)));
+      // New design (wall2 10): "9 trips" stands inside the Rides row; it
+      // keeps its own key and check.
+      String line(String k) {
+        final all = textOf(tester, find.byKey(ValueKey<String>(k)));
+        if (k == 'wallet-week-trips' || k != 'wallet-week-rides') return all;
+        final trips = textOf(
+          tester,
+          find.byKey(const ValueKey<String>('wallet-week-trips')),
+        );
+        return all.replaceFirst(' $trips', '');
+      }
+
       expect(line('wallet-week-other-line'), 'Övrigt −12,00 kr');
       await tester.tap(find.byKey(const ValueKey('wallet-week-other-toggle')));
       await settle(tester);
@@ -564,7 +599,12 @@ void main() {
       await tester.ensureVisible(card);
       await tester.tap(card);
       await settle(tester);
-      expect(find.text('229,00 kr'), findsOneWidget);
+      // New design (wall2 10): the amount in the hero and on the total.
+      expect(find.text('229,00 kr'), findsNWidgets(2));
+      expect(
+        textOf(tester, find.byKey(const ValueKey('wallet-week-total'))),
+        endsWith('229,00 kr'),
+      );
     });
   });
 }
