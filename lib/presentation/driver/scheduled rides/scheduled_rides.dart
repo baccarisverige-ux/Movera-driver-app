@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:movera/core/live/hidden_stream_rule.dart';
 import 'package:movera/core/zones/zone_clock.dart';
 import 'package:movera/widgets/movera_dialog_theme.dart';
 import 'package:movera/core/location/driver_start_position.dart';
@@ -915,6 +916,12 @@ class ScheduledRideStore {
       reminder.value = null;
     }
     openRequests.value = _visibleRequests.length;
+    // Owner 2026-12-23 20:57: an accepted ride within 2 hours keeps the
+    // settings stream open while the app is hidden.
+    final next = upcoming;
+    HiddenStreamRule.nextBookedPickup = next.isEmpty
+        ? null
+        : next.first.pickupAt(_now);
     _revision.value++;
   }
 
