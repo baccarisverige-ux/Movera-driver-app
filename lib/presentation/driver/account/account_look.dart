@@ -112,25 +112,56 @@ class BandAndButton extends MoveraBand {
   );
 }
 
-/// Chips close to each other (wmyp1, wadd1): 44 pt to touch, not 48.
+/// Chips close to each other (wmyp1, wadd1): 44 pt to touch, not 48. At
+/// large text a long word stays whole ([keepWordsScale]).
 class CloseChips extends StatelessWidget {
   const CloseChips(this.chips, {super.key});
 
-  final List<Widget> chips;
+  final List<MoveraChoiceChip> chips;
 
   @override
-  Widget build(BuildContext context) => Wrap(
-    spacing: 6.5,
-    children: [
-      for (final chip in chips)
-        ConstrainedBox(
-          constraints: BoxConstraints(
-            maxHeight: isLargeText(context) ? double.infinity : 44,
-          ),
-          child: chip,
-        ),
-    ],
-  );
+  Widget build(BuildContext context) {
+    if (!isLargeText(context)) {
+      return Wrap(
+        spacing: 6.5,
+        children: [
+          for (final chip in chips)
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 44),
+              child: chip,
+            ),
+        ],
+      );
+    }
+    final style = MoveraPageText.style(14, weight: FontWeight.w500);
+    return LayoutBuilder(
+      builder: (context, box) => Wrap(
+        spacing: 6.5,
+        children: [
+          for (final chip in chips)
+            MediaQuery(
+              data: MediaQuery.of(
+                context,
+              ).copyWith(textScaler: _scaler(context, chip, style, box)),
+              child: chip,
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// The chip has 13 pt left and right of its words.
+  TextScaler _scaler(
+    BuildContext context,
+    MoveraChoiceChip chip,
+    TextStyle style,
+    BoxConstraints box,
+  ) {
+    final held = keepWordsScale(context, chip.label, style, box.maxWidth - 27);
+    return held == null
+        ? MediaQuery.textScalerOf(context)
+        : TextScaler.linear(held);
+  }
 }
 
 /// The plus in the header of Vehicles (wveh3).
