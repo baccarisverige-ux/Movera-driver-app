@@ -223,7 +223,8 @@ List<Widget> moveraSpaced(List<Widget> children, {bool white = false}) {
       (MoveraNotice(), _) => 16.0,
       (_, MoveraSection()) => 14.3,
       (MoveraButtons(), _) => 14.0,
-      (_, MoveraNotice()) => 14.0,
+      // wtset1: the note starts 9.5 pt under its band.
+      (_, MoveraNotice()) => 9.5,
       (MoveraTextButton(), _) => 6.0,
       _ => 33.9,
     };
