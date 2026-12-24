@@ -222,36 +222,39 @@ class MoveraRow extends StatelessWidget {
         ? (second == null ? 61.6 : 73.6)
         : (second == null ? 58.65 : 66.5);
     var vertical = thin ? 8.0 : (second == null ? 10.0 : 13.0);
-    // A 44 pt control at the end (a switch's touch area) or under the words
-    // (a slider) does not make the row taller than the picture's row: the
-    // padding gives way, the touch area stays 44 pt (wsnd1).
-    if (trailing != null) vertical = math.min(vertical, (minHeight - 44) / 2);
+    // The padding is the words': a 44 pt control at the end (a switch's
+    // touch area) only needs the row's height (wsnd1), and a row with long
+    // words keeps the picture's padding round them (wacc1). A slider under
+    // the words lets the padding give way (wsnd1).
     if (subtitleWidget != null) vertical = math.min(vertical, 9);
     final body = ConstrainedBox(
       constraints: BoxConstraints(minHeight: minHeight),
       child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 15.64, vertical: vertical),
+        padding: const EdgeInsets.symmetric(horizontal: 15.64),
         child: Row(
           children: [
             if (lead != null) ...[lead, const SizedBox(width: 15)],
             Expanded(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  KeepWordsText(
-                    title,
-                    textKey: titleKey,
-                    style: MoveraPageText.row.copyWith(color: tone.text),
-                  ),
-                  ?second,
-                  // From text 1.6 the value stands under the words.
-                  if (valueText != null && large)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 2),
-                      child: valueText,
+              child: Padding(
+                padding: EdgeInsets.symmetric(vertical: vertical),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    KeepWordsText(
+                      title,
+                      textKey: titleKey,
+                      style: MoveraPageText.row.copyWith(color: tone.text),
                     ),
-                ],
+                    ?second,
+                    // From text 1.6 the value stands under the words.
+                    if (valueText != null && large)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child: valueText,
+                      ),
+                  ],
+                ),
               ),
             ),
             if (valueText != null && !large)
