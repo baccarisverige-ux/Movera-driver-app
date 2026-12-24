@@ -7,6 +7,7 @@ import 'package:http/testing.dart';
 import 'package:movera/core/api/api_client.dart';
 import 'package:movera/core/auth/token_store.dart';
 import 'package:movera/core/live/live_income_statement.dart';
+import 'package:movera/widgets/movera_page.dart';
 import 'package:movera/presentation/driver/my wallet/year_statement.dart';
 
 /// v0.18.153 P29 (contract.json#driverIncomeYear; owner 2026-11-21 "Execute!
@@ -209,10 +210,11 @@ void main() {
       find.byKey(const ValueKey<String>('year-statement-empty')),
       findsOneWidget,
     );
-    final share = tester.widget<IconButton>(
+    // New design (wall2 11): Share is the page's blue button.
+    final share = tester.widget<MoveraButton>(
       find.byKey(const ValueKey<String>('year-statement-share')),
     );
-    expect(share.onPressed, isNull);
+    expect(share.onTap, isNull);
   });
 
   testWidgets(

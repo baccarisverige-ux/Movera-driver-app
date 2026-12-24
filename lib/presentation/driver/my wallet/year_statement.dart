@@ -4,6 +4,8 @@ import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/core/live/live_income_statement.dart';
 import 'package:movera/core/money/money.dart';
+import 'package:movera/widgets/large_text.dart';
+import 'package:movera/widgets/movera_page.dart';
 import 'package:movera/widgets/owned_route_exit.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -135,26 +137,27 @@ class _YearStatementScreenState extends State<YearStatementScreen> {
   static List<String> _totalLines(IncomeTotals t) => yearStatementTotalLines(t);
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        surfaceTintColor: Colors.transparent,
-        leading: IconButton(
-          tooltip: tr.back,
-          icon: const Icon(Icons.arrow_back_ios),
-          onPressed: () => popOwned(context),
+  Widget build(BuildContext context) => FutureBuilder<IncomeStatement>(
+    future: _statement,
+    builder: (context, snap) => MoveraPage(
+      title: tr.yearStatementTitle,
+      onBack: () => popOwned(context),
+      // wall2 11 has its own room: 2 pt under the header, 16 pt between
+      // the bands.
+      body: ListView(
+        padding: EdgeInsets.only(
+          top: 2.3,
+          bottom: 24 + MediaQuery.paddingOf(context).bottom,
         ),
-        title: Text(tr.yearStatementTitle),
-        actions: [
-          FutureBuilder<IncomeStatement>(
-            future: _statement,
-            builder: (context, snap) => IconButton(
+        children: [
+          _yearBand(),
+          ..._content(snap),
+          const SizedBox(height: 20.5),
+          MoveraInset(
+            child: MoveraButton(
               key: const ValueKey<String>('year-statement-share'),
-              tooltip: tr.yearStatementShare,
-              icon: const Icon(Icons.ios_share),
-              onPressed: snap.hasData && snap.data!.rows.isNotEmpty
+              label: tr.yearStatementShare,
+              onTap: snap.hasData && snap.data!.rows.isNotEmpty
                   ? () => SharePlus.instance.share(
                       ShareParams(text: _shareText(snap.data!)),
                     )
@@ -163,107 +166,223 @@ class _YearStatementScreenState extends State<YearStatementScreen> {
           ),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(18, 8, 18, 30),
-        children: [
-          Row(
-            children: [
-              Text(tr.yearStatementYear),
-              const SizedBox(width: 12),
-              DropdownButton<int>(
-                key: const ValueKey<String>('year-statement-year'),
-                value: _year,
-                items: [
-                  for (var y = _now.year; y >= 2020; y--)
-                    DropdownMenuItem(value: y, child: Text('$y')),
-                ],
-                onChanged: (y) => y == null ? null : _pickYear(y),
+    ),
+  );
+
+  /// ‹ 2026 ›: the years the menu offered (2020 to this year).
+  Widget _yearBand() => MoveraBand(
+    children: [
+      ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 42.4),
+        child: Row(
+          children: [
+            _arrow(
+              'year-statement-older',
+              MoveraStroke.back,
+              _year - 1,
+              _year > 2020,
+            ),
+            Expanded(
+              child: Semantics(
+                label: tr.yearStatementYear,
+                child: KeepWordsText(
+                  '$_year',
+                  textKey: const ValueKey<String>('year-statement-year'),
+                  textAlign: TextAlign.center,
+                  style: MoveraPageText.style(
+                    15.6,
+                    weight: FontWeight.w600,
+                    line: 20.2,
+                  ),
+                ),
               ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          FutureBuilder<IncomeStatement>(
-            future: _statement,
-            builder: (context, snap) {
-              if (snap.connectionState != ConnectionState.done) {
-                return const Padding(
-                  padding: EdgeInsets.all(24),
-                  child: Center(child: CircularProgressIndicator()),
-                );
-              }
-              if (snap.hasError) {
-                return Column(
-                  children: [
-                    Text(yearStatementError(snap.error)),
-                    TextButton(
-                      onPressed: () => setState(() => _statement = _load()),
-                      child: Text(tr.retry),
-                    ),
-                  ],
-                );
-              }
-              final s = snap.data!;
-              if (s.rows.isEmpty) {
-                return Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Text(
-                    tr.yearStatementEmpty,
-                    key: const ValueKey<String>('year-statement-empty'),
-                  ),
-                );
-              }
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    tr.yearStatementReported(s.year),
-                    style: const TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                  for (final row in s.rows) _row(row),
-                ],
-              );
-            },
-          ),
-        ],
+            ),
+            _arrow(
+              'year-statement-newer',
+              MoveraStroke.chevron,
+              _year + 1,
+              _year < _now.year,
+            ),
+          ],
+        ),
       ),
-    );
+    ],
+  );
+
+  Widget _arrow(String key, MoveraStroke stroke, int to, bool on) => Semantics(
+    label: '${tr.yearStatementYear} $to',
+    button: true,
+    enabled: on,
+    child: InkResponse(
+      key: ValueKey<String>(key),
+      onTap: on ? () => _pickYear(to) : null,
+      radius: 22,
+      child: SizedBox(
+        width: 48,
+        height: 44,
+        child: Center(
+          child: MoveraStrokeIcon(
+            stroke,
+            size: 15,
+            color: on ? MoveraPageColors.label : MoveraPageColors.chevron,
+          ),
+        ),
+      ),
+    ),
+  );
+
+  List<Widget> _content(AsyncSnapshot<IncomeStatement> snap) {
+    if (snap.connectionState != ConnectionState.done) {
+      return const [
+        SizedBox(height: 24),
+        Center(
+          child: SizedBox(
+            width: 22,
+            height: 22,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
+        ),
+      ];
+    }
+    if (snap.hasError) {
+      return [
+        const SizedBox(height: 9.5),
+        MoveraNotice(yearStatementError(snap.error)),
+        MoveraInset(
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: MoveraTextButton(
+              label: tr.retry,
+              onTap: () => setState(() => _statement = _load()),
+            ),
+          ),
+        ),
+      ];
+    }
+    final s = snap.data!;
+    if (s.rows.isEmpty) {
+      return [
+        const SizedBox(height: 9.5),
+        MoveraNotice(
+          tr.yearStatementEmpty,
+          textKey: const ValueKey<String>('year-statement-empty'),
+        ),
+      ];
+    }
+    return [
+      for (final (i, row) in s.rows.indexed) ..._row(row, s, first: i == 0),
+    ];
   }
 
-  Widget _row(IncomeRow row) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      const SizedBox(height: 14),
-      Text(
+  Widget _line(String label, Money amount, {String? second}) =>
+      MoveraValueRow(label: label, value: amount.formatted, second: second);
+
+  /// One company's year: its name, the totals (as the server sends them,
+  /// Movera's fee without a sign, as before), the cash and payouts, then
+  /// the months, their days and the day's trips.
+  List<Widget> _row(IncomeRow row, IncomeStatement s, {required bool first}) {
+    final t = row.totals;
+    return [
+      const SizedBox(height: 16.3),
+      MoveraSection(
         row.ownPartOnly ? tr.yearStatementOwnPart(row.name) : row.name,
-        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
       ),
-      if (row.orgNumber != null) Text(row.orgNumber!),
-      const SizedBox(height: 6),
-      _totals(row.totals, key: ValueKey<String>('year-total-${row.currency}')),
-      for (final m in row.months)
-        ExpansionTile(
-          key: ValueKey<String>('year-month-${m.month}'),
-          tilePadding: EdgeInsets.zero,
-          title: Text(m.month),
-          subtitle: Text(
-            '${m.totals.netEarnings.formatted} · ${tr.yearStatementRides(m.totals.rides)}',
+      if (row.orgNumber case final org?)
+        MoveraInset(child: KeepWordsText(org, style: MoveraPageText.second)),
+      const SizedBox(height: 6.5),
+      MoveraBand(
+        key: ValueKey<String>('year-total-${row.currency}'),
+        separator: MoveraSeparator.full,
+        children: [
+          _line(
+            tr.yearStatementEarnings,
+            t.netEarnings,
+            second: tr.yearStatementRides(t.rides),
+          ),
+          if (t.moveraCredit case final credit?)
+            _line(tr.creditPromotionLine, credit),
+          // v0.18.263 cleaningClaims.payoutViews: also inside Earnings.
+          if (t.cleaningFees case final cleaning?)
+            _line(tr.cleaningFeeSentTitle, cleaning),
+          _line(tr.yearStatementFares, t.grossFares),
+          _line(tr.yearStatementCommission, t.moveraCommission),
+          _line(tr.yearStatementTips, t.tips),
+          _line(tr.yearStatementBonuses, t.bonuses),
+        ],
+      ),
+      const SizedBox(height: 16.3),
+      MoveraBand(
+        separator: MoveraSeparator.full,
+        children: [
+          _line(tr.yearStatementCash, t.cash),
+          _line(tr.yearStatementPaidOut, t.paidOut),
+        ],
+      ),
+      const SizedBox(height: 16.3),
+      MoveraBand(
+        separator: MoveraSeparator.full,
+        children: [
+          if (first)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(15.64, 12.7, 15.64, 12.7),
+              child: Semantics(
+                header: true,
+                child: KeepWordsText(
+                  tr.yearStatementReported(s.year),
+                  style: MoveraPageText.style(
+                    15.6,
+                    line: 20.2,
+                    weight: FontWeight.w500,
+                  ),
+                ),
+              ),
+            ),
+          for (final m in row.months) _month(row, m),
+        ],
+      ),
+    ];
+  }
+
+  Widget _tile({
+    required Key key,
+    required String title,
+    required String subtitle,
+    required List<Widget> children,
+    ValueChanged<bool>? onChanged,
+    double indent = 0,
+  }) => Theme(
+    data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+    child: ExpansionTile(
+      key: key,
+      tilePadding: EdgeInsets.fromLTRB(15.64 + indent, 0, 12, 0),
+      iconColor: MoveraPageColors.chevron,
+      collapsedIconColor: MoveraPageColors.chevron,
+      title: KeepWordsText(title, style: MoveraPageText.style(15, line: 19.6)),
+      subtitle: KeepWordsText(subtitle, style: MoveraPageText.second),
+      onExpansionChanged: onChanged,
+      children: children,
+    ),
+  );
+
+  Widget _month(IncomeRow row, IncomeMonth m) => _tile(
+    key: ValueKey<String>('year-month-${m.month}'),
+    title: m.month,
+    subtitle:
+        '${m.totals.netEarnings.formatted} · ${tr.yearStatementRides(m.totals.rides)}',
+    children: [
+      _totals(m.totals),
+      for (final d in m.days ?? const <IncomeDay>[])
+        _tile(
+          key: ValueKey<String>('year-day-${d.day}'),
+          indent: 14,
+          title: d.day,
+          subtitle:
+              '${d.totals.netEarnings.formatted} · ${tr.yearStatementRides(d.totals.rides)}',
+          onChanged: (open) => setState(
+            () => open ? _openDays.add(d.day) : _openDays.remove(d.day),
           ),
           children: [
-            _totals(m.totals),
-            for (final d in m.days ?? const <IncomeDay>[])
-              ExpansionTile(
-                key: ValueKey<String>('year-day-${d.day}'),
-                title: Text(d.day),
-                subtitle: Text(
-                  '${d.totals.netEarnings.formatted} · ${tr.yearStatementRides(d.totals.rides)}',
-                ),
-                onExpansionChanged: (open) => setState(
-                  () => open ? _openDays.add(d.day) : _openDays.remove(d.day),
-                ),
-                children: [
-                  if (_openDays.contains(d.day)) _dayTrips(row, m.month, d.day),
-                ],
-              ),
+            if (_openDays.contains(d.day)) _dayTrips(row, m.month, d.day),
           ],
         ),
     ],
@@ -277,9 +396,11 @@ class _YearStatementScreenState extends State<YearStatementScreen> {
     future: _tripsOf(month),
     builder: (context, snap) {
       if (snap.connectionState != ConnectionState.done) {
-        return const LinearProgressIndicator();
+        return const MoveraLoadingLine();
       }
-      if (snap.hasError) return Text(yearStatementError(snap.error));
+      if (snap.hasError) {
+        return MoveraNotice(yearStatementError(snap.error));
+      }
       final same = snap.data!.rows.where((r) => r.currency == row.currency);
       final lines = [
         for (final r in same)
@@ -288,36 +409,36 @@ class _YearStatementScreenState extends State<YearStatementScreen> {
               if (d.day == day) ...?d.trips,
       ];
       return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (final t in lines)
-            ListTile(
-              dense: true,
-              title: Text(
-                '${t.localTime.length >= 16 ? t.localTime.substring(11, 16) : t.localTime} · ${tripLineLabel(t)}${t.lineKind == 'credit' && t.tripId != null ? ' · ${t.tripId}' : ''}',
+            Padding(
+              padding: const EdgeInsets.only(left: 28),
+              child: MoveraValueRow(
+                label:
+                    '${t.localTime.length >= 16 ? t.localTime.substring(11, 16) : t.localTime} · ${tripLineLabel(t)}${t.lineKind == 'credit' && t.tripId != null ? ' · ${t.tripId}' : ''}',
+                second: t.lineKind != 'trip'
+                    ? null
+                    : '${tr.yearStatementFares} ${t.totals.grossFares.formatted} · ${tr.yearStatementCommission} ${t.totals.moveraCommission.formatted}${t.paymentMethod == 'cash' ? ' · ${tr.yearStatementCash} ${t.totals.cash.formatted}' : ''}${tripLineCreditNote(t) == null ? '' : '\n${tripLineCreditNote(t)}'}',
+                value: tripLineAmount(t).formatted,
+                strong: false,
               ),
-              subtitle: t.lineKind != 'trip'
-                  ? null
-                  : Text(
-                      '${tr.yearStatementFares} ${t.totals.grossFares.formatted} · ${tr.yearStatementCommission} ${t.totals.moveraCommission.formatted}${t.paymentMethod == 'cash' ? ' · ${tr.yearStatementCash} ${t.totals.cash.formatted}' : ''}${tripLineCreditNote(t) == null ? '' : '\n${tripLineCreditNote(t)}'}',
-                    ),
-              trailing: Text(tripLineAmount(t).formatted),
             ),
         ],
       );
     },
   );
 
-  Widget _totals(IncomeTotals t, {Key? key}) => Container(
-    key: key,
-    width: double.infinity,
-    padding: const EdgeInsets.all(12),
-    decoration: BoxDecoration(
-      color: const Color(0xFFF4F5F6),
-      borderRadius: BorderRadius.circular(14),
-    ),
+  /// A month's totals, the same lines as the year's, in a few sentences.
+  Widget _totals(IncomeTotals t) => Padding(
+    padding: const EdgeInsets.fromLTRB(15.64, 0, 15.64, 9.8),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: [for (final line in _totalLines(t)) Text(line)],
+      children: [
+        for (final line in _totalLines(t))
+          KeepWordsText(line, style: MoveraPageText.second),
+      ],
     ),
   );
 }
