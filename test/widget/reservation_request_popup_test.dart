@@ -623,8 +623,8 @@ void main() {
           .infoWindow
           .title;
       final ride = demoReservationRequest;
-      expect(chip('radar_pickup'), ride.pickupTime);
-      expect(chip('radar_dropoff'), ride.arrivalTime);
+      expect(chip('radar_pickup'), 'Pickup ${ride.pickupTime}');
+      expect(chip('radar_dropoff'), 'Drop-off ${ride.arrivalTime}');
 
       // Once "New reservation" has passed, the island says when.
       await _frames(tester, const Duration(seconds: 4));

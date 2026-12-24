@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart' show LatLng;
 import 'package:movera/core/admin/driver_home_admin_content.dart';
 import 'package:movera/core/contracts/trip_status.dart';
 import 'package:movera/core/geo/geo_point.dart';
@@ -357,7 +358,7 @@ void main() {
   });
 
   test(
-    'driver-u181: offer pins are painted again after a language switch',
+    'driver-u181: offer pins speak the new language after a switch',
     () async {
       OfferRouteMarks.debugClearCache();
       speak('en');
@@ -367,13 +368,19 @@ void main() {
         same(english),
         reason: 'still cached in one language',
       );
+      // Owner 24 Dec: the pill says only the minutes; the words are the
+      // marker's spoken title, in the language of now.
+      Future<String?> spoken() async => (await OfferRouteMarks.markers(
+        pickup: const LatLng(59.33, 18.06),
+        dropoff: const LatLng(59.36, 18.00),
+        pickupValue: '4 min',
+        dropoffValue: '12 min',
+      )).firstWhere((m) => m.markerId.value == 'radar_pickup').infoWindow.title;
+      expect(await spoken(), 'Pickup 4 min');
       for (final code in languages) {
         speak(code);
-        expect(
-          await OfferRouteMarks.pin(RouteMarkKind.pickup, '4 min'),
-          isNot(same(english)),
-          reason: code,
-        );
+        expect(await spoken(), '${tr.pickup} 4 min', reason: code);
+        expect(await spoken(), isNot('Pickup 4 min'), reason: code);
       }
     },
   );
