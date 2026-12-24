@@ -1699,6 +1699,10 @@
   "remPhotoBack": "arrière avec plaque",
   "remPhotoSide": "côté",
   "remPhotoInside": "intérieur",
+  "rcDateLabel": "Date",
+  "rcEndedAtLabel": "Terminée à",
+  "rcMinutesLabel": "Minutes",
+  "rcDistanceLabel": "Distance",
   "rideSheetTo": "Vers {address}",
   "rideSheetStops": "{count, plural, =0{Aucun arrêt} one{1 arrêt} other{{count} arrêts}}",
   "rideSheetContact": "Contacter {name}",
@@ -2535,9 +2539,5 @@
   "yearStatementBonusLine": "Campagne de bonus",
   "yearStatementShare": "Partager",
   "yearStatementYear": "Année",
-  "yearStatementOpen": "Relevé annuel pour l'administration fiscale",
-  "rcDateLabel": "Date",
-  "rcEndedAtLabel": "Terminée à",
-  "rcMinutesLabel": "Minutes",
-  "rcDistanceLabel": "Distance"
+  "yearStatementOpen": "Relevé annuel pour l'administration fiscale"
 }

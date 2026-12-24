@@ -5384,6 +5384,22 @@
   "@remPhotoInside": {
     "description": "vehicle_photo_inside, inside remCarPhotosMissing."
   },
+  "rcDateLabel": "Date",
+  "@rcDateLabel": {
+    "description": "Ride completed (wdone7, order 12:39 UTC 24 Dec): the row title of the day the trip ended (server trip details endedAt)."
+  },
+  "rcEndedAtLabel": "Ended at",
+  "@rcEndedAtLabel": {
+    "description": "Ride completed (wdone7): the row title of the time the trip ended (server trip details endedAt)."
+  },
+  "rcMinutesLabel": "Minutes",
+  "@rcMinutesLabel": {
+    "description": "Ride completed (wdone7): the row title of the trip's minutes (server trip details durationSeconds)."
+  },
+  "rcDistanceLabel": "Distance",
+  "@rcDistanceLabel": {
+    "description": "Ride completed (wdone7): the row title of the trip's distance (server trip details distanceMeters)."
+  },
   "rideSheetTo": "To {address}",
   "@rideSheetTo": {
     "description": "The ride sheet: where the driver drives",
@@ -7706,21 +7722,5 @@
   "yearStatementOpen": "Year statement for the tax office",
   "@yearStatementOpen": {
     "description": "v0.18.153 P29 contract.json#driverIncomeYear (DAC7): Earnings › Year statement. the Wallet tile that opens the screen."
-  },
-  "rcDateLabel": "Date",
-  "@rcDateLabel": {
-    "description": "Ride completed (wdone7, order 12:39 UTC 24 Dec): the row title of the day the trip ended (server trip details endedAt)."
-  },
-  "rcEndedAtLabel": "Ended at",
-  "@rcEndedAtLabel": {
-    "description": "Ride completed (wdone7): the row title of the time the trip ended (server trip details endedAt)."
-  },
-  "rcMinutesLabel": "Minutes",
-  "@rcMinutesLabel": {
-    "description": "Ride completed (wdone7): the row title of the trip's minutes (server trip details durationSeconds)."
-  },
-  "rcDistanceLabel": "Distance",
-  "@rcDistanceLabel": {
-    "description": "Ride completed (wdone7): the row title of the trip's distance (server trip details distanceMeters)."
   }
 }

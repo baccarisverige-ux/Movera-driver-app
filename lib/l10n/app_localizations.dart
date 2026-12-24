@@ -10306,6 +10306,30 @@ abstract class AppLocalizations {
   /// **'inside'**
   String get remPhotoInside;
 
+  /// Ride completed (wdone7, order 12:39 UTC 24 Dec): the row title of the day the trip ended (server trip details endedAt).
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get rcDateLabel;
+
+  /// Ride completed (wdone7): the row title of the time the trip ended (server trip details endedAt).
+  ///
+  /// In en, this message translates to:
+  /// **'Ended at'**
+  String get rcEndedAtLabel;
+
+  /// Ride completed (wdone7): the row title of the trip's minutes (server trip details durationSeconds).
+  ///
+  /// In en, this message translates to:
+  /// **'Minutes'**
+  String get rcMinutesLabel;
+
+  /// Ride completed (wdone7): the row title of the trip's distance (server trip details distanceMeters).
+  ///
+  /// In en, this message translates to:
+  /// **'Distance'**
+  String get rcDistanceLabel;
+
   /// The ride sheet: where the driver drives
   ///
   /// In en, this message translates to:
@@ -15336,30 +15360,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Year statement for the tax office'**
   String get yearStatementOpen;
-
-  /// Ride completed (wdone7, order 12:39 UTC 24 Dec): the row title of the day the trip ended (server trip details endedAt).
-  ///
-  /// In en, this message translates to:
-  /// **'Date'**
-  String get rcDateLabel;
-
-  /// Ride completed (wdone7): the row title of the time the trip ended (server trip details endedAt).
-  ///
-  /// In en, this message translates to:
-  /// **'Ended at'**
-  String get rcEndedAtLabel;
-
-  /// Ride completed (wdone7): the row title of the trip's minutes (server trip details durationSeconds).
-  ///
-  /// In en, this message translates to:
-  /// **'Minutes'**
-  String get rcMinutesLabel;
-
-  /// Ride completed (wdone7): the row title of the trip's distance (server trip details distanceMeters).
-  ///
-  /// In en, this message translates to:
-  /// **'Distance'**
-  String get rcDistanceLabel;
 }
 
 class _AppLocalizationsDelegate

@@ -1699,6 +1699,10 @@
   "remPhotoBack": "bakifrån med registreringsskylt",
   "remPhotoSide": "från sidan",
   "remPhotoInside": "inifrån",
+  "rcDateLabel": "Datum",
+  "rcEndedAtLabel": "Avslutad",
+  "rcMinutesLabel": "Minuter",
+  "rcDistanceLabel": "Sträcka",
   "rideSheetTo": "Till {address}",
   "rideSheetStops": "{count, plural, =0{Inga stopp} one{1 stopp} other{{count} stopp}}",
   "rideSheetContact": "Kontakta {name}",
@@ -2535,9 +2539,5 @@
   "yearStatementBonusLine": "Bonuskampanj",
   "yearStatementShare": "Dela",
   "yearStatementYear": "År",
-  "yearStatementOpen": "Årsbesked för Skatteverket",
-  "rcDateLabel": "Datum",
-  "rcEndedAtLabel": "Avslutad",
-  "rcMinutesLabel": "Minuter",
-  "rcDistanceLabel": "Sträcka"
+  "yearStatementOpen": "Årsbesked för Skatteverket"
 }
