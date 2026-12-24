@@ -1,8 +1,9 @@
-// Profile redesign (owner 2026-11-28, mockup v1 approved): a look change
-// only. White, black text, cards with a 1 px #ECECEC border, Solar Linear
-// icons, a green dot before "Aktiv", the "Not verified" e-mail line black.
-// No colour of the screen is orange or blue, and every row is still there
-// and opens its page.
+// Profile, driver new design (P3, approved picture wprof1.png, 2026-12-24),
+// which replaces the 2026-11-28 look: a look change only. The shared white
+// page, thin Solar icons, the grey header card with the slate avatar, the
+// status word green when active, the "Not verified" e-mail line dark, Log out
+// in the shared red. Only the picture's colours are on the screen, and every
+// row is still there and opens its page.
 //
 // No real name or address: only example.test.
 import 'dart:convert';
@@ -24,7 +25,7 @@ import 'package:movera/core/session/driver_runtime_config.dart';
 import 'package:movera/core/session/driver_runtime_scope.dart';
 import 'package:movera/core/session/driver_session_controller.dart';
 import 'package:movera/presentation/driver/profile/profile.dart';
-import 'package:movera/presentation/driver/profile/profile_solar_icons.dart';
+import 'package:movera/widgets/movera_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const _email = 'namn@example.test';
@@ -68,13 +69,27 @@ DriverAccountSession _session(
       }),
     );
 
-/// Orange (hue 15-50) or blue (hue 185-260) with real saturation.
-bool _orangeOrBlue(Color? color) {
+/// The colours of wprof1.png (and the shared parts it is built from).
+final _pictureColours = <int>{
+  Colors.white.toARGB32(),
+  Colors.transparent.toARGB32(),
+  MoveraPageColors.body.toARGB32(),
+  MoveraPageColors.ink.toARGB32(),
+  MoveraPageColors.second.toARGB32(),
+  MoveraPageColors.thinIcon.toARGB32(),
+  MoveraPageColors.green.toARGB32(),
+  MoveraPageColors.red.toARGB32(),
+  MoveraPageColors.headerLine.toARGB32(),
+  MoveraPageColors.separator.toARGB32(),
+  Color(0xFF465F78).toARGB32(),
+  Color(0xFF4A4D55).toARGB32(),
+  // The version line under the list (wprof1.png .vn).
+  Color(0xFF9BA1AB).toARGB32(),
+};
+
+bool _offPicture(Color? color) {
   if (color == null || color.a == 0) return false;
-  final hsv = HSVColor.fromColor(color);
-  if (hsv.saturation < 0.25 || hsv.value < 0.2) return false;
-  final h = hsv.hue;
-  return (h >= 15 && h <= 50) || (h >= 185 && h <= 260);
+  return !_pictureColours.contains(color.withValues(alpha: 1).toARGB32());
 }
 
 void main() {
@@ -118,12 +133,14 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
   }
 
-  testWidgets('no orange or blue anywhere on the screen', (tester) async {
+  testWidgets('only the colours of the approved picture on the screen', (
+    tester,
+  ) async {
     await pump(tester, _session('active'));
     final profile = find.byType(DriverProfile);
     final bad = <String>[];
     void check(String what, Color? color) {
-      if (_orangeOrBlue(color)) bad.add('$what $color');
+      if (_offPicture(color)) bad.add('$what $color');
     }
 
     for (final e
@@ -136,7 +153,7 @@ void main() {
       final w = e.widget;
       if (w is Text) check('Text "${w.data}"', w.style?.color);
       if (w is Icon) check('Icon', w.color);
-      if (w is ProfileSolarIcon) check('Solar ${w.icon}', w.color);
+      if (w is MoveraPageIcon) check('Solar ${w.icon}', w.color);
       if (w is Material) check('Material', w.color);
       if (w is Scaffold) check('Scaffold', w.backgroundColor);
       if (w is CircleAvatar) check('Avatar', w.backgroundColor);
@@ -161,27 +178,44 @@ void main() {
     );
   });
 
-  testWidgets('the "Not verified" line is black; the active dot is green', (
+  testWidgets('the "Not verified" line is dark; "Active" is green', (
     tester,
   ) async {
     await pump(tester, _session('active'));
     final line = tester.widget<Text>(
       find.text(ptr.contactEmailNotVerified(_email)),
     );
-    expect(line.style?.color, Colors.black);
-    final dot = tester.widget<Container>(
-      find.byKey(const ValueKey('profile-header-dot')),
+    expect(line.style?.color, MoveraPageColors.ink);
+    expect(line.style?.fontWeight, FontWeight.w500);
+    final status = tester.widget<Text>(
+      find.byKey(const ValueKey('profile-header-status')),
     );
-    expect((dot.decoration! as BoxDecoration).color, const Color(0xFF2FBF5B));
+    expect(status.style?.color, MoveraPageColors.green);
   });
 
-  // Owner 2026-11-29: "Logga ut" stays red (#B84F3D) as before. Red (hue
-  // about 9) is outside the orange band of the colour scan above.
-  testWidgets('"Log out" stays red #B84F3D', (tester) async {
+  testWidgets('a driver not active yet: the status word is not green', (
+    tester,
+  ) async {
+    await pump(tester, _session('pending_review'));
+    final status = tester.widget<Text>(
+      find.byKey(const ValueKey('profile-header-status')),
+    );
+    expect(status.style?.color, isNot(MoveraPageColors.green));
+  });
+
+  // Owner 2026-11-29: "Logga ut" stays red; the new design (wprof1.png)
+  // draws it in the shared red, its icon too.
+  testWidgets('"Log out" is red, its icon too', (tester) async {
     await pump(tester, _session('active'));
     final text = tester.widget<Text>(find.text(tr.logOut));
-    expect(text.style?.color, const Color(0xFFB84F3D));
-    expect(_orangeOrBlue(text.style?.color), isFalse);
+    expect(text.style?.color, MoveraPageColors.red);
+    final icon = tester.widget<MoveraPageIcon>(
+      find.descendant(
+        of: find.byKey(const ValueKey('profile-logout')),
+        matching: find.byType(MoveraPageIcon),
+      ),
+    );
+    expect(icon.color, MoveraTone.red.icon);
   });
 
   testWidgets('every row is still there, in order, and tappable', (
@@ -216,8 +250,12 @@ void main() {
         reason: '$title is tappable',
       );
     }
-    // Each row has its Solar icon on a 34 px square.
-    expect(find.byType(ProfileSolarIcon), findsWidgets);
+    // Each row has its thin Solar icon (wprof1.png): 12 rows here.
+    final icons = tester
+        .widgetList<MoveraPageIcon>(find.byType(MoveraPageIcon))
+        .where((i) => i.thin)
+        .toList();
+    expect(icons, hasLength(titles.length));
   });
 
   // Owner 2026-11-29: the avatar is the driver's real sign-up photo when he

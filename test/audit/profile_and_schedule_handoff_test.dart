@@ -97,24 +97,26 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    // Profile redesign 2026-11-28: taller rows, Log out sits lower.
-    await tester.ensureVisible(find.text('Log out'));
+    // Profile redesign 2026-11-28 and the new design (P3, wprof1.png):
+    // taller rows, Log out sits below the built part of the list.
+    await tester.scrollUntilVisible(
+      find.text('Log out'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Log out'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Log out'));
     await tester.pumpAndSettle();
     expect(calls, 1);
-    expect(
-      tester
-          .widget<IconButton>(
-            find.byWidgetPredicate(
-              (w) => w is IconButton && w.tooltip == 'Settings',
-            ),
-          )
-          .onPressed,
-      isNull,
-    );
+    // The new design's header (wprof1.png: back and X, no settings gear):
+    // while the log out runs, neither leaves the page.
+    for (final tip in ['Back', 'Close']) {
+      await tester.tap(find.byTooltip(tip));
+      await tester.pumpAndSettle();
+      expect(find.byType(DriverProfile), findsOneWidget, reason: tip);
+    }
     final row = find.ancestor(
       of: find.text('Log out'),
       matching: find.byType(InkWell),

@@ -1,3 +1,4 @@
+import 'package:movera/widgets/movera_page.dart';
 import 'package:flutter/material.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/logging/crash_reports.dart';
@@ -32,12 +33,14 @@ class AppVersionLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 16, bottom: 8),
+    // Driver new design (P3, wprof1.png .vn): 26 px under the list, 36 px
+    // #9BA1AB, centred.
+    padding: const EdgeInsets.only(top: 8.47, bottom: 8),
     child: Text(
       text(raw),
       key: const ValueKey<String>('account-app-version'),
       textAlign: TextAlign.center,
-      style: const TextStyle(color: Color(0xFF8A8A8A), fontSize: 12),
+      style: MoveraPageText.style(11.73, color: const Color(0xFF9BA1AB)),
     ),
   );
 }
