@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pointer_interceptor/pointer_interceptor.dart';
 
 import 'tapping_machine.dart';
 
@@ -31,6 +32,29 @@ void main() {
         const Align(alignment: Alignment.topLeft, child: SizedBox.shrink()),
       ),
       anyOf('page 0x0', 'empty page'),
+    );
+  });
+
+  testWidgets('smaller on the iPhone (the ride sheet of build 94)', (
+    tester,
+  ) async {
+    expect(
+      await _kindAfterPushing(
+        tester,
+        Scaffold(
+          body: SizedBox.expand(
+            child: PointerInterceptor(
+              child: const Stack(
+                children: [
+                  SizedBox.shrink(),
+                  Positioned.fill(child: Text('the sheet')),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+      'smaller on iPhone',
     );
   });
 
