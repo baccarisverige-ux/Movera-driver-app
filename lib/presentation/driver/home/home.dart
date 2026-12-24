@@ -108,6 +108,9 @@ import 'package:geolocator/geolocator.dart'
     show LocationServiceDisabledException;
 import 'package:movera/presentation/driver/home/reminder_fix_page.dart';
 import 'package:movera/core/notifications/foreground_notices.dart';
+import 'package:movera/core/live/live_reservations.dart';
+import 'package:movera/core/scheduled/hidden_booked_popups.dart';
+import 'package:movera/core/scheduled/server_reservations.dart';
 import 'package:movera/presentation/driver/account/fleet_invitations.dart';
 import 'package:movera/core/account/account_error_message.dart';
 import 'package:movera/core/account/driver_account_session.dart';
@@ -165,6 +168,7 @@ part 'home_map_island.dart';
 part 'home_map_top_island.dart';
 part 'home_map_panels.dart';
 part 'home_reservation.dart';
+part 'home_reservation_live.dart';
 part 'home_scheduled.dart';
 part 'home_offer_rules.dart';
 part 'home_account.dart';

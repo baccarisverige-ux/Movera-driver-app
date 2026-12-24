@@ -12,8 +12,11 @@ extension _HomeRadarSheet on _DriverHomeState {
       _radarHomeOffers.isNotEmpty;
 
   /// The round buttons on the map and beside the island: away while an
-  /// Exclusive offer or Radar trips are up.
-  bool get _mapButtonsShown => _exclusive.shown == null && !_radarSheetUp;
+  /// Exclusive offer, Radar trips or a booked ride's sheet are up.
+  bool get _mapButtonsShown =>
+      _exclusive.shown == null &&
+      !_radarSheetUp &&
+      !_HomeReservation(this)._reservationOnDock;
 
   Widget _radarSheetLayer() {
     if (!_radarSheetUp) {

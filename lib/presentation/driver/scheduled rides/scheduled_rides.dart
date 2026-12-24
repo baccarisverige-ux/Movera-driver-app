@@ -443,40 +443,9 @@ class _ScheduledRidesScreenState extends State<ScheduledRidesScreen> {
     LiveReservations live,
     _ScheduledRide ride,
   ) async {
-    if (!ScheduledRideStore.beginClaim(ride.id)) return false;
-    // Checker M1: the version this driver saw; the server refuses a ride that changed since.
-    final refused = await live.accept(
-      ride.id,
-      version: ScheduledRideStore.serverRow(ride.id)?.version,
-    );
-    ScheduledRideStore.endClaim(ride.id);
-    if (refused == null) return true;
-    if (refused == ReservationRefusal.network) {
-      if (mounted) _notice(tr.islandNoConnection);
-      return false;
-    }
-    if (refused == ReservationRefusal.changed) {
-      // The rider changed it: show the new time and price, the driver decides again.
-      await ScheduledRideStore.syncFromServer(live);
-      final now = ScheduledRideStore.serverRow(ride.id);
-      if (mounted) {
-        _notice(
-          now == null
-              ? tr.islandNoLongerAvailable
-              : tr.schedRideChanged(
-                  ServerReservation.clockOf(now.scheduledAt),
-                  now.driverPayLabel,
-                ),
-        );
-      }
-      return false;
-    }
-    ScheduledRideStore.take(ride.id);
-    if (mounted) {
-      _notice(_takeRefusalMessage(refused));
-    }
-    unawaited(ScheduledRideStore.syncFromServer(live));
-    return false;
+    final answer = await claimBookedRide(live, ride.id);
+    if (answer.words case final words? when mounted) _notice(words);
+    return answer.won;
   }
 
   void _notice(String message) {
@@ -890,11 +859,6 @@ class ScheduledRideStore {
     } catch (_) {
       return;
     }
-    ReservationRequestPreview preview(ServerReservation r) => r.toPreview(
-      dayWord: (at) => _dayWordOf(at, _now),
-      pickupLabel: (time) =>
-          tr.schedSeedTime(_dayWordOf(r.scheduledAt, _now), time),
-    );
     final claiming = _requests
         .where((ride) => _claims.contains(ride.id))
         .toList();
@@ -904,12 +868,12 @@ class ScheduledRideStore {
       ..addAll([
         for (final r in page.open)
           if (!claiming.any((ride) => ride.id == r.tripId))
-            _ScheduledRide.request(preview(r)),
+            _ScheduledRide.request(_previewOf(r)),
       ]);
     _accepted
       ..clear()
       ..addAll([
-        for (final r in page.accepted) _ScheduledRide.fromRoute(preview(r)),
+        for (final r in page.accepted) _ScheduledRide.fromRoute(_previewOf(r)),
       ]);
     // Owner BL-Q6: the rider changed a ride this driver holds.
     keepQuestions.value = [
@@ -969,6 +933,24 @@ class ScheduledRideStore {
     if (days == 1) return tr.tomorrow;
     return '${local.day}/${local.month}';
   }
+
+  /// The rides the server marked for the pop-up on Home (`popup`): still
+  /// open, untaken and for this driver, in the list's order.
+  static List<ReservationRequestPreview> homePopups() => [
+    for (final ride in _visibleRequests)
+      if (_serverRows[ride.id] case final row? when row.popup)
+        _previewOf(row, onHome: true),
+  ];
+
+  static ReservationRequestPreview _previewOf(
+    ServerReservation row, {
+    bool onHome = false,
+  }) => row.toPreview(
+    onHome: onHome,
+    dayWord: (at) => _dayWordOf(at, _now),
+    pickupLabel: (time) =>
+        tr.schedSeedTime(_dayWordOf(row.scheduledAt, _now), time),
+  );
 
   /// The ride of reservation [id], open or accepted; null when unknown.
   static ReservationRequestPreview? routeOf(String id) {

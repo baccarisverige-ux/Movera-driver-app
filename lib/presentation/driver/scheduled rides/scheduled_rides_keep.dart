@@ -269,6 +269,58 @@ class _LeaveCountdownState extends State<LeaveCountdown> {
   static const _go = Color(0xFF23804A);
 }
 
+/// What the server said to a tap on Accept or Match for a booked ride.
+/// [refusal] and [words] are null when it was [won] (or already asked).
+/// [open]: nothing was decided against him, he may tap again.
+typedef BookedRideAnswer = ({
+  bool won,
+  bool open,
+  ReservationRefusal? refusal,
+  String? words,
+});
+
+/// Asks the server for booked ride [id]: from Scheduled rides and from the
+/// pop-up on Home. Contract v0.18.17: the first driver who taps gets it.
+Future<BookedRideAnswer> claimBookedRide(
+  LiveReservations live,
+  String id,
+) async {
+  if (!ScheduledRideStore.beginClaim(id)) {
+    return (won: false, open: true, refusal: null, words: null);
+  }
+  // Checker M1: the version this driver saw; the server refuses a ride that changed since.
+  final refused = await live.accept(
+    id,
+    version: ScheduledRideStore.serverRow(id)?.version,
+  );
+  ScheduledRideStore.endClaim(id);
+  BookedRideAnswer no(String words, {bool open = false}) =>
+      (won: false, open: open, refusal: refused, words: words);
+  switch (refused) {
+    case null:
+      return (won: true, open: false, refusal: null, words: null);
+    case ReservationRefusal.network:
+      return no(tr.islandNoConnection, open: true);
+    case ReservationRefusal.changed:
+      // The rider changed it: show the new time and price, the driver decides again.
+      await ScheduledRideStore.syncFromServer(live);
+      final now = ScheduledRideStore.serverRow(id);
+      return now == null
+          ? no(tr.islandNoLongerAvailable)
+          : no(
+              tr.schedRideChanged(
+                ServerReservation.clockOf(now.scheduledAt),
+                now.driverPayLabel,
+              ),
+              open: true,
+            );
+    default:
+      ScheduledRideStore.take(id);
+      unawaited(ScheduledRideStore.syncFromServer(live));
+      return no(_takeRefusalMessage(refused));
+  }
+}
+
 /// Why a booked ride was not taken (`POST /driver/reservations/{id}/accept`
 /// refused), in the server's reason.
 String _takeRefusalMessage(ReservationRefusal refused) => switch (refused) {

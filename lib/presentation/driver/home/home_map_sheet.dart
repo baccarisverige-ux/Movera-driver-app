@@ -254,6 +254,7 @@ extension _HomeMapSheet on _DriverHomeState {
     Future<Set<Marker>> Function() pins, {
     required (String, String) labels,
     List<LatLng> stops = const <LatLng>[],
+    bool road = true,
   }) async {
     if (!mounted) {
       return;
@@ -283,9 +284,11 @@ extension _HomeMapSheet on _DriverHomeState {
 
     var roadPoints = const <LatLng>[];
     try {
-      roadPoints = await _HomeOfferRoute(
-        this,
-      )._offerRoad(pickup, stops, dropoff);
+      if (road) {
+        roadPoints = await _HomeOfferRoute(
+          this,
+        )._offerRoad(pickup, stops, dropoff);
+      }
       if (!isCurrent()) return;
     } catch (_) {
       if (!isCurrent()) return;
@@ -1018,6 +1021,7 @@ extension _HomeMapSheet on _DriverHomeState {
               ),
             ),
           if (!isDestinationPanel) ...[
+            Positioned.fill(child: _HomeReservation(this)._reservationDim()),
             // Just under the clock and the notch.
             Positioned(
               left: 0,
@@ -1027,7 +1031,9 @@ extension _HomeMapSheet on _DriverHomeState {
               // back as the sheet goes down.
               child: ValueListenableBuilder<double>(
                 valueListenable: _panelSlidePosition,
-                child: _buildTopIsland(viewportWidth),
+                child: _HomeReservation(
+                  this,
+                )._islandOver(_buildTopIsland(viewportWidth)),
                 builder: (context, panelPosition, island) {
                   final push = Curves.easeIn.transform(
                     ((panelPosition - 0.12) / 0.6).clamp(0.0, 1.0),

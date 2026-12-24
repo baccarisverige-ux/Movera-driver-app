@@ -26,6 +26,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../integration_test/headless_map_platform.dart';
 
+import 'home_top_harness.dart' show topFonts;
+
 const _request = ReservationRequestPreview(
   category: 'Comfort',
   fare: '126.75 kr',
@@ -226,9 +228,10 @@ void main() {
   testWidgets('the sheet holds every detail, the badges and Match, no map', (
     tester,
   ) async {
+    await topFonts(tester);
     await _pumpSheet(tester, _request);
-    // No count (owner 24 Dec), and no "New reservation".
-    expect(find.text('New reservation'), findsNothing);
+    // Owner 24 Dec (wres9): its title; no count.
+    expect(find.text('New reservation'), findsOneWidget);
     expect(
       find.byKey(const ValueKey<String>('reservation-count')),
       findsNothing,
@@ -259,12 +262,12 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('1 stop'), findsOneWidget);
-    // Owner 24 Dec (wbook3): no picture beside the price.
+    // Owner 24 Dec 11:47: its small picture beside the price.
     expect(
       find.byKey(const ValueKey<String>('reservation-picture')),
-      findsNothing,
+      findsOneWidget,
     );
-    // No map inside the sheet: the Home map shows the route.
+    // No map inside the sheet.
     expect(find.byType(ReservationRouteMap), findsNothing);
     // The blue bar accepts; over it "Booked ride" with its time beside
     // when the ride is (1 h 33 min away: "In 2 h"), white on red, not a
@@ -528,13 +531,16 @@ void main() {
     await _frames(tester, const Duration(milliseconds: 1500));
     expect(_popup, findsOneWidget);
     expect(find.byKey(_reserveRadar), findsOneWidget);
-    expect(_said.where((t) => t == 'New reservation'), hasLength(1));
+    // Owner 24 Dec (wres9): said by the sheet itself, not by the island.
+    expect(find.text('New reservation'), findsOneWidget);
+    expect(_said.where((t) => t == 'New reservation'), isEmpty);
     await _end(tester, dispatch);
   });
 
   testWidgets(
-    'the sheet rises over the dock, Match at its foot, route on the map',
+    'the sheet rises over the dock, Match at its foot, dark map without a route',
     (tester) async {
+      await topFonts(tester);
       final dispatch = await _pumpHome(tester);
       await _frames(
         tester,
@@ -549,7 +555,7 @@ void main() {
       final settled = tester.getRect(sheet);
       // It came up from below and settled over the dock, edge to edge.
       expect(rising, greaterThan(settled.top));
-      expect(settled.height, inInclusiveRange(812 * 0.38, 812 * 0.5));
+      expect(settled.height, inInclusiveRange(812 * 0.45, 812 * 0.58));
       expect(settled.left, lessThanOrEqualTo(0));
       expect(settled.right, greaterThanOrEqualTo(375));
       expect(settled.bottom, closeTo(812, 1));
@@ -557,9 +563,9 @@ void main() {
       expect(face.color, Colors.white);
       expect(
         face.borderRadius,
-        const BorderRadius.vertical(top: Radius.circular(46 / 3)),
+        const BorderRadius.vertical(top: Radius.circular(22 / 3)),
       );
-      // Every detail is in the sheet, with the ×; no map is dimmed.
+      // Every detail is in the sheet, with the ×.
       for (final key in [
         'reservation-fare',
         'reservation-when',
@@ -600,49 +606,42 @@ void main() {
         findsNothing,
       );
 
-      // The Home map shows the route with clock times on the pins.
-      // The pins draw in real time and then fade in; a slow machine gets
-      // a little longer.
-      // (The map itself waits for the start position, also in real time.)
-      bool pinsShown() =>
-          find.byType(CustomGoogleMap).evaluate().isNotEmpty &&
-          tester
-              .widget<CustomGoogleMap>(find.byType(CustomGoogleMap))
-              .markers!
-              .any((m) => m.markerId.value == 'radar_dropoff');
-      for (var i = 0; i < 30 && !pinsShown(); i++) {
+      // Owner 24 Dec 12:29 and wres9: the Home map alone, darkened, with no
+      // route, no pins and no island; the sheet says when it is.
+      for (var i = 0; i < 12; i++) {
         await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 100)),
         );
-        await tester.pump(const Duration(milliseconds: 50));
+        await tester.pump(const Duration(milliseconds: 400));
       }
-      await tester.pump(const Duration(milliseconds: 400));
       final map = tester.widget<CustomGoogleMap>(find.byType(CustomGoogleMap));
-      String? chip(String id) => map.markers!
-          .firstWhere((m) => m.markerId.value == id)
-          .infoWindow
-          .title;
-      final ride = demoReservationRequest;
-      expect(chip('radar_pickup'), 'Pickup ${ride.pickupTime}');
-      expect(chip('radar_dropoff'), 'Drop-off ${ride.arrivalTime}');
-
-      // Once "New reservation" has passed, the island says when.
-      await _frames(tester, const Duration(seconds: 4));
-      // Under 3 hours away: "In 36 min · 07:40 · Reservation".
-      final said = tester
-          .widget<Text>(
-            find.byKey(const ValueKey<String>('island-reservation')),
-          )
-          .textSpan!
-          .toPlainText();
-      expect(said, startsWith('In '));
-      expect(said, endsWith(' · ${ride.pickupTime} · Reservation'));
       expect(
-        find.byKey(const ValueKey<String>('island-reservation-icon')),
+        map.markers!.where((m) => m.markerId.value.startsWith('radar_')),
+        isEmpty,
+      );
+      expect(map.polylines, isEmpty);
+      double shown(String key) => tester
+          .widget<AnimatedOpacity>(find.byKey(ValueKey<String>(key)))
+          .opacity;
+      expect(shown('home-reservation-dim'), 1);
+      expect(shown('home-island-away'), 0);
+      expect(
+        tester
+            .widget<ColoredBox>(
+              find.descendant(
+                of: find.byKey(const ValueKey<String>('home-reservation-dim')),
+                matching: find.byType(ColoredBox),
+              ),
+            )
+            .color,
+        const Color(0x99000000),
+      );
+      expect(
+        find.descendant(of: sheet, matching: find.textContaining('In ')),
         findsOneWidget,
       );
 
-      // The ×: the route fades, the sheet goes down, and the map
+      // The ×: the sheet goes down, the map is bright again and the map
       // is normal Home again.
       await tester.tap(find.byKey(_hide));
       await _frames(tester, const Duration(milliseconds: 800));
@@ -658,6 +657,8 @@ void main() {
         find.byKey(const ValueKey<String>('island-reservation-face')),
         findsNothing,
       );
+      expect(shown('home-reservation-dim'), 0);
+      expect(shown('home-island-away'), 1);
       await _end(tester, dispatch);
     },
   );

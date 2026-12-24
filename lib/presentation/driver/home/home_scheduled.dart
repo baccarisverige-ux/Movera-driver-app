@@ -73,7 +73,9 @@ extension _HomeScheduled on _DriverHomeState {
   /// After the first frame: follow Scheduled rides and plan.
   void _startScheduled() {
     void changed() {
-      if (mounted && !_scheduled.planning) {
+      if (!mounted) return;
+      _HomeReservationLive(this)._bookedRidesChanged();
+      if (!_scheduled.planning) {
         _planScheduled();
       }
     }
@@ -109,6 +111,7 @@ extension _HomeScheduled on _DriverHomeState {
     });
     _planScheduled();
     _watchAssignments();
+    unawaited(_HomeReservationLive(this)._startBookedPopups());
   }
 
   /// The open reservation Home shows (the admin's newest request), as
