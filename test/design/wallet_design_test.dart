@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -217,6 +218,7 @@ void main() {
     await t.pump(const Duration(milliseconds: 600));
     expect(find.byType(PayMoveraScreen), findsOneWidget);
     Navigator.of(t.element(find.byType(PayMoveraScreen))).pop();
+    await t.pump();
     await t.pump(const Duration(milliseconds: 600));
 
     await t.scrollUntilVisible(find.text('Payout account'), 100);
@@ -225,6 +227,7 @@ void main() {
     await t.pump(const Duration(milliseconds: 600));
     expect(find.byType(MyBank), findsOneWidget);
     Navigator.of(t.element(find.byType(MyBank))).pop();
+    await t.pump();
     await t.pump(const Duration(milliseconds: 600));
 
     await t.scrollUntilVisible(
@@ -291,6 +294,62 @@ void main() {
     await t.tap(find.byKey(const ValueKey('wallet-week-newer')));
     await t.pump();
     expect(find.text('14 Dec – 20 Dec'), findsOneWidget);
+    t.takeException();
+  });
+
+  testWidgets('Pay Movera (wall2 12): the picture; Copy and pay by card', (
+    t,
+  ) async {
+    serve();
+    var started = 0;
+    final copied = <String>[];
+    t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copied.add((call.arguments as Map)['text'] as String);
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+    final key = await pumpDesignPage(
+      t,
+      PayMoveraScreen(
+        load: () async => PayMovera.of({
+          'enabled': true,
+          'owedToMovera': money(23840),
+          'reference': 'drv_01EX-202612',
+          'payLink': 'https://pay.example/MOVERA1',
+          'minAmount': money(0),
+          'stripe': true,
+        }),
+        startCard: () async {
+          started++;
+          throw StateError('no card in the design test');
+        },
+      ),
+    );
+    await t.pump();
+    await t.pump();
+    expect(find.text('You owe Movera'), findsOneWidget);
+    expect(find.text('238,40 kr'), findsNWidgets(2));
+    expect(find.text('drv_01EX-202612'), findsOneWidget);
+    expect(find.text('Pay 238,40 kr by card'), findsOneWidget);
+    await designShot(t, key, 'wall2-12-built');
+    await t.tap(find.byKey(const ValueKey('pay-movera-copy-reference')));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 300));
+    expect(copied, ['drv_01EX-202612']);
+    expect(find.text('Copied'), findsOneWidget);
+    await t.tap(find.byKey(const ValueKey('pay-movera-card-button')));
+    await t.pump();
+    expect(started, 1);
     t.takeException();
   });
 }
