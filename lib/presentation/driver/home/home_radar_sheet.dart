@@ -35,6 +35,9 @@ extension _HomeRadarSheet on _DriverHomeState {
           child: _HomeOfferRoute(this)._measureOfferCard(
             ConstrainedBox(
               constraints: BoxConstraints(
+                // The interceptor loosens the width on the iPhone and the
+                // web: the sheet keeps the whole width there too.
+                minWidth: double.infinity,
                 // Leaves the top island and some map above the sheet.
                 maxHeight: math.max(
                   240.0,
