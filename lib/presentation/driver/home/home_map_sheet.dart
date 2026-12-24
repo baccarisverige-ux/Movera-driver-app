@@ -507,7 +507,7 @@ extension _HomeMapSheet on _DriverHomeState {
           // stays in the side menu (Support).
           if (!_liveHold)
             TextButton(
-              onPressed: _skipActivationDemo,
+              onPressed: _HomeAccount(this)._skipActivationDemo,
               child: Text(
                 tr.skipDemo,
                 style: const TextStyle(

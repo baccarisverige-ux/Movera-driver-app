@@ -842,16 +842,6 @@ class _DriverHomeState extends State<DriverHome>
     setState(() {});
   }
 
-  void _skipActivationDemo() {
-    setState(() {
-      isAccountActivated = true;
-      _activationHold = false;
-    });
-    if (_panelController.isAttached) {
-      unawaited(_snapSheet.springTo(0));
-    }
-  }
-
   bool hideMainPanel = false;
   Timer? _destinationOpenTimer;
 

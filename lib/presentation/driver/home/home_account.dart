@@ -82,6 +82,16 @@ final Set<int> _badgesRequested = <int>{};
 final Expando<DateTime> _badgesReadAt = Expando<DateTime>('badgesReadAt');
 
 extension _HomeAccount on _DriverHomeState {
+  void _skipActivationDemo() {
+    _rebuild(() {
+      isAccountActivated = true;
+      _activationHold = false;
+    });
+    if (_panelController.isAttached) {
+      unawaited(_snapSheet.springTo(0));
+    }
+  }
+
   DrivingTimeClock get _drivingClock => DrivingTimeClock.instance;
   DriverNotificationFeed get _feed => DriverNotificationFeed.instance;
 
