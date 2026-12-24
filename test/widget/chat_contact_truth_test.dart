@@ -74,7 +74,7 @@ void main() {
     expect(find.text(tr.callFailed), findsWidgets);
     expect(tester.takeException(), isNull);
 
-    await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+    await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(find.byType(Chat), findsNothing);
     expect(tester.takeException(), isNull);
