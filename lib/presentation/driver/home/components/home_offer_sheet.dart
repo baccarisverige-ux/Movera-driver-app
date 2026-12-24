@@ -208,6 +208,9 @@ class _HomeOfferSheetState extends State<HomeOfferSheet>
   void _riseNow() {
     if (!mounted || !_up || _leaving) return;
     final run = ++_run;
+    // Walk 2026-12-24, point 8: a toast (a trip cancelled, a no-show) never
+    // lies on the offer's Accept bar.
+    ScaffoldMessenger.maybeOf(context)?.clearSnackBars();
     _holdTouches();
     if (_reduceMotion) {
       _rise.value = 1;
