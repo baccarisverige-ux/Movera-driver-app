@@ -155,6 +155,10 @@ void main() {
     await t.ensureVisible(find.byKey(const ValueKey('trip-details-waybill')));
     await t.tap(find.byKey(const ValueKey('trip-details-waybill')));
     await t.pumpAndSettle();
-    expect(find.byType(BottomSheet), findsOneWidget);
+    // Decision 319: the waybill is a full white page (no longer a sheet).
+    expect(
+      find.byKey(ValueKey<String>('waybill-${_record.tripId}')),
+      findsOneWidget,
+    );
   });
 }
