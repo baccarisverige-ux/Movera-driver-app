@@ -1,5 +1,7 @@
 import 'package:movera/core/admin/driver_home_admin_content.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
+import 'package:movera/core/scheduled/scheduled_clock.dart';
+import 'package:movera/core/zones/zone_clock.dart';
 
 /// When a reservation is, in a few words, seen from now: the reservation
 /// sheet's bottom button and the island both say it.
@@ -68,6 +70,15 @@ class ReservationWhen {
       label = '${_two(pickup.day)}-${_two(pickup.month)} $time';
     }
     return ReservationWhen._(label, time, soon: false);
+  }
+
+  /// When the booked ride of an offer is, now, on the zone's clock; null
+  /// when its time is not known or has passed.
+  static String? ofOffer(DateTime? pickup) {
+    if (pickup == null) return null;
+    final now = ScheduledClock.instance.now();
+    if (!pickup.isAfter(now)) return null;
+    return of(zoneWallTime(pickup), zoneWallTime(now)).label;
   }
 
   /// [request]'s pickup seen from [now]; when its day cannot be read, its

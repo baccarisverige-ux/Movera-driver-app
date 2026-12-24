@@ -7,7 +7,9 @@ import 'package:movera/core/contracts/category_name_text.dart';
 import 'package:movera/core/dispatch/offer_rules.dart';
 import 'package:movera/core/geo/driver_distance.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
+import 'package:movera/core/scheduled/reservation_when.dart';
 import 'package:movera/presentation/driver/accept%20ride/ride_sheet_style.dart';
+import 'package:movera/widgets/booked_ride_badges.dart';
 import 'package:movera/widgets/offer_badges.dart';
 import 'package:movera/widgets/offer_sheet_parts.dart';
 import 'package:movera/widgets/radar_offer_card.dart';
@@ -184,10 +186,7 @@ class OfferSheetDetails extends StatelessWidget {
   final double bottom;
 
   bool get _moreBadges =>
-      offer.priority ||
-      booked ||
-      bags > 0 ||
-      (show.badges && offer.fareBoost != null);
+      offer.priority || bags > 0 || (show.badges && offer.fareBoost != null);
 
   Key _badge(String part) => ValueKey<String>(badgeKeyOf(part));
 
@@ -286,6 +285,17 @@ class OfferSheetDetails extends StatelessWidget {
             SizedBox(height: i == 0 ? 9.5 : 10),
             fact,
           ],
+          // Owner 2026-11-03: a booked ride always shows its badge; when it
+          // is stands beside it (owner 24 Dec, wbook3).
+          if (booked) ...[
+            const SizedBox(height: 12),
+            BookedRideBadges(
+              time: bookedTime,
+              when: () => ReservationWhen.ofOffer(offer.bookedAt),
+              keyOf: (part) =>
+                  badgeKeyOf(part == 'booked' ? 'reservation' : part),
+            ),
+          ],
         ],
       ),
     );
@@ -323,12 +333,6 @@ class OfferSheetDetails extends StatelessWidget {
       // Q18: admin's priority or added money; the fare has it.
       if (offer.priority)
         OfferTag.of(const OfferBadge.priority(), key: _badge('priority')),
-      // Owner 2026-11-03: a booked ride always shows its badge.
-      if (booked)
-        OfferTag.of(
-          OfferBadge.reservation(bookedTime),
-          key: _badge('reservation'),
-        ),
       // Admin raised the fare (Q13); the price has it.
       if (offer.fareBoost case final boost? when show.badges)
         OfferTag.of(OfferBadge.boost(boost), key: _badge('boost')),

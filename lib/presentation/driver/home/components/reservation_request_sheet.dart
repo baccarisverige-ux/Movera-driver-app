@@ -339,7 +339,8 @@ class ReservationRequestSheet extends StatelessWidget {
     padding: _sides.copyWith(top: 12, bottom: 14),
     child: BookedRideBadges(
       time: RegExp(r'\d{1,2}:\d{2}').firstMatch(request.pickupTime)?.group(0),
-      when: ReservationWhen.ofRequest(request, (clock ?? DateTime.now)()).label,
+      when: () =>
+          ReservationWhen.ofRequest(request, (clock ?? DateTime.now)()).label,
       keyOf: (part) => 'reservation-$part',
     ),
   );

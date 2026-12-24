@@ -88,13 +88,9 @@ abstract final class OfferWire {
     final stops = json['stops'];
     final rating = json['riderRating'];
     final scheduled = json['scheduledAt'];
-    final at = scheduled is String
-        ? (switch (DateTime.tryParse(scheduled)) {
-            // Job 3 / L18: the badge reads the zone's clock.
-            final DateTime instant => zoneWallTime(instant),
-            null => null,
-          })
-        : null;
+    final instant = scheduled is String ? DateTime.tryParse(scheduled) : null;
+    // Job 3 / L18: the badge reads the zone's clock.
+    final at = instant == null ? null : zoneWallTime(instant);
     String two(int n) => n.toString().padLeft(2, '0');
     // v0.18.168 (contract.json#offerRouteLine): the trip's Google road, drawn
     // by the offer preview with no route request.
@@ -169,6 +165,7 @@ abstract final class OfferWire {
       bookedTime: json['reservation'] == true && at != null
           ? '${two(at.hour)}:${two(at.minute)}'
           : null,
+      bookedAt: instant,
       // The server already sent only what this driver may see.
       isNearby: true,
       followsDestination: true,
