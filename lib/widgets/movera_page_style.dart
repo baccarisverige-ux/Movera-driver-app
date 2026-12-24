@@ -68,6 +68,9 @@ abstract final class MoveraPageText {
     line: 16.94,
   );
   static final value = style(14, color: MoveraPageColors.second);
+
+  /// A few plain sentences inside a band, beside an icon (wpl1).
+  static final sentence = style(14.34, line: 20.85);
   static final section = style(
     14,
     weight: FontWeight.w500,

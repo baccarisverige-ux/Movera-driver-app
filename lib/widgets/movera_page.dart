@@ -456,3 +456,24 @@ class MoveraLoadingLine extends StatelessWidget {
     backgroundColor: MoveraPageColors.track,
   );
 }
+
+/// A few plain sentences in a white band, beside an icon (PIN
+/// verification on live, wpl1). Not a button.
+class MoveraSentenceRow extends StatelessWidget {
+  const MoveraSentenceRow({super.key, required this.icon, required this.text});
+
+  final MoveraIcon icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 15.64, vertical: 14.5),
+    child: Row(
+      children: [
+        MoveraPageIcon(icon),
+        const SizedBox(width: 15),
+        Expanded(child: KeepWordsText(text, style: MoveraPageText.sentence)),
+      ],
+    ),
+  );
+}
