@@ -165,6 +165,7 @@ extension _HomeOfferRadarClaims on _DriverHomeState {
           _showRadarHomeOffer(_homeOfferFromDispatch(offer));
         }
       }
+      _HomeOfferRoute(this)._offerRoadCame();
       // An admin direct assign on screen that left dispatch is gone.
       final up = _outsideRadarOffer;
       if (up != null &&
