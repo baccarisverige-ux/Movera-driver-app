@@ -1,0 +1,137 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:movera/core/api/api_client.dart';
+import 'package:movera/core/auth/auth_controller.dart';
+import 'package:movera/core/auth/auth_repository.dart';
+import 'package:movera/core/auth/token_store.dart';
+import 'package:movera/presentation/driver/auth/phone_verify.dart';
+import 'package:movera/widgets/movera_page.dart';
+import 'package:pinput/pinput.dart';
+
+/// P6 picture 18 (wall4, approved 24 Dec): the code page in the new design.
+/// SIGNUP_PICTURES set to a folder writes its picture (393 x 852, en) to put
+/// beside the approved one; nothing is written in CI. The checks run always.
+final String? _out = Platform.environment['SIGNUP_PICTURES'];
+
+AuthController _auth() {
+  final client = MockClient((request) async {
+    if (request.url.path == AuthRepository.requestPath) {
+      return http.Response(
+        jsonEncode({
+          'sessionId': 'otp-1',
+          'expiresAt': '2030-01-01T10:00:00Z',
+          'retryAfterSeconds': 42,
+          'codeLength': 6,
+        }),
+        200,
+        headers: {'content-type': 'application/json'},
+      );
+    }
+    return http.Response('{"code":"not_found","message":"x"}', 404);
+  });
+  final store = MemoryTokenStore();
+  return AuthController(
+    repository: AuthRepository(
+      api: ApiClient(
+        client: client,
+        baseUri: Uri.parse('https://api.test.movera.se'),
+        tokens: store,
+      ),
+      tokens: store,
+    ),
+  );
+}
+
+Future<void> _inter() async {
+  final loader = FontLoader('Inter');
+  for (final w in [400, 500, 600]) {
+    loader.addFont(
+      Future.value(
+        ByteData.sublistView(
+          File('assets/fonts/inter/Inter-$w.ttf').readAsBytesSync(),
+        ),
+      ),
+    );
+  }
+  await loader.load();
+  // The language switch keeps today's font.
+  final urbanist = FontLoader('Urbanist');
+  for (final w in [500, 600, 800]) {
+    urbanist.addFont(
+      Future.value(
+        ByteData.sublistView(
+          File('assets/fonts/urbanist/Urbanist-$w.ttf').readAsBytesSync(),
+        ),
+      ),
+    );
+  }
+  await urbanist.load();
+}
+
+void main() {
+  setUpAll(_inter);
+
+  testWidgets('18 code: white page, blue dots, grey boxes, the boxes\' name, '
+      'Verify, resend and the note', (tester) async {
+    tester.view.physicalSize = const Size(393, 852);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final auth = _auth();
+    final challenge = await auth.requestCode('+46700000000');
+    final key = GlobalKey();
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: key,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: ThemeData(fontFamily: 'Inter'),
+          home: MediaQuery(
+            data: const MediaQueryData(
+              size: Size(393, 852),
+              padding: EdgeInsets.only(top: 59, bottom: 34),
+              viewPadding: EdgeInsets.only(top: 59, bottom: 34),
+            ),
+            child: DriverPhoneVerification(
+              controller: auth,
+              challenge: challenge,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.enterText(find.byKey(const ValueKey('auth-code')), '482');
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Enter your code'), findsOneWidget);
+    expect(find.text('6-digit code from the SMS'), findsOneWidget);
+    expect(
+      tester.widget<Pinput>(find.byKey(const ValueKey('auth-code'))).length,
+      6,
+    );
+    final verify = find.byKey(const ValueKey('auth-verify'));
+    expect(tester.widget<MoveraButton>(verify).onTap, isNull);
+    expect(
+      tester.getRect(find.byKey(const ValueKey('auth-resend-wait'))).top,
+      greaterThan(tester.getRect(verify).bottom),
+    );
+    if (_out == null) return;
+    final render =
+        key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+    await tester.runAsync(() async {
+      final image = await render.toImage(pixelRatio: 3.069);
+      final png = await image.toByteData(format: ui.ImageByteFormat.png);
+      File('$_out/18-code.png')
+        ..createSync(recursive: true)
+        ..writeAsBytesSync(png!.buffer.asUint8List());
+      image.dispose();
+    });
+  });
+}
