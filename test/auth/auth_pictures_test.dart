@@ -12,14 +12,16 @@ import 'package:movera/core/api/api_client.dart';
 import 'package:movera/core/auth/auth_controller.dart';
 import 'package:movera/core/auth/auth_repository.dart';
 import 'package:movera/core/auth/token_store.dart';
+import 'package:movera/core/auth/biometric/biometric_sign_in.dart';
 import 'package:movera/core/support/support_details.dart';
+import 'package:movera/presentation/driver/auth/biometric/biometric_screens_io.dart';
 import 'package:movera/presentation/driver/auth/phone_verify.dart';
 import 'package:movera/presentation/driver/auth/widgets/need_help.dart';
 import 'package:movera/widgets/movera_page.dart';
 import 'package:pinput/pinput.dart';
 
-/// P6 pictures 18 (the code page) and 19 (the Need help? sheet), wall4,
-/// approved 24 Dec, in the new design.
+/// P6 pictures 18 (the code page), 19 (the Need help? sheet), wall4, and 26
+/// (Face ID), wall5, approved 24 Dec, in the new design.
 /// SIGNUP_PICTURES set to a folder writes its picture (393 x 852, en) to put
 /// beside the approved one; nothing is written in CI. The checks run always.
 final String? _out = Platform.environment['SIGNUP_PICTURES'];
@@ -172,6 +174,43 @@ void main() {
     expect((detail.center.dy - name.center.dy).abs(), lessThan(4));
     expect(find.byKey(const ValueKey('auth-need-help-close')), findsOneWidget);
     await _write(tester, key, '19-need-help');
+  });
+
+  testWidgets('26 Face ID: the face in a blue circle, title, text, Use and '
+      "Don't use, the grey lines, the privacy link", (tester) async {
+    tester.view.physicalSize = const Size(393, 852);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final key = GlobalKey();
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: key,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: ThemeData(fontFamily: 'Inter'),
+          home: const MediaQuery(
+            data: MediaQueryData(
+              size: Size(393, 852),
+              padding: EdgeInsets.only(top: 59, bottom: 34),
+              viewPadding: EdgeInsets.only(top: 59, bottom: 34),
+            ),
+            child: BiometricChoiceScreen(method: BiometricMethod.faceId),
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Sign in with Face ID'), findsOneWidget);
+    final use = tester.getRect(find.byKey(const ValueKey('bio-choice-use')));
+    final no = tester.getRect(find.byKey(const ValueKey('bio-choice-no')));
+    expect(no.top, greaterThan(use.bottom));
+    expect(use.height, closeTo(45.6, .5));
+    expect(
+      tester.getRect(find.byKey(const ValueKey('bio-choice-privacy'))).top,
+      greaterThan(no.bottom),
+    );
+    expect(find.byTooltip('Back'), findsOneWidget);
+    await _write(tester, key, '26-face-id');
   });
 }
 
