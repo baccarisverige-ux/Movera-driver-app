@@ -46,15 +46,15 @@ Future<GlobalKey> pumpDesignPage(WidgetTester t, Widget page) async {
       key: key,
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
-        home: Builder(
-          builder: (context) => MediaQuery(
-            data: MediaQuery.of(context).copyWith(
-              padding: const EdgeInsets.only(top: 59, bottom: 34),
-              viewPadding: const EdgeInsets.only(top: 59, bottom: 34),
-            ),
-            child: page,
+        // Above the navigator, so sheets see the phone's edges too.
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(
+            padding: const EdgeInsets.only(top: 59, bottom: 34),
+            viewPadding: const EdgeInsets.only(top: 59, bottom: 34),
           ),
+          child: child!,
         ),
+        home: page,
       ),
     ),
   );
