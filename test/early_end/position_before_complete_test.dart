@@ -120,10 +120,26 @@ void main() {
     );
   });
 
-  test('no position was ever sent: the price is asked at once', () async {
+  test('no position was ever sent: one is read and sent first', () async {
     final commands = LiveTripCommands(
       api: api(),
-      freshFix: () async => throw StateError('no read wanted'),
+      freshFix: () async => now,
+      now: clock,
+    );
+    await commands.previewComplete('t1');
+    expect(
+      [for (final r in requests) '${r.method} ${r.url.path}'],
+      [
+        'POST /api/v1/driver/location',
+        'GET /api/v1/driver/trips/t1/complete-preview',
+      ],
+    );
+  });
+
+  test('no position ever and none can be read: the price as before', () async {
+    final commands = LiveTripCommands(
+      api: api(),
+      freshFix: () async => null,
       now: clock,
     );
     await commands.previewComplete('t1');
@@ -132,4 +148,84 @@ void main() {
       ['GET /api/v1/driver/trips/t1/complete-preview'],
     );
   });
+
+  // L's NO (REPORT-L 06:26 UTC): a card ride asks no preview and goes
+  // straight to complete, so the position must go out before complete too.
+  const Map<String, dynamic> cardTrip = {
+    'tripId': 't1',
+    'version': 7,
+    'status': 'in_progress',
+    'paymentMethod': 'card',
+  };
+
+  test('a card ride with an old position: sent before complete', () async {
+    final commands = LiveTripCommands(
+      api: api(),
+      lastFix: () => old,
+      freshFix: () async => now,
+      now: clock,
+    )..observe(cardTrip);
+    await commands.complete('t1');
+    expect(
+      [for (final r in requests) '${r.method} ${r.url.path}'],
+      ['POST /api/v1/driver/location', 'POST /api/v1/trips/t1/complete'],
+    );
+    expect((jsonDecode(requests.first.body) as Map<String, dynamic>)['fixes'], [
+      now,
+    ]);
+  });
+
+  test('a card ride, no position ever: one is read before complete', () async {
+    final commands = LiveTripCommands(
+      api: api(),
+      freshFix: () async => now,
+      now: clock,
+    )..observe(cardTrip);
+    await commands.complete('t1');
+    expect(
+      [for (final r in requests) '${r.method} ${r.url.path}'],
+      ['POST /api/v1/driver/location', 'POST /api/v1/trips/t1/complete'],
+    );
+  });
+
+  test('a card ride with a recent position: complete at once', () async {
+    final commands = LiveTripCommands(
+      api: api(),
+      lastFix: () => now,
+      freshFix: () async => throw StateError('no read wanted'),
+      now: clock,
+    )..observe(cardTrip);
+    await commands.complete('t1');
+    expect(
+      [for (final r in requests) '${r.method} ${r.url.path}'],
+      ['POST /api/v1/trips/t1/complete'],
+    );
+  });
+
+  test(
+    'the preview of this finish sent it: complete reads no second one',
+    () async {
+      var reads = 0;
+      final commands = LiveTripCommands(
+        api: api(),
+        lastFix: () => old,
+        freshFix: () async {
+          reads++;
+          return now;
+        },
+        now: clock,
+      )..observe({...cardTrip, 'paymentMethod': 'cash'});
+      final preview = await commands.previewComplete('t1');
+      await commands.complete('t1', preview: preview, cash: true);
+      expect(reads, 1);
+      expect(
+        [for (final r in requests) '${r.method} ${r.url.path}'],
+        [
+          'POST /api/v1/driver/location',
+          'GET /api/v1/driver/trips/t1/complete-preview',
+          'POST /api/v1/trips/t1/complete',
+        ],
+      );
+    },
+  );
 }
