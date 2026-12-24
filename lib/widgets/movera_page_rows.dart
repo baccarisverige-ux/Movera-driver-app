@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:movera/widgets/large_text.dart';
@@ -216,17 +218,19 @@ class MoveraRow extends StatelessWidget {
                     ? MoveraPageColors.thinIcon
                     : tone.icon,
               ));
+    final minHeight = thin
+        ? (second == null ? 61.6 : 73.6)
+        : (second == null ? 58.65 : 66.5);
+    var vertical = thin ? 8.0 : (second == null ? 10.0 : 13.0);
+    // A 44 pt control at the end (a switch's touch area) or under the words
+    // (a slider) does not make the row taller than the picture's row: the
+    // padding gives way, the touch area stays 44 pt (wsnd1).
+    if (trailing != null) vertical = math.min(vertical, (minHeight - 44) / 2);
+    if (subtitleWidget != null) vertical = math.min(vertical, 9);
     final body = ConstrainedBox(
-      constraints: BoxConstraints(
-        minHeight: thin
-            ? (second == null ? 61.6 : 73.6)
-            : (second == null ? 58.65 : 66.5),
-      ),
+      constraints: BoxConstraints(minHeight: minHeight),
       child: Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: 15.64,
-          vertical: thin ? 8 : (second == null ? 10 : 13),
-        ),
+        padding: EdgeInsets.symmetric(horizontal: 15.64, vertical: vertical),
         child: Row(
           children: [
             if (lead != null) ...[lead, const SizedBox(width: 15)],

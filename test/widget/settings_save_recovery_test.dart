@@ -66,7 +66,13 @@ void main() {
         expect(find.text('Changes not saved — Retry'), findsOneWidget);
         final retry = tester
             .widget<TextButton>(
-              find.byKey(const ValueKey('settings-save-retry')),
+              // The new design: the key is on the page's MoveraTextButton,
+              // which holds this TextButton.
+              find.descendant(
+                of: find.byKey(const ValueKey('settings-save-retry')),
+                matching: find.byType(TextButton),
+                matchRoot: true,
+              ),
             )
             .onPressed!;
         retry();
