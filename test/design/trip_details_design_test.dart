@@ -84,32 +84,6 @@ Map<String, dynamic> _closedJson() => {
 };
 
 /// The approved cancelled picture: rider cancel, fee share 25,00 kr.
-Map<String, dynamic> _cancelledJson() => {
-  ..._closedJson(),
-  'status': 'cancelled_by_rider',
-  'pickedUp': false,
-  'pickedUpAt': null,
-  'acceptedAt': '2026-12-14T12:05:00',
-  'endedAt': '2026-12-14T12:09:00',
-  'durationSeconds': null,
-  'end': null,
-  'rideCheck': null,
-  'cancellation': {'actor': 'rider', 'reasonCode': 'plans_changed'},
-  'summary': {
-    'currency': 'SEK',
-    'earnings': _money(2500),
-    'earned': _money(2500),
-    'lines': <Object>[],
-    'fare': _money(4000),
-    'cancelFee': _money(4000),
-    'moveraCommission': _money(1500),
-  },
-  'waybill': null,
-};
-
-DriverTripDetails _details(Map<String, dynamic> json) =>
-    DriverTripDetails.tryParse(jsonDecode(jsonEncode(json)))!;
-
 /// The list row the page was opened from: an EXACT address (R9: never shown).
 const _record = TripHistoryRecord(
   tripId: 'trp_01M9T4GYHHS0A5PJ',
