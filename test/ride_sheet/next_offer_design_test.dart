@@ -80,4 +80,53 @@ void main() {
       });
     }
   }
+
+  // L (Q126 + Q128 kept): the left × and the red "End early" never overlap
+  // and both can be tapped, at 320 wide and with large text.
+  for (final (size, text) in const [
+    (Size(320, 568), 1.0),
+    (Size(320, 568), 2.0),
+    (Size(320, 640), 2.0),
+  ]) {
+    for (final language in ['en', 'sv', 'fr']) {
+      testWidgets('the × and End early apart, ${size.width.toInt()}x'
+          '${size.height.toInt()} text $text $language', (tester) async {
+        await pumpSheet(
+          tester,
+          (_) => sheetRide(stage: ActiveRideStage.onTrip),
+          size: size,
+          text: text,
+          top: 20,
+          bottom: 0,
+          language: language,
+          offers: true,
+        );
+        await topFrames(tester, 28);
+        final deny = byKey('on-trip-radar-deny').hitTestable();
+        final cancel = byKey('active-ride-cancel-above-offer').hitTestable();
+        expect(deny, findsOneWidget);
+        expect(cancel, findsOneWidget);
+        expect(
+          tester.getRect(deny).overlaps(tester.getRect(cancel)),
+          isFalse,
+          reason: '${tester.getRect(deny)} ${tester.getRect(cancel)}',
+        );
+        // End early: its reasons open, the offer stays.
+        await tester.tap(cancel);
+        await topFrames(tester, 8);
+        expect(byKey('trip-cancellation-reasons-sheet'), findsOneWidget);
+        Navigator.of(
+          tester.element(byKey('trip-cancellation-reasons-sheet')),
+        ).pop();
+        await topFrames(tester, 8);
+        expect(byKey('on-trip-radar-offer-button'), findsOneWidget);
+        // The ×: the offer goes.
+        await tester.tap(byKey('on-trip-radar-deny').hitTestable());
+        await topFrames(tester, 20);
+        expect(byKey('on-trip-radar-offer-button'), findsNothing);
+        expect(tester.takeException(), isNull);
+        await endTop(tester);
+      });
+    }
+  }
 }
