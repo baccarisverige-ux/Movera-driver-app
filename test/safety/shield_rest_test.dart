@@ -16,6 +16,9 @@ import 'package:movera/presentation/driver/home/components/island_messages.dart'
 import 'package:movera/presentation/driver/safety%20toolkits/safety_toolkits.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:movera/core/l10n/driver_l10n.dart';
+import 'package:movera/presentation/common/chat/chat.dart';
+import 'package:movera/widgets/map_control_button.dart';
 import '../../integration_test/headless_map_platform.dart';
 
 import 'package:movera/core/calls/trip_call_session.dart';
@@ -25,10 +28,12 @@ import 'package:movera/presentation/driver/accept%20ride/route_change_sheet.dart
 import 'package:movera/presentation/driver/deferred_screens.dart';
 import '../calls/in_app_call_test.dart' show FakeEngine;
 
-/// Safety, order M23 (L-SHIELD-OTHER-SCREENS, the part nobody built): the
-/// shield with Call 112 is in view and takes a tap while the route change
-/// question, the trip chat or the call screen is open, at 320x568 and
-/// 390x844, text 1.0 and 3.12. `SHIELD_SHOTS=dir` writes pictures.
+/// Owner, 24 December 2026, 10:35 UTC: "Remove the third one." The floating
+/// shield that lay over the route change question, the trip chat and the call
+/// screen (order M23, L-SHIELD-OTHER-SCREENS) is gone. One tap on their own
+/// way out leads back to the ride's own shield (on the map or in the open
+/// sheet), and it takes a tap; at 320x568 and 390x844, text 1.0 and 3.12.
+/// `SHIELD_SHOTS=dir` writes pictures.
 Future<void> _fonts() async {
   final root = Platform.environment['FLUTTER_ROOT'];
   if (root == null) return;
@@ -87,11 +92,22 @@ List<Finder> _shields(WidgetTester t) => [
     'active-ride-safety-button',
     'active-ride-safety-above-sheet',
     'active-ride-safety-above-offer',
-    'active-ride-safety-over-sheet',
+    'ride-sheet-safety',
   ])
     if (_free(t, find.byKey(ValueKey<String>(key))))
       find.byKey(ValueKey<String>(key)),
 ];
+
+/// Every round safety button that is not the ride page's own: the
+/// floating one, whatever its key.
+final Finder _floating = find.byWidgetPredicate(
+  (w) =>
+      w is MapControlButton &&
+      w.tooltip == tr.safetyToolkit &&
+      w.key != const ValueKey<String>('active-ride-safety-button') &&
+      w.key != const ValueKey<String>('active-ride-safety-above-sheet') &&
+      w.key != const ValueKey<String>('active-ride-safety-above-offer'),
+);
 
 void main() {
   setUpAll(_fonts);
@@ -152,7 +168,19 @@ void main() {
     }
   }
 
-  Future<void> shieldWorks(WidgetTester t, String what) async {
+  /// Nothing floats over [page], and one tap on [out] leads back to the
+  /// ride's own shield, which works.
+  Future<void> onlyTheRidesOwn(
+    WidgetTester t,
+    String what, {
+    required Finder page,
+    required Finder out,
+  }) async {
+    expect(page, findsOneWidget, reason: what);
+    expect(_floating, findsNothing, reason: '$what: a shield floats over it');
+    await t.tap(out);
+    await settle(t);
+    expect(page, findsNothing, reason: '$what: one tap leads back');
     final shields = _shields(t);
     expect(shields, isNotEmpty, reason: '$what: no shield a finger reaches');
     await t.tap(shields.first);
@@ -171,7 +199,7 @@ void main() {
       final at = '${size.width.toInt()}x${size.height.toInt()} text $text';
 
       testWidgets(
-        'M23 route change question: shield in view, takes a tap, $at',
+        "M23 route change question: only the ride's own shield, one tap back, $at",
         (t) async {
           final realtime = await open(t, size, text);
           final now = DateTime.now().toUtc();
@@ -208,47 +236,70 @@ void main() {
           await settle(t);
           expect(find.byType(RouteChangeSheet), findsOneWidget);
           await _shot(t, 'route-change-$at');
-          await shieldWorks(t, 'route change $at');
+          await onlyTheRidesOwn(
+            t,
+            'route change $at',
+            page: find.byType(RouteChangeSheet),
+            out: find.byKey(const ValueKey<String>('route-change-refuse')),
+          );
           await close(t);
         },
       );
 
-      testWidgets('M23 trip chat: shield in view, takes a tap, $at', (t) async {
-        await open(t, size, text);
-        Navigator.of(t.element(find.byType(AcceptRide))).push(
-          MaterialPageRoute<void>(
-            builder: (_) => chatScreen(riderDisplayName: 'Alva', tripId: 't1'),
-          ),
-        );
-        await settle(t);
-        await _shot(t, 'chat-$at');
-        await shieldWorks(t, 'chat $at');
-        await close(t);
-      });
+      testWidgets(
+        "M23 trip chat: only the ride's own shield, one tap back, $at",
+        (t) async {
+          await open(t, size, text);
+          Navigator.of(t.element(find.byType(AcceptRide))).push(
+            MaterialPageRoute<void>(
+              builder: (_) =>
+                  chatScreen(riderDisplayName: 'Alva', tripId: 't1'),
+            ),
+          );
+          await settle(t);
+          await _shot(t, 'chat-$at');
+          await onlyTheRidesOwn(
+            t,
+            'chat $at',
+            page: find.byType(Chat),
+            out: find.descendant(
+              of: find.byType(Chat),
+              matching: find.byTooltip('Back'),
+            ),
+          );
+          await close(t);
+        },
+      );
 
-      testWidgets('M23 call screen: shield in view, takes a tap, $at', (
-        t,
-      ) async {
-        await open(t, size, text);
-        final session = TripCallSession.incoming(
-          api: _NoCalls(),
-          engine: FakeEngine(),
-          call: const IncomingCall(callId: 'c1', tripId: 't1', from: 'rider'),
-          side: 'driver',
-          ice: const [],
-        );
-        unawaited(
-          TripCallScreen.open(
-            t.element(find.byType(AcceptRide)),
-            session,
-            name: 'Alva',
-          ),
-        );
-        await settle(t);
-        await _shot(t, 'call-$at');
-        await shieldWorks(t, 'call $at');
-        await close(t);
-      });
+      testWidgets(
+        "M23 call screen: only the ride's own shield, one tap back, $at",
+        (t) async {
+          await open(t, size, text);
+          final session = TripCallSession.incoming(
+            api: _NoCalls(),
+            engine: FakeEngine(),
+            call: const IncomingCall(callId: 'c1', tripId: 't1', from: 'rider'),
+            side: 'driver',
+            ice: const [],
+          );
+          unawaited(
+            TripCallScreen.open(
+              t.element(find.byType(AcceptRide)),
+              session,
+              name: 'Alva',
+            ),
+          );
+          await settle(t);
+          await _shot(t, 'call-$at');
+          await onlyTheRidesOwn(
+            t,
+            'call $at',
+            page: find.byType(TripCallScreen),
+            out: find.byKey(const ValueKey<String>('call-close')),
+          );
+          await close(t);
+        },
+      );
     }
   }
 }

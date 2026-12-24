@@ -19,12 +19,15 @@ import 'package:movera/presentation/driver/home/components/island_messages.dart'
 import 'package:movera/presentation/driver/safety%20toolkits/safety_toolkits.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:movera/core/l10n/driver_l10n.dart';
+import 'package:movera/widgets/map_control_button.dart';
 import '../../integration_test/headless_map_platform.dart';
 
-/// Safety (L-SHIELD-OTHER-SCREENS, Fable 3 and the boss, 2026-12-22): the
-/// shield with Call 112 can be seen and tapped in every frame of the cash
-/// collect sheet, which cannot be closed after an early end, and of the
-/// rider's PIN. Nothing else on the two may move. `SHIELD_SHOTS=dir` writes
+/// Owner, 24 December 2026, 10:35 UTC: "Remove the third one." The floating
+/// shield that lay over the cash collect sheet and the rider's PIN
+/// (L-SHIELD-OTHER-SCREENS, 2026-12-22) is gone. One tap on their own way out
+/// leads back to the ride's own shield, on the map or in the open sheet, and
+/// Call 112. Nothing else on the two may move. `SHIELD_SHOTS=dir` writes
 /// pictures.
 Future<void> _fonts() async {
   final root = Platform.environment['FLUTTER_ROOT'];
@@ -84,11 +87,22 @@ List<Finder> _shields(WidgetTester t) => [
     'active-ride-safety-button',
     'active-ride-safety-above-sheet',
     'active-ride-safety-above-offer',
-    'active-ride-safety-over-sheet',
+    'ride-sheet-safety',
   ])
     if (_free(t, find.byKey(ValueKey<String>(key))))
       find.byKey(ValueKey<String>(key)),
 ];
+
+/// Every round safety button that is not the ride page's own: the floating
+/// one, whatever its key.
+final Finder _floating = find.byWidgetPredicate(
+  (w) =>
+      w is MapControlButton &&
+      w.tooltip == tr.safetyToolkit &&
+      w.key != const ValueKey<String>('active-ride-safety-button') &&
+      w.key != const ValueKey<String>('active-ride-safety-above-sheet') &&
+      w.key != const ValueKey<String>('active-ride-safety-above-offer'),
+);
 
 Finder _key(String key) => find.byKey(ValueKey<String>(key));
 
@@ -172,12 +186,13 @@ void main() {
   Future<void> everyFrame(WidgetTester t, int frames, String when) async {
     for (var i = 0; i < frames; i++) {
       await t.pump(const Duration(milliseconds: 16));
-      expect(_shields(t), isNotEmpty, reason: '$when, frame $i');
+      expect(_floating, findsNothing, reason: '$when, frame $i');
     }
   }
 
   Future<void> tapShield(WidgetTester t) async {
-    await t.tap(_shields(t).single);
+    expect(_shields(t), isNotEmpty, reason: 'the ride has no shield');
+    await t.tap(_shields(t).first);
     await t.pump();
     await t.pump(const Duration(milliseconds: 600));
     expect(find.byType(SafetyToolKits), findsOneWidget);
@@ -242,19 +257,33 @@ void main() {
           await everyFrame(t, 40, 'the sheet comes');
           await _shot(t, 'cash${ended ? '-ended' : ''}-$name');
           expect(places(t, CashCollectSheet), before);
-          final sheet = t.getRect(_key('cash-collect-sheet'));
-          expect(
-            sheet.top - t.getRect(_shields(t).single).bottom,
-            greaterThan(7.9),
-          );
-          await tapShield(t);
-          await closeToolkit(t);
           expect(done, isNull, reason: 'the ride waits for the driver');
           expect(_free(t, _key('cash-complete-ride')), isTrue);
+          final back = _key('cash-not-yet').evaluate().isNotEmpty;
+          if (back) {
+            // One tap back to the ride: its own shield is in reach.
+            await t.tap(_key('cash-not-yet'));
+            await everyFrame(t, 40, 'back to the ride');
+            expect(done, isFalse);
+            expect(find.byType(CashCollectSheet), findsNothing);
+            await tapShield(t);
+            await closeToolkit(t);
+            unawaited(
+              showCashCollectSheet(
+                page,
+                fare: '589,00 kr',
+                cash: '529,00 kr',
+                riderName: 'Alva',
+              ).then((v) => done = v),
+            );
+            await everyFrame(t, 40, 'the sheet comes again');
+          }
           await t.tap(_key('cash-complete-ride'));
           await everyFrame(t, 40, 'the sheet leaves');
           expect(done, isTrue);
           expect(find.byType(CashCollectSheet), findsNothing);
+          // The ride has ended: the sheet has no way back.
+          expect(back, ended ? isFalse : isTrue);
           await close(t);
         });
       }
@@ -302,19 +331,21 @@ void main() {
           await everyFrame(t, 40, 'the PIN comes');
           await _shot(t, 'pin-keyboard-${keyboard.toInt()}-$name');
           expect(places(t, PickupPinSheet), before);
-          final shield = t.getRect(_shields(t).single);
-          for (final key in const [
-            'pickup-pin-close',
-            'pickup-pin-handle',
-            'pickup-pin-box-0',
-            'pickup-pin-box-1',
-            'pickup-pin-box-2',
-            'pickup-pin-box-3',
-          ]) {
-            expect(shield.overlaps(t.getRect(_key(key))), isFalse, reason: key);
-          }
+          // One tap back to the ride: its own shield is in reach.
+          await t.tap(_key('pickup-pin-close'));
+          await t.pump();
+          t.view.viewInsets = FakeViewPadding.zero;
+          await everyFrame(t, 40, 'back to the ride');
+          expect(done, isFalse);
+          expect(find.byType(PickupPinSheet), findsNothing);
           await tapShield(t);
           await closeToolkit(t);
+          done = null;
+          t.view.viewInsets = FakeViewPadding(bottom: keyboard);
+          unawaited(
+            showPickupPinSheet(page, submit: submit).then((v) => done = v),
+          );
+          await everyFrame(t, 40, 'the PIN comes again');
           expect(done, isNull);
           await t.enterText(_key('pickup-pin-field'), '1111');
           await everyFrame(t, 40, 'a wrong code');
@@ -346,7 +377,15 @@ void main() {
     await everyFrame(t, 40, 'the PIN comes');
     await t.enterText(_key('pickup-pin-field'), '0420');
     await t.pump();
-    await tapShield(t);
+    unawaited(
+      showSafetyToolKitSheet<void>(
+        t.element(find.byType(AcceptRide)),
+        duringTrip: true,
+      ),
+    );
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 600));
+    expect(find.byType(SafetyToolKits), findsOneWidget);
     answer.complete(const PickupPinOutcome.ok());
     await t.pump();
     await t.pump(const Duration(milliseconds: 600));

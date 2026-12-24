@@ -565,9 +565,11 @@ class _SafetyToolKitsState extends State<SafetyToolKits> {
 
     return SafeArea(
       top: false,
+      // The white goes to the screen's edge; what is on it stays above.
+      bottom: false,
       child: SingleChildScrollView(
         child: Container(
-          padding: EdgeInsets.fromLTRB(20, 10, 20, 24 + bottomInset),
+          padding: EdgeInsets.fromLTRB(20, 10, 20, 24 + 2 * bottomInset),
           decoration: const BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.vertical(top: Radius.circular(30)),

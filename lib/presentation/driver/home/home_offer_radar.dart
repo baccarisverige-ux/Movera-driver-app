@@ -61,6 +61,9 @@ class _HomeDirectOffer {
 
   /// A booked ride sent as a normal offer: its time, for the badge only.
   final String? bookedTime;
+
+  /// Its whole pickup time, for "In 28 min".
+  final DateTime? bookedAt;
   final bool driverSigned = false;
 
   /// The rider, for the trip screen.
@@ -175,6 +178,7 @@ class _HomeDirectOffer {
     this.serverPickupPay,
     this.serverDriverTotal,
     this.bookedTime,
+    this.bookedAt,
   });
 
   /// A dispatch offer on Home. A reservation keeps its pickup time for
@@ -209,6 +213,7 @@ class _HomeDirectOffer {
     reservation: offer.isReservation,
     pickupTime: offer.reservationTime,
     bookedTime: offer.bookedTime,
+    bookedAt: offer.bookedAt,
     riderName: offer.riderName,
     riderTrips: offer.riderTrips,
     stops: offer.stops,
