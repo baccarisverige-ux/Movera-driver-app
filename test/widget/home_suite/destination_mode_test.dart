@@ -164,7 +164,8 @@ void main() {
     // between the island and the button.
     final button = tester.getRect(interceptor);
     expect(button.size, const Size(48, 48));
-    expect(button.right, 375 - 8);
+    // 35 pt button 16 from the edge, its 48 pt touch area around it.
+    expect(button.right, 375 - 16 + (48 - 35) / 2);
     final island = tester.getRect(find.byType(HomeIslandShell));
     expect(island.width, lessThanOrEqualTo(250));
     expect(island.center.dx, closeTo(375 / 2, 2));
