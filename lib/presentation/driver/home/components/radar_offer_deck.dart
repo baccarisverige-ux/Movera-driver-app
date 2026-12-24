@@ -83,6 +83,10 @@ class _RadarOfferDeckState extends State<RadarOfferDeck>
   @override
   void initState() {
     super.initState();
+    // Walk 2026-12-24, point 8: a toast never lies on the Match bar.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) ScaffoldMessenger.maybeOf(context)?.clearSnackBars();
+    });
     _sync();
     _fly.addListener(() {
       final a = _flyAnim;

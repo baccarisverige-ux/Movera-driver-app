@@ -73,6 +73,7 @@ void main() {
     ids.value = const ['r1'];
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Trip cancelled · Rider asked to cancel'), findsNothing);
   });
 }
