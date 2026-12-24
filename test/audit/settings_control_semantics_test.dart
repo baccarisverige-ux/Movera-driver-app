@@ -3,6 +3,7 @@ import 'dart:ui' show SemanticsAction, SemanticsActionEvent;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:movera/widgets/movera_page.dart';
 import 'package:movera/core/settings/settings_repository.dart';
 import 'package:movera/presentation/driver/settings/accessibility/accessibility.dart';
 import 'package:movera/presentation/driver/settings/sound%20&%20voice/sound_voice.dart';
@@ -25,7 +26,7 @@ void main() {
           );
           await tester.pumpWidget(const MaterialApp(home: Accessibility()));
           await tester.pumpAndSettle();
-          final node = tester.getSemantics(find.byType(Switch).at(index));
+          final node = tester.getSemantics(find.byType(MoveraSwitch).at(index));
           expect(
             node.getSemanticsData().label,
             index == 0 ? 'Flash for requests' : 'Vibration for requests',
@@ -39,11 +40,15 @@ void main() {
           );
           await tester.pumpAndSettle();
           expect(
-            tester.widget<Switch>(find.byType(Switch).at(index)).value,
+            tester
+                .widget<MoveraSwitch>(find.byType(MoveraSwitch).at(index))
+                .value,
             isTrue,
           );
           expect(
-            tester.widget<Switch>(find.byType(Switch).at(1 - index)).value,
+            tester
+                .widget<MoveraSwitch>(find.byType(MoveraSwitch).at(1 - index))
+                .value,
             isFalse,
           );
           final saved = await SettingsRepository().read('accessibility');

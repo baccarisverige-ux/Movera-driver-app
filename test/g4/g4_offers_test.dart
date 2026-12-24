@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_maps_flutter_platform_interface/google_maps_flutter_platform_interface.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:movera/widgets/movera_page.dart';
 import 'package:movera/core/admin/driver_home_admin_content.dart';
 import 'package:movera/core/contracts/driver_app_config.dart';
 import 'package:movera/core/dispatch/api_dispatch_repository.dart';
@@ -507,11 +508,17 @@ void main() {
       SharedPreferences.setMockInitialValues({});
       await tester.pumpWidget(const MaterialApp(home: Accessibility()));
       await tester.pumpAndSettle();
-      expect(tester.widget<Switch>(find.byType(Switch).last).value, isTrue);
+      expect(
+        tester.widget<MoveraSwitch>(find.byType(MoveraSwitch).last).value,
+        isTrue,
+      );
       expect(OfferAlertSettings.vibrate.value, isTrue);
-      await tester.tap(find.byType(Switch).last);
+      await tester.tap(find.byType(MoveraSwitch).last);
       await tester.pumpAndSettle();
-      expect(tester.widget<Switch>(find.byType(Switch).last).value, isFalse);
+      expect(
+        tester.widget<MoveraSwitch>(find.byType(MoveraSwitch).last).value,
+        isFalse,
+      );
       expect(OfferAlertSettings.vibrate.value, isFalse);
       final saved = await tester.runAsync(
         () => SettingsRepository().read('accessibility'),

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:movera/widgets/movera_page.dart';
 import 'package:movera/core/settings/settings_repository.dart';
 import 'package:movera/presentation/driver/settings/accessibility/accessibility.dart';
 import 'package:movera/presentation/driver/settings/sound & voice/sound_voice.dart';
@@ -24,7 +25,9 @@ VoidCallback _edit(WidgetTester tester, String surface) {
     return () => change(.7);
   }
   if (surface == 'accessibility') {
-    final change = tester.widget<Switch>(find.byType(Switch).first).onChanged!;
+    final change = tester
+        .widget<MoveraSwitch>(find.byType(MoveraSwitch).first)
+        .onChanged!;
     return () => change(true);
   }
   return tester

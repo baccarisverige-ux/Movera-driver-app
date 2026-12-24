@@ -5,7 +5,7 @@ import 'package:movera/widgets/owned_route_exit.dart';
 import 'package:movera/core/settings/settings_repository.dart';
 import 'package:movera/core/sound/offer_alert.dart';
 import 'package:flutter/material.dart';
-import 'package:movera/widgets/large_text.dart';
+import 'package:movera/widgets/movera_page.dart';
 
 class Accessibility extends StatefulWidget {
   const Accessibility({super.key, this.repository});
@@ -17,8 +17,6 @@ class Accessibility extends StatefulWidget {
 
 class _AccessibilityState extends State<Accessibility> {
   static const Color _ink = Color(0xFF252E3A);
-  static const Color _muted = Color(0xFF7D898F);
-  static const Color _line = Color(0xFFE6E8EA);
 
   bool _flash = false;
   // Owner 2026-10-31 (G4): vibration for offers starts on for every
@@ -108,214 +106,107 @@ class _AccessibilityState extends State<Accessibility> {
     _restoreSettings();
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFF4F6F7),
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        backgroundColor: Colors.white,
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        leading: IconButton(
-          tooltip: tr.back,
-          onPressed: () => maybePopOwned(context),
-          icon: const Icon(Icons.arrow_back_rounded, color: _ink),
-        ),
-        titleSpacing: 0,
-        title: Text(
-          tr.accessibility,
-          style: TextStyle(
-            color: _ink,
-            fontSize: 18,
-            fontWeight: FontWeight.w800,
-            letterSpacing: -0.3,
-          ),
-        ),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
-        children: [
-          if (_loading) const LinearProgressIndicator(),
-          if (_saveFailed)
-            TextButton(
-              key: const ValueKey('settings-save-retry'),
-              onPressed: _retryingSave ? null : _retrySave,
-              child: Text(
-                _retryingSave
-                    ? tr.savingPreferencesEllipsis
-                    : tr.changesNotSavedRetry,
+  void _openHearing() {
+    if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) {
+        return MoveraDialogTheme(
+          child: AlertDialog(
+            backgroundColor: Colors.white,
+            title: WholeWordsText(tr.hearing),
+            content: Text(
+              driverDemoFeatures
+                  ? tr.demoPreviewNoInformationIsShared
+                  : tr.hearingComingSoon,
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => popOwned(dialogContext),
+                child: Text(tr.notNow),
               ),
-            ),
-          if (_restoreFailed)
-            TextButton(
-              onPressed: _restoreSettings,
-              child: Text(tr.couldNotLoadSavedPreferencesRetry),
-            ),
-          KeepWordsText(
-            driverDemoFeatures
-                ? tr.localDemoPreferencesSavedOnThis
-                : tr.accessibilitySavedOnPhone,
-          ),
-          _tile(
-            title: tr.hearing,
-            detail: tr.tellRidersIfYouAreDeaf,
-            trailing: const Icon(
-              Icons.chevron_right_rounded,
-              color: Color(0xFFB0B8BC),
-            ),
-            onTap: () {
-              if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
-              showDialog<void>(
-                context: context,
-                builder: (dialogContext) {
-                  return MoveraDialogTheme(
-                    child: AlertDialog(
-                      backgroundColor: Colors.white,
-                      title: WholeWordsText(tr.hearing),
-                      content: Text(
-                        driverDemoFeatures
-                            ? tr.demoPreviewNoInformationIsShared
-                            : tr.hearingComingSoon,
-                      ),
-                      actions: [
-                        TextButton(
-                          onPressed: () => popOwned(dialogContext),
-                          child: Text(tr.notNow),
-                        ),
-                        FilledButton(
-                          onPressed: () => popOwned(dialogContext),
-                          style: FilledButton.styleFrom(backgroundColor: _ink),
-                          child: Text(
-                            driverDemoFeatures ? tr.closePreview : tr.close,
-                          ),
-                        ),
-                      ],
-                      // Job 35: from text 1.6 a long dialog scrolls; its buttons stay.
-                      scrollable: isLargeText(dialogContext),
-                    ),
-                  );
-                },
-              );
-            },
-          ),
-          const SizedBox(height: 10),
-          _tile(
-            title: tr.flashForRequests,
-            detail: tr.screenFlashesWhenRequestArrives,
-            trailing: Semantics(
-              container: true,
-              label: tr.flashForRequests,
-              enabled: _canEdit,
-              toggled: _flash,
-              onTap: !_canEdit
-                  ? null
-                  : () {
-                      if (!_canEdit) return;
-                      setState(() => _flash = !_flash);
-                      _persistSettings();
-                    },
-              child: ExcludeSemantics(
-                child: Switch.adaptive(
-                  value: _flash,
-                  activeTrackColor: _ink,
-                  onChanged: !_canEdit
-                      ? null
-                      : (value) {
-                          if (!_canEdit) return;
-                          setState(() => _flash = value);
-                          _persistSettings();
-                        },
-                ),
+              FilledButton(
+                onPressed: () => popOwned(dialogContext),
+                style: FilledButton.styleFrom(backgroundColor: _ink),
+                child: Text(driverDemoFeatures ? tr.closePreview : tr.close),
               ),
-            ),
+            ],
+            // Job 35: from text 1.6 a long dialog scrolls; its buttons stay.
+            scrollable: isLargeText(dialogContext),
           ),
-          const SizedBox(height: 10),
-          _tile(
-            title: tr.vibrationForRequests,
-            detail: tr.phoneVibratesWhenRequestArrives,
-            trailing: Semantics(
-              container: true,
-              label: tr.vibrationForRequests,
-              enabled: _canEdit,
-              toggled: _vibration,
-              onTap: !_canEdit
-                  ? null
-                  : () {
-                      if (!_canEdit) return;
-                      setState(() => _vibration = !_vibration);
-                      _persistSettings();
-                    },
-              child: ExcludeSemantics(
-                child: Switch.adaptive(
-                  value: _vibration,
-                  activeTrackColor: _ink,
-                  onChanged: !_canEdit
-                      ? null
-                      : (value) {
-                          if (!_canEdit) return;
-                          setState(() => _vibration = value);
-                          _persistSettings();
-                        },
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 
-  Widget _tile({
-    required String title,
-    required String detail,
-    required Widget trailing,
-    VoidCallback? onTap,
-  }) {
-    return Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(18),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(18),
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(14, 14, 12, 14),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: _line),
+  ValueChanged<bool>? _change(void Function(bool) set) => !_canEdit
+      ? null
+      : (value) {
+          if (!_canEdit) return;
+          setState(() => set(value));
+          _persistSettings();
+        };
+
+  /// Accessibility in the new design (approved picture wacc1): the same
+  /// settings, saving, states and Hearing dialog as before.
+  @override
+  Widget build(BuildContext context) {
+    return MoveraPage(
+      title: tr.accessibility,
+      children: [
+        if (_loading) const MoveraLoadingLine(),
+        if (_saveFailed)
+          MoveraInset(
+            child: MoveraTextButton(
+              key: const ValueKey('settings-save-retry'),
+              label: _retryingSave
+                  ? tr.savingPreferencesEllipsis
+                  : tr.changesNotSavedRetry,
+              onTap: _retryingSave ? null : _retrySave,
+            ),
           ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    KeepWordsText(
-                      title,
-                      style: const TextStyle(
-                        color: _ink,
-                        fontSize: 15,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      detail,
-                      style: const TextStyle(
-                        color: _muted,
-                        fontSize: 12,
-                        height: 1.3,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              trailing,
-            ],
+        if (_restoreFailed)
+          MoveraInset(
+            child: MoveraTextButton(
+              label: tr.couldNotLoadSavedPreferencesRetry,
+              onTap: _restoreSettings,
+            ),
           ),
+        MoveraBand(
+          children: [
+            MoveraRow(
+              icon: MoveraIcon.userSpeak,
+              title: tr.hearing,
+              subtitle: tr.tellRidersIfYouAreDeaf,
+              onTap: _openHearing,
+            ),
+          ],
         ),
-      ),
+        MoveraBand(
+          children: [
+            MoveraSwitchRow(
+              icon: MoveraIcon.bolt,
+              title: tr.flashForRequests,
+              subtitle: tr.screenFlashesWhenRequestArrives,
+              value: _flash,
+              onChanged: _change((v) => _flash = v),
+            ),
+            MoveraSwitchRow(
+              icon: MoveraIcon.smartphoneVibration,
+              title: tr.vibrationForRequests,
+              subtitle: tr.phoneVibratesWhenRequestArrives,
+              value: _vibration,
+              onChanged: _change((v) => _vibration = v),
+            ),
+          ],
+        ),
+        MoveraNotice(
+          driverDemoFeatures
+              ? tr.localDemoPreferencesSavedOnThis
+              : tr.accessibilitySavedOnPhone,
+          center: true,
+        ),
+      ],
     );
   }
 }
