@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:movera/core/calls/trip_calls_on.dart';
 import 'package:movera/core/api/api_client.dart';
 import 'package:movera/core/api/api_error.dart';
@@ -192,9 +193,13 @@ class LiveTripCommands {
     Future<LiveFix?> Function()? freshFix,
     this.onEnded,
     this.onObserved,
+    @visibleForTesting DateTime Function()? now,
   }) : _api = api,
        _lastFix = lastFix ?? (() => null),
-       _freshFix = freshFix;
+       _freshFix = freshFix,
+       _now = now ?? DateTime.now;
+
+  final DateTime Function() _now;
 
   final ApiClient _api;
   final LiveFix? Function() _lastFix;
@@ -598,6 +603,55 @@ class LiveTripCommands {
     return '${wirePaymentMethod(known?['paymentMethod'])}|$cash';
   }
 
+  /// L-EARLY-END-OLD-POSITION-REPAIR (ledger row 947, owner decision 101):
+  /// the server prices an early end from the latest position and counts one
+  /// older than 120 s as none (the booked fare stands). The complete
+  /// command carries no position, so a position read just now goes out with
+  /// the existing `POST /driver/location` before the final price is asked.
+  /// No read within [positionReadLimit], or a refused send: the price is
+  /// asked as before.
+  Future<void> _sendPositionNow() async {
+    final read = _freshFix;
+    if (read == null || !_lastSentIsOld()) return;
+    LiveFix? fix;
+    try {
+      fix = await read().timeout(positionReadLimit);
+    } catch (_) {
+      return;
+    }
+    if (fix == null) return;
+    try {
+      await _api.post(
+        '/api/v1/driver/location',
+        body: {
+          'fixes': [fix],
+        },
+        requireSession: true,
+      );
+    } catch (error) {
+      DriverLog.warn(
+        'position before the price not sent: ${error.runtimeType}',
+        name: 'live',
+      );
+    }
+  }
+
+  /// How long the final price waits for a position read just now.
+  static const positionReadLimit = Duration(seconds: 5);
+
+  /// A last sent position younger than this is still good for the price.
+  static const positionOldAfter = Duration(seconds: 60);
+
+  /// The proven fault only: the app has sent a position, but it is old.
+  /// With a recent one, or none at all, nothing is read and the price is
+  /// asked at once, as before (no wait at the finish).
+  bool _lastSentIsOld() {
+    final last = _lastFix();
+    final at = DateTime.tryParse('${last?['measuredAt']}');
+    if (last == null || at == null) return false;
+    return _now().difference(at) > positionOldAfter;
+  }
+
   /// The fresh price of a `409 price_changed`, once: the sheet shows it.
   CompletePreview? takePriceChanged(String tripId) => _changed.remove(tripId);
 
@@ -609,6 +663,7 @@ class LiveTripCommands {
   Future<CompletePreview?> previewComplete(String tripId) async {
     _unsupported.remove(tripId);
     _offline.remove(tripId);
+    await _sendPositionNow();
     try {
       final answer = await _api.get(
         '/api/v1/driver/trips/${Uri.encodeComponent(tripId)}/complete-preview',

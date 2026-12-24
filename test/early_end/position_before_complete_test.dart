@@ -12,8 +12,9 @@ import 'package:movera/core/live/live_trip_commands.dart';
 /// decision 101): the server prices an early end from the driver's latest
 /// position and counts one older than 120 s as none (then the booked fare
 /// stands). The complete command carries no position (server CompleteBody),
-/// so the app sends a position read just now with the existing
-/// POST /driver/location BEFORE it asks the final price
+/// so when the last position it sent is old (over 60 s), the app sends
+/// a position read just now with the existing POST /driver/location BEFORE
+/// it asks the final price
 /// (GET /driver/trips/{id}/complete-preview, where the early end is
 /// decided). Without a position read nothing more is sent, as before.
 void main() {
@@ -47,12 +48,25 @@ void main() {
     'accuracy': 5,
     'measuredAt': '2026-12-24T10:00:00Z',
   };
+  // The last position the app sent, 10 minutes before the finish.
+  const LiveFix old = {
+    'lat': 59.3100,
+    'lng': 18.0500,
+    'accuracy': 5,
+    'measuredAt': '2026-12-24T09:50:00Z',
+  };
+  DateTime clock() => DateTime.utc(2026, 12, 24, 10, 0, 5);
   setUp(() => requests = []);
 
   test(
     'a position read just now goes to the server before the price',
     () async {
-      final commands = LiveTripCommands(api: api(), freshFix: () async => now);
+      final commands = LiveTripCommands(
+        api: api(),
+        lastFix: () => old,
+        freshFix: () async => now,
+        now: clock,
+      );
       await commands.previewComplete('t1');
       final paths = [for (final r in requests) '${r.method} ${r.url.path}'];
       expect(paths, [
@@ -65,7 +79,12 @@ void main() {
   );
 
   test('no position can be read: the price is asked as before', () async {
-    final commands = LiveTripCommands(api: api(), freshFix: () async => null);
+    final commands = LiveTripCommands(
+      api: api(),
+      lastFix: () => old,
+      freshFix: () async => null,
+      now: clock,
+    );
     await commands.previewComplete('t1');
     expect(
       [for (final r in requests) '${r.method} ${r.url.path}'],
@@ -76,9 +95,38 @@ void main() {
   test('the position read hangs: the price is not held up for long', () async {
     final commands = LiveTripCommands(
       api: api(),
+      lastFix: () => old,
       freshFix: () => Completer<LiveFix?>().future,
+      now: clock,
     );
     await commands.previewComplete('t1').timeout(const Duration(seconds: 20));
+    expect(
+      [for (final r in requests) '${r.method} ${r.url.path}'],
+      ['GET /api/v1/driver/trips/t1/complete-preview'],
+    );
+  });
+
+  test('a recent position was sent: the price is asked at once', () async {
+    final commands = LiveTripCommands(
+      api: api(),
+      lastFix: () => now,
+      freshFix: () async => throw StateError('no read wanted'),
+      now: clock,
+    );
+    await commands.previewComplete('t1');
+    expect(
+      [for (final r in requests) '${r.method} ${r.url.path}'],
+      ['GET /api/v1/driver/trips/t1/complete-preview'],
+    );
+  });
+
+  test('no position was ever sent: the price is asked at once', () async {
+    final commands = LiveTripCommands(
+      api: api(),
+      freshFix: () async => throw StateError('no read wanted'),
+      now: clock,
+    );
+    await commands.previewComplete('t1');
     expect(
       [for (final r in requests) '${r.method} ${r.url.path}'],
       ['GET /api/v1/driver/trips/t1/complete-preview'],
