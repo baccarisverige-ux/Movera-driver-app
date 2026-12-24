@@ -14,6 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:movera/l10n/app_localizations.dart';
 import 'package:movera/presentation/driver/content/driver_online_strip.dart';
 
+import '../../integration_test/staging/driver_steps.dart' show menuEntry;
 import 'home_top_harness.dart';
 
 class _Phone {
@@ -122,7 +123,11 @@ void main() {
             await topFrames(tester, 8);
             final menu = find.byKey(const ValueKey<String>('driver-side-menu'));
             final title = page(AppLocalizations.of(tester.element(menu)));
-            final entry = find.descendant(of: menu, matching: find.text(title));
+            // The menu has two pages; its support page opens from a card.
+            final entry =
+                title == AppLocalizations.of(tester.element(menu)).support
+                ? find.byKey(const ValueKey<String>('menu-support-card'))
+                : await menuEntry(tester, title);
             if (entry.evaluate().isEmpty) {
               nav.currentState!.pop();
               await topFrames(tester, 8);
@@ -144,7 +149,7 @@ void main() {
             await topFrames(tester, 6);
             opened++;
           }
-          expect(opened, greaterThanOrEqualTo(7), reason: 'menu pages walked');
+          expect(opened, _pages.length, reason: 'menu pages walked');
           await endTop(tester);
         },
         variant: TargetPlatformVariant.only(

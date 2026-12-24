@@ -100,6 +100,7 @@ extension _TripScheduled on TripRun {
       return;
     }
     await watch.run('$id:accept', () async {
+      await atRest(tester, byKey(control!));
       await tester.tap(byKey(control!).first, warnIfMissed: false);
       await wait(tester, const Duration(seconds: 3));
     });
@@ -185,10 +186,7 @@ extension _TripScheduled on TripRun {
       () => shows(byKey('driver-side-menu')),
       timeout: const Duration(seconds: 5),
     );
-    final entry = find.descendant(
-      of: byKey('driver-side-menu'),
-      matching: find.text(tr.scheduledRides),
-    );
+    final entry = await menuEntry(tester, tr.scheduledRides);
     if (!shows(entry)) {
       await backToHome(tester);
       return null;

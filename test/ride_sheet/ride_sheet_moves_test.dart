@@ -107,7 +107,7 @@ void main() {
     await tester.tap(byKey('ride-sheet-menu'));
     await topFrames(tester, 5);
     expect(find.byType(DriverSideMenu), findsOneWidget);
-    await tester.tapAt(const Offset(395, 300));
+    await tester.tap(byKey('movera-page-close'));
     await topFrames(tester, 5);
     expect(find.byType(DriverSideMenu), findsNothing);
     await tester.tapAt(const Offset(200, 250));

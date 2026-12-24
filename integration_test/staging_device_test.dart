@@ -389,7 +389,7 @@ class _Run extends StagingSession {
       return false;
     }
     await tester.pump(const Duration(milliseconds: 400));
-    final item = find.descendant(of: drawer, matching: find.text(title));
+    final item = await menuEntry(tester, title);
     if (!shows(item)) return false;
     await tester.ensureVisible(item.first);
     await tester.pump(const Duration(milliseconds: 300));
