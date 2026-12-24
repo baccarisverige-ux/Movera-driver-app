@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:movera/core/content/driver_app_texts.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/live/live_earnings.dart';
 import 'package:movera/core/live/live_trip_commands.dart';
@@ -25,6 +26,7 @@ import 'transition_watch.dart';
 import 'trip_steps.dart';
 import 'type_text.dart';
 
+part 'trip_ends.dart';
 part 'trip_extras.dart';
 part 'trip_cleanup.dart';
 part 'trip_money.dart';
@@ -45,6 +47,7 @@ class TripRun extends StagingSession {
     super.log, {
     this.scheduled = false,
     this.frozen = false,
+    this.ends = false,
   }) {
     rider = RiderApi(
       Uri(scheme: base.scheme, host: base.host, port: base.port),
@@ -64,11 +67,22 @@ class TripRun extends StagingSession {
   /// and a frozen position while moving ([_frozenScenario]).
   final bool frozen;
 
+  /// The local run's `ends` scenario: every other way a ride ends
+  /// ([_endsScenario]). Never set on Test Lab.
+  final bool ends;
+
   /// More time for `trip-frozen` (three waits of 3-4 min): every stop below
   /// moves by this much, Test Lab's --timeout is 30 min for it.
   static const Duration frozenExtra = Duration(minutes: 7);
 
-  Duration get extra => frozen ? frozenExtra : Duration.zero;
+  Duration get extra => frozen
+      ? frozenExtra
+      : ends
+      ? endsExtra
+      : Duration.zero;
+
+  /// Eight rides after each other.
+  static const Duration endsExtra = Duration(minutes: 20);
 
   /// Trip ids this run booked (the clean-up closes every one), also those
   /// found after a lost `POST /trips` answer ([_findLostBooking]).
@@ -96,6 +110,10 @@ class TripRun extends StagingSession {
     pickup.$2,
     east: 700,
   );
+
+  /// The stop of the `ends` scenario, halfway.
+  (double, double) get stopAt =>
+      MockPosition.offset(pickup.$1, pickup.$2, east: 350);
 
   static const String pickupName = 'Movera TL pickup (test)';
   static const String dropoffName = 'Movera TL drop-off (test)';
@@ -160,6 +178,7 @@ class TripRun extends StagingSession {
   bool accepted = false;
   bool started = false;
   bool completed = false;
+  bool starsShown = false;
   DateTime? onBoardAt;
   DateTime? rideCheckSeenAt;
   String? rideCheckId;
@@ -184,6 +203,9 @@ class TripRun extends StagingSession {
       CheckLog.say('STACK ${stack.toString().split('\n').take(5).join(' | ')}');
     }
   }
+
+  /// A picture in the local run only (it shows names and places).
+  Future<void> look(String name) async {}
 
   Future<Map<String, dynamic>?> riderView() async {
     final id = tripId;
@@ -219,6 +241,7 @@ class TripRun extends StagingSession {
     if (!shows(card)) return;
     rideCheckSeenAt ??= DateTime.now();
     CheckLog.say('STEP ride check card shown: answered OK');
+    await look('ride-check');
     final ok = byKey('ride-check-ok');
     if (shows(ok)) {
       await tester.tap(ok.first, warnIfMissed: false);
@@ -273,6 +296,8 @@ class TripRun extends StagingSession {
         await _frozenScenario();
       } else if (scheduled) {
         await _scheduledScenario();
+      } else if (ends) {
+        await _endsScenario();
       } else {
         await step('BOOK', 'rider books a cash trip', () => _book('BOOK'));
         if (tripId == null) return;
@@ -411,7 +436,7 @@ class TripRun extends StagingSession {
 
   /// Books one cash trip as the rider; [at] = a booked ride for then.
   /// Sets [tripId] (null when booking failed: the step says why).
-  Future<void> _book(String id, {DateTime? at}) async {
+  Future<void> _book(String id, {DateTime? at, bool stop = false}) async {
     final title = at == null
         ? 'rider books a cash trip'
         : 'rider books a cash ride for later';
@@ -431,6 +456,14 @@ class TripRun extends StagingSession {
     final q = await rider.quote(
       pickup: {'lat': pickup.$1, 'lng': pickup.$2, 'address': pickupName},
       dropoff: {'lat': dropoff.$1, 'lng': dropoff.$2, 'address': dropoffName},
+      stops: [
+        if (stop)
+          {
+            'lat': stopAt.$1,
+            'lng': stopAt.$2,
+            'address': 'Movera TL stop (test)',
+          },
+      ],
       scheduledAt: at,
     );
     final quotes = <Map<String, dynamic>>[

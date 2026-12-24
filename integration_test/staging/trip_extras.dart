@@ -61,7 +61,18 @@ extension _TripExtras on TripRun {
       timeout: const Duration(seconds: 25),
     );
     final opened = await watch.run('chat-open', () async {
-      await tapTripControl(tester, 'active-ride-message-rider');
+      // The new sheet: an unread message is a card where the buttons were;
+      // a touch on it opens the chat.
+      final card = byKey('active-ride-chat-card-open');
+      if (await revealTripControl(
+        tester,
+        card,
+        timeout: const Duration(seconds: 5),
+      )) {
+        await tapHit(tester, card, '"active-ride-chat-card-open"');
+      } else {
+        await tapTripControl(tester, 'active-ride-message-rider');
+      }
       return pumpUntil(tester, chatOpen, timeout: const Duration(seconds: 10));
     });
     final seen = await pumpUntil(
@@ -69,6 +80,7 @@ extension _TripExtras on TripRun {
       () => shows(find.text(riderText)),
       timeout: const Duration(seconds: 15),
     );
+    await look('chat');
     final replyText = 'TL driver reply ${TripRun.randomTag()}';
     final mark = rec.length;
     var typed = false;
@@ -153,9 +165,11 @@ extension _TripExtras on TripRun {
       }
       if (callStateLine(tester) case final l?) lines.add(l);
       if (callId != null) {
+        await look('call-ringing');
         answered = await rider.answerCall(callId!);
         await wait(tester, const Duration(seconds: 5));
         if (callStateLine(tester) case final l?) lines.add(l);
+        await look('call-answered');
         ended = await rider.endCall(callId!, 'hangup');
         await pumpUntil(tester, () {
           if (callStateLine(tester) case final l?) lines.add(l);

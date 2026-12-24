@@ -280,10 +280,9 @@ extension _TripMoney on TripRun {
   }
 
   /// The waybill: trip id, pickup, drop-off, driver name; after the trip
-  /// all the money (owner 2026-11-12 ~16:05 UTC): the rider's fare,
-  /// Movera's commission, what the driver gets and the payment method,
-  /// each equal to the server's trip (a field the server did not send is
-  /// a FAIL too).
+  /// also the total the rider pays, equal to the server's. The new page
+  /// (owner 2026-12-22) shows only that total: Movera's commission and the
+  /// payment method must NOT be on it.
   Future<void> _waybill({required bool after}) async {
     final id = after ? 'WAYBILL-AFTER' : 'WAYBILL-DURING';
     final title = after
@@ -319,6 +318,7 @@ extension _TripMoney on TripRun {
       );
       return;
     }
+    await look(after ? 'waybill-after' : 'waybill-during');
     final texts = textsUnder(sheet);
     bool has(String s) => texts.any((t) => t.contains(s));
     final profile = rec.lastAnswer['/api/v1/driver/profile'];
@@ -329,40 +329,39 @@ extension _TripMoney on TripRun {
       if (!has(TripRun.dropoffName)) 'drop-off',
       if (first != null && !has(first)) 'driver name',
     ];
+    final extra = <String>[];
     if (after) {
       final server = (await driverApi.trip(tripId!)).map;
-      for (final (name, money) in [
-        ('rider fare', server?['fare'] ?? completedView?['fare']),
-        ('Movera commission', server?['commission']),
-        ('what he gets (driverTotal)', server?['driverTotal']),
-      ]) {
-        if (money is! Map) {
-          missing.add('$name (server sent none)');
-          continue;
-        }
-        final m = Money.fromJson(Map<String, dynamic>.from(money));
-        if (!has(m.formatted) && !has(TripRun.short(m))) {
-          missing.add('$name ${m.formatted}');
-        }
+      Money? money(Object? json) =>
+          json is Map ? Money.fromJson(Map<String, dynamic>.from(json)) : null;
+      final fare = money(server?['fare'] ?? completedView?['fare']);
+      if (fare == null) {
+        missing.add('rider fare (server sent none)');
+      } else if (!has(fare.formatted) && !has(TripRun.short(fare))) {
+        missing.add('rider fare ${fare.formatted}');
       }
-      final method =
-          server?['paymentMethod'] ?? completedView?['paymentMethod'];
-      if (method is! String) {
-        missing.add('payment method (server sent none)');
-      } else {
-        final want = method == 'cash' ? tr.cash : tr.inApp;
-        if (!texts.contains(want)) missing.add('payment method "$want"');
+      final commission = money(server?['commission']);
+      if (commission != null &&
+          commission != fare &&
+          !commission.isZero &&
+          (has(commission.formatted) || has(TripRun.short(commission)))) {
+        extra.add('commission ${commission.formatted}');
+      }
+      if (texts.contains(tr.cash) || texts.contains(tr.inApp)) {
+        extra.add('payment method');
       }
     }
     await systemBack(tester);
     await tester.pump(const Duration(milliseconds: 500));
     final detail =
         'checked trip id, pickup, drop-off, driver name'
-        '${after ? ', rider fare, commission, what he gets, payment method' : ''}; '
-        'missing=$missing; '
+        '${after ? ', rider fare; no commission, no payment method' : ''}; '
+        'missing=$missing shown but should not=$extra; '
         'times and vehicle: shown, not compared (no server field in the '
         'same format)';
-    missing.isEmpty ? log.pass(id, title, detail) : log.fail(id, title, detail);
+    missing.isEmpty && extra.isEmpty
+        ? log.pass(id, title, detail)
+        : log.fail(id, title, detail);
   }
 
   /// Driver history (menu): the server's net for today (G28) shows, the
@@ -445,6 +444,7 @@ extension _TripMoney on TripRun {
       }
     }
     final listed = shows(row);
+    await look('history');
     final missing = <String>[];
     if (listed) {
       await watch.run('history-detail', () async {
@@ -457,6 +457,7 @@ extension _TripMoney on TripRun {
         );
       });
       final texts = textsUnder(find.byType(DriverRideHistoryDetail));
+      await look('history-trip');
       final driverView = await driverApi.trip(tripId!);
       final own = driverView.map?['driverTotal'];
       if (own is! Map) {

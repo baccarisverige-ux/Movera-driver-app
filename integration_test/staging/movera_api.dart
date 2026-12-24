@@ -265,12 +265,13 @@ class RiderApi extends MoveraApi {
   Future<ApiAnswer> quote({
     required Map<String, Object> pickup,
     required Map<String, Object> dropoff,
+    List<Map<String, Object>> stops = const [],
     String paymentMethod = 'cash',
     DateTime? scheduledAt,
   }) => post('/api/v1/quotes', {
     'pickup': pickup,
     'dropoff': dropoff,
-    'stops': const <Object>[],
+    'stops': stops,
     'kind': scheduledAt == null ? 'live' : 'scheduled',
     'scheduledAt': ?scheduledAt?.toUtc().toIso8601String(),
     'paymentMethod': paymentMethod,
