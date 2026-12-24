@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:movera/core/content/driver_app_texts.dart';
 import 'package:movera/presentation/driver/signup/signup_checklist_screen.dart';
+import 'package:movera/presentation/driver/signup/signup_profile_screen.dart';
 
 import 'signup_fake.dart';
 
@@ -92,5 +93,28 @@ void main() {
     final later = tester.getRect(find.byKey(const ValueKey('signup-later')));
     expect(later.top, greaterThanOrEqualTo(send.bottom));
     expect(send.height, closeTo(45.6, 1));
+  });
+
+  testWidgets('22 your profile: photo band, You are as two rows on the '
+      'page, Done', (tester) async {
+    final flow = fakeFlow(FakeSignupServer(), phone: '+46701740605')
+      ..data.country = 'SE'
+      ..data.accountType = 'driver';
+    await _picture(tester, '22-profile', SignupProfileScreen(flow: flow));
+    expect(find.text('Your profile'), findsOneWidget);
+    expect(find.text('Tap to add a photo'), findsOneWidget);
+    expect(find.byKey(const ValueKey('account-type-fleet')), findsOneWidget);
+    final done = tester.getRect(
+      find.byKey(const ValueKey('signup-profile-done')),
+    );
+    final rows = tester.getRect(
+      find.byKey(const ValueKey('signup-account-type')),
+    );
+    expect(done.top, greaterThan(rows.bottom));
+    // A company shows its fields under the choice.
+    await tester.tap(find.byKey(const ValueKey('account-type-fleet')));
+    await settle(tester);
+    expect(flow.data.accountType, 'fleet');
+    expect(find.byKey(const ValueKey('signup-companyName')), findsOneWidget);
   });
 }

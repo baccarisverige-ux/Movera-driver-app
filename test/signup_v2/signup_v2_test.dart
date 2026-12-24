@@ -220,8 +220,8 @@ void main() {
       await tapKey(tester, 'photo-source-gallery');
       expect(server.uploads, ['profile_photo']);
       expect(find.text(st('photoSent')), findsOneWidget);
-      // Vous êtes: sans Kbis.
-      await tapKey(tester, 'signup-account-type');
+      // Vous êtes: sans Kbis, a row on the page itself (picture 22).
+      expect(find.byKey(const ValueKey('signup-account-type')), findsOneWidget);
       await tapKey(tester, 'account-type-driver');
       expect(find.text('Chauffeur sans Kbis'), findsOneWidget);
       await tapKey(tester, 'signup-profile-done');
