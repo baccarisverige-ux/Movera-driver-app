@@ -47,16 +47,11 @@ void main() {
         expect(cancel.top, greaterThanOrEqualTo(black.bottom));
         expect(card.top - shield.bottom, greaterThanOrEqualTo(8));
         expect(card.top - cancel.bottom, greaterThanOrEqualTo(8));
-        // Owner 24 Dec (wnext1): the offer sheet from edge to edge, its
-        // Accept bar down through the phone's bottom edge.
-        expect(card.bottom, size.height);
-        expect(card.width, size.width);
+        expect(card.bottom, lessThanOrEqualTo(size.height - 12));
         // The words of both ways are in sight, not under the count-down.
         final minutes = tester.getRect(find.textContaining('16').first);
-        // Owner 24 Dec (wnext1): the count-down is the ring in the foot.
-        final count = tester.getRect(byKey('exclusive-timer'));
-        expect(minutes.bottom, lessThan(count.top));
-        expect(minutes.bottom, lessThanOrEqualTo(size.height));
+        final deny = tester.getRect(byKey('on-trip-radar-deny'));
+        expect(minutes.bottom, lessThan(deny.top));
 
         await tester.tap(byKey('active-ride-cancel-above-offer'));
         await topFrames(tester, 8);

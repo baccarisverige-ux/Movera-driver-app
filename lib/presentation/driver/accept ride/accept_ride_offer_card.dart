@@ -5,10 +5,9 @@ part of 'accept_ride.dart';
 extension _AcceptRideOfferCard on _AcceptRideState {
   /// The next-trip offer over the ride (owner 24 Dec, wnext1): N5's
   /// offer sheet from edge to edge at the bottom. A rider is on board, so
-  /// the shield (Call 112) stands above the sheet, never under it.
-  /// Decision 319 (A.11) stays until the owner decides (Q126): the red
-  /// cancel button stands above the sheet on the left, so "End early"
-  /// works without answering the offer.
+  /// the shield (Call 112) stands above the sheet, never under it. The red
+  /// cancel button no longer stands above the offer (owner's picture): the
+  /// driver answers the offer first, then the ride sheet is back.
   Widget _buildOfferLayer(BuildContext context) => Positioned(
     key: const ValueKey<String>('on-trip-radar-layer'),
     left: 0,
@@ -17,26 +16,14 @@ extension _AcceptRideOfferCard on _AcceptRideState {
     bottom: 0,
     child: Column(
       mainAxisAlignment: MainAxisAlignment.end,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+      crossAxisAlignment: CrossAxisAlignment.end,
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              _AcceptRidePanel(this)._mapOverlay(
-                child: RideRedButton(
-                  key: const ValueKey<String>('active-ride-cancel-above-offer'),
-                  label: _AcceptRideNewSheet(this)._cancelWord,
-                  onTap: _AcceptRideTripOptions(this)._showCancellationReasons,
-                ),
-              ),
-              _AcceptRidePanel(this)._mapOverlay(
-                child: _AcceptRidePanel(
-                  this,
-                )._shieldButton('active-ride-safety-above-offer'),
-              ),
-            ],
+          padding: const EdgeInsets.only(right: 14),
+          child: _AcceptRidePanel(this)._mapOverlay(
+            child: _AcceptRidePanel(
+              this,
+            )._shieldButton('active-ride-safety-above-offer'),
           ),
         ),
         const SizedBox(height: 12),
