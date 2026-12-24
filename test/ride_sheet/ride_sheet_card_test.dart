@@ -13,6 +13,7 @@ import 'package:movera/presentation/driver/accept%20ride/ride_sheet_card.dart';
 import 'package:movera/presentation/driver/destination%20mode/destination_picker.dart';
 import 'package:movera/presentation/driver/safety%20toolkits/safety_toolkits.dart';
 import 'package:movera/presentation/driver/side%20menu/side_menu.dart';
+import 'package:movera/widgets/movera_page_controls.dart';
 
 import '../widget/home_top_harness.dart' show topFrames, endTop;
 import 'ride_sheet_harness.dart';
@@ -111,6 +112,44 @@ void main() {
       await endTop(tester);
     });
   });
+
+  for (final (size, text) in const [
+    (Size(402, 874), 1.0),
+    (Size(320, 568), 2.0),
+  ]) {
+    testWidgets('"Share my location" is under the drawn rows until the rider '
+        'is on board, ${size.width} wide, text $text', (tester) async {
+      final server = RideServer();
+      await pumpSheet(
+        tester,
+        (_) => sheetRide(justAccepted: false, realtime: MemoryDriverRealtime()),
+        size: size,
+        text: text,
+        top: 20,
+      );
+      await topFrames(tester, 5);
+      await pullSheet(tester);
+      final row = byKey('driver-share-location-switch');
+      expect(
+        tester.getTopLeft(row).dy,
+        greaterThan(tester.getBottomLeft(byKey('current-waybill-shortcut')).dy),
+      );
+      bool on() => tester.widget<MoveraSwitch>(row).value;
+      expect(on(), isFalse);
+      await tester.ensureVisible(row);
+      await tester.pump();
+      await shoot(tester, 'share-location-${size.width.toInt()}');
+      await tester.tap(row);
+      await topFrames(tester, 3);
+      expect(on(), isTrue);
+      await tester.tap(row);
+      await topFrames(tester, 3);
+      expect(on(), isFalse);
+      expect(tester.takeException(), isNull);
+      await endTop(tester);
+      await server.close();
+    });
+  }
 
   group('the radar', () {
     testWidgets('on: it keeps turning; off: it stops, the message pushes the '

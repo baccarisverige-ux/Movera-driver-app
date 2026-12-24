@@ -9,6 +9,7 @@ import 'package:movera/core/auth/token_store.dart';
 import 'package:movera/core/geo/geo_point.dart';
 import 'package:movera/core/live/live_location_share.dart';
 import 'package:movera/presentation/driver/accept%20ride/driver_live_location_card.dart';
+import 'package:movera/widgets/movera_page_controls.dart';
 
 /// Contract v0.18.144 (`contract.json#liveLocation`, owner 2026-11-20): the
 /// rider's live dot on the driver's map and the driver's own switch.
@@ -207,7 +208,7 @@ void main() {
         const ValueKey<String>('driver-share-location-switch'),
       );
       expect(
-        tester.widget<Switch>(key).value,
+        tester.widget<MoveraSwitch>(key).value,
         isFalse,
         reason: 'no auto-share',
       );
@@ -217,7 +218,7 @@ void main() {
       await tester.tap(key);
       await tester.pump();
       await tester.pump();
-      expect(tester.widget<Switch>(key).value, isTrue);
+      expect(tester.widget<MoveraSwitch>(key).value, isTrue);
       expect(puts.last, {
         'sharing': true,
         'lat': pickup.latitude,
@@ -322,15 +323,15 @@ void main() {
       );
       await tester.tap(key);
       await tester.pump();
-      expect(tester.widget<Switch>(key).value, isTrue);
+      expect(tester.widget<MoveraSwitch>(key).value, isTrue);
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
       await tester.pump();
-      expect(tester.widget<Switch>(key).value, isFalse);
+      expect(tester.widget<MoveraSwitch>(key).value, isFalse);
       expect(puts.last, {'sharing': false});
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       await tester.pump();
       expect(
-        tester.widget<Switch>(key).value,
+        tester.widget<MoveraSwitch>(key).value,
         isFalse,
         reason: 'resumes only on a tap',
       );

@@ -220,6 +220,9 @@ class RideServer {
         'at': DateTime.now().toUtc().toIso8601String(),
       });
     }
+    if (path.endsWith('/live-location')) {
+      return json(200, {'sendEverySeconds': 8});
+    }
     if (path.endsWith('/driver/next-trips')) {
       final on = (jsonDecode(request.body) as Map)['on'] == true;
       return json(200, {
