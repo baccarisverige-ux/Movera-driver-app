@@ -39,7 +39,15 @@ extension _HomeLive on _DriverHomeState {
   /// server or the phone refuses goes offline through [_serverAgreed].
   void _settleServerAfterStart() {
     final presence = LiveDriverServices.instance?.presence;
-    if (presence == null || _driverSession.isOnline) return;
+    if (presence == null) return;
+    presence.onResumeAfterTrip = () {
+      if (mounted) {
+        unawaited(_resumeAfterReopen(presence));
+      } else {
+        unawaited(presence.settleOfflineNow());
+      }
+    };
+    if (_driverSession.isOnline) return;
     unawaited(
       presence.settleAfterStart().then((resume) {
         if (resume) return _resumeAfterReopen(presence);
@@ -49,9 +57,15 @@ extension _HomeLive on _DriverHomeState {
 
   /// v0.18.198: the resume waits for the saved-trip check of this start
   /// (at most [_resumeWaitsForTripCheck]); then the usual Go online.
+  /// L-RADAR-STUCK: a ride that check opens holds the session only from its
+  /// first frame; before it, Go online would end under the ride. A held ride
+  /// skips the resume here; its end asks the server again
+  /// ([LivePresence.onResumeAfterTrip]).
   Future<void> _resumeAfterReopen(LivePresence presence) async {
     final until = DateTime.now().add(_resumeWaitsForTripCheck);
-    while (mounted && !_recoveryResolved && DateTime.now().isBefore(until)) {
+    while (mounted &&
+        (!_recoveryResolved || _rideOpening) &&
+        DateTime.now().isBefore(until)) {
       await Future<void>.delayed(const Duration(milliseconds: 200));
     }
     final step = reopenResumeStep(

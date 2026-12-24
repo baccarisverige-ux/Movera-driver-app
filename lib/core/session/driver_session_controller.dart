@@ -39,6 +39,12 @@ class DriverSessionController extends ChangeNotifier {
   bool get availableForOffers => _status == DriverOnlineStatus.online;
   String? get activeTripId => _activeTripId;
 
+  /// The last trip ended offline only because the driver was not online when
+  /// it opened (a restart starts offline, D11), not because he or a rule
+  /// asked for offline. A live build then follows the server.
+  bool get offlineAfterTripUnasked => _offlineAfterTripUnasked;
+  bool _offlineAfterTripUnasked = false;
+
   void _save(Future<void> Function() operation) {
     _writes = _writes
         .then((_) async {
@@ -256,6 +262,8 @@ class DriverSessionController extends ChangeNotifier {
     } else {
       next = DriverOnlineStatus.online;
     }
+    _offlineAfterTripUnasked =
+        next == DriverOnlineStatus.offline && !_offlineAfterTrip;
     _activeTripId = null;
     _suspendAfterTrip = false;
     _offlineAfterTrip = false;
