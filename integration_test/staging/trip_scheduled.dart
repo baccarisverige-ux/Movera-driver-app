@@ -19,7 +19,7 @@ extension _TripScheduled on TripRun {
     final minAhead = booking is Map && booking['minAheadMin'] is num
         ? (booking['minAheadMin'] as num).toInt()
         : 15;
-    final lead = Duration(minutes: minAhead + 2);
+    final lead = bookedLead ?? Duration(minutes: minAhead + 2);
     CheckLog.say(
       'STEP booked rides at +${lead.inMinutes} min (minAheadMin=$minAhead)',
     );
@@ -80,6 +80,7 @@ extension _TripScheduled on TripRun {
   Future<void> _acceptBooked(String id) async {
     accepted = false;
     const title = 'booked ride offered and accepted';
+    if (bookedLead != null) return _acceptFromList(id, title);
     String? control;
     await watch.run('$id:home->offer', () async {
       await pumpUntil(
@@ -99,6 +100,7 @@ extension _TripScheduled on TripRun {
       );
       return;
     }
+    await look('booked-offer');
     await watch.run('$id:accept', () async {
       await atRest(tester, byKey(control!));
       await tester.tap(byKey(control!).first, warnIfMissed: false);
@@ -112,6 +114,37 @@ extension _TripScheduled on TripRun {
     final detail =
         '$control; server=$status; trip screen open=${tripScreen()?.tripId == tripId}';
     accepted ? log.pass(id, title, detail) : log.fail(id, title, detail);
+  }
+
+  /// A ride further ahead waits in Scheduled rides: its card, its details,
+  /// "Accept", and the server says accepted.
+  Future<void> _acceptFromList(String id, String title) async {
+    final view = await riderView();
+    final listed = await _inScheduledList(stay: true);
+    await look('booked-open-list');
+    final card = byKey('scheduled-booked-${TripRun.pickupName}');
+    if (listed == true) {
+      await tester.tap(card.first, warnIfMissed: false);
+      await wait(tester, const Duration(seconds: 2));
+      await look('booked-open-details');
+    }
+    final button = find.byWidgetPredicate(
+      (w) => w is MoveraButton && w.label.startsWith(tr.schedAcceptPrice('')),
+    );
+    final shown = button.evaluate().isNotEmpty;
+    if (shown) await tester.tap(button.first, warnIfMissed: false);
+    final status = await waitStatus({'accepted'}, const Duration(seconds: 30));
+    accepted = status == 'accepted';
+    await wait(tester, const Duration(seconds: 1));
+    await look('booked-taken');
+    _say(
+      id,
+      title,
+      accepted,
+      'from Scheduled rides; before=${view?['status']} listed=$listed '
+      'accept shown=$shown server=$status',
+    );
+    await backToHome(tester, tries: 4);
   }
 
   Future<void> _cancelCase() async {
@@ -151,7 +184,7 @@ extension _TripScheduled on TripRun {
       }, timeout: const Duration(seconds: 30));
     });
     await backToHome(tester);
-    final listed = await _inScheduledList();
+    final listed = await _inScheduledList(taken: true);
     final good =
         cancel.ok &&
         tripScreen() == null &&
@@ -170,7 +203,11 @@ extension _TripScheduled on TripRun {
   /// Opens Scheduled rides from the menu; true/false = the test pickup's
   /// card is there or not, null = the page did not open. Leaves the page
   /// open when [stay].
-  Future<bool?> _inScheduledList({bool stay = false}) async {
+  /// [taken] looks under "Accepted"; the page opens on "Requests".
+  Future<bool?> _inScheduledList({
+    bool stay = false,
+    bool taken = false,
+  }) async {
     await backToHome(tester);
     final menu = find.byTooltip(tr.menu);
     if (!await pumpUntil(
@@ -194,6 +231,11 @@ extension _TripScheduled on TripRun {
     await tester.ensureVisible(entry.first);
     await tester.tap(entry.first, warnIfMissed: false);
     final card = byKey('scheduled-booked-${TripRun.pickupName}');
+    final tab = find.text(tr.schedAcceptedTab);
+    if (taken && await pumpUntil(tester, () => shows(tab))) {
+      await tester.tap(tab.first, warnIfMissed: false);
+      await wait(tester, const Duration(seconds: 1));
+    }
     final found = await pumpUntil(
       tester,
       () => shows(card),
@@ -208,8 +250,9 @@ extension _TripScheduled on TripRun {
     bool? found;
     await watch.run(
       'sched-list',
-      () async => found = await _inScheduledList(stay: true),
+      () async => found = await _inScheduledList(stay: true, taken: true),
     );
+    await look('booked-list');
     final card = byKey('scheduled-booked-${TripRun.pickupName}');
     final view = await riderView();
     final fareJson = view?['fare'];
@@ -259,6 +302,20 @@ extension _TripScheduled on TripRun {
     );
   }
 
+  /// The cancel reasons of a booked ride, opened and closed again.
+  Future<void> _lookAtReasons() async {
+    final cancel = find.text(tr.schedCancelReservation);
+    if (cancel.evaluate().isEmpty) return;
+    await tester.ensureVisible(cancel.first);
+    await wait(tester, const Duration(seconds: 1));
+    await look('booked-details-end');
+    await tester.tap(cancel.first, warnIfMissed: false);
+    await wait(tester, const Duration(seconds: 2));
+    await look('booked-cancel-reasons');
+    await systemBack(tester);
+    await wait(tester, const Duration(seconds: 2));
+  }
+
   /// Opens the card's details and taps "Leave now" (startable from the
   /// server's mustBeOnlineAt); the trip screen must open on this trip.
   Future<void> _leaveNow() async {
@@ -274,6 +331,8 @@ extension _TripScheduled on TripRun {
           timeout: const Duration(seconds: 15),
         );
       }
+      await look('booked-details');
+      await _lookAtReasons();
       if (shows(byKey('scheduled-leave-start'))) {
         await tester.ensureVisible(byKey('scheduled-leave-start').first);
         await tester.tap(

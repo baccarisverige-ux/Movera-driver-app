@@ -3,10 +3,12 @@
 # (integration_test/local_ride_test.dart) against a movera-server started
 # here, with a database of its own. Nothing outside this computer is used.
 #
-#   tool/local_ride.sh <en|sv|fr> <390|320> <live|ends|cold|radar> [names of ends]
+#   tool/local_ride.sh <en|sv|fr> <390|320> <live|ends|booked|cold|radar> [names of ends]
 #
 # cold: the app is killed at every stage and started again, one process for
 # each stage (integration_test/staging/trip_cold.dart).
+#
+# booked: a ride for later: offer, list, details, cancel reasons, Leave now.
 #
 # Needs: MOVERA_SERVER_DIR (movera-server, `npm ci` done), PGHOST PGPORT
 # PGUSER of a local PostgreSQL 16, MOVERA_TL_PHONE and MOVERA_TL_RIDER_PHONE
@@ -74,7 +76,7 @@ app() {
     MOVERA_LOCAL_ADMIN="$admin" MOVERA_LOCAL_MEMORY="$out/phone" \
     MOVERA_LOCAL_LINE="${LOCAL_RIDE_LINE:-}" \
     MOVERA_LOCAL_PHONE="${LOCAL_RIDE_PHONE:-iphone}" \
-    timeout 3000 flutter test --no-pub integration_test/local_ride_test.dart \
+    TZ=Europe/Stockholm timeout 3000 flutter test --no-pub integration_test/local_ride_test.dart \
     -d flutter-tester --dart-define=MOVERA_AUTH_REQUIRED=true \
     --dart-define=MOVERA_API_BASE_URL="$base" 2>&1 | tee "$1/log.txt"
 }

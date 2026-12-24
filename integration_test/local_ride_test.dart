@@ -98,6 +98,7 @@ void main() {
         log,
         language: tlEnv('MOVERA_LOCAL_LANGUAGE') ?? 'en',
         ends: scenario == 'ends',
+        scheduled: scenario == 'booked',
         tokens: cold ? FileTokenStore(memory) : MemoryTokenStore(),
       );
       try {
@@ -176,6 +177,7 @@ class _LocalRun extends TripRun {
     super.log, {
     required this.language,
     required super.ends,
+    required super.scheduled,
     required this.tokens,
   });
 
@@ -201,6 +203,11 @@ class _LocalRun extends TripRun {
     image.dispose();
     return bytes!.buffer.asUint8List();
   }
+
+  /// Beyond soonBeforeMin (30) a booked ride goes to Scheduled rides; within
+  /// 60 min of its pickup it can start.
+  @override
+  Duration? get bookedLead => const Duration(minutes: 50);
 
   @override
   Future<void> look(String name) => log.screenshot(tester, name);

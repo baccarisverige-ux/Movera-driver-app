@@ -4,6 +4,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/movera_page_controls.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:movera/core/content/driver_app_texts.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
@@ -211,6 +212,9 @@ class TripRun extends StagingSession {
 
   /// A picture in the local run only (it shows names and places).
   Future<void> look(String name) async {}
+
+  /// How far ahead the booked rides are; null = the shortest allowed.
+  Duration? get bookedLead => null;
 
   /// How often the app asked the phone to play a sound (local run only).
   int get soundsAsked => 0;
@@ -738,6 +742,8 @@ class TripRun extends StagingSession {
     ).toList();
     final sent = posts.any((c) => !c.failed && c.status != null);
     final home = shows(find.byType(DriverHome)) && onHomeOnly(tester);
+    // What stands there instead, to look at.
+    if (!home) await log.screenshot(tester, 'after-done');
     final detail =
         'star tapped=$tapped rating POST=${posts.map((c) => c.status ?? c.error).toList()} '
         'Home=$home';
