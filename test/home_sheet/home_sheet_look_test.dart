@@ -59,17 +59,33 @@ void main() {
     );
     final button = tester.getRect(find.byType(HomeSheetButton));
     final card = tester.getRect(_key('home-reminders'));
-    expect(button.width, closeTo(card.width - 26, 0.1));
-    expect(button.height, 47);
+    // whome5: 361.4 x 43 pt, 15.6 pt from each edge (1206 px / 3.069).
+    expect(button.width, closeTo(card.width - 2 * 15.6, 0.5));
+    expect(button.height, closeTo(43, 0.5));
     // The whole sentence, and the values at the right edge.
-    expect(find.text(tr.remEmailNotVerified), findsOneWidget);
+    // As whome5: the first sentence is the name, the rest stands under it
+    // without its full stop; a screen reader still hears the whole text.
+    final sentence = tr.remEmailNotVerified;
+    final cut = sentence.indexOf('. ');
+    expect(find.text(sentence.substring(0, cut)), findsOneWidget);
+    expect(
+      find.text(sentence.substring(cut + 2, sentence.length - 1)),
+      findsOneWidget,
+    );
+    expect(
+      find.bySemanticsLabel(RegExp(RegExp.escape(sentence))),
+      findsWidgets,
+    );
     for (final value in [tr.paused, tr.noneYet]) {
       expect(tester.getRect(find.text(value)).right, greaterThan(300));
     }
+    // whome5: envelope (the e-mail reminder), stopwatch, medal, receipt,
+    // and the four bottom icons.
     for (final asset in [
-      AppAssets.homeDuoBell,
-      AppAssets.homeDuoMedal,
-      AppAssets.homeDuoReceipt,
+      AppAssets.homeBoldMail,
+      AppAssets.homeBoldWatch,
+      AppAssets.homeBoldMedal,
+      AppAssets.homeBoldReceipt,
       AppAssets.homeDuoMenu,
       AppAssets.homeDuoCard,
       AppAssets.homeDuoMessages,
@@ -286,7 +302,7 @@ void main() {
         row.status,
         level == ReminderLevel.waiting ? 'Waiting for Movera' : 'Needs action',
       );
-      expect(ImportantRemindersBox.iconOf(item), AppAssets.homeDuoBell);
+      expect(ImportantRemindersBox.iconOf(item), AppAssets.homeBoldBell);
     }
   });
 

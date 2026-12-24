@@ -5,7 +5,6 @@ import 'package:movera/core/onboarding/driver_reminder_rows.dart';
 import 'package:movera/core/onboarding/driver_reminders.dart';
 import 'package:movera/core/onboarding/onboarding_settings.dart';
 import 'package:movera/presentation/driver/home/components/home_sheet_look.dart';
-import 'package:movera/widgets/large_text.dart';
 
 /// Owner decisions of 2026-10-29, driver group 2 items 2, 3 and 9: the
 /// Home sheet's "Important reminders (N)" box, Movera's own design (the
