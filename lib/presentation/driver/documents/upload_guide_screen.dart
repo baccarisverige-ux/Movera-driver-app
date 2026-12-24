@@ -14,7 +14,9 @@ import 'package:movera/presentation/driver/account/account_style.dart';
 import 'package:movera/presentation/driver/auth/widgets/auth_style.dart';
 import 'package:movera/presentation/driver/documents/document_file_picker.dart';
 import 'package:movera/presentation/driver/documents/guide_example_drawing.dart';
-import 'package:movera/widgets/movera_modal_sheet.dart';
+import 'package:movera/widgets/movera_page.dart';
+import 'package:movera/widgets/large_text.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:movera/widgets/owned_route_exit.dart';
 
 /// Owner decisions of 2026-10-29, driver group 2 items 4, 5 and 6: the
@@ -90,49 +92,27 @@ class _UploadGuideScreenState extends State<UploadGuideScreen> {
       )?.showSnackBar(SnackBar(content: Text(tr.docPreviewNotAvailable)));
       return;
     }
-    final choice = await showMoveraModalSheet<String>(
+    // New design: the shared bottom sheet, the same three choices.
+    final choice = await showMoveraSheet<String>(
       context: context,
-      fitContent: true,
-      builder: (sheet) => Material(
-        color: Colors.white,
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-        ),
-        child: SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 14, 12, 12),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-                  child: Text(tr.docChooseHow, style: AccountStyle.rowTitle()),
-                ),
-                for (final (id, icon, label) in [
-                  (
-                    'camera',
-                    Icons.photo_camera_outlined,
-                    tr.guidePickTakePhoto,
-                  ),
-                  (
-                    'gallery',
-                    Icons.photo_library_outlined,
-                    tr.guidePickLibrary,
-                  ),
-                  ('file', Icons.insert_drive_file_outlined, tr.guidePickFile),
-                ])
-                  ListTile(
-                    key: ValueKey('doc-pick-$id'),
-                    leading: Icon(icon, color: AccountStyle.ink),
-                    title: Text(label, style: AccountStyle.body()),
-                    onTap: () => Navigator.of(sheet).pop(id),
-                  ),
-              ],
+      title: tr.docChooseHow,
+      builder: (sheet) => MoveraBand(
+        bottomLine: false,
+        separator: MoveraSeparator.text,
+        children: [
+          for (final (id, icon, label) in [
+            ('camera', MoveraIcon.camera, tr.guidePickTakePhoto),
+            ('gallery', MoveraIcon.gallery, tr.guidePickLibrary),
+            ('file', MoveraIcon.documentText, tr.guidePickFile),
+          ])
+            MoveraRow(
+              key: ValueKey('doc-pick-$id'),
+              icon: icon,
+              title: label,
+              chevron: false,
+              onTap: () => Navigator.of(sheet).pop(id),
             ),
-          ),
-        ),
+        ],
       ),
     );
     if (choice == null || !mounted) return;
@@ -212,37 +192,50 @@ class _UploadGuideScreenState extends State<UploadGuideScreen> {
     final statusLabel = status == null
         ? null
         : statusWord(tr, 'documentStatus', status);
-    return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AccountStyle.appBar(
-        context,
-        guide.title,
-        onBack: _uploading ? null : () => maybePopOwned(context),
-      ),
-      body: SafeArea(
-        // Not lazy: the Upload button is always built (short page).
-        child: SingleChildScrollView(
-          key: const ValueKey('upload-guide'),
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              GuideExampleDrawing(
-                example: guide.example,
-                label: tr.guideExampleLabel,
-              ),
-              Padding(
-                padding: const EdgeInsets.only(top: 6),
-                child: Text(
-                  tr.guideExampleLabel,
-                  textAlign: TextAlign.center,
-                  style: AccountStyle.hint(),
+    // New design (approved picture wdoc1, right): the shared page; white
+    // bands for the example, the status now, what must be visible and the
+    // tips; the Upload button on the grey.
+    return MoveraPage(
+      title: guide.title,
+      onBack: () => maybePopOwned(context),
+      // While the file goes up there is no way back (as before).
+      backButton: !_uploading,
+      closeButton: !_uploading,
+      // Not lazy: the Upload button is always built (short page).
+      body: SingleChildScrollView(
+        key: const ValueKey('upload-guide'),
+        padding: EdgeInsets.only(
+          top: 17.6,
+          bottom: 28 + MediaQuery.paddingOf(context).bottom,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _Panel(
+              top: 11.4,
+              children: [
+                GuideExampleDrawing(
+                  example: guide.example,
+                  label: tr.guideExampleLabel,
                 ),
-              ),
-              if (statusLabel != null || widget.expiresAt != null)
                 Padding(
-                  padding: const EdgeInsets.only(top: 14),
-                  child: Text(
+                  padding: const EdgeInsets.only(top: 7.2),
+                  child: KeepWordsText(
+                    tr.guideExampleLabel,
+                    textAlign: TextAlign.center,
+                    style: MoveraPageText.style(
+                      13.4,
+                      line: 17.6,
+                      color: MoveraPageColors.second,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            if (statusLabel != null || widget.expiresAt != null)
+              _Panel(
+                children: [
+                  KeepWordsText(
                     [
                       if (statusLabel != null)
                         tr.guideCurrentStatus(statusLabel),
@@ -251,55 +244,88 @@ class _UploadGuideScreenState extends State<UploadGuideScreen> {
                           DriverDates.dayMonthYear(at.toLocal()),
                         ),
                     ].join(' · '),
-                    key: const ValueKey('guide-status'),
-                    style: AccountStyle.body(),
+                    textKey: const ValueKey('guide-status'),
+                    style: _Panel.heading,
                   ),
-                ),
-              const SizedBox(height: 18),
-              Text(
-                tr.guideMustBeVisible.toUpperCase(),
-                style: AccountStyle.section(),
+                ],
               ),
-              const SizedBox(height: 8),
-              for (final (i, line) in guide.checklist.indexed)
-                Padding(
-                  key: ValueKey('guide-check-$i'),
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Icon(
-                        Icons.check_circle_outline_rounded,
-                        size: 20,
-                        color: AccountStyle.green,
+            _Panel(
+              children: [
+                Semantics(
+                  header: true,
+                  child: KeepWordsText(
+                    tr.guideMustBeVisible,
+                    style: _Panel.heading,
+                  ),
+                ),
+                for (final (i, line) in guide.checklist.indexed)
+                  Padding(
+                    key: ValueKey('guide-check-$i'),
+                    padding: const EdgeInsets.only(top: 7.8),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.only(top: 0.5),
+                          child: SvgPicture.asset(
+                            'assets/icons/solar/bold/check-circle.svg',
+                            width: 19.5,
+                            height: 19.5,
+                            colorFilter: const ColorFilter.mode(
+                              MoveraPageColors.green,
+                              BlendMode.srcIn,
+                            ),
+                            excludeFromSemantics: true,
+                          ),
+                        ),
+                        const SizedBox(width: 8.5),
+                        Expanded(
+                          child: KeepWordsText(
+                            line,
+                            style: MoveraPageText.style(14.7, line: 19.5),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                if (guide.expires)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8.5),
+                    child: KeepWordsText(
+                      tr.guideExpiryNote(guide.warnDays),
+                      style: MoveraPageText.style(
+                        13.4,
+                        line: 17.6,
+                        color: MoveraPageColors.second,
                       ),
-                      const SizedBox(width: 10),
-                      Expanded(child: Text(line, style: AccountStyle.body())),
-                    ],
+                    ),
                   ),
-                ),
-              if (guide.expires)
-                Padding(
-                  padding: const EdgeInsets.only(top: 4),
-                  child: Text(
-                    tr.guideExpiryNote(guide.warnDays),
-                    style: AccountStyle.hint(),
-                  ),
-                ),
-              const SizedBox(height: 10),
-              Theme(
+              ],
+            ),
+            Material(
+              color: Colors.white,
+              shape: const Border.symmetric(
+                horizontal: BorderSide(color: MoveraPageColors.bandLine),
+              ),
+              child: Theme(
                 data: Theme.of(
                   context,
                 ).copyWith(dividerColor: Colors.transparent),
                 child: ExpansionTile(
                   key: const ValueKey('guide-tips'),
-                  tilePadding: EdgeInsets.zero,
-                  childrenPadding: const EdgeInsets.only(bottom: 8),
-                  iconColor: AccountStyle.ink,
-                  collapsedIconColor: AccountStyle.ink,
-                  title: Text(
+                  tilePadding: const EdgeInsets.symmetric(horizontal: 15.64),
+                  childrenPadding: const EdgeInsets.fromLTRB(
+                    15.64,
+                    0,
+                    15.64,
+                    12,
+                  ),
+                  minTileHeight: 58.65,
+                  iconColor: MoveraPageColors.chevron,
+                  collapsedIconColor: MoveraPageColors.chevron,
+                  title: KeepWordsText(
                     tr.guideTipsTitle,
-                    style: AccountStyle.rowTitle(),
+                    style: MoveraPageText.row,
                   ),
                   children: [
                     for (final tip in guide.tips)
@@ -313,12 +339,15 @@ class _UploadGuideScreenState extends State<UploadGuideScreen> {
                               child: Icon(
                                 Icons.circle,
                                 size: 6,
-                                color: AccountStyle.muted,
+                                color: MoveraPageColors.second,
                               ),
                             ),
                             const SizedBox(width: 10),
                             Expanded(
-                              child: Text(tip, style: AccountStyle.body()),
+                              child: KeepWordsText(
+                                tip,
+                                style: MoveraPageText.style(14.7, line: 19.5),
+                              ),
                             ),
                           ],
                         ),
@@ -326,65 +355,121 @@ class _UploadGuideScreenState extends State<UploadGuideScreen> {
                   ],
                 ),
               ),
-              if (_cameraBlocked) ...[
-                const SizedBox(height: 8),
-                _CameraBlockedCard(
+            ),
+            if (_cameraBlocked) ...[
+              const SizedBox(height: 14.3),
+              MoveraInset(
+                child: _CameraBlockedCard(
                   onSettings: () => widget.openSettings(),
                   onChooseFile: _uploading ? null : () => _pick('file'),
                 ),
-              ],
-              if (_picked case final picked?) ...[
-                const SizedBox(height: 12),
-                _PickedPreview(file: picked),
-              ],
-              if (_uploading) ...[
-                const SizedBox(height: 12),
-                const LinearProgressIndicator(
+              ),
+            ],
+            if (_picked case final picked?) ...[
+              const SizedBox(height: 14.3),
+              MoveraInset(child: _PickedPreview(file: picked)),
+            ],
+            if (_uploading) ...[
+              const SizedBox(height: 12),
+              const MoveraInset(
+                child: LinearProgressIndicator(
                   key: ValueKey('doc-progress'),
-                  color: AccountStyle.ink,
+                  color: MoveraPageColors.blue,
+                  backgroundColor: MoveraPageColors.track,
                   minHeight: 3,
                 ),
-                const SizedBox(height: 6),
-                Text(tr.guideUploadingSlow, style: AccountStyle.hint()),
-              ],
-              if (_kept)
-                Padding(
-                  padding: const EdgeInsets.only(top: 10),
-                  child: Text(
+              ),
+              const SizedBox(height: 6),
+              MoveraNotice(tr.guideUploadingSlow),
+            ],
+            if (_kept)
+              Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: MoveraInset(
+                  child: KeepWordsText(
                     tr.guideKeptPhoto,
-                    key: const ValueKey('guide-kept'),
-                    style: AccountStyle.body(),
+                    textKey: const ValueKey('guide-kept'),
+                    style: MoveraPageText.notice,
                   ),
                 ),
-              if (_error != null) AccountErrorLine(_error!),
-              const SizedBox(height: 18),
-              if (_kept) ...[
-                AccountButton(
+              ),
+            if (_error != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: MoveraInset(
+                  child: KeepWordsText(
+                    _error!,
+                    style: MoveraPageText.notice.copyWith(
+                      color: MoveraPageColors.red,
+                    ),
+                  ),
+                ),
+              ),
+            const SizedBox(height: 14.3),
+            if (_kept)
+              MoveraButtons([
+                MoveraButton(
                   key: const ValueKey('guide-try-again'),
                   label: tr.guideTryAgain,
                   busy: _uploading,
-                  onPressed: _send,
+                  onTap: _send,
                 ),
-                const SizedBox(height: 10),
-                AccountButton(
+                MoveraButton.white(
                   key: const ValueKey('guide-choose-another'),
                   label: tr.guideChooseAnother,
-                  outlined: true,
-                  onPressed: _uploading ? null : _chooseHow,
+                  onTap: _uploading ? null : _chooseHow,
                 ),
-              ] else
-                AccountButton(
+              ])
+            else
+              MoveraButtons([
+                MoveraButton(
                   key: const ValueKey('guide-upload'),
                   label: tr.guideUpload,
                   busy: _uploading,
-                  onPressed: _uploading ? null : _chooseHow,
+                  onTap: _uploading ? null : _chooseHow,
                 ),
-            ],
-          ),
+              ]),
+          ],
         ),
       ),
     );
   }
+}
+
+/// A white band of the guide with its words 16 pt from the edges and a
+/// gap under it (wdoc1).
+class _Panel extends StatelessWidget {
+  const _Panel({required this.children, this.top = 12.4});
+
+  final List<Widget> children;
+  final double top;
+
+  static final heading = MoveraPageText.style(
+    16,
+    weight: FontWeight.w600,
+    line: 20.9,
+    spacing: -.16,
+  );
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 14.3),
+    child: DecoratedBox(
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        border: Border.symmetric(
+          horizontal: BorderSide(color: MoveraPageColors.bandLine),
+        ),
+      ),
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(15.64, top, 15.64, 13.7),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: children,
+        ),
+      ),
+    ),
+  );
 }
 
 class _CameraBlockedCard extends StatelessWidget {
