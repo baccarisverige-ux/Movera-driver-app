@@ -10,6 +10,10 @@ import 'package:movera/core/money/money.dart';
 /// in the car) and shown with a minus; `debt.amount` is signed as it acts
 /// on the payout (negative = taken from it).
 ///
+/// `cleaningFee?` (contract v0.18.263 `cleaningClaims.payoutViews`): the
+/// week's cleaning fees, sent only when not 0 and no longer inside `rides`
+/// / `ridesAndTips`, so they are shown on their own line.
+///
 /// `held?: { amount, state }` (movera-contracts #255, "Held, sent later"):
 /// the part of a paid payout's card transfer held out (an open dispute or
 /// money not yet settled) and sent in a later transfer; absent when
@@ -22,6 +26,7 @@ class PayoutBreakdown {
     required this.cashReceived,
     required this.moveraGets,
     this.other,
+    this.cleaningFee,
     this.debt,
     this.held,
   });
@@ -30,6 +35,7 @@ class PayoutBreakdown {
   final Money tips;
   final Money ridesAndTips;
   final Money? other;
+  final Money? cleaningFee;
   final Money cashReceived;
   final PayoutDebt? debt;
   final PayoutHeld? held;
@@ -65,6 +71,7 @@ class PayoutBreakdown {
       tips: tips,
       ridesAndTips: both,
       other: _money(json['other']),
+      cleaningFee: _money(json['cleaningFee']),
       cashReceived: cash,
       debt: PayoutDebt.tryParse(json['debt']),
       held: PayoutHeld.tryParse(json['held']),

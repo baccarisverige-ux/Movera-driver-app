@@ -43,6 +43,7 @@ class IncomeTotals {
     required this.cash,
     required this.paidOut,
     this.moveraCredit,
+    this.cleaningFees,
   });
 
   final int rides;
@@ -62,6 +63,11 @@ class IncomeTotals {
   /// (an older server, none).
   final Money? moveraCredit;
 
+  /// Contract v0.18.263 `cleaningClaims.payoutViews`:
+  /// `DriverIncomeTotals.cleaningFees` (Σ cleaning_fee entries, already in
+  /// [netEarnings]); null when absent (none, or an older server).
+  final Money? cleaningFees;
+
   static Money _money(Object? value, String currency) => value is Map
       ? Money.fromJson(Map<String, dynamic>.from(value))
       : Money(minorUnits: 0, currency: currency);
@@ -79,6 +85,9 @@ class IncomeTotals {
         paidOut: _money(json['paidOutByMovera'], currency),
         moveraCredit: json['moveraCredit'] is Map
             ? _money(json['moveraCredit'], currency)
+            : null,
+        cleaningFees: json['cleaningFees'] is Map
+            ? _money(json['cleaningFees'], currency)
             : null,
       );
 }
