@@ -52,13 +52,13 @@ extension _HomeOfferRadarClaims on _DriverHomeState {
         _resolveHomeRadarMatchWon(offer);
       // J11 (v0.18.84): he owes Movera over the limit; the line says so,
       // not "Trip unavailable" nor "taken by another driver".
-      case ClaimOutcome.unavailable when result.owesMovera != null:
+      case ClaimOutcome.unavailable when result.refusalText != null:
         _resolveHomeRadarMatchLost(
           offer,
           _RadarOfferGone.unavailable,
           notice: false,
         );
-        _showOwesMovera(result.owesMovera!.text);
+        _showOwesMovera(result.refusalText!);
       case ClaimOutcome.alreadyClaimed:
         _resolveHomeRadarMatchLost(offer, _RadarOfferGone.lostOwnMatch);
       case ClaimOutcome.expired:
@@ -375,8 +375,8 @@ extension _HomeOfferRadarClaims on _DriverHomeState {
       // J11 (v0.18.84): the cash offer is gone for him because he owes
       // Movera over the limit: the Home line's words, never "taken by
       // another driver".
-      case ClaimOutcome.unavailable when result.owesMovera != null:
-        _showOwesMovera(result.owesMovera!.text);
+      case ClaimOutcome.unavailable when result.refusalText != null:
+        _showOwesMovera(result.refusalText!);
         _dismissOutsideRadarOffer();
       case ClaimOutcome.alreadyClaimed ||
               ClaimOutcome.expired ||

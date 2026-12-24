@@ -1,0 +1,83 @@
+{
+  "cleaningFeeTitle": "Dirty car?",
+  "@cleaningFeeTitle": {
+    "description": "Title of the driver's cleaning fee page (decision 187 picture, left side)."
+  },
+  "cleaningFeeIntro": "Take photos. We help you get the cleaning paid.",
+  "@cleaningFeeIntro": {
+    "description": "Line under the title of the cleaning fee page."
+  },
+  "cleaningFeeAddPhoto": "Add photo",
+  "@cleaningFeeAddPhoto": {
+    "description": "Tile that adds a photo of the dirty car."
+  },
+  "cleaningFeeRemovePhoto": "Remove photo",
+  "@cleaningFeeRemovePhoto": {
+    "description": "Screen reader label of the button that removes one photo."
+  },
+  "cleaningFeeCost": "Cleaning cost",
+  "@cleaningFeeCost": {
+    "description": "Label above the amount the driver asks for."
+  },
+  "cleaningFeeRide": "{when} · Ride with {name}",
+  "@cleaningFeeRide": {
+    "description": "The ride the claim is about: when it ended and the rider's first name.",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cleaningFeeSend": "Send",
+  "@cleaningFeeSend": {
+    "description": "Button that sends the cleaning fee claim."
+  },
+  "cleaningFeeSendFailed": "Could not send. Try again.",
+  "@cleaningFeeSendFailed": {
+    "description": "Shown when sending the claim failed; the photos and amount are kept."
+  },
+  "cleaningFeeLoadFailed": "Could not load. Try again.",
+  "@cleaningFeeLoadFailed": {
+    "description": "Shown when the page could not load the ride's claim details."
+  },
+  "cleaningFeeTooLate": "Too late to ask: it was possible until {time}.",
+  "@cleaningFeeTooLate": {
+    "description": "The time to ask after the ride has ended.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "cleaningFeeSentTitle": "Cleaning fee",
+  "@cleaningFeeSentTitle": {
+    "description": "Title of the page once the claim is sent."
+  },
+  "cleaningFeeStepPhotos": "Photos sent",
+  "@cleaningFeeStepPhotos": {
+    "description": "Step 1 of a sent claim."
+  },
+  "cleaningFeeStepSupport": "Checked by our support",
+  "@cleaningFeeStepSupport": {
+    "description": "Step 2 of a sent claim (same words as the customer's page)."
+  },
+  "cleaningFeeStepPaid": "Paid to you",
+  "@cleaningFeeStepPaid": {
+    "description": "Step 3 of a sent claim: the money is the driver's."
+  },
+  "cleaningFeeRefused": "Not approved by our support",
+  "@cleaningFeeRefused": {
+    "description": "Step 2 when support said no."
+  },
+  "cleaningFeeWordsLabel": "What happened?",
+  "@cleaningFeeWordsLabel": {
+    "description": "Label of the required words of a cleaning fee claim (CleaningClaimUpload.words)."
+  },
+  "cleaningFeeReport": "Report a dirty car",
+  "@cleaningFeeReport": {
+    "description": "Trip details: opens the cleaning fee page; shown only when the server says the zone has it."
+  }
+}

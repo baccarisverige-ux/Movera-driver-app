@@ -1692,6 +1692,62 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatQuickReplies => 'Quick replies';
 
   @override
+  String get cleaningFeeTitle => 'Dirty car?';
+
+  @override
+  String get cleaningFeeIntro =>
+      'Take photos. We help you get the cleaning paid.';
+
+  @override
+  String get cleaningFeeAddPhoto => 'Add photo';
+
+  @override
+  String get cleaningFeeRemovePhoto => 'Remove photo';
+
+  @override
+  String get cleaningFeeCost => 'Cleaning cost';
+
+  @override
+  String cleaningFeeRide(String when, String name) {
+    return '$when · Ride with $name';
+  }
+
+  @override
+  String get cleaningFeeSend => 'Send';
+
+  @override
+  String get cleaningFeeSendFailed => 'Could not send. Try again.';
+
+  @override
+  String get cleaningFeeLoadFailed => 'Could not load. Try again.';
+
+  @override
+  String cleaningFeeTooLate(String time) {
+    return 'Too late to ask: it was possible until $time.';
+  }
+
+  @override
+  String get cleaningFeeSentTitle => 'Cleaning fee';
+
+  @override
+  String get cleaningFeeStepPhotos => 'Photos sent';
+
+  @override
+  String get cleaningFeeStepSupport => 'Checked by our support';
+
+  @override
+  String get cleaningFeeStepPaid => 'Paid to you';
+
+  @override
+  String get cleaningFeeRefused => 'Not approved by our support';
+
+  @override
+  String get cleaningFeeWordsLabel => 'What happened?';
+
+  @override
+  String get cleaningFeeReport => 'Report a dirty car';
+
+  @override
   String get fleetJoinTitle => 'Join your fleet';
 
   @override

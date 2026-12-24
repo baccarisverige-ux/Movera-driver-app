@@ -925,15 +925,31 @@ class DigitalIslandParts {
     String value, {
     bool light = false,
   }) {
-    final face = _labelled(
-      key,
-      label,
-      Text(
-        value,
-        maxLines: 1,
-        style: light
-            ? HomeIslandLook.amount
-            : const TextStyle(
+    // The light face (Home) shrinks as a whole by itself.
+    if (light) {
+      return _labelled(
+        key,
+        label,
+        Text(value, maxLines: 1, style: HomeIslandLook.amount),
+        light: true,
+      );
+    }
+    return FittedBox(
+      // The face's key on its outermost widget, as before (a switcher between
+      // faces reads it).
+      key: ValueKey<String>(key),
+      fit: BoxFit.scaleDown,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(label, style: _label),
+          const SizedBox(height: 2),
+          _fit(
+            Text(
+              value,
+              maxLines: 1,
+              style: const TextStyle(
                 color: Colors.white,
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
@@ -941,11 +957,11 @@ class DigitalIslandParts {
                 fontFeatures: [FontFeature.tabularFigures()],
                 shadows: DigitalIslandShell.glow,
               ),
+            ),
+          ),
+        ],
       ),
-      light: light,
     );
-    // The light face (Home) shrinks as a whole by itself.
-    return light ? face : _fit(face);
   }
 
   /// "SLIDE TO OPEN / Ride history".

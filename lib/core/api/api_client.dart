@@ -250,6 +250,36 @@ class ApiClient {
       ),
   );
 
+  /// [postMultipart] with several file parts under the same [fileField]
+  /// (the cleaning claim's 1 to 4 `photos`, contract v0.18.259). Same
+  /// headers, `Idempotency-Key` and refresh handling; the body is built again
+  /// for the retry.
+  Future<Map<String, dynamic>> postMultipartFiles(
+    String path, {
+    required Map<String, String> fields,
+    required String fileField,
+    required List<({Uint8List bytes, String fileName, String mediaType})> files,
+    String? idempotencyKey,
+    Duration? timeout,
+  }) => _send(
+    'POST',
+    path,
+    idempotencyKey: idempotencyKey ?? _idempotencyKey(),
+    authenticated: true,
+    timeout: timeout,
+    build: (uri) => http.MultipartRequest('POST', uri)
+      ..fields.addAll(fields)
+      ..files.addAll([
+        for (final file in files)
+          http.MultipartFile.fromBytes(
+            fileField,
+            file.bytes,
+            filename: file.fileName,
+            contentType: MediaType.parse(file.mediaType),
+          ),
+      ]),
+  );
+
   /// [path] under the base; a `?query` on it stays a query (a path's `?`
   /// would be escaped).
   /// `GET path` of a file (the driver's own document file): the raw bytes,
