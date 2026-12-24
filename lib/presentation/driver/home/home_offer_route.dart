@@ -166,8 +166,7 @@ extension _HomeOfferRoute on _DriverHomeState {
   double? _offerCardObscured() {
     if (_reservation.routeId != null) {
       return _offerRouteFrame.reservationHeight ??
-          MediaQuery.sizeOf(context).height * 0.4 +
-              HomeReservationSheet.orbSize / 2;
+          HomeReservationSheet.usualHeight(context);
     }
     if (_outsideRadarOffer != null) {
       return _offerRouteFrame.exclusiveHeight ??

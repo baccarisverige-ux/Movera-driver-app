@@ -3,14 +3,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:movera/constants/appassets.dart';
 import 'package:movera/core/admin/driver_home_admin_content.dart';
+import 'package:movera/core/content/driver_app_texts.dart';
+import 'package:movera/core/contracts/category_name_text.dart';
 import 'package:movera/core/dispatch/offer_rules.dart';
 import 'package:movera/core/dispatch/pickup_pay.dart';
 import 'package:movera/core/scheduled/reservation_when.dart';
 import 'package:movera/core/scheduled/scheduled_ride_rules.dart';
 import 'package:movera/core/scheduled/smart_gap.dart';
 import 'package:movera/presentation/driver/home/components/home_offer_sheet.dart';
+import 'package:movera/widgets/large_text.dart';
 import 'package:movera/widgets/movera_radar_orb.dart';
 import 'package:movera/widgets/offer_badges.dart';
+import 'package:movera/widgets/offer_sheet.dart';
 import 'package:movera/widgets/radar_offer_card.dart';
 
 /// The accent colour drawn in the flat picture files; replaced at render
@@ -46,7 +50,7 @@ class ReservationAccentMapper extends ColorMapper {
   int get hashCode => accent.hashCode;
 }
 
-/// The flat picture on the reservation sheet, right of the fare.
+/// The flat picture that stood on the reservation sheet, right of the fare.
 enum ReservationPicture {
   /// A booked calendar with ticks.
   booked,
@@ -70,29 +74,25 @@ enum ReservationPicture {
   }
 }
 
-/// The reservation request on Home (notes R11–R26, design A): the Home
-/// sheet rises to about 40 % of the screen with every detail inside it and
-/// no map (the Home map shows the route). The radar orb, the Accept, sits
-/// centred on the sheet's top edge, half over the map; a small down arrow
-/// top-right takes the request off Home. The motion is [HomeOfferSheet]'s,
-/// shared with the Exclusive offer.
+/// The reservation request on Home (owner 24 Dec, wbook3): the white sheet
+/// of the other offers, with every detail inside it and no map (the Home
+/// map shows the route). The blue Match bar accepts; the × takes the
+/// request off Home. The motion is [HomeOfferSheet]'s, shared with the
+/// Exclusive offer.
 class HomeReservationSheet extends StatelessWidget {
   const HomeReservationSheet({
     super.key,
     required this.request,
     required this.visible,
-    this.orb,
+    this.claiming = false,
+    this.onAccept,
     this.onDecline,
     this.onShown,
     this.onSettled,
     this.onLeaving,
     this.onHidden,
     this.clock,
-    this.position = 1,
-    this.count = 1,
-    this.picture,
     this.pickupPay,
-    this.heightFactor = 0.4,
     this.maxHeight = double.infinity,
   });
 
@@ -100,11 +100,14 @@ class HomeReservationSheet extends StatelessWidget {
   final ReservationRequestPreview? request;
   final bool visible;
 
-  /// The radar orb on the top edge: tapping it accepts.
-  final Widget? orb;
+  /// The claim is with dispatch: the bar says "Matching…".
+  final bool claiming;
 
-  /// The down arrow: the sheet goes down; the reservation stays open in
-  /// Scheduled rides. Null while a claim is deciding.
+  /// The Match bar; null while a claim is deciding.
+  final VoidCallback? onAccept;
+
+  /// The ×: the sheet goes down; the reservation stays open in Scheduled
+  /// rides. Null while a claim is deciding.
   final VoidCallback? onDecline;
 
   /// See [HomeOfferSheet.onShown], [HomeOfferSheet.onSettled],
@@ -115,24 +118,12 @@ class HomeReservationSheet extends StatelessWidget {
   final VoidCallback? onHidden;
   final DateTime Function()? clock;
 
-  /// "2 of 2": this request's place among the ones waiting.
-  final int position;
-  final int count;
-
-  /// The picture right of the fare; by default from the request.
-  final ReservationPicture? picture;
-
   /// Pickup pay added to the price: only for an exclusive reservation.
   /// The Home popup leaves this null.
   final PickupPayQuote? pickupPay;
 
-  /// The sheet's height as a part of the screen; taller content grows it
-  /// up to [maxHeight], then scrolls.
-  final double heightFactor;
+  /// Taller content scrolls; when the ride is and Match stay in sight.
   final double maxHeight;
-
-  /// The orb on the top edge: the Home radar's size.
-  static const double orbSize = HomeOfferSheet.orbSize;
 
   /// Once it may show, the sheet waits this long before it rises, so the
   /// driver sees Radar go live first (and its green flash fade).
@@ -148,6 +139,10 @@ class HomeReservationSheet extends StatelessWidget {
   /// From the request going until the sheet is removed.
   static const Duration leaveDuration = HomeOfferSheet.leaveDuration;
 
+  /// The sheet's height in the approved picture, until it is measured.
+  static double usualHeight(BuildContext context) =>
+      580 / 3 + OfferActionBar.heightOf(context);
+
   @override
   Widget build(BuildContext context) {
     final request = this.request;
@@ -159,40 +154,38 @@ class HomeReservationSheet extends StatelessWidget {
           : (context) => ReservationRequestSheet(
               request: request,
               clock: clock,
-              position: position,
-              count: count,
-              picture: picture,
               pickupPay: pickupPay,
+              claiming: claiming,
+              onAccept: onAccept,
+              onDecline: onDecline,
             ),
-      orb: orb,
-      onDecline: onDecline,
+      framed: false,
+      // As the Exclusive sheet: a tap meant for the map is no answer.
+      touchHold: const Duration(milliseconds: 400),
       onShown: onShown,
       onSettled: onSettled,
       onLeaving: onLeaving,
       onHidden: onHidden,
-      heightFactor: heightFactor,
       maxHeight: maxHeight,
       sheetKey: const ValueKey<String>('home-reservation-sheet'),
-      closeKey: const ValueKey<String>('reservation-hide'),
-      closeLabel: tr.hideReservationRequest,
     );
   }
 }
 
-/// Content of the reservation request: category and payment chips with
-/// "2 of 2", the big fare with the trip minutes and a picture beside it,
-/// pickup (with its time) and drop-off (with the trip distance), and a
-/// grey button saying when the ride is. The radar accepts.
+/// The reservation request: the driver's price with the category, pickup
+/// (with its time), stops and drop-off (with the trip's minutes and km),
+/// "Booked ride" with its time beside when the ride is, and the blue Match
+/// bar down to the screen's edge.
 class ReservationRequestSheet extends StatelessWidget {
   const ReservationRequestSheet({
     super.key,
     required this.request,
     this.clock,
     this.details,
-    this.position = 1,
-    this.count = 1,
-    this.picture,
     this.pickupPay,
+    this.claiming = false,
+    this.onAccept,
+    this.onDecline,
   });
 
   final ReservationRequestPreview request;
@@ -203,36 +196,31 @@ class ReservationRequestSheet extends StatelessWidget {
   /// Now, for when the ride is; defaults to [DateTime.now].
   final DateTime Function()? clock;
 
-  /// "2 of 2"; hidden while only one waits.
-  final int position;
-  final int count;
-
-  /// The picture right of the fare; by default from the request and its
-  /// place ([position]).
-  final ReservationPicture? picture;
-
   /// Pickup pay added to the price: only for an exclusive reservation
   /// (`PickupPayOfferKind.exclusiveReservation`).
   final PickupPayQuote? pickupPay;
 
-  /// The picture's size beside the fare.
-  static const Size pictureSize = Size(98, 75);
+  /// See [HomeReservationSheet].
+  final bool claiming;
+  final VoidCallback? onAccept;
+  final VoidCallback? onDecline;
+
+  static const EdgeInsets _sides = EdgeInsets.only(left: 49 / 3, right: 62 / 3);
 
   OfferCardDetails get _show => details ?? DriverOfferRules.current.card;
 
-  /// "95,06 kr" → "95" and ",06 kr", for the grey decimals. The amount is
-  /// the driver's share of the ride's fare, never the fare itself (owner
+  /// The driver's share of the ride's fare, never the fare itself (owner
   /// decision 2026-10-26; [ReservationRequestPreview.driverPayLabel]).
-  (String, String) _fareParts() {
+  String _fare() {
     // v0.18.96 (BQ-M23): a server ride shows only its driverTotal ("—"
     // without it), with its pickup pay already in it: nothing is added.
     final total = request.driverTotal;
-    if (total != null) return OfferSheetBody.fareParts(total);
+    if (total != null) return total;
     // A demo ride: its own written-out earnings; "—" without them (owner
     // decision 2026-11-10).
     final base = _show.fare(request.fareLabel, earnings: request.earnings);
     // One total, like the Radar and Exclusive cards.
-    return OfferSheetBody.fareParts(pickupPay?.totalOf(base) ?? base);
+    return pickupPay?.totalOf(base) ?? base;
   }
 
   String get _pickupPlace => _show.pickupAddress
@@ -244,69 +232,194 @@ class ReservationRequestSheet extends StatelessWidget {
       : RadarOfferView.street(request.dropoffAddress);
 
   @override
-  Widget build(BuildContext context) {
-    final (whole, rest) = _fareParts();
-    final when = ReservationWhen.ofRequest(request, (clock ?? DateTime.now)());
-    final shownPicture =
-        picture ?? ReservationPicture.forRequest(request, order: position - 1);
-    return OfferSheetBody(
-      keyPrefix: 'reservation',
-      category: request.category,
-      chips: [
-        // Owner 2026-11-03: a booked ride always shows its badge.
-        OfferBadge.reservation(
-          RegExp(r'\d{1,2}:\d{2}').firstMatch(request.pickupTime)?.group(0),
-          key: const ValueKey<String>('reservation-booked'),
-        ),
-        // Payment only when the rider pays cash (notes R2).
-        if (_show.badges && request.paidByCash)
-          OfferSheetBody.cashChip('reservation'),
-        // Admin raised the fare (Q13); the price has it.
-        if (request.fareBoost case final boost? when _show.badges)
-          OfferBadge.boost(
-            boost,
-            key: const ValueKey<String>('reservation-boost'),
+  Widget build(BuildContext context) => OfferSheet(
+    cardKey: const ValueKey<String>('reservation-popup'),
+    details: _details(context),
+    foot: _foot(),
+    bar: OfferActionBar(
+      key: const ValueKey<String>('home-radar-reserve'),
+      touchKey: const ValueKey<String>('reservation-radar-touch-target'),
+      word: tr.offerMatch,
+      askingWord: tr.offerMatching,
+      answer: claiming ? OfferAnswer.asking : OfferAnswer.ready,
+      breathes: true,
+      onTap: onAccept,
+    ),
+    close: OfferCloseButton(
+      touchKey: const ValueKey<String>('reservation-hide'),
+      label: tr.hideReservationRequest,
+      onTap: onDecline,
+    ),
+  );
+
+  Widget _details(BuildContext context) {
+    final minutes = request.tripMinutes;
+    final km = OfferSheetBody.km(request.tripKm);
+    return Padding(
+      padding: _sides,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Large text on the smallest phones: the price is big already.
+          MediaQuery.withClampedTextScaling(
+            maxScaleFactor: OfferSheet.shortScreen(context) ? 1.3 : 2,
+            child: _headLine(),
           ),
-      ],
-      position: position,
-      count: count,
-      fareWhole: whole,
-      fareRest: rest,
-      trip: _show.tripMinutesKm
-          ? tr.tripMinutesMinTrip(request.tripMinutes)
-          : null,
-      picture: _ReservationPictureView(picture: shownPicture),
-      pictureSize: pictureSize,
-      pickup: OfferSheetStop(
-        place: _pickupPlace,
-        pickup: true,
-        trailing: request.pickupTime,
+          OfferStops(
+            keyOf: (part) => 'reservation-$part',
+            pickup: OfferStopLine(
+              label: driverText(DriverTexts.offerPickup),
+              place: _pickupPlace,
+              trailing: request.pickupTime,
+            ),
+            stops: _show.stops && request.stops.isNotEmpty
+                ? tr.stopsCount(request.stops.length)
+                : null,
+            dropoff: OfferStopLine(
+              label: driverText(DriverTexts.offerDropoff),
+              place: _dropoffPlace,
+              trailing: _show.tripMinutesKm ? '$minutes min · $km' : null,
+              spoken: _show.tripMinutesKm
+                  ? '${tr.tripMinutesMinTrip(minutes)} · $km'
+                  : null,
+            ),
+          ),
+          // Payment only when the rider pays cash (notes R2).
+          if (_show.badges && request.paidByCash) ...[
+            const SizedBox(height: 9.5),
+            OfferFact(
+              key: const ValueKey<String>('reservation-cash'),
+              icon: AppAssets.offerCash,
+              text: tr.cash,
+            ),
+          ],
+        ],
       ),
-      stops: _show.stops && request.stops.isNotEmpty
-          ? (request.stops.length == 1
-                ? tr.n1Stop
-                : '${request.stops.length} stops')
-          : null,
-      dropoff: OfferSheetStop(
-        place: _dropoffPlace,
-        pickup: false,
-        trailing: _show.tripMinutesKm
-            ? OfferSheetBody.km(request.tripKm)
-            : null,
-      ),
-      // When the ride is, in a light grey pill.
-      pillIcon: AppAssets.solarCalendar,
-      pillLabel: when.label,
-      pillKey: 'when',
-      pillSemantics: tr.pickupWhenLabel(when.label),
     );
   }
+
+  /// The price with the category, and a raised fare's badge after it.
+  Widget _headLine() => Wrap(
+    spacing: 8,
+    runSpacing: 6,
+    crossAxisAlignment: WrapCrossAlignment.center,
+    children: [
+      Padding(
+        padding: const EdgeInsets.only(right: 4),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            _fare(),
+            key: const ValueKey<String>('reservation-fare'),
+            maxLines: 1,
+            style: const TextStyle(
+              color: OfferLook.ink,
+              fontSize: 92 / 3,
+              height: 117 / 92,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -.43,
+            ),
+          ),
+        ),
+      ),
+      OfferTag.dark(
+        categoryNameText(request.category),
+        key: const ValueKey<String>('reservation-category'),
+      ),
+      // Admin raised the fare (Q13); the price has it.
+      if (request.fareBoost case final boost? when _show.badges)
+        OfferTag.of(
+          OfferBadge.boost(boost),
+          key: const ValueKey<String>('reservation-boost'),
+        ),
+    ],
+  );
+
+  /// "Booked ride · 10:35" and when that is ("In 2 h"), over the bar.
+  Widget _foot() {
+    final when = ReservationWhen.ofRequest(request, (clock ?? DateTime.now)());
+    final booked = OfferBadge.reservation(
+      RegExp(r'\d{1,2}:\d{2}').firstMatch(request.pickupTime)?.group(0),
+    );
+    return Padding(
+      padding: _sides.copyWith(top: 12, bottom: 14),
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 6,
+        children: [
+          // Owner 2026-11-03: a booked ride always shows its badge.
+          _RideBadge(
+            booked.label,
+            key: const ValueKey<String>('reservation-booked'),
+            color: OfferLook.text,
+            icon: 'assets/icons/solar/bold/calendar.svg',
+          ),
+          Semantics(
+            label: tr.pickupWhenLabel(when.label),
+            excludeSemantics: true,
+            child: _RideBadge(
+              when.label,
+              key: const ValueKey<String>('reservation-when'),
+              color: whenRed,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Behind when the ride is (owner 24 Dec).
+  static const Color whenRed = Color(0xFFE5342B);
 }
 
-/// The flat picture right of the fare. Airport rides combine the plane
+/// White bold words on [color], in the row over the Match bar.
+class _RideBadge extends StatelessWidget {
+  const _RideBadge(this.label, {super.key, required this.color, this.icon});
+
+  final String label;
+  final Color color;
+  final String? icon;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    constraints: const BoxConstraints(minHeight: 24),
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+    decoration: BoxDecoration(
+      color: color,
+      borderRadius: BorderRadius.circular(7),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (icon case final icon?) ...[
+          SvgPicture.asset(
+            icon,
+            width: 46 / 3,
+            height: 46 / 3,
+            excludeFromSemantics: true,
+            colorFilter: const ColorFilter.mode(Colors.white, BlendMode.srcIn),
+          ),
+          const SizedBox(width: 6),
+        ],
+        Flexible(
+          child: KeepWordsText(
+            label,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: OfferLook.label.copyWith(color: Colors.white),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+/// The flat picture that stood right of the fare; the approved sheet of
+/// 24 Dec has none (kept, not shown). Airport rides combine the plane
 /// (top left) with the traveller walking with a bag (bottom right).
-class _ReservationPictureView extends StatelessWidget {
-  const _ReservationPictureView({required this.picture});
+class ReservationPictureView extends StatelessWidget {
+  const ReservationPictureView({super.key, required this.picture});
 
   final ReservationPicture picture;
 
