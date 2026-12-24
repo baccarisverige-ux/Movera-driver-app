@@ -1166,6 +1166,28 @@ class AppLocalizationsSv extends AppLocalizations {
   String get earningsBonusIncluded => 'Bonusar (ingår)';
 
   @override
+  String campaignBonusTrips(String amount, String target) {
+    return 'Bonus $amount för $target resor';
+  }
+
+  @override
+  String campaignBonusHours(String amount, String target) {
+    return 'Bonus $amount för $target online';
+  }
+
+  @override
+  String get campaignNew => 'Ny';
+
+  @override
+  String get campaignsActive => 'Aktiva';
+
+  @override
+  String get campaignsUpcoming => 'Kommande';
+
+  @override
+  String get campaignsEndedSection => 'Avslutade';
+
+  @override
   String get cancelNextTripQuestion => 'Avboka nästa resa?';
 
   @override

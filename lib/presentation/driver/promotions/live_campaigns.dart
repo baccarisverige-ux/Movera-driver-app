@@ -5,7 +5,8 @@ import 'package:movera/core/content/driver_app_texts.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/live/live_bonuses.dart';
 import 'package:movera/presentation/driver/promotions/campaign_area_map.dart';
-import 'package:movera/widgets/owned_route_exit.dart';
+import 'package:movera/widgets/large_text.dart';
+import 'package:movera/widgets/movera_page.dart';
 
 /// BQ-V44 (contract v0.18.110 `bonusCampaigns.apps.driver`): the
 /// Campaigns screen of a live build. It reads `GET /driver/bonuses` and
@@ -15,6 +16,11 @@ import 'package:movera/widgets/owned_route_exit.dart';
 ///
 /// Nothing is worked out here (owner R8): the bar is done / target as the
 /// server sends them, the amount is the server's Money.
+///
+/// New design (approved picture wcam7, 24 Dec 2026): the shared page,
+/// sections Active / Upcoming (and Ended), one white band per campaign:
+/// date and New, "Bonus (amount) for (target)", the campaign's name, the
+/// bar and the progress, or "Earned" in green.
 class LiveCampaigns extends StatefulWidget {
   const LiveCampaigns({super.key, required this.bonuses});
 
@@ -46,11 +52,8 @@ String campaignDuration(int minutes) {
 }
 
 class _LiveCampaignsState extends State<LiveCampaigns> {
-  static const Color _ink = Color(0xFF252E3A);
-  static const Color _muted = Color(0xFF7D898F);
-  static const Color _line = Color(0xFFE6E8EA);
-  static const Color _green = Color(0xFF1C6B45);
-  static const Color _newRed = Color(0xFFD64545);
+  static const Color _grey = Color(0xFF7A8090);
+  static const Color _earnedBar = Color(0xFF2FA45C);
 
   late Future<List<DriverBonus>> _load;
   bool _openedSent = false;
@@ -85,91 +88,80 @@ class _LiveCampaignsState extends State<LiveCampaigns> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFF4F6F7),
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        backgroundColor: Colors.white,
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        leading: IconButton(
-          tooltip: tr.back,
-          onPressed: () => maybePopOwned(context),
-          icon: const Icon(Icons.arrow_back_rounded, color: _ink),
-        ),
-        titleSpacing: 0,
-        title: Text(
-          tr.campaignsTitle,
-          style: const TextStyle(
-            color: _ink,
-            fontSize: 18,
-            fontWeight: FontWeight.w800,
-            letterSpacing: -0.3,
-          ),
-        ),
-      ),
+    return MoveraPage(
+      title: tr.campaignsTitle,
       body: FutureBuilder<List<DriverBonus>>(
         future: _load,
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done) {
-            return const Center(child: CircularProgressIndicator());
+            return const Align(
+              alignment: Alignment.topCenter,
+              child: MoveraLoadingLine(),
+            );
           }
           if (snapshot.hasError) return _failed();
           final items = snapshot.data ?? const <DriverBonus>[];
           if (items.isEmpty) return _message(tr.campaignsEmpty);
-          return ListView.separated(
+          final active = [
+            for (final b in items)
+              if (b.state == BonusState.active || b.state == BonusState.paused)
+                b,
+          ];
+          final upcoming = [
+            for (final b in items)
+              if (b.state == BonusState.scheduled) b,
+          ];
+          final ended = [
+            for (final b in items)
+              if (b.state == BonusState.ended) b,
+          ];
+          return ListView(
             key: const ValueKey<String>('campaigns-list'),
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
-            itemCount: items.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 10),
-            itemBuilder: (context, index) => _card(items[index]),
+            padding: EdgeInsets.only(
+              bottom: 28 + MediaQuery.paddingOf(context).bottom,
+            ),
+            children: [
+              for (final (label, group) in [
+                (tr.campaignsActive, active),
+                (tr.campaignsUpcoming, upcoming),
+                (tr.campaignsEndedSection, ended),
+              ])
+                if (group.isNotEmpty) ...[
+                  _section(label),
+                  for (final bonus in group) _band(bonus),
+                ],
+            ],
           );
         },
       ),
     );
   }
 
-  Widget _message(String text) => Center(
-    child: Padding(
-      padding: const EdgeInsets.all(24),
-      child: Text(
+  Widget _section(String text) => Padding(
+    padding: const EdgeInsets.fromLTRB(19.5, 11.7, 19.5, 6.5),
+    child: Semantics(
+      header: true,
+      child: KeepWordsText(
         text,
-        textAlign: TextAlign.center,
-        style: const TextStyle(
-          color: _muted,
-          fontSize: 14,
-          fontWeight: FontWeight.w600,
-        ),
+        style: MoveraPageText.style(14, weight: FontWeight.w600, color: _grey),
       ),
     ),
   );
 
-  Widget _failed() => Center(
-    child: Padding(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            tr.campaignsCouldNotLoad,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: _muted,
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const SizedBox(height: 10),
-          TextButton(
-            onPressed: _retry,
-            child: Text(
-              tr.retry,
-              style: const TextStyle(color: _ink, fontWeight: FontWeight.w800),
-            ),
-          ),
-        ],
+  Widget _message(String text) => ListView(
+    padding: const EdgeInsets.only(top: 18.2),
+    children: [MoveraNotice(text, center: true)],
+  );
+
+  Widget _failed() => ListView(
+    padding: const EdgeInsets.only(top: 18.2),
+    children: [
+      MoveraNotice(tr.campaignsCouldNotLoad, center: true),
+      const SizedBox(height: 6),
+      Center(
+        child: MoveraTextButton(label: tr.retry, onTap: _retry),
       ),
-    ),
+    ],
   );
 
   String? _dateLine(DriverBonus bonus) => switch (bonus.state) {
@@ -181,141 +173,124 @@ class _LiveCampaignsState extends State<LiveCampaigns> {
     BonusState.ended => null,
   };
 
-  String? _stateChip(DriverBonus bonus) => switch (bonus.state) {
-    BonusState.paused => tr.campaignPaused,
-    BonusState.ended => tr.campaignEnded,
-    _ => null,
+  String _title(DriverBonus bonus) => switch (bonus.measure) {
+    BonusMeasure.trips => tr.campaignBonusTrips(
+      bonus.amount.formatted,
+      '${bonus.target}',
+    ),
+    BonusMeasure.onlineHours => tr.campaignBonusHours(
+      bonus.amount.formatted,
+      campaignDuration(bonus.target),
+    ),
   };
 
-  Widget _pill(String text, {required Color color, required Color ink}) =>
-      Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-        decoration: BoxDecoration(
-          color: color,
-          borderRadius: BorderRadius.circular(99),
-        ),
-        child: Text(
-          text,
-          style: TextStyle(
-            color: ink,
-            fontSize: 10,
-            fontWeight: FontWeight.w900,
-            letterSpacing: 0.3,
-          ),
-        ),
-      );
+  Widget _chip(String text, {required bool blue}) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 5.9),
+    decoration: BoxDecoration(
+      color: blue ? const Color(0xFFDCEBFF) : const Color(0xFFEEF0F4),
+      borderRadius: BorderRadius.circular(4.6),
+    ),
+    child: KeepWordsText(
+      text,
+      style: MoveraPageText.style(
+        11.7,
+        weight: FontWeight.w600,
+        line: 17.6,
+        color: blue ? const Color(0xFF0A66D6) : MoveraPageColors.label,
+      ),
+    ),
+  );
 
-  Widget _card(DriverBonus bonus) {
+  Widget _band(DriverBonus bonus) {
     final date = _dateLine(bonus);
-    final chip = _stateChip(bonus);
     // The bar shows the server's two numbers; nothing is counted here.
     final share = (bonus.done / bonus.target).clamp(0.0, 1.0);
-    return Container(
-      key: ValueKey<String>('campaign-${bonus.bonusId}'),
-      padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
-      decoration: BoxDecoration(
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 7.8),
+      child: ColoredBox(
+        key: ValueKey<String>('campaign-${bonus.bonusId}'),
         color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: _line),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Wrap(
-                  spacing: 8,
-                  runSpacing: 4,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Text(
-                      bonus.nameIn(DriverAppTexts.language),
-                      style: const TextStyle(
-                        color: _ink,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.2,
-                      ),
-                    ),
-                    if (bonus.isNew)
-                      _pill(tr.orbNew, color: _newRed, ink: Colors.white),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                bonus.amount.formatted,
-                style: const TextStyle(
-                  color: _ink,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w900,
-                ),
-              ),
-            ],
-          ),
-          // Plan §8: the area on a small map; none when the server sent
-          // no usable outline.
-          if (bonus.area case final area?) ...[
-            const SizedBox(height: 10),
-            CampaignAreaMap(
-              key: ValueKey<String>('campaign-map-${bonus.bonusId}'),
-              area: area,
-            ),
-          ],
-          const SizedBox(height: 12),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(99),
-            child: LinearProgressIndicator(
-              value: share,
-              minHeight: 8,
-              backgroundColor: _line,
-              color: bonus.earned ? _green : _ink,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            campaignProgressText(bonus),
-            style: const TextStyle(
-              color: _ink,
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          if (bonus.earned) ...[
-            const SizedBox(height: 6),
-            Text(
-              tr.campaignEarned,
-              style: const TextStyle(
-                color: _green,
-                fontSize: 13,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ],
-          if (date != null || chip != null) ...[
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 4,
-              crossAxisAlignment: WrapCrossAlignment.center,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(19.5, 13.7, 19.5, 11.7),
+          child: MergeSemantics(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (chip != null)
-                  _pill(chip, color: const Color(0xFFEFF1F3), ink: _muted),
-                if (date != null)
-                  Text(
-                    date,
-                    style: const TextStyle(
-                      color: _muted,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
+                if (date != null ||
+                    bonus.isNew ||
+                    bonus.state == BonusState.paused)
+                  Wrap(
+                    spacing: 6.5,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      if (date != null)
+                        KeepWordsText(
+                          date,
+                          style: MoveraPageText.style(
+                            13.7,
+                            line: 18.9,
+                            color: _grey,
+                          ),
+                        ),
+                      if (bonus.state == BonusState.paused)
+                        _chip(tr.campaignPaused, blue: false),
+                      if (bonus.isNew) _chip(tr.campaignNew, blue: true),
+                    ],
+                  ),
+                Padding(
+                  padding: const EdgeInsets.only(top: 5.2, bottom: 5.9),
+                  child: KeepWordsText(
+                    _title(bonus),
+                    style: MoveraPageText.style(
+                      17.3,
+                      weight: FontWeight.w600,
+                      line: 21.5,
+                      spacing: -.42,
                     ),
                   ),
+                ),
+                KeepWordsText(
+                  bonus.nameIn(DriverAppTexts.language),
+                  style: MoveraPageText.style(13.4, line: 17.6, color: _grey),
+                ),
+                // Plan §8: the area on a small map; none when the server
+                // sent no usable outline.
+                if (bonus.area case final area?) ...[
+                  const SizedBox(height: 10),
+                  CampaignAreaMap(
+                    key: ValueKey<String>('campaign-map-${bonus.bonusId}'),
+                    area: area,
+                  ),
+                ],
+                const SizedBox(height: 11),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(2.6),
+                  child: LinearProgressIndicator(
+                    value: share,
+                    minHeight: 5.2,
+                    backgroundColor: const Color(0xFFE8EAF0),
+                    color: bonus.earned ? _earnedBar : MoveraPageColors.blue,
+                  ),
+                ),
+                const SizedBox(height: 5.2),
+                KeepWordsText(
+                  bonus.earned
+                      ? tr.campaignEarned
+                      : campaignProgressText(bonus),
+                  style: MoveraPageText.style(
+                    14,
+                    weight: FontWeight.w500,
+                    line: 18.2,
+                    color: bonus.earned
+                        ? MoveraPageColors.green
+                        : MoveraPageColors.ink,
+                  ),
+                ),
               ],
             ),
-          ],
-        ],
+          ),
+        ),
       ),
     );
   }

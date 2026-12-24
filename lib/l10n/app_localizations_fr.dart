@@ -1185,6 +1185,28 @@ class AppLocalizationsFr extends AppLocalizations {
   String get earningsBonusIncluded => 'Bonus (inclus)';
 
   @override
+  String campaignBonusTrips(String amount, String target) {
+    return 'Bonus de $amount pour $target courses';
+  }
+
+  @override
+  String campaignBonusHours(String amount, String target) {
+    return 'Bonus de $amount pour $target en ligne';
+  }
+
+  @override
+  String get campaignNew => 'Nouveau';
+
+  @override
+  String get campaignsActive => 'En cours';
+
+  @override
+  String get campaignsUpcoming => 'À venir';
+
+  @override
+  String get campaignsEndedSection => 'Terminées';
+
+  @override
   String get cancelNextTripQuestion => 'Annuler la prochaine course ?';
 
   @override

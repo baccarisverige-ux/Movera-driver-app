@@ -2056,6 +2056,42 @@ abstract class AppLocalizations {
   /// **'Bonuses (included)'**
   String get earningsBonusIncluded;
 
+  /// Title of a trips campaign on the Campaigns page (wcam7), e.g. 'Bonus 80 kr for 8 trips'; amount is the server's Money.
+  ///
+  /// In en, this message translates to:
+  /// **'Bonus {amount} for {target} trips'**
+  String campaignBonusTrips(String amount, String target);
+
+  /// Title of an online-hours campaign (wcam7), e.g. 'Bonus 60 kr for 3 h online'.
+  ///
+  /// In en, this message translates to:
+  /// **'Bonus {amount} for {target} online'**
+  String campaignBonusHours(String amount, String target);
+
+  /// Small blue label next to the date of a campaign the driver has not seen yet (wcam7).
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get campaignNew;
+
+  /// Section label above the running and paused campaigns (wcam7).
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get campaignsActive;
+
+  /// Section label above the campaigns that have not started (wcam7).
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get campaignsUpcoming;
+
+  /// Section label above the campaigns that have ended.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended'**
+  String get campaignsEndedSection;
+
   /// No description provided for @cancelNextTripQuestion.
   ///
   /// In en, this message translates to:
