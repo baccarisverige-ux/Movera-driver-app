@@ -10,12 +10,16 @@ class EvenText extends StatelessWidget {
   const EvenText(
     this.text, {
     super.key,
+    this.textKey,
     required this.style,
     this.even = false,
     this.align = TextAlign.start,
   });
 
   final String text;
+
+  /// The key of the [Text] itself (tests find it by its key).
+  final Key? textKey;
   final TextStyle style;
   final bool even;
   final TextAlign align;
@@ -59,7 +63,13 @@ class EvenText extends StatelessWidget {
             : AlignmentDirectional.topStart,
         child: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: width),
-          child: KeepWordsText(text, from: 0, style: style, textAlign: align),
+          child: KeepWordsText(
+            text,
+            textKey: textKey,
+            from: 0,
+            style: style,
+            textAlign: align,
+          ),
         ),
       );
     },

@@ -19,17 +19,29 @@ void main() {
     );
     Marker byId(String id) => markers.firstWhere((m) => m.markerId.value == id);
     expect(byId('radar_pickup').position, pickup);
-    expect(byId('radar_pickup').infoWindow.title, '23:05');
-    expect(byId('radar_dropoff').infoWindow.title, '23:24');
+    expect(byId('radar_pickup').infoWindow.title, 'Pickup 23:05');
+    expect(byId('radar_dropoff').infoWindow.title, 'Drop-off 23:24');
     expect(byId('radar_stop_0').position, stops[0]);
     expect(byId('radar_stop_1').position, stops[1]);
     expect(byId('radar_stop_0').anchor, const Offset(0.5, 0.5));
     expect(markers, hasLength(4));
     expect(
       byId('radar_pickup').anchor,
-      RouteMarkPins.labelledAnchor('Pickup', '23:05'),
+      OfferRouteMarks.pinAnchor(RouteMarkKind.pickup, '23:05'),
     );
     expect(OfferRouteMarks.stopSize, lessThan(RouteMarkPins.markSize));
+  });
+
+  test('the pickup pill stands right of its dot, the drop-off pill above its '
+      'square, and the pictures grow with the value only', () {
+    const pickup = RouteMarkKind.pickup, dropoff = RouteMarkKind.dropoff;
+    expect(OfferRouteMarks.pinAnchor(pickup, '4 min').dx, lessThan(0.3));
+    expect(OfferRouteMarks.pinAnchor(dropoff, '16 min').dx, closeTo(0.5, .001));
+    expect(OfferRouteMarks.pinAnchor(dropoff, '16 min').dy, greaterThan(0.6));
+    expect(
+      OfferRouteMarks.pinSize(pickup, '125 min').width,
+      greaterThan(OfferRouteMarks.pinSize(pickup, '4 min').width),
+    );
   });
 
   test('Exclusive and Radar pins say minutes, never 0', () {

@@ -267,6 +267,7 @@ extension _HomeMapSheet on _DriverHomeState {
     frame
       ..road = const <GeoPoint>[]
       ..framing = <LatLng>[pickup, dropoff, ...stops]
+      ..via = <LatLng>[pickup, ...stops, dropoff]
       ..pickupLabel = labels.$1
       ..dropoffLabel = labels.$2
       ..fitted = null;
@@ -296,18 +297,7 @@ extension _HomeMapSheet on _DriverHomeState {
     // The route request crossed an async gap: prove context is still mounted.
     if (!mounted || !isCurrent()) return;
 
-    if (roadPoints.length >= 2) {
-      _rebuild(() {
-        _directOfferRoutePolylines = OfferRouteLine.polylines(roadPoints);
-      });
-      _HomeOfferRoute(this)._startRouteLine(roadPoints);
-    }
-
-    frame.framing = [
-      ...MapPreviewGeneration.framingPoints(pickup, dropoff, roadPoints),
-      ...stops,
-    ];
-    await _HomeOfferRoute(this)._fitOfferRoute();
+    await _HomeOfferRoute(this)._drawOfferRoad(roadPoints);
   }
 
   /// The whole route between the island and the sheet (web maps ignore
