@@ -573,7 +573,9 @@ class LivePresence {
           // `online` again at the trip's end: dispatch offered him trips
           // his app never showed (Radar AV / Pausad). The server is set
           // offline too, as at the start ([settleAfterStart]).
-          unawaited(_serial(_settleOffline));
+          // L-RADAR-STUCK (owner 2026-12-24): unless nobody asked for
+          // offline and the server says `resumeOnline`, as at the start.
+          unawaited(_settleAfterTrip(session.offlineAfterTripUnasked));
         }
       case DriverOnlineStatus.goingOnline:
         break;
@@ -731,6 +733,18 @@ class LivePresence {
     if (_settled) return Future<bool>.value(false);
     _settled = true;
     return _serial(() => _settleOffline(resume: true));
+  }
+
+  /// L-RADAR-STUCK: Home's way online after a restart, asked again when the
+  /// trip that restart opened has ended.
+  VoidCallback? onResumeAfterTrip;
+
+  Future<void> _settleAfterTrip(bool mayResume) async {
+    final resume = onResumeAfterTrip;
+    final online = await _serial(
+      () => _settleOffline(resume: mayResume && resume != null),
+    );
+    if (online) resume!();
   }
 
   /// v0.18.198: the resume [settleAfterStart] offered could not be done on

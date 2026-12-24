@@ -593,7 +593,7 @@ extension _AcceptRideTrip on _AcceptRideState {
     _pauseLiveUpdates();
     _waybills.discardCurrent();
     _waybills.clearNext();
-    widget.sessionController?.stayOnlineAfterTrip();
+    widget.sessionController?.stayOnlineAfterTrip(widget.tripId);
     final navigator = _navigatorAtTripRoute();
     if (navigator.canPop()) {
       IslandMessages.show(notice ?? HomeIslandNotices.tripRemoved);
@@ -1381,6 +1381,7 @@ extension _AcceptRideTrip on _AcceptRideState {
     Navigator.of(context).pushReplacement(
       BottomToTopTransition(
         DriverRideCompleted(
+          tripId: widget.tripId,
           waybillRepository: _waybills,
           sessionController: widget.sessionController,
           activeRideRepository: widget.activeRideRepository,

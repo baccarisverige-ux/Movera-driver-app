@@ -8,6 +8,7 @@ import 'package:movera/widgets/owned_route_exit.dart';
 import 'package:movera/widgets/single_route_entry.dart';
 import 'package:movera/presentation/driver/sheets/sheet_trace.dart';
 import 'package:movera/core/ride/completion_journal.dart';
+import 'package:movera/core/ride/open_trip_screens.dart';
 import 'package:movera/core/contracts/trip_status.dart';
 import 'package:movera/core/contracts/trip_transitions.dart';
 import 'dart:async';
@@ -731,7 +732,7 @@ class _DriverHomeState extends State<DriverHome>
       _waybills.secureNext(_waybillFromQueued(next));
     }
 
-    pushSingle(
+    final page = pushSingle<void>(
       context,
       BottomToTopTransition(
         AcceptRide.fromPersisted(
@@ -745,6 +746,7 @@ class _DriverHomeState extends State<DriverHome>
         ),
       ),
     );
+    _HomeRecovery(this)._rideOpens(page);
   }
 
   /// Unreadable data never decodes on retry; offer an explicit closure that
@@ -814,6 +816,7 @@ class _DriverHomeState extends State<DriverHome>
       return;
     }
     _HomeRadarMotion(this)._syncRadarAnimation();
+    _HomeMapIsland(this)._dropUntrueOnlineWords();
     _HomeOfferRules(
       this,
     )._releaseHeldOffline(); // Decision 3: a won trip began.
@@ -1096,6 +1099,7 @@ class _DriverHomeState extends State<DriverHome>
     if (_HomeOnlineGate(this)._blocksOnline()) {
       return;
     }
+    if (_HomeRecovery(this)._heldTripBlocksOnline()) return;
     _onlineTransitionTimer?.cancel();
     _offerSimulationTimer?.cancel();
     _directOfferTimer?.cancel();
