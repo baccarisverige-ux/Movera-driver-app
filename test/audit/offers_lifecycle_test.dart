@@ -150,7 +150,7 @@ void main() {
       RadarOfferSound.debugPlayer = _SilentSound();
       await _toRadarOffer(tester);
       final match = find.byKey(const ValueKey<String>('radar-match-nearby-1'));
-      bool enabled() => tester.widget<FilledButton>(match).onPressed != null;
+      bool enabled() => tester.widget<GestureDetector>(match).onTap != null;
       expect(enabled(), isTrue);
       await tester.pump(DriverOfferRules.current.radarTime);
       await tester.pump(const Duration(seconds: 1));
@@ -173,7 +173,7 @@ void main() {
       RadarOfferSound.debugPlayer = _SilentSound();
       await _toRadarOffer(tester);
       final match = find.byKey(const ValueKey<String>('radar-match-nearby-1'));
-      bool enabled() => tester.widget<FilledButton>(match).onPressed != null;
+      bool enabled() => tester.widget<GestureDetector>(match).onTap != null;
       // The pause eats most of the window. Only the time left counts after
       // resume: a fresh window would keep Match lit well past that.
       final window = DriverOfferRules.current.radarTime;

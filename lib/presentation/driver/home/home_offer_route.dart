@@ -171,14 +171,14 @@ extension _HomeOfferRoute on _DriverHomeState {
     }
     if (_outsideRadarOffer != null) {
       return _offerRouteFrame.exclusiveHeight ??
-          MediaQuery.sizeOf(context).height * 0.4 + HomeOfferSheet.orbSize / 2;
+          ExclusiveRequestSheet.usualHeight(context);
     }
     final deck = _offerRouteFrame.deckHeight;
     if (deck == null || _radarHomeOffers.isEmpty) {
       return null;
     }
-    // The deck sits above the map buttons (see the deck's slot).
-    return 138 + _homeMapButtonSize + 12 + deck;
+    // The front sheet and the edges behind it.
+    return deck + RadarOfferDeck.edgesOf(_radarHomeOffers.length);
   }
 
   EdgeInsets _homeMapPadding(BuildContext context) =>

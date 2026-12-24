@@ -24,6 +24,7 @@ import 'package:movera/presentation/driver/accept%20ride/adaptive_trip_island.da
 import 'package:movera/presentation/driver/home/components/island_messages.dart';
 import 'package:movera/presentation/driver/home/home.dart';
 import 'package:movera/presentation/driver/my%20wallet/wallet.dart';
+import 'package:movera/presentation/driver/my%20wallet/recent_payouts.dart';
 import 'package:movera/presentation/driver/ride%20completed/ride_completed.dart';
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
 import 'package:movera/widgets/custom_google_map.dart';
@@ -525,8 +526,11 @@ void main() {
     tester,
   ) async {
     await _pumpScreen(tester, const WalletScreen());
-    expect(find.text('Recent payouts'), findsOneWidget);
     expect(find.text('See all'), findsNothing); // before: opened My bank
+    // New design (wall2 9): Recent payouts is its own page.
+    await _pumpScreen(tester, const RecentPayoutsScreen(items: []));
+    expect(find.text('Recent payouts'), findsOneWidget);
+    expect(find.text('See all'), findsNothing);
   });
 
   testWidgets('driver-u153: dragging across the stars queues one notice', (

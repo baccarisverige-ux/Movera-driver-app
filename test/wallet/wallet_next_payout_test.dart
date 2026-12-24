@@ -117,8 +117,8 @@ void main() {
   ) async {
     serve(page);
     await open(tester);
-    expect(find.text('Next payout: Mon 08:00'), findsOneWidget);
-    expect(find.text('16 Nov 2026'), findsOneWidget);
+    // New design (wwal7): one line, the date in it ("Mon 28 Dec 08:00").
+    expect(find.text('Next payout: Mon 16 Nov 08:00'), findsOneWidget);
     expect(find.text('No automatic payout'), findsNothing);
     expect(find.text('Payout date is not available'), findsNothing);
     expect(find.text('No payouts yet.'), findsOneWidget);
@@ -129,15 +129,17 @@ void main() {
     DriverAppTexts.language = 'sv';
     serve(page);
     await open(tester);
-    expect(find.text('Nästa utbetalning: mån 08:00'), findsOneWidget);
-    expect(find.text('16 nov. 2026'), findsOneWidget);
+    expect(find.text('Nästa utbetalning: mån 16 nov. 08:00'), findsOneWidget);
   });
 
   testWidgets('fr: "Prochain versement : lun. 08:00"', (tester) async {
     DriverAppTexts.language = 'fr';
     serve(page);
     await open(tester);
-    expect(find.text('Prochain versement : lun. 08:00'), findsOneWidget);
+    expect(
+      find.text('Prochain versement : lun. 16 nov. 08:00'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('no nextPayoutLocal (paused / older server): the old line', (

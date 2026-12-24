@@ -495,6 +495,12 @@ class AppLocalizationsSv extends AppLocalizations {
   String get walletPayoutPending => 'Väntar';
 
   @override
+  String get walletSeeMorePayouts => 'Visa fler utbetalningar';
+
+  @override
+  String get walletPayoutWeekTitle => 'Utbetalning';
+
+  @override
   String get walletPayoutDriverGets => 'Föraren får';
 
   @override
@@ -5366,6 +5372,23 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get destSearchStartBody =>
       'Skriv en gata, en plats eller en stad. Dina 5 senaste destinationer visas här.';
+
+  @override
+  String get offerMatched => 'Matchad';
+
+  @override
+  String get offerNotAvailable => 'Inte tillgänglig';
+
+  @override
+  String radarOffersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count erbjudanden',
+      one: '1 erbjudande',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get paidInAppCollectNothing => 'Betalt i appen – ta inte betalt';

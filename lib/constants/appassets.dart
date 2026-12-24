@@ -46,6 +46,14 @@ class AppAssets {
   // Radar offer card and Live list (Solar, CC BY 4.0).
   static const String offerRoute = 'assets/icons/offer_route.svg';
   static const String offerBags = 'assets/icons/offer_bags.svg';
+
+  /// The owner's icons of the offer sheets (24 Dec); [offerOnTheWay] is
+  /// Solar's compass (CC BY 4.0).
+  static const String offerGoldStar = 'assets/icons/offers/star.svg';
+  static const String offerCash = 'assets/icons/offers/cash.svg';
+  static const String offerListBack = 'assets/icons/offers/back.svg';
+  static const String offerOnTheWay = 'assets/icons/offers/on_the_way.svg';
+  static const String offerExclusive = 'assets/icons/offers/exclusive.svg';
   static const String offerStar = 'assets/icons/offer_star.svg';
   static const String offerRefresh = 'assets/icons/offer_refresh.svg';
   static const String offerBack = 'assets/icons/offer_back.svg';
@@ -73,13 +81,10 @@ class AppAssets {
   static const String solarAlarm = 'assets/icons/solar_alarm.svg';
   static const String solarBellBing = 'assets/icons/solar_bell_bing.svg';
   // Solar (CC BY 4.0) — Earnings & Wallet pages, see assets/icons/SOLAR_LICENSE.txt
-  static const String solarAltArrowLeft =
-      'assets/icons/solar_alt_arrow_left.svg';
   // The cross of Solar's close-circle, for a soft round × button.
   static const String solarClose = 'assets/icons/solar_close.svg';
   static const String solarWallet = 'assets/icons/solar_wallet.svg';
   static const String solarGraphUp = 'assets/icons/solar_graph_up.svg';
-  static const String solarList = 'assets/icons/solar_list.svg';
   static const String solarRefresh = 'assets/icons/solar_refresh.svg';
   static const String solarCard = 'assets/icons/solar_card.svg';
   static const String solarInfoCircle = 'assets/icons/solar_info_circle.svg';
@@ -125,9 +130,6 @@ class AppAssets {
       'assets/icons/solar_clipboard_check.svg';
   // Solar (CC BY 4.0) — the trip cards' ••• button.
   static const String solarMenuDots = 'assets/icons/solar_menu_dots.svg';
-  static const String navScheduledRide = 'assets/icons/nav_scheduled_ride.png';
-  static const String navScheduledRideAlert =
-      'assets/icons/nav_scheduled_ride_alert.png';
   static const String menuScheduledRide =
       'assets/icons/menu_scheduled_ride.png';
   // Ride preference line icons
@@ -155,9 +157,6 @@ class AppAssets {
   static const String menuSupport = 'assets/icons/menu_support.svg';
   static const String menuSettings = 'assets/icons/menu_settings.svg';
   static const String arrowUp = 'assets/icons/arrow_up.png';
-  static const String triangle = 'assets/icons/triangle.png';
-  static const String calculator = 'assets/icons/calculator.png';
-  static const String infoOutl = 'assets/icons/info_outl.png';
   static const String hourGlass = 'assets/icons/hour_glass.png';
   static const String taxiAhead = 'assets/icons/taxi_ahead.png';
   static const String medal = 'assets/icons/medal.png';

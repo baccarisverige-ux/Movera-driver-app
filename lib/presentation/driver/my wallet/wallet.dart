@@ -1,458 +1,207 @@
-import 'package:movera/presentation/driver/my%20bank/payout_bank_hold_line.dart';
-import 'package:movera/core/l10n/driver_l10n.dart';
-import 'package:movera/widgets/owned_route_exit.dart';
-import 'package:movera/widgets/single_route_entry.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:movera/core/l10n/driver_l10n.dart';
+import 'package:movera/core/live/live_driver_services.dart';
+import 'package:movera/core/live/live_earnings.dart';
 import 'package:movera/core/money/money.dart';
 import 'package:movera/core/payout/payout_account.dart';
 import 'package:movera/core/session/driver_runtime_scope.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:movera/constants/appassets.dart';
 import 'package:movera/presentation/driver/my%20bank/my_bank.dart';
-import 'package:movera/presentation/driver/my%20wallet/payout_movera_parts.dart';
+import 'package:movera/presentation/driver/my%20bank/payout_bank_hold_line.dart';
 import 'package:movera/presentation/driver/my%20wallet/payout_week.dart';
+import 'package:movera/presentation/driver/my%20wallet/recent_payouts.dart';
 import 'package:movera/presentation/driver/my%20wallet/year_statement.dart';
-import 'package:movera/core/live/live_driver_services.dart';
-import 'package:movera/core/live/live_earnings.dart';
 import 'package:movera/presentation/driver/pay_movera/pay_movera.dart';
 import 'package:movera/widgets/large_text.dart';
+import 'package:movera/widgets/movera_page.dart';
+import 'package:movera/widgets/owned_route_exit.dart';
+import 'package:movera/widgets/single_route_entry.dart';
 
-Widget _solarIcon(
-  String asset, {
-  double size = 20,
-  Color color = const Color(0xFF1F2933),
-}) => SvgPicture.asset(
-  asset,
-  width: size,
-  height: size,
-  colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
-);
-
+/// Wallet in the new design (P4, SPEC-BUILD 2026-12-24, approved picture
+/// wwal7): this week's earnings in a white card with "See more payouts",
+/// the car, the next payout; what he owes Movera; cash, the latest weeks
+/// and the payout account; the year statement. Same reads, words, keys and
+/// handlers as before; every amount is the server's.
 class WalletScreen extends StatelessWidget {
   const WalletScreen({super.key});
 
-  static const Color _page = Color(0xFFFFFFFF);
-  static const Color _white = Color(0xFFFFFFFF);
-  static const Color _tile = Color(0xFFF4F5F6);
-  static const Color _text = Color(0xFF1F2933);
-  static const Color _subtle = Color(0xFF5F6B72);
-  static const Color _muted = Color(0xFF667178);
-  static const Color _dot = Color(0xFF9AA3A8);
-  static const Color _line = Color(0xFFECEEF0);
+  /// The weeks the wallet lists; "See more payouts" lists them all.
+  static const shownWeeks = 2;
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: _page,
-      body: SafeArea(
-        child: Column(
-          children: [
-            _topBar(context),
-            Expanded(
-              child: SingleChildScrollView(
-                physics: const ClampingScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(18, 8, 18, 30),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _balanceHero(),
-                    const SizedBox(height: 14),
-                    // Job A5: live, the strip and the list share one
-                    // GET /driver/payouts (its nextPayoutLocal).
-                    if (LiveDriverServices.active) ...[
-                      const _LivePayouts(),
-                    ] else ...[
-                      _payoutInfoStrip(context),
-                      const SizedBox(height: 28),
-                      // driver-u147: no 'See all' until there is a payouts
-                      // list; it opened My bank.
-                      _sectionHeader(title: tr.recentPayouts),
-                      const SizedBox(height: 12),
-                      _recentPayouts(),
-                      const SizedBox(height: 22),
-                      _bankCard(tr.noPayoutAccountConnected),
-                    ],
-                    // v0.18.153 P29: Earnings › Year statement (DAC7).
-                    if (LiveDriverServices.active) ...[
-                      const SizedBox(height: 12),
-                      _yearStatementTile(),
-                    ],
-                  ],
-                ),
+    return MoveraPage(
+      title: tr.wallet,
+      onBack: () => popOwned(context),
+      children: LiveDriverServices.active
+          ? const [_LiveWallet()]
+          : [
+              // The preview: nothing is counted without the server.
+              WalletHero(
+                card: [
+                  // The old pill's words: nothing here is the server's.
+                  WalletHero.note(tr.previewOnly),
+                  const SizedBox(height: 4),
+                  WalletHero.amount('0,00 kr'),
+                  WalletHero.note(tr.noPayoutBalanceUntilPaymentService),
+                ],
+                next: walletNextLine(null),
               ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _topBar(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 8, 18, 8),
-      // Job 35: from text 1.6 the bar grows with the title.
-      child: HeightOrMore(
-        height: 54,
-        child: Row(
-          children: [
-            Material(
-              color: _white,
-              shape: const CircleBorder(side: BorderSide(color: _line)),
-              child: InkWell(
-                key: const ValueKey<String>('wallet-back'),
-                onTap: () => popOwned(context),
-                customBorder: const CircleBorder(),
-                // D6: named for screen readers, a 48 px target.
-                child: Semantics(
-                  label: tr.back,
-                  button: true,
-                  child: SizedBox(
-                    height: 48,
-                    width: 48,
-                    child: Center(
-                      child: _solarIcon(AppAssets.solarAltArrowLeft),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            Expanded(
-              child: KeepWordsText(
-                tr.wallet,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: _text,
-                  fontSize: 20,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.25,
-                ),
-              ),
-            ),
-            const SizedBox(width: 42),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _balanceHero() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
-      decoration: BoxDecoration(
-        color: _white,
-        borderRadius: BorderRadius.circular(28),
-        border: Border.all(color: _line),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 7,
-                ),
-                decoration: BoxDecoration(
-                  color: _white,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: _line),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    SizedBox(
-                      width: 7,
-                      height: 7,
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: _dot,
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                    ),
-                    SizedBox(width: 7),
-                    Flexible(
-                      child: KeepWordsText(
-                        // Audit 2026-11-01: live shows the server's week.
-                        LiveDriverServices.active
-                            ? tr.walletThisWeek
-                            : tr.previewOnly,
-                        style: TextStyle(
-                          color: _text,
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Container(
-                width: 34,
-                height: 34,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: _tile,
-                  borderRadius: BorderRadius.circular(13),
-                ),
-                child: _solarIcon(AppAssets.solarWallet),
+              MoveraNotice(tr.noPayoutsYetLocalPreviewCannot),
+              MoveraBand(
+                children: [walletBankRow(tr.noPayoutAccountConnected)],
               ),
             ],
-          ),
-          const SizedBox(height: 18),
-          if (LiveDriverServices.active)
-            const _LiveWeekBalance()
-          else ...[
-            const Text(
-              '0,00 kr',
-              style: TextStyle(
-                color: _text,
-                fontSize: 38,
-                height: 1,
-                fontWeight: FontWeight.w900,
-                letterSpacing: -1.2,
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              tr.noPayoutBalanceUntilPaymentService,
-              style: TextStyle(
-                color: _muted,
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ],
-        ],
-      ),
     );
   }
+}
 
-  /// [next] (job A5, contract v0.18.94 `nextPayoutLocal`): the next payout
-  /// as the payout zone's wall clock → "Next payout: Mon 08:00" and its
-  /// date; null → the old "no automatic payout" line.
-  static Widget _payoutInfoStrip(BuildContext context, {DateTime? next}) {
-    // Large text (release evidence b8bd860, F3): the "not set" chip moves
-    // under the texts so the subtitle keeps the width of the strip, and
-    // the strip's scale is capped so its longest word ("Utbetalningsdatum")
-    // still fits one line instead of being split inside the word.
-    final large = MediaQuery.textScalerOf(context).scale(14) > 20;
-    final chip = Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-      decoration: BoxDecoration(
-        color: _white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: _line),
-      ),
-      child: Text(
-        tr.notSet,
-        style: TextStyle(
-          color: _subtle,
-          fontSize: 10.5,
-          fontWeight: FontWeight.w700,
+/// The payout account row (opens My bank); [state] is what is true of his
+/// bank, null: no second line.
+Widget walletBankRow(String? state) => Builder(
+  builder: (context) => MoveraRow(
+    title: tr.payoutAccount,
+    icon: MoveraIcon.card,
+    subtitleWidget: state == null
+        ? null
+        : KeepWordsText(
+            state,
+            textKey: const ValueKey<String>('wallet-bank-state'),
+            style: MoveraPageText.second,
+          ),
+    onTap: () => pushSingle(
+      context,
+      MaterialPageRoute<void>(builder: (_) => const MyBank()),
+    ),
+  ),
+);
+
+/// "Next payout: Mon 28 Dec 08:00" under the car (job A5, contract v0.18.94
+/// `nextPayoutLocal`, the payout zone's wall clock); null: "No automatic
+/// payout" and why.
+Widget walletNextLine(DateTime? next) {
+  final style = MoveraPageText.style(
+    15,
+    color: MoveraPageColors.notice,
+    line: 20.2,
+  );
+  if (next == null) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        KeepWordsText(
+          tr.noAutomaticPayout,
+          textAlign: TextAlign.center,
+          style: style,
         ),
-      ),
+        KeepWordsText(
+          tr.payoutDateIsNotAvailable,
+          textAlign: TextAlign.center,
+          style: MoveraPageText.second,
+        ),
+      ],
     );
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(14, 13, 14, 13),
-      decoration: BoxDecoration(
-        color: _white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: _line),
-      ),
-      child: MediaQuery.withClampedTextScaling(
-        maxScaleFactor: 1.5,
-        child: Row(
-          children: [
-            Container(
-              width: 38,
-              height: 38,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: _tile,
-                borderRadius: BorderRadius.circular(13),
+  }
+  return KeepWordsText(
+    tr.walletNextPayout(
+      '${DriverDates.weekdayDayMonth(next)} ${DriverDates.time(next)}',
+    ),
+    textKey: const ValueKey<String>('wallet-next-payout'),
+    textAlign: TextAlign.center,
+    style: style,
+  );
+}
+
+/// The top of the wallet (wwal7): a white card with a point under it, the
+/// car, and the next-payout line. Sizes: the picture's px / 3.069.
+class WalletHero extends StatelessWidget {
+  const WalletHero({super.key, required this.card, required this.next});
+
+  final List<Widget> card;
+  final Widget next;
+
+  static Widget amount(String text, {Key? key}) => Text(
+    text,
+    key: key,
+    textAlign: TextAlign.center,
+    style: MoveraPageText.style(
+      19.55,
+      weight: FontWeight.w700,
+      line: 24.1,
+      spacing: -.46,
+    ),
+  );
+
+  static Widget note(String text) => KeepWordsText(
+    text,
+    textAlign: TextAlign.center,
+    style: MoveraPageText.style(13.7, line: 18.2),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: isLargeText(context) ? double.infinity : 224.2,
               ),
-              child: _solarIcon(AppAssets.solarRefresh),
-            ),
-            const SizedBox(width: 11),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    next == null
-                        ? tr.noAutomaticPayout
-                        : tr.walletNextPayout(DriverDates.weekdayTime(next)),
-                    key: next == null
-                        ? null
-                        : const ValueKey<String>('wallet-next-payout'),
-                    style: TextStyle(
-                      color: _text,
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w800,
-                    ),
+              child: CustomPaint(
+                painter: const _Point(),
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.fromLTRB(16.3, 12.4, 16.3, 18.9),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(9.1),
                   ),
-                  SizedBox(height: 3),
-                  Text(
-                    next == null
-                        ? tr.payoutDateIsNotAvailable
-                        : DriverDates.dayMonthYear(next),
-                    style: TextStyle(
-                      color: _muted,
-                      fontSize: 10.5,
-                      fontWeight: FontWeight.w600,
-                    ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: card,
                   ),
-                  if (large && next == null) ...[
-                    const SizedBox(height: 8),
-                    chip,
-                  ],
-                ],
+                ),
               ),
-            ),
-            if (!large && next == null) chip,
-          ],
-        ),
-      ),
-    );
-  }
-
-  static Widget _sectionHeader({required String title}) {
-    return KeepWordsText(
-      title,
-      style: const TextStyle(
-        color: _text,
-        fontSize: 19,
-        fontWeight: FontWeight.w900,
-        letterSpacing: -0.3,
-      ),
-    );
-  }
-
-  Widget _recentPayouts() {
-    return Container(
-      decoration: BoxDecoration(
-        color: _white,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: _line),
-      ),
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(16, 18, 16, 18),
-        child: KeepWordsText(
-          tr.noPayoutsYetLocalPreviewCannot,
-          style: TextStyle(
-            color: _muted,
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _yearStatementTile() {
-    return Builder(
-      builder: (context) => Material(
-        color: _tile,
-        borderRadius: BorderRadius.circular(22),
-        child: ListTile(
-          key: const ValueKey<String>('wallet-year-statement'),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(22),
-          ),
-          leading: const Icon(Icons.receipt_long_outlined, color: _text),
-          title: Text(tr.yearStatementOpen),
-          trailing: const Icon(Icons.chevron_right, color: _muted),
-          onTap: () => pushSingle(
-            context,
-            MaterialPageRoute<void>(
-              builder: (_) => const YearStatementScreen(),
             ),
           ),
         ),
-      ),
+        const SizedBox(height: 9.8),
+        ExcludeSemantics(
+          child: SvgPicture.asset('assets/images/wallet_car.svg', height: 36.5),
+        ),
+        const SizedBox(height: 7.2),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: next,
+        ),
+      ],
+    );
+  }
+}
+
+/// The card's point (22 x 6.8 pt) under its middle.
+class _Point extends CustomPainter {
+  const _Point();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final x = size.width / 2;
+    canvas.drawPath(
+      Path()
+        ..moveTo(x - 11.08, size.height - .5)
+        ..lineTo(x + 11.08, size.height - .5)
+        ..lineTo(x, size.height + 6.84)
+        ..close(),
+      Paint()..color = Colors.white,
     );
   }
 
-  /// [state]: what is true of his bank; null: no line.
-  static Widget _bankCard(String? state) {
-    return Builder(
-      builder: (context) {
-        return Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: () {
-              pushSingle(
-                context,
-                MaterialPageRoute<void>(builder: (_) => const MyBank()),
-              );
-            },
-            borderRadius: BorderRadius.circular(22),
-            child: Container(
-              width: double.infinity,
-              padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
-              decoration: BoxDecoration(
-                color: _white,
-                borderRadius: BorderRadius.circular(22),
-                border: Border.all(color: _line),
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    width: 42,
-                    height: 42,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: _tile,
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: _solarIcon(AppAssets.solarCard, size: 21),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        KeepWordsText(
-                          tr.payoutAccount,
-                          style: TextStyle(
-                            color: _text,
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        if (state != null) ...[
-                          const SizedBox(height: 3),
-                          KeepWordsText(
-                            state,
-                            textKey: const ValueKey<String>(
-                              'wallet-bank-state',
-                            ),
-                            style: const TextStyle(
-                              color: _muted,
-                              fontSize: 10.5,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                  _solarIcon(AppAssets.solarInfoCircle, color: _subtle),
-                ],
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
+  @override
+  bool shouldRepaint(_Point oldDelegate) => false;
 }
 
 /// Owner 2026-11-10: the currency the wallet opens on, the driver's zone
@@ -474,23 +223,29 @@ List<String> walletCurrencyTabs(EarningsWeek report) {
   ];
 }
 
-/// Audit 2026-11-01: this week's earnings from `GET /driver/earnings`, so the
-/// wallet agrees with Earnings & history instead of a fixed 0 kr.
-class _LiveWeekBalance extends StatefulWidget {
-  const _LiveWeekBalance();
+/// The live wallet: this week's earnings (`GET /driver/earnings`, audit
+/// 2026-11-01), the payouts and the next payout (`GET /driver/payouts`, job
+/// A5: one read), the payout account (one read for the bank pause and the
+/// bank row).
+class _LiveWallet extends StatefulWidget {
+  const _LiveWallet();
 
   @override
-  State<_LiveWeekBalance> createState() => _LiveWeekBalanceState();
+  State<_LiveWallet> createState() => _LiveWalletState();
 }
 
-class _LiveWeekBalanceState extends State<_LiveWeekBalance> {
+class _LiveWalletState extends State<_LiveWallet> {
+  final _earnings = LiveDriverServices.instance!.earnings;
+
   /// Owner 2026-11-10: the wallet opens on the driver's own zone currency
   /// (Tunis → DT, Paris → €, Stockholm → kr), not the server's default.
-  late Future<EarningsWeek> _week = _load(walletOpeningCurrency());
+  late Future<EarningsWeek> _week = _loadWeek(walletOpeningCurrency());
   bool _picked = false;
+  late Future<DriverPayoutPage> _payouts = _earnings.payoutPage();
+  late final Future<DriverPayoutAccount> _account = _earnings.payoutAccount();
 
-  Future<EarningsWeek> _load(String? currency) =>
-      LiveDriverServices.instance!.earnings.week(currency: currency);
+  Future<EarningsWeek> _loadWeek(String? currency) =>
+      _earnings.week(currency: currency);
 
   @override
   void initState() {
@@ -508,288 +263,336 @@ class _LiveWeekBalanceState extends State<_LiveWeekBalance> {
   /// unless the driver already picked one.
   void _zoneArrived() {
     if (_picked || !mounted) return;
-    setState(() => _week = _load(walletOpeningCurrency()));
+    setState(() => _week = _loadWeek(walletOpeningCurrency()));
   }
 
   /// v0.18.14: another currency of the report (kr / €), asked again.
   void _pick(String currency) => setState(() {
     _picked = true;
-    _week = _load(currency);
+    _week = _loadWeek(currency);
   });
+
+  /// In a fleet that is not his own: his money goes to the fleet.
+  static bool _drivesForFleet(BuildContext context) {
+    final me = DriverRuntimeScope.maybeOf(context)?.account?.account;
+    final fleet = me?.fleet;
+    return me != null && fleet != null && !fleet.isOwner && !me.isFleetAccount;
+  }
 
   @override
   Widget build(BuildContext context) {
     return FutureBuilder<EarningsWeek>(
       future: _week,
-      builder: (context, snap) {
-        final failed = snap.hasError;
-        final done = snap.connectionState == ConnectionState.done;
-        final report = snap.data;
-        final label = !done || failed ? '—' : (report?.net?.formatted ?? '—');
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+      builder: (context, week) => FutureBuilder<DriverPayoutPage>(
+        future: _payouts,
+        builder: (context, payouts) => FutureBuilder<DriverPayoutAccount>(
+          future: _account,
+          builder: (context, account) => _page(week, payouts, account),
+        ),
+      ),
+    );
+  }
+
+  Widget _page(
+    AsyncSnapshot<EarningsWeek> week,
+    AsyncSnapshot<DriverPayoutPage> payouts,
+    AsyncSnapshot<DriverPayoutAccount> account,
+  ) {
+    final settled =
+        _settled(week, payouts) &&
+        account.connectionState == ConnectionState.done;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _hero(week, payouts),
+        ..._balance(week),
+        const SizedBox(height: 33.9),
+        MoveraBand(
           children: [
-            if (report != null && walletCurrencyTabs(report).length > 1) ...[
-              Wrap(
-                spacing: 8,
-                children: [
-                  for (final c in walletCurrencyTabs(report))
-                    ChoiceChip(
-                      key: ValueKey<String>('wallet-currency-$c'),
-                      label: Text(Money.symbols[c] ?? c),
-                      selected: c == report.currency,
-                      onSelected: (_) => _pick(c),
-                    ),
-                ],
+            ..._cash(week),
+            ..._weeks(payouts),
+            // The rows under the weeks wait for both reads, so no
+            // word that is shown moves (test/perf/slow_pages_test).
+            if (settled) _bankRow(account),
+          ],
+        ),
+        // v0.18.153 P29: Earnings › Year statement (DAC7).
+        if (settled) const SizedBox(height: 33.9),
+        if (settled)
+          MoveraBand(
+            children: [
+              MoveraRow(
+                key: const ValueKey<String>('wallet-year-statement'),
+                title: tr.yearStatementOpen,
+                icon: MoveraIcon.documentText,
+                onTap: () => pushSingle(
+                  context,
+                  MaterialPageRoute<void>(
+                    builder: (_) => const YearStatementScreen(),
+                  ),
+                ),
               ),
-              const SizedBox(height: 8),
             ],
-            Text(
-              label,
-              key: const ValueKey<String>('wallet-live-week'),
-              style: const TextStyle(
-                color: WalletScreen._text,
-                fontSize: 38,
-                height: 1,
-                fontWeight: FontWeight.w900,
-                letterSpacing: -1.2,
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              failed ? tr.walletLiveUnavailable : tr.walletLiveBalanceNote,
-              style: const TextStyle(
-                color: WalletScreen._muted,
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            // Bug D5 (contract v0.18.139 driverWalletBalance; owner
-            // 2026-11-20): the cash he collected and what he owes Movera.
-            if (done && !failed && report != null)
-              _WalletCashBalance(report)
-            // Job 33: while the week is read, the place of the cash line is
-            // kept (empty), so the payouts below do not jump.
-            else if (!done)
-              Visibility(
+          ),
+      ],
+    );
+  }
+
+  Widget _hero(
+    AsyncSnapshot<EarningsWeek> week,
+    AsyncSnapshot<DriverPayoutPage> payouts,
+  ) {
+    final failed = week.hasError;
+    final done = week.connectionState == ConnectionState.done;
+    final report = week.data;
+    final tabs = report == null ? const <String>[] : walletCurrencyTabs(report);
+    final payoutsDone = payouts.connectionState == ConnectionState.done;
+    return WalletHero(
+      card: [
+        if (report != null && tabs.length > 1) ...[
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 8,
+            runSpacing: 6,
+            children: [
+              for (final c in tabs)
+                KeyedSubtree(
+                  key: ValueKey<String>('wallet-currency-$c'),
+                  child: MoveraChoiceChip(
+                    label: Money.symbols[c] ?? c,
+                    selected: c == report.currency,
+                    onTap: () => _pick(c),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+        ],
+        // Owner 2026-11-10: couldn't load → "—" and Retry, never a
+        // made-up number.
+        WalletHero.amount(
+          !done || failed ? '—' : (report?.net?.formatted ?? '—'),
+          key: const ValueKey<String>('wallet-live-week'),
+        ),
+        WalletHero.note(
+          failed ? tr.walletLiveUnavailable : tr.walletLiveBalanceNote,
+        ),
+        if (failed)
+          MoveraTextButton(
+            key: const ValueKey<String>('wallet-week-retry'),
+            label: tr.retry,
+            onTap: () => setState(() {
+              _picked = false;
+              _week = _loadWeek(walletOpeningCurrency());
+            }),
+          ),
+        const SizedBox(height: 13.7),
+        MoveraButton(
+          key: const ValueKey<String>('wallet-see-more-payouts'),
+          label: tr.walletSeeMorePayouts,
+          height: 37.1,
+          onTap: payoutsDone && !payouts.hasError
+              ? () => pushSingle(
+                  context,
+                  MaterialPageRoute<void>(
+                    builder: (_) => RecentPayoutsScreen(
+                      items: payouts.data?.items ?? const [],
+                    ),
+                  ),
+                )
+              : null,
+        ),
+      ],
+      // v0.18.226 (payoutHold.bankChange) and payoutPause: a pause says why;
+      // then no "next payout" is shown under it. Never the old "not
+      // available" line while the read is on its way: its place is kept.
+      next: LivePayoutBankHold(
+        load: () => _account,
+        next: payoutsDone
+            ? walletNextLine(payouts.data?.nextPayoutLocal)
+            : Visibility(
                 visible: false,
                 maintainSize: true,
                 maintainAnimation: true,
                 maintainState: true,
-                child: _WalletCashBalance.box([
-                  _WalletCashBalance._line(
-                    'wallet-cash-pending',
-                    tr.cashCollected,
-                    '—',
-                  ),
-                ]),
+                child: walletNextLine(DateTime(2026, 1, 5, 8)),
               ),
-            // Owner 2026-11-10: couldn't load → "—" and Retry, never a
-            // made-up number.
-            if (failed)
-              TextButton(
-                key: const ValueKey<String>('wallet-week-retry'),
-                onPressed: () => setState(() {
-                  _picked = false;
-                  _week = _load(walletOpeningCurrency());
-                }),
-                child: Text(tr.retry),
-              ),
-          ],
-        );
-      },
+      ),
     );
   }
-}
 
-/// Bug D5 (Rules audits/impact/driver-wallet-cash.md; contract v0.18.139
-/// `driverWalletBalance`; owner 2026-11-20 "Yes, server + app (Rec.)"):
-/// under the week's earnings, the cash collected in the car, then what the
-/// driver owes Movera (or Movera owes him) and how it settles. Every amount
-/// is the server's: nothing is added or subtracted here. A report without
-/// `moveraBalance` (an older server) shows the cash line only.
-class _WalletCashBalance extends StatelessWidget {
-  const _WalletCashBalance(this.report);
-
-  final EarningsWeek report;
-
-  static const Color _owe = Color(0xFFB4232C);
-  static const Color _due = Color(0xFF1E7A46);
-
-  @override
-  Widget build(BuildContext context) {
-    final cash = report.cashCollected;
-    final balance = report.moveraBalance;
-    final credit = report.moveraCredit;
-    if (cash == null && balance == null && credit == null) {
-      return const SizedBox.shrink();
+  /// Bug D5 (contract v0.18.139 `driverWalletBalance`, owner 2026-11-20):
+  /// what he owes Movera (or Movera owes him), and how it settles; a band
+  /// of its own (wwal7). A report without `moveraBalance` shows none.
+  List<Widget> _balance(AsyncSnapshot<EarningsWeek> week) {
+    final report = week.data;
+    if (week.connectionState != ConnectionState.done ||
+        week.hasError ||
+        report == null) {
+      return const [];
     }
-    final Widget? owes = balance == null
-        ? null
-        : _line(
-            'wallet-movera-balance',
-            balance.driverOwes
-                ? tr.cashYouOweMovera
-                : balance.moveraOwes
-                ? tr.cashMoveraOwesYou
-                : tr.cashSettled,
-            balance.driverOwes
-                ? balance.owedToMovera.formatted
-                : balance.moveraOwes
-                ? balance.moveraOwesYou.formatted
-                : null,
-            color: balance.driverOwes
-                ? _owe
-                : balance.moveraOwes
-                ? _due
-                : WalletScreen._text,
-            chevron: balance.driverOwes,
-          );
-    return box(key: const ValueKey<String>('wallet-cash-balance'), [
-      if (cash != null)
-        _line('wallet-cash-collected', tr.cashCollected, cash.formatted),
-      // v0.18.209 (contract.json#moveraCredit.earnings, .labels):
-      // the week's Movera promotions (the part of fares Movera paid
-      // for riders; never a bonus), paid in the payout.
-      if (credit != null) ...[
-        const SizedBox(height: 8),
-        _line(
-          'wallet-movera-credit',
-          tr.creditPromotionLine,
-          credit.minorUnits > 0 ? '+${credit.formatted}' : credit.formatted,
-          color: credit.minorUnits > 0 ? _due : _owe,
-        ),
-        if (credit.minorUnits > 0)
-          Text(
-            tr.creditWalletPaidOut,
-            key: const ValueKey<String>('wallet-credit-paid-out'),
-            style: const TextStyle(
-              color: WalletScreen._muted,
-              fontSize: 11.5,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-      ],
-      if (cash != null && owes != null) const SizedBox(height: 8),
-      if (owes != null && balance!.driverOwes)
-        // What he owes opens Pay Movera (the amount, the reference
-        // and, when his country asks monthly, the payment link).
-        InkWell(
-          key: const ValueKey<String>('wallet-pay-movera'),
-          onTap: () => pushSingle(
-            context,
-            MaterialPageRoute<void>(builder: (_) => const PayMoveraScreen()),
-          ),
-          child: owes,
-        )
-      else
-        ?owes,
-      // Only when something is owed either way ("Settled" needs no
-      // "settled in your next payout").
-      if (balance != null && (balance.driverOwes || balance.moveraOwes)) ...[
-        const SizedBox(height: 8),
-        Text(
-          tr.settledInYourNextPayout2,
-          key: const ValueKey<String>('wallet-balance-settles'),
-          style: const TextStyle(
-            color: WalletScreen._muted,
-            fontSize: 11.5,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ],
-    ]);
+    final balance = report.moveraBalance;
+    if (balance == null) return const [];
+    final owes = balance.driverOwes;
+    final due = balance.moveraOwes;
+    final row = MoveraMoneyRow(
+      key: const ValueKey<String>('wallet-movera-balance'),
+      title: owes
+          ? tr.cashYouOweMovera
+          : due
+          ? tr.cashMoveraOwesYou
+          : tr.cashSettled,
+      // Only when something is owed either way.
+      subtitle: owes || due ? tr.settledInYourNextPayout2 : null,
+      subtitleKey: const ValueKey<String>('wallet-balance-settles'),
+      amount: owes
+          ? balance.owedToMovera.formatted
+          : due
+          ? balance.moveraOwesYou.formatted
+          : null,
+      amountColor: owes ? MoveraPageColors.red : MoveraPageColors.green,
+      // What he owes opens Pay Movera (the amount, the reference and, when
+      // his country asks monthly, the payment link).
+      onTap: owes
+          ? () => pushSingle(
+              context,
+              MaterialPageRoute<void>(builder: (_) => const PayMoveraScreen()),
+            )
+          : null,
+    );
+    return [
+      const SizedBox(height: 7.2),
+      MoveraBand(
+        separator: MoveraSeparator.text,
+        children: [
+          owes
+              ? KeyedSubtree(
+                  key: const ValueKey<String>('wallet-pay-movera'),
+                  child: row,
+                )
+              : row,
+        ],
+      ),
+    ];
   }
 
-  /// The grey box under the week's earnings.
-  static Widget box(List<Widget> children, {Key? key}) => Padding(
-    padding: const EdgeInsets.only(top: 14),
-    child: Container(
-      key: key,
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-      decoration: BoxDecoration(
-        color: WalletScreen._tile,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: children,
-      ),
-    ),
-  );
-
-  /// "Label ……… amount": the label wraps, the amount never breaks.
-  static Widget _line(
-    String key,
-    String label,
-    String? amount, {
-    Color color = WalletScreen._text,
-    bool chevron = false,
-  }) => Row(
-    key: ValueKey<String>(key),
-    crossAxisAlignment: CrossAxisAlignment.center,
-    children: [
-      Expanded(
-        child: Text(
-          label,
-          style: const TextStyle(
-            color: WalletScreen._text,
-            fontSize: 13,
-            fontWeight: FontWeight.w700,
-          ),
+  /// The cash he collected in the car, and the week's Movera promotions
+  /// (v0.18.209, contract.json#moveraCredit: the part of fares Movera paid
+  /// for riders, never a bonus, paid in the payout). Nothing is added here.
+  List<Widget> _cash(AsyncSnapshot<EarningsWeek> week) {
+    final report = week.data;
+    if (week.connectionState != ConnectionState.done ||
+        week.hasError ||
+        report == null) {
+      return const [];
+    }
+    final cash = report.cashCollected;
+    final credit = report.moveraCredit;
+    return [
+      if (cash != null)
+        MoveraMoneyRow(
+          key: const ValueKey<String>('wallet-cash-collected'),
+          title: tr.cashCollected,
+          icon: MoveraIcon.banknote,
+          amount: cash.formatted,
         ),
-      ),
-      if (amount != null) ...[
-        const SizedBox(width: 10),
-        Flexible(
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: AlignmentDirectional.centerEnd,
-            child: Text(
-              amount,
-              maxLines: 1,
-              style: TextStyle(
-                color: color,
-                fontSize: 15,
-                fontWeight: FontWeight.w900,
-              ),
+      if (credit != null)
+        MoveraMoneyRow(
+          key: const ValueKey<String>('wallet-movera-credit'),
+          title: tr.creditPromotionLine,
+          icon: MoveraIcon.billList,
+          subtitle: credit.minorUnits > 0 ? tr.creditWalletPaidOut : null,
+          subtitleKey: const ValueKey<String>('wallet-credit-paid-out'),
+          amount: credit.minorUnits > 0
+              ? '+${credit.formatted}'
+              : credit.formatted,
+          amountColor: credit.minorUnits > 0
+              ? MoveraPageColors.green
+              : MoveraPageColors.red,
+        ),
+    ];
+  }
+
+  /// The latest weeks (DRIVER-WALLET-PAYOUT-DETAILS, owner 2026-12-14): a
+  /// week with the server's lines opens its payout page; "See more
+  /// payouts" lists them all.
+  List<Widget> _weeks(AsyncSnapshot<DriverPayoutPage> snap) {
+    if (snap.connectionState != ConnectionState.done) {
+      return const [
+        SizedBox(
+          height: 58.65,
+          child: Center(
+            child: SizedBox(
+              width: 18,
+              height: 18,
+              child: CircularProgressIndicator(strokeWidth: 2),
             ),
           ),
         ),
-      ],
-      if (chevron)
-        const Icon(Icons.chevron_right, size: 18, color: WalletScreen._muted),
-    ],
-  );
-}
+      ];
+    }
+    final items = snap.data?.items ?? const <DriverPayout>[];
+    if (snap.hasError) {
+      // Owner 2026-11-10: couldn't load → Retry.
+      return [
+        MoveraRow(
+          title: tr.walletLiveUnavailable,
+          icon: MoveraIcon.dangerCircle,
+          trailing: MoveraTextButton(
+            key: const ValueKey<String>('wallet-payouts-retry'),
+            label: tr.retry,
+            onTap: () => setState(() => _payouts = _earnings.payoutPage()),
+          ),
+        ),
+      ];
+    }
+    if (items.isEmpty) {
+      return [
+        MoveraRow(title: tr.walletLiveNoPayouts, icon: MoveraIcon.checkCircle),
+      ];
+    }
+    return [
+      for (final (index, payout) in items.take(WalletScreen.shownWeeks).indexed)
+        MoveraMoneyRow(
+          key: ValueKey<String>(
+            'wallet-week-row-${payout.periodStart.toUtc().toIso8601String()}',
+          ),
+          title: payoutRowRange(payout),
+          icon: payout.paid ? MoveraIcon.checkCircle : MoveraIcon.clockCircle,
+          subtitle: payoutRowStatus(payout).$1,
+          subtitleKey: const ValueKey<String>('wallet-week-status'),
+          subtitleColor: payoutRowStatus(payout).$2,
+          amount: payoutRowAmount(payout),
+          amountKey: const ValueKey<String>('wallet-week-payout'),
+          below: payout.breakdown == null && payout.summary != null
+              ? PayoutSummaryLines(summary: payout.summary!)
+              : null,
+          onTap: payout.breakdown == null
+              ? null
+              : () => pushSingle(
+                  context,
+                  MaterialPageRoute<void>(
+                    builder: (_) =>
+                        PayoutWeekScreen(weeks: items, index: index),
+                  ),
+                ),
+        ),
+    ];
+  }
 
-/// Audit 2026-11-01: the driver's own payouts from `GET /driver/payouts`;
-/// job A5 (contract v0.18.94): the same read gives the "Next payout" strip.
-class _LivePayouts extends StatefulWidget {
-  const _LivePayouts();
+  static bool _settled(
+    AsyncSnapshot<Object> week,
+    AsyncSnapshot<Object> payouts,
+  ) =>
+      week.connectionState == ConnectionState.done &&
+      payouts.connectionState == ConnectionState.done;
 
-  @override
-  State<_LivePayouts> createState() => _LivePayoutsState();
-}
-
-class _LivePayoutsState extends State<_LivePayouts> {
-  late Future<DriverPayoutPage> _payouts = _load();
-
-  Future<DriverPayoutPage> _load() =>
-      LiveDriverServices.instance!.earnings.payoutPage();
-
-  /// One read for the bank change pause and the bank row.
-  final _earnings = LiveDriverServices.instance!.earnings;
-  late final Future<DriverPayoutAccount> _account = _earnings.payoutAccount();
-
-  /// The bank row; no line while the read runs, when it failed, and for a
-  /// fleet's driver, whose money goes to the fleet.
-  Widget _bankRow() => FutureBuilder<DriverPayoutAccount>(
-    future: _account,
-    builder: (context, snap) => ValueListenableBuilder<DriverPayoutAccount?>(
+  /// No line while the read runs, when it failed, and for a fleet's driver.
+  Widget _bankRow(AsyncSnapshot<DriverPayoutAccount> snap) => Builder(
+    builder: (context) => ValueListenableBuilder<DriverPayoutAccount?>(
       valueListenable: _earnings.lastPayoutAccount,
-      builder: (context, last, _) => WalletScreen._bankCard(
+      builder: (context, last, _) => walletBankRow(
         !snap.hasData || _drivesForFleet(context)
             ? null
             : switch ((last ?? snap.data!).status) {
@@ -799,247 +602,5 @@ class _LivePayoutsState extends State<_LivePayouts> {
               },
       ),
     ),
-  );
-
-  /// In a fleet that is not his own.
-  static bool _drivesForFleet(BuildContext context) {
-    final me = DriverRuntimeScope.maybeOf(context)?.account?.account;
-    final fleet = me?.fleet;
-    return me != null && fleet != null && !fleet.isOwner && !me.isFleetAccount;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return FutureBuilder<DriverPayoutPage>(
-      future: _payouts,
-      builder: (context, snap) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // v0.18.226 (payoutHold.bankChange) and payoutPause: a pause says
-          // why; then no "next payout" is shown under it.
-          LivePayoutBankHold(
-            // One read for the pause and the bank row.
-            load: () => _account,
-            // Never the old "not available" line while the read is on its
-            // way. Job 33: its place is kept, the size of a strip with a
-            // date, so the list below does not jump when the read ends.
-            next: snap.connectionState != ConnectionState.done
-                ? Visibility(
-                    visible: false,
-                    maintainSize: true,
-                    maintainAnimation: true,
-                    maintainState: true,
-                    child: WalletScreen._payoutInfoStrip(
-                      context,
-                      next: DateTime(2026, 1, 5, 8),
-                    ),
-                  )
-                : WalletScreen._payoutInfoStrip(
-                    context,
-                    next: snap.data?.nextPayoutLocal,
-                  ),
-          ),
-          const SizedBox(height: 28),
-          // driver-u147: no 'See all' until there is a payouts list.
-          WalletScreen._sectionHeader(title: tr.recentPayouts),
-          const SizedBox(height: 12),
-          _list(snap),
-          const SizedBox(height: 22),
-          _bankRow(),
-        ],
-      ),
-    );
-  }
-
-  Widget _list(AsyncSnapshot<DriverPayoutPage> snap) {
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: WalletScreen._white,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: WalletScreen._line),
-      ),
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-      child: Builder(
-        builder: (context) {
-          if (snap.connectionState != ConnectionState.done) {
-            return const SizedBox(
-              height: 24,
-              child: Center(
-                child: SizedBox(
-                  width: 18,
-                  height: 18,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                ),
-              ),
-            );
-          }
-          final items = snap.data?.items ?? const <DriverPayout>[];
-          if (snap.hasError || items.isEmpty) {
-            final note = Text(
-              snap.hasError ? tr.walletLiveUnavailable : tr.walletLiveNoPayouts,
-              style: const TextStyle(
-                color: WalletScreen._muted,
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-              ),
-            );
-            if (!snap.hasError) return note;
-            // Owner 2026-11-10: couldn't load → Retry.
-            return Row(
-              children: [
-                Expanded(child: note),
-                TextButton(
-                  key: const ValueKey<String>('wallet-payouts-retry'),
-                  onPressed: () => setState(() => _payouts = _load()),
-                  child: Text(tr.retry),
-                ),
-              ],
-            );
-          }
-          return Column(
-            children: [
-              for (final (index, payout) in items.indexed)
-                // DRIVER-WALLET-PAYOUT-DETAILS (owner 2026-12-14): a week
-                // with the server's lines is the new card (tap → week
-                // detail); an older server's payout keeps the card below.
-                if (payout.breakdown != null) ...[
-                  if (index > 0)
-                    const Divider(height: 1, color: WalletScreen._line),
-                  PayoutWeekCard(
-                    payout: payout,
-                    onTap: () => pushSingle(
-                      context,
-                      MaterialPageRoute<void>(
-                        builder: (_) =>
-                            PayoutWeekScreen(weeks: items, index: index),
-                      ),
-                    ),
-                  ),
-                  // v0.18.209 (moveraCredit.payoutParts): the week's
-                  // per-trip Movera parts stay listed with the breakdown.
-                  if (payout.moveraParts.isNotEmpty) ...[
-                    PayoutMoveraParts(parts: payout.moveraParts),
-                    const SizedBox(height: 10),
-                  ],
-                ] else
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 6),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    '${DriverDates.dayMonth(payout.periodStart.toLocal())} – '
-                                    '${DriverDates.dayMonth(payout.periodEnd.toLocal().subtract(const Duration(seconds: 1)))}',
-                                    style: const TextStyle(
-                                      color: WalletScreen._text,
-                                      fontSize: 13.5,
-                                      fontWeight: FontWeight.w800,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    payout.paid
-                                        ? tr.walletPayoutPaid
-                                        : tr.walletPayoutPending,
-                                    style: const TextStyle(
-                                      color: WalletScreen._muted,
-                                      fontSize: 11.5,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            // BQ-M22 (contract.json#priceDisplay.payoutSummary):
-                            // the server's two lines when sent (below, full
-                            // width), else the amount.
-                            if (payout.summary == null)
-                              Text(
-                                payout.amount.formatted,
-                                style: const TextStyle(
-                                  color: WalletScreen._text,
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w900,
-                                ),
-                              ),
-                          ],
-                        ),
-                        if (payout.summary != null) ...[
-                          const SizedBox(height: 6),
-                          _PayoutSummaryLines(summary: payout.summary!),
-                        ],
-                        // v0.18.209 (moveraCredit.payoutParts): each Movera
-                        // part of the week, as the server sent it.
-                        if (payout.moveraParts.isNotEmpty) ...[
-                          const SizedBox(height: 8),
-                          PayoutMoveraParts(parts: payout.moveraParts),
-                        ],
-                      ],
-                    ),
-                  ),
-            ],
-          );
-        },
-      ),
-    );
-  }
-}
-
-/// The payout card's two lines (owner 2026-11-14 "U show how much driver get
-/// and how much movera get thats all no details"): amounts only, never a %.
-class _PayoutSummaryLines extends StatelessWidget {
-  const _PayoutSummaryLines({required this.summary});
-
-  final PayoutSummary summary;
-
-  Widget _line(String key, String label, Money amount) => Row(
-    key: ValueKey<String>(key),
-    children: [
-      Expanded(
-        child: Text(
-          label,
-          style: const TextStyle(
-            color: WalletScreen._muted,
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ),
-      const SizedBox(width: 8),
-      Text(
-        amount.formatted,
-        style: const TextStyle(
-          color: WalletScreen._text,
-          fontSize: 14,
-          fontWeight: FontWeight.w900,
-        ),
-      ),
-    ],
-  );
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      _line(
-        'wallet-payout-driver-gets',
-        tr.walletPayoutDriverGets,
-        summary.driverGets,
-      ),
-      const SizedBox(height: 2),
-      _line(
-        'wallet-payout-movera-gets',
-        tr.walletPayoutMoveraGets,
-        summary.moveraGets,
-      ),
-    ],
   );
 }

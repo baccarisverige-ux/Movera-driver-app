@@ -177,20 +177,19 @@ void main() {
     ScheduledRideStore.reset();
   });
 
-  testWidgets('a Radar offer puts nothing on the map; its route button shows '
-      'pickup → drop-off only, with minute chips, and the route leaves with '
+  testWidgets('the front Radar offer shows its route by itself, pickup → '
+      'drop-off only, with minute chips, and the route leaves with '
       'the last card', (tester) async {
     final routes = await _homeWithRadarTrip(tester);
     bool offerLine(Polyline line) =>
         line.polylineId.value.startsWith('direct_offer') ||
         line.polylineId.value.startsWith('offer_route_light');
     bool offerPin(Marker m) => m.markerId.value.startsWith('radar_');
-    // R15-10: no line and no pins while the Radar card is up.
-    final before = tester.widget<CustomGoogleMap>(find.byType(CustomGoogleMap));
-    expect(before.polylines!.where(offerLine), isEmpty);
-    expect(before.markers!.where(offerPin), isEmpty);
-    // The driver asks for the route with the card's route button.
-    tester.widget<RadarOfferCard>(find.byType(RadarOfferCard).first).onRoute!();
+    // Owner 24 Dec (was R15-10): no tap is needed for the route.
+    expect(
+      find.byKey(const ValueKey<String>('radar-route-route-trip')),
+      findsNothing,
+    );
     for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
@@ -235,7 +234,9 @@ void main() {
 
     // R13-3: the last card leaving takes its route and pins along.
     // The driver closes the only card with its ×.
-    tester.widget<RadarOfferCard>(find.byType(RadarOfferCard).first).onClose!();
+    tester
+        .widget<RadarOfferCard>(find.byType(RadarOfferCard).first)
+        .onDismiss!();
     for (var i = 0; i < 20; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }

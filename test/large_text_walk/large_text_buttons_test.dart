@@ -34,6 +34,7 @@ import 'package:movera/presentation/driver/pin%20verification/pin_verification.d
 import 'package:movera/presentation/driver/ride%20completed/ride_completed.dart';
 import 'package:movera/presentation/driver/scheduled%20rides/preferred_areas.dart';
 import 'package:movera/presentation/driver/signup/signup_common.dart';
+import 'package:movera/widgets/offer_sheet_parts.dart';
 import 'package:movera/widgets/radar_offer_card.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sliding_up_panel/sliding_up_panel.dart';
@@ -81,11 +82,17 @@ final _pages = <String, Widget Function()>{
   ),
   'ride completed': () => const DriverRideCompleted(),
   'radar card': () => _bottom(RadarOfferCard(offer: _offer, onMatch: () {})),
-  'radar card, matching': () => _bottom(
-    RadarOfferCard(
-      offer: _offer,
-      onMatch: () {},
-      state: RadarOfferCardState.matching,
+  // With reduced motion the bar says "Matching…"; else a circle turns there.
+  'radar card, matching': () => Builder(
+    builder: (context) => MediaQuery(
+      data: MediaQuery.of(context).copyWith(disableAnimations: true),
+      child: _bottom(
+        RadarOfferCard(
+          offer: _offer,
+          onMatch: () {},
+          state: RadarOfferCardState.matching,
+        ),
+      ),
     ),
   ),
   'add a car': () => const AddVehicle(),
@@ -181,6 +188,8 @@ Set<String> _labels(WidgetTester t) {
         w is ButtonStyleButton ||
         // Decision 319: Start trip and Finish trip are held.
         w is RideHoldButton ||
+        // The blue bar of an offer: Accept or Match (owner 24 Dec).
+        w is OfferActionBar ||
         w.key == const ValueKey('bio-quick-unlock'),
   );
   return {

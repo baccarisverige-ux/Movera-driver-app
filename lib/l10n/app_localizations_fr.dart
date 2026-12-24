@@ -507,6 +507,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get walletPayoutPending => 'En attente';
 
   @override
+  String get walletSeeMorePayouts => 'Voir plus de versements';
+
+  @override
+  String get walletPayoutWeekTitle => 'Versement';
+
+  @override
   String get walletPayoutDriverGets => 'Le chauffeur reçoit';
 
   @override
@@ -5454,6 +5460,23 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get destSearchStartBody =>
       'Saisissez une rue, un lieu ou une ville. Vos 5 dernières destinations s’affichent ici.';
+
+  @override
+  String get offerMatched => 'Attribuée';
+
+  @override
+  String get offerNotAvailable => 'Non disponible';
+
+  @override
+  String radarOffersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count offres',
+      one: '1 offre',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get paidInAppCollectNothing => 'Payé dans l\'app – rien à encaisser';

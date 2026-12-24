@@ -416,6 +416,58 @@ void main() {
       );
     });
 
+    test('no commission: the fare is shown although it equals the earnings, '
+        'on an offer and on a booked ride whose trip started', () {
+      const hundred = Money(minorUnits: 10000, currency: 'SEK');
+      const from = GeoPoint(59.33, 18.06);
+      const to = GeoPoint(59.35, 18.07);
+      final offer = RideOffer(
+        id: 'o1',
+        category: 'Movera',
+        fare: hundred,
+        driverEarnings: hundred,
+        rating: '',
+        pickupMinutes: 1,
+        pickupKm: 1,
+        tripMinutes: 1,
+        tripKm: 1,
+        pickup: 'A',
+        dropoff: 'B',
+        pickupPosition: from,
+        dropoffPosition: to,
+        isNearby: true,
+        followsDestination: false,
+      );
+      expect(offer.riderFareLabel, '100,00 kr');
+      const row = ReservationRequestPreview(
+        category: 'Movera',
+        fare: '100,00 kr',
+        earnings: '100,00 kr',
+        currency: 'SEK',
+        pickupLabel: '07:40',
+        pickupAddress: 'A',
+        dropoffAddress: 'B',
+        pickupTime: '07:40',
+        pickupDay: 'Today',
+        tripMinutes: 18,
+        tripKm: 8,
+        pickup: from,
+        dropoff: to,
+      );
+      final started = LiveActiveTrip.snapshotOf({
+        'tripId': 't1',
+        'status': 'accepted',
+        'pickup': {'lat': 59.33, 'lng': 18.06, 'address': 'A'},
+        'dropoff': {'lat': 59.35, 'lng': 18.07, 'address': 'B'},
+        'fare': hundred.toJson(),
+        'driverTotal': hundred.toJson(),
+      })!;
+      expect(
+        RideOffer.reservation(row, started: started).riderFareLabel,
+        '100,00 kr',
+      );
+    });
+
     test('a booked ride of the server holds the earnings: none, until its '
         'trip says the fare', () {
       // As ServerReservation.toPreview fills it.

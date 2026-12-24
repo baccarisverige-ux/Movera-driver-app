@@ -958,6 +958,18 @@ abstract class AppLocalizations {
   /// **'Waiting'**
   String get walletPayoutPending;
 
+  /// New design P4 (SPEC-BUILD 2026-12-24, picture wwal7): the Wallet button that opens the list of recent payouts the server already sent. DRAFT words, the owner reads them before the release.
+  ///
+  /// In en, this message translates to:
+  /// **'See more payouts'**
+  String get walletSeeMorePayouts;
+
+  /// New design P4 (SPEC-BUILD 2026-12-24, picture wall2 10): the title of one week's payout page. DRAFT words, the owner reads them before the release.
+  ///
+  /// In en, this message translates to:
+  /// **'Payout'**
+  String get walletPayoutWeekTitle;
+
   /// BQ-M22 payout card line (contract v0.18.92 priceDisplay.payoutSummary.texts.driverGets).
   ///
   /// In en, this message translates to:
@@ -9261,6 +9273,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Type a street, a place or a city. Your last 5 destinations show here.'**
   String get destSearchStartBody;
+
+  /// On the Match bar, once the trip is won.
+  ///
+  /// In en, this message translates to:
+  /// **'Matched'**
+  String get offerMatched;
+
+  /// On the Match bar of an offer that is gone.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available'**
+  String get offerNotAvailable;
+
+  /// How many offers the Radar list shows.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 offer} other{{count} offers}}'**
+  String radarOffersCount(int count);
 
   /// Collect sheet, trip island and ride lines on a ride paid with Klarna, Revolut Pay or Link (the server says paymentMethod card + appPaymentMethod; contract v0.18.229 appPaymentMethods.driverTexts, word for word).
   ///

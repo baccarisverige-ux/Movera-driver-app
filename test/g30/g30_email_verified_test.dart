@@ -27,6 +27,7 @@ import 'package:movera/core/session/driver_runtime_scope.dart';
 import 'package:movera/core/session/driver_session_controller.dart';
 import 'package:movera/core/contracts/zone_settings.dart';
 import 'package:movera/presentation/driver/account/contact_change_screen.dart';
+import 'package:movera/presentation/driver/home/components/home_sheet_look.dart';
 import 'package:movera/presentation/driver/home/components/important_reminders.dart';
 import 'package:movera/presentation/driver/home/reminder_fix_page.dart';
 import 'package:movera/presentation/driver/profile/profile.dart';
@@ -548,62 +549,90 @@ void main() {
       ('blocks_online', ImportantRemindersBox.red),
       ('due_soon', ImportantRemindersBox.orange),
     ]) {
-      testWidgets(
-        'G30: a $level line is ${level == 'due_soon' ? 'orange' : 'red'}'
-        ' and its tap opens the check with the address filled',
-        (tester) async {
-          final session = _Server({}).session(_profile(email: _email));
-          final store = DriverRemindersStore()
-            ..replace(
-              DriverReminderList.fromJson({
-                'items': [
-                  {
-                    'kind': 'email_not_verified',
-                    'level': level,
-                    'fix': {'target': 'verify_email'},
-                  },
-                ],
-              }),
-            );
-          await tester.binding.setSurfaceSize(const Size(390, 844));
-          addTearDown(() => tester.binding.setSurfaceSize(null));
-          await tester.pumpWidget(
-            MaterialApp(
-              home: Builder(
-                builder: (context) => Scaffold(
-                  body: ImportantRemindersBox(
-                    store: store,
-                    onFix: (reminder) => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) =>
-                            reminderFixPage(session, reminder, reminder.fix!),
-                      ),
+      final dueSoon = level == 'due_soon';
+      testWidgets('G30: a $level line is '
+          '${dueSoon ? 'grey alone (whome5), orange among others' : 'red'}'
+          ' and its tap opens the check with the address filled', (
+        tester,
+      ) async {
+        final session = _Server({}).session(_profile(email: _email));
+        final store = DriverRemindersStore()
+          ..replace(
+            DriverReminderList.fromJson({
+              'items': [
+                {
+                  'kind': 'email_not_verified',
+                  'level': level,
+                  'fix': {'target': 'verify_email'},
+                },
+              ],
+            }),
+          );
+        await tester.binding.setSurfaceSize(const Size(390, 844));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Builder(
+              builder: (context) => Scaffold(
+                body: ImportantRemindersBox(
+                  store: store,
+                  onFix: (reminder) => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) =>
+                          reminderFixPage(session, reminder, reminder.fix!),
                     ),
                   ),
                 ),
               ),
             ),
-          );
-          await tester.pumpAndSettle();
-          expect(
-            find.text(tr.remEmailNotVerified),
-            findsNWidgets(level == 'due_soon' ? 1 : 0),
-          );
-          final dot = tester.widget<Container>(
-            find.byKey(
-              ValueKey('home-reminder-0-${ReminderLevel.of(level).name}'),
-            ),
-          );
-          expect((dot.decoration! as BoxDecoration).color, color);
-          await tester.tap(find.byKey(const ValueKey('home-reminder-0')));
-          await tester.pumpAndSettle();
-          final screen = tester.widget<ContactChangeScreen>(
-            find.byType(ContactChangeScreen),
-          );
-          expect(screen.kind, ContactKind.email);
-          expect(screen.verifyCurrent, _email);
-        },
-      );
+          ),
+        );
+        await tester.pumpAndSettle();
+        final key = ValueKey('home-reminder-0-${ReminderLevel.of(level).name}');
+        Text status() => tester.widget<Text>(find.byKey(key));
+        // The sentence in two parts: its first is the name.
+        final words = dueSoon
+            ? tr.remEmailNotVerified
+            : tr.remEmailNotVerifiedApproval;
+        final at = words.indexOf('. ');
+        expect(find.text(words.substring(0, at)), findsOneWidget);
+        final rest = words.substring(at + 2);
+        expect(
+          status().data,
+          dueSoon ? rest.substring(0, rest.length - 1) : rest,
+        );
+        expect(status().style?.color, dueSoon ? HomeSheetLook.status : color);
+        // Among others every line has its level's colour.
+        final alone = store.items.single;
+        store.replace(
+          DriverReminderList.fromJson({
+            'items': [
+              for (final kind in ['email_not_verified', 'no_vehicle'])
+                {
+                  'kind': kind,
+                  'level': level,
+                  'fix': {
+                    'target': kind == 'no_vehicle'
+                        ? 'vehicles'
+                        : 'verify_email',
+                  },
+                },
+            ],
+          }),
+        );
+        await tester.pumpAndSettle();
+        expect(status().style?.color, color);
+        expect(store.items.first.kind, alone.kind);
+        store.replace(DriverReminderList([alone]));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('home-reminder-0')));
+        await tester.pumpAndSettle();
+        final screen = tester.widget<ContactChangeScreen>(
+          find.byType(ContactChangeScreen),
+        );
+        expect(screen.kind, ContactKind.email);
+        expect(screen.verifyCurrent, _email);
+      });
     }
   });
 }

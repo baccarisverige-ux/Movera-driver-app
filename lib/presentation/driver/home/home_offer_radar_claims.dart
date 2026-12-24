@@ -517,18 +517,18 @@ extension _HomeOfferRadarClaims on _DriverHomeState {
       _clearRadarRouteIfNoCards();
       return;
     }
-    if (id == _radarExpandedOfferId) {
+    if (id == _radarExpandedOfferId && _isDirectOfferRoutePreview) {
       return;
     }
     _rebuild(() => _radarExpandedOfferId = id);
-    // R15-10: Radar offers put nothing on the map (no line, no pins);
-    // a route the driver opened for another card goes away.
-    if (_outsideRadarOffer == null &&
-        _reservation.routeId == null &&
-        (_isDirectOfferRoutePreview ||
-            _directOfferRouteMarkers.isNotEmpty ||
-            _directOfferRoutePolylines.isNotEmpty)) {
-      _clearDirectOfferRoute();
+    // Owner 24 Dec (was R15-10: nothing on the map): the front trip's own
+    // route shows by itself, as for an Exclusive offer.
+    if (_outsideRadarOffer == null && _reservation.routeId == null) {
+      unawaited(
+        _HomeMapSheet(this)._previewDirectOfferRoute(
+          _radarHomeOffers.firstWhere((offer) => offer.id == id),
+        ),
+      );
     }
   }
 

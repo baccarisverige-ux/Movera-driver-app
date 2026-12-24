@@ -3,14 +3,10 @@ import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/widgets/owned_route_exit.dart';
 import 'package:movera/widgets/single_route_entry.dart';
 import 'package:flutter/material.dart';
-import 'package:movera/constants/appcolors.dart';
 import 'package:movera/presentation/driver/my%20bank/add%20new%20account/add_new_account.dart';
 import 'package:movera/presentation/driver/my%20bank/payout_account_card.dart';
-import 'package:movera/widgets/custom_text_widget.dart';
 import 'package:movera/widgets/navigation_transition.dart';
-import 'package:movera/widgets/responsive_size.dart';
-import 'package:movera/widgets/sizedbox_extention.dart';
-import 'package:movera/widgets/large_text.dart';
+import 'package:movera/widgets/movera_page.dart';
 
 class MyBank extends StatelessWidget {
   const MyBank({super.key});
@@ -19,33 +15,13 @@ class MyBank extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xffFAFAFA),
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        backgroundColor: AppColor.white,
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        leading: IconButton(
-          tooltip: tr.back,
-          onPressed: () => maybePopOwned(context),
-          icon: Icon(
-            Icons.arrow_back_ios_rounded,
-            color: AppColor.title,
-            size: ResSize.h * 18,
-          ),
-        ),
-        centerTitle: true,
-        title: TextWidget(
-          text: tr.myBank,
-          color: AppColor.title,
-          fontSize: 16,
-          fontWeight: FontWeight.w600,
-        ),
-        // Audit 2026-11-01: no preview form on a live build.
-        actions: [
-          if (!LiveDriverServices.active)
-            IconButton(
+    return MoveraPage(
+      title: tr.myBank,
+      onBack: () => maybePopOwned(context),
+      // Audit 2026-11-01: no preview form on a live build.
+      action: LiveDriverServices.active
+          ? null
+          : IconButton(
               tooltip: tr.bankPreviewAccountDetails,
               onPressed: () {
                 pushSingle(
@@ -53,51 +29,45 @@ class MyBank extends StatelessWidget {
                   TopToBottomTransition(const AddNewAccount()),
                 );
               },
-              icon: Icon(Icons.add_rounded, size: ResSize.h * 25),
+              icon: const Icon(
+                Icons.add_rounded,
+                size: 25,
+                color: MoveraPageColors.ink,
+              ),
             ),
-        ],
-      ),
       // Not a list: with large text the card is taller than the screen, and a
       // list dropped it on the way down and read the bank again.
       body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
+        padding: EdgeInsets.only(
+          top: 22.8,
+          bottom: 28 + MediaQuery.paddingOf(context).bottom,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            12.height,
             // v0.18.223 (cardPayments.driverApp, owner 2026-12-14): on a live
             // build, the bank for card rides (Stripe Connect Express) and the
             // money kept for him. The older texts below stay (Rule 21).
             if (LiveDriverServices.active)
               const PayoutAccountCard()
-            else
-              KeepWordsText(
-                tr.noPayoutAccountConnected,
-                style: TextStyle(
-                  color: Color(0xFF252E3A),
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
-                ),
+            else ...[
+              MoveraBand(
+                children: [
+                  MoveraRow(
+                    title: tr.noPayoutAccountConnected,
+                    icon: MoveraIcon.card,
+                  ),
+                ],
               ),
-            const SizedBox(height: 8),
-            // v0.18.223: the "soon" line is no longer shown on a live build (the
-            // card above replaces it); kept for the record (Rule 21).
-            if (LiveDriverServices.active && _showOldLiveLine)
-              Text(
-                tr.liveBankSoon,
-                style: TextStyle(color: Color(0xFF7D898F), height: 1.4),
-              )
-            else if (!LiveDriverServices.active) ...[
-              KeepWordsText(
-                tr.bankLocalPreviewOnly,
-                style: TextStyle(color: Color(0xFF7D898F), height: 1.4),
-              ),
-              const SizedBox(height: 16),
-              KeepWordsText(
-                tr.bankCheckInPreview,
-                style: TextStyle(color: Color(0xFF7D898F), height: 1.4),
-              ),
+              const SizedBox(height: 9.5),
+              MoveraNotice(tr.bankLocalPreviewOnly),
+              const SizedBox(height: 9.5),
+              MoveraNotice(tr.bankCheckInPreview),
             ],
+            // v0.18.223: the "soon" line is no longer shown on a live build
+            // (the card above replaces it); kept for the record (Rule 21).
+            if (LiveDriverServices.active && _showOldLiveLine)
+              MoveraNotice(tr.liveBankSoon),
           ],
         ),
       ),

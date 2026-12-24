@@ -237,9 +237,10 @@ class _ImportantRemindersBoxState extends State<ImportantRemindersBox> {
                   ).status,
               statusKey: ValueKey('home-reminder-0-${item.level.name}'),
               // "Tap to verify it" says what the button does: grey, as in
-              // the approved picture.
+              // the approved picture. Needed for approval it stays red (G30).
               statusColor:
-                  item.kind == 'email_not_verified' ||
+                  item.kind == 'email_not_verified' &&
+                          item.level != ReminderLevel.blocksOnline ||
                       color == ImportantRemindersBox.grey
                   ? HomeSheetLook.status
                   : color,
