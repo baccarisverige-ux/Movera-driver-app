@@ -221,6 +221,10 @@ extension _HomeRoutes on _DriverHomeState {
       // askServer false: the saved trip only.
       unawaited(_restoreActiveRideIfNeeded(askServer: afterTrip));
     }
+    // A trip's own exit has ended it by now; one that did not is looked up.
+    unawaited(
+      _HomeRecovery(this)._recheckHeldTrip(wait: const Duration(seconds: 1)),
+    );
     _backOnTop(); // what waited for Home on top goes on, as after a sheet
   }
 

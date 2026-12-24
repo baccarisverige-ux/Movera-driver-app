@@ -1,6 +1,7 @@
 import 'package:movera/core/admin/driver_home_admin_content.dart';
 import 'package:movera/core/contracts/category_catalog.dart';
 import 'package:movera/core/dispatch/owes_movera_refusal.dart';
+import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/geo/geo_point.dart';
 import 'package:movera/core/money/money.dart';
 import 'package:movera/core/ride/active_ride_repository.dart';
@@ -418,8 +419,12 @@ class OfferWithdrawal {
 }
 
 class ClaimResult {
-  const ClaimResult._(this.outcome, {this.offer, this.afterCheck = false})
-    : owesMovera = null;
+  const ClaimResult._(
+    this.outcome, {
+    this.offer,
+    this.afterCheck = false,
+    this.clash = false,
+  }) : owesMovera = null;
 
   const ClaimResult.success(RideOffer offer, {bool afterCheck = false})
     : this._(ClaimOutcome.success, offer: offer, afterCheck: afterCheck);
@@ -438,8 +443,15 @@ class ClaimResult {
     OwesMoveraRefusal this.owesMovera, {
     this.afterCheck = false,
   }) : outcome = ClaimOutcome.unavailable,
-       offer = null;
+       offer = null,
+       clash = false;
   const ClaimResult.networkError() : this._(ClaimOutcome.networkError);
+
+  /// L-CLASH-WORDS: `409 reservation_clash`, a booked ride of his too close
+  /// to this one. Gone for him ([ClaimOutcome.unavailable]), never "taken by
+  /// another driver".
+  const ClaimResult.clash({bool afterCheck = false})
+    : this._(ClaimOutcome.unavailable, afterCheck: afterCheck, clash: true);
 
   final ClaimOutcome outcome;
   final RideOffer? offer;
@@ -447,6 +459,14 @@ class ClaimResult {
   /// Set when the server refused the Accept because he owes Movera; its
   /// [OwesMoveraRefusal.text] is what the driver reads.
   final OwesMoveraRefusal? owesMovera;
+
+  /// Set when the server refused the Accept with `reservation_clash`.
+  final bool clash;
+
+  /// The server's own reason in the driver's words, where the app has
+  /// words for it (owes Movera, a booked-ride clash); else null.
+  String? get refusalText =>
+      owesMovera?.text ?? (clash ? tr.schedServerClash : null);
 
   /// G4 decision 4 (contract v0.18.6 `driverOffers.acceptCheck`): the
   /// Accept's own answer was lost and this result is what

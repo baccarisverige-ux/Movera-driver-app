@@ -106,6 +106,14 @@ jobs:
       - name: Analyze
         run: flutter analyze --fatal-infos
 
+      # TestFlight 161 (rider, 2026-12-23) closed by itself on a drawing only
+      # Impeller (the iPhone's engine) refuses; these tests draw with Skia.
+      # Every test that really draws, once more with Impeller: red ONLY when
+      # the engine aborts (SIGABRT, SIGSEGV, bad_function_call). A picture
+      # that differs a little is listed, not red (the Skia run judges it).
+      - name: Every drawing with the iPhone's engine (Impeller), aborts only
+        run: python3 tool/impeller_drawings.py
+
       - name: Frontend release evidence contracts
         run: |
           python3 -m unittest discover -s tool/tests -p 'test_*.py' -v

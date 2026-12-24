@@ -33,6 +33,7 @@ import 'package:movera/widgets/button_label.dart';
 class DriverRideCompleted extends StatefulWidget {
   const DriverRideCompleted({
     super.key,
+    this.tripId,
     this.waybillRepository,
     this.sessionController,
     this.activeRideRepository,
@@ -45,6 +46,8 @@ class DriverRideCompleted extends StatefulWidget {
     this.receiptNumber,
   });
 
+  /// The trip that ended; Done ends only this one in the session.
+  final String? tripId;
   final WaybillRepository? waybillRepository;
   final DriverSessionController? sessionController;
   final ActiveRideRepository? activeRideRepository;
@@ -172,7 +175,7 @@ class _DriverRideCompletedState extends State<DriverRideCompleted> {
     // R13-5: the driver always stays online after a trip. Only holding the
     // radar or the missed-offers rule takes them offline; endTrip() keeps
     // that rule's offline-after-trip and a suspension.
-    widget.sessionController?.stayOnlineAfterTrip();
+    widget.sessionController?.stayOnlineAfterTrip(widget.tripId);
     final later = widget.nextRideLater;
     if (nextRide == null && later != null) {
       unawaited(

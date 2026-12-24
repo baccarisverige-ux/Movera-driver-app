@@ -1,3 +1,4 @@
+import 'package:movera/core/dispatch/claim_lock.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'dart:async';
 
@@ -379,7 +380,13 @@ class _RideRequestsState extends State<RideRequests> {
     if ((session != null && !session.availableForOffers) ||
         !_isOfferStillVisible(trip) ||
         _stateFor(trip.id) != _RadarOfferState.available ||
-        _matchingOfferId != null) {
+        _matchingOfferId != null ||
+        // Tapping machine fault 5: one ride at a time. A Match or Accept
+        // sent from Home still waits for dispatch (a booked ride's Match,
+        // an Exclusive Accept); the server would accept this one too and
+        // the app would hold two trips. This Match waits like during its
+        // own Match.
+        ClaimLock.locked) {
       return;
     }
 
@@ -421,13 +428,13 @@ class _RideRequestsState extends State<RideRequests> {
         _resolveMatchLost(trip, _RadarGone.lostOwnMatch);
       // J11 (v0.18.84): a cash trip he may not take while he owes Movera
       // over the limit: the banner says so, not "taken by another driver".
-      case ClaimOutcome.unavailable when result.owesMovera != null:
+      case ClaimOutcome.unavailable when result.refusalText != null:
         _resolveMatchLost(trip, _RadarGone.unavailable);
         setState(
           () => _matchNotice = _RadarMatchNotice(
             type: _RadarMatchNoticeType.error,
             title: tr.islandNoLongerAvailable,
-            message: result.owesMovera!.text,
+            message: result.refusalText!,
           ),
         );
       case ClaimOutcome.expired:

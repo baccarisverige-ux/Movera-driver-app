@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:movera/widgets/large_text.dart';
+import 'package:movera/core/cleaning_fee/cleaning_claim.dart';
 import 'package:movera/core/contracts/trip_status.dart';
 import 'package:movera/core/history/driver_trip_details.dart';
 import 'package:movera/core/history/trip_history.dart';
@@ -13,6 +14,7 @@ import 'package:movera/core/safety/ride_check_log.dart';
 import 'package:movera/core/support/server_support_tickets.dart';
 import 'package:movera/presentation/common/chat/trip_call.dart';
 import 'package:movera/presentation/driver/deferred_screens.dart';
+import 'package:movera/presentation/driver/cleaning%20fee/cleaning_fee_link.dart';
 import 'package:movera/presentation/driver/ride%20history/history%20detail/trip_details_map.dart';
 import 'package:movera/presentation/driver/ride%20history/history%20detail/trip_details_summary.dart';
 import 'package:movera/presentation/driver/ride%20history/history%20detail/trip_details_waybill.dart';
@@ -43,6 +45,7 @@ class TripDetailsPage extends StatefulWidget {
     this.loadPath,
     this.now,
     this.onHelp,
+    this.cleaningClaims,
   });
 
   final DriverTripDetails details;
@@ -59,6 +62,9 @@ class TripDetailsPage extends StatefulWidget {
 
   /// "Få hjälp med resan" and the "?" (tests pass their own).
   final Future<void> Function(BuildContext context, String tripId)? onHelp;
+
+  /// "Report a dirty car" (tests pass their own; null = the live server).
+  final CleaningClaimService? cleaningClaims;
 
   @override
   State<TripDetailsPage> createState() => _TripDetailsPageState();
@@ -161,6 +167,14 @@ class _TripDetailsPageState extends State<TripDetailsPage> {
             const Divider(height: 1, color: _line),
             if (_d.pickedUp) _rideCheckRow(context),
             _helpRow(),
+            CleaningFeeLink(
+              tripId: _d.tripId,
+              completed: _d.status == 'completed',
+              rideEndedAt: _d.endedAt,
+              riderFirstName: _d.riderFirstName,
+              service: widget.cleaningClaims,
+              now: widget.now,
+            ),
             const Divider(height: 1, color: _line),
             if (tripDetailsWaybill(_d) case final waybill?)
               Padding(

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:movera/core/api/comes_back_online.dart';
 import 'package:movera/core/api/api_error.dart';
 import 'package:movera/core/contracts/status_words.g.dart';
 import 'package:movera/core/content/driver_content_store.dart';
@@ -96,8 +97,21 @@ mixin _ReadsAgain<T extends StatefulWidget> on State<T> {
 }
 
 class _LiveSupportInboxState extends State<LiveSupportInbox>
-    with _ReadsAgain<LiveSupportInbox> {
-  late Future<List<ServerTicket>> _list = widget.tickets.mine();
+    with _ReadsAgain<LiveSupportInbox>, ComesBackOnline<LiveSupportInbox> {
+  late Future<List<ServerTicket>> _list = _mine();
+
+  /// The list; without a connection it is read again by itself
+  /// ([ComesBackOnline]) when the connection is back.
+  Future<List<ServerTicket>> _mine() => widget.tickets.mine().then(
+    (list) {
+      backOnline();
+      return list;
+    },
+    onError: (Object error, StackTrace stack) {
+      retryWhenOffline(error, _reload);
+      Error.throwWithStackTrace(error, stack);
+    },
+  );
 
   @override
   void initState() {
@@ -128,7 +142,7 @@ class _LiveSupportInboxState extends State<LiveSupportInbox>
 
   void _reload() {
     setState(() {
-      _list = widget.tickets.mine();
+      _list = _mine();
     });
     _shown = ++_asked;
   }
@@ -197,7 +211,13 @@ class _LiveSupportInboxState extends State<LiveSupportInbox>
         return Center(
           child: TextButton(
             onPressed: _reload,
-            child: Text(tr.supportCouldNotLoadRetry),
+            // No connection is said as such (owner 2026-12-23, item 4).
+            child: Text(
+              snapshot.error is ApiError &&
+                      (snapshot.error as ApiError).neverReachedServer
+                  ? tr.authErrOffline
+                  : tr.supportCouldNotLoadRetry,
+            ),
           ),
         );
       }

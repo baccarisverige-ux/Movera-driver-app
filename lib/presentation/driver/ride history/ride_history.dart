@@ -579,11 +579,11 @@ class _DriverRideHistoryState extends State<DriverRideHistory> {
 
     return ListView(
       key: const ValueKey<String>('history-overview'),
-      padding: const EdgeInsets.fromLTRB(14, 7, 14, 28),
+      padding: const EdgeInsets.fromLTRB(14, 7 - _tabsTouchExtra, 14, 28),
       physics: const ClampingScrollPhysics(),
       children: [
         _buildPeriodSelector(),
-        const SizedBox(height: 14),
+        const SizedBox(height: 14 - _tabsTouchExtra),
         _buildEarningsHero(),
         const SizedBox(height: 12),
         Row(
@@ -703,11 +703,11 @@ class _DriverRideHistoryState extends State<DriverRideHistory> {
 
     return ListView(
       key: const ValueKey<String>('history-all-rides'),
-      padding: const EdgeInsets.fromLTRB(14, 7, 14, 28),
+      padding: const EdgeInsets.fromLTRB(14, 7 - _tabsTouchExtra, 14, 28),
       physics: const ClampingScrollPhysics(),
       children: [
         _buildPeriodSelector(),
-        const SizedBox(height: 12),
+        const SizedBox(height: 12 - _tabsTouchExtra),
         Container(
           padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
           decoration: BoxDecoration(
@@ -771,7 +771,7 @@ class _DriverRideHistoryState extends State<DriverRideHistory> {
     return Column(
       children: [
         _buildPeriodTabs(),
-        const SizedBox(height: 6),
+        const SizedBox(height: 6 - _tabsTouchExtra),
         _buildMonthPicker(),
       ],
     );
@@ -844,39 +844,56 @@ class _DriverRideHistoryState extends State<DriverRideHistory> {
   Widget _buildPeriodTabs() {
     // Job 35: from text 1.6 the tabs grow with their words.
     final large = isLargeText(context);
-    return Container(
-      height: large ? null : 40,
-      constraints: large ? const BoxConstraints(minHeight: 40) : null,
-      padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(
-        color: _tile,
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: _tabsRow(
-        large,
-        Row(
-          crossAxisAlignment: large
-              ? CrossAxisAlignment.stretch
-              : CrossAxisAlignment.center,
-          children: [
-            _PeriodButton(
-              label: tr.today,
-              selected: _period == _HistoryPeriod.today,
-              onTap: () => _selectPeriod(_HistoryPeriod.today),
+    // 3A item 2 (owner 2026-12-23, one hand in a car): the grey box is drawn
+    // as before (40 high, 2 px in from top and bottom), but each tab's touch
+    // area is the whole 44 high box around it. The 2 px above and below come
+    // from the spacing around it, so nothing moves.
+    return Stack(
+      children: [
+        Positioned.fill(
+          top: _tabsTouchExtra,
+          bottom: _tabsTouchExtra,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: _tile,
+              borderRadius: BorderRadius.circular(14),
             ),
-            _PeriodButton(
-              label: tr.week,
-              selected: _period == _HistoryPeriod.week,
-              onTap: () => _selectPeriod(_HistoryPeriod.week),
-            ),
-            _PeriodButton(
-              label: tr.month,
-              selected: _period == _HistoryPeriod.month,
-              onTap: () => _selectPeriod(_HistoryPeriod.month),
-            ),
-          ],
+          ),
         ),
-      ),
+        Container(
+          height: large ? null : 40 + 2 * _tabsTouchExtra,
+          // The 3 px sides stay on the box (the three pills keep their width).
+          padding: const EdgeInsets.symmetric(horizontal: 3),
+          constraints: large
+              ? const BoxConstraints(minHeight: 40 + 2 * _tabsTouchExtra)
+              : null,
+          child: _tabsRow(
+            large,
+            Row(
+              crossAxisAlignment: large
+                  ? CrossAxisAlignment.stretch
+                  : CrossAxisAlignment.center,
+              children: [
+                _PeriodButton(
+                  label: tr.today,
+                  selected: _period == _HistoryPeriod.today,
+                  onTap: () => _selectPeriod(_HistoryPeriod.today),
+                ),
+                _PeriodButton(
+                  label: tr.week,
+                  selected: _period == _HistoryPeriod.week,
+                  onTap: () => _selectPeriod(_HistoryPeriod.week),
+                ),
+                _PeriodButton(
+                  label: tr.month,
+                  selected: _period == _HistoryPeriod.month,
+                  onTap: () => _selectPeriod(_HistoryPeriod.month),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 
@@ -1037,6 +1054,10 @@ class _DriverRideHistoryState extends State<DriverRideHistory> {
   }
 }
 
+/// 3A item 2: the tabs' touch area reaches this far above and below the
+/// grey box (40 + 2 x 2 = 44 high).
+const double _tabsTouchExtra = 2;
+
 class _PeriodButton extends StatelessWidget {
   const _PeriodButton({
     required this.label,
@@ -1050,36 +1071,45 @@ class _PeriodButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The tap reaches the whole height of the box and its 3 px inner edge;
+    // the white pill is drawn where it was.
     return Expanded(
-      child: InkWell(
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        borderRadius: BorderRadius.circular(11),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          curve: Curves.easeOutCubic,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: selected ? Colors.white : Colors.transparent,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 3 + _tabsTouchExtra),
+          child: InkWell(
+            onTap: onTap,
             borderRadius: BorderRadius.circular(11),
-            boxShadow: selected
-                ? [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.05),
-                      blurRadius: 7,
-                      offset: const Offset(0, 2),
-                    ),
-                  ]
-                : null,
-          ),
-          child: KeepWordsText(
-            label,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: selected
-                  ? const Color(0xFF1F2933)
-                  : const Color(0xFF7C868D),
-              fontSize: 11.5,
-              fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              curve: Curves.easeOutCubic,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: selected ? Colors.white : Colors.transparent,
+                borderRadius: BorderRadius.circular(11),
+                boxShadow: selected
+                    ? [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.05),
+                          blurRadius: 7,
+                          offset: const Offset(0, 2),
+                        ),
+                      ]
+                    : null,
+              ),
+              child: KeepWordsText(
+                label,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: selected
+                      ? const Color(0xFF1F2933)
+                      : const Color(0xFF7C868D),
+                  fontSize: 11.5,
+                  fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                ),
+              ),
             ),
           ),
         ),

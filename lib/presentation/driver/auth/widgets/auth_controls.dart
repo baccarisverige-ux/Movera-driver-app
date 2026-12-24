@@ -298,27 +298,36 @@ class _AuthInputShellState extends State<AuthInputShell> {
     final focused = widget.focusNode.hasFocus;
     // From text 1.6 the line grows with what is typed.
     final large = isLargeText(context);
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 160),
-      height: large ? null : 52,
-      constraints: large ? const BoxConstraints(minHeight: 52) : null,
-      padding: EdgeInsets.only(
-        left: widget.leadingFlush && widget.leading != null ? 0 : 2,
-        right: 2,
-      ),
-      decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(
-            color: authUnderlineColor(focused: focused, error: widget.hasError),
-            width: focused ? 1.6 : 1.2,
+    // 3A item 2 (one hand in a car): a tap anywhere on the 52 high line opens
+    // the field, not only on its line of text.
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: widget.focusNode.requestFocus,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 160),
+        height: large ? null : 52,
+        constraints: large ? const BoxConstraints(minHeight: 52) : null,
+        padding: EdgeInsets.only(
+          left: widget.leadingFlush && widget.leading != null ? 0 : 2,
+          right: 2,
+        ),
+        decoration: BoxDecoration(
+          border: Border(
+            bottom: BorderSide(
+              color: authUnderlineColor(
+                focused: focused,
+                error: widget.hasError,
+              ),
+              width: focused ? 1.6 : 1.2,
+            ),
           ),
         ),
-      ),
-      child: Row(
-        children: [
-          if (widget.leading != null) widget.leading!,
-          Expanded(child: widget.child),
-        ],
+        child: Row(
+          children: [
+            if (widget.leading != null) widget.leading!,
+            Expanded(child: widget.child),
+          ],
+        ),
       ),
     );
   }

@@ -245,9 +245,7 @@ class _ServerNextOffers {
     // J11 (v0.18.84): refused because he owes Movera over the limit: the
     // Home line's words instead of "no longer available".
     ScaffoldMessenger.maybeOf(s.context)?.showSnackBar(
-      SnackBar(
-        content: Text(result.owesMovera?.text ?? tr.offerNoLongerAvailable),
-      ),
+      SnackBar(content: Text(result.refusalText ?? tr.offerNoLongerAvailable)),
     );
     _changed();
   }

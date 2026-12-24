@@ -1694,6 +1694,62 @@ class AppLocalizationsSv extends AppLocalizations {
   String get chatQuickReplies => 'Snabbsvar';
 
   @override
+  String get cleaningFeeTitle => 'Smutsig bil?';
+
+  @override
+  String get cleaningFeeIntro =>
+      'Ta foton. Vi hjälper dig att få städningen betald.';
+
+  @override
+  String get cleaningFeeAddPhoto => 'Lägg till foto';
+
+  @override
+  String get cleaningFeeRemovePhoto => 'Ta bort foto';
+
+  @override
+  String get cleaningFeeCost => 'Städkostnad';
+
+  @override
+  String cleaningFeeRide(String when, String name) {
+    return '$when · Resa med $name';
+  }
+
+  @override
+  String get cleaningFeeSend => 'Skicka';
+
+  @override
+  String get cleaningFeeSendFailed => 'Kunde inte skicka. Försök igen.';
+
+  @override
+  String get cleaningFeeLoadFailed => 'Kunde inte ladda. Försök igen.';
+
+  @override
+  String cleaningFeeTooLate(String time) {
+    return 'För sent att fråga: det gick till $time.';
+  }
+
+  @override
+  String get cleaningFeeSentTitle => 'Städavgift';
+
+  @override
+  String get cleaningFeeStepPhotos => 'Foton skickade';
+
+  @override
+  String get cleaningFeeStepSupport => 'Granskat av vår support';
+
+  @override
+  String get cleaningFeeStepPaid => 'Betalt till dig';
+
+  @override
+  String get cleaningFeeRefused => 'Inte godkänt av vår support';
+
+  @override
+  String get cleaningFeeWordsLabel => 'Vad hände?';
+
+  @override
+  String get cleaningFeeReport => 'Rapportera smutsig bil';
+
+  @override
   String get fleetJoinTitle => 'Gå med i ditt åkeri';
 
   @override

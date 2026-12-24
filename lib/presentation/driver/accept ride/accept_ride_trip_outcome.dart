@@ -251,6 +251,8 @@ extension _AcceptRideTripOutcome on _AcceptRideState {
         next == null &&
         widget.restoredSnapshot != null &&
         !_sawOpenTrip;
+    final session = widget.sessionController;
+    final tripId = widget.tripId;
     if (!endedBeforeOpen) {
       await showTripOutcomeSheet(
         context,
@@ -258,10 +260,11 @@ extension _AcceptRideTripOutcome on _AcceptRideState {
         hasNext: next != null,
       );
     }
+    // L-RADAR-STUCK: the trip is over also when its page went meanwhile.
+    session?.stayOnlineAfterTrip(tripId);
     if (!mounted) {
       return;
     }
-    widget.sessionController?.stayOnlineAfterTrip();
     final navigator = _navigatorAtTripRoute();
     if (next != null) {
       _waybills.promoteNextToCurrent();
@@ -370,6 +373,7 @@ extension _AcceptRideTripOutcome on _AcceptRideState {
     _navigatorAtTripRoute().pushReplacement(
       BottomToTopTransition(
         DriverRideCompleted(
+          tripId: widget.tripId,
           waybillRepository: _waybills,
           sessionController: widget.sessionController,
           activeRideRepository: widget.activeRideRepository,
@@ -470,11 +474,13 @@ extension _AcceptRideTripOutcome on _AcceptRideState {
           feeKind: riderFee != null && !riderFee.isZero ? feeKind : null,
         ),
       );
-      widget.sessionController?.stayOnlineAfterTrip();
+      widget.sessionController?.stayOnlineAfterTrip(widget.tripId);
       home.pop();
       return;
     }
 
+    final session = widget.sessionController;
+    final tripId = widget.tripId;
     await showRiderCancelledSheet(
       context,
       riderName: _riderName,
@@ -483,11 +489,11 @@ extension _AcceptRideTripOutcome on _AcceptRideState {
       feeKind: feeKind,
       riderFee: riderFee,
     );
+    // L-RADAR-STUCK: the trip is over also when its page went meanwhile.
+    session?.stayOnlineAfterTrip(tripId);
     if (!mounted) {
       return;
     }
-
-    widget.sessionController?.stayOnlineAfterTrip();
     final navigator = _navigatorAtTripRoute();
     if (next != null) {
       _waybills.promoteNextToCurrent();

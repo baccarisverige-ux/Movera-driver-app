@@ -21,7 +21,11 @@ class ForegroundNotices {
   void received(Map<String, dynamic> data) {
     _pushes.value++;
     final important = data['important'];
-    if (important == true || important == 'true') {
+    // L-REHOLD-SILENT (owner decision 122): the driver also hears that a
+    // booked ride is now paid in the car while the app is open.
+    if (important == true ||
+        important == 'true' ||
+        data['moment'] == 'rider_pays_in_car') {
       unawaited(AppTones.playNotice());
     }
   }

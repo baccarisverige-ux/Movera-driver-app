@@ -901,27 +901,37 @@ class DigitalIslandParts {
       );
 
   /// A small label over an amount, e.g. "TODAY" / "183.25 kr".
-  static Widget amountFace(String key, String label, String value) => Column(
+  ///
+  /// Tapping machine fault 3: from text 1.3 the two lines can be taller than
+  /// the pill; the face then shrinks as a whole (never grows), so when it
+  /// fits it is exactly as before.
+  static Widget amountFace(String key, String label, String value) => FittedBox(
+    // The face's key on its outermost widget, as before (a switcher between
+    // faces reads it).
     key: ValueKey<String>(key),
-    mainAxisAlignment: MainAxisAlignment.center,
-    children: [
-      Text(label, style: _label),
-      const SizedBox(height: 2),
-      _fit(
-        Text(
-          value,
-          maxLines: 1,
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 18,
-            fontWeight: FontWeight.w700,
-            letterSpacing: -0.2,
-            fontFeatures: [FontFeature.tabularFigures()],
-            shadows: DigitalIslandShell.glow,
+    fit: BoxFit.scaleDown,
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Text(label, style: _label),
+        const SizedBox(height: 2),
+        _fit(
+          Text(
+            value,
+            maxLines: 1,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 18,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.2,
+              fontFeatures: [FontFeature.tabularFigures()],
+              shadows: DigitalIslandShell.glow,
+            ),
           ),
         ),
-      ),
-    ],
+      ],
+    ),
   );
 
   /// "SLIDE TO OPEN / Ride history".

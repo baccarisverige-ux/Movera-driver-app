@@ -51,64 +51,83 @@ extension _AcceptRideOfferCard on _AcceptRideState {
     // Large text: what the offer is scrolls; the count-down, Deny and Accept
     // stay whole.
     final large = _offerTextLarge(context);
-    final badges = <Widget>[
-      Row(
-        children: [
+    // Tapping machine (seed 52): at large text the category and "On your
+    // way" badges alone were wider than the card. Normal text: the row as
+    // before. Large text: the same row, drawn smaller where it does not fit
+    // (never cut); the last badge keeps its ellipsis at the card's width.
+    Widget badgeRow(Widget Function(Widget) wrapLast) => Row(
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+          decoration: BoxDecoration(
+            color: const Color(0xFFE9EEF1),
+            borderRadius: BorderRadius.circular(11),
+          ),
+          child: Text(
+            categoryNameText(offer.category),
+            style: const TextStyle(
+              color: _AcceptRideState._ink,
+              fontSize: 11,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ),
+        if (_destinationActive) ...[
+          const SizedBox(width: 7),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
             decoration: BoxDecoration(
-              color: const Color(0xFFE9EEF1),
-              borderRadius: BorderRadius.circular(11),
+              color: _AcceptRideState._ink,
+              borderRadius: BorderRadius.circular(9),
             ),
             child: Text(
-              categoryNameText(offer.category),
-              style: const TextStyle(
-                color: _AcceptRideState._ink,
-                fontSize: 11,
+              tr.onYourWay,
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 10,
                 fontWeight: FontWeight.w800,
               ),
             ),
           ),
-          if (_destinationActive) ...[
-            const SizedBox(width: 7),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-              decoration: BoxDecoration(
-                color: _AcceptRideState._ink,
-                borderRadius: BorderRadius.circular(9),
-              ),
-              child: Text(
-                tr.onYourWay,
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 10,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
+        ],
+        const SizedBox(width: 7),
+        wrapLast(
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+            decoration: BoxDecoration(
+              color: alertCoral.withValues(alpha: 0.10),
+              borderRadius: BorderRadius.circular(11),
             ),
-          ],
-          const SizedBox(width: 7),
-          Flexible(
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
-              decoration: BoxDecoration(
-                color: alertCoral.withValues(alpha: 0.10),
-                borderRadius: BorderRadius.circular(11),
-              ),
-              child: Text(
-                tr.afterThisDropOff,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: Color(0xFFB84F3D),
-                  fontSize: 10.5,
-                  fontWeight: FontWeight.w800,
-                ),
+            child: Text(
+              tr.afterThisDropOff,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: Color(0xFFB84F3D),
+                fontSize: 10.5,
+                fontWeight: FontWeight.w800,
               ),
             ),
           ),
-        ],
-      ),
+        ),
+      ],
+    );
+    final badges = <Widget>[
+      if (large)
+        LayoutBuilder(
+          builder: (context, box) => FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: badgeRow(
+              (badge) => ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: box.maxWidth),
+                child: badge,
+              ),
+            ),
+          ),
+        )
+      else
+        badgeRow((badge) => Flexible(child: badge)),
       const SizedBox(height: 10),
       // Q18: while driving a rider, only Exclusive offers. G4-E7: the
       // mark alone, no "why you got this trip" line.

@@ -56,6 +56,31 @@ extension _HomeMapIsland on _DriverHomeState {
     );
   }
 
+  /// The island's "Radar online" and the radar button have one source, the
+  /// session: true when [message] says online and the button is off.
+  bool _onlineWordsUntrue(IslandMessage message) =>
+      message.live &&
+      message.group == HomeIslandNotices.online.group &&
+      !_driverSession.availableForOffers &&
+      !_driverSession.isGoingOnline;
+
+  /// The session changed under the words on the island.
+  void _dropUntrueOnlineWords() {
+    final shown = _islandMessage;
+    if (shown == null || !_onlineWordsUntrue(shown)) return;
+    _endIslandMessage();
+  }
+
+  /// The next message; "Radar online" may have waited under a ride and be
+  /// untrue by now.
+  IslandMessage? _takeTrueMessage() {
+    var next = IslandMessages.take();
+    while (next != null && _onlineWordsUntrue(next)) {
+      next = IslandMessages.take();
+    }
+    return next;
+  }
+
   void _endIslandMessage() {
     _islandMessageTimer?.cancel();
     if (!mounted) {

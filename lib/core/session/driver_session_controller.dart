@@ -39,6 +39,12 @@ class DriverSessionController extends ChangeNotifier {
   bool get availableForOffers => _status == DriverOnlineStatus.online;
   String? get activeTripId => _activeTripId;
 
+  /// The last trip ended offline only because the driver was not online when
+  /// it opened (a restart starts offline, D11), not because he or a rule
+  /// asked for offline. A live build then follows the server.
+  bool get offlineAfterTripUnasked => _offlineAfterTripUnasked;
+  bool _offlineAfterTripUnasked = false;
+
   void _save(Future<void> Function() operation) {
     _writes = _writes
         .then((_) async {
@@ -233,8 +239,12 @@ class DriverSessionController extends ChangeNotifier {
   /// Ends trip occupancy and returns to the availability the driver had
   /// before the trip, unless the driver was suspended or asked to go offline
   /// meanwhile. Only an available driver becomes available again.
-  void endTrip() {
-    if (_disposed) {
+  ///
+  /// [tripId] is the trip that is over. A late exit (its sheet closed after
+  /// its page had gone) never ends another trip the driver holds by then.
+  void endTrip([String? tripId]) {
+    if (_disposed ||
+        (tripId != null && _activeTripId != null && _activeTripId != tripId)) {
       return;
     }
     if (_activeTripId == null) {
@@ -256,6 +266,8 @@ class DriverSessionController extends ChangeNotifier {
     } else {
       next = DriverOnlineStatus.online;
     }
+    _offlineAfterTripUnasked =
+        next == DriverOnlineStatus.offline && !_offlineAfterTrip;
     _activeTripId = null;
     _suspendAfterTrip = false;
     _offlineAfterTrip = false;
@@ -268,7 +280,7 @@ class DriverSessionController extends ChangeNotifier {
 
   /// Kept for existing call sites. Same as [endTrip]: it no longer forces a
   /// suspended or offline driver back online.
-  void stayOnlineAfterTrip() => endTrip();
+  void stayOnlineAfterTrip([String? tripId]) => endTrip(tripId);
 
   bool consumeResumeHomeAfterTrip() {
     if (!_resumeHomeAfterTrip) {
