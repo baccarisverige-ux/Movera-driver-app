@@ -277,6 +277,8 @@ void main() {
       await tester.pumpWidget(
         const MaterialApp(
           home: AcceptRide(
+            // Its opening by itself is ride_sheet_moves_test's.
+            justAccepted: false,
             pickupAddress: 'Kungsgatan 44, Stockholm',
             dropoffAddress: 'Fittjavägen, Botkyrka',
             stopAddresses: <String>[

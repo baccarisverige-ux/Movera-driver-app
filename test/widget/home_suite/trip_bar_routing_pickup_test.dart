@@ -150,6 +150,9 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(375, 812));
     await tester.pumpWidget(const MaterialApp(home: AcceptRide()));
     await tester.pump(const Duration(milliseconds: 160));
+    // It opens by itself 1.5 seconds after the accept (decision 319).
+    await tester.pump(const Duration(milliseconds: 1500));
+    await advanceAnimation(tester, const Duration(milliseconds: 600));
     await collapseActiveRideSheet(tester);
     final dock = find.byKey(const ValueKey<String>('active-ride-compact-dock'));
     double dockTop() => tester.getTopLeft(dock).dy;

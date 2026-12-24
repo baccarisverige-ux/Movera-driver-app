@@ -213,7 +213,7 @@ class _PointRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                KeepWordsText(
                   point.label,
                   style: const TextStyle(
                     color: TripCard.muted,

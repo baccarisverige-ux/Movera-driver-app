@@ -503,6 +503,8 @@ void main() {
         ),
       );
       await startTrip(tester);
+      await denyNextTripOffer(tester);
+      await middle(tester);
       // G18 (owner 2026-11-16): "Finish trip" first, black; tapped, it is
       // "Collect cash".
       final finish = find.byKey(

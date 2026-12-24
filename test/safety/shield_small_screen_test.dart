@@ -17,6 +17,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sliding_up_panel/sliding_up_panel.dart';
 
 import '../../integration_test/headless_map_platform.dart';
+import '../ride_sheet/ride_letters.dart';
 
 /// Safety (L-SHIELD-UNDER-OFFER, L-SHIELD-SHEET-UP, Fable 3, 2026-12-22): the
 /// shield with Call 112 can be seen and tapped in every frame while a rider
@@ -31,6 +32,7 @@ Future<void> _fonts() async {
     loader.addFont(Future.value(ByteData.sublistView(file.readAsBytesSync())));
   }
   await loader.load();
+  await loadRideLetters();
 }
 
 Future<void> _shot(WidgetTester t, String name) async {

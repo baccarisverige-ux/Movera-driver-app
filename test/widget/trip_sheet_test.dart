@@ -91,7 +91,8 @@ void main() {
       await gesture.down(Offset(300, top() + 40), timeStamp: time);
       var last = top();
       var biggest = 0.0;
-      for (var i = 0; i < 4; i++) {
+      // Three: the fourth would reach the top, which is nearer since 319.
+      for (var i = 0; i < 3; i++) {
         time += const Duration(milliseconds: 16);
         await gesture.moveBy(const Offset(0, -20), timeStamp: time);
         await tester.pump(const Duration(milliseconds: 16));
@@ -105,8 +106,10 @@ void main() {
       for (var frame = 1; frame <= 40; frame++) {
         await tester.pump(const Duration(milliseconds: 16));
         biggest = math.max(biggest, (top() - last).abs());
-        // The release keeps going up: it never stops dead or turns back.
-        expect(top(), lessThanOrEqualTo(last + 0.01));
+        // The release keeps going up: it never stops dead or turns back. At
+        // the top it gives a little and springs back softly (decision 319).
+        final back = settledAt < 0 ? 0.01 : 2.0;
+        expect(top(), lessThanOrEqualTo(last + back));
         last = top();
         if (settledAt < 0 && controller.panelPosition > 0.995) {
           settledAt = frame * 16;
@@ -170,7 +173,10 @@ void main() {
       );
       expect(WaybillStore.next, isNotNull);
 
-      await tester.tap(find.byKey(const ValueKey('next-trip-more')));
+      final more = find.byKey(const ValueKey('next-trip-more'));
+      await tester.ensureVisible(more);
+      await tester.pump();
+      await tester.tap(more);
       await _settle(tester, 4);
       expect(find.text('Open waybill'), findsOneWidget);
       expect(find.text('Contact rider'), findsOneWidget);
@@ -213,7 +219,8 @@ void main() {
     },
   );
 
-  testWidgets('Holding the trip radar stops and starts next-trip offers', (
+  // Decision 319: one touch on the sheet's radar button; it was a hold.
+  testWidgets('The trip radar stops and starts next-trip offers', (
     tester,
   ) async {
     await _pumpRide(tester);
@@ -224,23 +231,25 @@ void main() {
     await _settle(tester, 4);
     await _full(tester);
 
-    expect(find.byKey(const ValueKey('trip-radar-dock')), findsOneWidget);
-    expect(find.text('Stop radar'), findsOneWidget);
-
-    final hold = find.byKey(const ValueKey('trip-radar-hold'));
-    final gesture = await tester.startGesture(tester.getCenter(hold));
-    await _settle(tester, 10);
-    expect(find.text('Stop radar'), findsOneWidget);
-    await _settle(tester, 16);
-    await gesture.up();
+    final radar = find.byKey(const ValueKey('ride-radar'));
+    final on = find.byKey(const ValueKey('ride-radar-dot-on'));
+    final off = find.byKey(const ValueKey('ride-radar-dot-off'));
+    await tester.ensureVisible(radar);
     await tester.pump();
-    expect(find.text('Start radar'), findsOneWidget);
+    expect(on, findsOneWidget);
 
-    final again = await tester.startGesture(tester.getCenter(hold));
-    await _settle(tester, 26);
-    await again.up();
+    await tester.tap(radar);
     await tester.pump();
-    expect(find.text('Stop radar'), findsOneWidget);
+    expect(off, findsOneWidget);
+    // Its message pushes the buttons away, and they come back.
+    await _settle(tester, 100);
+    expect(off, findsOneWidget);
+
+    await tester.tap(radar);
+    await tester.pump();
+    expect(on, findsOneWidget);
+    await _settle(tester, 4);
+    expect(on, findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

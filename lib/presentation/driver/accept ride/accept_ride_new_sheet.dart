@@ -263,9 +263,9 @@ extension _AcceptRideNewSheet on _AcceptRideState {
       SizedBox(height: short ? 8 : 20),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Text(
+        child: KeepWordsText(
           _countingWait ? where : tr.rideSheetTo(where),
-          key: const ValueKey<String>('trip-bar-next-address'),
+          textKey: const ValueKey<String>('trip-bar-next-address'),
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
           textAlign: TextAlign.center,
@@ -308,15 +308,14 @@ extension _AcceptRideNewSheet on _AcceptRideState {
         const SizedBox(height: 6),
       ],
       RideSheetLine(pins: pins),
-      SizedBox(height: short ? 2 : 12),
+      if (!short) const SizedBox(height: 1),
       _contactLine(),
-      const SizedBox(height: 5),
       Padding(
         key: _middleActionKey,
         padding: const EdgeInsets.symmetric(horizontal: 16),
         child: _contactCard(),
       ),
-      const SizedBox(height: 13),
+      const SizedBox(height: 11),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14),
         child: Wrap(
@@ -347,7 +346,7 @@ extension _AcceptRideNewSheet on _AcceptRideState {
         ),
       ),
       const GoingOfflineBanner(),
-      SizedBox(key: _pulledEndKey, height: 8),
+      SizedBox(key: _pulledEndKey, height: 6),
       // No picture for these: under the waybill, a further pull away.
       const SizedBox(height: 10),
       _AcceptRideLiveLocation(this)._riderLocationLine(),
@@ -371,7 +370,7 @@ extension _AcceptRideNewSheet on _AcceptRideState {
       onTap: onTap,
       borderRadius: BorderRadius.circular(8),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
         child: Text(
           text,
           style: const TextStyle(
@@ -551,20 +550,24 @@ extension _AcceptRideNewSheet on _AcceptRideState {
     return Padding(
       key: const ValueKey<String>('active-ride-rider-card'),
       padding: const EdgeInsetsDirectional.only(start: 24, end: 12),
+      // Drawn 32 high; the space around it belongs to the touch (48).
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 32),
+        constraints: const BoxConstraints(minHeight: 48),
         child: Row(
           children: [
             Expanded(
               child: message
-                  ? title(tr.rideMessage)
+                  ? Padding(
+                      padding: const EdgeInsets.only(top: 11, bottom: 5),
+                      child: title(tr.rideMessage),
+                    )
                   : Semantics(
                       button: true,
                       child: InkWell(
                         key: const ValueKey<String>('active-ride-rider-name'),
                         onTap: _AcceptRideTripOptions(this)._showRiderProfile,
                         child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 5),
+                          padding: const EdgeInsets.only(top: 16, bottom: 10),
                           child: Wrap(
                             crossAxisAlignment: WrapCrossAlignment.center,
                             spacing: 8,
@@ -622,7 +625,7 @@ extension _AcceptRideNewSheet on _AcceptRideState {
     );
   }
 
-  /// 32 as drawn, with a touch area of 40.
+  /// 32 as drawn, with a touch area of 40 by 48.
   Widget _smallButton(
     String key,
     String tooltip,
@@ -633,7 +636,7 @@ extension _AcceptRideNewSheet on _AcceptRideState {
     excludeFromSemantics: true,
     onTap: onTap,
     child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
+      padding: const EdgeInsets.fromLTRB(4, 11, 4, 5),
       child: RideRoundButton(
         key: ValueKey<String>(key),
         tooltip: tooltip,

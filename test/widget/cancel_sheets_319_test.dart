@@ -317,8 +317,13 @@ void main() {
       };
       expect(find.text(question), findsOneWidget);
       expect(find.text(note), findsOneWidget);
-      expect(find.text(red), findsOneWidget);
-      expect(find.text('Keep trip'), findsOneWidget);
+      // The ride's sheet behind has a "Cancel trip" of its own.
+      for (final words in [red, 'Keep trip']) {
+        expect(
+          find.descendant(of: _popup, matching: find.text(words)),
+          findsOneWidget,
+        );
+      }
 
       // "Change": the reasons again; another one takes its place.
       await _tap(tester, 'change-cancel-reason');

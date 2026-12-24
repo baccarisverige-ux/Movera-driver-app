@@ -373,12 +373,13 @@ void main() {
     tester,
   ) async {
     await _ride(tester, stops: ['Nygatan 12', 'Storgatan 5'], riderFare: null);
-    expect(find.text('Stop 1'), findsOneWidget);
-    expect(find.text('Stop 2'), findsOneWidget);
-    expect(
-      find.descendant(of: _page(), matching: find.text('Nygatan 12')),
-      findsOneWidget,
-    );
+    // The ride's sheet behind names the stops too.
+    for (final words in ['Stop 1', 'Stop 2', 'Nygatan 12']) {
+      expect(
+        find.descendant(of: _page(), matching: find.text(words)),
+        findsOneWidget,
+      );
+    }
     expect(_fare(tester), '—');
     await endTop(tester);
     debugDisableShadows = true;
