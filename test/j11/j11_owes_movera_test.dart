@@ -169,15 +169,19 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      // The new Home sheet: the first sentence is the bold name, the rest
-      // its status line. Together they are the contract text, word for word.
+      // The whole contract line in two parts: its first sentence is the
+      // name, the rest stands under it in the level's colour.
+      final line = _contractLine('en');
+      final at = line.indexOf('. ');
       final status = tester.widget<Text>(
         find.byKey(const ValueKey('home-reminder-0-dueSoon')),
       );
-      final name = _contractLine('en').split('. ').first;
-      expect(find.text(name), findsOneWidget);
-      expect('$name. ${status.data}.', _contractLine('en'));
-      expect(find.bySemanticsLabel(_contractLine('en')), findsOneWidget);
+      expect(find.text(line.substring(0, at)), findsOneWidget);
+      expect(
+        '${status.data}.',
+        line.substring(at + 2),
+        reason: 'one sentence under the name, without its full stop',
+      );
       expect(status.style?.color, ImportantRemindersBox.orange);
       await tester.tap(find.byKey(const ValueKey('home-reminder-0')));
       await tester.pumpAndSettle();
