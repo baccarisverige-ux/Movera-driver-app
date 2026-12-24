@@ -190,6 +190,8 @@ const _allowed = <String, Set<String>>{
     'Français',
     'Svenska',
     'Urbanist',
+    // The new design's font family (lib/widgets/movera_page_style.dart), never shown.
+    'Inter',
     'Movera .',
     'Mercedes-Benz',
     'Toyota',
