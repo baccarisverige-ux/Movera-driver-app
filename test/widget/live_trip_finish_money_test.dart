@@ -25,6 +25,8 @@ import 'package:movera/presentation/driver/ride%20completed/ride_completed.dart'
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sliding_up_panel/sliding_up_panel.dart';
 
+import '../../integration_test/hold_ride_button.dart';
+
 /// Owner, live test 2026-10-26, on a live cash trip finished 1.2 km in
 /// and 5.8 km from the drop-off (the local server's own numbers):
 /// - N9: the finish screen, the waybill, history and the cash balance
@@ -232,7 +234,8 @@ void main() {
         .animatePanelToSnapPoint();
     await frames(tester, 16);
     // G18 (owner 2026-11-16): "Finish trip" first; tapped, it is "Collect cash".
-    await tester.tap(
+    await holdRideButton(
+      tester,
       find.byKey(const ValueKey<String>('active-ride-finish-trip')),
     );
     await frames(tester, 2);
@@ -504,7 +507,8 @@ void main() {
         .animatePanelToSnapPoint();
     await frames(tester, 16);
     // G18 (owner 2026-11-16): "Finish trip" first; tapped, it is "Collect cash".
-    await tester.tap(
+    await holdRideButton(
+      tester,
       find.byKey(const ValueKey<String>('active-ride-finish-trip')),
     );
     await frames(tester, 2);
@@ -578,12 +582,11 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
   });
 
-  // G32 (owner 2026-11-12, "all details in waybill"; supervisor review):
-  // the server's `commission` on the finished trip reaches the waybill
-  // through _withMoney and the waybill opened from the finish screen
-  // shows it. The phone works out no commission of its own, so this
-  // fails when _withMoney drops it.
-  testWidgets('G32: the finished trip\'s waybill shows the server\'s '
+  // G32: the server's `commission` on the finished trip reaches the record
+  // through _withMoney. Decision 319 (owner 2026-12-23): the waybill opened
+  // from the finish screen shows only the server's fare, what the rider
+  // pays.
+  testWidgets('the finished trip\'s waybill shows the server\'s fare, no '
       "Movera's fee", (tester) async {
     await openCashSheet(tester);
     await tester.tap(find.byKey(const ValueKey<String>('cash-complete-ride')));
@@ -605,15 +608,15 @@ void main() {
     await frames(tester, 20);
     final sheet = find.byKey(const ValueKey<String>('waybill-live-trip'));
     expect(sheet, findsOneWidget);
-    final row = find.ancestor(
-      of: find.descendant(of: sheet, matching: find.text("Movera's fee")),
-      matching: find.byType(Row),
-    );
-    expect(row, findsOneWidget);
+    Finder on(String text) =>
+        find.descendant(of: sheet, matching: find.text(text));
+    expect(on("Movera's fee"), findsNothing);
+    expect(on('14,00 kr'), findsNothing);
     expect(
-      find.descendant(of: row.first, matching: find.text('14,00 kr')),
-      findsOneWidget,
+      tester.widget<Text>(find.byKey(const ValueKey('waybill-fare'))).data,
+      last.riderFare,
     );
+    expect(last.riderFare, '54,00 kr');
     await close(tester);
   });
 }

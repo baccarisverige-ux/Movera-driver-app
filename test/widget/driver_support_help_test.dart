@@ -102,10 +102,14 @@ void main() {
     expect(find.text('Need help?'), findsOneWidget);
     await tester.ensureVisible(link);
     await tester.tap(link);
+    // Picture 19: a sheet now; it slides up (two frames).
+    await tester.pump(const Duration(milliseconds: 400));
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.byKey(const ValueKey('auth-need-help-box')), findsOneWidget);
     expect(find.text('Contact details coming soon'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('auth-need-help-close')));
+    // It slides down, then leaves (two frames).
+    await tester.pump(const Duration(milliseconds: 400));
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.byKey(const ValueKey('auth-need-help-box')), findsNothing);
   });

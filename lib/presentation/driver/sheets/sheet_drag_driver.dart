@@ -11,7 +11,13 @@ class SheetDragDriver {
     required this.onRelease,
     this.canDrag,
     this.scrollOwns,
+    this.onOver,
   });
+
+  /// How far the finger is past the sheet's highest place, in pixels (the
+  /// ride sheet follows it and springs back); null: it just stops there.
+  final void Function(double pixels)? onOver;
+  double _over = 0;
 
   final MoveraSnapSheetController sheet;
   final bool Function()? canDrag;
@@ -86,6 +92,7 @@ class SheetDragDriver {
       _tracker?.addPosition(event.timeStamp, event.position);
     }
     final wasDrag = _vertical == true;
+    _over = 0;
     final velocity = event is PointerUpEvent
         ? _tracker?.getVelocity().pixelsPerSecond.dy ?? 0
         : 0.0;
@@ -101,9 +108,12 @@ class SheetDragDriver {
     if (!sheet.isAttached || sheet.rangePx <= 1) {
       return;
     }
-    sheet.panel.panelPosition = (sheet.position - dy / sheet.rangePx).clamp(
-      0.0,
-      1.0,
-    );
+    var next = sheet.position - dy / sheet.rangePx;
+    if (onOver case final over?) {
+      next += _over / sheet.rangePx;
+      _over = next > 1 ? (next - 1) * sheet.rangePx : 0;
+      over(_over);
+    }
+    sheet.panel.panelPosition = next.clamp(0.0, 1.0);
   }
 }

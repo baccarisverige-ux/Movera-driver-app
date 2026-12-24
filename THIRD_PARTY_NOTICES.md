@@ -30,3 +30,10 @@ MIT license terms included by the Lucide project.
 (the Home reservation popup pictures) are unDraw illustrations (unDraw
 licence: free to use, no attribution required), recoloured with the Movera
 accent grey `#4A555E`, like the rider app menu.
+
+## simple-icons 9.21.0 (car brand logos, assets/brands/)
+
+The 31 brand logos in assets/brands/ come from simple-icons 9.21.0
+(https://simpleicons.org), released under CC0 1.0 Universal
+(assets/brands/LICENSE-simple-icons-CC0.md). The logos themselves are
+trademarks of their owners; they only mark the make of the driver's car.

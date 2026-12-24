@@ -4,8 +4,8 @@ import 'package:movera/core/account/driver_account.dart';
 import 'package:movera/core/account/driver_account_session.dart';
 import 'package:movera/core/account/fleet_seller_details.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
-import 'package:movera/presentation/driver/account/account_style.dart';
-import 'package:movera/widgets/owned_route_exit.dart';
+import 'package:movera/presentation/driver/account/account_look.dart';
+import 'package:movera/widgets/movera_page.dart';
 
 /// Contract v0.18.226 P1b (contract.json#sellerDetails.apps.driver; step
 /// 2G, owner 2026-12-17: Movera records these from the company's
@@ -52,80 +52,72 @@ class _FleetSellerDetailsScreenState extends State<FleetSellerDetailsScreen> {
     }
   }
 
-  Widget _row(String label, String value, String key) => Padding(
-    padding: const EdgeInsets.only(bottom: 16),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: AccountStyle.label()),
-        const SizedBox(height: 4),
-        Text(value, key: ValueKey(key), style: AccountStyle.rowTitle()),
-      ],
-    ),
+  Widget _row(String label, String value, String key) => MoveraFieldRow(
+    key: ValueKey(key),
+    label: label,
+    value: value.trim().isEmpty ? '—' : value.trim(),
   );
 
   @override
   Widget build(BuildContext context) {
     final fleet = _fleet;
-    final address = (fleet?.address ?? '').trim();
-    return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AccountStyle.appBar(
-        context,
-        tr.sellerTitle,
-        onBack: () => maybePopOwned(context),
-      ),
-      body: SafeArea(
-        child: fleet == null
-            ? Center(
-                child: _error == null
-                    ? const CircularProgressIndicator()
-                    : Padding(
-                        padding: const EdgeInsets.all(20),
-                        child: AccountErrorLine(_error!),
-                      ),
+    if (fleet == null) {
+      return MoveraPage(
+        title: tr.sellerTitle,
+        children: [
+          if (_error == null)
+            const MoveraLoadingLine()
+          else
+            ErrorNotice(_error!),
+        ],
+      );
+    }
+    final vat = fleet.vatRegistered;
+    return MoveraPage(
+      title: tr.sellerTitle,
+      listKey: const ValueKey('seller-details'),
+      children: [
+        MoveraNotice(tr.sellerWhyNeeded),
+        MoveraBand(
+          separator: MoveraSeparator.full,
+          children: [
+            _row(tr.acctCompanyName, fleet.name, 'seller-name'),
+            _row(
+              fleet.country == 'FR' ? tr.acctOrgNumberFr : tr.acctOrgNumberSe,
+              fleet.orgNumber,
+              'seller-org-number',
+            ),
+            _row(tr.sellerAddress, fleet.address ?? '', 'seller-address'),
+            // Shown, never changed here: the switch is pale. Not recorded
+            // yet is "—", never "no".
+            if (vat == null)
+              _row(
+                tr.sellerVatRegistered,
+                vatAnswerText(vat),
+                'seller-vat-answer',
               )
-            : SingleChildScrollView(
-                key: const ValueKey('seller-details'),
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(tr.sellerWhyNeeded, style: AccountStyle.body()),
-                    const SizedBox(height: 20),
-                    _row(
-                      tr.sellerAddress,
-                      address.isEmpty ? '—' : address,
-                      'seller-address',
-                    ),
-                    _row(
-                      tr.sellerVatRegistered,
-                      vatAnswerText(fleet.vatRegistered),
-                      'seller-vat-answer',
-                    ),
-                    if (fleet.vatRegistered == true &&
-                        (fleet.vatNumber ?? '').isNotEmpty)
-                      _row(
-                        tr.sellerVatNumber,
-                        fleet.vatNumber!,
-                        'seller-vat-number',
-                      ),
-                    if (fleet.vatRegisteredFrom != null)
-                      _row(
-                        tr.sellerVatRegisteredFrom,
-                        fleet.vatRegisteredFrom!,
-                        'seller-vat-from',
-                      ),
-                    const SizedBox(height: 4),
-                    Text(
-                      tr.sellerAskMovera,
-                      key: const ValueKey('seller-ask-movera'),
-                      style: AccountStyle.hint(),
-                    ),
-                  ],
-                ),
+            else
+              MoveraSwitchRow(
+                title: tr.sellerVatRegistered,
+                switchKey: const ValueKey('seller-vat-answer'),
+                value: vat,
+                onChanged: null,
               ),
-      ),
+            if (vat == true && (fleet.vatNumber ?? '').isNotEmpty)
+              _row(tr.sellerVatNumber, fleet.vatNumber!, 'seller-vat-number'),
+            if (fleet.vatRegisteredFrom != null)
+              _row(
+                tr.sellerVatRegisteredFrom,
+                longDay(fleet.vatRegisteredFrom!),
+                'seller-vat-from',
+              ),
+          ],
+        ),
+        MoveraNotice(
+          tr.sellerAskMovera,
+          textKey: const ValueKey('seller-ask-movera'),
+        ),
+      ],
     );
   }
 }

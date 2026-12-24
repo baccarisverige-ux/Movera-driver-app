@@ -8,8 +8,9 @@ import 'package:movera/presentation/driver/home/components/island_messages.dart'
 /// white island between two round buttons. The trip's black island keeps
 /// its own look (DigitalIslandShell).
 abstract final class HomeIslandLook {
-  /// The island and the two buttons are equally high.
-  static const double height = 32;
+  /// The island and the two buttons are equally high (owner 24 Dec: 35,
+  /// was 32; icons and words 10 % larger with it).
+  static const double height = 35;
 
   /// The island at rest.
   static const double width = 155;
@@ -34,7 +35,7 @@ abstract final class HomeIslandLook {
   /// Free space inside the island's two round ends.
   static const double ends = 12;
 
-  static const double icon = 19;
+  static const double icon = 19 * 1.1;
   static const double gap = 7;
 
   static const Color ink = Color(0xFF0D1118);
@@ -45,14 +46,14 @@ abstract final class HomeIslandLook {
 
   static const TextStyle words = TextStyle(
     color: ink,
-    fontSize: 13.5,
+    fontSize: 13.5 * 1.1,
     height: 1.2,
     fontWeight: FontWeight.w700,
     letterSpacing: 0,
   );
   static const TextStyle quiet = TextStyle(
     color: grey,
-    fontSize: 13,
+    fontSize: 13 * 1.1,
     height: 1.2,
     fontWeight: FontWeight.w600,
     letterSpacing: 0,
@@ -61,14 +62,14 @@ abstract final class HomeIslandLook {
   /// The hidden total, "•••• kr".
   static const TextStyle hidden = TextStyle(
     color: ink,
-    fontSize: 13.5,
+    fontSize: 13.5 * 1.1,
     height: 1.2,
     fontWeight: FontWeight.w700,
     letterSpacing: 1.2,
   );
   static const TextStyle amount = TextStyle(
     color: ink,
-    fontSize: 14,
+    fontSize: 14 * 1.1,
     height: 1.15,
     fontWeight: FontWeight.w700,
     letterSpacing: 0,
@@ -76,7 +77,7 @@ abstract final class HomeIslandLook {
   );
   static const TextStyle label = TextStyle(
     color: grey,
-    fontSize: 8,
+    fontSize: 8 * 1.1,
     height: 1.2,
     fontWeight: FontWeight.w700,
     letterSpacing: 1.2,
@@ -309,7 +310,7 @@ class HomeMenuIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) => const CustomPaint(
     key: ValueKey<String>('home-menu-icon'),
-    size: Size.square(18),
+    size: Size.square(18 * 1.1),
     painter: _MenuPainter(),
   );
 }
@@ -323,6 +324,8 @@ class _MenuPainter extends CustomPainter {
       ..color = HomeIslandLook.icons
       ..strokeWidth = 2.1
       ..strokeCap = StrokeCap.round;
+    // Drawn on 18 pt, scaled to the icon's size.
+    canvas.scale(size.width / 18);
     for (final y in const [4.4, 9.0, 13.6]) {
       canvas.drawLine(Offset(2.6, y), Offset(15.4, y), line);
     }
@@ -339,8 +342,8 @@ class HomeSearchIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Image.asset(
     AppAssets.homeSearch,
-    width: 18,
-    height: 18,
+    width: 18 * 1.1,
+    height: 18 * 1.1,
     filterQuality: FilterQuality.medium,
     excludeFromSemantics: true,
   );
@@ -398,7 +401,7 @@ class HomeMessageFace extends StatefulWidget {
   /// Shows a small arrow: tapping the island acts on the message.
   final bool tappable;
 
-  static const double _arrow = 18;
+  static const double _arrow = 18 * 1.1;
 
   static double _around(bool tappable) =>
       HomeIslandLook.icon + HomeIslandLook.gap + (tappable ? _arrow : 0);
@@ -500,8 +503,8 @@ class _MessageWords extends StatelessWidget {
   final double room;
 
   /// One line never gets smaller than this while two lines can do better.
-  static const double _oneLine = 12;
-  static const double _twoLines = 12;
+  static const double _oneLine = 12 * 1.1;
+  static const double _twoLines = 12 * 1.1;
   static const double _smallest = 7;
 
   (int, TextStyle) _fit(BuildContext context) {

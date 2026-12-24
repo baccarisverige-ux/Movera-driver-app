@@ -2068,6 +2068,42 @@ abstract class AppLocalizations {
   /// **'Bonuses (included)'**
   String get earningsBonusIncluded;
 
+  /// Title of a trips campaign on the Campaigns page (wcam7), e.g. 'Bonus 80 kr for 8 trips'; amount is the server's Money.
+  ///
+  /// In en, this message translates to:
+  /// **'Bonus {amount} for {target} trips'**
+  String campaignBonusTrips(String amount, String target);
+
+  /// Title of an online-hours campaign (wcam7), e.g. 'Bonus 60 kr for 3 h online'.
+  ///
+  /// In en, this message translates to:
+  /// **'Bonus {amount} for {target} online'**
+  String campaignBonusHours(String amount, String target);
+
+  /// Small blue label next to the date of a campaign the driver has not seen yet (wcam7).
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get campaignNew;
+
+  /// Section label above the running and paused campaigns (wcam7).
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get campaignsActive;
+
+  /// Section label above the campaigns that have not started (wcam7).
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get campaignsUpcoming;
+
+  /// Section label above the campaigns that have ended.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended'**
+  String get campaignsEndedSection;
+
   /// No description provided for @cancelNextTripQuestion.
   ///
   /// In en, this message translates to:
@@ -2553,6 +2589,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You ended the trip early'**
   String get driverEndedEarlyCollect;
+
+  /// The pop-up after a cancel reason: the small word over the reason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get csDriverReasonLabel;
+
+  /// The pop-up after a cancel reason: back to the reasons.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get csDriverChangeReason;
+
+  /// The pop-up after a reason with the rider in the car: the red button.
+  ///
+  /// In en, this message translates to:
+  /// **'End early'**
+  String get csDriverEndEarly;
 
   /// v0.18.186 contract.json#upgradeWhileSearching.texts.driverWhySub (cancel screens, owner 2026-11-29 mockup-v1).
   ///
@@ -3063,6 +3117,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Report a dirty car'**
   String get cleaningFeeReport;
+
+  /// Under the big time left on the Driving logs page (wlog3), e.g. '6 h 40 min' / 'left to drive'.
+  ///
+  /// In en, this message translates to:
+  /// **'left to drive'**
+  String get logsLeftToDrive;
+
+  /// Driving logs page, under the car, while the driver has not reached the limit.
+  ///
+  /// In en, this message translates to:
+  /// **'You can drive now'**
+  String get logsCanDriveNow;
+
+  /// Driving logs row title: the time driven since the last full rest.
+  ///
+  /// In en, this message translates to:
+  /// **'Driven'**
+  String get logsDriven;
+
+  /// Driving logs row, second line of Driven: only driving to pickups and on trips counts.
+  ///
+  /// In en, this message translates to:
+  /// **'To pickups and on trips'**
+  String get logsDrivenWhat;
+
+  /// Driving logs row title: the most driving time allowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Driving limit'**
+  String get logsLimit;
+
+  /// Driving logs row, second line of Driving limit (the server counts at most the last 24 hours).
+  ///
+  /// In en, this message translates to:
+  /// **'In 24 hours'**
+  String get logsLimitWhen;
+
+  /// Driving logs row title: the offline time that starts the count again.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest'**
+  String get logsRest;
+
+  /// Driving logs row, second line of Rest.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline in a row, then it starts again'**
+  String get logsRestWhat;
 
   /// No description provided for @fleetJoinTitle.
   ///
@@ -7972,6 +8074,84 @@ abstract class AppLocalizations {
   /// **'{guest}, guest of {name}'**
   String guestSpokenLabel(String guest, String name);
 
+  /// Home sheet row: the car photos
+  ///
+  /// In en, this message translates to:
+  /// **'Car photos'**
+  String get homeRowCarPhotos;
+
+  /// Home sheet row: the e-mail
+  ///
+  /// In en, this message translates to:
+  /// **'Not verified'**
+  String get homeRowNotVerified;
+
+  /// Home sheet row: why the e-mail must be verified
+  ///
+  /// In en, this message translates to:
+  /// **'It is needed for approval.'**
+  String get homeRowEmailForApproval;
+
+  /// Home sheet row: Movera rejected the document
+  ///
+  /// In en, this message translates to:
+  /// **'Not approved'**
+  String get homeRowNotApproved;
+
+  /// Home sheet row: the document is in review
+  ///
+  /// In en, this message translates to:
+  /// **'Movera is checking it'**
+  String get homeRowMoveraChecks;
+
+  /// Home sheet row; when: "in 12 days", "tomorrow"
+  ///
+  /// In en, this message translates to:
+  /// **'Expires {when}'**
+  String homeRowExpires(String when);
+
+  /// Home sheet row: the driver is in no fleet
+  ///
+  /// In en, this message translates to:
+  /// **'You are not in a fleet'**
+  String get homeRowNoFleet;
+
+  /// Home sheet row under the name of the fleet
+  ///
+  /// In en, this message translates to:
+  /// **'Invited you'**
+  String get homeRowInvited;
+
+  /// Home sheet row: what the driver owes
+  ///
+  /// In en, this message translates to:
+  /// **'Debt to Movera'**
+  String get homeRowDebt;
+
+  /// Home sheet row: what he owes and the limit, both from the server
+  ///
+  /// In en, this message translates to:
+  /// **'{owed} (limit {limit})'**
+  String homeRowOwes(String owed, String limit);
+
+  /// Home sheet row, under the debt
+  ///
+  /// In en, this message translates to:
+  /// **'You get no cash trips until you pay Movera.'**
+  String get homeRowOwesDetail;
+
+  /// Home sheet row: a new kind of reminder
+  ///
+  /// In en, this message translates to:
+  /// **'Needs action'**
+  String get homeRowToDo;
+
+  /// Home sheet row: button that opens the car list
+  ///
+  /// In en, this message translates to:
+  /// **'Choose'**
+  String get homeRowChoose;
+
   /// Share my location switch on the trip sheet (v0.18.144, owner OK pending).
   ///
   /// In en, this message translates to:
@@ -10089,6 +10269,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'inside'**
   String get remPhotoInside;
+
+  /// The ride sheet: where the driver drives
+  ///
+  /// In en, this message translates to:
+  /// **'To {address}'**
+  String rideSheetTo(String address);
+
+  /// The ride sheet: stops left on the way
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No stops} one{1 stop} other{{count} stops}}'**
+  String rideSheetStops(int count);
+
+  /// The ride sheet: over the call and message buttons
+  ///
+  /// In en, this message translates to:
+  /// **'Contact {name}'**
+  String rideSheetContact(String name);
+
+  /// The ride sheet: the red button before the rider is in the car
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get rideSheetCancel;
+
+  /// The ride sheet: the red button with the rider in the car
+  ///
+  /// In en, this message translates to:
+  /// **'End early'**
+  String get rideSheetEndEarly;
+
+  /// The ride sheet: at the drop-off, under the time
+  ///
+  /// In en, this message translates to:
+  /// **'Arrived'**
+  String get rideSheetArrived;
+
+  /// Screen reader: a touch on the dark map
+  ///
+  /// In en, this message translates to:
+  /// **'Lower the trip sheet'**
+  String get rideSheetLower;
+
+  /// After a short touch on Start trip
+  ///
+  /// In en, this message translates to:
+  /// **'Hold to start trip'**
+  String get rideHoldStart;
+
+  /// After a short touch on Finish trip
+  ///
+  /// In en, this message translates to:
+  /// **'Hold to finish trip'**
+  String get rideHoldFinish;
+
+  /// After a short touch on the button that leaves a stop
+  ///
+  /// In en, this message translates to:
+  /// **'Hold to drive on'**
+  String get rideHoldDriveOn;
+
+  /// While the driver holds the button
+  ///
+  /// In en, this message translates to:
+  /// **'Keep holding'**
+  String get rideHoldKeep;
+
+  /// The held button, once the trip has started
+  ///
+  /// In en, this message translates to:
+  /// **'Trip started'**
+  String get rideHoldStarted;
+
+  /// The held button, once the trip is finished
+  ///
+  /// In en, this message translates to:
+  /// **'Trip finished'**
+  String get rideHoldFinished;
+
+  /// The ride sheet: the driver turned the radar off
+  ///
+  /// In en, this message translates to:
+  /// **'Radar is off'**
+  String get rideRadarOff;
+
+  /// Under "Radar is off"
+  ///
+  /// In en, this message translates to:
+  /// **'No offers during this trip'**
+  String get rideRadarOffNote;
+
+  /// The ride sheet: the driver turned the radar on
+  ///
+  /// In en, this message translates to:
+  /// **'Radar is on'**
+  String get rideRadarOn;
+
+  /// Under "Radar is on"
+  ///
+  /// In en, this message translates to:
+  /// **'You get offers for the next trip'**
+  String get rideRadarOnNote;
+
+  /// Screen reader: the radar button of the ride sheet, a switch
+  ///
+  /// In en, this message translates to:
+  /// **'Offers for the next trip'**
+  String get rideRadarButton;
+
+  /// The ride sheet: over the message card
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get rideMessage;
+
+  /// The message card after the arrival at the pickup
+  ///
+  /// In en, this message translates to:
+  /// **'Tell {name} you are here'**
+  String rideMessageHere(String name);
+
+  /// The message card, when there is no text that says that the driver is here
+  ///
+  /// In en, this message translates to:
+  /// **'Write to {name}'**
+  String rideMessageTo(String name);
+
+  /// Under the title of the message card
+  ///
+  /// In en, this message translates to:
+  /// **'One touch sends it'**
+  String get rideMessageOneTouch;
+
+  /// The message card: opens the chat
+  ///
+  /// In en, this message translates to:
+  /// **'Write'**
+  String get rideMessageWrite;
+
+  /// The message card after an answer
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to {name}'**
+  String rideMessageSentTo(String name);
+
+  /// The message card: who wrote just now
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · now'**
+  String rideMessageNow(String name);
+
+  /// The message card: who wrote, and how many minutes ago
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · {minutes} min'**
+  String rideMessageMinutes(String name, int minutes);
+
+  /// Screen reader: the payment picture beside the distance
+  ///
+  /// In en, this message translates to:
+  /// **'Paid in the app'**
+  String get rideSheetPaidInApp;
 
   /// No description provided for @safetyToolkit.
   ///
@@ -14784,6 +15126,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sent later: {amount}'**
   String payoutSentLater(String amount);
+
+  /// The waybill: the head over the trip number, time, places and fare.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip'**
+  String get waybillTrip;
 
   /// v0.18.153 P29 contract.json#driverIncomeYear (DAC7): Earnings › Year statement.
   ///

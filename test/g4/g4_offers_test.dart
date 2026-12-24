@@ -759,7 +759,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 520));
         await tester.pump(const Duration(milliseconds: 300));
         final name = find.ancestor(
-          of: find.text('Angelica'),
+          of: find.text('Contact Angelica'),
           matching: find.byType(InkWell),
         );
         tester.widget<InkWell>(name.first).onTap!();

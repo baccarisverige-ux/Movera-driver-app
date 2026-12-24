@@ -8,8 +8,7 @@ import 'package:movera/core/contracts/trip_status.dart';
 import 'package:movera/core/money/money.dart';
 import 'package:movera/core/zones/zone_clock.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:movera/constants/appassets.dart';
+import 'package:movera/widgets/movera_page.dart';
 import 'package:movera/core/history/trip_history.dart';
 import 'package:movera/core/history/prefs_trip_history_repository.dart';
 import 'package:movera/core/earnings/cash_balance.dart';
@@ -19,17 +18,6 @@ import 'package:movera/core/live/live_trip_history.dart';
 import 'package:movera/presentation/driver/ride%20history/cash_balance_sheet.dart';
 import 'package:movera/presentation/driver/ride%20history/history%20detail/history_detail.dart';
 import 'package:movera/core/payments/paid_in_app.dart';
-
-Widget _solarIcon(
-  String asset, {
-  double size = 18,
-  Color color = const Color(0xFF1F2933),
-}) => SvgPicture.asset(
-  asset,
-  width: size,
-  height: size,
-  colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
-);
 
 class DriverRideHistory extends StatefulWidget {
   const DriverRideHistory({
@@ -65,12 +53,6 @@ enum _HistoryView { overview, rides }
 enum _HistoryPeriod { today, week, month }
 
 class _DriverRideHistoryState extends State<DriverRideHistory> {
-  static const Color _ink = Color(0xFF1F2933);
-  static const Color _muted = Color(0xFF7C868D);
-  static const Color _subtle = Color(0xFF5F6B72);
-  static const Color _tile = Color(0xFFF4F5F6);
-  static const Color _line = Color(0xFFECEEF0);
-
   _HistoryView _view = _HistoryView.overview;
   _HistoryPeriod _period = _HistoryPeriod.week;
 
@@ -447,250 +429,109 @@ class _DriverRideHistoryState extends State<DriverRideHistory> {
       onPopInvokedWithResult: (didPop, result) {
         if (!didPop && _view == _HistoryView.rides) _showOverview();
       },
-      child: Scaffold(
-        backgroundColor: Colors.white,
-        body: SafeArea(
-          bottom: false,
-          child: Column(
-            children: [
-              _buildHeader(),
-              Expanded(
-                child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 280),
-                  switchInCurve: Curves.easeOutCubic,
-                  switchOutCurve: Curves.easeInCubic,
-                  transitionBuilder: (child, animation) {
-                    final slide = Tween<Offset>(
-                      begin: const Offset(0.025, 0),
-                      end: Offset.zero,
-                    ).animate(animation);
-                    return FadeTransition(
-                      opacity: animation,
-                      child: SlideTransition(position: slide, child: child),
-                    );
-                  },
-                  child: _loading || _loadFailed
-                      ? _buildLoadState()
-                      : _view == _HistoryView.overview
-                      ? _buildOverview()
-                      : _buildAllRides(),
-                ),
-              ),
-            ],
-          ),
-        ),
+      // Earnings & history in the new design (approved pictures whis1 and
+      // wall3 14): the same periods, numbers, rows, keys and pages.
+      child: MoveraPage(
+        title: _view == _HistoryView.overview
+            ? tr.earningsHistory
+            : tr.allRides,
+        onBack: _view == _HistoryView.rides ? _showOverview : _closeHistory,
+        body: _loading || _loadFailed
+            ? _buildLoadState()
+            : _view == _HistoryView.overview
+            ? _buildOverview()
+            : _buildAllRides(),
       ),
     );
   }
 
   Widget _buildLoadState() => ListView(
     key: ValueKey<String>(_loading ? 'history-loading' : 'history-load-error'),
-    padding: const EdgeInsets.all(24),
+    padding: const EdgeInsets.symmetric(vertical: 23),
     children: [
-      if (_loading) const LinearProgressIndicator(),
+      if (_loading) const MoveraLoadingLine(),
       const SizedBox(height: 16),
       Semantics(
         liveRegion: true,
-        child: Text(
+        child: MoveraNotice(
           _loading ? tr.loadingRideHistoryEllipsis : tr.couldNotLoadRideHistory,
-          textAlign: TextAlign.center,
-          style: const TextStyle(color: _muted, fontSize: 14),
+          center: true,
         ),
       ),
       if (!_loading)
         Center(
-          child: TextButton(
+          child: MoveraTextButton(
             key: const ValueKey<String>('history-retry'),
-            onPressed: _retry,
-            child: Text(tr.retry),
+            label: tr.retry,
+            onTap: _retry,
           ),
         ),
     ],
   );
 
-  Widget _buildHeader() {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 10, 14, 9),
-      child: Row(
-        children: [
-          Material(
-            color: Colors.white,
-            shape: const CircleBorder(side: BorderSide(color: _line)),
-            child: IconButton(
-              tooltip: tr.back,
-              onPressed: _view == _HistoryView.rides
-                  ? _showOverview
-                  : _closeHistory,
-              icon: _solarIcon(AppAssets.solarAltArrowLeft, size: 20),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 220),
-              child: Column(
-                key: ValueKey<_HistoryView>(_view),
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  KeepWordsText(
-                    _view == _HistoryView.overview
-                        ? tr.earningsHistory
-                        : tr.allRides,
-                    style: const TextStyle(
-                      color: _ink,
-                      fontSize: 20,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: -0.45,
-                    ),
-                  ),
-                  const SizedBox(height: 1),
-                  Text(
-                    _view == _HistoryView.overview
-                        ? tr.yourMoveraActivity
-                        : _periodLabel,
-                    style: const TextStyle(
-                      color: _muted,
-                      fontSize: 10.5,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          if (_view == _HistoryView.rides)
-            Container(
-              height: 36,
-              width: 36,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: _tile,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: _solarIcon(AppAssets.solarTuning2),
-            ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildOverview() {
     final visibleRideCount = _periodRideCount;
-
     return ListView(
       key: const ValueKey<String>('history-overview'),
-      padding: const EdgeInsets.fromLTRB(14, 7, 14, 28),
+      padding: const EdgeInsets.only(top: 11 - _tabsTouchExtra, bottom: 28),
       physics: const ClampingScrollPhysics(),
       children: [
-        _buildPeriodSelector(),
-        const SizedBox(height: 14),
-        _buildEarningsHero(),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(
-              child: _MetricCard(
-                icon: AppAssets.solarClockCircle,
-                label: tr.online,
-                value: _periodHours,
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: _MetricCard(
-                icon: AppAssets.solarCar,
-                label: tr.rides,
-                value: _periodRides,
-              ),
-            ),
-          ],
+        MoveraInset(child: _buildPeriodSelector()),
+        const SizedBox(height: 12 - _tabsTouchExtra),
+        Center(child: _buildEarningsHero(visibleRideCount)),
+        const SizedBox(height: 10),
+        _buildOnlineLine(),
+        const SizedBox(height: 10),
+        Semantics(
+          header: true,
+          label: tr.earningsBreakdown,
+          child: _buildBreakdownCard(),
         ),
-        const SizedBox(height: 18),
-        Text(
-          tr.earningsBreakdown,
-          style: TextStyle(
-            color: _ink,
-            fontSize: 15,
-            fontWeight: FontWeight.w900,
-            letterSpacing: -0.2,
-          ),
-        ),
-        const SizedBox(height: 9),
-        _buildBreakdownCard(),
         const SizedBox(height: 18),
         // Job 35: from text 1.6 "All rides" goes under a title that does
         // not fit beside it.
-        LabelBesideOrUnder(
-          label: tr.latestRides,
-          labelStyle: _latestStyle,
-          besideWidth:
-              16 +
-              14 +
-              3 +
-              textWidth(
-                context,
-                tr.allRides,
-                const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700),
-              ),
-          under: Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: _allRidesButton(),
-          ),
-          beside: Row(
-            children: [
-              Expanded(
-                child: KeepWordsText(
-                  tr.latestRides,
-                  style: TextStyle(
-                    color: _ink,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: -0.2,
+        MoveraInset(
+          child: LabelBesideOrUnder(
+            label: tr.latestRides,
+            labelStyle: MoveraPageText.section,
+            besideWidth: 16 + textWidth(context, tr.allRides, _allRidesStyle),
+            under: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: _allRidesButton(),
+            ),
+            beside: Row(
+              children: [
+                Expanded(
+                  child: Semantics(
+                    header: true,
+                    child: KeepWordsText(
+                      tr.latestRides,
+                      style: MoveraPageText.section,
+                    ),
                   ),
                 ),
-              ),
-              _allRidesButton(),
-            ],
+                _allRidesButton(),
+              ],
+            ),
           ),
         ),
-        const SizedBox(height: 3),
-        // driver-85: the 'Rides' metric and this note count completed
-        // trips; the cards and the counts next to them count every
+        const SizedBox(height: 6),
+        // driver-85: the 'Rides' number and this note count completed
+        // trips; the rows and the counts next to them count every
         // finished trip listed, cancelled ones included.
         if (_localCompletedRides == 0)
           Padding(
-            padding: EdgeInsets.all(18),
-            child: Text(tr.noCompletedRidesInThisPeriod),
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: MoveraNotice(tr.noCompletedRidesInThisPeriod),
           ),
-        for (final ride in _periodRidesList.take(2)) ...[
-          _HistoryRideCard(ride: ride, compact: true),
-          const SizedBox(height: 8),
-        ],
-        const SizedBox(height: 10),
-        HeightOrMore(
-          height: 48,
-          child: OutlinedButton.icon(
-            key: const ValueKey<String>('history-view-all-rides'),
-            onPressed: _showAllRides,
-            icon: _solarIcon(AppAssets.solarList),
-            label: KeepWordsText(
-              tr.viewAllVisibleRideCountRides(visibleRideCount),
-              textAlign: TextAlign.center,
-            ),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: _ink,
-              side: const BorderSide(color: _line),
-              backgroundColor: Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(15),
-              ),
-              textStyle: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
+        if (_periodRidesList.isNotEmpty)
+          MoveraBand(
+            separator: MoveraSeparator.text,
+            children: [
+              for (final ride in _periodRidesList.take(3))
+                _HistoryRideCard(ride: ride, compact: true),
+            ],
           ),
-        ),
       ],
     );
   }
@@ -700,67 +541,34 @@ class _DriverRideHistoryState extends State<DriverRideHistory> {
     for (final ride in _periodRidesList) {
       groups.putIfAbsent(ride.day, () => <_HistoryRide>[]).add(ride);
     }
-
     return ListView(
       key: const ValueKey<String>('history-all-rides'),
-      padding: const EdgeInsets.fromLTRB(14, 7, 14, 28),
+      padding: const EdgeInsets.only(top: 11 - _tabsTouchExtra, bottom: 28),
       physics: const ClampingScrollPhysics(),
       children: [
-        _buildPeriodSelector(),
-        const SizedBox(height: 12),
-        Container(
-          padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: _line),
-          ),
-          child: Row(
+        MoveraInset(child: _buildPeriodSelector()),
+        const SizedBox(height: 16 - _tabsTouchExtra),
+        MoveraBand(
+          children: [
+            MoveraValueRow(
+              label: tr.periodRidesRidesInPeriodLabel(
+                '${_periodRidesList.length}',
+                _periodLabel,
+              ),
+              value: _periodEarnings,
+            ),
+          ],
+        ),
+        for (final entry in groups.entries) ...[
+          const SizedBox(height: 20),
+          MoveraSection(entry.key),
+          const SizedBox(height: 6),
+          MoveraBand(
+            separator: MoveraSeparator.text,
             children: [
-              _solarIcon(AppAssets.solarBillList),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  tr.periodRidesRidesInPeriodLabel(
-                    '${_periodRidesList.length}',
-                    _periodLabel,
-                  ),
-                  style: const TextStyle(
-                    color: _ink,
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ),
-              Text(
-                _periodEarnings,
-                style: const TextStyle(
-                  color: _ink,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w900,
-                ),
-              ),
+              for (final ride in entry.value) _HistoryRideCard(ride: ride),
             ],
           ),
-        ),
-        const SizedBox(height: 16),
-        for (final entry in groups.entries) ...[
-          Padding(
-            padding: const EdgeInsets.fromLTRB(2, 0, 2, 8),
-            child: Text(
-              entry.key,
-              style: const TextStyle(
-                color: _muted,
-                fontSize: 11.5,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ),
-          for (final ride in entry.value) ...[
-            _HistoryRideCard(ride: ride),
-            const SizedBox(height: 9),
-          ],
-          const SizedBox(height: 5),
         ],
       ],
     );
@@ -771,7 +579,7 @@ class _DriverRideHistoryState extends State<DriverRideHistory> {
     return Column(
       children: [
         _buildPeriodTabs(),
-        const SizedBox(height: 6),
+        const SizedBox(height: 6 - _tabsTouchExtra),
         _buildMonthPicker(),
       ],
     );
@@ -785,18 +593,14 @@ class _DriverRideHistoryState extends State<DriverRideHistory> {
         IconButton(
           key: const ValueKey('history-month-back'),
           tooltip: tr.historyMonthBack,
-          icon: const Icon(Icons.chevron_left, color: _ink),
+          icon: const Icon(Icons.chevron_left, color: MoveraPageColors.ink),
           onPressed: () => _stepMonth(1),
         ),
         Expanded(
-          child: Text(
+          child: KeepWordsText(
             _periodLabel,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: _ink,
-              fontSize: 12.5,
-              fontWeight: FontWeight.w800,
-            ),
+            style: MoveraPageText.style(15.6, weight: FontWeight.w500),
           ),
         ),
         IconButton(
@@ -804,7 +608,9 @@ class _DriverRideHistoryState extends State<DriverRideHistory> {
           tooltip: tr.historyMonthNext,
           icon: Icon(
             Icons.chevron_right,
-            color: _monthsBack == 0 ? _line : _ink,
+            color: _monthsBack == 0
+                ? MoveraPageColors.switchOff
+                : MoveraPageColors.ink,
           ),
           onPressed: _monthsBack == 0 ? null : () => _stepMonth(-1),
         ),
@@ -812,71 +618,76 @@ class _DriverRideHistoryState extends State<DriverRideHistory> {
     );
   }
 
-  static const _latestStyle = TextStyle(
-    color: _ink,
-    fontSize: 15,
-    fontWeight: FontWeight.w900,
-    letterSpacing: -0.2,
+  static final _allRidesStyle = MoveraPageText.style(
+    15.6,
+    weight: FontWeight.w500,
+    color: MoveraPageColors.blueText,
   );
 
   Widget _allRidesButton() => TextButton(
     key: const ValueKey<String>('history-all-rides-button'),
     onPressed: _showAllRides,
     style: TextButton.styleFrom(
-      foregroundColor: _ink,
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+      minimumSize: const Size(44, 44),
+      padding: const EdgeInsets.symmetric(horizontal: 0),
+      foregroundColor: MoveraPageColors.blueText,
     ),
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Flexible(
-          child: Text(
-            tr.allRides,
-            style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700),
-          ),
-        ),
-        const SizedBox(width: 3),
-        _solarIcon(AppAssets.solarAltArrowRight, size: 14),
-      ],
-    ),
+    child: Text(tr.allRides, style: _allRidesStyle),
   );
 
   Widget _buildPeriodTabs() {
     // Job 35: from text 1.6 the tabs grow with their words.
     final large = isLargeText(context);
-    return Container(
-      height: large ? null : 40,
-      constraints: large ? const BoxConstraints(minHeight: 40) : null,
-      padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(
-        color: _tile,
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: _tabsRow(
-        large,
-        Row(
-          crossAxisAlignment: large
-              ? CrossAxisAlignment.stretch
-              : CrossAxisAlignment.center,
-          children: [
-            _PeriodButton(
-              label: tr.today,
-              selected: _period == _HistoryPeriod.today,
-              onTap: () => _selectPeriod(_HistoryPeriod.today),
+    // 3A item 2 (owner 2026-12-23, one hand in a car): the grey box is drawn
+    // as in whis1 (34.5 high), but each tab's touch area is the whole 44 high
+    // box around it. The 4.75 above and below come from the spacing around
+    // it, so nothing moves.
+    return Stack(
+      children: [
+        Positioned.fill(
+          top: _tabsTouchExtra,
+          bottom: _tabsTouchExtra,
+          child: const DecoratedBox(
+            decoration: BoxDecoration(
+              color: Color(0xFFE3E5EA),
+              borderRadius: BorderRadius.all(Radius.circular(99)),
             ),
-            _PeriodButton(
-              label: tr.week,
-              selected: _period == _HistoryPeriod.week,
-              onTap: () => _selectPeriod(_HistoryPeriod.week),
-            ),
-            _PeriodButton(
-              label: tr.month,
-              selected: _period == _HistoryPeriod.month,
-              onTap: () => _selectPeriod(_HistoryPeriod.month),
-            ),
-          ],
+          ),
         ),
-      ),
+        Container(
+          height: large ? null : 34.5 + 2 * _tabsTouchExtra,
+          // The 2.6 sides stay on the box (the three pills keep their width).
+          padding: const EdgeInsets.symmetric(horizontal: 2.6),
+          constraints: large
+              ? const BoxConstraints(minHeight: 34.5 + 2 * _tabsTouchExtra)
+              : null,
+          child: _tabsRow(
+            large,
+            Row(
+              crossAxisAlignment: large
+                  ? CrossAxisAlignment.stretch
+                  : CrossAxisAlignment.center,
+              children: [
+                _PeriodButton(
+                  label: tr.today,
+                  selected: _period == _HistoryPeriod.today,
+                  onTap: () => _selectPeriod(_HistoryPeriod.today),
+                ),
+                _PeriodButton(
+                  label: tr.week,
+                  selected: _period == _HistoryPeriod.week,
+                  onTap: () => _selectPeriod(_HistoryPeriod.week),
+                ),
+                _PeriodButton(
+                  label: tr.month,
+                  selected: _period == _HistoryPeriod.month,
+                  onTap: () => _selectPeriod(_HistoryPeriod.month),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 
@@ -884,125 +695,135 @@ class _DriverRideHistoryState extends State<DriverRideHistory> {
   static Widget _tabsRow(bool large, Widget row) =>
       large ? IntrinsicHeight(child: row) : row;
 
-  Widget _buildEarningsHero() {
-    return TweenAnimationBuilder<double>(
+  /// The white card of whis1: the total, its words and the period, the
+  /// "View all … rides" button, the small graph mark and the point below.
+  Widget _buildEarningsHero(int visibleRideCount) {
+    return KeyedSubtree(
       key: ValueKey<_HistoryPeriod>(_period),
-      tween: Tween<double>(begin: 0.96, end: 1),
-      duration: const Duration(milliseconds: 330),
-      curve: Curves.easeOutBack,
-      builder: (context, scale, child) {
-        return Transform.scale(scale: scale, child: child);
-      },
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(16, 15, 16, 15),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: _line),
-        ),
-        child: Row(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 220),
+        child: Column(
           children: [
             Container(
-              height: 48,
-              width: 48,
-              alignment: Alignment.center,
+              width: double.infinity,
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 18),
               decoration: BoxDecoration(
-                color: _tile,
-                borderRadius: BorderRadius.circular(16),
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(10),
               ),
-              child: _solarIcon(AppAssets.solarWallet, size: 22),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              child: Stack(
                 children: [
-                  Text(
-                    _periodLabel,
-                    style: const TextStyle(
-                      color: _muted,
-                      fontSize: 10.5,
-                      fontWeight: FontWeight.w700,
+                  PositionedDirectional(
+                    top: 0,
+                    end: 0,
+                    child: ExcludeSemantics(
+                      child: Container(
+                        width: 17,
+                        height: 17,
+                        decoration: BoxDecoration(
+                          color: MoveraPageColors.icon,
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: const Icon(
+                          Icons.trending_up_rounded,
+                          size: 13,
+                          color: Colors.white,
+                        ),
+                      ),
                     ),
                   ),
-                  const SizedBox(height: 3),
-                  KeepWordsText(
-                    _periodEarnings,
-                    style: const TextStyle(
-                      color: _ink,
-                      fontSize: 27,
-                      height: 1,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: -0.8,
-                    ),
-                  ),
-                  const SizedBox(height: 5),
-                  KeepWordsText(
-                    _totalLabel,
-                    style: TextStyle(
-                      color: _subtle,
-                      fontSize: 10.5,
-                      fontWeight: FontWeight.w700,
-                    ),
+                  Column(
+                    children: [
+                      KeepWordsText(
+                        _periodEarnings,
+                        textAlign: TextAlign.center,
+                        style: MoveraPageText.style(
+                          19.5,
+                          weight: FontWeight.w600,
+                          line: 24,
+                        ),
+                      ),
+                      KeepWordsText(
+                        '$_totalLabel · $_periodLabel',
+                        textAlign: TextAlign.center,
+                        style: MoveraPageText.style(13, line: 18),
+                      ),
+                      const SizedBox(height: 14),
+                      MoveraButton(
+                        key: const ValueKey<String>('history-view-all-rides'),
+                        label: tr.viewAllVisibleRideCountRides(
+                          visibleRideCount,
+                        ),
+                        height: 36,
+                        onTap: _showAllRides,
+                      ),
+                    ],
                   ),
                 ],
               ),
             ),
-            Container(
-              height: 38,
-              width: 38,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                shape: BoxShape.circle,
-                border: Border.all(color: _line),
-              ),
-              child: _solarIcon(AppAssets.solarGraphUp),
-            ),
+            CustomPaint(size: const Size(22, 7), painter: _CardPoint()),
           ],
         ),
       ),
     );
   }
 
+  /// "Online … • N rides" under the card, with the car mark.
+  Widget _buildOnlineLine() => Column(
+    children: [
+      const ExcludeSemantics(
+        child: MoveraPageIcon(
+          MoveraIcon.taxi,
+          size: 28,
+          color: MoveraPageColors.blue,
+        ),
+      ),
+      const SizedBox(height: 6),
+      MoveraInset(
+        child: KeepWordsText(
+          '${tr.online} $_periodHours  •  $_periodRides ${tr.rides.toLowerCase()}',
+          textKey: const ValueKey<String>('history-online-line'),
+          textAlign: TextAlign.center,
+          style: MoveraPageText.style(15.6, color: MoveraPageColors.second),
+        ),
+      ),
+    ],
+  );
+
   Widget _buildBreakdownCard() {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(19),
-        border: Border.all(color: _line),
-      ),
-      child: Column(
-        children: [
-          _BreakdownRow(
-            label: _totalLabel,
-            value: _periodEarnings,
-            strong: true,
+    return MoveraBand(
+      separator: MoveraSeparator.text,
+      children: [
+        MoveraValueRow(
+          label: _totalLabel,
+          value: _periodEarnings,
+          strong: false,
+        ),
+        _buildOtherEarningsRow(),
+        // G28 fix F3: a live total holds tips and fees; the server's sum
+        // of them, the row hidden while it is not known.
+        if (_live == null)
+          MoveraValueRow(
+            label: tr.tipsAndFees,
+            value: tr.notAvailable,
+            strong: false,
+          )
+        else if (_serverTotals?.tipsAndFees case final tipsAndFees?)
+          MoveraValueRow(
+            label: tr.tipsAndFees,
+            value: tipsAndFees.formatted,
+            strong: false,
           ),
-          const SizedBox(height: 10),
-          _buildOtherEarningsRow(),
-          // G28 fix F3: a live total holds tips and fees; the server's sum
-          // of them, the row hidden while it is not known.
-          if (_live == null) ...[
-            const SizedBox(height: 10),
-            _BreakdownRow(label: tr.tipsAndFees, value: tr.notAvailable),
-          ] else if (_serverTotals?.tipsAndFees case final tipsAndFees?) ...[
-            const SizedBox(height: 10),
-            _BreakdownRow(label: tr.tipsAndFees, value: tipsAndFees.formatted),
-          ],
-          // BQ-V44: the server's bonus line, already inside the total above.
-          if (_live != null)
-            if (_serverTotals?.bonus case final bonus?
-                when bonus.minorUnits != 0) ...[
-              const SizedBox(height: 10),
-              _BreakdownRow(
-                label: tr.earningsBonusIncluded,
-                value: bonus.formatted,
-              ),
-            ],
-        ],
-      ),
+        // BQ-V44: the server's bonus line, already inside the total above.
+        if (_live != null)
+          if (_serverTotals?.bonus case final bonus? when bonus.minorUnits != 0)
+            MoveraValueRow(
+              label: tr.earningsBonusIncluded,
+              value: bonus.formatted,
+              strong: false,
+            ),
+      ],
     );
   }
 
@@ -1010,32 +831,55 @@ class _DriverRideHistoryState extends State<DriverRideHistory> {
   Widget _buildOtherEarningsRow() {
     final trips = _periodCashTrips;
     final balance = _periodCashBalance;
-    return InkWell(
+    return MoveraRow(
       key: const ValueKey<String>('history-other-earnings'),
-      onTap: () => showCashBalanceSheet(context, trips),
-      borderRadius: BorderRadius.circular(8),
-      child: Row(
+      title: trips.isEmpty
+          ? tr.otherEarnings
+          : tr.otherEarningsTripsLengthCash(trips.length),
+      // Price audit 2026-11-14 gap 13: live, no sum of the trips is worked
+      // out on the phone (no server number yet): "—".
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Expanded(
-            child: _BreakdownRow(
-              label: trips.isEmpty
-                  ? tr.otherEarnings
-                  : tr.otherEarningsTripsLengthCash(trips.length),
-              // Price audit 2026-11-14 gap 13: live, no sum of the trips
-              // is worked out on the phone (no server number yet): "—".
-              value: _live != null ? '—' : CashBalance.signedAll(balance),
-              valueColor: _live != null
-                  ? null
+          Text(
+            _live != null ? '—' : CashBalance.signedAll(balance),
+            style: MoveraPageText.style(
+              15,
+              color: _live != null
+                  ? MoveraPageColors.ink
                   : CashBalanceSheet.colorFor(balance.first.minorUnits),
             ),
           ),
-          const SizedBox(width: 4),
-          _solarIcon(AppAssets.solarAltArrowRight, size: 14, color: _muted),
+          const SizedBox(width: 8),
+          const MoveraStrokeIcon.chevron(),
         ],
       ),
+      onTap: () => showCashBalanceSheet(context, trips),
     );
   }
 }
+
+/// The small point under the card, towards the car mark.
+class _CardPoint extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawPath(
+      Path()
+        ..moveTo(0, 0)
+        ..lineTo(size.width / 2, size.height)
+        ..lineTo(size.width, 0)
+        ..close(),
+      Paint()..color = Colors.white,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_CardPoint oldDelegate) => false;
+}
+
+/// 3A item 2: the tabs' touch area reaches this far above and below the
+/// grey box (34.5 + 2 x 4.75 = 44 high).
+const double _tabsTouchExtra = 4.75;
 
 class _PeriodButton extends StatelessWidget {
   const _PeriodButton({
@@ -1051,148 +895,50 @@ class _PeriodButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Expanded(
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(11),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          curve: Curves.easeOutCubic,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: selected ? Colors.white : Colors.transparent,
-            borderRadius: BorderRadius.circular(11),
-            boxShadow: selected
-                ? [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.05),
-                      blurRadius: 7,
-                      offset: const Offset(0, 2),
-                    ),
-                  ]
-                : null,
-          ),
-          child: KeepWordsText(
-            label,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: selected
-                  ? const Color(0xFF1F2933)
-                  : const Color(0xFF7C868D),
-              fontSize: 11.5,
-              fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+      child: Semantics(
+        selected: selected,
+        button: true,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              vertical: 2.6 + _tabsTouchExtra,
             ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _MetricCard extends StatelessWidget {
-  const _MetricCard({
-    required this.icon,
-    required this.label,
-    required this.value,
-  });
-
-  final String icon;
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(12, 12, 12, 11),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(17),
-        border: Border.all(color: const Color(0xFFECEEF0)),
-      ),
-      child: Row(
-        children: [
-          Container(
-            height: 34,
-            width: 34,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: const Color(0xFFF4F5F6),
-              borderRadius: BorderRadius.circular(11),
-            ),
-            child: _solarIcon(icon),
-          ),
-          const SizedBox(width: 9),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                KeepWordsText(
+            child: InkWell(
+              onTap: onTap,
+              borderRadius: BorderRadius.circular(99),
+              child: AnimatedContainer(
+                duration: MediaQuery.of(context).disableAnimations
+                    ? Duration.zero
+                    : const Duration(milliseconds: 200),
+                curve: Curves.easeOutCubic,
+                alignment: Alignment.center,
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+                decoration: BoxDecoration(
+                  color: selected ? Colors.white : Colors.transparent,
+                  borderRadius: BorderRadius.circular(99),
+                ),
+                child: KeepWordsText(
                   label,
-                  style: const TextStyle(
-                    color: Color(0xFF7C868D),
-                    fontSize: 9.5,
-                    fontWeight: FontWeight.w600,
+                  textAlign: TextAlign.center,
+                  style: MoveraPageText.style(
+                    15.6,
+                    weight: selected ? FontWeight.w600 : FontWeight.w400,
+                    color: MoveraPageColors.ink,
                   ),
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  value,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Color(0xFF1F2933),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
-        ],
+        ),
       ),
     );
   }
 }
 
-class _BreakdownRow extends StatelessWidget {
-  const _BreakdownRow({
-    required this.label,
-    required this.value,
-    this.strong = false,
-    this.valueColor,
-  });
-
-  final String label;
-  final String value;
-  final Color? valueColor;
-  final bool strong;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: KeepWordsText(
-            label,
-            style: TextStyle(
-              color: strong ? const Color(0xFF1F2933) : const Color(0xFF7C868D),
-              fontSize: strong ? 12.5 : 11.5,
-              fontWeight: strong ? FontWeight.w900 : FontWeight.w600,
-            ),
-          ),
-        ),
-        Text(
-          value,
-          style: TextStyle(
-            color: valueColor ?? const Color(0xFF1F2933),
-            fontSize: strong ? 13 : 11.5,
-            fontWeight: strong ? FontWeight.w900 : FontWeight.w800,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
+/// A ride of the list (whis1): the car mark, the route, the time and the
+/// ride's words, the amount and a chevron; opens the same trip page.
 class _HistoryRideCard extends StatelessWidget {
   const _HistoryRideCard({required this.ride, this.compact = false});
 
@@ -1201,151 +947,65 @@ class _HistoryRideCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: () {
-          pushSingle(
-            context,
-            MaterialPageRoute<void>(
-              builder: (_) => DriverRideHistoryDetail(record: ride.record),
-            ),
-          );
-        },
-        borderRadius: BorderRadius.circular(17),
+    final line = [
+      ride.time,
+      categoryNameText(ride.category),
+      ride.duration,
+      ride.distance,
+      // v0.18.223 (cardPayments.driverApp): a card ride names its card
+      // method.
+      if (ride.record.paidByCard) paymentMethodText(ride.record.paymentMethod),
+    ].join(' · ');
+    return MoveraRow(
+      key: ValueKey<String>(ride.id),
+      leading: ExcludeSemantics(
         child: Container(
-          key: ValueKey<String>(ride.id),
-          padding: EdgeInsets.fromLTRB(
-            12,
-            compact ? 10 : 12,
-            12,
-            compact ? 10 : 12,
-          ),
+          width: 51,
+          height: 51,
+          alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(17),
-            border: Border.all(color: const Color(0xFFECEEF0)),
+            color: MoveraPageColors.body,
+            borderRadius: BorderRadius.circular(8),
           ),
-          child: Column(
-            children: [
-              Row(
-                children: [
-                  Container(
-                    height: compact ? 34 : 38,
-                    width: compact ? 34 : 38,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF4F5F6),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: _solarIcon(AppAssets.solarCar),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          '${compactAddress(ride.pickup)} → ${compactAddress(ride.dropoff)}',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Color(0xFF1F2933),
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        const SizedBox(height: 3),
-                        Text(
-                          // v0.18.223 (cardPayments.driverApp): a card
-                          // ride names its card method.
-                          '${categoryNameText(ride.category)} · ${ride.duration} · ${ride.distance}'
-                          '${ride.record.paidByCard ? ' · ${paymentMethodText(ride.record.paymentMethod)}' : ''}',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Color(0xFF7C868D),
-                            fontSize: 9.5,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        // cardPayments.driverApp: the ride list says
-                        // "Paid by card – collect nothing".
-                        if (ride.record.paidByCard) ...[
-                          const SizedBox(height: 2),
-                          Text(
-                            collectNothingText(
-                              ride.record.appPaymentMethod ??
-                                  PaidInApp.of(ride.record.tripId),
-                            ),
-                            key: const ValueKey<String>(
-                              'history-row-paid-by-card',
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Color(0xFF1C7C54),
-                              fontSize: 9.5,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Text(
-                        ride.earnings,
-                        style: const TextStyle(
-                          color: Color(0xFF1F2933),
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        ride.time,
-                        style: const TextStyle(
-                          color: Color(0xFF7C868D),
-                          fontSize: 9.5,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
+          child: const MoveraPageIcon(MoveraIcon.taxi, size: 27),
+        ),
+      ),
+      title: '${compactAddress(ride.pickup)} → ${compactAddress(ride.dropoff)}',
+      subtitleWidget: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          KeepWordsText(line, style: MoveraPageText.second),
+          // cardPayments.driverApp: the ride list says "Paid by card –
+          // collect nothing".
+          if (ride.record.paidByCard)
+            KeepWordsText(
+              collectNothingText(
+                ride.record.appPaymentMethod ??
+                    PaidInApp.of(ride.record.tripId),
               ),
-              if (!compact) ...[
-                const SizedBox(height: 9),
-                Row(
-                  children: [
-                    const SizedBox(
-                      height: 6,
-                      width: 6,
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: Color(0xFF9AA3A8),
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                    ),
-                    SizedBox(width: 6),
-                    Text(
-                      tripOutcomeText(ride.status),
-                      style: TextStyle(
-                        color: Color(0xFF5F6B72),
-                        fontSize: 9.5,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ],
-          ),
+              textKey: const ValueKey<String>('history-row-paid-by-card'),
+              style: MoveraPageText.style(13, color: MoveraPageColors.green),
+            ),
+          if (!compact)
+            KeepWordsText(
+              tripOutcomeText(ride.status),
+              style: MoveraPageText.second,
+            ),
+        ],
+      ),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(ride.earnings, style: MoveraPageText.style(15.6)),
+          const SizedBox(width: 8),
+          const MoveraStrokeIcon.chevron(),
+        ],
+      ),
+      onTap: () => pushSingle(
+        context,
+        MaterialPageRoute<void>(
+          builder: (_) => DriverRideHistoryDetail(record: ride.record),
         ),
       ),
     );

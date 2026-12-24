@@ -84,20 +84,10 @@ void main() {
     return seen;
   }
 
+  // The new design (whis1): only "Rides" is a number of its own line.
   String metric(WidgetTester tester, String label) {
-    final card = find.ancestor(
-      of: find.text(label),
-      matching: find.byWidgetPredicate(
-        (w) => w.runtimeType.toString() == '_MetricCard',
-      ),
-    );
-    final texts = tester
-        .widgetList<Text>(
-          find.descendant(of: card, matching: find.byType(Text)),
-        )
-        .map((t) => t.data)
-        .where((d) => d != label);
-    return texts.single!;
+    expect(label, 'Rides');
+    return _ridesOfLine(tester);
   }
 
   testWidgets(
@@ -426,4 +416,13 @@ class _NoGps implements DriverLocationRepository {
   @override
   Stream<DriverLocation> watchPosition({int distanceFilterMeters = 8}) =>
       const Stream.empty();
+}
+
+/// The new design (whis1): "Online …  •  N rides" under the card; the
+/// number of rides of that line.
+String _ridesOfLine(WidgetTester tester) {
+  final line = tester
+      .widget<Text>(find.byKey(const ValueKey('history-online-line')))
+      .data!;
+  return RegExp(r'•\s+(\S+)\s').firstMatch(line)!.group(1)!;
 }

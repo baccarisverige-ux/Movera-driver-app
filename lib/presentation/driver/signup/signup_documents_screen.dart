@@ -14,6 +14,8 @@ import 'package:movera/presentation/driver/signup/signup_texts.dart';
 import 'package:movera/presentation/driver/signup/solar_icons.dart';
 import 'package:movera/widgets/large_text.dart';
 import 'package:movera/widgets/button_label.dart';
+import 'package:movera/widgets/movera_page.dart';
+import 'package:movera/presentation/driver/signup/signup_look.dart';
 
 /// Contract v0.18.166 (`signupV2.documentsScreen`, mockup screen 4):
 /// "Vos documents" / "Dina dokument", optional. Sections "Vous" (the
@@ -96,69 +98,37 @@ class _SignupDocumentsScreenState extends State<SignupDocumentsScreen> {
       DriverAppTexts.language,
     );
     final sent = status != null && status != 'missing' && status != 'rejected';
-    return Padding(
+    // Picture 23: the card icon for a front-and-back document, the page
+    // icon for one page; Sent in green, Add in blue. A sent document has no
+    // action (as today), so no chevron.
+    return MoveraRow(
       key: ValueKey('doc-row-$type'),
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Row(
-        children: [
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: AccountStyle.field,
-              borderRadius: BorderRadius.circular(10),
+      icon: twoSided ? MoveraIcon.card : MoveraIcon.documentText,
+      title: _name(type),
+      subtitleWidget: status == 'rejected'
+          ? MoveraStatusText(st('rejected'), MoveraStatus.bad)
+          : KeepWordsText(
+              twoSided ? st('twoSides') : (help ?? st('onePage')),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: MoveraPageText.second,
             ),
-            child: const SolarIcon(Solar.document, size: 19),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  _name(type),
-                  style: AuthText.urbanist(size: 14.5, weight: FontWeight.w600),
-                ),
-                Text(
-                  status == 'rejected'
-                      ? st('rejected')
-                      : twoSided
-                      ? st('twoSides')
-                      : (help ?? st('onePage')),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: AccountStyle.hint().copyWith(
-                    fontSize: 12.5,
-                    color: status == 'rejected' ? AccountStyle.error : null,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 8),
-          if (sent)
-            SignupTag(
-              status == 'approved' ? '✓ ${st('approved')}' : '✓ ${st('sent')}',
-              green: true,
+      trailing: sent
+          ? MoveraStatusText(
+              status == 'approved' ? st('approved') : st('sent'),
+              MoveraStatus.good,
             )
-          else
-            OutlinedButton.icon(
+          : KeepWordsText(
+              st('add'),
               key: ValueKey('doc-add-$type'),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: AccountStyle.ink,
-                side: const BorderSide(color: AccountStyle.ink),
-                shape: const StadiumBorder(),
-                visualDensity: VisualDensity.compact,
-              ),
-              onPressed: () => _add(type),
-              icon: const SolarIcon(Solar.add, size: 16),
-              label: Text(
-                st('add'),
-                style: AuthText.urbanist(size: 13, weight: FontWeight.w600),
+              style: MoveraPageText.style(
+                14.3,
+                weight: FontWeight.w500,
+                color: MoveraPageColors.blueText,
               ),
             ),
-        ],
-      ),
+      chevron: !sent,
+      onTap: sent ? null : () => _add(type),
     );
   }
 
@@ -176,37 +146,42 @@ class _SignupDocumentsScreenState extends State<SignupDocumentsScreen> {
               if (!_notHere.contains(t) && _isFile(t)) t,
           ]
         : const <String>[];
-    return SignupScaffold(
+    // Picture 23 (wall5, approved 24 Dec): the grey line, You and With own
+    // company as sections over their bands, Done.
+    return MoveraPage(
       key: const ValueKey('signup-documents-screen'),
-      support: SignupSupport.on,
       title: st('docsTitle'),
-      body: st('docsBody'),
+      closeButton: false,
       onBack: () => Navigator.of(context).maybePop(),
-      button: SignupButton(
-        key: const ValueKey('signup-documents-done'),
-        label: st('done'),
-        onPressed: () => Navigator.of(context).maybePop(),
-      ),
       children: [
-        if (settings == null)
-          const Center(
-            child: CircularProgressIndicator(color: AccountStyle.ink),
-          )
-        else if (mine.isEmpty && company.isEmpty)
-          Text(st('noDocuments'), style: AccountStyle.hint())
+        if (settings == null) const MoveraLoadingLine(),
+        MoveraNotice(st('docsBody')),
+        if (settings != null && mine.isEmpty && company.isEmpty)
+          MoveraNotice(st('noDocuments'))
         else ...[
-          if (mine.isNotEmpty)
-            SignupCard(
-              title: st('docsYou'),
+          if (mine.isNotEmpty) ...[
+            MoveraSection(st('docsYou')),
+            MoveraBand(
+              separator: MoveraSeparator.text,
               children: [for (final t in mine) _row(t)],
             ),
-          if (company.isNotEmpty)
-            SignupCard(
-              title: st('docsCompany'),
-              tag: st(country == 'SE' ? 'withCompany' : 'withKbis'),
+          ],
+          if (company.isNotEmpty) ...[
+            MoveraSection(st(country == 'SE' ? 'withCompany' : 'withKbis')),
+            MoveraBand(
+              separator: MoveraSeparator.text,
               children: [for (final t in company) _row(t)],
             ),
+          ],
         ],
+        MoveraButtons([
+          MoveraButton(
+            key: const ValueKey('signup-documents-done'),
+            label: st('done'),
+            onTap: () => Navigator.of(context).maybePop(),
+          ),
+        ]),
+        const SignupSupportLink(),
       ],
     );
   }
@@ -223,17 +198,11 @@ Future<bool?> startDocumentAdd(
   required String name,
   required bool twoSided,
 }) async {
-  final mode = await showModalBottomSheet<String>(
+  final mode = await showMoveraSheet<String>(
     context: context,
-    backgroundColor: Colors.white,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
-    ),
-    builder: (context) => _AddSheet(
-      name: name,
-      twoSided: twoSided,
-      scanner: flow.scanner.available,
-    ),
+    title: name,
+    builder: (context) =>
+        _AddSheet(twoSided: twoSided, scanner: flow.scanner.available),
   );
   if (mode == null || !context.mounted) return null;
   return Navigator.of(context).push<bool>(
@@ -250,104 +219,60 @@ Future<bool?> startDocumentAdd(
   );
 }
 
+/// Picture 24 (wall5): under the sheet's title (the document's name) its
+/// photos, then Scanner (Recommended) when the phone has one and Choose a
+/// photo or a file.
 class _AddSheet extends StatelessWidget {
-  const _AddSheet({
-    required this.name,
-    required this.twoSided,
-    required this.scanner,
-  });
+  const _AddSheet({required this.twoSided, required this.scanner});
 
-  final String name;
   final bool twoSided;
   final bool scanner;
 
-  Widget _option(
-    BuildContext context,
-    String value,
-    Solar icon,
-    String title,
-    String hint, {
-    String? tag,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Material(
-        color: AccountStyle.field,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-          side: const BorderSide(color: AccountStyle.line),
-        ),
-        child: InkWell(
-          key: ValueKey('add-option-$value'),
-          borderRadius: BorderRadius.circular(14),
-          onTap: () => Navigator.of(context).pop(value),
-          child: Padding(
-            padding: const EdgeInsets.all(14),
-            child: Row(
-              children: [
-                SolarIcon(icon),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        style: AuthText.urbanist(
-                          size: 15,
-                          weight: FontWeight.w700,
-                        ),
-                      ),
-                      Text(hint, style: AccountStyle.hint()),
-                    ],
-                  ),
-                ),
-                if (tag != null) SignupTag(tag, green: true),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(15.64, 0, 15.64, 12),
+          child: KeepWordsText(
+            st(twoSided ? 'twoSidesPhotos' : 'onePagePhotos'),
+            style: MoveraPageText.style(14.3, color: MoveraPageColors.second),
+          ),
+        ),
+        MoveraBand(
+          separator: MoveraSeparator.text,
+          bottomLine: false,
           children: [
-            Text(
-              name,
-              style: AuthText.urbanist(size: 18, weight: FontWeight.w700),
-            ),
-            Text(
-              st(twoSided ? 'twoSidesPhotos' : 'onePagePhotos'),
-              style: AccountStyle.hint(),
-            ),
-            const SizedBox(height: 14),
             if (scanner)
-              _option(
-                context,
-                'scan',
-                Solar.scanner,
-                st('scanner'),
-                twoSided ? st('scannerHint') : '${st('scannerHint')} · 1 photo',
-                tag: st('recommended'),
+              MoveraRow(
+                key: const ValueKey('add-option-scan'),
+                icon: MoveraIcon.scanner,
+                title: st('scanner'),
+                subtitle: twoSided
+                    ? st('scannerHint')
+                    : '${st('scannerHint')} · 1 photo',
+                trailing: KeepWordsText(
+                  st('recommended'),
+                  style: MoveraPageText.style(
+                    14.3,
+                    weight: FontWeight.w500,
+                    color: MoveraPageColors.blueText,
+                  ),
+                ),
+                onTap: () => Navigator.of(context).pop('scan'),
               ),
-            _option(
-              context,
-              'pick',
-              Solar.gallery,
-              st('pickFile'),
-              st('pickFileHint'),
+            MoveraRow(
+              key: const ValueKey('add-option-pick'),
+              icon: MoveraIcon.gallery,
+              title: st('pickFile'),
+              subtitle: st('pickFileHint'),
+              onTap: () => Navigator.of(context).pop('pick'),
             ),
           ],
         ),
-      ),
+      ],
     );
   }
 }
@@ -467,34 +392,48 @@ class _DocumentAddScreenState extends State<DocumentAddScreen> {
   Widget _preview(PickedDocumentFile file, String label) {
     final image =
         file.mediaType.startsWith('image/') && file.mediaType != 'image/heic';
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: AccountStyle.label()),
-        const SizedBox(height: 6),
-        Container(
-          height: 170,
-          width: double.infinity,
-          decoration: BoxDecoration(
-            color: AccountStyle.field,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AccountStyle.line),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(19, 14, 19, 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          KeepWordsText(
+            label,
+            style: MoveraPageText.style(15.64, weight: FontWeight.w600),
           ),
-          clipBehavior: Clip.antiAlias,
-          child: image
-              ? Image.memory(file.bytes, fit: BoxFit.contain)
-              : Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const SolarIcon(Solar.pdf, size: 40),
-                      Text(st('pdfFile'), style: AccountStyle.hint()),
-                    ],
-                  ),
-                ),
-        ),
-        const SizedBox(height: 12),
-      ],
+          const SizedBox(height: 8),
+          Center(
+            child: Container(
+              height: 150,
+              width: 247,
+              decoration: BoxDecoration(
+                color: MoveraPageColors.body,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: const Color(0xFFD5DCE6), width: 1.3),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: image
+                  ? Image.memory(file.bytes, fit: BoxFit.contain)
+                  : Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const MoveraPageIcon(
+                            MoveraIcon.documentText,
+                            size: 40,
+                          ),
+                          KeepWordsText(
+                            st('pdfFile'),
+                            style: MoveraPageText.second,
+                          ),
+                        ],
+                      ),
+                    ),
+            ),
+          ),
+          const SizedBox(height: 8),
+        ],
+      ),
     );
   }
 
@@ -688,66 +627,76 @@ class _DocumentAddScreenState extends State<DocumentAddScreen> {
   Widget build(BuildContext context) {
     if (!_verify) return _stepView();
     final front = _front!;
-    return SignupScaffold(
+    // Picture 25 (wall5, approved 24 Dec): Check in the header, the grey
+    // line, the photos in a white band with Both sides are sharp, Send and
+    // Retake a photo. The camera steps before it are unchanged (dark).
+    return MoveraPage(
       key: const ValueKey('doc-verify'),
-      title: widget.name,
-      body: st('checkBody'),
-      onBack: _sending ? null : () => Navigator.of(context).pop(),
-      button: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          SignupButton(
-            key: const ValueKey('doc-send'),
-            label: _sent ? st('sentOk') : st('send'),
-            busy: _sending,
-            onPressed: _sent ? null : _send,
-          ),
-          const SizedBox(height: 6),
-          TextButton(
-            key: const ValueKey('doc-retake'),
-            onPressed: _sending || _sent ? null : _retake,
-            child: Text(
-              st('retake'),
-              style: AuthText.urbanist(size: 14.5, weight: FontWeight.w600),
-            ),
-          ),
-        ],
-      ),
+      title: st('check'),
+      closeButton: false,
+      backButton: !_sending,
+      onBack: () => Navigator.of(context).pop(),
       children: [
-        _preview(front, widget.twoSided && !_isPdf ? st('front') : widget.name),
-        if (_back != null) _preview(_back!, st('back')),
-        if (widget.twoSided && _back != null)
-          Row(
-            children: [
-              const SolarIcon(Solar.check, color: Color(0xFF1E7B3A), size: 18),
-              const SizedBox(width: 6),
-              Flexible(
-                child: Text(st('bothSharp'), style: AccountStyle.hint()),
+        MoveraNotice(st('checkBody')),
+        MoveraBand(
+          separator: MoveraSeparator.none,
+          children: [
+            _preview(
+              front,
+              widget.twoSided && !_isPdf ? st('front') : widget.name,
+            ),
+            if (_back != null) _preview(_back!, st('back')),
+            if (widget.twoSided && _back != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(19, 4, 19, 14),
+                child: Row(
+                  children: [
+                    const MoveraPageIcon(
+                      MoveraIcon.checkCircle,
+                      size: 19,
+                      color: MoveraPageColors.green,
+                    ),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: KeepWordsText(
+                        st('bothSharp'),
+                        style: MoveraPageText.style(15),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ],
-          ),
+          ],
+        ),
         if (_sent)
-          Padding(
-            padding: const EdgeInsets.only(top: 10),
-            child: Text(
+          MoveraInset(
+            child: MoveraStatusText(
               st('sentOk'),
-              key: const ValueKey('doc-sent-ok'),
-              style: AuthText.urbanist(
-                size: 15,
-                weight: FontWeight.w700,
-                color: const Color(0xFF1E7B3A),
-              ),
+              MoveraStatus.good,
+              textKey: const ValueKey('doc-sent-ok'),
             ),
           ),
         if (_error != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 10),
+          MoveraInset(
             child: Text(
               _error!,
               key: const ValueKey('doc-error'),
-              style: AuthText.urbanist(size: 13.5, color: AccountStyle.error),
+              style: MoveraPageText.style(13.7, color: MoveraPageColors.red),
             ),
           ),
+        MoveraButtons([
+          MoveraButton(
+            key: const ValueKey('doc-send'),
+            label: _sent ? st('sentOk') : st('send'),
+            busy: _sending,
+            onTap: _sent ? null : _send,
+          ),
+          MoveraButton.white(
+            key: const ValueKey('doc-retake'),
+            label: st('retake'),
+            onTap: _sending || _sent ? null : _retake,
+          ),
+        ]),
       ],
     );
   }

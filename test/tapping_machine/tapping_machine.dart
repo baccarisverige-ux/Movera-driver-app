@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:movera/presentation/driver/content/home_top_edge.dart';
 import 'package:google_maps_flutter_platform_interface/google_maps_flutter_platform_interface.dart';
 import 'package:movera/core/geo/geo_point.dart';
 import 'package:movera/core/l10n/driver_language.dart';
@@ -13,6 +14,7 @@ import 'package:movera/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../integration_test/headless_map_platform.dart';
+import '../../integration_test/hold_ride_button.dart';
 
 /// The tapping machine: the real demo app, driven by a seeded random hand.
 ///
@@ -279,14 +281,15 @@ void _checkPage(
     // The page's own widget: what a MaterialPageRoute builds.
     // A PageRouteBuilder (RightToLeftTransition and the like) holds many
     // different pages: what it builds names the page, not its own type.
-    final String name = r is MaterialPageRoute
-        ? r.builder(c).runtimeType.toString()
+    final Widget? built = r is MaterialPageRoute
+        ? r.builder(c)
         : r is PageRouteBuilder && r.animation != null
-        ? r
-              .pageBuilder(c, r.animation!, r.secondaryAnimation!)
-              .runtimeType
-              .toString()
-        : r.runtimeType.toString();
+        ? r.pageBuilder(c, r.animation!, r.secondaryAnimation!)
+        : null;
+    // Since dm4-design d0f10799 a slide-in page is DriverPageTop(child: page):
+    // its child names the page, or every two slide-in pages read as one.
+    final page = built is DriverPageTop ? built.child : built;
+    final String name = (page ?? r).runtimeType.toString();
     names.add(name);
   }
   for (var i = 1; i < names.length; i++) {
@@ -310,7 +313,7 @@ Future<String> _guided(WidgetTester tester, Random rnd) async {
     final f = find.byKey(ValueKey<String>(k)).hitTestable();
     if (f.evaluate().isEmpty) continue;
     if (k == 'active-ride-primary-action') {
-      await tester.drag(f.first, const Offset(320, 0));
+      await holdRideButton(tester, f.first);
     } else if (k == 'trip-radar-touch-target') {
       final r = tester.getRect(f.first);
       await tester.tapAt(Offset(r.center.dx, r.top + 12));

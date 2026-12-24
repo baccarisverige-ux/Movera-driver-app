@@ -147,11 +147,14 @@ void main() {
       expect(find.byKey(const ValueKey('hold-being-checked')), findsOneWidget);
       final viewport = tester.getRect(scroll);
       final orb = tester.getRect(find.byType(MoveraRadarOrb).last);
-      // Resting layout: the first line sits below the button.
+      // Resting layout: the first line sits clear of the button, which
+      // stands at the bottom since the new look (owner 2026-12-23).
       final headline = tester.getRect(
         find.byKey(const ValueKey('hold-being-checked')),
       );
-      expect(headline.top, greaterThanOrEqualTo(orb.bottom));
+      expect(headline.bottom, lessThanOrEqualTo(orb.top));
+      expect(viewport.bottom, lessThanOrEqualTo(orb.top));
+      expect(headline.bottom, lessThanOrEqualTo(viewport.bottom));
       // The owner's case: he scrolls the list to read it.
       // (Its own drag is shared with the sheet's; jump to the end the
       // way his scroll leaves it.)

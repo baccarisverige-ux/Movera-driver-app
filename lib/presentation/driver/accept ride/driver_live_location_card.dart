@@ -6,6 +6,9 @@ import 'package:movera/core/api/api_error.dart';
 import 'package:movera/core/geo/geo_point.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/live/live_location_share.dart';
+import 'package:movera/presentation/driver/accept%20ride/ride_sheet_style.dart';
+import 'package:movera/widgets/large_text.dart';
+import 'package:movera/widgets/movera_page_controls.dart';
 
 /// Contract v0.18.144 (owner 2026-11-20; approved mockup screen 8): on the
 /// way to the pickup the driver's opt-in "Share my location" switch (starts
@@ -137,13 +140,27 @@ class _DriverLiveLocationCardState extends State<DriverLiveLocationCard>
     super.dispose();
   }
 
+  static const _title = TextStyle(
+    color: RideSheet.text,
+    fontSize: 16,
+    fontWeight: FontWeight.w500,
+    height: 22 / 16,
+    letterSpacing: 0,
+  );
+  static const _small = TextStyle(
+    color: RideSheet.quiet,
+    fontSize: 13,
+    height: 18 / 13,
+    letterSpacing: 0,
+  );
+
   @override
   Widget build(BuildContext context) {
     if (_allowed != true) return const SizedBox.shrink();
     final first = widget.riderName.split(' ').first;
     return Padding(
       key: const ValueKey<String>('driver-live-location-card'),
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -180,38 +197,39 @@ class _DriverLiveLocationCardState extends State<DriverLiveLocationCard>
               );
             },
           ),
-          Row(
-            children: [
-              const Icon(Icons.my_location_rounded, color: Color(0xFF2D5878)),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      tr.liveShareSwitch,
-                      style: const TextStyle(fontWeight: FontWeight.w700),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(9),
+            ),
+            child: Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(14, 10, 10, 10),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        KeepWordsText(tr.liveShareSwitch, style: _title),
+                        const SizedBox(height: 2),
+                        KeepWordsText(
+                          tr.liveDriverShareBody(first),
+                          style: _small,
+                        ),
+                        KeepWordsText(tr.liveDriverPrivacyNote, style: _small),
+                      ],
                     ),
-                    Text(
-                      tr.liveDriverShareBody(first),
-                      style: const TextStyle(color: Color(0xFF5C656C)),
-                    ),
-                    Text(
-                      tr.liveDriverPrivacyNote,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: Color(0xFF6E777F),
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                  const SizedBox(width: 10),
+                  MoveraSwitch(
+                    key: const ValueKey<String>('driver-share-location-switch'),
+                    label: tr.liveShareSwitch,
+                    value: _sharing,
+                    onChanged: _set,
+                  ),
+                ],
               ),
-              Switch(
-                key: const ValueKey<String>('driver-share-location-switch'),
-                value: _sharing,
-                onChanged: _set,
-              ),
-            ],
+            ),
           ),
         ],
       ),

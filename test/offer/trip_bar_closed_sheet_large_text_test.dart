@@ -14,7 +14,6 @@ import 'package:movera/core/l10n/driver_language.dart';
 import 'package:movera/core/realtime/driver_realtime.dart';
 import 'package:movera/core/ride/active_ride_repository.dart';
 import 'package:movera/presentation/driver/accept%20ride/accept_ride.dart';
-import 'package:movera/widgets/movera_sheet_metrics.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../integration_test/headless_map_platform.dart';
@@ -82,14 +81,8 @@ void main() {
     await DriverLanguage.choose('en');
   });
 
-  // The bar at text 1.0 and 1.5 before this job (driver train E 06949023,
-  // 320 x 568, the same in sv, fr and en): instruction top and bottom,
-  // address top and bottom. Nothing may move there.
-  final before = <double, List<double>>{
-    1.0: [472.0, 498.0, 501.0, 520.0],
-    1.5: [461.0, 500.0, 503.0, 531.0],
-  };
-
+  // Decision 319 (2026-12-23): the small sheet says the time, the way and the
+  // rider's name. Its head grows up to text 1.3, so they are whole.
   for (final lang in const ['sv', 'fr', 'en']) {
     for (final text in const [1.0, 1.5, 1.95, 2.0, 3.12]) {
       testWidgets('$lang 320x568 text $text: the closed bar is whole', (
@@ -97,34 +90,23 @@ void main() {
       ) async {
         const size = Size(320, 568);
         await _open(t, size, text, lang);
-        // The bar's own room ends where the gap at the bottom starts.
-        final floor = size.height - MoveraSheetMetrics.activeBottomGap;
-        final instruction = _inDock('trip-bar-instruction');
-        final address = _inDock('trip-bar-next-address');
-        for (final (name, f) in [
-          ('instruction', instruction),
-          ('address', address),
-        ]) {
-          final r = t.getRect(f);
-          expect(r.top, greaterThanOrEqualTo(0), reason: name);
+        for (final name in ['ride-sheet-time', 'ride-sheet-name']) {
+          final r = t.getRect(_inDock(name));
+          final sheet = t.getRect(
+            find.byKey(const ValueKey<String>('active-ride-panel')),
+          );
+          expect(r.top, greaterThanOrEqualTo(sheet.top + 16), reason: name);
           expect(
             r.bottom,
-            lessThanOrEqualTo(floor + 0.5),
+            lessThanOrEqualTo(size.height - 8),
             reason: '$name under the edge ($lang, text $text)',
           );
         }
-        if (before[text] case final was?) {
-          expect(
-            [
-              t.getRect(instruction).top,
-              t.getRect(instruction).bottom,
-              t.getRect(address).top,
-              t.getRect(address).bottom,
-            ],
-            was,
-            reason: 'unchanged at text $text ($lang)',
-          );
-        }
+        // One word of the time is never on the name.
+        expect(
+          t.getRect(_inDock('ride-sheet-time')).bottom,
+          lessThanOrEqualTo(t.getRect(_inDock('ride-sheet-name')).top),
+        );
         expect(t.takeException(), isNull);
         await t.pumpWidget(const SizedBox());
       });

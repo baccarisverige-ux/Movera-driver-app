@@ -87,7 +87,6 @@ import 'package:movera/core/waybill/waybill.dart';
 import 'package:movera/constants/appassets.dart';
 import 'package:movera/widgets/movera_line_icon.dart';
 import 'package:movera/widgets/map_control_button.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:movera/presentation/driver/accept%20ride/accept_ride.dart';
 import 'package:movera/presentation/driver/destination%20mode/destination_picker.dart';
 import 'package:movera/presentation/driver/destination%20mode/destination_confirm.dart';
@@ -98,6 +97,7 @@ import 'package:movera/widgets/movera_destination_marker.dart';
 import 'package:movera/presentation/driver/account/my_fleet_screen.dart';
 import 'package:movera/presentation/driver/auth/auth_navigation.dart';
 import 'package:movera/presentation/driver/documents/onboarding_refresh.dart';
+import 'package:movera/presentation/driver/home/components/home_sheet_look.dart';
 import 'package:movera/presentation/driver/home/components/important_reminders.dart';
 import 'package:movera/presentation/driver/home/components/home_reason_card.dart';
 import 'package:movera/presentation/driver/auth/widgets/slow_server_note.dart';
@@ -106,7 +106,7 @@ import 'package:battery_plus/battery_plus.dart';
 import 'package:geolocator/geolocator.dart'
     show LocationServiceDisabledException;
 import 'package:movera/presentation/driver/home/reminder_fix_page.dart';
-import 'package:movera/presentation/driver/home/notifications_bell.dart';
+import 'package:movera/core/notifications/foreground_notices.dart';
 import 'package:movera/presentation/driver/account/fleet_invitations.dart';
 import 'package:movera/core/account/account_error_message.dart';
 import 'package:movera/core/account/driver_account_session.dart';
@@ -798,7 +798,7 @@ class _DriverHomeState extends State<DriverHome>
       service: snapshot.category ?? 'Movera',
       riderName: snapshot.riderName ?? WaybillRecord.riderUnavailable,
       pickup: snapshot.pickupAddress ?? '',
-      dropoff: snapshot.dropoffAddress ?? '',
+      dropoff: snapshot.waybillDropoff,
       source: snapshot.matchedVia ?? WaybillRecord.moveraRadarSource,
       driverName:
           WaybillRecord.moveraDriverName, // driver-r5-38: as a live trip
@@ -1019,8 +1019,6 @@ class _DriverHomeState extends State<DriverHome>
                           }
                           _HomeMapSheet(this)._setMapGesturesBlocked(false);
                         },
-                        // Account on hold keeps its red dock face.
-                        collapsed: _HomeMapTopIsland(this)._inactiveDock(),
                         // The dock is the sheet's own bottom: it never moves or fades,
                         // so the sheet keeps one shape from closed to open.
                         footer: _HomeMapSheet(this)._homeDockFooter(),
@@ -1094,7 +1092,7 @@ class _DriverHomeState extends State<DriverHome>
         if (!mounted || !_panelController.isAttached) {
           return;
         }
-        unawaited(_snapSheet.springTo(0.28));
+        unawaited(_snapSheet.springTo(_HomeMapSheet(this)._inactiveSheetStop));
       });
       return;
     }

@@ -524,7 +524,7 @@ class _RideRequestsState extends State<RideRequests> {
         cashToCollect: terms.cashToCollect,
         driverBonus: terms.driverBonus,
         pickupPay: terms.pickupPay,
-        riderFare: rider.fareLabel,
+        riderFare: rider.riderFareLabel,
         category: trip.category,
         matchedVia: 'Movera Radar',
         sessionController: widget.sessionController,

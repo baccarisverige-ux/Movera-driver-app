@@ -24,6 +24,7 @@ import 'package:sliding_up_panel/sliding_up_panel.dart';
 import '../../integration_test/headless_map_platform.dart';
 
 import '../../integration_test/trip_options_way.dart';
+import '../../integration_test/hold_ride_button.dart';
 
 // Round 3 (D2) flows: missed Exclusive offers take the driver offline
 // (Q16), a hidden Live trip comes back (Q17), only Exclusive offers while
@@ -403,7 +404,7 @@ void main() {
         const ValueKey<String>('active-ride-primary-action'),
       );
       await tester.ensureVisible(action);
-      await tester.drag(action, const Offset(320, 0));
+      await holdRideButton(tester, action);
       await settle(tester);
     }
 
@@ -450,6 +451,30 @@ void main() {
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
     });
+
+    // Tapping machine (seed 52): with "On your way" shown, the badge row
+    // ran past the right edge at large text.
+    for (final scale in <double>[1.0, 1.3, 2.0, 3.12]) {
+      testWidgets('text $scale, on your way: the badge row stays on screen', (
+        tester,
+      ) async {
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await pumpTrip(tester, const AcceptRide(destinationModeActive: true));
+        await startTrip(tester);
+        await tester.pump(const Duration(milliseconds: 2400));
+        // The size changes with the card open, as in seed 52.
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(
+          find.byKey(const ValueKey<String>('on-trip-radar-offer-button')),
+          findsOneWidget,
+        );
+        expect(find.text('On your way'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        await tester.pumpWidget(const SizedBox());
+      });
+    }
 
     testWidgets('Q18: admin switched them off: no offers during the trip', (
       tester,
@@ -502,6 +527,8 @@ void main() {
         ),
       );
       await startTrip(tester);
+      await denyNextTripOffer(tester);
+      await middle(tester);
       // G18 (owner 2026-11-16): "Finish trip" first, black; tapped, it is
       // "Collect cash".
       final finish = find.byKey(
@@ -516,7 +543,7 @@ void main() {
         findsNothing,
       );
       await tester.ensureVisible(finish);
-      await tester.tap(finish);
+      await holdRideButton(tester, finish);
       await tester.pump();
       final collect = find.byKey(
         const ValueKey<String>('active-ride-collect-cash'),

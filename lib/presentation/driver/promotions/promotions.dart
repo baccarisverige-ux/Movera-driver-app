@@ -1,7 +1,7 @@
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/presentation/driver/promotions/live_campaigns.dart';
-import 'package:movera/widgets/owned_route_exit.dart';
+import 'package:movera/widgets/movera_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:movera/presentation/driver/promotions/promotions_badge.dart';
@@ -37,10 +37,6 @@ class _Promo {
 }
 
 class _PromotionsState extends State<Promotions> {
-  static const Color _ink = Color(0xFF252E3A);
-  static const Color _muted = Color(0xFF7D898F);
-  static const Color _line = Color(0xFFE6E8EA);
-
   static List<_Promo> get _catalog => [
     _Promo(
       id: 'weekday-peak',
@@ -96,7 +92,7 @@ class _PromotionsState extends State<Promotions> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor: _ink,
+        backgroundColor: MoveraPageColors.ink,
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -116,183 +112,128 @@ class _PromotionsState extends State<Promotions> {
     final live = LiveDriverServices.instance;
     if (live != null) return LiveCampaigns(bonuses: live.bonuses);
     final items = _visible;
-    return Scaffold(
-      backgroundColor: const Color(0xFFF4F6F7),
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        backgroundColor: Colors.white,
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        leading: IconButton(
-          tooltip: tr.back,
-          onPressed: () => maybePopOwned(context),
-          icon: const Icon(Icons.arrow_back_rounded, color: _ink),
-        ),
-        titleSpacing: 0,
-        title: Text(
-          tr.promoPreviewTitle,
-          style: TextStyle(
-            color: _ink,
-            fontSize: 18,
-            fontWeight: FontWeight.w800,
-            letterSpacing: -0.3,
+    // New design (wcam7): the demo build's example page in the shared
+    // parts; the same tabs, codes and save buttons as before.
+    return MoveraPage(
+      title: tr.promoPreviewTitle,
+      children: [
+        MoveraInset(
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [_tabChip(tr.preview, 0), _tabChip(tr.promoSavedTab, 1)],
           ),
         ),
-      ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-            child: Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                _tabChip(tr.preview, 0),
-                _tabChip(tr.promoSavedTab, 1),
-              ],
-            ),
-          ),
-          Expanded(
-            child: items.isEmpty
-                ? Center(
-                    child: Text(
-                      tr.promoNothingSaved,
-                      style: TextStyle(
-                        color: _muted,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  )
-                : ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-                    itemCount: items.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 10),
-                    itemBuilder: (context, index) => _card(items[index]),
-                  ),
-          ),
-        ],
-      ),
+        if (items.isEmpty)
+          MoveraNotice(tr.promoNothingSaved, center: true)
+        else
+          for (final item in items) _card(item),
+      ],
     );
   }
 
+  // The look of MoveraChoiceChip, with words kept whole at large text
+  // (the shared chip splits "Förhandsvisning" at 1.6; asked of 3B in the
+  // P5b report). Back to MoveraChoiceChip once it keeps words.
   Widget _tabChip(String label, int index) {
     final selected = _tab == index;
-    return GestureDetector(
-      onTap: () {
-        if (!_ownsRoute) return;
-        setState(() => _tab = index);
-      },
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        decoration: BoxDecoration(
-          color: selected ? _ink : Colors.white,
-          borderRadius: BorderRadius.circular(99),
-          border: Border.all(color: selected ? _ink : _line),
+    return Semantics(
+      selected: selected,
+      child: FilledButton(
+        onPressed: () {
+          if (!_ownsRoute) return;
+          setState(() => _tab = index);
+        },
+        style: FilledButton.styleFrom(
+          backgroundColor: selected
+              ? MoveraPageColors.blue
+              : MoveraPageColors.body,
+          foregroundColor: selected ? Colors.white : MoveraPageColors.ink,
+          elevation: 0,
+          minimumSize: const Size(44, 32.6),
+          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 4),
+          tapTargetSize: MaterialTapTargetSize.padded,
+          visualDensity: VisualDensity.standard,
+          shape: const StadiumBorder(),
+          textStyle: MoveraPageText.style(14, weight: FontWeight.w500),
         ),
-        child: KeepWordsText(
-          label,
-          style: TextStyle(
-            color: selected ? Colors.white : _ink,
-            fontSize: 12,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
+        child: KeepWordsText(label),
       ),
     );
   }
 
   Widget _card(_Promo promo) {
     final saved = _saved.contains(promo.id);
-    return Container(
-      padding: const EdgeInsets.fromLTRB(14, 14, 12, 12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: _line),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          LabelValueRow(
-            label: KeepWordsText(
-              promo.title,
-              style: const TextStyle(
-                color: _ink,
-                fontSize: 16,
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.2,
-              ),
-            ),
-            value: [
-              Text(
-                promo.reward,
-                style: const TextStyle(
-                  color: _ink,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w900,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          Text(
-            promo.detail,
-            style: const TextStyle(
-              color: _muted,
-              fontSize: 12,
-              height: 1.35,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-          const SizedBox(height: 10),
-          Text(
-            promo.window,
-            style: const TextStyle(
-              color: _ink,
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: 12),
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            spacing: 8,
-            runSpacing: 4,
+    return MoveraBand(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(19.5, 13.7, 19.5, 4),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              TextButton(
-                onPressed: _copying ? null : () => _copyCode(promo),
-                child: Text(
-                  promo.code,
-                  style: const TextStyle(
-                    color: _ink,
-                    fontWeight: FontWeight.w800,
-                  ),
+              KeepWordsText(
+                promo.window,
+                style: MoveraPageText.style(
+                  13.7,
+                  line: 18.9,
+                  color: const Color(0xFF7A8090),
                 ),
               ),
-              TextButton(
-                onPressed: () {
-                  if (!_ownsRoute) return;
-                  setState(() {
-                    if (saved) {
-                      _saved.remove(promo.id);
-                    } else {
-                      _saved.add(promo.id);
-                    }
-                  });
-                },
-                child: Text(
-                  saved ? tr.promoSaved : tr.promoSave,
-                  style: const TextStyle(
-                    color: _ink,
-                    fontWeight: FontWeight.w800,
+              const SizedBox(height: 5.2),
+              LabelValueRow(
+                label: KeepWordsText(
+                  promo.title,
+                  style: MoveraPageText.style(
+                    17.3,
+                    weight: FontWeight.w600,
+                    line: 21.5,
+                    spacing: -.42,
                   ),
                 ),
+                value: [
+                  Text(
+                    promo.reward,
+                    style: MoveraPageText.style(17.3, weight: FontWeight.w600),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 5.9),
+              KeepWordsText(
+                promo.detail,
+                style: MoveraPageText.style(
+                  13.4,
+                  line: 17.6,
+                  color: const Color(0xFF7A8090),
+                ),
+              ),
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                spacing: 8,
+                runSpacing: 4,
+                children: [
+                  MoveraTextButton(
+                    label: promo.code,
+                    onTap: _copying ? null : () => _copyCode(promo),
+                  ),
+                  MoveraTextButton(
+                    label: saved ? tr.promoSaved : tr.promoSave,
+                    onTap: () {
+                      if (!_ownsRoute) return;
+                      setState(() {
+                        if (saved) {
+                          _saved.remove(promo.id);
+                        } else {
+                          _saved.add(promo.id);
+                        }
+                      });
+                    },
+                  ),
+                ],
               ),
             ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

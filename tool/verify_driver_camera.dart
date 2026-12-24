@@ -296,10 +296,7 @@ Future<void> runCameraContractTests() async {
     navigating: true,
     immediate: true,
   );
-  check(
-    arrival.tilt == DriverCameraPolicy.arrivalTilt,
-    'Arrival stays tilted at 60 degrees, never flat',
-  );
+  check(arrival.tilt == 0, 'Arrival stays flat (owner 2026-12-14: no 3D tilt)');
   DriverCameraPose approachDestination(double meters) {
     final arrivingCamera = DriverCameraPolicy();
     return arrivingCamera.resolve(
@@ -326,9 +323,9 @@ Future<void> runCameraContractTests() async {
     'High-speed arrival smoothly tightens the view toward the endpoint',
   );
   check(
-    approachDestination(0).tilt == DriverCameraPolicy.arrivalTilt &&
+    approachDestination(0).tilt == 0 &&
         approachDestination(0).zoom >= DriverCameraPolicy.arrivalZoom,
-    'Final arrival remains close and tilted at 60 degrees',
+    'Final arrival remains close and flat',
   );
 
   final fast = DriverCameraPolicy();
@@ -349,50 +346,13 @@ Future<void> runCameraContractTests() async {
     'Highway-speed junction framing does not wait for many GPS samples',
   );
 
-  // Tilt follows zoom: flat up to zoom 12, then proportional to zoom
-  // (linear) up to the SDK maximum (67.5 degrees) at zoom 15.5, never above
-  // what the SDK allows, so every pinch step changes the tilt.
-  check(
-    DriverCameraPolicy.tiltForZoom(12) == 0 &&
-        DriverCameraPolicy.tiltForZoom(DriverCameraPolicy.exploreZoom) == 0,
-    'Region overview zoom is flat',
-  );
-  check(
-    DriverCameraPolicy.tiltForZoom(15.5) == 67.5 &&
-        DriverCameraPolicy.tiltForZoom(16) == 67.5 &&
-        DriverCameraPolicy.tiltForZoom(20) == 67.5,
-    'Street zoom tilts 67.5 degrees toward the horizon',
-  );
-  check(
-    (DriverCameraPolicy.tiltForZoom(13.75) - 33.75).abs() < 1e-9,
-    'Halfway up the zoom range is halfway up the tilt',
-  );
+  // Owner 2026-12-14: the driver map is flat at every zoom and on arrival
+  // (was: tilt follows zoom up to 67.5 degrees, arrival eases to 60).
   for (var zoom = 0.0; zoom <= 21; zoom += .1) {
-    check(
-      DriverCameraPolicy.tiltForZoom(zoom) <=
-          DriverCameraPolicy.sdkMaxTilt(zoom),
-      'Tilt never exceeds what the SDK allows at $zoom',
-    );
+    check(DriverCameraPolicy.tiltForZoom(zoom) == 0, 'Flat at zoom $zoom');
   }
-  var previousTilt = 0.0;
-  for (var zoom = 12.02; zoom <= 15.5; zoom += .02) {
-    final tilt = DriverCameraPolicy.tiltForZoom(zoom);
-    check(
-      tilt > previousTilt && tilt - previousTilt < 1,
-      'Tilt rises with every zoom step (no plateau, no step at $zoom)',
-    );
-    previousTilt = tilt;
-  }
-  final arrivalFrames = [
-    for (var meters = 160.0; meters >= 0; meters -= 10)
-      approachDestination(meters),
-  ];
-  for (var i = 1; i < arrivalFrames.length; i++) {
-    check(
-      (arrivalFrames[i].tilt - arrivalFrames[i - 1].tilt).abs() < 6,
-      'Arrival tilt eases to 60 degrees without a jump',
-    );
-    check(arrivalFrames[i].tilt >= 15, 'Arrival never goes flat');
+  for (var meters = 160.0; meters >= 0; meters -= 10) {
+    check(approachDestination(meters).tilt == 0, 'Arrival stays flat');
   }
 
   final camera = DriverCameraController(now: () => now);
@@ -515,17 +475,12 @@ Future<void> runCameraContractTests() async {
   check(pinchPort.tilts.isEmpty, 'No tilt while a finger is on the map');
   pinchCamera.touching = false;
   check(
-    pinchPort.tilts.single == DriverCameraPolicy.tiltForZoom(13.2),
-    'Zooming out by hand flattens the tilt once let go',
+    pinchPort.tilts.single == 0,
+    'A stray tilt is flattened once let go (flat map)',
   );
   pinchPort.currentZoom = 18.4;
   pinchCamera.browseSettled();
-  check(
-    pinchPort.tilts.last == DriverCameraPolicy.maxTilt,
-    'Zooming in by hand tilts toward the horizon',
-  );
-  pinchCamera.browseSettled();
-  check(pinchPort.tilts.length == 2, 'A matching tilt is left alone');
+  check(pinchPort.tilts.length == 1, 'Zooming in by hand never tilts');
   pinchCamera.recenter();
   final back = pinchPort.commands.last;
   check(
@@ -534,11 +489,11 @@ Future<void> runCameraContractTests() async {
   );
   pinchPort.currentZoom = 14;
   pinchCamera.browseSettled();
-  check(pinchPort.tilts.length == 2, 'Following ignores settle requests');
+  check(pinchPort.tilts.length == 1, 'Following ignores settle requests');
   pinchCamera.update(location: fix(origin), navigating: true, waiting: true);
   pinchCamera.userGesture();
   pinchCamera.browseSettled();
-  check(pinchPort.tilts.length == 2, 'Waiting at the pickup stays flat');
+  check(pinchPort.tilts.length == 1, 'Waiting at the pickup stays flat');
   pinchCamera.dispose();
   pinchPort.complete();
 }

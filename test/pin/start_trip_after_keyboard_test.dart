@@ -25,6 +25,8 @@ import 'package:movera/presentation/driver/accept%20ride/accept_ride.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sliding_up_panel/sliding_up_panel.dart';
 
+import '../../integration_test/hold_ride_button.dart';
+
 /// L-START-TRIP-HIDDEN: on a phone 320 x 568, after the keyboard was up on
 /// the rider's code page and that page is closed, "Start trip" is on the
 /// screen, whole, without pulling the sheet down.
@@ -215,7 +217,7 @@ void main() {
     expect(slide, findsOneWidget);
     expect(tester.getRect(slide).bottom, lessThanOrEqualTo(568));
     await tester.ensureVisible(slide);
-    await tester.drag(slide, const Offset(320, 0), warnIfMissed: false);
+    await holdRideButton(tester, slide);
     await frames(tester, 16);
     expect(find.byKey(const ValueKey('pickup-pin-screen')), findsOneWidget);
     // The number keyboard comes up.

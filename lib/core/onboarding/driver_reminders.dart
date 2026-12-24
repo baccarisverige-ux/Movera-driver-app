@@ -481,7 +481,7 @@ ReminderWords reminderWords(
       ReminderWords(
         tr.remDocumentExpiring(
           document,
-          _daysLabel(reminder.daysLeft ?? 0),
+          reminderDaysLabel(reminder.daysLeft ?? 0),
           plural,
         ),
         detail: tr.remRenewalInReview,
@@ -498,7 +498,7 @@ ReminderWords reminderWords(
     'document_expiring' => ReminderWords(
       tr.remDocumentExpiring(
         document,
-        _daysLabel(reminder.daysLeft ?? 0),
+        reminderDaysLabel(reminder.daysLeft ?? 0),
         plural,
       ),
       detail: reminder.renewalStatus == 'rejected'
@@ -597,7 +597,7 @@ String _rejectedRenewal(String? note) =>
     note == null ? tr.remRenewalRejected : '${tr.remRenewalRejected}: $note';
 
 /// "in 12 days", "tomorrow", "today".
-String _daysLabel(int days) => switch (days) {
+String reminderDaysLabel(int days) => switch (days) {
   <= 0 => tr.todayLower,
   1 => tr.tomorrowLower,
   _ => tr.inDaysCount(days),

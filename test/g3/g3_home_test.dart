@@ -194,14 +194,20 @@ void main() {
     final card = tester.getRect(
       find.byKey(const ValueKey<String>('home-reason-location-required')),
     );
-    // The real bell, measured where it is drawn (not from layout constants).
-    final bellFinder = find.byKey(
-      const ValueKey<String>('home-notifications-bell'),
-    );
-    expect(bellFinder, findsOneWidget);
-    final bell = tester.getRect(bellFinder);
-    expect(card.overlaps(bell), isFalse, reason: 'card $card, bell $bell');
-    expect(card.bottom, lessThanOrEqualTo(bell.top));
+    // P1 (owner): the bell left the Home map. The map buttons at that
+    // height, the shield and the position arrow, measured where they are
+    // drawn (not from layout constants): never covered.
+    for (final key in ['home-safety-button', 'driver-location-zoom']) {
+      final finder = find.byKey(ValueKey<String>(key));
+      expect(finder, findsOneWidget, reason: key);
+      final button = tester.getRect(finder);
+      expect(
+        card.overlaps(button),
+        isFalse,
+        reason: 'card $card, $key $button',
+      );
+      expect(card.bottom, lessThanOrEqualTo(button.top), reason: key);
+    }
     expect(card.bottom, lessThanOrEqualTo(tester.getRect(radar()).top));
     await leave(tester, null);
   });

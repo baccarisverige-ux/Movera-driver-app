@@ -28,6 +28,8 @@ import 'package:movera/presentation/driver/accept%20ride/accept_ride.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sliding_up_panel/sliding_up_panel.dart';
 
+import '../../integration_test/hold_ride_button.dart';
+
 /// Contract v0.18.175 (contract.json#pinPerZone.driver; owner 2026-11-28
 /// "the driver must enter the PIN ON THE TRIP SHEET, Start is impossible
 /// without it"; Rules audits/impact/driver-pin-entry-2026-11-28.md "smallest
@@ -257,7 +259,7 @@ void main() {
 
   Future<void> slideStart(WidgetTester tester) async {
     await tester.ensureVisible(slide);
-    await tester.drag(slide, const Offset(320, 0), warnIfMissed: false);
+    await holdRideButton(tester, slide);
     await frames(tester, 16);
   }
 

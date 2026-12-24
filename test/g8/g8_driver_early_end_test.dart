@@ -30,6 +30,8 @@ import 'package:movera/presentation/driver/ride%20completed/ride_completed.dart'
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sliding_up_panel/sliding_up_panel.dart';
 
+import '../../integration_test/hold_ride_button.dart';
+
 /// Live G8 2026-11-02 (3a): the DRIVER ends early; the server's
 /// realtime echo must not replace the finished screen.
 /// Based on: Owner, live test 2026-10-26, on a live cash trip finished 1.2 km in
@@ -273,7 +275,8 @@ void main() {
         .animatePanelToSnapPoint();
     await frames(tester, 16);
     // G18 (owner 2026-11-16): "Finish trip" first; tapped, it is "Collect cash".
-    await tester.tap(
+    await holdRideButton(
+      tester,
       find.byKey(const ValueKey<String>('active-ride-finish-trip')),
     );
     await frames(tester, 2);

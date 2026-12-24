@@ -253,19 +253,9 @@ void main() {
   });
 
   group('every driver map tilts with its zoom', () {
-    test('the curve: flat region view, SDK maximum at street zoom', () {
-      double t(double z) => DriverCameraPolicy.tiltForZoom(z);
-      expect(t(11), 0);
-      expect(t(12), 0);
-      expect(t(13), closeTo(19.29, .01));
-      expect(t(14), closeTo(38.57, .01));
-      expect(t(15), closeTo(57.86, .01));
-      expect(t(15.5), 67.5);
-      expect(t(16), 67.5);
-      expect(t(16.5), 67.5);
-      expect(t(17), 67.5);
+    test('the curve: flat at every zoom (owner 2026-12-14)', () {
       for (var z = 0.0; z <= 21; z += .05) {
-        expect(t(z), lessThanOrEqualTo(DriverCameraPolicy.sdkMaxTilt(z)));
+        expect(DriverCameraPolicy.tiltForZoom(z), 0);
       }
     });
 
@@ -299,14 +289,14 @@ void main() {
           cruise.tilt,
           closeTo(DriverCameraPolicy.tiltForZoom(cruise.zoom), 1e-9),
         );
-        expect(cruise.tilt, greaterThanOrEqualTo(45));
+        expect(cruise.tilt, 0); // Flat map (owner 2026-12-14).
         final arrival = DriverCameraPolicy().resolve(
           location: _fix(_east(_origin, 2000)),
           route: road,
           navigating: true,
           immediate: true,
         );
-        expect(arrival.tilt, DriverCameraPolicy.arrivalTilt);
+        expect(arrival.tilt, 0); // No arrival tilt on a flat map.
         expect(DriverCameraPolicy.arrivalTilt, 60);
         final waiting = DriverCameraPolicy().resolve(
           location: _fix(_origin),
@@ -329,7 +319,7 @@ void main() {
         ..currentZoom = 17
         ..currentTilt = 5;
       camera.browseSettled();
-      expect(port.tilts.single, closeTo(67.5, .01));
+      expect(port.tilts.single, 0); // A stray tilt is flattened.
       port.currentZoom = 12;
       camera.browseSettled();
       expect(port.tilts.last, closeTo(DriverCameraPolicy.tiltForZoom(12), .01));
