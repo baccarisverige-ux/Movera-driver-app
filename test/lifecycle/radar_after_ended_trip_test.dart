@@ -409,6 +409,35 @@ void main() {
     await phone.close();
   });
 
+  // The boss's finding on 780470ff: the exit ended whatever trip was held.
+  testWidgets("an ended ride's sheet closes late, its page is gone and the "
+      'driver holds a new ride: the new ride stays', (tester) async {
+    final phone = _Phone(tester, _Server());
+    await phone.open();
+    await phone.run(50);
+    phone.server.end('cancelled_by_admin');
+    await phone.run(30);
+    final page = tester.element(find.byType(AcceptRide));
+    final navigator = Navigator.of(page);
+    final route = ModalRoute.of(page)!;
+    expect(route.isCurrent, isFalse, reason: 'the outcome sheet is up');
+    navigator.removeRoute(route);
+    await phone.run(3);
+    expect(find.byType(AcceptRide, skipOffstage: false), findsNothing);
+    phone.session
+      ..endTrip()
+      ..beginTrip('trp_next')
+      ..setOnline(false); // offline after this ride
+    navigator.pop(); // the old sheet's late end
+    await phone.run(2);
+    expect(phone.session.activeTripId, 'trp_next');
+    expect(phone.session.status, DriverOnlineStatus.onTrip);
+    expect(phone.session.availableAfterTrip, isFalse);
+    phone.session.endTrip();
+    expect(phone.session.status, DriverOnlineStatus.offline);
+    await phone.close();
+  });
+
   // What a ride leaves behind when its page goes without ending it.
   testWidgets('Home in front, the session still holds a ride that is over: '
       'the ride is dropped and the radar goes on', (tester) async {
