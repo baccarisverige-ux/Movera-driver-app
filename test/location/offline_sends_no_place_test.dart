@@ -165,128 +165,137 @@ void main() {
       .markers
       .singleWhere((m) => m.markerId.value == 'driver_location');
 
-  for (final platform in [TargetPlatform.iOS, TargetPlatform.android]) {
-    testWidgets('$platform: no place leaves the phone while he is offline; '
-        'going online sends the fresh exact one first', (tester) async {
-      debugDefaultTargetPlatformOverride = platform;
-      makeLive();
-      final maps = GoogleMapsFlutterPlatform.instance;
-      GoogleMapsFlutterPlatform.instance = HeadlessMapPlatform();
-      addTearDown(() => GoogleMapsFlutterPlatform.instance = maps);
-      await tester.binding.setSurfaceSize(const Size(375, 812));
-      addTearDown(() => tester.binding.setSurfaceSize(null));
-      await tester.runAsync(MoveraVehicleMarker.createHaloIcon);
-      phone.answer = () => _place(59.3301, wide: 100);
-      final session = DriverSessionController();
-      live.attach(session);
-      await tester.pumpWidget(
-        LayoutViewport(
-          child: ScreenUtilInit(
-            designSize: const Size(375, 812),
-            builder: (_, _) => MaterialApp(
-              navigatorObservers: [driverRouteObserver],
-              home: DriverHome(
-                sessionController: session,
-                dispatchRepository: live.dispatch,
-                locationRepository: const DriverLocationService(),
+  // The age of the rough place the phone first answers going online with.
+  for (final (platform, age) in const [
+    (TargetPlatform.iOS, Duration(minutes: 1)),
+    (TargetPlatform.iOS, Duration(seconds: 2)),
+    (TargetPlatform.android, Duration(seconds: 2)),
+  ]) {
+    testWidgets(
+      '$platform, $age: no place leaves the phone while he is offline; '
+      'going online sends the fresh exact one first',
+      (tester) async {
+        debugDefaultTargetPlatformOverride = platform;
+        makeLive();
+        final maps = GoogleMapsFlutterPlatform.instance;
+        GoogleMapsFlutterPlatform.instance = HeadlessMapPlatform();
+        addTearDown(() => GoogleMapsFlutterPlatform.instance = maps);
+        await tester.binding.setSurfaceSize(const Size(375, 812));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        await tester.runAsync(MoveraVehicleMarker.createHaloIcon);
+        phone.answer = () => _place(59.3301, wide: 100);
+        final session = DriverSessionController();
+        live.attach(session);
+        await tester.pumpWidget(
+          LayoutViewport(
+            child: ScreenUtilInit(
+              designSize: const Size(375, 812),
+              builder: (_, _) => MaterialApp(
+                navigatorObservers: [driverRouteObserver],
+                home: DriverHome(
+                  sessionController: session,
+                  dispatchRepository: live.dispatch,
+                  locationRepository: const DriverLocationService(),
+                ),
               ),
             ),
           ),
-        ),
-      );
-      await frames(tester, 20);
-      expect(phone.reads, greaterThan(0));
-      expect(phone.streams.hasListener, isTrue, reason: 'Home listens');
+        );
+        await frames(tester, 20);
+        expect(phone.reads, greaterThan(0));
+        expect(phone.streams.hasListener, isTrue, reason: 'Home listens');
 
-      // Offline and driving: medium places, then a very wide one.
-      for (final (lat, wide) in const [
-        (59.3401, 100.0),
-        (59.3501, 80.0),
-        (59.3601, 65.0),
-        (59.4201, 1500.0),
-      ]) {
-        phone.streams.add(_place(lat, wide: wide));
-        await frames(tester, 10);
-        expect(car(tester).position.latitude, closeTo(lat, .00001));
-      }
-
-      lifecycle(tester, const [
-        AppLifecycleState.inactive,
-        AppLifecycleState.hidden,
-        AppLifecycleState.paused,
-      ]);
-      await frames(tester, 10);
-      phone.streams.add(_place(59.4301, wide: 100));
-      await frames(tester, 10);
-      lifecycle(tester, const [
-        AppLifecycleState.hidden,
-        AppLifecycleState.inactive,
-        AppLifecycleState.resumed,
-      ]);
-      await frames(tester, 10);
-      phone.streams.add(_place(59.4401, wide: 100));
-      await frames(tester, 20);
-      expect(car(tester).position.latitude, closeTo(59.4401, .00001));
-
-      expect(session.status, DriverOnlineStatus.offline);
-      expect(seen, isNotEmpty, reason: 'the server was asked, without a place');
-      expect([
-        for (final r in seen)
-          if (_hasPlace(r)) '${r.method} ${r.url} ${r.body}',
-      ], isEmpty);
-
-      // He goes online. An iPhone first answers with the rough place it
-      // still had; asked again it gives the exact one.
-      Position exact() => _place(59.4499, wide: 6);
-      phone
-        ..answer = platform == TargetPlatform.iOS
-            ? () => _place(59.4401, wide: 100, age: const Duration(minutes: 1))
-            : exact
-        ..again = exact;
-      final offline = seen.length;
-      tester
-          .widget<GestureDetector>(
-            find.byKey(const ValueKey<String>('trip-radar-touch-target')),
-          )
-          .onTap!
-          .call();
-      await frames(tester, 30);
-      expect(session.status, DriverOnlineStatus.online);
-      final sent = seen.skip(offline).where(_hasPlace).toList();
-      expect(sent.first.url.path, '/api/v1/driver/availability');
-      final first =
-          (jsonDecode(sent.first.body) as Map)['location']
-              as Map<String, Object?>;
-      expect((first['lat'], first['accuracy']), (59.4499, 6.0));
-      final location = sent.firstWhere(
-        (r) => r.url.path == '/api/v1/driver/location',
-      );
-      final fixes = (jsonDecode(location.body) as Map)['fixes'] as List;
-      expect([for (final f in fixes) (f as Map)['lat']], [59.4499]);
-      for (final rough in ['59.3', '59.42', '59.43', '59.4401']) {
-        for (final r in sent) {
-          expect(r.body, isNot(contains(rough)));
+        // Offline and driving: medium places, then a very wide one.
+        for (final (lat, wide) in const [
+          (59.3401, 100.0),
+          (59.3501, 80.0),
+          (59.3601, 65.0),
+          (59.4201, 1500.0),
+        ]) {
+          phone.streams.add(_place(lat, wide: wide));
+          await frames(tester, 10);
+          expect(car(tester).position.latitude, closeTo(lat, .00001));
         }
-      }
 
-      // The first exact place on the map: the car, its halo, no fading.
-      phone.streams.add(_place(59.4499, wide: 6));
-      await frames(tester, 10);
-      expect(car(tester).position.latitude, closeTo(59.4499, .00001));
-      expect(car(tester).alpha, 1);
-      expect(
+        lifecycle(tester, const [
+          AppLifecycleState.inactive,
+          AppLifecycleState.hidden,
+          AppLifecycleState.paused,
+        ]);
+        await frames(tester, 10);
+        phone.streams.add(_place(59.4301, wide: 100));
+        await frames(tester, 10);
+        lifecycle(tester, const [
+          AppLifecycleState.hidden,
+          AppLifecycleState.inactive,
+          AppLifecycleState.resumed,
+        ]);
+        await frames(tester, 10);
+        phone.streams.add(_place(59.4401, wide: 100));
+        await frames(tester, 20);
+        expect(car(tester).position.latitude, closeTo(59.4401, .00001));
+
+        expect(session.status, DriverOnlineStatus.offline);
+        expect(
+          seen,
+          isNotEmpty,
+          reason: 'the server was asked, without a place',
+        );
+        expect([
+          for (final r in seen)
+            if (_hasPlace(r)) '${r.method} ${r.url} ${r.body}',
+        ], isEmpty);
+
+        // He goes online. The phone first answers with the rough place it
+        // still had; asked again it gives the exact one.
+        phone
+          ..answer = (() => _place(59.4401, wide: 100, age: age))
+          ..again = () => _place(59.4499, wide: 6);
+        final offline = seen.length;
         tester
-            .widgetList<GoogleMap>(find.byType(GoogleMap))
-            .first
-            .markers
-            .any((m) => m.markerId.value == MoveraVehicleMarker.haloId),
-        isTrue,
-      );
+            .widget<GestureDetector>(
+              find.byKey(const ValueKey<String>('trip-radar-touch-target')),
+            )
+            .onTap!
+            .call();
+        await frames(tester, 30);
+        expect(session.status, DriverOnlineStatus.online);
+        final sent = seen.skip(offline).where(_hasPlace).toList();
+        expect(sent.first.url.path, '/api/v1/driver/availability');
+        final first =
+            (jsonDecode(sent.first.body) as Map)['location']
+                as Map<String, Object?>;
+        expect((first['lat'], first['accuracy']), (59.4499, 6.0));
+        final location = sent.firstWhere(
+          (r) => r.url.path == '/api/v1/driver/location',
+        );
+        final fixes = (jsonDecode(location.body) as Map)['fixes'] as List;
+        expect([for (final f in fixes) (f as Map)['lat']], [59.4499]);
+        for (final rough in ['59.3', '59.42', '59.43', '59.4401']) {
+          for (final r in sent) {
+            expect(r.body, isNot(contains(rough)));
+          }
+        }
 
-      await tester.pumpWidget(const SizedBox.shrink());
-      await live.dispose();
-      await frames(tester, 20);
-      debugDefaultTargetPlatformOverride = null;
-    });
+        // The first exact place on the map: the car, its halo, no fading.
+        phone.streams.add(_place(59.4499, wide: 6));
+        await frames(tester, 10);
+        expect(car(tester).position.latitude, closeTo(59.4499, .00001));
+        expect(car(tester).alpha, 1);
+        expect(
+          tester
+              .widgetList<GoogleMap>(find.byType(GoogleMap))
+              .first
+              .markers
+              .any((m) => m.markerId.value == MoveraVehicleMarker.haloId),
+          isTrue,
+        );
+
+        await tester.pumpWidget(const SizedBox.shrink());
+        await live.dispose();
+        await frames(tester, 20);
+        debugDefaultTargetPlatformOverride = null;
+      },
+    );
   }
 }
