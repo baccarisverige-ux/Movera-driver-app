@@ -445,7 +445,8 @@ void main() {
     await tester.pumpAndSettle();
     final form = find.byType(BottomSheet);
     expect(fill(form), Colors.white);
-    expect(fill(_key('live-ticket-send')), MoveraDialogTheme.ink);
+    // New design (wsup2): the shared blue main button.
+    expect(fill(_key('live-ticket-send')), MoveraPageColors.blue);
     final scheme = Theme.of(
       tester.element(_key('live-ticket-subject')),
     ).colorScheme;

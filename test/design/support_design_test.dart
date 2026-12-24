@@ -85,15 +85,18 @@ void main() {
   });
 
   testWidgets('a topic opens the write form with that topic chosen', (t) async {
-    await pumpDesignPage(t, LiveSupportInbox(tickets: _Server().tickets));
+    final key = await pumpDesignPage(
+      t,
+      LiveSupportInbox(tickets: _Server().tickets),
+    );
     await t.pumpAndSettle();
     await t.ensureVisible(_key('support-topic-lost_item'));
     await t.tap(_key('support-topic-lost_item'));
     await t.pumpAndSettle();
     expect(_key('live-ticket-send'), findsOneWidget);
-    final field = t.widget<DropdownButtonFormField<String>>(
-      _key('live-ticket-category'),
-    );
-    expect(field.initialValue, 'lost_item');
+    // wsup2: the chosen topic is the page's title, no topic list.
+    expect(_key('live-ticket-category'), findsNothing);
+    expect(find.text('Lost item'), findsWidgets);
+    await designShot(t, key, 'wsup2-built-form');
   });
 }

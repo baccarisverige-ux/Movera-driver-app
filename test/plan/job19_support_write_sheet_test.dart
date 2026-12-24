@@ -89,7 +89,13 @@ void main() {
   }
 
   String text(WidgetTester tester, String key) =>
-      tester.widget<TextField>(_key(key)).controller!.text;
+      // New design: the shared field (MoveraField) around the text field.
+      tester
+          .widget<EditableText>(
+            find.descendant(of: _key(key), matching: find.byType(EditableText)),
+          )
+          .controller
+          .text;
 
   testWidgets('the topics cannot be read: "Something else" and "Try again", '
       'which reads them again and keeps what he wrote', (tester) async {

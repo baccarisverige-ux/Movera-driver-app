@@ -12,6 +12,7 @@ import 'package:movera/core/support/server_support_tickets.dart';
 import 'package:movera/core/support/ticket_error_text.dart';
 import 'package:movera/presentation/driver/support/support_rating_panel.dart';
 import 'package:movera/widgets/movera_dialog_theme.dart';
+import 'package:movera/widgets/movera_page.dart';
 import 'package:movera/widgets/single_route_entry.dart';
 
 /// The live build's Support (contract v0.9.0, owner 2026-10-27): the driver
@@ -146,6 +147,7 @@ class _LiveSupportInboxState extends State<LiveSupportInbox>
         context: context,
         isScrollControlled: true,
         backgroundColor: Colors.white,
+        shape: const RoundedRectangleBorder(),
         builder: (_) => _WriteSheet(
           tickets: widget.tickets,
           categories: topics,
@@ -609,6 +611,7 @@ Future<bool?> showSupportWriteSheet(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.white,
+    shape: const RoundedRectangleBorder(),
     builder: (_) =>
         _WriteSheet(tickets: tickets, categories: topics, tripId: tripId),
   );
@@ -745,124 +748,139 @@ class _WriteSheetState extends State<_WriteSheet> {
     });
   }
 
+  /// A topic row on Support chose the topic: it is the page's title and
+  /// no list is shown (wsup2). The list comes back when he must choose:
+  /// from the card, the topics not read, a topic switched off.
+  bool get _chooses =>
+      widget.initialCategory == null ||
+      _topicsFailed ||
+      _category != widget.initialCategory;
+
+  Future<void> _send() async {
+    if (_subject.text.trim().isEmpty || _message.text.trim().isEmpty) {
+      setState(() => _error = tr.enterMessage);
+      return;
+    }
+    final category = _category;
+    if (category == null) {
+      setState(() => _error = tr.supportTopicClosed);
+      return;
+    }
+    setState(() {
+      _sending = true;
+      _error = null;
+    });
+    final topic = supportTopics.contains(category)
+        ? category
+        : ServerSupportTickets.categoryOf(category);
+    final subject = _subject.text.trim();
+    final text = _message.text.trim();
+    try {
+      await widget.tickets.open(
+        category: topic,
+        subject: subject,
+        text: text,
+        tripId: widget.tripId,
+        idempotencyKey: _sendKey.of([topic, subject, text, widget.tripId]),
+      );
+      // Also when he closed the form meanwhile.
+      await _draftHandled();
+      // Job 19 N12: a sheet he closed is still mounted while it
+      // slides away; a pop then would close the page under it.
+      if (mounted && ModalRoute.of(context)?.isActive == true) {
+        Navigator.of(context).pop(true);
+      }
+    } catch (error) {
+      if (!mounted) return;
+      if (topicClosed(error)) {
+        await _readTopicsAgain(category);
+        return;
+      }
+      setState(() {
+        _sending = false;
+        _error = ticketErrorText(error, tr);
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) => MoveraDialogTheme(
-    child: Padding(
-      padding: EdgeInsets.fromLTRB(
-        20,
-        20,
-        20,
-        20 + MediaQuery.of(context).viewInsets.bottom,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+    // Movera's colours, never the default purple (job 19).
+    child: SizedBox(
+      // The form is a whole page (wsup2), still the same sheet underneath.
+      height: MediaQuery.sizeOf(context).height,
+      child: MoveraPage(
+        title: _chooses
+            ? tr.supportWriteToMovera
+            : supportCategoryLabel(widget.initialCategory!),
+        onBack: () => Navigator.of(context).maybePop(),
+        onClose: () => Navigator.of(context).maybePop(),
+        resizeToAvoidBottomInset: true,
+        bottom: MoveraBottomBar(
+          child: MoveraButton(
+            key: const ValueKey<String>('live-ticket-send'),
+            label: tr.supportSendToMovera,
+            busy: _sending,
+            onTap: _sending || _readingTopics ? null : _send,
+          ),
+        ),
         children: [
-          DropdownButtonFormField<String>(
-            key: const ValueKey<String>('live-ticket-category'),
-            initialValue: _category,
-            isExpanded: true,
-            dropdownColor: Colors.white,
-            decoration: InputDecoration(labelText: tr.category),
-            items: [
-              for (final item in _categories)
-                DropdownMenuItem(
-                  value: item,
-                  child: Text(
-                    supportCategoryLabel(item),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+          MoveraBand(
+            separator: MoveraSeparator.full,
+            children: [
+              if (_chooses)
+                MoveraInset(
+                  child: DropdownButtonFormField<String>(
+                    key: const ValueKey<String>('live-ticket-category'),
+                    initialValue: _category,
+                    isExpanded: true,
+                    dropdownColor: Colors.white,
+                    decoration: InputDecoration(labelText: tr.category),
+                    items: [
+                      for (final item in _categories)
+                        DropdownMenuItem(
+                          value: item,
+                          child: Text(
+                            supportCategoryLabel(item),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                    ],
+                    onChanged: (value) => _category = value ?? _category,
                   ),
                 ),
+              MoveraField(
+                key: const ValueKey<String>('live-ticket-subject'),
+                label: tr.subject,
+                controller: _subject,
+                maxLength: 200,
+              ),
+              MoveraField(
+                key: const ValueKey<String>('live-ticket-message'),
+                label: tr.message,
+                controller: _message,
+                maxLength: 5000,
+                minLines: 6,
+                maxLines: 12,
+              ),
             ],
-            onChanged: (value) => _category = value ?? _category,
           ),
           if (_topicsFailed)
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton(
-                key: const ValueKey<String>('live-ticket-topics-again'),
-                onPressed: _readingTopics || _sending ? null : _retryTopics,
-                child: Text(tr.gateTryAgain),
+            MoveraTextButton(
+              key: const ValueKey<String>('live-ticket-topics-again'),
+              label: tr.gateTryAgain,
+              onTap: _readingTopics || _sending ? null : _retryTopics,
+            ),
+          if (_error != null)
+            MoveraInset(
+              child: Text(
+                _error!,
+                style: MoveraPageText.style(
+                  14,
+                ).copyWith(color: MoveraPageColors.red),
               ),
             ),
-          const SizedBox(height: 12),
-          TextField(
-            key: const ValueKey<String>('live-ticket-subject'),
-            controller: _subject,
-            maxLength: 200,
-            decoration: InputDecoration(labelText: tr.subject),
-          ),
-          TextField(
-            key: const ValueKey<String>('live-ticket-message'),
-            controller: _message,
-            maxLength: 5000,
-            minLines: 3,
-            maxLines: 6,
-            decoration: InputDecoration(labelText: tr.message),
-          ),
-          if (_error != null)
-            Text(_error!, style: const TextStyle(color: Colors.red)),
-          const SizedBox(height: 12),
-          FilledButton(
-            key: const ValueKey<String>('live-ticket-send'),
-            onPressed: _sending || _readingTopics
-                ? null
-                : () async {
-                    if (_subject.text.trim().isEmpty ||
-                        _message.text.trim().isEmpty) {
-                      setState(() => _error = tr.enterMessage);
-                      return;
-                    }
-                    final category = _category;
-                    if (category == null) {
-                      setState(() => _error = tr.supportTopicClosed);
-                      return;
-                    }
-                    setState(() {
-                      _sending = true;
-                      _error = null;
-                    });
-                    final topic = supportTopics.contains(category)
-                        ? category
-                        : ServerSupportTickets.categoryOf(category);
-                    final subject = _subject.text.trim();
-                    final text = _message.text.trim();
-                    try {
-                      await widget.tickets.open(
-                        category: topic,
-                        subject: subject,
-                        text: text,
-                        tripId: widget.tripId,
-                        idempotencyKey: _sendKey.of([
-                          topic,
-                          subject,
-                          text,
-                          widget.tripId,
-                        ]),
-                      );
-                      // Also when he closed the form meanwhile.
-                      await _draftHandled();
-                      // Job 19 N12: a sheet he closed is still mounted while it
-                      // slides away; a pop then would close the page under it.
-                      if (mounted &&
-                          ModalRoute.of(this.context)?.isActive == true) {
-                        Navigator.of(this.context).pop(true);
-                      }
-                    } catch (error) {
-                      if (!mounted) return;
-                      if (topicClosed(error)) {
-                        await _readTopicsAgain(category);
-                        return;
-                      }
-                      setState(() {
-                        _sending = false;
-                        _error = ticketErrorText(error, tr);
-                      });
-                    }
-                  },
-            child: Text(tr.supportSendToMovera),
-          ),
         ],
       ),
     ),
