@@ -64,7 +64,7 @@ extension _HomeLive on _DriverHomeState {
   Future<void> _resumeAfterReopen(LivePresence presence) async {
     final until = DateTime.now().add(_resumeWaitsForTripCheck);
     while (mounted &&
-        (!_recoveryResolved || _rideOpening) &&
+        (!_recoveryResolved || _HomeRecovery(this)._rideOpening) &&
         DateTime.now().isBefore(until)) {
       await Future<void>.delayed(const Duration(milliseconds: 200));
     }

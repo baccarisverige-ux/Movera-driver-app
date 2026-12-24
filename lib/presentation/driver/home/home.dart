@@ -732,7 +732,6 @@ class _DriverHomeState extends State<DriverHome>
       _waybills.secureNext(_waybillFromQueued(next));
     }
 
-    _ridesOpening[this] = true;
     final page = pushSingle<void>(
       context,
       BottomToTopTransition(
@@ -747,12 +746,8 @@ class _DriverHomeState extends State<DriverHome>
         ),
       ),
     );
-    unawaited(page.whenComplete(() => _ridesOpening[this] = false));
+    _HomeRecovery(this)._rideOpens(page);
   }
-
-  /// The ride's page is on its way and does not hold the session yet.
-  bool get _rideOpening =>
-      (_ridesOpening[this] ?? false) && _driverSession.activeTripId == null;
 
   /// Unreadable data never decodes on retry; offer an explicit closure that
   /// keeps the raw record in quarantine instead of a dead-end Retry loop.
@@ -1104,11 +1099,7 @@ class _DriverHomeState extends State<DriverHome>
     if (_HomeOnlineGate(this)._blocksOnline()) {
       return;
     }
-    if (_driverSession.activeTripId != null) {
-      // Going online does nothing under a trip: never say it did.
-      unawaited(_HomeRecovery(this)._recheckHeldTrip());
-      return;
-    }
+    if (_HomeRecovery(this)._heldTripBlocksOnline()) return;
     _onlineTransitionTimer?.cancel();
     _offerSimulationTimer?.cancel();
     _directOfferTimer?.cancel();

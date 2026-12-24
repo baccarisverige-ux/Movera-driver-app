@@ -9,6 +9,22 @@ final _heldTripChecks = Expando<bool>('heldTripCheck');
 /// A saved trip Home could not simply resume, and the timers a resumed
 /// app arms again.
 extension _HomeRecovery on _DriverHomeState {
+  /// The ride's page is on its way and does not hold the session yet.
+  bool get _rideOpening =>
+      (_ridesOpening[this] ?? false) && _driverSession.activeTripId == null;
+
+  void _rideOpens(Future<void> page) {
+    _ridesOpening[this] = true;
+    unawaited(page.whenComplete(() => _ridesOpening[this] = false));
+  }
+
+  /// Going online does nothing under a trip: the island never says it did.
+  bool _heldTripBlocksOnline() {
+    if (_driverSession.activeTripId == null) return false;
+    unawaited(_recheckHeldTrip());
+    return true;
+  }
+
   /// L-RADAR-STUCK: Home is in front while the session still holds a trip
   /// (its page went without ending it). No offer comes and Go online does
   /// nothing, so the trip is looked up again: it opens, or it is dropped.
