@@ -17,6 +17,29 @@ class AppAssets {
   static const String navCreditCard = 'assets/icons/nav_credit_card.svg';
   static const String navMessagesSquare =
       'assets/icons/nav_messages_square.svg';
+  // Home's dock and shield in two tones, and the solid grey icons of its
+  // sheet (Solar, see SOLAR_LICENSE.txt; menu and taxi are Movera's own).
+
+  /// The bottom bar (owner 24 Dec, whometop16): solid grey #8E939C with
+  /// white details, as the sheet's icons.
+  /// The safety button (owner 24 Dec): the rider app's shield, 20 x 24 pt.
+  static const String safetyKitShield = 'assets/images/safety_kit_shield.png';
+  static const String homeGreyMenu = 'assets/icons/home_grey_menu.svg';
+  static const String homeBoldChat = 'assets/icons/home_bold_chat.svg';
+  static const String homeBoldBell = 'assets/icons/home_bold_bell.svg';
+  static const String homeBoldMedal = 'assets/icons/home_bold_medal.svg';
+  static const String homeBoldReceipt = 'assets/icons/home_bold_receipt.svg';
+  static const String homeBoldWatch = 'assets/icons/home_bold_watch.svg';
+  static const String homeBoldMail = 'assets/icons/home_bold_mail.svg';
+  static const String homeBoldId = 'assets/icons/home_bold_id.svg';
+  static const String homeBoldLicence = 'assets/icons/home_bold_licence.svg';
+  static const String homeBoldTaxi = 'assets/icons/home_bold_taxi.svg';
+  static const String homeBoldPerson = 'assets/icons/home_bold_person.svg';
+  static const String homeBoldDocument = 'assets/icons/home_bold_document.svg';
+  static const String homeBoldFleet = 'assets/icons/home_bold_fleet.svg';
+  static const String homeBoldCard = 'assets/icons/home_bold_card.svg';
+  static const String homeBoldCalendar = 'assets/icons/home_bold_calendar.svg';
+  static const String homeBoldPause = 'assets/icons/home_bold_pause.svg';
   static const String solarMedalRibbonStar =
       'assets/icons/solar_medal_ribbon_star.svg';
   static const String solarBillList = 'assets/icons/solar_bill_list.svg';

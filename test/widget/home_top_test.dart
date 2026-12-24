@@ -60,18 +60,18 @@ IslandMessage _longest() {
 void main() {
   setUpAll(() => WidgetController.hitTestWarningShouldBeFatal = true);
 
-  testWidgets('sizes: 32 high buttons 16 from the sides, island 155 x 32', (
+  testWidgets('sizes: 35 high buttons 16 from the sides, island 155 x 35', (
     tester,
   ) async {
     await pumpTop(tester);
     final island = tester.getRect(find.byKey(_island));
-    expect(island.size, const Size(155, 32));
+    expect(island.size, const Size(155, 35));
     expect(island.center.dx, 201);
     expect(island.top, 76);
-    expect(_painted(tester, _menuTap), const Rect.fromLTWH(16, 76, 32, 32));
+    expect(_painted(tester, _menuTap), const Rect.fromLTWH(16, 76, 35, 35));
     expect(
       _painted(tester, find.byKey(_search)),
-      const Rect.fromLTWH(354, 76, 32, 32),
+      const Rect.fromLTWH(351, 76, 35, 35),
     );
     await endTop(tester);
   });
@@ -92,11 +92,11 @@ void main() {
           final island = tester.getRect(find.byKey(_island));
           final menu = _painted(tester, _menuTap);
           final search = _painted(tester, find.byKey(_search));
-          expect(menu, Rect.fromLTWH(16, 76, 32, 32));
-          expect(search, Rect.fromLTWH(width - 48, 76, 32, 32));
+          expect(menu, Rect.fromLTWH(16, 76, 35, 35));
+          expect(search, Rect.fromLTWH(width - 51, 76, 35, 35));
           expect(island.left - menu.right, greaterThanOrEqualTo(8));
           expect(search.left - island.right, greaterThanOrEqualTo(8));
-          expect(island.height, 32);
+          expect(island.height, 35);
           // Whole, inside the island.
           final words = find.descendant(
             of: find.byType(HomeMessageFace),
@@ -115,7 +115,7 @@ void main() {
             (_menuTap, menu),
             (find.byKey(_search), search),
           ]) {
-            final touch = at.inflate(8);
+            final touch = at.inflate((48 - 35) / 2);
             expect(tester.getRect(target), touch);
             for (final corner in [
               touch.topLeft + const Offset(.5, .5),
@@ -146,7 +146,8 @@ void main() {
     await tester.tapAt(const Offset(201, 92));
     await topFrames(tester, 8);
     expect(find.text('LAST TRIP'), findsOneWidget);
-    await tester.tapAt(const Offset(9, 69));
+    // The 48 x 48 touch area's top-left corner around the 35 pt button.
+    await tester.tapAt(const Offset(10, 70));
     await topFrames(tester, 6);
     expect(find.byKey(const ValueKey('driver-side-menu')), findsOneWidget);
     await endTop(tester);

@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:movera/constants/appassets.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
+import 'package:movera/core/onboarding/driver_reminder_rows.dart';
 import 'package:movera/core/onboarding/driver_reminders.dart';
 import 'package:movera/core/onboarding/onboarding_settings.dart';
+import 'package:movera/presentation/driver/home/components/home_sheet_look.dart';
 
 /// Owner decisions of 2026-10-29, driver group 2 items 2, 3 and 9: the
 /// Home sheet's "Important reminders (N)" box, Movera's own design (the
@@ -9,6 +12,10 @@ import 'package:movera/core/onboarding/onboarding_settings.dart';
 /// line per issue, red when it keeps the driver offline, orange when due
 /// soon, grey when Movera acts next; a tap on a line fixes it. Hidden when
 /// there is nothing to remind.
+///
+/// Owner 2026-12-24 (new look): one reminder shows its full sentence with a
+/// full-width blue button; several are rows with an icon, a name, a status
+/// line and their own button.
 class ImportantRemindersBox extends StatefulWidget {
   const ImportantRemindersBox({
     super.key,
@@ -46,8 +53,8 @@ class ImportantRemindersBox extends StatefulWidget {
   final String? Function(String vehicleId)? carName;
   final bool initiallyOpen;
 
-  static const red = Color(0xFFD03A2B);
-  static const orange = Color(0xFFE08A00);
+  static const red = HomeSheetLook.red;
+  static const orange = HomeSheetLook.amber;
   static const grey = Color(0xFF7D898F);
 
   static Color colorOf(ReminderLevel level) => switch (level) {
@@ -56,15 +63,47 @@ class ImportantRemindersBox extends StatefulWidget {
     ReminderLevel.waiting => grey,
   };
 
-  /// A line's colour: its level's, except `fleet_not_approved` for the
-  /// owner of a PENDING fleet, which is grey (contract v0.18.159 mockup A,
-  /// review M3: Movera acts next; it still keeps the driver offline).
+  /// A line's colour: its level's, except grey where Movera acts next
+  /// although the driver is offline meanwhile: `account_not_active`, and
+  /// `fleet_not_approved` for the owner of a PENDING fleet (contract
+  /// v0.18.159 mockup A, review M3).
   static Color lineColorOf(
     DriverReminder item, {
     bool ownerOfPendingFleet = false,
-  }) => item.kind == 'fleet_not_approved' && ownerOfPendingFleet
+  }) =>
+      item.kind == 'account_not_active' ||
+          item.kind == 'fleet_not_approved' && ownerOfPendingFleet
       ? grey
       : colorOf(item.level);
+
+  /// The picture of a line; a kind or document this app does not know has
+  /// the document or the bell.
+  static String iconOf(DriverReminder item) => switch (item.kind) {
+    'email_not_verified' => AppAssets.homeBoldMail,
+    'vehicle_photos_needed' ||
+    'fleet_no_car' ||
+    'no_vehicle' => AppAssets.homeBoldTaxi,
+    'fleet_not_approved' ||
+    'fleet_no_approved_car' ||
+    'no_fleet' ||
+    'fleet_invitation' => AppAssets.homeBoldFleet,
+    'account_not_active' => AppAssets.homeBoldPerson,
+    DriverReminder.owesMoveraKind => AppAssets.homeBoldCard,
+    _ => switch (item.documentType) {
+      'national_id' || 'vtc_card' => AppAssets.homeBoldId,
+      'driving_license' => AppAssets.homeBoldLicence,
+      'taxi_driver_license' ||
+      'taxi_traffic_permit' ||
+      'vtc_sticker' => AppAssets.homeBoldTaxi,
+      'profile_photo' => AppAssets.homeBoldPerson,
+      'info_session' => AppAssets.homeBoldCalendar,
+      'company_registration' => AppAssets.homeBoldFleet,
+      'bank_statement' => AppAssets.homeBoldCard,
+      _ when item.documentType != null || item.kind.startsWith('document_') =>
+        AppAssets.homeBoldDocument,
+      _ => AppAssets.homeBoldBell,
+    },
+  };
 
   @override
   State<ImportantRemindersBox> createState() => _ImportantRemindersBoxState();
@@ -73,9 +112,16 @@ class ImportantRemindersBox extends StatefulWidget {
 class _ImportantRemindersBoxState extends State<ImportantRemindersBox> {
   late bool _open = widget.initiallyOpen;
 
-  static const _ink = Color(0xFF172027);
-  static const _sub = Color(0xFF66737A);
-  static const _line = Color(0xFFE7EBED);
+  String _nameOf(String type) =>
+      OnboardingSettingsStore.instance.nameOf(type, tr.localeName);
+
+  String? Function(String vehicleId) get _carName =>
+      widget.carName ?? widget.store.plateOf;
+
+  Color _colorOf(DriverReminder item) => ImportantRemindersBox.lineColorOf(
+    item,
+    ownerOfPendingFleet: widget.ownerOfPendingFleet,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -87,195 +133,187 @@ class _ImportantRemindersBoxState extends State<ImportantRemindersBox> {
       builder: (context, _) {
         final items = widget.store.items;
         if (items.isEmpty) return const SizedBox.shrink();
-        final blocking = widget.store.blocksOnline;
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 14),
-          child: Container(
-            key: const ValueKey('home-reminders'),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(
-                color: blocking
-                    ? ImportantRemindersBox.red.withValues(alpha: 0.45)
-                    : _line,
-              ),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Semantics(
-                  button: true,
-                  expanded: _open,
-                  label: _open ? tr.remHide : tr.remShow,
-                  child: InkWell(
-                    key: const ValueKey('home-reminders-toggle'),
-                    borderRadius: BorderRadius.circular(18),
-                    onTap: () => setState(() => _open = !_open),
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 14, 10, 14),
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.notification_important_outlined,
-                            size: 22,
-                            color: blocking
-                                ? ImportantRemindersBox.red
-                                : ImportantRemindersBox.orange,
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Text(
-                              tr.remTitle(items.length),
-                              key: const ValueKey('home-reminders-title'),
-                              style: const TextStyle(
-                                color: _ink,
-                                fontSize: 16,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                          ),
-                          Icon(
-                            _open
-                                ? Icons.keyboard_arrow_up_rounded
-                                : Icons.keyboard_arrow_down_rounded,
-                            color: _ink,
-                            size: 26,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
+        final single = items.length == 1;
+        return Column(
+          key: const ValueKey('home-reminders'),
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _head(items),
+            if (_open)
+              HomeSheetBand(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (single)
+                      _single(items.first)
+                    else
+                      for (final (i, item) in items.indexed) ...[
+                        if (i > 0) const HomeSheetLine(),
+                        _row(item, i),
+                      ],
+                  ],
                 ),
-                if (_open)
-                  for (final (i, item) in items.indexed) _reminderLine(item, i),
-              ],
-            ),
-          ),
+              ),
+          ],
         );
       },
     );
   }
 
-  Widget _reminderLine(DriverReminder item, int index) {
-    final words = reminderWords(
-      item,
-      nameOf: (type) =>
-          OnboardingSettingsStore.instance.nameOf(type, tr.localeName),
-      carName: widget.carName ?? widget.store.plateOf,
-      owner: widget.owner,
-      active: widget.active,
-      ownerOfPendingFleet: widget.ownerOfPendingFleet,
-    );
-    final color = ImportantRemindersBox.lineColorOf(
-      item,
-      ownerOfPendingFleet: widget.ownerOfPendingFleet,
-    );
+  /// "Important reminders (N)" over the band; the whole line opens and
+  /// closes it.
+  Widget _head(List<DriverReminder> items) => Semantics(
+    button: true,
+    expanded: _open,
+    label: _open ? tr.remHide : tr.remShow,
+    child: InkWell(
+      key: const ValueKey('home-reminders-toggle'),
+      onTap: () => setState(() => _open = !_open),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 44),
+        child: Align(
+          alignment: Alignment.bottomCenter,
+          heightFactor: 1,
+          child: HomeSheetSection(
+            tr.remTitle(items.length),
+            textKey: const ValueKey('home-reminders-title'),
+            trailing: HomeSheetChevron(
+              quarterTurns: _open ? 3 : 1,
+              size: 16.3,
+              stroke: 1.5,
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  ReminderWords _words(DriverReminder item) => reminderWords(
+    item,
+    nameOf: _nameOf,
+    carName: _carName,
+    owner: widget.owner,
+    active: widget.active,
+    ownerOfPendingFleet: widget.ownerOfPendingFleet,
+  );
+
+  /// The only reminder: its full sentence and full-width buttons. Its
+  /// first sentence is the name, the rest stands under it.
+  Widget _single(DriverReminder item) {
+    final words = _words(item);
     final canFix = item.fix != null;
+    final (title, rest) = _firstSentence(words.title);
+    final color = _colorOf(item);
+    const wide = EdgeInsets.fromLTRB(
+      HomeSheetLook.pad,
+      0,
+      HomeSheetLook.pad,
+      14.3,
+    );
     return InkWell(
-      key: ValueKey('home-reminder-$index'),
+      key: const ValueKey('home-reminder-0'),
       onTap: canFix ? () => widget.onFix(item) : null,
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
-        decoration: const BoxDecoration(
-          border: Border(top: BorderSide(color: _line)),
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 66),
+            child: HomeSheetRow(
+              asset: ImportantRemindersBox.iconOf(item),
+              name: title,
+              // A one-sentence reminder (no fleet) still says its level, in
+              // its colour, as the rows of several do.
+              status:
+                  [?rest, ?words.detail].join('\n').orNull ??
+                  reminderRowWords(
+                    item,
+                    words: words,
+                    nameOf: _nameOf,
+                    carName: _carName,
+                  ).status,
+              statusKey: ValueKey('home-reminder-0-${item.level.name}'),
+              // "Tap to verify it" says what the button does: grey, as in
+              // the approved picture.
+              statusColor:
+                  item.kind == 'email_not_verified' ||
+                      color == ImportantRemindersBox.grey
+                  ? HomeSheetLook.status
+                  : color,
+              spoken: [words.title, ?words.detail].join('\n'),
+            ),
+          ),
+          if (canFix && words.action != null)
             Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Container(
-                key: ValueKey('home-reminder-$index-${item.level.name}'),
-                width: 10,
-                height: 10,
-                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-              ),
+              padding: wide,
+              child: HomeSheetButton(words.action!, wide: true),
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    words.title,
-                    style: TextStyle(
-                      color:
-                          item.level == ReminderLevel.waiting ||
-                              color == ImportantRemindersBox.grey
-                          ? _ink
-                          : color,
-                      fontSize: 14.5,
-                      height: 1.3,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  if (words.detail case final detail?)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 2),
-                      child: Text(
-                        detail,
-                        style: const TextStyle(
-                          color: _sub,
-                          fontSize: 13,
-                          height: 1.3,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                  if (item.actions.isNotEmpty)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: [
-                          for (final action in item.actions)
-                            _actionButton(item, index, action),
-                        ],
-                      ),
-                    ),
-                ],
-              ),
+          for (final action in item.actions)
+            Padding(
+              padding: wide,
+              child: _actionButton(item, 0, action, wide: true),
             ),
-            if (canFix && words.action != null) ...[
-              const SizedBox(width: 8),
-              Flexible(
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF1F3F4),
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: Text(
-                    words.action!,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: _ink,
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ],
-        ),
+        ],
       ),
     );
   }
 
-  Widget _actionButton(DriverReminder item, int index, ReminderFix action) {
-    final primary = identical(action, item.actions.first);
-    final color = ImportantRemindersBox.colorOf(item.level);
+  /// "Your e-mail is not verified. Tap to verify it." in two parts; a text
+  /// of one sentence stays whole.
+  static (String, String?) _firstSentence(String text) {
+    final at = text.indexOf('. ');
+    if (at < 0) return (text, null);
+    final rest = text.substring(at + 2);
+    final one = !rest.contains('. ') && rest.endsWith('.');
+    return (
+      text.substring(0, at),
+      one ? rest.substring(0, rest.length - 1) : rest,
+    );
+  }
+
+  /// One of several: icon, name, status, the long explanation and its own
+  /// button. A screen reader still hears the full sentence.
+  Widget _row(DriverReminder item, int index) {
+    final words = _words(item);
+    final row = reminderRowWords(
+      item,
+      words: words,
+      nameOf: _nameOf,
+      carName: _carName,
+    );
+    final color = _colorOf(item);
+    final canFix = item.fix != null;
+    return KeyedSubtree(
+      key: ValueKey('home-reminder-$index'),
+      child: HomeSheetRow(
+        asset: ImportantRemindersBox.iconOf(item),
+        name: row.name,
+        status: row.status,
+        statusKey: ValueKey('home-reminder-$index-${item.level.name}'),
+        statusColor: color == ImportantRemindersBox.grey
+            ? HomeSheetLook.status
+            : color,
+        detail: row.detail,
+        spoken: [words.title, ?words.detail].join('\n'),
+        button: canFix ? row.action : null,
+        buttons: [
+          for (final action in item.actions) _actionButton(item, index, action),
+        ],
+        onTap: canFix ? () => widget.onFix(item) : null,
+      ),
+    );
+  }
+
+  Widget _actionButton(
+    DriverReminder item,
+    int index,
+    ReminderFix action, {
+    bool wide = false,
+  }) {
     return Semantics(
       button: true,
       child: InkWell(
         key: ValueKey('home-reminder-$index-action-${action.target.name}'),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(24),
         onTap: () {
           final onAction = widget.onAction;
           if (onAction != null) {
@@ -284,24 +322,16 @@ class _ImportantRemindersBoxState extends State<ImportantRemindersBox> {
             widget.onFix(item);
           }
         },
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 36),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          decoration: BoxDecoration(
-            color: primary ? color : Colors.white,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: color),
-          ),
-          child: Text(
-            reminderActionLabel(action.target),
-            style: TextStyle(
-              color: primary ? Colors.white : color,
-              fontSize: 13,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
+        child: HomeSheetButton(
+          reminderActionLabel(action.target),
+          primary: identical(action, item.actions.first),
+          wide: wide,
         ),
       ),
     );
   }
+}
+
+extension on String {
+  String? get orNull => isEmpty ? null : this;
 }

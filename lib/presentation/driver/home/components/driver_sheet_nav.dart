@@ -12,6 +12,9 @@ import 'package:movera/widgets/movera_radar_orb.dart';
 class DriverSheetNav {
   DriverSheetNav._();
 
+  /// The white ring behind the radar over the open sheet.
+  static const double radarRing = 101;
+
   static Widget collapsedDock({
     required BuildContext context,
     required GlobalKey<ScaffoldState> scaffoldKey,
@@ -25,11 +28,9 @@ class DriverSheetNav {
     // Outline and online dash along the notch; they fade as the sheet
     // opens over the dock.
     double edgeOpacity = 1,
-    // Thin line on top once the open sheet sits above the dock.
-    double topRuleOpacity = 0,
-    // The account-on-hold sheet. Going online or offline never tints the
-    // sheet (R13-6): it stays white.
-    bool inactive = false,
+    // Once the open sheet sits above the dock: a soft shadow over its edge
+    // and the white ring that joins the radar to it.
+    double openOpacity = 0,
     // A plain contour in this colour instead of the grey outline and the
     // online dash, e.g. black while a reservation sits on the dock.
     Color? contourColor,
@@ -37,8 +38,7 @@ class DriverSheetNav {
     double contourWidth = 1,
   }) {
     final safeBottom = MediaQuery.paddingOf(context).bottom;
-    const sheetRed = MoveraRadarOrb.holdSheet;
-    final iconTint = inactive ? Colors.white : null;
+    final open = openOpacity.clamp(0.0, 1.0);
 
     return Stack(
       clipBehavior: Clip.none,
@@ -47,22 +47,15 @@ class DriverSheetNav {
           clipper: RadarSheetClipper(
             notchWidth: 126,
             notchDepth: notchDepth,
-            cornerRadius: 24,
+            // A straight edge under the open sheet's grey body.
+            cornerRadius: 24 * (1 - open),
           ),
-          color: inactive ? sheetRed : Colors.white,
+          color: Colors.white,
           elevation: elevation,
           shadowColor: const Color(0x3311181C),
           clipBehavior: Clip.antiAlias,
-          child: Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: inactive
-                    ? MoveraRadarOrb.holdSheetGradient
-                    : const [Colors.white, Colors.white],
-              ),
-            ),
+          child: ColoredBox(
+            color: Colors.white,
             child: Stack(
               children: [
                 Padding(
@@ -78,13 +71,12 @@ class DriverSheetNav {
                         child: Row(
                           children: [
                             _dockAction(
-                              asset: AppAssets.navMenuBranch,
+                              asset: AppAssets.homeGreyMenu,
                               tooltip: tr.ridePreferences,
                               onTap: () => _openRidePreferences(context),
-                              iconColor: iconTint,
                             ),
                             _dockAction(
-                              asset: AppAssets.navCreditCard,
+                              asset: AppAssets.homeBoldCard,
                               tooltip: tr.wallet,
                               onTap: () {
                                 pushSingle(
@@ -94,7 +86,6 @@ class DriverSheetNav {
                                   ),
                                 );
                               },
-                              iconColor: iconTint,
                             ),
                           ],
                         ),
@@ -104,7 +95,7 @@ class DriverSheetNav {
                         child: Row(
                           children: [
                             _dockAction(
-                              asset: AppAssets.navMessagesSquare,
+                              asset: AppAssets.homeBoldChat,
                               tooltip: tr.inbox,
                               onTap: () {
                                 pushSingle(
@@ -114,7 +105,6 @@ class DriverSheetNav {
                                   ),
                                 );
                               },
-                              iconColor: iconTint,
                             ),
                             AnimatedBuilder(
                               animation: goOnlinePulseController,
@@ -123,12 +113,10 @@ class DriverSheetNav {
                                   customIcon: _ScheduledRideIcon(
                                     pulse: goOnlinePulseController.value,
                                     animateClock: hasScheduledRideOffers,
-                                    tint: iconTint,
                                   ),
                                   tooltip: tr.scheduled,
                                   onTap: onOpenScheduledRides,
                                   pulse: goOnlinePulseController.value,
-                                  iconColor: iconTint,
                                   animateAlertIndicator: false,
                                 );
                               },
@@ -143,21 +131,50 @@ class DriverSheetNav {
             ),
           ),
         ),
-        if (topRuleOpacity > 0)
+        if (open > 0) ...[
           Positioned(
             left: 0,
             right: 0,
-            top: 0,
+            top: -15,
+            height: 15,
             child: IgnorePointer(
-              child: Container(
-                height: 1,
-                color: const Color(
-                  0xFFEEF0F2,
-                ).withValues(alpha: topRuleOpacity.clamp(0.0, 1.0)),
+              child: DecoratedBox(
+                key: const ValueKey<String>('dock-open-shadow'),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      const Color(0x00283750),
+                      const Color(0xFF283750).withValues(alpha: 0.13 * open),
+                    ],
+                  ),
+                ),
               ),
             ),
           ),
-        if (!inactive && edgeOpacity > 0)
+          Positioned(
+            left: 0,
+            right: 0,
+            // The radar's middle sits 2 pt over the dock's top edge.
+            top: -2 - radarRing / 2,
+            height: radarRing,
+            child: IgnorePointer(
+              child: Center(
+                child: Container(
+                  key: const ValueKey<String>('dock-radar-ring'),
+                  width: radarRing,
+                  height: radarRing,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: open),
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+        if (edgeOpacity > 0)
           Positioned.fill(
             child: IgnorePointer(
               child: Opacity(
@@ -294,12 +311,8 @@ class DriverSheetNav {
     required VoidCallback onTap,
     bool hasAlert = false,
     double pulse = 0,
-    Color? iconColor,
     bool animateAlertIndicator = true,
   }) {
-    final resolvedIcon =
-        iconColor ??
-        (hasAlert ? const Color(0xFF19865C) : const Color(0xFF303A3F));
     return Expanded(
       child: Tooltip(
         message: tooltip,
@@ -330,12 +343,14 @@ class DriverSheetNav {
                     customIcon ??
                         SvgPicture.asset(
                           asset!,
-                          width: 22,
-                          height: 22,
-                          colorFilter: ColorFilter.mode(
-                            resolvedIcon,
-                            BlendMode.srcIn,
-                          ),
+                          width: 28,
+                          height: 28,
+                          colorFilter: hasAlert
+                              ? const ColorFilter.mode(
+                                  Color(0xFF19865C),
+                                  BlendMode.srcIn,
+                                )
+                              : null,
                         ),
                     if (hasAlert)
                       Positioned(
@@ -446,18 +461,10 @@ class DriverSheetNav {
 }
 
 class _ScheduledRideIcon extends StatelessWidget {
-  const _ScheduledRideIcon({
-    required this.pulse,
-    required this.animateClock,
-    this.tint,
-  });
+  const _ScheduledRideIcon({required this.pulse, required this.animateClock});
 
   final double pulse;
   final bool animateClock;
-
-  /// The dock's icon colour on the red account-hold dock, so the
-  /// calendar matches the other icons (UI-15).
-  final Color? tint;
 
   @override
   Widget build(BuildContext context) {
@@ -476,15 +483,27 @@ class _ScheduledRideIcon extends StatelessWidget {
       height: 31,
       child: Transform.scale(
         scale: scale,
-        // The icon carries its own green dot for new reservations.
-        child: Image.asset(
-          animateClock
-              ? AppAssets.navScheduledRideAlert
-              : AppAssets.navScheduledRide,
-          fit: BoxFit.contain,
-          filterQuality: FilterQuality.medium,
-          color: tint,
-          colorBlendMode: tint == null ? null : BlendMode.srcIn,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            SvgPicture.asset(AppAssets.homeBoldCalendar, width: 28, height: 28),
+            // New reservations: the green dot.
+            if (animateClock)
+              Positioned(
+                top: 0,
+                right: 0,
+                child: Container(
+                  key: const ValueKey<String>('dock-scheduled-alert'),
+                  width: 10,
+                  height: 10,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF04D361),
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Colors.white, width: 1.5),
+                  ),
+                ),
+              ),
+          ],
         ),
       ),
     );

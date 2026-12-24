@@ -12,6 +12,7 @@ import 'package:movera/core/api/api_client.dart';
 import 'package:movera/core/auth/token_store.dart';
 import 'package:movera/core/geo/geo_point.dart';
 import 'package:movera/core/live/live_driver_services.dart';
+import 'package:movera/core/notifications/foreground_notices.dart';
 import 'package:movera/core/location/driver_location_repository.dart';
 import 'package:movera/core/ride/active_ride_repository.dart';
 import 'package:movera/core/session/driver_route_observer.dart';
@@ -272,6 +273,25 @@ void main() {
       home.sent.skip(again).where((k) => k == unread || k == badges),
       hasLength(1),
       reason: '${home.sent.skip(again)}',
+    );
+    await leave(tester, home.live);
+  });
+
+  // P1 (owner): the bell left the Home map. A push while the app is open
+  // still reads the unread count once, as the bell did (contract
+  // v0.18.202), so the main menu's number is not stale.
+  testWidgets('a push while Home is open reads the unread count once', (
+    tester,
+  ) async {
+    final home = await pumpHome(tester);
+    final from = home.sent.length;
+    ForegroundNotices.instance.received(const {'kind': 'support_reply'});
+    await frames(tester, 5);
+    final after = home.sent.skip(from).toList();
+    expect(
+      after.where((k) => k == 'GET /api/v1/notifications/unread-counts'),
+      hasLength(1),
+      reason: '$after',
     );
     await leave(tester, home.live);
   });

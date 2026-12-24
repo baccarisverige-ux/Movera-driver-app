@@ -4670,6 +4670,50 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get homeRowCarPhotos => 'Photos de la voiture';
+
+  @override
+  String get homeRowNotVerified => 'Non vérifié';
+
+  @override
+  String get homeRowEmailForApproval => 'C’est nécessaire pour l’approbation.';
+
+  @override
+  String get homeRowNotApproved => 'Refusé';
+
+  @override
+  String get homeRowMoveraChecks => 'Movera le vérifie';
+
+  @override
+  String homeRowExpires(String when) {
+    return 'Expire $when';
+  }
+
+  @override
+  String get homeRowNoFleet => 'Vous n’êtes dans aucune flotte';
+
+  @override
+  String get homeRowInvited => 'Vous a invité';
+
+  @override
+  String get homeRowDebt => 'Dette envers Movera';
+
+  @override
+  String homeRowOwes(String owed, String limit) {
+    return '$owed (limite $limit)';
+  }
+
+  @override
+  String get homeRowOwesDetail =>
+      'Vous ne recevez plus de courses payées à bord tant que vous n’avez pas payé Movera.';
+
+  @override
+  String get homeRowToDo => 'À régler';
+
+  @override
+  String get homeRowChoose => 'Choisir';
+
+  @override
   String get liveShareSwitch => 'Partager ma position';
 
   @override

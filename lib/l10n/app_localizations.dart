@@ -7978,6 +7978,84 @@ abstract class AppLocalizations {
   /// **'{guest}, guest of {name}'**
   String guestSpokenLabel(String guest, String name);
 
+  /// Home sheet row: the car photos
+  ///
+  /// In en, this message translates to:
+  /// **'Car photos'**
+  String get homeRowCarPhotos;
+
+  /// Home sheet row: the e-mail
+  ///
+  /// In en, this message translates to:
+  /// **'Not verified'**
+  String get homeRowNotVerified;
+
+  /// Home sheet row: why the e-mail must be verified
+  ///
+  /// In en, this message translates to:
+  /// **'It is needed for approval.'**
+  String get homeRowEmailForApproval;
+
+  /// Home sheet row: Movera rejected the document
+  ///
+  /// In en, this message translates to:
+  /// **'Not approved'**
+  String get homeRowNotApproved;
+
+  /// Home sheet row: the document is in review
+  ///
+  /// In en, this message translates to:
+  /// **'Movera is checking it'**
+  String get homeRowMoveraChecks;
+
+  /// Home sheet row; when: "in 12 days", "tomorrow"
+  ///
+  /// In en, this message translates to:
+  /// **'Expires {when}'**
+  String homeRowExpires(String when);
+
+  /// Home sheet row: the driver is in no fleet
+  ///
+  /// In en, this message translates to:
+  /// **'You are not in a fleet'**
+  String get homeRowNoFleet;
+
+  /// Home sheet row under the name of the fleet
+  ///
+  /// In en, this message translates to:
+  /// **'Invited you'**
+  String get homeRowInvited;
+
+  /// Home sheet row: what the driver owes
+  ///
+  /// In en, this message translates to:
+  /// **'Debt to Movera'**
+  String get homeRowDebt;
+
+  /// Home sheet row: what he owes and the limit, both from the server
+  ///
+  /// In en, this message translates to:
+  /// **'{owed} (limit {limit})'**
+  String homeRowOwes(String owed, String limit);
+
+  /// Home sheet row, under the debt
+  ///
+  /// In en, this message translates to:
+  /// **'You get no cash trips until you pay Movera.'**
+  String get homeRowOwesDetail;
+
+  /// Home sheet row: a new kind of reminder
+  ///
+  /// In en, this message translates to:
+  /// **'Needs action'**
+  String get homeRowToDo;
+
+  /// Home sheet row: button that opens the car list
+  ///
+  /// In en, this message translates to:
+  /// **'Choose'**
+  String get homeRowChoose;
+
   /// Share my location switch on the trip sheet (v0.18.144, owner OK pending).
   ///
   /// In en, this message translates to:

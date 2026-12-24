@@ -53,13 +53,14 @@ class PositionArrowView {
 }
 
 /// The driver's own position on every driver map (Home, going to pickup,
-/// on trip): a teal navigation arrowhead (owner 2026-10-31, Rules
-/// plan/driver-pin/SPEC.md).
+/// on trip): the owner's own navigation arrow (2026-12-24, Rules
+/// plan/pictures/driver-waze-style/nav-arrow-clean.png), traced from his
+/// picture; before it the arrow of plan/driver-pin/SPEC.md.
 ///
 /// - A rounded arrowhead with a notch at its back, all corners rounded,
-///   teal #00A8C0 with a darker teal inner edge #0090A8, a thin white
-///   outline (#F0FAFA, 1.5 pt) and a soft dark shadow (blur ~3 pt, 25 %).
-/// - About 18 x 21 pt on a map seen from above, drawn at the device pixel
+///   turquoise from [fillTip] to [fillBack], a darker inner edge, a hair of
+///   white around it and a soft dark shadow (blur ~3 pt, 25 %).
+/// - About 20 x 23 pt on a map seen from above, drawn at the device pixel
 ///   ratio. Owner (2026-10-31, "same in all zoom steps"): ONE screen size
 ///   at every zoom and every tilt.
 /// - On a tilted map it lies on the road in perspective, with a pale
@@ -89,14 +90,15 @@ class MoveraVehicleMarker {
 
   // ---- Colours (SPEC) ----
 
-  /// The arrow's teal face.
-  static const Color fill = Color(0xFF00A8C0);
+  /// The arrow's face, from its tip to its back.
+  static const Color fillTip = Color(0xFF38D1DD);
+  static const Color fillBack = Color(0xFF1AB9CC);
 
-  /// The darker teal band just inside the outline.
-  static const Color innerEdge = Color(0xFF0090A8);
+  /// The darker band just inside the outline.
+  static const Color innerEdge = Color(0xFF1894A5);
 
-  /// The thin white (very light cyan) outline.
-  static const Color outline = Color(0xFFF0FAFA);
+  /// The thin white outline.
+  static const Color outline = Color(0xFFFFFFFF);
 
   /// The tilted arrow's thickness: top and bottom of its side wall.
   static const Color wallTop = Color(0xFFC8E0E0);
@@ -112,10 +114,10 @@ class MoveraVehicleMarker {
   // ---- Sizes (points) ----
 
   /// The outline's width outside the inner edge.
-  static const double outlineWidth = 1.5;
+  static const double outlineWidth = .5;
 
   /// The darker inner edge's width.
-  static const double innerEdgeWidth = 1;
+  static const double innerEdgeWidth = .45;
 
   /// The shadow's blur.
   static const double shadowBlur = 3;
@@ -142,17 +144,20 @@ class MoveraVehicleMarker {
   static const double tiltStep = 3;
 
   // The arrowhead pointing up, centred on (0, 0), before rounding: tip,
-  // right wing, back notch, left wing (points). With the 1.5 pt outline
-  // it is about 18 x 21 pt.
+  // right wing, back notch, left wing (points), fitted to the owner's
+  // picture. With the outline it is about 20 x 23 pt.
   static const List<Offset> _raw = [
-    Offset(0, -12),
-    Offset(8.9, 10),
-    Offset(0, 7.4),
-    Offset(-8.9, 10),
+    Offset(0, -12.93),
+    Offset(10.73, 12.16),
+    Offset(0, 7.5),
+    Offset(-10.73, 12.16),
   ];
   static const List<bool> _convex = [true, true, false, true];
-  static const double _cornerRadius = 1.8;
-  static const double _notchRadius = 2.5;
+  static const double _cornerRadius = 1.21;
+  static const double _notchRadius = 4.1;
+
+  /// The face's colour runs over the arrow's length, this far each way.
+  static const double faceReach = 11;
 
   /// The arrow's thickness (height above the road): 3.5 pt on screen at
   /// the full tilt, less on a flatter map.
@@ -250,6 +255,13 @@ class MoveraVehicleMarker {
         ),
     ];
     final rim = at(outlineWidth, h);
+    Offset axis(double y) => project(
+      Offset(0, y),
+      rotation: rotation,
+      tilt: tilt,
+      height: h,
+      scale: scale,
+    );
     return PositionArrowLayers(
       shadow: [
         for (final p in at(outlineWidth + .5, 0)) p + Offset(0, tilted ? 1 : 0),
@@ -259,17 +271,29 @@ class MoveraVehicleMarker {
       outline: rim,
       edge: at(0, h),
       face: at(-innerEdgeWidth, h),
+      tip: axis(-faceReach),
+      back: axis(faceReach),
     );
   }
 
   /// Paints the arrow for [rotation] (degrees clockwise on screen) and
-  /// [tilt] with its centre at [centre].
+  /// [tilt] with its centre at [centre], [scale] times its size on the map.
   static void paint(
     Canvas canvas,
     Offset centre, {
     double rotation = 0,
     double tilt = 0,
+    double scale = 1,
   }) {
+    if (scale != 1) {
+      canvas
+        ..save()
+        ..translate(centre.dx, centre.dy)
+        ..scale(scale);
+      paint(canvas, Offset.zero, rotation: rotation, tilt: tilt);
+      canvas.restore();
+      return;
+    }
     final l = layers(rotation: rotation, tilt: tilt);
     Path path(List<Offset> points) =>
         Path()..addPolygon([for (final p in points) p + centre], true);
@@ -317,7 +341,14 @@ class MoveraVehicleMarker {
     canvas
       ..drawPath(path(l.outline), Paint()..color = outline)
       ..drawPath(path(l.edge), Paint()..color = innerEdge)
-      ..drawPath(path(l.face), Paint()..color = fill);
+      ..drawPath(
+        path(l.face),
+        Paint()
+          ..shader = ui.Gradient.linear(l.tip + centre, l.back + centre, const [
+            fillTip,
+            fillBack,
+          ]),
+      );
   }
 
   /// The arrow's picture for [heading] (compass degrees) on a map turned to
@@ -614,6 +645,8 @@ class PositionArrowLayers {
     required this.outline,
     required this.edge,
     required this.face,
+    required this.tip,
+    required this.back,
   });
 
   /// The soft shadow on the road.
@@ -624,7 +657,11 @@ class PositionArrowLayers {
   final List<Offset> wallBottom;
   final List<Offset> wallTop;
 
-  /// The white outline, the darker inner edge and the teal face.
+  /// Where the face's colour starts and ends.
+  final Offset tip;
+  final Offset back;
+
+  /// The white outline, the darker inner edge and the turquoise face.
   final List<Offset> outline;
   final List<Offset> edge;
   final List<Offset> face;
@@ -638,4 +675,36 @@ class PositionArrowLayers {
     }
     return r;
   }
+}
+
+/// The same arrow as a picture beside the map: the position button's.
+class PositionArrowIcon extends StatelessWidget {
+  const PositionArrowIcon({super.key, this.height = 22});
+
+  /// The arrow's height, outline included.
+  final double height;
+
+  static final double _onMap = MoveraVehicleMarker.layers(
+    rotation: 0,
+    tilt: 0,
+  ).bounds.height;
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+    size: Size.square(height),
+    painter: _ArrowPainter(height / _onMap),
+  );
+}
+
+class _ArrowPainter extends CustomPainter {
+  const _ArrowPainter(this.scale);
+
+  final double scale;
+
+  @override
+  void paint(Canvas canvas, Size size) =>
+      MoveraVehicleMarker.paint(canvas, size.center(Offset.zero), scale: scale);
+
+  @override
+  bool shouldRepaint(_ArrowPainter old) => old.scale != scale;
 }

@@ -296,12 +296,12 @@ void main() {
           final painted = tester.getRect(
             find.descendant(of: finder, matching: find.byType(HomeTopSurface)),
           );
-          expect(painted, touch.deflate(8));
+          expect(painted, touch.deflate((48 - 35) / 2));
         }
         final island = tester.getRect(
           find.byKey(const ValueKey<String>('home-island')),
         );
-        expect(island.height, 32);
+        expect(island.height, 35);
         expect(island.center.dy, menu.center.dy);
         expectSideTargets(
           tester,

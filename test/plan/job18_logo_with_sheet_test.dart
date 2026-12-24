@@ -204,10 +204,17 @@ void main() {
       ),
     );
     final low = _sheetTop(t);
-    final slide = _Slide(t, 18);
+    // P1 (owner 24 Dec, whometop16): closed, the logo rests 19 pt lower
+    // and 10 pt more to the left than before (18 over the sheet -> -1;
+    // the padded map's left 64 -> 54, right 100 -> 90; top 63 -> 44).
+    final slide = _Slide(t, -1);
     final moves = map.cameraMoves;
     final centre = paddedMap(t).center.dy;
-    expect(low - paddedMap(t).bottom, closeTo(18, 0.5), reason: 'at rest');
+    expect(low - paddedMap(t).bottom, closeTo(-1, 0.5), reason: 'at rest');
+    expect(paddedMap(t).left, closeTo(54, 0.5), reason: '10 more left');
+    expect(390 - paddedMap(t).right, closeTo(90, 0.5), reason: 'centre kept');
+    // Google's free space: 5 under the logo to the sheet's drawn edge.
+    expect(logo(t).bottom, lessThanOrEqualTo(low), reason: 'over the sheet');
     // The car on main, before job 18: (36 + 390 - 72) / 2 across, and the
     // middle between 63 and 718 down.
     expect(paddedMap(t).center, const Offset(177, 390.5));

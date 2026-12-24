@@ -1,0 +1,15 @@
+{
+  "homeRowCarPhotos": "Photos de la voiture",
+  "homeRowNotVerified": "Non vérifié",
+  "homeRowEmailForApproval": "C’est nécessaire pour l’approbation.",
+  "homeRowNotApproved": "Refusé",
+  "homeRowMoveraChecks": "Movera le vérifie",
+  "homeRowExpires": "Expire {when}",
+  "homeRowNoFleet": "Vous n’êtes dans aucune flotte",
+  "homeRowInvited": "Vous a invité",
+  "homeRowDebt": "Dette envers Movera",
+  "homeRowOwes": "{owed} (limite {limit})",
+  "homeRowOwesDetail": "Vous ne recevez plus de courses payées à bord tant que vous n’avez pas payé Movera.",
+  "homeRowToDo": "À régler",
+  "homeRowChoose": "Choisir"
+}
