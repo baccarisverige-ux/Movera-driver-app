@@ -1750,6 +1750,30 @@ class AppLocalizationsSv extends AppLocalizations {
   String get cleaningFeeReport => 'Rapportera smutsig bil';
 
   @override
+  String get logsLeftToDrive => 'kvar att köra';
+
+  @override
+  String get logsCanDriveNow => 'Du kan köra nu';
+
+  @override
+  String get logsDriven => 'Kört';
+
+  @override
+  String get logsDrivenWhat => 'Till upphämtningar och under resor';
+
+  @override
+  String get logsLimit => 'Körgräns';
+
+  @override
+  String get logsLimitWhen => 'Under 24 timmar';
+
+  @override
+  String get logsRest => 'Vila';
+
+  @override
+  String get logsRestWhat => 'Offline i sträck, sedan börjar den om';
+
+  @override
   String get fleetJoinTitle => 'Gå med i ditt åkeri';
 
   @override

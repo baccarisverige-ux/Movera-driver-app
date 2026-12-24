@@ -1670,6 +1670,38 @@
   "@cleaningFeeReport": {
     "description": "Trip details: opens the cleaning fee page; shown only when the server says the zone has it."
   },
+  "logsLeftToDrive": "left to drive",
+  "@logsLeftToDrive": {
+    "description": "Under the big time left on the Driving logs page (wlog3), e.g. '6 h 40 min' / 'left to drive'."
+  },
+  "logsCanDriveNow": "You can drive now",
+  "@logsCanDriveNow": {
+    "description": "Driving logs page, under the car, while the driver has not reached the limit."
+  },
+  "logsDriven": "Driven",
+  "@logsDriven": {
+    "description": "Driving logs row title: the time driven since the last full rest."
+  },
+  "logsDrivenWhat": "To pickups and on trips",
+  "@logsDrivenWhat": {
+    "description": "Driving logs row, second line of Driven: only driving to pickups and on trips counts."
+  },
+  "logsLimit": "Driving limit",
+  "@logsLimit": {
+    "description": "Driving logs row title: the most driving time allowed."
+  },
+  "logsLimitWhen": "In 24 hours",
+  "@logsLimitWhen": {
+    "description": "Driving logs row, second line of Driving limit (the server counts at most the last 24 hours)."
+  },
+  "logsRest": "Rest",
+  "@logsRest": {
+    "description": "Driving logs row title: the offline time that starts the count again."
+  },
+  "logsRestWhat": "Offline in a row, then it starts again",
+  "@logsRestWhat": {
+    "description": "Driving logs row, second line of Rest."
+  },
   "fleetJoinTitle": "Join your fleet",
   "fleetJoinBody": "Your fleet owner shares the Movera code with you. Enter it with the owner’s name and e-mail as registered with Movera.",
   "fleetJoin": "Join",

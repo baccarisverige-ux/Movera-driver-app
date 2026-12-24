@@ -1787,6 +1787,32 @@ class AppLocalizationsFr extends AppLocalizations {
   String get cleaningFeeReport => 'Signaler une voiture sale';
 
   @override
+  String get logsLeftToDrive => 'de conduite restantes';
+
+  @override
+  String get logsCanDriveNow => 'Vous pouvez conduire maintenant';
+
+  @override
+  String get logsDriven => 'Temps conduit';
+
+  @override
+  String get logsDrivenWhat =>
+      'Vers les prises en charge et pendant les courses';
+
+  @override
+  String get logsLimit => 'Limite de conduite';
+
+  @override
+  String get logsLimitWhen => 'Sur 24 heures';
+
+  @override
+  String get logsRest => 'Repos';
+
+  @override
+  String get logsRestWhat =>
+      'Hors ligne d\'affilée, puis le compteur repart à zéro';
+
+  @override
   String get fleetJoinTitle => 'Rejoindre votre flotte';
 
   @override
