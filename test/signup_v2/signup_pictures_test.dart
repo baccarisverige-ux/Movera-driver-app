@@ -1,0 +1,96 @@
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:movera/core/content/driver_app_texts.dart';
+import 'package:movera/presentation/driver/signup/signup_checklist_screen.dart';
+
+import 'signup_fake.dart';
+
+/// P6, the sign-up in the new design (pictures wall4 18 to 22 and wall5 23 to
+/// 27, approved 24 Dec). SIGNUP_PICTURES set to a folder writes each page's
+/// picture (393 x 852, en) to put beside the approved one; nothing is written
+/// in CI. The checks on each page's look run always.
+final String? _out = Platform.environment['SIGNUP_PICTURES'];
+
+Future<void> _inter() async {
+  final loader = FontLoader('Inter');
+  for (final w in [400, 500, 600]) {
+    loader.addFont(
+      Future.value(
+        ByteData.sublistView(
+          File('assets/fonts/inter/Inter-$w.ttf').readAsBytesSync(),
+        ),
+      ),
+    );
+  }
+  await loader.load();
+}
+
+Widget _app(Widget home) => MaterialApp(
+  debugShowCheckedModeBanner: false,
+  theme: ThemeData(fontFamily: 'Inter'),
+  home: Builder(
+    builder: (context) => MediaQuery(
+      data: MediaQuery.of(context).copyWith(
+        padding: const EdgeInsets.only(top: 59, bottom: 34),
+        viewPadding: const EdgeInsets.only(top: 59, bottom: 34),
+      ),
+      child: home,
+    ),
+  ),
+);
+
+/// Shows [screen] on a 393 x 852 phone; with SIGNUP_PICTURES writes it.
+Future<void> _picture(
+  WidgetTester tester,
+  String name,
+  Widget screen, {
+  Future<void> Function()? before,
+}) async {
+  tester.view.physicalSize = const Size(393, 852);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final key = GlobalKey();
+  await tester.pumpWidget(RepaintBoundary(key: key, child: _app(screen)));
+  await settle(tester);
+  if (before != null) await before();
+  if (_out == null) return;
+  final render =
+      key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+  await tester.runAsync(() async {
+    final image = await render.toImage(pixelRatio: 3.069);
+    final png = await image.toByteData(format: ui.ImageByteFormat.png);
+    File('$_out/$name.png')
+      ..createSync(recursive: true)
+      ..writeAsBytesSync(png!.buffer.asUint8List());
+    image.dispose();
+  });
+}
+
+void main() {
+  setUpAll(_inter);
+  setUp(() => DriverAppTexts.language = 'en');
+
+  testWidgets('21 checklist: heading on the grey, progress band, steps, '
+      'blue button and Continue later', (tester) async {
+    final flow =
+        fakeFlow(
+            FakeSignupServer(photoStatus: 'approved'),
+            phone: '+46701740605',
+          )
+          ..data.country = 'SE'
+          ..data.detailsDone = true;
+    await _picture(tester, '21-checklist', SignupChecklistScreen(flow: flow));
+    expect(find.text("Let's set up your account"), findsOneWidget);
+    expect(find.text('2/3'), findsOneWidget);
+    expect(find.text('Added'), findsNWidgets(2));
+    final send = tester.getRect(find.byKey(const ValueKey('signup-send')));
+    final later = tester.getRect(find.byKey(const ValueKey('signup-later')));
+    expect(later.top, greaterThanOrEqualTo(send.bottom));
+    expect(send.height, closeTo(45.6, 1));
+  });
+}
