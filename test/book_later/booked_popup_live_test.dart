@@ -587,6 +587,29 @@ void main() {
     await closeApp(tester);
   });
 
+  testWidgets('marked while the app was away, no push and no hint: the app '
+      'back in front reads the list once and it rises', (tester) async {
+    server.open.add(_row('trp_1', popup: false));
+    await openApp(tester);
+    var reads = 0;
+    var reading = Future<void>.value();
+    live.onReservationsStale = () {
+      reads++;
+      reading = ScheduledRideStore.syncFromServer(live.reservations);
+    };
+    server.open[0] = _row('trp_1');
+    await tester.runAsync(() async {
+      live
+        ..signedIn()
+        ..resumed();
+      await reading;
+    });
+    expect(reads, 1);
+    await topFrames(tester, 50);
+    expect(_sheet, findsOneWidget);
+    await closeApp(tester);
+  });
+
   test('a booked ride push in the open app reads the list again', () {
     var reads = 0;
     ForegroundNotices.instance.onBookedRides = () => reads++;
