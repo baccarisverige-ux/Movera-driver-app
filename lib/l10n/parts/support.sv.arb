@@ -137,7 +137,7 @@
   "chatNewMessagesAny": "{count, plural, =1{1 nytt meddelande} other{{count} nya meddelanden}}",
   "supportTopicRideDispute": "Problem med en resa",
   "supportTopicHelp": "Hjälp med appen",
-  "supportTopicLostItem": "Borttappad sak",
+  "supportTopicLostItem": "Borttappat eller upphittat",
   "supportTopicPayment": "Betalning eller ersättning",
   "supportTopicAccount": "Konto och dokument",
   "supportTopicSafety": "Säkerhet",
@@ -166,5 +166,10 @@
   "tripPickerSeveralDays": "Flera dagar",
   "tripPickerWholeWeek": "Hel vecka",
   "tripPickerShow": "Visa {count, plural, =1{1 resa} other{{count} resor}}",
-  "tripPickerRange": "{range} · {count, plural, =1{1 resa} other{{count} resor}}"
+  "tripPickerRange": "{range} · {count, plural, =1{1 resa} other{{count} resor}}",
+  "supportRideTrip": "Resa {trip}",
+  "supportRideStarted": "Startade {time}",
+  "supportRideFinished": "Avslutad {time}",
+  "supportChooseRide": "Välj resan",
+  "supportRideNeeded": "Välj resan först."
 }

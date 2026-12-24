@@ -11760,7 +11760,7 @@ abstract class AppLocalizations {
   /// No description provided for @supportTopicLostItem.
   ///
   /// In en, this message translates to:
-  /// **'Lost item'**
+  /// **'Lost or found item'**
   String get supportTopicLostItem;
 
   /// No description provided for @supportTopicPayment.
@@ -11936,6 +11936,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{range} · {count, plural, =1{1 trip} other{{count} trips}}'**
   String tripPickerRange(String range, int count);
+
+  /// (owner 24 Dec, ride card in support) the ride card in support (whelp1): the trip number as the app shows it.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip {trip}'**
+  String supportRideTrip(String trip);
+
+  /// (owner 24 Dec, ride card in support) the ride card in support (whelp1): the pickup time from the Trip details read.
+  ///
+  /// In en, this message translates to:
+  /// **'Started {time}'**
+  String supportRideStarted(String time);
+
+  /// (owner 24 Dec, ride card in support) the ride card in support (whelp1): the end time from the Trip details read.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished {time}'**
+  String supportRideFinished(String time);
+
+  /// (owner 24 Dec, ride card in support) the write form in support: the row that opens the trip picker when the topic needs a ride.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the ride'**
+  String get supportChooseRide;
+
+  /// (owner 24 Dec, ride card in support) the write form in support: Send without a ride on a ride topic.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the ride first.'**
+  String get supportRideNeeded;
 
   /// Contract v0.18.209 moveraCredit.taximeter (owner 2026-12-11, full fare as a fixed price): the full fare keyed in the taximeter as a fixed price (the server's taximeter.fixedPrice). Verbatim contract moveraCredit.taximeter.texts.taximeterFixed.
   ///

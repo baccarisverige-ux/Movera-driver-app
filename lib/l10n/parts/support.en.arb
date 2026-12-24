@@ -285,7 +285,7 @@
   },
   "supportTopicRideDispute": "Problem with a ride",
   "supportTopicHelp": "Help with the app",
-  "supportTopicLostItem": "Lost item",
+  "supportTopicLostItem": "Lost or found item",
   "supportTopicPayment": "Payment or pay",
   "supportTopicAccount": "Account and documents",
   "supportTopicSafety": "Safety",
@@ -355,5 +355,15 @@
   "tripPickerShow": "Show {count, plural, =1{1 trip} other{{count} trips}}",
   "@tripPickerShow": {"description": "(Q103, ANSWERS 03:30) Driver new design P2, support trip picker (wtrip5, calendar wtrip3). the calendar's button.", "placeholders": {"count": {"type": "int"}}},
   "tripPickerRange": "{range} · {count, plural, =1{1 trip} other{{count} trips}}",
-  "@tripPickerRange": {"description": "(Q103, ANSWERS 03:30) Driver new design P2, support trip picker (wtrip5, calendar wtrip3). the chosen days and how many trips they hold.", "placeholders": {"range": {"type": "String"}, "count": {"type": "int"}}}
+  "@tripPickerRange": {"description": "(Q103, ANSWERS 03:30) Driver new design P2, support trip picker (wtrip5, calendar wtrip3). the chosen days and how many trips they hold.", "placeholders": {"range": {"type": "String"}, "count": {"type": "int"}}},
+  "supportRideTrip": "Trip {trip}",
+  "@supportRideTrip": {"description": "(owner 24 Dec, ride card in support) the ride card in support (whelp1): the trip number as the app shows it.", "placeholders": {"trip": {"type": "String"}}},
+  "supportRideStarted": "Started {time}",
+  "@supportRideStarted": {"description": "(owner 24 Dec, ride card in support) the ride card in support (whelp1): the pickup time from the Trip details read.", "placeholders": {"time": {"type": "String"}}},
+  "supportRideFinished": "Finished {time}",
+  "@supportRideFinished": {"description": "(owner 24 Dec, ride card in support) the ride card in support (whelp1): the end time from the Trip details read.", "placeholders": {"time": {"type": "String"}}},
+  "supportChooseRide": "Choose the ride",
+  "@supportChooseRide": {"description": "(owner 24 Dec, ride card in support) the write form in support: the row that opens the trip picker when the topic needs a ride."},
+  "supportRideNeeded": "Choose the ride first.",
+  "@supportRideNeeded": {"description": "(owner 24 Dec, ride card in support) the write form in support: Send without a ride on a ride topic."}
 }

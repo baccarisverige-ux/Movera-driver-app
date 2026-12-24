@@ -6914,7 +6914,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get supportTopicHelp => 'Hjälp med appen';
 
   @override
-  String get supportTopicLostItem => 'Borttappad sak';
+  String get supportTopicLostItem => 'Borttappat eller upphittat';
 
   @override
   String get supportTopicPayment => 'Betalning eller ersättning';
@@ -7025,6 +7025,27 @@ class AppLocalizationsSv extends AppLocalizations {
     );
     return '$range · $_temp0';
   }
+
+  @override
+  String supportRideTrip(String trip) {
+    return 'Resa $trip';
+  }
+
+  @override
+  String supportRideStarted(String time) {
+    return 'Startade $time';
+  }
+
+  @override
+  String supportRideFinished(String time) {
+    return 'Avslutad $time';
+  }
+
+  @override
+  String get supportChooseRide => 'Välj resan';
+
+  @override
+  String get supportRideNeeded => 'Välj resan först.';
 
   @override
   String taximeterFixed(String fare) {

@@ -137,7 +137,7 @@
   "chatNewMessagesAny": "{count, plural, =1{1 nouveau message} other{{count} nouveaux messages}}",
   "supportTopicRideDispute": "Problème avec une course",
   "supportTopicHelp": "Aide avec l'application",
-  "supportTopicLostItem": "Objet perdu",
+  "supportTopicLostItem": "Objet perdu ou trouvé",
   "supportTopicPayment": "Paiement ou rémunération",
   "supportTopicAccount": "Compte et documents",
   "supportTopicSafety": "Sécurité",
@@ -166,5 +166,10 @@
   "tripPickerSeveralDays": "Plusieurs jours",
   "tripPickerWholeWeek": "Semaine entière",
   "tripPickerShow": "Afficher {count, plural, one{{count} course} other{{count} courses}}",
-  "tripPickerRange": "{range} · {count, plural, one{{count} course} other{{count} courses}}"
+  "tripPickerRange": "{range} · {count, plural, one{{count} course} other{{count} courses}}",
+  "supportRideTrip": "Course {trip}",
+  "supportRideStarted": "Commencée à {time}",
+  "supportRideFinished": "Terminée à {time}",
+  "supportChooseRide": "Choisir la course",
+  "supportRideNeeded": "Choisissez d’abord la course."
 }

@@ -6905,7 +6905,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get supportTopicHelp => 'Help with the app';
 
   @override
-  String get supportTopicLostItem => 'Lost item';
+  String get supportTopicLostItem => 'Lost or found item';
 
   @override
   String get supportTopicPayment => 'Payment or pay';
@@ -7016,6 +7016,27 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$range · $_temp0';
   }
+
+  @override
+  String supportRideTrip(String trip) {
+    return 'Trip $trip';
+  }
+
+  @override
+  String supportRideStarted(String time) {
+    return 'Started $time';
+  }
+
+  @override
+  String supportRideFinished(String time) {
+    return 'Finished $time';
+  }
+
+  @override
+  String get supportChooseRide => 'Choose the ride';
+
+  @override
+  String get supportRideNeeded => 'Choose the ride first.';
 
   @override
   String taximeterFixed(String fare) {
