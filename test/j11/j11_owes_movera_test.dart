@@ -169,14 +169,16 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text(_contractLine('en')), findsOneWidget);
-      final dot = tester.widget<Container>(
+      // The new Home sheet: the first sentence is the bold name, the rest
+      // its status line. Together they are the contract text, word for word.
+      final status = tester.widget<Text>(
         find.byKey(const ValueKey('home-reminder-0-dueSoon')),
       );
-      expect(
-        (dot.decoration! as BoxDecoration).color,
-        ImportantRemindersBox.orange,
-      );
+      final name = _contractLine('en').split('. ').first;
+      expect(find.text(name), findsOneWidget);
+      expect('$name. ${status.data}.', _contractLine('en'));
+      expect(find.bySemanticsLabel(_contractLine('en')), findsOneWidget);
+      expect(status.style?.color, ImportantRemindersBox.orange);
       await tester.tap(find.byKey(const ValueKey('home-reminder-0')));
       await tester.pumpAndSettle();
       expect(fixes, 0);
