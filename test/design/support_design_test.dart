@@ -140,4 +140,44 @@ void main() {
     await t.pumpAndSettle();
     expect(_key('live-ticket-new'), findsOneWidget);
   });
+
+  testWidgets('"Problem with a ride": the trip picker first; the picked trip '
+      'goes with the ticket, back writes nothing', (t) async {
+    Widget picker() => Builder(
+      builder: (context) => Scaffold(
+        body: Column(
+          children: [
+            TextButton(
+              key: const ValueKey('pick'),
+              onPressed: () => Navigator.of(context).pop('trip_42'),
+              child: const Text('pick'),
+            ),
+            TextButton(
+              key: const ValueKey('back'),
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('back'),
+            ),
+          ],
+        ),
+      ),
+    );
+    await pumpDesignPage(
+      t,
+      LiveSupportInbox(tickets: _Server().tickets, tripPicker: picker),
+    );
+    await t.pumpAndSettle();
+    await t.ensureVisible(_key('support-topic-ride_dispute'));
+    await t.tap(_key('support-topic-ride_dispute'));
+    await t.pumpAndSettle();
+    await t.tap(_key('back'));
+    await t.pumpAndSettle();
+    expect(_key('live-ticket-send'), findsNothing);
+
+    await t.tap(_key('support-topic-ride_dispute'));
+    await t.pumpAndSettle();
+    await t.tap(_key('pick'));
+    await t.pumpAndSettle();
+    expect(_key('live-ticket-send'), findsOneWidget);
+    expect(_key('live-ticket-category'), findsNothing);
+  });
 }

@@ -14,12 +14,22 @@ import 'package:movera/presentation/driver/support/support_rating_panel.dart';
 import 'package:movera/widgets/movera_dialog_theme.dart';
 import 'package:movera/widgets/movera_page.dart';
 import 'package:movera/presentation/driver/support/support_chat_parts.dart';
+import 'package:movera/presentation/driver/support/trip_picker_page.dart';
 import 'package:movera/widgets/single_route_entry.dart';
 
 /// The live build's Support (contract v0.9.0, owner 2026-10-27): the driver
 /// writes to Movera, Admin › Support answers, and the answer shows here.
 class LiveSupportInbox extends StatefulWidget {
-  const LiveSupportInbox({super.key, required this.tickets, this.openTicketId});
+  const LiveSupportInbox({
+    super.key,
+    required this.tickets,
+    this.openTicketId,
+    this.tripPicker,
+  });
+
+  /// The trip picker "Problem with a ride" opens (tests give one with
+  /// fixed trips); default [TripPickerPage] on this phone's trips.
+  final Widget Function()? tripPicker;
 
   final ServerSupportTickets tickets;
 
@@ -132,6 +142,21 @@ class _LiveSupportInboxState extends State<LiveSupportInbox>
     _shown = ++_asked;
   }
 
+  static const _rideTopic = 'ride_dispute';
+
+  /// P2 (wtrip5): "Problem with a ride" first asks which trip; the ticket
+  /// carries its tripId (POST /support/tickets, already live). Back on the
+  /// picker writes nothing.
+  Future<void> _pickTripThenWrite() async {
+    final tripId = await Navigator.of(context).push<String>(
+      MaterialPageRoute(
+        builder: (_) => widget.tripPicker?.call() ?? const TripPickerPage(),
+      ),
+    );
+    if (tripId == null || !mounted) return;
+    await _write(category: _rideTopic, tripId: tripId);
+  }
+
   Future<void> _write({String? category, String? tripId}) async {
     // Job 34: one write sheet for four quick taps (the topics read first).
     final sent = await openSingle(context, () async {
@@ -175,7 +200,9 @@ class _LiveSupportInboxState extends State<LiveSupportInbox>
     tickets: _list,
     topics: _topics,
     onWrite: () => _write(),
-    onTopic: (category) => _write(category: category),
+    onTopic: (category) => category == _rideTopic
+        ? _pickTripThenWrite()
+        : _write(category: category),
     onRetry: () {
       _reload();
       setState(() => _topics = widget.tickets.topics());
