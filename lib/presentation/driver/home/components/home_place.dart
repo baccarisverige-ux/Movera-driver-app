@@ -32,14 +32,48 @@ class HomePlace {
   bool get tells => _tells;
   bool _tells = false;
 
+  /// While offline a place up to this wide still says where he is.
+  static const nearMeters = 200.0;
+
+  /// When the place the car stands on was measured.
+  DateTime? _shownAt;
+
   DateTime? _goodAt;
   GeoPoint? _goodPlace;
   Timer? _timer;
 
   /// A fix good enough for the car.
-  void good(GeoPoint place) {
+  void good(GeoPoint place, {DateTime? measuredAt}) {
     _goodAt = _now();
+    _shownAt = measuredAt ?? _goodAt;
     _goodPlace = place;
+    _standsRight();
+  }
+
+  /// Offline only (owner 2026-12-24: no exact GPS then): a [fix] too rough
+  /// for a trip still shows where he is on his own map. Whether the car,
+  /// now at [car], goes there: yes when the fix is newer than the place it
+  /// stands on and farther away than the fix is wide. Inside that width it
+  /// may be the same place, so the car does not jump.
+  bool near(DriverLocation fix, {GeoPoint? car}) {
+    final at = fix.measuredAt, shown = _shownAt;
+    if (!fix.isStartHintAt(_now()) ||
+        (shown != null && at != null && !at.isAfter(shown))) {
+      return false;
+    }
+    final wide = fix.accuracyMeters ?? nearMeters;
+    final goes = car == null || car.distanceMetersTo(fix.point) > wide;
+    if (goes) _shownAt = at;
+    // A very wide one: the car is on its way there, but stays faded.
+    if (wide <= nearMeters) {
+      _standsRight();
+    } else {
+      bad(fix);
+    }
+    return goes;
+  }
+
+  void _standsRight() {
     _timer?.cancel();
     _timer = null;
     if (!_old && !_tells) return;

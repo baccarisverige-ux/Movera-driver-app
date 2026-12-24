@@ -133,7 +133,15 @@ class DriverLocationService implements DriverLocationRepository {
   }
 
   @override
-  Future<DriverLocation> getCurrentPosition() async {
+  Future<DriverLocation> getCurrentPosition() => _read(again: _online != null);
+
+  /// Going online: never an old answer when the phone has a new one, though
+  /// he is still offline while it is read.
+  Future<DriverLocation> getFreshPosition() => _read(again: true);
+
+  /// [again]: an old answer is asked again. Not while offline (owner
+  /// 2026-12-24: offline we do not need his exact place): one read.
+  Future<DriverLocation> _read({required bool again}) async {
     await _ensurePermission();
 
     try {
@@ -146,6 +154,7 @@ class DriverLocationService implements DriverLocationRepository {
         locationSettings: _settings,
       ).timeout(oneShotLimit);
       final first = _toDriverLocation(position);
+      if (!again) return first;
       return await _askAgainIfOld(first, clock.elapsed) ?? first;
     } catch (error, stack) {
       DriverLog.warn('Current GPS failed, trying last known: $error');
@@ -274,12 +283,13 @@ class DriverLocationService implements DriverLocationRepository {
       fix != null && fix.isUsableAt(now) ? fix : null;
 
   /// D12-9: the offline Home map on a phone (not online, not navigating):
-  /// a fix about every 20 s and after 20 m, to save the battery. High
-  /// accuracy (decision 274): the car takes no fix wider than 50 m, and
-  /// medium asks an iPhone for 100 m, so the car stood still for good. Online and navigation keep their own settings.
+  /// balanced accuracy, a fix about every 20 s and after 20 m, to save the
+  /// battery. An iPhone then answers with about 100 m; Home shows the car
+  /// there while offline (HomePlace.near). Online and navigation keep their
+  /// own settings.
   @visibleForTesting
   static LocationSettings offlineSettings({required TargetPlatform platform}) {
-    const accuracy = LocationAccuracy.high;
+    const accuracy = LocationAccuracy.medium; // Android: balanced power.
     const distance = 20;
     if (platform == TargetPlatform.android) {
       return AndroidSettings(

@@ -32,6 +32,9 @@ Position _position(double lat, {Duration age = Duration.zero}) => Position(
 class _Phone extends GeolocatorPlatform {
   final answers = <Future<Position> Function()>[];
   final limits = <Duration?>[];
+
+  /// The settings of every stream the phone was asked for.
+  final asked = <LocationSettings?>[];
   int starts = 0;
 
   /// The phone's answer to closing a stream (null: at once).
@@ -63,6 +66,7 @@ class _Phone extends GeolocatorPlatform {
 
   @override
   Stream<Position> getPositionStream({LocationSettings? locationSettings}) {
+    asked.add(locationSettings);
     if (closing case final answer?) {
       starts++;
       final mine = StreamController<Position>(onCancel: answer);
@@ -96,40 +100,6 @@ void main() {
   });
   const service = DriverLocationService();
 
-  test('an old answer is asked again once, within the same 8 s', () async {
-    phone.answers.addAll([
-      () async => _position(1, age: const Duration(minutes: 20)),
-      () async => _position(2),
-    ]);
-    expect((await service.getCurrentPosition()).point.latitude, 2);
-    expect(phone.limits, hasLength(2));
-    expect(phone.limits.last, lessThan(DriverLocationService.oneShotLimit));
-  });
-
-  test('nothing newer comes: the first answer, before the 8 s end', () async {
-    var asked = 0;
-    phone.answers.addAll([
-      () async => _position(1, age: const Duration(seconds: 12)),
-      () {
-        asked++;
-        throw TimeoutException('nothing');
-      },
-    ]);
-    expect((await service.getCurrentPosition()).point.latitude, 1);
-    expect(asked, 1);
-  });
-
-  test('a new answer is not asked again; Android never asks twice', () async {
-    phone.answers.add(() async => _position(1));
-    expect((await service.getCurrentPosition()).point.latitude, 1);
-    debugDefaultTargetPlatformOverride = TargetPlatform.android;
-    phone.answers.add(
-      () async => _position(3, age: const Duration(minutes: 1)),
-    );
-    expect((await service.getCurrentPosition()).point.latitude, 3);
-    expect(phone.limits, hasLength(2));
-  });
-
   Future<List<DriverLocation>> listen(int filter) async {
     final got = <DriverLocation>[];
     final sub = service
@@ -139,21 +109,6 @@ void main() {
     await pumpEventQueue();
     return got;
   }
-
-  test('a restart starts the phone\'s stream anew although Home and the '
-      'sender both listen, and both get the next fix', () async {
-    final home = await listen(8), sender = await listen(0);
-    expect(phone.starts, 1);
-    await Future.wait([
-      DriverLocationService.reopenStreams(),
-      DriverLocationService.reopenStreams(),
-    ]);
-    expect(phone.starts, 3, reason: 'one after the other, each a real start');
-    phone.native!.add(_position(5));
-    await pumpEventQueue();
-    expect(home.single.point.latitude, 5);
-    expect(sender.single.point.latitude, 5);
-  });
 
   Future<void> never() => Completer<void>().future;
 
@@ -174,6 +129,121 @@ void main() {
     recoveryRead: () async => throw TimeoutException('nothing'),
     reopenStreams: reopen,
   );
+
+  test('an old answer is asked again once, within the same 8 s', () async {
+    phone.answers.addAll([
+      () async => _position(1, age: const Duration(minutes: 20)),
+      () async => _position(2),
+    ]);
+    expect((await service.getFreshPosition()).point.latitude, 2);
+    expect(phone.limits, hasLength(2));
+    expect(phone.limits.last, lessThan(DriverLocationService.oneShotLimit));
+  });
+
+  test('nothing newer comes: the first answer, before the 8 s end', () async {
+    var asked = 0;
+    phone.answers.addAll([
+      () async => _position(1, age: const Duration(seconds: 12)),
+      () {
+        asked++;
+        throw TimeoutException('nothing');
+      },
+    ]);
+    expect((await service.getFreshPosition()).point.latitude, 1);
+    expect(asked, 1);
+  });
+
+  test('a new answer is not asked again; Android never asks twice', () async {
+    phone.answers.add(() async => _position(1));
+    expect((await service.getFreshPosition()).point.latitude, 1);
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    phone.answers.add(
+      () async => _position(3, age: const Duration(minutes: 1)),
+    );
+    expect((await service.getFreshPosition()).point.latitude, 3);
+    expect(phone.limits, hasLength(2));
+  });
+
+  // Owner 2026-12-24: offline we do not need his exact place.
+  const online = (title: 'Movera is online', text: 'x');
+
+  test('offline an old answer is taken as it is: one read, as before; online '
+      'it is asked again', () async {
+    phone.answers.add(() async => _position(1, age: const Duration(hours: 1)));
+    expect((await service.getCurrentPosition()).point.latitude, 1);
+    expect(phone.limits, hasLength(1));
+    await DriverLocationService.setOnlineBackground(online);
+    phone.answers.addAll([
+      () async => _position(1, age: const Duration(hours: 1)),
+      () async => _position(2),
+    ]);
+    expect((await service.getCurrentPosition()).point.latitude, 2);
+    expect(phone.limits, hasLength(3));
+  });
+
+  for (final platform in [TargetPlatform.iOS, TargetPlatform.android]) {
+    test('$platform: offline asks for what main asks, online is exact, and '
+        'back, both ways', () async {
+      debugDefaultTargetPlatformOverride = platform;
+      void offline(LocationSettings? s) {
+        expect(s!.accuracy, LocationAccuracy.medium);
+        expect(s.distanceFilter, 20);
+        if (s is AndroidSettings) {
+          expect(s.intervalDuration, const Duration(seconds: 20));
+          expect(s.foregroundNotificationConfig, isNull);
+        }
+        if (s is AppleSettings) {
+          expect(s.showBackgroundLocationIndicator, isFalse);
+        }
+      }
+
+      final home = await listen(8);
+      expect(phone.asked, hasLength(1));
+      offline(phone.asked.last);
+
+      await DriverLocationService.setOnlineBackground(online);
+      await pumpEventQueue();
+      expect(phone.asked, hasLength(2));
+      expect(phone.asked.last!.accuracy, LocationAccuracy.high);
+      expect(phone.asked.last!.distanceFilter, 0);
+      phone.native!.add(_position(4));
+      await pumpEventQueue();
+      expect(home.single.point.latitude, 4);
+
+      await DriverLocationService.setOnlineBackground(null);
+      await pumpEventQueue();
+      expect(phone.asked, hasLength(3));
+      offline(phone.asked.last);
+    });
+  }
+
+  test(
+    'going online reads a fresh place although he is still offline',
+    () async {
+      phone.answers.addAll([
+        () async => _position(1, age: const Duration(minutes: 20)),
+        () async => _position(2),
+      ]);
+      final fix = await sender(DateTime.now).freshFix();
+      expect(fix!['lat'], 2);
+      expect(phone.limits, hasLength(2));
+    },
+  );
+
+  test('a restart starts the phone\'s stream anew although Home and the '
+      'sender both listen, and both get the next fix', () async {
+    final home = await listen(8), sender = await listen(0);
+    expect(phone.starts, 1);
+    await Future.wait([
+      DriverLocationService.reopenStreams(),
+      DriverLocationService.reopenStreams(),
+    ]);
+    expect(phone.starts, 3, reason: 'one after the other, each a real start');
+    phone.native!.add(_position(5));
+    await pumpEventQueue();
+    expect(home.single.point.latitude, 5);
+    expect(sender.single.point.latitude, 5);
+  });
 
   test('the sender finds the stream quiet while Home or the trip screen '
       'listens too: the phone really starts again', () async {

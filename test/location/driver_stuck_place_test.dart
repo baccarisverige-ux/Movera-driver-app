@@ -13,11 +13,11 @@ import 'package:movera/core/geo/geo_point.dart';
 import 'package:movera/core/location/driver_location_repository.dart';
 import 'package:movera/core/location/driver_location_service.dart';
 import 'package:movera/core/location/driver_start_position.dart';
+import 'package:movera/core/session/driver_session_controller.dart';
 import 'package:movera/presentation/driver/home/components/home_place.dart';
 import 'package:movera/presentation/driver/home/home.dart';
 import 'package:movera/widgets/movera_vehicle_marker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:geolocator/geolocator.dart';
 
 import '../../integration_test/headless_map_platform.dart';
 
@@ -84,6 +84,27 @@ Future<void> _settle(WidgetTester tester) async {
   }
 }
 
+/// The app goes away and comes back; [meanwhile] happens between.
+Future<void> _away(WidgetTester tester, void Function() meanwhile) async {
+  for (final state in [
+    AppLifecycleState.inactive,
+    AppLifecycleState.hidden,
+    AppLifecycleState.paused,
+  ]) {
+    tester.binding.handleAppLifecycleStateChanged(state);
+  }
+  await _settle(tester);
+  meanwhile();
+  for (final state in [
+    AppLifecycleState.hidden,
+    AppLifecycleState.inactive,
+    AppLifecycleState.resumed,
+  ]) {
+    tester.binding.handleAppLifecycleStateChanged(state);
+  }
+  await _settle(tester);
+}
+
 void main() {
   setUp(() {
     DriverStartPosition.clearMemory();
@@ -97,8 +118,9 @@ void main() {
 
   Future<_Gps> open(
     WidgetTester tester,
-    Future<DriverLocation> Function() first,
-  ) async {
+    Future<DriverLocation> Function() first, {
+    DriverSessionController? session,
+  }) async {
     SharedPreferences.setMockInitialValues({
       DriverStartPosition.key: jsonEncode({
         'lat': closedAt.latitude,
@@ -117,8 +139,9 @@ void main() {
     await tester.pumpWidget(
       ScreenUtilInit(
         designSize: const Size(375, 812),
-        builder: (_, _) =>
-            MaterialApp(home: DriverHome(locationRepository: gps)),
+        builder: (_, _) => MaterialApp(
+          home: DriverHome(locationRepository: gps, sessionController: session),
+        ),
       ),
     );
     await _settle(tester);
@@ -127,9 +150,10 @@ void main() {
 
   const closedPoint = GeoPoint(59.6519, 17.9186);
 
-  testWidgets('opened elsewhere, only rough fixes come: the car on the old '
-      'place is faded and Home says so; the first good fix takes car and '
-      'camera to the real place', (tester) async {
+  // Owner 2026-12-24: offline the app asks the phone for nothing more exact
+  // than before, so Home uses the medium places it already gets.
+  testWidgets('opened elsewhere, offline, only medium places come: the car '
+      'leaves the old place and stands at the newest one', (tester) async {
     final gps = await open(
       tester,
       () async => throw TimeoutException('no fix'),
@@ -137,60 +161,107 @@ void main() {
     expect(_car(tester), closedAt);
     expect(_marker(tester).alpha, lessThan(1), reason: 'not the live car');
     expect(_halo(tester), isFalse, reason: 'the halo is the live car');
-    gps.updates.add(_fix(nowAt, wide: 65));
     await _wait(tester);
-    const later = GeoPoint(59.3416, 18.0649);
-    gps.updates.add(_fix(later, wide: 65));
-    await _settle(tester);
-    expect(_marker(tester).alpha, lessThan(1));
     expect(_words, findsOneWidget);
 
-    gps.updates.add(_fix(later));
-    await _wait(tester);
-    expect(_car(tester), LatLng(later.latitude, later.longitude));
-    expect(_marker(tester).alpha, 1);
-    expect(_halo(tester), isTrue);
-    expect(_words, findsNothing);
-    expect(map.camera?.latitude, closeTo(later.latitude, .002));
-    await tester.pumpWidget(const SizedBox.shrink());
-  });
-
-  testWidgets('put away and taken up elsewhere: an old answer and rough '
-      'fixes never pass for the live car; the first good fix moves car and '
-      'camera', (tester) async {
-    final gps = await open(tester, () async => _fix(closedPoint));
-    await _wait(tester);
-    expect(_marker(tester).alpha, 1);
-    for (final state in [
-      AppLifecycleState.inactive,
-      AppLifecycleState.hidden,
-      AppLifecycleState.paused,
-    ]) {
-      tester.binding.handleAppLifecycleStateChanged(state);
-    }
-    await _settle(tester);
-    gps.oneShot = () async =>
-        _fix(closedPoint, age: const Duration(minutes: 20));
-    for (final state in [
-      AppLifecycleState.hidden,
-      AppLifecycleState.inactive,
-      AppLifecycleState.resumed,
-    ]) {
-      tester.binding.handleAppLifecycleStateChanged(state);
-    }
-    await _settle(tester);
-    gps.updates.add(_fix(nowAt, wide: 65));
-    await _wait(tester);
-    expect(_car(tester), closedAt);
-    expect(_marker(tester).alpha, lessThan(1));
-    expect(_words, findsOneWidget);
-
-    gps.updates.add(_fix(nowAt));
+    gps.updates.add(_fix(nowAt, wide: 100));
     await _wait(tester);
     expect(_car(tester), LatLng(nowAt.latitude, nowAt.longitude));
     expect(_marker(tester).alpha, 1);
     expect(_words, findsNothing);
     expect(map.camera?.latitude, closeTo(nowAt.latitude, .002));
+
+    // He drives on, still offline: about 1 km north.
+    const later = GeoPoint(59.3416, 18.0649);
+    gps.updates.add(_fix(later, wide: 100));
+    await _wait(tester);
+    expect(_car(tester), LatLng(later.latitude, later.longitude));
+    expect(map.camera?.latitude, closeTo(later.latitude, .002));
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('put away and taken up elsewhere, offline: the old answer never '
+      'passes for the live car; a medium place moves car and camera', (
+    tester,
+  ) async {
+    final gps = await open(tester, () async => _fix(closedPoint));
+    await _wait(tester);
+    expect(_marker(tester).alpha, 1);
+    await _away(tester, () {
+      gps.oneShot = () async =>
+          _fix(closedPoint, age: const Duration(minutes: 20));
+    });
+    await _wait(tester);
+    expect(_car(tester), closedAt);
+    expect(_marker(tester).alpha, lessThan(1));
+    expect(_words, findsOneWidget);
+
+    gps.updates.add(_fix(nowAt, wide: 100));
+    await _wait(tester);
+    expect(_car(tester), LatLng(nowAt.latitude, nowAt.longitude));
+    expect(_marker(tester).alpha, 1);
+    expect(_words, findsNothing);
+    expect(map.camera?.latitude, closeTo(nowAt.latitude, .002));
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('offline, a medium place that may be the same place, or one '
+      'older than what the car shows: the car does not jump', (tester) async {
+    final gps = await open(tester, () async => _fix(nowAt));
+    await _wait(tester);
+    final stands = LatLng(nowAt.latitude, nowAt.longitude);
+    // About 70 m away and 100 m wide.
+    gps.updates.add(_fix(const GeoPoint(59.33323, 18.0649), wide: 100));
+    await _wait(tester);
+    expect(_car(tester), stands);
+    expect(_marker(tester).alpha, 1);
+    // Farther away, but measured before the place he stands on.
+    gps.updates.add(
+      _fix(closedPoint, wide: 100, age: const Duration(seconds: 90)),
+    );
+    await _wait(tester);
+    expect(_car(tester), stands);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('offline, only a very wide place comes: the car goes there, but '
+      'faded, and Home says so', (tester) async {
+    final gps = await open(
+      tester,
+      () async => throw TimeoutException('no fix'),
+    );
+    gps.updates.add(_fix(nowAt, wide: 1500));
+    await _wait(tester);
+    expect(_car(tester), LatLng(nowAt.latitude, nowAt.longitude));
+    expect(_marker(tester).alpha, lessThan(1));
+    expect(_words, findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('the car stands on a medium place and he goes online: a medium '
+      'place no longer moves it, the first exact one does', (tester) async {
+    final session = DriverSessionController();
+    addTearDown(session.dispose);
+    final gps = await open(
+      tester,
+      () async => throw TimeoutException('no fix'),
+      session: session,
+    );
+    gps.updates.add(_fix(nowAt, wide: 100));
+    await _wait(tester);
+    session.setOnline(true);
+    await _wait(tester);
+    const later = GeoPoint(59.3416, 18.0649);
+    gps.updates.add(_fix(later, wide: 100));
+    await _wait(tester);
+    expect(_car(tester), LatLng(nowAt.latitude, nowAt.longitude));
+    expect(_marker(tester).alpha, lessThan(1));
+
+    gps.updates.add(_fix(later));
+    await _wait(tester);
+    expect(_car(tester), LatLng(later.latitude, later.longitude));
+    expect(_marker(tester).alpha, 1);
+    expect(map.camera?.latitude, closeTo(later.latitude, .002));
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
@@ -234,14 +305,5 @@ void main() {
     place.good(nowAt);
     expect((place.old, place.tells), (false, false));
     place.dispose();
-  });
-
-  test('the offline Home stream asks for a fix the car can take', () {
-    for (final platform in [TargetPlatform.iOS, TargetPlatform.android]) {
-      final s = DriverLocationService.offlineSettings(platform: platform);
-      // medium: 100 m on an iPhone; the car takes 50 m or better.
-      expect(s.accuracy, LocationAccuracy.high);
-      expect(s.distanceFilter, 20);
-    }
   });
 }

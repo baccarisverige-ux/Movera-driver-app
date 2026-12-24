@@ -81,6 +81,11 @@ extension _HomeStartPosition on _DriverHomeState {
     }
     _HomeOnlineGate(this)._locationWorks();
     if (!location.isDisplayableAt(DateTime.now())) {
+      final offline = !_driverSession.isOnline && !_isGoingOnline;
+      if (offline && location.isStartHintAt(DateTime.now())) {
+        _applyOfflinePlace(location);
+        return;
+      }
       _place.bad(location);
       // Driver group 3 (live test: the map stayed on a zoomed-out
       // Stockholm): a fresh fix too rough for the car (a laptop's Wi-Fi
@@ -114,7 +119,7 @@ extension _HomeStartPosition on _DriverHomeState {
       _markers = _driverMarkers();
     });
     if (_hasLiveDriverLocation) {
-      _place.good(location.point);
+      _place.good(location.point, measuredAt: location.measuredAt);
       unawaited(DriverStartPosition.save(location.point));
     }
 
@@ -128,6 +133,29 @@ extension _HomeStartPosition on _DriverHomeState {
             ))) {
       _HomeMapDestination(this)._refreshDestinationRoadRoute();
     }
+    unawaited(_HomeMapSheet(this)._animateToDriverLocation());
+  }
+
+  /// Offline, a place too rough for a trip: only the car on his own map uses
+  /// it. It is not saved, never sent, and no offer or route is asked with it
+  /// ([_hasLiveDriverLocation] stays false).
+  void _applyOfflinePlace(DriverLocation location) {
+    final goes = _place.near(
+      location,
+      car: _startPositionKnown
+          ? GeoPointMaps.fromLatLng(_driverPosition)
+          : null,
+    );
+    _rebuild(() {
+      _hasLiveDriverLocation = false;
+      if (!goes) return;
+      _cameraLocation = _startTarget(location.point);
+      _driverPosition = location.point.toLatLng();
+      _startPositionKnown = true;
+      _markers = _driverMarkers();
+    });
+    if (!goes) return;
+    _didCenterOnLiveLocation = true;
     unawaited(_HomeMapSheet(this)._animateToDriverLocation());
   }
 
