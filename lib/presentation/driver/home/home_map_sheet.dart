@@ -254,6 +254,7 @@ extension _HomeMapSheet on _DriverHomeState {
     Future<Set<Marker>> Function() pins, {
     required (String, String) labels,
     List<LatLng> stops = const <LatLng>[],
+    bool road = true,
   }) async {
     if (!mounted) {
       return;
@@ -282,9 +283,11 @@ extension _HomeMapSheet on _DriverHomeState {
 
     var roadPoints = const <LatLng>[];
     try {
-      roadPoints = await _HomeOfferRoute(
-        this,
-      )._offerRoad(pickup, stops, dropoff);
+      if (road) {
+        roadPoints = await _HomeOfferRoute(
+          this,
+        )._offerRoad(pickup, stops, dropoff);
+      }
       if (!isCurrent()) return;
     } catch (_) {
       if (!isCurrent()) return;

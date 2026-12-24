@@ -47,6 +47,7 @@ import 'package:movera/core/dispatch/dispatch_repository.dart';
 import 'package:movera/core/live/driver_app_resume.dart';
 import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/core/live/reservations_refresh.dart';
+import 'package:movera/core/notifications/foreground_notices.dart';
 import 'package:movera/core/location/driver_location_repository.dart';
 import 'package:movera/core/location/driver_location_service.dart';
 import 'package:movera/core/location/driver_start_warmup.dart';
@@ -387,6 +388,7 @@ class _MoveraAppState extends State<MoveraApp> {
         read: () => ScheduledRideStore.syncFromServer(live.reservations),
       );
       live.onReservationsStale = reservationsRefresh.request;
+      ForegroundNotices.instance.onBookedRides = reservationsRefresh.request;
       live.afterSignedIn = () {
         // No demo or earlier driver's rides survive a sign-in.
         ScheduledRideStore.clearRides();

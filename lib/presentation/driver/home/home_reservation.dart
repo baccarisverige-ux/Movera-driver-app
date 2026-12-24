@@ -19,6 +19,12 @@ class _HomeReservationState {
   /// after Accept or × the next one rises.
   List<ReservationRequestPreview> round = const <ReservationRequestPreview>[];
 
+  /// The place of [request] among those shown, for its picture.
+  int order = 0;
+
+  /// The server's version of [request] shown (live).
+  int? version;
+
   /// Hidden (×) or answered this round: it does not rise again.
   final Set<String> passed = <String>{};
 
@@ -54,13 +60,18 @@ class _HomeReservationState {
 }
 
 extension _HomeReservation on _DriverHomeState {
-  /// The requests admin sends to the Home popup, in order.
-  List<ReservationRequestPreview> get _homeRequests =>
-      _adminHomeConfig.scheduledRides.homeRequests;
+  /// The requests sent to the Home popup, in order: the server's own on a
+  /// live build, else admin's of the demo.
+  List<ReservationRequestPreview> get _homeRequests => LiveDriverServices.active
+      ? ScheduledRideStore.homePopups()
+      : _adminHomeConfig.scheduledRides.homeRequests;
 
-  /// The first of them: the one whose Exclusive step Home runs.
+  /// The first of them: the one whose Exclusive step Home runs. None on a
+  /// live build: there the server sends the Exclusive offer itself.
   ReservationRequestPreview? get _homeRequest =>
-      _homeRequests.isEmpty ? null : _homeRequests.first;
+      LiveDriverServices.active || _homeRequests.isEmpty
+      ? null
+      : _homeRequests.first;
 
   ReservationRequestPreview? _homeRequestById(String id) {
     for (final request in _homeRequests) {
@@ -102,6 +113,7 @@ extension _HomeReservation on _DriverHomeState {
         _reservation
           ..sent = true
           ..round = round
+          ..order = 0
           ..request = round.first;
         _reservation.passed.clear();
       });
@@ -143,6 +155,7 @@ extension _HomeReservation on _DriverHomeState {
         !_HomeMapSheet(this)._homeSheetInactive &&
         _mainPanelPosition <= 0.04 &&
         ScheduledRideStore.isOpen(request.id) &&
+        !_HomeReservationLive(this)._searchStarted(request) &&
         // driver-r5-45: not while Scheduled rides claims it.
         (!ScheduledRideStore.claimPending(request.id) ||
             _reservation.claimingId == request.id);
@@ -168,6 +181,7 @@ extension _HomeReservation on _DriverHomeState {
           HomeReservationSheet(
             request: _reservation.request,
             visible: _reservationUp,
+            order: _reservation.order,
             clock: ScheduledClock.instance.now,
             claiming: claiming,
             onAccept: claiming
@@ -284,6 +298,11 @@ extension _HomeReservation on _DriverHomeState {
   Future<void> _showReservationRoute(ReservationRequestPreview request) {
     final pickup = request.pickup.toLatLng();
     final dropoff = request.dropoff.toLatLng();
+    // On the zone's clock, as the pickup time is.
+    final arrival = switch (request.scheduledAt) {
+      final at? => zoneClock(at.add(Duration(minutes: request.tripMinutes))),
+      null => request.arrivalTime,
+    };
     _reservation.routeId = request.id;
     final fade = _reservation.fade;
     // Drawn from nothing, fading in once its pins are ready.
@@ -298,7 +317,7 @@ extension _HomeReservation on _DriverHomeState {
           pickup,
           dropoff,
           request.pickupTime,
-          request.arrivalTime,
+          arrival,
           stops: [for (final stop in request.stops) stop.point.toLatLng()],
         );
         if (mounted && fade.value < 1 && !fade.running) {
@@ -310,8 +329,9 @@ extension _HomeReservation on _DriverHomeState {
         }
         return pins;
       },
-      labels: (request.pickupTime, request.arrivalTime),
+      labels: (request.pickupTime, arrival),
       stops: [for (final stop in request.stops) stop.point.toLatLng()],
+      road: _HomeReservationLive(this)._keepBookedRoad(request),
     );
   }
 
@@ -382,6 +402,9 @@ extension _HomeReservation on _DriverHomeState {
         !_reservationOnDock) {
       return;
     }
+    if (LiveDriverServices.instance?.reservations case final live?) {
+      return _HomeReservationLive(this)._matchBookedRide(live, request);
+    }
     final result = await _claimReservation(request.id);
     if (!mounted || result.outcome == ClaimOutcome.networkError) {
       // Nothing was decided; the driver can tap Match again.
@@ -408,6 +431,9 @@ extension _HomeReservation on _DriverHomeState {
   void _hideHomeReservation() {
     if (_reservation.claimingId != null) {
       return;
+    }
+    if (LiveDriverServices.active) {
+      return _HomeReservationLive(this)._closeBookedPopup(answered: true);
     }
     _closeHomeReservation();
   }
@@ -438,7 +464,11 @@ extension _HomeReservation on _DriverHomeState {
         }
         final next = _nextHomeRequest();
         if (next != null) {
-          _rebuild(() => _reservation.request = next);
+          _rebuild(() {
+            _reservation
+              ..request = next
+              ..order = _reservation.order + 1;
+          });
           return;
         }
         _HomeOfferRadar(this)._releasePendingRadarOffers();
@@ -449,6 +479,8 @@ extension _HomeReservation on _DriverHomeState {
   /// Scheduled rides changed. Taken there while on Home, it goes; open
   /// again after this driver cancelled it, it is sent to Home again.
   void _onScheduledRequestsChanged() {
+    // A live build follows the server's list ([_bookedRidesChanged]).
+    if (LiveDriverServices.active) return _rebuild(() {});
     final back = <ReservationRequestPreview>[];
     for (final request in _homeRequests) {
       if (!ScheduledRideStore.isOpen(request.id)) {
@@ -477,8 +509,12 @@ extension _HomeReservation on _DriverHomeState {
     if (_reservation.request?.id == id) {
       _closeHomeReservation();
     }
-    // Its route leaves the map at once: it must not stay drawn, fully
-    // visible, under the Exclusive sheet that rises in its place (R13-3).
+    _dropReservationRoute();
+  }
+
+  /// Its route leaves the map at once: it must not stay drawn, fully
+  /// visible, under the offer's sheet that rises in its place (R13-3).
+  void _dropReservationRoute() {
     if (_reservation.routeId == null) {
       return;
     }

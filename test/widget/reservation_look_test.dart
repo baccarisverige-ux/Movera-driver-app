@@ -30,6 +30,7 @@ ReservationRequestPreview _ride({
   bool full = false,
   String day = 'Today',
   String time = '10:35',
+  String to = 'Solna centrum, Solna',
 }) => ReservationRequestPreview(
   category: 'Comfort',
   fare: '126.75 kr',
@@ -40,7 +41,7 @@ ReservationRequestPreview _ride({
   pickupAddress: full
       ? 'Långa Storgatans Norra Parkväg 118, 111 20 Stockholm'
       : 'Gamla vägen, Stockholm',
-  dropoffAddress: 'Solna centrum, Solna',
+  dropoffAddress: to,
   pickupTime: time,
   pickupDay: day,
   tripMinutes: 19,
@@ -164,9 +165,40 @@ void main() {
     expect(find.text('Booked ride · 10:35'), findsOneWidget);
     expect(find.text('In 2 h'), findsOneWidget);
     expect(find.text('19 min · 9.4 km'), findsOneWidget);
-    // No picture and no count.
-    expect(_key('reservation-picture'), findsNothing);
+    // The picture (wbook7): 146 px from the right, 62 under the sheet's
+    // top, clear of the x; and no count.
+    final picture = tester.getRect(_key('reservation-picture'));
+    at('picture right', 1206 - 146, picture.right);
+    at('picture top', 1778 + 62, picture.top);
+    at('picture foot', 1778 + 62 + 172, picture.bottom);
+    expect(
+      picture.right,
+      // The drawn x is 64 px; its touch area may reach over the edge.
+      lessThan(tester.getRect(_key('reservation-hide')).center.dx - 32 / 3),
+    );
+    expect(_key('reservation-picture-booked'), findsOneWidget);
     expect(find.textContaining(' of '), findsNothing);
+  });
+
+  testWidgets('an airport ride has the plane and the traveller; large text '
+      'and a small phone keep the words, not the picture', (tester) async {
+    final airport = _ride(to: 'Arlanda, Terminal 5');
+    await _pump(tester, ride: airport);
+    await _shot(tester, 'booked-airport');
+    expect(_key('reservation-picture-airport'), findsOneWidget);
+    expect(
+      tester.getRect(_key('reservation-picture')).left,
+      greaterThan(tester.getRect(_key('reservation-category')).right),
+    );
+    expect(tester.takeException(), isNull);
+    for (final (size, text) in const [
+      (Size(402, 874), 2.0),
+      (Size(320, 568), 1.0),
+    ]) {
+      await _pump(tester, ride: airport, size: size, text: text);
+      expect(_key('reservation-picture'), findsNothing);
+      expect(_key('reservation-category'), findsOneWidget);
+    }
   });
 
   testWidgets('spoken: when it is picked up, the trip, Match and the x', (

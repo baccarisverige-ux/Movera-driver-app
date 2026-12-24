@@ -88,7 +88,7 @@ class ReservationWhen {
     DateTime now,
   ) {
     final at = pickupOf(request, now);
-    if (at != null) return of(at, now);
+    if (at != null) return of(zoneWallTime(at), zoneWallTime(now));
     final day = request.pickupDay.trim();
     final label = day.isEmpty
         ? request.pickupTime

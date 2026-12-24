@@ -258,7 +258,11 @@ class ReservationRequestPreview {
     this.routePolyline,
     this.leaveAt,
     this.driveSeconds,
+    this.stopCount = 0,
   });
+
+  /// How many stops, when the server names no places ([stops] is empty).
+  final int stopCount;
 
   /// Fable round 4: the server's time to leave and drive time to the
   /// pickup (`ReservationInfo.leaveAt` / `driveSeconds`, its road ETA);

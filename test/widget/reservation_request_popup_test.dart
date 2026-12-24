@@ -259,10 +259,10 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('1 stop'), findsOneWidget);
-    // Owner 24 Dec (wbook3): no picture beside the price.
+    // Owner 24 Dec 11:47: its small picture beside the price.
     expect(
       find.byKey(const ValueKey<String>('reservation-picture')),
-      findsNothing,
+      findsOneWidget,
     );
     // No map inside the sheet: the Home map shows the route.
     expect(find.byType(ReservationRouteMap), findsNothing);

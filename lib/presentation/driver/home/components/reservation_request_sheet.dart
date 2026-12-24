@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -12,21 +14,23 @@ import 'package:movera/core/scheduled/scheduled_ride_rules.dart';
 import 'package:movera/core/scheduled/smart_gap.dart';
 import 'package:movera/presentation/driver/home/components/home_offer_sheet.dart';
 import 'package:movera/widgets/booked_ride_badges.dart';
-import 'package:movera/widgets/movera_radar_orb.dart';
 import 'package:movera/widgets/offer_badges.dart';
 import 'package:movera/widgets/offer_sheet.dart';
 import 'package:movera/widgets/radar_offer_card.dart';
 
 /// The accent colour drawn in the flat picture files; replaced at render
-/// time by the reservation orb's ink. The other greys stay as drawn.
+/// time by Movera blue. The other greys stay as drawn.
 const Color reservationPictureAccent = Color(0xFF4A555E);
 
 /// Replaces the pictures' accent with [accent] while the SVG is parsed.
 @immutable
 class ReservationAccentMapper extends ColorMapper {
-  const ReservationAccentMapper(this.accent);
+  const ReservationAccentMapper(this.accent, {this.dark});
 
   final Color accent;
+
+  /// Drawn for the pictures' dark blue; null keeps it.
+  final Color? dark;
 
   @override
   Color substitute(
@@ -35,6 +39,9 @@ class ReservationAccentMapper extends ColorMapper {
     String attributeName,
     Color color,
   ) {
+    if (dark case final dark? when color.toARGB32() == 0xFF3F3D56) {
+      return dark;
+    }
     if (color.toARGB32() | 0xFF000000 != reservationPictureAccent.toARGB32()) {
       return color;
     }
@@ -44,13 +51,15 @@ class ReservationAccentMapper extends ColorMapper {
 
   @override
   bool operator ==(Object other) =>
-      other is ReservationAccentMapper && other.accent == accent;
+      other is ReservationAccentMapper &&
+      other.accent == accent &&
+      other.dark == dark;
 
   @override
-  int get hashCode => accent.hashCode;
+  int get hashCode => Object.hash(accent, dark);
 }
 
-/// The flat picture that stood on the reservation sheet, right of the fare.
+/// The flat picture on the reservation sheet, right of the fare.
 enum ReservationPicture {
   /// A booked calendar with ticks.
   booked,
@@ -94,7 +103,11 @@ class HomeReservationSheet extends StatelessWidget {
     this.clock,
     this.pickupPay,
     this.maxHeight = double.infinity,
+    this.order = 0,
   });
+
+  /// See [ReservationRequestSheet.order].
+  final int order;
 
   /// The reservation to show; null takes the sheet down.
   final ReservationRequestPreview? request;
@@ -155,6 +168,7 @@ class HomeReservationSheet extends StatelessWidget {
               request: request,
               clock: clock,
               pickupPay: pickupPay,
+              order: order,
               claiming: claiming,
               onAccept: onAccept,
               onDecline: onDecline,
@@ -184,9 +198,13 @@ class ReservationRequestSheet extends StatelessWidget {
     this.claiming = false,
     this.onAccept,
     this.onDecline,
+    this.order = 0,
   });
 
   final ReservationRequestPreview request;
+
+  /// Its place among the requests shown: which picture it gets.
+  final int order;
 
   /// Which details show (Q14); the admin's choice by default.
   final OfferCardDetails? details;
@@ -253,17 +271,21 @@ class ReservationRequestSheet extends StatelessWidget {
   Widget _details(BuildContext context) {
     final minutes = request.tripMinutes;
     final km = OfferSheetBody.km(request.tripKm);
+    final stops = request.stops.isEmpty
+        ? request.stopCount
+        : request.stops.length;
+    // Large text on the smallest phones: the price is big already.
+    final head = MediaQuery.withClampedTextScaling(
+      maxScaleFactor: OfferSheet.shortScreen(context) ? 1.3 : 2,
+      child: Builder(builder: _headLine),
+    );
     return Padding(
       padding: _sides,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Large text on the smallest phones: the price is big already.
-          MediaQuery.withClampedTextScaling(
-            maxScaleFactor: OfferSheet.shortScreen(context) ? 1.3 : 2,
-            child: _headLine(),
-          ),
+          head,
           OfferStops(
             keyOf: (part) => 'reservation-$part',
             pickup: OfferStopLine(
@@ -271,9 +293,7 @@ class ReservationRequestSheet extends StatelessWidget {
               place: _pickupPlace,
               trailing: request.pickupTime,
             ),
-            stops: _show.stops && request.stops.isNotEmpty
-                ? tr.stopsCount(request.stops.length)
-                : null,
+            stops: _show.stops && stops > 0 ? tr.stopsCount(stops) : null,
             dropoff: OfferStopLine(
               label: driverText(DriverTexts.offerDropoff),
               place: _dropoffPlace,
@@ -298,7 +318,88 @@ class ReservationRequestSheet extends StatelessWidget {
   }
 
   /// The price with the category, and a raised fare's badge after it.
-  Widget _headLine() => Wrap(
+  /// The picture stands in the free room right of them, up beside the ×.
+  Widget _headLine(BuildContext context) {
+    final width = _pictureWidth(context);
+    if (width == null) return _priceLine();
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Padding(
+          padding: EdgeInsets.only(right: width + _pictureRight),
+          child: SizedBox(width: double.infinity, child: _priceLine()),
+        ),
+        Positioned(
+          top: (62 - 118) / 3,
+          right: _pictureRight,
+          width: width,
+          height: 172 / 3,
+          child: IgnorePointer(
+            child: ReservationPictureView(
+              picture: ReservationPicture.forRequest(request, order: order),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// From the details' right edge: left of the ×.
+  static const double _pictureRight = (146 - 62) / 3;
+
+  /// The width left for the picture beside the price and its badges, up to
+  /// the approved one; null when too little is left (large text, a small
+  /// phone): the words come first.
+  double? _pictureWidth(BuildContext context) {
+    final scaler = MediaQuery.textScalerOf(context);
+    double wide(String text, TextStyle style) {
+      final painter = TextPainter(
+        text: TextSpan(
+          text: text,
+          style: DefaultTextStyle.of(context).style.merge(style),
+        ),
+        textDirection: TextDirection.ltr,
+        textScaler: scaler,
+        maxLines: 1,
+      )..layout();
+      final width = painter.width;
+      painter.dispose();
+      return width;
+    }
+
+    const tagSides = 32 / 3;
+    var words =
+        wide(_fare(), _priceStyle) +
+        4 +
+        8 +
+        wide(categoryNameText(request.category), OfferLook.label) +
+        tagSides;
+    if (request.fareBoost case final boost? when _show.badges) {
+      // Its small icon and the space after it: 17.
+      words +=
+          8 +
+          wide(OfferBadge.boost(boost).label, OfferLook.label) +
+          tagSides +
+          17;
+    }
+    final free =
+        MediaQuery.sizeOf(context).width -
+        _sides.horizontal -
+        _pictureRight -
+        words -
+        12;
+    return free < 48 ? null : math.min(free, 236 / 3);
+  }
+
+  static const TextStyle _priceStyle = TextStyle(
+    color: OfferLook.ink,
+    fontSize: 92 / 3,
+    height: 117 / 92,
+    fontWeight: FontWeight.w700,
+    letterSpacing: -.43,
+  );
+
+  Widget _priceLine() => Wrap(
     spacing: 8,
     runSpacing: 6,
     crossAxisAlignment: WrapCrossAlignment.center,
@@ -311,13 +412,7 @@ class ReservationRequestSheet extends StatelessWidget {
             _fare(),
             key: const ValueKey<String>('reservation-fare'),
             maxLines: 1,
-            style: const TextStyle(
-              color: OfferLook.ink,
-              fontSize: 92 / 3,
-              height: 117 / 92,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -.43,
-            ),
+            style: _priceStyle,
           ),
         ),
       ),
@@ -346,17 +441,19 @@ class ReservationRequestSheet extends StatelessWidget {
   );
 }
 
-/// The flat picture that stood right of the fare; the approved sheet of
-/// 24 Dec has none (kept, not shown). Airport rides combine the plane
+/// The flat picture right of the fare (owner 24 Dec 11:47: wbook-dark for
+/// an airport ride, wbook7 for the others). Airport rides combine the plane
 /// (top left) with the traveller walking with a bag (bottom right).
 class ReservationPictureView extends StatelessWidget {
   const ReservationPictureView({super.key, required this.picture});
 
   final ReservationPicture picture;
 
-  /// Drawn in place of [reservationPictureAccent]: the orb's ink.
-  static const ReservationAccentMapper _colors = ReservationAccentMapper(
-    MoveraRadarOrb.reserveInk,
+  static const Color _blue = Color(0xFF058CFF);
+  static const ReservationAccentMapper _colors = ReservationAccentMapper(_blue);
+  static const ReservationAccentMapper _plane = ReservationAccentMapper(
+    _blue,
+    dark: Color(0xFF0B4F94),
   );
 
   @override
@@ -392,7 +489,7 @@ class ReservationPictureView extends StatelessWidget {
                   child: SvgPicture.asset(
                     AppAssets.reservationAircraft,
                     fit: BoxFit.contain,
-                    colorMapper: _colors,
+                    colorMapper: _plane,
                   ),
                 ),
                 Positioned(
@@ -401,9 +498,8 @@ class ReservationPictureView extends StatelessWidget {
                   width: w * 0.5,
                   height: h * 0.78,
                   child: SvgPicture.asset(
-                    AppAssets.reservationTraveller,
+                    AppAssets.reservationTravellerCoat,
                     fit: BoxFit.contain,
-                    colorMapper: _colors,
                   ),
                 ),
               ],
