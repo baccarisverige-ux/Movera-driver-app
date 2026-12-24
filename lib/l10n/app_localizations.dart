@@ -10917,6 +10917,18 @@ abstract class AppLocalizations {
   /// **'Write to Movera'**
   String get supportWriteToMovera;
 
+  /// Driver new design (wmenu5, Q101): the support card's title in the main menu and on Support.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat with Movera Support'**
+  String get supportChatTitle;
+
+  /// Driver new design (wmenu5, Q101): the support card's link in the main menu; it opens Support as before.
+  ///
+  /// In en, this message translates to:
+  /// **'Start chat'**
+  String get supportStartChat;
+
   /// No description provided for @supportNoTicketsYet.
   ///
   /// In en, this message translates to:

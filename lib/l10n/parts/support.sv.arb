@@ -62,6 +62,8 @@
   "supportSentToMovera": "Skickat till Movera. Svaret visas här.",
   "supportTripHelpSent": "Skickat till Movera. Svaret hittar du under Support.",
   "supportWriteToMovera": "Skriv till Movera",
+  "supportChatTitle": "Chatta med Movera Support",
+  "supportStartChat": "Starta chatt",
   "supportNoTicketsYet": "Inga meddelanden till Movera än.",
   "contentUpdateTitle": "Uppdatera appen",
   "contentUpdateBody": "Den här versionen av Movera Förare kan inte längre användas. Uppdatera den för att fortsätta köra.",

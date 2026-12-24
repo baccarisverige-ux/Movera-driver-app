@@ -1800,6 +1800,8 @@
   "supportSentToMovera": "Envoyé à Movera. La réponse s'affiche ici.",
   "supportTripHelpSent": "Envoyé à Movera. Vous trouverez la réponse dans Assistance.",
   "supportWriteToMovera": "Écrire à Movera",
+  "supportChatTitle": "Discuter avec le support Movera",
+  "supportStartChat": "Démarrer le chat",
   "supportNoTicketsYet": "Aucun message à Movera pour l'instant.",
   "contentUpdateTitle": "Mettre à jour l'application",
   "contentUpdateBody": "Cette version de Movera Driver ne peut plus être utilisée. Mettez-la à jour pour continuer à conduire.",

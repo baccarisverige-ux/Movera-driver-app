@@ -6427,6 +6427,12 @@ class AppLocalizationsSv extends AppLocalizations {
   String get supportWriteToMovera => 'Skriv till Movera';
 
   @override
+  String get supportChatTitle => 'Chatta med Movera Support';
+
+  @override
+  String get supportStartChat => 'Starta chatt';
+
+  @override
   String get supportNoTicketsYet => 'Inga meddelanden till Movera än.';
 
   @override

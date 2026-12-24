@@ -150,8 +150,8 @@ class _DriverSideMenuState extends State<DriverSideMenu> {
         const SizedBox(height: 18),
         SupportChatCard(
           key: const ValueKey<String>('menu-support-card'),
-          title: tr.supportMovera,
-          link: tr.supportWriteToMovera,
+          title: tr.supportChatTitle,
+          link: tr.supportStartChat,
           onTap: () => _open(context, supportScreen()),
         ),
         const SizedBox(height: 22),

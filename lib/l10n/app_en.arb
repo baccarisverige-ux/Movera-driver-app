@@ -5536,6 +5536,14 @@
     "description": "Job 19: after help with one trip was sent from Trip details."
   },
   "supportWriteToMovera": "Write to Movera",
+  "supportChatTitle": "Chat with Movera Support",
+  "@supportChatTitle": {
+    "description": "Driver new design (wmenu5, Q101): the support card's title in the main menu and on Support."
+  },
+  "supportStartChat": "Start chat",
+  "@supportStartChat": {
+    "description": "Driver new design (wmenu5, Q101): the support card's link in the main menu; it opens Support as before."
+  },
   "supportNoTicketsYet": "No messages to Movera yet.",
   "contentUpdateTitle": "Update the app",
   "contentUpdateBody": "This version of Movera Driver can no longer be used. Update it to keep driving.",

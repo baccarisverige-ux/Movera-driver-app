@@ -6418,6 +6418,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get supportWriteToMovera => 'Write to Movera';
 
   @override
+  String get supportChatTitle => 'Chat with Movera Support';
+
+  @override
+  String get supportStartChat => 'Start chat';
+
+  @override
   String get supportNoTicketsYet => 'No messages to Movera yet.';
 
   @override

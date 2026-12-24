@@ -6534,6 +6534,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get supportWriteToMovera => 'Écrire à Movera';
 
   @override
+  String get supportChatTitle => 'Discuter avec le support Movera';
+
+  @override
+  String get supportStartChat => 'Démarrer le chat';
+
+  @override
   String get supportNoTicketsYet => 'Aucun message à Movera pour l\'instant.';
 
   @override
