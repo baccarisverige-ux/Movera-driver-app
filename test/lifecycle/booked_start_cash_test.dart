@@ -38,6 +38,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sliding_up_panel/sliding_up_panel.dart';
 
 import '../../integration_test/headless_map_platform.dart';
+import '../../integration_test/hold_ride_button.dart';
 
 class _Gps implements DriverLocationRepository {
   @override
@@ -314,7 +315,7 @@ void main() {
         .animatePanelToSnapPoint();
     await frames(10);
     await tester.ensureVisible(finish);
-    await tester.tap(finish);
+    await holdRideButton(tester, finish);
     await frames(2);
     final collect = find.byKey(
       const ValueKey<String>('active-ride-collect-cash'),

@@ -43,6 +43,7 @@ import 'package:shared_preferences_platform_interface/shared_preferences_platfor
 import 'package:sliding_up_panel/sliding_up_panel.dart';
 
 import '../../integration_test/headless_map_platform.dart';
+import '../../integration_test/hold_ride_button.dart';
 
 Future<void> _frames(WidgetTester tester, int count, [int ms = 50]) async {
   for (var i = 0; i < count; i++) {
@@ -252,7 +253,7 @@ Future<void> _slide(WidgetTester tester) async {
     await _frames(tester, 20);
   }
   await tester.ensureVisible(action);
-  await tester.drag(action, const Offset(320, 0));
+  await holdRideButton(tester, action);
   await _frames(tester, 8, 30);
 }
 

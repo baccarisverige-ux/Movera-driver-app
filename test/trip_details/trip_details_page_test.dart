@@ -494,11 +494,16 @@ void main() {
         await tester.ensureVisible(_key('trip-details-waybill'));
         await tester.tap(_key('trip-details-waybill'));
         await tester.pumpAndSettle();
-        // FULL addresses only here (owner Q1); Movera's fee = the page's.
+        // FULL addresses only here (owner Q1). Decision 319: no fee row; the
+        // fare is what the rider pays.
         expect(find.text('Storgatan 12, 151 72 Södertälje'), findsOneWidget);
         expect(find.text('Stationsvägen 3, Södertälje'), findsOneWidget);
         expect(find.text('ABC 123'), findsOneWidget);
-        expect(find.text('\u221227,50 kr'), findsOneWidget);
+        expect(find.text('\u221227,50 kr'), findsNothing);
+        expect(
+          tester.widget<Text>(find.byKey(const ValueKey('waybill-fare'))).data,
+          '110,00 kr',
+        );
       },
     );
   });

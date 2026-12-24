@@ -293,6 +293,7 @@ extension _AcceptRideTripNext on _AcceptRideState {
       }
       // The trip sheet always rests down; the driver lifts it.
       unawaited(_ridePanelController.close());
+      _sheet.offerGone();
     });
   }
 

@@ -20,6 +20,8 @@ import 'package:movera/widgets/movera_radar_orb.dart';
 import 'package:movera/core/sound/radar_offer_sound.dart';
 import 'package:sliding_up_panel/sliding_up_panel.dart';
 
+import '../../../integration_test/hold_ride_button.dart';
+
 /// The refresh icon a Radar refresh pill draws (driver-u190: Home has none).
 final refreshIcon = find.byWidgetPredicate(
   (w) =>
@@ -138,7 +140,7 @@ Future<void> slideActiveRideAction(WidgetTester tester) async {
   );
   expect(action, findsOneWidget);
   await tester.ensureVisible(action);
-  await tester.drag(action, const Offset(320, 0));
+  await holdRideButton(tester, action);
   await tester.pump(const Duration(milliseconds: 240));
   // Flush awaited durability and the frame that unlocks the next action.
   for (var i = 0; i < 4; i++) {

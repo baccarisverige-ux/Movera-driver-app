@@ -139,6 +139,7 @@ void main() {
       vehicle: 'Movera partner vehicle',
       licensePlate: 'MVR 418',
       passengerCapacity: 4,
+      riderFare: '310,00 kr',
     );
     addTearDown(() {
       WaybillStore.reset();
@@ -162,7 +163,16 @@ void main() {
       find.byKey(const ValueKey<String>('waybill-last-waybill-test')),
       findsOneWidget,
     );
-    expect(find.text('259,00 kr'), findsWidgets);
+    // Decision 319: what the rider pays, never the driver's own money.
+    final page = find.byKey(const ValueKey('waybill-last-waybill-test'));
+    expect(
+      find.descendant(of: page, matching: find.text('310,00 kr')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: page, matching: find.text('259,00 kr')),
+      findsNothing,
+    );
     expectNoException(tester);
   });
 

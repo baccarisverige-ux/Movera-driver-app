@@ -62,7 +62,8 @@ extension _AcceptRideTrip on _AcceptRideState {
       pickupKm: widget.pickupKm,
       bags: widget.bags,
       rideCheckFired: _rideCheckDetector.firedNames,
-      nextOffersStopped: _onTripRadarState == _OnTripRadarState.stopped,
+      nextOffersStopped:
+          _sheet.radarOff || _onTripRadarState == _OnTripRadarState.stopped,
       nextTripId: securedOffer?.id,
       riderName: _riderName,
       guestName: _guestName,
@@ -220,6 +221,7 @@ extension _AcceptRideTrip on _AcceptRideState {
             LiveDriverServices.active &&
             NextTripsSwitch.off.value)) {
       _onTripRadarState = _OnTripRadarState.stopped;
+      _sheet.radarOff = true;
     }
     final next = widget.restoredSnapshot?.next;
     if (next == null) {
@@ -283,10 +285,13 @@ extension _AcceptRideTrip on _AcceptRideState {
       dropoff: waybillRouteLabel(_dropoffAddress, _stopAddresses),
       source: widget.matchedVia,
       driverName: _driverName,
-      riderFare: widget.riderFare,
+      // The server's fare (what the rider pays) as soon as it is known.
+      riderFare:
+          _AcceptRideStateGetters(this)._serverMoney?.riderFare.formatted ??
+          widget.riderFare,
       vehicle: _vehicleLabel,
       licensePlate: _vehiclePlate,
-      passengerCapacity: 4,
+      passengerCapacity: _vehicleSeats,
       paidByCash: _AcceptRidePayment(this)._paidByCashNow,
       paymentMethod: _AcceptRidePayment(this)._paymentMethodNow,
     );
@@ -361,11 +366,10 @@ extension _AcceptRideTrip on _AcceptRideState {
       dropoff: offer.dropoff,
       source: WaybillRecord.exclusiveOfferSource,
       driverName: _driverName,
-      // The rider's fare, unless the save already holds the driver's pay.
-      riderFare: offer.driverEarnings == offer.fare ? null : offer.fare,
+      riderFare: offer.riderFare,
       vehicle: _vehicleLabel,
       licensePlate: _vehiclePlate,
-      passengerCapacity: 4,
+      passengerCapacity: _vehicleSeats,
     );
   }
 
@@ -554,7 +558,18 @@ extension _AcceptRideTrip on _AcceptRideState {
     if (known != null && _meterWatch.needsStore(known)) {
       unawaited(MeterPriceStore.write(widget.tripId, known));
     }
-    if (changed == null || !mounted) return;
+    if (changed == null || !mounted) {
+      // The first price the server sends: the waybill's fare.
+      final fare = _AcceptRideStateGetters(this)._serverMoney?.riderFare;
+      final current = _waybills.current;
+      if (fare != null &&
+          current != null &&
+          current.tripId == widget.tripId &&
+          current.riderFare != fare.formatted) {
+        _waybills.beginCurrent(current.copyWith(riderFare: fare.formatted));
+      }
+      return;
+    }
     _meterNotice.show(context, changed.formatted);
     _priceOnWaybill(changed);
   }
@@ -1170,7 +1185,10 @@ extension _AcceptRideTrip on _AcceptRideState {
         _rideCheckDetector.startTrip(_rideCheckNow);
         _demoDrive?.startTrip();
         await _rideLifecycle.persistNow();
-        _onTripRadarState = _OnTripRadarState.scanning;
+        // Turned off on the way to the pickup: it stays off.
+        _onTripRadarState = _sheet.radarOff
+            ? _OnTripRadarState.stopped
+            : _OnTripRadarState.scanning;
         _nextTripRadarOffer = null;
         if (mounted) {
           _rebuild(() {});
@@ -1355,6 +1373,8 @@ extension _AcceptRideTrip on _AcceptRideState {
       return;
     }
     _waybills.completeCurrent();
+    await _sheet.finished();
+    if (!mounted) return;
     // Fix job 5 (owner 2026-11-05): the next trip — a live one he accepted
     // during this trip, or a booked ride whose time to drive is near — opens
     // on screen after this one, with an information popup (OK only).
@@ -1371,6 +1391,7 @@ extension _AcceptRideTrip on _AcceptRideState {
                 next: opened.next,
                 child: AcceptRide.fromPersisted(
                   opened.ride,
+                  justAccepted: true,
                   locationRepository: screen.locationRepository,
                   routeRepository: screen.routeRepository,
                   waybillRepository: waybills,

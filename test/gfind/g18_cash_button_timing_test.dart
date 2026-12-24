@@ -42,6 +42,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sliding_up_panel/sliding_up_panel.dart';
 
 import '../../integration_test/headless_map_platform.dart';
+import '../../integration_test/hold_ride_button.dart';
 
 const _pickup = GeoPoint(59.3326, 18.0649); // Sergels torg
 const _dropoff = GeoPoint(59.3429, 18.0498); // Odenplan, ~1.4 km away
@@ -61,7 +62,7 @@ class _AtPickup implements DriverLocationRepository {
 }
 
 const _shots = String.fromEnvironment('G18_SHOTS');
-const _black = Color(0xFF111614);
+const _blue = Color(0xFF058CFF);
 
 /// WCAG 2 contrast ratio of two opaque colours.
 double _contrast(Color a, Color b) {
@@ -270,12 +271,28 @@ void main() {
   const collectKey = ValueKey<String>('active-ride-collect-cash');
   const slideKey = ValueKey<String>('active-ride-slide-action');
 
-  void expectBlack(WidgetTester tester, ValueKey<String> key) {
-    final style = tester.widget<FilledButton>(find.byKey(key)).style!;
-    final bg = style.backgroundColor!.resolve(<WidgetState>{})!;
-    final fg = style.foregroundColor!.resolve(<WidgetState>{})!;
-    expect(bg, _black, reason: 'black, not maroon 0xFF7A5200');
-    expect(_contrast(fg, bg), greaterThanOrEqualTo(4.5));
+  // Decision 319 (2026-12-23): the sheet's buttons are blue (black before,
+  // G18), with bold white words.
+  void expectBlue(WidgetTester tester, ValueKey<String> key) {
+    final words = tester.widget<Text>(
+      find.descendant(of: find.byKey(key), matching: find.byType(Text)).first,
+    );
+    expect(words.style!.color, Colors.white);
+    expect(words.style!.fontWeight, FontWeight.w700);
+    expect(_contrast(Colors.white, _blue), greaterThanOrEqualTo(3));
+    if (tester.widget(find.byKey(key)) case final FilledButton button) {
+      expect(button.style!.backgroundColor!.resolve(<WidgetState>{}), _blue);
+    } else {
+      expect(
+        find.descendant(
+          of: find.byKey(key),
+          matching: find.byWidgetPredicate(
+            (w) => w is ColoredBox && w.color == _blue,
+          ),
+        ),
+        findsOneWidget,
+      );
+    }
   }
 
   final texts = {
@@ -286,7 +303,7 @@ void main() {
       in texts.entries) {
     testWidgets('G18: a cash trip shows "$finish" from the start, ~1.4 km '
         'from the drop-off; tapped it becomes "$collect", whose tap shows '
-        'the server price; black ($language)', (tester) async {
+        'the server price; blue ($language)', (tester) async {
       DriverAppTexts.language = language;
       await open(tester, cash: true);
 
@@ -299,7 +316,7 @@ void main() {
       expect(find.byKey(collectKey), findsNothing);
       expect(find.text(collect), findsNothing);
       expect(find.byKey(slideKey), findsNothing);
-      expectBlack(tester, finishKey);
+      expectBlue(tester, finishKey);
       await shot(tester, 'g18-1-finish-trip-$language');
 
       // 2. Tapped: the same button now reads Collect cash; no price asked
@@ -308,7 +325,7 @@ void main() {
           .where((r) => r.url.path.endsWith('/complete-preview'))
           .length;
       await tester.ensureVisible(find.byKey(finishKey));
-      await tester.tap(find.byKey(finishKey));
+      await holdRideButton(tester, find.byKey(finishKey));
       await frames(tester, 6);
       expect(find.byKey(finishKey), findsNothing);
       expect(find.byKey(collectKey), findsOneWidget);
@@ -319,7 +336,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      expectBlack(tester, collectKey);
+      expectBlue(tester, collectKey);
       expect(
         find.byKey(const ValueKey<String>('cash-collect-sheet')),
         findsNothing,
@@ -376,7 +393,7 @@ void main() {
     }
 
     await tester.ensureVisible(find.byKey(finishKey));
-    await tester.tap(find.byKey(finishKey));
+    await holdRideButton(tester, find.byKey(finishKey));
     await frames(tester, 6);
     expect(find.byKey(collectKey), findsOneWidget);
     expect(find.byKey(finishKey), findsNothing);
@@ -446,8 +463,8 @@ void main() {
     await reveal(slide);
     expect(slide, findsOneWidget);
     await tester.ensureVisible(slide);
-    await tester.drag(slide, const Offset(320, 0));
-    await frames(tester, 10);
+    await holdRideButton(tester, slide);
+    await frames(tester, 30);
 
     // The new last leg: "Finish trip" again, not the old tap's
     // "Collect cash".
@@ -461,18 +478,18 @@ void main() {
       findsOneWidget,
     );
     expect(find.byKey(collectKey), findsNothing);
-    expectBlack(tester, finishKey);
+    expectBlue(tester, finishKey);
 
     // Tapped on this leg, it is "Collect cash" again.
     await tester.ensureVisible(find.byKey(finishKey));
-    await tester.tap(find.byKey(finishKey));
+    await holdRideButton(tester, find.byKey(finishKey));
     await frames(tester, 6);
     expect(find.byKey(collectKey), findsOneWidget);
     expect(find.byKey(finishKey), findsNothing);
     await close(tester);
   });
 
-  testWidgets('G18: a non-cash trip is unchanged (the slide, no cash '
+  testWidgets('G18: a non-cash trip is unchanged (held, no cash '
       'button)', (tester) async {
     await open(tester, cash: false);
     expect(find.byKey(slideKey), findsOneWidget);

@@ -130,11 +130,9 @@ Future<void> _pump(
 Finder get _arrive =>
     find.byKey(const ValueKey<String>('active-ride-arrived-button'));
 
-Color? _background(WidgetTester tester) => tester
-    .widget<FilledButton>(_arrive)
-    .style
-    ?.backgroundColor
-    ?.resolve(<WidgetState>{});
+/// What the button says when it is too far (decision 319: it is always
+/// blue); empty when the driver may arrive.
+String _hint(WidgetTester tester) => tester.getSemantics(_arrive).hint;
 
 Future<void> _tapArrive(WidgetTester tester) async {
   await tester.ensureVisible(_arrive);
@@ -189,7 +187,7 @@ void main() {
   testWidgets('a zone at 150 m: 120 m from the pickup counts as near, so the '
       'hint and the button agree', (tester) async {
     await _pump(tester, _at120m, arriveMeters: 150);
-    expect(_background(tester), const Color(0xFF111614));
+    expect(_hint(tester), isEmpty);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
@@ -197,7 +195,7 @@ void main() {
     tester,
   ) async {
     await _pump(tester, _at120m);
-    expect(_background(tester), const Color(0xFFEEEFF1));
+    expect(_hint(tester), 'Move within 100 m of the pickup to arrive.');
     await tester.pumpWidget(const SizedBox.shrink());
   });
 

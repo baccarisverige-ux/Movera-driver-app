@@ -2,6 +2,8 @@ import 'package:movera/core/island/trip_island_controller.dart';
 import 'package:movera/core/money/money.dart';
 import 'dart:async';
 
+export 'package:movera/core/waybill/waybill_route.dart';
+
 import 'package:flutter/material.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/ride/trip_live_details.dart';
@@ -222,11 +224,6 @@ String _withNewPrice(String line, TripRouteChange change) {
   final total = change.total;
   return total == null ? line : '$line · ${total.formatted}';
 }
-
-/// The waybill's "To" after a route change: the stops on the way, then the
-/// drop-off ("Fridhemsplan → Brommaplan").
-String waybillRouteLabel(String dropoff, List<String> stops) =>
-    stops.isEmpty ? dropoff : [...stops, dropoff].join(' → ');
 
 /// The card's trigger and reason line for the server's "Is everything OK?":
 /// the contract's words. No number: the server sends none, and the zone's

@@ -20,7 +20,12 @@ class DriverLiveLocationCard extends StatefulWidget {
     required this.riderName,
     required this.pickup,
     required this.position,
+    this.withSwitch = true,
   });
+
+  /// The driver's own "Share my location" switch. Not on the ride sheet
+  /// (owner 2026-12-23, decision 319); the rider's place still shows there.
+  final bool withSwitch;
 
   final ApiClient api;
   final String tripId;
@@ -143,7 +148,9 @@ class _DriverLiveLocationCardState extends State<DriverLiveLocationCard>
     final first = widget.riderName.split(' ').first;
     return Padding(
       key: const ValueKey<String>('driver-live-location-card'),
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+      padding: widget.withSwitch
+          ? const EdgeInsets.fromLTRB(16, 4, 16, 8)
+          : const EdgeInsets.symmetric(horizontal: 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -180,39 +187,40 @@ class _DriverLiveLocationCardState extends State<DriverLiveLocationCard>
               );
             },
           ),
-          Row(
-            children: [
-              const Icon(Icons.my_location_rounded, color: Color(0xFF2D5878)),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      tr.liveShareSwitch,
-                      style: const TextStyle(fontWeight: FontWeight.w700),
-                    ),
-                    Text(
-                      tr.liveDriverShareBody(first),
-                      style: const TextStyle(color: Color(0xFF5C656C)),
-                    ),
-                    Text(
-                      tr.liveDriverPrivacyNote,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: Color(0xFF6E777F),
+          if (widget.withSwitch)
+            Row(
+              children: [
+                const Icon(Icons.my_location_rounded, color: Color(0xFF2D5878)),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        tr.liveShareSwitch,
+                        style: const TextStyle(fontWeight: FontWeight.w700),
                       ),
-                    ),
-                  ],
+                      Text(
+                        tr.liveDriverShareBody(first),
+                        style: const TextStyle(color: Color(0xFF5C656C)),
+                      ),
+                      Text(
+                        tr.liveDriverPrivacyNote,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: Color(0xFF6E777F),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              Switch(
-                key: const ValueKey<String>('driver-share-location-switch'),
-                value: _sharing,
-                onChanged: _set,
-              ),
-            ],
-          ),
+                Switch(
+                  key: const ValueKey<String>('driver-share-location-switch'),
+                  value: _sharing,
+                  onChanged: _set,
+                ),
+              ],
+            ),
         ],
       ),
     );

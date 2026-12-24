@@ -171,6 +171,15 @@ class DriverPageTop extends StatefulWidget {
     return height == null || room == null ? 0 : math.max(0, height - room);
   }
 
+  /// The page of [context] has the black strip on its top now.
+  static bool hasStrip(BuildContext context) =>
+      context
+          .getInheritedWidgetOfExactType<_PageScope>()
+          ?.page
+          ._homes
+          .isEmpty ??
+      false;
+
   /// A dialog of its own making keeps [top] ([heightOf]) free, so that it
   /// never sits under the time.
   static Widget keepFree(double top, Widget child) => top == 0

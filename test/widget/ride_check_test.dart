@@ -49,6 +49,7 @@ import 'package:movera/core/live/live_driver_services.dart';
 import '../audit/phase5/live_fixture.dart';
 
 import '../../integration_test/trip_options_way.dart';
+import '../../integration_test/hold_ride_button.dart';
 
 /// The default demo drop-off of [AcceptRide].
 const _dropoff = GeoPoint(59.3326, 18.0649);
@@ -433,7 +434,7 @@ void main() {
           const ValueKey<String>('active-ride-primary-action'),
         );
         await tester.ensureVisible(action);
-        await tester.drag(action, const Offset(320, 0));
+        await holdRideButton(tester, action);
         await _frames(tester, 30);
 
         expect(find.byType(DriverRideCompleted), findsNothing);
@@ -492,7 +493,7 @@ void main() {
         const ValueKey<String>('active-ride-primary-action'),
       );
       await tester.ensureVisible(action);
-      await tester.drag(action, const Offset(320, 0));
+      await holdRideButton(tester, action);
       await _frames(tester, 40);
       expect(_cardFinder, findsNothing);
       expect(find.byType(DriverRideCompleted), findsOneWidget);
@@ -541,7 +542,7 @@ void main() {
           const ValueKey<String>('active-ride-primary-action'),
         );
         await tester.ensureVisible(action);
-        await tester.drag(action, const Offset(320, 0));
+        await holdRideButton(tester, action);
         await _frames(tester, 30);
       }
 

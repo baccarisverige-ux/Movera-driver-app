@@ -83,6 +83,8 @@ class RideOffer {
     this.version = 1,
     this.kind,
     this.expiresAt,
+    this.tripFare,
+    this.fareIsEarnings = false,
   });
 
   /// A reservation as a Radar trip. The driver's distance to the pickup is
@@ -166,6 +168,11 @@ class RideOffer {
       // BQ-F1b: the started trip's own pickup pay line (server).
       pickupPay: started?.pickupPay,
       driverTotal: total,
+      tripFare: switch (started?.riderFare) {
+        final fare? => Money.parseLabel(fare, currency: reservation.currency),
+        null => null,
+      },
+      fareIsEarnings: reservation.fare == reservation.earnings,
     );
   }
 
@@ -207,6 +214,21 @@ class RideOffer {
 
   /// Display form of [fare], e.g. `111,02 kr`.
   String get fareLabel => fare.formatted;
+
+  /// A booked ride the server started: that trip's own `fare`.
+  final Money? tripFare;
+
+  /// A booked ride's row of the server holds only the driver's earnings:
+  /// [fare] is that number, not the rider's.
+  final bool fareIsEarnings;
+
+  /// What the rider pays, for the waybill: the trip's own fare, else [fare]
+  /// without Movera's [driverBonus], which is inside it and never the
+  /// rider's (contract `adminDispatch.driverBonus`). Null when only the
+  /// driver's earnings are known: they are never shown as the fare.
+  String? get riderFareLabel =>
+      tripFare?.formatted ??
+      (fareIsEarnings ? null : riderCashOf(fare, driverBonus).formatted);
 
   /// The driver's own money for this trip, after Movera's commission
   /// (owner decision 2026-10-26, "price must be after commission that
