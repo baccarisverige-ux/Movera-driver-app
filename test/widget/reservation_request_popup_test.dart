@@ -821,7 +821,12 @@ void main() {
     await tester.ensureVisible(find.text('Continue'));
     await tester.tap(find.text('Continue'));
     await _frames(tester, const Duration(milliseconds: 800));
-    final confirm = find.widgetWithText(FilledButton, 'Cancel reservation');
+    // The sheet's own button; the details page behind it has one too.
+    final confirm = find.descendant(
+      of: find.byType(BottomSheet),
+      matching: find.widgetWithText(FilledButton, 'Cancel reservation'),
+    );
+    expect(confirm.hitTestable(), findsOneWidget);
     await tester.ensureVisible(confirm);
     await tester.tap(confirm);
     await _frames(tester, const Duration(milliseconds: 800));

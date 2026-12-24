@@ -169,20 +169,13 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      // The whole contract line in two parts: its first sentence is the
-      // name, the rest stands under it in the level's colour.
-      final line = _contractLine('en');
-      final at = line.indexOf('. ');
-      final status = tester.widget<Text>(
+      expect(find.text(_contractLine('en')), findsOneWidget);
+      // The new Home (whome7): the level is a line under the name in the
+      // level's colour, where the old row had a coloured dot.
+      final level = tester.widget<Text>(
         find.byKey(const ValueKey('home-reminder-0-dueSoon')),
       );
-      expect(find.text(line.substring(0, at)), findsOneWidget);
-      expect(
-        '${status.data}.',
-        line.substring(at + 2),
-        reason: 'one sentence under the name, without its full stop',
-      );
-      expect(status.style?.color, ImportantRemindersBox.orange);
+      expect(level.style!.color, ImportantRemindersBox.orange);
       await tester.tap(find.byKey(const ValueKey('home-reminder-0')));
       await tester.pumpAndSettle();
       expect(fixes, 0);
