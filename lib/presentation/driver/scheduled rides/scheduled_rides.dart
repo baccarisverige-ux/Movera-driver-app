@@ -50,6 +50,7 @@ part 'scheduled_rides_details.dart';
 part 'scheduled_rides_cancel.dart';
 part 'scheduled_rides_keep.dart';
 part 'scheduled_rides_groups.dart';
+part 'scheduled_rides_reassign.dart';
 
 // Solar line icons (stroke 1.5), tinted to match the surrounding text.
 Widget _solar(String asset, Color color, double size) => SvgPicture.asset(
@@ -1459,44 +1460,4 @@ class ScheduledRideStore {
     _claims.clear();
     _changed();
   }
-}
-
-/// A scheduled ride given to another driver because the driver on the way
-/// would reach its pickup too late (`reservations.lateEta`).
-class ScheduledReassignment {
-  const ScheduledReassignment({
-    required this.id,
-    required this.pickupTime,
-    required this.lateMinutes,
-    required this.reassignTo,
-    required this.at,
-  });
-
-  /// The reservation id; empty for a sample ride.
-  final String id;
-  final String pickupTime;
-
-  /// How late the driver would have been, past the pickup time.
-  final int lateMinutes;
-
-  /// Where the admin sends it; the demo only records it.
-  final LateEtaReassignTo reassignTo;
-  final DateTime at;
-}
-
-/// Why a driver gets no scheduled rides right now.
-class ScheduledRidesBlock {
-  const ScheduledRidesBlock({
-    this.byAdmin = false,
-    this.zoneOff = false,
-    this.until,
-  });
-
-  /// Admin turned them off for this driver ([zoneOff]: for every driver
-  /// in the zone); otherwise too many late cancels paused them.
-  final bool byAdmin;
-  final bool zoneOff;
-
-  /// Back on at this time; null until admin turns them on.
-  final DateTime? until;
 }
