@@ -269,12 +269,13 @@ void main() {
       // rider's 65 kr fee.
       expect(find.text('52,00 kr'), findsOneWidget);
       expect(find.text('65,00 kr'), findsNothing);
+      // The line that said it again is away (owner 2026-12-24, wwait9.png).
       expect(
         find.text(
           'You get 100% of the wait time and 80% of the no-show fee '
           '(52,00 kr).',
         ),
-        findsOneWidget,
+        findsNothing,
       );
       // Still inside the 5 free minutes.
       expect(find.text('Included minutes'), findsOneWidget);
