@@ -96,9 +96,9 @@
     return next < 1e-9 ? 0 : next;
   };
   // The own position arrow (lib MoveraVehicleMarker; keep the numbers in
-  // step; owner 2026-10-31, Rules plan/driver-pin/SPEC.md): a teal rounded
-  // navigation arrowhead with a notch at its back, a darker teal inner
-  // edge, a thin white outline and a soft shadow, about 18 x 21 pt seen
+  // step; the owner's own arrow, 2026-12-24): a turquoise rounded
+  // navigation arrowhead with a notch at its back, a darker inner
+  // edge, a thin white outline and a soft shadow, about 20 x 23 pt seen
   // from above, the same size at every zoom. On a tilted map it lies on
   // the road in perspective with a pale mint-grey thickness. It is the
   // plugin's own native marker (Maps places it on every frame, so it never
@@ -106,11 +106,16 @@
   // load, so no blink as it turns): the face on the car's marker, the
   // outline, wall and shadow on native markers under it. Their paths are
   // worked out here for the heading less the map heading and the tilt.
-  const ARROW_RAW = [[0, -12], [8.9, 10], [0, 7.4], [-8.9, 10]];
+  const ARROW_RAW = [[0, -12.93], [10.73, 12.16], [0, 7.5], [-10.73, 12.16]];
   const ARROW_CONVEX = [true, true, false, true];
-  const ARROW_CORNER = 1.8, ARROW_NOTCH = 2.5, ARROW_OUTLINE = 1.5, ARROW_EDGE = 1;
+  const ARROW_CORNER = 1.21, ARROW_NOTCH = 4.1, ARROW_OUTLINE = .5, ARROW_EDGE = .45;
   const ARROW_FLAT_TILT = 1, ARROW_THICKNESS = 3.8;
-  const ARROW = {fill: '#00A8C0', edge: '#0090A8', outline: '#F0FAFA',
+  // The face runs from #38D1DD at the tip to #1AB9CC at the back. A Symbol
+  // has one colour, so it is drawn in four steps: the whole face, then three
+  // lighter pieces of it, each nearer the tip (up to `to`, points).
+  const FACE_STEPS = {faceLow: {to: 5.5, color: '#25C2D3'},
+    faceMid: {to: 0, color: '#2DC8D7'}, faceTip: {to: -5.5, color: '#34CEDB'}};
+  const ARROW = {fill: '#1DBCCE', edge: '#1894A5', outline: '#FFFFFF',
     wallTop: '#C8E0E0', wallBottom: '#B0CCCC', shadow: '#000000'};
   // Owner 2026-10-31 ("same in all zoom steps"): the halo is 60 pt on
   // screen at every zoom, and the arrow keeps one size at every zoom and tilt.
@@ -185,6 +190,14 @@
     const seen = diameter(arrowOutline(ARROW_OUTLINE).map(p => arrowProject(p, rotation, tilt, 0)));
     return seen > 0 ? longSide / seen : 1;
   };
+  // The part of [pts] nearer the tip than [y].
+  const upTo = (pts, y) => pts.flatMap((p, i) => {
+    const q = pts[(i + 1) % pts.length], out = p[1] <= y ? [p] : [];
+    if ((p[1] <= y) !== (q[1] <= y)) {
+      out.push([p[0] + (q[0] - p[0]) * (y - p[1]) / (q[1] - p[1]), y]);
+    }
+    return out;
+  });
   const svgPath = pts => 'M' + pts.map(p => p[0].toFixed(2) + ' ' + p[1].toFixed(2)).join('L') + 'Z';
   // The arrow's layers (Symbol paths around the anchor) for its rotation on
   // screen and the map's tilt, bottom to top.
@@ -224,6 +237,9 @@
       wallTop: wall?.top ?? null,
       outline: svgPath(rim),
       face: svgPath(at(-ARROW_EDGE / 2, h)),
+      ...Object.fromEntries(Object.entries(FACE_STEPS).map(([name, {to}]) =>
+        [name, svgPath(upTo(arrowOutline(-ARROW_EDGE), to)
+          .map(p => arrowProject(p, rotation, tilt, h, scale)))])),
     };
   };
   const symbol = (path, fillColor, fillOpacity, extra = {}) => ({path, fillColor, fillOpacity,
@@ -232,8 +248,8 @@
   // heading, to a hundredth of a degree.
   const vehicleRotation = (heading, mapHeading) =>
     Math.round((((heading - mapHeading) % 360) + 360) % 360 * 100) / 100;
-  // The face (the car's own marker): teal with the darker inner edge as
-  // its 1 pt stroke.
+  // The face (the car's own marker) with the darker inner edge as its
+  // stroke.
   const faceSymbol = layers => symbol(layers.face, ARROW.fill, 1,
     {strokeColor: ARROW.edge, strokeOpacity: 1, strokeWeight: ARROW_EDGE});
   // The arrow's layers by "rotation/tilt" (whole degrees), the most
@@ -869,10 +885,14 @@
     const ownVehicles = new WeakSet();
     // The plugin's own-vehicle marker (the face) with its layers under it
     // and its halo. Returns the car's handle for driverMapCamera.vehicle().
-    const LAYERS = ['shadowOuter', 'shadowMid', 'shadowInner', 'wallBottom', 'wallTop', 'outline'];
+    const LAYERS = ['shadowOuter', 'shadowMid', 'shadowInner', 'wallBottom', 'wallTop', 'outline',
+      ...Object.keys(FACE_STEPS)];
+    // The lighter pieces of the face lie on it, the rest under it.
+    const layerZ = (name, zIndex) => (zIndex ?? 0) - (name in FACE_STEPS ? 0 : 1);
     const LAYER_STYLE = {shadowOuter: [ARROW.shadow, .04], shadowMid: [ARROW.shadow, .06],
       shadowInner: [ARROW.shadow, .1],
-      wallBottom: [ARROW.wallBottom, 1], wallTop: [ARROW.wallTop, 1], outline: [ARROW.outline, 1]};
+      wallBottom: [ARROW.wallBottom, 1], wallTop: [ARROW.wallTop, 1], outline: [ARROW.outline, 1],
+      ...Object.fromEntries(Object.entries(FACE_STEPS).map(([name, {color}]) => [name, [color, 1]]))};
     const ownVehicle = (marker, zIndex) => {
       // Made bottom first (the halo, then the layers): at one z-index, Maps
       // paints the later one on top.
@@ -884,7 +904,7 @@
         clickable: false, zIndex: 0, position: marker.getPosition(),
       });
       const under = Object.fromEntries(LAYERS.map(name => [name, new NativeMarker({
-        clickable: false, zIndex: (zIndex ?? 0) - 1, position: marker.getPosition(),
+        clickable: false, zIndex: layerZ(name, zIndex), position: marker.getPosition(),
       })]));
       let heading = 0, state = null, listeners = [], drawn = '';
       const draw = () => {
@@ -952,7 +972,7 @@
       marker.addListener('opacity_changed', fade);
       marker.addListener('zindex_changed', () => {
         // The halo stays at 0, under the trip pins.
-        for (const name of LAYERS) under[name].setZIndex((marker.getZIndex() ?? 0) - 1);
+        for (const name of LAYERS) under[name].setZIndex(layerZ(name, marker.getZIndex()));
       });
       marker.addListener('map_changed', attach);
       attach();

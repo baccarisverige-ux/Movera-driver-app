@@ -9,10 +9,10 @@ import 'package:movera/widgets/movera_vehicle_marker.dart';
 
 import '../../integration_test/headless_map_platform.dart';
 
-/// Owner 2026-10-31 (Rules plan/driver-pin/SPEC.md): the driver's own
-/// position is a teal navigation arrowhead with a notch at its back, a
-/// darker teal inner edge, a thin white outline and a soft shadow, about
-/// 18 x 21 pt seen from above, in perspective with a mint-grey thickness on
+/// Owner 2026-12-24 (his own arrow, nav-arrow-clean.png) and 2026-10-31:
+/// the driver's own position is a turquoise arrowhead with a notch at its
+/// back, a darker inner edge, a thin white outline and a soft shadow, about
+/// 20 x 23 pt seen from above, in perspective with a mint-grey thickness on
 /// a tilted map, ONE screen size at every zoom and tilt ("same in all zoom
 /// steps"), pointing along the heading whatever the map's bearing, over a
 /// grey halo of 60 pt on screen at every zoom.
@@ -40,24 +40,26 @@ Marker _own(double heading, {BitmapDescriptor? icon, String id = 'driver'}) =>
     );
 
 /// The arrow for [rotation] and [tilt] drawn centred in a [size] square at
-/// 1x; its pixels by offset from the centre.
+/// [density] pixels a point; its pixels by offset from the centre.
 Future<Color Function(double dx, double dy)> _arrow({
   double rotation = 0,
   double tilt = 0,
   int size = 80,
+  int density = 8,
 }) async {
   final recorder = ui.PictureRecorder();
   MoveraVehicleMarker.paint(
-    Canvas(recorder),
+    Canvas(recorder)..scale(density.toDouble()),
     Offset(size / 2, size / 2),
     rotation: rotation,
     tilt: tilt,
   );
-  final image = await recorder.endRecording().toImage(size, size);
+  final image = await recorder.endRecording().toImage(size * density, size * density);
   final data = (await image.toByteData())!;
   return (double dx, double dy) {
-    final x = (size / 2 + dx).floor(), y = (size / 2 + dy).floor();
-    final i = (y * size + x) * 4;
+    final x = ((size / 2 + dx) * density).floor();
+    final y = ((size / 2 + dy) * density).floor();
+    final i = (y * size * density + x) * 4;
     return Color.fromARGB(
       data.getUint8(i + 3),
       data.getUint8(i),
@@ -85,10 +87,10 @@ void main() {
   tearDown(MoveraVehicleMarker.debugReset);
 
   group('the shape and colours', () {
-    test('about 18 x 21 pt seen from above, centred on the position', () {
+    test('about 20 x 23 pt seen from above, centred on the position', () {
       final flat = MoveraVehicleMarker.layers(rotation: 0, tilt: 0).bounds;
-      expect(flat.width, closeTo(18, .75));
-      expect(flat.height, closeTo(21, .75));
+      expect(flat.width, closeTo(20, .75));
+      expect(flat.height, closeTo(23, .75));
       expect(flat.center.dx, closeTo(0, .1));
       expect(flat.center.dy, closeTo(0, .1));
       expect(
@@ -105,20 +107,22 @@ void main() {
       final back = maxY((p) => p.dx.abs() > 5);
       final middle = maxY((p) => p.dx.abs() < .2);
       expect(back - middle, greaterThan(1.5), reason: 'the back is notched');
-      // Rounded tip: no point at the raw corner (0, -12).
+      // Rounded tip: no point at the raw corner (0, -12.93).
       final tip = outline.map((p) => p.dy).reduce((a, b) => a < b ? a : b);
-      expect(tip, greaterThan(-11.5));
+      expect(tip, greaterThan(-12));
     });
 
-    test('teal face, darker inner edge, white outline, soft shadow', () async {
+    test('turquoise face, darker inner edge, white outline, soft shadow', () async {
       final at = await _arrow();
-      expect(_off(at(0, 2), MoveraVehicleMarker.fill), lessThan(3));
-      expect(_rgb(MoveraVehicleMarker.fill), 0x00A8C0);
-      expect(_rgb(MoveraVehicleMarker.innerEdge), 0x0090A8);
+      // The owner's picture: lighter at the tip, darker at the back.
+      expect(_off(at(0, -9), const Color(0xFF37D0DC)), lessThan(5));
+      expect(_off(at(0, 2), const Color(0xFF27C3D3)), lessThan(5));
+      expect(_off(at(-7.5, 10), const Color(0xFF1CBACC)), lessThan(5));
+      expect(_rgb(MoveraVehicleMarker.innerEdge), 0x1894A5);
       // Walk left from the face across the left edge (y = 6, near the
       // back): teal, then the darker edge, then the white outline, then the
       // shadow, then nothing.
-      final row = [for (var x = 0.0; x > -16; x -= .5) at(x, 6)];
+      final row = [for (var x = 0.0; x > -16; x -= .125) at(x, 6)];
       final edge = row.indexWhere(
         (c) => _off(c, MoveraVehicleMarker.innerEdge) < 12,
       );
@@ -146,7 +150,7 @@ void main() {
           rotation: 0,
           tilt: 67.5,
         ).outline.map((p) => p.dy).reduce((a, b) => a > b ? a : b),
-        lessThan(8),
+        lessThan(9),
       );
       final top = across.outline
           .map((p) => p.dy)
@@ -176,8 +180,8 @@ void main() {
         MoveraVehicleMarker.layers(rotation: 0, tilt: 0).outline,
       );
       expect(flatLong, closeTo(MoveraVehicleMarker.longSide, 1e-9));
-      // Tip to wing of the 18 x 21 pt arrow.
-      expect(flatLong, closeTo(22, 1));
+      // Tip to wing of the 20 x 23 pt arrow.
+      expect(flatLong, closeTo(24.5, 1));
       for (final rotation in [0.0, 30.0, 90.0, 135.0, 270.0]) {
         for (final tilt in [0.0, 10.0, 28.9, 45.0, 57.9, 67.5]) {
           final layers = MoveraVehicleMarker.layers(
@@ -271,14 +275,14 @@ void main() {
       ]) {
         final at = await _arrow(rotation: rotation);
         expect(
-          _off(at(tip.dx, tip.dy), MoveraVehicleMarker.fill),
-          lessThan(3),
-          reason: 'teal at the tip, rotation $rotation',
+          _off(at(tip.dx, tip.dy), const Color(0xFF31CBD9)),
+          lessThan(6),
+          reason: 'turquoise at the tip, rotation $rotation',
         );
         expect(
-          _off(at(side.dx, side.dy), MoveraVehicleMarker.fill),
+          _off(at(side.dx, side.dy), const Color(0xFF29C5D4)),
           greaterThan(20),
-          reason: 'not teal beside the tip, rotation $rotation',
+          reason: 'not turquoise beside the tip, rotation $rotation',
         );
       }
     });
