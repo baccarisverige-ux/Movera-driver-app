@@ -361,24 +361,6 @@ extension _HomeMapTopIsland on _DriverHomeState {
 
   /// The radar as always (also under the slid sheet while the card shows).
   Widget _homeRadarLayerPlain() {
-    if (_homeSheetInactive) {
-      // Account on hold: the radar rides the red sheet's notch.
-      return ValueListenableBuilder<double>(
-        valueListenable: _panelSlidePosition,
-        builder: (context, position, child) => Positioned(
-          left: 0,
-          right: 0,
-          bottom:
-              MoveraSheetMetrics.collapsedHeight -
-              50 +
-              (_homeExpandedHeight(context) -
-                      MoveraSheetMetrics.collapsedHeight) *
-                  position,
-          child: child!,
-        ),
-        child: Center(child: _radarDragToSheet(child: _buildGoOnlineButton())),
-      );
-    }
     return Positioned(
       left: 0,
       right: 0,
@@ -435,25 +417,6 @@ extension _HomeMapTopIsland on _DriverHomeState {
             },
           ),
         ),
-      ),
-    );
-  }
-
-  /// Account on hold: the red dock, faded out as the red sheet opens.
-  Widget? _inactiveDock() {
-    if (!_homeSheetInactive) {
-      return null;
-    }
-    return _sheetPointer(
-      DriverSheetNav.collapsedDock(
-        context: context,
-        scaffoldKey: _scaffoldKey,
-        isOnline: _isOnline,
-        hasRideOffers: _hasRideOffers || _radarHomeOffers.isNotEmpty,
-        hasScheduledRideOffers: _hasScheduledRideOffers,
-        goOnlinePulseController: _goOnlinePulseController,
-        onOpenScheduledRides: _openScheduledRides,
-        inactive: true,
       ),
     );
   }

@@ -4575,6 +4575,50 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String get homeRowCarPhotos => 'Bilfoton';
+
+  @override
+  String get homeRowNotVerified => 'Inte verifierad';
+
+  @override
+  String get homeRowEmailForApproval => 'Det behövs för att bli godkänd.';
+
+  @override
+  String get homeRowNotApproved => 'Godkändes inte';
+
+  @override
+  String get homeRowMoveraChecks => 'Movera granskar det';
+
+  @override
+  String homeRowExpires(String when) {
+    return 'Går ut $when';
+  }
+
+  @override
+  String get homeRowNoFleet => 'Du är inte med i något åkeri';
+
+  @override
+  String get homeRowInvited => 'Bjöd in dig';
+
+  @override
+  String get homeRowDebt => 'Skuld till Movera';
+
+  @override
+  String homeRowOwes(String owed, String limit) {
+    return '$owed (gräns $limit)';
+  }
+
+  @override
+  String get homeRowOwesDetail =>
+      'Du får inga resor som betalas i bilen förrän du betalar Movera.';
+
+  @override
+  String get homeRowToDo => 'Behöver åtgärdas';
+
+  @override
+  String get homeRowChoose => 'Välj';
+
+  @override
   String get liveShareSwitch => 'Dela min plats';
 
   @override

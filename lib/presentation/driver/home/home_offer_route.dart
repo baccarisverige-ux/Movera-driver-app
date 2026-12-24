@@ -72,6 +72,11 @@ const double _logoWidth = 62;
 const double _logoInset = 5;
 const double _radarGap = 4;
 
+/// P1 (owner 24 Dec): closed Home's logo, lower and more to the left than
+/// before (phone; Google's free space: 10 around, 5 under it).
+const double _logoLower = 19;
+const double _logoMoreLeft = 10;
+
 /// Web: the logo right of the round safety button, its legal text above the
 /// buttons until the sheet takes both along.
 const _webHomeLegal = WebMapLegal(
@@ -194,9 +199,32 @@ extension _HomeOfferRoute on _DriverHomeState {
   /// same change on top and bottom keeps the map's centre; the camera sums
   /// keep [_homeMapInsets]. An offer's card stands higher than the sheet.
   SheetMapPlace _homeMapPlace() {
-    final rest = _homeMapInsets(context).edgeInsets;
+    // P1 (owner 24 Dec, whometop16): on the phone, closed Home's logo
+    // rests 19 pt lower and 10 pt more to the left; the same change on both
+    // sides keeps the map's centre, and the camera sums keep
+    // [_homeMapInsets]. Only where it then still rests beside the radar
+    // (a narrow phone has no room: Google's free space from our round
+    // button and the radar comes first, the logo stays where it was).
+    // The web page keeps its own numbers (_webHomeLegal).
+    final insets = _homeMapInsets(context).edgeInsets;
     final screen = MediaQuery.sizeOf(context);
     final pixel = MediaQuery.devicePixelRatioOf(context);
+    final web = SheetMapRule.onWebPage;
+    double over(double left) => _logoOverRadar(
+      screen.width,
+      web ? _webHomeLegal.logoLeft - _logoInset : left,
+      // Google's web logo, and the free space it asks for.
+      logoWidth: web ? 66 : _logoWidth,
+      gap: web ? 10 : _radarGap,
+    );
+    final logoMoved = !web && over(insets.left - _logoMoreLeft) == 0;
+    final rest = logoMoved
+        ? insets -
+              const EdgeInsets.symmetric(
+                horizontal: _logoMoreLeft,
+                vertical: _logoLower,
+              )
+        : insets;
     EdgeInsets above(double sheet) =>
         rest +
         EdgeInsets.symmetric(
@@ -206,16 +234,9 @@ extension _HomeOfferRoute on _DriverHomeState {
         );
     final low =
         MoveraSheetMetrics.collapsedHeight +
-        18 +
-        _logoOverRadar(
-          screen.width,
-          SheetMapRule.onWebPage
-              ? _webHomeLegal.logoLeft - _logoInset
-              : rest.left,
-          // Google's web logo, and the free space it asks for.
-          logoWidth: SheetMapRule.onWebPage ? 66 : _logoWidth,
-          gap: SheetMapRule.onWebPage ? 10 : _radarGap,
-        );
+        18 -
+        (logoMoved ? _logoLower : 0) +
+        over(rest.left);
     if (!SheetMapRule.logoFollowsSheet) return (padding: above(low), lift: 0);
     final way =
         _HomeMapSheet(this)._homeExpandedHeight(context) -
