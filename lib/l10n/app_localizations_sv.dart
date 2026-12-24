@@ -126,6 +126,9 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String get prefRideTypes => 'Resetyper';
+
+  @override
   String get prefChooseRideOptions => 'Välj dina reseval';
 
   @override

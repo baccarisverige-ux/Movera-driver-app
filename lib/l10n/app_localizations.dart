@@ -298,6 +298,12 @@ abstract class AppLocalizations {
   /// **'{active} of {total} active'**
   String prefActiveOfTotal(int active, int total);
 
+  /// No description provided for @prefRideTypes.
+  ///
+  /// In en, this message translates to:
+  /// **'Ride types'**
+  String get prefRideTypes;
+
   /// No description provided for @prefChooseRideOptions.
   ///
   /// In en, this message translates to:

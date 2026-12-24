@@ -128,6 +128,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get prefRideTypes => 'Ride types';
+
+  @override
   String get prefChooseRideOptions => 'Choose your ride options';
 
   @override

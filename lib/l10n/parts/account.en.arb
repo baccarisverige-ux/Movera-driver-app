@@ -60,6 +60,7 @@
       }
     }
   },
+  "prefRideTypes": "Ride types",
   "prefChooseRideOptions": "Choose your ride options",
   "prefSelectRideTypes": "Select the ride types you'd like available for your trips",
   "prefMoveraSetsFromCar": "Movera sets these from your car. Switch off any you don’t want.",

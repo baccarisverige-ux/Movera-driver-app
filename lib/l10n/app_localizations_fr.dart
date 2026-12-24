@@ -129,6 +129,9 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get prefRideTypes => 'Types de course';
+
+  @override
   String get prefChooseRideOptions => 'Choisissez vos options de course';
 
   @override
