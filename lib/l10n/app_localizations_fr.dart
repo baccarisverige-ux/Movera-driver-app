@@ -1185,6 +1185,28 @@ class AppLocalizationsFr extends AppLocalizations {
   String get earningsBonusIncluded => 'Bonus (inclus)';
 
   @override
+  String campaignBonusTrips(String amount, String target) {
+    return 'Bonus de $amount pour $target courses';
+  }
+
+  @override
+  String campaignBonusHours(String amount, String target) {
+    return 'Bonus de $amount pour $target en ligne';
+  }
+
+  @override
+  String get campaignNew => 'Nouveau';
+
+  @override
+  String get campaignsActive => 'En cours';
+
+  @override
+  String get campaignsUpcoming => 'À venir';
+
+  @override
+  String get campaignsEndedSection => 'Terminées';
+
+  @override
   String get cancelNextTripQuestion => 'Annuler la prochaine course ?';
 
   @override
@@ -1794,6 +1816,32 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get cleaningFeeReport => 'Signaler une voiture sale';
+
+  @override
+  String get logsLeftToDrive => 'de conduite restantes';
+
+  @override
+  String get logsCanDriveNow => 'Vous pouvez conduire maintenant';
+
+  @override
+  String get logsDriven => 'Temps conduit';
+
+  @override
+  String get logsDrivenWhat =>
+      'Vers les prises en charge et pendant les courses';
+
+  @override
+  String get logsLimit => 'Limite de conduite';
+
+  @override
+  String get logsLimitWhen => 'Sur 24 heures';
+
+  @override
+  String get logsRest => 'Repos';
+
+  @override
+  String get logsRestWhat =>
+      'Hors ligne d\'affilée, puis le compteur repart à zéro';
 
   @override
   String get fleetJoinTitle => 'Rejoindre votre flotte';

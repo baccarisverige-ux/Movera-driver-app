@@ -2056,6 +2056,42 @@ abstract class AppLocalizations {
   /// **'Bonuses (included)'**
   String get earningsBonusIncluded;
 
+  /// Title of a trips campaign on the Campaigns page (wcam7), e.g. 'Bonus 80 kr for 8 trips'; amount is the server's Money.
+  ///
+  /// In en, this message translates to:
+  /// **'Bonus {amount} for {target} trips'**
+  String campaignBonusTrips(String amount, String target);
+
+  /// Title of an online-hours campaign (wcam7), e.g. 'Bonus 60 kr for 3 h online'.
+  ///
+  /// In en, this message translates to:
+  /// **'Bonus {amount} for {target} online'**
+  String campaignBonusHours(String amount, String target);
+
+  /// Small blue label next to the date of a campaign the driver has not seen yet (wcam7).
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get campaignNew;
+
+  /// Section label above the running and paused campaigns (wcam7).
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get campaignsActive;
+
+  /// Section label above the campaigns that have not started (wcam7).
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get campaignsUpcoming;
+
+  /// Section label above the campaigns that have ended.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended'**
+  String get campaignsEndedSection;
+
   /// No description provided for @cancelNextTripQuestion.
   ///
   /// In en, this message translates to:
@@ -3069,6 +3105,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Report a dirty car'**
   String get cleaningFeeReport;
+
+  /// Under the big time left on the Driving logs page (wlog3), e.g. '6 h 40 min' / 'left to drive'.
+  ///
+  /// In en, this message translates to:
+  /// **'left to drive'**
+  String get logsLeftToDrive;
+
+  /// Driving logs page, under the car, while the driver has not reached the limit.
+  ///
+  /// In en, this message translates to:
+  /// **'You can drive now'**
+  String get logsCanDriveNow;
+
+  /// Driving logs row title: the time driven since the last full rest.
+  ///
+  /// In en, this message translates to:
+  /// **'Driven'**
+  String get logsDriven;
+
+  /// Driving logs row, second line of Driven: only driving to pickups and on trips counts.
+  ///
+  /// In en, this message translates to:
+  /// **'To pickups and on trips'**
+  String get logsDrivenWhat;
+
+  /// Driving logs row title: the most driving time allowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Driving limit'**
+  String get logsLimit;
+
+  /// Driving logs row, second line of Driving limit (the server counts at most the last 24 hours).
+  ///
+  /// In en, this message translates to:
+  /// **'In 24 hours'**
+  String get logsLimitWhen;
+
+  /// Driving logs row title: the offline time that starts the count again.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest'**
+  String get logsRest;
+
+  /// Driving logs row, second line of Rest.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline in a row, then it starts again'**
+  String get logsRestWhat;
 
   /// No description provided for @fleetJoinTitle.
   ///

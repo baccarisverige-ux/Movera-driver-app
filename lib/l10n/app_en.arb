@@ -909,16 +909,24 @@
   "@campaignProgressTrips": {
     "description": "BQ-V44 texts.progressTrips: the server's progress.done and progress.target, plain numbers.",
     "placeholders": {
-      "done": {"type": "String"},
-      "target": {"type": "String"}
+      "done": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
     }
   },
   "campaignProgressHours": "{done} of {target} online",
   "@campaignProgressHours": {
     "description": "BQ-V44 texts.progressHours: done and target are the server's minutes, each written with campaignDuration, e.g. 4 h 20 min of 10 h online.",
     "placeholders": {
-      "done": {"type": "String"},
-      "target": {"type": "String"}
+      "done": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
     }
   },
   "campaignEarned": "Earned – added to your next payout",
@@ -929,14 +937,18 @@
   "@campaignStartsOn": {
     "description": "BQ-V44 texts.startsOn: a scheduled campaign; date is the local start date, e.g. 1 Dec.",
     "placeholders": {
-      "date": {"type": "String"}
+      "date": {
+        "type": "String"
+      }
     }
   },
   "campaignEndsOn": "Ends {date}",
   "@campaignEndsOn": {
     "description": "BQ-V44 texts.endsOn: an active or paused campaign; date is the local end date, e.g. 30 Nov.",
     "placeholders": {
-      "date": {"type": "String"}
+      "date": {
+        "type": "String"
+      }
     }
   },
   "campaignPaused": "Paused",
@@ -955,15 +967,21 @@
   "@campaignDuration": {
     "description": "BQ-V44 texts.duration: minutes from the server as hours and minutes, e.g. 4 h 20 min.",
     "placeholders": {
-      "h": {"type": "int"},
-      "m": {"type": "int"}
+      "h": {
+        "type": "int"
+      },
+      "m": {
+        "type": "int"
+      }
     }
   },
   "campaignDurationWholeHours": "{h} h",
   "@campaignDurationWholeHours": {
     "description": "BQ-V44 texts.durationWholeHours: whole hours (no minutes left), e.g. 10 h.",
     "placeholders": {
-      "h": {"type": "int"}
+      "h": {
+        "type": "int"
+      }
     }
   },
   "campaignsCouldNotLoad": "Campaigns could not be loaded.",
@@ -973,6 +991,46 @@
   "earningsBonusIncluded": "Bonuses (included)",
   "@earningsBonusIncluded": {
     "description": "BQ-V44 (contract EarningsPeriod.bonus): the trip bonuses and campaign bonuses of the period, already inside the total above (net); never added to it again."
+  },
+  "campaignBonusTrips": "Bonus {amount} for {target} trips",
+  "@campaignBonusTrips": {
+    "description": "Title of a trips campaign on the Campaigns page (wcam7), e.g. 'Bonus 80 kr for 8 trips'; amount is the server's Money.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "campaignBonusHours": "Bonus {amount} for {target} online",
+  "@campaignBonusHours": {
+    "description": "Title of an online-hours campaign (wcam7), e.g. 'Bonus 60 kr for 3 h online'.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "campaignNew": "New",
+  "@campaignNew": {
+    "description": "Small blue label next to the date of a campaign the driver has not seen yet (wcam7)."
+  },
+  "campaignsActive": "Active",
+  "@campaignsActive": {
+    "description": "Section label above the running and paused campaigns (wcam7)."
+  },
+  "campaignsUpcoming": "Upcoming",
+  "@campaignsUpcoming": {
+    "description": "Section label above the campaigns that have not started (wcam7)."
+  },
+  "campaignsEndedSection": "Ended",
+  "@campaignsEndedSection": {
+    "description": "Section label above the campaigns that have ended."
   },
   "cancelNextTripQuestion": "Cancel the next trip?",
   "cancelThisTripQuestion": "Cancel this trip?",
@@ -1681,6 +1739,38 @@
   "cleaningFeeReport": "Report a dirty car",
   "@cleaningFeeReport": {
     "description": "Trip details: opens the cleaning fee page; shown only when the server says the zone has it."
+  },
+  "logsLeftToDrive": "left to drive",
+  "@logsLeftToDrive": {
+    "description": "Under the big time left on the Driving logs page (wlog3), e.g. '6 h 40 min' / 'left to drive'."
+  },
+  "logsCanDriveNow": "You can drive now",
+  "@logsCanDriveNow": {
+    "description": "Driving logs page, under the car, while the driver has not reached the limit."
+  },
+  "logsDriven": "Driven",
+  "@logsDriven": {
+    "description": "Driving logs row title: the time driven since the last full rest."
+  },
+  "logsDrivenWhat": "To pickups and on trips",
+  "@logsDrivenWhat": {
+    "description": "Driving logs row, second line of Driven: only driving to pickups and on trips counts."
+  },
+  "logsLimit": "Driving limit",
+  "@logsLimit": {
+    "description": "Driving logs row title: the most driving time allowed."
+  },
+  "logsLimitWhen": "In 24 hours",
+  "@logsLimitWhen": {
+    "description": "Driving logs row, second line of Driving limit (the server counts at most the last 24 hours)."
+  },
+  "logsRest": "Rest",
+  "@logsRest": {
+    "description": "Driving logs row title: the offline time that starts the count again."
+  },
+  "logsRestWhat": "Offline in a row, then it starts again",
+  "@logsRestWhat": {
+    "description": "Driving logs row, second line of Rest."
   },
   "fleetJoinTitle": "Join your fleet",
   "fleetJoinBody": "Your fleet owner shares the Movera code with you. Enter it with the owner’s name and e-mail as registered with Movera.",
