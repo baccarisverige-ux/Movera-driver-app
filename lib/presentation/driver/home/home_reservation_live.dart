@@ -162,14 +162,15 @@ extension _HomeReservationLive on _DriverHomeState {
     final onIsland = switch (refusal) {
       null when answer.won => HomeIslandNotices.reservationAcceptedAt(
         ride.pickupTime,
-      ),
-      ReservationRefusal.network => HomeIslandNotices.reservationNoConnection,
+      ).forRide(ride.id),
+      ReservationRefusal.network =>
+        HomeIslandNotices.reservationNoConnection.forRide(ride.id),
       _ when answer.words == tr.islandNoLongerAvailable =>
-        HomeIslandNotices.reservationUnavailable,
+        HomeIslandNotices.reservationUnavailable.forRide(ride.id),
       _ => null,
     };
     if (onIsland != null) {
-      IslandMessages.show(onIsland.forRide(ride.id));
+      IslandMessages.show(onIsland);
     } else if (answer.words case final words?) {
       _sayOverSheet(words);
     }
