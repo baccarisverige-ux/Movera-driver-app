@@ -770,12 +770,14 @@ extension _HomeMapSheet on _DriverHomeState {
               webCameraControlEnabled: false,
               mapToolbarEnabled: false,
               compassEnabled: false,
-              buildingsEnabled: true,
+              // Owner 24 Dec: the driver's map is flat (no raised
+              // buildings, no tilt); two-finger rotation stays.
+              buildingsEnabled: false,
               indoorViewEnabled: false,
               scrollGesturesEnabled: true,
               zoomGesturesEnabled: true,
               rotateGesturesEnabled: true,
-              tiltGesturesEnabled: true,
+              tiltGesturesEnabled: false,
               onUserGesture: _camera.userGesture,
               onTouching: (down) => _camera.touching = down,
               onCameraIdle: () {
@@ -900,7 +902,9 @@ extension _HomeMapSheet on _DriverHomeState {
                         _rebuild(() => _routeZoomStep = step);
                       }
                     },
-                    buildingsEnabled: true,
+                    // Owner 24 Dec: flat, no tilt; rotation stays.
+                    buildingsEnabled: false,
+                    tiltGesturesEnabled: false,
                     mapType: MapType.normal,
                     padding: _HomeOfferRoute(this)._homeMapPadding(context),
                     onMapCreated: (GoogleMapController controller) {
