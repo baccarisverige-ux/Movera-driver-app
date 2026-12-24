@@ -285,6 +285,8 @@ void main() {
       find.descendant(of: card, matching: find.text('120,00 kr')),
       findsNothing,
     );
+    // The first 0.4 s after the sheet is up take no touch (owner 24 Dec).
+    await _frames(tester, const Duration(milliseconds: 900));
     await tester.tap(find.byKey(const ValueKey<String>('radar-match-far')));
     await tester.pump();
     dispatch.claims.single.complete(ClaimResult.success(_far()));
@@ -372,6 +374,8 @@ void main() {
       find.byKey(const ValueKey<String>('radar-offer-card-far')),
       findsOneWidget,
     );
+    // The first 0.4 s after the sheet is up take no touch (owner 24 Dec).
+    await _frames(tester, const Duration(milliseconds: 900));
     await tester.tap(find.byKey(const ValueKey<String>('radar-match-far')));
     await tester.pump();
     dispatch.claims.single.complete(ClaimResult.success(offer));

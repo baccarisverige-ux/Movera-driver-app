@@ -160,20 +160,13 @@ void main() {
     final dispatch = _Dispatch();
     await _mount(tester, dispatch);
     await _match(tester, 'first');
-    // The × sits beside the card, in the card's own Stack.
     final close = find.descendant(
-      of: find
-          .ancestor(
-            of: find.byKey(const ValueKey<String>('radar-offer-card-first')),
-            matching: find.byType(Stack),
-          )
-          .first,
+      of: find.byKey(const ValueKey<String>('radar-offer-card-first')),
       matching: find.byKey(const ValueKey<String>('radar-offer-close')),
     );
-    if (close.evaluate().isNotEmpty) {
-      await tester.tap(close);
-      await _frames(tester);
-    }
+    expect(tester.widget<GestureDetector>(close).onTap, isNull);
+    await tester.tap(close, warnIfMissed: false);
+    await _frames(tester);
     await win(tester, dispatch);
     expect(find.byType(AcceptRide), findsOneWidget);
     await finish(tester, dispatch);

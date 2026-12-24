@@ -289,20 +289,28 @@ void main() {
       DriverOfferRules.current.exclusiveAcceptTime +
           const Duration(milliseconds: 4500),
     );
-    // Its card fades out: Match and × are off.
+    // It says "Not available", then leaves: Match and × are off.
     final card = find.byKey(const ValueKey<String>('nearby-3'));
     expect(card, findsOneWidget);
     expect(
       tester
-          .widget<FilledButton>(
+          .widget<GestureDetector>(
             find.byKey(const ValueKey<String>('radar-match-nearby-3')),
           )
-          .onPressed,
+          .onTap,
       isNull,
     );
     expect(
-      find.byKey(const ValueKey<String>('radar-offer-dismiss-nearby-3')),
-      findsNothing,
+      tester
+          .widget<GestureDetector>(
+            find.byKey(const ValueKey<String>('radar-offer-dismiss-nearby-3')),
+          )
+          .onTap,
+      isNull,
+    );
+    expect(
+      find.descendant(of: card, matching: find.text('Not available')),
+      findsOneWidget,
     );
     expectNoException(tester);
 
@@ -328,7 +336,10 @@ void main() {
 
     expect(find.text('Matching trip'), findsOneWidget);
     expect(
-      find.descendant(of: card, matching: find.text('Matching…')),
+      find.descendant(
+        of: card,
+        matching: find.byKey(const ValueKey<String>('offer-bar-turning')),
+      ),
       findsOneWidget,
     );
     expectNoException(tester);
@@ -336,7 +347,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 1500));
     // A short banner says why; the card fades out of the list.
     expect(find.text('Taken by another driver'), findsOneWidget);
-    expect(tester.widget<FilledButton>(match).onPressed, isNull);
+    expect(tester.widget<GestureDetector>(match).onTap, isNull);
     expect(find.byType(AcceptRide), findsNothing);
     expectNoException(tester);
   });
@@ -349,19 +360,17 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: RideRequests()));
     await tester.pump(const Duration(milliseconds: 120));
 
-    // Header: back, small live dot, "Live" and the OFFERS count.
+    // Header: back, small live dot, "Live" and the number of offers.
     expect(find.text('Live'), findsOneWidget);
     expect(
       find.byKey(const ValueKey<String>('radar-live-dot')),
       findsOneWidget,
     );
     expect(
-      find.descendant(
-        of: find.byKey(const ValueKey<String>('radar-live-count')),
-        matching: find.text('OFFERS'),
-      ),
+      find.byKey(const ValueKey<String>('radar-live-count')),
       findsOneWidget,
     );
+    expect(find.textContaining(RegExp(r'^\d+ offers?$')), findsOneWidget);
     final ids = ['nearby-1', 'nearby-2', 'nearby-3']
         .where(
           (id) => find
@@ -374,14 +383,18 @@ void main() {
     // Same card as Home: pickup distance, trip length, Match and ×.
     for (final id in ids) {
       final card = find.byKey(ValueKey<String>('radar-offer-card-$id'));
-      expect(
-        find.descendant(of: card, matching: find.textContaining('km away')),
-        findsOneWidget,
-      );
-      expect(
-        find.descendant(of: card, matching: find.textContaining('min trip')),
-        findsOneWidget,
-      );
+      for (final stop in ['pickup', 'dropoff']) {
+        final trailing = find.descendant(
+          of: card,
+          matching: find.byKey(
+            ValueKey<String>('radar-offer-$stop-$id-trailing'),
+          ),
+        );
+        expect(
+          tester.widget<Text>(trailing).data,
+          matches(RegExp(r'^\d+ min · [\d.]+ k?m$')),
+        );
+      }
       expect(find.byKey(ValueKey<String>('radar-match-$id')), findsOneWidget);
       expect(
         find.byKey(ValueKey<String>('radar-offer-dismiss-$id')),

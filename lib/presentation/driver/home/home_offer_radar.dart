@@ -1134,7 +1134,8 @@ extension _HomeOfferRadar on _DriverHomeState {
         currency: offer.driverBonus?.currency,
       );
 
-  /// Radar offers on Home: a deck of cards above the radar. The total
+  /// Radar offers on Home: a deck of sheets on the
+  /// phone's bottom edge. The total
   /// count and the way to the full-screen list are on the island's
   /// middle (owner N1, live test 2026-10-26), not above the deck.
   Widget _buildRadarOffersTray() {
@@ -1151,6 +1152,7 @@ extension _HomeOfferRadar on _DriverHomeState {
         key: const ValueKey<String>('radar-home-deck'),
         ids: [for (final offer in offers) offer.id],
         taken: taken,
+        locked: blocked != null,
         onFrontChanged: _onRadarDeckFront,
         cardFor: (id) {
           final offer = offers.firstWhere((item) => item.id == id);
@@ -1158,7 +1160,9 @@ extension _HomeOfferRadar on _DriverHomeState {
           return RadarOfferCard(
             offer: _radarOfferView(offer),
             state: state == _HomeRadarMatchState.resolving
-                ? RadarOfferCardState.matching
+                ? _claimedHomeOffer?.id == id
+                      ? RadarOfferCardState.matched
+                      : RadarOfferCardState.matching
                 : state == _HomeRadarMatchState.claimedElsewhere
                 ? RadarOfferCardState.taken
                 : _radarOfferExpired.contains(id)
@@ -1167,28 +1171,37 @@ extension _HomeOfferRadar on _DriverHomeState {
             onMatch: blocked != null && blocked != id
                 ? null
                 : () => _startHomeRadarMatch(offer),
-            onRoute: () => _previewDirectOfferRoute(offer),
-            // The radar's orange, and a small × that removes the offer;
-            // none while its Match is being sent.
-            contour: MoveraRadarOrb.offerAccent,
-            onClose: blocked == id ? null : () => _closeRadarHomeOffer(offer),
+            breathes: id == _radarExpandedOfferId,
+            handle: id == _radarExpandedOfferId,
+            closeKey: const ValueKey<String>('radar-offer-close'),
+            // The × removes the offer; no touch while a Match is asked.
+            onDismiss: blocked != null
+                ? null
+                : () => _closeRadarHomeOffer(offer),
           );
         },
       ),
     );
   }
 
-  /// The Exclusive offer's content on its Home sheet (the same sheet as
-  /// a reservation request). The grey orb on its top edge accepts; the
-  /// down arrow skips it.
+  /// The Exclusive offer's sheet on Home: its bar accepts, its × skips.
   Widget _buildOutsideRadarOfferCard(
     _HomeDirectOffer offer, {
-    required int secondsLeft,
+    required OfferClock clock,
   }) {
+    final claiming = _HomeExclusive(this)._exclusiveClaiming;
     final reservation = offer.reservation && !offer.driverSigned;
     return ExclusiveRequestSheet(
       offer: _radarOfferView(offer),
-      secondsLeft: secondsLeft,
+      clock: clock,
+      // G4 decision 4: the first tap locks Accept and says "Accepting…"
+      // until the server's answer (or its check).
+      claiming: claiming,
+      onAccept: claiming || !_HomeExclusive(this)._exclusiveLive
+          ? null
+          : _acceptOutsideRadarOffer,
+      // The × skips the offer, like a time out (Q16).
+      onSkip: claiming ? null : _declineOutsideRadarOffer,
       reservation: reservation || offer.bookedTime != null,
       reservationTime: reservation ? offer.pickupTime : offer.bookedTime,
       // On the way to the destination (Q2), or trips toward the next

@@ -1,23 +1,29 @@
-import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:movera/constants/appassets.dart';
 import 'package:movera/core/content/driver_app_texts.dart';
 import 'package:movera/core/dispatch/offer_rules.dart';
-import 'package:movera/presentation/driver/home/components/home_offer_sheet.dart';
-import 'package:movera/widgets/offer_badges.dart';
+import 'package:movera/core/l10n/driver_l10n.dart';
+import 'package:movera/widgets/large_text.dart';
+import 'package:movera/widgets/offer_sheet.dart';
 import 'package:movera/widgets/radar_offer_card.dart';
 
-/// The Exclusive offer on Home: the same sheet as the reservation request
-/// ([OfferSheetBody]), with no picture and no blue. Category and cash
-/// chips, the fare (pickup pay and boost included), the trip minutes,
-/// pickup with its minutes and drop-off with the trip distance, and a
-/// grey pill counting down "Exclusive for you · 12 s". The grey radar orb
-/// on the sheet's top edge accepts.
+export 'package:movera/widgets/offer_sheet_parts.dart';
+
+/// The Exclusive offer on Home (owner 24 Dec): the whole white sheet with
+/// its handle and ×, the price with the category, "Pickup" and "Drop-off"
+/// with their minutes and km, the rider's rating, "Cash", the words
+/// "Exclusive for you" beside the time left, and the blue Accept bar down
+/// to the screen's edge. The details scroll when they are too tall; the
+/// time left and Accept always stay in sight.
 class ExclusiveRequestSheet extends StatelessWidget {
   const ExclusiveRequestSheet({
     super.key,
     required this.offer,
-    required this.secondsLeft,
+    required this.clock,
+    this.claiming = false,
+    this.onAccept,
+    this.onSkip,
     this.reservation = false,
     this.reservationTime,
     this.onYourWay = false,
@@ -27,8 +33,17 @@ class ExclusiveRequestSheet extends StatelessWidget {
 
   final RadarOfferView offer;
 
-  /// Seconds left to accept, on the pill.
-  final int secondsLeft;
+  /// The time left to accept.
+  final OfferClock clock;
+
+  /// Accept is with dispatch: the bar says "Accepting…".
+  final bool claiming;
+
+  /// The whole bar; null while it is locked.
+  final VoidCallback? onAccept;
+
+  /// The ×; null while a claim is deciding.
+  final VoidCallback? onSkip;
 
   /// A reservation close to pickup with no driver yet, and its time.
   final bool reservation;
@@ -40,92 +55,82 @@ class ExclusiveRequestSheet extends StatelessWidget {
   /// Which details show (Q14); the admin's choice by default.
   final OfferCardDetails? details;
 
-  /// The pill's words before the seconds: "Exclusive for you", or
-  /// "Assigned by Movera" for a ride Movera assigned (Q29).
+  /// "Exclusive for you", or "Assigned by Movera" for a ride Movera
+  /// assigned (Q29).
   final String? _lead;
 
-  /// The pill's words; "Exclusive for you" by default.
   String get lead => _lead ?? defaultLead;
 
   static String get defaultLead => tr.exclusiveForYou;
-  static const String _prefix = 'exclusive';
 
-  /// "Exclusive for you · 12 s".
-  static String pillLabel(int seconds, [String? lead]) =>
-      '${lead ?? defaultLead} · ${seconds < 0 ? 0 : seconds} s';
+  /// The sheet's height in the approved picture, until it is measured.
+  static double usualHeight(BuildContext context) =>
+      243 + OfferActionBar.heightOf(context);
 
   @override
   Widget build(BuildContext context) {
     final show = details ?? DriverOfferRules.current.card;
-    // The fare with any pickup pay added: one total.
-    final (whole, rest) = OfferSheetBody.fareParts(offer.shownFare(show));
-    final pickupPlace = show.pickupAddress
-        ? RadarOfferView.street(offer.pickup)
-        : driverText(DriverTexts.offerPickupNearby);
-    final dropoffPlace = show.dropoffAreaOnly
-        ? RadarOfferView.area(offer.dropoff)
-        : RadarOfferView.street(offer.dropoff);
     final id = offer.id;
-    return OfferSheetBody(
-      keyPrefix: _prefix,
-      bodyKey: ValueKey<String>('exclusive-offer-card-$id'),
-      category: offer.category,
-      chips: [
-        // Q18: admin's priority or added money; the fare has it.
-        if (offer.priority)
-          OfferBadge.priority(
-            key: ValueKey<String>('exclusive-offer-priority-$id'),
-          ),
-        if (show.badges && offer.cash)
-          OfferBadge.cash(key: ValueKey<String>('exclusive-offer-cash-$id')),
-        // Owner 2026-11-03: a booked ride always shows its badge.
-        if (reservation)
-          OfferBadge.reservation(
-            reservationTime,
-            key: ValueKey<String>('exclusive-offer-reservation-$id'),
-          ),
-        // Admin raised the fare (Q13); the price has it.
-        if (offer.fareBoost case final boost? when show.badges)
-          OfferBadge.boost(
-            boost,
-            key: ValueKey<String>('exclusive-offer-boost-$id'),
-          ),
-        if (onYourWay)
-          OfferBadge.note(
-            driverText(DriverTexts.offerOnYourWay),
-            key: ValueKey<String>('exclusive-offer-on-your-way-$id'),
-          ),
-        // G4 decision 3: the rider's real rating while the zone shows it
-        // (`offers.offerCard.riderRating`); none at all without one.
-        if (offer.shownRating case final rating? when show.riderRating)
-          Semantics(
-            label: '${tr.riderRatingLabel} $rating',
-            excludeSemantics: true,
-            child: OfferBadge.riderRating(
-              rating,
-              key: ValueKey<String>('exclusive-offer-rating-$id'),
-            ),
-          ),
-      ],
-      fareWhole: whole,
-      fareRest: rest,
-      trip: show.tripMinutesKm
-          ? tr.tripMinutesMinTrip(offer.tripMinutes)
-          : null,
-      pickup: OfferSheetStop(
-        place: pickupPlace,
-        pickup: true,
-        trailing: '${offer.pickupMinutes} min',
+    return OfferSheet(
+      cardKey: ValueKey<String>('exclusive-offer-card-$id'),
+      details: OfferSheetDetails(
+        offer: offer,
+        show: show,
+        dropoff: show.dropoffAreaOnly
+            ? RadarOfferView.area(offer.dropoff)
+            : RadarOfferView.street(offer.dropoff),
+        keyOf: (part) => 'exclusive-$part',
+        badgeKeyOf: (part) => 'exclusive-offer-$part-$id',
+        booked: reservation,
+        bookedTime: reservationTime,
+        onYourWay: onYourWay,
       ),
-      stops: show.stops && offer.stops > 0 ? offer.stopsLabel : null,
-      dropoff: OfferSheetStop(
-        place: dropoffPlace,
-        pickup: false,
-        trailing: show.tripMinutesKm ? OfferSheetBody.km(offer.tripKm) : null,
+      foot: _foot(),
+      bar: OfferActionBar(
+        key: const ValueKey<String>('home-radar-exclusive'),
+        touchKey: const ValueKey<String>('exclusive-radar-touch-target'),
+        word: driverText(DriverTexts.offerAccept),
+        askingWord: tr.offerAccepting,
+        answer: claiming ? OfferAnswer.asking : OfferAnswer.ready,
+        breathes: true,
+        onTap: onAccept,
       ),
-      pillIcon: AppAssets.solarCheckCircle,
-      pillLabel: pillLabel(secondsLeft, lead),
-      pillKey: 'timer',
+      close: OfferCloseButton(
+        touchKey: const ValueKey<String>('direct-offer-dismiss'),
+        label: tr.skipExclusiveOffer,
+        onTap: onSkip,
+      ),
     );
   }
+
+  /// "Exclusive for you" and the time left, over the Accept bar.
+  Widget _foot() => Padding(
+    padding: const EdgeInsets.fromLTRB(49 / 3, 4, 62 / 3, 22),
+    child: Row(
+      children: [
+        Expanded(
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: OfferLabel(
+              key: const ValueKey<String>('exclusive-lead'),
+              icon: SvgPicture.asset(
+                AppAssets.offerExclusive,
+                width: 46 / 3,
+                height: 46 / 3,
+                excludeFromSemantics: true,
+              ),
+              child: KeepWordsText(
+                lead,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: OfferLook.label,
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        OfferTimer(clock: clock),
+      ],
+    ),
+  );
 }

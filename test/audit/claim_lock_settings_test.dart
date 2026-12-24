@@ -120,9 +120,7 @@ Future<void> _mount(WidgetTester tester, _Dispatch dispatch) async {
 }
 
 /// The island's destination search.
-InkWell _search(WidgetTester tester) => tester.widget<InkWell>(
-  find.byKey(const ValueKey<String>('destination-mode-open')),
-);
+Finder _search() => find.byKey(const ValueKey<String>('destination-mode-open'));
 
 /// Ride preferences from the dock: the category tiles.
 Future<void> _openPreferences(WidgetTester tester) async {
@@ -173,17 +171,19 @@ void main() {
       'mode; they come back once it is answered', (tester) async {
     final dispatch = _Dispatch();
     await _mount(tester, dispatch);
-    expect(_search(tester).onTap, isNotNull);
+    // The search is away while Radar trips are up (owner 24 Dec).
+    expect(_search(), findsNothing);
     await _openPreferences(tester);
     expect(_tile(tester, 'Comfort').onTap, isNotNull);
     await _closePreferences(tester);
 
+    await _frames(tester, 20);
     await tester.tap(find.byKey(const ValueKey<String>('radar-match-first')));
     await tester.pump();
     expect(dispatch.claims, hasLength(1));
     expect(
-      _search(tester).onTap,
-      isNull,
+      _search(),
+      findsNothing,
       reason: 'Destination mode waits for the Match',
     );
     await _openPreferences(tester);
@@ -196,10 +196,13 @@ void main() {
 
     dispatch.claims.single.complete(const ClaimResult.alreadyClaimed());
     await _frames(tester, 20);
-    expect(_search(tester).onTap, isNotNull);
     await _openPreferences(tester);
     expect(_tile(tester, 'Comfort').onTap, isNotNull);
     await _closePreferences(tester);
+    // The lost trip leaves, and with it the search is back, unlocked.
+    dispatch.updates.add(const []);
+    await _frames(tester, 80);
+    expect(tester.widget<InkWell>(_search()).onTap, isNotNull);
 
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());

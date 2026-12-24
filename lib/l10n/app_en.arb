@@ -4672,6 +4672,12 @@
   "destSearchTryAgain": "Check your connection and try again.",
   "destSearchStart": "Search for an address",
   "destSearchStartBody": "Type a street, a place or a city. Your last 5 destinations show here.",
+  "offerMatched": "Matched",
+  "@offerMatched": {"description": "On the Match bar, once the trip is won."},
+  "offerNotAvailable": "Not available",
+  "@offerNotAvailable": {"description": "On the Match bar of an offer that is gone."},
+  "radarOffersCount": "{count, plural, =1{1 offer} other{{count} offers}}",
+  "@radarOffersCount": {"description": "How many offers the Radar list shows.", "placeholders": {"count": {"type": "int"}}},
   "paidInAppCollectNothing": "Paid in the app – collect nothing",
   "@paidInAppCollectNothing": {
     "description": "Collect sheet, trip island and ride lines on a ride paid with Klarna, Revolut Pay or Link (the server says paymentMethod card + appPaymentMethod; contract v0.18.229 appPaymentMethods.driverTexts, word for word)."
