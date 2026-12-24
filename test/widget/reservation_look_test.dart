@@ -19,6 +19,7 @@ import 'package:movera/core/session/driver_runtime_config.dart';
 import 'package:movera/core/session/driver_session_controller.dart';
 import 'package:movera/presentation/driver/home/components/reservation_request_sheet.dart';
 import 'package:movera/presentation/driver/home/home.dart';
+import 'package:movera/widgets/booked_ride_badges.dart';
 import 'package:movera/widgets/offer_sheet.dart';
 
 import 'home_top_harness.dart';
@@ -372,7 +373,7 @@ void main() {
     // Approved as drawn (#E5342B): a little under 4.5:1, so its words are
     // bold.
     expect(
-      contrast(Colors.white, ReservationRequestSheet.whenRed),
+      contrast(Colors.white, BookedRideBadges.red),
       greaterThanOrEqualTo(4.2),
     );
   });

@@ -11,7 +11,7 @@ import 'package:movera/core/scheduled/reservation_when.dart';
 import 'package:movera/core/scheduled/scheduled_ride_rules.dart';
 import 'package:movera/core/scheduled/smart_gap.dart';
 import 'package:movera/presentation/driver/home/components/home_offer_sheet.dart';
-import 'package:movera/widgets/large_text.dart';
+import 'package:movera/widgets/booked_ride_badges.dart';
 import 'package:movera/widgets/movera_radar_orb.dart';
 import 'package:movera/widgets/offer_badges.dart';
 import 'package:movera/widgets/offer_sheet.dart';
@@ -335,80 +335,12 @@ class ReservationRequestSheet extends StatelessWidget {
   );
 
   /// "Booked ride · 10:35" and when that is ("In 2 h"), over the bar.
-  Widget _foot() {
-    final when = ReservationWhen.ofRequest(request, (clock ?? DateTime.now)());
-    final booked = OfferBadge.reservation(
-      RegExp(r'\d{1,2}:\d{2}').firstMatch(request.pickupTime)?.group(0),
-    );
-    return Padding(
-      padding: _sides.copyWith(top: 12, bottom: 14),
-      child: Wrap(
-        spacing: 8,
-        runSpacing: 6,
-        children: [
-          // Owner 2026-11-03: a booked ride always shows its badge.
-          _RideBadge(
-            booked.label,
-            key: const ValueKey<String>('reservation-booked'),
-            color: OfferLook.text,
-            icon: 'assets/icons/solar/bold/calendar.svg',
-          ),
-          Semantics(
-            label: tr.pickupWhenLabel(when.label),
-            excludeSemantics: true,
-            child: _RideBadge(
-              when.label,
-              key: const ValueKey<String>('reservation-when'),
-              color: whenRed,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// Behind when the ride is (owner 24 Dec).
-  static const Color whenRed = Color(0xFFE5342B);
-}
-
-/// White bold words on [color], in the row over the Match bar.
-class _RideBadge extends StatelessWidget {
-  const _RideBadge(this.label, {super.key, required this.color, this.icon});
-
-  final String label;
-  final Color color;
-  final String? icon;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    constraints: const BoxConstraints(minHeight: 24),
-    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-    decoration: BoxDecoration(
-      color: color,
-      borderRadius: BorderRadius.circular(7),
-    ),
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (icon case final icon?) ...[
-          SvgPicture.asset(
-            icon,
-            width: 46 / 3,
-            height: 46 / 3,
-            excludeFromSemantics: true,
-            colorFilter: const ColorFilter.mode(Colors.white, BlendMode.srcIn),
-          ),
-          const SizedBox(width: 6),
-        ],
-        Flexible(
-          child: KeepWordsText(
-            label,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: OfferLook.label.copyWith(color: Colors.white),
-          ),
-        ),
-      ],
+  Widget _foot() => Padding(
+    padding: _sides.copyWith(top: 12, bottom: 14),
+    child: BookedRideBadges(
+      time: RegExp(r'\d{1,2}:\d{2}').firstMatch(request.pickupTime)?.group(0),
+      when: ReservationWhen.ofRequest(request, (clock ?? DateTime.now)()).label,
+      keyOf: (part) => 'reservation-$part',
     ),
   );
 }
