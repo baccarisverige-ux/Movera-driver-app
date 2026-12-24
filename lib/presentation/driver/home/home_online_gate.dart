@@ -446,7 +446,9 @@ extension _HomeOnlineGate on _DriverHomeState {
   Widget _reasonLayer() {
     final reason = _gate.reason;
     final slow = _gate.slowServerShown;
-    if (reason == null && !slow) return const SizedBox.shrink();
+    // Decision 274: the car on the map stands on an old place.
+    final oldPlace = reason == null && _HomeStartPosition(this)._tellsOldPlace;
+    if (reason == null && !slow && !oldPlace) return const SizedBox.shrink();
     // The offline card has the sheet; nothing sits over it.
     if (_offlineCardShown) return const SizedBox.shrink();
     if (_isOnline &&
@@ -488,48 +490,24 @@ extension _HomeOnlineGate on _DriverHomeState {
                   tone: reason.tone,
                   onClose: reason.closable ? () => _clearReason() : null,
                 ),
+              if (oldPlace)
+                _notePill(
+                  key: const ValueKey<String>('home-location-updating'),
+                  text: tr.locationUpdatingEllipsis,
+                ),
               if (slow)
                 Padding(
-                  padding: EdgeInsets.only(top: reason == null ? 0 : 8),
-                  child: DecoratedBox(
+                  padding: EdgeInsets.only(
+                    top: reason == null && !oldPlace ? 0 : 8,
+                  ),
+                  child: _notePill(
                     key: const ValueKey<String>('home-slow-server'),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(20),
-                      boxShadow: const [
-                        BoxShadow(color: Color(0x22000000), blurRadius: 8),
-                      ],
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 9,
-                      ),
-                      child: Semantics(
-                        liveRegion: true,
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const SizedBox.square(
-                              dimension: 14,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Color(0xFF7D898F),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Flexible(
-                              child: Text(
-                                tr.authStartingServer,
-                                style: const TextStyle(
-                                  color: Color(0xFF1D2427),
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
+                    text: tr.authStartingServer,
+                    leading: const SizedBox.square(
+                      dimension: 14,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Color(0xFF7D898F),
                       ),
                     ),
                   ),
@@ -540,4 +518,37 @@ extension _HomeOnlineGate on _DriverHomeState {
       ),
     );
   }
+
+  /// A small white note above the radar.
+  Widget _notePill({required Key key, required String text, Widget? leading}) =>
+      DecoratedBox(
+        key: key,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: const [BoxShadow(color: Color(0x22000000), blurRadius: 8)],
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+          child: Semantics(
+            liveRegion: true,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (leading != null) ...[leading, const SizedBox(width: 8)],
+                Flexible(
+                  child: Text(
+                    text,
+                    style: const TextStyle(
+                      color: Color(0xFF1D2427),
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
 }

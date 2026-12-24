@@ -34,6 +34,7 @@ extension _HomeMapSheet on _DriverHomeState {
     if (!_liveVisible) {
       return;
     }
+    _place.search();
     // driver-u119: a stream already running keeps delivering under the
     // new epoch while the one-shot fix is awaited.
     if (_driverLocationSubscription != null) {
@@ -53,7 +54,7 @@ extension _HomeMapSheet on _DriverHomeState {
       final validInitial =
           position.isDisplayableAt(DateTime.now()) &&
           position.isUsableAt(DateTime.now());
-      _applyDriverLocation(position);
+      _HomeStartPosition(this)._applyDriverLocation(position);
       if (_driverLocationSubscription == null) {
         _listenToDriverLocation();
       }
@@ -69,6 +70,7 @@ extension _HomeMapSheet on _DriverHomeState {
         _hasLiveDriverLocation = false;
         _startLocationFailed = true;
       });
+      _place.bad();
       // driver-u24, driver-r5-51, decision 2: approximate only, not
       // allowed or location off. The reason card says so above the radar
       // (driver group 3: a snackbar covered Go online).
@@ -95,7 +97,7 @@ extension _HomeMapSheet on _DriverHomeState {
             final usable =
                 location.isDisplayableAt(DateTime.now()) &&
                 location.isUsableAt(DateTime.now());
-            _applyDriverLocation(location);
+            _HomeStartPosition(this)._applyDriverLocation(location);
             if (usable && !_didCenterOnLiveLocation) {
               _didCenterOnLiveLocation = true;
               unawaited(_animateToDriverLocation());
@@ -109,63 +111,10 @@ extension _HomeMapSheet on _DriverHomeState {
               _hasLiveDriverLocation = false;
               _startLocationFailed = true;
             });
+            _place.bad();
             _HomeOnlineGate(this)._locationFailed(error);
           },
         );
-  }
-
-  void _applyDriverLocation(DriverLocation location) {
-    if (!mounted || !_liveVisible) {
-      return;
-    }
-    _HomeOnlineGate(this)._locationWorks();
-    if (!location.isDisplayableAt(DateTime.now())) {
-      // Driver group 3 (live test: the map stayed on a zoomed-out
-      // Stockholm): a fresh fix too rough for the car (a laptop's Wi-Fi
-      // position) still opens the map where the driver is.
-      if (!_didCenterOnLiveLocation && location.isStartHintAt(DateTime.now())) {
-        _didCenterOnLiveLocation = true;
-        // The map is already up (REMINDERS 145): the camera takes the
-        // rough fix as a start target (it follows accurate fixes only).
-        _cameraLocation = _HomeStartPosition(this)._startTarget(location.point);
-        _rebuild(() {
-          _driverPosition = location.point.toLatLng();
-          _hasLiveDriverLocation = false;
-          _startPositionKnown = true;
-          _markers = _HomeStartPosition(this)._driverMarkers();
-        });
-        unawaited(_animateToDriverLocation());
-        return;
-      }
-      _rebuild(() => _hasLiveDriverLocation = false);
-      return;
-    }
-
-    final next = location.point.toLatLng();
-    _cameraLocation = location;
-    final heading = location.courseOr(_driverHeading);
-    _rebuild(() {
-      _driverPosition = next;
-      _driverHeading = heading;
-      _hasLiveDriverLocation = location.isUsableAt(DateTime.now());
-      _startPositionKnown = true;
-      _markers = _HomeStartPosition(this)._driverMarkers();
-    });
-    if (_hasLiveDriverLocation) {
-      unawaited(DriverStartPosition.save(location.point));
-    }
-
-    // Only leaving the route or a slow refresh asks for a new one.
-    if (_destinationModeActive &&
-        (!_hasLiveDriverLocation ||
-            _destinationRouteRefetch.due(
-              position: location.point,
-              route: _cameraRoute,
-              now: DateTime.now(),
-            ))) {
-      _refreshDestinationRoadRoute();
-    }
-    unawaited(_animateToDriverLocation());
   }
 
   /// Driver group 3: a destination picked as a bare point ("59.33,
@@ -251,7 +200,7 @@ extension _HomeMapSheet on _DriverHomeState {
                 width: 11,
                 height: 11,
                 decoration: BoxDecoration(
-                  color: _hasLiveDriverLocation
+                  color: _hasLiveDriverLocation && !_place.old
                       ? const Color(0xFF2FBE7B)
                       : const Color(0xFFAAB2B6),
                   shape: BoxShape.circle,

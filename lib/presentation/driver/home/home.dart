@@ -123,6 +123,7 @@ import 'package:movera/presentation/driver/home/components/driver_sheet_nav.dart
 import 'package:movera/presentation/driver/home/components/driver_suspended_sheet.dart';
 import 'package:movera/presentation/driver/home/components/reservation_request_sheet.dart';
 import 'package:movera/presentation/driver/home/components/home_offer_sheet.dart';
+import 'package:movera/presentation/driver/home/components/home_place.dart';
 import 'package:movera/presentation/driver/home/components/exclusive_request_sheet.dart';
 import 'package:movera/presentation/driver/home/components/route_fade.dart';
 import 'package:movera/presentation/driver/my%20queue%20position/components/in_airport_queue.dart';
@@ -497,6 +498,9 @@ class _DriverHomeState extends State<DriverHome>
   /// locating screen until the position, no made-up city; later starts
   /// open the map at once.
   Timer? _startWait;
+  late final HomePlace _place = HomePlace(
+    onChanged: () => _HomeStartPosition(this)._placeChanged(),
+  );
   late final bool _firstStart =
       !StartCountryHints.knowsPlace &&
       DriverStartPosition.cached == null &&
@@ -1334,6 +1338,7 @@ class _DriverHomeState extends State<DriverHome>
   @override
   void dispose() {
     _startWait?.cancel();
+    _place.dispose();
     _camera.dispose();
     final ownedRouting = _roadRouteService;
     if (widget.routeRepository == null && ownedRouting is RoadRouteService) {

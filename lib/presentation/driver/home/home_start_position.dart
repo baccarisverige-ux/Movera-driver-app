@@ -70,9 +70,111 @@ extension _HomeStartPosition on _DriverHomeState {
       flat: false,
       anchor: MoveraVehicleMarker.anchor,
       rotation: _driverHeading,
+      alpha: _place.old ? HomePlace.oldAlpha : 1,
       zIndexInt: 12,
     ),
   };
+
+  void _applyDriverLocation(DriverLocation location) {
+    if (!mounted || !_liveVisible) {
+      return;
+    }
+    _HomeOnlineGate(this)._locationWorks();
+    if (!location.isDisplayableAt(DateTime.now())) {
+      final offline = !_driverSession.isOnline && !_isGoingOnline;
+      if (offline && location.isStartHintAt(DateTime.now())) {
+        _applyOfflinePlace(location);
+        return;
+      }
+      _place.bad(location);
+      // Driver group 3 (live test: the map stayed on a zoomed-out
+      // Stockholm): a fresh fix too rough for the car (a laptop's Wi-Fi
+      // position) still opens the map where the driver is.
+      if (!_didCenterOnLiveLocation && location.isStartHintAt(DateTime.now())) {
+        _didCenterOnLiveLocation = true;
+        // The map is already up (REMINDERS 145): the camera takes the
+        // rough fix as a start target (it follows accurate fixes only).
+        _cameraLocation = _startTarget(location.point);
+        _rebuild(() {
+          _driverPosition = location.point.toLatLng();
+          _hasLiveDriverLocation = false;
+          _startPositionKnown = true;
+          _markers = _driverMarkers();
+        });
+        unawaited(_HomeMapSheet(this)._animateToDriverLocation());
+        return;
+      }
+      _rebuild(() => _hasLiveDriverLocation = false);
+      return;
+    }
+
+    final next = location.point.toLatLng();
+    _cameraLocation = location;
+    final heading = location.courseOr(_driverHeading);
+    _rebuild(() {
+      _driverPosition = next;
+      _driverHeading = heading;
+      _hasLiveDriverLocation = location.isUsableAt(DateTime.now());
+      _startPositionKnown = true;
+      _markers = _driverMarkers();
+    });
+    if (_hasLiveDriverLocation) {
+      _place.good(location.point, measuredAt: location.measuredAt);
+      unawaited(DriverStartPosition.save(location.point));
+    }
+
+    // Only leaving the route or a slow refresh asks for a new one.
+    if (_destinationModeActive &&
+        (!_hasLiveDriverLocation ||
+            _destinationRouteRefetch.due(
+              position: location.point,
+              route: _cameraRoute,
+              now: DateTime.now(),
+            ))) {
+      _HomeMapDestination(this)._refreshDestinationRoadRoute();
+    }
+    unawaited(_HomeMapSheet(this)._animateToDriverLocation());
+  }
+
+  /// Offline, a place too rough for a trip: only the car on his own map uses
+  /// it. It is not saved, never sent, and no offer or route is asked with it
+  /// ([_hasLiveDriverLocation] stays false).
+  void _applyOfflinePlace(DriverLocation location) {
+    final goes = _place.near(
+      location,
+      car: _startPositionKnown
+          ? GeoPointMaps.fromLatLng(_driverPosition)
+          : null,
+    );
+    _rebuild(() {
+      _hasLiveDriverLocation = false;
+      if (!goes) return;
+      _cameraLocation = _startTarget(location.point);
+      _driverPosition = location.point.toLatLng();
+      _startPositionKnown = true;
+      _markers = _driverMarkers();
+    });
+    if (!goes) return;
+    _didCenterOnLiveLocation = true;
+    unawaited(_HomeMapSheet(this)._animateToDriverLocation());
+  }
+
+  /// Decision 274: the car fades while its place is old, and is itself
+  /// again with the first good fix.
+  void _placeChanged() {
+    if (!mounted) return;
+    _rebuild(() {
+      if (_startPositionKnown) _markers = _driverMarkers();
+    });
+  }
+
+  /// "Location updating…" above the radar; not when location is off, not
+  /// allowed or only approximate (the reason card says so).
+  bool get _tellsOldPlace =>
+      _place.tells &&
+      _mapReady &&
+      _gate.locationBlock == null &&
+      _gate.reason?.id.startsWith('location-') != true;
 
   /// Soft neutral surface while the first position is found.
   Widget _locating() => ColoredBox(

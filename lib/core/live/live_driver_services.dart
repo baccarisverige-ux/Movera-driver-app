@@ -917,6 +917,7 @@ class LiveLocationReporter {
     bool? markResent,
     bool Function()? inFront,
     Future<DriverLocation> Function()? recoveryRead,
+    Future<void> Function()? reopenStreams,
     int? Function()? staleFixMaxMinutes,
     bool Function()? riderOnBoard,
   }) : _api = api,
@@ -933,6 +934,14 @@ class LiveLocationReporter {
            (location is DriverLocationService
                ? location.getRecoveryPosition
                : location.getCurrentPosition),
+       _freshRead = location is DriverLocationService
+           ? location.getFreshPosition
+           : location.getCurrentPosition,
+       _reopenStreams =
+           reopenStreams ??
+           (location is DriverLocationService
+               ? DriverLocationService.reopenStreams
+               : null),
        _recovery = FixRecovery(now: now),
        _staleFixMaxMinutes =
            staleFixMaxMinutes ??
@@ -957,7 +966,11 @@ class LiveLocationReporter {
   final bool _markResent;
   final bool Function() _inFront;
   final Future<DriverLocation> Function() _recoveryRead;
+  final Future<DriverLocation> Function() _freshRead;
   final FixRecovery _recovery;
+
+  /// Restarts the phone's one native stream for every listener.
+  final Future<void> Function()? _reopenStreams;
 
   /// When the position stream was last (re)opened.
   DateTime? _watchOpenedAt;
@@ -1241,7 +1254,7 @@ class LiveLocationReporter {
   /// ([DriverLocationService.getRecoveryPosition]).
   Future<DriverLocation?> _readOnce({bool recover = false}) async {
     try {
-      final read = recover ? _recoveryRead() : _location.getCurrentPosition();
+      final read = recover ? _recoveryRead() : _freshRead();
       return await read.timeout(readTimeout);
     } catch (_) {
       return null;
@@ -1395,9 +1408,30 @@ class LiveLocationReporter {
     DriverLog.info('position stream quiet: restarted', name: 'live');
     final old = _watch;
     _watch = null;
-    unawaited(old?.cancel());
-    _openWatch();
+    final others = _reopenStreams;
+    if (others == null) {
+      unawaited(old?.cancel());
+      _openWatch();
+      return;
+    }
+    // Decision 274: Home or the trip screen listens to the same native
+    // stream; it only starts again when all of them let go.
+    _watchOpenedAt = _now();
+    unawaited(() async {
+      // Whatever the phone answers, or if it never does: a new stream.
+      for (final close in [() async => old?.cancel(), others]) {
+        try {
+          await close().timeout(restartLimit);
+        } catch (error) {
+          DriverLog.warn('stream restart: ${error.runtimeType}', name: 'live');
+        }
+      }
+      if (running && _watch == null) _openWatch();
+    }());
   }
+
+  /// The longest each step of a restart may take.
+  static const restartLimit = Duration(seconds: 3);
 
   /// The server drops a fix measured longer ago than this (10 min).
   static const maxResendAge = Duration(minutes: 10);

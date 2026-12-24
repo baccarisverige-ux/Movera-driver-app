@@ -39,6 +39,7 @@ extension _HomeUpdates on _DriverHomeState {
     _syncSurgeMap();
     _camera.suspend();
     _locationEpoch++;
+    _place.rest();
     _driverLocationSubscription?.cancel();
     _driverLocationSubscription = null;
     _radarSubscription?.cancel();
