@@ -48,6 +48,19 @@ Future<void> loadRealFonts() async {
     );
   }
   await urbanist.load();
+  // The new design's pages (SPEC-BUILD.md, shared look) are in Inter: they
+  // are measured in the app's own Inter, not in the test font.
+  final inter = FontLoader('Inter');
+  for (final w in ['400', '500', '600']) {
+    inter.addFont(
+      Future.value(
+        ByteData.sublistView(
+          File('assets/fonts/inter/Inter-$w.ttf').readAsBytesSync(),
+        ),
+      ),
+    );
+  }
+  await inter.load();
 }
 
 bool _letter(int c) =>
