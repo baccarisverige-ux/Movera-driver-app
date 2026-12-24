@@ -71,12 +71,12 @@ class DriverSheetNav {
                         child: Row(
                           children: [
                             _dockAction(
-                              asset: AppAssets.homeDuoMenu,
+                              asset: AppAssets.homeGreyMenu,
                               tooltip: tr.ridePreferences,
                               onTap: () => _openRidePreferences(context),
                             ),
                             _dockAction(
-                              asset: AppAssets.homeDuoCard,
+                              asset: AppAssets.homeBoldCard,
                               tooltip: tr.wallet,
                               onTap: () {
                                 pushSingle(
@@ -95,7 +95,7 @@ class DriverSheetNav {
                         child: Row(
                           children: [
                             _dockAction(
-                              asset: AppAssets.homeDuoMessages,
+                              asset: AppAssets.homeBoldChat,
                               tooltip: tr.inbox,
                               onTap: () {
                                 pushSingle(
@@ -486,7 +486,7 @@ class _ScheduledRideIcon extends StatelessWidget {
         child: Stack(
           alignment: Alignment.center,
           children: [
-            SvgPicture.asset(AppAssets.homeDuoCalendar, width: 28, height: 28),
+            SvgPicture.asset(AppAssets.homeBoldCalendar, width: 28, height: 28),
             // New reservations: the green dot.
             if (animateClock)
               Positioned(

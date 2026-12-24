@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:movera/widgets/movera_radar_orb.dart';
 
-// P1 (SPEC-BUILD, whometop11 / whome5): the radar disc is flat #9EACBF with
+// P1 (SPEC-BUILD, whometop11 / whome5): the radar disc is flat #8E939C with
 // dark words; HOLD stays red, and the offer, booked and exclusive faces stay
 // as they are.
 
@@ -24,11 +24,11 @@ Future<void> _pump(WidgetTester tester, MoveraRadarOrb orb) =>
       ),
     );
 
-const _disc = Color(0xFF9EACBF);
+const _disc = Color(0xFF8E939C);
 
 void main() {
   for (final (name, active) in [('off', false), ('on', true)]) {
-    testWidgets('radar $name: the disc is flat #9EACBF', (tester) async {
+    testWidgets('radar $name: the disc is flat #8E939C', (tester) async {
       await _pump(
         tester,
         MoveraRadarOrb(

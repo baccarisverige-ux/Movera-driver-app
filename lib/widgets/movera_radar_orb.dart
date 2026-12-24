@@ -100,8 +100,8 @@ class MoveraRadarOrb extends StatelessWidget {
   /// The radar on hold, and the red dock under it.
   static const Color holdRed = Color(0xFFBB371F);
 
-  /// The plain radar disc (new design, whometop11).
-  static const Color flatDisc = Color(0xFF9EACBF);
+  /// The plain radar disc (owner 24 Dec, whometop16): the sheet's grey.
+  static const Color flatDisc = Color(0xFF8E939C);
 
   /// The red dock's face, a shade darker than [holdRed], and its gradient.
   static const Color holdSheet = Color(0xFFA9311C);
@@ -334,8 +334,8 @@ class MoveraRadarOrb extends StatelessWidget {
                                   Color(0xD9962A17),
                                   Color(0xE062190D),
                                 ]
-                              // P1 (whometop11): the plain disc, off or on,
-                              // is flat #9EACBF; an offer, a booked ride and
+                              // P1 (whometop16): the plain disc, off or on,
+                              // is flat #8E939C; an offer, a booked ride and
                               // an exclusive keep today's face.
                               : !offer && !reserve && !exclusive
                               ? const [flatDisc, flatDisc, flatDisc]

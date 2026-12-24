@@ -24,6 +24,11 @@ class AppAssets {
   static const String homeDuoMessages = 'assets/icons/home_duo_messages.svg';
   static const String homeDuoCalendar = 'assets/icons/home_duo_calendar.svg';
   static const String homeDuoShield = 'assets/icons/home_duo_shield.svg';
+
+  /// The bottom bar (owner 24 Dec, whometop16): solid grey #8E939C with
+  /// white details, as the sheet's icons.
+  static const String homeGreyMenu = 'assets/icons/home_grey_menu.svg';
+  static const String homeBoldChat = 'assets/icons/home_bold_chat.svg';
   static const String homeBoldBell = 'assets/icons/home_bold_bell.svg';
   static const String homeBoldMedal = 'assets/icons/home_bold_medal.svg';
   static const String homeBoldReceipt = 'assets/icons/home_bold_receipt.svg';

@@ -86,10 +86,10 @@ void main() {
       AppAssets.homeBoldWatch,
       AppAssets.homeBoldMedal,
       AppAssets.homeBoldReceipt,
-      AppAssets.homeDuoMenu,
-      AppAssets.homeDuoCard,
-      AppAssets.homeDuoMessages,
-      AppAssets.homeDuoCalendar,
+      AppAssets.homeGreyMenu,
+      AppAssets.homeBoldCard,
+      AppAssets.homeBoldChat,
+      AppAssets.homeBoldCalendar,
     ]) {
       expect(_asset(asset), findsOneWidget, reason: asset);
     }
@@ -107,7 +107,7 @@ void main() {
     await shot(tester, '05-closed');
     expect(_key('dock-radar-ring'), findsNothing);
     expect(_key('dock-open-shadow'), findsNothing);
-    expect(_asset(AppAssets.homeDuoCalendar), findsOneWidget);
+    expect(_asset(AppAssets.homeBoldCalendar), findsOneWidget);
     await close(tester);
   });
 
