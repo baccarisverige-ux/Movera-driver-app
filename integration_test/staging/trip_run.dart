@@ -598,9 +598,9 @@ class TripRun extends StagingSession {
     final view = await riderView();
     final pin = view?['pickupPin'] as String?;
     String? status;
-    final slid = await watch.run('start', () async {
+    final held = await watch.run('start', () async {
       await rideCheckGate();
-      if (!await slidePrimary(tester)) return false;
+      if (!await holdPrimary(tester)) return false;
       final end = DateTime.now().add(const Duration(seconds: 40));
       while (DateTime.now().isBefore(end) && !stopped) {
         await answerStepSheets(tester, pin: pin);
@@ -612,7 +612,7 @@ class TripRun extends StagingSession {
     started = onBoardStatuses.contains(status);
     if (started) onBoardAt = DateTime.now();
     final detail =
-        'slide=$slid server=$status pinRequired=${view?['pinRequired']}';
+        'held=$held server=$status pinRequired=${view?['pinRequired']}';
     started
         ? log.pass('START', title, detail)
         : log.fail('START', title, '$detail (want rider_onboard/in_trip)');
@@ -631,12 +631,11 @@ class TripRun extends StagingSession {
       onBoardStatuses,
       const Duration(seconds: 5),
     );
-    final collect = await pumpUntil(
+    // G18 (owner 2026-11-16): "Finish trip" during the trip; held, it is
+    // "Collect cash". The lowered sheet has no button: it is lifted first.
+    final collect = await revealTripControl(
       tester,
-      // G18 (owner 2026-11-16): "Finish trip" during the trip; tapped, it
-      // is "Collect cash".
-      () => shows(byKey('active-ride-finish-trip')),
-      timeout: const Duration(seconds: 20),
+      byKey('active-ride-finish-trip'),
     );
     final detail =
         'moved=$drove server=$status finish button=$collect '

@@ -174,6 +174,9 @@ void main() {
 
     await _tapArrived(tester);
     await _slide(tester);
+    // The demo's next-trip offer lies over the ride: Finish trip comes back
+    // once it is answered.
+    await denyNextTripOffer(tester);
     await _slide(tester);
     await _confirmShortTripIfAsked(tester);
     expect(find.byType(DriverRideCompleted), findsOneWidget);

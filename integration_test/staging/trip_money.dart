@@ -164,9 +164,9 @@ extension _TripMoney on TripRun {
     const title = 'to collect / you get = server, trip completed';
     final opened = await watch.run('collect', () async {
       await rideCheckGate();
-      // G18 (owner 2026-11-16): "Finish trip" first; tapped, it is
+      // G18 (owner 2026-11-16): "Finish trip" first; held, it is
       // "Collect cash".
-      if (!await tapTripControl(tester, 'active-ride-finish-trip') ||
+      if (!await holdTripControl(tester, 'active-ride-finish-trip') ||
           !await tapTripControl(tester, 'active-ride-collect-cash')) {
         return false;
       }

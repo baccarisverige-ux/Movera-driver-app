@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:movera/presentation/common/chat/call_screen.dart';
@@ -6,6 +8,7 @@ import 'package:movera/presentation/driver/accept%20ride/accept_ride.dart';
 import 'package:movera/presentation/driver/ride%20completed/ride_completed.dart';
 import 'package:sliding_up_panel/sliding_up_panel.dart';
 
+import '../hold_ride_button.dart';
 import 'check_log.dart';
 import 'driver_steps.dart';
 import 'type_text.dart';
@@ -73,8 +76,8 @@ PanelController? _tripPanel() {
 }
 
 /// The trip sheet's face as the screen shows it: 'compact' (only the bar,
-/// `active-ride-compact-dock`: no Arrived, no slide, no trip card),
-/// 'middle' (Arrived button, the slide) or 'full' (the trip card with the
+/// `active-ride-compact-dock`: no Arrived, no Start, no trip card),
+/// 'middle' (Arrived, Start or Finish trip) or 'full' (the trip card with the
 /// Waybill shortcut and More); 'none' without a trip sheet. After the
 /// accept the sheet rests on the compact face (accept_ride.dart).
 String tripSheetFace() {
@@ -90,39 +93,42 @@ String tripSheetFace() {
   return 'none';
 }
 
-/// Brings the trip sheet to [face] ('middle' or 'full') the way a driver
-/// does: a tap on the bar (`trip-bar-details`: compact -> middle, middle
-/// -> full, full -> middle); the panel's own controller only as the
-/// fallback. Says each move in the log.
+/// Brings the trip sheet to [face] ('compact', 'middle' or 'full') the way
+/// a driver does: a touch on the sheet's head (`ride-sheet-head`) lifts it
+/// and, once it is up, lowers it. The rest of the way to the top is a pull
+/// of the finger: there, and where the head takes no touch, the panel's own
+/// controller moves it. Says each move in the log.
 Future<void> openTripFace(WidgetTester tester, String face) async {
   for (var i = 0; i < 3 && tripSheetFace() != face; i++) {
     final from = tripSheetFace();
     if (from == 'none') return;
-    final bar = find.descendant(
+    final head = find.descendant(
       of: byKey(
         from == 'compact'
             ? 'active-ride-compact-dock'
             : 'active-ride-expanded-header',
       ),
-      matching: byKey('trip-bar-details'),
+      matching: byKey('ride-sheet-head'),
     );
-    if (tester.any(bar.hitTestable())) {
-      CheckLog.say('STEP trip sheet: bar tapped ($from face, want $face)');
-      await tester.tap(bar.hitTestable().first, warnIfMissed: false);
+    final byTouch = from == 'compact' || face == 'compact';
+    if (byTouch && tester.any(head.hitTestable())) {
+      CheckLog.say('STEP trip sheet: head tapped ($from face, want $face)');
+      await tester.tap(head.hitTestable().first, warnIfMissed: false);
       await wait(tester, const Duration(milliseconds: 900));
       continue;
     }
     final panel = _tripPanel();
     if (panel == null) {
-      CheckLog.miss('trip bar "trip-bar-details" not tappable ($from face)');
+      CheckLog.miss('trip sheet head "ride-sheet-head" not tappable ($from)');
       return;
     }
     CheckLog.say('STEP trip sheet: moved by its controller ($from -> $face)');
-    if (face == 'full') {
-      await panel.animatePanelToPosition(1);
-    } else {
-      await panel.animatePanelToSnapPoint();
-    }
+    // Not awaited: it ends with the frames [wait] pumps.
+    unawaited(switch (face) {
+      'full' => panel.animatePanelToPosition(1),
+      'compact' => panel.close(),
+      _ => panel.animatePanelToSnapPoint(),
+    });
     await wait(tester, const Duration(milliseconds: 900));
   }
 }
@@ -188,36 +194,34 @@ Future<bool> tapTripControl(
   return true;
 }
 
-/// Slides the trip's primary action (Start trip) all the way. The slide
-/// is on the middle face, and only after the server says arrived.
-Future<bool> slidePrimary(WidgetTester tester) async {
-  const key = 'active-ride-slide-action';
+/// Holds the finger on a step's button (Start trip, Finish trip) until it
+/// has filled (decision 319; it was a slide before). The button is on the
+/// open sheet. One that asks for the rider's code first takes the same
+/// touch as a tap.
+Future<bool> holdTripControl(
+  WidgetTester tester,
+  String key, {
+  Duration timeout = const Duration(seconds: 20),
+}) async {
   final action = byKey(key);
-  if (!await revealTripControl(
-    tester,
-    action,
-    timeout: const Duration(seconds: 30),
-  )) {
+  if (!await revealTripControl(tester, action, timeout: timeout)) {
     CheckLog.miss(
-      '"$key" not tappable in 30 s (in tree=${shows(action)}, '
+      '"$key" not tappable in ${timeout.inSeconds} s (in tree=${shows(action)}, '
       'sheet face=${tripSheetFace()}, wanted the middle face)',
     );
     return false;
   }
-  final rect = tester.getRect(action.hitTestable().first);
-  final gesture = await tester.startGesture(
-    Offset(rect.left + 28, rect.center.dy),
-  );
-  for (var i = 1; i <= 12; i++) {
-    await gesture.moveTo(
-      Offset(rect.left + 28 + (rect.width - 40) * i / 12, rect.center.dy),
-    );
-    await tester.pump(const Duration(milliseconds: 40));
-  }
-  await gesture.up();
+  await holdRideButton(tester, action.hitTestable().first);
   await tester.pump(const Duration(milliseconds: 500));
   return true;
 }
+
+/// Start trip: only after the server says arrived.
+Future<bool> holdPrimary(WidgetTester tester) => holdTripControl(
+  tester,
+  'active-ride-primary-action',
+  timeout: const Duration(seconds: 30),
+);
 
 /// Answers the sheets a trip step may raise on its way: the pickup PIN
 /// (with [pin] from the rider's view), "finish already?" on a short trip.
