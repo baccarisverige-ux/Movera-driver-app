@@ -285,10 +285,13 @@ extension _AcceptRideTrip on _AcceptRideState {
       dropoff: waybillRouteLabel(_dropoffAddress, _stopAddresses),
       source: widget.matchedVia,
       driverName: _driverName,
-      riderFare: widget.riderFare,
+      // The server's fare (what the rider pays) as soon as it is known.
+      riderFare:
+          _AcceptRideStateGetters(this)._serverMoney?.riderFare.formatted ??
+          widget.riderFare,
       vehicle: _vehicleLabel,
       licensePlate: _vehiclePlate,
-      passengerCapacity: 4,
+      passengerCapacity: _vehicleSeats,
       paidByCash: _AcceptRidePayment(this)._paidByCashNow,
       paymentMethod: _AcceptRidePayment(this)._paymentMethodNow,
     );
@@ -363,11 +366,10 @@ extension _AcceptRideTrip on _AcceptRideState {
       dropoff: offer.dropoff,
       source: WaybillRecord.exclusiveOfferSource,
       driverName: _driverName,
-      // The rider's fare, unless the save already holds the driver's pay.
-      riderFare: offer.driverEarnings == offer.fare ? null : offer.fare,
+      riderFare: offer.riderFare,
       vehicle: _vehicleLabel,
       licensePlate: _vehiclePlate,
-      passengerCapacity: 4,
+      passengerCapacity: _vehicleSeats,
     );
   }
 
@@ -556,7 +558,18 @@ extension _AcceptRideTrip on _AcceptRideState {
     if (known != null && _meterWatch.needsStore(known)) {
       unawaited(MeterPriceStore.write(widget.tripId, known));
     }
-    if (changed == null || !mounted) return;
+    if (changed == null || !mounted) {
+      // The first price the server sends: the waybill's fare.
+      final fare = _AcceptRideStateGetters(this)._serverMoney?.riderFare;
+      final current = _waybills.current;
+      if (fare != null &&
+          current != null &&
+          current.tripId == widget.tripId &&
+          current.riderFare != fare.formatted) {
+        _waybills.beginCurrent(current.copyWith(riderFare: fare.formatted));
+      }
+      return;
+    }
     _meterNotice.show(context, changed.formatted);
     _priceOnWaybill(changed);
   }

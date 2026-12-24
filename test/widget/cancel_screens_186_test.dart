@@ -61,13 +61,16 @@ void main() {
     );
     await _settle(tester, 6);
     expect(find.text('Cancel this ride?'), findsOneWidget);
-    expect(find.textContaining('Reason: '), findsOneWidget);
+    // Decision 319: the reason in a card of its own, with "Change".
+    expect(find.text('Reason'), findsOneWidget);
+    expect(find.text('Vehicle problem'), findsOneWidget);
+    expect(find.text('Change'), findsOneWidget);
     expect(find.textContaining('Every cancel counts'), findsOneWidget);
     expect(
       find.textContaining('The ride is sent to another driver.'),
       findsOneWidget,
     );
-    // The black pill keeps the ride.
+    // The blue pill keeps the ride.
     await tester.tap(find.byKey(const ValueKey('keep-trip-cancellation')));
     await _settle(tester, 6);
     expect(find.text('Cancel this ride?'), findsNothing);

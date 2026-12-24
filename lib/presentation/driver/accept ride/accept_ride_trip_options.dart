@@ -223,72 +223,16 @@ extension _AcceptRideTripOptions on _AcceptRideState {
 
     final reason = await showMoveraModalSheet<_TripCancellationReason>(
       context: context,
-      barrierColor: Colors.black.withValues(alpha: 0.32),
-      heightFactor: 0.86,
+      barrierColor: cancelBarrier,
+      heightFactor: 1,
       fitContent: true,
-      builder: (sheetContext) {
-        return _CleanSheet(
-          key: ValueKey<String>(
-            nextTrip
-                ? 'next-trip-cancellation-reasons-sheet'
-                : 'trip-cancellation-reasons-sheet',
+      builder: (sheetContext) =>
+          _AcceptRideCancelConfirm(this)._cancelReasonsSheet(
+            sheetContext,
+            reasons: reasons,
+            nextTrip: nextTrip,
+            isOnTrip: isOnTrip,
           ),
-          child: Flexible(
-            child: ListView(
-              shrinkWrap: true,
-              padding: EdgeInsets.zero,
-              physics: const ClampingScrollPhysics(),
-              children: [
-                Text(
-                  nextTrip
-                      ? tr.whyAreYouCancellingNextTripQuestion
-                      : isOnTrip
-                      ? tr.whyAreYouEndingTripQuestion
-                      : tr.whyAreYouCancellingQuestion,
-                  style: _CleanSheet.title,
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  nextTrip
-                      ? tr.yourCurrentTripContinues
-                      : isOnTrip
-                      ? tr.stopInSafePlaceFirst
-                      : _stage == ActiveRideStage.waitingForRider
-                      ? tr.csDriverWaitedSub('${_waitSeconds ~/ 60}')
-                      : tr.pickReasonThatFitsBest,
-                  style: _CleanSheet.note,
-                ),
-                const SizedBox(height: 8),
-                // v0.18.186 (contract.json#cancelScreens, mockup-v1).
-                for (var i = 0; i < reasons.length; i++)
-                  _CancelReasonRow(
-                    key: ValueKey<String>(
-                      'trip-cancel-reason-${reasons[i].code}',
-                    ),
-                    reason: reasons[i],
-                    onTap: () => popOwned(sheetContext, reasons[i]),
-                  ),
-                const SizedBox(height: 10),
-                TextButton(
-                  key: const ValueKey<String>('trip-cancel-keep'),
-                  onPressed: () => popOwned(sheetContext, null),
-                  style: TextButton.styleFrom(
-                    foregroundColor: const Color(0xFF111111),
-                    minimumSize: const Size.fromHeight(46),
-                  ),
-                  child: Text(
-                    tr.keepTrip,
-                    style: const TextStyle(
-                      fontSize: 15.5,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
     );
 
     if (!mounted || reason == null) {
@@ -296,6 +240,6 @@ extension _AcceptRideTripOptions on _AcceptRideState {
     }
     await _AcceptRideTripRadar(
       this,
-    )._confirmCancellationReason(reason, nextTrip: nextTrip);
+    )._confirmCancellationReason(reason, nextTrip: nextTrip, fromReasons: true);
   }
 }

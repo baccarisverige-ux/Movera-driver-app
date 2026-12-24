@@ -1447,6 +1447,15 @@ class AppLocalizationsSv extends AppLocalizations {
   String get driverEndedEarlyCollect => 'Du avslutade resan tidigare';
 
   @override
+  String get csDriverReasonLabel => 'Orsak';
+
+  @override
+  String get csDriverChangeReason => 'Ändra';
+
+  @override
+  String get csDriverEndEarly => 'Avsluta i förtid';
+
+  @override
   String get csDriverWhySub => 'Välj det skäl som passar bäst.';
 
   @override
@@ -8782,6 +8791,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String payoutSentLater(String amount) {
     return 'Skickat senare: $amount';
   }
+
+  @override
+  String get waybillTrip => 'Resa';
 
   @override
   String get yearStatementTitle => 'Årsbesked';

@@ -136,20 +136,24 @@ void main() {
     },
   );
 
-  testWidgets('home sheet: Movera\'s fee shows −20,00 kr (the real '
-      'commission as a minus) on a bonus trip', (tester) async {
+  // Decision 319 (owner 2026-12-23): the waybill has no fee row; its fare
+  // is what the rider pays.
+  testWidgets('home waybill: no Movera fee on a bonus trip', (tester) async {
     await _sheet(tester, _record(LiveTripMoney.tryParse(_bonusProjection())!));
-    expect(_row(tester, "Movera's fee"), '\u221220,00 kr');
+    expect(find.text("Movera's fee"), findsNothing);
+    expect(find.textContaining('20,00 kr'), findsNothing);
+    expect(_row(tester, 'Fare'), '100,00 kr');
   });
 
-  testWidgets('home sheet, old server: today\'s moveraKeepsNow print', (
+  testWidgets('home waybill, old server: no moveraKeepsNow either', (
     tester,
   ) async {
     await _sheet(
       tester,
       _record(LiveTripMoney.tryParse(_bonusProjection(newServer: false))!),
     );
-    expect(_row(tester, "Movera's fee"), '\u221220,00 kr');
+    expect(find.text("Movera's fee"), findsNothing);
+    expect(_row(tester, 'Fare'), '100,00 kr');
   });
 
   testWidgets('Ride completed follows: −20,00 kr (today +20,00 kr)', (
@@ -260,9 +264,10 @@ void main() {
     });
   });
 
-  testWidgets('home sheet: a 0,00 commission has no sign', (tester) async {
+  testWidgets('home waybill: no row for a 0,00 commission', (tester) async {
     final projection = _bonusProjection()..['moveraCommission'] = _m(0);
     await _sheet(tester, _record(LiveTripMoney.tryParse(projection)!));
-    expect(_row(tester, "Movera's fee"), '0,00 kr');
+    expect(find.text("Movera's fee"), findsNothing);
+    expect(find.text('0,00 kr'), findsNothing);
   });
 }

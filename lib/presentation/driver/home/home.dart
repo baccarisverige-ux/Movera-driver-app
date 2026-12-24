@@ -798,7 +798,7 @@ class _DriverHomeState extends State<DriverHome>
       service: snapshot.category ?? 'Movera',
       riderName: snapshot.riderName ?? WaybillRecord.riderUnavailable,
       pickup: snapshot.pickupAddress ?? '',
-      dropoff: snapshot.dropoffAddress ?? '',
+      dropoff: snapshot.waybillDropoff,
       source: snapshot.matchedVia ?? WaybillRecord.moveraRadarSource,
       driverName:
           WaybillRecord.moveraDriverName, // driver-r5-38: as a live trip

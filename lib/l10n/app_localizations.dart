@@ -2542,6 +2542,24 @@ abstract class AppLocalizations {
   /// **'You ended the trip early'**
   String get driverEndedEarlyCollect;
 
+  /// The pop-up after a cancel reason: the small word over the reason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get csDriverReasonLabel;
+
+  /// The pop-up after a cancel reason: back to the reasons.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get csDriverChangeReason;
+
+  /// The pop-up after a reason with the rider in the car: the red button.
+  ///
+  /// In en, this message translates to:
+  /// **'End early'**
+  String get csDriverEndEarly;
+
   /// v0.18.186 contract.json#upgradeWhileSearching.texts.driverWhySub (cancel screens, owner 2026-11-29 mockup-v1).
   ///
   /// In en, this message translates to:
@@ -14934,6 +14952,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sent later: {amount}'**
   String payoutSentLater(String amount);
+
+  /// The waybill: the head over the trip number, time, places and fare.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip'**
+  String get waybillTrip;
 
   /// v0.18.153 P29 contract.json#driverIncomeYear (DAC7): Earnings › Year statement.
   ///

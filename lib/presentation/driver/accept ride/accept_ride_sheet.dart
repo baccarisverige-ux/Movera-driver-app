@@ -315,6 +315,18 @@ class _NextTripRadarOffer {
   /// restored secured trip's pay); null for a demo offer, whose [fare]
   /// is reduced by the demo's commission.
   final String? driverEarnings;
+
+  /// What the rider pays, for the waybill: [fare] without Movera's bonus
+  /// (contract `Offer.cashToCollect`: "Offer.fare without driverBonus");
+  /// null on a restored trip, whose save holds only the driver's pay.
+  String? get riderFare {
+    if (driverEarnings == fare) return null;
+    final money = Money.parseLabel(fare);
+    return money == null
+        ? fare
+        : RideOffer.riderCashOf(money, serverDriverBonus).formatted;
+  }
+
   final double rating;
   final int pickupMinutes;
 

@@ -89,76 +89,63 @@ void main() {
     });
   });
 
-  // Owner decision 2026-10-26: the record's fare is the driver's own money
-  // after Movera's commission, so the waybill shows no rider fare and no
-  // fee row; the waiting fee and the bonus are parts of the earnings.
-  group('driver-u52: the waiting fee is all the driver\'s', () {
-    testWidgets('no fee is taken off the earnings again', (tester) async {
-      await _openWaybill(tester, _record());
-      expect(_row(tester, 'Movera fee'), isNull);
-      expect(_row(tester, 'Fare'), isNull);
-      expect(_row(tester, 'Paid by the passenger'), isNull);
-      expect(_row(tester, 'Your earnings'), '118,39 kr');
-      expect(find.textContaining('*'), findsNothing);
-    });
-
-    testWidgets('the bonus is in the earnings, with no row of its own', (
-      tester,
-    ) async {
-      await _openWaybill(
-        tester,
-        _record(fare: '158,39 kr', driverBonus: '40 kr'),
-      );
-      expect(_row(tester, 'Movera fee'), isNull);
-      // Owner decision 2026-10-27: no breakdown on the waybill.
-      expect(_row(tester, 'Paid by Movera'), isNull);
-      expect(_row(tester, 'Your earnings'), '158,39 kr');
+  // Owner 2026-12-23 (decision 319, it replaces the rows of 2026-10-26,
+  // 2026-10-27 and N11): the waybill shows ONE amount, "Fare", the total
+  // the rider pays. No earnings, fee, waiting or bonus row.
+  group('decision 319: one amount, what the rider pays', () {
+    void onlyFare(WidgetTester tester, String fare) {
+      expect(_row(tester, 'Fare'), fare);
+      for (final label in [
+        'Movera fee',
+        "Movera's fee",
+        'Paid by the passenger',
+        'Paid by Movera',
+        'Rider pays',
+        'Your earnings',
+        'Base · Movera',
+        'Waiting time',
+        'Bonus',
+      ]) {
+        expect(_row(tester, label), isNull, reason: label);
+      }
       expect(find.textContaining('Movera bonus'), findsNothing);
-      expect(find.textContaining('paid by Movera'), findsNothing);
-      expect(find.textContaining('+40 kr'), findsNothing);
-    });
+      expect(find.textContaining('*'), findsNothing);
+    }
 
-    testWidgets('a trip without waiting shows its earnings whole', (
+    testWidgets('the rider\'s fare, never the driver\'s own money', (
       tester,
     ) async {
-      await _openWaybill(tester, _record(fare: '100,00 kr', waitingFee: null));
-      expect(_row(tester, 'Movera fee'), isNull);
-      expect(_row(tester, 'Your earnings'), '100,00 kr');
-    });
-  });
-
-  // Owner N11 (live test 2026-10-26): the waybill shows both what the
-  // rider pays and what the driver gets; without the rider's fare (an
-  // older save) the row is simply not there.
-  group('owner N11: the rider\'s fare on the waybill', () {
-    testWidgets('"Rider pays" next to "Your earnings"', (tester) async {
       await _openWaybill(
         tester,
         _record(fare: '152,80 kr', waitingFee: null, riderFare: '184,00 kr'),
       );
-      expect(_row(tester, 'Rider pays'), '184,00 kr');
-      expect(_row(tester, 'Your earnings'), '152,80 kr');
+      onlyFare(tester, '184,00 kr');
+      expect(find.textContaining('152,80'), findsNothing);
     });
 
-    testWidgets('no row without it', (tester) async {
-      await _openWaybill(tester, _record());
-      expect(_row(tester, 'Rider pays'), isNull);
-    });
-  });
-
-  // Owner decision 2026-10-27: the waybill shows two totals only, what
-  // the rider pays and what the driver gets; no base, waiting or bonus
-  // rows.
-  group('two totals only', () {
-    testWidgets('no base or waiting row; the earnings are whole', (
+    testWidgets('a waiting fee and a bonus have no row of their own', (
       tester,
     ) async {
-      await _openWaybill(tester, _record(riderFare: '140,00 kr'));
-      expect(_row(tester, 'Base · Movera'), isNull);
-      expect(_row(tester, 'Waiting time'), isNull);
-      expect(find.textContaining('+18,39 kr'), findsNothing);
-      expect(_row(tester, 'Rider pays'), '140,00 kr');
-      expect(_row(tester, 'Your earnings'), '118,39 kr');
+      await _openWaybill(
+        tester,
+        _record(
+          fare: '158,39 kr',
+          driverBonus: '40 kr',
+          riderFare: '140,00 kr',
+        ),
+      );
+      onlyFare(tester, '140,00 kr');
+      expect(find.textContaining('40 kr'), findsNothing);
+      expect(find.textContaining('18,39'), findsNothing);
+      expect(find.textContaining('158,39'), findsNothing);
+    });
+
+    testWidgets('an older save without the rider\'s fare: a dash', (
+      tester,
+    ) async {
+      await _openWaybill(tester, _record());
+      onlyFare(tester, '—');
+      expect(find.textContaining('118,39'), findsNothing);
     });
   });
 }

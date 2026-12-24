@@ -6,6 +6,7 @@ import 'package:movera/core/logging/driver_log.dart';
 import 'package:movera/core/ride/guest_name.dart';
 import 'package:movera/core/money/money.dart';
 import 'package:movera/core/waybill/waybill.dart';
+import 'package:movera/core/waybill/waybill_route.dart';
 
 enum ActiveRideStage { headingToPickup, waitingForRider, onTrip }
 
@@ -288,6 +289,10 @@ class PersistedActiveRide {
   final String? pickupArea;
   final String? dropoffAddress;
   final List<String> stopAddresses;
+
+  /// The stops, then the drop-off, for the trip's waybill.
+  String get waybillDropoff =>
+      waybillRouteLabel(dropoffAddress ?? '', stopAddresses);
   final List<GeoPoint> stopPoints;
   final double? pickupLat;
   final double? pickupLng;

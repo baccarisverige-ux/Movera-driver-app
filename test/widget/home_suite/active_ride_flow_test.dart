@@ -557,21 +557,21 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Waybill'), findsWidgets);
-      // The trip's fare is the driver's own money (owner decision
-      // 2026-10-26): shown as the earnings, with no rider fare marked for
-      // the taximeter and no Movera fee taken off it again.
+      // Decision 319 (owner 2026-12-23): the waybill's fare is what the
+      // rider pays; not known here, so a dash, never the driver's money.
       expect(find.text('111,02 kr*'), findsNothing);
-      await tester.scrollUntilVisible(
-        find.text('Your earnings'),
-        200,
-        scrollable: find.descendant(
-          of: find.byKey(
-            const ValueKey<String>('waybill-waybill-current-test'),
-          ),
-          matching: find.byType(Scrollable),
-        ),
+      final page = find.byKey(
+        const ValueKey<String>('waybill-waybill-current-test'),
       );
-      expect(find.text('111,02 kr'), findsWidgets);
+      expect(
+        tester.widget<Text>(find.byKey(const ValueKey('waybill-fare'))).data,
+        '—',
+      );
+      expect(
+        find.descendant(of: page, matching: find.text('111,02 kr')),
+        findsNothing,
+      );
+      expect(find.text('Your earnings'), findsNothing);
       expect(find.text('Movera fee'), findsNothing);
       expect(find.text('−27,76 kr'), findsNothing);
       expect(find.text('83,26 kr'), findsNothing);

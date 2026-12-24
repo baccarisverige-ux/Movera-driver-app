@@ -111,6 +111,8 @@ import 'package:movera/presentation/driver/accept%20ride/ride_check_card.dart';
 import 'package:movera/presentation/driver/accept%20ride/navigation_instruction_banner.dart';
 import 'package:movera/presentation/driver/accept%20ride/pickup_pin_sheet.dart';
 import 'package:movera/presentation/driver/accept%20ride/waiting_time_sheet.dart';
+import 'package:movera/presentation/driver/accept%20ride/cancel_reason_icons.dart';
+import 'package:movera/presentation/driver/accept%20ride/cancel_sheets.dart';
 import 'package:movera/presentation/driver/accept%20ride/cash_collect_sheet.dart';
 import 'package:movera/presentation/driver/accept%20ride/trip_card.dart';
 import 'package:movera/presentation/driver/accept%20ride/trip_sheet_motion.dart';
@@ -118,6 +120,7 @@ import 'package:movera/presentation/driver/accept%20ride/finish_soon_sheet.dart'
 import 'package:movera/core/history/prefs_trip_history_repository.dart';
 import 'package:movera/presentation/driver/accept%20ride/adaptive_trip_island.dart';
 import 'package:movera/presentation/driver/accept%20ride/ride_top.dart';
+import 'package:movera/presentation/driver/accept%20ride/ride_top_end.dart';
 import 'package:movera/core/island/trip_island_controller.dart';
 import 'package:movera/presentation/driver/content/home_top_edge.dart';
 import 'package:movera/presentation/driver/home/components/home_island_notices.dart';
@@ -456,13 +459,11 @@ class _TripCancellationReason {
     required this.code,
     required this.title,
     required this.subtitle,
-    required this.icon,
   });
 
   final String code;
   final String title;
   final String subtitle;
-  final MoveraMark icon;
 
   /// The line under the title. L-c (owner 2026-11-06): every give-back
   /// counts, so no reason says "Doesn't count".
@@ -480,28 +481,12 @@ class _AcceptRideState extends State<AcceptRide>
   static const double _nextTripRadarRadiusMeters = 30000;
 
   /// Q21: the reasons come from the admin's list for this country and
-  /// language; the app only adds an icon to each.
-  static const Map<String, MoveraMark> _reasonIcons = {
-    'rider_requested_cancel': MoveraMark.user,
-    'rider_not_at_pickup': MoveraMark.pin,
-    'unsafe_pickup': MoveraMark.warning,
-    'vehicle_issue_before_start': MoveraMark.car,
-    'driver_emergency_before_start': MoveraMark.bolt,
-    'rider_no_show': MoveraMark.user,
-    'rider_requested_early_end': MoveraMark.user,
-    'safety_concern_on_trip': MoveraMark.shield,
-    'vehicle_issue_on_trip': MoveraMark.car,
-    'accident_or_road_emergency': MoveraMark.warning,
-    'rider_behavior': MoveraMark.message,
-    'trip_or_destination_issue': MoveraMark.route,
-  };
-
+  /// language; the app only adds a picture to each (cancel_sheets.dart).
   static _TripCancellationReason _reason(CancelReason reason) =>
       _TripCancellationReason(
         code: reason.code,
         title: reason.title,
         subtitle: reason.subtitle,
-        icon: _reasonIcons[reason.code] ?? MoveraMark.more,
       );
 
   static List<_TripCancellationReason> get _preTripCancellationReasons => [
@@ -730,6 +715,7 @@ class _AcceptRideState extends State<AcceptRide>
   Timer? _heldJumpConfirm;
   String _vehicleLabel = WaybillRecord.vehicleUnavailable;
   String _vehiclePlate = WaybillRecord.plateUnavailable;
+  int _vehicleSeats = 4; // The live car's own seats, for the waybill.
 
   /// Owner N11: the signed-in driver (live), the brand name in the demo.
   String _driverName = WaybillRecord.moveraDriverName;
@@ -1304,122 +1290,127 @@ class _AcceptRideState extends State<AcceptRide>
                                 _navigation,
                                 _rideCheck,
                               ]),
-                              builder: (context, _) => Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  AdaptiveTripIsland(
-                                    banner:
-                                        NavigationRouteStatus.bannerWithServerEta(
-                                          _navigation.snapshot.banner,
-                                          _freshServerEtaText,
-                                        ),
-                                    status:
-                                        NavigationRouteStatus.shown(
-                                          _navigation.snapshot.status,
-                                          hasServerEta: _freshServerEta,
-                                        ) ??
-                                        _islandStatus,
-                                    address: _showArrivalApproach
-                                        ? _approachAddress
-                                        : _nextStopAddress,
-                                    detail: _nextStopDetail,
-                                    eta: _routeEtaText,
-                                    arrival: _showArrivalApproach
-                                        ? _approachLabel
-                                        : null,
-                                    arrived: _arrivalApproachArrived,
-                                    progress: _legFraction ?? 0,
-                                    waitingSeconds: _countingWait
-                                        ? _waitSeconds
-                                        : null,
-                                    paidSeconds: _countingWait
-                                        ? _AcceptRideTrip(this)._paidWaitNow
-                                        : null,
-                                    waitingAtStop: _paidStopWait,
-                                    navigationStatus:
-                                        NavigationRouteStatus.shown(
-                                          _navigation.locationLost
-                                              ? _navigation.status
-                                              : _locationStatus ??
-                                                    _navigation.snapshot.status,
-                                          hasServerEta: _freshServerEta,
-                                        ),
-                                    reroutes: _navigation.reroutes,
-                                    waitingMessage: _tripBarStatus,
-                                    paidWait:
-                                        _paidStopWait ||
-                                        (_countingWait && !_inIncludedWait),
-                                    paidByCash: _AcceptRidePayment(
-                                      this,
-                                    )._paidByCashNow,
-                                    paidByCard: isCardPaymentMethod(
-                                      _AcceptRidePayment(
+                              builder: (context, _) => RideTopEnd(
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    AdaptiveTripIsland(
+                                      banner:
+                                          NavigationRouteStatus.bannerWithServerEta(
+                                            _navigation.snapshot.banner,
+                                            _freshServerEtaText,
+                                          ),
+                                      status:
+                                          NavigationRouteStatus.shown(
+                                            _navigation.snapshot.status,
+                                            hasServerEta: _freshServerEta,
+                                          ) ??
+                                          _islandStatus,
+                                      address: _showArrivalApproach
+                                          ? _approachAddress
+                                          : _nextStopAddress,
+                                      detail: _nextStopDetail,
+                                      eta: _routeEtaText,
+                                      arrival: _showArrivalApproach
+                                          ? _approachLabel
+                                          : null,
+                                      arrived: _arrivalApproachArrived,
+                                      progress: _legFraction ?? 0,
+                                      waitingSeconds: _countingWait
+                                          ? _waitSeconds
+                                          : null,
+                                      paidSeconds: _countingWait
+                                          ? _AcceptRideTrip(this)._paidWaitNow
+                                          : null,
+                                      waitingAtStop: _paidStopWait,
+                                      navigationStatus:
+                                          NavigationRouteStatus.shown(
+                                            _navigation.locationLost
+                                                ? _navigation.status
+                                                : _locationStatus ??
+                                                      _navigation
+                                                          .snapshot
+                                                          .status,
+                                            hasServerEta: _freshServerEta,
+                                          ),
+                                      reroutes: _navigation.reroutes,
+                                      waitingMessage: _tripBarStatus,
+                                      paidWait:
+                                          _paidStopWait ||
+                                          (_countingWait && !_inIncludedWait),
+                                      paidByCash: _AcceptRidePayment(
                                         this,
-                                      )._paymentMethodNow,
-                                    ),
-                                    lastTripLabel:
-                                        _waybills.last?.fare ??
-                                        DigitalIslandParts.noAmount,
-                                    // driver-u79: a secured next trip cannot be turned off here.
-                                    radarVisible:
-                                        _stage == ActiveRideStage.onTrip &&
-                                        _onTripRadarState !=
-                                            _OnTripRadarState.secured,
-                                    radarOn: _onTripRadarOn,
-                                    onRadar: _AcceptRideTripRadar(
-                                      this,
-                                    )._toggleOnTripRadar,
-                                    onMenu: () => _rideScaffoldKey.currentState
-                                        ?.openDrawer(),
-                                    onSearch: _openDestinationPicker,
-                                    onHistory: () => pushSingle(
-                                      context,
-                                      MaterialPageRoute<void>(
-                                        builder: (_) => rideHistoryScreen(),
-                                      ),
-                                    ),
-                                    onRoute: _AcceptRideTripOptions(
-                                      this,
-                                    )._showTripOptions,
-                                    onSafety: () => showSafetyToolKitSheet(
-                                      context,
-                                      duringTrip: true,
-                                    ),
-                                    onWait: _AcceptRidePanel(
-                                      this,
-                                    )._openWaitingTime,
-                                    rideCheck: _rideCheck.active,
-                                    // The card grew out of the pill.
-                                    rideCheckCovered: _rideCheck.covering,
-                                    onRideCheckDemo: driverDemoFeatures
-                                        ? _AcceptRideTripRadar(
-                                            this,
-                                          )._openRideCheckDemo
-                                        : null,
-                                    pointKind: _approachKind,
-                                    pointLabel: _approachLabel,
-                                    bags: widget.bags,
-                                    notice: _islandNotice,
-                                    noticeNews: _islandNoticeNews,
-                                    noticeKey: _islandNoticeKey,
-                                    alert: _waitingAlert,
-                                    alertNews: _waitingAlertNews,
-                                    alertKey: _waitingAlertKey,
-                                    nextTripFare:
-                                        _onTripRadarState ==
-                                            _OnTripRadarState.secured
-                                        ? _nextTripRadarOffer?.shownFare
-                                        : null,
-                                    sheetPosition: _ridePanelPosition,
-                                    sheetRaisedAt: snap + 0.04,
-                                    greyRoom:
-                                        !offerOpen ||
-                                        _AcceptRideOfferCard(
+                                      )._paidByCashNow,
+                                      paidByCard: isCardPaymentMethod(
+                                        _AcceptRidePayment(
                                           this,
-                                        )._greyFree(context),
-                                  ),
-                                  RideEdgeFrame.staleBanner(context),
-                                ],
+                                        )._paymentMethodNow,
+                                      ),
+                                      lastTripLabel:
+                                          _waybills.last?.fare ??
+                                          DigitalIslandParts.noAmount,
+                                      // driver-u79: a secured next trip cannot be turned off here.
+                                      radarVisible:
+                                          _stage == ActiveRideStage.onTrip &&
+                                          _onTripRadarState !=
+                                              _OnTripRadarState.secured,
+                                      radarOn: _onTripRadarOn,
+                                      onRadar: _AcceptRideTripRadar(
+                                        this,
+                                      )._toggleOnTripRadar,
+                                      onMenu: () => _rideScaffoldKey
+                                          .currentState
+                                          ?.openDrawer(),
+                                      onSearch: _openDestinationPicker,
+                                      onHistory: () => pushSingle(
+                                        context,
+                                        MaterialPageRoute<void>(
+                                          builder: (_) => rideHistoryScreen(),
+                                        ),
+                                      ),
+                                      onRoute: _AcceptRideTripOptions(
+                                        this,
+                                      )._showTripOptions,
+                                      onSafety: () => showSafetyToolKitSheet(
+                                        context,
+                                        duringTrip: true,
+                                      ),
+                                      onWait: _AcceptRidePanel(
+                                        this,
+                                      )._openWaitingTime,
+                                      rideCheck: _rideCheck.active,
+                                      // The card grew out of the pill.
+                                      rideCheckCovered: _rideCheck.covering,
+                                      onRideCheckDemo: driverDemoFeatures
+                                          ? _AcceptRideTripRadar(
+                                              this,
+                                            )._openRideCheckDemo
+                                          : null,
+                                      pointKind: _approachKind,
+                                      pointLabel: _approachLabel,
+                                      bags: widget.bags,
+                                      notice: _islandNotice,
+                                      noticeNews: _islandNoticeNews,
+                                      noticeKey: _islandNoticeKey,
+                                      alert: _waitingAlert,
+                                      alertNews: _waitingAlertNews,
+                                      alertKey: _waitingAlertKey,
+                                      nextTripFare:
+                                          _onTripRadarState ==
+                                              _OnTripRadarState.secured
+                                          ? _nextTripRadarOffer?.shownFare
+                                          : null,
+                                      sheetPosition: _ridePanelPosition,
+                                      sheetRaisedAt: snap + 0.04,
+                                      greyRoom:
+                                          !offerOpen ||
+                                          _AcceptRideOfferCard(
+                                            this,
+                                          )._greyFree(context),
+                                    ),
+                                    RideEdgeFrame.staleBanner(context),
+                                  ],
+                                ),
                               ),
                             ),
                           ),

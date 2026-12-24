@@ -589,8 +589,10 @@ void main() {
       expect(words(tr.plateUnavailable), findsOneWidget);
       expect(words(tr.riderDataUnavailable), findsOneWidget);
       expect(words('Plate unavailable'), findsNothing);
-      // Owner N11: what the rider pays, in the driver's language.
-      expect(words(tr.riderPays), findsOneWidget);
+      // Decision 319: one amount, named "Fare" in the driver's language.
+      expect(words(tr.fare), findsOneWidget);
+      expect(words('184,00 kr'), findsOneWidget);
+      expect(words(tr.riderPays), findsNothing);
       expect(tr.riderPays, switch (code) {
         'fr' => 'Le passager paie',
         'sv' => 'Resenären betalar',

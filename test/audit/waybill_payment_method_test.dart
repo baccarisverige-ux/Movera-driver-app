@@ -23,7 +23,10 @@ class _PendingLocation implements DriverLocationRepository {
 }
 
 /// The waybill AcceptRide begins for a trip, opened in the sheet.
-Future<void> _waybillOf(WidgetTester tester, {required bool cash}) async {
+Future<WaybillRecord> _waybillOf(
+  WidgetTester tester, {
+  required bool cash,
+}) async {
   final waybills = InMemoryWaybillRepository.instance..reset();
   tester.view.physicalSize = const Size(390, 844);
   tester.view.devicePixelRatio = 1;
@@ -62,6 +65,7 @@ Future<void> _waybillOf(WidgetTester tester, {required bool cash}) async {
   );
   await tester.tap(find.text('open'));
   await tester.pumpAndSettle();
+  return record;
 }
 
 void main() {
@@ -82,15 +86,18 @@ void main() {
     InMemoryWaybillRepository.instance.reset();
   });
 
-  testWidgets('a cash trip waybill says Cash, not In the app', (tester) async {
-    await _waybillOf(tester, cash: true);
-    expect(find.text('In the app'), findsNothing);
-    expect(find.text('Cash'), findsOneWidget);
-  });
-
-  testWidgets('a card trip waybill still says In the app', (tester) async {
-    await _waybillOf(tester, cash: false);
-    expect(find.text('In the app'), findsOneWidget);
-    expect(find.text('Cash'), findsNothing);
-  });
+  // Decision 319 (owner 2026-12-23 22:44, "The payment, no"): no payment
+  // line on the waybill; the trip's record still says how it is paid.
+  for (final cash in [true, false]) {
+    testWidgets('cash $cash: on the record, not on the waybill', (
+      tester,
+    ) async {
+      final record = await _waybillOf(tester, cash: cash);
+      expect(record.paidByCash, cash);
+      expect(find.text('Waybill'), findsOneWidget);
+      expect(find.text('Payment'), findsNothing);
+      expect(find.text('In the app'), findsNothing);
+      expect(find.text('Cash'), findsNothing);
+    });
+  }
 }
