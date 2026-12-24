@@ -209,8 +209,9 @@ void main() {
       nav.currentState!.pop();
       await topFrames(tester, 5);
 
-      // Another screen has the black strip and white text; Home's map is
-      // not resized under it, and comes back as it was.
+      // Another screen has no black strip either (owner 24 Dec): its own
+      // colour up to the edge, dark text; Home's map is not resized under it,
+      // and comes back as it was.
       nav.currentState!.push(
         MaterialPageRoute<void>(
           builder: (_) => const Scaffold(body: Text('Trip')),
@@ -221,13 +222,18 @@ void main() {
       expect(tester.getRect(map).size, before.size);
       expect(tester.getRect(map).top, before.top);
       await topFrames(tester, 8);
-      expect(find.byType(DriverOnlineStrip), findsOneWidget);
-      expect(tester.getTopLeft(find.text('Trip')).dy, top);
-      expect(statusIcons(), Brightness.light);
+      expect(find.byType(DriverOnlineStrip), findsNothing);
+      expect(tester.getTopLeft(find.text('Trip')).dy, 0);
+      expect(
+        MediaQuery.paddingOf(tester.element(find.text('Trip'))).top,
+        top,
+        reason: 'the inset is given back to the page',
+      );
+      expect(statusIcons(), Brightness.dark);
       nav.currentState!.pop();
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
-      expect(tester.getTopLeft(find.text('Trip')).dy, top);
+      expect(tester.getTopLeft(find.text('Trip')).dy, 0);
       await topFrames(tester, 8);
       home();
       await endTop(tester);
