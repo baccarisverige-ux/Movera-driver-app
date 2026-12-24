@@ -8,6 +8,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:movera/core/account/driver_account_repository.dart';
+import 'package:movera/core/account/driver_account_session.dart';
 import 'package:movera/core/api/api_client.dart';
 import 'package:movera/core/auth/auth_controller.dart';
 import 'package:movera/core/auth/auth_repository.dart';
@@ -16,12 +18,14 @@ import 'package:movera/core/auth/biometric/biometric_sign_in.dart';
 import 'package:movera/core/support/support_details.dart';
 import 'package:movera/presentation/driver/auth/biometric/biometric_screens_io.dart';
 import 'package:movera/presentation/driver/auth/phone_verify.dart';
+import 'package:movera/presentation/driver/auth/session_gate.dart';
 import 'package:movera/presentation/driver/auth/widgets/need_help.dart';
 import 'package:movera/widgets/movera_page.dart';
 import 'package:pinput/pinput.dart';
 
-/// P6 pictures 18 (the code page), 19 (the Need help? sheet), wall4, and 26
-/// (Face ID), wall5, approved 24 Dec, in the new design.
+/// P6 pictures 18 (the code page), 19 (the Need help? sheet), wall4, 26
+/// (Face ID) and 27 (No connection), wall5, approved 24 Dec, in the new
+/// design.
 /// SIGNUP_PICTURES set to a folder writes its picture (393 x 852, en) to put
 /// beside the approved one; nothing is written in CI. The checks run always.
 final String? _out = Platform.environment['SIGNUP_PICTURES'];
@@ -211,6 +215,67 @@ void main() {
     );
     expect(find.byTooltip('Back'), findsOneWidget);
     await _write(tester, key, '26-face-id');
+  });
+
+  testWidgets('27 no connection: the crossed cloud, title, text, Try again, '
+      'Contact support and Sign out', (tester) async {
+    tester.view.physicalSize = const Size(393, 852);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final tokens = MemoryTokenStore();
+    await tokens.save(access: 'a', refresh: 'r');
+    final api = ApiClient(
+      client: MockClient(
+        (request) async =>
+            request.url.path == DriverAccountRepository.profilePath
+            ? http.Response(
+                '{"code":"unavailable","message":"x"}',
+                503,
+                headers: {'content-type': 'application/json'},
+              )
+            : http.Response('', 204),
+      ),
+      baseUri: Uri.parse('https://api.test.movera.se'),
+      tokens: tokens,
+    );
+    final key = GlobalKey();
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: key,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: ThemeData(fontFamily: 'Inter'),
+          home: MediaQuery(
+            data: const MediaQueryData(
+              size: Size(393, 852),
+              padding: EdgeInsets.only(top: 59, bottom: 34),
+              viewPadding: EdgeInsets.only(top: 59, bottom: 34),
+            ),
+            child: DriverSessionGate(
+              auth: AuthController(
+                repository: AuthRepository(api: api, tokens: tokens),
+              ),
+              homeBuilder: () => const Text('home'),
+              signInBuilder: () => const Text('sign in'),
+              account: DriverAccountSession(
+                repository: DriverAccountRepository(api),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text('Couldn’t load your account.'), findsOneWidget);
+    final retry = tester.getRect(find.byKey(const ValueKey('gate-retry')));
+    final support = tester.getRect(find.byKey(const ValueKey('gate-support')));
+    final out = tester.getRect(find.byKey(const ValueKey('gate-sign-out')));
+    expect(support.top, greaterThan(retry.bottom));
+    expect(out.top, greaterThan(support.bottom));
+    expect(retry.height, closeTo(45.6, .5));
+    await _write(tester, key, '27-no-connection');
   });
 }
 
