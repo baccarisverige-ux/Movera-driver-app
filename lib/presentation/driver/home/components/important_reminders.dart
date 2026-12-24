@@ -221,7 +221,16 @@ class _ImportantRemindersBoxState extends State<ImportantRemindersBox> {
             child: HomeSheetRow(
               asset: ImportantRemindersBox.iconOf(item),
               name: title,
-              status: [?rest, ?words.detail].join('\n').orNull,
+              // A one-sentence reminder (no fleet) still says its level, in
+              // its colour, as the rows of several do.
+              status:
+                  [?rest, ?words.detail].join('\n').orNull ??
+                  reminderRowWords(
+                    item,
+                    words: words,
+                    nameOf: _nameOf,
+                    carName: _carName,
+                  ).status,
               statusKey: ValueKey('home-reminder-0-${item.level.name}'),
               // "Tap to verify it" says what the button does: grey, as in
               // the approved picture.
