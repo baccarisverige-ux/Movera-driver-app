@@ -84,28 +84,48 @@ class FormPageBody extends StatelessWidget {
   );
 }
 
-/// A band with its button right under it (wall1 no. 2); [notice] between
-/// them.
-class BandAndButton extends StatelessWidget {
-  const BandAndButton({
+/// A band with its button right under it (wall1 no. 2, wall2 no. 7);
+/// [notice] between them. A [MoveraBand], so that the page leaves the room
+/// of a band above it.
+class BandAndButton extends MoveraBand {
+  BandAndButton({
     super.key,
-    required this.band,
+    required Widget band,
     this.notice,
     required this.button,
-  });
+    this.gap = 15,
+  }) : super(children: [band]);
 
-  final Widget band;
   final Widget? notice;
   final Widget button;
+  final double gap;
 
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      band,
+      ...children,
       if (notice != null) ...[const SizedBox(height: 9.5), notice!],
-      const SizedBox(height: 15),
+      SizedBox(height: gap),
       MoveraInset(child: button),
+    ],
+  );
+}
+
+/// White panels 14 pt apart (wmyp1).
+class ClosePanels extends StatelessWidget {
+  const ClosePanels(this.children, {super.key});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      for (final (i, child) in children.indexed) ...[
+        if (i > 0) const SizedBox(height: 14.3),
+        child,
+      ],
     ],
   );
 }

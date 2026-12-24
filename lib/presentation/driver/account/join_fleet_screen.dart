@@ -120,13 +120,25 @@ class _JoinFleetFormState extends State<JoinFleetForm> {
           header: true,
           child: KeepWordsText(
             tr.fleetJoinTitle,
-            style: MoveraPageText.heading,
+            style: MoveraPageText.style(
+              19.55,
+              weight: FontWeight.w600,
+              line: 26,
+            ),
           ),
         ),
       ),
       const SizedBox(height: 4),
-      MoveraNotice(tr.fleetJoinBody),
-      const SizedBox(height: 12.1),
+      MoveraInset(
+        child: KeepWordsText(
+          tr.fleetJoinBody,
+          style: MoveraPageText.notice.copyWith(
+            fontSize: 14.34,
+            height: 20.2 / 14.34,
+          ),
+        ),
+      ),
+      const SizedBox(height: 14.3),
       MoveraBand(
         separator: MoveraSeparator.full,
         children: [
@@ -158,7 +170,7 @@ class _JoinFleetFormState extends State<JoinFleetForm> {
         const SizedBox(height: 9.5),
         ErrorNotice(_error!),
       ],
-      const SizedBox(height: 16),
+      const SizedBox(height: 18.2),
       MoveraButtons([
         KeepAboveKeyboard(
           child: ListenableBuilder(
@@ -172,7 +184,7 @@ class _JoinFleetFormState extends State<JoinFleetForm> {
           ),
         ),
       ]),
-      const SizedBox(height: 4),
+      const SizedBox(height: 9.8),
       MoveraNotice(tr.fleetAskToJoinHint, center: true),
     ],
   );

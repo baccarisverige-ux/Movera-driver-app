@@ -656,7 +656,8 @@ class _DriverProfileState extends State<DriverProfile> {
     final leave = await askInSheet(
       context,
       title: ptr.logOutQ,
-      body: ptr.profLogOutClears,
+      // The sentence about preview data is only for the demo build.
+      body: _liveSession == null ? ptr.profLogOutClears : ptr.profLogOutLive,
       yes: tr.logOut,
       no: tr.stay,
       red: true,

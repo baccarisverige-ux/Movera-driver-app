@@ -6,7 +6,10 @@ import 'package:movera/core/content/driver_app_texts.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/l10n/profile_l10n.dart';
 import 'package:movera/core/live/live_public_profile.dart';
+import 'package:movera/presentation/driver/account/account_look.dart';
 import 'package:movera/presentation/driver/profile/card_solar_icons.dart';
+import 'package:movera/widgets/large_text.dart';
+import 'package:movera/widgets/movera_page.dart';
 
 /// v0.18.155 driver profile (owner 2026-11-20 "Now build all";
 /// contract.json#driverProfile.apps.driver): Profile › My profile. The
@@ -27,11 +30,24 @@ class MyPublicProfileScreen extends StatefulWidget {
   State<MyPublicProfileScreen> createState() => _MyPublicProfileScreenState();
 }
 
-// Design A (owner 2026-11-29): black and white, thin grey lines.
-const _ink = Color(0xFF111111);
-const _muted = Color(0xFF6B6B6B);
-const _line = Color(0xFFECECEC);
-const _chipLine = Color(0xFFDADADA);
+/// The heading of a panel and the quiet words in it (wmyp1).
+final _heading = MoveraPageText.style(
+  16,
+  weight: FontWeight.w600,
+  line: 20.9,
+  spacing: -.16,
+);
+final _quiet = MoveraPageText.style(
+  13.36,
+  color: MoveraPageColors.second,
+  line: 17.6,
+);
+final _words = MoveraPageText.style(14.66, line: 20.2);
+final _meta = MoveraPageText.style(
+  13.03,
+  color: MoveraPageColors.second,
+  line: 18.2,
+);
 
 String complimentLabel(String code) => switch (code) {
   'great_service' => ptr.complimentGreatService,
@@ -116,374 +132,269 @@ class _MyPublicProfileScreenState extends State<MyPublicProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final p = _profile;
-    return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
-        title: Text(ptr.mppTitle),
-        centerTitle: true,
-        titleTextStyle: Theme.of(context).textTheme.titleLarge?.copyWith(
-          fontSize: 18,
-          fontWeight: FontWeight.w600,
-          color: _ink,
-        ),
-        backgroundColor: Colors.white,
-        surfaceTintColor: Colors.white,
-        foregroundColor: _ink,
-        elevation: 0,
-      ),
-      body: p == null
-          ? Center(
-              child: _error == null
-                  ? const CircularProgressIndicator()
-                  : Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(ptr.mppLoadError),
-                        TextButton(onPressed: _load, child: Text(ptr.mppRetry)),
-                      ],
-                    ),
-            )
-          : ListView(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
-              children: [
-                Text(
-                  ptr.mppIntro,
-                  style: const TextStyle(color: _muted, fontSize: 13),
-                ),
-                if (!p.profileOn) ...[
-                  const SizedBox(height: 8),
-                  _note(ptr.mppProfileOff),
-                ],
-                const SizedBox(height: 16),
-                _section(
-                  ptr.mppLanguages,
-                  subtitle: p.languages.length >= maxProfileLanguages
-                      ? ptr.mppLanguagesMax
-                      : ptr.mppLanguagesHint,
-                  trailing: Text(
-                    ptr.mppLanguagesCount(p.languages.length),
-                    key: const ValueKey('mpp-lang-count'),
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: _ink,
-                    ),
-                  ),
-                  child: Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      for (final e in profileLanguageNames.entries)
-                        FilterChip(
-                          key: ValueKey('mpp-lang-${e.key}'),
-                          label: Text(e.value),
-                          // Design A: selected = black with a check and
-                          // white text; else white with a thin grey line.
-                          avatar: p.languages.contains(e.key)
-                              ? const CardSolarIcon(
-                                  CardSolar.check,
-                                  size: 16,
-                                  color: Colors.white,
-                                )
-                              : null,
-                          showCheckmark: false,
-                          materialTapTargetSize:
-                              MaterialTapTargetSize.shrinkWrap,
-                          labelStyle: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w400,
-                            color: p.languages.contains(e.key)
-                                ? Colors.white
-                                : _ink,
-                          ),
-                          backgroundColor: Colors.white,
-                          disabledColor: Colors.white,
-                          side: BorderSide(
-                            color: p.languages.contains(e.key)
-                                ? _ink
-                                : _chipLine,
-                          ),
-                          shape: const StadiumBorder(),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 4,
-                          ),
-                          selected: p.languages.contains(e.key),
-                          // At 6, the chips not picked are off.
-                          onSelected:
-                              _saving ||
-                                  (!p.languages.contains(e.key) &&
-                                      p.languages.length >= maxProfileLanguages)
-                              ? null
-                              : (_) => _toggleLanguage(e.key),
-                          selectedColor: _ink,
-                        ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 12),
-                _section(
-                  null,
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Column(
-                    children: [
-                      _switch(
-                        const ValueKey('mpp-show-city'),
-                        ptr.mppShowCity,
-                        p.showCity,
-                        (v) => _save(showCity: v),
-                      ),
-                      const Divider(height: 1, thickness: 1, color: _line),
-                      _switch(
-                        const ValueKey('mpp-show-years'),
-                        ptr.mppShowYears,
-                        p.showYears,
-                        (v) => _save(showYears: v),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 12),
-                _section(
-                  ptr.mppCompliments,
-                  child: p.compliments.isEmpty
-                      ? Text(
-                          ptr.mppNoCompliments,
-                          style: const TextStyle(color: _muted),
-                        )
-                      : ComplimentGrid(compliments: p.compliments),
-                ),
-                const SizedBox(height: 12),
-                _section(
-                  ptr.mppReviews,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (!p.reviewsOn) _note(ptr.mppReviewsOff),
-                      if (p.reviews.isEmpty)
-                        Text(
-                          ptr.mppNoReviews,
-                          style: const TextStyle(color: _muted),
-                        )
-                      else
-                        for (final r in p.reviews) _reviewTile(r),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 16),
-                FilledButton.icon(
-                  key: const ValueKey('mpp-view-as-rider'),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: _ink,
-                    foregroundColor: Colors.white,
-                    minimumSize: const Size.fromHeight(52),
-                    textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                  ),
-                  onPressed: () => showModalBottomSheet<void>(
-                    context: context,
-                    isScrollControlled: true,
-                    backgroundColor: Colors.transparent,
-                    builder: (_) => DriverProfilePreviewSheet(
-                      preview: p.preview,
-                      photo: widget.photo,
-                    ),
-                  ),
-                  icon: const CardSolarIcon(CardSolar.eye, color: Colors.white),
-                  label: Text(ptr.mppViewAsRider),
-                ),
-              ],
-            ),
+    return MoveraPage(
+      title: ptr.mppTitle,
+      children: p == null ? _waiting() : _parts(p),
     );
   }
 
-  Widget _note(String text) => Container(
-    width: double.infinity,
-    margin: const EdgeInsets.only(bottom: 8),
-    padding: const EdgeInsets.all(10),
-    decoration: BoxDecoration(
-      color: const Color(0xFFFFF7E0),
-      borderRadius: BorderRadius.circular(10),
-    ),
-    child: Text(text, style: const TextStyle(fontSize: 13, color: _ink)),
-  );
+  List<Widget> _waiting() => _error == null
+      ? const [MoveraLoadingLine()]
+      : [
+          MoveraNotice(ptr.mppLoadError),
+          MoveraButtons([
+            MoveraButton.white(label: ptr.mppRetry, onTap: _load),
+          ]),
+        ];
 
-  /// One black switch row (design A).
-  Widget _switch(
-    Key key,
-    String title,
-    bool value,
-    ValueChanged<bool> onChanged,
-  ) => SwitchListTile(
-    key: key,
-    contentPadding: EdgeInsets.zero,
-    title: Text(title, style: const TextStyle(fontSize: 15, color: _ink)),
-    value: value,
-    thumbColor: const WidgetStatePropertyAll(Colors.white),
-    trackColor: WidgetStateProperty.resolveWith(
-      (s) => s.contains(WidgetState.selected) ? _ink : _chipLine,
-    ),
-    trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
-    onChanged: _saving ? null : onChanged,
-  );
-
-  Widget _section(
-    String? title, {
-    String? subtitle,
-    Widget? trailing,
-    EdgeInsets padding = const EdgeInsets.all(16),
-    required Widget child,
-  }) => Material(
-    color: Colors.white,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(16),
-      side: const BorderSide(color: _line),
-    ),
-    child: Padding(
-      padding: padding,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (title != null)
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.baseline,
-              textBaseline: TextBaseline.alphabetic,
+  List<Widget> _parts(OwnPublicProfile p) {
+    final full = p.languages.length >= maxProfileLanguages;
+    return [
+      MoveraNotice(
+        p.profileOn ? ptr.mppIntro : '${ptr.mppIntro}\n${ptr.mppProfileOff}',
+      ),
+      BandAndButton(
+        gap: 16.9,
+        band: ClosePanels([
+          _panel(
+            ptr.mppLanguages,
+            subtitle: full ? ptr.mppLanguagesMax : ptr.mppLanguagesHint,
+            count: ptr.mppLanguagesCount(p.languages.length),
+            // The chips' touch area is taller than they look.
+            gap: 3,
+            bottom: 7.3,
+            child: Wrap(
+              spacing: 6.5,
               children: [
-                Expanded(
-                  child: Text(
-                    title,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: _ink,
+                for (final e in profileLanguageNames.entries)
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxHeight: isLargeText(context) ? double.infinity : 44,
+                    ),
+                    child: MoveraChoiceChip(
+                      key: ValueKey('mpp-lang-${e.key}'),
+                      label: e.value,
+                      selected: p.languages.contains(e.key),
+                      // At 6, the chips not picked are off. While a change
+                      // is saved, [_save] takes no second one.
+                      onTap: full && !p.languages.contains(e.key)
+                          ? null
+                          : () => _toggleLanguage(e.key),
                     ),
                   ),
-                ),
-                ?trailing,
               ],
             ),
-          if (subtitle != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 2),
-              child: Text(
-                subtitle,
-                style: const TextStyle(fontSize: 12, color: _muted),
-              ),
-            ),
-          if (title != null) const SizedBox(height: 14),
-          child,
-        ],
-      ),
-    ),
-  );
-
-  Widget _reviewTile(ProfileReview r) {
-    final status = switch (r.status) {
-      'approved' => ptr.mppReviewApproved,
-      'hidden' => ptr.mppReviewHidden,
-      _ => ptr.mppReviewPending,
-    };
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            '“${r.text}”',
-            style: const TextStyle(fontSize: 14, color: _ink),
           ),
-          const SizedBox(height: 2),
-          Row(
+          MoveraBand(
+            separator: MoveraSeparator.text,
             children: [
-              Expanded(
-                child: Text(
-                  '${r.name ?? ptr.mppAnonymous} · ${r.month}',
-                  style: const TextStyle(fontSize: 12, color: _muted),
-                ),
+              MoveraSwitchRow(
+                switchKey: const ValueKey('mpp-show-city'),
+                title: ptr.mppShowCity,
+                value: p.showCity,
+                onChanged: (v) => _save(showCity: v),
               ),
-              Text(
-                status,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: r.status == 'approved'
-                      ? const Color(0xFF1A7F37)
-                      : _muted,
-                ),
+              MoveraSwitchRow(
+                switchKey: const ValueKey('mpp-show-years'),
+                title: ptr.mppShowYears,
+                value: p.showYears,
+                onChanged: (v) => _save(showYears: v),
               ),
             ],
           ),
-        ],
+          _panel(
+            ptr.mppCompliments,
+            child: p.compliments.isEmpty
+                ? KeepWordsText(ptr.mppNoCompliments, style: _quiet)
+                : ComplimentGrid(compliments: p.compliments),
+          ),
+          _panel(
+            ptr.mppReviews,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (!p.reviewsOn) ...[
+                  KeepWordsText(ptr.mppReviewsOff, style: _quiet),
+                  const SizedBox(height: 8.5),
+                ],
+                if (p.reviews.isEmpty)
+                  KeepWordsText(ptr.mppNoReviews, style: _quiet),
+                for (final (i, review) in p.reviews.indexed) ...[
+                  if (i > 0)
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 8.5),
+                      child: SizedBox(
+                        height: .98,
+                        child: ColoredBox(color: MoveraPageColors.separator),
+                      ),
+                    ),
+                  _reviewTile(review),
+                ],
+              ],
+            ),
+          ),
+        ]),
+        button: MoveraButton(
+          key: const ValueKey('mpp-view-as-rider'),
+          label: ptr.mppViewAsRider,
+          icon: MoveraIcon.eye,
+          onTap: () => showMoveraSheet<void>(
+            context: context,
+            title: ptr.mppTitle,
+            builder: (_) => DriverProfilePreviewSheet(
+              preview: p.preview,
+              photo: widget.photo,
+            ),
+          ),
+        ),
       ),
+    ];
+  }
+
+  Widget _panel(
+    String title, {
+    String? subtitle,
+    String? count,
+    double gap = 8.5,
+    double bottom = 13.7,
+    required Widget child,
+  }) => MoveraBand(
+    children: [
+      Padding(
+        padding: EdgeInsets.fromLTRB(15.64, 12.4, 15.64, bottom),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.end,
+              spacing: 12,
+              children: [
+                Semantics(
+                  header: true,
+                  child: KeepWordsText(title, style: _heading),
+                ),
+                if (count != null)
+                  KeepWordsText(
+                    count,
+                    textKey: const ValueKey('mpp-lang-count'),
+                    style: MoveraPageText.style(
+                      13.7,
+                      weight: FontWeight.w500,
+                      color: MoveraPageColors.label,
+                      line: 20.9,
+                    ),
+                  ),
+              ],
+            ),
+            if (subtitle != null) KeepWordsText(subtitle, style: _quiet),
+            SizedBox(height: gap),
+            child,
+          ],
+        ),
+      ),
+    ],
+  );
+
+  Widget _reviewTile(ProfileReview r) {
+    final (word, color) = switch (r.status) {
+      'approved' => (ptr.mppReviewApproved, MoveraPageColors.green),
+      'hidden' => (ptr.mppReviewHidden, MoveraPageColors.second),
+      _ => (ptr.mppReviewPending, MoveraPageColors.second),
+    };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        KeepWordsText('“${r.text}”', style: _words),
+        // The status goes under the name when both do not fit on a line.
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          spacing: 12,
+          children: [
+            KeepWordsText(_whoAndWhen(r), style: _meta),
+            KeepWordsText(
+              word,
+              style: _meta.copyWith(
+                color: color,
+                fontWeight: r.status == 'approved' ? FontWeight.w500 : null,
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }
 
-/// Design A: square bordered tiles, three a row: the Solar icon, the count
-/// in bold and the label.
+/// "Sara · November 2026".
+String _whoAndWhen(ProfileReview r) =>
+    '${r.name ?? ptr.mppAnonymous} · ${profileMonthText(r.month)}';
+
+/// The icon of a compliment (wmyp1).
+MoveraIcon complimentIcon(String code) => switch (code) {
+  'knew_the_way' => MoveraIcon.routing2,
+  'friendly' => MoveraIcon.chatRoundLike,
+  'clean_car' => MoveraIcon.stars,
+  'safe_driving' => MoveraIcon.shieldCheck,
+  'good_music' => MoveraIcon.musicNote,
+  _ => MoveraIcon.star,
+};
+
+/// Three a row: the icon, the count and the label; one a row from text 1.6.
 class ComplimentGrid extends StatelessWidget {
-  const ComplimentGrid({super.key, required this.compliments});
+  const ComplimentGrid({
+    super.key,
+    required this.compliments,
+    this.tileKey = 'mpp-compliment-tile',
+  });
+
   final List<ProfileCompliment> compliments;
+  final String tileKey;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, box) {
-      final side = (box.maxWidth - 16) / 3;
-      return Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        children: [
-          for (final c in compliments)
-            Container(
-              key: ValueKey('mpp-compliment-tile-${c.code}'),
-              width: side,
-              constraints: BoxConstraints(minHeight: side),
-              padding: const EdgeInsets.fromLTRB(6, 14, 6, 12),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: _line),
-              ),
+    builder: (context, box) => Wrap(
+      runSpacing: 11,
+      children: [
+        for (final c in compliments)
+          SizedBox(
+            key: ValueKey('$tileKey-${c.code}'),
+            width: isLargeText(context) ? box.maxWidth : box.maxWidth / 3,
+            child: MergeSemantics(
               child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  CardSolarIcon(complimentSolar(c.code), size: 26),
-                  const SizedBox(height: 4),
+                  MoveraPageIcon(complimentIcon(c.code)),
+                  const SizedBox(height: 2),
                   Text(
                     '${c.count}',
-                    style: const TextStyle(
-                      fontSize: 18,
-                      height: 1.1,
-                      fontWeight: FontWeight.w700,
-                      color: _ink,
+                    style: MoveraPageText.style(
+                      16.3,
+                      weight: FontWeight.w600,
+                      line: 20.2,
                     ),
                   ),
-                  const SizedBox(height: 4),
-                  Text(
+                  KeepWordsText(
                     complimentLabel(c.code),
                     textAlign: TextAlign.center,
-                    maxLines: 2,
-                    style: const TextStyle(fontSize: 11.5, color: _muted),
+                    style: MoveraPageText.style(
+                      12.7,
+                      color: MoveraPageColors.notice,
+                      line: 16.3,
+                    ),
                   ),
                 ],
               ),
             ),
-        ],
-      );
-    },
+          ),
+      ],
+    ),
   );
 }
 
-/// "View as rider" (design A, owner 2026-11-29): the same sheet as the
-/// rider's driver card (rider driver_profile_sheet.dart): the driver's
-/// real photo, name with a black verified badge, since month, globe and
-/// pin pills, one bordered stats card, Solar compliment pills with counts,
-/// milestones and the latest review. No gradient, no gold ring.
+/// "View as rider" (approved picture wall2 no. 8), the content of the sheet:
+/// the driver's photo or first letter, name with the verified badge, since
+/// month and city, trips / rating / years, languages, milestones,
+/// compliments and the latest review.
 class DriverProfilePreviewSheet extends StatelessWidget {
   const DriverProfilePreviewSheet({
     super.key,
@@ -495,350 +406,261 @@ class DriverProfilePreviewSheet extends StatelessWidget {
   /// The sign-up photo Profile already read; null = the first letter.
   final Uint8List? photo;
 
+  static final _grey = MoveraPageText.style(
+    14,
+    color: const Color(0xFF666A73),
+    line: 18.9,
+  );
+
   @override
   Widget build(BuildContext context) {
     final p = preview;
     final tag = DriverAppTexts.language;
-    final langs = p.languages
-        .map((l) => profileLanguageNames[l] ?? l)
-        .join(' · ');
     final photo = this.photo;
-    return Container(
+    final review = p.latestReview;
+    return Column(
       key: const ValueKey('mpp-preview'),
-      constraints: BoxConstraints(
-        maxHeight: MediaQuery.sizeOf(context).height * 0.92,
-      ),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-      ),
-      child: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(
-          20,
-          12,
-          20,
-          24 + MediaQuery.paddingOf(context).bottom,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Center(
+          child: SizedBox.square(
+            key: const ValueKey('mpp-photo'),
+            dimension: 68.4,
+            child: photo != null
+                ? ClipOval(
+                    child: Image.memory(
+                      photo,
+                      fit: BoxFit.cover,
+                      gaplessPlayback: true,
+                      errorBuilder: (_, _, _) => _initial(p),
+                    ),
+                  )
+                : _initial(p),
+          ),
         ),
-        child: Column(
-          children: [
-            Align(
-              alignment: AlignmentDirectional.centerEnd,
-              child: Material(
-                color: Colors.white,
-                shape: const CircleBorder(side: BorderSide(color: _line)),
-                child: IconButton(
-                  onPressed: () => Navigator.maybePop(context),
-                  tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-                  icon: const Icon(Icons.close_rounded, size: 20, color: _ink),
-                ),
-              ),
-            ),
-            SizedBox.square(
-              key: const ValueKey('mpp-photo'),
-              dimension: 100,
-              child: photo != null
-                  ? ClipOval(
-                      child: Image.memory(
-                        photo,
-                        fit: BoxFit.cover,
-                        gaplessPlayback: true,
-                        errorBuilder: (_, _, _) => _initials(p),
+        const SizedBox(height: 6.5),
+        MoveraInset(
+          child: Column(
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Flexible(
+                    child: KeepWordsText(
+                      p.firstName,
+                      textAlign: TextAlign.center,
+                      style: MoveraPageText.style(
+                        19.55,
+                        weight: FontWeight.w600,
+                        line: 25.4,
                       ),
-                    )
-                  : _initials(p),
-            ),
-            const SizedBox(height: 14),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Flexible(
-                  child: Text(
-                    p.firstName,
-                    style: const TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.w700,
-                      color: _ink,
                     ),
                   ),
-                ),
-                if (p.verified)
-                  const Padding(
-                    padding: EdgeInsets.only(left: 6),
-                    child: CardSolarIcon(CardSolar.verified, size: 22),
-                  ),
-              ],
-            ),
-            if (p.sinceMonth != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 2),
-                child: Text(
+                  if (p.verified)
+                    const Padding(
+                      padding: EdgeInsetsDirectional.only(start: 5),
+                      child: CardSolarIcon(
+                        CardSolar.verified,
+                        size: 18.2,
+                        color: MoveraPageColors.ink,
+                      ),
+                    ),
+                ],
+              ),
+              if (p.sinceMonth != null)
+                KeepWordsText(
                   ptr.mppSince(profileMonthText(p.sinceMonth!)),
                   textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 14, color: _muted),
+                  style: _grey,
                 ),
-              ),
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              alignment: WrapAlignment.center,
-              children: [
-                if (langs.isNotEmpty) _pill(CardSolar.globe, langs),
-                if (p.city != null) _pill(CardSolar.pin, p.city!),
-              ],
-            ),
-            const SizedBox(height: 18),
-            Container(
-              key: const ValueKey('mpp-stats-card'),
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: _line),
-              ),
-              child: IntrinsicHeight(
-                child: Row(
-                  children: [
-                    _kpi(
-                      NumberFormat.decimalPattern(tag).format(p.tripCount),
-                      ptr.mppTrips,
-                    ),
-                    const VerticalDivider(width: 1, color: _line),
-                    _kpi(
-                      p.rating == null
-                          ? '–'
-                          : NumberFormat('0.0', tag).format(p.rating),
-                      ptr.mppRating,
-                      star: p.rating != null,
-                    ),
-                    // Contract: years 0 shows only the since month.
-                    if ((p.years ?? 0) > 0) ...[
-                      const VerticalDivider(width: 1, color: _line),
-                      _kpi('${p.years}', ptr.mppYears),
-                    ],
-                  ],
-                ),
-              ),
-            ),
-            if (p.compliments.isNotEmpty) ...[
-              _title(ptr.mppCompliments),
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [for (final c in p.compliments) _compliment(c)],
-                ),
-              ),
-            ],
-            if (p.milestones.isNotEmpty) ...[
-              _title(ptr.mppMilestones),
-              for (final m in p.milestones)
-                Padding(
-                  key: ValueKey('mpp-milestone-$m'),
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 40,
-                        height: 40,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(color: _line),
-                        ),
-                        child: CardSolarIcon(
-                          m == 'trips_1000' ? CardSolar.cup : CardSolar.star,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          m == 'trips_1000'
-                              ? ptr.mppMilestoneTrips1000
-                              : ptr.mppMilestoneTopRating,
-                          style: const TextStyle(fontSize: 15, color: _ink),
-                        ),
-                      ),
-                    ],
-                  ),
+              if (p.city != null)
+                KeepWordsText(
+                  p.city!,
+                  textAlign: TextAlign.center,
+                  style: _grey,
                 ),
             ],
-            if (p.latestReview != null) ...[
-              _title(ptr.mppLatestReview),
-              Container(
-                padding: const EdgeInsets.fromLTRB(14, 14, 16, 14),
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: _line),
-                ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const ExcludeSemantics(
-                      child: Text(
-                        '“',
-                        style: TextStyle(
-                          fontSize: 44,
-                          height: 0.9,
-                          fontWeight: FontWeight.w800,
-                          color: _line,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            p.latestReview!.text,
-                            style: const TextStyle(
-                              fontSize: 16,
-                              color: _ink,
-                              height: 1.35,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            '${p.latestReview!.name ?? ptr.mppAnonymous} · ${profileMonthText(p.latestReview!.month)}',
-                            style: const TextStyle(fontSize: 13, color: _muted),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ],
+          ),
         ),
-      ),
+        const SizedBox(height: 11),
+        _numbers(context, [
+          (NumberFormat.decimalPattern(tag).format(p.tripCount), ptr.mppTrips),
+          (
+            p.rating == null ? '–' : NumberFormat('0.0', tag).format(p.rating),
+            ptr.mppRating,
+          ),
+          // Contract: years 0 shows only the since month.
+          if ((p.years ?? 0) > 0) ('${p.years}', ptr.mppYears),
+        ]),
+        const SizedBox(height: 13),
+        if (p.languages.isNotEmpty || p.milestones.isNotEmpty) ...[
+          MoveraBand(
+            bottomLine: false,
+            separator: MoveraSeparator.full,
+            children: [
+              if (p.languages.isNotEmpty)
+                _KeyValue(ptr.mppLanguages, [
+                  (
+                    null,
+                    p.languages
+                        .map((l) => profileLanguageNames[l] ?? l)
+                        .join(', '),
+                  ),
+                ]),
+              if (p.milestones.isNotEmpty)
+                _KeyValue(ptr.mppMilestones, [
+                  for (final m in p.milestones)
+                    (
+                      ValueKey('mpp-milestone-$m'),
+                      m == 'trips_1000'
+                          ? ptr.mppMilestoneTrips1000
+                          : ptr.mppMilestoneTopRating,
+                    ),
+                ]),
+            ],
+          ),
+          const SizedBox(height: 13),
+        ],
+        if (p.compliments.isNotEmpty) ...[
+          MoveraInset(
+            child: ComplimentGrid(
+              compliments: p.compliments,
+              tileKey: 'mpp-compliment',
+            ),
+          ),
+          const SizedBox(height: 13),
+        ],
+        if (review != null)
+          MoveraBand(
+            bottomLine: false,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(15.64, 10.4, 15.64, 10.4),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Semantics(
+                      header: true,
+                      child: KeepWordsText(
+                        ptr.mppLatestReview,
+                        style: _words.copyWith(fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                    KeepWordsText('“${review.text}”', style: _words),
+                    KeepWordsText(_whoAndWhen(review), style: _meta),
+                  ],
+                ),
+              ),
+            ],
+          ),
+      ],
     );
   }
 
-  Widget _initials(PublicProfilePreview p) => CircleAvatar(
-    radius: 50,
-    backgroundColor: const Color(0xFFE6E6E6),
+  Widget _initial(PublicProfilePreview p) => CircleAvatar(
+    backgroundColor: const Color(0xFF456079),
     child: Text(
       p.firstName.isEmpty ? '?' : p.firstName.characters.first,
-      style: const TextStyle(
-        fontSize: 38,
-        fontWeight: FontWeight.w700,
-        color: _ink,
+      // The circle does not grow with the text.
+      textScaler: TextScaler.noScaling,
+      style: MoveraPageText.style(
+        27.4,
+        weight: FontWeight.w600,
+        color: Colors.white,
       ),
     ),
   );
 
-  Widget _title(String text) => Padding(
-    padding: const EdgeInsets.fromLTRB(2, 22, 2, 10),
-    child: Align(
-      alignment: AlignmentDirectional.centerStart,
-      child: Text(
-        text,
-        style: const TextStyle(
-          fontSize: 14,
-          fontWeight: FontWeight.w600,
-          color: _muted,
+  /// Beside each other with a line between; from text 1.6 under each other.
+  Widget _numbers(BuildContext context, List<(String, String)> items) {
+    final cells = [
+      for (final (value, label) in items)
+        MergeSemantics(
+          child: Column(
+            children: [
+              Text(
+                value,
+                style: MoveraPageText.style(
+                  22.16,
+                  weight: FontWeight.w600,
+                  line: 28,
+                  spacing: -.33,
+                ),
+              ),
+              KeepWordsText(
+                label,
+                textAlign: TextAlign.center,
+                style: _grey.copyWith(fontSize: 13.03, height: 17.6 / 13.03),
+              ),
+            ],
+          ),
         ),
+    ];
+    return MoveraInset(
+      key: const ValueKey('mpp-stats-card'),
+      child: isLargeText(context)
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: cells,
+            )
+          : IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final (i, cell) in cells.indexed) ...[
+                    if (i > 0)
+                      const VerticalDivider(
+                        width: .98,
+                        thickness: .98,
+                        color: MoveraPageColors.separator,
+                      ),
+                    Expanded(child: cell),
+                  ],
+                ],
+              ),
+            ),
+    );
+  }
+}
+
+/// "Milestones          Top rating · 1,000 trips"; the words at the end go
+/// under the label when they do not fit beside it.
+class _KeyValue extends StatelessWidget {
+  const _KeyValue(this.label, this.values);
+
+  final String label;
+  final List<(Key?, String)> values;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = MoveraPageText.style(
+      15,
+      weight: FontWeight.w600,
+      line: 19.55,
+    );
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 15.64, vertical: 9.8),
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        spacing: 12,
+        children: [
+          KeepWordsText(
+            label,
+            style: style.copyWith(
+              fontWeight: FontWeight.w400,
+              color: const Color(0xFF3A3D44),
+            ),
+          ),
+          Wrap(
+            children: [
+              for (final (i, (key, value)) in values.indexed) ...[
+                if (i > 0) ExcludeSemantics(child: Text(' · ', style: style)),
+                KeepWordsText(value, textKey: key, style: style),
+              ],
+            ],
+          ),
+        ],
       ),
-    ),
-  );
-
-  Widget _pill(CardSolar icon, String text) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-    decoration: BoxDecoration(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(99),
-      border: Border.all(color: _line),
-    ),
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        CardSolarIcon(icon, size: 16),
-        const SizedBox(width: 6),
-        Flexible(
-          child: Text(text, style: const TextStyle(fontSize: 14, color: _ink)),
-        ),
-      ],
-    ),
-  );
-
-  Widget _compliment(ProfileCompliment c) => Container(
-    key: ValueKey('mpp-compliment-${c.code}'),
-    padding: const EdgeInsets.fromLTRB(5, 5, 6, 5),
-    decoration: BoxDecoration(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(99),
-      border: Border.all(color: _line),
-    ),
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: 30,
-          height: 30,
-          alignment: Alignment.center,
-          decoration: const BoxDecoration(shape: BoxShape.circle, color: _ink),
-          child: CardSolarIcon(
-            complimentSolar(c.code),
-            size: 17,
-            color: Colors.white,
-          ),
-        ),
-        const SizedBox(width: 8),
-        Flexible(
-          child: Text(
-            complimentLabel(c.code),
-            style: const TextStyle(fontSize: 14, color: _ink),
-          ),
-        ),
-        const SizedBox(width: 8),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 2),
-          decoration: BoxDecoration(
-            color: const Color(0xFFF2F2F2),
-            borderRadius: BorderRadius.circular(99),
-          ),
-          child: Text(
-            '${c.count}',
-            style: const TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
-              color: _ink,
-            ),
-          ),
-        ),
-      ],
-    ),
-  );
-
-  Widget _kpi(String value, String label, {bool star = false}) => Expanded(
-    child: Column(
-      children: [
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              value,
-              style: const TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.w700,
-                color: _ink,
-              ),
-            ),
-            if (star)
-              const Padding(
-                padding: EdgeInsets.only(left: 4),
-                child: Icon(Icons.star_rounded, size: 18, color: _ink),
-              ),
-          ],
-        ),
-        const SizedBox(height: 2),
-        Text(label, style: const TextStyle(fontSize: 13, color: _muted)),
-      ],
-    ),
-  );
+    );
+  }
 }
