@@ -97,48 +97,41 @@ Future<void> _pump(WidgetTester tester) async {
   }
 }
 
-const _green = Color(0xFF1F9D55);
-const _grey = Color(0xFF8A8A8A);
-const _greyDot = Color(0xFFB5B5B5);
-const _black = Color(0xFF111111);
-const _red = Color(0xFFC8372D);
+// The approved picture wdoc1 (24 Dec 2026): the status word alone, in
+// the shared colours; the solid Solar icon of the type, grey.
+const _green = Color(0xFF2F8F55);
+const _amber = Color(0xFFB0700B);
+const _red = Color(0xFFC2352A);
+const _neutral = Color(0xFF5B5F68);
+const _grey = Color(0xFF777C86);
 
 Color? _labelColor(WidgetTester tester, String label) =>
     tester.widget<Text>(find.text(label).first).style?.color;
-
-Color? _dotColor(WidgetTester tester, String status) =>
-    ((tester.widget<Container>(
-              find.byKey(ValueKey('doc-dot-$status')),
-            )).decoration!
-            as BoxDecoration)
-        .color;
 
 void main() {
   testWidgets('no file name under a document', (tester) async {
     await _pump(tester);
     expect(find.text('IMG_2041.jpg'), findsNothing);
     expect(find.text('license.pdf'), findsNothing);
-    // The rejection note still shows, in red.
-    expect(tester.widget<Text>(find.text('Blurry photo')).style?.color, _red);
+    // The rejection note still shows: grey under the name, the status
+    // word "Rejected" in red (wdoc1).
+    expect(tester.widget<Text>(find.text('Blurry photo')).style?.color, _grey);
+    expect(_labelColor(tester, tr.swDocumentStatusRejected), _red);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
-  testWidgets('the status is a small label with a 6 px dot in the mockup '
-      'colours', (tester) async {
+  testWidgets('the status is a word in the picture colours, no dot', (
+    tester,
+  ) async {
     await _pump(tester);
     expect(_labelColor(tester, tr.swDocumentStatusApproved), _green);
-    expect(_dotColor(tester, 'approved'), _green);
-    expect(_labelColor(tester, tr.swDocumentStatusInReview), _grey);
-    expect(_dotColor(tester, 'in_review'), _greyDot);
-    expect(_labelColor(tester, tr.swDocumentStatusWaitingForMovera), _grey);
+    expect(_labelColor(tester, tr.swDocumentStatusInReview), _amber);
+    expect(_labelColor(tester, tr.swDocumentStatusWaitingForMovera), _amber);
     expect(_labelColor(tester, tr.swDocumentStatusRejected), _red);
-    expect(_dotColor(tester, 'rejected'), _red);
-    expect(_labelColor(tester, tr.swDocumentStatusNeeded), _black);
-    expect(
-      tester.getSize(find.byKey(const ValueKey('doc-dot-approved'))),
-      const Size(6, 6),
-    );
-    // A Solar icon per document on a bordered square, in a card.
+    expect(_labelColor(tester, tr.swDocumentStatusNeeded), _neutral);
+    expect(find.byKey(const ValueKey('doc-dot-approved')), findsNothing);
+    expect(find.byKey(const ValueKey('doc-status-approved')), findsOneWidget);
+    // A solid Solar icon per document, in one white band.
     expect(find.byType(SvgPicture), findsWidgets);
     expect(find.byKey(const ValueKey('doc-card-you')), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());

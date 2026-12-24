@@ -172,11 +172,11 @@ class _TripDetailsSummaryBlockState extends State<TripDetailsSummaryBlock> {
   static Money _flip(Money owed) =>
       Money(minorUnits: -owed.minorUnits, currency: owed.currency);
 
-  static const _labelStyle = TextStyle(color: _ink, fontSize: 17);
+  static const _labelStyle = TextStyle(color: _ink, fontSize: 15.6);
   static const _totalStyle = TextStyle(
     color: _ink,
-    fontSize: 17,
-    fontWeight: FontWeight.w700,
+    fontSize: 15.6,
+    fontWeight: FontWeight.w600,
   );
 
   /// "Summary ……… total ˅". Job 35 (row L-DETAILS-LABEL-BREAKS): from text

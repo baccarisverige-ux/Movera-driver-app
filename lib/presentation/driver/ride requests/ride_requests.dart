@@ -17,13 +17,13 @@ import 'package:movera/core/ride/active_ride_repository.dart';
 import 'package:movera/core/session/driver_session_controller.dart';
 import 'package:movera/core/waybill/waybill.dart';
 import 'package:movera/presentation/driver/accept%20ride/accept_ride.dart';
+import 'package:movera/presentation/driver/accept%20ride/ride_sheet_style.dart';
 import 'package:movera/presentation/driver/overlays/trip_status_banner.dart';
 import 'package:movera/presentation/driver/scheduled%20rides/scheduled_rides.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:movera/constants/appassets.dart';
 import 'package:movera/widgets/layout_viewport.dart';
-import 'package:movera/widgets/led_count_badge.dart';
-import 'package:movera/widgets/movera_radar_orb.dart';
+import 'package:movera/widgets/offer_sheet_parts.dart';
 import 'package:movera/widgets/radar_offer_card.dart';
 import 'package:movera/widgets/navigation_transition.dart';
 
@@ -101,13 +101,13 @@ class RideRequests extends StatefulWidget {
 }
 
 class _RideRequestsState extends State<RideRequests> {
-  // Same look as the Radar offers sheet on Home and the reservation popup.
-  static const Color _page = Color(0xFFF4F5F5);
-  static const Color _ink = Color(0xFF111614);
-  static const Color _muted = Color(0xFF5E6461);
-  static const Color _line = Color(0xFFE4E6E5);
-  static const Color _green = Color(0xFF19865C);
-  static const Color _mint = MoveraRadarOrb.onlineGreen;
+  // Owner 24 Dec: the approved Radar list, the look of the offer sheets.
+  static const Color _page = Color(0xFFF1F2F7);
+  static const Color _ink = OfferLook.ink;
+  static const Color _muted = OfferLook.text;
+  static const Color _line = Color(0xFFE3E5EA);
+  static const Color _green = Color(0xFF2F8F55);
+  static const Color _newBlue = Color(0xFF0A6BD2);
 
   Timer? _matchNoticeTimer;
 
@@ -524,7 +524,7 @@ class _RideRequestsState extends State<RideRequests> {
         cashToCollect: terms.cashToCollect,
         driverBonus: terms.driverBonus,
         pickupPay: terms.pickupPay,
-        riderFare: rider.fareLabel,
+        riderFare: rider.riderFareLabel,
         category: trip.category,
         matchedVia: 'Movera Radar',
         sessionController: widget.sessionController,
@@ -651,46 +651,51 @@ class _RideRequestsState extends State<RideRequests> {
         .length;
 
     return LayoutViewport(
-      child: Material(
-        color: _page,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            SafeArea(
-              child: Column(
-                children: [
-                  _header(openCount),
-                  if (widget.destinationModeActive) _destinationModeBanner(),
-                  if (widget.towardPickupTime case final time?)
-                    _onYourWayBanner(
-                      tr.rrTripsTowardPickup(time),
-                      key: const ValueKey<String>('radar-schedule-filter'),
+      child: RideLetters(
+        child: Material(
+          color: _page,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              SafeArea(
+                // White up to the phone's top edge: the header paints it.
+                top: false,
+                bottom: false,
+                child: Column(
+                  children: [
+                    _header(openCount),
+                    if (widget.destinationModeActive) _destinationModeBanner(),
+                    if (widget.towardPickupTime case final time?)
+                      _onYourWayBanner(
+                        tr.rrTripsTowardPickup(time),
+                        key: const ValueKey<String>('radar-schedule-filter'),
+                      ),
+                    Expanded(
+                      child: offers.isEmpty
+                          ? _emptyState()
+                          // The offers stand directly on each other.
+                          : ListView.builder(
+                              padding: EdgeInsets.only(
+                                bottom: MediaQuery.paddingOf(context).bottom,
+                              ),
+                              physics: const ClampingScrollPhysics(),
+                              itemCount: offers.length,
+                              itemBuilder: (context, index) =>
+                                  _tripCard(offers[index]),
+                            ),
                     ),
-                  Expanded(
-                    child: offers.isEmpty
-                        ? _emptyState()
-                        : ListView.separated(
-                            padding: const EdgeInsets.fromLTRB(12, 0, 12, 24),
-                            physics: const ClampingScrollPhysics(),
-                            itemCount: offers.length,
-                            separatorBuilder: (_, __) =>
-                                const SizedBox(height: 8),
-                            itemBuilder: (context, index) {
-                              return _tripCard(offers[index]);
-                            },
-                          ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            if (_matchNotice != null)
-              Positioned(
-                left: 0,
-                right: 0,
-                top: 0,
-                child: _buildMatchNotice(_matchNotice!),
-              ),
-          ],
+              if (_matchNotice != null)
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  top: 0,
+                  child: _buildMatchNotice(_matchNotice!),
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -704,107 +709,95 @@ class _RideRequestsState extends State<RideRequests> {
         .where((offer) => !shown.contains(offer.id) && _wouldShow(offer))
         .length;
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+      padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top),
       decoration: const BoxDecoration(
         color: Colors.white,
-        border: Border(bottom: BorderSide(color: Color(0xFFECEEF0))),
+        border: Border(
+          bottom: BorderSide(color: _line, width: 4 / 3),
+        ),
       ),
-      child: Row(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Material(
-            color: Colors.white,
-            shape: const CircleBorder(
-              side: BorderSide(color: Color(0xFFECEEF0)),
-            ),
-            child: IconButton(
-              tooltip: tr.back,
-              onPressed: _closeRides,
-              constraints: const BoxConstraints.tightFor(width: 44, height: 44),
-              icon: SvgPicture.asset(
-                AppAssets.offerBack,
-                width: 20,
-                height: 20,
-                colorFilter: const ColorFilter.mode(_ink, BlendMode.srcIn),
-              ),
-            ),
-          ),
-          const SizedBox(width: 12),
-          const _LivePulse(),
-          const SizedBox(width: 8),
-          Text(
-            tr.rrLive,
-            style: TextStyle(
-              color: _ink,
-              fontSize: 20,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.4,
-            ),
-          ),
-          const SizedBox(width: 12),
-          // Refresh pill and count shrink together on narrow phones.
-          Expanded(
-            child: Align(
-              alignment: Alignment.centerRight,
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerRight,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (_hasNewTripSignal) ...[
-                      Material(
-                        color: _ink,
-                        shape: const StadiumBorder(),
-                        child: InkWell(
-                          key: const ValueKey<String>('radar-refresh-new'),
-                          onTap: _refreshFromRadarSignal,
-                          customBorder: const StadiumBorder(),
-                          child: Padding(
-                            padding: const EdgeInsets.fromLTRB(10, 8, 12, 8),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                SvgPicture.asset(
-                                  AppAssets.offerRefresh,
-                                  width: 17,
-                                  height: 17,
-                                  colorFilter: const ColorFilter.mode(
-                                    Colors.white,
-                                    BlendMode.srcIn,
-                                  ),
-                                ),
-                                const SizedBox(width: 6),
-                                Text(
-                                  fresh > 0 ? tr.rrFreshNew(fresh) : tr.rrNew,
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                                const SizedBox(width: 6),
-                                Container(
-                                  width: 7,
-                                  height: 7,
-                                  decoration: const BoxDecoration(
-                                    color: _mint,
-                                    shape: BoxShape.circle,
-                                  ),
-                                ),
-                              ],
+          SizedBox(
+            height: 48,
+            child: Row(
+              children: [
+                SizedBox.square(
+                  dimension: 48,
+                  child: IconButton(
+                    tooltip: tr.back,
+                    onPressed: _closeRides,
+                    padding: const EdgeInsets.only(top: 9),
+                    icon: SvgPicture.asset(
+                      AppAssets.offerListBack,
+                      width: 22,
+                      height: 22,
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 9),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const _LivePulse(),
+                        const SizedBox(width: 4),
+                        Flexible(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              tr.rrLive,
+                              style: const TextStyle(
+                                color: _ink,
+                                fontSize: 58 / 3,
+                                height: 1.24,
+                                fontWeight: FontWeight.w500,
+                                letterSpacing: -.33,
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                      const SizedBox(width: 8),
-                    ],
-                    LedCountBadge(
-                      key: const ValueKey<String>('radar-live-count'),
-                      count: count,
-                      label: tr.offersBadge,
-                      tone: LedCountTone.grey,
+                      ],
                     ),
-                  ],
+                  ),
+                ),
+                const SizedBox(width: 48),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(left: 49 / 3, right: 16),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              // Large text: the new trips go under the count.
+              child: Align(
+                heightFactor: 1,
+                child: SizedBox(
+                  width: double.infinity,
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 8,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 4),
+                        child: Text(
+                          tr.radarOffersCount(count),
+                          key: const ValueKey<String>('radar-live-count'),
+                          style: const TextStyle(
+                            color: _muted,
+                            fontSize: 46 / 3,
+                            height: 1.24,
+                            fontWeight: FontWeight.w500,
+                            letterSpacing: -.21,
+                          ),
+                        ),
+                      ),
+                      if (_hasNewTripSignal) _newTrips(fresh),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -813,6 +806,61 @@ class _RideRequestsState extends State<RideRequests> {
       ),
     );
   }
+
+  /// "2 new": brings the waiting trips in. Drawn 29 high, 48 to touch.
+  Widget _newTrips(int fresh) => Semantics(
+    button: true,
+    child: GestureDetector(
+      key: const ValueKey<String>('radar-refresh-new'),
+      behavior: HitTestBehavior.opaque,
+      onTap: _refreshFromRadarSignal,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 48),
+        child: Center(
+          widthFactor: 1,
+          heightFactor: 1,
+          child: Container(
+            margin: const EdgeInsets.only(bottom: 4),
+            constraints: const BoxConstraints(minHeight: 86 / 3),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 32 / 3,
+              vertical: 3,
+            ),
+            decoration: BoxDecoration(
+              color: OfferLook.gone,
+              borderRadius: BorderRadius.circular(43 / 3),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SvgPicture.asset(
+                  'assets/icons/solar/bold/refresh.svg',
+                  width: 46 / 3,
+                  height: 46 / 3,
+                  excludeFromSemantics: true,
+                  colorFilter: const ColorFilter.mode(
+                    _newBlue,
+                    BlendMode.srcIn,
+                  ),
+                ),
+                const SizedBox(width: 14 / 3),
+                Text(
+                  fresh > 0 ? tr.rrFreshNew(fresh) : tr.rrNew,
+                  style: const TextStyle(
+                    color: _newBlue,
+                    fontSize: 15,
+                    height: 1.24,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -.21,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 
   Widget _destinationModeBanner() {
     final destination = widget.destinationAddress?.trim();
@@ -827,48 +875,49 @@ class _RideRequestsState extends State<RideRequests> {
 
   /// tr.onYourWay and what the trips head toward.
   Widget _onYourWayBanner(String text, {Key? key}) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
-      child: Container(
-        key: key,
-        padding: const EdgeInsets.fromLTRB(12, 9, 12, 9),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: _line, width: 1.5),
+    return Container(
+      key: key,
+      padding: const EdgeInsets.fromLTRB(49 / 3, 10, 62 / 3, 10),
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        border: Border(
+          bottom: BorderSide(color: _line, width: 4 / 3),
         ),
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              decoration: BoxDecoration(
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 16 / 3,
+              vertical: 2,
+            ),
+            decoration: BoxDecoration(
+              color: OfferLook.dark,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Text(
+              tr.onYourWay,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              text,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
                 color: _ink,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Text(
-                tr.onYourWay,
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 10,
-                  fontWeight: FontWeight.w800,
-                ),
+                fontSize: 13.5,
+                fontWeight: FontWeight.w600,
               ),
             ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                text,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: _ink,
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -877,9 +926,14 @@ class _RideRequestsState extends State<RideRequests> {
     final state = _stateFor(trip.id);
     final claimed = state == _RadarOfferState.claimedElsewhere;
     final resolving = state == _RadarOfferState.resolving;
-    final blockOtherOffers =
-        _matchingOfferId != null && _matchingOfferId != trip.id;
+    // One Match at a time: while one is asked, no other Match and no ×
+    // takes a touch.
+    final asked = _matchingOfferId != null;
+    final won =
+        _matchingOfferId == trip.id &&
+        _matchNotice?.type == _RadarMatchNoticeType.success;
     final card = RadarOfferCard(
+      listed: true,
       offer: RadarOfferView(
         id: trip.id,
         category: trip.category,
@@ -905,23 +959,16 @@ class _RideRequestsState extends State<RideRequests> {
       ),
       state: claimed
           ? RadarOfferCardState.taken
+          : won
+          ? RadarOfferCardState.matched
           : resolving
           ? RadarOfferCardState.matching
           : RadarOfferCardState.available,
-      onMatch: claimed || resolving || blockOtherOffers
-          ? null
-          : () => _matchTrip(trip),
-      onDismiss: claimed || resolving ? null : () => _hide(trip),
+      onMatch: claimed || asked ? null : () => _matchTrip(trip),
+      onDismiss: claimed || asked ? null : () => _hide(trip),
     );
-    // A trip another driver took fades out of the list.
-    return TweenAnimationBuilder<double>(
-      key: ValueKey(trip.id),
-      tween: Tween<double>(end: claimed ? 0 : 1),
-      duration: const Duration(milliseconds: 700),
-      curve: Curves.easeOutCubic,
-      builder: (context, v, child) => Opacity(opacity: v, child: child),
-      child: card,
-    );
+    // A trip that is gone says so, then fades out and the next moves up.
+    return _LeavingTrip(key: ValueKey(trip.id), gone: claimed, child: card);
   }
 
   Widget _buildMatchNotice(_RadarMatchNotice notice) {
@@ -1063,6 +1110,78 @@ class _RadarTrip {
   final bool followsDestination;
 }
 
+/// A trip of the list. Once [gone] its bar says "Not available" for a
+/// moment; then it fades out and closes, so the next one moves up, before
+/// the list drops it.
+class _LeavingTrip extends StatefulWidget {
+  const _LeavingTrip({super.key, required this.gone, required this.child});
+
+  final bool gone;
+  final Widget child;
+
+  @override
+  State<_LeavingTrip> createState() => _LeavingTripState();
+}
+
+class _LeavingTripState extends State<_LeavingTrip>
+    with SingleTickerProviderStateMixin {
+  /// 1.3 s the words, then 0.7 s on its way out.
+  late final AnimationController _leave = AnimationController(
+    vsync: this,
+    // Reduced motion must not shorten this time.
+    animationBehavior: AnimationBehavior.preserve,
+    duration: const Duration(milliseconds: 2000),
+  );
+  late final Animation<double> _left = Tween<double>(begin: 1, end: 0).animate(
+    CurvedAnimation(
+      parent: _leave,
+      curve: const Interval(.65, 1, curve: Curves.easeOutCubic),
+    ),
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.gone) _leave.forward();
+  }
+
+  @override
+  void didUpdateWidget(_LeavingTrip oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.gone == oldWidget.gone) return;
+    if (widget.gone) {
+      _leave.forward(from: 0);
+    } else {
+      _leave.value = 0;
+    }
+  }
+
+  @override
+  void dispose() {
+    _leave.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: _left,
+    child: widget.child,
+    builder: (context, child) {
+      // Reduced motion: no sliding, it is simply gone at the end.
+      final left = MediaQuery.disableAnimationsOf(context)
+          ? (_leave.isCompleted ? 0.0 : 1.0)
+          : _left.value;
+      return ClipRect(
+        child: Align(
+          alignment: Alignment.bottomCenter,
+          heightFactor: left,
+          child: Opacity(opacity: left, child: child),
+        ),
+      );
+    },
+  );
+}
+
 /// A small green dot that waves softly: one ring grows and fades, again.
 class _LivePulse extends StatefulWidget {
   const _LivePulse();
@@ -1109,8 +1228,8 @@ class _LivePulseState extends State<_LivePulse>
                 ),
               ),
               Container(
-                width: 7.5,
-                height: 7.5,
+                width: 8,
+                height: 8,
                 decoration: const BoxDecoration(
                   shape: BoxShape.circle,
                   color: _RideRequestsState._green,

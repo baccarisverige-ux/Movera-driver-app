@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:movera/widgets/movera_page.dart';
 import 'package:movera/core/settings/settings_repository.dart';
 import 'package:movera/presentation/driver/preferences/preferences.dart';
 import 'package:movera/presentation/driver/settings/accessibility/accessibility.dart';
@@ -24,7 +25,9 @@ class _Settings extends SettingsRepository {
 }
 
 void _expectBlocked(WidgetTester tester) {
-  for (final control in tester.widgetList<Switch>(find.byType(Switch))) {
+  for (final control in tester.widgetList<MoveraSwitch>(
+    find.byType(MoveraSwitch),
+  )) {
     expect(control.onChanged, isNull);
   }
   for (final control in tester.widgetList<Slider>(find.byType(Slider))) {
@@ -71,7 +74,9 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.byType(LinearProgressIndicator), findsNothing);
         if (entry.key == 'accessibility') {
-          final control = tester.widget<Switch>(find.byType(Switch).at(1));
+          final control = tester.widget<MoveraSwitch>(
+            find.byType(MoveraSwitch).at(1),
+          );
           expect(control.value, isFalse);
           control.onChanged!(true);
           await tester.pumpAndSettle();

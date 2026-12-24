@@ -19,10 +19,14 @@ import 'package:movera/widgets/layout_viewport.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../integration_test/headless_map_platform.dart';
+import '../ride_sheet/ride_letters.dart';
 
 /// A folder to write the pictures to, over a real map picture (local use).
 const topShots = String.fromEnvironment('TOP_SHOTS');
 const topMapFile = String.fromEnvironment('TOP_MAP');
+
+/// With pictures: `<folder>/Inter-` instead of Roboto, near the iPhone's font.
+const topFontFiles = String.fromEnvironment('TOP_FONT');
 
 class PaintedMap extends HeadlessMapPlatform {
   PaintedMap(this.picture);
@@ -65,11 +69,15 @@ Future<void> topFonts(WidgetTester tester) => tester.runAsync(() async {
       '${Platform.environment['FLUTTER_ROOT']}/bin/cache/artifacts/'
       'material_fonts';
   final roboto = FontLoader('Roboto');
-  for (final weight in ['Regular', 'Medium', 'Bold']) {
-    final bytes = File('$dir/Roboto-$weight.ttf').readAsBytesSync();
+  final own = topFontFiles.isEmpty;
+  for (final weight in ['Regular', 'Medium', if (!own) 'SemiBold', 'Bold']) {
+    final bytes = File(
+      '${own ? '$dir/Roboto-' : topFontFiles}$weight.ttf',
+    ).readAsBytesSync();
     roboto.addFont(Future.value(ByteData.sublistView(bytes)));
   }
   await roboto.load();
+  await loadRideLetters();
   final icons = File('$dir/MaterialIcons-Regular.otf').readAsBytesSync();
   await (FontLoader(
     'MaterialIcons',
@@ -81,16 +89,18 @@ Future<(GlobalKey<NavigatorState>, DriverSessionController)> pumpTop(
   WidgetTester tester, {
   Size size = const Size(402, 874),
   double top = 62,
+  double bottom = 0,
   double text = 1,
   String language = 'en',
   Widget? home,
+  int settle = 25,
 }) async {
   await topFonts(tester);
   tester.view
     ..devicePixelRatio = 3
     ..physicalSize = size * 3
-    ..padding = FakeViewPadding(top: top * 3)
-    ..viewPadding = FakeViewPadding(top: top * 3);
+    ..padding = FakeViewPadding(top: top * 3, bottom: bottom * 3)
+    ..viewPadding = FakeViewPadding(top: top * 3, bottom: bottom * 3);
   tester.platformDispatcher.textScaleFactorTestValue = text;
   addTearDown(tester.view.reset);
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
@@ -147,7 +157,7 @@ Future<(GlobalKey<NavigatorState>, DriverSessionController)> pumpTop(
       await precacheImage(AssetImage('assets/icons/island_$name.png'), context);
     }
   });
-  await topFrames(tester, 25);
+  await topFrames(tester, settle);
   return (nav, session);
 }
 

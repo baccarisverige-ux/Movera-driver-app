@@ -32,6 +32,17 @@ void main() {
           ))
           .load();
     }
+    // The new design's pages are in Inter (MoveraPageText).
+    final inter = FontLoader('Inter');
+    for (final w in ['400', '500', '600']) {
+      final file = File('assets/fonts/inter/Inter-$w.ttf');
+      if (file.existsSync()) {
+        inter.addFont(
+          Future.value(ByteData.sublistView(file.readAsBytesSync())),
+        );
+      }
+    }
+    await inter.load();
     GoogleMapsFlutterPlatform.instance = HeadlessMapPlatform();
   });
   setUp(() => SharedPreferences.setMockInitialValues({}));

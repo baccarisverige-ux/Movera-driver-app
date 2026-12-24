@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:movera/core/api/api_error.dart';
 import 'package:movera/core/content/driver_content_store.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/support/server_support_tickets.dart';
@@ -109,7 +110,12 @@ class _Tickets extends StatelessWidget {
         return above(
           MoveraInset(
             child: MoveraTextButton(
-              label: tr.supportCouldNotLoadRetry,
+              // No connection is said as such (owner 2026-12-23, item 4).
+              label:
+                  snapshot.error is ApiError &&
+                      (snapshot.error as ApiError).neverReachedServer
+                  ? tr.authErrOffline
+                  : tr.supportCouldNotLoadRetry,
               onTap: onRetry,
             ),
           ),

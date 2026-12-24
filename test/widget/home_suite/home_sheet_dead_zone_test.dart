@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:movera/presentation/driver/my%20wallet/wallet.dart';
+import 'package:movera/widgets/movera_radar_orb.dart';
 import 'package:sliding_up_panel/sliding_up_panel.dart';
 import '_helpers.dart';
 
@@ -161,29 +162,43 @@ void main() {
     );
   }
 
-  testWidgets('normal text: "Idag" fade starts exactly where it did before', (
-    t,
-  ) async {
+  // Owner 2026-12-03: "Idag" only shows once it is fully above the radar
+  // orb, with a small gap (never half behind it), and comes in over a
+  // tenth of the sheet's way. The new head (P1) moves where that is, so
+  // the rule is measured on the screen instead of 222ebc1's numbers.
+  testWidgets('normal text: "Idag" shows only fully above the radar, then '
+      'fades in', (t) async {
     addTearDown(() => t.binding.setSurfaceSize(null));
     await pumpHome(t, _size);
     final today = find.byKey(const ValueKey<String>('home-sheet-today'));
     final c = t.widget<SlidingUpPanel>(find.byType(SlidingUpPanel)).controller!;
-    // Opacity of "Idag" at these sheet positions, measured on 222ebc1
-    // (before the text-size change): normal text must match exactly.
-    const before = [
-      (0.14858695652173914, 0.06128855963079938),
-      (0.18858695652173912, 0.4612885596307992),
-      (0.22858695652173913, 0.8612885596307992),
-    ];
-    for (final e in before) {
-      c.panelPosition = e.$1;
+    double shown() => t
+        .widget<Opacity>(
+          find.ancestor(of: today, matching: find.byType(Opacity)).first,
+        )
+        .opacity;
+    double? first;
+    for (var i = 0; i <= 100; i++) {
+      c.panelPosition = i / 100;
       await t.pump();
-      final shown = t
-          .widget<Opacity>(
-            find.ancestor(of: today, matching: find.byType(Opacity)).first,
-          )
-          .opacity;
-      expect(shown, closeTo(e.$2, 1e-12), reason: 'at ${e.$1}');
+      final orb = t.getRect(find.byType(MoveraRadarOrb));
+      if (shown() > 0) {
+        first ??= i / 100;
+        expect(
+          t.getRect(today).bottom,
+          lessThanOrEqualTo(orb.top - 4),
+          reason: 'at ${i / 100}',
+        );
+      }
     }
+    expect(first, isNotNull);
+    expect(first, greaterThan(0.02), reason: 'not shown at rest');
+    // Fully shown a tenth of the way later, and while open.
+    c.panelPosition = first! + 0.1;
+    await t.pump();
+    expect(shown(), 1);
+    c.panelPosition = 1;
+    await t.pump();
+    expect(shown(), 1);
   });
 }

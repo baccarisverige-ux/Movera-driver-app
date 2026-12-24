@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:movera/presentation/driver/support/support_inbox_page.dart';
+import 'package:movera/core/api/comes_back_online.dart';
 import 'package:movera/core/api/api_error.dart';
 import 'package:movera/core/contracts/status_words.g.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
@@ -105,8 +106,22 @@ mixin _ReadsAgain<T extends StatefulWidget> on State<T> {
 }
 
 class _LiveSupportInboxState extends State<LiveSupportInbox>
-    with _ReadsAgain<LiveSupportInbox> {
-  late Future<List<ServerTicket>> _list = widget.tickets.mine();
+    with _ReadsAgain<LiveSupportInbox>, ComesBackOnline<LiveSupportInbox> {
+  late Future<List<ServerTicket>> _list = _mine();
+
+  /// The list; without a connection it is read again by itself
+  /// ([ComesBackOnline]) when the connection is back.
+  Future<List<ServerTicket>> _mine() => widget.tickets.mine().then(
+    (list) {
+      backOnline();
+      return list;
+    },
+    onError: (Object error, StackTrace stack) {
+      // Back online: the tickets and the topic rows are read again.
+      retryWhenOffline(error, _reloadAll);
+      Error.throwWithStackTrace(error, stack);
+    },
+  );
 
   @override
   void initState() {
@@ -137,7 +152,7 @@ class _LiveSupportInboxState extends State<LiveSupportInbox>
 
   void _reload() {
     setState(() {
-      _list = widget.tickets.mine();
+      _list = _mine();
     });
     _shown = ++_asked;
   }
@@ -192,6 +207,11 @@ class _LiveSupportInboxState extends State<LiveSupportInbox>
     }
   }
 
+  void _reloadAll() {
+    _reload();
+    if (mounted) setState(() => _topics = widget.tickets.topics());
+  }
+
   /// The topics as rows on the page (wsup1), read with the tickets.
   late Future<List<String>?> _topics = widget.tickets.topics();
 
@@ -203,10 +223,7 @@ class _LiveSupportInboxState extends State<LiveSupportInbox>
     onTopic: (category) => category == _rideTopic
         ? _pickTripThenWrite()
         : _write(category: category),
-    onRetry: () {
-      _reload();
-      setState(() => _topics = widget.tickets.topics());
-    },
+    onRetry: _reloadAll,
     onTicket: (ticket) async {
       // Owner "Can't write": a solved ticket offers "New ticket".
       final again = await _openTicket(ticket.id);

@@ -175,18 +175,15 @@ void main() {
                 pickup: 'Kungsgatan 42, Stockholm',
                 dropoff: 'Hornstull, Stockholm',
               ),
-              onRoute: () {},
               onDismiss: () => hidden++,
             ),
           ),
         ),
       ),
     );
-    final route = find.byKey(const ValueKey<String>('radar-route-o1'));
     final dismiss = find.byKey(
       const ValueKey<String>('radar-offer-dismiss-o1'),
     );
-    expect(tester.getSemantics(route).label, 'Show route');
     expect(tester.getSemantics(dismiss).label, 'Close offer');
     expect(tester.getSize(dismiss), const Size.square(48));
     // A corner of the box, outside the 30 px circle, still hides it.

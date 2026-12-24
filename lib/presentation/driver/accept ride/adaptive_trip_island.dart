@@ -63,6 +63,7 @@ class AdaptiveTripIsland extends StatefulWidget {
     this.nextTripFare,
     this.sheetPosition,
     this.sheetRaisedAt = 1,
+    this.greyRoom = true,
   });
 
   /// The point the trip heads to now and its label ("Stop 1").
@@ -91,6 +92,10 @@ class AdaptiveTripIsland extends StatefulWidget {
   /// no road message is shown.
   final ValueListenable<double>? sheetPosition;
   final double sheetRaisedAt;
+
+  /// False while something stands where the grey space opens (an on-trip
+  /// offer on a small phone or with large text): only the black shows.
+  final bool greyRoom;
 
   /// Arriving this close (or there): the messages close.
   static const tuckWithinMeters = 60.0;
@@ -363,7 +368,7 @@ class AdaptiveTripIslandState extends State<AdaptiveTripIsland>
         // The black lies over the grey: its shadow falls on it.
         Padding(
           padding: EdgeInsets.only(top: RideTop.blackBottom(context)),
-          child: message == null
+          child: message == null || !widget.greyRoom
               ? const SizedBox(width: double.infinity)
               : AnimatedBuilder(
                   animation: _grey,

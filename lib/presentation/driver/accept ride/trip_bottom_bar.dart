@@ -125,12 +125,17 @@ class TripBottomBar extends StatelessWidget {
           );
   }
 
-  /// The booked badge's largest width: half of the row beside the paddings
-  /// (20 + 8) and the settings button (48 + 8).
+  /// The booked badge's largest width (with its 4 px): all of the row
+  /// beside the paddings (20 + 8) and the settings button (48 + 8) but the
+  /// [_addressKeeps] the next address keeps (release session: half the row
+  /// shrank the badge at 360 and 320 px).
   static double _badgeMax(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
-    return math.max(0, (width - 20 - 8 - 48 - 8) / 2);
+    return math.max(0, width - 20 - 8 - 48 - 8 - _addressKeeps);
   }
+
+  /// The room the next address always keeps beside the booked badge.
+  static const double _addressKeeps = 80;
 
   Widget _headerRow(BuildContext context, double? held) => SizedBox(
     height: held != null ? 76 : _height(context, instruction, address),
@@ -171,9 +176,9 @@ class TripBottomBar extends StatelessWidget {
           ),
         ),
         // Tapping machine fault 4: at large text the badge was wider than
-        // the room left. It keeps its own width as before, up to half the
-        // room beside the settings button, and shrinks past that (never
-        // grows, never cut); the text keeps all the rest.
+        // the room left. It keeps its own width as long as the address
+        // keeps 80 px, and shrinks past that (never grows, never cut); the
+        // text keeps all the rest.
         if (bookedTime case final time?)
           ConstrainedBox(
             constraints: BoxConstraints(maxWidth: _badgeMax(context)),

@@ -13,12 +13,12 @@ import 'package:movera/core/auth/phone_country.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/presentation/driver/auth/auth_navigation.dart';
 import 'package:movera/presentation/driver/auth/widgets/auth_controls.dart';
-import 'package:movera/presentation/driver/auth/widgets/auth_scaffold.dart';
-import 'package:movera/presentation/driver/auth/widgets/auth_style.dart';
 import 'package:movera/presentation/driver/auth/widgets/slow_server_note.dart';
 import 'package:movera/widgets/keep_above_keyboard.dart';
 import 'package:movera/widgets/large_text.dart';
 import 'package:movera/widgets/owned_route_exit.dart';
+import 'package:movera/widgets/movera_page.dart';
+import 'package:movera/presentation/driver/auth/code_top_bar.dart';
 import 'package:pinput/pinput.dart';
 
 /// Step 2: enter the code. It has as many boxes as the server says
@@ -246,70 +246,131 @@ class _DriverPhoneVerificationState extends State<DriverPhoneVerification> {
   }
 
   Widget _content(BuildContext context, String? phone, bool complete) {
-    return AuthScaffold(
-      step: 2,
-      onBack: () => maybePopOwned(context),
-      headline: tr.authEnterYourCodeHead,
-      headlineAccent: tr.authEnterYourCodeAccent,
-      lede: phone == null || phone.trim().isEmpty
-          ? Text(tr.authCodeSentToPhone)
-          : Text.rich(
-              TextSpan(
-                text: tr.authSentTo,
+    final six = _codeLength == OtpChallenge.smsCodeLength;
+    final grey = MoveraPageText.style(15.64, color: MoveraPageColors.second);
+    // Picture 18 (wall4, approved 24 Dec): a white page, back, the step
+    // dots in blue and the language at the top over a line; the heading,
+    // the two grey lines, the code boxes filled grey (the one being typed
+    // in blue), the boxes' name under them, Verify, the resend line and the
+    // note, all centred. The first sign-in screen (17) keeps AuthScaffold.
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          DecoratedBox(
+            decoration: const BoxDecoration(
+              border: Border(
+                bottom: BorderSide(
+                  color: MoveraPageColors.headerLine,
+                  width: 1.6,
+                ),
+              ),
+            ),
+            child: SafeArea(
+              bottom: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(4, 4, 12, 10),
+                child: CodeTopBar(
+                  step: 2,
+                  totalSteps: 3,
+                  onBack: () => maybePopOwned(context),
+                ),
+              ),
+            ),
+          ),
+          Expanded(
+            child: SingleChildScrollView(
+              padding: EdgeInsets.fromLTRB(
+                20,
+                30,
+                20,
+                24 + MediaQuery.paddingOf(context).bottom,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  TextSpan(
-                    text: displayPhoneNumber(phone.trim()),
-                    style: const TextStyle(
-                      color: AuthColors.ink,
-                      fontWeight: FontWeight.w600,
+                  Semantics(
+                    header: true,
+                    child: KeepWordsText(
+                      '${tr.authEnterYourCodeHead}${tr.authEnterYourCodeAccent}',
+                      style: MoveraPageText.style(
+                        22.8,
+                        weight: FontWeight.w600,
+                        line: 28.7,
+                        spacing: -.3,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  KeepWordsText(tr.authCodeSentToPhone, style: grey),
+                  if (phone != null && phone.trim().isNotEmpty)
+                    KeepWordsText(
+                      '${tr.authSentTo}${displayPhoneNumber(phone.trim())}',
+                      style: grey,
+                    ),
+                  const SizedBox(height: 18),
+                  // Owner G1-B6: the code boxes have a name for a screen reader.
+                  Semantics(
+                    label: six
+                        ? tr.authCodeFieldLabelSix
+                        : tr.authCodeFieldLabel,
+                    child: _codeBoxes(),
+                  ),
+                  const SizedBox(height: 12),
+                  ExcludeSemantics(
+                    child: KeepWordsText(
+                      six ? tr.authCodeFieldLabelSix : tr.authCodeFieldLabel,
+                      style: MoveraPageText.style(
+                        14.3,
+                        color: MoveraPageColors.second,
+                      ),
+                    ),
+                  ),
+                  if (_error != null) AuthErrorText(_error!),
+                  if (_info != null && _error == null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 10),
+                      child: Semantics(
+                        liveRegion: true,
+                        child: Text(
+                          _info!,
+                          textAlign: TextAlign.center,
+                          style: MoveraPageText.style(
+                            14.3,
+                            color: MoveraPageColors.green,
+                          ),
+                        ),
+                      ),
+                    ),
+                  SlowServerNote(busy: _submitting || _resending),
+                  const SizedBox(height: 18),
+                  // Owner 2026-10-30 (keyboard video): Verify stays visible
+                  // just above the keyboard.
+                  KeepAboveKeyboard(
+                    child: MoveraButton(
+                      key: const ValueKey('auth-verify'),
+                      label: tr.authVerify,
+                      busy: _submitting,
+                      // Contract v0.18.5 G1-B3 (owner "Fix it"): Verify is off
+                      // once the 5th wrong code says "Too many wrong tries".
+                      onTap: complete && !_tooManyWrong ? _verify : null,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Center(child: _resendRow()),
+                  const SizedBox(height: 14),
+                  KeepWordsText(
+                    tr.authNeverAskCode,
+                    textAlign: TextAlign.center,
+                    style: MoveraPageText.style(
+                      13.4,
+                      color: MoveraPageColors.second,
+                      line: 19.5,
                     ),
                   ),
                 ],
               ),
-            ),
-      card: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // Owner G1-B6: the code boxes have a name for a screen reader.
-          Semantics(
-            label: _codeLength == OtpChallenge.smsCodeLength
-                ? tr.authCodeFieldLabelSix
-                : tr.authCodeFieldLabel,
-            child: _codeBoxes(),
-          ),
-          if (_error != null) AuthErrorText(_error!),
-          if (_info != null && _error == null)
-            Padding(
-              padding: const EdgeInsets.only(top: 10),
-              child: Semantics(
-                liveRegion: true,
-                child: Text(
-                  _info!,
-                  textAlign: TextAlign.center,
-                  style: AuthText.cardSub().copyWith(color: AuthColors.green),
-                ),
-              ),
-            ),
-          SlowServerNote(busy: _submitting || _resending),
-          const SizedBox(height: 16),
-          Center(child: _resendRow()),
-          const SizedBox(height: 16),
-          AuthNote(
-            icon: Icons.verified_user_outlined,
-            text: tr.authNeverAskCode,
-          ),
-          const SizedBox(height: 14),
-          // Owner 2026-10-30 (keyboard video): Verify stays visible just
-          // above the keyboard.
-          KeepAboveKeyboard(
-            child: AuthPrimaryButton(
-              key: const ValueKey('auth-verify'),
-              label: tr.authVerify,
-              showArrow: false,
-              busy: _submitting,
-              // Contract v0.18.5 G1-B3 (owner "Fix it"): Verify is off once
-              // the 5th wrong code says "Too many wrong tries".
-              onPressed: complete && !_tooManyWrong ? _verify : null,
             ),
           ),
         ],
@@ -321,17 +382,15 @@ class _DriverPhoneVerificationState extends State<DriverPhoneVerification> {
   /// share the row, at most 68 and never under 36 each.
   static const _boxWidth = 68.0;
   static const _boxGap = 8.0;
-  static const _boxHeight = 66.0;
+  static const _boxHeight = 55.4;
   static const _digitSize = 26.0;
 
   /// The code boxes: [_codeLength] of them, one row.
   Widget _codeBoxes() {
     final length = _codeLength;
-    // The card is edge to edge with [AuthScaffold.cardSidePadding] on each
-    // side, so the row is that much narrower than the screen. (No
-    // LayoutBuilder: the page measures the card's height first.)
-    final room =
-        MediaQuery.sizeOf(context).width - 2 * AuthScaffold.cardSidePadding;
+    // The page keeps 20 from each edge, so the row is that much narrower
+    // than the screen.
+    final room = MediaQuery.sizeOf(context).width - 2 * 20;
     final width = length <= OtpChallenge.defaultCodeLength
         ? _boxWidth
         : ((room - (length - 1) * _boxGap) / length)
@@ -388,7 +447,8 @@ class _DriverPhoneVerificationState extends State<DriverPhoneVerification> {
     FocusManager.instance.applyFocusChangesIfNeeded();
   }
 
-  /// Each digit on its own underline, ink while focused.
+  /// Picture 18: each digit in a grey box with round corners; blue edge
+  /// while it is the one being typed, red after a wrong code.
   PinTheme _box({
     double width = _boxWidth,
     double height = _boxHeight,
@@ -398,13 +458,17 @@ class _DriverPhoneVerificationState extends State<DriverPhoneVerification> {
     return PinTheme(
       width: width,
       height: height,
-      textStyle: AuthText.urbanist(size: _digitSize, weight: FontWeight.w800),
+      textStyle: MoveraPageText.style(_digitSize, weight: FontWeight.w500),
       decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(
-            color: authUnderlineColor(focused: focused, error: error),
-            width: focused ? 2 : 1.2,
-          ),
+        color: focused ? Colors.white : MoveraPageColors.body,
+        borderRadius: BorderRadius.circular(8.5),
+        border: Border.all(
+          color: error
+              ? MoveraPageColors.red
+              : focused
+              ? MoveraPageColors.blue
+              : Colors.transparent,
+          width: 1.8,
         ),
       ),
     );
@@ -412,18 +476,21 @@ class _DriverPhoneVerificationState extends State<DriverPhoneVerification> {
 
   Widget _resendRow() {
     final wait = _secondsUntilResend;
-    final style = AuthText.cardSub();
+    final style = MoveraPageText.style(15.64, color: MoveraPageColors.second);
     if (_resending) {
       return const SizedBox(
         height: 20,
         width: 20,
-        child: CircularProgressIndicator(strokeWidth: 2, color: AuthColors.ink),
+        child: CircularProgressIndicator(
+          strokeWidth: 2,
+          color: MoveraPageColors.blue,
+        ),
       );
     }
     if (wait > 0 && _tooManyWrong) {
       return DecoratedBox(
         decoration: BoxDecoration(
-          color: AuthColors.green.withValues(alpha: 0.10),
+          color: MoveraPageColors.blue.withValues(alpha: 0.10),
           borderRadius: BorderRadius.circular(18),
         ),
         child: Padding(
@@ -445,18 +512,14 @@ class _DriverPhoneVerificationState extends State<DriverPhoneVerification> {
       ),
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Icon(Icons.schedule_rounded, size: 16, color: AuthColors.muted),
-        const SizedBox(width: 7),
         Flexible(
-          child: Text.rich(
+          child: KeepWordsText.rich(
             TextSpan(
               text: tr.authResendCodeIn,
               children: [
                 TextSpan(
                   text: '$mm:$ss',
                   style: const TextStyle(
-                    color: AuthColors.green,
-                    fontWeight: FontWeight.w600,
                     fontFeatures: [FontFeature.tabularFigures()],
                   ),
                 ),
@@ -474,18 +537,20 @@ class _DriverPhoneVerificationState extends State<DriverPhoneVerification> {
       key: ValueKey(_tooManyWrong ? 'auth-resend-highlight' : 'auth-resend'),
       onPressed: _resend,
       style: TextButton.styleFrom(
-        foregroundColor: _tooManyWrong ? Colors.white : AuthColors.green,
-        backgroundColor: _tooManyWrong ? AuthColors.green : null,
+        foregroundColor: _tooManyWrong
+            ? Colors.white
+            : MoveraPageColors.blueText,
+        backgroundColor: _tooManyWrong ? MoveraPageColors.blue : null,
         shape: const StadiumBorder(),
         padding: EdgeInsets.symmetric(horizontal: _tooManyWrong ? 18 : 8),
         minimumSize: const Size(0, 36),
       ),
       child: Text(
         tr.authResendCode,
-        style: AuthText.urbanist(
-          size: 13.5,
-          weight: FontWeight.w600,
-          color: _tooManyWrong ? Colors.white : AuthColors.ink,
+        style: MoveraPageText.style(
+          15.64,
+          weight: FontWeight.w500,
+          color: _tooManyWrong ? Colors.white : MoveraPageColors.blueText,
         ),
       ),
     );

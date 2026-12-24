@@ -83,7 +83,8 @@ class TripDetailsMapCard extends StatelessWidget {
     final band = bandText(details);
     return ClipRRect(
       key: const ValueKey<String>('trip-details-map'),
-      borderRadius: BorderRadius.circular(24),
+      // The new design (wall3 13): the map from edge to edge.
+      borderRadius: BorderRadius.zero,
       child: Container(
         height: height,
         width: double.infinity,

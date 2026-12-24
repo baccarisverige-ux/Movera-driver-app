@@ -169,9 +169,10 @@ void main() {
   testWidgets('the rows follow the server lists: You, Company and the car, '
       'with the status chips and the rejection note', (tester) async {
     await _pump(tester, _FakePicker(null));
-    expect(find.text(tr.docYou.toUpperCase()), findsOneWidget);
-    expect(find.text(tr.docCompany.toUpperCase()), findsOneWidget);
-    expect(find.text(tr.docCar('ABC123').toUpperCase()), findsOneWidget);
+    // wdoc1: the section labels as written ("You", "Car ABC 123").
+    expect(find.text(tr.docYou), findsOneWidget);
+    expect(find.text(tr.docCompany), findsOneWidget);
+    expect(find.text(tr.docCar('ABC123')), findsOneWidget);
     // Names from the contract copy, in English.
     expect(find.text('Driving licence'), findsOneWidget);
     expect(find.text('Company registration'), findsOneWidget);

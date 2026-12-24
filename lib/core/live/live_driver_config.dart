@@ -1,3 +1,6 @@
+import 'package:flutter/widgets.dart';
+import 'package:movera/core/live/live_driver_services.dart';
+import 'package:movera/core/live/hidden_stream_rule.dart';
 import 'package:movera/core/logging/crash_catcher.dart';
 import 'package:movera/core/safety/emergency_numbers.dart';
 import 'package:movera/core/app_update/min_app_version.dart';
@@ -7,7 +10,6 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:movera/core/admin/trip_rules_admin_config.dart';
 import 'package:movera/core/contracts/driver_app_config.dart';
@@ -124,7 +126,9 @@ class LiveDriverConfig extends ChangeNotifier {
     math.Random? random,
     this.requestTimeout = const Duration(seconds: 60),
     DateTime Function()? now,
+    bool Function()? mayCloseHidden,
   }) : _now = now ?? DateTime.now,
+       _mayCloseHidden = mayCloseHidden ?? _driverIdle,
        _random = random ?? math.Random(),
        _client = client,
        _base = apiBase,
@@ -133,6 +137,46 @@ class LiveDriverConfig extends ChangeNotifier {
        _cache = cache ?? const PrefsDriverConfigCache();
 
   final DateTime Function() _now;
+
+  /// Owner 2026-12-23 20:57 (battery and data): whether the stream may close
+  /// while the app is hidden ([HiddenStreamRule]).
+  final bool Function() _mayCloseHidden;
+
+  static bool _driverIdle() {
+    final presence = LiveDriverServices.instance?.presence;
+    // No live services (a test, a demo): nothing is known, it stays open.
+    if (presence == null) return false;
+    return HiddenStreamRule.mayClose(
+      online: presence.serverOnline,
+      onTrip: presence.onTrip,
+      now: DateTime.now(),
+    );
+  }
+
+  /// Closed because the app is hidden; opened again on return.
+  bool _hiddenClosed = false;
+  AppLifecycleListener? _lifecycle;
+
+  void _onHide() {
+    if (_hiddenClosed || !_watching || _disposed || _external) return;
+    if (!_mayCloseHidden()) return;
+    _hiddenClosed = true;
+    _generation++;
+    _retry?.cancel();
+    _retry = null;
+    _endUptime();
+    unawaited(_stream?.cancelQuietly());
+    _stream = null;
+  }
+
+  void _onShow() {
+    if (!_hiddenClosed) return;
+    _hiddenClosed = false;
+    if (!_watching || _disposed || _external) return;
+    // What was published while hidden is read now, then followed again.
+    unawaited(refresh());
+    unawaited(_connect());
+  }
 
   static String? _noZone() => null;
 
@@ -534,12 +578,17 @@ class LiveDriverConfig extends ChangeNotifier {
   Future<void> watch() async {
     if (_watching) return;
     _watching = true;
+    try {
+      _lifecycle ??= AppLifecycleListener(onHide: _onHide, onShow: _onShow);
+    } catch (_) {
+      // No binding (a plain test): never hidden.
+    }
     await _connect();
   }
 
   Future<void> _connect() async {
     // L20 stream: the offer feed's one stream carries the settings events.
-    if (_disposed || !_watching || _external) return;
+    if (_disposed || !_watching || _external || _hiddenClosed) return;
     final generation = ++_generation;
     bool stale() => generation != _generation || _disposed || !_watching;
     try {
@@ -703,6 +752,7 @@ class LiveDriverConfig extends ChangeNotifier {
   /// session); [watch] starts it again.
   void stop() {
     _watching = false;
+    _hiddenClosed = false;
     _generation++;
     _openedAt = null;
     _retry?.cancel();
@@ -724,7 +774,7 @@ class LiveDriverConfig extends ChangeNotifier {
   void _reconnect() {
     _endUptime();
     _stream = null;
-    if (_disposed || !_watching) return;
+    if (_disposed || !_watching || _hiddenClosed) return;
     _retry?.cancel();
     _retry = Timer(nextRetryWait(), () {
       unawaited(refresh());
@@ -736,6 +786,8 @@ class LiveDriverConfig extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _watching = false;
+    _lifecycle?.dispose();
+    _lifecycle = null;
     _retry?.cancel();
     unawaited(_stream?.cancelQuietly());
     super.dispose();

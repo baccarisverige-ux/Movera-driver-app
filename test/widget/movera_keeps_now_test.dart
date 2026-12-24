@@ -142,21 +142,23 @@ void main() {
     });
   });
 
-  group('Waybill: Movera commission row', () {
-    testWidgets('shows moveraKeepsNow', (tester) async {
+  // Decision 319 (owner 2026-12-23): the waybill has no commission row.
+  group('Waybill: no Movera commission row', () {
+    testWidgets('with moveraKeepsNow', (tester) async {
       await _openWaybill(
         tester,
         _record(commission: '60,00 kr', moveraKeepsNow: '35,00 kr'),
       );
-      expect(_waybillRow(tester, "Movera's fee"), '35,00 kr');
+      expect(_waybillRow(tester, "Movera's fee"), isNull);
+      expect(find.textContaining('35,00'), findsNothing);
+      expect(_waybillRow(tester, 'Fare'), '300,00 kr');
     });
 
-    testWidgets('no moveraKeepsNow: no row, never the stored commission', (
-      tester,
-    ) async {
+    testWidgets('without it: never the stored commission', (tester) async {
       await _openWaybill(tester, _record(commission: '60,00 kr'));
       expect(_waybillRow(tester, "Movera's fee"), isNull);
-      expect(_waybillRow(tester, 'Rider pays'), '300,00 kr');
+      expect(find.textContaining('60,00'), findsNothing);
+      expect(_waybillRow(tester, 'Fare'), '300,00 kr');
     });
   });
 }

@@ -71,8 +71,7 @@ void main() {
     expect(z, lessThanOrEqualTo(DriverCameraPolicy.guidanceStartZoom));
     expect(z, lessThan(MoveraMapStyleBand.closeSplit));
     final tilt = DriverCameraPolicy.tiltForZoom(z);
-    expect(tilt, closeTo(67.5 * 3 / 3.5, 1e-9)); // about 57.9 deg
-    expect(tilt, lessThan(DriverCameraPolicy.sdkMaxTilt(z)));
+    expect(tilt, 0); // Flat map (owner 2026-12-14).
   });
 
   test('Home opens at 11.7 flat; locate flies to 15 tilted and stays', () {
@@ -169,7 +168,7 @@ void main() {
     camera.locate();
     expect(camera.mode, DriverCameraMode.following);
     expect(port.poses.last.zoom, 15);
-    expect(port.poses.last.tilt, greaterThan(55));
+    expect(port.poses.last.tilt, 0); // Flat map (owner 2026-12-14).
     // A plain recenter (offer preview closing) keeps the followed zoom.
     camera.recenter();
     expect(port.poses.last.zoom, 15);

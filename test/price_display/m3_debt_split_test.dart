@@ -133,31 +133,20 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('sv: Resa 215,00 kr and Tidigare avgift (till Movera) '
-        '35,00 kr', (tester) async {
+    // Decision 319 (owner 2026-12-23) replaces the two rows: one amount,
+    // the total the rider pays, the earlier fee in it.
+    testWidgets('sv: the total 250,00 kr, no split', (tester) async {
       DriverAppTexts.language = 'sv';
       await open(tester, record(ride: _sek, fee: _fee));
-      final ride = find.byKey(const ValueKey('waybill-cash-ride'));
-      final fee = find.byKey(const ValueKey('waybill-cash-earlier-fee'));
+      expect(find.byKey(const ValueKey('waybill-cash-ride')), findsNothing);
       expect(
-        find.descendant(of: ride, matching: find.text('Resa')),
-        findsOneWidget,
+        find.byKey(const ValueKey('waybill-cash-earlier-fee')),
+        findsNothing,
       );
-      expect(
-        find.descendant(of: ride, matching: find.text('215,00 kr')),
-        findsOneWidget,
-      );
-      expect(
-        find.descendant(
-          of: fee,
-          matching: find.text('Tidigare avgift (till Movera)'),
-        ),
-        findsOneWidget,
-      );
-      expect(
-        find.descendant(of: fee, matching: find.text('35,00 kr')),
-        findsOneWidget,
-      );
+      expect(find.text('Tidigare avgift (till Movera)'), findsNothing);
+      expect(find.text('215,00 kr'), findsNothing);
+      expect(find.text('35,00 kr'), findsNothing);
+      expect(find.text('250,00 kr'), findsOneWidget);
     });
 
     testWidgets('no split, or only one part: no rows', (tester) async {

@@ -214,7 +214,9 @@ void main() {
         final w = World();
         await openHome(tester, w);
         expect(find.byKey(const ValueKey('bio-choice')), findsOneWidget);
-        expect(find.text('‹ Tillbaka'), findsOneWidget);
+        // Picture 26: Back is the chevron, named Tillbaka for a screen reader.
+        expect(find.byTooltip('Tillbaka'), findsOneWidget);
+        expect(find.byKey(const ValueKey('bio-choice-back')), findsOneWidget);
         expect(find.text('Logga in med Face ID'), findsOneWidget);
         expect(
           find.text(

@@ -32,6 +32,13 @@ void main() {
       const Offset(0, -520),
     );
     await tester.pump(const Duration(milliseconds: 160));
+    expectNoException(tester);
+    // The new design (whis1): "View all … rides" is in the card at the top.
+    await tester.drag(
+      find.byKey(const ValueKey<String>('history-overview')),
+      const Offset(0, 520),
+    );
+    await tester.pump(const Duration(milliseconds: 160));
 
     expect(
       find.byKey(const ValueKey<String>('history-view-all-rides')),
@@ -75,34 +82,52 @@ void main() {
     await tester.pump(const Duration(milliseconds: 260));
 
     expect(find.text('126.75 kr'), findsWidgets);
-    expect(find.text('1'), findsWidgets);
+    // The new design (whis1): the ride count is in "Online …  •  1 rides".
+    expect(find.textContaining('•  1 rides', findRichText: true), findsWidgets);
     expectNoException(tester);
   });
 
-  testWidgets('Safety button stays fixed when direct offer appears', (
-    WidgetTester tester,
-  ) async {
-    addTearDown(() => tester.binding.setSurfaceSize(null));
-    await pumpHome(tester, const Size(375, 812));
+  testWidgets(
+    'Safety button is away while a direct offer is up, then back in place',
+    (WidgetTester tester) async {
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await pumpHome(tester, const Size(375, 812));
 
-    AnimatedPositioned safetyPosition() {
-      return tester.widget<AnimatedPositioned>(
-        find.ancestor(
-          of: find.byKey(const ValueKey<String>('home-safety-button')),
-          matching: find.byType(AnimatedPositioned),
-        ),
+      AnimatedPositioned safetyPosition() {
+        return tester.widget<AnimatedPositioned>(
+          find.ancestor(
+            of: find.byKey(const ValueKey<String>('home-safety-button')),
+            matching: find.byType(AnimatedPositioned),
+          ),
+        );
+      }
+
+      expect(safetyPosition().bottom, 138);
+
+      await tester.tap(find.text('OFF'));
+      await tester.pump(const Duration(milliseconds: 3800));
+
+      // The map's buttons are away while the offer is up (owner 24 Dec).
+      expect(find.text('Kungsgatan 42'), findsOneWidget);
+      final safety = find.byKey(const ValueKey<String>('home-safety-button'));
+      expect(safety, findsNothing);
+      await tester.pump(const Duration(milliseconds: 900));
+      // Up for 0.4 s first: before that the sheet takes no touch.
+      for (var i = 0; i < 12; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      await tester.tap(
+        find.byKey(const ValueKey<String>('direct-offer-dismiss')),
       );
-    }
-
-    expect(safetyPosition().bottom, 138);
-
-    await tester.tap(find.text('OFF'));
-    await tester.pump(const Duration(milliseconds: 3800));
-
-    expect(find.text('Kungsgatan 42'), findsOneWidget);
-    expect(safetyPosition().bottom, 138);
-    expectNoException(tester);
-  });
+      for (var i = 0; i < 12; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      await advanceAnimation(tester, const Duration(milliseconds: 900));
+      expect(find.text('Kungsgatan 42'), findsNothing);
+      expect(safetyPosition().bottom, 138);
+      expectNoException(tester);
+    },
+  );
 
   testWidgets('Safety tools open from Home and basic actions remain usable', (
     WidgetTester tester,
@@ -195,7 +220,8 @@ void main() {
       expect(find.text('79,60 kr'), findsOneWidget);
       expectNoException(tester);
 
-      // The grey orb is the Accept.
+      // The blue bar is the Accept, once the sheet has been up 0.4 s.
+      await tester.pump(const Duration(milliseconds: 500));
       await tester.tap(
         find.byKey(const ValueKey<String>('home-radar-exclusive')),
       );

@@ -158,16 +158,14 @@ void main() {
   testWidgets('driver-96: scheduled ride cards say Today in the driver\'s '
       'language', (tester) async {
     addTearDown(ScheduledRideStore.reset);
-    for (final (code, today) in [
-      ('sv', 'Idag 07:40'),
-      ('fr', 'Aujourd’hui, 07:40'),
-    ]) {
+    for (final (code, today) in [('sv', 'Idag'), ('fr', 'Aujourd’hui')]) {
       speak(code);
       ScheduledRideStore.reset();
       // As Home hands it over: the stored English day.
       ScheduledRideStore.acceptAssigned(assignedRide('Today'));
       await showAccepted(tester, code);
       expect(find.text(today), findsOneWidget, reason: code);
+      expect(find.text('07:40'), findsOneWidget, reason: code);
       expect(words('Today'), findsNothing);
     }
   });
@@ -201,7 +199,7 @@ void main() {
     final english = [
       tr.pickupAtPickupTimeInLeft('07:40', '1 h', 'Odlarvägen 22'),
       tr.schedBackupNote('09:10'),
-      'Today, 07:40',
+      'Today',
       '9.4 km',
     ];
     await showAccepted(tester, 'sv');
@@ -210,8 +208,8 @@ void main() {
       findsOneWidget,
     );
     expect(words(tr.schedBackupNote('09:10')), findsOneWidget);
-    expect(find.text('Idag 07:40'), findsOneWidget);
-    expect(find.text('9,4 km'), findsWidgets);
+    expect(find.text('Idag'), findsWidgets);
+    expect(find.textContaining('9,4 km'), findsWidgets);
     for (final text in english) {
       expect(words(text), findsNothing, reason: text);
     }
@@ -305,18 +303,18 @@ void main() {
     }
   });
 
-  testWidgets('driver-90: the Radar list count says OFFERS in the driver\'s '
+  testWidgets('driver-90: the Radar list count says offers in the driver\'s '
       'language', (tester) async {
-    for (final (code, offers) in [('fr', 'OFFRES'), ('sv', 'ERBJUDANDEN')]) {
+    for (final (code, offers) in [('fr', 'offre'), ('sv', 'erbjudande')]) {
       await show(tester, code, const RideRequests());
       await tester.pump(const Duration(milliseconds: 120));
       final count = find.byKey(const ValueKey<String>('radar-live-count'));
       expect(
-        find.descendant(of: count, matching: find.text(offers)),
-        findsOneWidget,
+        tester.widget<Text>(count).data,
+        matches(RegExp('^\\d+ $offers(s|n)?\$')),
         reason: code,
       );
-      expect(find.text('OFFERS'), findsNothing);
+      expect(find.textContaining('offers'), findsNothing);
     }
     await tester.pumpWidget(const SizedBox());
   });

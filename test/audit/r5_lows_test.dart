@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_maps_flutter_platform_interface/google_maps_flutter_platform_interface.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:movera/widgets/movera_page.dart';
 import 'package:movera/core/admin/driver_home_admin_content.dart';
 import 'package:movera/core/dispatch/api_dispatch_repository.dart';
 import 'package:movera/core/dispatch/dispatch_repository.dart';
@@ -43,6 +44,7 @@ import 'package:shared_preferences_platform_interface/shared_preferences_platfor
 import 'package:sliding_up_panel/sliding_up_panel.dart';
 
 import '../../integration_test/headless_map_platform.dart';
+import '../../integration_test/hold_ride_button.dart';
 
 Future<void> _frames(WidgetTester tester, int count, [int ms = 50]) async {
   for (var i = 0; i < count; i++) {
@@ -252,7 +254,7 @@ Future<void> _slide(WidgetTester tester) async {
     await _frames(tester, 20);
   }
   await tester.ensureVisible(action);
-  await tester.drag(action, const Offset(320, 0));
+  await holdRideButton(tester, action);
   await _frames(tester, 8, 30);
 }
 
@@ -605,7 +607,7 @@ void main() {
     final match = find.byKey(const ValueKey<String>('radar-match-second'));
     expect(
       match.evaluate().isEmpty ||
-          tester.widget<FilledButton>(match).onPressed == null,
+          tester.widget<GestureDetector>(match).onTap == null,
       isTrue,
       reason: 'before: it stayed on the deck with Match enabled',
     );
@@ -832,7 +834,7 @@ void main() {
     await _frames(tester, 6);
     await tester.tap(find.text('Kungsholmen, Stockholm').first);
     await _frames(tester, 12);
-    await tester.tap(find.widgetWithText(OutlinedButton, 'Cancel reservation'));
+    await tester.tap(find.widgetWithText(MoveraButton, 'Cancel reservation'));
     await _frames(tester, 12);
     await tester.ensureVisible(find.text('Personal emergency'));
     await tester.tap(find.text('Personal emergency'));
@@ -931,13 +933,13 @@ void main() {
     await tester.tap(find.text('OFF'));
     final match = find.byKey(const ValueKey<String>('radar-match-o1'));
     await _until(tester, match, const Duration(seconds: 24));
-    expect(tester.widget<FilledButton>(match).onPressed, isNotNull);
+    expect(tester.widget<GestureDetector>(match).onTap, isNotNull);
     for (var i = 0; i < 36; i++) {
       wall = wall.add(const Duration(milliseconds: 250));
       await tester.pump(const Duration(milliseconds: 250));
     }
     expect(
-      tester.widget<FilledButton>(match).onPressed,
+      tester.widget<GestureDetector>(match).onTap,
       isNull,
       reason: 'before: Match stayed on for the app\'s full 15 s',
     );

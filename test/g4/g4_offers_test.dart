@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_maps_flutter_platform_interface/google_maps_flutter_platform_interface.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:movera/widgets/movera_page.dart';
 import 'package:movera/core/admin/driver_home_admin_content.dart';
 import 'package:movera/core/contracts/driver_app_config.dart';
 import 'package:movera/core/dispatch/api_dispatch_repository.dart';
@@ -507,11 +508,17 @@ void main() {
       SharedPreferences.setMockInitialValues({});
       await tester.pumpWidget(const MaterialApp(home: Accessibility()));
       await tester.pumpAndSettle();
-      expect(tester.widget<Switch>(find.byType(Switch).last).value, isTrue);
+      expect(
+        tester.widget<MoveraSwitch>(find.byType(MoveraSwitch).last).value,
+        isTrue,
+      );
       expect(OfferAlertSettings.vibrate.value, isTrue);
-      await tester.tap(find.byType(Switch).last);
+      await tester.tap(find.byType(MoveraSwitch).last);
       await tester.pumpAndSettle();
-      expect(tester.widget<Switch>(find.byType(Switch).last).value, isFalse);
+      expect(
+        tester.widget<MoveraSwitch>(find.byType(MoveraSwitch).last).value,
+        isFalse,
+      );
       expect(OfferAlertSettings.vibrate.value, isFalse);
       final saved = await tester.runAsync(
         () => SettingsRepository().read('accessibility'),
@@ -673,7 +680,7 @@ void main() {
           ),
           (
             'Exclusive sheet',
-            (v) => ExclusiveRequestSheet(offer: v, secondsLeft: 12),
+            (v) => ExclusiveRequestSheet(offer: v, clock: OfferClock.still(12)),
             'exclusive-offer-rating-r1',
           ),
         ]) {
@@ -752,7 +759,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 520));
         await tester.pump(const Duration(milliseconds: 300));
         final name = find.ancestor(
-          of: find.text('Angelica'),
+          of: find.text('Contact Angelica'),
           matching: find.byType(InkWell),
         );
         tester.widget<InkWell>(name.first).onTap!();
@@ -985,7 +992,16 @@ void main() {
     for (var i = 0; i < 50; i++) {
       await tester.pump(const Duration(milliseconds: 100));
       for (final text in ['Accepting…', 'Trip matched']) {
-        if (find.text(text).evaluate().isNotEmpty && !stale.contains(text)) {
+        // Its own sheet may still be sliding away; the island is asked here.
+        final said = find
+            .text(text)
+            .evaluate()
+            .where(
+              (e) =>
+                  e.findAncestorWidgetOfExactType<ExclusiveRequestSheet>() ==
+                  null,
+            );
+        if (said.isNotEmpty && !stale.contains(text)) {
           stale = [...stale, text];
         }
       }
@@ -1157,9 +1173,9 @@ void main() {
       expect(rules.reasonText('nearby'), isNot('Why you: close by'));
     });
 
-    test('the Exclusive pill says "Exclusive for you", or "Assigned by '
+    test('the Exclusive label says "Exclusive for you", or "Assigned by '
         'Movera" for a hand-sent one', () {
-      expect(ExclusiveRequestSheet.pillLabel(9), 'Exclusive for you · 9 s');
+      expect(ExclusiveRequestSheet.defaultLead, 'Exclusive for you');
       // B16 (2026-11-04): the source read for `offer.reasonCode` is archived
       // in Rules/archive/old-tests/Movera-driver-app/. Behaviour: an offer
       // sent with a reasonCode shows no reason and keeps this pill on Home,

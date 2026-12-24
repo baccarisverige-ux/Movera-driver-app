@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:movera/core/api/api_client.dart';
 import 'package:movera/core/api/api_error.dart';
 import 'package:movera/core/onboarding/document_upload.dart';
-import 'package:movera/presentation/driver/account/account_style.dart';
-import 'package:movera/presentation/driver/auth/widgets/auth_style.dart';
 import 'package:movera/presentation/driver/documents/document_file_picker.dart';
 import 'package:movera/presentation/driver/signup/signup_common.dart';
 import 'package:movera/presentation/driver/signup/signup_texts.dart';
-import 'package:movera/presentation/driver/signup/solar_icons.dart';
+import 'package:movera/presentation/driver/signup/signup_look.dart';
+import 'package:movera/widgets/large_text.dart';
+import 'package:movera/widgets/movera_page.dart';
 
 /// Contract v0.18.166 (`signupV2.profilePhoto` + `accountTypeLabels`):
 /// "Votre profil" / "Din profil". The round photo is the existing document
@@ -25,7 +25,8 @@ class SignupProfileScreen extends StatefulWidget {
 
   final SignupFlow flow;
 
-  /// Opened from the checklist's "Vous êtes": the sheet opens at once.
+  /// Opened from the checklist's "Vous êtes". The two choices are on the
+  /// page itself now (picture 22), so nothing more opens.
   final bool openAccountType;
 
   @override
@@ -53,9 +54,6 @@ class _SignupProfileScreenState extends State<SignupProfileScreen> {
     _name.text = data.companyName;
     _org.text = data.orgNumber;
     _address.text = data.companyAddress;
-    if (widget.openAccountType && !_typeLocked) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _pickType());
-    }
   }
 
   @override
@@ -67,14 +65,10 @@ class _SignupProfileScreenState extends State<SignupProfileScreen> {
     super.dispose();
   }
 
-  Future<void> _pickType() async {
-    final picked = await showAccountTypeSheet(
-      context,
-      country: data.country ?? 'FR',
-      selected: data.accountType,
-    );
-    if (picked == null || !mounted) return;
-    setState(() => data.accountType = picked);
+  /// "You are": the row tapped on the page (picture 22); was the sheet
+  /// showAccountTypeSheet, which stays in signup_common.dart unused.
+  void _setType(String kind) {
+    setState(() => data.accountType = kind);
     flow.save();
   }
 
@@ -173,131 +167,151 @@ class _SignupProfileScreenState extends State<SignupProfileScreen> {
     final image = _photo != null && _photo!.mediaType.startsWith('image/')
         ? MemoryImage(_photo!.bytes)
         : null;
-    return Column(
-      children: [
-        GestureDetector(
-          key: const ValueKey('profile-photo-circle'),
-          onTap: locked ? null : _photoSheet,
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              CircleAvatar(
-                radius: 58,
-                backgroundColor: AccountStyle.field,
-                backgroundImage: image,
-                child: image == null
-                    ? SolarIcon(
-                        has ? Solar.check : Solar.user,
-                        size: 44,
-                        color: AccountStyle.muted,
-                      )
-                    : null,
-              ),
-              Positioned(
-                right: -2,
-                bottom: 4,
-                child: CircleAvatar(
-                  radius: 16,
-                  backgroundColor: locked
-                      ? AccountStyle.muted
-                      : AccountStyle.ink,
-                  child: SolarIcon(
-                    locked ? Solar.lock : Solar.camera,
-                    size: 16,
-                    color: Colors.white,
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 22, 16, 18),
+      child: Column(
+        children: [
+          Semantics(
+            button: !locked,
+            label: locked
+                ? st('photoLocked')
+                : has
+                ? st('retakePhoto')
+                : st('tapPhoto'),
+            excludeSemantics: true,
+            child: GestureDetector(
+              key: const ValueKey('profile-photo-circle'),
+              onTap: locked ? null : _photoSheet,
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  CircleAvatar(
+                    radius: 48.5,
+                    backgroundColor: MoveraPageColors.body,
+                    backgroundImage: image,
+                    child: image == null
+                        ? MoveraPageIcon(
+                            has ? MoveraIcon.checkCircle : MoveraIcon.camera,
+                            size: 36,
+                          )
+                        : null,
                   ),
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 10),
-        Text(
-          locked
-              ? st('photoLocked')
-              : has
-              ? st('retakePhoto')
-              : st('tapPhoto'),
-          key: const ValueKey('profile-photo-hint'),
-          textAlign: TextAlign.center,
-          style: AccountStyle.hint(),
-        ),
-        if (_photoMessage != null && !locked)
-          Padding(
-            padding: const EdgeInsets.only(top: 6),
-            child: Text(
-              _photoMessage!,
-              key: const ValueKey('profile-photo-status'),
-              style: AuthText.urbanist(
-                size: 13,
-                weight: FontWeight.w600,
-                color: _photoError
-                    ? AccountStyle.error
-                    : const Color(0xFF1E7B3A),
+                  if (locked)
+                    const Positioned(
+                      right: -2,
+                      bottom: 2,
+                      child: CircleAvatar(
+                        radius: 13,
+                        backgroundColor: MoveraPageColors.icon,
+                        child: MoveraPageIcon(
+                          MoveraIcon.lockKeyhole,
+                          size: 15,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                ],
               ),
             ),
           ),
-      ],
+          const SizedBox(height: 12),
+          KeepWordsText(
+            locked
+                ? st('photoLocked')
+                : has
+                ? st('retakePhoto')
+                : st('tapPhoto'),
+            textKey: const ValueKey('profile-photo-hint'),
+            textAlign: TextAlign.center,
+            style: MoveraPageText.style(15.64, weight: FontWeight.w600),
+          ),
+          const SizedBox(height: 2),
+          KeepWordsText(
+            st('profileBody'),
+            textAlign: TextAlign.center,
+            style: MoveraPageText.second,
+          ),
+          if (_photoMessage != null && !locked)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: MoveraStatusText(
+                _photoMessage!,
+                _photoError ? MoveraStatus.bad : MoveraStatus.good,
+                textKey: const ValueKey('profile-photo-status'),
+              ),
+            ),
+        ],
+      ),
     );
   }
 
   Widget _companyField(String key, TextEditingController c, String label) =>
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SignupLabel(label),
-          TextField(
-            key: ValueKey('signup-$key'),
-            controller: c,
-            readOnly: _typeLocked,
-            onChanged: (_) => _keepCompany(),
-            decoration: AccountStyle.decoration(error: _errors[key]),
-          ),
-        ],
+      MoveraField(
+        key: ValueKey('signup-$key'),
+        label: label,
+        controller: c,
+        readOnly: _typeLocked,
+        errorText: _errors[key],
+        onChanged: (_) => _keepCompany(),
       );
 
   @override
   Widget build(BuildContext context) {
     final country = data.country ?? 'FR';
+    final se = country == 'SE';
     final type = data.accountType;
-    return SignupScaffold(
+    // Picture 22 (wall4, approved 24 Dec): the photo in a white band, "You
+    // are" as two rows to choose right on the page (they were in a sheet),
+    // the company fields under it for a company, Done.
+    return MoveraPage(
       key: const ValueKey('signup-profile-screen'),
-      support: _sending ? SignupSupport.off : SignupSupport.on,
       title: st('profileTitle'),
-      body: st('profileBody'),
+      closeButton: false,
       onBack: () => Navigator.of(context).maybePop(),
-      button: SignupButton(
-        key: const ValueKey('signup-profile-done'),
-        label: st('done'),
-        busy: _sending,
-        onPressed: _done,
-      ),
       children: [
-        Center(child: _circle()),
-        const SizedBox(height: 10),
-        SignupLabel(st('youAre')),
-        SignupSelectBox(
+        MoveraBand(children: [_circle()]),
+        MoveraSection(st('youAre')),
+        KeyedSubtree(
           key: const ValueKey('signup-account-type'),
-          value: type == null ? null : accountTypeLabel(type, country),
-          placeholder: st('choose'),
-          onTap: _typeLocked ? null : _pickType,
+          child: MoveraBand(
+            separator: MoveraSeparator.text,
+            children: [
+              for (final kind in const ['fleet', 'driver'])
+                MoveraCheckRow(
+                  key: ValueKey('account-type-$kind'),
+                  title: accountTypeLabel(kind, country),
+                  subtitle: st('$kind${se ? 'SE' : 'FR'}Hint'),
+                  selected: type == kind,
+                  onTap: _typeLocked ? null : () => _setType(kind),
+                ),
+            ],
+          ),
         ),
-        if (_typeLocked)
-          Padding(
-            padding: const EdgeInsets.only(top: 6, left: 4),
-            child: Text(st('typeLocked'), style: AccountStyle.hint()),
-          ),
+        if (_typeLocked) MoveraNotice(st('typeLocked')),
         if (type == 'fleet') ...[
-          const SizedBox(height: 18),
-          Text(st('company'), style: AccountStyle.section()),
-          _companyField('companyName', _name, st('companyName')),
-          _companyField(
-            'orgNumber',
-            _org,
-            st(country == 'SE' ? 'orgNumberSE' : 'orgNumberFR'),
+          MoveraSection(st('company')),
+          MoveraBand(
+            separator: MoveraSeparator.full,
+            children: [
+              _companyField('companyName', _name, st('companyName')),
+              _companyField(
+                'orgNumber',
+                _org,
+                st(se ? 'orgNumberSE' : 'orgNumberFR'),
+              ),
+              _companyField('companyAddress', _address, st('companyAddress')),
+            ],
           ),
-          _companyField('companyAddress', _address, st('companyAddress')),
         ],
+        MoveraButtons([
+          MoveraButton(
+            key: const ValueKey('signup-profile-done'),
+            label: st('done'),
+            busy: _sending,
+            onTap: _done,
+          ),
+        ]),
+        SignupSupportLink(off: _sending),
       ],
     );
   }

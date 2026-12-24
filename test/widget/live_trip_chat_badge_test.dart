@@ -176,8 +176,13 @@ void main() {
     );
     expect(find.byTooltip(tr.chatNewMessages(1)), findsOneWidget);
 
-    await tester.ensureVisible(button);
-    await tester.tap(button);
+    // Decision 319: the message itself pushes the buttons away; a touch on
+    // it opens Chat.
+    await frames(tester, 16);
+    expect(button, findsNothing);
+    final message = find.text('Where are you?');
+    await tester.ensureVisible(message);
+    await tester.tap(message);
     await frames(tester, 16);
     expect(find.byType(Chat), findsOneWidget);
     expect(find.text('Where are you?'), findsOneWidget);

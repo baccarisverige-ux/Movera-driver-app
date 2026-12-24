@@ -168,21 +168,21 @@ void main() {
       _expectTappable(tester, send, size);
     });
 
-    // UI-06: the Exclusive pill shrinks; the seconds are never cut off.
-    testWidgets('UI-06 Exclusive pill keeps its seconds at $at', (
+    // UI-06: the Exclusive timer shrinks; the seconds are never cut off.
+    testWidgets('UI-06 Exclusive timer keeps its seconds at $at', (
       tester,
     ) async {
       await _pumpAt(
         tester,
         size,
-        const Scaffold(
+        Scaffold(
           body: Align(
             alignment: Alignment.bottomCenter,
             child: SingleChildScrollView(
               child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 14),
+                padding: const EdgeInsets.symmetric(horizontal: 14),
                 child: ExclusiveRequestSheet(
-                  offer: RadarOfferView(
+                  offer: const RadarOfferView(
                     id: 'd3',
                     category: 'Comfort',
                     payment: 'Card',
@@ -195,7 +195,7 @@ void main() {
                     pickup: 'Kungsgatan 42, Stockholm',
                     dropoff: 'Hornstull, Stockholm',
                   ),
-                  secondsLeft: 13,
+                  clock: OfferClock.still(13),
                 ),
               ),
             ),
@@ -203,13 +203,13 @@ void main() {
         ),
       );
       expect(tester.takeException(), isNull);
-      final text = find.text(ExclusiveRequestSheet.pillLabel(13));
+      final text = find.text('13 s');
       expect(text, findsOneWidget);
       final paragraph = tester.renderObject<RenderParagraph>(text);
       expect(
         paragraph.didExceedMaxLines,
         isFalse,
-        reason: 'the pill label is ellipsized',
+        reason: 'the seconds are ellipsized',
       );
     });
 
@@ -276,7 +276,11 @@ void main() {
         findsWidgets,
       );
       expect(find.text('%90'), findsNothing);
-      expect(find.text('Sample'), findsOneWidget);
+      // The new design (wsta1): the sample line under the big number.
+      expect(
+        find.text('Sample · not your real rate yet', findRichText: true),
+        findsOneWidget,
+      );
 
       await _pumpAt(tester, size, const CancelationRate());
       await tester.pumpAndSettle();
@@ -285,7 +289,11 @@ void main() {
         findsWidgets,
       );
       expect(find.text('%5.0'), findsNothing);
-      expect(find.text('Sample'), findsOneWidget);
+      // The new design (wsta1): the sample line under the big number.
+      expect(
+        find.text('Sample · not your real rate yet', findRichText: true),
+        findsOneWidget,
+      );
       expect(tester.takeException(), isNull);
     });
   }

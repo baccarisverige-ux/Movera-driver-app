@@ -25,7 +25,13 @@ Future<void> openScheduled(WidgetTester tester) async {
 
 VoidCallback filledAction(WidgetTester tester, String label) => tester
     .widget<FilledButton>(
-      find.ancestor(of: find.text(label), matching: find.byType(FilledButton)),
+      find
+          .ancestor(
+            // The sheet's own button lies over the page's.
+            of: find.text(label).last,
+            matching: find.byType(FilledButton),
+          )
+          .first,
     )
     .onPressed!;
 
@@ -103,10 +109,10 @@ void main() {
       await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
       final keep = tester
-          .widget<TextButton>(
+          .widget<FilledButton>(
             find.ancestor(
               of: find.text('Keep reservation'),
-              matching: find.byType(TextButton),
+              matching: find.byType(FilledButton),
             ),
           )
           .onPressed!;

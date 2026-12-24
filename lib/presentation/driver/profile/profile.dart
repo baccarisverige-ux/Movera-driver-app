@@ -4,8 +4,6 @@ export 'package:movera/presentation/driver/account/driver_country_screen.dart';
 export 'package:movera/presentation/driver/account/driver_details_screen.dart';
 export 'package:movera/presentation/driver/signup/signup_entry.dart';
 import 'package:movera/presentation/driver/deferred_screens.dart';
-import 'package:movera/widgets/initials_avatar.dart';
-import 'package:movera/widgets/movera_dialog_theme.dart';
 
 import 'dart:async';
 import 'dart:typed_data';
@@ -19,6 +17,7 @@ import 'package:movera/core/vehicle/local_vehicle_store.dart';
 import 'package:movera/presentation/driver/analytics/analytics.dart';
 import 'package:movera/core/account/driver_account.dart';
 import 'package:movera/core/account/driver_account_session.dart';
+import 'package:movera/presentation/driver/account/account_look.dart';
 import 'package:movera/presentation/driver/profile/delete_account.dart';
 import 'package:movera/core/session/driver_runtime_config.dart';
 import 'package:movera/core/session/driver_runtime_scope.dart';
@@ -37,8 +36,8 @@ import 'package:movera/core/live/live_public_profile.dart';
 import 'package:movera/core/l10n/profile_l10n.dart';
 import 'package:movera/presentation/driver/vehicles/vehicles.dart';
 import 'package:movera/widgets/navigation_transition.dart';
-import 'package:movera/presentation/driver/profile/profile_solar_icons.dart';
-import 'package:movera/widgets/large_text.dart';
+import 'package:movera/presentation/driver/profile/profile_look.dart';
+import 'package:movera/widgets/movera_page.dart';
 
 class DriverProfile extends StatefulWidget {
   const DriverProfile({super.key});
@@ -187,17 +186,6 @@ class _DriverProfileState extends State<DriverProfile> {
     }
   }
 
-  // Profile redesign (owner 2026-11-28, mockup v1): white, black text,
-  // cards with a 1 px #ECECEC border and 16 px corners.
-  static const Color _ink = Colors.black;
-  static const Color _muted = Color(0xFF8A8A8A);
-  static const Color _line = Color(0xFFECECEC);
-  static const Color _divider = Color(0xFFF2F2F2);
-  static const Color _chevron = Color(0xFFC4C4C4);
-
-  /// Owner 2026-11-28: the dot before an active status is Movera green.
-  static const Color _activeDot = Color(0xFF2FBF5B);
-
   /// Round 4: the live account session, when the build requires one.
   DriverAccountSession? get _liveSession =>
       DriverRuntimeConfig.current.authRequired
@@ -206,150 +194,45 @@ class _DriverProfileState extends State<DriverProfile> {
 
   DriverAccount? get _liveAccount => _liveSession?.account;
 
+  /// The new design (approved picture wprof1).
   @override
   Widget build(BuildContext context) {
+    final session = _liveSession;
+    final account = _liveAccount;
     return PopScope(
       canPop: !_logoutBusy,
-      child: Scaffold(
-        backgroundColor: Colors.white,
-        appBar: AppBar(
-          automaticallyImplyLeading: false,
-          backgroundColor: Colors.white,
-          surfaceTintColor: Colors.transparent,
-          elevation: 0,
-          leading: IconButton(
-            tooltip: tr.back,
-            onPressed: _logoutBusy ? null : () => maybePopOwned(context),
-            icon: const ProfileSolarIcon(ProfileSolar.back, size: 22),
+      child: MoveraPage(
+        title: tr.profile,
+        white: true,
+        // While he is logging out nothing here leaves the page.
+        onBack: _logoutBusy ? () {} : null,
+        onClose: _logoutBusy ? () {} : null,
+        children: [
+          // Owner 2026-11-29: the driver's own sign-up photo when he added
+          // one; else his initials (L-a Q1, no stock photo).
+          ProfileCard(
+            photo: _photo,
+            initialsName: account?.fullName ?? '',
+            name: _headerName,
+            status: _headerStatus,
+            active: account?.isActive == true,
           ),
-          centerTitle: true,
-          title: Text(
-            tr.profile,
-            style: const TextStyle(
-              color: _ink,
-              fontSize: 17,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          actions: [
-            IconButton(
-              tooltip: tr.settings,
-              onPressed: _logoutBusy
-                  ? null
-                  : () => _openPage(context, settingsScreen()),
-              icon: const ProfileSolarIcon(ProfileSolar.settings, size: 22),
-            ),
-          ],
-        ),
-        body: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(6, 6, 6, 20),
-              child: Row(
-                children: [
-                  // Owner 2026-11-29: the driver's own sign-up photo when he
-                  // added one; else his initials (L-a Q1, no stock photo).
-                  if (_photo case final photo?)
-                    CircleAvatar(
-                      key: const ValueKey('profile-header-photo'),
-                      radius: 28,
-                      backgroundColor: Colors.black,
-                      backgroundImage: MemoryImage(photo),
-                    )
-                  else
-                    InitialsAvatar(
-                      key: const ValueKey('profile-header-initials'),
-                      name: _liveAccount?.fullName ?? '',
-                      radius: 28,
-                      background: Colors.black,
-                    ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        KeepWordsText(
-                          _headerName,
-                          textKey: const ValueKey('profile-header-name'),
-                          style: const TextStyle(
-                            color: _ink,
-                            fontSize: 19,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Row(
-                          children: [
-                            Container(
-                              key: const ValueKey('profile-header-dot'),
-                              width: 7,
-                              height: 7,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: _liveAccount?.isActive == true
-                                    ? _activeDot
-                                    : _muted,
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                            Flexible(
-                              child: Text(
-                                _headerStatus,
-                                key: const ValueKey('profile-header-status'),
-                                style: const TextStyle(
-                                  color: Color(0xFF6B6B6B),
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w400,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            FutureBuilder<({String vehicle, String plate})?>(
-              future: _identity,
-              builder: (context, snapshot) => _link(
-                context,
-                icon: ProfileSolar.car,
-                title: tr.vehicles,
-                // driver-81: blank while reading; "unavailable" only when the
-                // read ended without a vehicle.
-                // Round 4 (live): a driver account without a fleet waits
-                // for the fleet's cars.
-                detail: _liveAccount?.awaitsFleet == true
-                    ? tr.holdWaitingFleetVehicle
-                    : snapshot.data?.vehicle ??
-                          (snapshot.connectionState == ConnectionState.done
-                              ? tr.vehicleDataUnavailable
-                              : ''),
-                // Job 33: the read always ends with a line here, so its
-                // place is kept meanwhile and the page below does not move.
-                reserveDetail: snapshot.connectionState != ConnectionState.done,
-                page: const DriverVehicles(),
-                refreshVehicle: true,
-              ),
-            ),
-            const SizedBox(height: 14),
-            _group(context, [
+          MoveraThinList(
+            children: [
+              _vehicleRow(),
               // Round 4b: the details may be changed while Movera still
               // checks the account (a resend replaces them).
-              if (_liveAccount?.canSendDetails == true)
+              if (account?.canSendDetails == true)
                 _item(
-                  ProfileSolar.details,
+                  MoveraIcon.userId,
                   ptr.acctDetailsTitle,
                   // v0.18.166 (signupV2, review 2026-11-26): the new
                   // "Vos informations" + checklist, which send the address
                   // and personnummer the server now requires. The old
                   // DriverDetailsScreen stays in the code (Rule 21).
-                  SignupEntry(
+                  () => SignupEntry(
                     key: const ValueKey('profile-details'),
-                    account: _liveSession!,
+                    account: session!,
                     phone: null,
                     onHome: (context) {
                       ScaffoldMessenger.of(context).showSnackBar(
@@ -359,276 +242,173 @@ class _DriverProfileState extends State<DriverProfile> {
                     },
                   ),
                 ),
-              if (_liveSession != null) ...[
+              if (session != null) ...[
                 _item(
-                  ProfileSolar.phone,
+                  MoveraIcon.phone,
                   tr.contactChangePhone,
-                  ContactChangeScreen(
-                    account: _liveSession!,
+                  () => ContactChangeScreen(
+                    account: session,
                     kind: ContactKind.phone,
                   ),
                 ),
-                _emailItem(_liveSession!),
-              ],
-              if (_liveSession != null)
+                _emailRow(session),
                 _item(
-                  ProfileSolar.fleet,
+                  MoveraIcon.buildings2,
                   tr.myFleet,
-                  MyFleetScreen(account: _liveSession!),
-                  badge: _liveAccount?.pendingFleetInvitations ?? 0,
+                  () => MyFleetScreen(account: session),
+                  badge: account?.pendingFleetInvitations ?? 0,
                 ),
+              ],
               // v0.18.155 (contract.json#driverProfile.apps.driver): what
               // riders see when they tap the driver card.
               if (LiveDriverServices.instance case final live?)
                 _item(
-                  ProfileSolar.publicProfile,
+                  MoveraIcon.userCircle,
                   ptr.mppTitle,
                   // Built here (Profile loads on first open) so the first web
                   // download stays under its gzip limit.
-                  MyPublicProfileScreen(
+                  () => MyPublicProfileScreen(
                     api: LivePublicProfile(api: live.api),
                     // The photo this page already read: no second fetch.
                     photo: _photo,
                   ),
                 ),
-              _item(ProfileSolar.analytics, tr.analytics, const Analytics()),
-              _item(ProfileSolar.bank, tr.myBank, const MyBank()),
+              _item(MoveraIcon.graphUp, tr.analytics, () => const Analytics()),
+              _item(MoveraIcon.card, tr.myBank, () => const MyBank()),
               _item(
-                ProfileSolar.documents,
+                MoveraIcon.documentText,
                 tr.documents,
-                driverDocumentsScreen(),
+                driverDocumentsScreen,
               ),
-            ]),
-            const SizedBox(height: 14),
-            _group(context, [
+            ],
+          ),
+          const ProfileStrip(),
+          MoveraThinList(
+            children: [
               _item(
-                ProfileSolar.privacy,
+                MoveraIcon.shieldCheck,
                 tr.privacyPolicyTitle,
-                LegalDocumentScreen.privacy,
+                () => LegalDocumentScreen.privacy,
               ),
               _item(
-                ProfileSolar.terms,
+                MoveraIcon.clipboardText,
                 tr.termsOfService,
-                LegalDocumentScreen.terms,
+                () => LegalDocumentScreen.terms,
               ),
-              _item(ProfileSolar.help, ptr.helpCenter, supportScreen()),
+              _item(MoveraIcon.questionCircle, ptr.helpCenter, supportScreen),
+            ],
+          ),
+          const ProfileStrip(),
+          MoveraThinList(
+            children: [
               // v0.18.134 (contract.json#accountDeletion.driver): a confirm
               // step, then the request; 202 signs out and wipes the phone.
-              if (_liveSession != null)
+              if (session != null)
                 _item(
-                  ProfileSolar.delete,
+                  MoveraIcon.trashBinTrash,
                   ptr.acctDeleteTitle,
-                  DeleteAccountScreen(
-                    account: _liveSession!,
+                  () => DeleteAccountScreen(
+                    account: session,
                     onDeleted: (context) async {
                       await signOutDriver(context);
                     },
                   ),
                 ),
-            ]),
-            const SizedBox(height: 12),
-            _card(
-              InkWell(
+              ProfileRow(
                 key: const ValueKey('profile-logout'),
+                icon: MoveraIcon.logOut,
+                title: tr.logOut,
+                red: true,
+                chevron: false,
                 onTap: _logoutBusy ? null : () => _confirmLogout(context),
-                child: _row(
-                  icon: ProfileSolar.logout,
-                  title: tr.logOut,
-                  // Owner 2026-11-29: "Logga ut" stays red as before.
-                  titleColor: const Color(0xFFB84F3D),
-                  chevron: false,
-                ),
               ),
-            ),
-            const AppVersionLine(),
-          ],
-        ),
-      ),
-    );
-  }
-
-  /// A white card with the 1 px #ECECEC border and 16 px corners.
-  Widget _card(Widget child) {
-    return Container(
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: _line),
-      ),
-      child: Material(color: Colors.white, child: child),
-    );
-  }
-
-  /// One row: the icon on a 34 px white square with a thin border, the
-  /// title (and a second line), a badge and a small grey chevron.
-  Widget _row({
-    required ProfileSolar icon,
-    required String title,
-    Color titleColor = _ink,
-    String? detail,
-    Color? detailColor,
-    FontWeight detailWeight = FontWeight.w400,
-    int badge = 0,
-    bool chevron = true,
-    bool reserveDetail = false,
-  }) {
-    final showDetail = detail != null && detail.isNotEmpty;
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 56),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14),
-        child: Row(
-          children: [
-            Container(
-              width: 34,
-              height: 34,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: _line),
-              ),
-              child: ProfileSolarIcon(icon),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 10),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    KeepWordsText(
-                      title,
-                      style: TextStyle(
-                        color: titleColor,
-                        fontSize: 15,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    if (showDetail || reserveDetail) ...[
-                      const SizedBox(height: 1),
-                      ExcludeSemantics(
-                        excluding: !showDetail,
-                        child: Text(
-                          showDetail ? detail : ' ',
-                          style: TextStyle(
-                            color: detailColor ?? _muted,
-                            fontSize: 12,
-                            fontWeight: detailWeight,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ),
-            if (badge > 0)
-              Padding(
-                padding: const EdgeInsets.only(right: 6),
-                child: InvitationBadge(badge, small: true),
-              ),
-            if (chevron)
-              const ProfileSolarIcon(
-                ProfileSolar.chevron,
-                size: 16,
-                color: _chevron,
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _link(
-    BuildContext context, {
-    required ProfileSolar icon,
-    required String title,
-    required String detail,
-    required Widget page,
-    bool refreshVehicle = false,
-    bool reserveDetail = false,
-  }) {
-    return _card(
-      InkWell(
-        onTap: _logoutBusy
-            ? null
-            : () => _openPage(context, page, refreshVehicle: refreshVehicle),
-        child: _row(
-          icon: icon,
-          title: title,
-          detail: detail,
-          reserveDetail: reserveDetail,
-        ),
-      ),
-    );
-  }
-
-  Widget _group(BuildContext context, List<_ProfileItem> items) {
-    return _card(
-      Column(
-        children: [
-          for (final (index, item) in items.indexed) ...[
-            if (index > 0)
-              const Divider(height: 1, thickness: 1, color: _divider),
-            InkWell(
-              key: item.key,
-              onTap: _logoutBusy ? null : () => _openPage(context, item.page),
-              child: _row(
-                icon: item.icon,
-                title: item.title,
-                detail: item.detail,
-                detailColor: item.detailColor,
-                detailWeight: item.detailColor == null
-                    ? FontWeight.w400
-                    : FontWeight.w500,
-                badge: item.badge,
-              ),
-            ),
-          ],
+            ],
+          ),
+          const AppVersionLine(),
         ],
       ),
     );
   }
 
-  _ProfileItem _item(
-    ProfileSolar icon,
+  Widget _vehicleRow() => FutureBuilder<({String vehicle, String plate})?>(
+    future: _identity,
+    builder: (context, snapshot) {
+      final done = snapshot.connectionState == ConnectionState.done;
+      final car = snapshot.data;
+      return ProfileRow(
+        icon: MoveraIcon.taxi,
+        title: tr.vehicles,
+        // driver-81: blank while reading; "unavailable" only when the read
+        // ended without a vehicle.
+        // Round 4 (live): a driver account without a fleet waits for the
+        // fleet's cars.
+        detail: _liveAccount?.awaitsFleet == true
+            ? tr.holdWaitingFleetVehicle
+            : car != null
+            ? [
+                car.vehicle,
+                car.plate,
+              ].where((s) => s.trim().isNotEmpty).join(' · ')
+            : done
+            ? tr.vehicleDataUnavailable
+            : '',
+        // Job 33: the read always ends with a line here, so its place is
+        // kept meanwhile and the page below does not move.
+        reserveDetail: !done,
+        onTap: _logoutBusy
+            ? null
+            : () => _openPage(
+                context,
+                const DriverVehicles(),
+                refreshVehicle: true,
+              ),
+      );
+    },
+  );
+
+  Widget _item(
+    MoveraIcon icon,
     String title,
-    Widget page, {
+    Widget Function() page, {
     int badge = 0,
-  }) {
-    return _ProfileItem(icon, title, page, badge: badge);
-  }
+  }) => ProfileRow(
+    icon: icon,
+    title: title,
+    // Round 4b: invitations waiting in My fleet.
+    trailing: badge > 0 ? InvitationBadge(badge, small: true) : null,
+    onTap: _logoutBusy ? null : () => _openPage(context, page()),
+  );
 
   /// G30 (contract v0.18.76 `emailVerified.apps.driver`, owner Q2 "Keep,
   /// show Not verified"): "E-mail" with the address and Verified / Not
   /// verified ("No e-mail" without one). A Not verified address opens the
   /// code check with it filled; otherwise the normal change.
-  _ProfileItem _emailItem(DriverAccountSession session) {
-    final account = session.account;
-    final email = account?.email;
-    final verified = account?.emailVerified == true;
-    return _ProfileItem(
-      ProfileSolar.email,
-      tr.acctEmail,
-      ContactChangeScreen(
-        account: session,
-        kind: ContactKind.email,
-        verifyCurrent: email != null && !verified ? email : null,
-      ),
+  Widget _emailRow(DriverAccountSession session) {
+    final email = session.account?.email;
+    final verified = session.account?.emailVerified == true;
+    final unverified = verified ? null : email;
+    return ProfileRow(
       key: const ValueKey('profile-email'),
+      icon: MoveraIcon.letter,
+      title: tr.acctEmail,
       detail: email == null
           ? ptr.contactEmailNone
           : verified
           ? ptr.contactEmailVerified(email)
           : ptr.contactEmailNotVerified(email),
-      detailColor: email != null && !verified ? _notVerified : null,
+      detailStrong: unverified != null,
+      onTap: _logoutBusy
+          ? null
+          : () => _openPage(
+              context,
+              ContactChangeScreen(
+                account: session,
+                kind: ContactKind.email,
+                verifyCurrent: unverified,
+              ),
+            ),
     );
   }
-
-  /// G30: the "Not verified" detail. Profile redesign (owner 2026-11-28):
-  /// black (medium weight) instead of the reminders' orange.
-  static const Color _notVerified = Colors.black;
 
   Future<void> _confirmLogout(BuildContext context) async {
     if (_logoutBusy || !mounted || ModalRoute.of(context)?.isCurrent == false) {
@@ -653,41 +433,16 @@ class _DriverProfileState extends State<DriverProfile> {
   }
 
   Future<void> _performLogout(BuildContext context) async {
-    final leave = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) {
-        void close(bool result) {
-          if (!dialogContext.mounted ||
-              ModalRoute.of(dialogContext)?.isCurrent != true) {
-            return;
-          }
-          popOwned(dialogContext, result);
-        }
-
-        return MoveraDialogTheme(
-          child: AlertDialog(
-            backgroundColor: Colors.white,
-            title: WholeWordsText(ptr.logOutQ),
-            content: Text(ptr.profLogOutClears),
-            actions: [
-              TextButton(onPressed: () => close(false), child: Text(tr.stay)),
-              FilledButton(
-                onPressed: () => close(true),
-                style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFF252E3A),
-                ),
-                child: Text(tr.logOut),
-              ),
-            ],
-            // Job 35: from text 1.6 a long dialog scrolls; its buttons stay.
-            scrollable: isLargeText(dialogContext),
-          ),
-        );
-      },
+    final leave = await askInSheet(
+      context,
+      title: ptr.logOutQ,
+      // The sentence about preview data is only for the demo build.
+      body: _liveSession == null ? ptr.profLogOutClears : ptr.profLogOutLive,
+      yes: tr.logOut,
+      no: tr.stay,
+      red: true,
     );
-    if (leave == true &&
-        context.mounted &&
-        ModalRoute.of(context)?.isCurrent == true) {
+    if (leave && context.mounted && ModalRoute.of(context)?.isCurrent == true) {
       if (!await signOutDriver(context) && context.mounted) {
         ScaffoldMessenger.of(
           context,
@@ -695,29 +450,4 @@ class _DriverProfileState extends State<DriverProfile> {
       }
     }
   }
-}
-
-class _ProfileItem {
-  const _ProfileItem(
-    this.icon,
-    this.title,
-    this.page, {
-    this.badge = 0,
-    this.key,
-    this.detail,
-    this.detailColor,
-  });
-  final ProfileSolar icon;
-  final String title;
-  final Widget page;
-
-  /// G30: the row's key (`profile-email`).
-  final Key? key;
-
-  /// G30: a second line under the title (the e-mail and its state).
-  final String? detail;
-  final Color? detailColor;
-
-  /// Round 4b: invitations waiting in My fleet.
-  final int badge;
 }

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:movera/core/live/hidden_stream_rule.dart';
 import 'package:movera/core/zones/zone_clock.dart';
 import 'package:movera/widgets/movera_dialog_theme.dart';
 import 'package:movera/core/location/driver_start_position.dart';
@@ -8,7 +9,6 @@ import 'package:movera/core/location/driver_start_position.dart';
 import 'package:movera/core/contracts/category_name_text.dart';
 import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
-import 'package:movera/constants/appassets.dart';
 import 'package:movera/core/admin/driver_home_admin_content.dart';
 import 'package:movera/core/dispatch/dispatch_repository.dart';
 import 'package:movera/core/logging/driver_log.dart';
@@ -30,18 +30,18 @@ import 'package:movera/presentation/driver/home/components/home_island_notices.d
 import 'package:movera/presentation/driver/home/components/island_messages.dart';
 import 'package:movera/presentation/driver/home/components/reservation_route_map.dart';
 import 'package:movera/styles/movera_map_palette.dart';
-import 'package:movera/widgets/driver_route_style.dart';
 import 'package:movera/widgets/booked_route_marks.dart';
 import 'package:movera/widgets/route_mark_pins.dart';
 import 'package:movera/widgets/single_route_entry.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:movera/widgets/offer_badges.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart'
+    show BitmapDescriptor;
 import 'package:movera/widgets/large_text.dart';
 import 'package:movera/presentation/driver/scheduled%20rides/scheduled_rides_title.dart';
 import 'package:movera/core/geo/driver_distance.dart';
-import 'package:movera/widgets/button_label.dart';
+import 'package:movera/widgets/movera_page.dart';
+import 'package:movera/presentation/driver/scheduled%20rides/ride_look.dart';
 
 part 'scheduled_rides_notes.dart';
 part 'scheduled_rides_cards.dart';
@@ -49,14 +49,7 @@ part 'scheduled_rides_details.dart';
 part 'scheduled_rides_cancel.dart';
 part 'scheduled_rides_keep.dart';
 part 'scheduled_rides_groups.dart';
-
-// Solar line icons (stroke 1.5), tinted to match the surrounding text.
-Widget _solar(String asset, Color color, double size) => SvgPicture.asset(
-  asset,
-  width: size,
-  height: size,
-  colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
-);
+part 'scheduled_rides_reassign.dart';
 
 // A route remains mounted during its reverse transition. A second callback
 // must not pop the route underneath it or return a second decision.
@@ -186,21 +179,21 @@ class _ScheduledRidesScreenState extends State<ScheduledRidesScreen> {
       if (_selectedTab == 0 && block == null && clashing.isNotEmpty)
         _ScheduledNote(
           key: const ValueKey<String>('scheduled-clash-note'),
-          icon: AppAssets.solarCalendarMinimalistic,
+          icon: MoveraIcon.calendar,
           title: tr.schedRidesHidden(clashing.length),
           body: tr.schedClashBody(clashing.first.$2.route?.pickupTime ?? ''),
         ),
       if (_selectedTab == 1 && reminder != null)
         _ScheduledNote(
           key: const ValueKey<String>('scheduled-reminder'),
-          icon: AppAssets.solarBellBing,
+          icon: MoveraIcon.bell,
           title: tr.reminder,
           body: reminder,
         ),
       if (_selectedTab == 1 && backup != null)
         _ScheduledNote(
           key: const ValueKey<String>('scheduled-backup-note'),
-          icon: AppAssets.solarInfoCircle,
+          icon: MoveraIcon.dangerCircle,
           title: ScheduledRideStore._backupLate
               ? tr.lateEtaReassignedTitle
               : tr.islandGivenToBackup,
@@ -213,22 +206,40 @@ class _ScheduledRidesScreenState extends State<ScheduledRidesScreen> {
   Widget build(BuildContext context) {
     final rides = _selectedTab == 0 ? _requests : _accepted;
     final notes = _notes();
-    return Scaffold(
-      backgroundColor: const Color(0xFFF3F5F6),
+    return MoveraPage(
+      title: tr.scheduledRides,
+      // v0.18.172: the house opens the preferred areas picker
+      // (_setHomeArea is kept, no longer wired here; Rule 21).
+      action: LiveDriverServices.active
+          ? PreferredAreasButton(
+              onPressed: () => openPreferredAreas(
+                context,
+                then: ScheduledRideStore.syncFromServer,
+              ),
+            )
+          : null,
       body: SafeArea(
+        top: false,
+        bottom: false,
         child: LayoutBuilder(
           builder: (context, constraints) {
-            // Scale the available-height budget with text size so the header
-            // scrolls before it crowds the cards into an unusably short strip.
+            // Scale the available-height budget with text size so the tabs
+            // scroll before they crowd the cards into an unusably short strip.
             final compact =
                 constraints.maxHeight <
-                500 * MediaQuery.textScalerOf(context).scale(13) / 13;
+                440 * MediaQuery.textScalerOf(context).scale(13) / 13;
             final list = ListView.separated(
               shrinkWrap: compact,
               physics: compact ? const NeverScrollableScrollPhysics() : null,
-              padding: const EdgeInsets.fromLTRB(16, 18, 16, 28),
+              padding: EdgeInsets.fromLTRB(
+                13,
+                7,
+                13,
+                28 + MediaQuery.paddingOf(context).bottom,
+              ),
               itemCount: (rides.isEmpty ? 1 : rides.length) + notes.length + 1,
-              separatorBuilder: (_, __) => const SizedBox(height: 14),
+              separatorBuilder: (_, index) =>
+                  SizedBox(height: index == 0 ? 5.2 : 11),
               itemBuilder: (context, index) {
                 if (index > 0 && index <= notes.length) {
                   return notes[index - 1];
@@ -255,20 +266,16 @@ class _ScheduledRidesScreenState extends State<ScheduledRidesScreen> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(
-                          Icons.event_available_rounded,
+                        const MoveraPageIcon(
+                          MoveraIcon.calendar,
                           key: ValueKey<String>('scheduled-rides-empty-icon'),
-                          color: Color(0xFF6F7B82),
-                          size: 30,
+                          size: 34,
                         ),
                         const SizedBox(height: 12),
-                        Text(
+                        KeepWordsText(
                           tr.schedNoneYet,
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            color: Color(0xFF6F7B82),
-                            fontSize: 14,
-                          ),
+                          style: MoveraPageText.notice,
                         ),
                       ],
                     ),
@@ -291,14 +298,10 @@ class _ScheduledRidesScreenState extends State<ScheduledRidesScreen> {
             final content = Column(
               mainAxisSize: compact ? MainAxisSize.min : MainAxisSize.max,
               children: [
-                _buildHeader(context),
                 if (!LiveDriverServices.active)
                   Padding(
-                    padding: EdgeInsets.all(12),
-                    child: Text(
-                      tr.schedPreviewNotBinding,
-                      style: TextStyle(fontSize: 12),
-                    ),
+                    padding: const EdgeInsets.only(top: 12),
+                    child: MoveraNotice(tr.schedPreviewNotBinding),
                   ),
                 _buildTabs(),
                 if (compact) list else Expanded(child: list),
@@ -481,110 +484,62 @@ class _ScheduledRidesScreenState extends State<ScheduledRidesScreen> {
     );
   }
 
-  Widget _buildHeader(BuildContext context) {
-    return Container(
-      color: Colors.white,
-      padding: const EdgeInsets.fromLTRB(8, 8, 16, 15),
-      child: Row(
-        children: [
-          IconButton(
-            tooltip: tr.back,
-            onPressed: () => _popScheduledRoute<void>(context),
-            icon: _solar(AppAssets.solarArrowLeft, const Color(0xFF252E3A), 24),
-          ),
-          const SizedBox(width: 2),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                keepWordsText(
-                  context,
-                  tr.scheduledRides,
-                  style: TextStyle(
-                    color: Color(0xFF252E3A),
-                    fontSize: 21,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.4,
-                  ),
-                ),
-                SizedBox(height: 2),
-                Text(
-                  tr.schedPlanAhead,
-                  style: TextStyle(
-                    color: Color(0xFF869198),
-                    fontSize: 11,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          // v0.18.172: the house icon opens the preferred areas picker
-          // (_setHomeArea is kept, no longer wired here; Rule 21).
-          if (LiveDriverServices.active)
-            PreferredAreasButton(
-              onPressed: () => openPreferredAreas(
-                context,
-                then: ScheduledRideStore.syncFromServer,
-              ),
-            ),
-          Container(
-            height: 38,
-            width: 38,
+  Widget _buildTabs() => Padding(
+    padding: const EdgeInsets.fromLTRB(15.64, 6, 15.64, 0),
+    child: Stack(
+      children: [
+        // The pill is 35 pt high, touched on 44.
+        Positioned.fill(
+          top: 4.4,
+          bottom: 4.4,
+          child: DecoratedBox(
             decoration: BoxDecoration(
-              color: const Color(0xFFF3F5F6),
-              borderRadius: BorderRadius.circular(13),
+              color: const Color(0xFFE2E5EC),
+              borderRadius: BorderRadius.circular(17.6),
             ),
-            alignment: Alignment.center,
-            child: _solar(AppAssets.solarCalendar, const Color(0xFF425058), 20),
           ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildTabs() {
-    return Container(
-      color: Colors.white,
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 15),
-      child: Container(
-        height: 46 * MediaQuery.textScalerOf(context).scale(13) / 13,
-        padding: const EdgeInsets.all(4),
-        decoration: BoxDecoration(
-          color: const Color(0xFFF0F2F3),
-          borderRadius: BorderRadius.circular(16),
         ),
-        child: Row(
-          children: [
-            _tabButton(0, tr.schedRequestsTab),
-            _tabButton(1, tr.schedAcceptedTab),
-          ],
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 2.6),
+          child: Row(
+            children: [
+              _tabButton(0, tr.schedRequestsTab),
+              _tabButton(1, tr.schedAcceptedTab),
+            ],
+          ),
         ),
-      ),
-    );
-  }
+      ],
+    ),
+  );
 
   Widget _tabButton(int index, String label) {
     final selected = _selectedTab == index;
     return Expanded(
-      child: Material(
-        color: selected ? Colors.white : Colors.transparent,
-        borderRadius: BorderRadius.circular(13),
-        elevation: selected ? 1 : 0,
-        shadowColor: const Color(0xFF1A2730).withValues(alpha: 0.12),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(13),
+      child: Semantics(
+        button: true,
+        selected: selected,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
           onTap: () => setState(() => _selectedTab = index),
-          child: Center(
+          child: Container(
+            margin: const EdgeInsets.symmetric(vertical: 7),
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            constraints: const BoxConstraints(minHeight: 30),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: selected ? Colors.white : null,
+              borderRadius: BorderRadius.circular(15),
+            ),
             child: keepWordsText(
               context,
               label,
-              style: TextStyle(
+              textAlign: TextAlign.center,
+              style: MoveraPageText.style(
+                14.3,
+                weight: selected ? FontWeight.w600 : FontWeight.w500,
                 color: selected
-                    ? const Color(0xFF252E3A)
-                    : const Color(0xFF808B91),
-                fontSize: 13,
-                fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                    ? MoveraPageColors.ink
+                    : MoveraPageColors.notice,
               ),
             ),
           ),
@@ -915,6 +870,12 @@ class ScheduledRideStore {
       reminder.value = null;
     }
     openRequests.value = _visibleRequests.length;
+    // Owner 2026-12-23 20:57: an accepted ride within 2 hours keeps the
+    // settings stream open while the app is hidden.
+    final next = upcoming;
+    HiddenStreamRule.nextBookedPickup = next.isEmpty
+        ? null
+        : next.first.pickupAt(_now);
     _revision.value++;
   }
 
@@ -1439,44 +1400,4 @@ class ScheduledRideStore {
     _claims.clear();
     _changed();
   }
-}
-
-/// A scheduled ride given to another driver because the driver on the way
-/// would reach its pickup too late (`reservations.lateEta`).
-class ScheduledReassignment {
-  const ScheduledReassignment({
-    required this.id,
-    required this.pickupTime,
-    required this.lateMinutes,
-    required this.reassignTo,
-    required this.at,
-  });
-
-  /// The reservation id; empty for a sample ride.
-  final String id;
-  final String pickupTime;
-
-  /// How late the driver would have been, past the pickup time.
-  final int lateMinutes;
-
-  /// Where the admin sends it; the demo only records it.
-  final LateEtaReassignTo reassignTo;
-  final DateTime at;
-}
-
-/// Why a driver gets no scheduled rides right now.
-class ScheduledRidesBlock {
-  const ScheduledRidesBlock({
-    this.byAdmin = false,
-    this.zoneOff = false,
-    this.until,
-  });
-
-  /// Admin turned them off for this driver ([zoneOff]: for every driver
-  /// in the zone); otherwise too many late cancels paused them.
-  final bool byAdmin;
-  final bool zoneOff;
-
-  /// Back on at this time; null until admin turns them on.
-  final DateTime? until;
 }

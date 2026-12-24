@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations_profile.dart';
 
 // ignore_for_file: type=lint
@@ -150,6 +149,10 @@ class ProfileLocalizationsFr extends ProfileLocalizations {
       'Impossible de supprimer le compte. Réessayez.';
 
   @override
+  String get profLogOutLive =>
+      'Vous revenez à l’écran de connexion. Vos courses et vos revenus restent enregistrés sur votre compte.';
+
+  @override
   String get profLogOutClears =>
       'Les données d’aperçu de cet appareil seront effacées, y compris l’historique des courses, les contacts et les brouillons. Vous reviendrez à l’écran de connexion hors ligne.';
 
@@ -197,6 +200,7 @@ class ProfileLocalizationsFr extends ProfileLocalizations {
   String get acctReactivatedWelcome =>
       'Bon retour ! Votre compte est de nouveau actif.';
 
+  @override
   String mppLanguagesCount(int count) {
     return '$count sur 6';
   }

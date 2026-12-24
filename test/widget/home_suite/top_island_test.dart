@@ -170,9 +170,9 @@ void main() {
     );
     final normal = tester.getSize(island);
     expect(normal.width, closeTo(155, 1));
-    // 32 high.
+    // 35 high (owner 24 Dec).
     final painted = find.byKey(const ValueKey<String>('home-island'));
-    expect(tester.getSize(painted), const Size(155, 32));
+    expect(tester.getSize(painted), const Size(155, 35));
 
     IslandMessages.show(const IslandMessage(title: 'Matched'));
     await advanceAnimation(tester, const Duration(milliseconds: 900));
@@ -190,8 +190,8 @@ void main() {
 
     expect(long.width, greaterThan(short.width));
     // Up to 8 from the two buttons, which stay in place.
-    expect(long.width, lessThanOrEqualTo(390 - 2 * (16 + 32 + 8)));
-    expect(tester.getSize(painted).height, 32);
+    expect(long.width, lessThanOrEqualTo(390 - 2 * (16 + 35 + 8)));
+    expect(tester.getSize(painted).height, 35);
     // Only the length changes; the height is always the same.
     expect(short.height, normal.height);
     expect(long.height, normal.height);

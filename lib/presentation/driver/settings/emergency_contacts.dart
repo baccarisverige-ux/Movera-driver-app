@@ -6,12 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:movera/core/safety/emergency_numbers.dart';
 import 'package:movera/core/safety/sos_contacts_sms.dart';
 import 'package:movera/core/settings/settings_repository.dart';
-import 'package:movera/constants/appcolors.dart';
-import 'package:movera/constants/appfontweight.dart';
-import 'package:movera/widgets/custom_text_widget.dart';
-import 'package:movera/widgets/responsive_size.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:movera/widgets/large_text.dart';
+import 'package:movera/widgets/movera_page.dart';
 
 class EmergencyContactsScreen extends StatefulWidget {
   const EmergencyContactsScreen({
@@ -43,9 +39,6 @@ class _EmergencyContact {
 }
 
 class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
-  static const Color _ink = Color(0xFF252E3A);
-  static const Color _muted = Color(0xFF7D898F);
-
   final _dialAction = OwnedExternalAction();
   final List<_EmergencyContact> _contacts = [
     // v0.18.57 §79: the built-in rows are the country's emergency numbers
@@ -198,91 +191,80 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
     }
   }
 
+  /// The 44 pt call button at the end of a row, with its name.
+  Widget _callButton(_EmergencyContact contact) => IconButton(
+    tooltip: tr.callName(contact.name),
+    icon: MoveraPageIcon(
+      MoveraIcon.phone,
+      color: contact.builtIn ? MoveraPageColors.red : MoveraPageColors.blue,
+    ),
+    onPressed: () => _call(contact),
+  );
+
+  MoveraRow _contactRow(_EmergencyContact contact) => MoveraRow(
+    icon: contact.builtIn ? MoveraIcon.dangerCircle : MoveraIcon.user,
+    tone: contact.builtIn ? MoveraTone.red : MoveraTone.normal,
+    title: contact.name,
+    // The country's number is already in its name ("Emergency services
+    // — 112", wemc1); else it stands after the relation as before.
+    subtitle: contact.builtIn && contact.name.contains(contact.phone)
+        ? contact.relation
+        : '${contact.relation} · ${contact.phone}',
+    trailing: _callButton(contact),
+  );
+
+  /// Emergency contacts in the new design (approved picture wemc1): the
+  /// same rows, calls, adding and states; Add is a row under the list.
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        backgroundColor: AppColor.white,
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        leading: IconButton(
-          tooltip: tr.back,
-          onPressed: () => popOwned(context),
-          icon: Icon(
-            Icons.arrow_back_ios_rounded,
-            color: AppColor.title,
-            size: ResSize.h * 18,
+    final blocked = _loading || _restoreFailed || _adding;
+    final builtIn = [
+      for (final c in _contacts)
+        if (c.builtIn) c,
+    ];
+    final own = [
+      for (final c in _contacts)
+        if (!c.builtIn) c,
+    ];
+    return MoveraPage(
+      title: tr.emergencyContacts,
+      onBack: () => popOwned(context),
+      children: [
+        if (_loading) const MoveraLoadingLine(),
+        if (_restoreFailed)
+          MoveraInset(
+            child: MoveraTextButton(
+              label: tr.couldNotLoadTrustedContactsRetry,
+              onTap: _restore,
+            ),
           ),
-        ),
-        centerTitle: true,
-        title: TextWidget(
-          text: tr.emergencyContacts,
-          color: AppColor.title,
-          fontSize: 16,
-          fontWeight: fwMedium,
-        ),
-        actions: [
-          IconButton(
-            tooltip: tr.addTrustedContact,
-            key: const ValueKey<String>('add-emergency-contact'),
-            onPressed: _loading || _restoreFailed || _adding
-                ? null
-                : _addContact,
-            icon: const Icon(Icons.add_rounded, color: Color(0xFF19865C)),
+        // v0.18.101 §92 (BQ-V34): the old "Trusted contacts stay on this
+        // device" was wrong since v0.18.26 (server copy). The line says
+        // whether SOS texts them (DriverAppConfig.sosContactsSms); none
+        // while the server never sent the field.
+        if (SosContactsSmsConfig.current case final sms?)
+          MoveraNotice(
+            sms.promised
+                ? tr.emergencyContactsSosSmsOn
+                : tr.emergencyContactsSosSmsOff,
+            textKey: const ValueKey<String>('emergency-contacts-sos-sms'),
           ),
-        ],
-      ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(18, 12, 18, 24),
-        children: [
-          if (_loading) const LinearProgressIndicator(),
-          if (_restoreFailed)
-            TextButton(
-              onPressed: _restore,
-              child: Text(tr.couldNotLoadTrustedContactsRetry),
+        if (builtIn.isNotEmpty)
+          MoveraBand(children: [for (final c in builtIn) _contactRow(c)]),
+        MoveraBand(
+          children: [
+            for (final c in own) _contactRow(c),
+            MoveraRow(
+              key: const ValueKey<String>('add-emergency-contact'),
+              icon: MoveraIcon.userPlus,
+              tone: blocked ? MoveraTone.off : MoveraTone.blue,
+              title: tr.addTrustedContact,
+              chevron: false,
+              onTap: blocked ? null : _addContact,
             ),
-          // v0.18.101 §92 (BQ-V34): the old "Trusted contacts stay on this
-          // device" was wrong since v0.18.26 (server copy). The line says
-          // whether SOS texts them (DriverAppConfig.sosContactsSms); none
-          // while the server never sent the field.
-          if (SosContactsSmsConfig.current case final sms?)
-            Text(
-              sms.promised
-                  ? tr.emergencyContactsSosSmsOn
-                  : tr.emergencyContactsSosSmsOff,
-              key: const ValueKey<String>('emergency-contacts-sos-sms'),
-              style: TextStyle(color: _muted, fontSize: 12.5, height: 1.4),
-            ),
-          const SizedBox(height: 16),
-          for (final contact in _contacts)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: Material(
-                color: const Color(0xFFF7FBF9),
-                borderRadius: BorderRadius.circular(16),
-                child: ListTile(
-                  title: KeepWordsText(
-                    contact.name,
-                    style: const TextStyle(
-                      color: _ink,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  subtitle: KeepWordsText(
-                    '${contact.relation} · ${contact.phone}',
-                  ),
-                  trailing: IconButton(
-                    tooltip: tr.callName(contact.name),
-                    icon: const Icon(Icons.phone_outlined),
-                    onPressed: () => _call(contact),
-                  ),
-                ),
-              ),
-            ),
-        ],
-      ),
+          ],
+        ),
+      ],
     );
   }
 }

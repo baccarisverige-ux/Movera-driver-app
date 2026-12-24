@@ -1,31 +1,28 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:movera/constants/appassets.dart';
 import 'package:movera/core/account/driver_account.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/notifications/driver_notifications.dart';
 import 'package:movera/core/notifications/notice_groups.dart';
 import 'package:movera/styles/movera_map_palette.dart';
+import 'package:movera/widgets/large_text.dart';
+import 'package:movera/widgets/movera_page.dart';
 
 const Color _ink = Color(0xFF111614);
 const Color _green = Color(0xFF1C6B45);
 
-/// The round mark of a notice: a Solar icon, or a letter (Movera's green
-/// "M" on a message from Movera, mockup 2026-12-04).
+/// The mark of a notice: a solid grey icon of the driver pages (approved
+/// picture wnot1).
 @immutable
 class NoticeMark {
-  const NoticeMark.icon(String this.asset) : monogram = null;
-  const NoticeMark.letter(String this.monogram) : asset = null;
+  const NoticeMark.icon(this.icon);
 
-  final String? asset;
-  final String? monogram;
+  final MoveraIcon icon;
 
   @override
-  bool operator ==(Object other) =>
-      other is NoticeMark && other.asset == asset && other.monogram == monogram;
+  bool operator ==(Object other) => other is NoticeMark && other.icon == icon;
 
   @override
-  int get hashCode => Object.hash(asset, monogram);
+  int get hashCode => icon.hashCode;
 }
 
 /// The colours of a notice's mark.
@@ -43,45 +40,41 @@ const NoticeTone _grey = (ink: _ink, tint: Color(0xFFF2F4F5));
 NoticeMark noticeMark({NoticeGroup? group, required String kind}) {
   switch (group) {
     case NoticeGroup.messages:
-      return kind == 'movera_message'
-          ? const NoticeMark.letter('M')
-          : const NoticeMark.icon(AppAssets.solarChatRoundDots);
+      return const NoticeMark.icon(MoveraIcon.letter);
     case NoticeGroup.trips:
       return NoticeMark.icon(
-        _warning(kind) ? AppAssets.solarDangerTriangle : _tripIcon(kind),
+        _warning(kind) ? MoveraIcon.dangerTriangle : _tripIcon(kind),
       );
     case NoticeGroup.money:
       return NoticeMark.icon(
-        kind == 'driver_pay_movera'
-            ? AppAssets.solarCard
-            : AppAssets.solarWallet,
+        kind == 'driver_pay_movera' ? MoveraIcon.card : MoveraIcon.wallet,
       );
     case NoticeGroup.account:
       return NoticeMark.icon(switch (kind) {
-        'signed_in_elsewhere' => AppAssets.solarShieldUser,
-        'document_approved' || 'vehicle_approved' => AppAssets.solarCheckCircle,
-        'fleet_invitation' || 'fleet_membership' => AppAssets.solarBuildings2,
-        _ when kind.endsWith('_changed') => AppAssets.solarShieldUser,
-        _ => AppAssets.solarDocumentText,
+        'signed_in_elsewhere' => MoveraIcon.shieldWarning,
+        'vehicle_approved' => MoveraIcon.checkCircle,
+        'fleet_invitation' || 'fleet_membership' => MoveraIcon.buildings2,
+        _ when kind.endsWith('_changed') => MoveraIcon.shieldCheck,
+        _ => MoveraIcon.documentText,
       });
     case null:
       return NoticeMark.icon(switch (kind) {
-        _ when _warning(kind) => AppAssets.solarDangerTriangle,
-        'driver_refund_taken' || 'payout_sent' => AppAssets.solarWallet,
-        'driver_pay_movera' => AppAssets.solarCard,
+        _ when _warning(kind) => MoveraIcon.dangerTriangle,
+        'driver_refund_taken' || 'payout_sent' => MoveraIcon.wallet,
+        'driver_pay_movera' => MoveraIcon.card,
         'fleet_invitation' ||
         'fleet_membership' ||
         'vehicle_approved' ||
         'vehicle_rejected' ||
-        'vehicle_blocked' => AppAssets.solarBuildings2,
+        'vehicle_blocked' => MoveraIcon.buildings2,
         'document_expiring' ||
         'document_expired' ||
         'document_approved' ||
         'document_rejected' ||
-        'finish_sign_up' => AppAssets.solarDocumentText,
-        'support_reply' => AppAssets.solarChatRoundDots,
-        _ when kind.startsWith('reservation_') => AppAssets.solarCalendarMark,
-        _ => AppAssets.solarBellBing,
+        'finish_sign_up' => MoveraIcon.documentText,
+        'support_reply' => MoveraIcon.letter,
+        _ when kind.startsWith('reservation_') => MoveraIcon.calendar,
+        _ => MoveraIcon.bell,
       });
   }
 }
@@ -92,11 +85,11 @@ bool _warning(String kind) =>
     kind == 'reservation_taken_back' ||
     kind == 'trip_taken_back';
 
-String _tripIcon(String kind) => switch (kind) {
-  _ when kind.contains('cancel') => AppAssets.solarClose,
-  'reservation_reminder' => AppAssets.solarAlarm,
-  'reservation_leave_now' => AppAssets.solarRouting2,
-  _ => AppAssets.solarCalendarMark,
+MoveraIcon _tripIcon(String kind) => switch (kind) {
+  _ when kind.contains('cancel') => MoveraIcon.closeCircle,
+  'reservation_reminder' => MoveraIcon.alarm,
+  'reservation_leave_now' => MoveraIcon.routing2,
+  _ => MoveraIcon.calendar,
 };
 
 NoticeTone _serverTone(NoticeGroup? group, String kind) => switch (group) {
@@ -165,7 +158,7 @@ class NoticeTileData {
     important: notice.important,
     // Decision 122: the mark and colour of cash, not of a trip that ended.
     mark: notice.riderPaysInCar
-        ? const NoticeMark.icon(AppAssets.solarWadOfMoney)
+        ? const NoticeMark.icon(MoveraIcon.banknote)
         : noticeMark(group: notice.group, kind: notice.kind),
     tone: notice.riderPaysInCar
         ? _greenTone
@@ -250,20 +243,20 @@ String noticeTimeLabel(DateTime at, DateTime now) {
   return tr.daysAgo(days);
 }
 
-/// The Solar icon of each kind.
-String noticeIcon(DriverNoticeKind kind) => switch (kind) {
-  DriverNoticeKind.newScheduledRide => AppAssets.solarCalendarMark,
-  DriverNoticeKind.exclusiveOffer => AppAssets.solarBolt,
-  DriverNoticeKind.scheduledReminder => AppAssets.solarAlarm,
-  DriverNoticeKind.leaveNow => AppAssets.solarRouting2,
-  DriverNoticeKind.highDemand => AppAssets.solarGraphUp,
-  DriverNoticeKind.event => AppAssets.solarMapPointWave,
-  DriverNoticeKind.documentExpiring => AppAssets.solarDocumentText,
-  DriverNoticeKind.documentApproved => AppAssets.solarCheckCircle,
-  DriverNoticeKind.restOver => AppAssets.solarClockCircle,
-  DriverNoticeKind.scheduledPaused => AppAssets.solarPauseCircle,
-  DriverNoticeKind.payoutSent => AppAssets.solarWallet,
-  DriverNoticeKind.bonusProgress => AppAssets.solarMedalRibbonStar,
+/// The icon of each kind.
+MoveraIcon noticeIcon(DriverNoticeKind kind) => switch (kind) {
+  DriverNoticeKind.newScheduledRide => MoveraIcon.calendar,
+  DriverNoticeKind.exclusiveOffer => MoveraIcon.bolt,
+  DriverNoticeKind.scheduledReminder => MoveraIcon.alarm,
+  DriverNoticeKind.leaveNow => MoveraIcon.routing2,
+  DriverNoticeKind.highDemand => MoveraIcon.graphUp,
+  DriverNoticeKind.event => MoveraIcon.mapPoint,
+  DriverNoticeKind.documentExpiring => MoveraIcon.documentText,
+  DriverNoticeKind.documentApproved => MoveraIcon.documentText,
+  DriverNoticeKind.restOver => MoveraIcon.clockCircle,
+  DriverNoticeKind.scheduledPaused => MoveraIcon.moonSleep,
+  DriverNoticeKind.payoutSent => MoveraIcon.wallet,
+  DriverNoticeKind.bonusProgress => MoveraIcon.medalRibbonStar,
 };
 
 /// The time on the right (owner-approved mockup 2026-12-04): the clock
@@ -289,11 +282,11 @@ String noticeClockLabel(DateTime at, DateTime now) {
   return clean(DriverDates.dayMonth(at));
 }
 
-/// One notice row as the owner-approved mockup draws it (2026-12-04): a
-/// monochrome mark on a light-grey circle (Movera's "M" green), the title
-/// (bold ink while unread, grey once read), the dot (red when important,
-/// green otherwise) and the time on the right, the text below; the demo's
-/// area map and button under it.
+/// One notice row of the approved picture wnot1: the grey icon with a red
+/// dot while unread, the title (bold ink; grey once read) with how long ago
+/// on the right, the text below; the demo's area map and button under it.
+/// It draws the lines of its white band: above the [first] row, under the
+/// [last] one and between two rows from the text.
 class NoticeTile extends StatelessWidget {
   const NoticeTile({
     super.key,
@@ -301,160 +294,163 @@ class NoticeTile extends StatelessWidget {
     required this.now,
     required this.onTap,
     this.onAction,
+    this.first = true,
+    this.last = true,
   });
 
   final NoticeTileData data;
   final DateTime now;
   final VoidCallback onTap;
   final VoidCallback? onAction;
+  final bool first;
+  final bool last;
 
-  static const Color ink = Color(0xFF111214);
-  static const Color grey = Color(0xFF8A9096);
-  static const Color green = Color(0xFF147A50);
-  static const Color markTint = Color(0xFFF1F4F2);
-  static const Color dotNormal = green;
-  static const Color dotImportant = Color(0xFFE0474C);
+  static const Color ink = MoveraPageColors.ink;
+  static const Color readTitle = MoveraPageColors.notice;
+  static const Color grey = MoveraPageColors.second;
+  static const Color dot = Color(0xFFE8493F);
+
+  /// The support list's dot (live_support_inbox.dart).
+  static const Color dotNormal = Color(0xFF147A50);
+
+  static const double _textLeft = 58.65;
 
   @override
   Widget build(BuildContext context) {
     final area = data.area;
-    final when = noticeClockLabel(data.at, now);
-    final titleColor = data.unread ? ink : grey;
+    final when = noticeTimeLabel(data.at, now);
+    final large = isLargeText(context);
+    final title = KeepWordsText(
+      data.title,
+      style: MoveraPageText.style(
+        15.3,
+        weight: data.unread ? FontWeight.w600 : FontWeight.w500,
+        color: data.unread ? ink : readTitle,
+        line: 20.2,
+        spacing: -.2,
+      ),
+    );
+    final time = Text(
+      when,
+      key: ValueKey<String>('notification-time-${data.id}'),
+      style: MoveraPageText.style(12.06, color: grey),
+    );
+    const line = BorderSide(color: MoveraPageColors.bandLine, width: .98);
     return Semantics(
       key: ValueKey<String>('notice-${data.id}'),
       button: true,
       label: '${data.title}. ${data.body}. $when',
       onTap: onTap,
-      child: InkWell(
-        key: ValueKey<String>('notification-${data.id}'),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 14, 24, 14),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                key: ValueKey<String>('notification-mark-${data.id}'),
-                width: 44,
-                height: 44,
-                decoration: const BoxDecoration(
-                  color: markTint,
-                  shape: BoxShape.circle,
-                ),
-                alignment: Alignment.center,
-                child: data.mark.asset != null
-                    ? SvgPicture.asset(
-                        data.mark.asset!,
-                        width: 22,
-                        height: 22,
-                        colorFilter: const ColorFilter.mode(
-                          ink,
-                          BlendMode.srcIn,
+      child: DecoratedBox(
+        position: DecorationPosition.foreground,
+        decoration: BoxDecoration(
+          border: Border(
+            top: first ? line : BorderSide.none,
+            bottom: last ? line : BorderSide.none,
+          ),
+        ),
+        child: Material(
+          color: Colors.white,
+          child: InkWell(
+            key: ValueKey<String>('notification-${data.id}'),
+            onTap: onTap,
+            child: Stack(
+              children: [
+                if (!first)
+                  const Positioned(
+                    left: _textLeft,
+                    right: 15.64,
+                    top: 0,
+                    height: .98,
+                    child: ColoredBox(color: MoveraPageColors.separator),
+                  ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 15.64,
+                    vertical: 11.4,
+                  ),
+                  child: Row(
+                    children: [
+                      _mark(),
+                      const SizedBox(width: 15.6),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (large) ...[
+                              title,
+                              time,
+                            ] else
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.baseline,
+                                textBaseline: TextBaseline.alphabetic,
+                                children: [
+                                  Expanded(child: title),
+                                  const SizedBox(width: 6.5),
+                                  time,
+                                ],
+                              ),
+                            KeepWordsText(
+                              data.body,
+                              style: MoveraPageText.style(
+                                13.36,
+                                color: data.unread ? readTitle : grey,
+                                line: 18.25,
+                              ),
+                            ),
+                            if (area != null) ...[
+                              const SizedBox(height: 10),
+                              DemandAreaMap(area: area),
+                            ],
+                            if (data.actionLabel case final label?)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 4),
+                                child: MoveraPillButton(
+                                  key: ValueKey<String>(
+                                    'notice-action-${data.id}',
+                                  ),
+                                  label: label,
+                                  kind: MoveraButtonKind.white,
+                                  onTap: onAction ?? onTap,
+                                ),
+                              ),
+                          ],
                         ),
-                      )
-                    : ExcludeSemantics(
-                        child: Text(
-                          data.mark.monogram!,
-                          style: const TextStyle(
-                            color: green,
-                            fontSize: 20,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                      ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            data.title,
-                            style: TextStyle(
-                              color: titleColor,
-                              fontSize: 17,
-                              fontWeight: data.unread
-                                  ? FontWeight.w800
-                                  : FontWeight.w600,
-                              height: 1.25,
-                            ),
-                          ),
-                        ),
-                        if (data.unread)
-                          Container(
-                            key: ValueKey<String>(
-                              'notification-unread-${data.id}',
-                            ),
-                            margin: const EdgeInsets.only(
-                              left: 8,
-                              right: 6,
-                              top: 7,
-                            ),
-                            width: 7,
-                            height: 7,
-                            decoration: BoxDecoration(
-                              color: data.important ? dotImportant : dotNormal,
-                              shape: BoxShape.circle,
-                            ),
-                          )
-                        else
-                          const SizedBox(width: 8),
-                        Padding(
-                          padding: const EdgeInsets.only(top: 2),
-                          child: Text(
-                            when,
-                            key: ValueKey<String>(
-                              'notification-time-${data.id}',
-                            ),
-                            style: const TextStyle(
-                              color: grey,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      data.body,
-                      style: const TextStyle(
-                        color: grey,
-                        fontSize: 15,
-                        height: 1.35,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    if (area != null) ...[
-                      const SizedBox(height: 10),
-                      DemandAreaMap(area: area),
-                    ],
-                    if (data.actionLabel case final label?) ...[
-                      const SizedBox(height: 8),
-                      OutlinedButton(
-                        key: ValueKey<String>('notice-action-${data.id}'),
-                        onPressed: onAction ?? onTap,
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: ink,
-                          side: const BorderSide(color: Color(0xFFD5D9DB)),
-                          visualDensity: VisualDensity.compact,
-                        ),
-                        child: Text(label),
                       ),
                     ],
-                  ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
     );
   }
+
+  /// The icon; unread: the red dot with its white ring at the top right.
+  Widget _mark() => Stack(
+    key: ValueKey<String>('notification-mark-${data.id}'),
+    clipBehavior: Clip.none,
+    children: [
+      MoveraPageIcon(data.mark.icon),
+      if (data.unread)
+        Positioned(
+          left: 18.9,
+          top: -5.9,
+          child: Container(
+            key: ValueKey<String>('notification-unread-${data.id}'),
+            width: 11.7,
+            height: 11.7,
+            decoration: BoxDecoration(
+              color: dot,
+              shape: BoxShape.circle,
+              border: Border.all(color: Colors.white, width: 1.95),
+            ),
+          ),
+        ),
+    ],
+  );
 }
 
 /// A small drawn map of a demand area: the zone in red, the water and a

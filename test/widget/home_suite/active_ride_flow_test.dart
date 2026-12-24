@@ -9,6 +9,7 @@ import 'package:movera/presentation/driver/home/home.dart';
 import 'package:movera/presentation/driver/ride%20completed/ride_completed.dart';
 import 'package:movera/widgets/custom_google_map.dart';
 import 'package:pointer_interceptor/pointer_interceptor.dart';
+import '../../../integration_test/hold_ride_button.dart';
 import '_helpers.dart';
 
 void main() {
@@ -54,7 +55,10 @@ void main() {
         find.byKey(const ValueKey<String>('active-ride-panel-onTrip')),
         findsOneWidget,
       );
-      expect(find.text('Complete trip'), findsOneWidget);
+      // The sheet closed by itself; the demo's next offer is answered first.
+      await denyNextTripOffer(tester);
+      await middleActiveRideSheet(tester);
+      expect(find.text('Finish trip'), findsOneWidget);
       expect(
         find.byKey(const ValueKey<String>('active-ride-panel-onTrip')),
         findsOneWidget,
@@ -120,9 +124,10 @@ void main() {
         isTrue,
       );
       // Arriving is a button; the slide action starts with the trip.
-      final slideElement = tester.element(
-        find.byKey(const ValueKey<String>('active-ride-slide-action')),
+      final slide = find.byKey(
+        const ValueKey<String>('active-ride-slide-action'),
       );
+      expect(slide, findsOneWidget);
       expectNoException(tester);
 
       await slideActiveRideAction(tester);
@@ -153,15 +158,12 @@ void main() {
         ),
         isTrue,
       );
-      expect(
-        identical(
-          slideElement,
-          tester.element(
-            find.byKey(const ValueKey<String>('active-ride-slide-action')),
-          ),
-        ),
-        isTrue,
-      );
+      // The sheet closes by itself after a step (decision 319), and the
+      // held button goes with it: opened again, it is there once.
+      expect(slide, findsNothing);
+      await denyNextTripOffer(tester);
+      await middleActiveRideSheet(tester);
+      expect(slide, findsOneWidget);
       expectNoException(tester);
     },
   );
@@ -179,8 +181,9 @@ void main() {
     await tester.tap(find.text('OFF'));
     await tester.pump(const Duration(milliseconds: 3800));
 
-    // The grey orb on the Exclusive sheet is its Accept, once it is up.
+    // The Exclusive sheet's bar is its Accept, once it has been up 0.4 s.
     await tester.pump(const Duration(milliseconds: 16));
+    await tester.pump(const Duration(milliseconds: 500));
     await tester.pump(const Duration(milliseconds: 500));
     await tester.tap(
       find.byKey(const ValueKey<String>('home-radar-exclusive')),
@@ -191,6 +194,7 @@ void main() {
 
     await tapArrived(tester);
     await slideActiveRideAction(tester);
+    await denyNextTripOffer(tester);
     await slideActiveRideAction(tester);
     await confirmShortTripIfAsked(tester);
 
@@ -394,13 +398,17 @@ void main() {
       await tester.tap(waybillButton);
       await tester.pump(const Duration(milliseconds: 320));
 
-      expect(
-        find.byKey(ValueKey<String>('waybill-${WaybillStore.next!.tripId}')),
-        findsOneWidget,
+      final page = find.byKey(
+        ValueKey<String>('waybill-${WaybillStore.next!.tripId}'),
       );
-      expect(find.text('Next trip waybill'), findsOneWidget);
+      expect(page, findsOneWidget);
       // While driving a rider only Exclusive offers come (Q18).
-      expect(find.text('Exclusive offer'), findsOneWidget);
+      for (final words in ['Next trip waybill', 'Exclusive offer']) {
+        expect(
+          find.descendant(of: page, matching: find.text(words)),
+          findsOneWidget,
+        );
+      }
       expectNoException(tester);
     },
   );
@@ -557,21 +565,21 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Waybill'), findsWidgets);
-      // The trip's fare is the driver's own money (owner decision
-      // 2026-10-26): shown as the earnings, with no rider fare marked for
-      // the taximeter and no Movera fee taken off it again.
+      // Decision 319 (owner 2026-12-23): the waybill's fare is what the
+      // rider pays; not known here, so a dash, never the driver's money.
       expect(find.text('111,02 kr*'), findsNothing);
-      await tester.scrollUntilVisible(
-        find.text('Your earnings'),
-        200,
-        scrollable: find.descendant(
-          of: find.byKey(
-            const ValueKey<String>('waybill-waybill-current-test'),
-          ),
-          matching: find.byType(Scrollable),
-        ),
+      final page = find.byKey(
+        const ValueKey<String>('waybill-waybill-current-test'),
       );
-      expect(find.text('111,02 kr'), findsWidgets);
+      expect(
+        tester.widget<Text>(find.byKey(const ValueKey('waybill-fare'))).data,
+        '—',
+      );
+      expect(
+        find.descendant(of: page, matching: find.text('111,02 kr')),
+        findsNothing,
+      );
+      expect(find.text('Your earnings'), findsNothing);
       expect(find.text('Movera fee'), findsNothing);
       expect(find.text('−27,76 kr'), findsNothing);
       expect(find.text('83,26 kr'), findsNothing);

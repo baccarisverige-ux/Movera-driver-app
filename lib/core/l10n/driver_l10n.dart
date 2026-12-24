@@ -67,6 +67,10 @@ abstract final class DriverDates {
   static String dayMonthYear(DateTime at) =>
       DateFormat('d MMM y', _locale).format(at);
 
+  /// "20 October 2026" · "20 octobre 2026" · "20 oktober 2026".
+  static String dayMonthNameYear(DateTime at) =>
+      DateFormat('d MMMM y', _locale).format(at);
+
   /// "Mon" · "lun." · "mån" (job 4: a notice's day this week).
   static String weekdayShort(DateTime at) =>
       DateFormat('EEE', _locale).format(at);

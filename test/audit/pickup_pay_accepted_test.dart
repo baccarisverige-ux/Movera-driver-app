@@ -24,6 +24,7 @@ import 'package:sliding_up_panel/sliding_up_panel.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../integration_test/headless_map_platform.dart';
+import '../../integration_test/hold_ride_button.dart';
 
 // driver-12: the pickup pay an offer card adds to its fare is kept when the
 // driver accepts. The trip, its waybill and history get the total the card
@@ -284,6 +285,8 @@ void main() {
       find.descendant(of: card, matching: find.text('120,00 kr')),
       findsNothing,
     );
+    // The first 0.4 s after the sheet is up take no touch (owner 24 Dec).
+    await _frames(tester, const Duration(milliseconds: 900));
     await tester.tap(find.byKey(const ValueKey<String>('radar-match-far')));
     await tester.pump();
     dispatch.claims.single.complete(ClaimResult.success(_far()));
@@ -371,6 +374,8 @@ void main() {
       find.byKey(const ValueKey<String>('radar-offer-card-far')),
       findsOneWidget,
     );
+    // The first 0.4 s after the sheet is up take no touch (owner 24 Dec).
+    await _frames(tester, const Duration(milliseconds: 900));
     await tester.tap(find.byKey(const ValueKey<String>('radar-match-far')));
     await tester.pump();
     dispatch.claims.single.complete(ClaimResult.success(offer));
@@ -425,10 +430,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('active-ride-arrived-button')));
     await settle(6);
     await middle();
-    await tester.drag(
-      find.byKey(const ValueKey('active-ride-primary-action')),
-      const Offset(320, 0),
-    );
+    await holdRideButton(tester, heldRideButton);
     await settle(6);
     await tester.pump(const Duration(milliseconds: 2400));
     // The demo next trip: the driver's 96,30 kr share of its 128,40 kr

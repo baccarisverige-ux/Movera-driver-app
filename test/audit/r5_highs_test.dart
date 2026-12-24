@@ -307,6 +307,8 @@ void main() {
       find.byKey(const ValueKey<String>('radar-match-first')),
       const Duration(seconds: 24),
     );
+    // The first 0.4 s after the sheet is up take no touch (owner 24 Dec).
+    await _frames(tester, 20);
     await tester.tap(find.byKey(const ValueKey<String>('radar-match-first')));
     await tester.pump();
     // The driver opens a sheet (Safety) while dispatch decides.

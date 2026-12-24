@@ -1,6 +1,6 @@
-import 'package:movera/widgets/large_text.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
-import 'package:movera/widgets/owned_route_exit.dart';
+import 'package:movera/presentation/driver/account/account_look.dart';
+import 'package:movera/widgets/movera_page.dart';
 import 'package:movera/widgets/single_route_entry.dart';
 import 'package:flutter/material.dart';
 import 'package:movera/core/session/driver_runtime_config.dart';
@@ -48,9 +48,10 @@ class _DriverVehiclesState extends State<DriverVehicles> {
     }
   }
 
-  static const Color _ink = Color(0xFF252E3A);
-  static const Color _muted = Color(0xFF7D898F);
-  static const Color _line = Color(0xFFE6E8EA);
+  Future<void> _open(Widget page) async {
+    await pushSingle(context, MaterialPageRoute<void>(builder: (_) => page));
+    if (mounted) await _load();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -59,171 +60,73 @@ class _DriverVehiclesState extends State<DriverVehicles> {
       final session = accountSessionOf(context);
       if (session != null) return LiveVehiclesScreen(account: session);
     }
-    return Scaffold(
-      backgroundColor: const Color(0xFFF4F6F7),
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        backgroundColor: Colors.white,
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        leading: IconButton(
-          tooltip: tr.back,
-          onPressed: () => maybePopOwned(context),
-          icon: const Icon(Icons.arrow_back_rounded, color: _ink),
+    final off = _loading || _failed;
+    return MoveraPage(
+      title: tr.vehicles,
+      action: IconButton(
+        tooltip: tr.addVehicle,
+        onPressed: off ? null : () => _open(const AddVehicle()),
+        icon: PlusIcon(
+          color: off ? MoveraPageColors.off : MoveraPageColors.ink,
         ),
-        title: Text(
-          tr.vehicles,
-          style: TextStyle(
-            color: _ink,
-            fontSize: 17,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
-        actions: [
-          IconButton(
-            tooltip: tr.addVehicle,
-            onPressed: _loading || _failed
-                ? null
-                : () async {
-                    await pushSingle(
-                      context,
-                      MaterialPageRoute<void>(
-                        builder: (_) => const AddVehicle(),
-                      ),
-                    );
-                    if (mounted) {
-                      await _load();
-                    }
-                  },
-            icon: const Icon(Icons.add_rounded, color: _ink),
-          ),
-        ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
-        children: [
-          if (_loading) const LinearProgressIndicator(),
-          if (_failed)
-            TextButton(
-              onPressed: _loading ? null : _load,
-              child: Text(tr.vehCouldNotLoadDrafts),
+      children: [
+        if (_loading) const MoveraLoadingLine(),
+        if (_failed)
+          MoveraButtons([
+            MoveraButton.white(
+              label: tr.vehCouldNotLoadDrafts,
+              onTap: _loading ? null : _load,
             ),
-          Text(tr.vehLocalDraftsNotVerified),
+          ]),
+        MoveraNotice(tr.vehLocalDraftsNotVerified),
+        ClosePanels([
           for (final vehicle in _vehicles)
-            Container(
-              padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: _line),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  KeepWordsText(
-                    '${vehicle['year']} ${vehicle['make']} ${vehicle['model']}',
-                    style: TextStyle(
-                      color: _ink,
-                      fontSize: 26,
-                      height: 1.05,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: -0.5,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    vehicle['plate'] as String,
-                    style: TextStyle(
-                      color: _ink,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    tr.vehTripsOnly,
-                    style: TextStyle(
-                      color: _muted,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  // Job 35: from text 1.6 the button grows with its words.
-                  HeightOrMore(
-                    width: double.infinity,
-                    height: 46,
-                    child: FilledButton(
-                      onPressed: _loading || _failed
-                          ? null
-                          : () async {
-                              await pushSingle(
-                                context,
-                                MaterialPageRoute<void>(
-                                  builder: (_) => VehicleDocuments(
-                                    vehicleId: vehicle['id'] as String,
-                                    make: vehicle['make'] as String,
-                                    model: vehicle['model'] as String,
-                                    year: vehicle['year'] as String,
-                                    plate: vehicle['plate'] as String,
-                                  ),
-                                ),
-                              );
-                              if (mounted) {
-                                await _load();
-                              }
-                            },
-                      style: FilledButton.styleFrom(
-                        backgroundColor: const Color(0xFFF4F6F7),
-                        foregroundColor: _ink,
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                      child: KeepWordsText(
-                        tr.vehManageVehicles,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(fontWeight: FontWeight.w800),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          const SizedBox(height: 14),
-          Container(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
-            decoration: BoxDecoration(
-              color: _ink,
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            MoveraBand(
               children: [
-                KeepWordsText(
-                  tr.vehExploreOpportunities,
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                SizedBox(height: 6),
-                KeepWordsText(
-                  tr.vehConnectFleetPartner,
-                  style: TextStyle(
-                    color: Color(0xFFD5DCE0),
-                    fontSize: 13,
-                    height: 1.35,
-                    fontWeight: FontWeight.w500,
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(15.64, 14.3, 15.64, 14.3),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      FleetWords(
+                        title:
+                            '${vehicle['year']} ${vehicle['make']} '
+                            '${vehicle['model']}',
+                        strong: true,
+                        below: [vehicle['plate'] as String, tr.vehTripsOnly],
+                      ),
+                      const SizedBox(height: 11.7),
+                      MoveraButton.white(
+                        label: tr.vehManageVehicles,
+                        height: 44,
+                        onTap: off
+                            ? null
+                            : () => _open(
+                                VehicleDocuments(
+                                  vehicleId: vehicle['id'] as String,
+                                  make: vehicle['make'] as String,
+                                  model: vehicle['model'] as String,
+                                  year: vehicle['year'] as String,
+                                  plate: vehicle['plate'] as String,
+                                ),
+                              ),
+                      ),
+                    ],
                   ),
                 ),
               ],
             ),
+          MoveraBand(
+            children: [
+              MoveraRow(
+                title: tr.vehExploreOpportunities,
+                subtitle: tr.vehConnectFleetPartner,
+              ),
+            ],
           ),
-        ],
-      ),
+        ]),
+      ],
     );
   }
 }

@@ -151,15 +151,17 @@ extension _AcceptRideTripRadar on _AcceptRideState {
   Future<void> _confirmCancellationReason(
     _TripCancellationReason reason, {
     bool nextTrip = false,
+    bool fromReasons = false,
   }) async {
     final isOnTrip = !nextTrip && _stage == ActiveRideStage.onTrip;
     final noShow =
         !nextTrip && reason.code == CancelReasons.current.noShow.code;
 
+    var change = false;
     final confirmed = await showMoveraModalSheet<bool>(
       context: context,
-      barrierColor: Colors.black.withValues(alpha: 0.34),
-      heightFactor: 0.7,
+      barrierColor: cancelBarrier,
+      heightFactor: 1,
       fitContent: true,
       builder: (sheetContext) {
         return _cancelConfirmSheet(
@@ -168,10 +170,20 @@ extension _AcceptRideTripRadar on _AcceptRideState {
           nextTrip: nextTrip,
           isOnTrip: isOnTrip,
           noShow: noShow,
+          // Decision 319: "Change" goes back to the reasons.
+          onChange: fromReasons
+              ? () => change = popOwned(sheetContext, false)
+              : null,
         );
       },
     );
 
+    if (change && mounted) {
+      await _AcceptRideTripOptions(
+        this,
+      )._showCancellationReasons(nextTrip: nextTrip);
+      return;
+    }
     if (confirmed != true || !mounted) {
       return;
     }

@@ -144,7 +144,7 @@ void main() {
       tester,
       ExclusiveRequestSheet(
         offer: _view(),
-        secondsLeft: 12,
+        clock: OfferClock.still(12),
         reservation: true,
         reservationTime: '07:40',
       ),
@@ -284,7 +284,7 @@ void main() {
   });
 
   testWidgets(
-    'badge: every card in Booked rides shows "Booked ride · <time>"',
+    'every card in Booked rides shows its pickup time first (wsch3)',
     (tester) async {
       DemoReservations.reset();
       ScheduledRideStore.reset();
@@ -296,7 +296,15 @@ void main() {
             (w.key! as ValueKey<String>).value.startsWith('scheduled-booked-'),
       );
       expect(cards, findsWidgets);
-      expect(find.textContaining('Booked ride · '), findsWidgets);
+      for (final time in cards.evaluate()) {
+        expect(
+          find.descendant(
+            of: find.byWidget(time.widget),
+            matching: find.textContaining(RegExp(r'^\d{2}:\d{2}')),
+          ),
+          findsOneWidget,
+        );
+      }
       await tester.pumpWidget(const SizedBox());
     },
   );
