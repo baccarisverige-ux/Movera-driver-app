@@ -11,8 +11,10 @@ import 'package:movera/widgets/layout_viewport.dart';
 
 // Owner 2026-12-23: on Home the map goes up to the top edge of the screen,
 // behind the time, the signal and the battery. A ride has its own
-// black part. Every other screen keeps the black strip (DriverOnlineStrip). The strip is a part of its page: it comes
-// and goes with the page, in one piece, in every frame.
+// black part. Owner 24 Dec 01:34 (SPEC-BUILD "NO BLACK STRIP on any screen"):
+// no page has the black strip (DriverOnlineStrip) any more. Every page goes up
+// to the edge in its own colour, with the status-bar inset given back to it;
+// only "Your position is old" sits under the time, as a part of its page.
 
 /// Around the screens of a live build: hands each page what its own top
 /// needs ([DriverPageTop], [HomeEdgeFrame]).
@@ -98,12 +100,6 @@ class _TopSpace extends InheritedWidget {
 
   double get top => media.padding.top;
 
-  Widget strip() => DriverOnlineStrip(
-    session: session,
-    navigatorKey: navigatorKey,
-    sosOpen: DriverOnlineStrip.sosScreenOpen,
-  );
-
   static _TopSpace? of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_TopSpace>();
 
@@ -144,22 +140,31 @@ Widget _under(
   ],
 );
 
+/// [page] from the very top edge, with the status-bar inset its own: a bottom
+/// sheet of it still ends under the time.
+Widget _edge(BuildContext context, _TopSpace space, Widget page) => Theme(
+  data: _sheetsUpTo(Theme.of(context), space.height - space.top),
+  child: page,
+);
+
 ThemeData _sheetsUpTo(ThemeData theme, double height) => theme.copyWith(
   bottomSheetTheme: theme.bottomSheetTheme.copyWith(
     constraints: BoxConstraints(maxWidth: 640, maxHeight: math.max(0, height)),
   ),
 );
 
-/// Around one full page of a live build: the black strip on its top. Home
-/// and a ride do without ([HomeEdgeFrame], [RideEdgeFrame]). In a demo or preview build, whose own bar
-/// stays above every screen, this does nothing.
+/// Around one full page of a live build. The page goes up to the screen's
+/// edge in its own colour and pads for the time itself; only "Your position
+/// is old" stands above it, under the time. Home and a ride draw their own
+/// top ([HomeEdgeFrame], [RideEdgeFrame]). In a demo or preview build, whose
+/// own bar stays above every screen, this does nothing.
 class DriverPageTop extends StatefulWidget {
   const DriverPageTop({super.key, required this.child});
 
   final Widget child;
 
-  /// How much the page of [context] keeps free at its top: its strip, or the
-  /// status bar over Home. 0 in a demo or preview build.
+  /// How much the page of [context] keeps free at its top: the status bar,
+  /// or the "position is old" bar. 0 in a demo or preview build.
   static double heightOf(BuildContext context) {
     final height = context.getInheritedWidgetOfExactType<_TopSpace>()?.height;
     final room = Theme.of(context).bottomSheetTheme.constraints?.maxHeight;
@@ -167,7 +172,7 @@ class DriverPageTop extends StatefulWidget {
   }
 
   /// A dialog of its own making keeps [top] ([heightOf]) free, so that it
-  /// never covers a part of its page's strip.
+  /// never sits under the time.
   static Widget keepFree(double top, Widget child) => top == 0
       ? child
       : Padding(
@@ -205,19 +210,20 @@ class _DriverPageTopState extends State<DriverPageTop> {
   Widget build(BuildContext context) {
     final space = _TopSpace.of(context);
     if (space == null) return widget.child;
+    final banner = _homes.isEmpty && space.stale;
     return _PageScope(
       page: this,
-      child: _under(
-        context,
-        bars: _homes.isNotEmpty
-            ? const SizedBox.shrink()
-            : Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [space.strip(), const StalePositionBanner()],
-              ),
-        below: widget.child,
-        // A bottom sheet over Home still ends under the time.
-        keepFree: _homes.isEmpty ? 0 : space.top,
+      // Dark time, signal and battery over a light page; a dark page (camera,
+      // SOS) gives its own style inside.
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: HomeEdgeFrame.darkStatusBar,
+        child: banner
+            ? _under(
+                context,
+                bars: const StalePositionBanner(underStatusBar: true),
+                below: widget.child,
+              )
+            : _edge(context, space, widget.child),
       ),
     );
   }
@@ -305,8 +311,8 @@ class _RideEdgeFrameState extends State<RideEdgeFrame> with _OwnTop {
 class HomeEdgeFrame extends StatefulWidget {
   const HomeEdgeFrame({super.key, required this.map, required this.child});
 
-  /// False: Home shows its Radar list or destination panel, which keep the
-  /// black strip.
+  /// False: Home shows its Radar list or destination panel (white header, no
+  /// strip either; the page pads for the time itself).
   final bool map;
   final Widget child;
 
@@ -322,7 +328,7 @@ class HomeEdgeFrame extends StatefulWidget {
   static double topOf(BuildContext context, {required bool map}) {
     final space = _TopSpace.of(context);
     if (space == null) return MediaQuery.paddingOf(context).top;
-    return map && !space.stale ? space.top : 0;
+    return space.stale ? 0 : space.top;
   }
 
   @override
@@ -336,7 +342,7 @@ class _HomeEdgeFrameState extends State<HomeEdgeFrame> with _OwnTop {
     final home = LayoutViewport(child: widget.child);
     if (space == null) return home;
     final media = MediaQuery.of(context);
-    final edge = widget.map && !space.stale;
+    final edge = !space.stale;
     return OverflowBox(
       alignment: Alignment.bottomCenter,
       minHeight: space.height,
@@ -347,12 +353,7 @@ class _HomeEdgeFrameState extends State<HomeEdgeFrame> with _OwnTop {
           children: [
             MediaQuery(
               data: space.media,
-              child: widget.map
-                  ? const StalePositionBanner(underStatusBar: true)
-                  : Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [space.strip(), const StalePositionBanner()],
-                    ),
+              child: const StalePositionBanner(underStatusBar: true),
             ),
             Expanded(
               child: MediaQuery(

@@ -291,7 +291,8 @@ void main() {
       expect(_online.hitTestable(), findsNothing);
       await tester.pump(const Duration(milliseconds: 50));
     }
-    // A page over the ride has its own strip, with the online line.
+    // A page over the ride: no strip and no online line (owner 24 Dec, NO
+    // BLACK STRIP); it goes up to the edge in its own colour.
     nav.currentState!
         .push(
           MaterialPageRoute<void>(
@@ -300,8 +301,8 @@ void main() {
         )
         .ignore();
     await topFrames(tester, 8);
-    expect(_online, findsOneWidget);
-    expect(tester.getTopLeft(find.byKey(const ValueKey('page'))).dy, 80);
+    expect(_online, findsNothing);
+    expect(tester.getTopLeft(find.byKey(const ValueKey('page'))).dy, 0);
     nav.currentState!.pop();
     await topFrames(tester, 8);
     expect(_online, findsNothing);
