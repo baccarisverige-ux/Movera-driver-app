@@ -219,6 +219,8 @@ Future<void> _denyOnTripOffer(WidgetTester tester) async {
   await tester.pump(const Duration(milliseconds: 2400));
   final deny = find.byKey(const ValueKey<String>('on-trip-radar-deny'));
   if (deny.evaluate().isNotEmpty) {
+    // Owner 24 Dec: a tap in the offer's first half second denies nothing.
+    await tester.pump(const Duration(milliseconds: 600));
     await tester.tap(deny);
     await _frames(tester);
   }

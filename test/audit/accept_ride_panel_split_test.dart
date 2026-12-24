@@ -73,7 +73,10 @@ void main() {
       contains('extension _AcceptRideOfferCard on _AcceptRideState'),
     );
     expect(card, contains('Widget _buildIncomingRideCard()'));
-    expect(card, contains('Widget _offerLocationRow('));
+    // Owner 24 Dec (wnext1): the stops are drawn by the offer sheet's own
+    // parts now; the card's details builder took the old location row's
+    // place in this file.
+    expect(card, contains('Widget _offerDetails('));
     expect(options, contains("part of 'accept_ride.dart';"));
     expect(
       options,
@@ -85,6 +88,7 @@ void main() {
     for (final moved in [
       'Widget _buildIncomingRideCard()',
       'Widget _offerLocationRow(',
+      'Widget _offerDetails(',
       'Future<void> _showRiderProfile()',
       'Future<void> _showTripOptions()',
       'Future<void> _showCancellationReasons(',
