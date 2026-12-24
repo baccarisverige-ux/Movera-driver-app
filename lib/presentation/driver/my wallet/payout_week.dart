@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:movera/constants/appassets.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/core/live/live_earnings.dart';
@@ -9,6 +7,7 @@ import 'package:movera/core/money/money.dart';
 import 'package:movera/presentation/driver/my%20wallet/payout_movera_parts.dart';
 import 'package:movera/widgets/owned_route_exit.dart';
 import 'package:movera/widgets/large_text.dart';
+import 'package:movera/widgets/movera_page.dart';
 
 /// DRIVER-WALLET-PAYOUT-DETAILS (owner 2026-12-14, mockups
 /// Rules/mockups/driver-wallet-payouts-2026-12-14 wallet-1..4): one week
@@ -41,6 +40,20 @@ String payoutRange(DriverPayout p) =>
     '${DriverDates.dayMonth(p.periodStart.toLocal())} – '
     '${DriverDates.dayMonth(p.periodEnd.toLocal().subtract(const Duration(seconds: 1)))}';
 
+/// "Väntar · mån 21 dec" / "Utbetald 8 dec": a week's status words.
+String payoutStatusLabel(DriverPayout payout) {
+  if (payout.paid) {
+    final at = payout.paidAt?.toLocal();
+    return at == null
+        ? tr.walletPayoutPaid
+        : tr.payoutChipPaid(DriverDates.dayMonth(at));
+  }
+  final due = payout.payoutDueLocal;
+  return due == null
+      ? tr.walletPayoutPending
+      : tr.payoutChipPending(DriverDates.weekdayDayMonth(due));
+}
+
 /// "Väntar · mån 21 dec" / "Utbetald 8 dec".
 class PayoutStatusChip extends StatelessWidget {
   const PayoutStatusChip({super.key, required this.payout});
@@ -50,18 +63,7 @@ class PayoutStatusChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final paid = payout.paid;
-    final String label;
-    if (paid) {
-      final at = payout.paidAt?.toLocal();
-      label = at == null
-          ? tr.walletPayoutPaid
-          : tr.payoutChipPaid(DriverDates.dayMonth(at));
-    } else {
-      final due = payout.payoutDueLocal;
-      label = due == null
-          ? tr.walletPayoutPending
-          : tr.payoutChipPending(DriverDates.weekdayDayMonth(due));
-    }
+    final label = payoutStatusLabel(payout);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
       decoration: BoxDecoration(
@@ -248,197 +250,184 @@ class _PayoutWeekScreenState extends State<PayoutWeekScreen> {
     final w = _fresh[_index] ?? widget.weeks[_index];
     final canOlder = _index + 1 < widget.weeks.length;
     final canNewer = _index > 0;
-    return Scaffold(
-      backgroundColor: PayoutStyle.page,
-      body: SafeArea(
-        child: Column(
-          children: [
-            _topBar(context, w, canOlder, canNewer),
-            Expanded(child: _body(w)),
-          ],
+    return MoveraPage(
+      title: tr.walletPayoutWeekTitle,
+      onBack: () => popOwned(context),
+      // wall2 10 has its own room: 2 pt under the header, 16 pt between
+      // the bands.
+      body: ListView(
+        padding: EdgeInsets.only(
+          top: 2.3,
+          bottom: 24 + MediaQuery.paddingOf(context).bottom,
         ),
+        children: [
+          _weekBand(context, w, canOlder, canNewer),
+          const SizedBox(height: 16.3),
+          _hero(w),
+          const SizedBox(height: 16.3),
+          ..._body(w),
+        ],
       ),
     );
   }
 
-  Widget _arrow(String key, IconData icon, bool on, String label, int to) =>
-      Semantics(
-        label: label,
-        button: true,
-        child: InkResponse(
-          key: ValueKey<String>(key),
-          onTap: on ? () => _go(to) : null,
-          radius: 22,
-          child: Padding(
-            padding: const EdgeInsets.all(4),
-            child: Icon(
-              icon,
-              size: 26,
-              color: on ? PayoutStyle.text : PayoutStyle.line,
-            ),
-          ),
-        ),
-      );
-
-  /// "30 nov. – 6 déc.": on one line, a little smaller where it does not
-  /// fit; from text 1.6 on as many lines as it needs.
-  Widget _range(BuildContext context, DriverPayout w) {
-    final range = Text(
-      payoutRange(w),
-      key: const ValueKey<String>('wallet-week-range'),
-      style: PayoutStyle.s(17, FontWeight.w800),
-    );
-    return isLargeText(context)
-        ? range
-        : FittedBox(fit: BoxFit.scaleDown, child: range);
-  }
-
-  /// The week's total: the amount beside its word, from text 1.6 under it.
-  Widget _total(BuildContext context, String label, String amount) {
-    final word = KeepWordsText(
-      label,
-      from: 1,
-      style: PayoutStyle.s(17, FontWeight.w900),
-    );
-    final sum = Text(amount, style: PayoutStyle.s(19, FontWeight.w900));
-    if (isLargeText(context)) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [word, sum],
-      );
-    }
-    return Row(
-      children: [
-        Expanded(child: word),
-        sum,
-        const SizedBox(width: 24),
-      ],
-    );
-  }
-
-  Widget _topBar(
+  /// ‹ "7 Dec – 13 Dec" › (wall2 10): the week and its neighbours.
+  Widget _weekBand(
     BuildContext context,
     DriverPayout w,
     bool older,
     bool newer,
-  ) => Padding(
-    padding: const EdgeInsets.fromLTRB(12, 8, 18, 8),
-    // From text 1.6 the bar grows with the week.
-    child: HeightOrMore(
-      height: 54,
-      child: Row(
-        children: [
-          Material(
-            color: PayoutStyle.page,
-            shape: const CircleBorder(
-              side: BorderSide(color: PayoutStyle.line),
+  ) => MoveraBand(
+    children: [
+      ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 42.4),
+        child: Row(
+          children: [
+            _arrow(
+              'wallet-week-older',
+              MoveraStroke.back,
+              older,
+              tr.payoutPrevWeek,
+              _index + 1,
             ),
-            child: InkWell(
-              key: const ValueKey<String>('wallet-week-back'),
-              onTap: () => popOwned(context),
-              customBorder: const CircleBorder(),
-              child: Semantics(
-                label: tr.back,
-                button: true,
-                child: SizedBox(
-                  height: 48,
-                  width: 48,
-                  child: Center(
-                    child: SvgPicture.asset(
-                      AppAssets.solarAltArrowLeft,
-                      width: 20,
-                      height: 20,
-                      colorFilter: const ColorFilter.mode(
-                        PayoutStyle.text,
-                        BlendMode.srcIn,
-                      ),
-                    ),
-                  ),
+            Expanded(
+              child: KeepWordsText(
+                payoutRange(w),
+                textKey: const ValueKey<String>('wallet-week-range'),
+                textAlign: TextAlign.center,
+                style: MoveraPageText.style(
+                  15.6,
+                  weight: FontWeight.w600,
+                  line: 20.2,
                 ),
               ),
             ),
-          ),
-          Expanded(
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                _arrow(
-                  'wallet-week-older',
-                  Icons.chevron_left,
-                  older,
-                  tr.payoutPrevWeek,
-                  _index + 1,
-                ),
-                Flexible(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
-                    child: _range(context, w),
-                  ),
-                ),
-                _arrow(
-                  'wallet-week-newer',
-                  Icons.chevron_right,
-                  newer,
-                  tr.payoutNextWeek,
-                  _index - 1,
-                ),
-              ],
+            _arrow(
+              'wallet-week-newer',
+              MoveraStroke.chevron,
+              newer,
+              tr.payoutNextWeek,
+              _index - 1,
             ),
+          ],
+        ),
+      ),
+    ],
+  );
+
+  Widget _arrow(
+    String key,
+    MoveraStroke stroke,
+    bool on,
+    String label,
+    int to,
+  ) => Semantics(
+    label: label,
+    button: true,
+    enabled: on,
+    child: InkResponse(
+      key: ValueKey<String>(key),
+      onTap: on ? () => _go(to) : null,
+      radius: 22,
+      child: SizedBox(
+        width: 48,
+        height: 44,
+        child: Center(
+          child: MoveraStrokeIcon(
+            stroke,
+            size: 15,
+            color: on ? MoveraPageColors.label : MoveraPageColors.chevron,
           ),
-          const SizedBox(width: 42),
-        ],
+        ),
       ),
     ),
   );
+
+  /// The week's payout: its word, the amount and when it reaches the bank.
+  Widget _hero(DriverPayout w) {
+    final note = _note(w);
+    return MoveraBand(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16.3, 19.6, 16.3, 19.6),
+          child: Column(
+            children: [
+              KeepWordsText(
+                w.paid ? tr.payoutPaidOut : tr.payoutToBePaid,
+                textAlign: TextAlign.center,
+                style: MoveraPageText.style(
+                  15,
+                  line: 19.6,
+                  color: MoveraPageColors.second,
+                ),
+              ),
+              KeepWordsText(
+                w.toBePaid.formatted,
+                textAlign: TextAlign.center,
+                style: MoveraPageText.style(
+                  32.6,
+                  weight: FontWeight.w700,
+                  line: 40,
+                  spacing: -.7,
+                ),
+              ),
+              if (note.isNotEmpty)
+                KeepWordsText(
+                  note,
+                  textKey: const ValueKey<String>('wallet-week-note'),
+                  textAlign: TextAlign.center,
+                  style: MoveraPageText.style(
+                    13.7,
+                    line: 18.2,
+                    color: MoveraPageColors.second,
+                  ),
+                ),
+              // An older payout without the server's lines: its trips here.
+              if (w.breakdown == null)
+                KeepWordsText(
+                  tr.payoutTripCount(w.tripCount),
+                  textKey: const ValueKey<String>('wallet-week-trips'),
+                  textAlign: TextAlign.center,
+                  style: MoveraPageText.second,
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  String _note(DriverPayout w) {
+    if (w.paid) {
+      final at = w.paidAt?.toLocal();
+      return at == null ? '' : tr.payoutPaidNote(DriverDates.dayMonth(at));
+    }
+    final due = w.payoutDueLocal;
+    return due == null
+        ? ''
+        : tr.payoutDueNote(
+            '${DriverDates.weekdayDayMonth(due)} ${DriverDates.time(due)}',
+          );
+  }
+
+  static Color _sign(Money m) => m.minorUnits < 0
+      ? MoveraPageColors.red
+      : m.minorUnits > 0
+      ? MoveraPageColors.green
+      : MoveraPageColors.ink;
 
   Widget _line(
     String key,
     String label,
     String amount, {
-    Color? color,
-    Widget? trail,
-    bool sub = false,
-    String? subtitle,
-  }) => Padding(
+    Color color = MoveraPageColors.ink,
+    String? second,
+  }) => MoveraValueRow(
     key: ValueKey<String>(key),
-    padding: EdgeInsets.fromLTRB(sub ? 14 : 0, sub ? 7 : 13, 0, sub ? 7 : 13),
-    child: Row(
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                label,
-                style: PayoutStyle.s(
-                  sub ? 13 : 14.5,
-                  sub ? FontWeight.w600 : FontWeight.w700,
-                  sub ? PayoutStyle.subtle : PayoutStyle.text,
-                ),
-              ),
-              if (subtitle != null && subtitle.isNotEmpty)
-                Text(
-                  subtitle,
-                  style: PayoutStyle.s(
-                    11.5,
-                    FontWeight.w600,
-                    PayoutStyle.muted,
-                  ),
-                ),
-            ],
-          ),
-        ),
-        Text(
-          amount,
-          style: PayoutStyle.s(
-            sub ? 13.5 : 15,
-            sub ? FontWeight.w700 : FontWeight.w800,
-            color ?? PayoutStyle.text,
-          ),
-        ),
-        trail ?? const SizedBox(width: 24),
-      ],
-    ),
+    label: label,
+    value: amount,
+    valueColor: color,
+    second: second,
   );
 
   String _adjTitle(PayoutAdjustment a) {
@@ -459,229 +448,170 @@ class _PayoutWeekScreenState extends State<PayoutWeekScreen> {
     PayoutDebtState.fromLastWeek => tr.payoutDebtFromLastWeek,
   };
 
-  Widget _box(Widget child, {EdgeInsets? pad, double r = 24}) => Container(
-    width: double.infinity,
-    padding: pad ?? const EdgeInsets.fromLTRB(16, 14, 16, 14),
-    decoration: BoxDecoration(
-      color: PayoutStyle.page,
-      borderRadius: BorderRadius.circular(r),
-      border: Border.all(color: PayoutStyle.line),
-    ),
-    child: child,
-  );
-
-  Widget _body(DriverPayout w) {
+  List<Widget> _body(DriverPayout w) {
     // An older payout without the server's lines (no breakdown): the
     // week, its total and its Movera parts, never a crash.
     final b = w.breakdown;
     final other = b?.other;
     final debt = b?.debt;
-    const div = Divider(height: 1, color: PayoutStyle.line);
-    final String note;
-    if (w.paid) {
-      final at = w.paidAt?.toLocal();
-      note = at == null ? '' : tr.payoutPaidNote(DriverDates.dayMonth(at));
-    } else {
-      final due = w.payoutDueLocal;
-      note = due == null
-          ? ''
-          : tr.payoutDueNote(
-              '${DriverDates.weekdayDayMonth(due)} ${DriverDates.time(due)}',
-            );
-    }
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(18, 4, 18, 30),
-      children: [
-        Center(
-          child: Text(
-            tr.payoutTripCount(w.tripCount),
-            key: const ValueKey<String>('wallet-week-trips'),
-            style: PayoutStyle.s(12, FontWeight.w600, PayoutStyle.muted),
-          ),
-        ),
-        const SizedBox(height: 14),
-        _box(
-          pad: const EdgeInsets.fromLTRB(16, 4, 12, 4),
-          Column(
-            children: [
-              if (b != null) ...[
-                _line('wallet-week-rides', tr.payoutRides, b.rides.formatted),
-                div,
-                _line('wallet-week-tips', tr.payoutTips, b.tips.formatted),
-                div,
-                // v0.18.263: the week's cleaning fees, not inside rides.
-                if (b.cleaningFee case final cleaning?) ...[
-                  _line(
-                    'wallet-week-cleaning',
-                    tr.cleaningFeeSentTitle,
-                    cleaning.formatted,
-                  ),
-                  div,
-                ],
-              ],
-              if (other != null) ...[
-                InkWell(
-                  key: const ValueKey<String>('wallet-week-other-toggle'),
-                  onTap: w.adjustments.isEmpty
-                      ? null
-                      : () => setState(() => _open = !_open),
-                  child: _line(
-                    'wallet-week-other-line',
-                    tr.payoutOther,
-                    signedMoney(other),
-                    color: PayoutStyle.signColor(other),
-                    trail: Padding(
-                      padding: const EdgeInsets.only(left: 4),
-                      child: Icon(
-                        _open
-                            ? Icons.keyboard_arrow_up
-                            : Icons.keyboard_arrow_down,
-                        size: 20,
-                        color: PayoutStyle.muted,
+    return [
+      MoveraBand(
+        separator: MoveraSeparator.full,
+        children: [
+          if (b != null) ...[
+            MoveraValueRow(
+              key: const ValueKey<String>('wallet-week-rides'),
+              label: tr.payoutRides,
+              value: b.rides.formatted,
+              second: tr.payoutTripCount(w.tripCount),
+              secondKey: const ValueKey<String>('wallet-week-trips'),
+            ),
+            _line('wallet-week-tips', tr.payoutTips, b.tips.formatted),
+            // v0.18.263: the week's cleaning fees, not inside rides.
+            if (b.cleaningFee case final cleaning?)
+              _line(
+                'wallet-week-cleaning',
+                tr.cleaningFeeSentTitle,
+                cleaning.formatted,
+              ),
+          ],
+          if (other != null)
+            InkWell(
+              key: const ValueKey<String>('wallet-week-other-toggle'),
+              onTap: w.adjustments.isEmpty
+                  ? null
+                  : () => setState(() => _open = !_open),
+              child: MoveraValueRow(
+                key: const ValueKey<String>('wallet-week-other-line'),
+                label: tr.payoutOther,
+                valueWidget: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Flexible(
+                      child: KeepWordsText(
+                        signedMoney(other),
+                        style: MoveraPageText.style(
+                          15,
+                          line: 19.6,
+                          weight: FontWeight.w600,
+                          color: _sign(other),
+                        ),
                       ),
                     ),
-                  ),
-                ),
-                if (_open && w.adjustments.isNotEmpty)
-                  Container(
-                    key: const ValueKey<String>('wallet-week-other-list'),
-                    margin: const EdgeInsets.only(bottom: 10),
-                    decoration: BoxDecoration(
-                      color: PayoutStyle.tile,
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    padding: const EdgeInsets.symmetric(vertical: 4),
-                    child: Column(
-                      children: [
-                        for (final a in w.adjustments)
-                          Padding(
-                            padding: const EdgeInsets.only(right: 12),
-                            child: _line(
-                              'wallet-week-adj-${a.id}',
-                              _adjTitle(a),
-                              signedMoney(a.amount),
-                              color: PayoutStyle.signColor(a.amount),
-                              sub: true,
-                              subtitle: a.label,
-                              trail: const SizedBox.shrink(),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                div,
-              ],
-              if (b != null) ...[
-                _line(
-                  'wallet-week-cash',
-                  tr.payoutCashReceived,
-                  b.cashReceived.minorUnits == 0
-                      ? b.cashReceived.formatted
-                      : Money(
-                          minorUnits: -b.cashReceived.minorUnits.abs(),
-                          currency: b.cashReceived.currency,
-                        ).formatted,
-                ),
-                div,
-              ],
-              if (debt != null) ...[
-                _line(
-                  'wallet-week-debt',
-                  _debtLabel(debt),
-                  signedMoney(debt.amount),
-                ),
-                div,
-              ],
-              Padding(
-                key: const ValueKey<String>('wallet-week-total'),
-                padding: const EdgeInsets.symmetric(vertical: 15),
-                child: _total(
-                  context,
-                  w.paid ? tr.payoutPaidOut : tr.payoutToBePaid,
-                  // driverPayoutDetails.debt: last week's debt taken off.
-                  w.toBePaid.formatted,
-                ),
-              ),
-              // movera-contracts #255: the part of the transfer held out
-              // and sent later, as the server says it is now.
-              if (b?.held case final held?)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 13),
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      switch (held.state) {
-                        PayoutHeldState.held => tr.payoutHeldSentLater(
-                          held.amount.formatted,
+                    if (w.adjustments.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(left: 4),
+                        child: Icon(
+                          _open
+                              ? Icons.keyboard_arrow_up
+                              : Icons.keyboard_arrow_down,
+                          size: 20,
+                          color: MoveraPageColors.chevron,
                         ),
-                        PayoutHeldState.sent => tr.payoutSentLater(
-                          held.amount.formatted,
-                        ),
-                      },
-                      key: const ValueKey<String>('wallet-week-held'),
-                      style: PayoutStyle.s(
-                        12.5,
-                        FontWeight.w700,
-                        PayoutStyle.subtle,
                       ),
-                    ),
-                  ),
+                  ],
                 ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
-        _box(
-          r: 20,
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      tr.payoutStatus,
-                      style: PayoutStyle.s(13, FontWeight.w700),
-                    ),
-                  ),
-                  PayoutStatusChip(payout: w),
-                ],
               ),
-              if (b != null) ...[
-                const SizedBox(height: 10),
-                _row(
-                  'wallet-week-movera-fee',
-                  tr.payoutMoveraFee,
-                  b.moveraGets.formatted,
-                ),
-              ],
-              if (note.isNotEmpty) ...[
-                const SizedBox(height: 8),
-                Text(
-                  note,
-                  key: const ValueKey<String>('wallet-week-note'),
-                  style: PayoutStyle.s(
-                    11.5,
-                    FontWeight.w600,
-                    PayoutStyle.muted,
+            ),
+          if (other != null && _open && w.adjustments.isNotEmpty)
+            Column(
+              key: const ValueKey<String>('wallet-week-other-list'),
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final a in w.adjustments)
+                  Padding(
+                    padding: const EdgeInsets.only(left: 14),
+                    child: MoveraValueRow(
+                      key: ValueKey<String>('wallet-week-adj-${a.id}'),
+                      label: _adjTitle(a),
+                      second: a.label.isEmpty ? null : a.label,
+                      value: signedMoney(a.amount),
+                      valueColor: _sign(a.amount),
+                      strong: false,
+                    ),
                   ),
-                ),
               ],
-            ],
+            ),
+          if (b != null)
+            _line(
+              'wallet-week-cash',
+              tr.payoutCashReceived,
+              b.cashReceived.minorUnits == 0
+                  ? b.cashReceived.formatted
+                  : Money(
+                      minorUnits: -b.cashReceived.minorUnits.abs(),
+                      currency: b.cashReceived.currency,
+                    ).formatted,
+            ),
+          if (debt != null)
+            _line(
+              'wallet-week-debt',
+              _debtLabel(debt),
+              signedMoney(debt.amount),
+            ),
+          // driverPayoutDetails.debt: last week's debt taken off.
+          _line(
+            'wallet-week-total',
+            w.paid ? tr.payoutPaidOut : tr.payoutToBePaid,
+            w.toBePaid.formatted,
           ),
-        ),
-        // v0.18.209 (moveraCredit.payoutParts): each Movera part of the
-        // week, as the server sent it, kept next to the breakdown.
-        if (w.moveraParts.isNotEmpty) ...[
-          const SizedBox(height: 12),
-          _box(r: 20, PayoutMoveraParts(parts: w.moveraParts)),
+          // movera-contracts #255: the part of the transfer held out
+          // and sent later, as the server says it is now.
+          if (b?.held case final held?)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(15.64, 0, 15.64, 9.8),
+              child: KeepWordsText(
+                switch (held.state) {
+                  PayoutHeldState.held => tr.payoutHeldSentLater(
+                    held.amount.formatted,
+                  ),
+                  PayoutHeldState.sent => tr.payoutSentLater(
+                    held.amount.formatted,
+                  ),
+                },
+                textKey: const ValueKey<String>('wallet-week-held'),
+                style: MoveraPageText.second,
+              ),
+            ),
         ],
-        const SizedBox(height: 14),
-        Text(
-          tr.payoutDetailFootnote,
-          style: PayoutStyle.s(11.5, FontWeight.w600, PayoutStyle.muted),
+      ),
+      // The status and Movera's part of the week: as today, outside the
+      // sum above (the rides are already what the driver gets).
+      const SizedBox(height: 16.3),
+      MoveraBand(
+        separator: MoveraSeparator.full,
+        children: [
+          MoveraValueRow(
+            label: tr.payoutStatus,
+            valueWidget: MoveraStatusText(
+              payoutStatusLabel(w),
+              w.paid ? MoveraStatus.good : MoveraStatus.waiting,
+            ),
+          ),
+          if (b != null)
+            _line(
+              'wallet-week-movera-fee',
+              tr.payoutMoveraFee,
+              b.moveraGets.formatted,
+            ),
+        ],
+      ),
+      // v0.18.209 (moveraCredit.payoutParts): each Movera part of the
+      // week, as the server sent it, kept next to the breakdown.
+      if (w.moveraParts.isNotEmpty) ...[
+        const SizedBox(height: 16.3),
+        MoveraBand(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(15.64, 9.8, 15.64, 9.8),
+              child: PayoutMoveraParts(parts: w.moveraParts),
+            ),
+          ],
         ),
       ],
-    );
+      const SizedBox(height: 13),
+      MoveraNotice(tr.payoutDetailFootnote),
+    ];
   }
 }

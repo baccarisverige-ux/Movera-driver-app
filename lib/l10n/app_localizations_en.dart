@@ -496,6 +496,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get walletPayoutPending => 'Waiting';
 
   @override
+  String get walletSeeMorePayouts => 'See more payouts';
+
+  @override
+  String get walletPayoutWeekTitle => 'Payout';
+
+  @override
   String get walletPayoutDriverGets => 'Driver gets';
 
   @override
