@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:movera/core/api/comes_back_online.dart';
 import 'package:movera/core/account/account_error_message.dart';
 import 'package:movera/core/account/driver_account.dart';
 import 'package:movera/core/account/driver_account_session.dart';
@@ -24,7 +25,8 @@ class LiveVehiclesScreen extends StatefulWidget {
   State<LiveVehiclesScreen> createState() => _LiveVehiclesScreenState();
 }
 
-class _LiveVehiclesScreenState extends State<LiveVehiclesScreen> {
+class _LiveVehiclesScreenState extends State<LiveVehiclesScreen>
+    with ComesBackOnline<LiveVehiclesScreen> {
   List<FleetVehicle> _cars = const [];
   bool _loading = true;
   String? _error;
@@ -62,8 +64,10 @@ class _LiveVehiclesScreenState extends State<LiveVehiclesScreen> {
         ...cars.where((c) => !(c.active ?? c.vehicleId == active)),
       ];
       setState(() => _cars = sorted);
+      backOnline();
     } catch (error) {
       if (!mounted) return;
+      retryWhenOffline(error, _load);
       setState(
         () => _error = accountErrorMessage(error, fallback: tr.acctTryAgain),
       );
