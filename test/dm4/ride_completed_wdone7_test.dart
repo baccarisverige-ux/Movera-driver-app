@@ -73,13 +73,20 @@ Future<List<String>> _pump(
   return helped;
 }
 
-Finder _row(String title) => find.ancestor(
-  of: find.text(title),
-  matching: find.byType(MoveraRow),
-);
+Finder _row(String title) =>
+    find.ancestor(of: find.text(title), matching: find.byType(MoveraRow));
 
-String? _value(WidgetTester tester, String title) =>
-    tester.widget<MoveraRow>(_row(title)).value;
+/// The row's value: at the end of the row, or under its words where a word
+/// of the title would not fit beside it.
+String? _value(WidgetTester tester, String title) {
+  final row = tester.widget<MoveraRow>(_row(title));
+  if (row.value != null) return row.value;
+  final under = find.descendant(
+    of: _row(title),
+    matching: find.byKey(const ValueKey('ride-completed-value-under')),
+  );
+  return under.evaluate().isEmpty ? null : tester.widget<Text>(under).data;
+}
 
 void main() {
   tearDown(() {
@@ -178,13 +185,8 @@ void main() {
       find.ancestor(of: done, matching: find.byType(MoveraBottomBar)),
       findsOneWidget,
     );
-    expect(
-      find.descendant(of: done, matching: find.byType(MoveraButton)),
-      findsOneWidget,
-    );
-    final button = tester.widget<MoveraButton>(
-      find.descendant(of: done, matching: find.byType(MoveraButton)),
-    );
-    expect(button.kind, MoveraButtonKind.blue);
+    final button = tester.widget(done);
+    expect(button, isA<MoveraButton>());
+    expect((button as MoveraButton).kind, MoveraButtonKind.blue);
   });
 }

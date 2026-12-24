@@ -120,7 +120,10 @@ void main() {
     expect(last.fare, '118,39 kr');
     expect(last.waitingFee, '18,39 kr');
     // Owner decision 2026-10-27: one amount, the fee is in it, no line.
-    expect(find.text('118,39 kr'), findsWidgets);
+    // RIDE COMPLETED wdone7 (owner, approved 11:58 UTC 24 Dec): the screen
+    // shows Trip total only, so the driver's 118,39 kr is on the record
+    // (above), not on this screen.
+    expect(find.text('118,39 kr'), findsNothing);
     expect(
       find.byKey(const ValueKey('ride-completed-waiting-fee')),
       findsNothing,

@@ -12,6 +12,12 @@ import 'package:movera/presentation/driver/ride%20completed/ride_completed.dart'
 /// (`TripProjection.commission`, kept on the record) and never works it out
 /// on the phone. Before: `paid − get − debt + tip`, which also took Movera's
 /// own pay change to the driver out of the commission.
+///
+/// RIDE COMPLETED wdone7 (owner, approved 11:58 UTC 24 Dec): the screen
+/// shows ONLY Trip total (what the rider pays); no 'Your share', no
+/// 'Movera's fee'. So the server's commission is still never worked out on
+/// the phone, and now never shown here either: it stays on the record
+/// (waybill, history) exactly as the server sent it.
 Money _sek(int minor) => Money(minorUnits: minor, currency: 'SEK');
 Money _tnd(int minor) => Money(minorUnits: minor, currency: 'TND');
 
@@ -65,6 +71,29 @@ Future<void> _pump(WidgetTester tester, WaybillRecord record) async {
   await tester.pumpAndSettle();
 }
 
+/// wdone7: neither the driver's share nor Movera's fee is on the screen,
+/// and the record keeps the server's numbers as they came.
+void _noShareNoFee(
+  WidgetTester tester, {
+  required Money share,
+  required Money keepsNow,
+}) {
+  expect(find.byKey(const ValueKey('ride-completed-commission')), findsNothing);
+  expect(find.byKey(const ValueKey('ride-completed-fare')), findsNothing);
+  expect(find.text("Movera's fee"), findsNothing);
+  expect(find.text('Your share'), findsNothing);
+  final digits = keepsNow.formatted.replaceAll(RegExp(r'[^0-9.,]'), '');
+  expect(find.textContaining(digits), findsNothing, reason: 'fee shown');
+  expect(
+    find.textContaining(share.formatted.replaceAll(RegExp(r'[^0-9.,]'), '')),
+    findsNothing,
+    reason: 'share shown',
+  );
+  final last = InMemoryWaybillRepository.instance.last!;
+  expect(last.fare, share.formatted);
+  expect(last.moveraKeepsNow, keepsNow.formatted);
+}
+
 String _text(WidgetTester tester, String key) {
   final widget = tester.widget<Text>(find.byKey(ValueKey<String>(key)));
   return widget.data ?? widget.textSpan!.toPlainText();
@@ -97,8 +126,8 @@ void main() {
         ),
       );
       expect(_text(tester, 'ride-completed-total'), '95,00 kr');
-      expect(_text(tester, 'ride-completed-commission'), '−14,73 kr');
-      expect(_text(tester, 'ride-completed-fare'), '80,27 kr');
+      _noShareNoFee(tester, share: _sek(8027), keepsNow: _sek(1473));
+      expect(find.textContaining('24,73'), findsNothing);
       expect(tester.takeException(), isNull);
     },
   );
@@ -114,7 +143,8 @@ void main() {
           commission: _sek(-1000),
         ),
       );
-      expect(_text(tester, 'ride-completed-commission'), '+10,00 kr');
+      expect(_text(tester, 'ride-completed-total'), '100,00 kr');
+      _noShareNoFee(tester, share: _sek(11000), keepsNow: _sek(-1000));
     },
   );
 
@@ -134,10 +164,7 @@ void main() {
         ],
       ),
     );
-    expect(
-      _text(tester, 'ride-completed-commission'),
-      '−${_tnd(2750).formatted}',
-    );
-    expect(_text(tester, 'ride-completed-fare'), _tnd(10250).formatted);
+    expect(_text(tester, 'ride-completed-total'), _tnd(12500).formatted);
+    _noShareNoFee(tester, share: _tnd(10250), keepsNow: _tnd(2750));
   });
 }
