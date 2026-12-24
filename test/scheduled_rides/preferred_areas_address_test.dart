@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:movera/core/content/driver_app_texts.dart';
+import 'package:movera/widgets/movera_page.dart';
 import 'package:movera/presentation/driver/scheduled rides/preferred_areas.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -54,10 +55,10 @@ void main() {
       expect(find.text('Spara (2)'), findsOneWidget);
       // The toast floats over the button; press it as the finger would after it.
       tester
-          .widget<FilledButton>(
+          .widget<MoveraButton>(
             find.byKey(const ValueKey('preferred-areas-save')),
           )
-          .onPressed!();
+          .onTap!();
       await tester.pumpAndSettle();
       expect(api.puts.single, ['SE-SDO-SODERMALM', 'SE-K-0181']);
       final prefs = await SharedPreferences.getInstance();
@@ -81,10 +82,10 @@ void main() {
     expect(find.text('Spara (2)'), findsOneWidget);
     // The toast floats over the button; press it as the finger would after it.
     tester
-        .widget<FilledButton>(
+        .widget<MoveraButton>(
           find.byKey(const ValueKey('preferred-areas-save')),
         )
-        .onPressed!();
+        .onTap!();
     await tester.pumpAndSettle();
     expect(api.puts.single, ['SE-K-0184', 'SE-SDO-SODERMALM']);
   });
