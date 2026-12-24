@@ -38,6 +38,7 @@ import 'package:movera/core/live/live_trip_commands.dart';
 import 'package:movera/core/live/next_trips_switch.dart';
 import 'package:movera/core/live/offline_after_trips.dart';
 import 'package:movera/core/live/page_visibility.dart';
+import 'package:movera/core/live/wire_fix.dart';
 import 'package:movera/core/driver/driver_home_notices.dart';
 import 'package:movera/core/location/driver_location_repository.dart';
 import 'package:movera/core/location/driver_location_service.dart';
@@ -1477,24 +1478,6 @@ class LiveLocationReporter {
     return candidate;
   }
 
-  LiveFix? _wire(DriverLocation location, {DateTime? measuredAt}) {
-    final point = location.point;
-    if (!point.isValid) return null;
-    final heading = location.headingDegrees;
-    final speed = location.speedMetersPerSecond;
-    final accuracy = location.accuracyMeters;
-    return {
-      'lat': point.latitude,
-      'lng': point.longitude,
-      'accuracy': accuracy != null && accuracy.isFinite && accuracy >= 0
-          ? accuracy
-          : 100.0,
-      if (heading.isFinite && heading >= 0 && heading < 360) 'heading': heading,
-      if (speed != null && speed.isFinite && speed >= 0) 'speedMps': speed,
-      if (speed != null && speed.isFinite) 'moving': speed >= 1,
-      'measuredAt': (measuredAt ?? location.measuredAt ?? _now())
-          .toUtc()
-          .toIso8601String(),
-    };
-  }
+  LiveFix? _wire(DriverLocation location, {DateTime? measuredAt}) =>
+      wireFix(location, measuredAt ?? location.measuredAt ?? _now());
 }
