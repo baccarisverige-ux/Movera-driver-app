@@ -1,4 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:movera/core/live/live_driver_services.dart';
+import 'package:movera/core/live/live_trip_history.dart';
 import 'package:movera/core/contracts/trip_status.dart';
 import 'package:movera/core/history/prefs_trip_history_repository.dart';
 import 'package:movera/core/history/trip_history.dart';
@@ -14,13 +18,22 @@ import 'package:movera/widgets/movera_page.dart';
 /// id with the ticket (POST /support/tickets tripId, contract 0.18.226).
 /// Sizes: wtrip5.cjs / wtrip3.cjs, px / 3.069.
 class TripPickerPage extends StatefulWidget {
-  const TripPickerPage({super.key, this.clock, this.load});
+  const TripPickerPage({super.key, this.clock, this.load, this.server});
 
   /// Today's clock; tests give a fixed one.
   final DateTime Function()? clock;
 
-  /// The driver's trips (default: this phone's trip history).
+  /// The trips kept on this phone (default: this phone's trip history).
   final Future<List<TripHistoryRecord>> Function()? load;
+
+  /// SC-5 (owner 24 Dec 12:38): the driver's rides from the server, `GET
+  /// /driver/trips` as Ride history reads them, so an old ride is pickable
+  /// on a new phone. Null: the live build's (none in a build without a
+  /// server).
+  final LiveTripHistory? server;
+
+  /// Pages read: the recent trips, last week and the calendar's weeks.
+  static const maxServerPages = 10;
 
   @override
   State<TripPickerPage> createState() => _TripPickerPageState();
@@ -72,9 +85,48 @@ class _TripPickerPageState extends State<TripPickerPage> {
     _read();
   }
 
+  /// The server's list could not be read: said so, with Try again.
+  bool _failed = false;
+
   Future<void> _read() async {
-    final all = await (widget.load ?? PrefsTripHistoryRepository().list)();
-    if (mounted) setState(() => _all = all);
+    final phone = await (widget.load ?? PrefsTripHistoryRepository().list)();
+    final live = widget.server ?? LiveDriverServices.instance?.tripHistory;
+    var server = const <TripHistoryRecord>[];
+    var failed = false;
+    if (live != null) {
+      final rows = <TripHistoryRecord>[];
+      final since = DateTime(_now.year, _now.month, _now.day - 35);
+      try {
+        String? cursor;
+        for (var i = 0; i < TripPickerPage.maxServerPages; i++) {
+          final page = await live.page(cursor: cursor);
+          rows.addAll(page.items);
+          cursor = page.nextCursor;
+          final oldest = page.items.isEmpty
+              ? null
+              : page.items.last.completedAt;
+          if (cursor == null || (oldest != null && oldest.isBefore(since))) {
+            break;
+          }
+        }
+      } catch (_) {
+        failed = true;
+      }
+      server = rows;
+    }
+    if (!mounted) return;
+    setState(() {
+      _failed = failed;
+      _all = LiveTripHistory.merge(server: server, phone: phone);
+    });
+  }
+
+  void _readAgain() {
+    setState(() {
+      _all = null;
+      _failed = false;
+    });
+    unawaited(_read());
   }
 
   PickedDays get _lastWeek {
@@ -183,6 +235,35 @@ class _TripPickerPageState extends State<TripPickerPage> {
             ),
           ),
           if (all == null) const MoveraLoadingLine(),
+          if (_failed)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(15.64, 12, 15.64, 4),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  KeepWordsText(
+                    tr.couldNotLoadRideHistory,
+                    style: MoveraPageText.style(
+                      15,
+                      color: MoveraPageColors.red,
+                    ),
+                  ),
+                  MoveraTextButton(
+                    key: const ValueKey('trip-picker-try-again'),
+                    label: tr.gateTryAgain,
+                    onTap: _readAgain,
+                  ),
+                ],
+              ),
+            )
+          else if (all != null && trips.isEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(15.64, 12, 15.64, 4),
+              child: KeepWordsText(
+                tr.noCompletedRidesInThisPeriod,
+                style: MoveraPageText.style(15, color: MoveraPageColors.second),
+              ),
+            ),
           for (final (i, trip) in trips.indexed)
             TripPickerRow(
               key: ValueKey('trip-picker-row-${trip.tripId}'),
