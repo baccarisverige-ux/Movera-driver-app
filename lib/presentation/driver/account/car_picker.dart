@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/movera_page.dart';
 import 'package:movera/widgets/large_text.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/vehicle/car_catalogue.dart';
@@ -169,7 +170,13 @@ class CarNameField extends StatefulWidget {
     this.hint,
     this.attribution,
     this.capitalization = TextCapitalization.words,
+    this.label,
   });
+
+  /// Driver new design (P3, wadd1.png): with a label, the field has the
+  /// shared look ([MoveraFieldRow] to pick, [MoveraField] to type) and is a
+  /// child of a band. Without one, the look of the other forms, unchanged.
+  final String? label;
 
   final String fieldKey;
   final CarPickKind kind;
@@ -243,6 +250,7 @@ class _CarNameFieldState extends State<CarNameField> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.label case final label?) return _shared(label);
     if (widget.options == null || _typing) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -297,6 +305,53 @@ class _CarNameFieldState extends State<CarNameField> {
         ),
         child: Text(text, style: CarFormStyle.text()),
       ),
+    );
+  }
+
+  /// wadd1.png: the same field in the shared look.
+  Widget _shared(String label) {
+    if (widget.options == null || _typing) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          MoveraField(
+            key: ValueKey(widget.fieldKey),
+            label: label,
+            controller: widget.controller,
+            focusNode: _focus,
+            enabled: widget.enabled,
+            textCapitalization: widget.capitalization,
+            hintText: widget.hint,
+            onChanged: (_) => widget.id.value = null,
+          ),
+          if (widget.options != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(15.64, 0, 15.64, 8),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: MoveraTextButton(
+                  key: ValueKey('${widget.fieldKey}-back-to-list'),
+                  label: tr.carBackToList,
+                  onTap: () {
+                    setState(() => _typing = false);
+                    _open();
+                  },
+                ),
+              ),
+            ),
+        ],
+      );
+    }
+    final text = widget.controller.text.trim();
+    return MoveraFieldRow(
+      key: ValueKey(widget.fieldKey),
+      label: label,
+      value: text.isEmpty ? (widget.hint ?? '') : text,
+      placeholder: text.isEmpty,
+      onTap: widget.enabled ? _open : null,
+      trailing: widget.enabled
+          ? null
+          : const MoveraStrokeIcon.chevron(color: MoveraPageColors.off),
     );
   }
 }

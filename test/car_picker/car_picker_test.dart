@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:movera/widgets/movera_page.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:movera/core/account/driver_account_repository.dart';
@@ -20,7 +21,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// v0.18.178 (contract.json#carCatalogue; Rules plan/PLAN-0.18.178 §5 + §7
 /// and GM conditions 1 + 5): the car picker on both add-car screens, the
 /// owner's close rule, "Annat – skriv själv", the ids sent, the plain-text
-/// fallback, and the black and white look.
+/// fallback, and the look (the fleet's Add car: the driver new design, P3
+/// wadd1.png; the onboarding form: black and white).
 final _fixture =
     jsonDecode(File('contracts/fixtures/car_catalogue.json').readAsStringSync())
         as Map<String, dynamic>;
@@ -100,7 +102,22 @@ void main() {
     if (tester.widget(field) is TextField) {
       return tester.widget<TextField>(field).controller!.text;
     }
+    final typed = find.descendant(of: field, matching: find.byType(TextField));
+    if (typed.evaluate().isNotEmpty) {
+      return tester.widget<TextField>(typed).controller!.text;
+    }
     return tester.widget<Text>(input.last).data ?? '';
+  }
+
+  /// [key] is a plain text field (not the picker): a TextField, or the
+  /// shared field holding one.
+  bool isTextField(WidgetTester tester, String key) {
+    final field = find.byKey(ValueKey(key));
+    return tester.widget(field) is TextField ||
+        find
+            .descendant(of: field, matching: find.byType(TextField))
+            .evaluate()
+            .isNotEmpty;
   }
 
   Future<void> openPicker(WidgetTester tester, String key) async {
@@ -202,10 +219,7 @@ void main() {
       await closeX(tester);
       expect(text(tester, 'car-make'), 'Zeekr');
       // Typed make: Modell is a plain text field.
-      expect(
-        tester.widget(find.byKey(const ValueKey('car-model'))),
-        isA<TextField>(),
-      );
+      expect(isTextField(tester, 'car-model'), isTrue);
       await tester.enterText(find.byKey(const ValueKey('car-model')), '001');
       await fillRest(tester);
       final body = await save(tester);
@@ -278,10 +292,7 @@ void main() {
       await search(tester, '');
       await tester.tap(find.byKey(const ValueKey('car-other')));
       await tester.pumpAndSettle();
-      expect(
-        tester.widget(find.byKey(const ValueKey('car-make'))),
-        isA<TextField>(),
-      );
+      expect(isTextField(tester, 'car-make'), isTrue);
       expect(find.text('Välj från listan'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('car-make-back-to-list')));
       await tester.pumpAndSettle();
@@ -299,10 +310,7 @@ void main() {
     ) async {
       catalogueUp = false;
       await openFleet(tester);
-      expect(
-        tester.widget(find.byKey(const ValueKey('car-make'))),
-        isA<TextField>(),
-      );
+      expect(isTextField(tester, 'car-make'), isTrue);
       await tester.enterText(find.byKey(const ValueKey('car-make')), 'Volvo');
       await tester.enterText(find.byKey(const ValueKey('car-model')), 'XC60');
       await fillRest(tester);
@@ -311,8 +319,8 @@ void main() {
       expect(body.containsKey('makeId'), isFalse);
     });
 
-    testWidgets('black and white: selected fuel chip black with white text, '
-        'others white + grey border; button grey while off, black when on', (
+    testWidgets('new design (wadd1.png): the chosen fuel blue with white '
+        'words, the others grey; the button pale while off, blue when on', (
       tester,
     ) async {
       await openFleet(tester);
@@ -325,7 +333,10 @@ void main() {
       expect(button().onPressed, isNull);
       expect(
         button().style!.backgroundColor!.resolve({WidgetState.disabled}),
-        const Color(0xFFE6E6E6),
+        Color.alphaBlend(
+          MoveraPageColors.blue.withValues(alpha: .45),
+          Colors.white,
+        ),
       );
       await tester.enterText(find.byKey(const ValueKey('car-color')), 'x');
       await openPicker(tester, 'car-make');
@@ -334,22 +345,40 @@ void main() {
       await tester.enterText(find.byKey(const ValueKey('car-model')), '001');
       await fillRest(tester);
       final chips = tester
-          .widgetList<ChoiceChip>(find.byType(ChoiceChip))
+          .widgetList<FuelChoiceChip>(find.byType(FuelChoiceChip))
           .toList();
+      expect(chips, hasLength(4));
+      ButtonStyle styleOf(FuelChoiceChip chip) => tester
+          .widget<FilledButton>(
+            find.descendant(
+              of: find.byWidget(chip),
+              matching: find.byType(FilledButton),
+            ),
+          )
+          .style!;
       final on = chips.singleWhere((c) => c.selected);
-      expect(on.selectedColor, Colors.black);
-      expect(on.labelStyle!.color, Colors.white);
-      for (final off in chips.where((c) => !c.selected)) {
-        expect(off.backgroundColor, Colors.white);
-        expect(off.side!.color, const Color(0xFFD6D6D6));
-      }
+      expect(on.label, 'Hybrid');
       expect(
-        chips.any((c) => c.selectedColor == const Color(0xFFE2EEE6)),
-        isFalse,
+        styleOf(on).backgroundColor!.resolve(<WidgetState>{}),
+        MoveraPageColors.blue,
       );
       expect(
+        styleOf(on).foregroundColor!.resolve(<WidgetState>{}),
+        Colors.white,
+      );
+      for (final off in chips.where((c) => !c.selected)) {
+        expect(
+          styleOf(off).backgroundColor!.resolve(<WidgetState>{}),
+          MoveraPageColors.body,
+        );
+        expect(
+          styleOf(off).foregroundColor!.resolve(<WidgetState>{}),
+          MoveraPageColors.ink,
+        );
+      }
+      expect(
         button().style!.backgroundColor!.resolve(<WidgetState>{}),
-        Colors.black,
+        MoveraPageColors.blue,
       );
       for (final label in [
         'Märke',
