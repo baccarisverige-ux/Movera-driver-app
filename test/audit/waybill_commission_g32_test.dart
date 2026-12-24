@@ -198,7 +198,7 @@ void main() {
             body: SingleChildScrollView(
               child: ExclusiveRequestSheet(
                 offer: _offer(),
-                secondsLeft: 12,
+                clock: ExclusiveClock.still(12),
                 details: const OfferCardDetails(),
               ),
             ),

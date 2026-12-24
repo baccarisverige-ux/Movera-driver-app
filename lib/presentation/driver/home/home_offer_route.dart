@@ -171,7 +171,7 @@ extension _HomeOfferRoute on _DriverHomeState {
     }
     if (_outsideRadarOffer != null) {
       return _offerRouteFrame.exclusiveHeight ??
-          MediaQuery.sizeOf(context).height * 0.4 + HomeOfferSheet.orbSize / 2;
+          ExclusiveRequestSheet.usualHeight(context);
     }
     final deck = _offerRouteFrame.deckHeight;
     if (deck == null || _radarHomeOffers.isEmpty) {

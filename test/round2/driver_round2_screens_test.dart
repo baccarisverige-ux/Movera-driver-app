@@ -205,7 +205,10 @@ void main() {
     ) async {
       await _card(
         tester,
-        ExclusiveRequestSheet(offer: _offer(priority: true), secondsLeft: 12),
+        ExclusiveRequestSheet(
+          offer: _offer(priority: true),
+          clock: ExclusiveClock.still(12),
+        ),
       );
       _expectRedBadge(tester, 'exclusive-offer-priority-p1');
       expect(find.textContaining('114'), findsWidgets);
@@ -218,7 +221,7 @@ void main() {
       expect(find.text('Priority'), findsNothing);
       await _card(
         tester,
-        ExclusiveRequestSheet(offer: _offer(), secondsLeft: 12),
+        ExclusiveRequestSheet(offer: _offer(), clock: ExclusiveClock.still(12)),
       );
       expect(find.text('Priority'), findsNothing);
     });

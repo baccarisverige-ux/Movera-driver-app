@@ -135,18 +135,21 @@ void main() {
             child: RadarOfferCard(offer: _offer, onMatch: () {}),
           ),
         ),
-        'Exclusive sheet': const Scaffold(
-          body: Align(
-            alignment: Alignment.bottomCenter,
-            child: ExclusiveRequestSheet(offer: _offer, secondsLeft: 12),
-          ),
-        ),
-        'Reservation exclusive': const Scaffold(
+        'Exclusive sheet': Scaffold(
           body: Align(
             alignment: Alignment.bottomCenter,
             child: ExclusiveRequestSheet(
               offer: _offer,
-              secondsLeft: 9,
+              clock: ExclusiveClock.still(12),
+            ),
+          ),
+        ),
+        'Reservation exclusive': Scaffold(
+          body: Align(
+            alignment: Alignment.bottomCenter,
+            child: ExclusiveRequestSheet(
+              offer: _offer,
+              clock: ExclusiveClock.still(9),
               reservation: true,
               reservationTime: '07:40',
             ),

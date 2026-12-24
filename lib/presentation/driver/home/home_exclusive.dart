@@ -1,13 +1,12 @@
 part of 'home.dart';
 
-// The Exclusive offer on Home: the same sheet as the reservation request
-// (HomeOfferSheet), with no blue anywhere. The sheet rises over the dock
-// to about 40 % of the screen; the grey radar orb on its top edge is its
-// Accept, inside a thin dark ring that empties as the time runs out, and
-// the grey pill at the bottom counts the seconds down. The Home map shows
-// the route once the sheet has settled; going, the route fades first and
-// then the sheet slides down. The offer itself (timers, accept, dismiss)
-// stays in home_offer_radar.dart.
+// The Exclusive offer on Home (owner 24 Dec): its own white sheet
+// (ExclusiveRequestSheet) rises over the dock. The whole blue bar at its
+// foot is Accept, a small ring empties as the time runs out with the
+// seconds beside it, and the × skips. The map's buttons are away
+// meanwhile. The Home map shows the route once the sheet has settled;
+// going, the route fades first and then the sheet slides down. The offer
+// itself (timers, accept, dismiss) stays in home_offer_radar.dart.
 
 /// The Exclusive sheet's clock and route, owned by the Home state.
 class _HomeExclusiveState {
@@ -58,22 +57,26 @@ extension _HomeExclusive on _DriverHomeState {
       MediaQuery.maybeDisableAnimationsOf(context) ?? false;
 
   /// Accept is being sent (a reservation, an assigned ride or an admin
-  /// direct assign), or won and its trip is opening: the orb waits and
-  /// the down arrow is off.
+  /// direct assign), or won and its trip is opening: Accept waits and
+  /// the × is off.
   bool get _exclusiveClaiming =>
       _reservation.claimingId != null ||
       _scheduled.claimingId != null ||
       _exclusive.claimingId != null ||
       _claimedHomeOffer != null;
 
-  /// The Exclusive offer is up and its orb is Accept.
+  /// The round buttons on the map and beside the island: away while an
+  /// Exclusive offer is up.
+  bool get _mapButtonsShown => _exclusive.shown == null;
+
+  /// The Exclusive offer is up and may be accepted.
   bool get _exclusiveLive => _outsideRadarOffer != null && !_exclusive.leaving;
 
   /// The island shows "Exclusive · Pickup 4 min".
   bool get _exclusiveOnIsland =>
       _exclusive.raised && _exclusive.shown != null && _exclusiveLive;
 
-  /// Seconds left to accept, for the pill.
+  /// Seconds left to accept.
   int get _exclusiveSecondsLeft {
     final lifetime =
         _exclusive.clock.duration ?? _DriverHomeState._outsideOfferLifetime;
@@ -253,13 +256,15 @@ extension _HomeExclusive on _DriverHomeState {
     }
   }
 
-  /// The sheet over the dock, its grey orb on the top edge. Only the
-  /// sheet and the orb take touches: the map above stays free to move.
+  /// The sheet over the dock. Only the sheet takes touches: the map
+  /// above stays free to move.
   Widget _exclusiveLayer() {
     final viewport = MediaQuery.sizeOf(context);
-    final safeTop = _homeTop;
     final offer = _exclusive.shown;
-    final claiming = _exclusiveClaiming;
+    final clock = ExclusiveClock(
+      _exclusive.clock,
+      seconds: () => _exclusiveSecondsLeft,
+    );
     return Positioned(
       key: const ValueKey<String>('home-exclusive-slot'),
       left: 0,
@@ -273,25 +278,13 @@ extension _HomeExclusive on _DriverHomeState {
           riseDelay: Duration.zero,
           content: offer == null
               ? null
-              : (context) => AnimatedBuilder(
-                  // The pill counts the seconds down.
-                  animation: _exclusive.clock,
-                  builder: (context, _) =>
-                      _HomeOfferRadar(this)._buildOutsideRadarOfferCard(
-                        offer,
-                        secondsLeft: _exclusiveSecondsLeft,
-                      ),
-                ),
-          orb: _exclusiveRadar(),
+              : (context) => _HomeOfferRadar(
+                  this,
+                )._buildOutsideRadarOfferCard(offer, clock: clock),
+          framed: false,
+          touchHold: const Duration(milliseconds: 400),
           // Leaves the top island and some map above the sheet.
-          maxHeight: math.max(
-            240.0,
-            viewport.height - safeTop - 72 - HomeOfferSheet.orbSize,
-          ),
-          // The down arrow skips the offer, like a time out (Q16).
-          onDecline: claiming
-              ? null
-              : _HomeOfferRadar(this)._declineOutsideRadarOffer,
+          maxHeight: math.max(240.0, viewport.height - _homeTop - 72),
           onShown: () {
             if (mounted && !_exclusive.raised && _exclusiveLive) {
               _rebuild(() => _exclusive.raised = true);
@@ -305,8 +298,6 @@ extension _HomeExclusive on _DriverHomeState {
             }
           },
           sheetKey: const ValueKey<String>('home-exclusive-sheet'),
-          closeKey: const ValueKey<String>('direct-offer-dismiss'),
-          closeLabel: tr.skipExclusiveOffer,
         ),
         (height) => _HomeOfferRoute(this)._offerCardMeasured(exclusive: height),
       ),
@@ -387,46 +378,4 @@ extension _HomeExclusive on _DriverHomeState {
       : _exclusive.fade.polylines(lines, {
           for (final p in _directOfferRoutePolylines) p.polylineId,
         });
-
-  /// While the Exclusive offer is up its orb, on the sheet's top edge, is
-  /// the reservation's grey Radar-offer orb ("Accept / MATCH / Tap to
-  /// accept", black Accept, no icon) inside a thin dark time ring;
-  /// tapping it accepts the offer.
-  Widget _exclusiveRadar() {
-    final claiming = _exclusiveClaiming;
-    return KeyedSubtree(
-      key: const ValueKey<String>('home-radar-exclusive'),
-      child: AnimatedBuilder(
-        // The normal radar's pulse and sweep, in grey.
-        animation: Listenable.merge([
-          _exclusive.clock,
-          _goOnlinePulseController,
-          _radarSweepController,
-        ]),
-        builder: (context, child) {
-          final left = _exclusive.clock.value;
-          return MoveraRadarOrb(
-            // G4 decision 4: the first tap locks Accept and says
-            // "Accepting…" until the server's answer (or its check).
-            title: claiming
-                ? tr.offerAccepting
-                : driverText(DriverTexts.offerAccept),
-            status: claiming ? tr.orbWait : tr.orbMatch,
-            subtitle: claiming ? tr.pleaseWait : tr.tapToAccept,
-            exclusive: true,
-            reserve: true,
-            active: true,
-            loading: claiming,
-            timeLeft: left,
-            touchKey: const ValueKey<String>('exclusive-radar-touch-target'),
-            pulse: _goOnlinePulseController.value,
-            sweep: _radarSweepController.value,
-            onTap: claiming || !_exclusiveLive
-                ? null
-                : _HomeOfferRadar(this)._acceptOutsideRadarOffer,
-          );
-        },
-      ),
-    );
-  }
 }

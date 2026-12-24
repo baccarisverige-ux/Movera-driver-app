@@ -248,7 +248,10 @@ void main() {
       final offer = OfferWire.parse(_wire());
       await _pump(
         tester,
-        ExclusiveRequestSheet(offer: _view(offer), secondsLeft: 12),
+        ExclusiveRequestSheet(
+          offer: _view(offer),
+          clock: ExclusiveClock.still(12),
+        ),
       );
       final fare = tester.widget<Text>(
         find.byKey(const ValueKey<String>('exclusive-fare')),

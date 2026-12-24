@@ -1183,12 +1183,21 @@ extension _HomeOfferRadar on _DriverHomeState {
   /// down arrow skips it.
   Widget _buildOutsideRadarOfferCard(
     _HomeDirectOffer offer, {
-    required int secondsLeft,
+    required ExclusiveClock clock,
   }) {
+    final claiming = _HomeExclusive(this)._exclusiveClaiming;
     final reservation = offer.reservation && !offer.driverSigned;
     return ExclusiveRequestSheet(
       offer: _radarOfferView(offer),
-      secondsLeft: secondsLeft,
+      clock: clock,
+      // G4 decision 4: the first tap locks Accept and says "Accepting…"
+      // until the server's answer (or its check).
+      claiming: claiming,
+      onAccept: claiming || !_HomeExclusive(this)._exclusiveLive
+          ? null
+          : _acceptOutsideRadarOffer,
+      // The × skips the offer, like a time out (Q16).
+      onSkip: claiming ? null : _declineOutsideRadarOffer,
       reservation: reservation || offer.bookedTime != null,
       reservationTime: reservation ? offer.pickupTime : offer.bookedTime,
       // On the way to the destination (Q2), or trips toward the next

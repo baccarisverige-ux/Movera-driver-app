@@ -234,6 +234,7 @@ class HomeIslandShell extends StatelessWidget {
     super.key,
     required this.width,
     required this.offers,
+    this.exclusive = false,
     required this.touch,
     required this.child,
   });
@@ -242,6 +243,11 @@ class HomeIslandShell extends StatelessWidget {
 
   /// Radar offers are up on Home: a ring around the island.
   final bool offers;
+
+  /// An Exclusive offer is up: a blue ring (owner 24 Dec).
+  final bool exclusive;
+
+  static const Color exclusiveRing = Color(0xFF058CFF);
 
   /// Makes the whole island take touches.
   final Widget Function(Widget island) touch;
@@ -260,7 +266,11 @@ class HomeIslandShell extends StatelessWidget {
           padding: const EdgeInsets.only(top: HomeIslandLook.above),
           child: HomeTopSurface(
             key: const ValueKey<String>('home-island'),
-            ring: offers ? HomeIslandLook.grey : null,
+            ring: exclusive
+                ? exclusiveRing
+                : offers
+                ? HomeIslandLook.grey
+                : null,
             child: SizedBox.expand(child: child),
           ),
         ),

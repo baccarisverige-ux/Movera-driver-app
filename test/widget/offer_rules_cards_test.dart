@@ -60,7 +60,7 @@ Future<void> _pump(WidgetTester tester, Widget child) async {
 ExclusiveRequestSheet _exclusive(OfferCardDetails details) =>
     ExclusiveRequestSheet(
       offer: _offer,
-      secondsLeft: 12,
+      clock: ExclusiveClock.still(12),
       reservation: true,
       reservationTime: '07:40',
       details: details,

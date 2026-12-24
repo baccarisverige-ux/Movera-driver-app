@@ -212,6 +212,8 @@ extension _HomeMapSheet on _DriverHomeState {
     );
   }
 
+  bool get _mapButtons => _HomeExclusive(this)._mapButtonsShown;
+
   double _homeMapObscuredBottom(BuildContext context) {
     // R11-7: the measured top of the offer card or deck, once known.
     final measured = _HomeOfferRoute(this)._offerCardObscured();
@@ -219,9 +221,7 @@ extension _HomeMapSheet on _DriverHomeState {
       return measured;
     }
     if (_outsideRadarOffer != null) {
-      // The Exclusive sheet, its orb's upper half over the map.
-      return MediaQuery.sizeOf(context).height * 0.4 +
-          HomeOfferSheet.orbSize / 2;
+      return ExclusiveRequestSheet.usualHeight(context);
     }
     if (_isDirectOfferRoutePreview || _radarHomeOffers.isNotEmpty) {
       return 188;
@@ -998,7 +998,7 @@ extension _HomeMapSheet on _DriverHomeState {
             ),
           ),
 
-          if (!isDestinationPanel)
+          if (!isDestinationPanel && _mapButtons)
             AnimatedPositioned(
               duration: const Duration(milliseconds: 320),
               curve: Curves.easeOutCubic,
@@ -1006,7 +1006,7 @@ extension _HomeMapSheet on _DriverHomeState {
               bottom: 138,
               child: _buildDriverLocationButton(),
             ),
-          if (!isDestinationPanel)
+          if (!isDestinationPanel && _mapButtons)
             AnimatedPositioned(
               duration: const Duration(milliseconds: 320),
               curve: Curves.easeOutCubic,

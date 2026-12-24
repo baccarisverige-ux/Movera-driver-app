@@ -53,7 +53,7 @@ ExclusiveRequestSheet _exclusive({
   offer: offer ?? _offer(),
   reservation: reservation,
   reservationTime: reservationTime,
-  secondsLeft: secondsLeft,
+  clock: ExclusiveClock.still(secondsLeft),
 );
 
 const _cashKey = ValueKey<String>('exclusive-offer-cash-o1');
@@ -141,8 +141,8 @@ void main() {
     });
   });
 
-  group('Exclusive offer sheet (same as the reservation sheet)', () {
-    testWidgets('chips, fare, trip, stops with their values, the pill', (
+  group('Exclusive offer sheet (owner 24 Dec)', () {
+    testWidgets('category, fare, stops with their values, label, timer', (
       tester,
     ) async {
       await _pump(tester, _exclusive());
@@ -157,53 +157,57 @@ void main() {
         findsNothing,
       );
 
-      // Big whole kronor with grey decimals, the trip minutes under it:
-      // the driver's share of the 104,80 kr fare (owner decision
+      // The big price: the driver's share of the 104,80 kr fare (owner decision
       // 2026-10-26), never the fare.
       expect(find.text('78,60 kr', findRichText: true), findsOneWidget);
       expect(find.text('104,80 kr', findRichText: true), findsNothing);
-      expect(find.text('14 min trip'), findsOneWidget);
 
-      // Pickup with its minutes, drop-off with the trip distance.
+      // Pickup and drop-off, each with its minutes and km.
       Finder value(String row) =>
           find.byKey(ValueKey<String>('exclusive-$row-trailing'));
       expect(find.text('Kungsgatan 42'), findsOneWidget);
       expect(find.text('Hornstull'), findsOneWidget);
-      expect(tester.widget<Text>(value('pickup')).data, '3 min');
-      expect(tester.widget<Text>(value('dropoff')).data, '7.6 km');
+      expect(tester.widget<Text>(value('pickup')).data, '3 min · 900 m');
+      expect(tester.widget<Text>(value('dropoff')).data, '14 min · 7.6 km');
       expect(
-        tester.widget<Text>(value('pickup')).style!.fontWeight,
-        FontWeight.w700,
+        tester
+            .widget<Text>(
+              find.byKey(const ValueKey<String>('exclusive-pickup-place')),
+            )
+            .style!
+            .fontWeight,
+        FontWeight.w600,
       );
 
-      // The grey pill counts down; no picture, no Accept, no blue.
-      expect(find.text('Exclusive for you · 12 s'), findsOneWidget);
+      // The label, the ring with the seconds and one Accept; no picture.
+      expect(find.text('Exclusive for you'), findsOneWidget);
+      expect(find.text('12 s'), findsOneWidget);
       expect(
-        find.byKey(const ValueKey<String>('exclusive-timer-icon')),
+        find.byKey(const ValueKey<String>('exclusive-timer-ring')),
         findsOneWidget,
       );
       expect(
         find.byKey(const ValueKey<String>('reservation-picture')),
         findsNothing,
       );
-      expect(find.text('Accept'), findsNothing);
-      expect(find.byType(FilledButton), findsNothing);
-      final pill = tester.widget<Container>(
-        find.byKey(const ValueKey<String>('exclusive-timer')),
-      );
+      expect(find.text('Accept'), findsOneWidget);
       expect(
-        (pill.decoration! as BoxDecoration).color,
-        const Color(0xFFF1F2F4),
+        tester
+            .widget<ColoredBox>(
+              find.byKey(const ValueKey<String>('exclusive-accept-bar')),
+            )
+            .color,
+        const Color(0xFF0099FF),
       );
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('the pill says the seconds it is given, never below 0', (
+    testWidgets('the timer says the seconds it is given, never below 0', (
       tester,
     ) async {
       await _pump(tester, _exclusive(secondsLeft: 3));
-      expect(find.text('Exclusive for you · 3 s'), findsOneWidget);
-      expect(ExclusiveRequestSheet.pillLabel(-1), 'Exclusive for you · 0 s');
+      expect(find.text('3 s'), findsOneWidget);
+      expect(ExclusiveClock.still(-1).label, '0 s');
     });
 
     testWidgets('reservation: "Booked ride · 07:40" badge (owner 2026-11-03)', (
@@ -219,7 +223,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('cash: a Cash chip next to the category', (tester) async {
+    testWidgets('cash: the green icon with Cash', (tester) async {
       await _pump(tester, _exclusive(offer: _offer(payment: 'Cash', bags: 2)));
       expect(
         find.descendant(of: find.byKey(_cashKey), matching: find.text('Cash')),

@@ -144,7 +144,7 @@ void main() {
       tester,
       ExclusiveRequestSheet(
         offer: _view(),
-        secondsLeft: 12,
+        clock: ExclusiveClock.still(12),
         reservation: true,
         reservationTime: '07:40',
       ),
