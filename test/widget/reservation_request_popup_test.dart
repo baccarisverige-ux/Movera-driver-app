@@ -362,8 +362,6 @@ void main() {
     expect(tester.getRect(arrow).right, lessThanOrEqualTo(375));
     expect(tester.getRect(arrow).top, greaterThanOrEqualTo(up));
 
-    // No touch counts in its first 0.4 s, as on the Exclusive sheet.
-    await tester.pump(const Duration(milliseconds: 400));
     await tester.tap(arrow);
     await tester.pump();
     expect(leaving, 1);

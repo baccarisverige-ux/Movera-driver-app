@@ -160,8 +160,6 @@ class HomeReservationSheet extends StatelessWidget {
               onDecline: onDecline,
             ),
       framed: false,
-      // As the Exclusive sheet: a tap meant for the map is no answer.
-      touchHold: const Duration(milliseconds: 400),
       onShown: onShown,
       onSettled: onSettled,
       onLeaving: onLeaving,
