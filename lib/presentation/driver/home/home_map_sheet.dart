@@ -1088,7 +1088,7 @@ extension _HomeMapSheet on _DriverHomeState {
     if (!mounted || !_liveVisible || _islandMessage != null) {
       return;
     }
-    final next = IslandMessages.take();
+    final next = _HomeMapIsland(this)._takeTrueMessage();
     if (next == null) {
       return;
     }

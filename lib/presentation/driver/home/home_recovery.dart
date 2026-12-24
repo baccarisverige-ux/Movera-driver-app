@@ -1,8 +1,68 @@
 part of 'home.dart';
 
+/// The restored ride's page was pushed and has not begun its trip yet.
+final _ridesOpening = Expando<bool>('rideOpening');
+
+/// One check of a held trip at a time.
+final _heldTripChecks = Expando<bool>('heldTripCheck');
+
 /// A saved trip Home could not simply resume, and the timers a resumed
 /// app arms again.
 extension _HomeRecovery on _DriverHomeState {
+  /// The ride's page is on its way and does not hold the session yet.
+  bool get _rideOpening =>
+      (_ridesOpening[this] ?? false) && _driverSession.activeTripId == null;
+
+  void _rideOpens(Future<void> page) {
+    _ridesOpening[this] = true;
+    unawaited(page.whenComplete(() => _ridesOpening[this] = false));
+  }
+
+  /// Going online does nothing under a trip: the island never says it did.
+  bool _heldTripBlocksOnline() {
+    if (_driverSession.activeTripId == null) return false;
+    unawaited(_recheckHeldTrip());
+    return true;
+  }
+
+  /// L-RADAR-STUCK: Home is in front while the session still holds a trip
+  /// (its page went without ending it). No offer comes and Go online does
+  /// nothing, so the trip is looked up again: it opens, or it is dropped.
+  /// With no answer from the server nothing changes; the next look asks
+  /// again.
+  Future<void> _recheckHeldTrip({Duration wait = Duration.zero}) async {
+    final tripId = _driverSession.activeTripId;
+    if (tripId == null || (_heldTripChecks[this] ?? false)) return;
+    bool held() =>
+        mounted &&
+        _routeVisible &&
+        !_rideOpening &&
+        _recoveryResolved &&
+        _driverSession.activeTripId == tripId &&
+        !OpenTripScreens.isOpen(tripId);
+    _heldTripChecks[this] = true;
+    try {
+      if (wait > Duration.zero) await Future<void>.delayed(wait);
+      if (!held()) return;
+      final repo = widget.activeRideRepository;
+      final saved = repo == null
+          ? null
+          : await _HomeLive(this)._savedTripUnlessOver(repo);
+      if (!held()) return;
+      _tripReadFailed[this] = false;
+      final ride = saved ?? await _HomeLive(this)._serverActiveTrip();
+      if (!held()) return;
+      if (ride == null && (_tripReadFailed[this] ?? false)) return;
+      DriverLog.warn('Held trip $tripId without its page', name: 'live');
+      if (ride == null || ride.tripId != tripId) _driverSession.endTrip();
+      if (ride != null) _openRestoredRide(repo, ride);
+    } catch (error) {
+      DriverLog.warn('Held trip $tripId not looked up: $error');
+    } finally {
+      _heldTripChecks[this] = false;
+    }
+  }
+
   /// The app is back. Home's one-shot timers for wall-clock moments
   /// count monotonic time, which stops while the phone sleeps, so they
   /// would fire late by the time asleep: they are worked out again from

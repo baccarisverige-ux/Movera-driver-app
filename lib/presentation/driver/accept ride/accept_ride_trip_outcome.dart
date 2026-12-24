@@ -251,6 +251,7 @@ extension _AcceptRideTripOutcome on _AcceptRideState {
         next == null &&
         widget.restoredSnapshot != null &&
         !_sawOpenTrip;
+    final session = widget.sessionController;
     if (!endedBeforeOpen) {
       await showTripOutcomeSheet(
         context,
@@ -258,10 +259,11 @@ extension _AcceptRideTripOutcome on _AcceptRideState {
         hasNext: next != null,
       );
     }
+    // L-RADAR-STUCK: the trip is over also when its page went meanwhile.
+    session?.stayOnlineAfterTrip();
     if (!mounted) {
       return;
     }
-    widget.sessionController?.stayOnlineAfterTrip();
     final navigator = _navigatorAtTripRoute();
     if (next != null) {
       _waybills.promoteNextToCurrent();
@@ -476,6 +478,7 @@ extension _AcceptRideTripOutcome on _AcceptRideState {
       return;
     }
 
+    final session = widget.sessionController;
     await showRiderCancelledSheet(
       context,
       riderName: _riderName,
@@ -484,11 +487,11 @@ extension _AcceptRideTripOutcome on _AcceptRideState {
       feeKind: feeKind,
       riderFee: riderFee,
     );
+    // L-RADAR-STUCK: the trip is over also when its page went meanwhile.
+    session?.stayOnlineAfterTrip();
     if (!mounted) {
       return;
     }
-
-    widget.sessionController?.stayOnlineAfterTrip();
     final navigator = _navigatorAtTripRoute();
     if (next != null) {
       _waybills.promoteNextToCurrent();
