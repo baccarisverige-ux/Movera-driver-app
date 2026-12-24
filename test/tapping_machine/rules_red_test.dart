@@ -74,6 +74,29 @@ void main() {
     );
   });
 
+  testWidgets('two different pages in the same transition are green', (
+    tester,
+  ) async {
+    final key = GlobalKey<NavigatorState>();
+    await tester.pumpWidget(
+      MaterialApp(navigatorKey: key, home: const _Home()),
+    );
+    Route<void> slide(Widget page) =>
+        PageRouteBuilder<void>(pageBuilder: (_, _, _) => page);
+    key.currentState!.push(slide(const _Page()));
+    await tester.pump(const Duration(seconds: 1));
+    key.currentState!.push(slide(const _Other()));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    String? kind;
+    try {
+      checkPagesForTest(tester);
+    } on MachineFault catch (f) {
+      kind = f.kind;
+    }
+    expect(kind, isNull);
+  });
+
   testWidgets('double page', (tester) async {
     final key = GlobalKey<NavigatorState>();
     await tester.pumpWidget(
@@ -107,4 +130,11 @@ class _Home extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
     body: TextButton(onPressed: () {}, child: const Text('home')),
   );
+}
+
+class _Other extends StatelessWidget {
+  const _Other();
+  @override
+  Widget build(BuildContext context) =>
+      Scaffold(appBar: AppBar(), body: const Text('other'));
 }
