@@ -95,6 +95,8 @@ Future<(GlobalKey<NavigatorState>, DriverSessionController)> pumpTop(
   Widget? home,
   int settle = 25,
   PaintedMap Function(ui.Image? picture)? map,
+  // What the phone kept from the run before.
+  Map<String, Object> stored = const {},
 }) async {
   await topFonts(tester);
   tester.view
@@ -109,6 +111,7 @@ Future<(GlobalKey<NavigatorState>, DriverSessionController)> pumpTop(
   DriverAppTexts.language = language;
   addTearDown(() => DriverAppTexts.language = 'en');
   SharedPreferences.setMockInitialValues({
+    ...stored,
     DriverStartPosition.key: '{"lat":59.3326,"lng":18.0649}',
   });
   DriverStartPosition.clearMemory();

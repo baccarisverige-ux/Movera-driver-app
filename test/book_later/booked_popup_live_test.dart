@@ -17,6 +17,7 @@ import 'package:movera/core/api/api_client.dart';
 import 'package:movera/core/auth/token_store.dart';
 import 'package:movera/core/content/driver_app_texts.dart';
 import 'package:movera/core/geo/geo_point.dart';
+import 'package:movera/core/legal/driver_legal.dart';
 import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/core/location/driver_location_repository.dart';
 import 'package:movera/core/notifications/foreground_notices.dart';
@@ -623,6 +624,21 @@ void main() {
     expect(reads, 1);
     ForegroundNotices.instance.received({'kind': 'trip_message'});
     expect(reads, 1);
+  });
+
+  test('closed by a driver: hidden at the next start too, before his profile '
+      'is read, and still shown to another driver', () async {
+    await HiddenBookedPopups.load();
+    final legal = DriverLegal.instance..useAccount(driverId: 'd1');
+    addTearDown(legal.signedOut);
+    await HiddenBookedPopups.add('trp_1');
+    legal.useAccount(driverId: 'd2');
+    expect(HiddenBookedPopups.contains('trp_1'), isFalse);
+    await legal.signedOut();
+    expect(HiddenBookedPopups.contains('trp_1'), isTrue);
+    expect(HiddenBookedPopups.contains('trp_2'), isFalse);
+    legal.useAccount(driverId: 'd1');
+    expect(HiddenBookedPopups.contains('trp_1'), isTrue);
   });
 
   for (final (language, size, text) in const [

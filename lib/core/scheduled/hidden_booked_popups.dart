@@ -30,7 +30,12 @@ abstract final class HiddenBookedPopups {
   }
 
   static bool contains(String tripId) =>
-      _ids.contains(_entry(tripId)) || _ids.contains('/$tripId');
+      _ids.contains(_entry(tripId)) ||
+      _ids.contains('/$tripId') ||
+      // At app start the driver is not read yet: hidden by anyone here, so
+      // one he closed never flashes up again.
+      (DriverLegal.instance.driverId == null &&
+          _ids.any((entry) => entry.endsWith('/$tripId')));
 
   static Future<void> add(String tripId) async {
     if (tripId.isEmpty || contains(tripId)) return;
