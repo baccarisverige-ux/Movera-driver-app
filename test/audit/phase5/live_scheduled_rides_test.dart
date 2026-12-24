@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:movera/widgets/movera_page.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/presentation/driver/scheduled%20rides/scheduled_rides.dart';
@@ -22,11 +23,11 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: ScheduledRidesScreen()));
     expect(find.text(tr.schedNoneYet), findsOneWidget);
     // Owner: an icon above the text, like the Radar list's empty state.
-    final icon = tester.widget<Icon>(
+    final icon = tester.widget<MoveraPageIcon>(
       find.byKey(const ValueKey<String>('scheduled-rides-empty-icon')),
     );
-    expect(icon.icon, Icons.event_available_rounded);
-    expect(icon.size, 30);
+    expect(icon.icon, MoveraIcon.calendar);
+    expect(icon.size, 34);
     expect(
       tester.getTopLeft(find.byWidget(icon)).dy,
       lessThan(tester.getTopLeft(find.text(tr.schedNoneYet)).dy),

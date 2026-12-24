@@ -129,6 +129,9 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get prefRideTypes => 'Types de course';
+
+  @override
   String get prefChooseRideOptions => 'Choisissez vos options de course';
 
   @override
@@ -5664,6 +5667,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get schedReservationCancelled => 'Réservation annulée';
+
+  @override
+  String get schedToAirport => 'Vers l’aéroport';
+
+  @override
+  String get schedFromAirport => 'Depuis l’aéroport';
 
   @override
   String get schedPlanAhead => 'Anticipez et choisissez votre prochaine course';

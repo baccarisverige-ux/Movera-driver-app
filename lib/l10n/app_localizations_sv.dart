@@ -126,6 +126,9 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String get prefRideTypes => 'Resetyper';
+
+  @override
   String get prefChooseRideOptions => 'Välj dina reseval';
 
   @override
@@ -5576,6 +5579,12 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get schedReservationCancelled => 'Bokningen är avbokad';
+
+  @override
+  String get schedToAirport => 'Till flygplatsen';
+
+  @override
+  String get schedFromAirport => 'Från flygplatsen';
 
   @override
   String get schedPlanAhead => 'Planera i förväg och välj din nästa resa';

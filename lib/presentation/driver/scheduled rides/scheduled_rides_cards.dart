@@ -18,267 +18,190 @@ class _ScheduledRideCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(22),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 14, 13),
-              child: Column(
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Wrap(
-                          spacing: 8,
-                          runSpacing: 4,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            Text(
-                              ride.price,
-                              style: const TextStyle(
-                                color: Color(0xFF252E3A),
-                                fontSize: 20,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: -0.4,
-                              ),
-                            ),
-                            // Owner 2026-11-03: a booked ride always
-                            // shows its badge, here too.
-                            OfferBadge.reservation(
-                              RegExp(
-                                r'\d{1,2}:\d{2}',
-                              ).firstMatch(ride.time)?.group(0),
-                              key: ValueKey<String>(
-                                'scheduled-booked-${ride.pickup}',
-                              ),
-                            ),
-                            // Admin raised the fare; the price has it.
-                            if (ride.route?.fareBoost case final boost?)
-                              OfferBadge.boost(
-                                boost,
-                                key: ValueKey<String>(
-                                  'scheduled-boost-${ride.pickup}',
-                                ),
-                              ),
-                            // v0.18.172 (preferredAreas.order): the pickup is
-                            // in one of his preferred areas (the server says).
-                            if (ScheduledRideStore.serverRow(
-                                  ride.id,
-                                )?.inPreferredArea ==
-                                true)
-                              const _InYourAreaLabel(),
-                          ],
-                        ),
-                      ),
-                      if (claiming)
-                        Row(
-                          key: ValueKey<String>('scheduled-ride-matching'),
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            SizedBox(
-                              width: 14,
-                              height: 14,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 1.6,
-                                color: Color(0xFF4E5A61),
-                              ),
-                            ),
-                            SizedBox(width: 6),
-                            Text(
-                              tr.islandMatching,
-                              style: TextStyle(
-                                color: Color(0xFF4E5A61),
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ],
-                        )
-                      else
-                        _solar(
-                          AppAssets.solarAltArrowRight,
-                          const Color(0xFFA3ADB2),
-                          18,
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      _solar(
-                        AppAssets.solarClockCircle,
-                        const Color(0xFF19865C),
-                        17,
-                      ),
-                      const SizedBox(width: 6),
-                      Expanded(
-                        child: Text(
-                          ride.when,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Color(0xFF4E5A61),
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  if (ScheduledRideStore.serverRow(ride.id) case final row?
-                      when row.paysInCar)
-                    _PayInCarLine(row: row, size: 12),
-                  const SizedBox(height: 7),
-                  Row(
-                    children: [
-                      Flexible(
-                        child: _RideMeta(
-                          icon: AppAssets.solarCar,
-                          label: categoryNameText(ride.category),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Flexible(
-                        child: _RideMeta(
-                          icon: AppAssets.solarRoute,
-                          label: ride.distance,
-                        ),
-                      ),
-                      if (ride.assigned) ...[
-                        const SizedBox(width: 12),
-                        Flexible(
-                          child: _RideMeta(
-                            icon: AppAssets.solarBolt,
-                            label: tr.assignedByMovera,
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            _RoutePreview(ride: ride),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 15, 16, 17),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(
-                    width: 24,
-                    child: Column(
-                      children: [
-                        const BookedRouteMarkIcon(RouteMarkKind.pickup),
-                        const SizedBox(
-                          height: 23,
-                          child: VerticalDivider(
-                            color: Color(0xFFCAD2D6),
-                            thickness: 1.4,
-                          ),
-                        ),
-                        const BookedRouteMarkIcon(RouteMarkKind.dropoff),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 9),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+    final row = ScheduledRideStore.serverRow(ride.id);
+    final head = MoveraPageText.style(
+      18.25,
+      weight: FontWeight.w700,
+      line: 22.2,
+      spacing: -.42,
+    );
+    final grey = MoveraPageText.style(
+      13.7,
+      color: MoveraPageColors.second,
+      line: 18.9,
+    );
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(12.4),
+        boxShadow: const [
+          BoxShadow(
+            color: Color.fromRGBO(40, 55, 80, .07),
+            offset: Offset(0, 2),
+            blurRadius: 8.5,
+          ),
+        ],
+      ),
+      child: Material(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12.4),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _RoutePreview(ride: ride),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(13, 9.1, 13, 7.2),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      spacing: 10,
                       children: [
                         KeepWordsText(
-                          ride.pickup,
-                          style: const TextStyle(
-                            color: Color(0xFF344047),
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
+                          ride.clock,
+                          key: ValueKey<String>(
+                            'scheduled-booked-${ride.pickup}',
                           ),
+                          style: head,
                         ),
-                        const SizedBox(height: 22),
-                        Text(
-                          ride.destination,
-                          style: const TextStyle(
-                            color: Color(0xFF344047),
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
+                        KeepWordsText(ride.price, style: head),
                       ],
                     ),
-                  ),
-                ],
+                    Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 8,
+                      runSpacing: 3,
+                      children: [
+                        KeepWordsText(ride.dayText, style: grey),
+                        // v0.18.172 (preferredAreas.order): the pickup is
+                        // in one of his preferred areas (the server says).
+                        if (row?.inPreferredArea == true)
+                          const _InYourAreaLabel(),
+                        // Admin raised the fare; the price has it.
+                        if (ride.route?.fareBoost case final boost?)
+                          RidePill(
+                            boost,
+                            key: ValueKey<String>(
+                              'scheduled-boost-${ride.pickup}',
+                            ),
+                          ),
+                      ],
+                    ),
+                    if (row != null && row.paysInCar) _PayInCarLine(row: row),
+                    const SizedBox(height: 5.2),
+                    RideRail(
+                      edge: 7.2,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          for (final address in [ride.pickup, ride.destination])
+                            KeepWordsText(
+                              address,
+                              style: MoveraPageText.style(14.7, line: 18.9),
+                            ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 4.6),
+                    const Divider(
+                      height: .98,
+                      thickness: .98,
+                      color: Color(0xFFE9EBEF),
+                    ),
+                    const SizedBox(height: 5.2),
+                    Row(
+                      children: [
+                        RideCar(ride.category, width: 38.5),
+                        const SizedBox(width: 7.2),
+                        Expanded(
+                          child: KeepWordsText(
+                            ride.facts,
+                            style: MoveraPageText.style(
+                              13.7,
+                              color: MoveraPageColors.notice,
+                              line: 18.9,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 7.2),
+                        if (claiming)
+                          Flexible(flex: 0, child: _matching())
+                        else
+                          const MoveraStrokeIcon.chevron(
+                            color: MoveraPageColors.ink,
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
+
+  Widget _matching() => Row(
+    key: const ValueKey<String>('scheduled-ride-matching'),
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      const SizedBox.square(
+        dimension: 14,
+        child: CircularProgressIndicator(
+          strokeWidth: 1.8,
+          color: MoveraPageColors.blue,
+        ),
+      ),
+      const SizedBox(width: 6),
+      Text(
+        tr.islandMatching,
+        style: MoveraPageText.style(
+          13,
+          weight: FontWeight.w600,
+          color: MoveraPageColors.notice,
+        ),
+      ),
+    ],
+  );
 }
 
 /// Decision 122 (contract v0.18.254 `driverBookedRide`): "Pay in car ·
 /// 249,00 kr", the server's amount.
 class _PayInCarLine extends StatelessWidget {
-  const _PayInCarLine({required this.row, required this.size});
+  const _PayInCarLine({required this.row});
 
   final ServerReservation row;
-  final double size;
 
   @override
-  Widget build(BuildContext context) {
-    return Padding(
-      key: const ValueKey<String>('scheduled-pay-in-car'),
-      padding: const EdgeInsets.only(top: 6),
-      child: Row(
-        children: [
-          _solar(AppAssets.solarWadOfMoney, const Color(0xFF19865C), size + 5),
-          const SizedBox(width: 6),
-          Expanded(
-            child: KeepWordsText(
-              [tr.bookedPayInCar, ?row.payInCarAmount?.formatted].join(' · '),
-              style: TextStyle(
-                color: const Color(0xFF252E3A),
-                fontSize: size,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _RideMeta extends StatelessWidget {
-  const _RideMeta({required this.icon, required this.label});
-
-  final String icon;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
+  Widget build(BuildContext context) => Padding(
+    key: const ValueKey<String>('scheduled-pay-in-car'),
+    padding: const EdgeInsets.only(top: 3),
+    child: Row(
       children: [
-        _solar(icon, const Color(0xFF89949B), 15),
-        const SizedBox(width: 4),
-        Flexible(
+        const MoveraPageIcon(
+          MoveraIcon.banknote,
+          size: 18,
+          color: MoveraPageColors.green,
+        ),
+        const SizedBox(width: 6),
+        Expanded(
           child: KeepWordsText(
-            label,
-            style: const TextStyle(
-              color: Color(0xFF89949B),
-              fontSize: 10,
-              fontWeight: FontWeight.w600,
+            [tr.bookedPayInCar, ?row.payInCarAmount?.formatted].join(' · '),
+            style: MoveraPageText.style(
+              13.7,
+              weight: FontWeight.w600,
+              line: 18.9,
             ),
           ),
         ),
       ],
-    );
-  }
+    ),
+  );
 }
 
 class _RoutePreview extends StatelessWidget {
@@ -287,56 +210,30 @@ class _RoutePreview extends StatelessWidget {
   final _ScheduledRide ride;
 
   @override
-  Widget build(BuildContext context) {
-    final accepted = ride.accepted;
-    return SizedBox(
-      key: const ValueKey<String>('scheduled-card-route'),
-      height: 118,
-      width: double.infinity,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          CustomPaint(painter: _BookedRoutePreviewPainter.of(ride.route)),
-          Positioned(
-            left: 12,
-            top: 10,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
-              decoration: BoxDecoration(
-                color: accepted
-                    ? const Color(0xFF252E3A)
-                    : const Color(0xFF19865C),
-                borderRadius: BorderRadius.circular(12),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFF1A2730).withValues(alpha: 0.16),
-                    blurRadius: 10,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: Text(
-                accepted ? tr.schedAcceptedBadge : tr.scheduled,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                ),
+  Widget build(BuildContext context) => SizedBox(
+    key: const ValueKey<String>('scheduled-card-route'),
+    height: 94.5,
+    child: CustomPaint(
+      painter: _BookedRoutePreviewPainter.of(ride.route),
+      child: airportWayOf(ride.route) == null
+          ? null
+          : Align(
+              alignment: AlignmentDirectional.topStart,
+              child: Padding(
+                padding: const EdgeInsets.all(7.8),
+                child: AirportPill(airportWayOf(ride.route)!),
               ),
             ),
-          ),
-        ],
-      ),
-    );
-  }
+    ),
+  );
 }
 
 /// v0.18.179 (contract.json#reservationRouteLine, owner 2026-11-28): the
 /// booked ride's REAL road route as a drawn preview (no Google map per
 /// card): the stored Google line ([points], decoded
-/// `DriverReservation.routePolyline`) in the app's route style
-/// ([DriverRouteStyle.paintOn]) and the black and white pickup and
-/// drop-off pins. No stored route: the two pins only, never a line.
+/// `DriverReservation.routePolyline`) in blue and the green pickup and red
+/// drop-off pins (approved picture wsch3). No stored route: the two pins
+/// only, never a line.
 class _BookedRoutePreviewPainter extends CustomPainter {
   const _BookedRoutePreviewPainter({
     required this.points,
@@ -355,8 +252,6 @@ class _BookedRoutePreviewPainter extends CustomPainter {
   final List<GeoPoint> points;
   final GeoPoint? pickup;
   final GeoPoint? dropoff;
-
-  static const double _pinScale = 0.8;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -380,7 +275,7 @@ class _BookedRoutePreviewPainter extends CustomPainter {
     // Room for the pins above their points and the badge on the left.
     final box = Rect.fromLTRB(
       size.width * 0.2,
-      BookedRouteMarks.pinSize.height * _pinScale + 4,
+      RidePins.size.height + 4,
       size.width * 0.8,
       size.height - 12,
     );
@@ -400,23 +295,13 @@ class _BookedRoutePreviewPainter extends CustomPainter {
         final o = at(p);
         path.lineTo(o.dx, o.dy);
       }
-      DriverRouteStyle.paintOn(canvas, path);
+      RidePins.paintRoute(canvas, path);
     }
     for (final (point, kind) in [
       (pickup, RouteMarkKind.pickup),
       (dropoff, RouteMarkKind.dropoff),
     ]) {
-      final tip = at(point);
-      const pin = BookedRouteMarks.pinSize;
-      canvas
-        ..save()
-        ..translate(
-          tip.dx - pin.width * _pinScale * BookedRouteMarks.pinAnchor.dx,
-          tip.dy - pin.height * _pinScale * BookedRouteMarks.pinAnchor.dy,
-        )
-        ..scale(_pinScale);
-      BookedRouteMarks.paintPin(canvas, pin, kind);
-      canvas.restore();
+      RidePins.paint(canvas, at(point), kind);
     }
   }
 
@@ -457,7 +342,7 @@ class _ScheduledRide {
     route: route,
   );
 
-  /// An open request: "Today, 07:40–07:45", its pickup [window].
+  /// An open request: "Today, 07:40 – 07:45", its pickup [window].
   factory _ScheduledRide.request(
     ReservationRequestPreview route, {
     Duration window = const Duration(minutes: 5),
@@ -476,7 +361,7 @@ class _ScheduledRide {
   }
 
   /// "Today, 07:40", with the pickup [window] when there is one:
-  /// "Today, 07:40–07:45".
+  /// "Today, 07:40 – 07:45".
   static String _timeOf(
     ReservationRequestPreview route,
     String day,
@@ -489,7 +374,7 @@ class _ScheduledRide {
     }
     final end = (start + window.inMinutes) % (24 * 60);
     String two(int v) => v.toString().padLeft(2, '0');
-    return '$time–${two(end ~/ 60)}:${two(end % 60)}';
+    return '$time – ${two(end ~/ 60)}:${two(end % 60)}';
   }
 
   /// Movera assigned it to this driver (Q29).
@@ -516,6 +401,34 @@ class _ScheduledRide {
         : route.pickupDayAt(ScheduledRideStore._now);
     return _timeOf(route, ReservationWhen.dayWord(day), window);
   }
+
+  /// [when] in its two parts for the card: "07:40 – 07:45" and "Today".
+  /// A ride given as text only has it all in [clock].
+  String get clock {
+    final route = this.route;
+    if (route == null) return time;
+    final at = when.indexOf(route.pickupTime);
+    return at < 0 ? when : when.substring(at);
+  }
+
+  String get dayText {
+    final route = this.route;
+    if (route == null) return '';
+    return ReservationWhen.dayWord(
+      route.scheduledAt == null
+          ? route.pickupDay
+          : route.pickupDayAt(ScheduledRideStore._now),
+    );
+  }
+
+  /// "Comfort · 48 km · 42 min": the driving time only when the ride has it.
+  String get facts => [
+    categoryNameText(category),
+    if (distance.isNotEmpty) distance,
+    if (route case final route? when route.tripMinutes > 0)
+      tr.rcMinutes(route.tripMinutes),
+    if (assigned) tr.assignedByMovera,
+  ].join(' · ');
 
   final String category;
 
@@ -558,32 +471,10 @@ class _InYourAreaLabel extends StatelessWidget {
   const _InYourAreaLabel();
 
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) => RidePill(
+    tr.schedInYourArea,
     key: const ValueKey('scheduled-in-your-area'),
-    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-    decoration: BoxDecoration(
-      color: const Color(0xFFF3F5F6),
-      borderRadius: BorderRadius.circular(8),
-      border: Border.all(color: const Color(0xFFDCE1E3)),
-    ),
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        const Icon(
-          Icons.home_work_outlined,
-          size: 13,
-          color: Color(0xFF12201C),
-        ),
-        const SizedBox(width: 4),
-        Text(
-          tr.schedInYourArea,
-          style: const TextStyle(
-            color: Color(0xFF12201C),
-            fontSize: 11.5,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ],
-    ),
+    grey: true,
+    icon: const HouseIcon(size: 14),
   );
 }

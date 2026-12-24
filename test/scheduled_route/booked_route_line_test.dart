@@ -183,7 +183,7 @@ void main() {
         find.byType(ReservationRouteMap),
       );
       expect(map.route, isEmpty);
-      expect(map.markerIcon, isNotNull, reason: 'black and white pins');
+      expect(map.markerIcon, isNotNull, reason: 'the page\'s own pins');
       expect(_asked.where((p) => p.contains('/routes/')), isEmpty);
       await tester.pumpWidget(const SizedBox());
     },
@@ -222,23 +222,15 @@ void main() {
     },
   );
 
-  test('address marks are black and white (no green ring, no red pin)', () {
+  test('address marks are the green dot and the red square (wsch3, wsd1)', () {
     const dir = 'lib/presentation/driver/scheduled rides';
     for (final f in [
       'scheduled_rides_cards.dart',
       'scheduled_rides_details.dart',
     ]) {
       final src = File('$dir/$f').readAsStringSync();
-      expect(
-        src.contains('BookedRouteMarkIcon(RouteMarkKind.pickup)'),
-        isTrue,
-        reason: f,
-      );
-      expect(
-        src.contains('BookedRouteMarkIcon(RouteMarkKind.dropoff)'),
-        isTrue,
-        reason: f,
-      );
+      expect(src.contains('RideRail('), isTrue, reason: f);
+      expect(src.contains('BookedRouteMarkIcon('), isFalse, reason: f);
       expect(src.contains('AppAssets.solarMapPoint'), isFalse, reason: f);
       expect(src.contains('_RoutePreviewPainter('), isFalse, reason: f);
     }
