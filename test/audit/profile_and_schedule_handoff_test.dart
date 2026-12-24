@@ -21,7 +21,7 @@ void main() {
     (tester) async {
       await tester.pumpWidget(const MaterialApp(home: DriverProfile()));
       await tester.pumpAndSettle();
-      expect(find.text('Mercedes-Benz E 220'), findsOneWidget);
+      expect(find.text('Mercedes-Benz E 220 · MVR 418'), findsOneWidget);
       await tester.tap(find.text('Vehicles'));
       await tester.pumpAndSettle();
       final store = LocalVehicleStore();
@@ -41,21 +41,21 @@ void main() {
       await tester.pumpAndSettle();
       for (
         var i = 0;
-        i < 30 && find.text('Volvo XC60').evaluate().isEmpty;
+        i < 30 && find.text('Volvo XC60 · NEW 123').evaluate().isEmpty;
         i++
       ) {
         await tester.pump(const Duration(milliseconds: 25));
       }
       expect(find.text('Profile'), findsOneWidget);
       expect(
-        find.text('Volvo XC60'),
+        find.text('Volvo XC60 · NEW 123'),
         findsOneWidget,
         reason: tester
             .widgetList<Text>(find.byType(Text))
             .map((w) => w.data ?? '')
             .join(' | '),
       );
-      expect(find.text('Mercedes-Benz E 220'), findsNothing);
+      expect(find.textContaining('Mercedes-Benz E 220'), findsNothing);
     },
   );
 
@@ -106,16 +106,12 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Log out'));
     await tester.pumpAndSettle();
     expect(calls, 1);
-    expect(
-      tester
-          .widget<IconButton>(
-            find.byWidgetPredicate(
-              (w) => w is IconButton && w.tooltip == 'Settings',
-            ),
-          )
-          .onPressed,
-      isNull,
-    );
+    // Neither the arrow nor the X (wprof1) leaves the page meanwhile.
+    for (final tip in ['Back', 'Close']) {
+      await tester.tap(find.byTooltip(tip));
+      await tester.pumpAndSettle();
+      expect(find.byType(DriverProfile), findsOneWidget);
+    }
     final row = find.ancestor(
       of: find.text('Log out'),
       matching: find.byType(InkWell),

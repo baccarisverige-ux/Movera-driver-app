@@ -163,27 +163,19 @@ class _MyPublicProfileScreenState extends State<MyPublicProfileScreen> {
             // The chips' touch area is taller than they look.
             gap: 3,
             bottom: 7.3,
-            child: Wrap(
-              spacing: 6.5,
-              children: [
-                for (final e in profileLanguageNames.entries)
-                  ConstrainedBox(
-                    constraints: BoxConstraints(
-                      maxHeight: isLargeText(context) ? double.infinity : 44,
-                    ),
-                    child: MoveraChoiceChip(
-                      key: ValueKey('mpp-lang-${e.key}'),
-                      label: e.value,
-                      selected: p.languages.contains(e.key),
-                      // At 6, the chips not picked are off. While a change
-                      // is saved, [_save] takes no second one.
-                      onTap: full && !p.languages.contains(e.key)
-                          ? null
-                          : () => _toggleLanguage(e.key),
-                    ),
-                  ),
-              ],
-            ),
+            child: CloseChips([
+              for (final e in profileLanguageNames.entries)
+                MoveraChoiceChip(
+                  key: ValueKey('mpp-lang-${e.key}'),
+                  label: e.value,
+                  selected: p.languages.contains(e.key),
+                  // At 6, the chips not picked are off. While a change is
+                  // saved, [_save] takes no second one.
+                  onTap: full && !p.languages.contains(e.key)
+                      ? null
+                      : () => _toggleLanguage(e.key),
+                ),
+            ]),
           ),
           MoveraBand(
             separator: MoveraSeparator.text,

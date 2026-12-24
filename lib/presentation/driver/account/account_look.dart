@@ -112,7 +112,60 @@ class BandAndButton extends MoveraBand {
   );
 }
 
-/// White panels 14 pt apart (wmyp1).
+/// Chips close to each other (wmyp1, wadd1): 44 pt to touch, not 48.
+class CloseChips extends StatelessWidget {
+  const CloseChips(this.chips, {super.key});
+
+  final List<Widget> chips;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    spacing: 6.5,
+    children: [
+      for (final chip in chips)
+        ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: isLargeText(context) ? double.infinity : 44,
+          ),
+          child: chip,
+        ),
+    ],
+  );
+}
+
+/// The plus in the header of Vehicles (wveh3).
+class PlusIcon extends StatelessWidget {
+  const PlusIcon({super.key, this.color = MoveraPageColors.ink});
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) =>
+      CustomPaint(size: const Size.square(24.8), painter: _Plus(color));
+}
+
+class _Plus extends CustomPainter {
+  const _Plus(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final s = size.width / 24;
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 1.9 * s
+      ..strokeCap = StrokeCap.round;
+    canvas
+      ..drawLine(const Offset(12, 5) * s, const Offset(12, 19) * s, paint)
+      ..drawLine(const Offset(5, 12) * s, const Offset(19, 12) * s, paint);
+  }
+
+  @override
+  bool shouldRepaint(_Plus old) => old.color != color;
+}
+
+/// White bands 14 pt apart (wmyp1, wveh3).
 class ClosePanels extends StatelessWidget {
   const ClosePanels(this.children, {super.key});
 
@@ -127,6 +180,44 @@ class ClosePanels extends StatelessWidget {
         child,
       ],
     ],
+  );
+}
+
+/// "Join your fleet" and the words under it, above a form (wadd1).
+class LeadWords extends StatelessWidget {
+  const LeadWords(this.title, this.text, {super.key, this.titleKey});
+
+  final String title;
+  final String text;
+  final Key? titleKey;
+
+  @override
+  Widget build(BuildContext context) => MoveraInset(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          header: true,
+          child: KeepWordsText(
+            title,
+            textKey: titleKey,
+            style: MoveraPageText.style(
+              19.55,
+              weight: FontWeight.w600,
+              line: 26,
+            ),
+          ),
+        ),
+        const SizedBox(height: 3.9),
+        KeepWordsText(
+          text,
+          style: MoveraPageText.notice.copyWith(
+            fontSize: 14.34,
+            height: 20.2 / 14.34,
+          ),
+        ),
+      ],
+    ),
   );
 }
 
