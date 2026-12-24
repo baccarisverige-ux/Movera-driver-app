@@ -28,17 +28,23 @@ void installGlobalErrorHooks() {
 /// browser (an "Error" with no text) and [DriverLog.crash] never sees it.
 /// On the web the whole start (the binding, runApp and all they schedule)
 /// therefore runs in one guarded zone that hands such errors to onError,
-/// which [installGlobalErrorHooks] sets. One zone for the binding and
+/// which [installGlobalErrorHooks] sets, and then to the browser as before
+/// (once each). One zone for the binding and
 /// runApp: no "Zone mismatch". On a phone onError already gets them: the
 /// start runs in the caller's zone, as before. [web] is for tests.
 Future<void> runStartZone(Future<void> Function() start, {bool web = kIsWeb}) {
   if (!web) return start();
-  return runZonedGuarded(start, _toPlatformOnError) ?? Future<void>.value();
-}
-
-void _toPlatformOnError(Object error, StackTrace stack) {
-  final onError = PlatformDispatcher.instance.onError;
-  if (onError != null && onError(error, stack)) return;
-  // Before the hooks are set (or they declined): the browser, as before.
-  Zone.root.handleUncaughtError(error, stack);
+  return runZoned(
+    start,
+    zoneSpecification: ZoneSpecification(
+      handleUncaughtError: (self, parent, zone, error, stack) {
+        // Once to DriverLog.crash (onError, set by installGlobalErrorHooks)
+        // ...
+        PlatformDispatcher.instance.onError?.call(error, stack);
+        // ... and once on to the browser, as before: the release checks find
+        // these errors by the page's error event.
+        parent.handleUncaughtError(zone, error, stack);
+      },
+    ),
+  );
 }
