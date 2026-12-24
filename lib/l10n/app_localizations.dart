@@ -9274,6 +9274,24 @@ abstract class AppLocalizations {
   /// **'Type a street, a place or a city. Your last 5 destinations show here.'**
   String get destSearchStartBody;
 
+  /// On the Match bar, once the trip is won.
+  ///
+  /// In en, this message translates to:
+  /// **'Matched'**
+  String get offerMatched;
+
+  /// On the Match bar of an offer that is gone.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available'**
+  String get offerNotAvailable;
+
+  /// How many offers the Radar list shows.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 offer} other{{count} offers}}'**
+  String radarOffersCount(int count);
+
   /// Collect sheet, trip island and ride lines on a ride paid with Klarna, Revolut Pay or Link (the server says paymentMethod card + appPaymentMethod; contract v0.18.229 appPaymentMethods.driverTexts, word for word).
   ///
   /// In en, this message translates to:
@@ -11289,6 +11307,18 @@ abstract class AppLocalizations {
   /// **'Write to Movera'**
   String get supportWriteToMovera;
 
+  /// Driver new design (wmenu5, Q101): the support card's title in the main menu and on Support.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat with Movera Support'**
+  String get supportChatTitle;
+
+  /// Driver new design (wmenu5, Q101): the support card's link in the main menu; it opens Support as before.
+  ///
+  /// In en, this message translates to:
+  /// **'Start chat'**
+  String get supportStartChat;
+
   /// No description provided for @supportNoTicketsYet.
   ///
   /// In en, this message translates to:
@@ -11858,6 +11888,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Money was taken from your next payout because the rider got money back for a trip.'**
   String get noticeRefundTakenBody;
+
+  /// (Q103, ANSWERS 03:30) Driver new design P2, support trip picker (wtrip5, calendar wtrip3). the page title.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose trip'**
+  String get tripPickerTitle;
+
+  /// (Q103, ANSWERS 03:30) Driver new design P2, support trip picker (wtrip5, calendar wtrip3). the label over the recent trips.
+  ///
+  /// In en, this message translates to:
+  /// **'Your latest trips'**
+  String get tripPickerLatest;
+
+  /// (Q103, ANSWERS 03:30) Driver new design P2, support trip picker (wtrip5, calendar wtrip3). the button on each trip row.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose'**
+  String get tripPickerChoose;
+
+  /// (Q103, ANSWERS 03:30) Driver new design P2, support trip picker (wtrip5, calendar wtrip3). calendar mode.
+  ///
+  /// In en, this message translates to:
+  /// **'One day'**
+  String get tripPickerOneDay;
+
+  /// (Q103, ANSWERS 03:30) Driver new design P2, support trip picker (wtrip5, calendar wtrip3). calendar mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Several days'**
+  String get tripPickerSeveralDays;
+
+  /// (Q103, ANSWERS 03:30) Driver new design P2, support trip picker (wtrip5, calendar wtrip3). calendar mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole week'**
+  String get tripPickerWholeWeek;
+
+  /// (Q103, ANSWERS 03:30) Driver new design P2, support trip picker (wtrip5, calendar wtrip3). the calendar's button.
+  ///
+  /// In en, this message translates to:
+  /// **'Show {count, plural, =1{1 trip} other{{count} trips}}'**
+  String tripPickerShow(int count);
+
+  /// (Q103, ANSWERS 03:30) Driver new design P2, support trip picker (wtrip5, calendar wtrip3). the chosen days and how many trips they hold.
+  ///
+  /// In en, this message translates to:
+  /// **'{range} · {count, plural, =1{1 trip} other{{count} trips}}'**
+  String tripPickerRange(String range, int count);
 
   /// Contract v0.18.209 moveraCredit.taximeter (owner 2026-12-11, full fare as a fixed price): the full fare keyed in the taximeter as a fixed price (the server's taximeter.fixedPrice). Verbatim contract moveraCredit.taximeter.texts.taximeterFixed.
   ///

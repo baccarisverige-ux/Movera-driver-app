@@ -181,8 +181,9 @@ void main() {
     await tester.tap(find.text('OFF'));
     await tester.pump(const Duration(milliseconds: 3800));
 
-    // The grey orb on the Exclusive sheet is its Accept, once it is up.
+    // The Exclusive sheet's bar is its Accept, once it has been up 0.4 s.
     await tester.pump(const Duration(milliseconds: 16));
+    await tester.pump(const Duration(milliseconds: 500));
     await tester.pump(const Duration(milliseconds: 500));
     await tester.tap(
       find.byKey(const ValueKey<String>('home-radar-exclusive')),

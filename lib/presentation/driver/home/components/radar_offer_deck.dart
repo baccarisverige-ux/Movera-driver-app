@@ -2,10 +2,11 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 
-/// Radar offers on Home as a deck of cards: the front card on top, the
-/// next two peeking above it.
+/// Radar offers on Home as a deck of sheets on the phone's bottom edge: the
+/// front one in full, the next two as edges behind it (owner 24 Dec).
 ///
 /// - The first time it shows, the front card wiggles once so the driver
 ///   sees there are more behind.
@@ -20,6 +21,7 @@ class RadarOfferDeck extends StatefulWidget {
     required this.cardFor,
     required this.onFrontChanged,
     this.taken = const <String>{},
+    this.locked = false,
     this.top,
   });
 
@@ -33,8 +35,19 @@ class RadarOfferDeck extends StatefulWidget {
   /// Offers another driver took.
   final Set<String> taken;
 
+  /// A Match is asked: no swipe and no other touch until its answer.
+  final bool locked;
+
   /// Shown above the deck (the count badge).
   final Widget? top;
+
+  /// How much higher each next sheet's edge stands, and how much narrower
+  /// it is.
+  static const double edge = 12;
+  static const List<double> _scales = <double>[1, 0.93, 0.866];
+
+  /// The height the edges behind [count] offers' front sheet take.
+  static double edgesOf(int count) => edge * (count - 1).clamp(0, 2);
 
   @override
   State<RadarOfferDeck> createState() => _RadarOfferDeckState();
@@ -56,9 +69,14 @@ class _RadarOfferDeckState extends State<RadarOfferDeck>
     vsync: this,
     duration: const Duration(milliseconds: 900),
   );
+
+  /// Taken in front: its bar says "Not available" for 1.3 s, then it blurs
+  /// out in 0.65 s.
   late final AnimationController _blur = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 650),
+    // Reduced motion must not shorten this time.
+    animationBehavior: AnimationBehavior.preserve,
+    duration: const Duration(milliseconds: 1950),
   );
   Animation<double>? _flyAnim;
 
@@ -216,7 +234,7 @@ class _RadarOfferDeckState extends State<RadarOfferDeck>
     }
     final shown = visible.take(3).toList();
     final h = _hint.value;
-    final hintDx = _hint.isAnimating
+    final hintDx = _hint.isAnimating && !MediaQuery.disableAnimationsOf(context)
         ? math.sin(h * math.pi * 2) * -26 * (1 - h * 0.3)
         : 0.0;
 
@@ -226,15 +244,19 @@ class _RadarOfferDeckState extends State<RadarOfferDeck>
         final cards = <Widget>[];
         for (var i = shown.length - 1; i >= 0; i--) {
           final id = shown[i];
-          // Cards behind sit a little higher and smaller so their top
-          // edges peek above the front card.
-          const lifts = <double>[0, 27, 54];
-          const scales = <double>[1, 0.94, 0.88];
+          // Sheets behind stand a little higher and narrower, so only
+          // their top edges show.
+          const lifts = <double>[
+            0,
+            RadarOfferDeck.edge,
+            2 * RadarOfferDeck.edge,
+          ];
+          const scales = RadarOfferDeck._scales;
           final front = i == 0;
           final dx = front ? _dx + hintDx : 0.0;
           Widget card = widget.cardFor(id);
           if (front && _blurring == id) {
-            final b = _blur.value;
+            final b = const Interval(2 / 3, 1).transform(_blur.value);
             card = Opacity(
               opacity: 1 - Curves.easeIn.transform(b),
               child: ImageFiltered(
@@ -251,7 +273,6 @@ class _RadarOfferDeckState extends State<RadarOfferDeck>
             );
           }
           final placed = TweenAnimationBuilder<double>(
-            key: ValueKey<String>('deck-slot-$id'),
             tween: Tween<double>(end: i.toDouble()),
             duration: const Duration(milliseconds: 320),
             curve: Curves.easeOutCubic,
@@ -268,7 +289,7 @@ class _RadarOfferDeckState extends State<RadarOfferDeck>
                   alignment: Alignment.bottomCenter,
                   child: Transform.scale(
                     scale: scale,
-                    alignment: Alignment.bottomCenter,
+                    alignment: Alignment.topCenter,
                     child: child,
                   ),
                 ),
@@ -276,8 +297,26 @@ class _RadarOfferDeckState extends State<RadarOfferDeck>
             },
             child: card,
           );
-          cards.add(placed);
+          // The front sheet alone gives the deck its height; the others
+          // hang from its top and end under the screen's edge.
+          cards.add(
+            _DeckPlace(
+              key: ValueKey<String>('deck-slot-$id'),
+              behind: !front,
+              child: ExcludeSemantics(
+                excluding: !front,
+                child: IgnorePointer(ignoring: !front, child: placed),
+              ),
+            ),
+          );
         }
+        final stack = Stack(
+          clipBehavior: Clip.none,
+          alignment: Alignment.topCenter,
+          fit: StackFit.passthrough,
+          children: cards,
+        );
+        final held = AbsorbPointer(absorbing: widget.locked, child: stack);
         return Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -285,25 +324,101 @@ class _RadarOfferDeckState extends State<RadarOfferDeck>
             if (widget.top != null)
               Padding(
                 padding: EdgeInsets.only(
-                  bottom:
-                      8 +
-                      (shown.length > 2
-                          ? 54
-                          : shown.length > 1
-                          ? 27
-                          : 0),
+                  bottom: 8 + RadarOfferDeck.edgesOf(shown.length),
                 ),
                 child: Center(child: widget.top),
               ),
-            Stack(
-              clipBehavior: Clip.none,
-              alignment: Alignment.bottomCenter,
-              fit: StackFit.passthrough,
-              children: cards,
-            ),
+            if (constraints.hasBoundedHeight) Flexible(child: held) else stack,
           ],
         );
       },
+    );
+  }
+}
+
+/// Lays its sheet out like any other but, [behind] the front one, takes no
+/// height: the front sheet alone says how high the deck is.
+class _DeckPlace extends SingleChildRenderObjectWidget {
+  const _DeckPlace({super.key, required this.behind, super.child});
+
+  final bool behind;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderDeckPlace(behind);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderDeckPlace object) =>
+      object.behind = behind;
+}
+
+class _RenderDeckPlace extends RenderProxyBox {
+  _RenderDeckPlace(this._behind);
+
+  bool _behind;
+  set behind(bool value) {
+    if (value == _behind) return;
+    _behind = value;
+    markNeedsLayout();
+  }
+
+  @override
+  void performLayout() {
+    child!.layout(constraints, parentUsesSize: true);
+    size = constraints.constrain(
+      Size(child!.size.width, _behind ? 0 : child!.size.height),
+    );
+  }
+}
+
+/// The deck comes up from the phone's bottom edge like the Exclusive sheet
+/// and takes no touch until it has been up for 0.4 s, so a tap meant for
+/// the map never matches a ride. With reduced motion it is just there.
+class RadarDeckRise extends StatefulWidget {
+  const RadarDeckRise({super.key, required this.child});
+
+  final Widget child;
+
+  static const Duration rise = Duration(milliseconds: 400);
+  static const Duration hold = Duration(milliseconds: 400);
+
+  @override
+  State<RadarDeckRise> createState() => _RadarDeckRiseState();
+}
+
+class _RadarDeckRiseState extends State<RadarDeckRise>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _run = AnimationController(
+    vsync: this,
+    // Reduced motion must not shorten this time.
+    animationBehavior: AnimationBehavior.preserve,
+    duration: RadarDeckRise.rise + RadarDeckRise.hold,
+  )..forward();
+
+  late final Animation<Offset> _up =
+      Tween<Offset>(begin: const Offset(0, 1), end: Offset.zero).animate(
+        CurvedAnimation(
+          parent: _run,
+          curve: const Interval(0, .5, curve: Curves.easeOutCubic),
+        ),
+      );
+
+  @override
+  void dispose() {
+    _run.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final still = MediaQuery.disableAnimationsOf(context);
+    return AnimatedBuilder(
+      animation: _run,
+      child: widget.child,
+      builder: (context, child) => FractionalTranslation(
+        translation: still ? Offset.zero : _up.value,
+        child: AbsorbPointer(absorbing: !_run.isCompleted, child: child),
+      ),
     );
   }
 }

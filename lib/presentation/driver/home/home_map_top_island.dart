@@ -145,6 +145,7 @@ extension _HomeMapTopIsland on _DriverHomeState {
               onPointerDown: (_) => _islandWaiting.touch(),
               child: HomeIslandShell(
                 width: width,
+                exclusive: exclusive != null,
                 // Radar offers put a ring around it.
                 offers:
                     _isOnline &&
@@ -257,42 +258,44 @@ extension _HomeMapTopIsland on _DriverHomeState {
               ),
             ),
           ),
-          Positioned(
-            left: buttonInset,
-            bottom: 0,
-            child: PointerInterceptor(
-              child: Builder(
-                builder: (context) => Tooltip(
-                  message: tr.menu,
+          if (_HomeRadarSheet(this)._mapButtonsShown) ...[
+            Positioned(
+              left: buttonInset,
+              bottom: 0,
+              child: PointerInterceptor(
+                child: Builder(
+                  builder: (context) => Tooltip(
+                    message: tr.menu,
+                    child: HomeTopButton(
+                      onTap: () => Scaffold.of(context).openDrawer(),
+                      child: const HomeMenuIcon(),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              right: buttonInset,
+              bottom: 0,
+              child: PointerInterceptor(
+                child: Tooltip(
+                  message: tr.searchDestination,
                   child: HomeTopButton(
-                    onTap: () => Scaffold.of(context).openDrawer(),
-                    child: const HomeMenuIcon(),
+                    tapKey: const ValueKey<String>('destination-mode-open'),
+                    // Decision 4: greyed while a Match or Accept is with
+                    // dispatch; the mode cannot change until it is answered.
+                    onTap: _HomeOfferRules(this)._claimInFlight
+                        ? null
+                        : _openDestinationModePicker,
+                    child: Opacity(
+                      opacity: _HomeOfferRules(this)._claimInFlight ? 0.4 : 1,
+                      child: const HomeSearchIcon(),
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-          Positioned(
-            right: buttonInset,
-            bottom: 0,
-            child: PointerInterceptor(
-              child: Tooltip(
-                message: tr.searchDestination,
-                child: HomeTopButton(
-                  tapKey: const ValueKey<String>('destination-mode-open'),
-                  // Decision 4: greyed while a Match or Accept is with
-                  // dispatch; the mode cannot change until it is answered.
-                  onTap: _HomeOfferRules(this)._claimInFlight
-                      ? null
-                      : _openDestinationModePicker,
-                  child: Opacity(
-                    opacity: _HomeOfferRules(this)._claimInFlight ? 0.4 : 1,
-                    child: const HomeSearchIcon(),
-                  ),
-                ),
-              ),
-            ),
-          ),
+          ],
         ],
       ),
     );
@@ -365,56 +368,61 @@ extension _HomeMapTopIsland on _DriverHomeState {
       left: 0,
       right: 0,
       bottom: MoveraSheetMetrics.collapsedHeight - 50,
-      child: Center(
-        child: _radarDragToSheet(
-          child: ValueListenableBuilder<double>(
-            valueListenable: _panelSlidePosition,
-            builder: (context, position, _) {
-              final holdOff = _isOnline && position >= 0.5;
-              // A reservation request or an Exclusive offer brings its
-              // own Accept orb on its sheet, over this one. Offers on the deck: the radar takes
-              // the front trip.
-              final front = !holdOff && _isOnline && _outsideRadarOffer == null
-                  ? _HomeOfferRadar(this)._radarFrontOffer()
-                  : null;
-              final face = _isOnline
-                  ? (holdOff
-                        ? 'radar-hold-off'
-                        : front != null
-                        ? 'radar-accept'
-                        : 'radar-online')
-                  : _isGoingOnline
-                  ? 'radar-connecting'
-                  : 'radar-offline';
-              return AnimatedSwitcher(
-                duration: const Duration(milliseconds: 420),
-                reverseDuration: const Duration(milliseconds: 280),
-                switchInCurve: Curves.easeOutCubic,
-                switchOutCurve: Curves.easeInCubic,
-                transitionBuilder: (child, animation) => FadeTransition(
-                  opacity: animation,
-                  child: ScaleTransition(
-                    scale: Tween<double>(
-                      begin: 0.97,
-                      end: 1.0,
-                    ).animate(animation),
-                    child: child,
+      // Under an offer's sheet nothing of it is read out.
+      child: ExcludeSemantics(
+        excluding: !_HomeRadarSheet(this)._mapButtonsShown,
+        child: Center(
+          child: _radarDragToSheet(
+            child: ValueListenableBuilder<double>(
+              valueListenable: _panelSlidePosition,
+              builder: (context, position, _) {
+                final holdOff = _isOnline && position >= 0.5;
+                // A reservation request brings its own Accept orb on its
+                // sheet, an Exclusive offer its Accept bar, over this one.
+                // Offers on the deck: the radar takes the front trip.
+                final front =
+                    !holdOff && _isOnline && _outsideRadarOffer == null
+                    ? _HomeOfferRadar(this)._radarFrontOffer()
+                    : null;
+                final face = _isOnline
+                    ? (holdOff
+                          ? 'radar-hold-off'
+                          : front != null
+                          ? 'radar-accept'
+                          : 'radar-online')
+                    : _isGoingOnline
+                    ? 'radar-connecting'
+                    : 'radar-offline';
+                return AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 420),
+                  reverseDuration: const Duration(milliseconds: 280),
+                  switchInCurve: Curves.easeOutCubic,
+                  switchOutCurve: Curves.easeInCubic,
+                  transitionBuilder: (child, animation) => FadeTransition(
+                    opacity: animation,
+                    child: ScaleTransition(
+                      scale: Tween<double>(
+                        begin: 0.97,
+                        end: 1.0,
+                      ).animate(animation),
+                      child: child,
+                    ),
                   ),
-                ),
-                child: KeyedSubtree(
-                  key: ValueKey<String>(face),
-                  child: _isOnline
-                      ? (holdOff
-                            ? _holdOffRadar()
-                            : front != null
-                            ? _radarLongPressOff(_acceptRadar(front))
-                            : _buildTripRadarButton())
-                      : _isGoingOnline
-                      ? _buildGoingOnlineButton()
-                      : _buildGoOnlineButton(),
-                ),
-              );
-            },
+                  child: KeyedSubtree(
+                    key: ValueKey<String>(face),
+                    child: _isOnline
+                        ? (holdOff
+                              ? _holdOffRadar()
+                              : front != null
+                              ? _radarLongPressOff(_acceptRadar(front))
+                              : _buildTripRadarButton())
+                        : _isGoingOnline
+                        ? _buildGoingOnlineButton()
+                        : _buildGoOnlineButton(),
+                  ),
+                );
+              },
+            ),
           ),
         ),
       ),

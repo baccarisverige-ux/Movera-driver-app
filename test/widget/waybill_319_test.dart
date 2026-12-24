@@ -288,14 +288,17 @@ void main() {
     debugDisableShadows = true;
   });
 
-  testWidgets('outside a ride: the whole page under its own strip', (
+  // Owner 24 Dec, 01:34: no black strip on any screen.
+  testWidgets('outside a ride: the whole page, white up to the edge', (
     tester,
   ) async {
     await _open(tester, _record());
-    final strip = tester.getTopLeft(_page()).dy;
-    expect(strip, greaterThanOrEqualTo(62));
-    expect(strip, lessThan(100));
-    expect(tester.getBottomRight(_page()), const Offset(402, 874));
+    expect(tester.getRect(_page()), const Rect.fromLTWH(0, 0, 402, 874));
+    // Its words stay under the time and the battery.
+    final title = tester.getTopLeft(find.text('Waybill')).dy;
+    expect(title, greaterThanOrEqualTo(62));
+    expect(title, lessThan(100));
+    expect(statusIcons(), Brightness.dark);
     expect(_black, findsNothing);
     final handle = tester.ensureSemantics();
     await tester.pump();
@@ -413,6 +416,58 @@ void main() {
           bonus: const Money(minorUnits: 4000, currency: 'SEK'),
         ).riderFareLabel,
         '204,00 kr',
+      );
+    });
+
+    test('no commission: the fare is shown although it equals the earnings, '
+        'on an offer and on a booked ride whose trip started', () {
+      const hundred = Money(minorUnits: 10000, currency: 'SEK');
+      const from = GeoPoint(59.33, 18.06);
+      const to = GeoPoint(59.35, 18.07);
+      final offer = RideOffer(
+        id: 'o1',
+        category: 'Movera',
+        fare: hundred,
+        driverEarnings: hundred,
+        rating: '',
+        pickupMinutes: 1,
+        pickupKm: 1,
+        tripMinutes: 1,
+        tripKm: 1,
+        pickup: 'A',
+        dropoff: 'B',
+        pickupPosition: from,
+        dropoffPosition: to,
+        isNearby: true,
+        followsDestination: false,
+      );
+      expect(offer.riderFareLabel, '100,00 kr');
+      const row = ReservationRequestPreview(
+        category: 'Movera',
+        fare: '100,00 kr',
+        earnings: '100,00 kr',
+        currency: 'SEK',
+        pickupLabel: '07:40',
+        pickupAddress: 'A',
+        dropoffAddress: 'B',
+        pickupTime: '07:40',
+        pickupDay: 'Today',
+        tripMinutes: 18,
+        tripKm: 8,
+        pickup: from,
+        dropoff: to,
+      );
+      final started = LiveActiveTrip.snapshotOf({
+        'tripId': 't1',
+        'status': 'accepted',
+        'pickup': {'lat': 59.33, 'lng': 18.06, 'address': 'A'},
+        'dropoff': {'lat': 59.35, 'lng': 18.07, 'address': 'B'},
+        'fare': hundred.toJson(),
+        'driverTotal': hundred.toJson(),
+      })!;
+      expect(
+        RideOffer.reservation(row, started: started).riderFareLabel,
+        '100,00 kr',
       );
     });
 

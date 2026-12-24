@@ -221,7 +221,7 @@ void main() {
     final secondButton = find.byKey(
       const ValueKey<String>('radar-match-second'),
     );
-    expect(tester.widget<FilledButton>(secondButton).onPressed, isNull);
+    expect(tester.widget<GestureDetector>(secondButton).onTap, isNull);
     // The dispatch removal of our own claimed offer must not cancel opening.
     dispatch.updates.add([_offer('second')]);
     await _frames(tester, 30);

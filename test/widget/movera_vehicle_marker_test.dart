@@ -54,7 +54,10 @@ Future<Color Function(double dx, double dy)> _arrow({
     rotation: rotation,
     tilt: tilt,
   );
-  final image = await recorder.endRecording().toImage(size * density, size * density);
+  final image = await recorder.endRecording().toImage(
+    size * density,
+    size * density,
+  );
   final data = (await image.toByteData())!;
   return (double dx, double dy) {
     final x = ((size / 2 + dx) * density).floor();
@@ -112,30 +115,33 @@ void main() {
       expect(tip, greaterThan(-12));
     });
 
-    test('turquoise face, darker inner edge, white outline, soft shadow', () async {
-      final at = await _arrow();
-      // The owner's picture: lighter at the tip, darker at the back.
-      expect(_off(at(0, -9), const Color(0xFF37D0DC)), lessThan(5));
-      expect(_off(at(0, 2), const Color(0xFF27C3D3)), lessThan(5));
-      expect(_off(at(-7.5, 10), const Color(0xFF1CBACC)), lessThan(5));
-      expect(_rgb(MoveraVehicleMarker.innerEdge), 0x1894A5);
-      // Walk left from the face across the left edge (y = 6, near the
-      // back): teal, then the darker edge, then the white outline, then the
-      // shadow, then nothing.
-      final row = [for (var x = 0.0; x > -16; x -= .125) at(x, 6)];
-      final edge = row.indexWhere(
-        (c) => _off(c, MoveraVehicleMarker.innerEdge) < 12,
-      );
-      final rim = row.indexWhere((c) => c.r > .9 && c.g > .9 && c.b > .9);
-      expect(edge, greaterThan(0), reason: 'darker teal inner edge');
-      expect(rim, greaterThan(edge), reason: 'white outline outside it');
-      // Past the outline's soft edge: the see-through shadow.
-      final outside = row.sublist(rim).indexWhere((c) => c.a < .5);
-      final shadow = row[rim + outside + 1];
-      expect(shadow.a, inExclusiveRange(0, .3), reason: 'soft shadow');
-      expect(shadow.r, lessThan(.3), reason: 'dark shadow');
-      expect(at(-39, -39).a, 0);
-    });
+    test(
+      'turquoise face, darker inner edge, white outline, soft shadow',
+      () async {
+        final at = await _arrow();
+        // The owner's picture: lighter at the tip, darker at the back.
+        expect(_off(at(0, -9), const Color(0xFF37D0DC)), lessThan(5));
+        expect(_off(at(0, 2), const Color(0xFF27C3D3)), lessThan(5));
+        expect(_off(at(-7.5, 10), const Color(0xFF1CBACC)), lessThan(5));
+        expect(_rgb(MoveraVehicleMarker.innerEdge), 0x1894A5);
+        // Walk left from the face across the left edge (y = 6, near the
+        // back): teal, then the darker edge, then the white outline, then the
+        // shadow, then nothing.
+        final row = [for (var x = 0.0; x > -16; x -= .125) at(x, 6)];
+        final edge = row.indexWhere(
+          (c) => _off(c, MoveraVehicleMarker.innerEdge) < 12,
+        );
+        final rim = row.indexWhere((c) => c.r > .9 && c.g > .9 && c.b > .9);
+        expect(edge, greaterThan(0), reason: 'darker teal inner edge');
+        expect(rim, greaterThan(edge), reason: 'white outline outside it');
+        // Past the outline's soft edge: the see-through shadow.
+        final outside = row.sublist(rim).indexWhere((c) => c.a < .5);
+        final shadow = row[rim + outside + 1];
+        expect(shadow.a, inExclusiveRange(0, .3), reason: 'soft shadow');
+        expect(shadow.r, lessThan(.3), reason: 'dark shadow');
+        expect(at(-39, -39).a, 0);
+      },
+    );
 
     test('tilted: in perspective, with a mint-grey thickness', () async {
       // Pointing across a fully tilted map: no longer than seen from above.

@@ -202,7 +202,11 @@ class _ImportantRemindersBoxState extends State<ImportantRemindersBox> {
   Widget _single(DriverReminder item) {
     final words = _words(item);
     final canFix = item.fix != null;
-    final (title, rest) = _firstSentence(words.title);
+    // A line with money in it (owes Movera) is read whole: its amount and
+    // its rule stay one sentence, as the contract writes them (J11).
+    final (title, rest) = item.owed != null
+        ? (words.title, null)
+        : _firstSentence(words.title);
     final color = _colorOf(item);
     const wide = EdgeInsets.fromLTRB(
       HomeSheetLook.pad,
@@ -233,9 +237,10 @@ class _ImportantRemindersBoxState extends State<ImportantRemindersBox> {
                   ).status,
               statusKey: ValueKey('home-reminder-0-${item.level.name}'),
               // "Tap to verify it" says what the button does: grey, as in
-              // the approved picture.
+              // the approved picture. Needed for approval it stays red (G30).
               statusColor:
-                  item.kind == 'email_not_verified' ||
+                  item.kind == 'email_not_verified' &&
+                          item.level != ReminderLevel.blocksOnline ||
                       color == ImportantRemindersBox.grey
                   ? HomeSheetLook.status
                   : color,

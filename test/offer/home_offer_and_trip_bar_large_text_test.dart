@@ -18,6 +18,7 @@ import 'package:movera/widgets/layout_viewport.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../integration_test/headless_map_platform.dart';
+import '../ride_sheet/ride_letters.dart';
 
 /// L-DRIVER-LARGE-TEXT, job 6: the Home offer sheet's price and minutes,
 /// and the trip bar's two lines, at the largest text, with the real font.
@@ -176,6 +177,7 @@ void _inView(WidgetTester t, Finder f, Size size, String what) {
 
 void main() {
   setUpAll(_fonts);
+  setUpAll(loadRideLetters);
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     IslandMessages.reset();
@@ -202,11 +204,9 @@ void main() {
           final fare = find.byKey(const ValueKey<String>('exclusive-fare'));
           _oneWholeLine(t, fare, 'price');
           _inView(t, fare, size, 'price');
-          // The price is not drawn tiny to fit: at least the size of 2.0
-          // text at the base size the trip line has.
           for (final key in const [
-            'exclusive-trip',
             'exclusive-pickup-trailing',
+            'exclusive-dropoff-trailing',
           ]) {
             final f = find.byKey(ValueKey<String>(key));
             expect(f, findsOneWidget, reason: key);
@@ -216,7 +216,11 @@ void main() {
           // The trip minutes are never drawn smaller than at text 1.0 (one
           // line 17 high at 320 x 568).
           expect(
-            t.getRect(find.byKey(const ValueKey('exclusive-trip'))).height,
+            t
+                .getRect(
+                  find.byKey(const ValueKey('exclusive-dropoff-trailing')),
+                )
+                .height,
             greaterThanOrEqualTo(16.5),
             reason: 'trip minutes smaller than at text 1.0',
           );
@@ -244,6 +248,13 @@ void main() {
             expect(r.top, greaterThanOrEqualTo(0), reason: key);
             expect(r.bottom, lessThanOrEqualTo(size.height), reason: key);
           }
+          // The pinned label and timer cover no part of the drop-off.
+          expect(
+            t.getRect(find.byKey(const ValueKey('exclusive-dropoff'))).bottom,
+            lessThanOrEqualTo(
+              t.getRect(find.byKey(const ValueKey('exclusive-timer'))).top,
+            ),
+          );
           _oneWholeLine(
             t,
             find.byKey(const ValueKey('exclusive-fare')),

@@ -45,6 +45,8 @@ class HomeOfferSheet extends StatefulWidget {
     this.sheetKey = const ValueKey<String>('home-offer-sheet'),
     this.closeKey = const ValueKey<String>('offer-sheet-hide'),
     this.closeLabel,
+    this.framed = true,
+    this.touchHold = Duration.zero,
   });
 
   /// The request on the sheet; null takes the sheet down.
@@ -89,6 +91,14 @@ class HomeOfferSheet extends StatefulWidget {
   /// The close arrow's label; "Hide request" by default.
   final String? closeLabel;
 
+  /// False: [content] draws the whole sheet itself, its Accept and its ×
+  /// too (the Exclusive sheet); no orb, padding or least height here.
+  final bool framed;
+
+  /// No touch on the sheet counts until it has been up this long, so a
+  /// tap meant for the map never answers an offer.
+  final Duration touchHold;
+
   /// The orb on the top edge: the Home radar's size.
   static const double orbSize = 104;
 
@@ -126,6 +136,10 @@ class _HomeOfferSheetState extends State<HomeOfferSheet>
   bool _leaving = false;
   Timer? _riseTimer;
   Timer? _leaveTimer;
+  Timer? _holdTimer;
+
+  /// The sheet takes touches ([HomeOfferSheet.touchHold] is over).
+  late bool _touchable = widget.touchHold <= Duration.zero;
 
   /// Counts each rise or leave, so a stale animation end does nothing.
   int _run = 0;
@@ -194,6 +208,7 @@ class _HomeOfferSheetState extends State<HomeOfferSheet>
   void _riseNow() {
     if (!mounted || !_up || _leaving) return;
     final run = ++_run;
+    _holdTouches();
     if (_reduceMotion) {
       _rise.value = 1;
       _settled(run);
@@ -217,6 +232,18 @@ class _HomeOfferSheetState extends State<HomeOfferSheet>
       widget.onShown?.call();
     }
     widget.onSettled?.call();
+    if (!_touchable) {
+      _holdTimer = Timer(widget.touchHold, () {
+        if (mounted) setState(() => _touchable = true);
+      });
+    }
+  }
+
+  void _holdTouches() {
+    _holdTimer?.cancel();
+    final touchable = widget.touchHold <= Duration.zero;
+    if (touchable == _touchable) return;
+    setState(() => _touchable = touchable);
   }
 
   void _comeBack() {
@@ -278,6 +305,7 @@ class _HomeOfferSheetState extends State<HomeOfferSheet>
   void dispose() {
     _riseTimer?.cancel();
     _leaveTimer?.cancel();
+    _holdTimer?.cancel();
     _rise.dispose();
     super.dispose();
   }
@@ -290,6 +318,20 @@ class _HomeOfferSheetState extends State<HomeOfferSheet>
     final safeBottom = MediaQuery.paddingOf(context).bottom;
     const half = HomeOfferSheet.orbSize / 2;
     final minHeight = screen * widget.heightFactor;
+    if (!widget.framed) {
+      return _rising(
+        PointerInterceptor(
+          child: Listener(
+            key: widget.sheetKey,
+            behavior: HitTestBehavior.opaque,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxHeight: widget.maxHeight),
+              child: Builder(builder: content),
+            ),
+          ),
+        ),
+      );
+    }
     // Opaque to touches: nothing under the sheet (dock, map) gets them.
     final sheet = PointerInterceptor(
       child: Listener(
@@ -361,6 +403,11 @@ class _HomeOfferSheetState extends State<HomeOfferSheet>
           ),
       ],
     );
+    return _rising(layer);
+  }
+
+  /// [layer] on its way up or down.
+  Widget _rising(Widget layer) {
     return AnimatedBuilder(
       animation: _rise,
       child: layer,
@@ -373,7 +420,10 @@ class _HomeOfferSheetState extends State<HomeOfferSheet>
           child: Opacity(
             // Fully there a little before the slide ends.
             opacity: (t * 1.4).clamp(0.0, 1.0),
-            child: IgnorePointer(ignoring: _leaving, child: child),
+            child: IgnorePointer(
+              ignoring: _leaving,
+              child: AbsorbPointer(absorbing: !_touchable, child: child),
+            ),
           ),
         );
       },

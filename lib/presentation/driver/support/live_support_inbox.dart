@@ -2,26 +2,35 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:movera/presentation/driver/support/support_inbox_page.dart';
 import 'package:movera/core/api/comes_back_online.dart';
 import 'package:movera/core/api/api_error.dart';
 import 'package:movera/core/contracts/status_words.g.dart';
-import 'package:movera/core/content/driver_content_store.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/notifications/foreground_notices.dart';
-import 'package:movera/presentation/driver/content/content_card.dart';
 import 'package:movera/core/support/local_support_repository.dart';
 import 'package:movera/core/support/server_support_tickets.dart';
 import 'package:movera/core/support/ticket_error_text.dart';
-import 'package:movera/presentation/driver/notifications/notice_tile.dart';
 import 'package:movera/presentation/driver/support/support_rating_panel.dart';
 import 'package:movera/widgets/movera_dialog_theme.dart';
+import 'package:movera/widgets/movera_page.dart';
+import 'package:movera/presentation/driver/support/support_chat_parts.dart';
+import 'package:movera/presentation/driver/support/trip_picker_page.dart';
 import 'package:movera/widgets/single_route_entry.dart';
-import 'package:movera/widgets/large_text.dart';
 
 /// The live build's Support (contract v0.9.0, owner 2026-10-27): the driver
 /// writes to Movera, Admin › Support answers, and the answer shows here.
 class LiveSupportInbox extends StatefulWidget {
-  const LiveSupportInbox({super.key, required this.tickets, this.openTicketId});
+  const LiveSupportInbox({
+    super.key,
+    required this.tickets,
+    this.openTicketId,
+    this.tripPicker,
+  });
+
+  /// The trip picker "Problem with a ride" opens (tests give one with
+  /// fixed trips); default [TripPickerPage] on this phone's trips.
+  final Widget Function()? tripPicker;
 
   final ServerSupportTickets tickets;
 
@@ -108,7 +117,8 @@ class _LiveSupportInboxState extends State<LiveSupportInbox>
       return list;
     },
     onError: (Object error, StackTrace stack) {
-      retryWhenOffline(error, _reload);
+      // Back online: the tickets and the topic rows are read again.
+      retryWhenOffline(error, _reloadAll);
       Error.throwWithStackTrace(error, stack);
     },
   );
@@ -147,21 +157,45 @@ class _LiveSupportInboxState extends State<LiveSupportInbox>
     _shown = ++_asked;
   }
 
-  Future<void> _write() async {
+  static const _rideTopic = 'ride_dispute';
+
+  /// P2 (wtrip5): "Problem with a ride" first asks which trip; the ticket
+  /// carries its tripId (POST /support/tickets, already live). Back on the
+  /// picker writes nothing.
+  Future<void> _pickTripThenWrite() async {
+    final tripId = await Navigator.of(context).push<String>(
+      MaterialPageRoute(
+        builder: (_) => widget.tripPicker?.call() ?? const TripPickerPage(),
+      ),
+    );
+    if (tripId == null || !mounted) return;
+    await _write(category: _rideTopic, tripId: tripId);
+  }
+
+  Future<void> _write({String? category, String? tripId}) async {
     // Job 34: one write sheet for four quick taps (the topics read first).
     final sent = await openSingle(context, () async {
       // v0.18.15 (owner QO-4): the same seven topics as the rider app, as
       // the server has them on for the driver's country.
-      final topics = await widget.tickets.topics();
+      // The topics the page read for its rows (wsup1): no second read.
+      // The form waits a moment as it waited for that read before, so the
+      // second to fourth quick tap lands on the page (ignored) and not on
+      // the form's barrier, which would close it again (job 34).
+      final topics = await _topics;
+      await Future<void>.delayed(const Duration(milliseconds: 300));
       if (!mounted) return null;
       return showModalBottomSheet<bool>(
         context: context,
         isScrollControlled: true,
         backgroundColor: Colors.white,
+        shape: const RoundedRectangleBorder(),
         builder: (_) => _WriteSheet(
           tickets: widget.tickets,
           categories: topics,
-          phoneDrafts: LocalSupportRepository(),
+          initialCategory: category,
+          tripId: tripId,
+          // Help with one trip does not look for an older phone draft.
+          phoneDrafts: tripId == null ? LocalSupportRepository() : null,
         ),
       );
     });
@@ -173,102 +207,31 @@ class _LiveSupportInboxState extends State<LiveSupportInbox>
     }
   }
 
-  @override
-  Widget build(BuildContext context) => MoveraDialogTheme(
-    child: Scaffold(
-      key: const ValueKey<String>('live-support-inbox'),
-      appBar: _supportBar(),
-      floatingActionButton: FloatingActionButton.extended(
-        key: const ValueKey<String>('live-ticket-new'),
-        onPressed: _write,
-        backgroundColor: MoveraDialogTheme.ink,
-        foregroundColor: Colors.white,
-        icon: const Icon(Icons.add_rounded),
-        label: Text(tr.supportWriteToMovera),
-      ),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // Contract v0.10.0 §19: the Content page's Help text.
-          if (DriverContentStore.instance.help case final help?)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-              child: DriverContentCard(item: help),
-            ),
-          Expanded(child: _tickets()),
-        ],
-      ),
-    ),
-  );
+  void _reloadAll() {
+    _reload();
+    if (!mounted) return;
+    // A block, not an arrow: setState must not get the Future back.
+    setState(() {
+      _topics = widget.tickets.topics();
+    });
+  }
 
-  Widget _tickets() => FutureBuilder<List<ServerTicket>>(
-    future: _list,
-    builder: (context, snapshot) {
-      if (snapshot.connectionState != ConnectionState.done) {
-        return const Center(child: CircularProgressIndicator());
-      }
-      if (snapshot.hasError) {
-        return Center(
-          child: TextButton(
-            onPressed: _reload,
-            // No connection is said as such (owner 2026-12-23, item 4).
-            child: Text(
-              snapshot.error is ApiError &&
-                      (snapshot.error as ApiError).neverReachedServer
-                  ? tr.authErrOffline
-                  : tr.supportCouldNotLoadRetry,
-            ),
-          ),
-        );
-      }
-      final tickets = snapshot.data ?? const <ServerTicket>[];
-      if (tickets.isEmpty) {
-        return Center(child: Text(tr.supportNoTicketsYet));
-      }
-      return ListView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
-        children: [
-          for (final ticket in tickets)
-            Card(
-              color: Colors.white,
-              child: ListTile(
-                key: ValueKey<String>('live-ticket-${ticket.id}'),
-                title: KeepWordsText(
-                  ticket.subject,
-                  style: ticket.unread
-                      ? const TextStyle(fontWeight: FontWeight.w800)
-                      : null,
-                ),
-                subtitle: Text(liveTicketStatus(ticket.status)),
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    // v0.18.231: the dot of an unread notice.
-                    if (ticket.unread)
-                      Container(
-                        key: ValueKey<String>(
-                          'live-ticket-unread-${ticket.id}',
-                        ),
-                        margin: const EdgeInsets.only(right: 6),
-                        width: 7,
-                        height: 7,
-                        decoration: const BoxDecoration(
-                          color: NoticeTile.dotNormal,
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                    const Icon(Icons.chevron_right_rounded),
-                  ],
-                ),
-                onTap: () async {
-                  // Owner "Can't write": a solved ticket offers "New ticket".
-                  final again = await _openTicket(ticket.id);
-                  if (again == true && mounted) await _write();
-                },
-              ),
-            ),
-        ],
-      );
+  /// The topics as rows on the page (wsup1), read with the tickets.
+  late Future<List<String>?> _topics = widget.tickets.topics();
+
+  @override
+  Widget build(BuildContext context) => SupportInboxPage(
+    tickets: _list,
+    topics: _topics,
+    onWrite: () => _write(),
+    onTopic: (category) => category == _rideTopic
+        ? _pickTripThenWrite()
+        : _write(category: category),
+    onRetry: _reloadAll,
+    onTicket: (ticket) async {
+      // Owner "Can't write": a solved ticket offers "New ticket".
+      final again = await _openTicket(ticket.id);
+      if (again == true && mounted) await _write();
     },
   );
 }
@@ -443,76 +406,57 @@ class _LiveTicketState extends State<_LiveTicket>
 
   @override
   Widget build(BuildContext context) => MoveraDialogTheme(
-    child: Scaffold(
-      appBar: _supportBar(),
-      body: FutureBuilder<ServerTicket>(
-        future: _ticket,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState != ConnectionState.done) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          final ticket = snapshot.data;
-          if (ticket == null) {
-            return Center(child: Text(tr.supportCouldNotLoadRetry));
-          }
-          final chat = <Widget>[
-            Text(
-              ticket.subject,
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+    child: FutureBuilder<ServerTicket>(
+      future: _ticket,
+      builder: (context, snapshot) {
+        final ticket = snapshot.data;
+        // New design (wsup2): the shared white page, its title the
+        // ticket's subject once read.
+        Widget page(Widget body) => MoveraPage(
+          title: ticket?.subject ?? tr.support,
+          white: true,
+          onBack: () => Navigator.of(context).maybePop(),
+          onClose: () => closeMoveraPages(context),
+          body: body,
+        );
+        if (snapshot.connectionState != ConnectionState.done) {
+          return page(const Center(child: CircularProgressIndicator()));
+        }
+        if (ticket == null) {
+          return page(Center(child: Text(tr.supportCouldNotLoadRetry)));
+        }
+        final chat = <Widget>[
+          // The subject is the page's title (wsup2); the state under it.
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Text(
+              liveTicketStatus(ticket.status),
+              textAlign: TextAlign.center,
+              style: MoveraPageText.style(
+                15,
+              ).copyWith(color: MoveraPageColors.label),
             ),
-            Text(liveTicketStatus(ticket.status)),
-            const SizedBox(height: 16),
-            for (final message in ticket.messages)
-              Align(
-                alignment: message.fromSupport
-                    ? Alignment.centerLeft
-                    : Alignment.centerRight,
-                child: Container(
-                  margin: const EdgeInsets.only(bottom: 10),
-                  padding: const EdgeInsets.all(12),
-                  constraints: const BoxConstraints(maxWidth: 300),
-                  decoration: BoxDecoration(
-                    color: message.fromSupport
-                        ? const Color(0xFFF1F2F4)
-                        : const Color(0xFF202A30),
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (message.fromSupport &&
-                          ticket.fromMovera &&
-                          message.auto == null)
-                        const MoveraSenderLine()
-                      else if (message.fromSupport)
-                        Text(
-                          supportSenderLine(message),
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      Text(
-                        message.text,
-                        style: TextStyle(
-                          color: message.fromSupport
-                              ? const Color(0xFF202A30)
-                              : Colors.white,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-          ];
-          final finished =
-              _closedOnSend ||
-              ticket.status == 'closed' ||
-              ticket.status == 'resolved';
-          // Owner 2026-11-02 "Can't write": solved and closed tickets take no
-          // more messages; the driver opens a new ticket.
-          if (finished && !ticket.fromMovera) {
-            return SafeArea(
+          ),
+          for (final message in ticket.messages)
+            SupportBubble(
+              text: message.text,
+              mine: !message.fromSupport,
+              sender: !message.fromSupport
+                  ? null
+                  : ticket.fromMovera && message.auto == null
+                  ? const MoveraSenderLine()
+                  : Text(supportSenderLine(message)),
+            ),
+        ];
+        final finished =
+            _closedOnSend ||
+            ticket.status == 'closed' ||
+            ticket.status == 'resolved';
+        // Owner 2026-11-02 "Can't write": solved and closed tickets take no
+        // more messages; the driver opens a new ticket.
+        if (finished && !ticket.fromMovera) {
+          return page(
+            SafeArea(
               top: false,
               child: Align(
                 alignment: Alignment.topCenter,
@@ -541,9 +485,11 @@ class _LiveTicketState extends State<_LiveTicket>
                   ),
                 ),
               ),
-            );
-          }
-          return Column(
+            ),
+          );
+        }
+        return page(
+          Column(
             children: [
               Expanded(
                 child: ListView(
@@ -556,53 +502,48 @@ class _LiveTicketState extends State<_LiveTicket>
               if (finished)
                 MoveraClosedLine(unsent: _reply.text.trim())
               else
-                SafeArea(
-                  top: false,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        if (_error != null)
-                          Text(
-                            _error!,
-                            style: const TextStyle(color: Colors.red),
-                          ),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: TextField(
-                                key: const ValueKey<String>(
-                                  'live-ticket-reply',
-                                ),
-                                controller: _reply,
-                                maxLength: 5000,
-                                minLines: 1,
-                                maxLines: 4,
-                                decoration: InputDecoration(
-                                  hintText: tr.supportReplyHint,
-                                  counterText: '',
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            FilledButton(
-                              key: const ValueKey<String>(
-                                'live-ticket-reply-send',
-                              ),
-                              onPressed: _sending ? null : _send,
-                              child: Text(tr.supportReplySend),
-                            ),
-                          ],
-                        ),
-                      ],
+                SupportReplyBar(
+                  error: _error,
+                  field: TextField(
+                    key: const ValueKey<String>('live-ticket-reply'),
+                    controller: _reply,
+                    maxLength: 5000,
+                    minLines: 1,
+                    maxLines: 4,
+                    style: MoveraPageText.style(16),
+                    decoration: InputDecoration(
+                      hintText: tr.supportReplyHint,
+                      counterText: '',
+                      filled: true,
+                      fillColor: SupportBubble.grey,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 12,
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(24),
+                        borderSide: BorderSide.none,
+                      ),
                     ),
+                  ),
+                  send: FilledButton(
+                    key: const ValueKey<String>('live-ticket-reply-send'),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: MoveraPageColors.blue,
+                      foregroundColor: Colors.white,
+                      minimumSize: const Size(64, 46),
+                      textStyle: MoveraPageText.style(
+                        17,
+                      ).copyWith(fontWeight: FontWeight.w600),
+                    ),
+                    onPressed: _sending ? null : _send,
+                    child: Text(tr.supportReplySend),
                   ),
                 ),
             ],
-          );
-        },
-      ),
+          ),
+        );
+      },
     ),
   );
 }
@@ -697,6 +638,7 @@ Future<bool?> showSupportWriteSheet(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.white,
+    shape: const RoundedRectangleBorder(),
     builder: (_) =>
         _WriteSheet(tickets: tickets, categories: topics, tripId: tripId),
   );
@@ -706,9 +648,13 @@ class _WriteSheet extends StatefulWidget {
   const _WriteSheet({
     required this.tickets,
     required this.categories,
+    this.initialCategory,
     this.tripId,
     this.phoneDrafts,
   });
+
+  /// The topic the driver tapped on Support (wsup1); null: the first one.
+  final String? initialCategory;
 
   final ServerSupportTickets tickets;
 
@@ -736,7 +682,9 @@ class _WriteSheetState extends State<_WriteSheet> {
   bool _readingTopics = false;
 
   /// Null when his topic is closed: he picks another.
-  late String? _category = _categories.first;
+  late String? _category = _categories.contains(widget.initialCategory)
+      ? widget.initialCategory
+      : _categories.first;
   SupportPhoneDraft? _draft;
 
   @override
@@ -827,134 +775,141 @@ class _WriteSheetState extends State<_WriteSheet> {
     });
   }
 
+  /// A topic row on Support chose the topic: it is the page's title and
+  /// no list is shown (wsup2). The list comes back when he must choose:
+  /// from the card, the topics not read, a topic switched off.
+  bool get _chooses =>
+      widget.initialCategory == null ||
+      _topicsFailed ||
+      _category != widget.initialCategory;
+
+  Future<void> _send() async {
+    if (_subject.text.trim().isEmpty || _message.text.trim().isEmpty) {
+      setState(() => _error = tr.enterMessage);
+      return;
+    }
+    final category = _category;
+    if (category == null) {
+      setState(() => _error = tr.supportTopicClosed);
+      return;
+    }
+    setState(() {
+      _sending = true;
+      _error = null;
+    });
+    final topic = supportTopics.contains(category)
+        ? category
+        : ServerSupportTickets.categoryOf(category);
+    final subject = _subject.text.trim();
+    final text = _message.text.trim();
+    try {
+      await widget.tickets.open(
+        category: topic,
+        subject: subject,
+        text: text,
+        tripId: widget.tripId,
+        idempotencyKey: _sendKey.of([topic, subject, text, widget.tripId]),
+      );
+      // Also when he closed the form meanwhile.
+      await _draftHandled();
+      // Job 19 N12: a sheet he closed is still mounted while it
+      // slides away; a pop then would close the page under it.
+      if (mounted && ModalRoute.of(context)?.isActive == true) {
+        Navigator.of(context).pop(true);
+      }
+    } catch (error) {
+      if (!mounted) return;
+      if (topicClosed(error)) {
+        await _readTopicsAgain(category);
+        return;
+      }
+      setState(() {
+        _sending = false;
+        _error = ticketErrorText(error, tr);
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) => MoveraDialogTheme(
-    child: Padding(
-      padding: EdgeInsets.fromLTRB(
-        20,
-        20,
-        20,
-        20 + MediaQuery.of(context).viewInsets.bottom,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+    // Movera's colours, never the default purple (job 19).
+    child: SizedBox(
+      // The form is a whole page (wsup2), still the same sheet underneath.
+      height: MediaQuery.sizeOf(context).height,
+      child: MoveraPage(
+        title: _chooses
+            ? tr.supportWriteToMovera
+            : supportCategoryLabel(widget.initialCategory!),
+        onBack: () => Navigator.of(context).maybePop(),
+        onClose: () => Navigator.of(context).maybePop(),
+        resizeToAvoidBottomInset: true,
+        bottom: MoveraBottomBar(
+          child: MoveraButton(
+            key: const ValueKey<String>('live-ticket-send'),
+            label: tr.supportSendToMovera,
+            busy: _sending,
+            onTap: _sending || _readingTopics ? null : _send,
+          ),
+        ),
         children: [
-          DropdownButtonFormField<String>(
-            key: const ValueKey<String>('live-ticket-category'),
-            initialValue: _category,
-            isExpanded: true,
-            dropdownColor: Colors.white,
-            decoration: InputDecoration(labelText: tr.category),
-            items: [
-              for (final item in _categories)
-                DropdownMenuItem(
-                  value: item,
-                  child: Text(
-                    supportCategoryLabel(item),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+          MoveraBand(
+            separator: MoveraSeparator.full,
+            children: [
+              if (_chooses)
+                MoveraInset(
+                  child: DropdownButtonFormField<String>(
+                    key: const ValueKey<String>('live-ticket-category'),
+                    initialValue: _category,
+                    isExpanded: true,
+                    dropdownColor: Colors.white,
+                    decoration: InputDecoration(labelText: tr.category),
+                    items: [
+                      for (final item in _categories)
+                        DropdownMenuItem(
+                          value: item,
+                          child: Text(
+                            supportCategoryLabel(item),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                    ],
+                    onChanged: (value) => _category = value ?? _category,
                   ),
                 ),
+              MoveraField(
+                key: const ValueKey<String>('live-ticket-subject'),
+                label: tr.subject,
+                controller: _subject,
+                maxLength: 200,
+              ),
+              MoveraField(
+                key: const ValueKey<String>('live-ticket-message'),
+                label: tr.message,
+                controller: _message,
+                maxLength: 5000,
+                minLines: 6,
+                maxLines: 12,
+              ),
             ],
-            onChanged: (value) => _category = value ?? _category,
           ),
           if (_topicsFailed)
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton(
-                key: const ValueKey<String>('live-ticket-topics-again'),
-                onPressed: _readingTopics || _sending ? null : _retryTopics,
-                child: Text(tr.gateTryAgain),
+            MoveraTextButton(
+              key: const ValueKey<String>('live-ticket-topics-again'),
+              label: tr.gateTryAgain,
+              onTap: _readingTopics || _sending ? null : _retryTopics,
+            ),
+          if (_error != null)
+            MoveraInset(
+              child: Text(
+                _error!,
+                style: MoveraPageText.style(
+                  14,
+                ).copyWith(color: MoveraPageColors.red),
               ),
             ),
-          const SizedBox(height: 12),
-          TextField(
-            key: const ValueKey<String>('live-ticket-subject'),
-            controller: _subject,
-            maxLength: 200,
-            decoration: InputDecoration(labelText: tr.subject),
-          ),
-          TextField(
-            key: const ValueKey<String>('live-ticket-message'),
-            controller: _message,
-            maxLength: 5000,
-            minLines: 3,
-            maxLines: 6,
-            decoration: InputDecoration(labelText: tr.message),
-          ),
-          if (_error != null)
-            Text(_error!, style: const TextStyle(color: Colors.red)),
-          const SizedBox(height: 12),
-          FilledButton(
-            key: const ValueKey<String>('live-ticket-send'),
-            onPressed: _sending || _readingTopics
-                ? null
-                : () async {
-                    if (_subject.text.trim().isEmpty ||
-                        _message.text.trim().isEmpty) {
-                      setState(() => _error = tr.enterMessage);
-                      return;
-                    }
-                    final category = _category;
-                    if (category == null) {
-                      setState(() => _error = tr.supportTopicClosed);
-                      return;
-                    }
-                    setState(() {
-                      _sending = true;
-                      _error = null;
-                    });
-                    final topic = supportTopics.contains(category)
-                        ? category
-                        : ServerSupportTickets.categoryOf(category);
-                    final subject = _subject.text.trim();
-                    final text = _message.text.trim();
-                    try {
-                      await widget.tickets.open(
-                        category: topic,
-                        subject: subject,
-                        text: text,
-                        tripId: widget.tripId,
-                        idempotencyKey: _sendKey.of([
-                          topic,
-                          subject,
-                          text,
-                          widget.tripId,
-                        ]),
-                      );
-                      // Also when he closed the form meanwhile.
-                      await _draftHandled();
-                      // Job 19 N12: a sheet he closed is still mounted while it
-                      // slides away; a pop then would close the page under it.
-                      if (mounted &&
-                          ModalRoute.of(this.context)?.isActive == true) {
-                        Navigator.of(this.context).pop(true);
-                      }
-                    } catch (error) {
-                      if (!mounted) return;
-                      if (topicClosed(error)) {
-                        await _readTopicsAgain(category);
-                        return;
-                      }
-                      setState(() {
-                        _sending = false;
-                        _error = ticketErrorText(error, tr);
-                      });
-                    }
-                  },
-            child: Text(tr.supportSendToMovera),
-          ),
         ],
       ),
     ),
   );
 }
-
-/// The top bar in Movera's white and black, not the default purple.
-AppBar _supportBar() => AppBar(
-  title: Text(tr.support),
-  backgroundColor: Colors.white,
-  surfaceTintColor: Colors.transparent,
-  foregroundColor: MoveraDialogTheme.ink,
-);
