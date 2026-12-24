@@ -298,7 +298,7 @@ class TripRun extends StagingSession {
       }
       // Counted back from the test's own limit (minus room for writing the
       // results): the clean-up keeps a minute for Go offline, and the
-      // app's own Go offline (hold + confirm, up to ~90 s) only runs with
+      // app's own Go offline (hold, up to ~90 s) only runs with
       // two minutes left, else the API sets the driver offline.
       final testEnd = startedAt
           .add(TripRun.testLimit + extra)

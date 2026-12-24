@@ -47,8 +47,10 @@ String? offerControl() {
   return null;
 }
 
-/// Taps the offer control and waits for the trip screen.
+/// Taps the offer control, once its sheet has risen, and waits for the trip
+/// screen.
 Future<bool> acceptOffer(WidgetTester tester, String key) async {
+  await atRest(tester, byKey(key));
   if (!await tapHit(tester, byKey(key), 'offer control "$key"') &&
       shows(byKey(key))) {
     // Logged as a miss above; the run-5 way (a tap at its centre) still
@@ -283,7 +285,7 @@ Future<String?> menuPageAndBack(WidgetTester tester, String item) async {
     return 'menu did not open';
   }
   await tester.pump(const Duration(milliseconds: 400));
-  final entry = find.descendant(of: drawer, matching: find.text(item));
+  final entry = await menuEntry(tester, item);
   if (!shows(entry)) {
     CheckLog.miss('menu entry "$item" not in "driver-side-menu"');
     await backToTrip(tester);

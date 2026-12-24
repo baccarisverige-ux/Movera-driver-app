@@ -250,30 +250,76 @@ Future<bool> tapHit(WidgetTester tester, Finder finder, String what) async {
   return true;
 }
 
-/// Goes offline the app's way, then confirms "Go offline?". With the Home
-/// sheet open the online radar is a 1 s hold (`home-radar-hold-off`);
-/// with the sheet closed it is a long press on `home-radar-long-press`
-/// (home_map_panels.dart). Both open the same `go-offline-yes` dialog.
+/// Waits until [finder] can be tapped and lies still (a sheet that is still
+/// rising carries its button along). False: not in [timeout].
+Future<bool> atRest(
+  WidgetTester tester,
+  Finder finder, {
+  Duration timeout = const Duration(seconds: 5),
+}) {
+  Rect? last;
+  return pumpUntil(tester, () {
+    final hit = finder.hitTestable();
+    final now = tester.any(hit) ? tester.getRect(hit.first) : null;
+    final still = now != null && now == last;
+    last = now;
+    return still;
+  }, timeout: timeout);
+}
+
+/// The row [title] of the open side menu, its list pulled up to it when it
+/// is further down (a list builds only the rows near the screen). Finds
+/// nothing when the menu has no such row.
+Future<Finder> menuEntry(WidgetTester tester, String title) async {
+  final drawer = byKey('driver-side-menu');
+  final entry = find.descendant(of: drawer, matching: find.text(title));
+  final list = find.descendant(of: drawer, matching: find.byType(ListView));
+  for (var i = 0; i < 6 && !shows(entry) && shows(list); i++) {
+    await tester.drag(list.first, const Offset(0, -240), warnIfMissed: false);
+    await tester.pump(const Duration(milliseconds: 300));
+  }
+  return entry;
+}
+
+/// The online radar's keys that go offline on a 1 s hold: Home's sheet up,
+/// sheet down, and sheet down with a trip found (home_map_panels.dart).
+const List<String> _holdOffKeys = <String>[
+  'home-radar-hold-off',
+  'home-radar-sheet-down-hold',
+  'home-radar-trip-found-hold',
+];
+
+/// Goes offline the app's way: a 1 s hold on the online radar, or, while it
+/// shows a trip to take, a long press on it. No question follows (owner
+/// 2026-11-26): true once the radar stands on its offline face.
 Future<bool> goOffline(WidgetTester tester) async {
-  final hold = byKey('home-radar-hold-off');
   final long = byKey('home-radar-long-press');
+  Finder? hold() {
+    for (final key in _holdOffKeys) {
+      final hit = byKey(key).hitTestable();
+      if (tester.any(hit)) return hit;
+    }
+    return null;
+  }
+
   final ready = await pumpUntil(
     tester,
-    () => tester.any(hold.hitTestable()) || tester.any(long.hitTestable()),
+    () => hold() != null || tester.any(long.hitTestable()),
     timeout: const Duration(seconds: 20),
   );
   if (!ready) {
     CheckLog.miss(
-      'neither "home-radar-hold-off" nor "home-radar-long-press" tappable '
-      'in 20 s (in tree: ${shows(hold)}/${shows(long)})',
+      'no online radar tappable in 20 s (in tree: '
+      '${[
+        for (final k in [..._holdOffKeys, 'home-radar-long-press'])
+          if (shows(byKey(k))) k,
+      ]})',
     );
     return false;
   }
-  if (tester.any(hold.hitTestable())) {
-    CheckLog.say('STEP go offline: 1 s hold on home-radar-hold-off');
-    final gesture = await tester.startGesture(
-      tester.getCenter(hold.hitTestable().first),
-    );
+  if (hold() case final radar?) {
+    CheckLog.say('STEP go offline: 1 s hold on the radar');
+    final gesture = await tester.startGesture(tester.getCenter(radar.first));
     for (var i = 0; i < 8; i++) {
       await tester.pump(const Duration(milliseconds: 250));
     }
@@ -282,21 +328,14 @@ Future<bool> goOffline(WidgetTester tester) async {
     CheckLog.say('STEP go offline: long press on home-radar-long-press');
     await tester.longPress(long.hitTestable().first, warnIfMissed: false);
   }
-  final asked = await pumpUntil(
+  final off = await pumpUntil(
     tester,
-    () => shows(byKey('go-offline-yes')),
-    timeout: const Duration(seconds: 5),
+    () => shows(byKey('radar-offline')),
+    timeout: const Duration(seconds: 30),
     dismiss: false,
   );
-  if (!asked) {
-    CheckLog.miss('"go-offline-yes" (go-offline-confirm dialog) did not open');
-    return false;
-  }
-  if (!await tapHit(tester, byKey('go-offline-yes'), '"go-offline-yes"')) {
-    return false;
-  }
-  await tester.pump(const Duration(milliseconds: 500));
-  return true;
+  if (!off) CheckLog.miss('the radar did not come to its offline face');
+  return off;
 }
 
 /// Android Back, as the system button sends it.

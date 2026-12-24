@@ -398,10 +398,7 @@ extension _TripMoney on TripRun {
         () => shows(byKey('driver-side-menu')),
         timeout: const Duration(seconds: 5),
       );
-      final entry = find.descendant(
-        of: byKey('driver-side-menu'),
-        matching: find.text(tr.rideHistory),
-      );
+      final entry = await menuEntry(tester, tr.rideHistory);
       if (!shows(entry)) return;
       await tester.ensureVisible(entry.first);
       await tester.tap(entry.first, warnIfMissed: false);

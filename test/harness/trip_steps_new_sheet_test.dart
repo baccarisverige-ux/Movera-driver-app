@@ -7,11 +7,14 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:movera/core/ride/active_ride_repository.dart';
+import 'package:movera/core/ride/pickup_pin.dart';
 import 'package:movera/core/session/driver_runtime_config.dart';
 import 'package:movera/core/session/driver_runtime_scope.dart';
 import 'package:movera/core/session/driver_session_controller.dart';
 import 'package:movera/core/waybill/waybill.dart';
 import 'package:movera/presentation/driver/accept%20ride/accept_ride.dart';
+import 'package:movera/presentation/driver/accept%20ride/pickup_pin_sheet.dart';
+import 'package:movera/presentation/driver/ride%20completed/ride_completed.dart';
 import 'package:movera/presentation/driver/safety%20toolkits/safety_toolkits.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -173,5 +176,84 @@ void main() {
     expect(byKey('cash-collect-sheet'), findsOneWidget);
     await CreditHarness.close(tester);
     await h.dispose();
+  });
+
+  testWidgets('the rider\'s code is typed and sent', (tester) async {
+    _phone(tester);
+    final sent = <String>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              onPressed: () => showPickupPinSheet(
+                context,
+                submit: (pin) async {
+                  sent.add(pin);
+                  return const PickupPinOutcome(PickupPinResult.ok);
+                },
+              ),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await CreditHarness.frames(tester, 12);
+    expect(byKey('pickup-pin-field'), findsOneWidget);
+    await answerStepSheets(tester, pin: '4821');
+    await CreditHarness.frames(tester, 30);
+    expect(sent, ['4821']);
+    expect(byKey('pickup-pin-field'), findsNothing);
+    await CreditHarness.close(tester);
+  });
+
+  testWidgets('stars, waybill and Done on Ride completed take a touch', (
+    tester,
+  ) async {
+    _phone(tester);
+    InMemoryWaybillRepository.instance.setLastForTesting(
+      WaybillRecord(
+        tripId: 'ride-001',
+        statusLabel: 'Completed',
+        issuedAt: DateTime(2026, 12, 24, 10),
+        fare: '126,75 kr',
+        service: 'Comfort',
+        riderName: 'Rider',
+        pickup: 'Central Station',
+        dropoff: 'Södermalm',
+        source: WaybillRecord.moveraRadarSource,
+        driverName: 'Driver',
+        vehicle: 'Vehicle',
+        licensePlate: 'ABC 123',
+        passengerCapacity: 4,
+      ),
+    );
+    final session = DriverSessionController(initialOnline: true);
+    addTearDown(session.dispose);
+    await tester.pumpWidget(
+      ScreenUtilInit(
+        designSize: const Size(375, 812),
+        builder: (_, __) => MaterialApp(
+          home: DriverRideCompleted(
+            sessionController: session,
+            waybillRepository: InMemoryWaybillRepository.instance,
+          ),
+        ),
+      ),
+    );
+    await CreditHarness.frames(tester, 30);
+    for (final key in const [
+      'rider-rating-star-5',
+      'ride-completed-waybill',
+      'ride-completed-done',
+    ]) {
+      expect(byKey(key), findsOneWidget, reason: key);
+      await tester.ensureVisible(byKey(key));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(byKey(key).hitTestable(), findsOneWidget, reason: key);
+    }
+    await CreditHarness.close(tester);
   });
 }
