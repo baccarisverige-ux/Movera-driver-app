@@ -264,7 +264,7 @@ extension _HomeReservation on _DriverHomeState {
     final away =
         _reservationOnDock &&
         (message == null ||
-            message.title == HomeIslandNotices.reservationMatching.title);
+            message.title == driverText(DriverTexts.islandMatching));
     return IgnorePointer(
       ignoring: away,
       child: ExcludeSemantics(
