@@ -4,10 +4,12 @@ import 'package:movera/core/account/driver_account_rules.dart';
 import 'package:movera/core/account/driver_account_session.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/onboarding/onboarding_settings.dart';
-import 'package:movera/presentation/driver/account/account_style.dart';
+import 'package:movera/presentation/driver/account/account_look.dart';
 import 'package:movera/presentation/driver/documents/document_file_picker.dart';
 import 'package:movera/presentation/driver/documents/live_documents_screen.dart';
 import 'package:movera/presentation/driver/documents/upload_guide_screen.dart';
+import 'package:movera/widgets/large_text.dart';
+import 'package:movera/widgets/movera_page.dart';
 import 'package:movera/widgets/navigation_transition.dart';
 import 'package:movera/widgets/owned_route_exit.dart';
 import 'package:movera/widgets/single_route_entry.dart';
@@ -63,39 +65,48 @@ class _CarPhotosScreenState extends State<CarPhotosScreen> {
     final car = widget.vehicle.plate.isEmpty
         ? widget.vehicle.title
         : widget.vehicle.plate;
-    return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AccountStyle.appBar(
-        context,
-        tr.carPhotosTitle,
-        onBack: () => maybePopOwned(context),
-      ),
-      body: SafeArea(
-        child: ListView(
-          key: const ValueKey('car-photos'),
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
-          children: [
-            Text(tr.carPhotosIntro(car), style: AccountStyle.body()),
-            const SizedBox(height: 12),
-            for (final type in widget.photoTypes)
-              DocumentRow(
-                key: ValueKey('car-photo-$type'),
-                title: OnboardingSettingsStore.instance.nameOf(
-                  type,
-                  tr.localeName,
-                ),
-                status: _status[type] ?? 'needed',
-                onTap: () => _open(type),
-              ),
-            const SizedBox(height: 22),
-            AccountButton(
-              key: const ValueKey('car-photos-done'),
-              label: tr.carPhotosDone,
-              onPressed: () => maybePopOwned(context),
-            ),
-          ],
+    return MoveraPage(
+      title: tr.carPhotosTitle,
+      listKey: const ValueKey('car-photos'),
+      children: [
+        MoveraNotice(tr.carPhotosIntro(car)),
+        BandAndButton(
+          band: MoveraBand(
+            children: [for (final type in widget.photoTypes) _photoRow(type)],
+          ),
+          gap: 20.9,
+          button: MoveraButton(
+            key: const ValueKey('car-photos-done'),
+            label: tr.carPhotosDone,
+            onTap: () => maybePopOwned(context),
+          ),
         ),
-      ),
+      ],
+    );
+  }
+
+  Widget _photoRow(String type) {
+    final status = _status[type] ?? 'needed';
+    final word = MoveraStatusText(
+      DocumentRow.chipOf(status).$1,
+      switch (status) {
+        'approved' => MoveraStatus.good,
+        'in_review' ||
+        'waiting_for_movera' ||
+        'expiring' => MoveraStatus.waiting,
+        'rejected' || 'expired' => MoveraStatus.bad,
+        _ => MoveraStatus.neutral,
+      },
+    );
+    final large = isLargeText(context);
+    return MoveraRow(
+      key: ValueKey('car-photo-$type'),
+      icon: MoveraIcon.camera,
+      title: OnboardingSettingsStore.instance.nameOf(type, tr.localeName),
+      subtitleWidget: large ? word : null,
+      trailing: large ? null : word,
+      chevron: true,
+      onTap: () => _open(type),
     );
   }
 }

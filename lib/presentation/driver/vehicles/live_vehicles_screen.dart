@@ -4,13 +4,13 @@ import 'package:movera/core/account/account_error_message.dart';
 import 'package:movera/core/account/driver_account.dart';
 import 'package:movera/core/account/driver_account_session.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
-import 'package:movera/presentation/driver/account/account_style.dart';
+import 'package:movera/presentation/driver/account/account_look.dart';
 import 'package:movera/presentation/driver/account/add_car_screen.dart';
 import 'package:movera/presentation/driver/account/fleet_actions.dart';
-import 'package:movera/presentation/driver/account/fleet_car_card.dart';
+import 'package:movera/presentation/driver/account/fleet_car_row.dart';
 import 'package:movera/presentation/driver/account/join_fleet_screen.dart';
 import 'package:movera/widgets/navigation_transition.dart';
-import 'package:movera/widgets/owned_route_exit.dart';
+import 'package:movera/widgets/movera_page.dart';
 import 'package:movera/widgets/single_route_entry.dart';
 
 /// Vehicles, live: the fleet's cars (`GET /driver/vehicles`) with the one
@@ -108,73 +108,65 @@ class _LiveVehiclesScreenState extends State<LiveVehiclesScreen>
   Widget build(BuildContext context) {
     final me = widget.account.account;
     final owner = me?.fleet?.isOwner ?? false;
-    return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AccountStyle.appBar(
-        context,
-        tr.vehicles,
-        onBack: () => maybePopOwned(context),
-        actions: [
-          if (owner)
-            IconButton(
+    return MoveraPage(
+      title: tr.vehicles,
+      action: owner
+          ? IconButton(
               key: const ValueKey('vehicles-add'),
               tooltip: tr.fleetAddCar,
               onPressed: _addCar,
-              icon: const Icon(Icons.add_rounded, color: AccountStyle.ink),
-            ),
-        ],
-      ),
-      body: SafeArea(
-        child: RefreshIndicator(
-          color: AccountStyle.ink,
-          onRefresh: _load,
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
-            children: [
-              if (_loading)
-                const LinearProgressIndicator(color: AccountStyle.ink),
-              if (_error != null) ...[
-                AccountErrorLine(_error!),
-                const SizedBox(height: 10),
-                AccountButton(
-                  label: tr.retry,
-                  outlined: true,
-                  onPressed: _load,
-                ),
-              ],
-              if (me != null && me.awaitsFleet) ...[
-                Text(
-                  tr.holdWaitingFleetVehicle,
-                  key: const ValueKey('vehicles-awaiting-fleet'),
-                  style: AccountStyle.rowTitle(),
-                ),
-                const SizedBox(height: 6),
-                Text(tr.fleetVehiclesAwait, style: AccountStyle.hint()),
-                const SizedBox(height: 16),
-                AccountButton(
+              icon: const PlusIcon(),
+            )
+          : null,
+      body: RefreshIndicator(
+        color: MoveraPageColors.ink,
+        onRefresh: _load,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: EdgeInsets.only(
+            bottom: 28 + MediaQuery.paddingOf(context).bottom,
+          ),
+          children: moveraSpaced([
+            if (_loading) const MoveraLoadingLine(),
+            if (_error != null) ...[
+              ErrorNotice(_error!),
+              MoveraButtons([
+                MoveraButton.white(label: tr.retry, onTap: _load),
+              ]),
+            ],
+            if (me != null && me.awaitsFleet) ...[
+              LeadWords(
+                tr.holdWaitingFleetVehicle,
+                tr.fleetVehiclesAwait,
+                titleKey: const ValueKey('vehicles-awaiting-fleet'),
+              ),
+              MoveraButtons([
+                MoveraButton.white(
                   key: const ValueKey('vehicles-join'),
                   label: tr.fleetJoinLink,
-                  outlined: true,
-                  onPressed: _join,
+                  onTap: _join,
                 ),
-              ] else if (!_loading && _cars.isEmpty && _error == null)
-                Text(
-                  owner ? tr.fleetNoCars : tr.fleetNoCarsMember,
-                  style: AccountStyle.hint(),
-                ),
-              for (final car in _cars) ...[
-                FleetCarCard(
-                  vehicle: car,
-                  myDriverId: me?.driverId ?? '',
-                  activeVehicleId: me?.vehicleId,
-                  busy: _busyId == car.vehicleId,
-                  owner: owner,
-                  onPick: () => _pick(car),
-                ),
-                const SizedBox(height: 10),
-              ],
-            ],
-          ),
+              ]),
+            ] else if (!_loading && _cars.isEmpty && _error == null)
+              MoveraNotice(owner ? tr.fleetNoCars : tr.fleetNoCarsMember),
+            if (_cars.isNotEmpty)
+              ClosePanels([
+                for (final car in _cars)
+                  MoveraBand(
+                    children: [
+                      FleetCarRow(
+                        vehicle: car,
+                        myDriverId: me?.driverId ?? '',
+                        activeVehicleId: me?.vehicleId,
+                        busy: _busyId == car.vehicleId,
+                        owner: owner,
+                        ownBand: true,
+                        onPick: () => _pick(car),
+                      ),
+                    ],
+                  ),
+              ]),
+          ]),
         ),
       ),
     );

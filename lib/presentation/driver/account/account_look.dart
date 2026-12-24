@@ -84,29 +84,171 @@ class FormPageBody extends StatelessWidget {
   );
 }
 
-/// A band with its button right under it (wall1 no. 2); [notice] between
-/// them.
-class BandAndButton extends StatelessWidget {
-  const BandAndButton({
+/// A band with its button right under it (wall1 no. 2, wall2 no. 7);
+/// [notice] between them. A [MoveraBand], so that the page leaves the room
+/// of a band above it.
+class BandAndButton extends MoveraBand {
+  BandAndButton({
     super.key,
-    required this.band,
+    required Widget band,
     this.notice,
     required this.button,
-  });
+    this.gap = 15,
+  }) : super(children: [band]);
 
-  final Widget band;
   final Widget? notice;
   final Widget button;
+  final double gap;
 
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      band,
+      ...children,
       if (notice != null) ...[const SizedBox(height: 9.5), notice!],
-      const SizedBox(height: 15),
+      SizedBox(height: gap),
       MoveraInset(child: button),
     ],
+  );
+}
+
+/// Chips close to each other (wmyp1, wadd1): 44 pt to touch, not 48. At
+/// large text a long word stays whole ([keepWordsScale]).
+class CloseChips extends StatelessWidget {
+  const CloseChips(this.chips, {super.key});
+
+  final List<MoveraChoiceChip> chips;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!isLargeText(context)) {
+      return Wrap(
+        spacing: 6.5,
+        children: [
+          for (final chip in chips)
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 44),
+              child: chip,
+            ),
+        ],
+      );
+    }
+    final style = MoveraPageText.style(14, weight: FontWeight.w500);
+    return LayoutBuilder(
+      builder: (context, box) => Wrap(
+        spacing: 6.5,
+        children: [
+          for (final chip in chips)
+            MediaQuery(
+              data: MediaQuery.of(
+                context,
+              ).copyWith(textScaler: _scaler(context, chip, style, box)),
+              child: chip,
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// The chip has 13 pt left and right of its words.
+  TextScaler _scaler(
+    BuildContext context,
+    MoveraChoiceChip chip,
+    TextStyle style,
+    BoxConstraints box,
+  ) {
+    final held = keepWordsScale(context, chip.label, style, box.maxWidth - 27);
+    return held == null
+        ? MediaQuery.textScalerOf(context)
+        : TextScaler.linear(held);
+  }
+}
+
+/// The plus in the header of Vehicles (wveh3).
+class PlusIcon extends StatelessWidget {
+  const PlusIcon({super.key, this.color = MoveraPageColors.ink});
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) =>
+      CustomPaint(size: const Size.square(24.8), painter: _Plus(color));
+}
+
+class _Plus extends CustomPainter {
+  const _Plus(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final s = size.width / 24;
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 1.9 * s
+      ..strokeCap = StrokeCap.round;
+    canvas
+      ..drawLine(const Offset(12, 5) * s, const Offset(12, 19) * s, paint)
+      ..drawLine(const Offset(5, 12) * s, const Offset(19, 12) * s, paint);
+  }
+
+  @override
+  bool shouldRepaint(_Plus old) => old.color != color;
+}
+
+/// White bands 14 pt apart (wmyp1, wveh3).
+class ClosePanels extends StatelessWidget {
+  const ClosePanels(this.children, {super.key});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      for (final (i, child) in children.indexed) ...[
+        if (i > 0) const SizedBox(height: 14.3),
+        child,
+      ],
+    ],
+  );
+}
+
+/// "Join your fleet" and the words under it, above a form (wadd1).
+class LeadWords extends StatelessWidget {
+  const LeadWords(this.title, this.text, {super.key, this.titleKey});
+
+  final String title;
+  final String text;
+  final Key? titleKey;
+
+  @override
+  Widget build(BuildContext context) => MoveraInset(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          header: true,
+          child: KeepWordsText(
+            title,
+            textKey: titleKey,
+            style: MoveraPageText.style(
+              19.55,
+              weight: FontWeight.w600,
+              line: 26,
+            ),
+          ),
+        ),
+        const SizedBox(height: 3.9),
+        KeepWordsText(
+          text,
+          style: MoveraPageText.notice.copyWith(
+            fontSize: 14.34,
+            height: 20.2 / 14.34,
+          ),
+        ),
+      ],
+    ),
   );
 }
 
