@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:movera/core/content/driver_app_texts.dart';
 import 'package:movera/presentation/driver/signup/signup_checklist_screen.dart';
+import 'package:movera/presentation/driver/signup/signup_info_screen.dart';
 import 'package:movera/presentation/driver/signup/signup_profile_screen.dart';
 
 import 'signup_fake.dart';
@@ -116,5 +117,46 @@ void main() {
     await settle(tester);
     expect(flow.data.accountType, 'fleet');
     expect(find.byKey(const ValueKey('signup-companyName')), findsOneWidget);
+  });
+
+  testWidgets('20 your details: grey line, Country and Region band, You '
+      'band with the names side by side, home address band, Continue', (
+    tester,
+  ) async {
+    final flow = fakeFlow(FakeSignupServer(), phone: '+46700000000')
+      ..data.country = 'SE'
+      ..data.cityId = 'stockholm_lan'
+      ..data.firstName = 'Alex'
+      ..data.lastName = 'Sample'
+      ..data.email = 'name@example.com'
+      ..data.street = 'Samplegatan 1'
+      ..data.postalCode = '111 22'
+      ..data.city = 'Stockholm'
+      ..data.language = 'en';
+    await _picture(
+      tester,
+      '20-details',
+      SignupInfoScreen(flow: flow),
+      before: () async {
+        await typeIn(tester, 'signup-firstName', 'Alex');
+        await typeIn(tester, 'signup-lastName', 'Sample');
+        await typeIn(tester, 'signup-email', 'name@example.com');
+        FocusManager.instance.primaryFocus?.unfocus();
+        await settle(tester);
+        await tester.drag(
+          find.byKey(const ValueKey('signup-info-screen')),
+          const Offset(0, 300),
+        );
+        await settle(tester);
+      },
+    );
+    expect(find.text('As they appear on your official papers.'), findsOne);
+    final first = tester.getRect(
+      find.byKey(const ValueKey('signup-firstName')),
+    );
+    final last = tester.getRect(find.byKey(const ValueKey('signup-lastName')));
+    expect(first.top, last.top);
+    expect(last.left, greaterThan(first.right - 1));
+    expect(find.byKey(const ValueKey('signup-country')), findsOneWidget);
   });
 }

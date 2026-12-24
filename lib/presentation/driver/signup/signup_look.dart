@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/presentation/driver/deferred_screens.dart';
+import 'package:movera/widgets/large_text.dart';
 import 'package:movera/widgets/movera_page.dart';
 
 /// The few parts only the sign-up pages need on top of the shared ones
@@ -33,4 +34,48 @@ class SignupSupportLink extends StatelessWidget {
             context,
           ).push(MaterialPageRoute<void>(builder: (_) => supportScreen())),
   );
+}
+
+/// Two fields side by side in one band row with a thin line between them
+/// (First name | Last name, Postal code | City, picture 20). From large text
+/// 1.6 they stand under each other with the band's line between them.
+class SignupFieldPair extends StatelessWidget {
+  const SignupFieldPair(this.left, this.right, {super.key, this.leftFlex = 1});
+
+  final Widget left;
+  final Widget right;
+  final int leftFlex;
+
+  @override
+  Widget build(BuildContext context) {
+    if (isLargeText(context)) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          left,
+          const Divider(
+            height: 1,
+            thickness: .98,
+            indent: 15.64,
+            color: MoveraPageColors.separator,
+          ),
+          right,
+        ],
+      );
+    }
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(flex: leftFlex, child: left),
+          const VerticalDivider(
+            width: 1,
+            thickness: .98,
+            color: MoveraPageColors.separator,
+          ),
+          Expanded(child: right),
+        ],
+      ),
+    );
+  }
 }
