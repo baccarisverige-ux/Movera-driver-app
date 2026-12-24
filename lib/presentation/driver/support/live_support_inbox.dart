@@ -209,7 +209,11 @@ class _LiveSupportInboxState extends State<LiveSupportInbox>
 
   void _reloadAll() {
     _reload();
-    if (mounted) setState(() => _topics = widget.tickets.topics());
+    if (!mounted) return;
+    // A block, not an arrow: setState must not get the Future back.
+    setState(() {
+      _topics = widget.tickets.topics();
+    });
   }
 
   /// The topics as rows on the page (wsup1), read with the tickets.
