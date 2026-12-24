@@ -288,14 +288,17 @@ void main() {
     debugDisableShadows = true;
   });
 
-  testWidgets('outside a ride: the whole page under its own strip', (
+  // Owner 24 Dec, 01:34: no black strip on any screen.
+  testWidgets('outside a ride: the whole page, white up to the edge', (
     tester,
   ) async {
     await _open(tester, _record());
-    final strip = tester.getTopLeft(_page()).dy;
-    expect(strip, greaterThanOrEqualTo(62));
-    expect(strip, lessThan(100));
-    expect(tester.getBottomRight(_page()), const Offset(402, 874));
+    expect(tester.getRect(_page()), const Rect.fromLTWH(0, 0, 402, 874));
+    // Its words stay under the time and the battery.
+    final title = tester.getTopLeft(find.text('Waybill')).dy;
+    expect(title, greaterThanOrEqualTo(62));
+    expect(title, lessThan(100));
+    expect(statusIcons(), Brightness.dark);
     expect(_black, findsNothing);
     final handle = tester.ensureSemantics();
     await tester.pump();

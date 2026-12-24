@@ -64,23 +64,22 @@ Color _discAt(WidgetTester tester, Offset at) {
 }
 
 void main() {
-  testWidgets('driver-u170: the menu ONLINE / OFFLINE pill reads at 4.5:1', (
+  testWidgets('driver-u170: the menu Online / Offline word reads at 4.5:1', (
     tester,
   ) async {
+    // New design (wmenu5): the word stands in the profile row's grey line
+    // on the white page, no pill any more; the bar stays 4.5:1.
     for (final online in [true, false]) {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(body: DriverSideMenu(isOnline: online)),
         ),
       );
-      final pill = find.byKey(const ValueKey<String>('menu-live-status'));
-      final fill =
-          (tester.widget<Container>(pill).decoration! as BoxDecoration).color!;
       final word = tester.widget<Text>(
-        find.descendant(of: pill, matching: find.byType(Text)),
+        find.byKey(const ValueKey<String>('menu-live-status')),
       );
       expect(
-        _contrast(word.style!.color!, _onWhite(fill)),
+        _contrast(word.style!.color!, Colors.white),
         greaterThanOrEqualTo(4.5),
         reason: online ? 'online' : 'offline',
       );

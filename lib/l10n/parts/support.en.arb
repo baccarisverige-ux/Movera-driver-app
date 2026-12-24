@@ -160,6 +160,14 @@
     "description": "Job 19: after help with one trip was sent from Trip details."
   },
   "supportWriteToMovera": "Write to Movera",
+  "supportChatTitle": "Chat with Movera Support",
+  "@supportChatTitle": {
+    "description": "Driver new design (wmenu5, Q101): the support card's title in the main menu and on Support."
+  },
+  "supportStartChat": "Start chat",
+  "@supportStartChat": {
+    "description": "Driver new design (wmenu5, Q101): the support card's link in the main menu; it opens Support as before."
+  },
   "supportNoTicketsYet": "No messages to Movera yet.",
   "contentUpdateTitle": "Update the app",
   "contentUpdateBody": "This version of Movera Driver can no longer be used. Update it to keep driving.",
@@ -331,5 +339,21 @@
   "noticeRefundTakenBody": "Money was taken from your next payout because the rider got money back for a trip.",
   "@noticeRefundTakenBody": {
     "description": "Job A7: bell body fallback for driver_refund_taken."
-  }
+  },
+  "tripPickerTitle": "Choose trip",
+  "@tripPickerTitle": {"description": "(Q103, ANSWERS 03:30) Driver new design P2, support trip picker (wtrip5, calendar wtrip3). the page title."},
+  "tripPickerLatest": "Your latest trips",
+  "@tripPickerLatest": {"description": "(Q103, ANSWERS 03:30) Driver new design P2, support trip picker (wtrip5, calendar wtrip3). the label over the recent trips."},
+  "tripPickerChoose": "Choose",
+  "@tripPickerChoose": {"description": "(Q103, ANSWERS 03:30) Driver new design P2, support trip picker (wtrip5, calendar wtrip3). the button on each trip row."},
+  "tripPickerOneDay": "One day",
+  "@tripPickerOneDay": {"description": "(Q103, ANSWERS 03:30) Driver new design P2, support trip picker (wtrip5, calendar wtrip3). calendar mode."},
+  "tripPickerSeveralDays": "Several days",
+  "@tripPickerSeveralDays": {"description": "(Q103, ANSWERS 03:30) Driver new design P2, support trip picker (wtrip5, calendar wtrip3). calendar mode."},
+  "tripPickerWholeWeek": "Whole week",
+  "@tripPickerWholeWeek": {"description": "(Q103, ANSWERS 03:30) Driver new design P2, support trip picker (wtrip5, calendar wtrip3). calendar mode."},
+  "tripPickerShow": "Show {count, plural, =1{1 trip} other{{count} trips}}",
+  "@tripPickerShow": {"description": "(Q103, ANSWERS 03:30) Driver new design P2, support trip picker (wtrip5, calendar wtrip3). the calendar's button.", "placeholders": {"count": {"type": "int"}}},
+  "tripPickerRange": "{range} · {count, plural, =1{1 trip} other{{count} trips}}",
+  "@tripPickerRange": {"description": "(Q103, ANSWERS 03:30) Driver new design P2, support trip picker (wtrip5, calendar wtrip3). the chosen days and how many trips they hold.", "placeholders": {"range": {"type": "String"}, "count": {"type": "int"}}}
 }

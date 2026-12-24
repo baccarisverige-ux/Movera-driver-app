@@ -96,7 +96,7 @@ void main() {
   );
 
   testWidgets(
-    'Driver menu is full-height, closes on scrim, and Back returns to menu',
+    'Driver menu is a full page, closes with its X, and Back returns to menu',
     (WidgetTester tester) async {
       addTearDown(() => tester.binding.setSurfaceSize(null));
       await pumpHome(tester, const Size(320, 700));
@@ -114,11 +114,15 @@ void main() {
         tester.getSize(drawer).height,
         tester.getSize(find.byType(DriverHome)).height,
       );
-      expect(find.byTooltip('Close menu'), findsNothing);
+      // New design (wmenu5): the menu is a whole white page, so there is no
+      // map left to tap; its X closes it.
+      expect(
+        tester.getSize(drawer).width,
+        tester.getSize(find.byType(DriverHome)).width,
+      );
       expectNoException(tester);
 
-      // The uncovered map/scrim area closes the menu; no X button is required.
-      await tester.tapAt(const Offset(316, 350));
+      await tester.tap(find.byKey(const ValueKey('movera-page-close')));
       await advanceAnimation(tester, const Duration(milliseconds: 420));
       expect(scaffoldState.isDrawerOpen, isFalse);
       expectNoException(tester);
