@@ -9010,4 +9010,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get yearStatementOpen => 'Year statement for the tax office';
+
+  @override
+  String get rcDateLabel => 'Date';
+
+  @override
+  String get rcEndedAtLabel => 'Ended at';
+
+  @override
+  String get rcMinutesLabel => 'Minutes';
+
+  @override
+  String get rcDistanceLabel => 'Distance';
 }

@@ -635,7 +635,8 @@ void main() {
         'Distance',
         'Passenger',
       ])
-        tester.getTopLeft(find.text(title)).dy,
+        // The row's title (this rider is named "Passenger" too).
+        tester.getTopLeft(find.text(title).first).dy,
     ];
     expect([...tops]..sort(), tops);
     final last = InMemoryWaybillRepository.instance.last!;

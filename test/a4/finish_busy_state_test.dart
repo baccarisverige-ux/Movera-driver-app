@@ -271,13 +271,25 @@ void main() {
     // The next-trip look-up (GET /driver/profile) has not answered yet.
     // v0.18.113 BQ-S13: the summary also reads the trip once for its
     // callOpenUntil (Call rider window), so that read may come after it.
+    // Order 12:39 UTC 24 Dec (wdone7): it also reads the trip's details
+    // once (Date, Ended at, Minutes, Distance). Nothing else.
     final afterComplete = requests.sublist(
       requests.lastIndexOf('POST /api/v1/trips/live-trip/complete') + 1,
     );
     expect(afterComplete, contains('GET /api/v1/driver/profile'));
+    const summaryReads = {
+      'GET /api/v1/trips/live-trip',
+      'GET /api/v1/driver/trips/live-trip/details',
+    };
     expect(
-      afterComplete.where((r) => r != 'GET /api/v1/trips/live-trip'),
+      afterComplete.where((r) => !summaryReads.contains(r)),
       everyElement('GET /api/v1/driver/profile'),
+    );
+    expect(
+      afterComplete
+          .where((r) => r == 'GET /api/v1/driver/trips/live-trip/details')
+          .length,
+      lessThanOrEqualTo(1),
     );
     expect(profileGate!.isCompleted, isFalse);
     expect(find.byType(DriverRideCompleted), findsOneWidget);

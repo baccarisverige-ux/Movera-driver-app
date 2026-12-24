@@ -48,6 +48,8 @@ Future<List<String>> _pump(
   String? receiptNumber = 'SE-2026-1042',
   Future<TripDetailsResult> Function(String tripId)? loadDetails,
 }) async {
+  // Each call opens a new page (as the trip screen pushes it).
+  await tester.pumpWidget(const SizedBox());
   InMemoryWaybillRepository.instance
     ..reset()
     ..beginCurrent(record)

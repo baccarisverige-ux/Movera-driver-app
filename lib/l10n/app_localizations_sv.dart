@@ -9023,4 +9023,16 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get yearStatementOpen => 'Årsbesked för Skatteverket';
+
+  @override
+  String get rcDateLabel => 'Datum';
+
+  @override
+  String get rcEndedAtLabel => 'Avslutad';
+
+  @override
+  String get rcMinutesLabel => 'Minuter';
+
+  @override
+  String get rcDistanceLabel => 'Sträcka';
 }

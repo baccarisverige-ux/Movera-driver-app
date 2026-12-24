@@ -67,6 +67,7 @@ enum MoveraIcon {
   phone('phone', thin: true),
   questionCircle('question-circle', thin: true),
   refresh('refresh'),
+  route('route'),
   routing2('routing-2', thin: true),
   scanner('scanner'),
   settings('settings', thin: true),
