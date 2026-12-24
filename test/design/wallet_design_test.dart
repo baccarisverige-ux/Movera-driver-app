@@ -85,7 +85,7 @@ void main() {
 
   late LiveDriverServices live;
 
-  void serve({bool owes = true}) {
+  void serve({bool owes = true, Map<String, dynamic>? account}) {
     final tokens = MemoryTokenStore()..save(access: 'a', refresh: 'r');
     http.Response json(Object body, [int code = 200]) => http.Response(
       jsonEncode(body),
@@ -105,11 +105,14 @@ void main() {
         });
       }
       if (path.endsWith('/driver/payout-account')) {
-        return json({
-          'status': 'active',
-          'heldBalance': money(0),
-          'nextPayoutAt': null,
-        });
+        return json(
+          account ??
+              {
+                'status': 'active',
+                'heldBalance': money(0),
+                'nextPayoutAt': null,
+              },
+        );
       }
       if (path.endsWith('/driver/earnings')) {
         return json({
@@ -352,6 +355,53 @@ void main() {
     expect(started, 1);
     t.takeException();
   });
+
+  for (final added in [false, true]) {
+    testWidgets('My bank (wban1, ${added ? 'bank added' : 'no bank'})', (
+      t,
+    ) async {
+      serve(
+        account: added
+            ? {
+                'status': 'active',
+                'heldBalance': money(0),
+                'nextPayoutAt': '2026-12-28T08:00:00Z',
+              }
+            : {
+                'status': 'none',
+                'heldBalance': money(124050),
+                'nextPayoutAt': null,
+              },
+      );
+      final key = await pumpDesignPage(t, const MyBank());
+      await t.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await t.pump();
+      expect(find.text('My bank'), findsOneWidget);
+      if (added) {
+        expect(
+          find.text('Bank added: card rides are paid every week'),
+          findsOneWidget,
+        );
+        expect(find.text('Next payout'), findsOneWidget);
+        expect(find.text('28 Dec 2026'), findsOneWidget);
+      } else {
+        expect(find.text('Add bank to get paid'), findsOneWidget);
+        expect(find.text('Waiting for you'), findsOneWidget);
+        expect(find.text('1 240,50 kr'), findsOneWidget);
+        expect(
+          find.byKey(const ValueKey('payout-add-bank-button')),
+          findsOneWidget,
+        );
+      }
+      await designShot(
+        t,
+        key,
+        added ? 'wban1-right-built' : 'wban1-left-built',
+      );
+    });
+  }
 }
 
 class _NoGps implements DriverLocationRepository {
