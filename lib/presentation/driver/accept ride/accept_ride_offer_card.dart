@@ -91,7 +91,16 @@ extension _AcceptRideOfferCard on _AcceptRideState {
     // own `expiresAt`; a demo offer has the whole admin time.
     final (:left, :span) = _offerTimeLeft(offer);
     final asking = _onTripRadarState == _OnTripRadarState.matching;
-    return OfferSheet(
+    // Q128: the shield stands on the right, and the × at the sheet's top
+    // right landed where the shield was a moment before; a finger on its
+    // way to the shield denied the offer. During a trip the × stands at
+    // the top LEFT (the sheet's own one is left out).
+    final deny = OfferCloseButton(
+      touchKey: const ValueKey<String>('on-trip-radar-deny'),
+      label: tr.deny,
+      onTap: asking ? null : _AcceptRideTripRadar(this)._denyNextTripRadar,
+    );
+    final sheet = OfferSheet(
       cardKey: const ValueKey<String>('on-trip-radar-offer-button'),
       details: _offerDetails(offer),
       foot: TweenAnimationBuilder<double>(
@@ -117,11 +126,18 @@ extension _AcceptRideOfferCard on _AcceptRideState {
         breathes: true,
         onTap: _AcceptRideTripRadar(this)._acceptNextTripRadar,
       ),
-      close: OfferCloseButton(
-        touchKey: const ValueKey<String>('on-trip-radar-deny'),
-        label: tr.deny,
-        onTap: asking ? null : _AcceptRideTripRadar(this)._denyNextTripRadar,
-      ),
+      close: null,
+    );
+    return Stack(
+      children: [
+        sheet,
+        // Where the sheet puts its own ×, mirrored to the left.
+        Positioned(
+          top: 16 + 32 / 3 - 24,
+          left: 50 / 3 + 32 / 3 - 24,
+          child: deny,
+        ),
+      ],
     );
   }
 
