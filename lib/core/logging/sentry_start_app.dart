@@ -5,6 +5,7 @@ import 'package:movera/core/logging/crash_reports.dart';
 import 'package:movera/core/logging/sentry_extras.dart';
 import 'package:movera/core/logging/sentry_start.dart';
 import 'package:movera/core/logging/trace_log.dart';
+import 'package:movera/core/platform/periodic_on_screen.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
 /// v0.18.196 (`contract.json#sentry`; owner 2026-12-02): starts Sentry (EU)
@@ -68,7 +69,8 @@ Future<void> startDriverSentry(CrashReportSink reports) async {
   );
   await starter.check();
   // Every minute: the switch again (off closes at once) and the signed-in id.
-  Timer.periodic(const Duration(minutes: 1), (_) async {
+  // Hidden, no reads (battery and data): the switch is read on resume.
+  periodicOnScreen(const Duration(minutes: 1), () async {
     await starter.check();
     if (starter.started) await applySentryIdentity(await userId(), 'driver');
   });

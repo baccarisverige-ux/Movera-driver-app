@@ -4,6 +4,7 @@ import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter/widgets.dart';
+import 'package:movera/core/platform/periodic_on_screen.dart';
 
 /// Contract v0.18.193 (`contract.json#diagnosticTrace`; owner 2026-11-29
 /// "Could u add log in different area all kind to find bugs? Also for all
@@ -633,7 +634,8 @@ class TraceSwitchReader with WidgetsBindingObserver {
 
   void start() {
     unawaited(refresh());
-    _timer = Timer.periodic(const Duration(minutes: 30), (_) => refresh());
+    // Hidden, no reads: the switch is read again on resume.
+    _timer = periodicOnScreen(const Duration(minutes: 30), refresh);
     try {
       WidgetsBinding.instance.addObserver(this);
     } catch (_) {

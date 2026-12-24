@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:movera/core/api/comes_back_online.dart';
 import 'package:movera/widgets/large_text.dart';
 import 'package:movera/core/contracts/status_words.g.dart';
 import 'package:flutter/services.dart';
@@ -52,7 +53,7 @@ class MyFleetScreen extends StatefulWidget {
 }
 
 class _MyFleetScreenState extends State<MyFleetScreen>
-    with WidgetsBindingObserver {
+    with WidgetsBindingObserver, ComesBackOnline<MyFleetScreen> {
   FleetView? _view;
 
   /// Round 4b: a driver account's incoming invites and own request.
@@ -115,8 +116,10 @@ class _MyFleetScreenState extends State<MyFleetScreen>
           _invitations = const [];
         });
       }
+      backOnline();
     } catch (error) {
       if (!mounted) return;
+      retryWhenOffline(error, _load);
       setState(
         () =>
             _error = accountErrorMessage(error, fallback: tr.fleetCouldNotLoad),
