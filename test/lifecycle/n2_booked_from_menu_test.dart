@@ -264,14 +264,17 @@ void main() {
       isFalse,
       reason: 'the menu stayed open under the trip',
     );
-    // "Done": the trip's screens close, back to Home.
+    // "Done": the trip's pages close (as the trip's own end pops them),
+    // and Home shows: the menu finishes closing, the driver is on Home.
     Navigator.of(home).popUntil((route) => route == homeRoute);
+    await tester.pump();
+    final homeAgain = homeRoute.isCurrent;
     await frames(10);
-    expect(homeRoute.isCurrent, isTrue);
+    expect(homeAgain, isTrue);
     expect(
-      find.byType(DriverSideMenu),
+      find.byType(DriverSideMenu, skipOffstage: false),
       findsNothing,
-      reason: 'after the trip the driver stands on the open menu',
+      reason: 'after Done the driver stands on the open menu',
     );
     await tester.pumpWidget(const SizedBox.shrink());
     await live.dispose();

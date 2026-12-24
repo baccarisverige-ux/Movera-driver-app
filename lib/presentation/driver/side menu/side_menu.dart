@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -67,7 +69,27 @@ class _DriverSideMenuState extends State<DriverSideMenu> {
 
   // The destination opens over the menu, so Back shows the menu again.
   void _open(BuildContext context, Widget page) {
-    pushSingle(context, DriverMenuRoute(page), rootNavigator: true);
+    final home = ModalRoute.of(context);
+    final route = DriverMenuRoute(page);
+    final closed = pushSingle(context, route, rootNavigator: true);
+    if (route.isActive) unawaited(_closeUnderNewPage(closed, home));
+  }
+
+  /// N2's open point 1 (3B order 11:12 UTC 24 Dec): the page opened from the
+  /// menu closed, and something else now stands over Home (a booked ride
+  /// started from Scheduled rides opens its trip). The menu is Home's
+  /// drawer, so it would wait open under that page and show after it, not
+  /// Home. It closes then. Back from the page (Home on top again) keeps it.
+  Future<void> _closeUnderNewPage(
+    Future<Object?> closed,
+    ModalRoute<Object?>? home,
+  ) async {
+    await closed;
+    // The page that takes its place opens in the same frame.
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted || home == null || !home.isActive || home.isCurrent) return;
+    final scaffold = Scaffold.maybeOf(context);
+    if (scaffold != null && scaffold.isDrawerOpen) scaffold.closeDrawer();
   }
 
   /// Back and X close the menu: the drawer when it is one, else its route.
