@@ -13,6 +13,7 @@ import 'package:movera/core/support/ticket_error_text.dart';
 import 'package:movera/presentation/driver/support/support_rating_panel.dart';
 import 'package:movera/widgets/movera_dialog_theme.dart';
 import 'package:movera/widgets/movera_page.dart';
+import 'package:movera/presentation/driver/support/support_chat_parts.dart';
 import 'package:movera/widgets/single_route_entry.dart';
 
 /// The live build's Support (contract v0.9.0, owner 2026-10-27): the driver
@@ -357,76 +358,57 @@ class _LiveTicketState extends State<_LiveTicket>
 
   @override
   Widget build(BuildContext context) => MoveraDialogTheme(
-    child: Scaffold(
-      appBar: _supportBar(),
-      body: FutureBuilder<ServerTicket>(
-        future: _ticket,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState != ConnectionState.done) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          final ticket = snapshot.data;
-          if (ticket == null) {
-            return Center(child: Text(tr.supportCouldNotLoadRetry));
-          }
-          final chat = <Widget>[
-            Text(
-              ticket.subject,
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+    child: FutureBuilder<ServerTicket>(
+      future: _ticket,
+      builder: (context, snapshot) {
+        final ticket = snapshot.data;
+        // New design (wsup2): the shared white page, its title the
+        // ticket's subject once read.
+        Widget page(Widget body) => MoveraPage(
+          title: ticket?.subject ?? tr.support,
+          white: true,
+          onBack: () => Navigator.of(context).maybePop(),
+          onClose: () => closeMoveraPages(context),
+          body: body,
+        );
+        if (snapshot.connectionState != ConnectionState.done) {
+          return page(const Center(child: CircularProgressIndicator()));
+        }
+        if (ticket == null) {
+          return page(Center(child: Text(tr.supportCouldNotLoadRetry)));
+        }
+        final chat = <Widget>[
+          // The subject is the page's title (wsup2); the state under it.
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Text(
+              liveTicketStatus(ticket.status),
+              textAlign: TextAlign.center,
+              style: MoveraPageText.style(
+                15,
+              ).copyWith(color: MoveraPageColors.label),
             ),
-            Text(liveTicketStatus(ticket.status)),
-            const SizedBox(height: 16),
-            for (final message in ticket.messages)
-              Align(
-                alignment: message.fromSupport
-                    ? Alignment.centerLeft
-                    : Alignment.centerRight,
-                child: Container(
-                  margin: const EdgeInsets.only(bottom: 10),
-                  padding: const EdgeInsets.all(12),
-                  constraints: const BoxConstraints(maxWidth: 300),
-                  decoration: BoxDecoration(
-                    color: message.fromSupport
-                        ? const Color(0xFFF1F2F4)
-                        : const Color(0xFF202A30),
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (message.fromSupport &&
-                          ticket.fromMovera &&
-                          message.auto == null)
-                        const MoveraSenderLine()
-                      else if (message.fromSupport)
-                        Text(
-                          supportSenderLine(message),
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      Text(
-                        message.text,
-                        style: TextStyle(
-                          color: message.fromSupport
-                              ? const Color(0xFF202A30)
-                              : Colors.white,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-          ];
-          final finished =
-              _closedOnSend ||
-              ticket.status == 'closed' ||
-              ticket.status == 'resolved';
-          // Owner 2026-11-02 "Can't write": solved and closed tickets take no
-          // more messages; the driver opens a new ticket.
-          if (finished && !ticket.fromMovera) {
-            return SafeArea(
+          ),
+          for (final message in ticket.messages)
+            SupportBubble(
+              text: message.text,
+              mine: !message.fromSupport,
+              sender: !message.fromSupport
+                  ? null
+                  : ticket.fromMovera && message.auto == null
+                  ? const MoveraSenderLine()
+                  : Text(supportSenderLine(message)),
+            ),
+        ];
+        final finished =
+            _closedOnSend ||
+            ticket.status == 'closed' ||
+            ticket.status == 'resolved';
+        // Owner 2026-11-02 "Can't write": solved and closed tickets take no
+        // more messages; the driver opens a new ticket.
+        if (finished && !ticket.fromMovera) {
+          return page(
+            SafeArea(
               top: false,
               child: Align(
                 alignment: Alignment.topCenter,
@@ -455,9 +437,11 @@ class _LiveTicketState extends State<_LiveTicket>
                   ),
                 ),
               ),
-            );
-          }
-          return Column(
+            ),
+          );
+        }
+        return page(
+          Column(
             children: [
               Expanded(
                 child: ListView(
@@ -470,53 +454,48 @@ class _LiveTicketState extends State<_LiveTicket>
               if (finished)
                 MoveraClosedLine(unsent: _reply.text.trim())
               else
-                SafeArea(
-                  top: false,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        if (_error != null)
-                          Text(
-                            _error!,
-                            style: const TextStyle(color: Colors.red),
-                          ),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: TextField(
-                                key: const ValueKey<String>(
-                                  'live-ticket-reply',
-                                ),
-                                controller: _reply,
-                                maxLength: 5000,
-                                minLines: 1,
-                                maxLines: 4,
-                                decoration: InputDecoration(
-                                  hintText: tr.supportReplyHint,
-                                  counterText: '',
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            FilledButton(
-                              key: const ValueKey<String>(
-                                'live-ticket-reply-send',
-                              ),
-                              onPressed: _sending ? null : _send,
-                              child: Text(tr.supportReplySend),
-                            ),
-                          ],
-                        ),
-                      ],
+                SupportReplyBar(
+                  error: _error,
+                  field: TextField(
+                    key: const ValueKey<String>('live-ticket-reply'),
+                    controller: _reply,
+                    maxLength: 5000,
+                    minLines: 1,
+                    maxLines: 4,
+                    style: MoveraPageText.style(16),
+                    decoration: InputDecoration(
+                      hintText: tr.supportReplyHint,
+                      counterText: '',
+                      filled: true,
+                      fillColor: SupportBubble.grey,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 12,
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(24),
+                        borderSide: BorderSide.none,
+                      ),
                     ),
+                  ),
+                  send: FilledButton(
+                    key: const ValueKey<String>('live-ticket-reply-send'),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: MoveraPageColors.blue,
+                      foregroundColor: Colors.white,
+                      minimumSize: const Size(64, 46),
+                      textStyle: MoveraPageText.style(
+                        17,
+                      ).copyWith(fontWeight: FontWeight.w600),
+                    ),
+                    onPressed: _sending ? null : _send,
+                    child: Text(tr.supportReplySend),
                   ),
                 ),
             ],
-          );
-        },
-      ),
+          ),
+        );
+      },
     ),
   );
 }
@@ -886,11 +865,3 @@ class _WriteSheetState extends State<_WriteSheet> {
     ),
   );
 }
-
-/// The top bar in Movera's white and black, not the default purple.
-AppBar _supportBar() => AppBar(
-  title: Text(tr.support),
-  backgroundColor: Colors.white,
-  surfaceTintColor: Colors.transparent,
-  foregroundColor: MoveraDialogTheme.ink,
-);

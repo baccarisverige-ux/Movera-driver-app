@@ -31,6 +31,26 @@ class _Server {
           topicReads++;
           return _json({'country': 'SE', 'topics': supportTopics});
         }
+        if (request.url.path.endsWith('/support/tickets/tkt_1')) {
+          return _json({
+            'ticketId': 'tkt_1',
+            'subject': 'Missing payout',
+            'category': 'payment',
+            'status': 'open',
+            'messages': [
+              {
+                'from': 'driver',
+                'text': 'Hi! My payout for last week has not come.',
+              },
+              {
+                'from': 'support',
+                'text': 'Hi! We are checking it now.',
+                'supportName': 'Anna',
+              },
+              {'from': 'driver', 'text': 'Thanks!'},
+            ],
+          });
+        }
         return _json({
           'items': [
             {
@@ -98,5 +118,26 @@ void main() {
     expect(_key('live-ticket-category'), findsNothing);
     expect(find.text('Lost item'), findsWidgets);
     await designShot(t, key, 'wsup2-built-form');
+  });
+
+  testWidgets('the conversation (wsup2, right): bubbles, reply, Send', (
+    t,
+  ) async {
+    final key = await pumpDesignPage(
+      t,
+      LiveSupportInbox(tickets: _Server().tickets),
+    );
+    await t.pumpAndSettle();
+    await t.tap(_key('live-ticket-tkt_1'));
+    await t.pumpAndSettle();
+    expect(find.text('Missing payout'), findsOneWidget);
+    expect(find.text('Thanks!'), findsOneWidget);
+    expect(_key('live-ticket-reply'), findsOneWidget);
+    expect(_key('live-ticket-reply-send'), findsOneWidget);
+    await designShot(t, key, 'wsup2-built-chat');
+    // The back arrow goes back to Support.
+    await t.tap(find.byTooltip('Back').last);
+    await t.pumpAndSettle();
+    expect(_key('live-ticket-new'), findsOneWidget);
   });
 }

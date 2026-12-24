@@ -354,16 +354,6 @@ void main() {
             find.descendant(of: of, matching: find.byType(Material)).first,
           )
           .color;
-      Color? bar() => tester
-          .widget<Material>(
-            find
-                .descendant(
-                  of: find.byType(AppBar).last,
-                  matching: find.byType(Material),
-                )
-                .first,
-          )
-          .color;
       // New design (wsup1): a white page with its own header, and the grey
       // support card in place of the black button; never the default purple.
       final page = tester.widget<MoveraPage>(_key('live-support-inbox'));
@@ -371,7 +361,11 @@ void main() {
       expect(fill(_key('live-ticket-new')), SupportChatCard.background);
       await tester.tap(_key('live-ticket-T-1'));
       await tester.pumpAndSettle();
-      expect(bar(), Colors.white);
+      // The conversation (wsup2) is the shared white page too.
+      expect(
+        tester.widget<MoveraPage>(find.byType(MoveraPage).last).white,
+        isTrue,
+      );
     },
   );
 
@@ -466,7 +460,8 @@ void main() {
 
     await tester.tap(_key('live-ticket-T-1'));
     await tester.pumpAndSettle();
-    expect(fill(_key('live-ticket-reply-send')), MoveraDialogTheme.ink);
+    // wsup2: the reply's Send is the picture's blue pill.
+    expect(fill(_key('live-ticket-reply-send')), MoveraPageColors.blue);
     expect(
       Theme.of(tester.element(_key('live-ticket-reply'))).colorScheme.primary,
       MoveraDialogTheme.ink,
