@@ -266,6 +266,7 @@ extension _HomeMapSheet on _DriverHomeState {
     final frame = _offerRouteFrame..stopLine();
     frame
       ..road = const <GeoPoint>[]
+      ..sides = OfferPillPlaces.usual
       ..framing = <LatLng>[pickup, dropoff, ...stops]
       ..via = <LatLng>[pickup, ...stops, dropoff]
       ..pickupLabel = labels.$1

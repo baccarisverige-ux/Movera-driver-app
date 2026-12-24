@@ -151,6 +151,7 @@ import 'package:movera/widgets/movera_radar_orb.dart';
 import 'package:movera/widgets/movera_sheet_metrics.dart';
 import 'package:movera/widgets/movera_vehicle_marker.dart';
 import 'package:movera/widgets/offer_route_line.dart';
+import 'package:movera/widgets/offer_pill_sides.dart';
 import 'package:movera/widgets/offer_route_marks.dart';
 import 'package:movera/widgets/route_mark_pins.dart';
 import 'package:movera/presentation/driver/sheets/movera_snap_sheet_controller.dart';

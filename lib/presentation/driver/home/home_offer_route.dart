@@ -36,6 +36,10 @@ class _OfferRouteFrame {
   /// Pickup, stops and drop-off of the trip on the map.
   List<LatLng> via = const <LatLng>[];
 
+  /// The free side of each pill, and the ones its pin was painted with.
+  OfferPillSides sides = OfferPillPlaces.usual;
+  OfferPillSides painted = OfferPillPlaces.usual;
+
   /// R14-2: the road the line motion runs along, and its clock.
   List<GeoPoint> road = const <GeoPoint>[];
   Timer? line;
@@ -111,13 +115,55 @@ extension _HomeOfferRoute on _DriverHomeState {
     String pickupValue,
     String dropoffValue, {
     List<LatLng> stops = const <LatLng>[],
-  }) => OfferRouteMarks.markers(
-    pickup: pickup,
-    dropoff: dropoff,
-    pickupValue: pickupValue,
-    dropoffValue: dropoffValue,
-    stops: stops,
-  );
+  }) {
+    final sides = _offerRouteFrame.painted = _offerRouteFrame.sides;
+    return OfferRouteMarks.markers(
+      pickup: pickup,
+      dropoff: dropoff,
+      pickupValue: pickupValue,
+      dropoffValue: dropoffValue,
+      stops: stops,
+      pickupSide: sides.pickup,
+      dropoffSide: sides.dropoff,
+    );
+  }
+
+  /// The pins again with their pills on the sides that are free now.
+  Future<void> _turnPills() async {
+    final frame = _offerRouteFrame;
+    final sides = frame.sides;
+    final (pickup, dropoff) = (frame.pickupLabel, frame.dropoffLabel);
+    if (sides == frame.painted ||
+        _directOfferRouteMarkers.isEmpty ||
+        pickup == null ||
+        dropoff == null) {
+      return;
+    }
+    frame.painted = sides;
+    final generation = _mapPreviews.current;
+    final pins = {
+      for (final pin in await _routePins(
+        frame.via.first,
+        frame.via.last,
+        pickup,
+        dropoff,
+        stops: frame.via.sublist(1, frame.via.length - 1),
+      ))
+        pin.markerId: pin,
+    };
+    if (!mounted ||
+        !_mapPreviews.owns(generation) ||
+        frame.painted != sides ||
+        !_isDirectOfferRoutePreview) {
+      return;
+    }
+    _rebuild(() {
+      _directOfferRouteMarkers = {
+        for (final marker in _directOfferRouteMarkers)
+          pins[marker.markerId] ?? marker,
+      };
+    });
+  }
 
   /// The road pickup → each stop → drop-off, one leg per stop, so the
   /// line passes the stops' circles.
@@ -308,7 +354,7 @@ extension _HomeOfferRoute on _DriverHomeState {
 
   /// Everything of the route the camera must show: the road, the stops'
   /// circles and both pins with their bubbles.
-  List<RouteFitPoint> _offerFitPoints() {
+  List<RouteFitPoint> _offerFitPoints(OfferPillSides sides) {
     final frame = _offerRouteFrame;
     final points = frame.framing;
     RouteFitPoint pin(LatLng at, RouteMarkKind kind, String? label) {
@@ -316,8 +362,9 @@ extension _HomeOfferRoute on _DriverHomeState {
       if (label == null) {
         return RouteFitPoint(point, left: 17, right: 17, up: 17, down: 17);
       }
-      final size = OfferRouteMarks.pinSize(kind, label);
-      final anchor = OfferRouteMarks.pinAnchor(kind, label);
+      final side = kind == RouteMarkKind.pickup ? sides.pickup : sides.dropoff;
+      final size = OfferRouteMarks.pinSize(kind, label, side);
+      final anchor = OfferRouteMarks.pinAnchor(kind, label, side);
       return RouteFitPoint(
         point,
         left: size.width * anchor.dx,
@@ -358,14 +405,32 @@ extension _HomeOfferRoute on _DriverHomeState {
     }
     final size = MediaQuery.sizeOf(context);
     final insets = _homeMapInsets(context);
-    final fit = fitRouteCamera(
-      points: _offerFitPoints(),
+    RouteCameraFit? fitOf(OfferPillSides sides) => fitRouteCamera(
+      points: _offerFitPoints(sides),
       free: _offerFreeArea(size, insets),
       // Web maps ignore padding: the target is the view's middle.
       targetAt: kIsWeb
           ? size.center(Offset.zero)
           : insets.edgeInsets.deflateRect(Offset.zero & size).center,
     );
+    if ((frame.pickupLabel, frame.dropoffLabel) case (
+      final pickup?,
+      final dropoff?,
+    ) when frame.via.length >= 2) {
+      final via = frame.via.map(GeoPointMaps.fromLatLng).toList();
+      frame.sides = OfferPillPlaces.choose(
+        now: frame.sides,
+        pickup: via.first,
+        dropoff: via.last,
+        pickupValue: pickup,
+        dropoffValue: dropoff,
+        road: frame.road,
+        stops: via.sublist(1, via.length - 1),
+        fitOf: fitOf,
+      );
+      unawaited(_turnPills());
+    }
+    final fit = fitOf(frame.sides);
     if (fit == null) {
       return;
     }

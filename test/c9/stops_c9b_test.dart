@@ -167,8 +167,10 @@ Finder _inDock(String text) => find.descendant(
 Future<void> _declineDemoNextTrip(WidgetTester tester) async {
   await tester.pump(const Duration(seconds: 3));
   await _frames(tester);
-  final deny = find.text('Deny');
+  // The next offer's x (wnext1); it refuses nothing in its first half second.
+  final deny = find.byKey(const ValueKey<String>('on-trip-radar-deny'));
   if (deny.evaluate().isEmpty) return;
+  await tester.pump(const Duration(milliseconds: 600));
   await tester.tap(deny.first);
   await _frames(tester);
 }
