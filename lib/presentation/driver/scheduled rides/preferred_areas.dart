@@ -10,6 +10,8 @@ import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/core/live/live_reservations.dart';
 import 'package:movera/core/scheduled/preferred_areas.dart';
 import 'package:movera/widgets/large_text.dart';
+import 'package:movera/widgets/movera_page.dart';
+import 'package:movera/presentation/driver/scheduled%20rides/ride_look.dart';
 import 'package:movera/widgets/button_label.dart';
 
 /// Contract v0.18.172 (`contract.json#preferredAreas`, owner 2026-11-27
@@ -629,7 +631,7 @@ class _Check extends StatelessWidget {
   );
 }
 
-/// The house-pin icon on Booked rides with the black count badge ("2" =
+/// The house on Booked rides (wsch3) with the black count badge ("2" =
 /// two areas set). Opens [PreferredAreasScreen].
 class PreferredAreasButton extends StatelessWidget {
   const PreferredAreasButton({super.key, required this.onPressed});
@@ -644,40 +646,53 @@ class PreferredAreasButton extends StatelessWidget {
           label: tr.schedPreferredAreasTitle,
           child: InkWell(
             key: const ValueKey('preferred-areas-house'),
-            borderRadius: BorderRadius.circular(12),
+            customBorder: const CircleBorder(),
             onTap: onPressed,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
+            child: SizedBox(
+              width: 52,
+              height: 48,
+              child: Stack(
+                alignment: Alignment.center,
                 children: [
-                  const Icon(
-                    Icons.home_work_outlined,
-                    color: Color(0xFF425058),
-                    size: 22,
+                  Container(
+                    width: 39.1,
+                    height: 39.1,
+                    alignment: Alignment.center,
+                    decoration: const BoxDecoration(
+                      color: MoveraPageColors.body,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const HouseIcon(size: 22.2),
                   ),
-                  if (saved.isNotEmpty) ...[
-                    const SizedBox(width: 4),
-                    Container(
-                      key: const ValueKey('preferred-areas-count'),
-                      constraints: const BoxConstraints(minWidth: 18),
-                      height: 18,
-                      padding: const EdgeInsets.symmetric(horizontal: 5),
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: _ink,
-                        borderRadius: BorderRadius.circular(9),
-                      ),
-                      child: Text(
-                        '${saved.length}',
-                        style: _body(
-                          11,
-                          color: Colors.white,
-                          weight: FontWeight.w600,
+                  if (saved.isNotEmpty)
+                    PositionedDirectional(
+                      end: 1,
+                      top: 1,
+                      child: Container(
+                        key: const ValueKey('preferred-areas-count'),
+                        constraints: const BoxConstraints(
+                          minWidth: 17,
+                          minHeight: 17,
+                        ),
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: MoveraPageColors.ink,
+                          borderRadius: BorderRadius.circular(9),
+                        ),
+                        child: Text(
+                          '${saved.length}',
+                          textScaler: MediaQuery.textScalerOf(
+                            context,
+                          ).clamp(maxScaleFactor: 1.3),
+                          style: MoveraPageText.style(
+                            11,
+                            weight: FontWeight.w600,
+                            color: Colors.white,
+                          ),
                         ),
                       ),
                     ),
-                  ],
                 ],
               ),
             ),

@@ -5559,6 +5559,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get schedReservationCancelled => 'Réservation annulée';
 
   @override
+  String get schedToAirport => 'Vers l’aéroport';
+
+  @override
+  String get schedFromAirport => 'Depuis l’aéroport';
+
+  @override
   String get schedPlanAhead => 'Anticipez et choisissez votre prochaine course';
 
   @override

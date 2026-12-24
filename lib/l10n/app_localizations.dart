@@ -9400,6 +9400,18 @@ abstract class AppLocalizations {
   /// **'Reservation cancelled'**
   String get schedReservationCancelled;
 
+  /// No description provided for @schedToAirport.
+  ///
+  /// In en, this message translates to:
+  /// **'To airport'**
+  String get schedToAirport;
+
+  /// No description provided for @schedFromAirport.
+  ///
+  /// In en, this message translates to:
+  /// **'From airport'**
+  String get schedFromAirport;
+
   /// No description provided for @schedPlanAhead.
   ///
   /// In en, this message translates to:

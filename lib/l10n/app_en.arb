@@ -4747,6 +4747,8 @@
     }
   },
   "schedReservationCancelled": "Reservation cancelled",
+  "schedToAirport": "To airport",
+  "schedFromAirport": "From airport",
   "schedPlanAhead": "Plan ahead and choose your next trip",
   "schedRequestsTab": "Requests",
   "schedAcceptedTab": "Accepted",

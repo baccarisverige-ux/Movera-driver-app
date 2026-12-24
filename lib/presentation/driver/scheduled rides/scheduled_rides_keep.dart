@@ -93,65 +93,46 @@ class _KeepCard extends StatelessWidget {
   final ServerReservation ride;
 
   @override
-  Widget build(BuildContext context) => MoveraDialogTheme(
-    child: Container(
+  Widget build(BuildContext context) {
+    Future<void> answer(bool keep) async {
+      await answerKeepAtNewTime(context, ride, keep);
+      if (context.mounted) Navigator.of(context).maybePop();
+    }
+
+    return MoveraBand(
       key: const ValueKey<String>('scheduled-keep-card'),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: const Color(0xFFFFF6E5),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFF0C46B)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            tr.schedKeepTitle,
-            style: const TextStyle(
-              color: Color(0xFF252E3A),
-              fontSize: 17,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          const SizedBox(height: 6),
-          _KeepWords(ride: ride),
-          const SizedBox(height: 12),
-          Row(
+      separator: MoveraSeparator.none,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 15.64, vertical: 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(
-                child: OutlinedButton(
-                  key: const ValueKey<String>('scheduled-keep-card-no'),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: MoveraDialogTheme.ink,
-                    side: const BorderSide(color: MoveraDialogTheme.ink),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                  ),
-                  onPressed: () async {
-                    await answerKeepAtNewTime(context, ride, false);
-                    if (context.mounted) Navigator.of(context).maybePop();
-                  },
-                  child: Text(tr.schedKeepNo, textAlign: TextAlign.center),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: FilledButton(
-                  key: const ValueKey<String>('scheduled-keep-card-yes'),
-                  onPressed: () async {
-                    await answerKeepAtNewTime(context, ride, true);
-                    if (context.mounted) Navigator.of(context).maybePop();
-                  },
-                  child: Text(tr.schedKeepYes, textAlign: TextAlign.center),
-                ),
-              ),
+              KeepWordsText(tr.schedKeepTitle, style: MoveraPageText.heading),
+              const SizedBox(height: 4),
+              _KeepWords(ride: ride),
             ],
           ),
-        ],
-      ),
-    ),
-  );
+        ),
+        Padding(
+          padding: const EdgeInsets.only(bottom: 13),
+          child: MoveraButtons(sideBySide: true, [
+            MoveraButton.white(
+              key: const ValueKey<String>('scheduled-keep-card-no'),
+              label: tr.schedKeepNo,
+              onTap: () => answer(false),
+            ),
+            MoveraButton(
+              key: const ValueKey<String>('scheduled-keep-card-yes'),
+              label: tr.schedKeepYes,
+              height: 44,
+              onTap: () => answer(true),
+            ),
+          ]),
+        ),
+      ],
+    );
+  }
 }
 
 /// W3 (real-screen run 2026-11-07, 2-booked 069/075): the booked ride the
@@ -214,7 +195,7 @@ class _LeaveCountdownState extends State<LeaveCountdown> {
     final from = widget.startableAt;
     final startable =
         id != null && id.isNotEmpty && from != null && !now.isBefore(from);
-    final banner = _banner(go, minutes);
+    final banner = _banner(go, minutes, tap: startable);
     if (!startable) return banner;
     return Semantics(
       button: true,
@@ -224,7 +205,6 @@ class _LeaveCountdownState extends State<LeaveCountdown> {
         type: MaterialType.transparency,
         child: InkWell(
           key: const ValueKey<String>('scheduled-leave-start'),
-          borderRadius: BorderRadius.circular(18),
           // Home starts the ride on the server and opens its trip over
           // these details: they stay until then (live 5+5 run 2, 046).
           onTap: () => startBookedRideNow.value = id,
@@ -234,51 +214,59 @@ class _LeaveCountdownState extends State<LeaveCountdown> {
     );
   }
 
-  Widget _banner(bool go, int minutes) {
+  Widget _banner(bool go, int minutes, {required bool tap}) {
+    final color = go ? Colors.white : MoveraPageColors.ink;
     return Container(
       key: const ValueKey<String>('scheduled-leave-countdown'),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      constraints: const BoxConstraints(minHeight: 56),
+      padding: const EdgeInsets.symmetric(horizontal: 15.64, vertical: 9),
       decoration: BoxDecoration(
-        color: go ? const Color(0xFF19865C) : const Color(0xFFE9F4EF),
-        borderRadius: BorderRadius.circular(18),
+        color: go ? _go : Colors.white,
+        border: const Border.symmetric(
+          horizontal: BorderSide(color: MoveraPageColors.bandLine, width: .98),
+        ),
       ),
       child: Row(
         children: [
-          Icon(
-            Icons.directions_car_rounded,
-            color: go ? Colors.white : const Color(0xFF19865C),
+          MoveraPageIcon(
+            MoveraIcon.wheel,
+            color: go ? Colors.white : MoveraPageColors.green,
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 15),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                KeepWordsText(
                   go ? tr.schedLeaveNowTitle : tr.schedLeaveIn('$minutes'),
-                  style: TextStyle(
-                    color: go ? Colors.white : const Color(0xFF19865C),
-                    fontSize: 16,
-                    fontWeight: FontWeight.w800,
+                  style: MoveraPageText.row.copyWith(
+                    color: color,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
-                Text(
+                KeepWordsText(
                   tr.schedLeaveArrive(
                     '${widget.earlyMin}',
                     ServerReservation.clockOf(widget.pickupAt),
                   ),
-                  style: TextStyle(
-                    color: go ? Colors.white : const Color(0xFF3E4A50),
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w600,
+                  style: MoveraPageText.second.copyWith(
+                    color: go ? Colors.white : null,
                   ),
                 ),
               ],
             ),
           ),
+          if (tap)
+            MoveraStrokeIcon.chevron(
+              color: go ? Colors.white : MoveraPageColors.chevron,
+            ),
         ],
       ),
     );
   }
+
+  /// Dark enough for white words.
+  static const _go = Color(0xFF23804A);
 }
 
 /// Why a booked ride was not taken (`POST /driver/reservations/{id}/accept`

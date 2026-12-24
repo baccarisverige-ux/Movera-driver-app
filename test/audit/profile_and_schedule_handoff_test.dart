@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:movera/widgets/movera_page.dart';
 import 'package:movera/core/session/driver_runtime_scope.dart';
 import 'package:movera/core/session/driver_session_controller.dart';
 import 'package:movera/core/vehicle/local_vehicle_store.dart';
@@ -224,11 +225,11 @@ void main() {
   ) async {
     await tester.pumpWidget(const MaterialApp(home: ScheduledRidesScreen()));
     await tester.pumpAndSettle();
-    expect(find.text('02'), findsOneWidget);
+    expect(find.bySemanticsLabel('2 new'), findsOneWidget);
     expect(find.text('NEW'), findsOneWidget);
     ScheduledRideStore.answer('Gamla vägen, Stockholm', accepted: false);
     await tester.pumpAndSettle();
-    expect(find.text('01'), findsOneWidget);
+    expect(find.bySemanticsLabel('1 new'), findsOneWidget);
     expect(find.text('Gamla vägen, Stockholm'), findsNothing);
   });
 
@@ -276,7 +277,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
         await tester.tap(
-          find.widgetWithText(OutlinedButton, 'Cancel reservation'),
+          find.widgetWithText(MoveraButton, 'Cancel reservation'),
         );
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
@@ -293,7 +294,10 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('Cancel this reservation?'), findsOneWidget);
         expect(tester.takeException(), isNull);
-        final confirm = find.widgetWithText(FilledButton, 'Cancel reservation');
+        final confirm = find.descendant(
+          of: find.byType(MoveraSheet),
+          matching: find.widgetWithText(MoveraButton, 'Cancel reservation'),
+        );
         await tester.ensureVisible(confirm);
         await tester.pumpAndSettle();
         expect(confirm.hitTestable(), findsOneWidget);
