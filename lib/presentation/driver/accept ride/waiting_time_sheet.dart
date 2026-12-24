@@ -483,7 +483,7 @@ class _PhaseCard extends StatelessWidget {
         KeepWordsText(
           title,
           style: TextStyle(
-            color: state == _PhaseState.later ? muted : ink,
+            color: active ? ink : muted,
             fontSize: 14,
             fontWeight: FontWeight.w800,
           ),
@@ -508,7 +508,7 @@ class _PhaseCard extends StatelessWidget {
         Text(
           value,
           style: TextStyle(
-            color: state == _PhaseState.later ? muted : ink,
+            color: active ? ink : muted,
             fontSize: 13,
             fontWeight: FontWeight.w800,
           ),
