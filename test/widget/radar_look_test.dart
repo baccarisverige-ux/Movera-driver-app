@@ -185,6 +185,14 @@ Future<_Dispatch> _list(
   return dispatch;
 }
 
+/// The phone's Reduce motion. Flutter then runs a usual animation at 5 % of
+/// its time, so what must be read or waited for has to keep its own.
+void _reduceMotion(WidgetTester tester) {
+  tester.platformDispatcher.accessibilityFeaturesTestValue =
+      const FakeAccessibilityFeatures(disableAnimations: true);
+  addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+}
+
 void main() {
   void at(String what, double drawn, double value) =>
       expect(value, closeTo(drawn / 3, 1.5), reason: what);
@@ -249,37 +257,39 @@ void main() {
     await endTop(tester);
   });
 
-  testWidgets('no touch counts in the first 0.4 s after the sheet is up', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      MaterialApp(
-        home: RadarDeckRise(
-          child: RadarOfferCard(
-            offer: const RadarOfferView(
-              id: 'x',
-              category: 'Comfort',
-              payment: 'Card',
-              rating: '4.9',
-              fare: '1,00 kr',
-              pickupMinutes: 1,
-              pickupKm: 1,
-              tripMinutes: 1,
-              tripKm: 1,
-              pickup: 'A, B',
-              dropoff: 'C, D',
+  for (final still in [false, true]) {
+    testWidgets('no touch counts in the first 0.4 s after the sheet is up'
+        '${still ? ', reduced motion' : ''}', (tester) async {
+      if (still) _reduceMotion(tester);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: RadarDeckRise(
+            child: RadarOfferCard(
+              offer: const RadarOfferView(
+                id: 'x',
+                category: 'Comfort',
+                payment: 'Card',
+                rating: '4.9',
+                fare: '1,00 kr',
+                pickupMinutes: 1,
+                pickupKm: 1,
+                tripMinutes: 1,
+                tripKm: 1,
+                pickup: 'A, B',
+                dropoff: 'C, D',
+              ),
+              onMatch: () {},
             ),
-            onMatch: () {},
           ),
         ),
-      ),
-    );
-    await tester.pump(const Duration(milliseconds: 750));
-    expect(_key('radar-match-x').hitTestable(), findsNothing);
-    await tester.pump(const Duration(milliseconds: 60));
-    await tester.pump();
-    expect(_key('radar-match-x').hitTestable(), findsOneWidget);
-  });
+      );
+      await tester.pump(const Duration(milliseconds: 750));
+      expect(_key('radar-match-x').hitTestable(), findsNothing);
+      await tester.pump(const Duration(milliseconds: 60));
+      await tester.pump();
+      expect(_key('radar-match-x').hitTestable(), findsOneWidget);
+    });
+  }
 
   testWidgets('Match on Home: a turning circle, one claim, then the ride', (
     tester,
@@ -428,6 +438,45 @@ void main() {
     expect(_on('a', tr.offerMatching), findsOneWidget);
     dispatch.claims['a']!.complete(const ClaimResult.unavailable());
     await topFrames(tester, 40);
+    await endTop(tester);
+  });
+
+  testWidgets('reduced motion: "Not available" in the list can be read, then '
+      'the trip is gone without sliding', (tester) async {
+    _reduceMotion(tester);
+    final dispatch = await _list(tester);
+    final height = tester.getSize(_key('radar-offer-card-a')).height;
+    dispatch.publish(_all.sublist(1));
+    // Until 1.8 s: whole and in its place.
+    for (var i = 0; i < 18; i++) {
+      await topFrames(tester, 1);
+      expect(
+        _on('a', 'Not available').hitTestable(),
+        findsOneWidget,
+        reason: 'after ${i + 1} x 0.1 s',
+      );
+      expect(
+        tester.getRect(_key('radar-offer-card-b')).top -
+            tester.getRect(_key('radar-offer-card-a')).top,
+        closeTo(height, .1),
+      );
+    }
+    await topFrames(tester, 15);
+    expect(_key('radar-offer-card-a'), findsNothing);
+    await endTop(tester);
+  });
+
+  testWidgets('reduced motion: "Not available" on Home can be read', (
+    tester,
+  ) async {
+    final dispatch = await _home(tester, still: true);
+    await tester.tap(_key('radar-match-a'));
+    await tester.pump();
+    dispatch.claims['a']!.complete(const ClaimResult.alreadyClaimed());
+    await topFrames(tester, 12);
+    expect(_on('a', 'Not available'), findsOneWidget);
+    await topFrames(tester, 30);
+    expect(_key('radar-offer-card-a'), findsNothing);
     await endTop(tester);
   });
 
