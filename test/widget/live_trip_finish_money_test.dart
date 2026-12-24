@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:movera/widgets/movera_page.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -447,6 +448,14 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
+    // RIDE COMPLETED wdone7 (owner 12:33 UTC: no demo, must work): the
+    // server's own finish names the receipt number of this paid end.
+    completeAnswers.add(
+      () => json(200, {
+        ...completed,
+        'finish': {'receiptNumber': 'SE-2026-000123'},
+      }),
+    );
     final session = DriverSessionController(initialOnline: true);
     addTearDown(session.dispose);
     final rides = MemoryActiveRideRepository();
@@ -576,6 +585,16 @@ void main() {
       '54,00 kr',
     );
     expect(find.textContaining('151,36', findRichText: true), findsNothing);
+    // wdone7 rows from the server's answers only: the cash it priced, the
+    // car of /driver/vehicles, the receipt number of /complete.
+    Finder row(String title, String value) => find.descendant(
+      of: find.ancestor(of: find.text(title), matching: find.byType(MoveraRow)),
+      matching: find.text(value),
+    );
+    expect(row('Cash collected', '54,00 kr'), findsOneWidget);
+    expect(row('Vehicle', 'Volvo V60 2021'), findsOneWidget);
+    expect(row('License plate', 'TST 001'), findsOneWidget);
+    expect(row('Receipt number', 'SE-2026-000123'), findsOneWidget);
     final last = InMemoryWaybillRepository.instance.last!;
     expect(last.fare, '40,00 kr');
     expect(last.riderFare, '54,00 kr');
