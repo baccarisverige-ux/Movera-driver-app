@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:movera/presentation/driver/content/home_top_edge.dart';
 import 'package:google_maps_flutter_platform_interface/google_maps_flutter_platform_interface.dart';
 import 'package:movera/core/geo/geo_point.dart';
 import 'package:movera/core/l10n/driver_language.dart';
@@ -279,14 +280,15 @@ void _checkPage(
     // The page's own widget: what a MaterialPageRoute builds.
     // A PageRouteBuilder (RightToLeftTransition and the like) holds many
     // different pages: what it builds names the page, not its own type.
-    final String name = r is MaterialPageRoute
-        ? r.builder(c).runtimeType.toString()
+    final Widget? built = r is MaterialPageRoute
+        ? r.builder(c)
         : r is PageRouteBuilder && r.animation != null
-        ? r
-              .pageBuilder(c, r.animation!, r.secondaryAnimation!)
-              .runtimeType
-              .toString()
-        : r.runtimeType.toString();
+        ? r.pageBuilder(c, r.animation!, r.secondaryAnimation!)
+        : null;
+    // Since dm4-design d0f10799 a slide-in page is DriverPageTop(child: page):
+    // its child names the page, or every two slide-in pages read as one.
+    final page = built is DriverPageTop ? built.child : built;
+    final String name = (page ?? r).runtimeType.toString();
     names.add(name);
   }
   for (var i = 1; i < names.length; i++) {
