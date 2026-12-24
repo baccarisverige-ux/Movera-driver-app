@@ -258,9 +258,15 @@ class _TripDetailsMapState extends State<_TripDetailsMap> {
       west = math.min(west, p.longitude);
       east = math.max(east, p.longitude);
     }
+    // L-RIDES-CARD-MAP-TOO-CLOSE: a very short trip (the same address at
+    // both ends) gave a box with no size, and fitting it zoomed the map in
+    // to its end. The box is at least [kTripMapMinSpan] each way, around
+    // the same middle (as the rider app's past ride map).
+    final growLat = math.max(0.0, kTripMapMinSpan - (north - south)) / 2;
+    final growLng = math.max(0.0, kTripMapMinSpan - (east - west)) / 2;
     return LatLngBounds(
-      southwest: LatLng(south, west),
-      northeast: LatLng(north, east),
+      southwest: LatLng(south - growLat, west - growLng),
+      northeast: LatLng(north + growLat, east + growLng),
     );
   }
 
@@ -332,3 +338,7 @@ class _TripDetailsMapState extends State<_TripDetailsMap> {
     );
   }
 }
+
+/// The smallest box the Trip details map shows, in degrees each way (about
+/// 550 m north to south): a few streets around a very short trip.
+const double kTripMapMinSpan = 0.005;
