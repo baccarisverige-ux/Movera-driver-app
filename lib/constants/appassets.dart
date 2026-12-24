@@ -19,11 +19,6 @@ class AppAssets {
       'assets/icons/nav_messages_square.svg';
   // Home's dock and shield in two tones, and the solid grey icons of its
   // sheet (Solar, see SOLAR_LICENSE.txt; menu and taxi are Movera's own).
-  static const String homeDuoMenu = 'assets/icons/home_duo_menu.svg';
-  static const String homeDuoCard = 'assets/icons/home_duo_card.svg';
-  static const String homeDuoMessages = 'assets/icons/home_duo_messages.svg';
-  static const String homeDuoCalendar = 'assets/icons/home_duo_calendar.svg';
-  static const String homeDuoShield = 'assets/icons/home_duo_shield.svg';
 
   /// The bottom bar (owner 24 Dec, whometop16): solid grey #8E939C with
   /// white details, as the sheet's icons.

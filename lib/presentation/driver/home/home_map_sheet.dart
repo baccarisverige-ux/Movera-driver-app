@@ -770,8 +770,6 @@ extension _HomeMapSheet on _DriverHomeState {
               webCameraControlEnabled: false,
               mapToolbarEnabled: false,
               compassEnabled: false,
-              // Owner 24 Dec: the driver's map is flat (no raised
-              // buildings, no tilt); two-finger rotation stays.
               buildingsEnabled: false,
               indoorViewEnabled: false,
               scrollGesturesEnabled: true,
@@ -902,7 +900,6 @@ extension _HomeMapSheet on _DriverHomeState {
                         _rebuild(() => _routeZoomStep = step);
                       }
                     },
-                    // Owner 24 Dec: flat, no tilt; rotation stays.
                     buildingsEnabled: false,
                     tiltGesturesEnabled: false,
                     mapType: MapType.normal,
@@ -1020,7 +1017,6 @@ extension _HomeMapSheet on _DriverHomeState {
                 tooltip: tr.safetyToolkit,
                 size: _homeMapButtonSize,
                 onTap: () => showSafetyToolKitSheet(context),
-                // Owner 24 Dec: the rider app's own shield, its own colours.
                 child: Image.asset(
                   AppAssets.safetyKitShield,
                   width: 20,
@@ -1413,9 +1409,7 @@ extension _HomeMapSheet on _DriverHomeState {
             left: button + 8,
             right: button + 8,
             top: 0,
-            // The whole head: at normal text "Idag" stands on the arrow's
-            // line (its middle 40 pt down, [_todayAlign]); larger text
-            // moves up inside the head instead of being cut at its foot.
+            // "Idag" on the arrow's line; larger text moves up, never cut.
             height: _headHeight,
             // Owner 2026-11-26: never shown while the sheet rests down
             // beside the radar; only once it is raised.
