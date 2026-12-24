@@ -227,8 +227,20 @@ void main() {
       expect(f, findsOneWidget, reason: key);
       final self = tester.widget(f);
       if (self is Text) return self.data ?? self.textSpan!.toPlainText();
+      // New design (wwal7): "Settled in your next payout." stands inside
+      // the balance row; it has its own key and its own check.
+      final settles = find
+          .descendant(
+            of: find.byKey(const ValueKey<String>('wallet-balance-settles')),
+            matching: find.byType(Text),
+            matchRoot: true,
+          )
+          .evaluate()
+          .map((e) => e.widget)
+          .toSet();
       return tester
           .widgetList<Text>(find.descendant(of: f, matching: find.byType(Text)))
+          .where((t) => key == 'wallet-balance-settles' || !settles.contains(t))
           .map((t) => t.data ?? t.textSpan!.toPlainText())
           .join(' ');
     }

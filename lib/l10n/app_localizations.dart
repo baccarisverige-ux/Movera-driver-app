@@ -958,6 +958,18 @@ abstract class AppLocalizations {
   /// **'Waiting'**
   String get walletPayoutPending;
 
+  /// New design P4 (SPEC-BUILD 2026-12-24, picture wwal7): the Wallet button that opens the list of recent payouts the server already sent. DRAFT words, the owner reads them before the release.
+  ///
+  /// In en, this message translates to:
+  /// **'See more payouts'**
+  String get walletSeeMorePayouts;
+
+  /// New design P4 (SPEC-BUILD 2026-12-24, picture wall2 10): the title of one week's payout page. DRAFT words, the owner reads them before the release.
+  ///
+  /// In en, this message translates to:
+  /// **'Payout'**
+  String get walletPayoutWeekTitle;
+
   /// BQ-M22 payout card line (contract v0.18.92 priceDisplay.payoutSummary.texts.driverGets).
   ///
   /// In en, this message translates to:

@@ -495,6 +495,12 @@ class AppLocalizationsSv extends AppLocalizations {
   String get walletPayoutPending => 'Väntar';
 
   @override
+  String get walletSeeMorePayouts => 'Visa fler utbetalningar';
+
+  @override
+  String get walletPayoutWeekTitle => 'Utbetalning';
+
+  @override
   String get walletPayoutDriverGets => 'Föraren får';
 
   @override

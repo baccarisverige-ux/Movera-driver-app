@@ -11,6 +11,7 @@ import 'package:movera/core/l10n/driver_language.dart';
 import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/core/location/driver_location_repository.dart';
 import 'package:movera/core/money/money.dart';
+import 'package:movera/presentation/driver/my%20wallet/recent_payouts.dart';
 import 'package:movera/presentation/driver/my%20wallet/wallet.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -148,7 +149,7 @@ void main() {
 
   Future<void> tapWeek(WidgetTester tester, String start) async {
     final card = find.byKey(
-      ValueKey<String>('wallet-week-${start}T00:00:00.000Z'),
+      ValueKey<String>('wallet-week-row-${start}T00:00:00.000Z'),
     );
     await tester.ensureVisible(card);
     await tester.tap(card);
@@ -161,17 +162,27 @@ void main() {
       '(card and week detail)', (tester) async {
     serve([week('2026-12-07', '2026-12-14')]);
     await open(tester);
-    // The week is the new card (breakdown) …
+    // The week is a wallet row (breakdown) …
     expect(
-      find.byKey(const ValueKey('wallet-week-2026-12-07T00:00:00.000Z')),
+      find.byKey(const ValueKey('wallet-week-row-2026-12-07T00:00:00.000Z')),
       findsOneWidget,
     );
-    // … and its Movera parts are still listed, row by row.
+    // … and, in the new design (wall2 9), Recent payouts lists its Movera
+    // parts row by row, where the week card did.
+    await tester.tap(find.byKey(const ValueKey('wallet-see-more-payouts')));
+    await settle(tester);
+    expect(find.byType(RecentPayoutsScreen), findsOneWidget);
     expect(find.byKey(parts), findsOneWidget);
     expect(find.byKey(const ValueKey('wallet-payout-movera-part-0')), findsOne);
     expect(find.byKey(const ValueKey('wallet-payout-movera-part-1')), findsOne);
     expect(find.textContaining('SE-2026-000123'), findsNWidgets(2));
-    await tapWeek(tester, '2026-12-07');
+    final row = find.byKey(
+      const ValueKey('payouts-week-2026-12-07T00:00:00.000Z'),
+    );
+    await tester.tap(
+      find.descendant(of: row, matching: find.byType(MoveraMoneyRow)),
+    );
+    await settle(tester);
     expect(find.byKey(const ValueKey('wallet-week-range')), findsOneWidget);
     expect(find.byKey(parts), findsOneWidget);
     expect(find.textContaining('SE-2026-000123'), findsNWidgets(2));

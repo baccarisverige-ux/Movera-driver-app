@@ -379,6 +379,7 @@ class MoveraValueRow extends StatelessWidget {
     this.strong = true,
     this.valueColor = MoveraPageColors.ink,
     this.valueKey,
+    this.secondKey,
   });
 
   final String label;
@@ -392,6 +393,9 @@ class MoveraValueRow extends StatelessWidget {
   final bool strong;
   final Color valueColor;
   final Key? valueKey;
+
+  /// The [second] line's own key (a test reads it alone).
+  final Key? secondKey;
 
   @override
   Widget build(BuildContext context) {
@@ -422,7 +426,11 @@ class MoveraValueRow extends StatelessWidget {
           ),
         ),
         if (second != null)
-          KeepWordsText(second!, style: MoveraPageText.second),
+          KeepWordsText(
+            second!,
+            textKey: secondKey,
+            style: MoveraPageText.second,
+          ),
       ],
     );
     return Padding(
