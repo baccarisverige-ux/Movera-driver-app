@@ -192,6 +192,7 @@ class RecentPayoutsScreen extends StatelessWidget {
           title: payoutRowRange(payout),
           subtitle: payoutRowDay(payout),
           amount: payoutRowAmount(payout),
+          amountKey: const ValueKey<String>('wallet-week-payout'),
           amountColor: MoveraPageColors.ink,
           status: word,
           statusColor: color,

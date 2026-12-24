@@ -17,6 +17,7 @@ import 'package:movera/core/live/live_earnings.dart';
 import 'package:movera/core/live/payout_breakdown.dart';
 import 'package:movera/core/location/driver_location_repository.dart';
 import 'package:movera/core/money/money.dart';
+import 'package:movera/presentation/driver/my%20wallet/recent_payouts.dart';
 import 'package:movera/presentation/driver/my%20wallet/wallet.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -285,7 +286,9 @@ void main() {
     }
 
     Finder inWeek(String start, String key) => find.descendant(
-      of: find.byKey(ValueKey<String>('wallet-week-${start}T00:00:00.000Z')),
+      of: find.byKey(
+        ValueKey<String>('wallet-week-row-${start}T00:00:00.000Z'),
+      ),
       matching: find.byKey(ValueKey<String>(key)),
     );
 
@@ -318,47 +321,66 @@ void main() {
       serve(weeks);
       final b = await open(tester);
       const w0 = '2026-12-07';
-      expect(
-        textOf(tester, inWeek(w0, 'wallet-week-rides-tips')),
-        'Körningar och dricks 565,00 kr',
-      );
-      expect(
-        textOf(tester, inWeek(w0, 'wallet-week-other')),
-        'Övrigt +20,00 kr',
-      );
-      expect(
-        textOf(tester, inWeek(w0, 'wallet-week-movera')),
-        'Movera får 100,81 kr',
-      );
-      expect(
-        textOf(tester, inWeek(w0, 'wallet-week-payout')),
-        'Utbetalas 229,00 kr',
-      );
-      expect(find.text('Väntar · mån 21 dec.'), findsWidgets);
-      // Paid week: Utbetalt and the paid date; Övrigt red minus.
       const w1 = '2026-11-30';
-      expect(
-        textOf(tester, inWeek(w1, 'wallet-week-payout')),
-        'Utbetalt 1 674,91 kr',
+      // New design (wwal7): the wallet rows show what the week card's
+      // payout line showed, with the status word.
+      Finder row(String start) => find.byKey(
+        ValueKey<String>('wallet-week-row-${start}T00:00:00.000Z'),
       );
-      final minus = tester.widget<Text>(
-        find.descendant(
-          of: inWeek(w1, 'wallet-week-other'),
-          matching: find.text('−30,00 kr'),
-        ),
-      );
-      expect(minus.style!.color, const Color(0xFFB4232C));
-      expect(find.text('Utbetald 8 dec.'), findsOneWidget);
-      // No adjustments → no Övrigt line.
-      expect(inWeek('2026-11-23', 'wallet-week-other'), findsNothing);
+      expect(textOf(tester, inWeek(w0, 'wallet-week-payout')), '229,00 kr');
+      expect(textOf(tester, inWeek(w0, 'wallet-week-status')), 'Väntar');
+      expect(textOf(tester, inWeek(w1, 'wallet-week-payout')), '1 674,91 kr');
+      expect(textOf(tester, inWeek(w1, 'wallet-week-status')), 'Utbetald');
+      expect(row(w0), findsOneWidget);
       // The old two-line card is not shown for a week with lines.
       expect(
         find.byKey(const ValueKey<String>('wallet-payout-driver-gets')),
         findsNothing,
       );
-      await tester.ensureVisible(inWeek(w0, 'wallet-week-payout'));
-      await tester.pump(const Duration(milliseconds: 300));
       await shot(tester, b, 'driver-wallet-weeks-sv');
+      // Recent payouts (wall2 9): every week, its day and status word.
+      await tester.tap(find.byKey(const ValueKey('wallet-see-more-payouts')));
+      await settle(tester);
+      Finder recent(String start) =>
+          find.byKey(ValueKey<String>('payouts-week-${start}T00:00:00.000Z'));
+      String inRecent(String start) => textOf(tester, recent(start));
+      expect(inRecent(w0), contains('229,00 kr'));
+      expect(inRecent(w0), contains('Väntar'));
+      expect(inRecent(w0), contains('21 dec.'));
+      expect(inRecent(w1), contains('1 674,91 kr'));
+      expect(inRecent(w1), contains('Utbetald'));
+      expect(inRecent(w1), contains('8 dec.'));
+      expect(recent('2026-11-23'), findsOneWidget);
+      // The week page carries the card's lines: rides and tips 565,00 kr
+      // (515 + 50), Övrigt +20,00 kr, Movera's part 100,81 kr, 229,00 kr.
+      await tester.tap(
+        find.descendant(of: recent(w0), matching: find.byType(MoveraMoneyRow)),
+      );
+      await settle(tester);
+      String line(String k) => textOf(tester, find.byKey(ValueKey<String>(k)));
+      expect(line('wallet-week-rides'), 'Körningar 515,00 kr');
+      expect(line('wallet-week-tips'), 'Dricks 50,00 kr');
+      expect(line('wallet-week-other-line'), 'Övrigt +20,00 kr');
+      expect(line('wallet-week-movera-fee'), 'Moveras avgift 100,81 kr');
+      expect(line('wallet-week-total'), 'Utbetalas 229,00 kr');
+      // Paid week: Utbetalt; Övrigt red minus.
+      await tester.tap(find.byKey(const ValueKey('wallet-week-older')));
+      await settle(tester);
+      expect(line('wallet-week-total'), 'Utbetalt 1 674,91 kr');
+      final minus = tester.widget<Text>(
+        find.descendant(
+          of: find.byKey(const ValueKey('wallet-week-other-line')),
+          matching: find.text('−30,00 kr'),
+        ),
+      );
+      expect(minus.style!.color, const Color(0xFFB4232C));
+      // No adjustments → no Övrigt line.
+      await tester.tap(find.byKey(const ValueKey('wallet-week-older')));
+      await settle(tester);
+      expect(
+        find.byKey(const ValueKey('wallet-week-other-line')),
+        findsNothing,
+      );
     });
 
     testWidgets('sv: tap → week detail, Övrigt list, ‹ › weeks', (
@@ -372,7 +394,7 @@ void main() {
       serve(weeks);
       await open(tester);
       final card = find.byKey(
-        const ValueKey<String>('wallet-week-2026-12-07T00:00:00.000Z'),
+        const ValueKey<String>('wallet-week-row-2026-12-07T00:00:00.000Z'),
       );
       await tester.ensureVisible(card);
       await tester.tap(card);
@@ -447,20 +469,31 @@ void main() {
         addTearDown(DriverLanguage.resetForTest);
         serve(weeks);
         await open(tester);
+        // New design (wwal7, wall2 9): rows say Paid / Waiting; Recent
+        // payouts has every week; the week page keeps its words.
         final want = {
-          'en': ['Rides and tips', 'To be paid', 'Paid out', 'Waiting · '],
-          'fr': ['Courses et pourboires', 'À verser', 'Versé', 'En attente · '],
+          'en': ['Paid', 'Waiting', 'To be paid', 'Paid out'],
+          'fr': ['Versé', 'En attente', 'À verser', 'Versé'],
         }[lang]!;
-        expect(find.textContaining(want[0]), findsNWidgets(3));
+        expect(find.text(want[0]), findsOneWidget);
         expect(find.text(want[1]), findsOneWidget);
-        expect(find.text(want[2]), findsNWidgets(2));
-        expect(find.textContaining(want[3]), findsOneWidget);
-        final card = find.byKey(
-          const ValueKey<String>('wallet-week-2026-12-07T00:00:00.000Z'),
-        );
-        await tester.ensureVisible(card);
-        await tester.tap(card);
+        await tester.tap(find.byKey(const ValueKey('wallet-see-more-payouts')));
         await settle(tester);
+        expect(find.text(want[0]), findsNWidgets(2));
+        expect(find.text(want[1]), findsOneWidget);
+        await tester.tap(
+          find.descendant(
+            of: find.byKey(
+              const ValueKey('payouts-week-2026-12-07T00:00:00.000Z'),
+            ),
+            matching: find.byType(MoveraMoneyRow),
+          ),
+        );
+        await settle(tester);
+        expect(
+          textOf(tester, find.byKey(const ValueKey('wallet-week-total'))),
+          startsWith(want[2]),
+        );
         expect(
           find.text(lang == 'en' ? 'Cash received' : 'Espèces reçues'),
           findsOneWidget,
@@ -503,7 +536,7 @@ void main() {
       ]);
       await open(tester);
       final card = find.byKey(
-        const ValueKey<String>('wallet-week-2026-12-14T00:00:00.000Z'),
+        const ValueKey<String>('wallet-week-row-2026-12-14T00:00:00.000Z'),
       );
       await tester.ensureVisible(card);
       await tester.tap(card);
@@ -526,7 +559,7 @@ void main() {
       serve([weeks[0]]);
       await open(tester);
       final card = find.byKey(
-        const ValueKey<String>('wallet-week-2026-12-07T00:00:00.000Z'),
+        const ValueKey<String>('wallet-week-row-2026-12-07T00:00:00.000Z'),
       );
       await tester.ensureVisible(card);
       await tester.tap(card);

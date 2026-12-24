@@ -39,6 +39,9 @@ class WalletScreen extends StatelessWidget {
               // The preview: nothing is counted without the server.
               WalletHero(
                 card: [
+                  // The old pill's words: nothing here is the server's.
+                  WalletHero.note(tr.previewOnly),
+                  const SizedBox(height: 4),
                   WalletHero.amount('0,00 kr'),
                   WalletHero.note(tr.noPayoutBalanceUntilPaymentService),
                 ],
@@ -282,36 +285,57 @@ class _LiveWalletState extends State<_LiveWallet> {
       future: _week,
       builder: (context, week) => FutureBuilder<DriverPayoutPage>(
         future: _payouts,
-        builder: (context, payouts) => Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _hero(week, payouts),
-            ..._balance(week),
-            const SizedBox(height: 33.9),
-            MoveraBand(
-              children: [..._cash(week), ..._weeks(payouts), _bankRow()],
-            ),
-            // v0.18.153 P29: Earnings › Year statement (DAC7).
-            const SizedBox(height: 33.9),
-            MoveraBand(
-              children: [
-                MoveraRow(
-                  key: const ValueKey<String>('wallet-year-statement'),
-                  title: tr.yearStatementOpen,
-                  icon: MoveraIcon.documentText,
-                  onTap: () => pushSingle(
-                    context,
-                    MaterialPageRoute<void>(
-                      builder: (_) => const YearStatementScreen(),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ],
+        builder: (context, payouts) => FutureBuilder<DriverPayoutAccount>(
+          future: _account,
+          builder: (context, account) => _page(week, payouts, account),
         ),
       ),
+    );
+  }
+
+  Widget _page(
+    AsyncSnapshot<EarningsWeek> week,
+    AsyncSnapshot<DriverPayoutPage> payouts,
+    AsyncSnapshot<DriverPayoutAccount> account,
+  ) {
+    final settled =
+        _settled(week, payouts) &&
+        account.connectionState == ConnectionState.done;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _hero(week, payouts),
+        ..._balance(week),
+        const SizedBox(height: 33.9),
+        MoveraBand(
+          children: [
+            ..._cash(week),
+            ..._weeks(payouts),
+            // The rows under the weeks wait for both reads, so no
+            // word that is shown moves (test/perf/slow_pages_test).
+            if (settled) _bankRow(account),
+          ],
+        ),
+        // v0.18.153 P29: Earnings › Year statement (DAC7).
+        if (settled) const SizedBox(height: 33.9),
+        if (settled)
+          MoveraBand(
+            children: [
+              MoveraRow(
+                key: const ValueKey<String>('wallet-year-statement'),
+                title: tr.yearStatementOpen,
+                icon: MoveraIcon.documentText,
+                onTap: () => pushSingle(
+                  context,
+                  MaterialPageRoute<void>(
+                    builder: (_) => const YearStatementScreen(),
+                  ),
+                ),
+              ),
+            ],
+          ),
+      ],
     );
   }
 
@@ -537,8 +561,10 @@ class _LiveWalletState extends State<_LiveWallet> {
           title: payoutRowRange(payout),
           icon: payout.paid ? MoveraIcon.checkCircle : MoveraIcon.clockCircle,
           subtitle: payoutRowStatus(payout).$1,
+          subtitleKey: const ValueKey<String>('wallet-week-status'),
           subtitleColor: payoutRowStatus(payout).$2,
           amount: payoutRowAmount(payout),
+          amountKey: const ValueKey<String>('wallet-week-payout'),
           below: payout.breakdown == null && payout.summary != null
               ? PayoutSummaryLines(summary: payout.summary!)
               : null,
@@ -555,10 +581,16 @@ class _LiveWalletState extends State<_LiveWallet> {
     ];
   }
 
+  static bool _settled(
+    AsyncSnapshot<Object> week,
+    AsyncSnapshot<Object> payouts,
+  ) =>
+      week.connectionState == ConnectionState.done &&
+      payouts.connectionState == ConnectionState.done;
+
   /// No line while the read runs, when it failed, and for a fleet's driver.
-  Widget _bankRow() => FutureBuilder<DriverPayoutAccount>(
-    future: _account,
-    builder: (context, snap) => ValueListenableBuilder<DriverPayoutAccount?>(
+  Widget _bankRow(AsyncSnapshot<DriverPayoutAccount> snap) => Builder(
+    builder: (context) => ValueListenableBuilder<DriverPayoutAccount?>(
       valueListenable: _earnings.lastPayoutAccount,
       builder: (context, last, _) => walletBankRow(
         !snap.hasData || _drivesForFleet(context)
