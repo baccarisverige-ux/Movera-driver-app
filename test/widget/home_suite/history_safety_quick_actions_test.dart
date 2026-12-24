@@ -32,6 +32,13 @@ void main() {
       const Offset(0, -520),
     );
     await tester.pump(const Duration(milliseconds: 160));
+    expectNoException(tester);
+    // The new design (whis1): "View all … rides" is in the card at the top.
+    await tester.drag(
+      find.byKey(const ValueKey<String>('history-overview')),
+      const Offset(0, 520),
+    );
+    await tester.pump(const Duration(milliseconds: 160));
 
     expect(
       find.byKey(const ValueKey<String>('history-view-all-rides')),
@@ -75,7 +82,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 260));
 
     expect(find.text('126.75 kr'), findsWidgets);
-    expect(find.text('1'), findsWidgets);
+    // The new design (whis1): the ride count is in "Online …  •  1 rides".
+    expect(find.textContaining('•  1 rides', findRichText: true), findsWidgets);
     expectNoException(tester);
   });
 

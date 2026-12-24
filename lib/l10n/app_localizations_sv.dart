@@ -1166,6 +1166,28 @@ class AppLocalizationsSv extends AppLocalizations {
   String get earningsBonusIncluded => 'Bonusar (ingår)';
 
   @override
+  String campaignBonusTrips(String amount, String target) {
+    return 'Bonus $amount för $target resor';
+  }
+
+  @override
+  String campaignBonusHours(String amount, String target) {
+    return 'Bonus $amount för $target online';
+  }
+
+  @override
+  String get campaignNew => 'Ny';
+
+  @override
+  String get campaignsActive => 'Aktiva';
+
+  @override
+  String get campaignsUpcoming => 'Kommande';
+
+  @override
+  String get campaignsEndedSection => 'Avslutade';
+
+  @override
   String get cancelNextTripQuestion => 'Avboka nästa resa?';
 
   @override
@@ -1757,6 +1779,30 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get cleaningFeeReport => 'Rapportera smutsig bil';
+
+  @override
+  String get logsLeftToDrive => 'kvar att köra';
+
+  @override
+  String get logsCanDriveNow => 'Du kan köra nu';
+
+  @override
+  String get logsDriven => 'Kört';
+
+  @override
+  String get logsDrivenWhat => 'Till upphämtningar och under resor';
+
+  @override
+  String get logsLimit => 'Körgräns';
+
+  @override
+  String get logsLimitWhen => 'Under 24 timmar';
+
+  @override
+  String get logsRest => 'Vila';
+
+  @override
+  String get logsRestWhat => 'Offline i sträck, sedan börjar den om';
 
   @override
   String get fleetJoinTitle => 'Gå med i ditt åkeri';

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:movera/core/live/hidden_stream_rule.dart';
 import 'package:movera/core/zones/zone_clock.dart';
 import 'package:movera/widgets/movera_dialog_theme.dart';
 import 'package:movera/core/location/driver_start_position.dart';
@@ -49,6 +50,7 @@ part 'scheduled_rides_details.dart';
 part 'scheduled_rides_cancel.dart';
 part 'scheduled_rides_keep.dart';
 part 'scheduled_rides_groups.dart';
+part 'scheduled_rides_reassign.dart';
 
 // Solar line icons (stroke 1.5), tinted to match the surrounding text.
 Widget _solar(String asset, Color color, double size) => SvgPicture.asset(
@@ -549,7 +551,8 @@ class _ScheduledRidesScreenState extends State<ScheduledRidesScreen> {
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 15),
       child: Container(
         height: 46 * MediaQuery.textScalerOf(context).scale(13) / 13,
-        padding: const EdgeInsets.all(4),
+        // 3A item 2: the 4 px edge belongs to the tabs' touch area (46 high),
+        // the white pill is drawn where it was.
         decoration: BoxDecoration(
           color: const Color(0xFFF0F2F3),
           borderRadius: BorderRadius.circular(16),
@@ -567,24 +570,36 @@ class _ScheduledRidesScreenState extends State<ScheduledRidesScreen> {
   Widget _tabButton(int index, String label) {
     final selected = _selectedTab == index;
     return Expanded(
-      child: Material(
-        color: selected ? Colors.white : Colors.transparent,
-        borderRadius: BorderRadius.circular(13),
-        elevation: selected ? 1 : 0,
-        shadowColor: const Color(0xFF1A2730).withValues(alpha: 0.12),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(13),
-          onTap: () => setState(() => _selectedTab = index),
-          child: Center(
-            child: keepWordsText(
-              context,
-              label,
-              style: TextStyle(
-                color: selected
-                    ? const Color(0xFF252E3A)
-                    : const Color(0xFF808B91),
-                fontSize: 13,
-                fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => setState(() => _selectedTab = index),
+        child: Padding(
+          padding: EdgeInsets.only(
+            top: 4,
+            bottom: 4,
+            left: index == 0 ? 4 : 0,
+            right: index == 1 ? 4 : 0,
+          ),
+          child: Material(
+            color: selected ? Colors.white : Colors.transparent,
+            borderRadius: BorderRadius.circular(13),
+            elevation: selected ? 1 : 0,
+            shadowColor: const Color(0xFF1A2730).withValues(alpha: 0.12),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(13),
+              onTap: () => setState(() => _selectedTab = index),
+              child: Center(
+                child: keepWordsText(
+                  context,
+                  label,
+                  style: TextStyle(
+                    color: selected
+                        ? const Color(0xFF252E3A)
+                        : const Color(0xFF808B91),
+                    fontSize: 13,
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                  ),
+                ),
               ),
             ),
           ),
@@ -915,6 +930,12 @@ class ScheduledRideStore {
       reminder.value = null;
     }
     openRequests.value = _visibleRequests.length;
+    // Owner 2026-12-23 20:57: an accepted ride within 2 hours keeps the
+    // settings stream open while the app is hidden.
+    final next = upcoming;
+    HiddenStreamRule.nextBookedPickup = next.isEmpty
+        ? null
+        : next.first.pickupAt(_now);
     _revision.value++;
   }
 
@@ -1439,44 +1460,4 @@ class ScheduledRideStore {
     _claims.clear();
     _changed();
   }
-}
-
-/// A scheduled ride given to another driver because the driver on the way
-/// would reach its pickup too late (`reservations.lateEta`).
-class ScheduledReassignment {
-  const ScheduledReassignment({
-    required this.id,
-    required this.pickupTime,
-    required this.lateMinutes,
-    required this.reassignTo,
-    required this.at,
-  });
-
-  /// The reservation id; empty for a sample ride.
-  final String id;
-  final String pickupTime;
-
-  /// How late the driver would have been, past the pickup time.
-  final int lateMinutes;
-
-  /// Where the admin sends it; the demo only records it.
-  final LateEtaReassignTo reassignTo;
-  final DateTime at;
-}
-
-/// Why a driver gets no scheduled rides right now.
-class ScheduledRidesBlock {
-  const ScheduledRidesBlock({
-    this.byAdmin = false,
-    this.zoneOff = false,
-    this.until,
-  });
-
-  /// Admin turned them off for this driver ([zoneOff]: for every driver
-  /// in the zone); otherwise too many late cancels paused them.
-  final bool byAdmin;
-  final bool zoneOff;
-
-  /// Back on at this time; null until admin turns them on.
-  final DateTime? until;
 }

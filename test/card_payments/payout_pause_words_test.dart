@@ -26,6 +26,7 @@ import 'package:movera/presentation/driver/account/my_fleet_screen.dart';
 import 'package:movera/presentation/driver/my%20bank/my_bank.dart';
 import 'package:movera/presentation/driver/my%20wallet/wallet.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:movera/widgets/movera_page.dart';
 
 /// Server #444: a fleet's driver is not paid himself, and a driver who left
 /// a fleet with money earned there has his payouts paused
@@ -463,15 +464,19 @@ void main() {
       expect(t.getRect(text).right, lessThanOrEqualTo(320));
       await _shot(t, 'leave-$language-largest');
       final view = find.descendant(
-        of: find.byType(AlertDialog),
+        of: find.byType(MoveraSheet),
         matching: find.byType(SingleChildScrollView),
       );
       expect(t.getRect(text).bottom, greaterThan(t.getRect(view).bottom));
       await t.drag(view, const Offset(0, -3000));
       await t.pumpAndSettle();
-      expect(t.getRect(text).bottom, lessThanOrEqualTo(t.getRect(view).bottom));
+      // The thousandth is the rounding of the sum of the heights.
+      expect(
+        t.getRect(text).bottom,
+        lessThanOrEqualTo(t.getRect(view).bottom + .001),
+      );
       await _shot(t, 'leave-$language-largest-end');
-      await t.tap(find.byType(TextButton).last);
+      await t.tap(find.byType(MoveraButton).last);
       await t.pumpAndSettle();
       expect(text, findsNothing);
     });

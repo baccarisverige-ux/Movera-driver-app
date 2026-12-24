@@ -176,15 +176,17 @@ void main() {
 
       expect(find.text('Campaigns'), findsOneWidget);
       expect(find.text('City rush'), findsOneWidget);
-      expect(find.text('150,00 kr'), findsOneWidget);
-      expect(find.text('500,00 kr'), findsOneWidget);
-      expect(find.text('80,00 kr'), findsOneWidget);
+      // wcam7: the server's amount and target in the title.
+      expect(find.text('Bonus 150,00 kr for 10 trips'), findsOneWidget);
+      expect(find.text('Bonus 500,00 kr for 10 h online'), findsOneWidget);
+      expect(find.text('Bonus 80,00 kr for 10 trips'), findsOneWidget);
+      expect(find.text('Active'), findsOneWidget);
       expect(find.text('3 of 10 trips'), findsOneWidget);
       expect(find.text('4 h 20 min of 10 h online'), findsOneWidget);
       expect(find.text('Earned – added to your next payout'), findsOneWidget);
       expect(find.text('Ends 30 Nov'), findsWidgets);
-      // NEW on the one card the server marks isNew.
-      expect(find.text('NEW'), findsOneWidget);
+      // New on the one card the server marks isNew (wcam7: "New").
+      expect(find.text('New'), findsOneWidget);
       // R5 / G3-D6: the invented demo campaigns never show on live.
       expect(find.text('PEAK80'), findsNothing);
       expect(find.textContaining('+80 kr'), findsNothing);
@@ -224,7 +226,7 @@ void main() {
       installLive();
       await openScreen(tester);
       expect(find.text('0 of 5 trips'), findsOneWidget);
-      expect(find.text('NEW'), findsNothing);
+      expect(find.text('New'), findsNothing);
       expect(opened(), isEmpty);
     });
 
@@ -242,7 +244,7 @@ void main() {
         find.text('Intjänad – läggs till nästa utbetalning'),
         findsOneWidget,
       );
-      expect(find.text('NY'), findsOneWidget);
+      expect(find.text('Ny'), findsOneWidget);
     });
 
     testWidgets('scheduled, paused and ended states', (tester) async {
@@ -348,15 +350,19 @@ void main() {
       await openScreen(tester);
       expect(find.text('Campagnes'), findsOneWidget);
       expect(find.text('FR Tunis'), findsOneWidget);
-      expect(find.text('20.000 DT'), findsOneWidget);
-      expect(find.text('1 250.500 DT'), findsOneWidget);
+      expect(
+        find.text('Bonus de 20.000 DT pour 20 h en ligne'),
+        findsOneWidget,
+      );
+      expect(find.text('Bonus de 1 250.500 DT pour 7 courses'), findsOneWidget);
       expect(find.text('2 h 5 min sur 20 h en ligne'), findsOneWidget);
-      expect(find.text('7 sur 7 courses'), findsOneWidget);
+      // wcam7: an earned campaign shows "Earned" in place of its count.
+      expect(find.text('7 sur 7 courses'), findsNothing);
       expect(
         find.text('Gagnée – ajoutée au prochain versement'),
         findsOneWidget,
       );
-      expect(find.text('NOUVEAU'), findsOneWidget);
+      expect(find.text('Nouveau'), findsOneWidget);
       expect(jsonDecode(opened().single.body), {
         'bonusIds': ['t1'],
       });

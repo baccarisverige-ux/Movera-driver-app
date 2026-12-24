@@ -18,6 +18,9 @@ class _AddNewAccountState extends State<AddNewAccount> {
   static const Color _ink = Color(0xFF111614);
   static const Color _muted = Color(0xFF8A9390);
   static const Color _line = Color(0xFFE7E9EA);
+
+  /// One focus per field row, so a tap on the row opens its field.
+  final Map<String, FocusNode> _focus = {};
   static const Color _green = Color(0xFF1FA463);
   static const Color _red = Color(0xFFC2453A);
 
@@ -34,6 +37,9 @@ class _AddNewAccountState extends State<AddNewAccount> {
   void dispose() {
     for (final c in [_holder, _clearing, _account, _iban, _bic]) {
       c.dispose();
+    }
+    for (final f in _focus.values) {
+      f.dispose();
     }
     super.dispose();
   }
@@ -152,66 +158,76 @@ class _AddNewAccountState extends State<AddNewAccount> {
       fontWeight: FontWeight.w600,
       letterSpacing: 0.2,
     );
-    return Container(
-      constraints: const BoxConstraints(minHeight: 56),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      decoration: BoxDecoration(
-        border: last ? null : const Border(bottom: BorderSide(color: _line)),
-      ),
-      child: Row(
-        children: [
-          SizedBox(
-            width: 92,
-            child: KeepWordsText(
-              label,
-              style: const TextStyle(color: _muted, fontSize: 15),
+    // 3A item 2 (one hand in a car): a tap anywhere on the row opens its
+    // field, not only on its line of text.
+    final focus = controller == null
+        ? null
+        : _focus.putIfAbsent(label, FocusNode.new);
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: focus?.requestFocus,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 56),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        decoration: BoxDecoration(
+          border: last ? null : const Border(bottom: BorderSide(color: _line)),
+        ),
+        child: Row(
+          children: [
+            SizedBox(
+              width: 92,
+              child: KeepWordsText(
+                label,
+                style: const TextStyle(color: _muted, fontSize: 15),
+              ),
             ),
-          ),
-          Expanded(
-            child: controller == null
-                ? Text(
-                    value ?? '—',
-                    key: ValueKey<String>('bank-row-$label'),
-                    textAlign: TextAlign.right,
-                    style: value == null
-                        ? valueStyle.copyWith(color: const Color(0xFFB4BBB8))
-                        : valueStyle,
-                  )
-                : TextField(
-                    key: ValueKey<String>('bank-field-$label'),
-                    controller: controller,
-                    textAlign: TextAlign.right,
-                    keyboardType: keyboard,
-                    textCapitalization: caps,
-                    minLines: 1,
-                    maxLines: maxLines,
-                    autocorrect: false,
-                    style: valueStyle,
-                    cursorColor: _ink,
-                    onChanged: (_) {
-                      if (_ownsRoute) setState(() {});
-                    },
-                    decoration: InputDecoration(
-                      isCollapsed: true,
-                      border: InputBorder.none,
-                      hintText: hint,
-                      hintStyle: valueStyle.copyWith(
-                        color: const Color(0xFFB4BBB8),
-                        fontWeight: FontWeight.w500,
+            Expanded(
+              child: controller == null
+                  ? Text(
+                      value ?? '—',
+                      key: ValueKey<String>('bank-row-$label'),
+                      textAlign: TextAlign.right,
+                      style: value == null
+                          ? valueStyle.copyWith(color: const Color(0xFFB4BBB8))
+                          : valueStyle,
+                    )
+                  : TextField(
+                      key: ValueKey<String>('bank-field-$label'),
+                      controller: controller,
+                      focusNode: focus,
+                      textAlign: TextAlign.right,
+                      keyboardType: keyboard,
+                      textCapitalization: caps,
+                      minLines: 1,
+                      maxLines: maxLines,
+                      autocorrect: false,
+                      style: valueStyle,
+                      cursorColor: _ink,
+                      onChanged: (_) {
+                        if (_ownsRoute) setState(() {});
+                      },
+                      decoration: InputDecoration(
+                        isCollapsed: true,
+                        border: InputBorder.none,
+                        hintText: hint,
+                        hintStyle: valueStyle.copyWith(
+                          color: const Color(0xFFB4BBB8),
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
                     ),
-                  ),
-          ),
-          AnimatedSize(
-            duration: const Duration(milliseconds: 200),
-            child: ok
-                ? const Padding(
-                    padding: EdgeInsets.only(left: 8),
-                    child: Icon(Icons.check_rounded, color: _green, size: 18),
-                  )
-                : const SizedBox.shrink(),
-          ),
-        ],
+            ),
+            AnimatedSize(
+              duration: const Duration(milliseconds: 200),
+              child: ok
+                  ? const Padding(
+                      padding: EdgeInsets.only(left: 8),
+                      child: Icon(Icons.check_rounded, color: _green, size: 18),
+                    )
+                  : const SizedBox.shrink(),
+            ),
+          ],
+        ),
       ),
     );
   }

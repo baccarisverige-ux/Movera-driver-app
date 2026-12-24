@@ -456,6 +456,30 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
 
+    // Tapping machine (seed 52): with "On your way" shown, the badge row
+    // ran past the right edge at large text.
+    for (final scale in <double>[1.0, 1.3, 2.0, 3.12]) {
+      testWidgets('text $scale, on your way: the badge row stays on screen', (
+        tester,
+      ) async {
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await pumpTrip(tester, const AcceptRide(destinationModeActive: true));
+        await startTrip(tester);
+        await tester.pump(const Duration(milliseconds: 2400));
+        // The size changes with the card open, as in seed 52.
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(
+          find.byKey(const ValueKey<String>('on-trip-radar-offer-button')),
+          findsOneWidget,
+        );
+        expect(find.text('On your way'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        await tester.pumpWidget(const SizedBox());
+      });
+    }
+
     testWidgets('Q18: admin switched them off: no offers during the trip', (
       tester,
     ) async {

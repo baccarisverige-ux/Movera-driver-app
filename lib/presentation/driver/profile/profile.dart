@@ -5,7 +5,6 @@ export 'package:movera/presentation/driver/account/driver_details_screen.dart';
 export 'package:movera/presentation/driver/signup/signup_entry.dart';
 import 'package:movera/presentation/driver/deferred_screens.dart';
 import 'package:movera/widgets/initials_avatar.dart';
-import 'package:movera/widgets/movera_dialog_theme.dart';
 
 import 'dart:async';
 import 'dart:typed_data';
@@ -19,6 +18,7 @@ import 'package:movera/core/vehicle/local_vehicle_store.dart';
 import 'package:movera/presentation/driver/analytics/analytics.dart';
 import 'package:movera/core/account/driver_account.dart';
 import 'package:movera/core/account/driver_account_session.dart';
+import 'package:movera/presentation/driver/account/account_look.dart';
 import 'package:movera/presentation/driver/profile/delete_account.dart';
 import 'package:movera/core/session/driver_runtime_config.dart';
 import 'package:movera/core/session/driver_runtime_scope.dart';
@@ -653,41 +653,15 @@ class _DriverProfileState extends State<DriverProfile> {
   }
 
   Future<void> _performLogout(BuildContext context) async {
-    final leave = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) {
-        void close(bool result) {
-          if (!dialogContext.mounted ||
-              ModalRoute.of(dialogContext)?.isCurrent != true) {
-            return;
-          }
-          popOwned(dialogContext, result);
-        }
-
-        return MoveraDialogTheme(
-          child: AlertDialog(
-            backgroundColor: Colors.white,
-            title: WholeWordsText(ptr.logOutQ),
-            content: Text(ptr.profLogOutClears),
-            actions: [
-              TextButton(onPressed: () => close(false), child: Text(tr.stay)),
-              FilledButton(
-                onPressed: () => close(true),
-                style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFF252E3A),
-                ),
-                child: Text(tr.logOut),
-              ),
-            ],
-            // Job 35: from text 1.6 a long dialog scrolls; its buttons stay.
-            scrollable: isLargeText(dialogContext),
-          ),
-        );
-      },
+    final leave = await askInSheet(
+      context,
+      title: ptr.logOutQ,
+      body: ptr.profLogOutClears,
+      yes: tr.logOut,
+      no: tr.stay,
+      red: true,
     );
-    if (leave == true &&
-        context.mounted &&
-        ModalRoute.of(context)?.isCurrent == true) {
+    if (leave && context.mounted && ModalRoute.of(context)?.isCurrent == true) {
       if (!await signOutDriver(context) && context.mounted) {
         ScaffoldMessenger.of(
           context,

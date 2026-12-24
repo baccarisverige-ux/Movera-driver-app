@@ -824,7 +824,7 @@ void main() {
       );
     });
 
-    testWidgets('D5.5: the owner sees "Invitation sent to +46 70…", never '
+    testWidgets('D5.5: the owner sees "+46 70… Waiting for answer", never '
         'the name, until the driver accepts', (tester) async {
       final invitation = FleetInvitation.fromJson({
         'invitationId': 'i1',
@@ -846,7 +846,8 @@ void main() {
           ),
         ),
       );
-      expect(find.textContaining('Invitation sent to +46'), findsOneWidget);
+      expect(find.textContaining('+46 70'), findsOneWidget);
+      expect(find.textContaining('Waiting for answer'), findsOneWidget);
       expect(find.textContaining('Old Server Name'), findsNothing);
     });
 

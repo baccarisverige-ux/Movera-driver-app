@@ -1166,6 +1166,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get earningsBonusIncluded => 'Bonuses (included)';
 
   @override
+  String campaignBonusTrips(String amount, String target) {
+    return 'Bonus $amount for $target trips';
+  }
+
+  @override
+  String campaignBonusHours(String amount, String target) {
+    return 'Bonus $amount for $target online';
+  }
+
+  @override
+  String get campaignNew => 'New';
+
+  @override
+  String get campaignsActive => 'Active';
+
+  @override
+  String get campaignsUpcoming => 'Upcoming';
+
+  @override
+  String get campaignsEndedSection => 'Ended';
+
+  @override
   String get cancelNextTripQuestion => 'Cancel the next trip?';
 
   @override
@@ -1755,6 +1777,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cleaningFeeReport => 'Report a dirty car';
+
+  @override
+  String get logsLeftToDrive => 'left to drive';
+
+  @override
+  String get logsCanDriveNow => 'You can drive now';
+
+  @override
+  String get logsDriven => 'Driven';
+
+  @override
+  String get logsDrivenWhat => 'To pickups and on trips';
+
+  @override
+  String get logsLimit => 'Driving limit';
+
+  @override
+  String get logsLimitWhen => 'In 24 hours';
+
+  @override
+  String get logsRest => 'Rest';
+
+  @override
+  String get logsRestWhat => 'Offline in a row, then it starts again';
 
   @override
   String get fleetJoinTitle => 'Join your fleet';

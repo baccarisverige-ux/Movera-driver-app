@@ -276,7 +276,11 @@ void main() {
         findsWidgets,
       );
       expect(find.text('%90'), findsNothing);
-      expect(find.text('Sample'), findsOneWidget);
+      // The new design (wsta1): the sample line under the big number.
+      expect(
+        find.text('Sample · not your real rate yet', findRichText: true),
+        findsOneWidget,
+      );
 
       await _pumpAt(tester, size, const CancelationRate());
       await tester.pumpAndSettle();
@@ -285,7 +289,11 @@ void main() {
         findsWidgets,
       );
       expect(find.text('%5.0'), findsNothing);
-      expect(find.text('Sample'), findsOneWidget);
+      // The new design (wsta1): the sample line under the big number.
+      expect(
+        find.text('Sample · not your real rate yet', findRichText: true),
+        findsOneWidget,
+      );
       expect(tester.takeException(), isNull);
     });
   }

@@ -3,6 +3,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:movera/core/api/comes_back_online.dart';
+import 'package:movera/core/platform/periodic_on_screen.dart';
 import 'package:movera/widgets/large_text.dart';
 import 'package:movera/constants/appassets.dart';
 import 'package:movera/core/account/account_error_message.dart';
@@ -22,6 +24,8 @@ import 'package:movera/widgets/single_route_entry.dart';
 import 'package:movera/presentation/driver/account/account_style.dart';
 import 'package:movera/presentation/driver/auth/widgets/auth_style.dart';
 import 'package:movera/presentation/driver/documents/document_file_picker.dart';
+import 'package:movera/presentation/driver/documents/document_line.dart';
+import 'package:movera/widgets/movera_page.dart';
 import 'package:movera/presentation/driver/signup/signup_texts.dart';
 import 'package:movera/widgets/owned_route_exit.dart';
 
@@ -47,7 +51,7 @@ class LiveDocumentsScreen extends StatefulWidget {
 }
 
 class _LiveDocumentsScreenState extends State<LiveDocumentsScreen>
-    with WidgetsBindingObserver {
+    with WidgetsBindingObserver, ComesBackOnline<LiveDocumentsScreen> {
   List<AccountDocument> _docs = const [];
   List<FleetVehicle> _cars = const [];
   bool _loading = true;
@@ -63,10 +67,8 @@ class _LiveDocumentsScreenState extends State<LiveDocumentsScreen>
     super.initState();
     widget.account.addListener(_changed);
     WidgetsBinding.instance.addObserver(this);
-    _refreshTimer = Timer.periodic(
-      onboardingRefreshEvery,
-      (_) => _refreshQuietly(),
-    );
+    // Hidden, no reads: the page reads again when the app comes back.
+    _refreshTimer = periodicOnScreen(onboardingRefreshEvery, _refreshQuietly);
     _load();
   }
 
@@ -125,8 +127,10 @@ class _LiveDocumentsScreenState extends State<LiveDocumentsScreen>
         _docs = results[0] as List<AccountDocument>;
         _cars = results[1] as List<FleetVehicle>;
       });
+      backOnline();
     } catch (error) {
       if (!mounted) return;
+      retryWhenOffline(error, _load);
       setState(
         () => _error = accountErrorMessage(error, fallback: tr.docCouldNotLoad),
       );
@@ -231,116 +235,104 @@ class _LiveDocumentsScreenState extends State<LiveDocumentsScreen>
     // drives too); a member driver sees only his own documents and picks a
     // car in My fleet / Vehicles.
     final cars = [if (me != null && seesCarDocuments(me)) ..._cars];
-    return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AccountStyle.appBar(
-        context,
-        tr.documents,
-        onBack: () => maybePopOwned(context),
-      ),
-      body: SafeArea(
-        // Job 33: the reading bar lies in the list's top space, over the
-        // page, so the list does not move up when the read ends.
-        child: Stack(
-          children: [
-            RefreshIndicator(
-              color: AccountStyle.ink,
-              onRefresh: _load,
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
-                children: [
-                  if (_error != null) ...[
-                    AccountErrorLine(_error!),
-                    const SizedBox(height: 10),
-                    AccountButton(
-                      label: tr.retry,
-                      outlined: true,
-                      onPressed: _load,
+    // New design (approved picture wdoc1): the shared page, a grey section
+    // label and a white band per owner ("You", "Company", "Car PLATE").
+    return MoveraPage(
+      title: tr.documents,
+      onBack: () => maybePopOwned(context),
+      // Job 33: the reading line lies over the list's top, so the list
+      // does not move up when the read ends.
+      body: Stack(
+        children: [
+          RefreshIndicator(
+            color: MoveraPageColors.blue,
+            onRefresh: _load,
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: EdgeInsets.only(
+                bottom: 28 + MediaQuery.paddingOf(context).bottom,
+              ),
+              children: moveraSpaced([
+                if (_error != null) ...[
+                  MoveraInset(
+                    child: KeepWordsText(
+                      _error!,
+                      style: MoveraPageText.notice.copyWith(
+                        color: MoveraPageColors.red,
+                      ),
+                    ),
+                  ),
+                  MoveraTextButton(label: tr.retry, onTap: _load),
+                ],
+                if (me != null) ...[
+                  MoveraSection(tr.docYou),
+                  if (me.requiredDocuments.isEmpty)
+                    MoveraNotice(tr.docNoneYet)
+                  else
+                    MoveraBand(
+                      key: const ValueKey('doc-card-you'),
+                      separator: MoveraSeparator.text,
+                      children: [
+                        for (final type in me.requiredDocuments)
+                          _row(
+                            me.driverId,
+                            type,
+                            me.documents,
+                            language,
+                            isCar: false,
+                          ),
+                      ],
+                    ),
+                  if (me.requiredFleetDocuments.isNotEmpty) ...[
+                    MoveraSection(tr.docCompany),
+                    MoveraBand(
+                      key: const ValueKey('doc-card-company'),
+                      separator: MoveraSeparator.text,
+                      children: [
+                        for (final type in me.requiredFleetDocuments)
+                          _row(
+                            me.driverId,
+                            type,
+                            me.documents,
+                            language,
+                            isCar: false,
+                          ),
+                      ],
                     ),
                   ],
-                  if (me != null) ...[
-                    _section(tr.docYou),
-                    if (me.requiredDocuments.isEmpty)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 6),
-                        child: Text(tr.docNoneYet, style: AccountStyle.hint()),
-                      )
-                    else
-                      DocumentCard(
-                        key: const ValueKey('doc-card-you'),
-                        children: [
-                          for (final type in me.requiredDocuments)
-                            _row(
-                              me.driverId,
-                              type,
-                              me.documents,
-                              language,
-                              isCar: false,
-                            ),
-                        ],
-                      ),
-                    if (me.requiredFleetDocuments.isNotEmpty) ...[
-                      _section(tr.docCompany),
-                      DocumentCard(
-                        key: const ValueKey('doc-card-company'),
-                        children: [
-                          for (final type in me.requiredFleetDocuments)
-                            _row(
-                              me.driverId,
-                              type,
-                              me.documents,
-                              language,
-                              isCar: false,
-                            ),
-                        ],
-                      ),
-                    ],
-                    // The fleet owner's "Car PLATE" sections, the same style.
-                    for (final car in cars) ...[
-                      _section(tr.docCar(car.plate)),
-                      DocumentCard(
-                        key: ValueKey('doc-card-${car.vehicleId}'),
-                        children: [
-                          for (final type in car.requiredDocuments)
-                            _row(
-                              car.vehicleId,
-                              type,
-                              car.documents,
-                              language,
-                              isCar: true,
-                            ),
-                        ],
-                      ),
-                    ],
+                  // The fleet owner's "Car PLATE" sections, the same style.
+                  for (final car in cars) ...[
+                    MoveraSection(tr.docCar(car.plate)),
+                    MoveraBand(
+                      key: ValueKey('doc-card-${car.vehicleId}'),
+                      separator: MoveraSeparator.text,
+                      children: [
+                        for (final type in car.requiredDocuments)
+                          _row(
+                            car.vehicleId,
+                            type,
+                            car.documents,
+                            language,
+                            isCar: true,
+                          ),
+                      ],
+                    ),
                   ],
                 ],
-              ),
+              ]),
             ),
-            if (_loading)
-              const Positioned(
-                top: 0,
-                left: 16,
-                right: 16,
-                child: LinearProgressIndicator(color: AccountStyle.ink),
-              ),
-          ],
-        ),
+          ),
+          if (_loading)
+            const Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: MoveraLoadingLine(),
+            ),
+        ],
       ),
     );
   }
-
-  Widget _section(String title) => Padding(
-    padding: const EdgeInsets.fromLTRB(6, 22, 4, 8),
-    child: Text(
-      title.toUpperCase(),
-      style: AuthText.urbanist(
-        size: 12,
-        weight: FontWeight.w500,
-        letterSpacing: 0.8,
-        color: DocumentRow.grey,
-      ),
-    ),
-  );
 
   Widget _row(
     String ownerId,
@@ -373,12 +365,11 @@ class _LiveDocumentsScreenState extends State<LiveDocumentsScreen>
         (kind == DocumentKind.file ||
             (kind == DocumentKind.adminCheck &&
                 type == InfoSessionScreen.type));
-    final row = DocumentRow(
+    final row = DocumentLine(
       key: ValueKey('doc-row-$ownerId-$type'),
+      type: type,
       title: settings.nameOf(type, language),
       status: status,
-      icon: documentIconOf(type),
-      inCard: true,
       note: photoLocked
           ? st('photoLocked')
           : kind == DocumentKind.adminCheck
@@ -399,40 +390,14 @@ class _LiveDocumentsScreenState extends State<LiveDocumentsScreen>
     if (renewalStatus == null) return row;
     // Contract v0.18.5 (G2-D1): "New document waiting for review" under
     // the approved one; a rejected renewal says why.
-    final rejected = renewalStatus == 'rejected';
-    final note = renewal?.reviewNote;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         row,
-        Padding(
+        DocumentRenewalLine(
           key: ValueKey('doc-renewal-$ownerId-$type'),
-          padding: const EdgeInsets.fromLTRB(60, 0, 14, 12),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(
-                rejected
-                    ? Icons.error_outline_rounded
-                    : Icons.hourglass_top_rounded,
-                size: 16,
-                color: rejected ? DocumentRow.red : DocumentRow.grey,
-              ),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  rejected
-                      ? (note == null
-                            ? tr.docRenewalRejected
-                            : '${tr.docRenewalRejected}: $note')
-                      : tr.docRenewalWaiting,
-                  style: AccountStyle.hint().copyWith(
-                    color: rejected ? DocumentRow.red : null,
-                  ),
-                ),
-              ),
-            ],
-          ),
+          rejected: renewalStatus == 'rejected',
+          note: renewal?.reviewNote,
         ),
       ],
     );

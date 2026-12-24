@@ -11,6 +11,8 @@ import 'package:movera/core/auth/auth_repository.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/privacy/start_clean_up.dart';
 import 'package:movera/presentation/driver/auth/widgets/auth_style.dart';
+import 'package:movera/widgets/large_text.dart';
+import 'package:movera/widgets/movera_page.dart';
 
 /// The app's first route when a session is required
 /// (`MOVERA_AUTH_REQUIRED=true`): Sign in without tokens; with them the
@@ -228,53 +230,72 @@ class _GateErrorState extends State<_GateError> {
 
   @override
   Widget build(BuildContext context) {
-    final outline = OutlinedButton.styleFrom(
-      foregroundColor: AuthColors.ink,
-      side: const BorderSide(color: AuthColors.ink),
-    );
-    return Scaffold(
-      backgroundColor: AuthColors.ground,
+    // Picture 27 (wall5, approved 24 Dec): white, a grey line at the top;
+    // the crossed cloud, the title, the grey line; Try again (blue),
+    // Contact support (white) and Sign out (blue words). The same three
+    // answers and keys; there is no way back from here, so no back.
+    return MoveraPage(
+      title: '',
+      white: true,
+      backButton: false,
+      closeButton: false,
       body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(32),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                tr.acctCouldNotLoad,
-                textAlign: TextAlign.center,
-                style: AuthText.cardTitle(),
+              const Center(
+                child: MoveraPageIcon(
+                  MoveraIcon.cloudOff,
+                  size: 60,
+                  color: MoveraPageColors.icon,
+                ),
               ),
-              const SizedBox(height: 8),
-              Text(
+              const SizedBox(height: 14),
+              Semantics(
+                header: true,
+                child: KeepWordsText(
+                  tr.acctCouldNotLoad,
+                  textAlign: TextAlign.center,
+                  style: MoveraPageText.style(
+                    22.8,
+                    weight: FontWeight.w600,
+                    line: 28.7,
+                    spacing: -.3,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 6),
+              KeepWordsText(
                 tr.authErrOffline,
                 textAlign: TextAlign.center,
-                style: AuthText.cardSub(),
-              ),
-              const SizedBox(height: 20),
-              FilledButton(
-                key: const ValueKey('gate-retry'),
-                onPressed: widget.onRetry,
-                style: FilledButton.styleFrom(
-                  backgroundColor: AuthColors.ink,
-                  foregroundColor: Colors.white,
+                style: MoveraPageText.style(
+                  14.3,
+                  color: MoveraPageColors.second,
+                  line: 21.5,
                 ),
-                child: Text(tr.gateTryAgain),
               ),
-              const SizedBox(height: 10),
-              OutlinedButton(
-                key: const ValueKey('gate-sign-out'),
-                onPressed: _signingOut ? null : _signOut,
-                style: outline,
-                child: Text(tr.gateSignOut),
+              const SizedBox(height: 22),
+              MoveraButton(
+                key: const ValueKey('gate-retry'),
+                label: tr.gateTryAgain,
+                onTap: widget.onRetry,
               ),
-              const SizedBox(height: 10),
-              OutlinedButton(
+              const SizedBox(height: 8),
+              MoveraButton.white(
                 key: const ValueKey('gate-support'),
-                onPressed: _contact,
-                style: outline,
-                child: Text(tr.contactSupport),
+                label: tr.contactSupport,
+                onTap: _contact,
+              ),
+              const SizedBox(height: 4),
+              Center(
+                child: MoveraTextButton(
+                  key: const ValueKey('gate-sign-out'),
+                  label: tr.gateSignOut,
+                  onTap: _signingOut ? null : _signOut,
+                ),
               ),
             ],
           ),

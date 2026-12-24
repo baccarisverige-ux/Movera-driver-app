@@ -5,7 +5,8 @@ import 'package:movera/core/api/api_error.dart';
 import 'package:movera/core/auth/biometric/biometric_sign_in.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/l10n/profile_l10n.dart';
-import 'package:movera/widgets/whole_words_text.dart';
+import 'package:movera/presentation/driver/account/account_look.dart';
+import 'package:movera/widgets/movera_page.dart';
 
 /// Contract v0.18.134 (`contract.json#accountDeletion.driver`; owner button
 /// 2026-11-20 "Accept, keep debt (Rec.)", Rules
@@ -33,34 +34,17 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
 
   Future<void> _start() async {
     if (_busy) return;
-    final yes = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        backgroundColor: Colors.white,
-        surfaceTintColor: Colors.transparent,
-        title: WholeWordsText(ptr.acctDeleteConfirmQ),
-        content: Text(ptr.acctDeleteConfirmBody),
-        actions: [
-          TextButton(
-            key: const ValueKey('delete-account-cancel'),
-            style: TextButton.styleFrom(foregroundColor: Colors.black),
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(tr.stay),
-          ),
-          FilledButton(
-            key: const ValueKey('delete-account-confirm'),
-            style: FilledButton.styleFrom(
-              backgroundColor: const Color(0xFFB3261E),
-            ),
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(ptr.acctDeleteConfirm),
-          ),
-        ],
-        // Job 35: from text 1.6 a long dialog scrolls; its buttons stay.
-        scrollable: isLargeText(dialogContext),
-      ),
+    final yes = await askInSheet(
+      context,
+      title: ptr.acctDeleteConfirmQ,
+      body: ptr.acctDeleteConfirmBody,
+      yes: ptr.acctDeleteConfirm,
+      no: tr.stay,
+      red: true,
+      yesKey: const ValueKey('delete-account-confirm'),
+      noKey: const ValueKey('delete-account-cancel'),
     );
-    if (yes != true || !mounted) return;
+    if (!yes || !mounted) return;
     setState(() {
       _busy = true;
       _error = null;
@@ -90,52 +74,44 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        title: Text(ptr.acctDeleteTitle),
-      ),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(20),
-          children: [
-            Text(
-              ptr.acctDeleteBody,
-              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
-            ),
-            const SizedBox(height: 12),
-            Text(
-              ptr.acctDeleteKept,
-              style: const TextStyle(fontSize: 14, color: Color(0xFF5B6670)),
-            ),
-            if (_error case final error?) ...[
-              const SizedBox(height: 16),
-              Text(
-                error,
-                key: const ValueKey('delete-account-error'),
-                style: const TextStyle(
-                  color: Color(0xFFB3261E),
-                  fontWeight: FontWeight.w700,
+    return MoveraPage(
+      title: ptr.acctDeleteTitle,
+      children: [
+        BandAndButton(
+          band: MoveraBand(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(15.64, 13, 15.64, 13.6),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    KeepWordsText(ptr.acctDeleteBody, style: bandSentence),
+                    const SizedBox(height: 10.8),
+                    KeepWordsText(
+                      ptr.acctDeleteKept,
+                      style: bandSentence.copyWith(
+                        color: MoveraPageColors.label,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
-            const SizedBox(height: 24),
-            FilledButton(
-              key: const ValueKey('delete-account-button'),
-              style: FilledButton.styleFrom(
-                backgroundColor: const Color(0xFFB3261E),
-                minimumSize: const Size.fromHeight(52),
-              ),
-              onPressed: _busy ? null : _start,
-              child: Text(ptr.acctDeleteTitle),
-            ),
-          ],
+          ),
+          notice: _error == null
+              ? null
+              : ErrorNotice(
+                  _error!,
+                  textKey: const ValueKey('delete-account-error'),
+                ),
+          button: MoveraButton.red(
+            key: const ValueKey('delete-account-button'),
+            label: ptr.acctDeleteConfirm,
+            height: 45.6,
+            onTap: _busy ? null : _start,
+          ),
         ),
-      ),
+      ],
     );
   }
 }

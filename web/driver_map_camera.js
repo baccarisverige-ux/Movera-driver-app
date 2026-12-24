@@ -84,7 +84,9 @@
   const sdkMaxTilt = zoom => zoom <= 10 ? 30 : zoom <= 14 ?
     30 + (zoom - 10) / 4 * 15 : zoom < 15.5 ?
     45 + (zoom - 14) / 1.5 * (MAX_TILT - 45) : MAX_TILT;
-  const tiltForZoom = zoom => Number.isFinite(zoom) ?
+  // Owner 2026-12-14: the driver map stays flat; the curve is kept but off.
+  const TILT_ENABLED = false;
+  const tiltForZoom = zoom => TILT_ENABLED && Number.isFinite(zoom) ?
     Math.min(MAX_TILT * clamp((zoom - FLAT_ZOOM) /
       (FULL_TILT_ZOOM - FLAT_ZOOM), 0, 1), sdkMaxTilt(zoom)) : 0;
   // A zoom step carries the tilt along the curve in the same camera move,
@@ -580,10 +582,10 @@
         zoomAt(zoomDelta, previous.x, previous.y,
           supports3D() ? {
             heading: ((map.getHeading() || 0) - twist + 360) % 360,
-            ...(tilting ? {tilt: clamp((map.getTilt() || 0) - vertical * .3, 0, 67.5)} : {})
+            ...(tilting && TILT_ENABLED ? {tilt: clamp((map.getTilt() || 0) - vertical * .3, 0, 67.5)} : {tilt: 0})
           } : {},
-          tilting ? 0 : next.x - previous.x,
-          tilting ? 0 : next.y - previous.y);
+          tilting && TILT_ENABLED ? 0 : next.x - previous.x,
+          tilting && TILT_ENABLED ? 0 : next.y - previous.y);
       } else pan(state, next.x - previous.x, next.y - previous.y);
       previous = next;
     }, {capture: true, passive: false});
