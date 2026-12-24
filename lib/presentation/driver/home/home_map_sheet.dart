@@ -1016,10 +1016,12 @@ extension _HomeMapSheet on _DriverHomeState {
                 tooltip: tr.safetyToolkit,
                 size: _homeMapButtonSize,
                 onTap: () => showSafetyToolKitSheet(context),
-                child: SvgPicture.asset(
-                  AppAssets.homeDuoShield,
-                  width: 25,
-                  height: 25,
+                // Owner 24 Dec: the rider app's own shield, its own colours.
+                child: Image.asset(
+                  AppAssets.safetyKitShield,
+                  width: 20,
+                  height: 24,
+                  excludeFromSemantics: true,
                 ),
               ),
             ),

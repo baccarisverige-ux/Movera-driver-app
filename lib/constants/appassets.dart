@@ -27,6 +27,8 @@ class AppAssets {
 
   /// The bottom bar (owner 24 Dec, whometop16): solid grey #8E939C with
   /// white details, as the sheet's icons.
+  /// The safety button (owner 24 Dec): the rider app's shield, 20 x 24 pt.
+  static const String safetyKitShield = 'assets/images/safety_kit_shield.png';
   static const String homeGreyMenu = 'assets/icons/home_grey_menu.svg';
   static const String homeBoldChat = 'assets/icons/home_bold_chat.svg';
   static const String homeBoldBell = 'assets/icons/home_bold_bell.svg';
