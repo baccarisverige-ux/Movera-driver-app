@@ -240,4 +240,20 @@ void main() {
       await _end(tester);
     }
   });
+
+  testWidgets('the finished "Included time" card is grey, title, amount and '
+      'Done; while it runs it is ink', (tester) async {
+    Color? of(String text) =>
+        tester.widget<Text>(find.text(text).first).style?.color;
+    const grey = Color(0xFF7D898F);
+    await _open(tester, 330);
+    expect(of(tr.includedTime), grey);
+    expect(of('5 min'), grey);
+    expect(of(tr.done), grey);
+    await _end(tester);
+    await _open(tester, 265);
+    expect(of(tr.includedTime), _ink);
+    expect(of('5 min'), _ink);
+    await _end(tester);
+  });
 }
