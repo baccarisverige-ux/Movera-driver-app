@@ -564,8 +564,10 @@ class RideTopGrey extends StatelessWidget {
             duration: reduced
                 ? Duration.zero
                 : const Duration(milliseconds: 250),
-            switchInCurve: Curves.easeOutCubic,
-            switchOutCurve: Curves.easeInCubic,
+            // One after the other: the old words are gone before the new
+            // ones come, so two texts are never readable at once.
+            switchInCurve: const Interval(.5, 1),
+            switchOutCurve: const Interval(.5, 1),
             layoutBuilder: (current, previous) => Stack(
               fit: StackFit.expand,
               children: [

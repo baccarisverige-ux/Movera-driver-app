@@ -231,6 +231,51 @@ class RideSheetHead extends StatelessWidget {
   );
 }
 
+/// The lower edge of the head, over the content that slides under it: a thin
+/// line and a soft shadow. Nothing while the content stands at its top. The
+/// white card and the white head are never one shape.
+class RideHeadEdge extends StatelessWidget {
+  const RideHeadEdge({super.key, required this.scroll});
+
+  final ScrollController scroll;
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+    child: ListenableBuilder(
+      listenable: scroll,
+      builder: (context, edge) {
+        final under = scroll.hasClients ? scroll.offset : 0.0;
+        return Opacity(opacity: (under / 6).clamp(0.0, 1.0), child: edge);
+      },
+      child: const Column(
+        key: ValueKey<String>('ride-sheet-head-edge'),
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(height: 1, child: ColoredBox(color: Color(0xFFD3D6DC))),
+          SizedBox(
+            height: 12,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Color.fromRGBO(18, 22, 34, .12),
+                    Color.fromRGBO(18, 22, 34, .06),
+                    Color.fromRGBO(18, 22, 34, .02),
+                    Color.fromRGBO(18, 22, 34, 0),
+                  ],
+                  stops: [0, .35, .7, 1],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
 class _Dot extends StatelessWidget {
   const _Dot();
 

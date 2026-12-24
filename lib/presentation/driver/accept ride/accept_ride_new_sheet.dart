@@ -144,6 +144,15 @@ extension _AcceptRideNewSheet on _AcceptRideState {
                     Positioned(
                       left: 0,
                       right: 0,
+                      top: sizes.head,
+                      child: Opacity(
+                        opacity: open,
+                        child: RideHeadEdge(scroll: _tripMotion.fullScroll),
+                      ),
+                    ),
+                    Positioned(
+                      left: 0,
+                      right: 0,
                       top: 0,
                       child: ListenableBuilder(
                         listenable: Listenable.merge([
