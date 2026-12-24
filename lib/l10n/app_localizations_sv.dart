@@ -6662,6 +6662,12 @@ class AppLocalizationsSv extends AppLocalizations {
   String get supportWriteToMovera => 'Skriv till Movera';
 
   @override
+  String get supportChatTitle => 'Chatta med Movera Support';
+
+  @override
+  String get supportStartChat => 'Starta chatt';
+
+  @override
   String get supportNoTicketsYet => 'Inga meddelanden till Movera än.';
 
   @override
@@ -6979,6 +6985,46 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get noticeRefundTakenBody =>
       'Pengar drogs från din nästa utbetalning eftersom resenären fick pengar tillbaka för en resa.';
+
+  @override
+  String get tripPickerTitle => 'Välj resa';
+
+  @override
+  String get tripPickerLatest => 'Dina senaste resor';
+
+  @override
+  String get tripPickerChoose => 'Välj';
+
+  @override
+  String get tripPickerOneDay => 'En dag';
+
+  @override
+  String get tripPickerSeveralDays => 'Flera dagar';
+
+  @override
+  String get tripPickerWholeWeek => 'Hel vecka';
+
+  @override
+  String tripPickerShow(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count resor',
+      one: '1 resa',
+    );
+    return 'Visa $_temp0';
+  }
+
+  @override
+  String tripPickerRange(String range, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count resor',
+      one: '1 resa',
+    );
+    return '$range · $_temp0';
+  }
 
   @override
   String taximeterFixed(String fare) {

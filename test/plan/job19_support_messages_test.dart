@@ -56,8 +56,17 @@ Future<List<String>> _offeredTopics(WidgetTester tester) async {
   await tester.tap(find.byKey(const ValueKey('live-ticket-category')));
   await tester.pumpAndSettle();
   return [
+    // In the form's list only: Support's own topic rows (new design, wsup1)
+    // stay behind the form with the topics read when the page opened.
     for (final topic in supportTopics)
-      if (find.text(supportCategoryLabel(topic)).evaluate().isNotEmpty) topic,
+      if (find
+          .descendant(
+            of: find.byType(DropdownMenuItem<String>),
+            matching: find.text(supportCategoryLabel(topic)),
+          )
+          .evaluate()
+          .isNotEmpty)
+        topic,
   ];
 }
 
@@ -134,8 +143,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('driver-suspended-support')));
     await tester.pumpAndSettle();
-    // The one way to write, whichever support screen opened.
-    await tester.tap(find.byType(FloatingActionButton));
+    // The one way to write: the support card (new design, wsup1; it took
+    // the place and the key of the old round button).
+    await tester.tap(find.byKey(const ValueKey('live-ticket-new')));
     await tester.pumpAndSettle();
     final fields = find.byType(TextField);
     expect(fields, findsNWidgets(2));
