@@ -24,6 +24,7 @@ Future<int?> _restoredWait(
   WidgetTester tester,
   Duration age, {
   String? destination,
+  DateTime? now,
 }) async {
   tester.view.physicalSize = const Size(390, 844);
   tester.view.devicePixelRatio = 1;
@@ -33,7 +34,7 @@ Future<int?> _restoredWait(
     tripId: 'stale-wait-trip',
     stage: ActiveRideStage.waitingForRider,
     waitSeconds: 30,
-    savedAt: DateTime.now().subtract(age),
+    savedAt: (now ?? DateTime.now()).subtract(age),
     destinationModeActive: destination != null,
     destinationAddress: destination,
     pickupLat: 59.33,
@@ -63,6 +64,9 @@ Future<int?> _restoredWait(
   await tester.pump(const Duration(seconds: 1));
   return seconds;
 }
+
+// Noon: 4 minutes back is the same day at any real time of day.
+final _clock = DateTime(2026, 12, 24, 12);
 
 void main() {
   final previous = DriverRuntimeConfig.current;
@@ -100,15 +104,21 @@ void main() {
   testWidgets('a restored destination counts for today and its time runs', (
     tester,
   ) async {
-    final session = DestinationModeSession.instance = DestinationModeSession();
+    // A fixed clock: the real one just after midnight put the snapshot
+    // (4 minutes back) on yesterday (driver main went red at 00:02 UTC).
+    final now = _clock;
+    final session = DestinationModeSession.instance = DestinationModeSession(
+      now: () => now,
+    );
     await _restoredWait(
       tester,
       const Duration(minutes: 4),
       destination: 'Solna',
+      now: now,
     );
     expect(session.activeAddress, 'Solna');
     expect(session.usedToday(), 1);
     final since = session.activeSince!;
-    expect(DateTime.now().difference(since).inMinutes, inInclusiveRange(4, 5));
+    expect(now.difference(since).inMinutes, inInclusiveRange(4, 5));
   });
 }
