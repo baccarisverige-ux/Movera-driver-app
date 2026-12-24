@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:movera/core/account/driver_account_session.dart';
+import 'package:movera/core/content/driver_app_texts.dart';
 import 'package:movera/presentation/driver/documents/onboarding_refresh.dart';
 import 'package:movera/presentation/driver/notifications/server_notifications_screen.dart';
 import 'package:movera/widgets/movera_page.dart';
@@ -107,6 +108,96 @@ void main() {
     );
     await designShot(t, key, 'wnot1-built');
   });
+
+  for (final (language, subject, mine, theirs) in const [
+    (
+      'en',
+      'Wrong drop-off address',
+      'The rider changed the address in the car. The price was wrong.',
+      'Hi! We are checking it now and will answer here tonight.',
+    ),
+    (
+      'sv',
+      'Fel adress vid avlämning',
+      'Resenären ändrade adressen i bilen. Priset blev fel.',
+      'Hej! Vi kollar på det nu och svarar här i kväll.',
+    ),
+    (
+      'fr',
+      'Mauvaise adresse d’arrivée',
+      'Le passager a changé l’adresse dans la voiture. Le prix était faux.',
+      'Bonjour ! Nous vérifions et répondons ici ce soir.',
+    ),
+  ]) {
+    for (final answered in [false, true]) {
+      testWidgets('wnot2 $language, answered: $answered', (t) async {
+        DriverAppTexts.language = language;
+        addTearDown(() => DriverAppTexts.language = 'en');
+        final now = DateTime.now().toUtc();
+        final server = FakeNoticeServer()
+          ..rows.add(
+            FakeNoticeServer.row(
+              'old',
+              kind: 'movera_message',
+              group: 'messages',
+              title: 'Movera Support',
+              body: 'Your payout is sent. It is in your account tomorrow.',
+              read: true,
+              at: now.subtract(const Duration(days: 3)),
+              data: {'ticketId': 'old'},
+            ),
+          )
+          ..tickets = [
+            FakeNoticeServer.ticket(
+              'T1',
+              subject: subject,
+              unread: answered,
+              at: now,
+              last: {
+                'messageId': 'm',
+                'from': answered ? 'support' : 'driver',
+                'text': answered ? theirs : mine,
+                'at': now.toIso8601String(),
+              },
+            ),
+          ]
+          ..counts = {
+            'total': answered ? 1 : 0,
+            'important': 0,
+            'byGroup': {'messages': answered ? 1 : 0},
+            'ungrouped': 0,
+          };
+        final key = await pumpDesignPage(
+          t,
+          ServerNotificationsScreen(
+            account: server.session(),
+            tickets: server.support(),
+          ),
+        );
+        await t.pumpAndSettle();
+        final chip = find.byKey(const ValueKey('notifications-chip-messages'));
+        await t.ensureVisible(chip);
+        await t.pumpAndSettle();
+        await t.tap(chip);
+        await t.pumpAndSettle();
+        expect(
+          find.byKey(const ValueKey('notification-unread-ticket-T1')),
+          answered ? findsOneWidget : findsNothing,
+        );
+        expect(
+          find.byKey(const ValueKey('notifications-chip-badge-messages')),
+          answered ? findsOneWidget : findsNothing,
+        );
+        expect(find.byKey(const ValueKey('notification-old')), findsOneWidget);
+        expect(t.takeException(), isNull);
+        await designShot(
+          t,
+          key,
+          'wnot2-$language-${answered ? 'answered' : 'sent'}',
+        );
+      });
+    }
+  }
 
   Future<(FakeNoticeServer, DriverAccountSession)> openFromMenu(
     WidgetTester t,

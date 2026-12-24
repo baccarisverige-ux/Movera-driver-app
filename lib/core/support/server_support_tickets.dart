@@ -14,7 +14,18 @@ class ServerTicketMessage {
     this.adminName,
     this.supportName,
     this.auto,
+    this.at,
   });
+
+  factory ServerTicketMessage.fromJson(Map<dynamic, dynamic> item) =>
+      ServerTicketMessage(
+        fromSupport: item['from'] == 'support',
+        text: item['text']?.toString() ?? '',
+        adminName: item['adminName']?.toString(),
+        supportName: item['supportName']?.toString(),
+        auto: item['auto']?.toString(),
+        at: _time(item['at']),
+      );
 
   final bool fromSupport;
   final String text;
@@ -27,7 +38,13 @@ class ServerTicketMessage {
   /// v0.18.231: an automatic message (`person_wrote`, `support_took`,
   /// `support_silent`, `person_silent`, `finished`); null: a person wrote it.
   final String? auto;
+
+  /// When it was written; null when the server does not say.
+  final DateTime? at;
 }
+
+DateTime? _time(Object? value) =>
+    value is String ? DateTime.tryParse(value)?.toLocal() : null;
 
 /// v0.18.15 (contract.json#supportDesk, owner QO-4): the same seven topics in
 /// both apps; the server says which are on for the driver's country.
@@ -76,6 +93,8 @@ class ServerTicket {
     this.origin = 'person',
     this.unread = false,
     this.tripId,
+    this.lastMessage,
+    this.lastMessageAt,
   });
 
   final String id;
@@ -109,6 +128,28 @@ class ServerTicket {
   /// one ticket ([ServerSupportTickets.one]) marks it read on the server.
   final bool unread;
 
+  /// v0.18.268 (`supportDesk.lastWords`): the newest message, in the list
+  /// too; null from an older server.
+  final ServerTicketMessage? lastMessage;
+
+  /// When that message was written (`lastMessageAt`, every server).
+  final DateTime? lastMessageAt;
+
+  /// The same ticket once he has opened it.
+  ServerTicket asRead() => ServerTicket(
+    id: id,
+    subject: subject,
+    category: category,
+    status: status,
+    messages: messages,
+    feedback: feedback,
+    feedbackStars: feedbackStars,
+    origin: origin,
+    tripId: tripId,
+    lastMessage: lastMessage,
+    lastMessageAt: lastMessageAt,
+  );
+
   static ServerTicket fromJson(Map<String, dynamic> json) => ServerTicket(
     id: json['ticketId']?.toString() ?? '',
     subject: json['subject']?.toString() ?? '',
@@ -124,15 +165,13 @@ class ServerTicket {
     origin: json['origin'] == 'movera' ? 'movera' : 'person',
     messages: [
       for (final item in (json['messages'] as List? ?? const []))
-        if (item is Map)
-          ServerTicketMessage(
-            fromSupport: item['from'] == 'support',
-            text: item['text']?.toString() ?? '',
-            adminName: item['adminName']?.toString(),
-            supportName: item['supportName']?.toString(),
-            auto: item['auto']?.toString(),
-          ),
+        if (item is Map) ServerTicketMessage.fromJson(item),
     ],
+    lastMessage: switch (json['lastMessage']) {
+      final Map<dynamic, dynamic> last => ServerTicketMessage.fromJson(last),
+      _ => null,
+    },
+    lastMessageAt: _time(json['lastMessageAt']),
   );
 }
 

@@ -6945,6 +6945,16 @@ class AppLocalizationsSv extends AppLocalizations {
       'Det här ämnet är stängt. Välj ett annat. Ditt meddelande finns kvar här.';
 
   @override
+  String notifYouWrote(String text) {
+    return 'Du: $text';
+  }
+
+  @override
+  String notifSupportWrote(String text) {
+    return 'Movera Support: $text';
+  }
+
+  @override
   String get supportMovera => 'Movera Support';
 
   @override

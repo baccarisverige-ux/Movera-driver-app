@@ -6936,6 +6936,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'This topic is closed. Please choose another one. Your message is still here.';
 
   @override
+  String notifYouWrote(String text) {
+    return 'You: $text';
+  }
+
+  @override
+  String notifSupportWrote(String text) {
+    return 'Movera Support: $text';
+  }
+
+  @override
   String get supportMovera => 'Movera Support';
 
   @override

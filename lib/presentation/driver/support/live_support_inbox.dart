@@ -15,10 +15,13 @@ import 'package:movera/presentation/driver/support/support_rating_panel.dart';
 import 'package:movera/widgets/movera_dialog_theme.dart';
 import 'package:movera/widgets/movera_page.dart';
 import 'package:movera/presentation/driver/support/support_chat_parts.dart';
+import 'package:movera/presentation/driver/support/support_topic_words.dart';
 import 'package:movera/presentation/driver/support/trip_picker_page.dart';
 import 'package:movera/presentation/driver/support/support_ride_card.dart';
 import 'package:movera/core/history/trip_history.dart';
 import 'package:movera/widgets/single_route_entry.dart';
+
+export 'package:movera/presentation/driver/support/support_topic_words.dart';
 
 /// The live build's Support (contract v0.9.0, owner 2026-10-27): the driver
 /// writes to Movera, Admin › Support answers, and the answer shows here.
@@ -232,25 +235,6 @@ class _LiveSupportInboxState extends State<LiveSupportInbox>
     },
   );
 }
-
-/// A topic code (contract.json#support.categories) or an older saved
-/// category (kept in English) in the driver's language.
-String supportCategoryLabel(String category) => switch (category) {
-  'ride_dispute' => tr.supportTopicRideDispute,
-  'help' => tr.supportTopicHelp,
-  'lost_item' => tr.supportTopicLostItem,
-  'payment' => tr.supportTopicPayment,
-  'account' => tr.supportTopicAccount,
-  'safety' => tr.supportTopicSafety,
-  'other' => tr.supportTopicOther,
-  'Trip & rider' => tr.supportCatTripRider,
-  'Wallet & payments' => tr.supportCatWallet,
-  'Scheduled rides' => tr.scheduledRides,
-  'Account & documents' => tr.supportCatAccount,
-  'Technical issue' => tr.supportCatTechnical,
-  'Something else' => tr.cancelReasonSomethingElse,
-  _ => category,
-};
 
 /// v0.18.15 (owner QO-2 "Agent first name"): "`<first name>` · Movera Support",
 /// or "Movera Support" without a name; never an e-mail.

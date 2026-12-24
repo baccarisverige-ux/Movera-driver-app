@@ -143,6 +143,8 @@
   "supportTopicSafety": "Säkerhet",
   "supportTopicOther": "Något annat",
   "supportTopicClosed": "Det här ämnet är stängt. Välj ett annat. Ditt meddelande finns kvar här.",
+  "notifYouWrote": "Du: {text}",
+  "notifSupportWrote": "Movera Support: {text}",
   "supportMovera": "Movera Support",
   "supportAgentLine": "{name} · Movera Support",
   "supportReplyHint": "Skriv ett meddelande",

@@ -143,6 +143,8 @@
   "supportTopicSafety": "Sécurité",
   "supportTopicOther": "Autre chose",
   "supportTopicClosed": "Ce sujet est fermé. Veuillez en choisir un autre. Votre message est toujours là.",
+  "notifYouWrote": "Vous : {text}",
+  "notifSupportWrote": "Support Movera : {text}",
   "supportMovera": "Support Movera",
   "supportAgentLine": "{name} · Support Movera",
   "supportReplyHint": "Écrire un message",

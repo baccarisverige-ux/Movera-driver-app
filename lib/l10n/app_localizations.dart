@@ -11817,6 +11817,18 @@ abstract class AppLocalizations {
   /// **'This topic is closed. Please choose another one. Your message is still here.'**
   String get supportTopicClosed;
 
+  /// wnot2: Notifications, a support conversation whose last words are the driver's own.
+  ///
+  /// In en, this message translates to:
+  /// **'You: {text}'**
+  String notifYouWrote(String text);
+
+  /// wnot2: Notifications, a support conversation whose last words are support's.
+  ///
+  /// In en, this message translates to:
+  /// **'Movera Support: {text}'**
+  String notifSupportWrote(String text);
+
   /// No description provided for @supportMovera.
   ///
   /// In en, this message translates to:
