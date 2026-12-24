@@ -97,7 +97,11 @@ import 'package:movera/core/auth/biometric/biometric_sign_in.dart';
 import 'package:movera/presentation/driver/auth/biometric/biometric_screens.dart';
 import 'package:movera/core/scheduled/preferred_areas.dart';
 
-Future<void> main() async {
+/// The app's start. On the web it runs in [runStartZone]'s guarded zone, so
+/// an async error that nobody catches still reaches DriverLog.crash.
+Future<void> main() => runStartZone(_start);
+
+Future<void> _start() async {
   WidgetsFlutterBinding.ensureInitialized();
   PreviewMode.readFromUrl();
   validateDriverComposition(production: driverProductionRequested);
