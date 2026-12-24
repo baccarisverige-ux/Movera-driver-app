@@ -4,8 +4,7 @@ import 'package:movera/core/account/account_error_message.dart';
 import 'package:movera/core/account/driver_account.dart';
 import 'package:movera/core/account/driver_account_session.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
-import 'package:movera/presentation/driver/account/account_style.dart';
-import 'package:movera/presentation/driver/auth/widgets/auth_style.dart';
+import 'package:movera/widgets/movera_page.dart';
 import 'package:movera/widgets/owned_route_exit.dart';
 import 'package:movera/widgets/keep_above_keyboard.dart';
 
@@ -24,26 +23,18 @@ class JoinFleetScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AccountStyle.appBar(
-        context,
-        tr.myFleet,
-        onBack: () => maybePopOwned(context),
-      ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              JoinFleetForm(
-                account: account,
-                onRequested:
-                    onRequested ?? (context, _) => maybePopOwned(context),
-              ),
-            ],
-          ),
+    // Driver new design (P3, wadd1.png right): the shared page.
+    return MoveraPage(
+      title: tr.myFleet,
+      onBack: () => maybePopOwned(context),
+      // Job C (2026-12-01): the fields are not in a lazy list.
+      body: SingleChildScrollView(
+        padding: EdgeInsets.only(
+          bottom: 28 + MediaQuery.paddingOf(context).bottom,
+        ),
+        child: JoinFleetForm(
+          account: account,
+          onRequested: onRequested ?? (context, _) => maybePopOwned(context),
         ),
       ),
     );
@@ -125,51 +116,81 @@ class _JoinFleetFormState extends State<JoinFleetForm> {
 
   @override
   Widget build(BuildContext context) {
+    // Driver new design (P3, wadd1.png right): the title and its words on
+    // the grey page, one band with the three fields, the blue button, the
+    // hint under it.
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        KeepWordsText(tr.fleetJoinTitle, style: AccountStyle.title()),
-        const SizedBox(height: 8),
-        Text(tr.fleetJoinBody, style: AccountStyle.hint()),
-        const SizedBox(height: 20),
-        _field(
-          'join-code',
-          tr.acctFleetCode,
-          _code,
-          hint: 'MV-',
-          capitalization: TextCapitalization.characters,
+        Padding(
+          padding: const EdgeInsets.fromLTRB(15.64, 18.6, 15.64, 11.7),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              KeepWordsText(
+                tr.fleetJoinTitle,
+                style: MoveraPageText.style(
+                  19.5,
+                  weight: FontWeight.w600,
+                  line: 24.4,
+                ),
+              ),
+              const SizedBox(height: 4.9),
+              KeepWordsText(tr.fleetJoinBody, style: MoveraPageText.notice),
+            ],
+          ),
         ),
-        _field(
-          'join-owner',
-          tr.acctOwnerName,
-          _owner,
-          capitalization: TextCapitalization.words,
+        MoveraBand(
+          separator: MoveraSeparator.full,
+          children: [
+            _field(
+              'join-code',
+              tr.acctFleetCode,
+              _code,
+              hint: 'MV-',
+              capitalization: TextCapitalization.characters,
+            ),
+            _field(
+              'join-owner',
+              tr.acctOwnerName,
+              _owner,
+              capitalization: TextCapitalization.words,
+            ),
+            _field(
+              'join-email',
+              tr.acctOwnerEmail,
+              _email,
+              keyboard: TextInputType.emailAddress,
+            ),
+          ],
         ),
-        _field(
-          'join-email',
-          tr.acctOwnerEmail,
-          _email,
-          keyboard: TextInputType.emailAddress,
-        ),
-        if (_error != null) AccountErrorLine(_error!),
-        const SizedBox(height: 12),
+        if (_error != null) ...[
+          const SizedBox(height: 12),
+          MoveraInset(
+            child: KeepWordsText(
+              _error!,
+              style: MoveraPageText.notice.copyWith(
+                color: MoveraPageColors.red,
+              ),
+            ),
+          ),
+        ],
+        const SizedBox(height: 19.5),
         KeepAboveKeyboard(
           child: ListenableBuilder(
             listenable: Listenable.merge([_code, _owner, _email]),
-            builder: (context, _) => AccountButton(
-              key: const ValueKey('join-submit'),
-              label: tr.fleetAskToJoin,
-              busy: _busy,
-              onPressed: _complete ? _join : null,
-            ),
+            builder: (context, _) => MoveraButtons([
+              MoveraButton(
+                key: const ValueKey('join-submit'),
+                label: tr.fleetAskToJoin,
+                busy: _busy,
+                onTap: _complete ? _join : null,
+              ),
+            ]),
           ),
         ),
-        const SizedBox(height: 10),
-        Text(
-          tr.fleetAskToJoinHint,
-          textAlign: TextAlign.center,
-          style: AccountStyle.hint(),
-        ),
+        const SizedBox(height: 9.8),
+        MoveraNotice(tr.fleetAskToJoinHint, center: true),
       ],
     );
   }
@@ -182,27 +203,14 @@ class _JoinFleetFormState extends State<JoinFleetForm> {
     TextInputType? keyboard,
     TextCapitalization capitalization = TextCapitalization.none,
   }) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(bottom: 6),
-            child: Text(label, style: AccountStyle.label()),
-          ),
-          TextField(
-            key: ValueKey(key),
-            controller: controller,
-            enabled: !_busy,
-            keyboardType: keyboard,
-            textCapitalization: capitalization,
-            style: AuthText.urbanist(size: 15),
-            cursorColor: AccountStyle.ink,
-            decoration: AccountStyle.decoration(hint: hint),
-          ),
-        ],
-      ),
+    return MoveraField(
+      key: ValueKey(key),
+      label: label,
+      controller: controller,
+      enabled: !_busy,
+      hintText: hint,
+      keyboardType: keyboard,
+      textCapitalization: capitalization,
     );
   }
 }
