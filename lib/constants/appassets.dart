@@ -64,6 +64,10 @@ class AppAssets {
   static const String solarAltArrowRight =
       'assets/icons/solar_alt_arrow_right.svg';
   static const String solarCheckCircle = 'assets/icons/solar_check_circle.svg';
+
+  /// Walk 2026-12-24 point 4: the Exclusive island's filled tick (wexc-final).
+  static const String solarCheckCircleBold =
+      'assets/icons/solar_check_circle_bold.svg';
   // Solar (CC BY 4.0) — outline star for rating the rider.
   static const String solarStar = 'assets/icons/solar_star.svg';
   static const String solarBellBing = 'assets/icons/solar_bell_bing.svg';

@@ -171,8 +171,9 @@ void main() {
     final span = words.textSpan!;
     final styles = <Color?>{};
     span.visitChildren((s) {
-      if (s is TextSpan && (s.text ?? '').isNotEmpty)
+      if (s is TextSpan && (s.text ?? '').isNotEmpty) {
         styles.add(s.style?.color);
+      }
       return true;
     });
     expect(styles, hasLength(1), reason: 'one colour for every word');

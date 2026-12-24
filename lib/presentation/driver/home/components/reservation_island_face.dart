@@ -60,12 +60,14 @@ class DigitalExclusiveFace extends StatelessWidget {
 
   static String get title => tr.exclusive;
 
+  /// wexc-final.png: one line in the island's dark words (no grey half).
   static TextSpan _span(int minutes) => TextSpan(
-    children: [
-      TextSpan(text: title, style: _whenStyle),
-      TextSpan(text: tr.pickupMinutesMin(minutes), style: _kindStyle),
-    ],
+    text: '$title${tr.pickupMinutesMin(minutes)}',
+    style: _whenStyle,
   );
+
+  /// The filled tick's blue (woffer27.cjs island: #058CFF).
+  static const Color tick = Color(0xFF058CFF);
 
   /// Width the face needs: icon, gap and words.
   static double widthFor(BuildContext context, int pickupMinutes) {
@@ -76,7 +78,8 @@ class DigitalExclusiveFace extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _IslandOfferFace(
-    svg: AppAssets.solarCheckCircle,
+    svg: AppAssets.solarCheckCircleBold,
+    iconColor: tick,
     iconKey: const ValueKey<String>('island-exclusive-icon'),
     textKey: const ValueKey<String>('island-exclusive'),
     span: _span(pickupMinutes),
@@ -130,6 +133,7 @@ class DigitalRadarOffersFace extends StatelessWidget {
 class _IslandOfferFace extends StatelessWidget {
   const _IslandOfferFace({
     this.svg,
+    this.iconColor = HomeIslandLook.icons,
     this.picture,
     required this.iconKey,
     required this.textKey,
@@ -137,6 +141,9 @@ class _IslandOfferFace extends StatelessWidget {
   });
 
   final String? svg;
+
+  /// The svg's colour; the island's icon grey unless a face says otherwise.
+  final Color iconColor;
   final String? picture;
   final Key iconKey;
   final Key textKey;
@@ -155,10 +162,7 @@ class _IslandOfferFace extends StatelessWidget {
               key: iconKey,
               width: DigitalReservationFace._icon,
               height: DigitalReservationFace._icon,
-              colorFilter: const ColorFilter.mode(
-                HomeIslandLook.icons,
-                BlendMode.srcIn,
-              ),
+              colorFilter: ColorFilter.mode(iconColor, BlendMode.srcIn),
             )
           else
             HomeIslandPicture(picture!, key: iconKey),

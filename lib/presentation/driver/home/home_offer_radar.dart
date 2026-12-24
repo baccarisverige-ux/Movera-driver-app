@@ -392,15 +392,18 @@ extension _HomeOfferRadar on _DriverHomeState {
     // The sheet rises over the dock; its orb's ring starts full. The
     // route comes onto the map once the sheet has settled.
     _HomeExclusive(this)._raiseExclusive(offer, lifetime);
-    // The island says it too while the card arrives.
-    IslandMessages.show(
-      (offer.assigned
-              ? HomeIslandNotices.assignedRide
-              : offer.reservation
-              ? HomeIslandNotices.exclusiveReservation
-              : HomeIslandNotices.exclusiveRide)
-          .forRide(offer.id),
-    );
+    // The island says it too while the card arrives. A plain Exclusive
+    // needs no message: its own face says "Exclusive · Pickup N min" with
+    // the blue tick (wexc-final; walk 2026-12-24 point 4), and a message
+    // would stand in front of it.
+    if (offer.assigned || offer.reservation) {
+      IslandMessages.show(
+        (offer.assigned
+                ? HomeIslandNotices.assignedRide
+                : HomeIslandNotices.exclusiveReservation)
+            .forRide(offer.id),
+      );
+    }
     // And it is in Notifications (Q31, N1).
     final feed = DriverNotificationFeed.instance;
     feed.add(
