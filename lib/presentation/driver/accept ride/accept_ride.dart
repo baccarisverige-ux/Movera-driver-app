@@ -100,6 +100,7 @@ import 'package:movera/core/scheduled/smart_gap.dart';
 import 'package:movera/presentation/driver/scheduled%20rides/scheduled_rides.dart';
 import 'package:movera/core/notifications/driver_notifications.dart';
 import 'package:movera/widgets/offer_badges.dart';
+import 'package:movera/widgets/offer_sheet.dart';
 import 'package:movera/core/safety/ride_check.dart';
 import 'package:movera/core/safety/ride_check_controller.dart';
 import 'package:movera/core/safety/ride_check_detector.dart';
@@ -145,7 +146,6 @@ import 'package:movera/widgets/custom_google_map.dart';
 import 'package:movera/widgets/sheet_map_frame.dart';
 import 'package:movera/widgets/movera_modal_sheet.dart';
 import 'package:movera/widgets/movera_vehicle_marker.dart';
-import 'package:movera/widgets/movera_line_icon.dart';
 import 'package:movera/widgets/navigation_transition.dart';
 import 'package:pointer_interceptor/pointer_interceptor.dart';
 import 'package:sliding_up_panel/sliding_up_panel.dart';
@@ -1428,7 +1428,10 @@ class _AcceptRideState extends State<AcceptRide>
                           builder: (context, pos, controls) {
                             final lift =
                                 math.min(pos, snap) * (expanded - collapsed);
+                            // wnext1: while the next offer is up only its
+                            // own shield shows, above the offer sheet.
                             final hidden =
+                                offerOpen ||
                                 _AcceptRideNewSheet(this)._openness(pos) >= .5;
                             return Positioned(
                               key: const ValueKey<String>(

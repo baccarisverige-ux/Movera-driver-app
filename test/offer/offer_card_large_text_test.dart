@@ -130,7 +130,9 @@ void _inView(WidgetTester t, Finder f, Size size, String what) {
       : t.getRect(window.first);
   expect(r.top, greaterThanOrEqualTo(card.top - 0.5), reason: what);
   expect(r.bottom, lessThanOrEqualTo(card.bottom + 0.5), reason: what);
-  expect(r.bottom, lessThanOrEqualTo(size.height), reason: what);
+  // The Accept bar now reaches the phone's edge (wnext1): the same half
+  // point for rounding as the two lines above.
+  expect(r.bottom, lessThanOrEqualTo(size.height + 0.5), reason: what);
 }
 
 void main() {
@@ -168,12 +170,13 @@ void main() {
         ) async {
           // The button words at text 1.0: never drawn smaller than that.
           var location = await _openOffer(t, size, 1.0, lang);
+          // Owner 24 Dec (wnext1): Deny is the × at the top right, no
+          // words; Accept is the blue bar.
           final normal = {
-            for (final k in const [
+            'on-trip-radar-match-next': labelHeight(
+              t,
               'on-trip-radar-match-next',
-              'on-trip-radar-deny',
-            ])
-              k: labelHeight(t, k),
+            ),
           };
           expect(t.takeException(), isNull);
           await _close(t, location);
@@ -228,6 +231,18 @@ void main() {
               reason: '$key free to tap',
             );
           }
+          // The × (Deny): in view, 48 pt to touch, free to tap.
+          final deny = find.byKey(const ValueKey('on-trip-radar-deny'));
+          _inView(t, deny, size, 'deny');
+          expect(t.getSize(deny), const Size.square(48));
+          expect(
+            t
+                .hitTestOnBinding(t.getCenter(deny))
+                .path
+                .any((e) => e.target == t.renderObject(deny)),
+            isTrue,
+            reason: 'deny free to tap',
+          );
           expect(t.takeException(), isNull);
           await _close(t, location);
         });
@@ -260,18 +275,16 @@ void main() {
         for (final m in minutes.evaluate().take(2)) {
           _inView(t, find.byWidget(m.widget), size, (m.widget as Text).data!);
         }
-        for (final key in const [
-          'on-trip-radar-match-next',
-          'on-trip-radar-deny',
-        ]) {
-          final button = find.byKey(ValueKey<String>(key));
-          _inView(t, button, size, key);
-          _oneWholeLine(
-            t.renderObject<RenderParagraph>(
-              find.descendant(of: button, matching: find.byType(RichText)),
-            ),
-          );
-        }
+        final accept = find.byKey(const ValueKey('on-trip-radar-match-next'));
+        _inView(t, accept, size, 'accept');
+        _oneWholeLine(
+          t.renderObject<RenderParagraph>(
+            find.descendant(of: accept, matching: find.byType(RichText)),
+          ),
+        );
+        final deny = find.byKey(const ValueKey('on-trip-radar-deny'));
+        _inView(t, deny, size, 'deny');
+        expect(t.getSize(deny), const Size.square(48));
         expect(t.takeException(), isNull);
         await _close(t, location);
       });
@@ -285,7 +298,9 @@ void main() {
       t,
     ) async {
       final location = await _openOffer(t, const Size(390, 844), text, 'fr');
-      final p = _paragraph(t, (s) => s.startsWith('Durée de la course'));
+      // Owner 24 Dec (wnext1): "Drop-off" with "16 min" at its end.
+      final p = _paragraph(t, (s) => s.trim() == '16 min');
+      _oneWholeLine(p);
       final s = p.text.toPlainText();
       final unit = RegExp(r'(\d+)\s(min)').firstMatch(s)!;
       final number = p.getBoxesForSelection(

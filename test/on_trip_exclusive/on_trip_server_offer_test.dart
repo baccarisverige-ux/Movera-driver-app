@@ -234,7 +234,15 @@ void main() {
     // The server's own time (20 s), the Exclusive mark, and the server's
     // driverTotal with its pickup pay in it (127 kr = 112 + 15, worked out
     // by the server).
-    expect(find.text(tr.exclusiveSecondsS(20)), findsOneWidget);
+    // Owner 24 Dec (wnext1): the ring with "20 s".
+    expect(
+      find.descendant(
+        of: card,
+        matching: find.byKey(const ValueKey('exclusive-timer-text')),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('20 s'), findsOneWidget);
     expect(find.textContaining('127'), findsWidgets);
 
     await tester.tap(accept);

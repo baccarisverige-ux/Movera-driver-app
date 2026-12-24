@@ -936,6 +936,9 @@ class LiveLocationReporter {
            (location is DriverLocationService
                ? location.getRecoveryPosition
                : location.getCurrentPosition),
+       _freshRead = location is DriverLocationService
+           ? location.getFreshPosition
+           : location.getCurrentPosition,
        _reopenStreams =
            reopenStreams ??
            (location is DriverLocationService
@@ -965,6 +968,7 @@ class LiveLocationReporter {
   final bool _markResent;
   final bool Function() _inFront;
   final Future<DriverLocation> Function() _recoveryRead;
+  final Future<DriverLocation> Function() _freshRead;
   final FixRecovery _recovery;
 
   /// Restarts the phone's one native stream for every listener.
@@ -1252,7 +1256,7 @@ class LiveLocationReporter {
   /// ([DriverLocationService.getRecoveryPosition]).
   Future<DriverLocation?> _readOnce({bool recover = false}) async {
     try {
-      final read = recover ? _recoveryRead() : _location.getCurrentPosition();
+      final read = recover ? _recoveryRead() : _freshRead();
       return await read.timeout(readTimeout);
     } catch (_) {
       return null;
