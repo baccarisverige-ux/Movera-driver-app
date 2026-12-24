@@ -243,6 +243,12 @@ void main() {
         )
         .openDrawer();
     await _frames(tester, 10);
+    // New design (wmenu5): Promotions is on the menu's second page.
+    await tester.drag(
+      find.byKey(const ValueKey<String>('menu-pages')),
+      const Offset(-300, 0),
+    );
+    await _frames(tester, 20);
     await tester.tap(find.text('Promotions'));
     await _frames(tester, 10);
     // By name: through a deferred import the Type is not always the same.

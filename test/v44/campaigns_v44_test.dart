@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import '../menu/menu_pages.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_maps_flutter_platform_interface/google_maps_flutter_platform_interface.dart';
 import 'package:http/http.dart' as http;
@@ -492,7 +493,9 @@ void main() {
         return http.Response('', 204);
       };
       installLive();
+      // New design: Campaigns is on the menu's second page.
       await pumpMenu(tester);
+      await showMenuSecondPage(tester);
       expect(find.text('Campaigns'), findsOneWidget);
       expect(find.text('NEW'), findsOneWidget);
       await tester.tap(find.text('Campaigns'));
@@ -501,6 +504,7 @@ void main() {
       await tester.pageBack();
       await tester.pumpAndSettle();
       await pumpMenu(tester);
+      await showMenuSecondPage(tester);
       expect(find.text('NEW'), findsNothing);
     });
 
