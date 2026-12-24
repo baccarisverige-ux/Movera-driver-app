@@ -751,12 +751,12 @@ extension _HomeMapSheet on _DriverHomeState {
               webCameraControlEnabled: false,
               mapToolbarEnabled: false,
               compassEnabled: false,
-              buildingsEnabled: true,
+              buildingsEnabled: false,
               indoorViewEnabled: false,
               scrollGesturesEnabled: true,
               zoomGesturesEnabled: true,
               rotateGesturesEnabled: true,
-              tiltGesturesEnabled: true,
+              tiltGesturesEnabled: false,
               onUserGesture: _camera.userGesture,
               onTouching: (down) => _camera.touching = down,
               onCameraIdle: () {
@@ -881,7 +881,7 @@ extension _HomeMapSheet on _DriverHomeState {
                         _rebuild(() => _routeZoomStep = step);
                       }
                     },
-                    buildingsEnabled: true,
+                    buildingsEnabled: false,
                     mapType: MapType.normal,
                     padding: _HomeOfferRoute(this)._homeMapPadding(context),
                     onMapCreated: (GoogleMapController controller) {
