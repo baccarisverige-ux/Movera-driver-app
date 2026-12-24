@@ -87,47 +87,59 @@ void main() {
     expectNoException(tester);
   });
 
-  testWidgets(
-    'Safety button is away while a direct offer is up, then back in place',
-    (WidgetTester tester) async {
-      addTearDown(() => tester.binding.setSurfaceSize(null));
-      await pumpHome(tester, const Size(375, 812));
+  testWidgets('Safety button stays fixed when direct offer appears', (
+    WidgetTester tester,
+  ) async {
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await pumpHome(tester, const Size(375, 812));
 
-      AnimatedPositioned safetyPosition() {
-        return tester.widget<AnimatedPositioned>(
-          find.ancestor(
-            of: find.byKey(const ValueKey<String>('home-safety-button')),
-            matching: find.byType(AnimatedPositioned),
-          ),
-        );
-      }
-
-      expect(safetyPosition().bottom, 138);
-
-      await tester.tap(find.text('OFF'));
-      await tester.pump(const Duration(milliseconds: 3800));
-
-      // The map's buttons are away while the offer is up (owner 24 Dec).
-      expect(find.text('Kungsgatan 42'), findsOneWidget);
-      final safety = find.byKey(const ValueKey<String>('home-safety-button'));
-      expect(safety, findsNothing);
-      await tester.pump(const Duration(milliseconds: 900));
-      // Up for 0.4 s first: before that the sheet takes no touch.
-      for (var i = 0; i < 12; i++) {
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-      await tester.tap(
-        find.byKey(const ValueKey<String>('direct-offer-dismiss')),
+    final safety = find.byKey(const ValueKey<String>('home-safety-button'));
+    AnimatedPositioned safetyPosition() {
+      return tester.widget<AnimatedPositioned>(
+        find.ancestor(of: safety, matching: find.byType(AnimatedPositioned)),
       );
-      for (var i = 0; i < 12; i++) {
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-      await advanceAnimation(tester, const Duration(milliseconds: 900));
-      expect(find.text('Kungsgatan 42'), findsNothing);
-      expect(safetyPosition().bottom, 138);
-      expectNoException(tester);
-    },
-  );
+    }
+
+    expect(safetyPosition().bottom, 138);
+
+    await tester.tap(find.text('OFF'));
+    await tester.pump(const Duration(milliseconds: 3800));
+    await advanceAnimation(tester, const Duration(milliseconds: 900));
+
+    // The same map button stays while the offer is up, with Home's place
+    // rule: above the sheet, never under it.
+    expect(find.text('Kungsgatan 42'), findsOneWidget);
+    expect(safety, findsOneWidget);
+    final card = find.byWidgetPredicate(
+      (w) =>
+          w.key is ValueKey<String> &&
+          (w.key! as ValueKey<String>).value.startsWith(
+            'exclusive-offer-card-',
+          ),
+    );
+    expect(card, findsOneWidget);
+    expect(
+      tester.getRect(safety).bottom,
+      lessThanOrEqualTo(tester.getRect(card).top),
+      reason: 'the Safety button is above the offer sheet',
+    );
+    expect(safety.hitTestable(), findsOneWidget);
+
+    // Up for 0.4 s first: before that the sheet takes no touch.
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await tester.tap(
+      find.byKey(const ValueKey<String>('direct-offer-dismiss')),
+    );
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await advanceAnimation(tester, const Duration(milliseconds: 900));
+    expect(find.text('Kungsgatan 42'), findsNothing);
+    expect(safetyPosition().bottom, 138);
+    expectNoException(tester);
+  });
 
   testWidgets('Safety tools open from Home and basic actions remain usable', (
     WidgetTester tester,
