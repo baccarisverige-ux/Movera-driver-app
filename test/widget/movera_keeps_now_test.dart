@@ -118,16 +118,23 @@ void main() {
     });
   });
 
-  group('Ride completed: Movera commission row', () {
-    testWidgets('a 25 kr bonus after the end: shows 35 kr kept now, not 60', (
-      tester,
-    ) async {
+  // RIDE COMPLETED wdone7 (owner, approved 11:58 UTC 24 Dec): only Trip
+  // total on the screen; no 'Movera's fee' row. The server's kept-now stays
+  // on the record (waybill, history), never the stored commission.
+  group('Ride completed: no Movera commission row (wdone7)', () {
+    testWidgets('a 25 kr bonus after the end: neither 35 nor 60 shown; the '
+        'record keeps 35 kr kept now', (tester) async {
       await _pumpCompleted(
         tester,
         _record(commission: '60,00 kr', moveraKeepsNow: '35,00 kr'),
       );
-      final text = tester.widget<Text>(find.byKey(_commissionKey));
-      expect(text.data, '−35,00 kr');
+      expect(find.byKey(_commissionKey), findsNothing);
+      expect(find.text("Movera's fee"), findsNothing);
+      expect(find.textContaining('35,00'), findsNothing);
+      expect(find.textContaining('60,00'), findsNothing);
+      final last = InMemoryWaybillRepository.instance.last!;
+      expect(last.moveraKeepsNow, '35,00 kr');
+      expect(last.commission, '60,00 kr');
     });
 
     testWidgets('no moveraKeepsNow: the row is hidden (no stored fallback)', (

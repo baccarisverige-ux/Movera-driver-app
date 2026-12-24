@@ -80,7 +80,11 @@ Future<void> _open(WidgetTester tester, List<http.Request> seen) async {
 }
 
 Future<void> _star(WidgetTester tester, int n) async {
-  await tester.tap(find.byKey(ValueKey<String>('rider-rating-star-$n')));
+  final star = find.byKey(ValueKey<String>('rider-rating-star-$n'));
+  // wdone7: the page is taller and its header stays; scroll the star in.
+  await tester.ensureVisible(star);
+  await tester.pumpAndSettle();
+  await tester.tap(star);
   await tester.pumpAndSettle();
 }
 

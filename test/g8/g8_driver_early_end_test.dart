@@ -331,10 +331,14 @@ void main() {
       );
       expect(early.data, contains(tr.g8EndedEarly));
       expect(early.data, contains(tr.g8DriverEnded));
-      final summary = tester.widget<Text>(
+      // RIDE COMPLETED wdone7 (owner, approved 11:58 UTC 24 Dec): Din
+      // andel is no longer on this screen (Trip total only); the server's
+      // driver total stays on the trip's record.
+      expect(
         find.byKey(const ValueKey<String>('ride-completed-fare')),
+        findsNothing,
       );
-      expect(summary.textSpan!.toPlainText(), contains('40'));
+      expect(InMemoryWaybillRepository.instance.last!.fare, contains('40'));
       expect(find.byType(RatingBar), findsOneWidget);
       // Live G8 a11y: every star is named.
       for (var star = 1; star <= 5; star++) {
@@ -427,10 +431,20 @@ void main() {
         findsNothing,
       );
       expect(text('ride-completed-total'), contains('139'));
-      expect(text('ride-completed-commission'), startsWith('−'));
-      expect(text('ride-completed-commission'), contains('32'));
-      expect(text('ride-completed-commission'), contains('22'));
-      expect(text('ride-completed-fare'), contains('106'));
+      // wdone7: Trip total only on the screen; the server's fee and the
+      // driver's total stay on the record exactly as the server sent them.
+      expect(
+        find.byKey(const ValueKey<String>('ride-completed-commission')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(const ValueKey<String>('ride-completed-fare')),
+        findsNothing,
+      );
+      final last = InMemoryWaybillRepository.instance.last!;
+      expect(last.commissionText, contains('32'));
+      expect(last.commissionText, contains('22'));
+      expect(last.fare, contains('106'));
       expect(find.textContaining('Earlier'), findsNothing);
       await close(tester);
     });

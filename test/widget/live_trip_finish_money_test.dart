@@ -559,11 +559,22 @@ void main() {
       'cashCollected': money(5400),
     }, reason: 'no fare of its own: the cash the server\'s price said');
 
-    // N9: the server's final money everywhere after the finish.
-    final summary = tester.widget<Text>(
+    // N9: the server's final money everywhere after the finish. RIDE
+    // COMPLETED wdone7 (owner, approved 11:58 UTC 24 Dec): the screen shows
+    // Trip total (the server's 54,00 kr) only; the driver's 40,00 kr is on
+    // the record (below), not on this screen.
+    expect(
       find.byKey(const ValueKey<String>('ride-completed-fare')),
+      findsNothing,
     );
-    expect(summary.textSpan!.toPlainText(), '40,00 kr');
+    expect(
+      tester
+          .widget<Text>(
+            find.byKey(const ValueKey<String>('ride-completed-total')),
+          )
+          .data,
+      '54,00 kr',
+    );
     expect(find.textContaining('151,36', findRichText: true), findsNothing);
     final last = InMemoryWaybillRepository.instance.last!;
     expect(last.fare, '40,00 kr');

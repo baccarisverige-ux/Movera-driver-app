@@ -243,10 +243,14 @@ void main() {
       await frames(tester, 40);
       expect(find.byType(DriverRideCompleted), findsOneWidget);
       await tester.pump(const Duration(milliseconds: 1200));
-      final fare = tester.widget<Text>(
+      // RIDE COMPLETED wdone7 (owner, approved 11:58 UTC 24 Dec): the
+      // driver's share is no longer on this screen; the record keeps the
+      // server's 57 (checked with the journal below).
+      expect(
         find.byKey(const ValueKey<String>('ride-completed-fare')),
+        findsNothing,
       );
-      expect(fare.textSpan!.toPlainText(), contains('57'));
+      expect(InMemoryWaybillRepository.instance.last!.fare, contains('57'));
       final early = tester.widget<Text>(
         find.byKey(const ValueKey<String>('ride-completed-early')),
       );
