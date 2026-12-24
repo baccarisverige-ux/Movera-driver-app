@@ -45,7 +45,10 @@ void main() {
             ),
           );
           await tester.pump(const Duration(seconds: 6));
-          final button = find.byType(AuthPrimaryButton);
+          // The new code screen (P6 sign-up) has Verify as a MoveraButton.
+          final button = entry.key == 'verification'
+              ? find.byKey(const ValueKey('auth-verify'))
+              : find.byType(AuthPrimaryButton);
           expect(button, findsOneWidget);
           await tester.ensureVisible(button);
           await tester.pump();

@@ -169,13 +169,25 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text(_contractLine('en')), findsOneWidget);
-      final dot = tester.widget<Container>(
+      // The new Home look (owner 24 Dec, P1): one reminder shows its first
+      // sentence as the name and the rest as the status line, in the level's
+      // colour; a screen reader hears the whole contract sentence.
+      final line = _contractLine('en');
+      final at = line.indexOf('. ');
+      expect(at, greaterThan(0), reason: 'the contract line has two parts');
+      final rest = line.substring(at + 2);
+      expect(find.text(line.substring(0, at)), findsOneWidget);
+      final status = tester.widget<Text>(
         find.byKey(const ValueKey('home-reminder-0-dueSoon')),
       );
       expect(
-        (dot.decoration! as BoxDecoration).color,
-        ImportantRemindersBox.orange,
+        status.data,
+        rest.endsWith('.') ? rest.substring(0, rest.length - 1) : rest,
+      );
+      expect(status.style?.color, ImportantRemindersBox.orange);
+      expect(
+        find.bySemanticsLabel(RegExp(RegExp.escape(line))),
+        findsOneWidget,
       );
       await tester.tap(find.byKey(const ValueKey('home-reminder-0')));
       await tester.pumpAndSettle();
