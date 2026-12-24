@@ -1254,6 +1254,13 @@ extension _HomeMapSheet on _DriverHomeState {
   /// The top of the radar orb, from the bottom of the screen.
   static const double _orbTop = MoveraSheetMetrics.collapsedHeight - 50 + 104;
 
+  /// "Idag"'s place in the head: its middle on [_headLine] at normal text
+  /// (19 pt x 1.31 high), (40 - 32) / ((64 - 24.89) / 2).
+  static const Alignment _todayAlign = Alignment(
+    0,
+    (_headLine - _headHeight / 2) / ((_headHeight - 19 * 1.31) / 2),
+  );
+
   static const TextStyle _todayStyle = TextStyle(
     color: HomeSheetLook.ink,
     fontSize: 19,
@@ -1400,7 +1407,10 @@ extension _HomeMapSheet on _DriverHomeState {
             left: button + 8,
             right: button + 8,
             top: 0,
-            height: _headLine * 2,
+            // The whole head: at normal text "Idag" stands on the arrow's
+            // line (its middle 40 pt down, [_todayAlign]); larger text
+            // moves up inside the head instead of being cut at its foot.
+            height: _headHeight,
             // Owner 2026-11-26: never shown while the sheet rests down
             // beside the radar; only once it is raised.
             child: ValueListenableBuilder<double>(
@@ -1414,7 +1424,8 @@ extension _HomeMapSheet on _DriverHomeState {
                 ),
                 child: child,
               ),
-              child: Center(
+              child: Align(
+                alignment: _todayAlign,
                 child: MediaQuery.withClampedTextScaling(
                   maxScaleFactor: 2,
                   child: KeepWordsText(
