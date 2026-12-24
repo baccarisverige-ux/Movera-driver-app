@@ -54,7 +54,9 @@ extension _HomeRecovery on _DriverHomeState {
       if (!held()) return;
       if (ride == null && (_tripReadFailed[this] ?? false)) return;
       DriverLog.warn('Held trip $tripId without its page', name: 'live');
-      if (ride == null || ride.tripId != tripId) _driverSession.endTrip();
+      if (ride == null || ride.tripId != tripId) {
+        _driverSession.endTrip(tripId);
+      }
       if (ride != null) _openRestoredRide(repo, ride);
     } catch (error) {
       DriverLog.warn('Held trip $tripId not looked up: $error');

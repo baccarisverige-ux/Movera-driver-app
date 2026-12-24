@@ -14,7 +14,7 @@ class _Session extends DriverSessionController {
   int stays = 0;
 
   @override
-  void stayOnlineAfterTrip() {
+  void stayOnlineAfterTrip([String? tripId]) {
     stays++;
     super.stayOnlineAfterTrip();
   }
