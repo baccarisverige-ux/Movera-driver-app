@@ -122,7 +122,17 @@ void main() {
             await topFrames(tester, 8);
             final menu = find.byKey(const ValueKey<String>('driver-side-menu'));
             final title = page(AppLocalizations.of(tester.element(menu)));
-            final entry = find.descendant(of: menu, matching: find.text(title));
+            var entry = find.descendant(of: menu, matching: find.text(title));
+            if (entry.evaluate().isEmpty) {
+              // The new menu (wmenu5) has two pages: ride types, driving
+              // logs and settings are one swipe to the left.
+              await tester.drag(
+                find.byKey(const ValueKey<String>('menu-pages')),
+                const Offset(-300, 0),
+              );
+              await topFrames(tester, 8);
+              entry = find.descendant(of: menu, matching: find.text(title));
+            }
             if (entry.evaluate().isEmpty) {
               nav.currentState!.pop();
               await topFrames(tester, 8);
