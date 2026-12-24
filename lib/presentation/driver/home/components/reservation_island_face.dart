@@ -101,17 +101,12 @@ class DigitalRadarOffersFace extends StatelessWidget {
   /// The words, in the driver's language ("1 offer · radar").
   static String title(int count) => tr.islandRadarOffers(count);
 
-  static TextSpan _span(int count) {
-    final text = title(count);
-    final split = text.indexOf(' · ');
-    if (split < 0) return TextSpan(text: text, style: _whenStyle);
-    return TextSpan(
-      children: [
-        TextSpan(text: text.substring(0, split), style: _whenStyle),
-        TextSpan(text: text.substring(split), style: _kindStyle),
-      ],
-    );
-  }
+  /// wrad12.png: one line in the island's dark words (no grey half).
+  static TextSpan _span(int count) =>
+      TextSpan(text: title(count), style: _whenStyle);
+
+  /// The radar sign's grey (wradar12.cjs island: #8E939C).
+  static const Color sign = Color(0xFF8E939C);
 
   /// Width the face needs: icon, gap and words.
   static double widthFor(BuildContext context, int count) {
@@ -122,7 +117,8 @@ class DigitalRadarOffersFace extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _IslandOfferFace(
-    picture: AppAssets.islandInfo,
+    svg: AppAssets.solarRadar2Bold,
+    iconColor: sign,
     iconKey: const ValueKey<String>('island-radar-offers-icon'),
     textKey: const ValueKey<String>('island-radar-offers'),
     span: _span(count),
@@ -132,40 +128,34 @@ class DigitalRadarOffersFace extends StatelessWidget {
 /// An icon, then one line of words; smaller when the island is too narrow.
 class _IslandOfferFace extends StatelessWidget {
   const _IslandOfferFace({
-    this.svg,
+    required this.svg,
     this.iconColor = HomeIslandLook.icons,
-    this.picture,
     required this.iconKey,
     required this.textKey,
     required this.span,
   });
 
-  final String? svg;
+  final String svg;
 
   /// The svg's colour; the island's icon grey unless a face says otherwise.
   final Color iconColor;
-  final String? picture;
   final Key iconKey;
   final Key textKey;
   final TextSpan span;
 
   @override
   Widget build(BuildContext context) {
-    final svg = this.svg;
     return HomeIslandLook.fit(
       Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (svg != null)
-            SvgPicture.asset(
-              svg,
-              key: iconKey,
-              width: DigitalReservationFace._icon,
-              height: DigitalReservationFace._icon,
-              colorFilter: ColorFilter.mode(iconColor, BlendMode.srcIn),
-            )
-          else
-            HomeIslandPicture(picture!, key: iconKey),
+          SvgPicture.asset(
+            svg,
+            key: iconKey,
+            width: DigitalReservationFace._icon,
+            height: DigitalReservationFace._icon,
+            colorFilter: ColorFilter.mode(iconColor, BlendMode.srcIn),
+          ),
           const SizedBox(width: DigitalReservationFace._gap),
           Text.rich(span, key: textKey, maxLines: 1),
         ],
