@@ -2268,7 +2268,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get hideReservationRequest => 'Masquer cette demande de réservation';
 
   @override
-  String get findingTrips => 'Recherche de courses en cours…';
+  String get findingTrips => 'Recherche en cours';
 
   @override
   String get inbox => 'Messages';
