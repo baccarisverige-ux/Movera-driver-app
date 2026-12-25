@@ -6,6 +6,7 @@ import 'package:movera/core/contracts/driver_config_parts.dart';
 import 'package:movera/core/dispatch/offer_rules.dart';
 import 'package:movera/core/contracts/zone_settings.dart';
 import 'package:movera/core/money/money.dart';
+import 'package:movera/core/ride/cancel_reasons.dart';
 import 'package:movera/core/ride/waiting_rules.dart';
 import 'package:movera/core/scheduled/scheduled_ride_rules.dart';
 
@@ -245,6 +246,8 @@ class DriverAppConfig {
     DestinationModeRules.current = destinationMode;
     NextTripRules.current = nextTrips;
     ScheduledRideRules.current = reservations;
+    // M28: which cancel reasons the driver is offered, in the zone's order.
+    CancelReasons.current = CancelReasons.published(cancelReasons);
     // SV: the admin's break length (drivingLimits.restMinutes).
     DriverAccountRules.current = DriverAccountRules(
       country: DriverAccountRules.current.country,

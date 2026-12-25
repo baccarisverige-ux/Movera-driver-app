@@ -1,7 +1,7 @@
 /// Cancel reasons (Round 3, Q21), the same list admin edits per country and
-/// language in Dispatch › Cancel reasons. Today the app uses
-/// [CancelReasons.current], whose defaults are the app's reasons in
-/// English for Sweden; a backend feeds it later.
+/// language in Dispatch › Cancel reasons. The app uses
+/// [CancelReasons.current]: its own reasons, those and in the order that the
+/// zone's config publishes ([CancelReasons.published]).
 library;
 
 import 'package:movera/core/content/driver_app_texts.dart';
@@ -57,6 +57,35 @@ class CancelReasons {
     ),
   });
 
+  /// M28 (contract.json#pickupWaiting.cancelReasons): the reasons that the
+  /// zone's config publishes per sheet ([codes], by the group's name), in
+  /// its order, with the app's own words. A driver can always cancel: a
+  /// sheet that is missing, empty or without a reason the app knows for it
+  /// keeps the built-in list. [noShow] is not the config's to take away.
+  factory CancelReasons.published(Map<String, List<String>> codes) =>
+      CancelReasons(
+        groups: {
+          for (final MapEntry(key: group, value: own) in _defaults.entries)
+            group: _offered(own, codes[group.name] ?? const []),
+        },
+      );
+
+  static List<CancelReason> _offered(
+    List<CancelReason> own,
+    List<String> codes,
+  ) {
+    final offered = [
+      for (final code in codes.toSet())
+        for (final reason in own)
+          if (reason.code == code) reason,
+    ];
+    // Offered at the pickup only: alone it would leave a driver who is
+    // still on his way without any reason.
+    return offered.every((reason) => reason.code == 'rider_not_at_pickup')
+        ? own
+        : offered;
+  }
+
   /// The reasons in use, for this driver's country and app language.
   static CancelReasons current = const CancelReasons();
 
@@ -72,12 +101,13 @@ class CancelReasons {
     for (final reason in groups[group] ?? const <CancelReason>[]) shown(reason),
   ];
 
-  /// The reason with [code] in any group, or null.
+  /// The reason with [code] in any group (also one the zone does not offer
+  /// now), or null.
   CancelReason? byCode(String code) {
     if (code == noShow.code) {
       return shown(noShow);
     }
-    for (final reasons in groups.values) {
+    for (final reasons in [...groups.values, ..._defaults.values]) {
       for (final reason in reasons) {
         if (reason.code == code) {
           return shown(reason);
