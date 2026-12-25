@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:movera/core/content/driver_app_texts.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/live/live_bonuses.dart';
-import 'package:movera/presentation/driver/promotions/campaign_area_map.dart';
 import 'package:movera/widgets/large_text.dart';
 import 'package:movera/widgets/movera_page.dart';
 
@@ -254,15 +253,6 @@ class _LiveCampaignsState extends State<LiveCampaigns> {
                   bonus.nameIn(DriverAppTexts.language),
                   style: MoveraPageText.style(13.4, line: 17.6, color: _grey),
                 ),
-                // Plan §8: the area on a small map; none when the server
-                // sent no usable outline.
-                if (bonus.area case final area?) ...[
-                  const SizedBox(height: 10),
-                  CampaignAreaMap(
-                    key: ValueKey<String>('campaign-map-${bonus.bonusId}'),
-                    area: area,
-                  ),
-                ],
                 const SizedBox(height: 11),
                 ClipRRect(
                   borderRadius: BorderRadius.circular(2.6),

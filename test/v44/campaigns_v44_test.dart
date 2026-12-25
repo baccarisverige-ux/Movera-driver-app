@@ -370,78 +370,53 @@ void main() {
     });
   });
 
-  group('the campaign area on a small map (plan §8)', () {
-    testWidgets(
-      'a card with the server area shows it; one without shows none',
-      (tester) async {
-        final withArea = bonus(
-          id: 'a1',
-          en: 'Inner city',
-          done: 1,
-          target: 5,
-          amount: money(10000, 'SEK'),
-        );
-        final noArea =
-            bonus(
-                id: 'a2',
-                en: 'No outline',
-                done: 1,
-                target: 5,
-                amount: money(10000, 'SEK'),
-              )
-              ..remove('polygon')
-              ..remove('bounds');
-        final badArea =
-            bonus(
-                id: 'a3',
-                en: 'Two points',
-                done: 1,
-                target: 5,
-                amount: money(10000, 'SEK'),
-              )
-              ..['polygon'] = [
-                [59.3, 18.0],
-                [59.4, 18.0],
-              ];
-        routes['GET /api/v1/driver/bonuses'] = (_) => json(200, {
-          'items': [withArea, noArea, badArea],
-        });
-        installLive();
-        await openScreen(tester);
+  // Owner 24 Dec 00:15 (wcam7): "Remove even that map": text and the thin
+  // line only, also for a campaign with its own area.
+  group('the campaign area: no map', () {
+    testWidgets('a card is the same with the server area and without', (
+      tester,
+    ) async {
+      final withArea = bonus(
+        id: 'a1',
+        en: 'Inner city',
+        done: 1,
+        target: 5,
+        amount: money(10000, 'SEK'),
+      );
+      final noArea =
+          bonus(
+              id: 'a2',
+              en: 'No outline',
+              done: 1,
+              target: 5,
+              amount: money(10000, 'SEK'),
+            )
+            ..remove('polygon')
+            ..remove('bounds');
+      final badArea =
+          bonus(
+              id: 'a3',
+              en: 'Two points',
+              done: 1,
+              target: 5,
+              amount: money(10000, 'SEK'),
+            )
+            ..['polygon'] = [
+              [59.3, 18.0],
+              [59.4, 18.0],
+            ];
+      routes['GET /api/v1/driver/bonuses'] = (_) => json(200, {
+        'items': [withArea, noArea, badArea],
+      });
+      installLive();
+      await openScreen(tester);
 
-        expect(tester.takeException(), isNull);
-        expect(find.text('No outline'), findsOneWidget);
-        expect(find.text('Two points'), findsOneWidget);
-        expect(
-          find.byKey(const ValueKey<String>('campaign-map-a1')),
-          findsOneWidget,
-        );
-        expect(
-          find.byKey(const ValueKey<String>('campaign-map-a2')),
-          findsNothing,
-        );
-        expect(
-          find.byKey(const ValueKey<String>('campaign-map-a3')),
-          findsNothing,
-        );
-        final map = tester.widget<CustomGoogleMap>(
-          find.byType(CustomGoogleMap),
-        );
-        final area = map.polygons!.single;
-        expect(
-          [
-            for (final p in area.points) [p.latitude, p.longitude],
-          ],
-          [
-            [59.30, 18.00],
-            [59.40, 18.00],
-            [59.40, 18.10],
-          ],
-        );
-        expect(map.scrollGesturesEnabled, isFalse);
-        expect(map.zoomGesturesEnabled, isFalse);
-      },
-    );
+      expect(tester.takeException(), isNull);
+      expect(find.text('No outline'), findsOneWidget);
+      expect(find.text('Two points'), findsOneWidget);
+      expect(find.text('Inner city'), findsOneWidget);
+      expect(find.byType(CustomGoogleMap), findsNothing);
+    });
 
     testWidgets('the demo shows no map', (tester) async {
       await openScreen(tester);
