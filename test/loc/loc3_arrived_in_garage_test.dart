@@ -22,6 +22,7 @@ import 'package:movera/core/geo/geo_point.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/core/location/driver_location_repository.dart';
+import 'package:movera/core/location/run_clock.dart';
 import 'package:movera/core/ride/active_ride_repository.dart';
 import 'package:movera/core/session/driver_runtime_config.dart';
 import 'package:movera/core/session/driver_session_controller.dart';
@@ -44,6 +45,9 @@ class _Gps implements DriverLocationRepository {
       StreamController<DriverLocation>.broadcast();
   static int reads = 0;
 
+  /// The phone's running clock; null: it has none (the web).
+  static int? run;
+
   @override
   Future<DriverLocation> getCurrentPosition() async {
     reads++;
@@ -52,6 +56,7 @@ class _Gps implements DriverLocationRepository {
       point: point,
       accuracyMeters: accuracy,
       measuredAt: DateTime.now().subtract(age),
+      zeroAtRunMs: run == null ? null : run! - age.inMilliseconds,
     );
   }
 
@@ -113,6 +118,8 @@ void main() {
     _Gps.hangOneShot = false;
     _Gps.point = const GeoPoint(59.3429, 18.0498);
     _Gps.accuracy = 65;
+    _Gps.run = 1000000;
+    RunClock.debugRead = () => _Gps.run;
     SharedPreferences.setMockInitialValues({});
     IslandMessages.reset();
     ScheduledRideStore.reset();
@@ -121,6 +128,7 @@ void main() {
     DriverRuntimeConfig.current = previousConfig;
     LiveDriverServices.instance = null;
     DriverAppTexts.reset();
+    RunClock.debugRead = null;
   });
 
   Future<LiveDriverServices> reopen(
@@ -285,6 +293,52 @@ void main() {
           findsNothing,
         );
       }
+      await leave(tester, live);
+    });
+  }
+
+  // Contract v0.18.310: the server judges a rough place by its age and its
+  // true width, so a rough tap is never sent without its age.
+  for (final atStop in [false, true]) {
+    final where = atStop ? 'stop' : 'pickup';
+    final trip = atStop ? () => projection(stop) : toPickup;
+
+    testWidgets('$where: a rough tap goes with its age and its true width', (
+      tester,
+    ) async {
+      if (!atStop) _Gps.point = const GeoPoint(59.3327, 18.0649);
+      _Gps.age = const Duration(seconds: 5);
+      final live = await reopen(tester, trip());
+      _Gps.run = 1004000; // 4 s later
+      await tapArrived(tester);
+      final place = places.single! as Map;
+      expect((place['accuracy'], place['ageAtSendMs']), (65, 9000));
+      expect(place, isNot(contains('zeroAtRunMs')));
+      await leave(tester, live);
+    });
+
+    testWidgets('$where: no running clock, no age: a rough tap is not sent', (
+      tester,
+    ) async {
+      if (!atStop) _Gps.point = const GeoPoint(59.3327, 18.0649);
+      _Gps.run = null;
+      final live = await reopen(tester, trip());
+      await tapArrived(tester);
+      expect(places, isEmpty);
+      await leave(tester, live);
+    });
+
+    testWidgets('$where: a good place goes without a clock too, as before', (
+      tester,
+    ) async {
+      if (!atStop) _Gps.point = const GeoPoint(59.3327, 18.0649);
+      _Gps.run = null;
+      _Gps.accuracy = 8;
+      final live = await reopen(tester, trip());
+      await tapArrived(tester);
+      final place = places.single! as Map;
+      expect(place['accuracy'], 8);
+      expect(place, isNot(contains('ageAtSendMs')));
       await leave(tester, live);
     });
   }
