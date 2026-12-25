@@ -3132,6 +3132,9 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String get g7RouteNewEarnings => 'Ny intjäning';
+
+  @override
   String get g7RouteAccept => 'Godkänn';
 
   @override

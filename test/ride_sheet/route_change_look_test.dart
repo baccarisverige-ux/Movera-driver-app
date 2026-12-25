@@ -3,7 +3,6 @@
 // words, time limit and answers as before.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:movera/core/admin/on_trip_config.dart';
 import 'package:movera/core/contracts/trip_status.dart';
 import 'package:movera/core/realtime/driver_realtime.dart';
 import 'package:movera/core/ride/active_ride_repository.dart';
@@ -50,6 +49,7 @@ Future<void> _ask(
   double text = 1,
   String language = 'sv',
   bool still = false,
+  Future<void> Function(WidgetTester)? first,
 }) async {
   useShadows();
   addTearDown(() => debugDisableShadows = true);
@@ -66,6 +66,7 @@ Future<void> _ask(
     language: language,
     stillMotion: still,
   );
+  await first?.call(tester);
   realtime.emit(
     tripId: 't1',
     kind: DriverRealtimeKind.tripProjection,
@@ -90,7 +91,9 @@ Color _pill(WidgetTester tester) =>
         .color!;
 
 Color _face(WidgetTester tester, String key) => tester
-    .widget<FilledButton>(byKey(key))
+    .widget<FilledButton>(
+      find.descendant(of: byKey(key), matching: find.byType(FilledButton)),
+    )
     .style!
     .backgroundColor!
     .resolve(const {})!;
@@ -138,6 +141,17 @@ void main() {
       findsNWidgets(2),
     );
     expect(tester.takeException(), isNull);
+    _end(tester);
+    await endTop(tester);
+  });
+
+  testWidgets('over the opened ride sheet: whole, and it answers', (
+    tester,
+  ) async {
+    await _ask(tester, _change(), first: openSheet);
+    await shoot(tester, 'route/402-sv-over-open');
+    expect(tester.getRect(byKey('route-change-sheet')).bottom, 874);
+    expect(byKey('route-change-accept').hitTestable(), findsOneWidget);
     _end(tester);
     await endTop(tester);
   });

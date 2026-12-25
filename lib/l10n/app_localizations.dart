@@ -5394,6 +5394,12 @@ abstract class AppLocalizations {
   /// **'New earnings {earnings} ({difference})'**
   String g7RouteEarnings(String earnings, String difference);
 
+  /// The words of g7RouteEarnings over the sum alone.
+  ///
+  /// In en, this message translates to:
+  /// **'New earnings'**
+  String get g7RouteNewEarnings;
+
   /// Driver G7 (contract 0.18.9 onTrip).
   ///
   /// In en, this message translates to:

@@ -881,6 +881,7 @@
   "g6PinNotNow": "Le code se saisit une fois arrivé au point de prise en charge",
   "g7RouteAsk": "Le passager souhaite modifier l’itinéraire",
   "g7RouteEarnings": "Nouveau gain {earnings} ({difference})",
+  "g7RouteNewEarnings": "Nouveau gain",
   "g7RouteAccept": "Accepter",
   "g7RouteRefuse": "Refuser",
   "g7RouteChanged": "Le passager a modifié l'itinéraire.",

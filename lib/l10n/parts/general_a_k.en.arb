@@ -679,6 +679,10 @@
       }
     }
   },
+  "g7RouteNewEarnings": "New earnings",
+  "@g7RouteNewEarnings": {
+    "description": "The words of g7RouteEarnings over the sum alone."
+  },
   "g7RouteAccept": "Accept",
   "@g7RouteAccept": {
     "description": "Driver G7 (contract 0.18.9 onTrip)."

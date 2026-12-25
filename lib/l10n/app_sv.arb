@@ -881,6 +881,7 @@
   "g6PinNotNow": "Koden kan skrivas när du är framme vid upphämtningen",
   "g7RouteAsk": "Resenären vill ändra resan",
   "g7RouteEarnings": "Ny intjäning {earnings} ({difference})",
+  "g7RouteNewEarnings": "Ny intjäning",
   "g7RouteAccept": "Godkänn",
   "g7RouteRefuse": "Neka",
   "g7RouteChanged": "Resenären har ändrat resan.",

@@ -3196,6 +3196,9 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get g7RouteNewEarnings => 'Nouveau gain';
+
+  @override
   String get g7RouteAccept => 'Accepter';
 
   @override

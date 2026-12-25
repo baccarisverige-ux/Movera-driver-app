@@ -191,13 +191,17 @@ class RideQuestionPill extends StatelessWidget {
     required this.color,
     this.ink = Colors.white,
     this.fontSize = 16,
+    this.weight = FontWeight.w600,
     required this.onTap,
   });
 
   final String label;
   final Color color, ink;
   final double fontSize;
-  final VoidCallback onTap;
+  final FontWeight weight;
+
+  /// null: seen, but it does not answer now.
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) => FilledButton(
@@ -206,6 +210,8 @@ class RideQuestionPill extends StatelessWidget {
       elevation: 0,
       backgroundColor: color,
       foregroundColor: ink,
+      disabledBackgroundColor: color.withValues(alpha: .5),
+      disabledForegroundColor: ink.withValues(alpha: .7),
       minimumSize: const Size(0, 50),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -218,7 +224,7 @@ class RideQuestionPill extends StatelessWidget {
       style: TextStyle(
         fontSize: fontSize,
         height: 20 / fontSize,
-        fontWeight: FontWeight.w600,
+        fontWeight: weight,
         letterSpacing: 0,
       ),
     ),
