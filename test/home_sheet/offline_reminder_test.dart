@@ -295,6 +295,25 @@ void main() {
     await close(tester);
   });
 
+  // Owner 2026-12-25: it goes when he is online again, from any button.
+  testWidgets('online by another way: gone for good, also when he then goes '
+      'offline himself', (tester) async {
+    final session = await pumpHome(tester);
+    await offline(tester);
+    expect(_reminder, findsOneWidget);
+    session.setOnline(true);
+    await frames(tester, 10);
+    expect(_reminder, findsNothing);
+    expect(_notice.value, isFalse);
+    session.setOnline(false);
+    await frames(tester, 20);
+    expect(_reminder, findsNothing);
+    // Set offline again: a new reminder.
+    await offline(tester);
+    expect(_reminder, findsOneWidget);
+    await close(tester);
+  });
+
   testWidgets('several reminders: all are counted; location stands first, '
       'then offline, then the server\'s; each keeps its own button', (
     tester,
