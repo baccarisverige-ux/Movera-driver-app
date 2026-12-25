@@ -68,6 +68,7 @@ class LiveDriverServices {
     required DriverLocationRepository location,
     Duration locationEvery = LiveLocationReporter.defaultEvery,
     @visibleForTesting DateTime Function()? now,
+    @visibleForTesting bool? restampHeldFix,
   }) : _client = client,
        _tokens = tokens,
        _api = api,
@@ -77,6 +78,7 @@ class LiveDriverServices {
       api: api,
       location: location,
       every: locationEvery,
+      restampHeldFix: restampHeldFix,
       // Decision 1: while sending, the phone keeps sending when locked.
       onRunning: location is DriverLocationService
           ? (running) => unawaited(

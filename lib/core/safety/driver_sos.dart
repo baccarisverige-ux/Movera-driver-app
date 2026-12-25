@@ -424,6 +424,9 @@ class DriverSos {
       error.code == 'unavailable' ||
       (error.statusCode != null && error.statusCode! >= 500);
 
+  /// The position a Ride Check report carries: the last one [live] sent.
+  static LiveFix? lastPlaceOf(LiveDriverServices live) => live.reporter.lastFix;
+
   /// The SOS from the app: the live build sends it with the last fix the
   /// app reported (or a fresh one); the demo, which has no server, answers
   /// sent so it shows what drivers see.
@@ -436,7 +439,7 @@ class DriverSos {
     final live = LiveDriverServices.instance;
     if (live == null) return const DriverSosResult(DriverSosOutcome.sent);
     final fix =
-        live.reporter.lastFix ??
+        lastPlaceOf(live) ??
         await live.reporter.freshFix().timeout(
           const Duration(seconds: 3),
           onTimeout: () => null,
