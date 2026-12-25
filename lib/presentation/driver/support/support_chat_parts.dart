@@ -11,6 +11,7 @@ class SupportBubble extends StatelessWidget {
     required this.text,
     required this.mine,
     this.sender,
+    this.under,
   });
 
   static const grey = Color(0xFFF1F2F7);
@@ -18,62 +19,80 @@ class SupportBubble extends StatelessWidget {
   final String text;
   final bool mine;
 
-  /// Shown over a support message (the name line, or Movera's own).
+  /// Movera's own line, over the words of a message Movera started.
   final Widget? sender;
+
+  /// The name and the time, under the bubble.
+  final String? under;
 
   @override
   Widget build(BuildContext context) {
     const round = Radius.circular(18.8);
     const small = Radius.circular(5.1);
+    final side = mine ? CrossAxisAlignment.end : CrossAxisAlignment.start;
     return Padding(
       padding: const EdgeInsets.only(top: 10.3),
       child: FractionallySizedBox(
         widthFactor: 0.82,
         alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
-        child: Align(
-          alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: mine ? MoveraPageColors.ink : grey,
-              borderRadius: BorderRadius.only(
-                topLeft: round,
-                topRight: round,
-                bottomLeft: mine ? round : small,
-                bottomRight: mine ? small : round,
+        child: Column(
+          crossAxisAlignment: side,
+          children: [
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: mine ? MoveraPageColors.ink : grey,
+                borderRadius: BorderRadius.only(
+                  topLeft: round,
+                  topRight: round,
+                  bottomLeft: mine ? round : small,
+                  bottomRight: mine ? small : round,
+                ),
               ),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 14.5,
-                vertical: 10.2,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (sender case final sender?)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 2.6),
-                      child: DefaultTextStyle.merge(
-                        style: MoveraPageText.style(
-                          12,
-                          color: MoveraPageColors.label,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14.5,
+                  vertical: 10.2,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (sender case final sender?)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 2.6),
+                        child: DefaultTextStyle.merge(
+                          style: MoveraPageText.style(
+                            12,
+                            color: MoveraPageColors.label,
+                          ),
+                          child: sender,
                         ),
-                        child: sender,
+                      ),
+                    Text(
+                      text,
+                      style: MoveraPageText.style(
+                        14.5,
+                        line: 18.8,
+                        color: mine ? Colors.white : MoveraPageColors.ink,
                       ),
                     ),
-                  Text(
-                    text,
-                    style: MoveraPageText.style(
-                      14.5,
-                      line: 18.8,
-                      color: mine ? Colors.white : MoveraPageColors.ink,
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ),
+            if (under case final under?)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(4, 4.6, 4, 0),
+                child: Text(
+                  under,
+                  textAlign: mine ? TextAlign.end : TextAlign.start,
+                  style: MoveraPageText.style(
+                    12,
+                    color: MoveraPageColors.label,
+                  ),
+                ),
+              ),
+          ],
         ),
       ),
     );

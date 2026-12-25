@@ -378,14 +378,20 @@ class _SupportConversationState extends State<SupportConversation>
           // The details stand on the card, not again in the bubble.
           text: i == 0 ? read.words : message.text,
           mine: !message.fromSupport,
-          sender: !message.fromSupport
-              ? null
-              : ticket.fromMovera && message.auto == null
-              ? const MoveraSenderLine()
-              : Text(supportSenderLine(message)),
+          sender: _byMovera(ticket, message) ? const MoveraSenderLine() : null,
+          under: supportMessageLine(
+            message,
+            name: !message.fromSupport || _byMovera(ticket, message)
+                ? null
+                : supportSenderName(message),
+          ),
         ),
     ];
   }
+
+  /// Its sender stands above the words (Movera's green "M").
+  static bool _byMovera(ServerTicket ticket, ServerTicketMessage message) =>
+      ticket.fromMovera && message.fromSupport && message.auto == null;
 
   @override
   Widget build(BuildContext context) => MoveraDialogTheme(

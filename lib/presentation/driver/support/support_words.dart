@@ -15,13 +15,21 @@ String liveTicketStatus(String status) => status == 'resolved'
     ? tr.supportStatusSolved
     : statusWord(tr, 'ticketStatus', status) ?? tr.swTicketStatusOpen;
 
-/// v0.18.15 (owner QO-2 "Agent first name"): "`<first name>` · Movera Support",
-/// or "Movera Support" without a name; never an e-mail.
-String supportSenderLine(ServerTicketMessage message) {
+/// Who wrote [message] of support's: the first name (v0.18.15, owner QO-2),
+/// or "Movera Support" without one; never an e-mail.
+String supportSenderName(ServerTicketMessage message) {
   final name = message.supportName?.trim();
   return name == null || name.isEmpty || name.contains('@')
       ? tr.supportMovera
-      : tr.supportAgentLine(name);
+      : name;
+}
+
+/// The line under a message (approved picture admin-support-chat-5):
+/// "Muhammad · 22:10", "21:52" under his own ([name] null). The clock only;
+/// null when there is nothing to say.
+String? supportMessageLine(ServerTicketMessage message, {String? name}) {
+  final parts = [?name, if (message.at case final at?) DriverDates.time(at)];
+  return parts.isEmpty ? null : parts.join(' · ');
 }
 
 /// What a conversation is called on its card: the topic when the app wrote

@@ -223,11 +223,7 @@ void main() {
       await tester.pumpWidget(const SizedBox());
       await openTicket(tester);
       expect(find.text(tr.supportMovera), findsNWidgets(2), reason: origin);
-      expect(
-        find.text(tr.supportAgentLine('Ada')),
-        findsOneWidget,
-        reason: origin,
-      );
+      expect(find.text('Ada'), findsOneWidget, reason: origin);
     }
   });
 
