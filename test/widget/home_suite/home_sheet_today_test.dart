@@ -1,6 +1,7 @@
 // Split from test/widget_test.dart (step 54, Rule 25: no file over 1500 lines).
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:movera/core/session/driving_time_clock.dart';
 import 'package:movera/core/waybill/waybill.dart';
 import 'package:sliding_up_panel/sliding_up_panel.dart';
 import '_helpers.dart';
@@ -73,6 +74,33 @@ void main() {
       findsOneWidget,
     );
     expect(find.textContaining('Radar is on'), findsNothing);
+    expectNoException(tester);
+  });
+
+  testWidgets('With no driving limit the row and the sheet show only the '
+      'driven time', (WidgetTester tester) async {
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    DrivingTimeClock.instance.loadServer(
+      drivenMinutes: 725,
+      maxMinutes: 0,
+      reached: false,
+    );
+    await pumpHome(tester, const Size(375, 812));
+    await openPanel(tester);
+    expect(find.text('Driving time 12 h 05 min'), findsOneWidget);
+    expect(find.textContaining('left to drive'), findsNothing);
+
+    await tester.tap(
+      find.byKey(const ValueKey<String>('home-sheet-driving-time')),
+    );
+    await advanceAnimation(tester, const Duration(milliseconds: 420));
+    expect(find.text('Worked'), findsOneWidget);
+    expect(find.text('12 h 05 min'), findsOneWidget);
+    expect(find.text('Break'), findsOneWidget);
+    expect(find.text('Left before rest'), findsNothing);
+    expect(find.text('Work limit'), findsNothing);
+    expect(find.text('Rest after it'), findsNothing);
+    expect(find.textContaining('12 h you can go online'), findsNothing);
     expectNoException(tester);
   });
 

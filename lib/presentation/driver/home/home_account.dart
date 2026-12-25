@@ -153,6 +153,9 @@ extension _HomeAccount on _DriverHomeState {
       return;
     }
     if (clock.running) {
+      if (clock.noLimit) {
+        return;
+      }
       final left = clock.left;
       for (final minutes in rule.warnMinutesLeft) {
         final at = left - Duration(minutes: minutes);

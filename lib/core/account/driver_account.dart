@@ -154,7 +154,7 @@ class FleetSummary {
 class DriverDrivingTime {
   const DriverDrivingTime({
     required this.drivenMinutes,
-    required this.maxMinutes,
+    this.maxMinutes,
     this.reached = false,
     this.canDriveAt,
     this.resetAfterOfflineHours,
@@ -163,7 +163,9 @@ class DriverDrivingTime {
   factory DriverDrivingTime.fromJson(Map<String, dynamic> json) =>
       DriverDrivingTime(
         drivenMinutes: _whole(json['drivenMinutes']),
-        maxMinutes: _whole(json['maxMinutes']),
+        maxMinutes: json['maxMinutes'] is num
+            ? _whole(json['maxMinutes'])
+            : null,
         reached: json['reached'] == true,
         canDriveAt: _time(json['canDriveAt']),
         resetAfterOfflineHours: json['resetAfterOfflineHours'] is num
@@ -172,7 +174,9 @@ class DriverDrivingTime {
       );
 
   final int drivenMinutes;
-  final int maxMinutes;
+
+  /// 0 = no limit; null when the server did not send it.
+  final int? maxMinutes;
   final bool reached;
   final DateTime? canDriveAt;
 
