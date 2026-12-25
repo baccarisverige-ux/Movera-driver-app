@@ -6651,16 +6651,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get supportSendFailed => 'Could not send. Try again.';
 
   @override
-  String get supportSendToMovera => 'Send to Movera';
-
-  @override
-  String get supportSentToMovera => 'Sent to Movera. The answer shows here.';
-
-  @override
-  String get supportTripHelpSent =>
-      'Sent to Movera. You will find the answer in Support.';
-
-  @override
   String get supportWriteToMovera => 'Write to Movera';
 
   @override
@@ -6991,9 +6981,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tripPickerTitle => 'Choose trip';
-
-  @override
-  String get tripPickerLatest => 'Your latest trips';
 
   @override
   String get tripPickerChoose => 'Choose';

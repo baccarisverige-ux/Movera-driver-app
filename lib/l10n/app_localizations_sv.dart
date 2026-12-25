@@ -6661,16 +6661,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get supportSendFailed => 'Kunde inte skicka. Försök igen.';
 
   @override
-  String get supportSendToMovera => 'Skicka till Movera';
-
-  @override
-  String get supportSentToMovera => 'Skickat till Movera. Svaret visas här.';
-
-  @override
-  String get supportTripHelpSent =>
-      'Skickat till Movera. Svaret hittar du under Support.';
-
-  @override
   String get supportWriteToMovera => 'Skriv till Movera';
 
   @override
@@ -7000,9 +6990,6 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get tripPickerTitle => 'Välj resa';
-
-  @override
-  String get tripPickerLatest => 'Dina senaste resor';
 
   @override
   String get tripPickerChoose => 'Välj';

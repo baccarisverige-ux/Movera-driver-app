@@ -11307,24 +11307,6 @@ abstract class AppLocalizations {
   /// **'Could not send. Try again.'**
   String get supportSendFailed;
 
-  /// No description provided for @supportSendToMovera.
-  ///
-  /// In en, this message translates to:
-  /// **'Send to Movera'**
-  String get supportSendToMovera;
-
-  /// No description provided for @supportSentToMovera.
-  ///
-  /// In en, this message translates to:
-  /// **'Sent to Movera. The answer shows here.'**
-  String get supportSentToMovera;
-
-  /// Job 19: after help with one trip was sent from Trip details.
-  ///
-  /// In en, this message translates to:
-  /// **'Sent to Movera. You will find the answer in Support.'**
-  String get supportTripHelpSent;
-
   /// No description provided for @supportWriteToMovera.
   ///
   /// In en, this message translates to:
@@ -11919,12 +11901,6 @@ abstract class AppLocalizations {
   /// **'Choose trip'**
   String get tripPickerTitle;
 
-  /// (Q103, ANSWERS 03:30) Driver new design P2, support trip picker (wtrip5, calendar wtrip3). the label over the recent trips.
-  ///
-  /// In en, this message translates to:
-  /// **'Your latest trips'**
-  String get tripPickerLatest;
-
   /// (Q103, ANSWERS 03:30) Driver new design P2, support trip picker (wtrip5, calendar wtrip3). the button on each trip row.
   ///
   /// In en, this message translates to:
@@ -11961,19 +11937,19 @@ abstract class AppLocalizations {
   /// **'{range} · {count, plural, =1{1 trip} other{{count} trips}}'**
   String tripPickerRange(String range, int count);
 
-  /// No description provided for @tripPickerFinished.
+  /// (driver-support-2) Trip picker filter: only trips that were completed.
   ///
   /// In en, this message translates to:
   /// **'Finished'**
   String get tripPickerFinished;
 
-  /// No description provided for @tripPickerCancelled.
+  /// (driver-support-2) Trip picker filter: only trips that were cancelled.
   ///
   /// In en, this message translates to:
   /// **'Cancelled'**
   String get tripPickerCancelled;
 
-  /// No description provided for @tripPickerNone.
+  /// (driver-support-2) Trip picker: no trip for the chosen days and filter.
   ///
   /// In en, this message translates to:
   /// **'No trips here.'**

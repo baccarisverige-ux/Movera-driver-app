@@ -6769,17 +6769,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get supportSendFailed => 'Envoi impossible. Réessayez.';
 
   @override
-  String get supportSendToMovera => 'Envoyer à Movera';
-
-  @override
-  String get supportSentToMovera =>
-      'Envoyé à Movera. La réponse s\'affiche ici.';
-
-  @override
-  String get supportTripHelpSent =>
-      'Envoyé à Movera. Vous trouverez la réponse dans Assistance.';
-
-  @override
   String get supportWriteToMovera => 'Écrire à Movera';
 
   @override
@@ -7121,9 +7110,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get tripPickerTitle => 'Choisir une course';
-
-  @override
-  String get tripPickerLatest => 'Vos dernières courses';
 
   @override
   String get tripPickerChoose => 'Choisir';

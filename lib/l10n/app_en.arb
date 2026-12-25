@@ -5880,12 +5880,6 @@
   },
   "supportTicketMovera": "Movera support",
   "supportSendFailed": "Could not send. Try again.",
-  "supportSendToMovera": "Send to Movera",
-  "supportSentToMovera": "Sent to Movera. The answer shows here.",
-  "supportTripHelpSent": "Sent to Movera. You will find the answer in Support.",
-  "@supportTripHelpSent": {
-    "description": "Job 19: after help with one trip was sent from Trip details."
-  },
   "supportWriteToMovera": "Write to Movera",
   "supportChatTitle": "Chat with Movera Support",
   "@supportChatTitle": {
@@ -6069,8 +6063,6 @@
   },
   "tripPickerTitle": "Choose trip",
   "@tripPickerTitle": {"description": "(Q103, ANSWERS 03:30) Driver new design P2, support trip picker (wtrip5, calendar wtrip3). the page title."},
-  "tripPickerLatest": "Your latest trips",
-  "@tripPickerLatest": {"description": "(Q103, ANSWERS 03:30) Driver new design P2, support trip picker (wtrip5, calendar wtrip3). the label over the recent trips."},
   "tripPickerChoose": "Choose",
   "@tripPickerChoose": {"description": "(Q103, ANSWERS 03:30) Driver new design P2, support trip picker (wtrip5, calendar wtrip3). the button on each trip row."},
   "tripPickerOneDay": "One day",
@@ -6084,8 +6076,11 @@
   "tripPickerRange": "{range} · {count, plural, =1{1 trip} other{{count} trips}}",
   "@tripPickerRange": {"description": "(Q103, ANSWERS 03:30) Driver new design P2, support trip picker (wtrip5, calendar wtrip3). the chosen days and how many trips they hold.", "placeholders": {"range": {"type": "String"}, "count": {"type": "int"}}},
   "tripPickerFinished": "Finished",
+  "@tripPickerFinished": {"description": "(driver-support-2) Trip picker filter: only trips that were completed."},
   "tripPickerCancelled": "Cancelled",
+  "@tripPickerCancelled": {"description": "(driver-support-2) Trip picker filter: only trips that were cancelled."},
   "tripPickerNone": "No trips here.",
+  "@tripPickerNone": {"description": "(driver-support-2) Trip picker: no trip for the chosen days and filter."},
   "taximeterFixed": "Taximeter: {fare} (fixed price)",
   "@taximeterFixed": {
     "description": "Contract v0.18.209 moveraCredit.taximeter (owner 2026-12-11, full fare as a fixed price): the full fare keyed in the taximeter as a fixed price (the server's taximeter.fixedPrice). Verbatim contract moveraCredit.taximeter.texts.taximeterFixed.",
