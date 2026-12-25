@@ -5672,6 +5672,18 @@
   "@pinRequiredChip": {
     "description": "Contract v0.18.175 (owner FINAL PIN UX 2026-11-29): tappable chip with a lock on the waiting sheet when the trip needs the rider's PIN. WAITS FOR OWNER OK."
   },
+  "safetyPinAreaAlways": "This area always asks for a PIN.",
+  "@safetyPinAreaAlways": {
+    "description": "Safety preferences, PIN row, the zone asks for a PIN on every ride. Same words as contract.json#pinPerZone.texts.riderAreaNote (rider app pinAreaAlways)."
+  },
+  "safetyPinWhenRiderAsks": "Only when the rider asks for it",
+  "@safetyPinWhenRiderAsks": {
+    "description": "Safety preferences, PIN row, the zone does not ask for a PIN; a rider can (pinPerZone). PROPOSED: shown to the owner before release."
+  },
+  "safetyToolkitGetHelp": "Get help",
+  "@safetyToolkitGetHelp": {
+    "description": "The Safety row on the ride while trip sharing is not built. Same words as the rider app's rideCardGetHelp. PROPOSED: shown to the owner before release."
+  },
   "sellerTitle": "Company details",
   "@sellerTitle": {
     "description": "v0.18.226 P1b (contract.json#sellerDetails.texts.title): the fleet owner's Company details screen."

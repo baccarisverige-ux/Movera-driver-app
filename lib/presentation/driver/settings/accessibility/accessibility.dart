@@ -6,6 +6,7 @@ import 'package:movera/core/settings/settings_repository.dart';
 import 'package:movera/core/sound/offer_alert.dart';
 import 'package:flutter/material.dart';
 import 'package:movera/widgets/movera_page.dart';
+import 'package:movera/core/settings/not_built_options.dart';
 
 class Accessibility extends StatefulWidget {
   const Accessibility({super.key, this.repository});
@@ -172,16 +173,18 @@ class _AccessibilityState extends State<Accessibility> {
               onTap: _restoreSettings,
             ),
           ),
-        MoveraBand(
-          children: [
-            MoveraRow(
-              icon: MoveraIcon.userSpeak,
-              title: tr.hearing,
-              subtitle: tr.tellRidersIfYouAreDeaf,
-              onTap: _openHearing,
-            ),
-          ],
-        ),
+        // Not built yet, so not shown (owner 2026-12-25).
+        if (NotBuiltOptions.hearing)
+          MoveraBand(
+            children: [
+              MoveraRow(
+                icon: MoveraIcon.userSpeak,
+                title: tr.hearing,
+                subtitle: tr.tellRidersIfYouAreDeaf,
+                onTap: _openHearing,
+              ),
+            ],
+          ),
         MoveraBand(
           children: [
             MoveraSwitchRow(

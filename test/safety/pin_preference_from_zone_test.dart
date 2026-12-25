@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:movera/core/contracts/driver_app_config.dart';
 import 'package:movera/core/contracts/driver_config_parts.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/presentation/driver/safety%20toolkits/safety_toolkits.dart';
@@ -77,5 +78,12 @@ void main() {
       expect(on(tester), isFalse);
       await tester.pumpWidget(const SizedBox.shrink());
     }
+  });
+
+  test('the whole driver document carries it', () {
+    final config = DriverAppConfig.fromJson({
+      'pickupPin': {'required': true},
+    });
+    expect(config.parts.zonePin?.required, isTrue);
   });
 }

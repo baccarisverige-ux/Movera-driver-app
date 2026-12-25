@@ -10858,6 +10858,24 @@ abstract class AppLocalizations {
   /// **'PIN required'**
   String get pinRequiredChip;
 
+  /// Safety preferences, PIN row, the zone asks for a PIN on every ride. Same words as contract.json#pinPerZone.texts.riderAreaNote (rider app pinAreaAlways).
+  ///
+  /// In en, this message translates to:
+  /// **'This area always asks for a PIN.'**
+  String get safetyPinAreaAlways;
+
+  /// Safety preferences, PIN row, the zone does not ask for a PIN; a rider can (pinPerZone). PROPOSED: shown to the owner before release.
+  ///
+  /// In en, this message translates to:
+  /// **'Only when the rider asks for it'**
+  String get safetyPinWhenRiderAsks;
+
+  /// The Safety row on the ride while trip sharing is not built. Same words as the rider app's rideCardGetHelp. PROPOSED: shown to the owner before release.
+  ///
+  /// In en, this message translates to:
+  /// **'Get help'**
+  String get safetyToolkitGetHelp;
+
   /// v0.18.226 P1b (contract.json#sellerDetails.texts.title): the fleet owner's Company details screen.
   ///
   /// In en, this message translates to:

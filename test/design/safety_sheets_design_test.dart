@@ -8,7 +8,7 @@ import 'design_pages_harness.dart';
 
 /// The Safety sheets in the new design (approved picture wsaf1, opened
 /// from App settings): Safety tools with Call 112 and Safety preferences;
-/// Safety preferences with its three fixed switches.
+/// Safety preferences with its fixed switches.
 void main() {
   setUpAll(loadDesignFonts);
   setUp(() => SharedPreferences.setMockInitialValues({}));
@@ -44,7 +44,8 @@ void main() {
     for (final s in t.widgetList<MoveraSwitch>(find.byType(MoveraSwitch))) {
       expect(s.onChanged, isNull);
     }
-    expect(find.byType(MoveraSwitch), findsNWidgets(3));
+    // PIN and Ride check; automatic trip sharing is not built, so not shown.
+    expect(find.byType(MoveraSwitch), findsNWidgets(2));
     await t.tap(find.byTooltip('Close').last);
     await t.pumpAndSettle();
     expect(find.text('Safety preferences'), findsOneWidget);

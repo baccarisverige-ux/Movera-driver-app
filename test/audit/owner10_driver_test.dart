@@ -161,25 +161,30 @@ void main() {
     expect(find.text('Record audio'), findsNothing);
     expect(find.byIcon(Icons.mic_outlined), findsNothing);
     expect(find.bySemanticsLabel(RegExp('Record audio')), findsNothing);
-    // Owner 2026-10-27: no Contact 112 (SOS opens 112); Share trip fills
-    // the row from the left edge, under the SOS button.
+    // Owner 2026-10-27: no Contact 112 (SOS opens 112). Owner 2026-12-25:
+    // no Share trip (not built yet); the rows left fill the width from the
+    // left edge, under the SOS button.
     final sos = tester.getRect(find.byKey(const ValueKey('safety-sos')));
-    final share = tester.getRect(
+    final row = tester.getRect(
       find
-          .ancestor(of: find.text('Share trip'), matching: find.byType(InkWell))
+          .ancestor(
+            of: find.byKey(const ValueKey('safety-preferences')),
+            matching: find.byType(Material),
+          )
           .first,
     );
     expect(find.text('Contact 112'), findsNothing);
-    expect(share.left, moreOrLessEquals(sos.left, epsilon: 1));
-    expect(share.width, moreOrLessEquals(sos.width, epsilon: 1));
+    expect(find.text('Share trip'), findsNothing);
+    expect(row.left, moreOrLessEquals(sos.left, epsilon: 1));
+    expect(row.width, moreOrLessEquals(sos.width, epsilon: 1));
     semantics.dispose();
   });
 
   test('the Safety toolkit subtitle reads without "record audio"', () {
     const hidden = {
-      'en': 'Share trip, get help',
-      'fr': 'Partager la course, obtenir de l’aide',
-      'sv': 'Dela resan, få hjälp',
+      'en': 'Get help',
+      'fr': 'Obtenir de l’aide',
+      'sv': 'Få hjälp',
     };
     for (final MapEntry(key: code, value: text) in hidden.entries) {
       DriverAppTexts.language = code;

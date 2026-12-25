@@ -55,9 +55,9 @@ void main() {
       tester.element(find.byType(SafetyToolKits)),
     ).removeCurrentSnackBar();
     await tester.pump(const Duration(milliseconds: 500));
-    await tester.tap(find.text('Share trip'));
-    await tester.pump(const Duration(milliseconds: 100));
-    expect(find.text('Trip sharing is coming soon.'), findsOneWidget);
+    // Owner 2026-12-25: not built yet, so not shown.
+    expect(find.text('Share trip'), findsNothing);
+    expect(find.text('Trip sharing is coming soon.'), findsNothing);
     expect(find.textContaining('demo'), findsNothing);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 5));
