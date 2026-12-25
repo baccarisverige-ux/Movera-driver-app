@@ -3023,6 +3023,14 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String eventStartAt(String time) {
+    return 'Börjar $time';
+  }
+
+  @override
+  String get eventDriveThere => 'Kör dit';
+
+  @override
   String get eventPickupNote => 'Upphämtning';
 
   @override

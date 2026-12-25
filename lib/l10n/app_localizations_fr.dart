@@ -3084,6 +3084,14 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String eventStartAt(String time) {
+    return 'Commence à $time';
+  }
+
+  @override
+  String get eventDriveThere => 'Y aller';
+
+  @override
   String get eventPickupNote => 'Lieu de prise en charge';
 
   @override

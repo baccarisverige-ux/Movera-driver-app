@@ -238,6 +238,8 @@
   "batterySaverWarning": "Batterisparläget är på. Movera kan sluta skicka din position – stäng av det för att få resor.",
   "eventRunning": "Pågår nu",
   "eventStarts": "Börjar {time}",
+  "eventStartAt": "Börjar {time}",
+  "eventDriveThere": "Kör dit",
   "eventPickupNote": "Upphämtning",
   "feeKindNoShow": "Avgift för utebliven kund {amount}",
   "feeKindCancel": "Avbokningsavgift {amount}",

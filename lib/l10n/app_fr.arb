@@ -853,6 +853,8 @@
   "batterySaverWarning": "L'économiseur de batterie est activé. Movera peut cesser d'envoyer votre position – désactivez-le pour recevoir des courses.",
   "eventRunning": "En cours",
   "eventStarts": "Commence à {time}",
+  "eventStartAt": "Commence à {time}",
+  "eventDriveThere": "Y aller",
   "eventPickupNote": "Lieu de prise en charge",
   "feeKindNoShow": "Frais de non-présentation du passager : {amount}",
   "feeKindCancel": "Frais d’annulation {amount}",

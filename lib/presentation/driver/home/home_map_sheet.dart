@@ -857,8 +857,13 @@ extension _HomeMapSheet on _DriverHomeState {
                         _HomeReservation(this)._fadedPins(layers.markers),
                       ),
                       DriverEvents.instance,
-                      onTap: (event) =>
-                          unawaited(showEventDetails(context, event)),
+                      onTap: (event) => unawaited(
+                        showEventDetails(
+                          context,
+                          event,
+                          drive: _driverSession.activeTripId == null,
+                        ),
+                      ),
                     ),
                     polylines: _HomeExclusive(this)._exclusiveFadedLines(
                       _HomeReservation(this)._fadedLines(

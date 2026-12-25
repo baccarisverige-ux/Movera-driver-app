@@ -89,6 +89,12 @@ String _text(WidgetTester tester, String key) =>
     tester.widget<Text>(byKey(key)).data!;
 
 void main() {
+  testWidgets('the top is straight (owner 2026-12-25)', (tester) async {
+    await _open(tester);
+    final sheet = tester.widget<Material>(byKey('destination-confirm-sheet'));
+    expect(sheet.borderRadius ?? BorderRadius.zero, BorderRadius.zero);
+    await _end(tester);
+  });
   testWidgets('as the approved picture: words, places, colours', (
     tester,
   ) async {

@@ -31,21 +31,21 @@ enum EventIcon {
   );
 }
 
-/// The coloured picture beside an event's name. The contract gives an event
-/// no kind, so every event has this one; another picture: change [_picture].
+/// The ticket beside an event's name (owner 2026-12-25, for every event:
+/// the contract gives an event no kind). Phosphor "ticket-duotone", MIT,
+/// THIRD_PARTY_NOTICES.md.
 class EventSheetMark extends StatelessWidget {
   const EventSheetMark({super.key});
 
   static const _picture =
-      '<svg viewBox="0 0 24 24"><defs>'
-      '<linearGradient id="g" gradientUnits="userSpaceOnUse" '
-      'x1="4" y1="4" x2="20" y2="20">'
-      '<stop offset="0" stop-color="#8B7BFF"/>'
-      '<stop offset="1" stop-color="#5B45E8"/></linearGradient></defs>'
-      '<path d="M9 17.5V6.3l10-2.3v11.2" fill="none" stroke="url(#g)" '
-      'stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>'
-      '<circle cx="6.6" cy="17.5" r="3" fill="url(#g)"/>'
-      '<circle cx="16.6" cy="15.2" r="3" fill="url(#g)"/></svg>';
+      '<svg viewBox="0 0 256 256" fill="#0A84FF">'
+      '<path opacity="0.2" d="M200,128a32,32,0,0,0,32,32v32a8,8,0,0,1-8,8H96'
+      'V56H224a8,8,0,0,1,8,8V96A32,32,0,0,0,200,128Z"/>'
+      '<path d="M232,104a8,8,0,0,0,8-8V64a16,16,0,0,0-16-16H32A16,16,0,0,0,'
+      '16,64V96a8,8,0,0,0,8,8,24,24,0,0,1,0,48,8,8,0,0,0-8,8v32a16,16,0,0,0,'
+      '16,16H224a16,16,0,0,0,16-16V160a8,8,0,0,0-8-8,24,24,0,0,1,0-48Z'
+      'M32,167.2a40,40,0,0,0,0-78.4V64H88V192H32Zm192,0V192H104V64H224V88.8a'
+      '40,40,0,0,0,0,78.4Z"/></svg>';
 
   @override
   Widget build(BuildContext context) => Container(
@@ -54,7 +54,11 @@ class EventSheetMark extends StatelessWidget {
     height: 70,
     alignment: Alignment.center,
     decoration: BoxDecoration(
-      color: const Color(0xFFF0EDFF),
+      gradient: const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [Color(0xFFF6FAFF), Color(0xFFE3EFFD)],
+      ),
       borderRadius: BorderRadius.circular(20.1),
     ),
     child: SvgPicture.string(

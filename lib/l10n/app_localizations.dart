@@ -5226,6 +5226,18 @@ abstract class AppLocalizations {
   /// **'Starts {time}'**
   String eventStarts(String time);
 
+  /// Owner 2026-12-25 (pair-10-event-6.png): the badge of an event that starts today; another day keeps eventStarts.
+  ///
+  /// In en, this message translates to:
+  /// **'Start at {time}'**
+  String eventStartAt(String time);
+
+  /// Owner 2026-12-25 (pair-10-event-6.png): opens the way to the event in the driver's map app.
+  ///
+  /// In en, this message translates to:
+  /// **'Drive there'**
+  String get eventDriveThere;
+
   /// Contract v0.18.6 dispatchTools.events.texts.pickupNote (G4-F6).
   ///
   /// In en, this message translates to:

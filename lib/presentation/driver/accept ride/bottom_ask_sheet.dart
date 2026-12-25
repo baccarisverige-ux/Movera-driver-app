@@ -54,7 +54,9 @@ class BottomAskSheet extends StatelessWidget {
   static const side = 16.2, inside = 16.6;
   static const quiet = Color(0xFF737984);
   static const _footSide = 7.9;
-  static const _corners = BorderRadius.vertical(top: Radius.circular(15.7));
+
+  /// Owner 2026-12-25: straight, on every sheet of this look.
+  static const _corners = BorderRadius.zero;
 
   static final _title = MoveraPageText.style(
     19.2,

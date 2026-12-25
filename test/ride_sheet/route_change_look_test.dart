@@ -101,6 +101,13 @@ Color _face(WidgetTester tester, String key) => tester
 void _end(WidgetTester tester) => debugDisableShadows = true;
 
 void main() {
+  testWidgets('the top is straight (owner 2026-12-25)', (tester) async {
+    await _ask(tester, _change());
+    final sheet = tester.widget<Material>(byKey('route-change-sheet'));
+    expect(sheet.borderRadius ?? BorderRadius.zero, BorderRadius.zero);
+    _end(tester);
+  });
+
   tearDown(() => OnTripConfig.current = const OnTripConfig());
 
   testWidgets('as the approved picture: words, places, colours', (

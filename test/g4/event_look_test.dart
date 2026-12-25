@@ -1,6 +1,6 @@
 // The event sheet in the approved new look (owner 2026-12-25, Rules
-// plan/pictures/driver-old-look/pair-10-event.png): straight top, dark map
-// behind, one white card; the same words as before.
+// plan/pictures/driver-old-look/pair-10-event-6.png): straight top, dark map
+// behind, one white card, a ticket and "Drive there".
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:movera/core/events/driver_events.dart';
 import 'package:movera/core/geo/geo_point.dart';
 import 'package:movera/core/ride/active_ride_repository.dart';
+import 'package:movera/core/settings/navigation_app.dart';
 import 'package:movera/presentation/driver/home/components/event_details_sheet.dart';
 
 import '../ride_sheet/ride_sheet_harness.dart';
@@ -40,6 +41,8 @@ Future<void> _open(
   String language = 'en',
   double text = 1,
   int hour = 12,
+  bool drive = true,
+  Future<bool> Function(Uri)? launch,
 }) async {
   debugDisableShadows = false;
   final small = size.width < 330;
@@ -57,6 +60,8 @@ Future<void> _open(
       tester.element(byKey('ride-sheet-head')),
       event,
       now: DateTime(2026, 11, 7, hour),
+      drive: drive,
+      launch: launch,
     ),
   );
   await topFrames(tester, 14);
@@ -75,7 +80,7 @@ void main() {
     await shoot(tester, 'event/402-en');
     final sheet = tester.getRect(_sheet);
     expect((sheet.left, sheet.right, sheet.bottom), (0, 402, 874));
-    expect(sheet.top, closeTo(481, 4));
+    expect(sheet.top, closeTo(431, 4));
 
     // The straight top.
     final box = tester.widget<Material>(_sheet);
@@ -89,8 +94,14 @@ void main() {
     final tile = tester.getRect(byKey('event-details-icon'));
     expect(tile.size.width, closeTo(70, .5));
     expect(tile.left, closeTo(17.5, .5));
-    final pill = tester.widget<Text>(find.text('Starts 18:00'));
-    expect(pill.style!.color, const Color(0xFF0576DB));
+    final pill = tester.widget<Text>(find.text('Start at 18:00'));
+    expect(pill.style!.color, const Color(0xFF1B1D21));
+    final badge = tester.widget<DecoratedBox>(byKey('event-details-status'));
+    expect((badge.decoration as BoxDecoration).color, const Color(0xFFEFF0F5));
+    final drive = tester.getRect(byKey('event-details-drive'));
+    expect(drive.left, closeTo(16.2, .5));
+    expect(drive.right, closeTo(402 - 16.2, .5));
+    expect(find.text('Drive there'), findsOneWidget);
 
     // One card: the time, the place, what happens, the pickup.
     final rows = [
@@ -123,6 +134,50 @@ void main() {
     expect(find.text('Happening now'), findsOneWidget);
     expect(find.text('Friends Arena'), findsOneWidget);
     expect(byKey('event-details-pickup'), findsNothing);
+    await _end(tester);
+  });
+
+  for (final (app, host) in [
+    (NavigationApp.googleMaps, 'www.google.com'),
+    (NavigationApp.waze, 'waze.com'),
+  ]) {
+    testWidgets('Drive there opens the way in ${app.displayName}, the '
+        'driver\'s own choice', (tester) async {
+      addTearDown(NavigationAppSetting.reset);
+      final opened = <Uri>[];
+      await _open(
+        tester,
+        _event(),
+        launch: (uri) async {
+          opened.add(uri);
+          return true;
+        },
+      );
+      await NavigationAppSetting.save(app);
+      // A fresh start: the choice is only on the phone.
+      NavigationAppSetting.reset();
+      await tester.tap(byKey('event-details-drive'));
+      await topFrames(tester, 4);
+      expect(opened.single.host, host);
+      expect(opened.single.toString(), contains('59.3727'));
+      expect(opened.single.toString(), contains('18.0003'));
+      expect(byKey('event-details-drive-failed'), findsNothing);
+      await _end(tester);
+    });
+  }
+
+  testWidgets('the map app does not open: the existing words', (tester) async {
+    await _open(tester, _event(), launch: (_) async => false);
+    await tester.tap(byKey('event-details-drive'));
+    await topFrames(tester, 4);
+    expect(find.text('Google Maps is unavailable.'), findsOneWidget);
+    await shoot(tester, 'event/402-en-failed');
+    await _end(tester);
+  });
+
+  testWidgets('during a trip: no Drive there', (tester) async {
+    await _open(tester, _event(), drive: false);
+    expect(byKey('event-details-drive'), findsNothing);
     await _end(tester);
   });
 
@@ -175,7 +230,7 @@ void main() {
         await shoot(tester, 'event/long-$at-end');
         expect(
           tester.getRect(last).bottom,
-          lessThanOrEqualTo(size.height - (size.width < 330 ? 0 : 34)),
+          lessThanOrEqualTo(tester.getRect(byKey('event-details-drive')).top),
         );
         await _end(tester);
       });

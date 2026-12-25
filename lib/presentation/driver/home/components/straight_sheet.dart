@@ -36,6 +36,7 @@ class StraightSheet extends StatelessWidget {
     this.iconWidth = 20.1,
     this.gap = 12.2,
     this.bottom = 14,
+    this.footer,
   });
 
   final Key? sheetKey;
@@ -48,6 +49,9 @@ class StraightSheet extends StatelessWidget {
 
   /// Under the card, over the phone's own edge.
   final double bottom;
+
+  /// Under the card, always in reach.
+  final Widget? footer;
 
   static const _side = 15.7;
 
@@ -78,54 +82,73 @@ class StraightSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final edge = MediaQuery.paddingOf(context).bottom;
+    final under = bottom + (edge < 6 ? 6 : edge);
     // A time beside the words would leave them no room.
-    final under = isLargeText(context);
+    final large = isLargeText(context);
     return ConstrainedBox(
       constraints: BoxConstraints(maxHeight: maxHeight),
       child: RideLetters(
         child: Material(
           key: sheetKey,
           color: RideSheet.grey,
-          child: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                ColoredBox(color: Colors.white, child: head),
-                Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    16.2,
-                    14.9,
-                    16.2,
-                    bottom + (edge < 6 ? 6 : edge),
-                  ),
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(17.5),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        for (final (i, row) in rows.indexed) ...[
-                          if (i > 0)
-                            Padding(
-                              padding: EdgeInsetsDirectional.only(
-                                start: _side + iconWidth + gap,
-                              ),
-                              child: const SizedBox(
-                                height: .7,
-                                child: ColoredBox(color: Color(0xFFECEEF2)),
-                              ),
-                            ),
-                          _row(row, under),
-                        ],
-                      ],
-                    ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      ColoredBox(color: Colors.white, child: head),
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(
+                          16.2,
+                          14.9,
+                          16.2,
+                          footer == null ? under : 13.1,
+                        ),
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(17.5),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              for (final (i, row) in rows.indexed) ...[
+                                if (i > 0)
+                                  Padding(
+                                    padding: EdgeInsetsDirectional.only(
+                                      start: _side + iconWidth + gap,
+                                    ),
+                                    child: const SizedBox(
+                                      height: .7,
+                                      child: ColoredBox(
+                                        color: Color(0xFFECEEF2),
+                                      ),
+                                    ),
+                                  ),
+                                _row(row, large),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ],
-            ),
+              ),
+              if (footer case final footer?)
+                Padding(
+                  padding: EdgeInsets.fromLTRB(16.2, 0, 16.2, under),
+                  child: MediaQuery.withClampedTextScaling(
+                    maxScaleFactor: 2,
+                    child: footer,
+                  ),
+                ),
+            ],
           ),
         ),
       ),
