@@ -230,7 +230,12 @@ class _HomeDirectOffer {
   );
 }
 
+/// W1-12: Exclusive offers this phone answered No by itself, once each.
+final _unfitDeclinedOf = Expando<Set<String>>('unfitDeclined');
+
 extension _HomeOfferRadar on _DriverHomeState {
+  Set<String> get _unfitDeclined => _unfitDeclinedOf[this] ??= <String>{};
+
   void _maybeShowSoonReservation() {
     if (!_soonReservationReady ||
         !mounted ||

@@ -107,13 +107,7 @@ extension _AcceptRideLive on _AcceptRideState {
     // Leaves also when the phone's storage failed: the page has no ride.
     await _rideLifecycle.leaveForLater();
     if (!mounted) return;
-    _waitTimer?.cancel();
-    _nextTripRadarDemoTimer?.cancel();
-    _nextTripRadarMatchTimer?.cancel();
-    _nextTripOfferExpiry?.cancel();
-    _AcceptRideTrip(this)._pauseLiveUpdates();
-    if (_waybills.current?.tripId == widget.tripId) _waybills.discardCurrent();
-    widget.sessionController?.stayOnlineAfterTrip(widget.tripId);
+    _AcceptRideTrip(this)._letTripGo();
     final navigator = _AcceptRideTrip(this)._navigatorAtTripRoute();
     if (why != null) _showServerRefusal(why);
     unawaited(

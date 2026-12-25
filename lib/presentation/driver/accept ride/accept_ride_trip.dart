@@ -599,6 +599,19 @@ extension _AcceptRideTrip on _AcceptRideState {
   /// reach the screen; the stream itself replays what it missed.
   Future<void> _followTick() => _AcceptRideLive(this)._followTickMoved();
 
+  /// This page's timers, waybill and session let go of a trip that is no
+  /// longer driven here (released, or a booked ride that starts later).
+  void _letTripGo() {
+    _waitTimer?.cancel();
+    _nextTripRadarDemoTimer?.cancel();
+    _nextTripRadarMatchTimer?.cancel();
+    _nextTripOfferExpiry?.cancel();
+    _pauseLiveUpdates();
+    _waybills.discardCurrent();
+    _waybills.clearNext();
+    widget.sessionController?.stayOnlineAfterTrip(widget.tripId);
+  }
+
   /// X5: the trip went back to dispatch without this driver. Navigation
   /// and offers stop, the island says so on Home, and the driver is back
   /// to the availability they had.
@@ -609,14 +622,7 @@ extension _AcceptRideTrip on _AcceptRideState {
     TripStatus status, {
     IslandMessage? notice,
   }) async {
-    _waitTimer?.cancel();
-    _nextTripRadarDemoTimer?.cancel();
-    _nextTripRadarMatchTimer?.cancel();
-    _nextTripOfferExpiry?.cancel();
-    _pauseLiveUpdates();
-    _waybills.discardCurrent();
-    _waybills.clearNext();
-    widget.sessionController?.stayOnlineAfterTrip(widget.tripId);
+    _letTripGo();
     final navigator = _navigatorAtTripRoute();
     if (navigator.canPop()) {
       IslandMessages.show(notice ?? HomeIslandNotices.tripRemoved);

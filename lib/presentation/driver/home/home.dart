@@ -456,9 +456,6 @@ class _DriverHomeState extends State<DriverHome>
 
   /// Q16: admin direct assigns already shown as Exclusive offers.
   final Set<String> _adminAssignsShown = <String>{};
-
-  /// W1-12: Exclusive offers this phone answered No by itself, once each.
-  final Set<String> _unfitDeclined = <String>{};
   final List<_HomeDirectOffer> _radarHomeOffers = <_HomeDirectOffer>[];
   final List<_HomeDirectOffer> _pendingRadarHomeOffers = <_HomeDirectOffer>[];
 
