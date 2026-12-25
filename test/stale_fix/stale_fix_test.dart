@@ -448,6 +448,94 @@ void main() {
     });
   });
 
+  // Moving or standing is judged once for each place the phone gives, never
+  // again when a kept one is read.
+  group('a kept place does not judge moving again', () {
+    test('driving, the stream goes quiet, a one-off read says standing: '
+        'standing 10 seconds later, and it stays so', () async {
+      final t = build()..gps.recovers = false;
+      t.reporter.start();
+      await pumpEventQueue();
+      t.gps.emit(speed: 9);
+      await pumpEventQueue();
+      await t.reporter.sendNow();
+      expect(lastSent()['moving'], isTrue);
+      t.clock.advance(const Duration(seconds: 30));
+      t.gps
+        ..readSpeed = 0
+        ..oneShot = true
+        ..recovers = true;
+      await t.reporter.sendNow();
+      t.gps
+        ..oneShot = false
+        ..recovers = false;
+      final said = <Object?>[];
+      for (var i = 0; i < 4; i++) {
+        t.clock.advance(const Duration(seconds: 30));
+        await t.reporter.sendNow();
+        said.add(lastSent()['moving']);
+      }
+      expect(said, [false, false, false, false]);
+      t.reporter.stop();
+    });
+
+    for (final (name, read) in <(String, void Function(LiveLocationReporter))>[
+      ('nothing read', (_) {}),
+      ('the newest place read', (r) => r.newestFix),
+      ('SOS reads it', (r) => r.newestMeasuredFix),
+    ]) {
+      test('offline after a drive, $name, online again and standing: the '
+          'first place says standing', () async {
+        final t = build()..gps.recovers = false;
+        t.reporter.start();
+        await pumpEventQueue();
+        t.gps.emit(speed: 9);
+        await pumpEventQueue();
+        await t.reporter.sendNow();
+        t.reporter.stop();
+        read(t.reporter);
+        t.clock.advance(const Duration(minutes: 5));
+        t.reporter.start();
+        await pumpEventQueue();
+        t.gps.emit(speed: 0);
+        await pumpEventQueue();
+        await t.reporter.sendNow();
+        expect(lastSent()['moving'], isFalse);
+        t.reporter.stop();
+      });
+    }
+
+    test('offline after a drive: the kept place still says moving', () async {
+      final t = build()..gps.recovers = false;
+      t.reporter.start();
+      await pumpEventQueue();
+      t.gps.emit(speed: 9);
+      await pumpEventQueue();
+      await t.reporter.sendNow();
+      t.reporter.stop();
+      expect(t.reporter.newestFix!['moving'], isTrue);
+    });
+
+    test('sent again as standing, a place keeps its measured time', () async {
+      final t = build(onBoard: true, markResent: true)..gps.recovers = false;
+      t.reporter.start();
+      await pumpEventQueue();
+      for (final speed in const [9.0, 0.0]) {
+        t.gps.emit(speed: speed);
+        await pumpEventQueue();
+        await t.reporter.sendNow();
+        t.clock.advance(const Duration(seconds: 5));
+      }
+      final at = t.reporter.newestFix!['measuredAt'];
+      t.clock.advance(const Duration(minutes: 3));
+      await t.reporter.sendNow();
+      expect(lastSent()['moving'], isFalse);
+      expect(lastSent()['measuredAt'], at);
+      expect(t.reporter.newestMeasuredFix!['measuredAt'], at);
+      t.reporter.stop();
+    });
+  });
+
   group('contract v0.18.218: resentAt on POST /driver/location', () {
     test('a re-sent fix is the last one unchanged plus resentAt (now, UTC); '
         'a new fix has none; moving is the real judgement', () async {
@@ -780,9 +868,13 @@ class _QuietGps implements DriverLocationRepository {
   int recoveryReads = 0;
   final List<StreamController<DriverLocation>> _streams = [];
 
+  /// The speed a one-off read says.
+  double? readSpeed;
+
   DriverLocation _fix() => DriverLocation(
     point: const GeoPoint(59.3326, 18.0649),
     accuracyMeters: 5,
+    speedMetersPerSecond: readSpeed,
     measuredAt: clock.now,
   );
 
