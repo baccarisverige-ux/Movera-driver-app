@@ -6057,6 +6057,11 @@ class AppLocalizationsSv extends AppLocalizations {
   String get remPhotoInside => 'inifrån';
 
   @override
+  String schedPickupWas(String time) {
+    return 'Upphämtningen var kl. $time.';
+  }
+
+  @override
   String get rcDateLabel => 'Datum';
 
   @override
@@ -6389,6 +6394,10 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get sellerWhyNeeded =>
       'Ditt företag är säljaren av resorna. Uppgifterna används på kundens faktura.';
+
+  @override
+  String get sellerFromFleet =>
+      'Dina resor säljs av ditt åkeri. Uppgifterna kommer från åkeriet.';
 
   @override
   String get sellerAddress => 'Företagets adress';

@@ -7,6 +7,10 @@
   "@sellerWhyNeeded": {
     "description": "v0.18.226 P1b (contract.json#sellerDetails.texts.whyNeeded): the fleet owner's Company details screen."
   },
+  "sellerFromFleet": "Your rides are sold by your fleet. These details come from your fleet.",
+  "@sellerFromFleet": {
+    "description": "A 8 (contract.json#sellerDetails.texts.fromFleet): the Company details screen of a member of the fleet."
+  },
   "sellerAddress": "Company address",
   "@sellerAddress": {
     "description": "v0.18.226 P1b (contract.json#sellerDetails.texts.address): the fleet owner's Company details screen."

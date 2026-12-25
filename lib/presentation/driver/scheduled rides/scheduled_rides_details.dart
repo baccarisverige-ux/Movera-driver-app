@@ -23,15 +23,22 @@ class _ScheduledRideDetailsScreen extends StatelessWidget {
         padding: const EdgeInsets.only(bottom: 28),
         children: [
           if (row != null && row.asksToKeep) ...[_KeepCard(ride: row), _gap],
-          if (row != null && row.accepted && row.leaveAt != null)
+          // Without a time to leave (no road time on the server) a late ride
+          // still has its start.
+          if (row != null &&
+              row.accepted &&
+              (row.leaveAt != null ||
+                  !row.scheduledAt.isAfter(ScheduledRideStore._now)))
             LeaveCountdown(
-              leaveAt: row.leaveAt!,
+              leaveAt: row.leaveAt ?? row.scheduledAt,
               pickupAt: row.scheduledAt,
               rideId: row.tripId,
               startableAt: row.mustBeOnlineAt,
               // What the server planned: pickup − drive − leaveAt.
               earlyMin:
-                  (row.scheduledAt.difference(row.leaveAt!).inSeconds -
+                  (row.scheduledAt
+                          .difference(row.leaveAt ?? row.scheduledAt)
+                          .inSeconds -
                       (row.driveSeconds ?? 0)) ~/
                   60,
             ),

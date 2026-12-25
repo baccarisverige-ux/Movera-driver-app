@@ -19,6 +19,7 @@ import 'package:movera/core/ride/trip_live_details.dart';
 import 'package:movera/core/routing/route_repository.dart';
 import 'package:movera/core/scheduled/scheduled_clock.dart';
 import 'package:movera/core/scheduled/scheduled_ride_rules.dart';
+import 'package:movera/core/scheduled/smart_gap.dart';
 import 'package:movera/core/session/driver_route_observer.dart';
 import 'package:movera/core/session/driver_runtime_config.dart';
 import 'package:movera/core/session/driver_session_controller.dart';
@@ -451,6 +452,42 @@ void main() {
         await _end(tester);
       },
     );
+
+    // W1-4 (full application check 2026-12-25): the phone's rule is the
+    // demo's. On live the server has its own (reservations/takeBack.ts).
+    testWidgets('live: however late, the phone never ends the trip or says it '
+        'went to another driver', (tester) async {
+      DriverRuntimeConfig.current = _routing;
+      final live = SmartGap.liveBackend;
+      SmartGap.liveBackend = () => true;
+      addTearDown(() => SmartGap.liveBackend = live);
+      final gps = _Gps(_far);
+      addTearDown(gps.close);
+      final repository = MemoryActiveRideRepository();
+      await _pumpTrip(
+        tester,
+        gps: gps,
+        realtime: realtime,
+        scheduledPickupAt: _pickupAt,
+        routes: _RoadBySpeed(),
+        repository: repository,
+      );
+      await _frames(tester, const Duration(seconds: 8));
+      expect(find.byType(AcceptRide), findsOneWidget);
+      expect(ScheduledRideStore.reassigned, isEmpty);
+      expect(ScheduledRideStore.backupNote.value, isNull);
+      expect(_saidTitles.where((t) => t.contains('another driver')), isEmpty);
+      expect((await repository.read())?.tripId, 'late-eta-trip');
+      // Only the server's take-back closes it.
+      realtime.emit(
+        tripId: 'late-eta-trip',
+        kind: DriverRealtimeKind.tripProjection,
+        status: TripStatus.requested,
+      );
+      await _frames(tester, const Duration(seconds: 2));
+      expect(find.byType(AcceptRide), findsNothing);
+      await _end(tester);
+    });
 
     testWidgets('the road route\'s remaining time is the ETA when known', (
       tester,

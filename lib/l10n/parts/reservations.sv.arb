@@ -124,5 +124,6 @@
   "remPhotoFront": "framifrån med registreringsskylt",
   "remPhotoBack": "bakifrån med registreringsskylt",
   "remPhotoSide": "från sidan",
-  "remPhotoInside": "inifrån"
+  "remPhotoInside": "inifrån",
+  "schedPickupWas": "Upphämtningen var kl. {time}."
 }

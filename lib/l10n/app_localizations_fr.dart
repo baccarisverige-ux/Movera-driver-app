@@ -6155,6 +6155,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get remPhotoInside => 'intérieur';
 
   @override
+  String schedPickupWas(String time) {
+    return 'La prise en charge était prévue à $time.';
+  }
+
+  @override
   String get rcDateLabel => 'Date';
 
   @override
@@ -6493,6 +6498,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get sellerWhyNeeded =>
       'Votre entreprise est le vendeur des courses. Ces informations figurent sur la facture du client.';
+
+  @override
+  String get sellerFromFleet =>
+      'Vos courses sont vendues par votre flotte. Ces informations viennent de la flotte.';
 
   @override
   String get sellerAddress => 'Adresse de l\'entreprise';
