@@ -90,7 +90,6 @@ bool _free(WidgetTester t, Finder f) {
 List<Finder> _shields(WidgetTester t) => [
   for (final key in const [
     'active-ride-safety-button',
-    'active-ride-safety-above-sheet',
     'active-ride-safety-above-offer',
     'ride-sheet-safety',
   ])
@@ -105,7 +104,6 @@ final Finder _floating = find.byWidgetPredicate(
       w is MapControlButton &&
       w.tooltip == tr.safetyToolkit &&
       w.key != const ValueKey<String>('active-ride-safety-button') &&
-      w.key != const ValueKey<String>('active-ride-safety-above-sheet') &&
       w.key != const ValueKey<String>('active-ride-safety-above-offer'),
 );
 
