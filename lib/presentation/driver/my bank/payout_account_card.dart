@@ -144,6 +144,13 @@ class _PayoutAccountCardState extends State<PayoutAccountCard> {
     return MoveraValueRow(key: key, label: label, value: value);
   }
 
+  /// "Waiting for you: {amount}": the server's own sum.
+  static Widget _waiting(DriverPayoutAccount account) => _split(
+    tr.payoutHeldBalance,
+    account.heldBalance.formatted,
+    key: const ValueKey<String>('payout-held'),
+  );
+
   bool _cashOnly(DriverPayoutAccount account) =>
       _countryRefused ||
       isCashOnlyCountry(
@@ -280,6 +287,11 @@ class _PayoutAccountCardState extends State<PayoutAccountCard> {
                   tr.payoutNextPayout,
                   DriverDates.dayMonthYear(next.toLocal()),
                 ),
+              // Owner 2026-12-25: "the driver sees the sum that waits, not
+              // 0". Never beside a fleet or pause sentence: that money may
+              // go to the fleet.
+              if (fleetLines.isEmpty && account.heldBalance.minorUnits > 0)
+                _waiting(account),
             ],
           );
         }
@@ -313,12 +325,7 @@ class _PayoutAccountCardState extends State<PayoutAccountCard> {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      if (account.heldBalance.minorUnits > 0)
-                        _split(
-                          tr.payoutHeldBalance,
-                          account.heldBalance.formatted,
-                          key: const ValueKey<String>('payout-held'),
-                        ),
+                      if (account.heldBalance.minorUnits > 0) _waiting(account),
                       Padding(
                         padding: EdgeInsets.fromLTRB(
                           15.64,
