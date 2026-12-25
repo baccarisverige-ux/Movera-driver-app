@@ -98,6 +98,13 @@ abstract final class MinAppVersion {
   /// go-online then, contract.json#appUpdate.neverRefused).
   static final ValueNotifier<bool?> bookedHeld = ValueNotifier(null);
 
+  /// This app is below a minimum (the zone's, or the content slot
+  /// `app-versions`) and nothing makes it wait: the driver stays offline and
+  /// accepts nothing; Home's sheet says it first (owner 2026-12-25). Kept
+  /// by DriverContentGate: never during a trip, nor while a booked ride is
+  /// held or that is not known.
+  static final ValueNotifier<bool> mustUpdate = ValueNotifier(false);
+
   /// The answer of the start's (or after-trip) active-trip check. Only a
   /// server read that worked confirms "no trip"; a failed read (or the
   /// saved trip alone) leaves it unknown (review S-D1). No live server
@@ -135,6 +142,7 @@ abstract final class MinAppVersion {
     serverSaid.value = false;
     bookedHeld.value = null;
     tripActive = false;
+    mustUpdate.value = false;
   }
 
   /// A new driver document: its rule replaces the one in use.
@@ -158,6 +166,7 @@ abstract final class MinAppVersion {
     tripChecked.value = false;
     bookedHeld.value = null;
     tripActive = false;
+    mustUpdate.value = false;
     tripGeneration = 0;
   }
 

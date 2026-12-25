@@ -41,6 +41,9 @@ class _HomeGateState {
   /// The location reminder in the Home sheet; the sheet opened for it.
   PhoneReminder? location;
   bool locationSheetOpened = false;
+
+  /// The sheet opened for "Update Movera to continue".
+  bool updateSheetOpened = false;
   Timer? slowServerTimer;
   bool slowServerShown = false;
 
@@ -70,6 +73,7 @@ extension _HomeOnlineGate on _DriverHomeState {
     final area = _gate.areaListener = _onAreaChanged;
     final setOffline = _gate.setOfflineListener = _onSetOfflineNotice;
     DriverAreaWatch.instance.addListener(area);
+    MinAppVersion.mustUpdate.addListener(_onMustUpdate);
     DriverSetOfflineNotice.instance.addListener(setOffline);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -78,7 +82,21 @@ extension _HomeOnlineGate on _DriverHomeState {
     });
   }
 
+  /// This app became too old, or is fine again: never during a trip
+  /// (DriverContentGate). Online he goes offline, as Home does it.
+  void _onMustUpdate() {
+    if (!mounted) return;
+    final must = MinAppVersion.mustUpdate.value;
+    if (!must) _gate.updateSheetOpened = false;
+    if (must && (_isOnline || _isGoingOnline)) {
+      unawaited(_goOffline(notice: false));
+    } else {
+      _rebuild(() {});
+    }
+  }
+
   void _stopOnlineGate() {
+    MinAppVersion.mustUpdate.removeListener(_onMustUpdate);
     _gate.slowServerTimer?.cancel();
     _gate.offlineCardTimer?.cancel();
     if (_gate.areaListener case final listener?) {
@@ -182,16 +200,21 @@ extension _HomeOnlineGate on _DriverHomeState {
   bool get _locationWantsSheet =>
       _gate.location != null && !_gate.locationSheetOpened;
 
+  bool get _updateWantsSheet =>
+      MinAppVersion.mustUpdate.value && !_gate.updateSheetOpened;
+
   bool get _offlineWantsSheet =>
       _offlineCardShown && !DriverSetOfflineNotice.instance.opened;
 
   /// Once per time location is missing and once per time he was set offline
   /// (both together: once), never over a ride or an offer: it waits for them.
   void _openReminderSheet() {
-    if (!_locationWantsSheet && !_offlineWantsSheet) return;
+    if (!_locationWantsSheet && !_offlineWantsSheet && !_updateWantsSheet) {
+      return;
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted ||
-          !_locationWantsSheet && !_offlineWantsSheet ||
+          !_locationWantsSheet && !_offlineWantsSheet && !_updateWantsSheet ||
           !_liveVisible ||
           !_panelController.isAttached ||
           ModalRoute.of(context)?.isCurrent == false ||
@@ -202,6 +225,7 @@ extension _HomeOnlineGate on _DriverHomeState {
           _offerUp) {
         return;
       }
+      _gate.updateSheetOpened = MinAppVersion.mustUpdate.value;
       if (_gate.location != null) _gate.locationSheetOpened = true;
       if (_offlineCardShown) DriverSetOfflineNotice.instance.opened = true;
       _HomeAccount(this)._showReminders();
@@ -284,6 +308,11 @@ extension _HomeOnlineGate on _DriverHomeState {
   /// next try (owner: no 6 s snackbar). A tap opens the reminders, where
   /// each fix is.
   void _showServerRefusal(String message) {
+    // 426: the reminder says it, with its button.
+    if (MinAppVersion.mustUpdate.value) {
+      _HomeAccount(this)._showReminders();
+      return;
+    }
     if (message == tr.locationRequired || message == tr.preciseLocationOff) {
       final block = LiveDriverServices.instance?.presence.position.blocked;
       _gate.locationBlock = block;

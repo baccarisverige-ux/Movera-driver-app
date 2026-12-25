@@ -250,6 +250,7 @@ extension _HomeAccount on _DriverHomeState {
 
   /// The words of the first red line, for the island and the orb.
   String? _blockingReminderText() {
+    if (MinAppVersion.mustUpdate.value) return tr.minVersionTitle;
     final first = DriverRemindersStore.instance.firstBlocking;
     if (first == null) {
       return null;
@@ -362,10 +363,17 @@ extension _HomeAccount on _DriverHomeState {
   Widget _remindersBox() {
     final session = accountSessionOf(context);
     final offline = _HomeOnlineGate(this)._offlineReminder();
-    if (session == null && _gate.location == null && offline == null) {
+    final update = MinAppVersion.mustUpdate.value
+        ? const HomeUpdateReminder()
+        : null;
+    if (session == null &&
+        update == null &&
+        _gate.location == null &&
+        offline == null) {
       return const SizedBox.shrink();
     }
     return ImportantRemindersBox(
+      update: update,
       phone: _gate.location,
       offline: offline,
       store: DriverRemindersStore.instance,
@@ -385,7 +393,7 @@ extension _HomeAccount on _DriverHomeState {
   /// True when the driver can't go online now; the island says why.
   bool _blocksGoingOnline() {
     final rest = _drivingClock.restUntil;
-    if (rest != null) {
+    if (rest != null && !MinAppVersion.mustUpdate.value) {
       IslandMessages.show(HomeIslandNotices.restUntil(clockLabel(rest)));
       return true;
     }

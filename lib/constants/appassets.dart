@@ -42,6 +42,7 @@ class AppAssets {
   static const String homeBoldPin = 'assets/icons/home_bold_pin.svg';
   static const String homeBoldWifi = 'assets/icons/home_bold_wifi.svg';
   static const String homeBoldBattery = 'assets/icons/home_bold_battery.svg';
+  static const String homeBoldDownload = 'assets/icons/home_bold_download.svg';
   static const String homeBoldPause = 'assets/icons/home_bold_pause.svg';
   static const String solarBillList = 'assets/icons/solar_bill_list.svg';
   // Radar offer card and Live list (Solar, CC BY 4.0).

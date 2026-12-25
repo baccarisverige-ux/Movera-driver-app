@@ -99,6 +99,7 @@ import 'package:movera/presentation/driver/account/my_fleet_screen.dart';
 import 'package:movera/presentation/driver/auth/auth_navigation.dart';
 import 'package:movera/presentation/driver/documents/onboarding_refresh.dart';
 import 'package:movera/presentation/driver/home/components/home_sheet_look.dart';
+import 'package:movera/presentation/driver/home/components/home_update_reminder.dart';
 import 'package:movera/presentation/driver/home/components/important_reminders.dart';
 import 'package:movera/presentation/driver/home/components/home_reason_card.dart';
 import 'package:movera/presentation/driver/auth/widgets/slow_server_note.dart';

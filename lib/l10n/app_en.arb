@@ -406,6 +406,10 @@
   "@minVersionBody": {
     "description": "v0.18.154 P16c (contract.json#appUpdate.texts.body): the one-line body under the title."
   },
+  "minVersionTooOld": "This version of the app is too old",
+  "@minVersionTooOld": {
+    "description": "Owner 2026-12-25 (must-update-in-sheet-2.png): under the title in the Home sheet; the first half of minVersionBody."
+  },
   "minVersionUpdate": "Update",
   "@minVersionUpdate": {
     "description": "v0.18.154 P16c (contract.json#appUpdate.texts.button): opens the store."

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:movera/core/app_update/min_app_version.dart';
 import 'package:movera/core/live/hidden_stream_rule.dart';
 import 'package:movera/core/zones/zone_clock.dart';
 import 'package:movera/widgets/movera_dialog_theme.dart';

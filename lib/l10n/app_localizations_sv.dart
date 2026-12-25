@@ -629,6 +629,9 @@ class AppLocalizationsSv extends AppLocalizations {
       'Den här versionen av appen är för gammal. Installera den senaste versionen från butiken för att fortsätta använda Movera.';
 
   @override
+  String get minVersionTooOld => 'Den här versionen av appen är för gammal';
+
+  @override
   String get minVersionUpdate => 'Uppdatera';
 
   @override

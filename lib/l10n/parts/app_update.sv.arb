@@ -1,5 +1,6 @@
 {
   "minVersionTitle": "Uppdatera Movera för att fortsätta",
   "minVersionBody": "Den här versionen av appen är för gammal. Installera den senaste versionen från butiken för att fortsätta använda Movera.",
+  "minVersionTooOld": "Den här versionen av appen är för gammal",
   "minVersionUpdate": "Uppdatera"
 }

@@ -8,6 +8,8 @@ import 'package:url_launcher/url_launcher.dart';
 /// "Update Movera to continue", with Update (the zone's store link for
 /// this platform, else [fallbackStore]) and SOS. It goes away only when a
 /// newer driver document says the version is OK.
+/// Not opened since 2026-12-25: a reminder in Home's sheet says it
+/// (home_update_reminder.dart).
 class MinVersionScreen extends StatefulWidget {
   const MinVersionScreen({
     super.key,

@@ -1180,6 +1180,12 @@ abstract class AppLocalizations {
   /// **'This version of the app is too old. Install the latest version from the store to keep using Movera.'**
   String get minVersionBody;
 
+  /// Owner 2026-12-25 (must-update-in-sheet-2.png): under the title in the Home sheet; the first half of minVersionBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This version of the app is too old'**
+  String get minVersionTooOld;
+
   /// v0.18.154 P16c (contract.json#appUpdate.texts.button): opens the store.
   ///
   /// In en, this message translates to:
