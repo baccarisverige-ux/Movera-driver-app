@@ -78,7 +78,11 @@ class _Server {
         if (offline) throw http.ClientException('offline');
         if (refuse case final status?) {
           return json(status, {
-            'code': status == 409 ? 'conflict' : 'internal',
+            'code': switch (status) {
+              400 => 'validation_failed',
+              409 => 'conflict',
+              _ => 'internal',
+            },
             'message': 'x',
             if (status == 409) 'reason': 'terms_version_not_current',
           });
@@ -343,6 +347,25 @@ void main() {
     expect(_legal.current?.version, 3);
     expect(_legal.screenWanted, isTrue);
     await _legal.refresh();
+    await account(tester, 'drv_a');
+    expect(server.accepts, [_fr2]);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('not taken as it is (400): dropped, not sent again at a return '
+      'or a new start', (tester) async {
+    final server = _Server();
+    await _start(server);
+    await _pump(tester, server);
+    await _tick(tester);
+    await _apple(tester);
+    server.refuse = 400;
+    await account(tester, 'drv_a');
+    expect(server.accepts, [_fr2]);
+    await _legal.refresh();
+    await account(tester, 'drv_a');
+    expect(server.accepts, [_fr2]);
+    await _restart(server);
     await account(tester, 'drv_a');
     expect(server.accepts, [_fr2]);
     await tester.pumpWidget(const SizedBox.shrink());
