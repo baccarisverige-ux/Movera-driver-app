@@ -434,8 +434,15 @@ class _YourDirection extends StatelessWidget {
     ),
     child: Row(
       children: [
-        RideSheet.picture(RideSheet.car, 19.2),
-        const SizedBox(width: 11.4),
+        // The approved picture draws the arrow in a box with air around it.
+        const SizedBox(width: 1.7),
+        SizedBox(
+          width: 28.1,
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: RideSheet.picture(RideSheet.car, 12.8),
+          ),
+        ),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
