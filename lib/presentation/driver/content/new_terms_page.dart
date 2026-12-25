@@ -120,27 +120,29 @@ class NewTermsPage extends StatelessWidget {
     return Positioned.fill(
       child: AnnotatedRegion<SystemUiOverlayStyle>(
         value: SystemUiOverlayStyle.dark,
-        child: Material(
-          color: RideSheet.grey,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (together)
-                Expanded(
-                  child: SingleChildScrollView(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [head, card(words)],
+        child: RideLetters(
+          child: Material(
+            color: RideSheet.grey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (together)
+                  Expanded(
+                    child: SingleChildScrollView(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [head, card(words)],
+                      ),
                     ),
-                  ),
-                )
-              else ...[
-                head,
-                Expanded(child: card(SingleChildScrollView(child: words))),
-                const SizedBox(height: 8.7),
+                  )
+                else ...[
+                  head,
+                  Expanded(child: card(SingleChildScrollView(child: words))),
+                  const SizedBox(height: 8.7),
+                ],
+                _foot(edges.bottom),
               ],
-              _foot(edges.bottom),
-            ],
+            ),
           ),
         ),
       ),

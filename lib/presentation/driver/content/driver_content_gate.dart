@@ -498,7 +498,10 @@ class _LegalAcceptScreenState extends State<LegalAcceptScreen> {
           if (i > 0) const SizedBox(height: 14.9),
           Semantics(
             header: true,
-            child: KeepWordsText(doc.titleIn(language), style: NewTermsPage.part),
+            child: KeepWordsText(
+              doc.titleIn(language),
+              style: NewTermsPage.part,
+            ),
           ),
           const SizedBox(height: 4.4),
           for (final (k, paragraph) in doc.paragraphsIn(language).indexed)
