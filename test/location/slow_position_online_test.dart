@@ -25,6 +25,7 @@ import 'package:movera/core/location/driver_start_position.dart';
 import 'package:movera/core/ride/active_ride_repository.dart';
 import 'package:movera/core/session/driver_runtime_config.dart';
 import 'package:movera/core/session/driver_session_controller.dart';
+import 'package:movera/presentation/driver/home/components/home_reason_card.dart';
 import 'package:movera/presentation/driver/home/components/island_messages.dart';
 import 'package:movera/presentation/driver/home/home.dart';
 import 'package:movera/presentation/driver/scheduled%20rides/scheduled_rides.dart';
@@ -344,8 +345,17 @@ void main() {
         gps,
         server('online', resumeOnline: true),
       );
-      await frames(tester, 130);
-      expect(off, findsNothing);
+      // At no moment a notice, not on the map and not in the sheet.
+      for (var i = 0; i < 130; i++) {
+        await frames(tester, 1);
+        expect(off, findsNothing);
+        expect(find.byType(HomeReasonCard), findsNothing);
+        expect(
+          find.byKey(const ValueKey<String>('home-reminder-phone')),
+          findsNothing,
+        );
+        expect(session.isOnline, isFalse);
+      }
       expect(sent, isEmpty);
       gps.error = null;
       gps.heard.add(_place());
