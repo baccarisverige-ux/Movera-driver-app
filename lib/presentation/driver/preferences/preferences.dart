@@ -48,11 +48,13 @@ class _PreferencesState extends State<Preferences> {
   ];
 
   /// Only the categories admin allows from the car (Q27), in list order: on
-  /// live those of the driver's profile, all while it is not known.
+  /// live those of the driver's profile, all while it is not known or when
+  /// this app knows none of them (never an empty page).
   List<int> get _visible {
     final own = accountSessionOf(context)?.account?.categoryIds ?? const [];
     if (own.isEmpty) return _allowed;
     final names = {for (final id in own) CategoryCatalog.labelOf(id)};
+    if (!_categories.any((c) => names.contains(c.title))) return _allowed;
     return [
       for (final index in _allowed)
         if (names.contains(_categories[index].title)) index,
