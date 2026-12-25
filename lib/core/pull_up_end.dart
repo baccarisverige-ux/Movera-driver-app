@@ -73,7 +73,7 @@ class PullUpEnd extends StatefulWidget {
   final Widget child;
 
   /// Lower than this there is no room for the ring.
-  static const double leastHeight = 120;
+  static const double leastHeight = 160;
 
   @override
   State<PullUpEnd> createState() => _PullUpEndState();

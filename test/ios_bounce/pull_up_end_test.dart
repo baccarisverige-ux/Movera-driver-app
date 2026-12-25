@@ -287,6 +287,31 @@ void main() {
       expect(felt.where((f) => f == 'mediumImpact'), isEmpty);
     }
 
+    for (final (height, pulls) in const [(159.0, false), (160.0, true)]) {
+      testWidgets(
+        'a list ${height.toInt()} high: ${pulls ? 'pulls' : 'too low'}'
+        ', as in the rider app',
+        (tester) async {
+          await show(
+            tester,
+            Align(
+              alignment: Alignment.topCenter,
+              child: SizedBox(
+                width: 400,
+                height: height,
+                child: SingleChildScrollView(child: rows(2)),
+              ),
+            ),
+          );
+          final finger = await touch(tester, 130);
+          await up(tester, finger, 100);
+          expect(felt, pulls ? isNotEmpty : isEmpty);
+          await finger.up();
+          await tester.pumpAndSettle();
+        },
+      );
+    }
+
     testWidgets('a wheel', (tester) async {
       await show(
         tester,
