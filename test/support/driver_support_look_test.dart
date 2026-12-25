@@ -721,10 +721,10 @@ void main() {
           findsOneWidget,
         );
         expect(find.text(tr.supportRatingTitle), findsOneWidget);
-        // Finished: it is not asked for again.
+        // Still asked for: support can open it again.
         final reads = desk.ticketReads;
-        await t.pump(const Duration(seconds: 45));
-        expect(desk.ticketReads, reads);
+        await t.pump(const Duration(seconds: 21));
+        expect(desk.ticketReads, reads + 1);
       });
     }
 

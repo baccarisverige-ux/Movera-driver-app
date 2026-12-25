@@ -153,8 +153,8 @@ class _SupportConversationState extends State<SupportConversation>
           : SupportConversation.readSlowest,
       () async {
         final state = WidgetsBinding.instance.lifecycleState;
+        // A finished one too: support can open it again.
         if (!_sending &&
-            !_finished &&
             (state == null || state == AppLifecycleState.resumed)) {
           await readAgain();
         }
@@ -162,9 +162,6 @@ class _SupportConversationState extends State<SupportConversation>
       },
     );
   }
-
-  /// Set by the last build: a finished conversation is not asked again.
-  bool _finished = false;
 
   void _lookUp(String? tripId) {
     if (tripId == null || tripId == _askedTrip) return;
@@ -381,7 +378,6 @@ class _SupportConversationState extends State<SupportConversation>
         const inset = EdgeInsets.fromLTRB(15.8, 18, 15.8, 16);
         final chat = _chat(ticket);
         final finished = _closedOnSend || _ended(ticket);
-        _finished = finished;
         // Owner 2026-11-02 "Can't write": solved and closed tickets take no
         // more messages; the driver opens a new ticket.
         if (finished && !ticket.fromMovera) {
