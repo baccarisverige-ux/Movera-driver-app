@@ -5,6 +5,7 @@ import 'package:movera/core/content/driver_app_texts.dart';
 import 'package:movera/core/money/money.dart';
 import 'package:movera/core/notifications/driver_notifications.dart';
 import 'package:movera/core/ratings/dont_match_again.dart';
+import 'package:movera/core/ride/zone_pin_rule.dart';
 
 /// The parts of a published DriverAppConfig the app puts in use besides the
 /// waiting, destination, next-trip, reservation and auto-offline rules
@@ -21,10 +22,15 @@ class DriverConfigParts {
     this.cancelFees,
     this.onTrip,
     this.dontMatchAgain,
+    this.zonePin,
   });
 
   /// Fix job 10 (v0.18.43 §64): the 1-star "don't match again" tick.
   final DontMatchAgain? dontMatchAgain;
+
+  /// Contract v0.18.8 `pickupPin`: whether the zone asks for a PIN on every
+  /// ride.
+  final ZonePinRule? zonePin;
 
   /// Contract v0.18.9 (G7): max stops and the route change switches.
   final OnTripConfig? onTrip;
@@ -56,12 +62,14 @@ class DriverConfigParts {
       dontMatchAgain: json['dontMatchAgain'] is Map
           ? DontMatchAgain.fromJson(json['dontMatchAgain'])
           : null,
+      zonePin: ZonePinRule.fromJson(json['pickupPin']),
     );
   }
 
   /// Puts the parts in use (only those the document has).
   void apply() {
     if (dontMatchAgain case final value?) DontMatchAgain.current = value;
+    if (zonePin case final value?) ZonePinRule.current = value;
     if (pickupPay case final value?) PickupPayConfig.current = value;
     if (rideCheck case final value?) RideCheckAdminConfig.current = value;
     if (texts case final value?) DriverAppTexts.overrides = value;

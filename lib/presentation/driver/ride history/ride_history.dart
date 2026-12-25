@@ -1,3 +1,5 @@
+import 'package:movera/presentation/driver/promotions/live_campaigns.dart'
+    show campaignDuration;
 import 'package:movera/widgets/large_text.dart';
 import 'package:movera/core/geo/compact_address.dart';
 import 'package:movera/core/contracts/category_name_text.dart';
@@ -390,7 +392,11 @@ class _DriverRideHistoryState extends State<DriverRideHistory> {
   /// 2026-11-12: "Earnings"); else the fares this phone recorded.
   String get _totalLabel => _serverCounts ? tr.earnings : tr.recordedFares;
 
-  String get _periodHours => '—';
+  /// Whole minutes, never rounded up; a dash while it is not known.
+  String get _periodHours => switch (_serverTotals?.online) {
+    final online? when !_serverFailed => campaignDuration(online.inMinutes),
+    _ => '—',
+  };
 
   void _showOverview() {
     if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;

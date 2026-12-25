@@ -67,12 +67,17 @@ class _TripDetailsSummaryBlockState extends State<TripDetailsSummaryBlock> {
     final s = _s;
     final category = _d.categoryText;
     final fee = s.moveraCommission;
-    final cancelled = s.passengerPaid == null && s.cancelFee != null;
+    // Without a fee too: nobody paid and he collected nothing, so no tip row
+    // and no "Paid by card".
+    final cancelled =
+        s.passengerPaid == null &&
+        (s.cancelFee != null || (_d.cancelledOrNoShow && !_d.endedEarly));
+    final cancelledFree = cancelled && s.cancelFee == null;
     return [
-      if (cancelled)
+      if (s.cancelFee case final cancelFee? when cancelled)
         _row(
           tr.tripDetailsCancelFee,
-          s.cancelFee!.formatted,
+          cancelFee.formatted,
           key: const ValueKey<String>('trip-details-cancel-fee'),
         ),
       if (s.passengerPaid case final paid?) ...[
@@ -117,7 +122,7 @@ class _TripDetailsSummaryBlockState extends State<TripDetailsSummaryBlock> {
           muted: s.tip == null,
         ),
       // Q5: the card note, the cash received and the balance with Movera.
-      if (_d.cardNoCollect)
+      if (_d.cardNoCollect && !cancelledFree)
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 6),
           child: Text(
