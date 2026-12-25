@@ -247,10 +247,31 @@ class ServerReservation {
 /// `GET /driver/reservations?scope=open` and `?scope=accepted`, parsed.
 /// A row that does not parse is left out (never a crash).
 class ServerReservations {
-  const ServerReservations({required this.open, required this.accepted});
+  const ServerReservations({
+    required this.open,
+    required this.accepted,
+    this.lateCancels,
+    this.pausedUntil,
+  });
 
   final List<ServerReservation> open;
   final List<ServerReservation> accepted;
+
+  /// v0.18.292 (`contract.json#bookLater.driver.latePause`): his late cancels
+  /// in the period; null while the setting is off (or an older server).
+  final int? lateCancels;
+
+  /// v0.18.292: too many late cancels: when he can take booked rides again.
+  /// Null when no pause runs.
+  final DateTime? pausedUntil;
+
+  static int? lateCancelsOf(Map<String, dynamic> page) =>
+      page['lateCancels'] is num ? (page['lateCancels'] as num).toInt() : null;
+
+  static DateTime? pausedUntilOf(Map<String, dynamic> page) =>
+      page['pausedUntil'] is String
+      ? DateTime.tryParse(page['pausedUntil'] as String)
+      : null;
 
   static List<ServerReservation> parsePage(Object? page) {
     final items = page is Map ? page['items'] : null;
@@ -277,6 +298,7 @@ enum ReservationRefusal {
   clash,
   notOpen,
   off,
+  paused,
   tooEarly,
   notOnline,
   onTrip,
@@ -297,6 +319,8 @@ ReservationRefusal reservationRefusalOf(int status, Object? body) {
       return ReservationRefusal.notOpen;
     case 'reservations_off':
       return ReservationRefusal.off;
+    case 'reservations_paused':
+      return ReservationRefusal.paused;
     case 'reservation_too_early':
       return ReservationRefusal.tooEarly;
     case 'driver_not_available':

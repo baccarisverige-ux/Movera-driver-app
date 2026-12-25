@@ -380,7 +380,14 @@ class _ScheduledRidesScreenState extends State<ScheduledRidesScreen> {
           return;
         }
       }
-      final paused = ScheduledRideStore._cancelAccepted(ride, counts: true);
+      final wasPaused = ScheduledRideStore.block() != null;
+      var paused = ScheduledRideStore._cancelAccepted(ride, counts: true);
+      // v0.18.292: on live the server says whether this one paused him.
+      if (LiveDriverServices.instance?.reservations case final live?) {
+        await ScheduledRideStore.syncFromServer(live);
+        final block = ScheduledRideStore.block();
+        paused = !wasPaused && block != null && !block.byAdmin;
+      }
       // Q31, N3: the pause is in Notifications and on the island.
       if (paused) {
         final until = ScheduledRideStore.pausedUntil(ScheduledRideStore._now);
@@ -388,7 +395,7 @@ class _ScheduledRidesScreenState extends State<ScheduledRidesScreen> {
         feed.add(
           DriverNotices.scheduledPaused(
             feed.now,
-            until: () => until == null ? tr.laterLower : _dayMonth(until),
+            until: () => until == null ? tr.laterLower : _pauseDay(until),
           ),
         );
       }
@@ -399,7 +406,7 @@ class _ScheduledRidesScreenState extends State<ScheduledRidesScreen> {
       } else if (ride.id.isNotEmpty && !ride.assigned) {
         widget.dispatchRepository?.releaseReservation(ride.id);
       }
-      _notice(tr.schedReservationCancelled);
+      if (mounted) _notice(tr.schedReservationCancelled);
     }
   }
 
@@ -647,10 +654,26 @@ class ScheduledRideStore {
     _changed();
   }
 
-  /// This driver's late cancels, oldest first.
+  /// v0.18.292 (`contract.json#bookLater.driver.latePause`): on live the
+  /// late cancels and the pause are the server's, read with the list; the app
+  /// counts nothing itself. Null: none, or the setting is off.
+  static int? _serverLateCancels;
+  static DateTime? _serverPausedUntil;
+
+  static void _pausedByServer(DateTime? until) {
+    _serverPausedUntil = until;
+    _changed();
+  }
+
+  /// A late cancel can pause him: always in the demo, on live only while the
+  /// server counts.
+  static bool get _countsForPause =>
+      !LiveDriverServices.active || _serverLateCancels != null;
+
+  /// The demo's late cancels (no server), oldest first.
   static final List<DateTime> _lateCancels = <DateTime>[];
 
-  /// Records a late cancel made at [at] (a backend sends the count).
+  /// Demo: records a late cancel made at [at].
   static void addLateCancel(DateTime at) {
     _recordLateCancel(at);
     _changed();
@@ -695,6 +718,10 @@ class ScheduledRideStore {
 
   /// Too many late cancels: Scheduled rides are paused until then.
   static DateTime? pausedUntil(DateTime now) {
+    if (LiveDriverServices.active) {
+      final until = _serverPausedUntil;
+      return until != null && now.isBefore(until) ? until : null;
+    }
     final kept = _pauseUntil;
     final fromPeriod = _pauseFromPeriod(now);
     final until = kept != null && now.isBefore(kept) ? kept : null;
@@ -717,6 +744,7 @@ class ScheduledRideStore {
 
   /// Late cancels inside the current period.
   static int lateCancelsInPeriod() {
+    if (LiveDriverServices.active) return _serverLateCancels ?? 0;
     final since = _now.subtract(Duration(days: _rules.lateCancelPeriodDays));
     return _lateCancels.where((at) => at.isAfter(since)).length;
   }
@@ -875,6 +903,8 @@ class ScheduledRideStore {
       ..addAll([
         for (final r in page.accepted) _ScheduledRide.fromRoute(_previewOf(r)),
       ]);
+    _serverLateCancels = page.lateCancels;
+    _serverPausedUntil = page.pausedUntil;
     // Owner BL-Q6: the rider changed a ride this driver holds.
     keepQuestions.value = [
       for (final r in page.accepted)
@@ -1322,7 +1352,7 @@ class ScheduledRideStore {
       return false;
     }
     final wasPaused = _pauseInForce(_now);
-    if (late) {
+    if (late && !LiveDriverServices.active) {
       _recordLateCancel(_now);
     }
     // An open reservation goes back out to drivers (notes R24).
@@ -1351,6 +1381,8 @@ class ScheduledRideStore {
     _serverRows.clear();
     _acceptedRowTotals.clear();
     _claims.clear();
+    _serverLateCancels = null;
+    _serverPausedUntil = null;
     keepQuestions.value = const [];
     _changed();
   }
@@ -1371,6 +1403,8 @@ class ScheduledRideStore {
     _zoneEnabled = true;
     _lateCancels.clear();
     _pauseUntil = null;
+    _serverLateCancels = null;
+    _serverPausedUntil = null;
     _driving = null;
     _pickupPays.clear();
     _driverTotals.clear();

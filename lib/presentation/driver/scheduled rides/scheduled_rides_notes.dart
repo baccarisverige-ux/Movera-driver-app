@@ -6,6 +6,9 @@ part of 'scheduled_rides.dart';
 /// "22 Oct" ("22 oct.", "22 okt.").
 String _dayMonth(DateTime time) => DriverDates.dayMonth(time);
 
+/// The day a pause ends, on the zone's clock (the server sends UTC).
+String _pauseDay(DateTime until) => _dayMonth(zoneWallTime(until));
+
 /// "07:15", "tomorrow 07:15" or "22 Oct 07:15", seen from [now].
 @visibleForTesting
 String scheduledTimeFrom(DateTime time, DateTime now) => _timeFrom(time, now);
@@ -128,7 +131,7 @@ class _BlockNotice extends StatelessWidget {
         ? until == null
               ? tr.schedRidesAreOff
               : tr.schedRidesOffUntil(_dayMonth(until))
-        : tr.schedRidesPausedUntil(until == null ? '' : _dayMonth(until));
+        : tr.schedRidesPausedUntil(until == null ? '' : _pauseDay(until));
     final body = block.zoneOff
         ? tr.schedOffInYourArea
         : block.byAdmin
@@ -220,6 +223,7 @@ class _LateCancelWarning extends StatelessWidget {
     final count = ScheduledRideStore.lateCancelsInPeriod() + 1;
     // Admin's "on" for this driver skips the pause (driver-r5-41).
     final pauses =
+        ScheduledRideStore._countsForPause &&
         count >= rules.lateCancelLimit &&
         !ScheduledRideStore._driverAccess.onAt(ScheduledRideStore._now) &&
         ScheduledRideStore.pausedUntil(ScheduledRideStore._now) == null;
@@ -229,7 +233,7 @@ class _LateCancelWarning extends StatelessWidget {
           ? tr.schedLateCancelPauses(
               '$count',
               '${rules.lateCancelPeriodDays}',
-              _dayMonth(until),
+              _pauseDay(until),
             )
           : tr.schedLateCancelCounts,
       key: const ValueKey<String>('scheduled-late-cancel'),

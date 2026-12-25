@@ -32,12 +32,16 @@ class LiveReservations implements PreferredAreasApi {
       if (error.reason != 'reservations_off') rethrow;
       open = const [];
     }
-    final accepted = ServerReservations.parsePage(
-      await _api.get('$path?scope=accepted'),
-    );
+    final acceptedPage = await _api.get('$path?scope=accepted');
+    final accepted = ServerReservations.parsePage(acceptedPage);
     // v0.18.154 P16c review O-2: a held booked ride keeps the block away.
     MinAppVersion.bookedHeld.value = accepted.isNotEmpty;
-    return ServerReservations(open: open, accepted: accepted);
+    return ServerReservations(
+      open: open,
+      accepted: accepted,
+      lateCancels: ServerReservations.lateCancelsOf(acceptedPage),
+      pausedUntil: ServerReservations.pausedUntilOf(acceptedPage),
+    );
   }
 
   /// `POST /driver/reservations/{tripId}/accept`: null when this driver
@@ -174,6 +178,10 @@ class LiveReservations implements PreferredAreasApi {
   /// (`DriverReservation`) does not carry. Null before a Start.
   PersistedActiveRide? startedTrip(String tripId) => _started[tripId];
 
+  /// v0.18.292: the date of the last `reservations_paused` refusal
+  /// (`details` `pausedUntil:<time>`).
+  DateTime? refusedUntil;
+
   Future<ReservationRefusal?> _run(
     Future<Map<String, dynamic>> Function() call,
   ) async {
@@ -185,6 +193,11 @@ class LiveReservations implements PreferredAreasApi {
         return ReservationRefusal.network;
       }
       if (error.code == 'version_mismatch') return ReservationRefusal.changed;
+      const until = 'pausedUntil:';
+      refusedUntil = error.details
+          .where((d) => d.startsWith(until))
+          .map((d) => DateTime.tryParse(d.substring(until.length)))
+          .firstOrNull;
       return reservationRefusalOf(error.statusCode ?? 0, {
         'reason': error.reason,
       });

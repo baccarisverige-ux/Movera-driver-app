@@ -321,6 +321,16 @@ Future<BookedRideAnswer> claimBookedRide(
               ),
               open: true,
             );
+    case ReservationRefusal.paused:
+      // v0.18.292: the server's pause, with its date; the list is empty now.
+      ScheduledRideStore._pausedByServer(live.refusedUntil);
+      unawaited(ScheduledRideStore.syncFromServer(live));
+      final until = live.refusedUntil;
+      return no(
+        until == null
+            ? tr.islandNoLongerAvailable
+            : tr.schedRidesPausedUntil(_pauseDay(until)),
+      );
     default:
       ScheduledRideStore.take(id);
       unawaited(ScheduledRideStore.syncFromServer(live));

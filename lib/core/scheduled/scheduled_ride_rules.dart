@@ -169,6 +169,7 @@ class ScheduledRideRules {
     this.lateCancelLimit = 2,
     this.lateCancelPeriodDays = 7,
     this.pauseDays = 7,
+    this.latePause = false,
     this.assignAcceptTime = const Duration(seconds: 30),
     this.includedWaitingMinutes = 5,
     this.lateEta = const LateEtaRule(),
@@ -251,6 +252,7 @@ class ScheduledRideRules {
           _intIn(json['lateCancelPeriodDays'], 1, 90) ??
           seed.lateCancelPeriodDays,
       pauseDays: _intIn(json['pauseDays'], 1, 365) ?? seed.pauseDays,
+      latePause: _bool(json['latePause']) ?? seed.latePause,
       assignAcceptTime: assign == null
           ? seed.assignAcceptTime
           : Duration(seconds: assign),
@@ -298,6 +300,11 @@ class ScheduledRideRules {
   final int lateCancelLimit;
   final int lateCancelPeriodDays;
   final int pauseDays;
+
+  /// Contract v0.18.292: the server's switch for that pause. The server
+  /// counts and applies it; the app shows what `GET /driver/reservations`
+  /// says (`ServerReservations.pausedUntil`).
+  final bool latePause;
 
   /// How long the driver has to accept a ride Movera assigned to them.
   final Duration assignAcceptTime;

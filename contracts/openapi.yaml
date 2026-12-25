@@ -1,11 +1,11 @@
-# Movera API v0.18.288 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
+# Movera API v0.18.292 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
 openapi: 3.1.0
 info:
   title: Movera API
-  version: 0.18.288
+  version: 0.18.292
   description: '**Proposed contract — no backend exists yet.** One future backend serves the Rider (Flutter), Driver (Flutter)
     and Admin (React/TS) apps. Source of truth for names, enums, transitions, realtime and errors is `contract.json` + `CONTRACT.md`
-    v0.18.288 in this folder; this file must agree with them.
+    v0.18.292 in this folder; this file must agree with them.
 
 
     Wire rules: ids match `^[A-Za-z0-9_-]{1,64}$`; times are RFC 3339 UTC with `Z`; durations are integer seconds; money is
@@ -84,7 +84,7 @@ tags:
 - name: Admin · Finance
 x-contract:
   name: movera
-  version: 0.18.288
+  version: 0.18.292
   source: contract.json
 paths:
   /auth/otp/request:
@@ -4033,7 +4033,9 @@ paths:
         rest; each group by scheduledAt; a ride is preferred when its pickup lies inside one of Driver.preferredAreaIds (point
         in polygon, holes excluded). Every item carries DriverReservation.inPreferredArea true|false. The list is the same
         200 rides as before (visibility unchanged), only reordered. scope=accepted is not reordered (his own rides by time)
-        but its items carry inPreferredArea too.'
+        but its items carry inPreferredArea too. v0.18.292: DriverReservationPage (both scopes), only while latePause is on:
+        lateCancels = his late cancels within the period now; pausedUntil = when he can take booked rides again, only while
+        a pause runs. The app shows these and keeps no count of its own.'
   /driver/config:
     get:
       operationId: getDriverConfig
@@ -17882,7 +17884,10 @@ paths:
         transition accept from requested). The first tap wins: another driver already took it → 409 conflict, reason reservation_taken;
         the search started (dispatch) → 409 reservation_in_dispatch (the ride comes as a normal offer); a clash with a held
         ride → 409 reservation_clash; not listed for this driver → 404 reservation_not_open. The rider gets push kind reservation_driver_found
-        (Q5 rider: a message when a driver takes the ride).'
+        (Q5 rider: a message when a driver takes the ride). v0.18.292: While it runs: POST /driver/reservations/{tripId}/accept
+        answers 409 conflict, reason reservations_paused, details [''pausedUntil:<RFC 3339>'']; GET /driver/reservations?scope=open
+        has no items. Booked rides he already holds stay his and run as usual. Offers sent by dispatch (exclusive, radar)
+        are unchanged.'
       tags:
       - Driver · Offers
       x-actor:
@@ -40625,7 +40630,8 @@ components:
     LateEta:
       type: object
       description: 'Running late: an online driver who would arrive more than toleranceMin late loses the ride early. Otherwise
-        an online driver keeps it.'
+        an online driver keeps it. v0.18.292: DriverAppConfig.reservations.lateEta (running late) is not used by the server;
+        the take-back rule here decides.'
       properties:
         'on':
           type: boolean
@@ -41032,6 +41038,14 @@ components:
             nothing); false = they get no notice (owner 2026-12-05 answer, switched on by the owner when ready). The rides
             still show in their Scheduled rides list either way.'
           default: true
+        latePause:
+          type: boolean
+          default: false
+          description: 'v0.18.292: DriverAppConfig.reservations.latePause (true | false), Admin › Dispatch › Reservations
+            ''Pause scheduled rides after late cancels''. Default false = the server as before v0.18.292: nothing is counted
+            for a pause and nothing is refused. The numbers are the four settings the admin already sends: driverLateCancelHours,
+            lateCancelLimit, lateCancelPeriodDays, pauseDays. The rule is that of the driver''s first zone (or its country
+            standard).'
     PickupRange:
       type: object
       description: 'One pickup-distance range (contract.json#pickupPay.ranges): the first starts at 0, each next one where
@@ -53834,6 +53848,21 @@ components:
           oneOf:
           - type: string
           - type: 'null'
+        pausedUntil:
+          $ref: '#/components/schemas/Timestamp'
+          description: 'v0.18.292: only while a pause runs: when he can take booked rides again. The lateCancelLimit-th late
+            cancel within lateCancelPeriodDays starts a pause of pauseDays days from that cancel (24 hours each). A further
+            late cancel that again makes the limit within the period moves the end. It ends by itself; switching the setting
+            off, or changing its numbers, takes effect at once, also on a pause that runs.'
+        lateCancels:
+          type: integer
+          minimum: 0
+          description: 'v0.18.292: only while reservations.latePause is on: his late cancels within lateCancelPeriodDays now.
+            A late cancel = the driver leaves a booked ride he had taken, before the rider is on board, with driverLateCancelHours
+            or less to the pickup time, or after it. The pickup time is the one the ride had at that moment: a later change
+            by the rider does not make an early give-back late. Every reason counts (owner 2026-11-04). A take-back by the
+            server''s late rule counts too (bookedTakeBack; owner 2026-11-04: it counts on his cancel record, never a fee).
+            An earlier give-back does not count, nor does a ride an admin or a rider''s change took from him, nor a live ride.'
     ReservationAcceptCommand:
       type: object
       description: v0.18.17.

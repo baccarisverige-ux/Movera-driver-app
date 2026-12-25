@@ -305,6 +305,7 @@
     "lateCancelLimit": 2,
     "lateCancelPeriodDays": 7,
     "pauseDays": 7,
+    "latePause": false,
     "assignAcceptSeconds": 30,
     "rideTypes": {
       "normal": {

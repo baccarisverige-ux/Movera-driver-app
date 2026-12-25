@@ -1,6 +1,6 @@
 {
   "contract": "movera",
-  "version": "0.18.288",
+  "version": "0.18.292",
   "note": "Canonical cross-app contract for Rider, Driver and Admin. Frontend-only today; a future single backend implements it. Every app ships an identical copy under contracts/ and runs contract tests against it.",
   "wire": {
     "ids": {
@@ -3629,6 +3629,7 @@
       "lateCancelLimit": 2,
       "lateCancelPeriodDays": 7,
       "pauseDays": 7,
+      "latePause": false,
       "assignAcceptSeconds": 30,
       "rideTypes": {
         "normal": {
@@ -9076,6 +9077,14 @@
       "list": "GET /driver/reservations?scope=open → DriverReservationPage: the untaken list-mode rides the driver may take (bookLater.listTo), soonest first; scope=accepted → the driver's own accepted scheduled rides (status accepted), soonest first. 403 reservations_off when the zone's reservations.on is false (open scope only).",
       "accept": "POST /driver/reservations/{tripId}/accept { expectedVersion? } → TripProjection (status accepted, transition accept from requested). The first tap wins: another driver already took it → 409 conflict, reason reservation_taken; the search started (dispatch) → 409 reservation_in_dispatch (the ride comes as a normal offer); a clash with a held ride → 409 reservation_clash; not listed for this driver → 404 reservation_not_open. The rider gets push kind reservation_driver_found (Q5 rider: a message when a driver takes the ride).",
       "release": "POST /driver/reservations/{tripId}/release { reasonCode } (a scheduled cancel reason code) → 204: the ride goes back to the list (transition cancel driver accepted → requested, scheduled), the driver's reminders are taken back; it counts in his cancel rate; with less than driverLateCancelHours to pickup it is a late cancel. After dispatchAt it goes straight back to dispatch.",
+      "latePause": {
+        "note": "v0.18.292 (job W1-11; only added, optional): too many late give-backs pause new booked rides for the driver, on the server. Before, only the driver app worked it out, in its own memory: a restart or another phone emptied it. No new row is kept: the server works it out from the cancels it already stores.",
+        "setting": "DriverAppConfig.reservations.latePause (true | false), Admin › Dispatch › Reservations 'Pause scheduled rides after late cancels'. Default false = the server as before v0.18.292: nothing is counted for a pause and nothing is refused. The numbers are the four settings the admin already sends: driverLateCancelHours, lateCancelLimit, lateCancelPeriodDays, pauseDays. The rule is that of the driver's first zone (or its country standard).",
+        "counts": "A late cancel = the driver leaves a booked ride he had taken, before the rider is on board, with driverLateCancelHours or less to the pickup time, or after it. The pickup time is the one the ride had at that moment: a later change by the rider does not make an early give-back late. Every reason counts (owner 2026-11-04). A take-back by the server's late rule counts too (bookedTakeBack; owner 2026-11-04: it counts on his cancel record, never a fee). An earlier give-back does not count, nor does a ride an admin or a rider's change took from him, nor a live ride.",
+        "pause": "The lateCancelLimit-th late cancel within lateCancelPeriodDays starts a pause of pauseDays days from that cancel (24 hours each). A further late cancel that again makes the limit within the period moves the end. It ends by itself; switching the setting off, or changing its numbers, takes effect at once, also on a pause that runs.",
+        "effect": "While it runs: POST /driver/reservations/{tripId}/accept answers 409 conflict, reason reservations_paused, details ['pausedUntil:<RFC 3339>']; GET /driver/reservations?scope=open has no items. Booked rides he already holds stay his and run as usual. Offers sent by dispatch (exclusive, radar) are unchanged.",
+        "page": "DriverReservationPage (both scopes), only while latePause is on: lateCancels = his late cancels within the period now; pausedUntil = when he can take booked rides again, only while a pause runs. The app shows these and keeps no count of its own."
+      },
       "start": "POST /driver/reservations/{tripId}/start → TripProjection (head_to_pickup, accepted → driver_to_pickup), from scheduledAt − onlineBeforeMin of the ride type; earlier → 409 conflict, reason reservation_too_early. v0.18.286 (W1-14; only added): the generic step POST /trips/{tripId}/head-to-pickup of a booked ride kept for later (kind scheduled, status accepted, reservation.held true) follows this same rule: before scheduledAt − onlineBeforeMin it answers 409 conflict, reason reservation_too_early, with the driver's projection; from then on it is this start. A live ride and a booked ride not kept for later: unchanged.",
       "reminders": "Q5: after accept the driver gets push kind reservation_reminder at scheduledAt − each rideTypes.<type>.reminderMin (default 120 minutes only, owner M6-a; a time already passed is skipped) and kind reservation_go_online at scheduledAt − onlineBeforeMin (default 60, the zone may set 30). Still offline offlineBackupAfterMin minutes after that: the driver loses the ride (it goes back to the list, or to dispatch after dispatchAt), push kind reservation_lost. v0.18.70 (B1.23): after a server outage the offline check waits noFixMinutes (zone) after the end of the outage, never past the ride's dispatchAt (driverHome.setOffline.outageGrace); a driver still offline then loses the ride (reservation_lost) as before.",
       "rideType": "airport when the pickup or drop-off is in an airport zone; longTrip when the route is longer than longTripKm; comfortPremium for the comfort and premium categories; else normal (event: not detected by the server yet, acts as normal).",
@@ -9356,7 +9365,8 @@
       "not_a_reservation",
       "trip_too_long",
       "no_show_too_early",
-      "booked_rides_limit"
+      "booked_rides_limit",
+      "reservations_paused"
     ],
     "timers": "Server timer kinds (durable, contract §timers): resv_popup, resv_open_all, resv_dispatch, resv_no_driver, resv_rider_reminder, resv_driver_reminder, resv_go_online, resv_offline_check, resv_change_ask, resv_overdue. Planned at booking / accept / change, taken back when the trip leaves the state they need.",
     "openQuestions": [],
@@ -10374,7 +10384,8 @@
     "reasonCode": "booked_late_taken_back (driver_cancels only).",
     "alert": "Alert kind booked_taken_back (group dispatch, level important): a taken-back booked ride with no new driver yet; solved when a driver takes it.",
     "admin": "Dispatch › Book later › 'Late driver': 'Take back when late more than (min)' 5, 'Keep if the driver is within (min drive)' 10, 'Only until (min before pickup)' 15; 'Not driving to the rider notice' on/off (headingCheck.notice) and 'every (min)' 1; the heading check's 'Take back a live ride' row shown OFF and read-only.",
-    "apps": "Driver app: shows the push / bell kinds reservation_taken_back and heading_not_to_rider (texts from the server, sv/fr/en built-in fallbacks). Rider app: no new screen (the existing searching / driver-changed flow); contract copy only."
+    "apps": "Driver app: shows the push / bell kinds reservation_taken_back and heading_not_to_rider (texts from the server, sv/fr/en built-in fallbacks). Rider app: no new screen (the existing searching / driver-changed flow); contract copy only.",
+    "notUsed": "v0.18.292: DriverAppConfig.reservations.lateEta (running late) is not used by the server; the take-back rule here decides."
   },
   "airportQueue": {
     "note": "v0.18.36 §60 (fix job 9, R27, owner G15 Q5 2026-11-02 'Build it for real' + job 9 answers 2026-11-05, Rules decisions/driver-g15.md). Builds on v0.18.35 main. Additive; X-Api-Version stays 0.5; server migration 0086. Rider app: no change.",
