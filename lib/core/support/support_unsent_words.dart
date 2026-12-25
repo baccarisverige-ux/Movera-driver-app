@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:movera/core/storage/local_write_session.dart';
-import 'package:movera/core/support/local_support_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// SC-9: the words he wrote to support and has not sent, kept on the phone
@@ -29,10 +28,6 @@ class SupportUnsentWords {
   /// A new message on [topic] about [tripId].
   static String newMessage(String? topic, String? tripId) =>
       'new:${topic ?? '-'}:${tripId ?? '-'}';
-
-  /// His changes in the message an older version kept on the phone.
-  static String phoneDraft(SupportPhoneDraft draft) =>
-      'phone:${draft.subject}\n${draft.text}';
 
   /// The words kept for [chat]; empty when none.
   Future<String> read(String chat) async {

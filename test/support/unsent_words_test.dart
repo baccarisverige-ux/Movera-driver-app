@@ -161,8 +161,8 @@ void main() {
       expect(wordsIn(t, _message), isEmpty);
     });
 
-    testWidgets('an older phone draft he changed: his change is kept, on '
-        'every topic, and sent once', (t) async {
+    testWidgets('an older phone draft he changed: offered again as it was '
+        'saved, on every topic, and sent once', (t) async {
       final old = {
         LocalSupportRepository.key:
             '{"schemaVersion":1,"draft":'
@@ -178,7 +178,8 @@ void main() {
         topic: 'account',
         phoneDrafts: LocalSupportRepository(),
       );
-      expect(wordsIn(t, _message), 'Old draft, changed');
+      expect(wordsIn(t, _message), 'Old\ndraft');
+      await t.enterText(_message, 'Old draft, changed');
       await tapSend(t);
       expect(desk.sent, hasLength(1));
       await openWrite(t, phoneDrafts: LocalSupportRepository());
