@@ -39,6 +39,16 @@ class AuthController {
   /// e-mail prefill the details step); null for a phone sign-in.
   ProviderLink? providerLink;
 
+  /// The terms box as ticked on the sign-in page for the sign-in under way;
+  /// recorded when it succeeds ([DriverLegal.signedInWith]).
+  TermsTick? termsTick;
+
+  Future<void> _recordTick() {
+    final tick = termsTick;
+    termsTick = null;
+    return DriverLegal.instance.signedInWith(tick);
+  }
+
   /// The phone the session was opened with (shown read-only on the
   /// details step); null when the session came from an earlier launch.
   String? signedInPhone;
@@ -71,6 +81,7 @@ class AuthController {
     lastChallenge = null;
     signInResult = result;
     signedInPhone = challenge.phone;
+    await _recordTick();
     await onSignedIn?.call();
     return result;
   }
@@ -94,6 +105,7 @@ class AuthController {
         providerLink = null;
         signInResult = result;
         signedInPhone = null;
+        await _recordTick();
         await onSignedIn?.call();
       case ProviderPhoneRequired(:final link):
         providerLink = link;
@@ -136,6 +148,9 @@ class AuthController {
       lastChallenge = null;
       providerLink = null;
       signedInPhone = null;
+      // The scan shows no terms box.
+      termsTick = null;
+      await _recordTick();
       await onSignedIn?.call();
     }
     return result;
