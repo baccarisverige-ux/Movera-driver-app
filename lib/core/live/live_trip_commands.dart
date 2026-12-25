@@ -11,6 +11,7 @@ import 'package:movera/core/live/trip_finish.dart';
 import 'package:movera/core/logging/driver_log.dart';
 import 'package:movera/core/money/money.dart';
 import 'package:movera/core/payments/card_method.dart';
+import 'package:movera/core/scheduled/kept_for_later.dart';
 
 /// What the server said to one trip step: done, or a plain [message] for
 /// the driver.
@@ -426,10 +427,20 @@ class LiveTripCommands {
   }
 
   /// The trip screen opened: an accepted trip is on its way to the pickup
-  /// (`head-to-pickup`), so the rider sees the driver coming.
+  /// (`head-to-pickup`), so the rider sees the driver coming. A booked ride
+  /// kept for later ([keptForLater]) is not started by a page that opens:
+  /// nothing is sent.
   Future<LiveTripOutcome> begin(String tripId) async {
     final current = await _current(tripId);
     if (current == null) return _unknown;
+    if (keptForLater(current)) return const LiveTripOutcome.ok();
+    return _headToPickup(tripId, current);
+  }
+
+  Future<LiveTripOutcome> _headToPickup(
+    String tripId,
+    Map<String, dynamic> current,
+  ) async {
     if (current['status'] != 'accepted') return const LiveTripOutcome.ok();
     return _step(
       tripId,
@@ -440,9 +451,12 @@ class LiveTripCommands {
   }
 
   /// Arrived at the pickup (`arrive`, with the latest fix): the server
-  /// checks the driver is near it. An accepted trip heads to it first.
+  /// checks the driver is near it. An accepted trip heads to it first; for
+  /// a booked ride kept for later the server's start rule answers that.
   Future<LiveTripOutcome> arrive(String tripId) async {
-    final begun = await begin(tripId);
+    final current = await _current(tripId);
+    if (current == null) return _unknown;
+    final begun = await _headToPickup(tripId, current);
     if (!begun.ok) return begun;
     final fix = _lastFix();
     final first = await _step(

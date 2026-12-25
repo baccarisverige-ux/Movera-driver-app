@@ -48,6 +48,11 @@ extension _HomeOfferRadarClaims on _DriverHomeState {
       _HomeReservation(this)._reservationClaimedOnRadar(offer.id, result);
     }
     switch (result.outcome) {
+      // W1-14: kept for later: Scheduled rides, never the trip page.
+      case ClaimOutcome.success when result.kept:
+        _rebuild(() => _homeRadarMatchingOfferId = null);
+        IslandMessages.show(saveKeptRide(result.offer).forRide(offer.id));
+        _dismissRadarHomeOffer(offer);
       case ClaimOutcome.success:
         _resolveHomeRadarMatchWon(offer);
       // J11 (v0.18.84): he owes Movera over the limit; the line says so,
@@ -359,6 +364,10 @@ extension _HomeOfferRadarClaims on _DriverHomeState {
       return;
     }
     switch (result.outcome) {
+      // W1-14: kept for later: Scheduled rides, never the trip page.
+      case ClaimOutcome.success when result.kept:
+        IslandMessages.show(saveKeptRide(result.offer).forRide(offer.id));
+        if (up) _dismissOutsideRadarOffer();
       case ClaimOutcome.success:
         IslandMessages.show(HomeIslandNotices.matched.forRide(offer.id));
         // A reservation keeps the scheduled waiting rules.
@@ -404,7 +413,7 @@ extension _HomeOfferRadarClaims on _DriverHomeState {
           missed: true,
         );
     }
-    // Not won: a late scheduled ride held back by this Accept starts.
+    // No trip opens: a late scheduled ride held back by this Accept starts.
     _HomeScheduled(this)._afterClaimResolved();
   }
 

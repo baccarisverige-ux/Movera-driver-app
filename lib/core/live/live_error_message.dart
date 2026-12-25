@@ -92,6 +92,11 @@ String liveTripErrorMessage(Object? error) {
         'no_show_too_early' => tr.liveTripNoShowTooEarly,
         // v0.18.93 (contract.json#autoArrive.noShow): the waiting is stopped.
         'driver_away_from_pickup' => tr.noShowAwayFromPickup,
+        // v0.18.286 (contract.json#bookLater.driver.start): a booked ride kept
+        // for later starts by that rule on every door, with Start's words.
+        'reservation_too_early' => tr.schedStartTooEarly,
+        'driver_on_trip' => tr.schedStartOnTrip,
+        'driver_not_available' => tr.schedStartOffline,
         'version_mismatch' || 'invalid_transition' => tr.liveTripChanged,
         _ => tr.liveTripFailed,
       };
