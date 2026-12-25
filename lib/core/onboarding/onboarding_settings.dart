@@ -9,6 +9,7 @@ library;
 
 import 'package:flutter/foundation.dart';
 import 'package:movera/core/contracts/driver_onboarding_rules.dart';
+import 'package:movera/l10n/app_localizations.dart';
 
 String? _text(Object? value) =>
     value is String && value.trim().isNotEmpty ? value : null;
@@ -315,9 +316,40 @@ class OnboardingSettings {
   /// country (the admin's text, else `nameByCountry`), else the contract's
   /// name of [country] (contract v0.18.3 R5, "Name per country"), else the
   /// raw type.
-  String nameOf(String type, String language) =>
-      documentTypes[type]?.name?.inLanguage(language) ??
-      DriverOnboardingRules.documentName(type, language, country: country);
+  String nameOf(String type, String language) => shownName(
+    type,
+    language,
+    fromServer: documentTypes[type]?.name?.inLanguage(language),
+    country: country,
+  );
+
+  /// `contract.json#driverOnboarding.infoSession.type`.
+  static const virtualSession = 'info_session';
+
+  /// The admin's name for [type], else the contract's. Owner 2026-12-25:
+  /// the virtual session has a short name in the app; a name of the
+  /// admin's own still stands.
+  static String shownName(
+    String type,
+    String language, {
+    String? fromServer,
+    String? country,
+  }) {
+    final usual = DriverOnboardingRules.documentName(
+      type,
+      language,
+      country: country,
+    );
+    if (type == virtualSession &&
+        (fromServer == null || fromServer.trim() == usual)) {
+      for (final locale in AppLocalizations.supportedLocales) {
+        if (locale.languageCode == language) {
+          return lookupAppLocalizations(locale).docVirtualSession;
+        }
+      }
+    }
+    return fromServer ?? usual;
+  }
 
   /// The admin's help text, one point per line; empty when none.
   List<String> helpOf(String type, String language) => [
@@ -427,7 +459,7 @@ class OnboardingSettingsStore extends ChangeNotifier {
   /// contract's name of the account's country.
   String nameOf(String type, String language) =>
       _settings?.nameOf(type, language) ??
-      DriverOnboardingRules.documentName(type, language, country: country);
+      OnboardingSettings.shownName(type, language, country: country);
 
   DocumentKind kindOf(String type) =>
       _settings?.kindOf(type) ?? DriverOnboardingRules.kindOf(type);

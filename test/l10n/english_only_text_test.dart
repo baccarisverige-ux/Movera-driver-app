@@ -28,6 +28,10 @@ import 'literal_scanner.dart';
 /// inventory (not shown), the country list and the admin text defaults
 /// (both checked below), and the demo history seed.
 const _dataFiles = {
+  // The drawing of the camera (SVG).
+  'lib/presentation/driver/documents/virtual_session_sheet.dart',
+  // The drawing of the paper (SVG).
+  'lib/presentation/driver/content/new_terms_page.dart',
   'lib/core/dispatch/demo_dispatch_repository.dart',
   'lib/core/admin/driver_home_admin_content.dart',
   'lib/core/money/bank_account.dart',
@@ -50,6 +54,7 @@ const _dataFiles = {
   'lib/presentation/driver/profile/card_solar_icons.dart',
   // Owner 2026-12-25 the page Destination: SVG path data, not words.
   'lib/presentation/driver/destination mode/destination_icons.dart',
+  'lib/presentation/driver/home/components/event_icons.dart',
   // Month and day names in en, fr AND sv, copied from package:intl; compared
   // with the package in test/l10n/driver_date_data_test.dart.
   'lib/core/l10n/driver_date_data.dart',

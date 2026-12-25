@@ -498,6 +498,19 @@
       }
     }
   },
+  "eventStartAt": "Start at {time}",
+  "@eventStartAt": {
+    "description": "Owner 2026-12-25 (pair-10-event-6.png): the badge of an event that starts today; another day keeps eventStarts.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "eventDriveThere": "Drive there",
+  "@eventDriveThere": {
+    "description": "Owner 2026-12-25 (pair-10-event-6.png): opens the way to the event in the driver's map app."
+  },
   "eventPickupNote": "Pickup",
   "@eventPickupNote": {
     "description": "Contract v0.18.6 dispatchTools.events.texts.pickupNote (G4-F6)."
@@ -678,6 +691,10 @@
         "type": "String"
       }
     }
+  },
+  "g7RouteNewEarnings": "New earnings",
+  "@g7RouteNewEarnings": {
+    "description": "The words of g7RouteEarnings over the sum alone."
   },
   "g7RouteAccept": "Accept",
   "@g7RouteAccept": {

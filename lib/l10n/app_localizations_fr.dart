@@ -641,6 +641,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Cette version de l\'application est trop ancienne. Installez la dernière version depuis le store pour continuer à utiliser Movera.';
 
   @override
+  String get minVersionTooOld =>
+      'Cette version de l\'application est trop ancienne';
+
+  @override
   String get minVersionUpdate => 'Mettre à jour';
 
   @override
@@ -3084,6 +3088,14 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String eventStartAt(String time) {
+    return 'Commence à $time';
+  }
+
+  @override
+  String get eventDriveThere => 'Y aller';
+
+  @override
   String get eventPickupNote => 'Lieu de prise en charge';
 
   @override
@@ -3194,6 +3206,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String g7RouteEarnings(String earnings, String difference) {
     return 'Nouveau gain $earnings ($difference)';
   }
+
+  @override
+  String get g7RouteNewEarnings => 'Nouveau gain';
 
   @override
   String get g7RouteAccept => 'Accepter';
@@ -8679,6 +8694,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get docTermsAndConditions => 'Conditions générales';
+
+  @override
+  String get docVirtualSession => 'Session en ligne';
+
+  @override
+  String get docWaitingForApproval => 'En attente d’approbation';
 
   @override
   String get docVirtualInfoSession => 'Session d’information en ligne';

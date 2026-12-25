@@ -1180,6 +1180,12 @@ abstract class AppLocalizations {
   /// **'This version of the app is too old. Install the latest version from the store to keep using Movera.'**
   String get minVersionBody;
 
+  /// Owner 2026-12-25 (must-update-in-sheet-2.png): under the title in the Home sheet; the first half of minVersionBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This version of the app is too old'**
+  String get minVersionTooOld;
+
   /// v0.18.154 P16c (contract.json#appUpdate.texts.button): opens the store.
   ///
   /// In en, this message translates to:
@@ -5226,6 +5232,18 @@ abstract class AppLocalizations {
   /// **'Starts {time}'**
   String eventStarts(String time);
 
+  /// Owner 2026-12-25 (pair-10-event-6.png): the badge of an event that starts today; another day keeps eventStarts.
+  ///
+  /// In en, this message translates to:
+  /// **'Start at {time}'**
+  String eventStartAt(String time);
+
+  /// Owner 2026-12-25 (pair-10-event-6.png): opens the way to the event in the driver's map app.
+  ///
+  /// In en, this message translates to:
+  /// **'Drive there'**
+  String get eventDriveThere;
+
   /// Contract v0.18.6 dispatchTools.events.texts.pickupNote (G4-F6).
   ///
   /// In en, this message translates to:
@@ -5393,6 +5411,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'New earnings {earnings} ({difference})'**
   String g7RouteEarnings(String earnings, String difference);
+
+  /// The words of g7RouteEarnings over the sum alone.
+  ///
+  /// In en, this message translates to:
+  /// **'New earnings'**
+  String get g7RouteNewEarnings;
 
   /// Driver G7 (contract 0.18.9 onTrip).
   ///
@@ -14496,6 +14520,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Terms and Conditions'**
   String get docTermsAndConditions;
+
+  /// Owner 2026-12-25 (virtual-session-waiting.png): the short name of the virtual information session.
+  ///
+  /// In en, this message translates to:
+  /// **'Virtual session'**
+  String get docVirtualSession;
+
+  /// Owner 2026-12-25 (virtual-session-waiting.png): the virtual session until Movera approves it.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for approval'**
+  String get docWaitingForApproval;
 
   /// No description provided for @docVirtualInfoSession.
   ///

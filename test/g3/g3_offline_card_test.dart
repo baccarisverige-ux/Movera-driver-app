@@ -36,11 +36,11 @@ import 'package:sliding_up_panel/sliding_up_panel.dart';
 import '../../integration_test/headless_map_platform.dart';
 
 /// Owner 2026-10-31 "new set offline message" (Rules decisions/driver-g3.md,
-/// "Reason + phone check"): set offline without asking, the Home sheet
-/// shows "You're offline" in place of its icons, with the real reason,
-/// "Check my phone" (✓/✗ with a fix) and OK, with Home's radar reading
-/// "Go online" in the risen sheet's notch; it goes when he
-/// goes online, taps OK, or after 2 minutes.
+/// "Reason + phone check"): set offline without asking, Home says "You're
+/// offline" with the real reason, "Check my phone" (✓ or a fix) and OK; it
+/// goes when he goes online, taps OK, or after 2 minutes. Owner 2026-12-25:
+/// it is a reminder in the Home sheet, the radar stays as always
+/// (test/home_sheet/offline_reminder_test.dart has the sheet itself).
 void main() {
   final previous = DriverRuntimeConfig.current;
   final previousChecks = PhoneChecks.current;
@@ -148,14 +148,22 @@ void main() {
   }
 
   final card = find.byKey(const ValueKey<String>('home-offline-card'));
+
+  /// "Check my phone", then the OK under the four checks.
+  Future<void> okay(WidgetTester tester) async {
+    // The sheet opens by itself first.
+    await frames(tester, 20);
+    await tester.tap(find.byKey(const ValueKey<String>('offline-card-check')));
+    await frames(tester, 3);
+    await tester.tap(find.byKey(const ValueKey<String>('offline-card-ok')));
+  }
+
   Finder text(String value) =>
       find.descendant(of: card, matching: find.text(value));
 
   group('on Home', () {
     testWidgets('app restarted: "You\'re offline" with the reason, in the '
-        'sheet over its icons and the radar; the old line is gone', (
-      tester,
-    ) async {
+        'sheet; the usual radar stays; the old line is gone', (tester) async {
       await pumpHome(tester);
       expect(card, findsNothing);
       DriverSetOfflineNotice.instance.show(
@@ -172,24 +180,11 @@ void main() {
         find.text('You were set offline – tap to go online again'),
         findsNothing,
       );
-      // The sheet rises from the bottom of the screen, full width, over
-      // the dock's icons.
-      final rect = tester.getRect(card);
-      expect(rect.bottom, 844);
-      expect(rect.left, 0);
-      expect(rect.right, 390);
-      expect(rect.top, lessThan(844 - 108), reason: 'taller than the dock');
-      // Owner: the radar stays, on the sheet's top edge, reading Go online.
+      // The usual radar, at its usual place.
       final radar = find.byType(MoveraRadarOrb);
       expect(radar, findsOneWidget);
-      expect(
-        find.descendant(of: radar, matching: find.text('Go online')),
-        findsOneWidget,
-      );
-      final orb = tester.getRect(radar);
-      final sheetTop = rect.top + HomeOfflineCard.radarTop;
-      expect((orb.center.dy - sheetTop).abs(), lessThan(4));
-      expect(orb.center.dx, closeTo(195, 1));
+      expect(tester.getCenter(radar).dx, closeTo(195, 1));
+      expect(find.text('Go online'), findsNothing);
       // No second, separate Go online button.
       expect(find.byType(FilledButton), findsNothing);
       await leave(tester, null);
@@ -201,7 +196,7 @@ void main() {
         reason: DriverOfflineReason.appRestart,
       );
       await frames(tester, 3);
-      await tester.tap(find.byKey(const ValueKey<String>('offline-card-ok')));
+      await okay(tester);
       await frames(tester, 3);
       expect(card, findsNothing);
       expect(DriverSetOfflineNotice.instance.value, isFalse);
@@ -222,6 +217,7 @@ void main() {
       expect(home.session.isGoingOnline || home.session.isOnline, isTrue);
       expect(card, findsNothing);
       // Back on the usual radar.
+      await frames(tester, 10);
       expect(find.byType(MoveraRadarOrb), findsOneWidget);
       await frames(tester, 30);
       await leave(tester, null);
@@ -355,7 +351,7 @@ void main() {
       expect(card, findsOneWidget);
       expect(text('Your phone sent no position for 5 min'), findsOneWidget);
       // Again, from an older server: a set_offline notice but no reason.
-      await tester.tap(find.byKey(const ValueKey<String>('offline-card-ok')));
+      await okay(tester);
       await frames(tester, 3);
       await tester.tap(find.byType(MoveraRadarOrb).last);
       await frames(tester, 40);
@@ -550,7 +546,7 @@ void main() {
       })).live;
       await frames(tester, 10);
       expect(text('You are no longer in a fleet'), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey<String>('offline-card-ok')));
+      await okay(tester);
       await frames(tester, 3);
       expect(card, findsNothing);
       await tester.pump(const Duration(seconds: 61));
@@ -575,7 +571,7 @@ void main() {
       LiveDriverServices.missedOffersOffline(home.session)();
       await frames(tester, 5);
       expect(card, findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey<String>('offline-card-ok')));
+      await okay(tester);
       await frames(tester, 3);
       expect(card, findsNothing);
       profile
@@ -610,35 +606,32 @@ void main() {
     });
   });
 
-  testWidgets('LOW 2: the sheet slid up shows the usual radar, the card '
-      'waits', (tester) async {
+  testWidgets('the sheet closed: no pop-up; opened again it is there', (
+    tester,
+  ) async {
     await pumpHome(tester);
     DriverSetOfflineNotice.instance.show(
       reason: DriverOfflineReason.appRestart,
     );
-    await frames(tester, 3);
-    expect(card, findsOneWidget);
-    tester
-        .widget<SlidingUpPanel>(find.byType(SlidingUpPanel))
-        .controller!
-        .open();
     await frames(tester, 20);
-    expect(card, findsNothing);
+    expect(card.hitTestable(), findsOneWidget);
+    final panel = tester
+        .widget<SlidingUpPanel>(find.byType(SlidingUpPanel))
+        .controller!;
+    panel.close();
+    await frames(tester, 20);
+    expect(card.hitTestable(), findsNothing);
     expect(find.byType(MoveraRadarOrb), findsOneWidget);
-    tester
-        .widget<SlidingUpPanel>(find.byType(SlidingUpPanel))
-        .controller!
-        .close();
+    panel.open();
     await frames(tester, 20);
-    expect(card, findsOneWidget, reason: 'closed again: the card is back');
+    expect(card.hitTestable(), findsOneWidget);
     await leave(tester, null);
   });
 
-  group('the card alone', () {
+  group('the reminder alone', () {
     Future<void> pumpCard(
       WidgetTester tester, {
       String reason = 'Movera set you offline',
-      Widget? radar,
       VoidCallback? onOk,
       VoidCallback? onLocationFixed,
     }) async {
@@ -650,10 +643,11 @@ void main() {
             body: Align(
               alignment: Alignment.bottomCenter,
               child: HomeOfflineCard(
-                reason: reason,
-                radar: radar ?? const SizedBox.square(dimension: 104),
-                onOk: onOk ?? () {},
-                onLocationFixed: onLocationFixed,
+                OfflineReminder(
+                  reason: reason,
+                  onOk: onOk ?? () {},
+                  onLocationFixed: onLocationFixed,
+                ),
               ),
             ),
           ),
@@ -661,6 +655,7 @@ void main() {
       );
     }
 
+    final good = find.byKey(const ValueKey<String>('offline-check-good'));
     Finder line(PhoneCheckKind kind, String state) =>
         find.byKey(ValueKey<String>('offline-check-${kind.name}-$state'));
 
@@ -707,8 +702,9 @@ void main() {
         find.byKey(const ValueKey<String>('offline-check-internet-fix')),
         findsNothing,
       );
-      expect(find.byIcon(Icons.check_circle_outline_rounded), findsOneWidget);
-      expect(find.byIcon(Icons.cancel_rounded), findsNWidgets(3));
+      // A check on the good line; a wrong one has its button instead.
+      expect(good, findsOneWidget);
+      expect(find.byIcon(Icons.cancel_rounded), findsNothing);
     });
 
     testWidgets('a fix runs, then the check runs again: ✗ becomes ✓', (
@@ -796,6 +792,8 @@ void main() {
         find.byKey(const ValueKey<String>('offline-check-location-fix')),
         findsNothing,
       );
+      // No button to press: the red cross says that it is wrong.
+      expect(find.byIcon(Icons.cancel_rounded), findsOneWidget);
       expect(line(PhoneCheckKind.batterySaver, 'unknown'), findsOneWidget);
       expect(find.text("Can't be checked here"), findsOneWidget);
     });
@@ -812,57 +810,16 @@ void main() {
       expect(line(PhoneCheckKind.location, 'ok'), findsOneWidget);
     });
 
-    testWidgets('owner: only black, no green text or outlines (Check my '
-        'phone, OK, the fix actions, ✓)', (tester) async {
-      checks.answers[PhoneCheckKind.location] = const PhoneCheckResult(
-        PhoneCheckKind.location,
-        PhoneCheckState.problem,
-        fix: PhoneCheckFix.turnOn,
-      );
-      await pumpCard(tester);
-      const ink = Color(0xFF111614);
-      Color textColor(String text) =>
-          DefaultTextStyle.of(tester.element(find.text(text))).style.color!;
-      expect(textColor('Check my phone'), ink);
-      expect(textColor('OK'), ink);
-      final outlined = tester.widget<OutlinedButton>(
-        find.byKey(const ValueKey<String>('offline-card-check')),
-      );
-      expect(outlined.style!.side!.resolve(const <WidgetState>{})!.color, ink);
+    testWidgets('OK comes with the checks and calls its action', (
+      tester,
+    ) async {
+      var ok = 0;
+      await pumpCard(tester, onOk: () => ok++);
+      expect(find.text('OK'), findsNothing);
       await tester.tap(find.text('Check my phone'));
       await tester.pumpAndSettle();
-      expect(textColor('Turn on'), ink);
-      for (final icon in tester.widgetList<Icon>(
-        find.descendant(
-          of: find.byType(HomeOfflineCard),
-          matching: find.byType(Icon),
-        ),
-      )) {
-        final c = icon.color!;
-        final greenish = c.g > c.r + 0.15 && c.g > c.b + 0.1;
-        expect(greenish, isFalse, reason: '${icon.icon} is $c');
-      }
-    });
-
-    testWidgets('the radar it is given sits in the notch; OK calls its '
-        'action', (tester) async {
-      var ok = 0;
-      await pumpCard(
-        tester,
-        radar: const SizedBox.square(
-          key: ValueKey<String>('given-radar'),
-          dimension: 104,
-        ),
-        onOk: () => ok++,
-      );
-      final sheet = tester.getRect(
-        find.byKey(const ValueKey<String>('home-offline-card')),
-      );
-      final radar = tester.getRect(
-        find.byKey(const ValueKey<String>('given-radar')),
-      );
-      expect(radar.top, sheet.top);
-      expect(radar.center.dy, sheet.top + HomeOfflineCard.radarTop - 2);
+      expect(find.text('Check my phone'), findsNothing);
+      expect(good, findsNWidgets(4));
       await tester.tap(find.text('OK'));
       expect(ok, 1);
     });

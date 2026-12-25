@@ -355,13 +355,14 @@ extension _AcceptRideRouteChange on _AcceptRideState {
   Widget _routeChangeSheet(BuildContext context, TripRouteChange change) {
     return Positioned(
       key: const ValueKey<String>('route-change-layer'),
-      left: 12,
-      right: 12,
-      bottom: MediaQuery.paddingOf(context).bottom + 12,
+      left: 0,
+      right: 0,
+      bottom: 0,
       child: _AcceptRidePanel(this)._mapOverlay(
         child: RouteChangeSheet(
           key: ValueKey<String>('route-change-${change.changeId}'),
           change: change,
+          maxHeight: _AcceptRideCancelConfirm(this)._cancelSheetHeight,
           maxStops: OnTripConfig.current.maxStops,
           canRefuse: OnTripConfig.current.driverCanRefuse,
           driverTotal: _routeChangeDriverTotal(change),

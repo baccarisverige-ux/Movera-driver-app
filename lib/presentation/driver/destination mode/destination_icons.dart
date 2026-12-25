@@ -15,6 +15,7 @@ enum DestinationIcon {
     'c0 3.7 2.8 7.2 7 11.5z"/><circle cx="12" cy="10" r="2.5"/>',
   ),
   chevron('<path d="M9.5 5l7 7-7 7"/>'),
+  way('<path d="M4.5 20V9.5A4.5 4.5 0 0 1 9 5h10M15.5 1.5L19 5l-3.5 3.5"/>'),
   clear('<path d="M6 6l12 12M18 6L6 18"/>');
 
   const DestinationIcon(this.path);

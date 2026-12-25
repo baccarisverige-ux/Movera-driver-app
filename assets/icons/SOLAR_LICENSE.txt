@@ -1,2 +1,2 @@
 solar_*.svg: Solar Icons (Linear) by 480 Design, https://www.figma.com/community/file/1166831539721848736 — CC BY 4.0. Credit shown in About Movera.
-home_duo_{card,messages,calendar,shield}.svg (Bold Duotone) and home_bold_*.svg except taxi (Bold): the same set, author and licence, recoloured.
+home_duo_{card,messages,calendar,shield}.svg (Bold Duotone) and home_bold_*.svg except taxi, phone, pin, wifi and battery (Bold): the same set, author and licence, recoloured.

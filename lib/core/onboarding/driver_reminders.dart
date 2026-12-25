@@ -46,7 +46,7 @@ enum ReminderFixTarget {
   /// The document's upload guide.
   document,
 
-  /// "How to book your info session" (content slot driver-info-session).
+  /// The virtual session's state (virtual_session_sheet.dart).
   infoSession,
 
   /// My fleet › cars (the owner adds or finishes a car).
@@ -519,14 +519,13 @@ ReminderWords reminderWords(
     ),
     'info_session_waiting' => ReminderWords(
       document,
-      detail: tr.swDocumentStatusWaitingForMovera,
-      action: tr.infoHowToBookShort,
+      detail: tr.docWaitingForApproval,
     ),
     // v0.18.240: only to an app that claims it, where the identity check is
     // on: a person at Movera looks at his scan; nothing for him to do.
     'info_session_checking' => ReminderWords(
       document,
-      detail: tr.swDocumentStatusWaitingForMovera,
+      detail: tr.docWaitingForApproval,
     ),
     'admin_check_waiting' => ReminderWords(
       document,

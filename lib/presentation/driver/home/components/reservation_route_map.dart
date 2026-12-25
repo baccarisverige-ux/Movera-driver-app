@@ -19,8 +19,14 @@ import 'package:movera/core/session/driver_runtime_config.dart';
 import 'package:movera/widgets/custom_google_map.dart';
 import 'package:movera/widgets/single_route_entry.dart';
 import 'package:movera/widgets/driver_route_style.dart';
-import 'package:movera/widgets/map_control_button.dart';
+import 'package:movera/presentation/driver/accept%20ride/cancel_sheets.dart';
+import 'package:movera/presentation/driver/accept%20ride/ride_sheet_style.dart';
+import 'package:movera/presentation/driver/destination%20mode/destination_icons.dart';
+import 'package:movera/presentation/driver/home/components/straight_sheet.dart';
 import 'package:movera/widgets/booked_route_marks.dart';
+import 'package:movera/widgets/large_text.dart';
+import 'package:movera/widgets/movera_page_style.dart';
+import 'package:pointer_interceptor/pointer_interceptor.dart';
 import 'package:movera/widgets/route_mark_pins.dart';
 import 'package:movera/core/geo/driver_distance.dart';
 
@@ -81,7 +87,6 @@ void openReservationRoute(
   ReservationRequestPreview request, {
   Future<List<GeoPoint>>? route,
   Widget Function(BuildContext context, List<GeoPoint> route)? mapBuilder,
-  bool bookedMarks = false,
 }) {
   if (!context.mounted || ModalRoute.of(context)?.isCurrent != true) return;
   var roadRoute = route;
@@ -102,7 +107,6 @@ void openReservationRoute(
         request: request,
         route: opened,
         mapBuilder: mapBuilder,
-        bookedMarks: bookedMarks,
       ),
     ),
   );
@@ -130,9 +134,9 @@ class ReservationRouteMap extends StatefulWidget {
   /// ride: #058CFF); null keeps the app's route colours.
   final Color? lineColor;
 
-  /// Anchor of every mark when [markerIcon] draws pins (tip on the point);
+  /// Where a mark of [markerIcon] stands on its point (a pin on its tip);
   /// null keeps the default.
-  final Offset? markerAnchor;
+  final Offset Function(RouteMarkKind kind)? markerAnchor;
 
   final ReservationRequestPreview request;
   final List<GeoPoint> route;
@@ -213,7 +217,7 @@ class _ReservationRouteMapState extends State<ReservationRouteMap> {
           position: point.toLatLng(),
           icon: icon,
           anchor:
-              widget.markerAnchor ??
+              widget.markerAnchor?.call(kind) ??
               (labelled
                   ? RouteMarkPins.labelledAnchor(title, time)
                   : const Offset(0.5, 0.5)),
@@ -362,19 +366,16 @@ class _ReservationRouteMapState extends State<ReservationRouteMap> {
   }
 }
 
-/// Full-screen route of a reservation request, opened from the popup's map.
+/// The big map of a booked ride (Scheduled rides, a ride, its small map),
+/// in the approved picture of 2026-12-25 (pair-11-booked-route-map.png):
+/// the map over a straight sheet, the trip sheet's pins.
 class ReservationRouteMapPage extends StatelessWidget {
   const ReservationRouteMapPage({
     super.key,
     required this.request,
     required this.route,
     this.mapBuilder,
-    this.bookedMarks = false,
   });
-
-  /// v0.18.179 (owner 2026-11-28): a booked ride's address rows use the
-  /// black and white marks of its map pins ([BookedRouteMarkIcon]).
-  final bool bookedMarks;
 
   final ReservationRequestPreview request;
   final Future<List<GeoPoint>> route;
@@ -382,137 +383,35 @@ class ReservationRouteMapPage extends StatelessWidget {
   /// Replaces the live map, for tests and previews.
   final Widget Function(BuildContext context, List<GeoPoint> route)? mapBuilder;
 
-  static const Color _ink = Color(0xFF111614);
-  static const Color _muted = Color(0xFF5E6461);
-  static const Color _line = Color(0xFFE4E6E5);
-
   @override
   Widget build(BuildContext context) {
-    final safe = MediaQuery.paddingOf(context);
+    final top = MediaQuery.paddingOf(context).top;
     return Scaffold(
       backgroundColor: const Color(0xFFE6EAED),
       body: LayoutBuilder(
-        builder: (context, constraints) {
-          // The details card covers roughly the lower third.
-          final cardHeight = math.min(
-            150.0 + request.stops.length * 44 + safe.bottom,
-            constraints.maxHeight * .55,
-          );
-          return Stack(
-            children: [
-              Positioned.fill(
-                child: FutureBuilder<List<GeoPoint>>(
-                  key: ValueKey(route),
-                  future: route,
-                  initialData: reservationWaypoints(request),
-                  builder: (context, snapshot) {
-                    final points =
-                        snapshot.data ?? reservationWaypoints(request);
-                    return mapBuilder?.call(context, points) ??
-                        ReservationRouteMap(
-                          request: request,
-                          route: points,
-                          labelled: true,
-                          interactive: true,
-                          fitPadding: 64,
-                          padding: EdgeInsets.only(
-                            top: safe.top + 64,
-                            // Job 18: the Google logo above the card,
-                            // which stands 12 over the safe area.
-                            bottom: cardHeight + safe.bottom + 12 + 10,
-                          ),
-                        );
-                  },
-                ),
-              ),
-              Positioned(
-                left: 16,
-                top: safe.top + 12,
-                child: MapControlButton(
-                  key: const ValueKey<String>('reservation-map-close'),
-                  tooltip: tr.backToRequest,
-                  size: 48,
-                  onTap: () => maybePopOwned(context),
-                  child: const Icon(
-                    Icons.arrow_back_rounded,
-                    color: _ink,
-                    size: 24,
-                  ),
-                ),
-              ),
-              Positioned(
-                left: 12,
-                right: 12,
-                bottom: safe.bottom + 12,
-                child: ConstrainedBox(
-                  key: const ValueKey('reservation-route-details'),
-                  constraints: BoxConstraints(maxHeight: cardHeight),
-                  child: SingleChildScrollView(child: _details()),
-                ),
-              ),
-            ],
-          );
-        },
-      ),
-    );
-  }
-
-  Widget _details() {
-    return Material(
-      color: Colors.white,
-      elevation: 6,
-      shadowColor: const Color(0xFF172027).withValues(alpha: 0.25),
-      borderRadius: BorderRadius.circular(16),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
+        builder: (context, constraints) => Column(
           children: [
-            Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              spacing: 12,
-              runSpacing: 8,
-              children: [
-                Text(
-                  // The day as seen now, not as booked (driver-u142).
-                  '${ReservationWhen.dayWord(request.pickupDayAt(ScheduledClock.instance.now()))} · ${categoryNameText(request.category)}',
-                  style: const TextStyle(color: _muted, fontSize: 13),
-                ),
-                Text(
-                  tr.tripMinutesMinDistance(
-                    request.tripMinutes,
-                    driverDistanceKm(request.tripKm),
+            Expanded(
+              child: Stack(
+                children: [
+                  Positioned.fill(child: _map(top)),
+                  PositionedDirectional(
+                    // 42 to see, 48 to touch.
+                    start: 13.2,
+                    top: top + 1,
+                    child: PointerInterceptor(child: _back(context)),
                   ),
-                  style: const TextStyle(
-                    color: _ink,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            _row(
-              RouteMarkKind.pickup,
-              tr.pickup,
-              request.pickupAddress,
-              request.pickupTime,
-            ),
-            for (var i = 0; i < request.stops.length; i++) ...[
-              _connector(),
-              _row(
-                RouteMarkKind.stop,
-                tr.stopNumber(i + 1),
-                request.stops[i].address,
-                null,
+                ],
               ),
-            ],
-            _connector(),
-            _row(
-              RouteMarkKind.dropoff,
-              tr.dropOff,
-              request.dropoffAddress,
-              request.arrivalTime,
+            ),
+            StraightSheet(
+              sheetKey: const ValueKey('reservation-route-details'),
+              maxHeight: constraints.maxHeight * .55,
+              iconWidth: 21.8,
+              gap: 11.4,
+              bottom: 5.3,
+              head: _head(context),
+              rows: _rows(),
             ),
           ],
         ),
@@ -520,68 +419,129 @@ class ReservationRouteMapPage extends StatelessWidget {
     );
   }
 
-  Widget _connector() => Padding(
-    padding: const EdgeInsets.only(left: 8),
-    child: Align(
-      alignment: Alignment.centerLeft,
-      child: Container(width: 2, height: 12, color: _line),
+  /// No line before the stored route is there: never a straight join.
+  Widget _map(double top) => FutureBuilder<List<GeoPoint>>(
+    key: ValueKey(route),
+    future: route,
+    builder: (context, snapshot) {
+      final points = snapshot.data ?? const <GeoPoint>[];
+      return mapBuilder?.call(context, points) ??
+          ReservationRouteMap(
+            key: const ValueKey<String>('booked-route-map'),
+            request: request,
+            route: points,
+            interactive: true,
+            fitPadding: 48,
+            padding: EdgeInsets.only(top: top + 44),
+            lineColor: RideSheet.blue,
+            markerIcon: _pin,
+            markerAnchor: BookedMapPins.anchorOf,
+          );
+    },
+  );
+
+  /// One function, so the map does not build its pins again.
+  static Future<BitmapDescriptor> _pin(
+    RouteMarkKind kind,
+    String _,
+    String? _,
+  ) => BookedMapPins.marker(kind);
+
+  Widget _back(BuildContext context) => IconButton(
+    key: const ValueKey<String>('reservation-map-close'),
+    tooltip: tr.backToRequest,
+    onPressed: () => maybePopOwned(context),
+    style: IconButton.styleFrom(
+      backgroundColor: Colors.white,
+      elevation: 3,
+      shadowColor: const Color(0x66283750),
+      fixedSize: const Size.square(42),
+      minimumSize: const Size.square(42),
+      padding: EdgeInsets.zero,
+      tapTargetSize: MaterialTapTargetSize.padded,
+      visualDensity: VisualDensity.standard,
+    ),
+    icon: DestinationIcon.back.draw(20.1),
+  );
+
+  Widget _head(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(17.5, 8.7, 17.5, 14),
+    child: Column(
+      children: [
+        const RideQuestionGrip(36.7, 3.5, Color(0xFFDDE0E6)),
+        const SizedBox(height: 14.9),
+        Semantics(
+          header: true,
+          child: KeepWordsText(
+            tr.tripMinutesMinDistance(
+              request.tripMinutes,
+              // Large text breaks between the two parts, not before "km".
+              isLargeText(context)
+                  ? driverDistanceKm(request.tripKm).replaceAll(' ', '\u00A0')
+                  : driverDistanceKm(request.tripKm),
+            ),
+            textAlign: TextAlign.center,
+            style: _title,
+          ),
+        ),
+        const SizedBox(height: 3.5),
+        Text(
+          // The day as seen now, not as booked (driver-u142).
+          '${ReservationWhen.dayWord(request.pickupDayAt(ScheduledClock.instance.now()))} · ${categoryNameText(request.category)}',
+          textAlign: TextAlign.center,
+          style: _day,
+        ),
+      ],
     ),
   );
 
-  Widget _row(RouteMarkKind kind, String label, String address, String? time) {
-    return Row(
-      children: [
-        bookedMarks
-            ? BookedRouteMarkIcon(kind)
-            : SizedBox(
-                width: 18,
-                height: 18,
-                child: CustomPaint(painter: _MarkPainter(kind)),
-              ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                label,
-                style: const TextStyle(color: _muted, fontSize: 11.5),
-              ),
-              Text(
-                address,
-                style: const TextStyle(
-                  color: _ink,
-                  fontSize: 14.5,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
-          ),
-        ),
-        if (time != null)
-          Text(
-            time,
-            style: const TextStyle(
-              color: _ink,
-              fontSize: 14.5,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-      ],
-    );
-  }
+  List<StraightSheetRow> _rows() => [
+    StraightSheetRow(
+      RideSheet.picture(RideSheet.pinPickup, 19.7),
+      request.pickupAddress,
+      label: tr.pickup,
+      trailing: request.pickupTime,
+    ),
+    for (final (i, stop) in request.stops.indexed)
+      StraightSheetRow(
+        const _StopSquare(),
+        stop.address,
+        label: tr.stopNumber(i + 1),
+      ),
+    StraightSheetRow(
+      RideSheet.picture(RideSheet.pinDropoff, 19.7),
+      request.dropoffAddress,
+      label: tr.dropOff,
+      trailing: request.arrivalTime,
+    ),
+  ];
+
+  // The picture's px x 402 / 920.
+  static final _title = MoveraPageText.style(
+    21,
+    weight: FontWeight.w700,
+    line: 25.4,
+    spacing: -.44,
+  );
+  static final _day = MoveraPageText.style(
+    13.5,
+    color: const Color(0xFF737984),
+    line: 16.4,
+  );
 }
 
-class _MarkPainter extends CustomPainter {
-  const _MarkPainter(this.kind);
-
-  final RouteMarkKind kind;
-
-  @override
-  void paint(Canvas canvas, Size size) =>
-      RouteMarkPins.paintMark(canvas, size.center(Offset.zero), kind);
+/// The picture's mark of a stop in the card.
+class _StopSquare extends StatelessWidget {
+  const _StopSquare();
 
   @override
-  bool shouldRepaint(covariant _MarkPainter oldDelegate) =>
-      oldDelegate.kind != kind;
+  Widget build(BuildContext context) => Container(
+    key: const ValueKey<String>('reservation-stop-square'),
+    width: 11.4,
+    height: 11.4,
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(3.5),
+      border: Border.all(color: const Color(0xFF8E929C), width: 3.1),
+    ),
+  );
 }

@@ -66,8 +66,10 @@ extension _HomeMapIsland on _DriverHomeState {
       !_driverSession.availableForOffers &&
       !_driverSession.isGoingOnline;
 
-  /// The session changed under the words on the island.
+  /// The session changed under the words on the island, or under "You're
+  /// offline" in the sheet: online again, from any button, ends that one.
   void _dropUntrueOnlineWords() {
+    if (_driverSession.isOnline) DriverSetOfflineNotice.instance.clear();
     final shown = _islandMessage;
     if (shown == null || !_onlineWordsUntrue(shown)) return;
     _endIslandMessage();

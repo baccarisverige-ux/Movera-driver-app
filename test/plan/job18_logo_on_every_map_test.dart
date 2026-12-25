@@ -264,14 +264,9 @@ void main() {
         ),
         text: text,
       );
-      final sheet = find
-          .ancestor(
-            of: find.byKey(const ValueKey<String>('destination-confirm')),
-            matching: find.byWidgetPredicate(
-              (w) => w is Container && w.decoration is BoxDecoration,
-            ),
-          )
-          .last;
+      final sheet = find.byKey(
+        const ValueKey<String>('destination-confirm-sheet'),
+      );
       await _free(t, 'destination x$text', sheet);
       await t.pumpWidget(const SizedBox());
     });

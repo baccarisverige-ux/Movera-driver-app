@@ -99,6 +99,7 @@ import 'package:movera/presentation/driver/account/my_fleet_screen.dart';
 import 'package:movera/presentation/driver/auth/auth_navigation.dart';
 import 'package:movera/presentation/driver/documents/onboarding_refresh.dart';
 import 'package:movera/presentation/driver/home/components/home_sheet_look.dart';
+import 'package:movera/presentation/driver/home/components/home_update_reminder.dart';
 import 'package:movera/presentation/driver/home/components/important_reminders.dart';
 import 'package:movera/presentation/driver/home/components/home_reason_card.dart';
 import 'package:movera/presentation/driver/auth/widgets/slow_server_note.dart';
@@ -107,6 +108,7 @@ import 'package:battery_plus/battery_plus.dart';
 import 'package:geolocator/geolocator.dart'
     show LocationServiceDisabledException;
 import 'package:movera/presentation/driver/home/reminder_fix_page.dart';
+import 'package:movera/presentation/driver/documents/virtual_session_sheet.dart';
 import 'package:movera/core/notifications/foreground_notices.dart';
 import 'package:movera/core/live/live_reservations.dart';
 import 'package:movera/core/scheduled/hidden_booked_popups.dart';
@@ -1018,8 +1020,7 @@ class _DriverHomeState extends State<DriverHome>
                           }
                           _HomeMapSheet(this)._setMapGesturesBlocked(false);
                         },
-                        // The dock is the sheet's own bottom: it never moves or fades,
-                        // so the sheet keeps one shape from closed to open.
+                        // The dock is the sheet's own bottom: it never moves or fades.
                         footer: _HomeMapSheet(this)._homeDockFooter(),
 
                         panelBuilder: (ScrollController sc) =>
@@ -1261,9 +1262,8 @@ class _DriverHomeState extends State<DriverHome>
   }
 
   Widget _buildTripRadarButton() {
-    // Every Radar trip open right now, the same trips the full Radar screen
-    // lists when the driver taps this button. Counted once per build, not
-    // on every animation frame (D-16).
+    // Every Radar trip open right now, as the full Radar screen lists them.
+    // Counted once per build, not on every animation frame (D-16).
     final radarTrips = _HomeOfferRadar(this)._radarTripsOpen;
     final openListed = _radarHomeOffers
         .where(

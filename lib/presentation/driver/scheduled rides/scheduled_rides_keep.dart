@@ -292,6 +292,11 @@ Future<BookedRideAnswer> claimBookedRide(
   LiveReservations live,
   String id,
 ) async {
+  // Too old an app accepts nothing (owner 2026-12-25); the server does not
+  // refuse a booked ride for the version.
+  if (MinAppVersion.mustUpdate.value) {
+    return (won: false, open: true, refusal: null, words: tr.minVersionTitle);
+  }
   if (!ScheduledRideStore.beginClaim(id)) {
     return (won: false, open: true, refusal: null, words: null);
   }

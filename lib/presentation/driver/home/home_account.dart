@@ -250,6 +250,7 @@ extension _HomeAccount on _DriverHomeState {
 
   /// The words of the first red line, for the island and the orb.
   String? _blockingReminderText() {
+    if (MinAppVersion.mustUpdate.value) return tr.minVersionTitle;
     final first = DriverRemindersStore.instance.firstBlocking;
     if (first == null) {
       return null;
@@ -316,6 +317,14 @@ extension _HomeAccount on _DriverHomeState {
       );
       return;
     }
+    if (fix.target == ReminderFixTarget.infoSession) {
+      await showVirtualSession(
+        context,
+        status: reminder.status ?? 'waiting_for_movera',
+      );
+      if (mounted) _refreshLiveBadges();
+      return;
+    }
     // G30: the mapping lives in reminder_fix_page.dart (tested there).
     final page = reminderFixPage(session, reminder, fix);
     await pushSingle(context, MaterialPageRoute<void>(builder: (_) => page));
@@ -349,14 +358,24 @@ extension _HomeAccount on _DriverHomeState {
     if (mounted) _refreshLiveBadges();
   }
 
-  /// The Home sheet box (live builds; in the demo only the phone's own).
+  /// The Home sheet box (live builds; in the demo only the phone's own
+  /// and "You're offline").
   Widget _remindersBox() {
     final session = accountSessionOf(context);
-    if (session == null && _gate.location == null) {
+    final offline = _HomeOnlineGate(this)._offlineReminder();
+    final update = MinAppVersion.mustUpdate.value
+        ? const HomeUpdateReminder()
+        : null;
+    if (session == null &&
+        update == null &&
+        _gate.location == null &&
+        offline == null) {
       return const SizedBox.shrink();
     }
     return ImportantRemindersBox(
+      update: update,
       phone: _gate.location,
+      offline: offline,
       store: DriverRemindersStore.instance,
       owner: session?.account?.fleet?.isOwner ?? false,
       // v0.18.159 (review M3): grey + "We review it after…" only here.
@@ -374,7 +393,7 @@ extension _HomeAccount on _DriverHomeState {
   /// True when the driver can't go online now; the island says why.
   bool _blocksGoingOnline() {
     final rest = _drivingClock.restUntil;
-    if (rest != null) {
+    if (rest != null && !MinAppVersion.mustUpdate.value) {
       IslandMessages.show(HomeIslandNotices.restUntil(clockLabel(rest)));
       return true;
     }

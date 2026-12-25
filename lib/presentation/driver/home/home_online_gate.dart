@@ -41,6 +41,9 @@ class _HomeGateState {
   /// The location reminder in the Home sheet; the sheet opened for it.
   PhoneReminder? location;
   bool locationSheetOpened = false;
+
+  /// The sheet opened for "Update Movera to continue".
+  bool updateSheetOpened = false;
   Timer? slowServerTimer;
   bool slowServerShown = false;
 
@@ -49,7 +52,7 @@ class _HomeGateState {
   VoidCallback? areaListener;
   VoidCallback? setOfflineListener;
 
-  /// The "You're offline" card is in the sheet; it goes after
+  /// "You're offline" is one of the sheet's reminders; it goes after
   /// [HomeOfflineCard.showsFor].
   bool offlineCard = false;
   Timer? offlineCardTimer;
@@ -70,6 +73,7 @@ extension _HomeOnlineGate on _DriverHomeState {
     final area = _gate.areaListener = _onAreaChanged;
     final setOffline = _gate.setOfflineListener = _onSetOfflineNotice;
     DriverAreaWatch.instance.addListener(area);
+    MinAppVersion.mustUpdate.addListener(_onMustUpdate);
     DriverSetOfflineNotice.instance.addListener(setOffline);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -78,7 +82,21 @@ extension _HomeOnlineGate on _DriverHomeState {
     });
   }
 
+  /// This app became too old, or is fine again: never during a trip
+  /// (DriverContentGate). Online he goes offline, as Home does it.
+  void _onMustUpdate() {
+    if (!mounted) return;
+    final must = MinAppVersion.mustUpdate.value;
+    if (!must) _gate.updateSheetOpened = false;
+    if (must && (_isOnline || _isGoingOnline)) {
+      unawaited(_goOffline(notice: false));
+    } else {
+      _rebuild(() {});
+    }
+  }
+
   void _stopOnlineGate() {
+    MinAppVersion.mustUpdate.removeListener(_onMustUpdate);
     _gate.slowServerTimer?.cancel();
     _gate.offlineCardTimer?.cancel();
     if (_gate.areaListener case final listener?) {
@@ -143,7 +161,7 @@ extension _HomeOnlineGate on _DriverHomeState {
 
   /// Owner 2026-12-25 (location-reminder.png): location off, not allowed or
   /// only approximate is a reminder in the Home sheet, no box on the map.
-  /// The sheet opens by itself once ([_openLocationSheet]); with [open] (he
+  /// The sheet opens by itself once ([_openReminderSheet]); with [open] (he
   /// touched the radar) every time.
   void _remindLocation(Object? block, {bool open = false}) {
     if (!mounted) return;
@@ -179,14 +197,24 @@ extension _HomeOnlineGate on _DriverHomeState {
     ),
   };
 
-  /// Once per time location is missing, and never over a ride, an offer or
-  /// the offline card: it waits for them.
-  void _openLocationSheet() {
-    if (_gate.location == null || _gate.locationSheetOpened) return;
+  bool get _locationWantsSheet =>
+      _gate.location != null && !_gate.locationSheetOpened;
+
+  bool get _updateWantsSheet =>
+      MinAppVersion.mustUpdate.value && !_gate.updateSheetOpened;
+
+  bool get _offlineWantsSheet =>
+      _offlineCardShown && !DriverSetOfflineNotice.instance.opened;
+
+  /// Once per time location is missing and once per time he was set offline
+  /// (both together: once), never over a ride or an offer: it waits for them.
+  void _openReminderSheet() {
+    if (!_locationWantsSheet && !_offlineWantsSheet && !_updateWantsSheet) {
+      return;
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted ||
-          _gate.location == null ||
-          _gate.locationSheetOpened ||
+          !_locationWantsSheet && !_offlineWantsSheet && !_updateWantsSheet ||
           !_liveVisible ||
           !_panelController.isAttached ||
           ModalRoute.of(context)?.isCurrent == false ||
@@ -194,11 +222,12 @@ extension _HomeOnlineGate on _DriverHomeState {
           _driverSession.isSuspended ||
           _driverSession.activeTripId != null ||
           _HomeRecovery(this)._rideOpening ||
-          _offlineCardShown ||
           _offerUp) {
         return;
       }
-      _gate.locationSheetOpened = true;
+      _gate.updateSheetOpened = MinAppVersion.mustUpdate.value;
+      if (_gate.location != null) _gate.locationSheetOpened = true;
+      if (_offlineCardShown) DriverSetOfflineNotice.instance.opened = true;
       _HomeAccount(this)._showReminders();
     });
   }
@@ -279,10 +308,15 @@ extension _HomeOnlineGate on _DriverHomeState {
   /// next try (owner: no 6 s snackbar). A tap opens the reminders, where
   /// each fix is.
   void _showServerRefusal(String message) {
+    // 426: the reminder says it, with its button.
+    if (MinAppVersion.mustUpdate.value) {
+      _HomeAccount(this)._showReminders();
+      return;
+    }
     if (message == tr.locationRequired || message == tr.preciseLocationOff) {
       final block = LiveDriverServices.instance?.presence.position.blocked;
       _gate.locationBlock = block;
-      _remindLocation(block, open: !_offlineCardShown);
+      _remindLocation(block, open: true);
       return;
     }
     _showReason(
@@ -377,7 +411,7 @@ extension _HomeOnlineGate on _DriverHomeState {
   /// the app opens.
   static const serverOfflineFresh = Duration(minutes: 30);
 
-  /// The notice changed: the "You're offline" card comes (for
+  /// The notice changed: the "You're offline" reminder comes (for
   /// [HomeOfflineCard.showsFor]) or goes.
   void _onSetOfflineNotice() {
     if (!mounted) return;
@@ -397,7 +431,7 @@ extension _HomeOnlineGate on _DriverHomeState {
     _rebuild(() => _gate.offlineCard = true);
   }
 
-  /// The "You're offline" card is in the sheet.
+  /// "You're offline" is in the sheet.
   /// Not while the radar must say HOLD, REST or paused: that is the
   /// reason then.
   bool get _offlineCardShown =>
@@ -407,48 +441,19 @@ extension _HomeOnlineGate on _DriverHomeState {
       !_driverSession.isSuspended &&
       _HomeAccount(this)._onlineHold() == null;
 
-  /// The risen Home sheet with the card, Home's radar in its notch reading
-  /// "Go online" (closed sheet only); [_HomeMapSheet._homeRadarLayer] puts
-  /// it in the radar's place.
-  Widget _offlineCardLayer() {
+  /// It, for the Home sheet's reminders; null when there is none.
+  OfflineReminder? _offlineReminder() {
+    if (!_offlineCardShown) return null;
     final notice = DriverSetOfflineNotice.instance;
-    // LOW 2: slid up, the sheet shows its own content under the usual
-    // radar; the card waits for the sheet to close again.
-    return ValueListenableBuilder<double>(
-      valueListenable: _panelSlidePosition,
-      builder: (context, position, child) => position > 0.05
-          ? _HomeMapTopIsland(this)._homeRadarLayerPlain()
-          : child!,
-      child: Positioned(
-        left: 0,
-        right: 0,
-        bottom: 0,
-        child: PointerInterceptor(
-          child: HomeOfflineCard(
-            reason: offlineReasonText(notice),
-            radar: AnimatedBuilder(
-              animation: _goOnlinePulseController,
-              builder: (context, _) => _buildRadarOrb(
-                title: tr.radar,
-                status: tr.offlineGoOnline,
-                subtitle: tr.tapToScan,
-                onTap: () {
-                  notice.clear();
-                  _goOnline();
-                },
-                pulse: _goOnlinePulseController.value,
-              ),
-            ),
-            onOk: notice.clear,
-            // Checker MEDIUM 2: no second prompt; the check already ran
-            // the guarded one, Home only reads the location again.
-            onLocationFixed: () {
-              if (!mounted) return;
-              unawaited(_HomeMapSheet(this)._startDriverLocation());
-            },
-          ),
-        ),
-      ),
+    return OfflineReminder(
+      reason: offlineReasonText(notice),
+      onOk: notice.clear,
+      // Checker MEDIUM 2: no second prompt; the check already ran the
+      // guarded one, Home only reads the location again.
+      onLocationFixed: () {
+        if (!mounted) return;
+        unawaited(_HomeMapSheet(this)._startDriverLocation());
+      },
     );
   }
 
@@ -512,7 +517,7 @@ extension _HomeOnlineGate on _DriverHomeState {
 
   /// The card and "Starting the server…", above the radar.
   Widget _reasonLayer() {
-    _openLocationSheet();
+    _openReminderSheet();
     final reason = _gate.reason;
     final looking = _tellsPositionWait;
     final slow = _gate.slowServerShown && !looking;
@@ -520,8 +525,6 @@ extension _HomeOnlineGate on _DriverHomeState {
     final oldPlace =
         reason == null && (looking || _HomeStartPosition(this)._tellsOldPlace);
     if (reason == null && !slow && !oldPlace) return const SizedBox.shrink();
-    // The offline card has the sheet; nothing sits over it.
-    if (_offlineCardShown) return const SizedBox.shrink();
     // It would look out behind the booked ride's sheet.
     if (_offerUp) return const SizedBox.shrink();
     return Positioned(

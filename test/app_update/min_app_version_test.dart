@@ -130,25 +130,17 @@ void main() {
       return session;
     }
 
-    const screen = ValueKey<String>('min-version-required');
-
     testWidgets(
-      'below: "Update Movera to continue"; Update opens the zone store',
+      'below: no page over the app; Home says it (update_reminder_test)',
       (tester) async {
         MinAppVersion.accept(doc('1.5.0', url: store));
-        final opened = <Uri>[];
-        await pumpGate(tester, opened: opened);
-        expect(find.byKey(screen), findsOneWidget);
-        expect(find.text('Update Movera to continue'), findsOneWidget);
+        await pumpGate(tester);
+        expect(MinAppVersion.mustUpdate.value, isTrue);
+        expect(find.text('home').hitTestable(), findsOneWidget);
         expect(
-          find.byKey(const ValueKey<String>('min-version-sos')),
-          findsOneWidget,
+          find.byKey(const ValueKey<String>('min-version-required')),
+          findsNothing,
         );
-        await tester.tap(
-          find.byKey(const ValueKey<String>('min-version-update')),
-        );
-        await tester.pump();
-        expect(opened, [Uri.parse(store)]);
       },
     );
 
@@ -157,10 +149,10 @@ void main() {
     ) async {
       MinAppVersion.accept(doc('1.5.0'));
       await pumpGate(tester);
-      expect(find.byKey(screen), findsOneWidget);
+      expect(MinAppVersion.mustUpdate.value, isTrue);
       MinAppVersion.accept(doc('1.4.0'));
       await tester.pump();
-      expect(find.byKey(screen), findsNothing);
+      expect(MinAppVersion.mustUpdate.value, isFalse);
       expect(find.text('home'), findsOneWidget);
     });
 
@@ -169,7 +161,7 @@ void main() {
     ) async {
       MinAppVersion.accept(doc('1.5.0'));
       final session = await pumpGate(tester, onTrip: true);
-      expect(find.byKey(screen), findsNothing);
+      expect(MinAppVersion.mustUpdate.value, isFalse);
       expect(
         find.byKey(const ValueKey<String>('content-update-trip')),
         findsOneWidget,
@@ -182,13 +174,13 @@ void main() {
         liveServer: true,
       );
       await tester.pump();
-      expect(find.byKey(screen), findsOneWidget);
+      expect(MinAppVersion.mustUpdate.value, isTrue);
     });
 
     testWidgets('equal or no minimum: nothing shown', (tester) async {
       MinAppVersion.accept(doc('1.4.0'));
       await pumpGate(tester);
-      expect(find.byKey(screen), findsNothing);
+      expect(MinAppVersion.mustUpdate.value, isFalse);
       expect(
         find.byKey(const ValueKey<String>('content-update-trip')),
         findsNothing,
@@ -201,10 +193,10 @@ void main() {
       MinAppVersion.tripChecked.value = false;
       MinAppVersion.accept(doc('1.5.0'));
       await pumpGate(tester);
-      expect(find.byKey(screen), findsNothing);
+      expect(MinAppVersion.mustUpdate.value, isFalse);
       MinAppVersion.tripChecked.value = true;
       await tester.pump();
-      expect(find.byKey(screen), findsOneWidget);
+      expect(MinAppVersion.mustUpdate.value, isTrue);
     });
 
     testWidgets(
@@ -213,15 +205,15 @@ void main() {
         MinAppVersion.tripChecked.value = false;
         MinAppVersion.accept(doc('1.5.0'));
         final session = await pumpGate(tester);
-        expect(find.byKey(screen), findsNothing);
+        expect(MinAppVersion.mustUpdate.value, isFalse);
         session.beginTrip('trip_restored');
         await tester.pump();
-        expect(find.byKey(screen), findsNothing);
+        expect(MinAppVersion.mustUpdate.value, isFalse);
         session.endTrip();
         await tester.pump();
         expect(
-          find.byKey(screen),
-          findsNothing,
+          MinAppVersion.mustUpdate.value,
+          isFalse,
           reason: 'unknown after a trip',
         );
         MinAppVersion.answerTripCheck(
@@ -230,7 +222,7 @@ void main() {
           liveServer: true,
         );
         await tester.pump();
-        expect(find.byKey(screen), findsOneWidget);
+        expect(MinAppVersion.mustUpdate.value, isTrue);
       },
     );
 
@@ -262,7 +254,7 @@ void main() {
         session.endTrip();
         await tester.pump();
         await tester.pump();
-        expect(find.byKey(screen), findsNothing);
+        expect(MinAppVersion.mustUpdate.value, isFalse);
         expect(session.status, isNot(DriverOnlineStatus.offline));
         // The same late answer after B (asked before B began) is still old.
         MinAppVersion.answerTripCheck(
@@ -272,10 +264,10 @@ void main() {
           askedAt: askedAt,
         );
         await tester.pump();
-        expect(find.byKey(screen), findsNothing);
+        expect(MinAppVersion.mustUpdate.value, isFalse);
         session.beginTrip('trip_C');
         await tester.pump();
-        expect(find.byKey(screen), findsNothing);
+        expect(MinAppVersion.mustUpdate.value, isFalse);
         expect(session.status, DriverOnlineStatus.onTrip);
       },
     );
@@ -289,10 +281,10 @@ void main() {
       await tester.pump();
       session.endTrip();
       await tester.pump();
-      expect(find.byKey(screen), findsNothing);
+      expect(MinAppVersion.mustUpdate.value, isFalse);
       session.beginTrip('trip_2_queued');
       await tester.pump();
-      expect(find.byKey(screen), findsNothing);
+      expect(MinAppVersion.mustUpdate.value, isFalse);
     });
 
     testWidgets('O-2: a held booked ride, or not known: only the small line', (
@@ -302,17 +294,17 @@ void main() {
       MinAppVersion.bookedHeld.value = null;
       await pumpGate(tester);
       await tester.pump();
-      expect(find.byKey(screen), findsNothing);
+      expect(MinAppVersion.mustUpdate.value, isFalse);
       expect(
         find.byKey(const ValueKey<String>('content-update-trip')),
         findsOneWidget,
       );
       MinAppVersion.bookedHeld.value = true;
       await tester.pump();
-      expect(find.byKey(screen), findsNothing);
+      expect(MinAppVersion.mustUpdate.value, isFalse);
       MinAppVersion.bookedHeld.value = false;
       await tester.pump();
-      expect(find.byKey(screen), findsOneWidget);
+      expect(MinAppVersion.mustUpdate.value, isTrue);
     });
 
     testWidgets('S-D4: the full block sends an online driver offline once', (
@@ -321,7 +313,7 @@ void main() {
       MinAppVersion.accept(doc('1.5.0'));
       final session = await pumpGate(tester);
       await tester.pump();
-      expect(find.byKey(screen), findsOneWidget);
+      expect(MinAppVersion.mustUpdate.value, isTrue);
       expect(session.status, DriverOnlineStatus.offline);
     });
   });

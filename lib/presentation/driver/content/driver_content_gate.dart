@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:movera/core/app_update/min_app_version.dart';
 import 'package:movera/core/content/driver_app_texts.dart';
 import 'package:movera/core/content/driver_content.dart';
@@ -10,14 +11,14 @@ import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/legal/driver_legal.dart';
 import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/core/session/driver_session_controller.dart';
-import 'package:movera/presentation/driver/content/min_version_screen.dart';
-import 'package:movera/presentation/driver/safety%20toolkits/safety_toolkits.dart';
+import 'package:movera/presentation/driver/content/new_terms_page.dart';
+import 'package:movera/widgets/large_text.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-/// Contract v0.10.0 §19 over every screen: the app-versions rule ("Update
-/// the app" full screen below min, a closable message below recommended,
-/// only a small message during a trip) and the new terms at app start
-/// (never during a trip). SOS stays reachable from the block.
+/// Contract v0.10.0 §19 over every screen: the app-versions rule (below min
+/// [MinAppVersion.mustUpdate], which Home's sheet says; a closable message
+/// below recommended; only a small message during a trip) and the new terms
+/// at app start (never during a trip).
 class DriverContentGate extends StatefulWidget {
   const DriverContentGate({
     super.key,
@@ -50,9 +51,6 @@ class _DriverContentGateState extends State<DriverContentGate> {
   DriverContentStore get _store => widget.store ?? DriverContentStore.instance;
   DriverLegal get _legal => widget.legal ?? DriverLegal.instance;
 
-  /// The SOS opened from the block is on screen.
-  bool _sosOpen = false;
-
   bool get _onTrip => widget.session.status == DriverOnlineStatus.onTrip;
 
   /// v0.18.154 P16c (`contract.json#appUpdate.apps`): a trip is active
@@ -60,16 +58,41 @@ class _DriverContentGateState extends State<DriverContentGate> {
   /// waits for its end.
   bool get _tripActive => _onTrip || widget.session.activeTripId != null;
 
+  /// The older switch: the content slot `app-versions`.
+  bool get _slotBelow => _store.updateView(onTrip: false) == UpdateView.blocked;
+
+  /// v0.18.154 P16c: below a minimum of this platform, by either switch.
+  bool get _below => MinAppVersion.required || _slotBelow;
+
+  /// Review S-D1 / S-D3 / O-2, for both switches (owner 2026-12-25): only
+  /// when "no trip" is confirmed and no booked ride is held (unknown =
+  /// held); else only the small line.
+  bool get _mayBlock =>
+      !_tripActive &&
+      MinAppVersion.tripChecked.value &&
+      MinAppVersion.bookedHeld.value == false;
+
+  late final Listenable _version = Listenable.merge([
+    _store,
+    MinAppVersion.rule,
+    MinAppVersion.serverSaid,
+    MinAppVersion.tripChecked,
+    MinAppVersion.bookedHeld,
+  ]);
+
   @override
   void initState() {
     super.initState();
     widget.session.addListener(_onSession);
-    _onSession();
+    _version.addListener(_onVersion);
+    MinAppVersion.sessionTrip(active: _tripActive);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _syncUpdate());
   }
 
   @override
   void dispose() {
     widget.session.removeListener(_onSession);
+    _version.removeListener(_onVersion);
     super.dispose();
   }
 
@@ -78,63 +101,55 @@ class _DriverContentGateState extends State<DriverContentGate> {
   /// (a queued next trip or a started booked ride then opens instead).
   void _onSession() {
     MinAppVersion.sessionTrip(active: _tripActive);
+    _onVersion();
+  }
+
+  /// Home listens to the outcome: never told while the tree is built.
+  void _onVersion() {
+    if (SchedulerBinding.instance.schedulerPhase ==
+        SchedulerPhase.persistentCallbacks) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _syncUpdate());
+    } else {
+      _syncUpdate();
+    }
+  }
+
+  void _syncUpdate() {
+    if (!mounted) return;
+    final below = _below;
+    if (below && MinAppVersion.bookedHeld.value == null) _askBooked();
+    final must = below && _mayBlock;
+    MinAppVersion.mustUpdate.value = must;
+    // The existing set-offline path (LiveDriverServices follows the
+    // session): no rider waits on offers this phone may not take. Home did
+    // it already where it is open.
+    if (must && widget.session.status == DriverOnlineStatus.online) {
+      scheduleMicrotask(() {
+        if (mounted &&
+            MinAppVersion.mustUpdate.value &&
+            widget.session.status == DriverOnlineStatus.online) {
+          widget.session.setOnline(false);
+        }
+      });
+    }
   }
 
   /// Review O-2: the held booked rides are read once while below the
   /// minimum and not known.
   bool _bookedAsked = false;
 
-  /// Review S-D4: the full block sent go-offline once.
-  bool _offlineSent = false;
-
-  void _afterBlock(bool blocked) {
-    if (!blocked) {
-      _offlineSent = false;
-      return;
-    }
-    if (_offlineSent) return;
-    _offlineSent = true;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      // The existing set-offline path (LiveDriverServices follows the
-      // session): no rider waits on offers this phone cannot show.
-      if (mounted && widget.session.status == DriverOnlineStatus.online) {
-        widget.session.setOnline(false);
-      }
-    });
-  }
-
   void _askBooked() {
     if (_bookedAsked) return;
     final reservations = LiveDriverServices.instance?.reservations;
     if (reservations == null) return;
     _bookedAsked = true;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      unawaited(
-        reservations.load().then<void>(
-          (_) {},
-          onError: (Object _) {
-            _bookedAsked = false;
-          },
-        ),
-      );
-    });
-  }
-
-  void _openSos() {
-    final navigator = widget.navigatorKey.currentState;
-    if (navigator == null) return;
-    setState(() => _sosOpen = true);
     unawaited(
-      navigator
-          .push(
-            MaterialPageRoute<void>(
-              // v0.18.5 `safety.onlyDuringTrip`: SOS only on a trip.
-              builder: (_) => SafetyToolKits(duringTrip: _onTrip),
-            ),
-          )
-          .whenComplete(() {
-            if (mounted) setState(() => _sosOpen = false);
-          }),
+      reservations.load().then<void>(
+        (_) {},
+        onError: (Object _) {
+          _bookedAsked = false;
+        },
+      ),
     );
   }
 
@@ -164,35 +179,12 @@ class _DriverContentGateState extends State<DriverContentGate> {
       builder: (context, _) {
         final view = _store.updateView(onTrip: _onTrip);
         final terms = _store.termsDue;
-        // v0.18.154 P16c: below the zone's minimum version of this
-        // platform; never while a trip is active.
-        final required = MinAppVersion.required;
-        if (required && MinAppVersion.bookedHeld.value == null) _askBooked();
-        // Review S-D1 / S-D3 / O-2: the full block only when "no trip" is
-        // confirmed and no booked ride is held (unknown = held); else only
-        // the small line.
-        final mayBlock =
-            !_tripActive &&
-            MinAppVersion.tripChecked.value &&
-            MinAppVersion.bookedHeld.value == false;
-        final belowMin = required && mayBlock;
-        final smallLine = required && !mayBlock;
-        _afterBlock(belowMin && !_sosOpen);
+        // The minimum itself is a reminder in Home's sheet (owner
+        // 2026-12-25, home_update_reminder.dart); here only the small line
+        // while it waits.
+        final smallLine = _below && !_mayBlock;
         Widget? cover;
-        if (belowMin) {
-          cover = _sosOpen
-              ? null
-              : MinVersionScreen(
-                  onSos: _openSos,
-                  fallbackStore: driverStoreUri().toString(),
-                  openStore: widget.openStore,
-                );
-        } else if (!_sosOpen && view == UpdateView.blocked) {
-          cover = UpdateRequiredScreen(
-            onSos: _openSos,
-            openStore: widget.openStore,
-          );
-        } else if (!_onTrip && terms != null && _store.termsScreenWanted) {
+        if (!_onTrip && terms != null && _store.termsScreenWanted) {
           cover = TermsAcceptScreen(
             item: _store.legal!,
             version: terms,
@@ -228,7 +220,6 @@ class _DriverContentGateState extends State<DriverContentGate> {
 }
 
 /// The store for this phone.
-@visibleForTesting
 Uri driverStoreUri([TargetPlatform? platform]) => Uri.parse(
   (platform ?? defaultTargetPlatform) == TargetPlatform.iOS
       ? DriverAppVersion.appStore
@@ -334,7 +325,8 @@ class _Banner extends StatelessWidget {
   }
 }
 
-/// Below the minimum version: the app is blocked; only the store and SOS.
+/// Below the minimum version: the full page until 2026-12-25, now a reminder
+/// in Home's sheet (home_update_reminder.dart). Kept, not opened.
 class UpdateRequiredScreen extends StatefulWidget {
   const UpdateRequiredScreen({super.key, required this.onSos, this.openStore});
 
@@ -438,31 +430,15 @@ class _TermsAcceptScreenState extends State<TermsAcceptScreen> {
   @override
   Widget build(BuildContext context) {
     final item = widget.item;
-    return _FullScreen(
+    return NewTermsPage(
       key: const ValueKey<String>('content-terms'),
-      icon: Icons.article_outlined,
       title: item.title.isEmpty ? tr.contentTermsTitle : item.title,
-      body: SingleChildScrollView(
-        child: Text(item.textIn(DriverAppTexts.language), style: _bodyStyle),
-      ),
-      expandBody: true,
-      actions: [
-        if (_failed)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: Text(
-              tr.contentTermsFailed,
-              textAlign: TextAlign.center,
-              style: const TextStyle(color: Color(0xFFCB424B)),
-            ),
-          ),
-        FilledButton(
-          key: const ValueKey<String>('content-terms-accept'),
-          onPressed: _busy ? null : _accept,
-          style: _primary,
-          child: Text(tr.contentTermsAccept, style: _label),
-        ),
+      text: [
+        Text(item.textIn(DriverAppTexts.language), style: NewTermsPage.body),
       ],
+      acceptKey: const ValueKey<String>('content-terms-accept'),
+      failed: _failed,
+      onAccept: _busy ? null : _accept,
     );
   }
 }
@@ -501,54 +477,33 @@ class _LegalAcceptScreenState extends State<LegalAcceptScreen> {
   Widget build(BuildContext context) {
     final texts = widget.legal.current;
     final language = DriverAppTexts.language;
-    final title = TextStyle(
-      color: const Color(0xFF111614),
-      fontSize: 17,
-      fontWeight: FontWeight.w800,
-    );
-    return _FullScreen(
+    final docs = [
+      if (texts != null) ...[texts.terms, texts.privacy],
+    ];
+    return NewTermsPage(
       key: const ValueKey<String>('legal-accept'),
-      icon: Icons.article_outlined,
       title: tr.contentTermsTitle,
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (texts != null)
-              for (final doc in [texts.terms, texts.privacy]) ...[
-                Semantics(
-                  header: true,
-                  child: Text(doc.titleIn(language), style: title),
-                ),
-                const SizedBox(height: 8),
-                for (final paragraph in doc.paragraphsIn(language))
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: Text(paragraph, style: _bodyStyle),
-                  ),
-                const SizedBox(height: 12),
-              ],
-          ],
-        ),
-      ),
-      expandBody: true,
-      actions: [
-        if (_failed)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: Text(
-              tr.contentTermsFailed,
-              textAlign: TextAlign.center,
-              style: const TextStyle(color: Color(0xFFCB424B)),
+      text: [
+        for (final (i, doc) in docs.indexed) ...[
+          if (i > 0) const SizedBox(height: 14.9),
+          Semantics(
+            header: true,
+            child: KeepWordsText(
+              doc.titleIn(language),
+              style: NewTermsPage.part,
             ),
           ),
-        FilledButton(
-          key: const ValueKey<String>('legal-accept-button'),
-          onPressed: _busy ? null : _accept,
-          style: _primary,
-          child: Text(tr.contentTermsAccept, style: _label),
-        ),
+          const SizedBox(height: 4.4),
+          for (final (k, paragraph) in doc.paragraphsIn(language).indexed)
+            Padding(
+              padding: EdgeInsets.only(top: k == 0 ? 0 : 10),
+              child: Text(paragraph, style: NewTermsPage.body),
+            ),
+        ],
       ],
+      acceptKey: const ValueKey<String>('legal-accept-button'),
+      failed: _failed,
+      onAccept: _busy ? null : _accept,
     );
   }
 }
@@ -574,14 +529,12 @@ class _FullScreen extends StatelessWidget {
     required this.title,
     required this.body,
     required this.actions,
-    this.expandBody = false,
   });
 
   final IconData icon;
   final String title;
   final Widget body;
   final List<Widget> actions;
-  final bool expandBody;
 
   @override
   Widget build(BuildContext context) {
@@ -594,7 +547,7 @@ class _FullScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (!expandBody) const Spacer(),
+                const Spacer(),
                 Icon(icon, size: 56, color: const Color(0xFF111614)),
                 const SizedBox(height: 18),
                 Text(
@@ -607,8 +560,8 @@ class _FullScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 12),
-                if (expandBody) Expanded(child: body) else body,
-                if (!expandBody) const Spacer(),
+                body,
+                const Spacer(),
                 const SizedBox(height: 16),
                 ...actions,
               ],

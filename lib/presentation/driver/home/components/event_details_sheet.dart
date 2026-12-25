@@ -1,7 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:movera/core/events/driver_events.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
-import 'package:movera/widgets/movera_event_marker.dart';
+import 'package:movera/core/settings/navigation_app.dart';
+import 'package:movera/presentation/driver/accept%20ride/cancel_sheets.dart';
+import 'package:movera/presentation/driver/accept%20ride/ride_sheet_style.dart';
+import 'package:movera/presentation/driver/home/components/event_icons.dart';
+import 'package:movera/presentation/driver/home/components/straight_sheet.dart';
+import 'package:movera/widgets/large_text.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'package:movera/widgets/movera_page_style.dart';
 
 /// G4-F6 (owner "when clic see all details"): what a tap on an event's
 /// icon on the Home map shows: the title, whether it is on now or when it
@@ -13,23 +20,36 @@ Future<void> showEventDetails(
   BuildContext context,
   DriverEvent event, {
   DateTime? now,
+  bool drive = true,
+  Future<bool> Function(Uri uri)? launch,
 }) => showModalBottomSheet<void>(
   context: context,
   isScrollControlled: true,
   backgroundColor: Colors.transparent,
-  builder: (_) => EventDetailsSheet(event: event, now: now),
+  barrierColor: const Color(0xAD05080B),
+  builder: (_) =>
+      EventDetailsSheet(event: event, now: now, drive: drive, launch: launch),
 );
 
-class EventDetailsSheet extends StatelessWidget {
-  const EventDetailsSheet({super.key, required this.event, this.now});
+class EventDetailsSheet extends StatefulWidget {
+  const EventDetailsSheet({
+    super.key,
+    required this.event,
+    this.now,
+    this.drive = true,
+    this.launch,
+  });
 
   final DriverEvent event;
 
   /// "Now" for the status line; the phone's clock by default.
   final DateTime? now;
 
-  static const Color _ink = Color(0xFF111315);
-  static const Color _muted = Color(0xFF66727A);
+  /// "Drive there": the way to the event's point in the driver's own map
+  /// app (Trip settings), as the trip's map button; false during a trip.
+  /// It changes neither his online state nor his Destination.
+  final bool drive;
+  final Future<bool> Function(Uri uri)? launch;
 
   /// "18:00" on the phone's clock.
   static String clock(DateTime time) => DriverDates.time(time.toLocal());
@@ -55,163 +75,150 @@ class EventDetailsSheet extends StatelessWidget {
   }
 
   @override
+  State<EventDetailsSheet> createState() => _EventDetailsSheetState();
+}
+
+class _EventDetailsSheetState extends State<EventDetailsSheet> {
+  bool _busy = false;
+  NavigationApp? _failed;
+
+  Future<void> _drive() async {
+    if (_busy) return;
+    setState(() {
+      _busy = true;
+      _failed = null;
+    });
+    // Read at the tap: no trip screen may have read it since the start.
+    final app = await NavigationAppSetting.load();
+    final to = widget.event.location;
+    final uri = app.directionsTo(to.latitude, to.longitude);
+    var opened = false;
+    try {
+      opened =
+          await (widget.launch?.call(uri) ??
+              launchUrl(uri, mode: LaunchMode.externalApplication));
+    } catch (_) {
+      opened = false;
+    }
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      _failed = opened ? null : app;
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final at = now ?? DateTime.now();
+    final event = widget.event;
+    final at = widget.now ?? DateTime.now();
     final running = event.runningAt(at);
     final status = running
         ? tr.eventRunning
-        : tr.eventStarts(startLabel(event.startsAt, at));
+        : EventDetailsSheet._sameDay(event.startsAt.toLocal(), at.toLocal())
+        ? tr.eventStartAt(EventDetailsSheet.clock(event.startsAt))
+        : tr.eventStarts(EventDetailsSheet.startLabel(event.startsAt, at));
     final note = event.pickupNote;
-    return Container(
-      key: ValueKey<String>('event-details-${event.eventId}'),
-      constraints: BoxConstraints(
-        maxHeight: MediaQuery.sizeOf(context).height * 0.8,
+    return StraightSheet(
+      sheetKey: ValueKey<String>('event-details-${event.eventId}'),
+      maxHeight: MediaQuery.sizeOf(context).height * 0.8,
+      bottom: 2.7,
+      footer: widget.drive ? _button() : null,
+      head: _head(status),
+      rows: [
+        StraightSheetRow(
+          EventIcon.time.draw(),
+          EventDetailsSheet.timeRange(event),
+        ),
+        if (event.name != event.title)
+          StraightSheetRow(EventIcon.place.draw(), event.name),
+        if (event.description.isNotEmpty)
+          StraightSheetRow(EventIcon.people.draw(), event.description),
+        if (note != null)
+          StraightSheetRow(
+            EventIcon.pickup.draw(),
+            note,
+            label: tr.eventPickupNote,
+            key: const ValueKey<String>('event-details-pickup'),
+          ),
+      ],
+    );
+  }
+
+  Widget _button() => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      if (_failed case final app?)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Text(
+            app == NavigationApp.waze
+                ? tr.wazeIsUnavailable
+                : tr.googleMapsIsUnavailable,
+            key: const ValueKey<String>('event-details-drive-failed'),
+            textAlign: TextAlign.center,
+            style: StraightSheet.label.copyWith(color: const Color(0xFFCB424B)),
+          ),
+        ),
+      RideQuestionPill(
+        key: const ValueKey<String>('event-details-drive'),
+        label: tr.eventDriveThere,
+        color: RideSheet.blue,
+        fontSize: 16.2,
+        weight: FontWeight.w700,
+        onTap: _busy ? null : _drive,
       ),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFD5D9DC),
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 14),
-              Row(
+    ],
+  );
+
+  Widget _head(String status) => Padding(
+    padding: const EdgeInsets.fromLTRB(17.5, 8.7, 17.5, 15.7),
+    child: Column(
+      children: [
+        const RideQuestionGrip(36.7, 3.5, Color(0xFFDDE0E6)),
+        const SizedBox(height: 17.5),
+        Row(
+          children: [
+            const EventSheetMark(),
+            const SizedBox(width: 14.9),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  CustomPaint(
-                    size: MoveraEventMarker.size,
-                    painter: _EventMarkPainter(),
+                  Semantics(
+                    header: true,
+                    child: KeepWordsText(
+                      widget.event.title,
+                      style: StraightSheet.title,
+                    ),
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      event.title,
-                      style: const TextStyle(
-                        color: _ink,
-                        fontSize: 20,
-                        fontWeight: FontWeight.w800,
-                        height: 1.2,
+                  const SizedBox(height: 6.1),
+                  DecoratedBox(
+                    key: const ValueKey<String>('event-details-status'),
+                    decoration: BoxDecoration(
+                      color: RideSheet.grey,
+                      borderRadius: BorderRadius.circular(13.1),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10.5,
+                        vertical: 4.4,
                       ),
+                      child: KeepWordsText(status, style: _status),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
-              Container(
-                key: const ValueKey<String>('event-details-status'),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 5,
-                ),
-                decoration: BoxDecoration(
-                  color: running ? _ink : const Color(0xFFF4F1E8),
-                  borderRadius: BorderRadius.circular(99),
-                  border: Border.all(color: MoveraEventMarker.gold),
-                ),
-                child: Text(
-                  status,
-                  style: TextStyle(
-                    color: running ? MoveraEventMarker.goldLight : _ink,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 14),
-              _line(Icons.schedule_rounded, timeRange(event)),
-              if (event.name != event.title)
-                _line(Icons.place_outlined, event.name),
-              if (event.description.isNotEmpty) ...[
-                const SizedBox(height: 10),
-                Text(
-                  event.description,
-                  style: const TextStyle(
-                    color: _ink,
-                    fontSize: 15,
-                    height: 1.4,
-                  ),
-                ),
-              ],
-              if (note != null) ...[
-                const SizedBox(height: 14),
-                Container(
-                  key: const ValueKey<String>('event-details-pickup'),
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF7F8F9),
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        tr.eventPickupNote,
-                        style: const TextStyle(
-                          color: _muted,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        note,
-                        style: const TextStyle(
-                          color: _ink,
-                          fontSize: 14,
-                          height: 1.4,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _line(IconData icon, String text) => Padding(
-    padding: const EdgeInsets.only(bottom: 6),
-    child: Row(
-      children: [
-        Icon(icon, size: 18, color: _muted),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(
-            text,
-            style: const TextStyle(
-              color: _muted,
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
             ),
-          ),
+          ],
         ),
       ],
     ),
   );
-}
 
-class _EventMarkPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) => MoveraEventMarker.paint(canvas, size);
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  static final _status = MoveraPageText.style(
+    13.1,
+    weight: FontWeight.w700,
+    color: RideSheet.ink,
+    line: 15.8,
+  );
 }

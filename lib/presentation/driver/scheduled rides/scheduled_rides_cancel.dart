@@ -116,7 +116,7 @@ class _RealReservationMap extends StatelessWidget {
     // Join (ANSWERS-G 02:17): the details map's route line is blue.
     lineColor: const Color(0xFF058CFF),
     markerIcon: _pin,
-    markerAnchor: RidePins.anchor,
+    markerAnchor: (_) => RidePins.anchor,
   );
 
   /// One function, so the map does not build its pins again.
@@ -126,22 +126,3 @@ class _RealReservationMap extends StatelessWidget {
     String? _,
   ) => RidePins.marker(kind);
 }
-
-/// The booked ride's map: [route] (stored, or empty) and black and white
-/// pins: the full route screen of Bokningsdetaljer.
-Widget bookedRouteMap(
-  ReservationRequestPreview request,
-  List<GeoPoint> route, {
-  double fitPadding = 36,
-  bool interactive = false,
-  EdgeInsets padding = EdgeInsets.zero,
-}) => ReservationRouteMap(
-  key: const ValueKey<String>('booked-route-map'),
-  request: request,
-  route: route,
-  fitPadding: fitPadding,
-  interactive: interactive,
-  padding: padding,
-  markerIcon: (kind, _, _) => BookedRouteMarks.pin(kind),
-  markerAnchor: BookedRouteMarks.pinAnchor,
-);

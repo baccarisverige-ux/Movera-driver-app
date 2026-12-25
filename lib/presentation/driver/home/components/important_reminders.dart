@@ -4,7 +4,9 @@ import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/onboarding/driver_reminder_rows.dart';
 import 'package:movera/core/onboarding/driver_reminders.dart';
 import 'package:movera/core/onboarding/onboarding_settings.dart';
+import 'package:movera/presentation/driver/home/components/home_offline_card.dart';
 import 'package:movera/presentation/driver/home/components/home_sheet_look.dart';
+import 'package:movera/presentation/driver/home/components/home_update_reminder.dart';
 
 /// Owner decisions of 2026-10-29, driver group 2 items 2, 3 and 9: the
 /// Home sheet's "Important reminders (N)" box, Movera's own design (the
@@ -37,7 +39,9 @@ class ImportantRemindersBox extends StatefulWidget {
     required this.store,
     required this.onFix,
     this.onAction,
+    this.update,
     this.phone,
+    this.offline,
     this.owner = false,
     this.ownerOfPendingFleet = false,
     this.active = true,
@@ -47,8 +51,14 @@ class ImportantRemindersBox extends StatefulWidget {
 
   final DriverRemindersStore store;
 
-  /// Stands first.
+  /// "Update Movera to continue" (owner 2026-12-25): stands first.
+  final HomeUpdateReminder? update;
+
+  /// After [update].
   final PhoneReminder? phone;
+
+  /// "You're offline", after [phone] (owner 2026-12-25).
+  final OfflineReminder? offline;
 
   /// A tap on a line with a fix.
   final void Function(DriverReminder reminder) onFix;
@@ -134,7 +144,11 @@ class _ImportantRemindersBoxState extends State<ImportantRemindersBox> {
   @override
   void didUpdateWidget(ImportantRemindersBox old) {
     super.didUpdateWidget(old);
-    if (old.phone == null && widget.phone != null) _open = true;
+    if (old.update == null && widget.update != null ||
+        old.phone == null && widget.phone != null ||
+        old.offline == null && widget.offline != null) {
+      _open = true;
+    }
   }
 
   String _nameOf(String type) =>
@@ -158,7 +172,10 @@ class _ImportantRemindersBoxState extends State<ImportantRemindersBox> {
       builder: (context, _) {
         final items = widget.store.items;
         final phone = widget.phone;
-        final count = items.length + (phone == null ? 0 : 1);
+        final offline = widget.offline;
+        final update = widget.update;
+        final own = [update, phone, offline].nonNulls.length;
+        final count = items.length + own;
         if (count == 0) return const SizedBox.shrink();
         final single = count == 1;
         return Column(
@@ -171,12 +188,24 @@ class _ImportantRemindersBoxState extends State<ImportantRemindersBox> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    if (phone != null) _phoneRow(phone, single: single),
-                    if (single && phone == null)
+                    if (update != null)
+                      HomeUpdateReminder(
+                        single: single,
+                        openStore: update.openStore,
+                      ),
+                    if (phone != null) ...[
+                      if (update != null) const HomeSheetLine(),
+                      _phoneRow(phone, single: single),
+                    ],
+                    if (offline != null) ...[
+                      if (own > 1) const HomeSheetLine(),
+                      HomeOfflineCard(offline, single: single),
+                    ],
+                    if (single && own == 0)
                       _single(items.first)
                     else
                       for (final (i, item) in items.indexed) ...[
-                        if (i > 0 || phone != null) const HomeSheetLine(),
+                        if (i > 0 || own > 0) const HomeSheetLine(),
                         _row(item, i),
                       ],
                   ],

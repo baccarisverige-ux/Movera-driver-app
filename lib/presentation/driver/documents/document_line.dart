@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
+import 'package:movera/core/onboarding/onboarding_settings.dart';
+import 'package:movera/presentation/driver/documents/virtual_session_sheet.dart';
 import 'package:movera/widgets/large_text.dart';
 import 'package:movera/widgets/movera_page.dart';
 
@@ -64,25 +66,34 @@ class DocumentLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final shown = status == 'missing' ? 'needed' : status;
-    final (word, tone) = documentStatusWord(status);
+    final (contractWord, tone) = documentStatusWord(status);
+    final word = type == OnboardingSettings.virtualSession
+        ? virtualSessionWord(shown)
+        : contractWord;
+    final statusStyle = MoveraPageText.style(
+      13.7,
+      weight: FontWeight.w500,
+      color: tone.color,
+    );
     final statusText = KeepWordsText(
       word,
       textKey: ValueKey('doc-status-$shown'),
-      style: MoveraPageText.style(
-        13.7,
-        weight: FontWeight.w500,
-        color: tone.color,
-      ),
+      style: statusStyle,
     );
     final hasNote = note != null && note!.isNotEmpty;
-    final large = isLargeText(context);
+    // Beside the name only while the name keeps half of the row.
+    final large =
+        isLargeText(context) ||
+        textWidth(context, word, statusStyle) >
+            MediaQuery.sizeOf(context).width * .45;
     final second = large || hasNote
         ? Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
               if (hasNote) KeepWordsText(note!, style: MoveraPageText.second),
-              // From text 1.6 the status stands under the name.
+              // From text 1.6, and when it is long, the status stands under
+              // the name.
               if (large) ...[const SizedBox(height: 2), statusText],
             ],
           )
