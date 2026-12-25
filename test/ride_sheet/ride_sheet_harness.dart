@@ -220,6 +220,17 @@ class RideServer {
         'at': DateTime.now().toUtc().toIso8601String(),
       });
     }
+    if (path.endsWith('/trips/t1/call')) {
+      return json(200, {
+        'tripId': 't1',
+        'mode': 'in_app',
+        'callId': 'cll_1',
+        'ice': {'servers': <Object>[], 'ttlSeconds': 900},
+        'ringSeconds': 30,
+        'maxCallMin': 15,
+        'expiresAt': '2026-12-25T12:15:00Z',
+      });
+    }
     if (path.endsWith('/live-location')) {
       return json(200, {'sendEverySeconds': 8});
     }

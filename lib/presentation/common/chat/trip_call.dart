@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:movera/core/api/api_error.dart';
 import 'package:movera/core/calls/call_engine.dart';
+import 'package:movera/core/calls/trip_call_session.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/core/live/live_trip_calls.dart';
 import 'package:movera/core/live/live_trip_chat.dart';
 import 'package:movera/core/logging/driver_log.dart';
+import 'package:movera/core/waybill/waybill.dart';
 import 'package:movera/presentation/common/chat/call_screen.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -73,5 +75,43 @@ Future<void> callRider(
   final session = hub.outgoing(tripId);
   await session.begin(answer);
   if (!context.mounted) return;
-  await TripCallScreen.open(context, session, name: riderName);
+  await TripCallScreen.open(
+    context,
+    session,
+    name: _realName(riderName),
+    nameOf: () => _riderFirstName(tripId),
+  );
+}
+
+/// The rider calls: the call screen with Answer / Decline opens over
+/// whatever screen is up.
+Future<void> openIncomingCall(BuildContext context, TripCallSession session) =>
+    TripCallScreen.open(
+      context,
+      session,
+      nameOf: () => _riderFirstName(session.tripId),
+    );
+
+/// Who a call reaches: the account holder, also on a guest ride (contract
+/// `guestBooking.driver`), as the chat's header says. From the live trip,
+/// else the ride's own waybill; null when neither knows it.
+String? _riderFirstName(String tripId) {
+  final rider = LiveDriverServices.instance?.trips.projectionOf(
+    tripId,
+  )?['rider'];
+  final name = rider is Map ? rider['firstName'] : null;
+  if (name is String) {
+    if (_realName(name) case final known?) return known;
+  }
+  final waybill = WaybillStore.current;
+  return waybill?.tripId == tripId ? _realName(waybill?.riderName) : null;
+}
+
+/// Null for the words that stand where a name is not known.
+String? _realName(String? name) {
+  final text = name?.trim() ?? '';
+  return const {'', '—', WaybillRecord.riderUnavailable}.contains(text) ||
+          text == tr.riderDataUnavailable
+      ? null
+      : text;
 }

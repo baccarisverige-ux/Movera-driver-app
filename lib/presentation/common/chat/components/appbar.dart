@@ -76,7 +76,7 @@ class ChatAppBar extends StatelessWidget {
               }
               // Contract v0.13.0 §22: a masked call, never the rider's number.
               if (onCall case final call?) return call();
-              callRider(context, tripId: tripId);
+              callRider(context, tripId: tripId, riderName: riderDisplayName);
             },
             icon: Image.asset(AppAssets.phoneOutl, height: ResSize.h * 23),
           ),

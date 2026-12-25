@@ -1,9 +1,38 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:movera/core/calls/trip_call_session.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/sound/app_tones.dart';
+import 'package:movera/presentation/driver/accept%20ride/ride_sheet_style.dart'
+    show RideLetters;
+
+/// The look of the rider app's call page (owner 2026-12-25), only here.
+abstract final class _Look {
+  static const ink = Color(0xFF1B1C20);
+  static const words = Color(0xFF5C656C);
+
+  /// A round button on white; [ink] when it is on.
+  static const button = Color(0xFFF1F2F7);
+  static const offWords = Color(0xFF9AA1AD);
+  static const red = Color(0xFFD93A2F);
+  static const callRed = Color(0xFFE8493F);
+  static const answer = Color(0xFF2E7D32);
+
+  /// The very light blue behind the phone's own bar ([inset] high) and a
+  /// little below it; the page is white from there.
+  static LinearGradient top(double inset, double height) {
+    final full = inset > 9 ? inset - 9 : 0.0;
+    return LinearGradient(
+      begin: Alignment.topCenter,
+      end: Alignment.bottomCenter,
+      colors: const [Color(0xFFF4F9FF), Colors.white],
+      stops: [full / height, (inset + 56) / height],
+    );
+  }
+}
 
 /// v0.18.38 §62 (fix job 8, owner G15 2026-11-05 "In-app calls only",
 /// "Just 'Call failed'"): the in-app call with the rider. Calling… →
@@ -13,25 +42,36 @@ import 'package:movera/core/sound/app_tones.dart';
 /// call rings (Movera's `call_ring.wav`, looped) until it is answered,
 /// declined, missed or failed.
 class TripCallScreen extends StatefulWidget {
-  const TripCallScreen({super.key, required this.session, this.name});
+  const TripCallScreen({
+    super.key,
+    required this.session,
+    this.name,
+    this.nameOf,
+  });
 
   final TripCallSession session;
 
   /// A button that can no longer be used (the call is over or failed).
-  static const Color disabledColor = Color(0xFF3A3A3A);
+  static const Color disabledColor = Color(0xFFE9ECF2);
 
   /// The rider's first name, when known.
   final String? name;
+
+  /// Asked while [name] is not known: a call opened by a push can ring
+  /// before the trip is read.
+  final String? Function()? nameOf;
 
   /// Opens the screen over [context]'s navigator.
   static Future<void> open(
     BuildContext context,
     TripCallSession session, {
     String? name,
+    String? Function()? nameOf,
   }) => Navigator.of(context).push(
     MaterialPageRoute<void>(
       fullscreenDialog: true,
-      builder: (_) => TripCallScreen(session: session, name: name),
+      builder: (_) =>
+          TripCallScreen(session: session, name: name, nameOf: nameOf),
     ),
   );
 
@@ -126,7 +166,8 @@ class _TripCallScreenState extends State<TripCallScreen> {
     required IconData icon,
     required String label,
     required VoidCallback? onTap,
-    Color color = const Color(0xFF2B2B2B),
+    Color color = _Look.button,
+    Color mark = _Look.ink,
     bool on = false,
   }) => Column(
     mainAxisSize: MainAxisSize.min,
@@ -134,7 +175,7 @@ class _TripCallScreenState extends State<TripCallScreen> {
       Material(
         color: onTap == null
             ? TripCallScreen.disabledColor
-            : (on ? Colors.white : color),
+            : (on ? _Look.ink : color),
         shape: const CircleBorder(),
         child: IconButton(
           key: key,
@@ -143,9 +184,7 @@ class _TripCallScreenState extends State<TripCallScreen> {
           tooltip: label,
           icon: Icon(
             icon,
-            color: onTap == null
-                ? Colors.white38
-                : (on ? Colors.black : Colors.white),
+            color: onTap == null ? _Look.offWords : (on ? Colors.white : mark),
           ),
           onPressed: onTap,
         ),
@@ -154,7 +193,7 @@ class _TripCallScreenState extends State<TripCallScreen> {
       Text(
         label,
         style: TextStyle(
-          color: onTap == null ? Colors.white38 : Colors.white70,
+          color: onTap == null ? _Look.offWords : _Look.words,
           fontSize: 13,
         ),
       ),
@@ -169,14 +208,16 @@ class _TripCallScreenState extends State<TripCallScreen> {
               key: const ValueKey<String>('call-decline'),
               icon: Icons.call_end,
               label: tr.callDecline,
-              color: const Color(0xFFE53935),
+              color: _Look.callRed,
+              mark: Colors.white,
               onTap: _s.decline,
             ),
             _round(
               key: const ValueKey<String>('call-answer'),
               icon: Icons.call,
               label: tr.callAnswer,
-              color: const Color(0xFF2E7D32),
+              color: _Look.answer,
+              mark: Colors.white,
               onTap: _s.answer,
             ),
           ]
@@ -192,7 +233,8 @@ class _TripCallScreenState extends State<TripCallScreen> {
               key: const ValueKey<String>('call-end'),
               icon: Icons.call_end,
               label: tr.callEnd,
-              color: const Color(0xFFE53935),
+              color: _Look.callRed,
+              mark: Colors.white,
               onTap: _s.over ? null : _hangUpAndLeave,
             ),
             _round(
@@ -216,105 +258,132 @@ class _TripCallScreenState extends State<TripCallScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFF111111),
-      body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, box) {
-            final short = box.maxHeight < 520;
-            return Stack(
-              children: [
-                SingleChildScrollView(
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      minHeight: box.maxHeight,
-                      minWidth: box.maxWidth,
-                    ),
-                    child: Padding(
-                      padding: EdgeInsets.fromLTRB(
-                        24,
-                        short ? 56 : 72,
-                        24,
-                        short ? 16 : 40,
-                      ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Column(
-                            children: [
-                              CircleAvatar(
-                                radius: short ? 32 : 44,
-                                backgroundColor: const Color(0xFF2B2B2B),
-                                child: Icon(
-                                  Icons.person,
-                                  color: Colors.white,
-                                  size: short ? 36 : 48,
-                                ),
-                              ),
-                              const SizedBox(height: 16),
-                              if (widget.name != null)
-                                Text(
-                                  widget.name!,
-                                  textAlign: TextAlign.center,
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 24,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              const SizedBox(height: 8),
-                              Text(
-                                _line,
-                                key: const ValueKey<String>('call-state'),
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  color: _s.state == TripCallState.failed
-                                      ? const Color(0xFFFF6B6B)
-                                      : Colors.white70,
-                                  fontSize: 17,
-                                ),
-                              ),
-                              // v0.18.66 §87 (owner 2026-11-11 "Add hint"):
-                              // only when the connect time limit ran out.
-                              if (_s.state == TripCallState.failed &&
-                                  _s.connectTimedOut) ...[
-                                const SizedBox(height: 8),
-                                Text(
-                                  tr.callConnectFailedHint,
-                                  key: const ValueKey<String>(
-                                    'call-failed-hint',
-                                  ),
-                                  textAlign: TextAlign.center,
-                                  style: const TextStyle(
-                                    color: Colors.white70,
-                                    fontSize: 14,
-                                  ),
-                                ),
-                              ],
-                            ],
+    final name = widget.name ?? widget.nameOf?.call();
+    final screen = MediaQuery.sizeOf(context).height;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      // Dark clock and icons on the light page.
+      value: SystemUiOverlayStyle.dark.copyWith(
+        statusBarColor: Colors.transparent,
+      ),
+      child: RideLetters(
+        child: Scaffold(
+          backgroundColor: Colors.white,
+          body: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: _Look.top(MediaQuery.paddingOf(context).top, screen),
+            ),
+            child: SafeArea(
+              child: LayoutBuilder(
+                builder: (context, box) {
+                  final short = box.maxHeight < 520;
+                  return Stack(
+                    children: [
+                      SingleChildScrollView(
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minHeight: box.maxHeight,
+                            minWidth: box.maxWidth,
                           ),
-                          SizedBox(height: short ? 24 : 48),
-                          _buttons(),
-                        ],
+                          child: Padding(
+                            padding: EdgeInsets.fromLTRB(
+                              24,
+                              short ? 56 : 72,
+                              24,
+                              short ? 16 : 40,
+                            ),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Column(
+                                  children: [
+                                    Container(
+                                      width: short ? 64 : 88,
+                                      height: short ? 64 : 88,
+                                      alignment: Alignment.center,
+                                      decoration: const BoxDecoration(
+                                        color: Colors.white,
+                                        shape: BoxShape.circle,
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: _Look.ink,
+                                            spreadRadius: 2.5,
+                                          ),
+                                        ],
+                                      ),
+                                      child: SvgPicture.asset(
+                                        'assets/images/call_person.svg',
+                                        width: short ? 48 : 66,
+                                        height: short ? 48 : 66,
+                                        excludeFromSemantics: true,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 16),
+                                    if (name != null)
+                                      Text(
+                                        name,
+                                        textAlign: TextAlign.center,
+                                        style: const TextStyle(
+                                          color: _Look.ink,
+                                          fontSize: 24,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                    const SizedBox(height: 8),
+                                    Text(
+                                      _line,
+                                      key: const ValueKey<String>('call-state'),
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        color: _s.state == TripCallState.failed
+                                            ? _Look.red
+                                            : _Look.words,
+                                        fontSize: 17,
+                                      ),
+                                    ),
+                                    // v0.18.66 §87 (owner 2026-11-11 "Add hint"):
+                                    // only when the connect time limit ran out.
+                                    if (_s.state == TripCallState.failed &&
+                                        _s.connectTimedOut) ...[
+                                      const SizedBox(height: 8),
+                                      Text(
+                                        tr.callConnectFailedHint,
+                                        key: const ValueKey<String>(
+                                          'call-failed-hint',
+                                        ),
+                                        textAlign: TextAlign.center,
+                                        style: const TextStyle(
+                                          color: _Look.words,
+                                          fontSize: 14,
+                                        ),
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                                SizedBox(height: short ? 24 : 48),
+                                _buttons(),
+                              ],
+                            ),
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
-                ),
-                // Always a way out: back to the trip. A call still going
-                // on is hung up when the screen goes (see dispose).
-                Positioned(
-                  top: 8,
-                  left: 8,
-                  child: IconButton(
-                    key: const ValueKey<String>('call-close'),
-                    tooltip: tr.close,
-                    icon: const Icon(Icons.close, color: Colors.white),
-                    onPressed: _leave,
-                  ),
-                ),
-              ],
-            );
-          },
+                      // Always a way out: back to the trip. A call still going
+                      // on is hung up when the screen goes (see dispose).
+                      Positioned(
+                        top: 8,
+                        left: 8,
+                        child: IconButton(
+                          key: const ValueKey<String>('call-close'),
+                          tooltip: tr.close,
+                          icon: const Icon(Icons.close, color: _Look.ink),
+                          onPressed: _leave,
+                        ),
+                      ),
+                    ],
+                  );
+                },
+              ),
+            ),
+          ),
         ),
       ),
     );

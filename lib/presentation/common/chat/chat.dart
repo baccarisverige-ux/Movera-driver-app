@@ -317,6 +317,7 @@ class _ChatState extends State<Chat> {
           context,
           tripId: widget.tripId,
           chat: widget.liveChat,
+          riderName: widget.riderDisplayName,
           onSay: _showCallNotice,
         ),
       ),

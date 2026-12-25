@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:movera/presentation/common/chat/call_screen.dart';
+import 'package:movera/presentation/common/chat/trip_call.dart';
 import 'package:movera/core/safety/driver_sos.dart';
 import 'package:movera/core/safety/sos_not_sent_notice.dart';
 import 'package:movera/core/session/driver_composition_guard.dart';
@@ -344,7 +344,7 @@ class _MoveraAppState extends State<MoveraApp> {
       live.calls.onIncoming = (session) {
         final context = _navigatorKey.currentContext;
         if (context != null && context.mounted) {
-          unawaited(TripCallScreen.open(context, session));
+          unawaited(openIncomingCall(context, session));
         }
       };
       // BASE B13 (contract v0.18.26 §47): Ride preferences and Emergency

@@ -77,6 +77,7 @@ extension _AcceptRideTripChat on _AcceptRideState {
       callRider(
         context,
         tripId: widget.tripId,
+        riderName: _riderName,
         snackBar: (text) => SnackBar(
           content: Text(text),
           backgroundColor: _AcceptRideState._ink,
