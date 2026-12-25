@@ -184,6 +184,8 @@ extension _HomeScheduled on _DriverHomeState {
     return _scheduled.lateSince == null || _scheduled.ride?.id != ride.id;
   }
 
+  /// Once for each ride, also with admin's "Late warning" off: the ride is
+  /// still his, and nothing else tells him that its time has passed.
   void _sayPassedRides() {
     final now = _clock.now();
     final passed = [
@@ -191,7 +193,7 @@ extension _HomeScheduled on _DriverHomeState {
         if (_passedUnplanned(ride, now) && _scheduled.passedSaid.add(ride.id))
           ride,
     ];
-    if (_rules.lateWarning) passed.forEach(_warnLateScheduled);
+    passed.forEach(_warnLateScheduled);
   }
 
   /// The booked ride [id] as Accepted has it now: every read of the list
@@ -479,11 +481,13 @@ extension _HomeScheduled on _DriverHomeState {
         final refused = await live.start(ride.id);
         if (!mounted) return;
         if (refused == null) {
-          _serverStartedReservations.add(ride.id);
           // The list may have been read again meanwhile: the ride as it is
           // there now, or gone from it because it is a trip already.
           final now = _acceptedRide(ride.id);
           if (now != null) {
+            // Only for the call below: a ride that opens as the server's
+            // trip and comes back later is asked for again.
+            _serverStartedReservations.add(ride.id);
             _startScheduledTrip(now, byHand: byHand);
           } else if (_driverSession.activeTripId == null) {
             if (byHand) _homeOnTop();
