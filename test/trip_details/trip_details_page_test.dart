@@ -549,6 +549,47 @@ void main() {
       },
     );
 
+    testWidgets('a card ride cancelled for free: 0,00 kr and no word of a '
+        'payment or a tip', (tester) async {
+      final json = _cancelledJson()
+        ..['paymentMethod'] = 'card'
+        ..['cardNoCollect'] = true
+        ..['summary'] = {
+          'currency': 'SEK',
+          'earnings': _money(0),
+          'earned': _money(0),
+          'driverTotal': _money(0),
+          'lines': <Object>[],
+          'fare': _money(11000),
+        };
+      await _pump(tester, _page(json));
+      await _open(tester);
+      expect(_text(tester, 'trip-details-amount'), '0,00 kr');
+      expect(_key('trip-details-card-note'), findsNothing);
+      expect(_key('trip-details-tip'), findsNothing);
+    });
+
+    testWidgets('a card ride cancelled on the way for free: no word of a '
+        'payment or a tip', (tester) async {
+      final json = _cancelledJson()
+        ..['paymentMethod'] = 'card'
+        ..['cardNoCollect'] = true
+        ..['pickedUp'] = true
+        ..['summary'] = {
+          'currency': 'SEK',
+          'earnings': _money(0),
+          'earned': _money(0),
+          'driverTotal': _money(0),
+          'lines': <Object>[],
+          'fare': _money(11000),
+        };
+      await _pump(tester, _page(json));
+      await _open(tester);
+      expect(_text(tester, 'trip-details-amount'), '0,00 kr');
+      expect(_key('trip-details-card-note'), findsNothing);
+      expect(_key('trip-details-tip'), findsNothing);
+    });
+
     testWidgets('no-show: its chip; no waybill', (tester) async {
       await _pump(tester, _page(_cancelledJson()..['status'] = 'no_show'));
       expect(_key('trip-details-status'), findsOneWidget);
