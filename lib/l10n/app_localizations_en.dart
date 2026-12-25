@@ -6388,6 +6388,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your company is the seller of the rides. These details are used on the rider\'s invoice.';
 
   @override
+  String get sellerFromFleet =>
+      'Your rides are sold by your fleet. These details come from your fleet.';
+
+  @override
   String get sellerAddress => 'Company address';
 
   @override

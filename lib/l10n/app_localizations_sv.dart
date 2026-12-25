@@ -6391,6 +6391,10 @@ class AppLocalizationsSv extends AppLocalizations {
       'Ditt företag är säljaren av resorna. Uppgifterna används på kundens faktura.';
 
   @override
+  String get sellerFromFleet =>
+      'Dina resor säljs av ditt åkeri. Uppgifterna kommer från åkeriet.';
+
+  @override
   String get sellerAddress => 'Företagets adress';
 
   @override

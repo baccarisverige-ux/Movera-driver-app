@@ -10864,6 +10864,12 @@ abstract class AppLocalizations {
   /// **'Your company is the seller of the rides. These details are used on the rider\'s invoice.'**
   String get sellerWhyNeeded;
 
+  /// A 8 (contract.json#sellerDetails.texts.fromFleet): the Company details screen of a member of the fleet.
+  ///
+  /// In en, this message translates to:
+  /// **'Your rides are sold by your fleet. These details come from your fleet.'**
+  String get sellerFromFleet;
+
   /// v0.18.226 P1b (contract.json#sellerDetails.texts.address): the fleet owner's Company details screen.
   ///
   /// In en, this message translates to:
