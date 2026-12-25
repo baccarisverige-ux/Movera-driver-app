@@ -239,6 +239,7 @@ class CancelReasonsSheet extends StatelessWidget {
   const CancelReasonsSheet({
     super.key,
     this.corner = 14,
+    this.rowHeight,
     required this.maxHeight,
     required this.title,
     required this.subtitle,
@@ -248,6 +249,9 @@ class CancelReasonsSheet extends StatelessWidget {
 
   final double corner, maxHeight;
   final String title, subtitle;
+
+  /// Null: by how many reasons there are.
+  final double? rowHeight;
   final List<CancelReasonItem> reasons;
   final VoidCallback onKeep;
 
@@ -308,11 +312,13 @@ class CancelReasonsSheet extends StatelessWidget {
                 key: ValueKey<String>('trip-cancel-reason-${reason.code}'),
                 reason: reason,
                 first: i == 0,
-                height: switch (reasons.length) {
-                  > 6 => 59,
-                  6 => 66,
-                  _ => 72,
-                },
+                height:
+                    rowHeight ??
+                    switch (reasons.length) {
+                      > 6 => 59,
+                      6 => 66,
+                      _ => 72,
+                    },
               ),
           ],
         ),

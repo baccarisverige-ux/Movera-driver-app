@@ -249,6 +249,11 @@ void main() {
       ],
     );
     expect(find.textContaining('too far'), findsNothing);
+    // As high as in the film.
+    expect(
+      tester.getSize(_reason('scheduled_vehicle_issue')).height,
+      closeTo(62, .5),
+    );
     await shot(tester, 'booked-3-reasons');
     await tester.tap(find.byKey(const ValueKey<String>('trip-cancel-keep')));
     await topFrames(tester, 7);

@@ -21,8 +21,10 @@ extension _AcceptRideCancelConfirm on _AcceptRideState {
     required bool nextTrip,
     required bool isOnTrip,
     double corner = 14,
+    double? rowHeight,
   }) => CancelReasonsSheet(
     corner: corner,
+    rowHeight: rowHeight,
     key: ValueKey<String>(
       nextTrip
           ? 'next-trip-cancellation-reasons-sheet'

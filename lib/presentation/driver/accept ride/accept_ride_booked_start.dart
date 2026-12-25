@@ -37,6 +37,7 @@ extension _AcceptRideBookedStart on _AcceptRideState {
             nextTrip: false,
             isOnTrip: false,
             corner: 0,
+            rowHeight: 62,
           ),
     );
     if (!mounted || reason == null) return;
