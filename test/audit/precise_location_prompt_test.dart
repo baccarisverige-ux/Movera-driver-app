@@ -119,9 +119,29 @@ void main() {
             MaterialApp(home: DriverHome(locationRepository: location)),
       ),
     );
-    await _frames(tester);
-    expect(find.text(_precise), findsOneWidget);
-    expect(find.text('Settings'), findsOneWidget);
+    await _frames(tester, 20);
+    // Owner 2026-12-25: a reminder in the Home sheet, which opens by itself.
+    // The sentence is a title and the rest under it; read out whole.
+    final reminder = find.byKey(const ValueKey<String>('home-reminder-phone'));
+    Finder inReminder(String text) =>
+        find.descendant(of: reminder, matching: find.text(text)).hitTestable();
+    expect(inReminder('Precise location is off'), findsOneWidget);
+    expect(
+      inReminder(
+        'Turn it on in Settings to show your position and confirm arrival',
+      ),
+      findsOneWidget,
+    );
+    expect(inReminder('Settings'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: reminder,
+        matching: find.byWidgetPredicate(
+          (w) => w is Semantics && w.properties.label == _precise,
+        ),
+      ),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
     await _frames(tester, 2);
