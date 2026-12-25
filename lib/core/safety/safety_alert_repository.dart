@@ -83,7 +83,8 @@ class SafetyAlert {
 abstract interface class SafetyAlertRepository {
   static const List<String> recipients = ['admin', 'dispatch'];
 
-  /// Sends an alert to admin and Dispatch at once.
+  /// Sends an alert to admin and Dispatch at once. [details] (contract
+  /// v0.18.285): what the driver chose; null without a row (Call 112).
   Future<SafetyAlert> send({
     required SafetyAlertTrip trip,
     required RideCheckTrigger trigger,
@@ -91,6 +92,16 @@ abstract interface class SafetyAlertRepository {
     required String topic,
     required List<RideCheckAnswer> answers,
     String? checkId,
+    RideCheckDetails? details,
+  });
+
+  /// Contract v0.18.285: what the driver said after the alert for [checkId]
+  /// went out. Still "I need help"; the case does not ring again.
+  Future<void> helpDetails({
+    required String checkId,
+    required String tripId,
+    required RideCheckTrigger trigger,
+    required RideCheckDetails details,
   });
 
   /// Contract v0.12.0: the card for [checkId] showed (no answer yet).
@@ -101,11 +112,12 @@ abstract interface class SafetyAlertRepository {
     required DateTime at,
   });
 
-  /// Contract v0.12.0: "I'm OK" (only saved by Movera, no case).
+  /// Contract v0.12.0: "I'm OK", or a row that is not red ([details]).
   Future<void> answeredOk({
     required String checkId,
     required String tripId,
     required RideCheckTrigger trigger,
+    RideCheckDetails? details,
   });
 
   /// Adds a follow-up answer to an alert already sent.
