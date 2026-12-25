@@ -49,6 +49,8 @@ dependencies:
   # D-08: the trip car moves on the map without a map rebuild.
   google_maps_flutter_platform_interface: 2.14.0
   geolocator: ^14.0.2
+  # The phone's running clock (lib/core/location/run_clock_io.dart).
+  ffi: ^2.1.4
   shared_preferences: ^2.5.3
   # v0.18.187 (contract.json#diagnosticTrace): the trace hashes ids (sha-256);
   # also test/contract/contract_copy_test.dart.

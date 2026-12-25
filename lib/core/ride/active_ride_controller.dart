@@ -234,6 +234,28 @@ class ActiveRideController extends ChangeNotifier {
     return _end(TripStatus.noShow, clearSnapshot: clearSnapshot);
   }
 
+  /// A booked ride that does not start now goes back to Scheduled rides. It
+  /// stays this driver's: its saved trip is cleared but not marked over, so
+  /// it can start later. This page is done with it either way.
+  Future<void> leaveForLater() async {
+    while (_writing && !_disposed) {
+      await _writeDone!.future;
+    }
+    if (_disposed || terminal) return;
+    final repository = _repository;
+    final id = tripId;
+    await _write(
+      () => repository is TerminalRideRepository && id != null
+          ? (repository as TerminalRideRepository).clearForTrip(id)
+          : repository.clear(),
+      // With the write: a save queued behind it must not bring it back.
+      commit: () => _terminalStatus = TripStatus.requested,
+    );
+    if (_disposed || terminal) return;
+    _terminalStatus = TripStatus.requested; // the storage failed
+    notifyListeners();
+  }
+
   bool _reachable(TripStatus to) => TripTransitions.table.any(
     (row) =>
         row.to == to &&

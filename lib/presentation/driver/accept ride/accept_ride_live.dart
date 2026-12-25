@@ -81,7 +81,45 @@ extension _AcceptRideLive on _AcceptRideState {
     if (trips == null) {
       return;
     }
-    unawaited(trips.begin(widget.tripId));
+    unawaited(() async {
+      final begun = await trips.begin(widget.tripId);
+      if (_startRefusedForLater(trips, begun) ||
+          (begun.ok && keptForLater(trips.projectionOf(widget.tripId)))) {
+        await _leaveForScheduledRides(begun.message);
+      }
+    }());
+  }
+
+  bool _startRefusedForLater(LiveTripCommands trips, LiveTripOutcome outcome) {
+    final error = outcome.error;
+    return !outcome.ok &&
+        startRefusedForLater(
+          trips.projectionOf(widget.tripId),
+          error is ApiError ? error.detail : null,
+        );
+  }
+
+  /// W1-14: this booked ride does not start now. It stays the driver's, so
+  /// nothing ends on the server: the page lets go of it and Scheduled rides
+  /// › Accepted opens in its place, with [why] when the server said so.
+  Future<void> _leaveForScheduledRides(String? why) async {
+    if (!mounted || _rideLifecycle.terminal) return;
+    // Leaves also when the phone's storage failed: the page has no ride.
+    await _rideLifecycle.leaveForLater();
+    if (!mounted) return;
+    _AcceptRideTrip(this)._letTripGo();
+    final navigator = _AcceptRideTrip(this)._navigatorAtTripRoute();
+    if (why != null) _showServerRefusal(why);
+    unawaited(
+      navigator.pushReplacement(
+        MaterialPageRoute<void>(
+          builder: (_) => ScheduledRidesScreen(
+            dispatchRepository: widget.dispatchRepository,
+            accepted: true,
+          ),
+        ),
+      ),
+    );
   }
 
   /// True when the step may go on here: the server recorded it (or this is
@@ -110,6 +148,10 @@ extension _AcceptRideLive on _AcceptRideState {
         _AcceptRideTrip(this)._applyLive(TripLiveDetails.fromProjection(known));
       }
       return true;
+    }
+    if (_startRefusedForLater(trips, outcome)) {
+      await _leaveForScheduledRides(outcome.message);
+      return false;
     }
     // A: a payment change shows the new collect step, not a refusal.
     if (!trips.paymentChangedOn(widget.tripId)) {
@@ -268,6 +310,45 @@ extension _AcceptRideLive on _AcceptRideState {
       return false;
     }
     return fix.point.distanceMetersTo(GeoPointMaps.fromLatLng(target)) <=
+        _AcceptRidePickup(this)._arriveMeters;
+  }
+
+  /// LOC-3: in a garage or under a roof every fix is wide. Such a fix never
+  /// moves the car on the map, but the Arrived tap may go to the server with
+  /// it: the server is the judge, by its age. Without a clock it stays here.
+  void _keepForArrival(DriverLocation fix) {
+    if (RunClock.now() == null) return;
+    final at = fix.measuredAt, had = _arrivalFix?.measuredAt;
+    if (at == null || had != null && at.isBefore(had)) return;
+    _arrivalFix = fix;
+  }
+
+  /// The newest fix is too wide for the map (over 50 m) and as young as a
+  /// good one must be. A newer good fix is judged as before, alone.
+  bool get _wideFixNow {
+    final fix = _arrivalFix, at = fix?.measuredAt;
+    final accuracy = fix?.accuracyMeters;
+    if (!LiveDriverServices.active || fix == null || at == null) return false;
+    if (accuracy == null || !accuracy.isFinite || accuracy <= 50) return false;
+    // The server judges a rough place by its age: without one it does not go.
+    if (fix.zeroAtRunMs == null) return false;
+    final age = DateTime.now().difference(at);
+    return fix.point.isValid &&
+        age >= -gpsClockSkewTolerance &&
+        age <= const Duration(seconds: 30);
+  }
+
+  /// The circle of a wide fix counts for at most this much (boss,
+  /// 2026-12-24): a fix 1,000 m wide would reach everything.
+  static const double _wideFixCountsMeters = 300;
+
+  bool get _wideFixReachesTarget {
+    final target = _arrivalTarget;
+    if (target == null || !_wideFixNow) return false;
+    final fix = _arrivalFix!;
+    final reach = math.min(fix.accuracyMeters!, _wideFixCountsMeters);
+    return fix.point.distanceMetersTo(GeoPointMaps.fromLatLng(target)) -
+            reach <=
         _AcceptRidePickup(this)._arriveMeters;
   }
 }

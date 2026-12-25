@@ -55,6 +55,7 @@ import 'package:movera/core/geo/geo_point_maps.dart';
 import 'package:movera/core/location/driver_location_repository.dart';
 import 'package:movera/core/location/demo_trip_drive.dart';
 import 'package:movera/core/location/driver_location_service.dart';
+import 'package:movera/core/location/run_clock.dart';
 import 'package:movera/core/navigation/live_vehicle_animator.dart';
 import 'package:movera/core/navigation/navigation_controller.dart';
 import 'package:movera/widgets/driver_route_style.dart';
@@ -96,6 +97,7 @@ import 'package:movera/core/ride/pickup_pin.dart';
 import 'package:movera/core/ride/waiting_rules.dart';
 import 'package:movera/core/settings/navigation_app.dart';
 import 'package:movera/presentation/driver/settings/trip_settings.dart';
+import 'package:movera/core/scheduled/kept_for_later.dart';
 import 'package:movera/core/scheduled/scheduled_clock.dart';
 import 'package:movera/core/scheduled/scheduled_ride_rules.dart';
 import 'package:movera/core/scheduled/smart_gap.dart';
@@ -709,6 +711,7 @@ class _AcceptRideState extends State<AcceptRide>
   bool _routeFromLiveFix = false;
   bool _hasLiveLocation = false, _preciseLocationOff = false;
   DriverLocation? _lastLocation;
+  DriverLocation? _arrivalFix; // LOC-3: the newest one, also when it is wide.
   int _locationEpoch = 0;
   bool _stageTransitioning = false;
   DriverRealtimeEvent? _pendingProjection, _ownCompletionEcho;

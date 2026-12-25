@@ -230,6 +230,9 @@ class _HomeDirectOffer {
   );
 }
 
+/// W1-12: Exclusive offers this phone answered No by itself, once each.
+final _unfitDeclinedOf = Expando<Set<String>>('unfitDeclined');
+
 /// Stopped or driving, with the timer that ends a stop the GPS went quiet
 /// in (§3.3 Radar limits).
 class _HomeDriveMotion extends DriverMotion {
@@ -248,6 +251,8 @@ class _HomeDriveMotion extends DriverMotion {
 }
 
 extension _HomeOfferRadar on _DriverHomeState {
+  Set<String> get _unfitDeclined => _unfitDeclinedOf[this] ??= <String>{};
+
   /// Radar trips waiting for a card, shown or held, at most this many.
   static const int _homeRadarQueue = 4;
 
@@ -389,6 +394,7 @@ extension _HomeOfferRadar on _DriverHomeState {
     _HomeDirectOffer offer, {
     int held = 0,
   }) async {
+    if (_declineUnfitExclusive(offer)) return;
     // Job 0.18.176: the radar hold is down: parked, not shown (and the
     // sheet is not closed under the finger, H-3 below).
     if (_offlineHoldActive) {
@@ -503,6 +509,28 @@ extension _HomeOfferRadar on _DriverHomeState {
       // Ran out without Accept: it counts as missed (Q16).
       _dismissOutsideRadarOffer(missed: true);
     });
+  }
+
+  /// W1-12: true when dispatch's Exclusive [offer] is not shown because it
+  /// does not fit his next booked ride. The server hears No at once, once
+  /// per offer, so the rider's search goes on; the driver reads nothing. A
+  /// Radar trip has no such answer: it is only not shown.
+  ///
+  /// A booked ride an admin gives him can be for hours later, and the check
+  /// reads every offer as a trip now: it is not shown, as before, but the
+  /// phone gives no No for him.
+  bool _declineUnfitExclusive(_HomeDirectOffer offer) {
+    if (!mounted ||
+        !_isOnline ||
+        !offer.claimedViaDispatch ||
+        (offer.adminAssigned && offer.bookedAt != null) ||
+        _HomeScheduled(this)._fitsSchedule(offer)) {
+      return false;
+    }
+    if (_unfitDeclined.add(offer.id)) {
+      unawaited(_dispatch.declineOffer(offer.id));
+    }
+    return true;
   }
 
   /// Job 3 / L4: the Radar cards on Home wait off screen (first in the

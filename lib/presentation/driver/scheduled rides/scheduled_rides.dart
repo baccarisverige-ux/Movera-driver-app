@@ -62,7 +62,14 @@ void _popScheduledRoute<T>(BuildContext context, [T? result]) {
 }
 
 class ScheduledRidesScreen extends StatefulWidget {
-  const ScheduledRidesScreen({super.key, this.dispatchRepository});
+  const ScheduledRidesScreen({
+    super.key,
+    this.dispatchRepository,
+    this.accepted = false,
+  });
+
+  /// Opens on the Accepted tab.
+  final bool accepted;
 
   /// Claims an open reservation before it is accepted: the server gives it
   /// to the first driver (notes R25). Without it the screen decides
@@ -74,7 +81,7 @@ class ScheduledRidesScreen extends StatefulWidget {
 }
 
 class _ScheduledRidesScreenState extends State<ScheduledRidesScreen> {
-  int _selectedTab = 0;
+  late int _selectedTab = widget.accepted ? 1 : 0;
 
   late final Listenable _store = Listenable.merge([
     ScheduledRideStore._revision,

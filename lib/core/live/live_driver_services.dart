@@ -22,6 +22,7 @@ import 'package:movera/core/live/api_driver_realtime.dart';
 import 'package:movera/core/live/live_active_trip.dart';
 import 'package:movera/core/live/live_driver_config.dart';
 import 'package:movera/core/live/one_stream.dart';
+import 'package:movera/core/live/live_address_lookup.dart';
 import 'package:movera/core/live/live_driver_content.dart';
 import 'package:movera/core/live/live_driver_zones.dart';
 import 'package:movera/core/content/driver_content_store.dart';
@@ -51,6 +52,7 @@ import 'package:movera/core/events/driver_events.dart';
 import 'package:movera/core/legal/driver_legal.dart';
 import 'package:movera/core/payments/paid_in_app.dart';
 
+export 'package:movera/core/live/live_address_lookup.dart';
 export 'package:movera/core/live/live_trip_money.dart' show LiveTripMoney;
 export 'package:movera/core/live/reopen_resume.dart';
 
@@ -68,6 +70,7 @@ class LiveDriverServices {
     required DriverLocationRepository location,
     Duration locationEvery = LiveLocationReporter.defaultEvery,
     @visibleForTesting DateTime Function()? now,
+    @visibleForTesting bool? restampHeldFix,
   }) : _client = client,
        _tokens = tokens,
        _api = api,
@@ -77,6 +80,7 @@ class LiveDriverServices {
       api: api,
       location: location,
       every: locationEvery,
+      restampHeldFix: restampHeldFix,
       // Decision 1: while sending, the phone keeps sending when locked.
       onRunning: location is DriverLocationService
           ? (running) => unawaited(
@@ -97,6 +101,7 @@ class LiveDriverServices {
     trips = LiveTripCommands(
       api: api,
       lastFix: () => reporter.lastFix,
+      newestFix: () => reporter.newestFix,
       freshFix: reporter.freshFix,
       onEnded: chat.markClosed,
       // G17: a trip in another zone reads that zone's settings.
@@ -396,46 +401,6 @@ class LiveDriverServices {
   }
 }
 
-/// `POST /locations/reverse-geocode` (contract §10): the address at a point,
-/// in the driver's language. For a pickup an offer named only by its
-/// coordinates (owner N11, live test 2026-10-26).
-class LiveAddressLookup {
-  LiveAddressLookup({required ApiClient api}) : _api = api;
-
-  final ApiClient _api;
-
-  static const path = '/api/v1/locations/reverse-geocode';
-
-  /// A bare coordinate pair ("59.195885, 17.597423", "59.2,17.6").
-  static final RegExp _coordinates = RegExp(
-    r'^-?\d{1,3}(\.\d+)?\s*,\s*-?\d{1,3}(\.\d+)?$',
-  );
-
-  /// True when [address] names no place: empty, or only coordinates.
-  static bool unnamed(String address) {
-    final text = address.trim();
-    return text.isEmpty || _coordinates.hasMatch(text);
-  }
-
-  /// The address at the point, or null when the server has none (or
-  /// could not be asked); the caller keeps what it had.
-  Future<String?> reverseGeocode(double latitude, double longitude) async {
-    try {
-      final found = await _api.post(
-        path,
-        body: {'latitude': latitude, 'longitude': longitude},
-      );
-      final address = found['address'];
-      return address is String && address.trim().isNotEmpty
-          ? address.trim()
-          : null;
-    } catch (error) {
-      DriverLog.warn('reverse geocode failed: $error', name: 'live');
-      return null;
-    }
-  }
-}
-
 /// `POST /driver/availability` (contract §3.3) with the profile's
 /// `expectedVersion`, and the offer feed and location that go with it.
 class LivePresence {
@@ -675,7 +640,7 @@ class LivePresence {
               body: {
                 'expectedVersion': profile['version'],
                 'onlineStatus': 'online',
-                'location': fix,
+                'location': SentPlace(fix),
               },
               timeout: ApiClient.signInTimeout,
             );
@@ -953,6 +918,9 @@ class LiveLocationReporter {
        _freshRead = location is DriverLocationService
            ? location.getFreshPosition
            : location.getCurrentPosition,
+       _goOnlineRead = location is DriverLocationService
+           ? location.getGoOnlinePosition
+           : location.getCurrentPosition,
        _reopenStreams =
            reopenStreams ??
            (location is DriverLocationService
@@ -983,6 +951,7 @@ class LiveLocationReporter {
   final bool Function() _inFront;
   final Future<DriverLocation> Function() _recoveryRead;
   final Future<DriverLocation> Function() _freshRead;
+  final Future<DriverLocation> Function() _goOnlineRead;
   final FixRecovery _recovery;
 
   /// Restarts the phone's one native stream for every listener.
@@ -1113,6 +1082,30 @@ class LiveLocationReporter {
     return at != null && _now().difference(at) <= maxResendAge;
   }
 
+  final _newest = NewestPlace();
+
+  /// The newest place known, with its own width and time: what Arrived
+  /// sends. Not [lastFix]: that one is up to a tick old, and older still
+  /// when the last send failed. The server judges the width.
+  LiveFix? get newestFix => _newer(_newestRead, lastFix);
+
+  /// [newestFix] by the time each was really measured: SOS and Ride Check.
+  LiveFix? get newestMeasuredFix => _newer(_newestRead, measuredFixOf(lastFix));
+
+  LiveFix? get _newestRead =>
+      _newest.dated == null ? null : _wire(_newest.dated!);
+
+  LiveFix? _newer(LiveFix? read, LiveFix? sent) {
+    final at = _measuredAt(read), sentAt = _measuredAt(sent);
+    return at != null && (sentAt == null || at.isAfter(sentAt)) ? read : sent;
+  }
+
+  void _noteOff(Object error) {
+    if (_restamp || !DriverLocationService.isSwitchedOff(error)) return;
+    _newest.off = true;
+    if (running) _warning.update(true, inFront: _inFront());
+  }
+
   /// Where the phone last was, from [lastFix]: a screen that opens before its
   /// own GPS read lands (the trip screen right after an accept) starts the
   /// car here instead of at a fixed point in Stockholm.
@@ -1156,6 +1149,7 @@ class LiveLocationReporter {
     // G5 live re-test round 2: the web keeps its last real position, so a
     // Go online from a still laptop (Chromium gives nothing new) takes it.
     if (!_restamp) _forgetHeld();
+    _newest.off = false;
     _startedAt = null;
     _motion.reset();
     _telemetry.reset();
@@ -1178,6 +1172,7 @@ class LiveLocationReporter {
             // it (checker).
             if (_restamp && error is TimeoutException) return;
             _forgetHeld();
+            _noteOff(error);
           },
           cancelOnError: false,
         );
@@ -1185,6 +1180,7 @@ class LiveLocationReporter {
 
   final SentMotion _motion = SentMotion();
   void _hold(DriverLocation location) {
+    _newest.note(location);
     _held = location;
     _motion.feed(location, _heldAt = location.measuredAt ?? _now());
     _recovery.reset();
@@ -1226,10 +1222,7 @@ class LiveLocationReporter {
       return null;
     }
     _source = FixSource.resent;
-    // G5 live re-test round 2: a visible tab keeps sending its held fix
-    // stamped now on every tick for [restampLimit] after the real fix
-    // (the old noFixMinutes limit set a still laptop offline at 5 min).
-    // A hidden tab still sends nothing.
+    // Stamped now for [restampLimit], see [_restamp]; SOS reads the real time.
     return _wire(held, measuredAt: _now());
   }
 
@@ -1242,8 +1235,10 @@ class LiveLocationReporter {
   /// the server refuses a fix older than 2 minutes. In the browser
   /// ([_restamp]) the answer to "where am I now" is stamped now; the old
   /// held fix of the stream is never used for going online.
-  Future<LiveFix?> freshFix() async {
-    final read = await _readOnce();
+  /// [goingOnline]: a rough answer is asked once more
+  /// ([DriverLocationService.getGoOnlinePosition]).
+  Future<LiveFix?> freshFix({bool goingOnline = false}) async {
+    final read = await _readOnce(goingOnline: goingOnline);
     if (read == null) {
       // Web, G5 re-test round 2: no answer for a still position; the last
       // real position, stamped now, while the tab is visible.
@@ -1271,11 +1266,21 @@ class LiveLocationReporter {
 
   /// [recover]: the stream is quiet; the read asks the GPS itself
   /// ([DriverLocationService.getRecoveryPosition]).
-  Future<DriverLocation?> _readOnce({bool recover = false}) async {
+  Future<DriverLocation?> _readOnce({
+    bool recover = false,
+    bool goingOnline = false,
+  }) async {
     try {
-      final read = recover ? _recoveryRead() : _freshRead();
-      return await read.timeout(readTimeout);
-    } catch (_) {
+      final ask = recover
+          ? _recoveryRead
+          : goingOnline
+          ? _goOnlineRead
+          : _freshRead;
+      final read = await ask().timeout(readTimeout);
+      _newest.note(read);
+      return read;
+    } catch (error) {
+      _noteOff(error);
       return null;
     }
   }
@@ -1310,7 +1315,7 @@ class LiveLocationReporter {
       // the driver is not stale after 120 s. Never re-stamped on a phone;
       // older than [maxResendAge] the server drops it anyway.
       // A [fresh] ask (the tab shows again, a resume) wants a new read only.
-      if (fix == null && !_restamp && !fresh) {
+      if (fix == null && !_restamp && !fresh && !_newest.off) {
         fix = _lastOsFix();
         if (fix != null) {
           _source = FixSource.resent;
@@ -1329,13 +1334,13 @@ class LiveLocationReporter {
       tried = fix;
       final ack = await _api.post(
         locationPath,
-        body: {'fixes': _batchWith(fix)},
+        body: {'fixes': SentPlace.all(_batchWith(fix))},
         // D-B: no readable session, no post (it could only be refused).
         requireSession: true,
       );
       _unsent.clear();
       // A resentAt belongs to this one send only (contract v0.18.218).
-      lastFix = Map.of(fix)..remove(FixFreshnessFlags.resentFixField);
+      lastFix = copyOfFix(fix)..remove(FixFreshnessFlags.resentFixField);
       onSent?.call();
       // G3-R2: "You are not eligible to drive in this area" once per entry.
       DriverAreaWatch.instance.observe(ack);
@@ -1390,12 +1395,13 @@ class LiveLocationReporter {
       final since = _measuredAt(lastFix) ?? _startedAt;
       if (since == null) return;
       _warning.update(
-        now.difference(since) >=
-            FixAgeLimits.warnAfter(
-              markResent: _markResent,
-              serverMinutes: _staleFixMaxMinutes(),
-              moving: lastFix?['moving'] == true,
-            ),
+        _newest.off ||
+            now.difference(since) >=
+                FixAgeLimits.warnAfter(
+                  markResent: _markResent,
+                  serverMinutes: _staleFixMaxMinutes(),
+                  moving: lastFix?['moving'] == true,
+                ),
         inFront: inFront,
       );
     } catch (error) {
@@ -1458,16 +1464,9 @@ class LiveLocationReporter {
   /// The newest real fix of the phone (the stream's, else the last sent),
   /// unchanged, when the server still takes it.
   LiveFix? _lastOsFix() {
-    DateTime? timeOf(LiveFix? fix) =>
-        DateTime.tryParse('${fix?['measuredAt']}');
-    final held = _held;
-    final stream = held?.measuredAt == null ? null : _wire(held!);
-    final sent = lastFix;
-    final streamAt = timeOf(stream), sentAt = timeOf(sent);
-    final newer =
-        streamAt != null && (sentAt == null || streamAt.isAfter(sentAt));
-    final candidate = _motion.still(newer ? stream : sent, _now());
-    final at = timeOf(candidate);
+    final newest = _newer(heldFix, lastFix);
+    final candidate = _motion.still(newest, _now());
+    final at = _measuredAt(candidate);
     if (candidate == null || at == null) return null;
     final age = _now().difference(at);
     // Contract v0.18.218: a fix marked resentAt counts up to the country's
@@ -1481,18 +1480,19 @@ class LiveLocationReporter {
     return candidate;
   }
 
-  LiveFix? _wire(DriverLocation location, {DateTime? measuredAt}) =>
-      liveFixOf(location, _motion, now: _now, measuredAt: measuredAt);
+  LiveFix? _wire(DriverLocation location, {DateTime? measuredAt}) => liveFixOf(
+    location,
+    _motion,
+    now: _now,
+    measuredAt: measuredAt,
+    reallyAt: _heldAt,
+  );
 
   OnlinePosition onlinePosition(Future<Object?> Function()? block) =>
       OnlinePosition(
-        read: freshFix,
+        read: () => freshFix(goingOnline: true),
         stream: () => _location.watchPosition(distanceFilterMeters: 0),
-        fresh: (heard) {
-          final at = heard.measuredAt;
-          if (at != null && _now().difference(at) > heldFresh) return null;
-          return _wire(heard);
-        },
+        fresh: (heard) => heard.ageAt(_now()) > heldFresh ? null : _wire(heard),
         block: block,
       );
 }

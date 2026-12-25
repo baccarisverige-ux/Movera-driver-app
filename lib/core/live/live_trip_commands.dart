@@ -6,11 +6,13 @@ import 'package:movera/core/calls/trip_calls_on.dart';
 import 'package:movera/core/api/api_client.dart';
 import 'package:movera/core/api/api_error.dart';
 import 'package:movera/core/live/live_error_message.dart';
+import 'package:movera/core/live/online_position.dart';
 import 'package:movera/core/live/taximeter_split.dart';
 import 'package:movera/core/live/trip_finish.dart';
 import 'package:movera/core/logging/driver_log.dart';
 import 'package:movera/core/money/money.dart';
 import 'package:movera/core/payments/card_method.dart';
+import 'package:movera/core/scheduled/kept_for_later.dart';
 
 /// What the server said to one trip step: done, or a plain [message] for
 /// the driver.
@@ -190,19 +192,26 @@ class LiveTripCommands {
   LiveTripCommands({
     required ApiClient api,
     LiveFix? Function()? lastFix,
+    LiveFix? Function()? newestFix,
     Future<LiveFix?> Function()? freshFix,
     this.onEnded,
     this.onObserved,
     @visibleForTesting DateTime Function()? now,
   }) : _api = api,
        _lastFix = lastFix ?? (() => null),
+       _newestFix = newestFix ?? lastFix ?? (() => null),
        _freshFix = freshFix,
        _now = now ?? DateTime.now;
 
   final DateTime Function() _now;
 
   final ApiClient _api;
+
+  /// The last place the server took: only the final price asks how old it is.
   final LiveFix? Function() _lastFix;
+
+  /// LOC-4: the newest place the phone gave, which Arrived sends.
+  final LiveFix? Function() _newestFix;
 
   /// A position read just now (contract v0.18.14 `positionMaxAge`): asked
   /// once when arrive is `409 position_stale`.
@@ -426,10 +435,20 @@ class LiveTripCommands {
   }
 
   /// The trip screen opened: an accepted trip is on its way to the pickup
-  /// (`head-to-pickup`), so the rider sees the driver coming.
+  /// (`head-to-pickup`), so the rider sees the driver coming. A booked ride
+  /// kept for later ([keptForLater]) is not started by a page that opens:
+  /// nothing is sent.
   Future<LiveTripOutcome> begin(String tripId) async {
     final current = await _current(tripId);
     if (current == null) return _unknown;
+    if (keptForLater(current)) return const LiveTripOutcome.ok();
+    return _headToPickup(tripId, current);
+  }
+
+  Future<LiveTripOutcome> _headToPickup(
+    String tripId,
+    Map<String, dynamic> current,
+  ) async {
     if (current['status'] != 'accepted') return const LiveTripOutcome.ok();
     return _step(
       tripId,
@@ -440,11 +459,14 @@ class LiveTripCommands {
   }
 
   /// Arrived at the pickup (`arrive`, with the latest fix): the server
-  /// checks the driver is near it. An accepted trip heads to it first.
+  /// checks the driver is near it. An accepted trip heads to it first; for
+  /// a booked ride kept for later the server's start rule answers that.
   Future<LiveTripOutcome> arrive(String tripId) async {
-    final begun = await begin(tripId);
+    final current = await _current(tripId);
+    if (current == null) return _unknown;
+    final begun = await _headToPickup(tripId, current);
     if (!begun.ok) return begun;
-    final fix = _lastFix();
+    final fix = _newestFix();
     final first = await _step(
       tripId,
       'arrive',
@@ -479,7 +501,7 @@ class LiveTripCommands {
   /// `not_at_pickup`). Already going on (a fix brought him back first) or
   /// a step further = done, nothing is sent.
   Future<LiveTripOutcome> resumeWaiting(String tripId) {
-    final fix = _lastFix();
+    final fix = _newestFix();
     return _step(
       tripId,
       'arrive',
@@ -490,6 +512,10 @@ class LiveTripCommands {
           current['status'] != 'arrived' || !_waitingAway(current),
     );
   }
+
+  /// A place's age grows from try to try; the retry is still the same tap.
+  static String _repeatText(Object payload) =>
+      jsonEncode(payload, toEncodable: SentPlace.plain);
 
   static bool _waitingAway(Map<String, dynamic> trip) {
     final waiting = trip['waiting'];
@@ -646,7 +672,7 @@ class LiveTripCommands {
       await _api.post(
         '/api/v1/driver/location',
         body: {
-          'fixes': [fix],
+          'fixes': [SentPlace(fix)],
         },
         requireSession: true,
       );
@@ -729,7 +755,7 @@ class LiveTripCommands {
   /// `not_at_stop`). On `409 position_stale` one fresh fix is asked now and
   /// the tap is sent again, as at the pickup.
   Future<LiveTripOutcome> arriveAtStop(String tripId, int stopIndex) async {
-    final fix = _lastFix();
+    final fix = _newestFix();
     final first = await _stopStep(tripId, stopIndex, 'arrive', fix: fix);
     final refused = first.error;
     if (refused is! ApiError ||
@@ -753,7 +779,7 @@ class LiveTripCommands {
         tripId,
         stopIndex,
         'arrive',
-        fix: _lastFix(),
+        fix: _newestFix(),
         isDone: () {
           final visit = _stopVisit(tripId, stopIndex);
           return visit == null ||
@@ -811,10 +837,10 @@ class LiveTripCommands {
         return const LiveTripOutcome.ok();
       }
       final payload = {
-        if (fix != null) 'location': fix,
+        if (fix != null) 'location': SentPlace(fix),
         'expectedVersion': versionOf(tripId),
       };
-      final signature = '$path ${jsonEncode(payload)}';
+      final signature = '$path ${_repeatText(payload)}';
       final key = _keys.putIfAbsent(signature, ApiClient.randomKey);
       try {
         observe(await _api.post(path, body: payload, idempotencyKey: key));
@@ -1026,8 +1052,11 @@ class LiveTripCommands {
           (isDone?.call(current) ?? false)) {
         return const LiveTripOutcome.ok();
       }
-      final payload = {...body, 'expectedVersion': versionOf(tripId)};
-      final signature = '$path ${jsonEncode(payload)}';
+      final payload = withSentPlace({
+        ...body,
+        'expectedVersion': versionOf(tripId),
+      });
+      final signature = '$path ${_repeatText(payload)}';
       final key = _keys.putIfAbsent(signature, ApiClient.randomKey);
       final own = _own.putIfAbsent(tripId, () => <String>{});
       final added = leadsTo.difference(own);

@@ -6,6 +6,7 @@ import 'package:movera/core/api/api_client.dart';
 import 'package:movera/core/api/api_error.dart';
 import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/core/live/live_trip_commands.dart' show LiveFix;
+import 'package:movera/core/live/online_position.dart' show measuredFixOf;
 import 'package:movera/core/logging/driver_log.dart';
 import 'package:movera/core/safety/pending_sos.dart';
 import 'package:movera/core/safety/sos_contacts_sms.dart';
@@ -139,7 +140,8 @@ class DriverSos {
     return {
       'lat': lat,
       'lng': lng,
-      if (accuracy is num && accuracy >= 0) 'accuracyM': accuracy,
+      // 0: the phone did not say how wide it is.
+      if (accuracy is num && accuracy > 0) 'accuracyM': accuracy,
       'at': at is String ? at : DateTime.now().toUtc().toIso8601String(),
     };
   }
@@ -424,8 +426,14 @@ class DriverSos {
       error.code == 'unavailable' ||
       (error.statusCode != null && error.statusCode! >= 500);
 
-  /// The SOS from the app: the live build sends it with the last fix the
-  /// app reported (or a fresh one); the demo, which has no server, answers
+  /// The position an SOS and a Ride Check report carry: the newest one the
+  /// phone or the browser gave, with the time it was really measured (a
+  /// browser sends a held position again stamped now, up to 30 minutes later).
+  static LiveFix? lastPlaceOf(LiveDriverServices live) =>
+      live.reporter.newestMeasuredFix;
+
+  /// The SOS from the app: the live build sends it with [lastPlaceOf] (or a
+  /// fresh position); the demo, which has no server, answers
   /// sent so it shows what drivers see.
   static Future<DriverSosOutcome> fromApp() async =>
       (await fromAppWithReceipt()).outcome;
@@ -436,10 +444,12 @@ class DriverSos {
     final live = LiveDriverServices.instance;
     if (live == null) return const DriverSosResult(DriverSosOutcome.sent);
     final fix =
-        live.reporter.lastFix ??
-        await live.reporter.freshFix().timeout(
-          const Duration(seconds: 3),
-          onTimeout: () => null,
+        lastPlaceOf(live) ??
+        measuredFixOf(
+          await live.reporter.freshFix().timeout(
+            const Duration(seconds: 3),
+            onTimeout: () => null,
+          ),
         );
     return DriverSos(api: live.api).sendWithReceipt(fix: fix);
   }

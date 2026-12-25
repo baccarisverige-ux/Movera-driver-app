@@ -916,7 +916,10 @@ extension _AcceptRideNewSheet on _AcceptRideState {
     if (_stage == ActiveRideStage.headingToPickup || toStop) {
       // G7 live fix: an aged fix is no reason to refuse; the tap asks for a
       // fresh one and only then decides near or far (and says why).
-      final near = _nearArrivalTarget || _AcceptRideTrip(this)._arrivalFixAged;
+      final near =
+          _nearArrivalTarget ||
+          _AcceptRideLive(this)._wideFixReachesTarget ||
+          _AcceptRideTrip(this)._arrivalFixAged;
       final meters = _AcceptRidePickup(this)._arriveMeters;
       return RideTapButton(
         buttonKey: const ValueKey<String>('active-ride-arrived-button'),

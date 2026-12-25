@@ -599,6 +599,19 @@ extension _AcceptRideTrip on _AcceptRideState {
   /// reach the screen; the stream itself replays what it missed.
   Future<void> _followTick() => _AcceptRideLive(this)._followTickMoved();
 
+  /// This page's timers, waybill and session let go of a trip that is no
+  /// longer driven here (released, or a booked ride that starts later).
+  void _letTripGo() {
+    _waitTimer?.cancel();
+    _nextTripRadarDemoTimer?.cancel();
+    _nextTripRadarMatchTimer?.cancel();
+    _nextTripOfferExpiry?.cancel();
+    _pauseLiveUpdates();
+    _waybills.discardCurrent();
+    _waybills.clearNext();
+    widget.sessionController?.stayOnlineAfterTrip(widget.tripId);
+  }
+
   /// X5: the trip went back to dispatch without this driver. Navigation
   /// and offers stop, the island says so on Home, and the driver is back
   /// to the availability they had.
@@ -609,14 +622,7 @@ extension _AcceptRideTrip on _AcceptRideState {
     TripStatus status, {
     IslandMessage? notice,
   }) async {
-    _waitTimer?.cancel();
-    _nextTripRadarDemoTimer?.cancel();
-    _nextTripRadarMatchTimer?.cancel();
-    _nextTripOfferExpiry?.cancel();
-    _pauseLiveUpdates();
-    _waybills.discardCurrent();
-    _waybills.clearNext();
-    widget.sessionController?.stayOnlineAfterTrip(widget.tripId);
+    _letTripGo();
     final navigator = _navigatorAtTripRoute();
     if (navigator.canPop()) {
       IslandMessages.show(notice ?? HomeIslandNotices.tripRemoved);
@@ -667,13 +673,17 @@ extension _AcceptRideTrip on _AcceptRideState {
   /// tap asks for a fresh one (G7 live fix). No fix at all is not aged.
   bool get _arrivalFixAged =>
       _arrivalTarget != null &&
-      _lastLocation != null &&
-      _lastLocation?.isUsableAt(DateTime.now()) != true;
+      (_lastLocation ?? _arrivalFix) != null &&
+      _lastLocation?.isUsableAt(DateTime.now()) != true &&
+      !_AcceptRideLive(this)._wideFixNow;
 
   Future<void> _onArrivedTap() async {
     // G7 live fix 3: a held fix at the target counts at once; the tap no
     // longer waits for a one-shot read a still browser never answers.
-    final near = _nearArrivalTarget || _AcceptRideLive(this)._nearByHeldFix;
+    final near =
+        _nearArrivalTarget ||
+        _AcceptRideLive(this)._nearByHeldFix ||
+        _AcceptRideLive(this)._wideFixReachesTarget;
     if (!near && _arrivalFixAged) {
       // G7 live fix: a parked phone (a browser above all) may send no new
       // fix while it stands still, so the last one ages past its 30 s and
@@ -683,7 +693,9 @@ extension _AcceptRideTrip on _AcceptRideState {
       await _freshFixForArrival();
       if (!mounted) return;
     }
-    if (!near && !_nearArrivalTarget) {
+    if (!near &&
+        !_nearArrivalTarget &&
+        !_AcceptRideLive(this)._wideFixReachesTarget) {
       _blockedArrival();
       return;
     }

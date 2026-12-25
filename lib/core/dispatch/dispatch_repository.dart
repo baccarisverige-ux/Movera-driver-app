@@ -452,10 +452,20 @@ class ClaimResult {
     this.offer,
     this.afterCheck = false,
     this.clash = false,
+    this.kept = false,
   }) : owesMovera = null;
 
-  const ClaimResult.success(RideOffer offer, {bool afterCheck = false})
-    : this._(ClaimOutcome.success, offer: offer, afterCheck: afterCheck);
+  /// [kept]: see [ClaimResult.kept].
+  const ClaimResult.success(
+    RideOffer offer, {
+    bool afterCheck = false,
+    bool kept = false,
+  }) : this._(
+         ClaimOutcome.success,
+         offer: offer,
+         afterCheck: afterCheck,
+         kept: kept,
+       );
 
   const ClaimResult.alreadyClaimed({bool afterCheck = false})
     : this._(ClaimOutcome.alreadyClaimed, afterCheck: afterCheck);
@@ -472,7 +482,8 @@ class ClaimResult {
     this.afterCheck = false,
   }) : outcome = ClaimOutcome.unavailable,
        offer = null,
-       clash = false;
+       clash = false,
+       kept = false;
   const ClaimResult.networkError() : this._(ClaimOutcome.networkError);
 
   /// L-CLASH-WORDS: `409 reservation_clash`, a booked ride of his too close
@@ -483,6 +494,10 @@ class ClaimResult {
 
   final ClaimOutcome outcome;
   final RideOffer? offer;
+
+  /// Contract v0.18.286: won, and the server keeps this booked ride for
+  /// later (`keptForLater`). It is in Scheduled rides; no trip opens now.
+  final bool kept;
 
   /// Set when the server refused the Accept because he owes Movera; its
   /// [OwesMoveraRefusal.text] is what the driver reads.

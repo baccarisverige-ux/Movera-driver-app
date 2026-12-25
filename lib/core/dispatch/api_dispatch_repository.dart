@@ -21,6 +21,7 @@ import 'package:movera/core/geo/geo_point.dart';
 import 'package:movera/core/logging/driver_log.dart';
 import 'package:movera/core/money/money.dart';
 import 'package:movera/core/routing/offer_routes.dart';
+import 'package:movera/core/scheduled/kept_for_later.dart';
 import 'package:movera/core/live/quiet_cancel.dart';
 import 'package:movera/core/logging/trace_log.dart';
 
@@ -1128,7 +1129,11 @@ class ApiDispatchRepository implements DispatchRepository, OfferFeedHealth {
           _offers.remove(offerId);
           _nextTrips.remove(offerId);
           _emit();
-          return ClaimResult.success(offer, afterCheck: afterCheck);
+          return ClaimResult.success(
+            offer,
+            afterCheck: afterCheck,
+            kept: keptForLater(body),
+          );
         case 409:
           final current = body?['projection'];
           final status = current is Map ? current['status'] : null;
@@ -1256,7 +1261,11 @@ class ApiDispatchRepository implements DispatchRepository, OfferFeedHealth {
           _offers.remove(offerId);
           _nextTrips.remove(offerId);
           _emit();
-          return ClaimResult.success(offer, afterCheck: true);
+          return ClaimResult.success(
+            offer,
+            afterCheck: true,
+            kept: keptForLater(trip),
+          );
         }
         final expires = checked['expiresAt'] is String
             ? DateTime.tryParse(checked['expiresAt'] as String)

@@ -20,6 +20,7 @@ import 'package:movera/core/waybill/waybill.dart';
 import 'package:movera/presentation/driver/accept%20ride/accept_ride.dart';
 import 'package:movera/presentation/driver/accept%20ride/ride_sheet_style.dart';
 import 'package:movera/presentation/driver/overlays/trip_status_banner.dart';
+import 'package:movera/presentation/driver/scheduled%20rides/save_kept_ride.dart';
 import 'package:movera/presentation/driver/scheduled%20rides/scheduled_rides.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:movera/constants/appassets.dart';
@@ -425,6 +426,8 @@ class _RideRequestsState extends State<RideRequests> {
     }
 
     switch (result.outcome) {
+      case ClaimOutcome.success when result.kept:
+        _resolveMatchKept(trip, saveKeptRide(result.offer).title);
       case ClaimOutcome.success:
         _resolveMatchWon(trip);
       case ClaimOutcome.alreadyClaimed:
@@ -478,6 +481,25 @@ class _RideRequestsState extends State<RideRequests> {
     serverTotal: trip.source.driverTotal,
     currency: trip.source.fare.currency,
   );
+
+  /// W1-14: won, and the server keeps the booked ride for later. It leaves
+  /// the list for Scheduled rides, the banner says so, and no trip opens.
+  void _resolveMatchKept(_RadarTrip trip, String words) {
+    _matchNoticeTimer?.cancel();
+    setState(() {
+      _matchingOfferId = null;
+      _offers.removeWhere((offer) => offer.id == trip.id);
+      _offerStates.remove(trip.id);
+      _matchNotice = _RadarMatchNotice(
+        type: _RadarMatchNoticeType.success,
+        title: words,
+        message: tr.scheduledRides,
+      );
+    });
+    _matchNoticeTimer = Timer(const Duration(milliseconds: 2800), () {
+      if (mounted) setState(() => _matchNotice = null);
+    });
+  }
 
   void _resolveMatchWon(_RadarTrip trip) {
     _matchNoticeTimer?.cancel();
