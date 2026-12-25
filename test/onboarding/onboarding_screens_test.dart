@@ -162,7 +162,7 @@ void main() {
         expect(find.text(tr.remFleetNoApprovedCar), findsOneWidget);
         expect(find.text(tr.remFleetNoApprovedCarOwner), findsOneWidget);
         expect(find.text(tr.remAccountNotActive), findsOneWidget);
-        expect(find.text(tr.swDocumentStatusWaitingForMovera), findsOneWidget);
+        expect(find.text(tr.docWaitingForApproval), findsOneWidget);
         await tester.tap(find.byKey(const ValueKey('home-reminder-0')));
         await tester.tap(find.byKey(const ValueKey('home-reminder-2')));
         await tester.tap(find.byKey(const ValueKey('home-reminder-3')));
@@ -592,14 +592,20 @@ void main() {
           find.text(country == 'FR' ? 'Certificat médical' : 'Hälsointyg'),
           findsOneWidget,
         );
-        expect(find.text(tr.swDocumentStatusWaitingForMovera), findsOneWidget);
+        expect(find.text(tr.docWaitingForApproval), findsOneWidget);
         // Approved, 10 days left: orange "expiring".
         expect(find.text(tr.swDocumentStatusExpiring), findsOneWidget);
         await tester.tap(
           find.byKey(const ValueKey('doc-row-drv_1-info_session')),
         );
         await tester.pumpAndSettle();
-        expect(find.byKey(const ValueKey('info-session')), findsOneWidget);
+        // Owner 2026-12-25: only its state; no booking page, no link.
+        expect(find.byKey(const ValueKey('virtual-session')), findsOneWidget);
+        expect(find.byKey(const ValueKey('info-session')), findsNothing);
+        expect(find.text(tr.infoHowToBook), findsNothing);
+        await tester.tap(find.byKey(const ValueKey('virtual-session-ok')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey('virtual-session')), findsNothing);
       });
 
       // Owner decision 19: car documents are the fleet owner's only.

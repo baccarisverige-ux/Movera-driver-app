@@ -8661,6 +8661,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get docTermsAndConditions => 'Conditions générales';
 
   @override
+  String get docVirtualSession => 'Session en ligne';
+
+  @override
+  String get docWaitingForApproval => 'En attente d’approbation';
+
+  @override
   String get docVirtualInfoSession => 'Session d’information en ligne';
 
   @override

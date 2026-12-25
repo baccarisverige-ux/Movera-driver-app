@@ -14461,6 +14461,18 @@ abstract class AppLocalizations {
   /// **'Terms and Conditions'**
   String get docTermsAndConditions;
 
+  /// Owner 2026-12-25 (virtual-session-waiting.png): the short name of the virtual information session.
+  ///
+  /// In en, this message translates to:
+  /// **'Virtual session'**
+  String get docVirtualSession;
+
+  /// Owner 2026-12-25 (virtual-session-waiting.png): the virtual session until Movera approves it.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for approval'**
+  String get docWaitingForApproval;
+
   /// No description provided for @docVirtualInfoSession.
   ///
   /// In en, this message translates to:

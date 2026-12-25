@@ -186,9 +186,10 @@ void main() {
       ),
       findsOneWidget,
     );
-    // v0.17.0 (owner item 8): "Waiting for Movera" and "How to book".
-    expect(find.text(tr.swDocumentStatusWaitingForMovera), findsOneWidget);
-    expect(find.text(tr.infoHowToBook), findsOneWidget);
+    // Owner 2026-12-25: "Virtual session", "Waiting for approval".
+    expect(find.text(tr.docVirtualSession), findsOneWidget);
+    expect(find.text(tr.docWaitingForApproval), findsOneWidget);
+    expect(find.text(tr.infoHowToBook), findsNothing);
     expect(find.text('Blurry photo'), findsOneWidget);
     expect(find.text(tr.swDocumentStatusRejected), findsOneWidget);
     expect(find.text(tr.swDocumentStatusInReview), findsOneWidget);

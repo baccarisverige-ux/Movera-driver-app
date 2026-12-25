@@ -17,6 +17,7 @@ import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/onboarding/document_status.dart';
 import 'package:movera/core/onboarding/onboarding_settings.dart';
 import 'package:movera/presentation/driver/documents/info_session_screen.dart';
+import 'package:movera/presentation/driver/documents/virtual_session_sheet.dart';
 import 'package:movera/presentation/driver/documents/onboarding_refresh.dart';
 import 'package:movera/presentation/driver/documents/upload_guide_screen.dart';
 import 'package:movera/widgets/navigation_transition.dart';
@@ -172,7 +173,7 @@ class _LiveDocumentsScreenState extends State<LiveDocumentsScreen>
   }
 
   /// Owner item 4: a file document opens its upload guide; the info
-  /// session opens "How to book" (item 8). The list is read again after.
+  /// session says its state (owner 2026-12-25). The list is read again after.
   Future<void> _open(
     String ownerId,
     String type,
@@ -183,10 +184,7 @@ class _LiveDocumentsScreenState extends State<LiveDocumentsScreen>
     final kind = OnboardingSettingsStore.instance.kindOf(type);
     if (kind == DocumentKind.adminCheck) {
       if (type != InfoSessionScreen.type) return;
-      await pushSingle(
-        context,
-        RightToLeftTransition(InfoSessionScreen(status: status)),
-      );
+      await showVirtualSession(context, status: status);
       unawaited(_refreshQuietly());
       return;
     }
@@ -373,9 +371,7 @@ class _LiveDocumentsScreenState extends State<LiveDocumentsScreen>
       note: photoLocked
           ? st('photoLocked')
           : kind == DocumentKind.adminCheck
-          ? (type == InfoSessionScreen.type && status != 'approved'
-                ? tr.infoHowToBook
-                : null)
+          ? null
           : status == 'rejected'
           ? doc?.reviewNote
           : expiresAt != null && status != 'needed'

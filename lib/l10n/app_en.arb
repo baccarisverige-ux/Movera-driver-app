@@ -7288,6 +7288,14 @@
   "docNewInReviewGoOnlineWhenApproved": "Your new document is in review. You can go online when Movera approves it.",
   "docUploadNewGoOnlineWhenApproved": "Upload a new one. You can go online when Movera approves it.",
   "docTermsAndConditions": "Terms and Conditions",
+  "docVirtualSession": "Virtual session",
+  "@docVirtualSession": {
+    "description": "Owner 2026-12-25 (virtual-session-waiting.png): the short name of the virtual information session."
+  },
+  "docWaitingForApproval": "Waiting for approval",
+  "@docWaitingForApproval": {
+    "description": "Owner 2026-12-25 (virtual-session-waiting.png): the virtual session until Movera approves it."
+  },
   "docVirtualInfoSession": "Virtual information session",
   "docDriversLicenseLower": "Driver’s license",
   "docProfilePhoto": "Profile photo",

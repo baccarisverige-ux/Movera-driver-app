@@ -107,6 +107,7 @@ import 'package:battery_plus/battery_plus.dart';
 import 'package:geolocator/geolocator.dart'
     show LocationServiceDisabledException;
 import 'package:movera/presentation/driver/home/reminder_fix_page.dart';
+import 'package:movera/presentation/driver/documents/virtual_session_sheet.dart';
 import 'package:movera/core/notifications/foreground_notices.dart';
 import 'package:movera/core/live/live_reservations.dart';
 import 'package:movera/core/scheduled/hidden_booked_popups.dart';

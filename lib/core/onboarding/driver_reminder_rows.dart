@@ -53,9 +53,12 @@ ReminderRowWords reminderRowWords(
       tr.homeRowExpires(reminderDaysLabel(reminder.daysLeft ?? 0)),
     ),
     'document_in_review' => row(document, tr.homeRowMoveraChecks),
-    // Their detail is "Waiting for Movera": it is the status itself.
-    'info_session_waiting' ||
-    'info_session_checking' ||
+    'info_session_waiting' || 'info_session_checking' => ReminderRowWords(
+      document,
+      tr.docWaitingForApproval,
+      action: words.action,
+    ),
+    // Its detail is "Waiting for Movera": it is the status itself.
     'admin_check_waiting' => ReminderRowWords(
       document,
       tr.swDocumentStatusWaitingForMovera,

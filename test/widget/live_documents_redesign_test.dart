@@ -126,7 +126,7 @@ void main() {
     await _pump(tester);
     expect(_labelColor(tester, tr.swDocumentStatusApproved), _green);
     expect(_labelColor(tester, tr.swDocumentStatusInReview), _amber);
-    expect(_labelColor(tester, tr.swDocumentStatusWaitingForMovera), _amber);
+    expect(_labelColor(tester, tr.docWaitingForApproval), _amber);
     expect(_labelColor(tester, tr.swDocumentStatusRejected), _red);
     expect(_labelColor(tester, tr.swDocumentStatusNeeded), _neutral);
     expect(find.byKey(const ValueKey('doc-dot-approved')), findsNothing);

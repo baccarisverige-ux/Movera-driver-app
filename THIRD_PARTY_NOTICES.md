@@ -27,7 +27,9 @@ MIT license terms included by the Lucide project.
 
 The ticket on the event page (`EventSheetMark` in
 `lib/presentation/driver/home/components/event_icons.dart`) is Phosphor's
-`ticket-duotone`, recoloured.
+`ticket-duotone`, and the camera of the virtual session
+(`lib/presentation/driver/documents/virtual_session_sheet.dart`) its
+`video-camera-duotone`, both recoloured.
 
 MIT License
 

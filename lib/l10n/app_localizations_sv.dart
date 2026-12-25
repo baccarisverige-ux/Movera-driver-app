@@ -8517,6 +8517,12 @@ class AppLocalizationsSv extends AppLocalizations {
   String get docTermsAndConditions => 'Villkor';
 
   @override
+  String get docVirtualSession => 'Digitalt möte';
+
+  @override
+  String get docWaitingForApproval => 'Väntar på godkännande';
+
+  @override
   String get docVirtualInfoSession => 'Digital informationsträff';
 
   @override

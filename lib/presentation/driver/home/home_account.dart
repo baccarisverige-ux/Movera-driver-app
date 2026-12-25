@@ -316,6 +316,14 @@ extension _HomeAccount on _DriverHomeState {
       );
       return;
     }
+    if (fix.target == ReminderFixTarget.infoSession) {
+      await showVirtualSession(
+        context,
+        status: reminder.status ?? 'waiting_for_movera',
+      );
+      if (mounted) _refreshLiveBadges();
+      return;
+    }
     // G30: the mapping lives in reminder_fix_page.dart (tested there).
     final page = reminderFixPage(session, reminder, fix);
     await pushSingle(context, MaterialPageRoute<void>(builder: (_) => page));

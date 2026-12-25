@@ -8505,6 +8505,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get docTermsAndConditions => 'Terms and Conditions';
 
   @override
+  String get docVirtualSession => 'Virtual session';
+
+  @override
+  String get docWaitingForApproval => 'Waiting for approval';
+
+  @override
   String get docVirtualInfoSession => 'Virtual information session';
 
   @override

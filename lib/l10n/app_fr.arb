@@ -2390,6 +2390,8 @@
   "docNewInReviewGoOnlineWhenApproved": "Votre nouveau document est en cours de vérification. Vous pourrez passer en ligne dès que Movera l’aura approuvé.",
   "docUploadNewGoOnlineWhenApproved": "Importez-en un nouveau. Vous pourrez passer en ligne dès que Movera l’aura approuvé.",
   "docTermsAndConditions": "Conditions générales",
+  "docVirtualSession": "Session en ligne",
+  "docWaitingForApproval": "En attente d’approbation",
   "docVirtualInfoSession": "Session d’information en ligne",
   "docDriversLicenseLower": "Permis de conduire",
   "docProfilePhoto": "Photo de profil",
