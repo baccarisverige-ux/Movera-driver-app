@@ -192,19 +192,26 @@ class LiveTripCommands {
   LiveTripCommands({
     required ApiClient api,
     LiveFix? Function()? lastFix,
+    LiveFix? Function()? newestFix,
     Future<LiveFix?> Function()? freshFix,
     this.onEnded,
     this.onObserved,
     @visibleForTesting DateTime Function()? now,
   }) : _api = api,
        _lastFix = lastFix ?? (() => null),
+       _newestFix = newestFix ?? lastFix ?? (() => null),
        _freshFix = freshFix,
        _now = now ?? DateTime.now;
 
   final DateTime Function() _now;
 
   final ApiClient _api;
+
+  /// The last place the server took: only the final price asks how old it is.
   final LiveFix? Function() _lastFix;
+
+  /// LOC-4: the newest place the phone gave, which Arrived sends.
+  final LiveFix? Function() _newestFix;
 
   /// A position read just now (contract v0.18.14 `positionMaxAge`): asked
   /// once when arrive is `409 position_stale`.
@@ -459,7 +466,7 @@ class LiveTripCommands {
     if (current == null) return _unknown;
     final begun = await _headToPickup(tripId, current);
     if (!begun.ok) return begun;
-    final fix = _lastFix();
+    final fix = _newestFix();
     final first = await _step(
       tripId,
       'arrive',
@@ -494,7 +501,7 @@ class LiveTripCommands {
   /// `not_at_pickup`). Already going on (a fix brought him back first) or
   /// a step further = done, nothing is sent.
   Future<LiveTripOutcome> resumeWaiting(String tripId) {
-    final fix = _lastFix();
+    final fix = _newestFix();
     return _step(
       tripId,
       'arrive',
@@ -748,7 +755,7 @@ class LiveTripCommands {
   /// `not_at_stop`). On `409 position_stale` one fresh fix is asked now and
   /// the tap is sent again, as at the pickup.
   Future<LiveTripOutcome> arriveAtStop(String tripId, int stopIndex) async {
-    final fix = _lastFix();
+    final fix = _newestFix();
     final first = await _stopStep(tripId, stopIndex, 'arrive', fix: fix);
     final refused = first.error;
     if (refused is! ApiError ||
@@ -772,7 +779,7 @@ class LiveTripCommands {
         tripId,
         stopIndex,
         'arrive',
-        fix: _lastFix(),
+        fix: _newestFix(),
         isDone: () {
           final visit = _stopVisit(tripId, stopIndex);
           return visit == null ||

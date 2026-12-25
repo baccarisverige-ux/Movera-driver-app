@@ -420,7 +420,7 @@ class _MoveraAppState extends State<MoveraApp> {
     _safetyAlerts = liveServices != null
         ? LiveSafetyAlertRepository(
             api: _api,
-            fix: () => liveServices.reporter.lastFix,
+            fix: () => liveServices.reporter.newestFix,
           )
         : DemoSafetyAlertRepository();
     _rideCheck = RideCheckServices(

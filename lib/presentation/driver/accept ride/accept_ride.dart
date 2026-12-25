@@ -708,6 +708,7 @@ class _AcceptRideState extends State<AcceptRide>
   bool _routeFromLiveFix = false;
   bool _hasLiveLocation = false, _preciseLocationOff = false;
   DriverLocation? _lastLocation;
+  DriverLocation? _arrivalFix; // LOC-3: the newest one, also when it is wide.
   int _locationEpoch = 0;
   bool _stageTransitioning = false;
   DriverRealtimeEvent? _pendingProjection, _ownCompletionEcho;

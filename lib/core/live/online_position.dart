@@ -69,6 +69,33 @@ class SentPlace {
   }
 }
 
+/// LOC-4: the newest place the phone gave, sent or not.
+class NewestPlace {
+  DriverLocation? _place;
+
+  /// It, when it says its time.
+  DriverLocation? get dated => _place?.measuredAt == null ? null : _place;
+
+  /// Location is switched off, or not allowed, on the phone. Until it gives
+  /// a place again the last one is not sent again, and the driver sees the
+  /// notice of an old position at once.
+  bool off = false;
+
+  void note(DriverLocation location) {
+    off = false;
+    final at = location.measuredAt, newest = _place?.measuredAt;
+    if (newest == null || at != null && at.isAfter(newest)) _place = location;
+  }
+}
+
+extension HeardAge on DriverLocation {
+  /// How old it is at [now]; none known = new.
+  Duration ageAt(DateTime now) => switch (measuredAt) {
+    final at? => now.difference(at),
+    null => Duration.zero,
+  };
+}
+
 /// The position Go online needs (owner's phone 2026-12-25: "Turn on
 /// location" while location was on, the first position after a restart was
 /// slow). Only the phone says that location is off ([block]); in every other

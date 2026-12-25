@@ -312,4 +312,40 @@ extension _AcceptRideLive on _AcceptRideState {
     return fix.point.distanceMetersTo(GeoPointMaps.fromLatLng(target)) <=
         _AcceptRidePickup(this)._arriveMeters;
   }
+
+  /// LOC-3: in a garage or under a roof every fix is wide. Such a fix never
+  /// moves the car on the map, but the Arrived tap may go to the server with
+  /// it: the server is the judge.
+  void _keepForArrival(DriverLocation fix) {
+    final at = fix.measuredAt, had = _arrivalFix?.measuredAt;
+    if (at == null || had != null && at.isBefore(had)) return;
+    _arrivalFix = fix;
+  }
+
+  /// The newest fix is too wide for the map (over 50 m) and as young as a
+  /// good one must be. A newer good fix is judged as before, alone.
+  bool get _wideFixNow {
+    final fix = _arrivalFix, at = fix?.measuredAt;
+    final accuracy = fix?.accuracyMeters;
+    if (!LiveDriverServices.active || fix == null || at == null) return false;
+    if (accuracy == null || !accuracy.isFinite || accuracy <= 50) return false;
+    final age = DateTime.now().difference(at);
+    return fix.point.isValid &&
+        age >= -gpsClockSkewTolerance &&
+        age <= const Duration(seconds: 30);
+  }
+
+  /// The circle of a wide fix counts for at most this much (boss,
+  /// 2026-12-24): a fix 1,000 m wide would reach everything.
+  static const double _wideFixCountsMeters = 300;
+
+  bool get _wideFixReachesTarget {
+    final target = _arrivalTarget;
+    if (target == null || !_wideFixNow) return false;
+    final fix = _arrivalFix!;
+    final reach = math.min(fix.accuracyMeters!, _wideFixCountsMeters);
+    return fix.point.distanceMetersTo(GeoPointMaps.fromLatLng(target)) -
+            reach <=
+        _AcceptRidePickup(this)._arriveMeters;
+  }
 }

@@ -425,8 +425,8 @@ class DriverSos {
       error.code == 'unavailable' ||
       (error.statusCode != null && error.statusCode! >= 500);
 
-  /// The SOS from the app: the live build sends it with the last fix the
-  /// app reported (or a fresh one); the demo, which has no server, answers
+  /// The SOS from the app: the live build sends it with the newest
+  /// place of the phone (or a fresh one); the demo, which has no server, answers
   /// sent so it shows what drivers see.
   static Future<DriverSosOutcome> fromApp() async =>
       (await fromAppWithReceipt()).outcome;
@@ -437,7 +437,7 @@ class DriverSos {
     final live = LiveDriverServices.instance;
     if (live == null) return const DriverSosResult(DriverSosOutcome.sent);
     final fix =
-        live.reporter.lastFix ??
+        live.reporter.newestFix ??
         await live.reporter.freshFix().timeout(
           const Duration(seconds: 3),
           onTimeout: () => null,

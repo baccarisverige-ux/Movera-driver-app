@@ -155,9 +155,32 @@ class DriverLocationService implements DriverLocationRepository {
         .whenComplete(() => _iPhoneRead = null);
   }
 
+  /// LOC-4: the place he goes online with. Also a rough answer is asked once
+  /// more: the running offline stream may answer an iPhone's read with its
+  /// own rough place. Nothing better: the first answer goes, with its width.
+  Future<DriverLocation> getGoOnlinePosition() =>
+      _read(again: true, exact: true);
+
+  /// An answer wider than this, in metres, is rough.
+  static const double roughMeters = 50;
+
+  static bool _rough(DriverLocation fix) =>
+      (fix.accuracyMeters ?? 0) > roughMeters;
+
+  /// LOC-4: location is switched off or not allowed on the phone. Not "no
+  /// signal", and not Precise off, where the phone still gives a place.
+  static bool isSwitchedOff(Object error) =>
+      error is LocationServiceDisabledException ||
+      error is PermissionDeniedException ||
+      (error is DriverLocationException &&
+          error is! PreciseLocationRequiredException);
+
   /// [again]: an old answer is asked again. Not while offline (owner
   /// 2026-12-24: offline we do not need his exact place): one read.
-  Future<DriverLocation> _read({required bool again}) async {
+  Future<DriverLocation> _read({
+    required bool again,
+    bool exact = false,
+  }) async {
     await _ensurePermission();
 
     try {
@@ -169,7 +192,7 @@ class DriverLocationService implements DriverLocationRepository {
       final position = await _ask(_settings).timeout(oneShotLimit);
       final first = _toDriverLocation(position);
       if (!again) return first;
-      return await _askAgainIfOld(first, clock.elapsed) ?? first;
+      return await _askAgain(first, clock.elapsed, exact: exact) ?? first;
     } catch (error, stack) {
       DriverLog.warn('Current GPS failed, trying last known: $error');
       final last = await _lastKnown();
@@ -200,20 +223,21 @@ class DriverLocationService implements DriverLocationRepository {
   /// just as long still gets the first answer.
   static const Duration askAgainMargin = Duration(seconds: 1);
 
-  /// One more read when an iPhone answered with an old fix, in what is left
-  /// of [oneShotLimit]. Null: the first answer stands (it was new, or
-  /// nothing newer came).
-  Future<DriverLocation?> _askAgainIfOld(
+  /// One more read when an iPhone answered with an old fix, or, with
+  /// [exact], when a phone answered with a rough one, in what is left of
+  /// [oneShotLimit]. Null: the first answer stands (it was good, or nothing
+  /// better came).
+  Future<DriverLocation?> _askAgain(
     DriverLocation first,
-    Duration used,
-  ) async {
+    Duration used, {
+    required bool exact,
+  }) async {
     final at = first.measuredAt;
-    if (kIsWeb ||
-        defaultTargetPlatform != TargetPlatform.iOS ||
-        at == null ||
-        DateTime.now().difference(at) <= oldAnswer) {
-      return null;
-    }
+    if (kIsWeb || at == null) return null;
+    final old =
+        defaultTargetPlatform == TargetPlatform.iOS &&
+        DateTime.now().difference(at) > oldAnswer;
+    if (!old && !(exact && _rough(first))) return null;
     final left = oneShotLimit - askAgainMargin - used;
     if (left <= Duration.zero) return null;
     try {
@@ -225,7 +249,14 @@ class DriverLocationService implements DriverLocationRepository {
           ),
         ).timeout(left),
       );
-      return again.measuredAt?.isAfter(at) == true ? again : null;
+      final newAt = again.measuredAt;
+      if (newAt == null) return null;
+      final better = old
+          ? newAt.isAfter(at)
+          : !newAt.isBefore(at) &&
+                (again.accuracyMeters ?? double.infinity) <
+                    first.accuracyMeters!;
+      return better ? again : null;
     } catch (error) {
       DriverLog.warn('Second GPS read failed: ${error.runtimeType}');
       return null;
