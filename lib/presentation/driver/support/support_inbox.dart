@@ -1,3 +1,4 @@
+import 'package:movera/core/pull_up_end.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/widgets/owned_route_exit.dart';
 import 'package:movera/widgets/single_route_entry.dart';
@@ -524,80 +525,90 @@ class _SupportInboxScreenState extends State<SupportInboxScreen> {
               style: TextStyle(fontWeight: FontWeight.w700),
             ),
           ),
-    body: ListView(
-      // From large text the button above grows with its words: room for
-      // it under the last card, so it never covers one.
-      padding: EdgeInsets.fromLTRB(
-        16,
-        14,
-        16,
-        isLargeText(context)
-            ? MediaQuery.textScalerOf(context).scale(64) + 48
-            : 100,
-      ),
-      children: [
-        Container(
-          padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(
-            color: const Color(0xFF202A30),
-            borderRadius: BorderRadius.circular(24),
-          ),
-          child: Row(
-            children: [
-              _SupportIcon(),
-              SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    KeepWordsText(
-                      tr.supportLocalPreview,
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 17,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    SizedBox(height: 3),
-                    KeepWordsText(
-                      tr.supportLocalDraftsNoService,
-                      style: TextStyle(color: Color(0xFFBFC8CD), fontSize: 12),
-                    ),
-                  ],
-                ),
-              ),
-              CircleAvatar(radius: 5, backgroundColor: Color(0xFF2FBE7B)),
-            ],
-          ),
+    body: PullUpEndGate(
+      open: () => true,
+      // The button above the list.
+      covered: isLargeText(context)
+          ? MediaQuery.textScalerOf(context).scale(64) + 24
+          : 72,
+      child: ListView(
+        // From large text the button above grows with its words: room for
+        // it under the last card, so it never covers one.
+        padding: EdgeInsets.fromLTRB(
+          16,
+          14,
+          16,
+          isLargeText(context)
+              ? MediaQuery.textScalerOf(context).scale(64) + 48
+              : 100,
         ),
-        const SizedBox(height: 20),
-        if (_loading) const LinearProgressIndicator(),
-        if (_restoreFailed) ...[
-          TextButton(
-            onPressed: _loading ? null : _restore,
-            child: Text(tr.supportCouldNotLoadRetry),
+        children: [
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              color: const Color(0xFF202A30),
+              borderRadius: BorderRadius.circular(24),
+            ),
+            child: Row(
+              children: [
+                _SupportIcon(),
+                SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      KeepWordsText(
+                        tr.supportLocalPreview,
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 17,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      SizedBox(height: 3),
+                      KeepWordsText(
+                        tr.supportLocalDraftsNoService,
+                        style: TextStyle(
+                          color: Color(0xFFBFC8CD),
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                CircleAvatar(radius: 5, backgroundColor: Color(0xFF2FBE7B)),
+              ],
+            ),
           ),
-          TextButton(
-            onPressed: _loading ? null : _recover,
-            child: Text(tr.supportRecoverPreserve),
+          const SizedBox(height: 20),
+          if (_loading) const LinearProgressIndicator(),
+          if (_restoreFailed) ...[
+            TextButton(
+              onPressed: _loading ? null : _restore,
+              child: Text(tr.supportCouldNotLoadRetry),
+            ),
+            TextButton(
+              onPressed: _loading ? null : _recover,
+              child: Text(tr.supportRecoverPreserve),
+            ),
+          ],
+          KeepWordsText(
+            tr.supportYourConversations,
+            style: TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.w800,
+              color: Color(0xFF20282E),
+            ),
+          ),
+          const SizedBox(height: 12),
+          ...tickets.map(
+            (t) => Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: _TicketCard(ticket: t, onTap: () => _open(t)),
+            ),
           ),
         ],
-        KeepWordsText(
-          tr.supportYourConversations,
-          style: TextStyle(
-            fontSize: 22,
-            fontWeight: FontWeight.w800,
-            color: Color(0xFF20282E),
-          ),
-        ),
-        const SizedBox(height: 12),
-        ...tickets.map(
-          (t) => Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: _TicketCard(ticket: t, onTap: () => _open(t)),
-          ),
-        ),
-      ],
+      ),
     ),
   );
 }

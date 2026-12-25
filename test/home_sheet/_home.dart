@@ -19,6 +19,7 @@ import 'package:movera/core/api/api_client.dart';
 import 'package:movera/core/auth/token_store.dart';
 import 'package:movera/core/geo/geo_point.dart';
 import 'package:movera/core/location/driver_location_repository.dart';
+import 'package:movera/core/movera_scroll_behavior.dart';
 import 'package:movera/core/onboarding/driver_reminders.dart';
 import 'package:movera/core/ride/active_ride_repository.dart';
 import 'package:movera/core/session/driver_runtime_config.dart';
@@ -328,6 +329,8 @@ Future<DriverSessionController> pumpHome(
           useInheritedMediaQuery: true,
           builder: (_, _) => MaterialApp(
             debugShowCheckedModeBanner: false,
+            // As in the app (main.dart).
+            scrollBehavior: const MoveraScrollBehavior(),
             theme: ThemeData.light(useMaterial3: true).copyWith(
               textTheme: shotsDir == null
                   ? null

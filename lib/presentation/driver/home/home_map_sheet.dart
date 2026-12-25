@@ -1453,6 +1453,7 @@ extension _HomeMapSheet on _DriverHomeState {
           Expanded(
             child: PullUpEndGate(
               open: () => _panelSlidePosition.value > .996,
+              covered: _orbTop,
               child: list,
             ),
           ),
