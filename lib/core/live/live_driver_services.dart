@@ -1226,10 +1226,7 @@ class LiveLocationReporter {
       return null;
     }
     _source = FixSource.resent;
-    // G5 live re-test round 2: a visible tab keeps sending its held fix
-    // stamped now on every tick for [restampLimit] after the real fix
-    // (the old noFixMinutes limit set a still laptop offline at 5 min).
-    // A hidden tab still sends nothing.
+    // Stamped now for [restampLimit], see [_restamp]; SOS reads the real time.
     return _wire(held, measuredAt: _now());
   }
 
@@ -1335,7 +1332,7 @@ class LiveLocationReporter {
       );
       _unsent.clear();
       // A resentAt belongs to this one send only (contract v0.18.218).
-      lastFix = Map.of(fix)..remove(FixFreshnessFlags.resentFixField);
+      lastFix = copyOfFix(fix)..remove(FixFreshnessFlags.resentFixField);
       onSent?.call();
       // G3-R2: "You are not eligible to drive in this area" once per entry.
       DriverAreaWatch.instance.observe(ack);
@@ -1483,7 +1480,7 @@ class LiveLocationReporter {
   }
 
   LiveFix? _wire(DriverLocation location, {DateTime? measuredAt}) =>
-      liveFixOf(location, now: _now, measuredAt: measuredAt);
+      liveFixOf(location, now: _now, measuredAt: measuredAt, reallyAt: _heldAt);
 
   OnlinePosition onlinePosition(Future<Object?> Function()? block) =>
       OnlinePosition(

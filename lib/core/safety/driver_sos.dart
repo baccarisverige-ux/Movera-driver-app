@@ -6,6 +6,7 @@ import 'package:movera/core/api/api_client.dart';
 import 'package:movera/core/api/api_error.dart';
 import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/core/live/live_trip_commands.dart' show LiveFix;
+import 'package:movera/core/live/online_position.dart' show measuredFixOf;
 import 'package:movera/core/logging/driver_log.dart';
 import 'package:movera/core/safety/pending_sos.dart';
 import 'package:movera/core/safety/sos_contacts_sms.dart';
@@ -424,8 +425,11 @@ class DriverSos {
       error.code == 'unavailable' ||
       (error.statusCode != null && error.statusCode! >= 500);
 
-  /// The position a Ride Check report carries: the last one [live] sent.
-  static LiveFix? lastPlaceOf(LiveDriverServices live) => live.reporter.lastFix;
+  /// The position a Ride Check report carries: the last one [live] sent,
+  /// with the time it was really measured (a browser sends a held position
+  /// again stamped now, up to 30 minutes later).
+  static LiveFix? lastPlaceOf(LiveDriverServices live) =>
+      measuredFixOf(live.reporter.lastFix);
 
   /// The SOS from the app: the live build sends it with the last fix the
   /// app reported (or a fresh one); the demo, which has no server, answers
@@ -440,9 +444,11 @@ class DriverSos {
     if (live == null) return const DriverSosResult(DriverSosOutcome.sent);
     final fix =
         lastPlaceOf(live) ??
-        await live.reporter.freshFix().timeout(
-          const Duration(seconds: 3),
-          onTimeout: () => null,
+        measuredFixOf(
+          await live.reporter.freshFix().timeout(
+            const Duration(seconds: 3),
+            onTimeout: () => null,
+          ),
         );
     return DriverSos(api: live.api).sendWithReceipt(fix: fix);
   }

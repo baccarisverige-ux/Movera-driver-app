@@ -4,19 +4,42 @@ import 'package:movera/core/live/live_trip_commands.dart' show LiveFix;
 import 'package:movera/core/location/driver_location_repository.dart';
 import 'package:movera/core/logging/driver_log.dart';
 
+/// When a fix that goes out with another time was really measured. Kept
+/// beside the fix: the contract's `GeoFix` has no field for it.
+final Expando<DateTime> _reallyMeasured = Expando<DateTime>();
+
+/// [fix] with the time it was really measured, for people who look for the
+/// driver (SOS, Ride Check). The browser's position stream sends a held
+/// fix again with the time of sending.
+LiveFix? measuredFixOf(LiveFix? fix) {
+  final at = fix == null ? null : _reallyMeasured[fix];
+  return at == null
+      ? fix
+      : {...fix!, 'measuredAt': at.toUtc().toIso8601String()};
+}
+
+/// A copy of [fix] that still knows when it was really measured.
+LiveFix copyOfFix(LiveFix fix) {
+  final copy = Map.of(fix);
+  _reallyMeasured[copy] = _reallyMeasured[fix];
+  return copy;
+}
+
 /// [location] as the contract's `GeoFix`; null when it is no place.
-/// [measuredAt]: a time other than its own ([now] when it has none).
+/// [measuredAt]: a time other than its own ([now] when it has none); then
+/// [reallyAt] is kept for [measuredFixOf].
 LiveFix? liveFixOf(
   DriverLocation location, {
   required DateTime Function() now,
   DateTime? measuredAt,
+  DateTime? reallyAt,
 }) {
   final point = location.point;
   if (!point.isValid) return null;
   final heading = location.headingDegrees;
   final speed = location.speedMetersPerSecond;
   final accuracy = location.accuracyMeters;
-  return {
+  final LiveFix fix = {
     'lat': point.latitude,
     'lng': point.longitude,
     'accuracy': accuracy != null && accuracy.isFinite && accuracy >= 0
@@ -29,6 +52,8 @@ LiveFix? liveFixOf(
         .toUtc()
         .toIso8601String(),
   };
+  if (measuredAt != null) _reallyMeasured[fix] = reallyAt;
+  return fix;
 }
 
 /// The position Go online needs (owner's phone 2026-12-25: "Turn on
