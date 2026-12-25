@@ -329,6 +329,8 @@ extension _AcceptRideLive on _AcceptRideState {
     final accuracy = fix?.accuracyMeters;
     if (!LiveDriverServices.active || fix == null || at == null) return false;
     if (accuracy == null || !accuracy.isFinite || accuracy <= 50) return false;
+    // The server judges a rough place by its age: without one it does not go.
+    if (fix.zeroAtRunMs == null) return false;
     final age = DateTime.now().difference(at);
     return fix.point.isValid &&
         age >= -gpsClockSkewTolerance &&
