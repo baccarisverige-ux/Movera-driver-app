@@ -9,11 +9,11 @@ import 'package:movera/presentation/driver/support/support_topic_words.dart';
 export 'package:movera/presentation/driver/support/support_topic_words.dart';
 
 /// v0.10.4: the contract word (statusWords ticketStatus); an unknown code
-/// reads as open. A finished ticket has the rider app's word (approved
-/// picture, 2026-12-22); the contract's English word is "Resolved".
-String liveTicketStatus(String status) => status == 'resolved'
-    ? tr.supportStatusSolved
-    : statusWord(tr, 'ticketStatus', status) ?? tr.swTicketStatusOpen;
+/// reads as open. One word for both ended states, "Closed" (owner
+/// 2026-12-25): for him a solved conversation is a closed one.
+String liveTicketStatus(String status) =>
+    statusWord(tr, 'ticketStatus', status == 'resolved' ? 'closed' : status) ??
+    tr.swTicketStatusOpen;
 
 /// Who wrote [message] of support's: the first name (v0.18.15, owner QO-2),
 /// or "Movera Support" without one; never an e-mail.

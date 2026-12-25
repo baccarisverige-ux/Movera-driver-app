@@ -385,15 +385,16 @@ void main() {
     expect(_key('live-ticket-new'), findsOneWidget);
   });
 
-  test('a finished ticket is "Solved", as in the rider app', () {
+  test('a finished ticket is "Closed", solved or closed', () {
     addTearDown(() => DriverAppTexts.language = 'en');
     for (final (code, word) in const [
-      ('en', 'Solved'),
-      ('sv', 'Löst'),
-      ('fr', 'Résolu'),
+      ('en', 'Closed'),
+      ('sv', 'Stängt'),
+      ('fr', 'Fermé'),
     ]) {
       DriverAppTexts.language = code;
       expect(liveTicketStatus('resolved'), word);
+      expect(liveTicketStatus('closed'), word);
     }
   });
 
