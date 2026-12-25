@@ -190,11 +190,11 @@ class CancelReasons {
     CancelReasonGroup.scheduled: [
       CancelReason(
         code: 'scheduled_cannot_make_time',
-        title: 'I can\'t make it on time',
+        title: 'I can no longer make the pickup time',
       ),
       CancelReason(
         code: 'scheduled_vehicle_issue',
-        title: 'Problem with the car',
+        title: 'Vehicle issue',
         counts: false,
       ),
       CancelReason(

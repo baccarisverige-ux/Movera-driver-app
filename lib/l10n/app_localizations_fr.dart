@@ -8498,6 +8498,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get bookedStartCancel => 'Annuler la course';
 
   @override
+  String get bookedStartLateReason => 'Je ne peux plus être là à l’heure';
+
+  @override
   String get waitingBeforePickup => 'Avant l’heure de prise en charge';
 
   @override

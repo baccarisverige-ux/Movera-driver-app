@@ -8357,6 +8357,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get bookedStartCancel => 'Avboka resan';
 
   @override
+  String get bookedStartLateReason => 'Jag hinner inte till upphämtningen';
+
+  @override
   String get waitingBeforePickup => 'Före upphämtningstiden';
 
   @override

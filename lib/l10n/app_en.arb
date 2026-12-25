@@ -1167,11 +1167,11 @@
   "@cancelReasonOtherOnTripDetail": {
     "description": "Cancel reason other_on_trip, the line under it."
   },
-  "cancelReasonScheduledCannotMakeTime": "I can't make it on time",
+  "cancelReasonScheduledCannotMakeTime": "I can no longer make the pickup time",
   "@cancelReasonScheduledCannotMakeTime": {
     "description": "Cancel reason scheduled_cannot_make_time."
   },
-  "cancelReasonScheduledVehicleIssue": "Problem with the car",
+  "cancelReasonScheduledVehicleIssue": "Vehicle issue",
   "@cancelReasonScheduledVehicleIssue": {
     "description": "Cancel reason scheduled_vehicle_issue."
   },
@@ -7108,6 +7108,8 @@
   "@bookedStartTitle": {"description": "Owner 2026-12-25: the start sheet over a ride (booked-ride-APPROVED.mp4, normal-ride-13.mp4)."},
   "bookedStartCancel": "Cancel ride",
   "@bookedStartCancel": {"description": "Owner 2026-12-25: the start sheet over a ride (booked-ride-APPROVED.mp4, normal-ride-13.mp4)."},
+  "bookedStartLateReason": "I can't make it on time",
+  "@bookedStartLateReason": {"description": "Owner 2026-12-25: a reason on the start sheet of a booked ride (booked-ride-APPROVED.mp4)."},
   "waitingBeforePickup": "Before the pickup time",
   "@waitingBeforePickup": {"description": "contract.json#bookedRide0_18_51.texts.beforePickup: label of the waiting timer while it counts down to a booked ride's pickup time."},
   "arrivedFarWarning": "You are {m} from the destination – the trip ends early",

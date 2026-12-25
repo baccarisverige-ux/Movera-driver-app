@@ -1341,10 +1341,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Another issue requires the trip to end early';
 
   @override
-  String get cancelReasonScheduledCannotMakeTime => 'I can\'t make it on time';
+  String get cancelReasonScheduledCannotMakeTime =>
+      'I can no longer make the pickup time';
 
   @override
-  String get cancelReasonScheduledVehicleIssue => 'Problem with the car';
+  String get cancelReasonScheduledVehicleIssue => 'Vehicle issue';
 
   @override
   String get cancelReasonScheduledPersonalEmergency => 'Personal emergency';
@@ -8341,6 +8342,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bookedStartCancel => 'Cancel ride';
+
+  @override
+  String get bookedStartLateReason => 'I can\'t make it on time';
 
   @override
   String get waitingBeforePickup => 'Before the pickup time';

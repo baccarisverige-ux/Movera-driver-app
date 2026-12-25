@@ -63,7 +63,16 @@ extension _AcceptRideBookedStart on _AcceptRideState {
     final served = of(CancelReasons.current);
     return [
       for (final reason in served.isEmpty ? of(const CancelReasons()) : served)
-        _AcceptRideState._reason(reason),
+        _TripCancellationReason(
+          code: reason.code,
+          // The film's own words; the list before the start keeps its own.
+          title: switch (reason.code) {
+            'scheduled_cannot_make_time' => tr.bookedStartLateReason,
+            'scheduled_vehicle_issue' => tr.cancelReasonNextTripVehicleIssue,
+            _ => reason.title,
+          },
+          subtitle: reason.subtitle,
+        ),
     ];
   }
 }

@@ -2347,6 +2347,7 @@
   "bookedStartSmall": "Votre course programmée · {time}",
   "bookedStartTitle": "C'est l'heure d'aller à la prise en charge",
   "bookedStartCancel": "Annuler la course",
+  "bookedStartLateReason": "Je ne peux plus être là à l’heure",
   "waitingBeforePickup": "Avant l’heure de prise en charge",
   "arrivedFarWarning": "Vous êtes à {m} de la destination – la course se termine plus tôt",
   "waitingPausedAway": "Attente en pause : vous êtes à plus de {leave} m du point de prise en charge. Revenez à moins de {arrive} m pour continuer.",

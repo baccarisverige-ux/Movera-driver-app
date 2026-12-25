@@ -11,6 +11,7 @@ import 'package:movera/core/content/driver_app_texts.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/realtime/driver_realtime.dart';
 import 'package:movera/core/ride/active_ride_repository.dart';
+import 'package:movera/core/ride/cancel_reasons.dart';
 import 'package:movera/core/sound/app_tones.dart';
 import 'package:movera/core/sound/offer_alert.dart';
 import 'package:movera/core/waybill/waybill.dart';
@@ -406,6 +407,23 @@ void main() {
     now = now.add(const Duration(seconds: 3));
     expect(await AppTones.playNotice(), isTrue);
     expect(tones.played, [AppTones.bookedRide, AppTones.notice]);
+  });
+
+  test('the list before the start keeps its six reasons and its words', () {
+    expect(
+      [
+        for (final r in CancelReasons.current.of(CancelReasonGroup.scheduled))
+          r.title,
+      ],
+      [
+        'I can no longer make the pickup time',
+        'Vehicle issue',
+        'Personal emergency',
+        'Pickup is too far from me',
+        'Trip details no longer work for me',
+        'Other reason',
+      ],
+    );
   });
 
   test('the place in the line', () {

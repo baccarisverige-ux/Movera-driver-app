@@ -2365,13 +2365,13 @@ abstract class AppLocalizations {
   /// Cancel reason scheduled_cannot_make_time.
   ///
   /// In en, this message translates to:
-  /// **'I can\'t make it on time'**
+  /// **'I can no longer make the pickup time'**
   String get cancelReasonScheduledCannotMakeTime;
 
   /// Cancel reason scheduled_vehicle_issue.
   ///
   /// In en, this message translates to:
-  /// **'Problem with the car'**
+  /// **'Vehicle issue'**
   String get cancelReasonScheduledVehicleIssue;
 
   /// Cancel reason scheduled_personal_emergency.
@@ -14202,6 +14202,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cancel ride'**
   String get bookedStartCancel;
+
+  /// Owner 2026-12-25: a reason on the start sheet of a booked ride (booked-ride-APPROVED.mp4).
+  ///
+  /// In en, this message translates to:
+  /// **'I can\'t make it on time'**
+  String get bookedStartLateReason;
 
   /// contract.json#bookedRide0_18_51.texts.beforePickup: label of the waiting timer while it counts down to a booked ride's pickup time.
   ///
