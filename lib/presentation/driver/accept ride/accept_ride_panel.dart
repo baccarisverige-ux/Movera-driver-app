@@ -247,34 +247,10 @@ extension _AcceptRidePanel on _AcceptRideState {
     );
   }
 
-  /// The shield: Safety toolkit with Call 112. It is within reach in every
-  /// frame of a ride (Fable 3, 2026-12-22), so it has a place for each state
-  /// of the page.
+  /// The shield: Safety toolkit with Call 112. On the map while the sheet is
+  /// closed; the open sheet has its own in its row, and none ever floats over
+  /// it (owner 2026-12-23 and 2026-12-25).
   Widget _shieldButton(String key) => tripShieldButton(context, key: key);
-
-  /// The map buttons leave while the sheet opens; the open sheet has its own
-  /// safety button. Until that one is whole on the screen (also a small
-  /// phone, large text) the shield stays, just above the sheet, never on it.
-  Widget _buildShieldAboveSheet({
-    required double Function(double pos) bottom,
-  }) => ListenableBuilder(
-    listenable: Listenable.merge([_ridePanelPosition, _tripMotion.fullScroll]),
-    builder: (context, _) {
-      final pos = _ridePanelPosition.value.clamp(0.0, 1.0);
-      return Positioned(
-        right: 14,
-        bottom: bottom(pos),
-        child:
-            _AcceptRideNewSheet(this)._openness(pos) < .5 ||
-                _AcceptRideNewSheet(this)._safetyInSight(pos) ||
-                _incomingOfferOpen
-            ? const SizedBox.shrink()
-            : _mapOverlay(
-                child: _shieldButton('active-ride-safety-above-sheet'),
-              ),
-      );
-    },
-  );
 
   /// driver-u66: the label is bounded to the screen and lets touches
   /// through to the map; only the buttons are a map overlay.

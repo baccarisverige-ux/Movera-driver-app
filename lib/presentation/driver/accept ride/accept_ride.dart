@@ -1458,10 +1458,6 @@ class _AcceptRideState extends State<AcceptRide>
                           child: _AcceptRidePanel(this)._buildMapControls(),
                         ),
                         _AcceptRideNewSheet(this)._buildSheetDim(),
-                        _AcceptRidePanel(this)._buildShieldAboveSheet(
-                          bottom: (pos) =>
-                              collapsed + pos * (expanded - collapsed) + 16,
-                        ),
                       ],
                     ),
                   ),
