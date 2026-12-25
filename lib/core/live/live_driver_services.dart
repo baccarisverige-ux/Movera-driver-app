@@ -1151,7 +1151,7 @@ class LiveLocationReporter {
     if (!_restamp) _forgetHeld();
     _newest.off = false;
     _startedAt = null;
-    _motion.reset();
+    _newest.motion.reset();
     _telemetry.reset();
     _recovery.reset();
     _warning.clear();
@@ -1178,11 +1178,9 @@ class LiveLocationReporter {
         );
   }
 
-  final SentMotion _motion = SentMotion();
   void _hold(DriverLocation location) {
-    _newest.note(location);
-    _held = location;
-    _motion.feed(location, _heldAt = location.measuredAt ?? _now());
+    _newest.note(_held = location, _now());
+    _heldAt = location.measuredAt ?? _now();
     _recovery.reset();
   }
 
@@ -1276,9 +1274,7 @@ class LiveLocationReporter {
           : goingOnline
           ? _goOnlineRead
           : _freshRead;
-      final read = await ask().timeout(readTimeout);
-      _newest.note(read);
-      return read;
+      return _newest.note(await ask().timeout(readTimeout), _now());
     } catch (error) {
       _noteOff(error);
       return null;
@@ -1465,7 +1461,7 @@ class LiveLocationReporter {
   /// unchanged, when the server still takes it.
   LiveFix? _lastOsFix() {
     final newest = _newer(heldFix, lastFix);
-    final candidate = _motion.still(newest, _now());
+    final candidate = _newest.motion.still(newest, _now());
     final at = _measuredAt(candidate);
     if (candidate == null || at == null) return null;
     final age = _now().difference(at);
@@ -1482,7 +1478,7 @@ class LiveLocationReporter {
 
   LiveFix? _wire(DriverLocation location, {DateTime? measuredAt}) => liveFixOf(
     location,
-    _motion,
+    _newest.motion,
     now: _now,
     measuredAt: measuredAt,
     reallyAt: _heldAt,
@@ -1492,7 +1488,9 @@ class LiveLocationReporter {
       OnlinePosition(
         read: () => freshFix(goingOnline: true),
         stream: () => _location.watchPosition(distanceFilterMeters: 0),
-        fresh: (heard) => heard.ageAt(_now()) > heldFresh ? null : _wire(heard),
+        fresh: (heard) => heard.ageAt(_now()) > heldFresh
+            ? null
+            : _wire(_newest.note(heard, _now())),
         block: block,
       );
 }

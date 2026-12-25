@@ -33,8 +33,13 @@ LiveFix copyOfFix(LiveFix fix) {
 class SentMotion extends DriverMotion {
   SentMotion() : super(firstFixDecides: true);
 
+  /// Once for each place the phone gives, never when a kept one is read.
   void feed(DriverLocation location, DateTime at) =>
       update(speedMps: location.speedMetersPerSecond, at: at);
+
+  /// Nothing judged yet: the place's own speed.
+  bool says(double speed, DateTime now) =>
+      judged ? movingAt(now) : speed >= movingSpeedMps;
 
   /// Stopped, and no fix since: a kept one that still says "moving". One
   /// this never judged stays as it is: a moving car's is not a standing one.
@@ -56,7 +61,6 @@ LiveFix? liveFixOf(
 }) {
   final point = location.point;
   if (!point.isValid) return null;
-  motion.feed(location, location.measuredAt ?? now());
   final heading = location.headingDegrees;
   final speed = location.speedMetersPerSecond;
   final accuracy = location.accuracyMeters;
@@ -70,7 +74,7 @@ LiveFix? liveFixOf(
         : 100.0,
     if (heading.isFinite && heading >= 0 && heading < 360) 'heading': heading,
     if (speed != null && speed.isFinite && speed >= 0) 'speedMps': speed,
-    if (speed != null && speed.isFinite) 'moving': motion.movingAt(now()),
+    if (speed != null && speed.isFinite) 'moving': motion.says(speed, now()),
     'measuredAt': (measuredAt ?? location.measuredAt ?? now())
         .toUtc()
         .toIso8601String(),
@@ -128,10 +132,15 @@ class NewestPlace {
   /// notice of an old position at once.
   bool off = false;
 
-  void note(DriverLocation location) {
+  /// Moving or standing, by each place the phone gives.
+  final SentMotion motion = SentMotion();
+
+  DriverLocation note(DriverLocation location, DateTime now) {
     off = false;
     final at = location.measuredAt, newest = _place?.measuredAt;
     if (newest == null || at != null && at.isAfter(newest)) _place = location;
+    motion.feed(location, at ?? now);
+    return location;
   }
 }
 
