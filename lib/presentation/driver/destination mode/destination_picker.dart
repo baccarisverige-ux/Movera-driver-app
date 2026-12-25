@@ -48,10 +48,15 @@ class DriverDestinationPicker extends StatefulWidget {
   /// search on a live build, the demo's sample places otherwise.
   final DestinationSearch? search;
 
-  static Future<DriverDestinationResult?> open(BuildContext context) {
+  static Future<DriverDestinationResult?> open(
+    BuildContext context, {
+    DestinationSearch? search,
+  }) {
     return pushSingle<DriverDestinationResult>(
       context,
-      MaterialPageRoute(builder: (_) => const DriverDestinationPicker()),
+      MaterialPageRoute(
+        builder: (_) => DriverDestinationPicker(search: search),
+      ),
     );
   }
 
