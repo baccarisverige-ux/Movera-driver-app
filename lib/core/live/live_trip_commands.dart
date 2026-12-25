@@ -6,6 +6,7 @@ import 'package:movera/core/calls/trip_calls_on.dart';
 import 'package:movera/core/api/api_client.dart';
 import 'package:movera/core/api/api_error.dart';
 import 'package:movera/core/live/live_error_message.dart';
+import 'package:movera/core/live/online_position.dart';
 import 'package:movera/core/live/taximeter_split.dart';
 import 'package:movera/core/live/trip_finish.dart';
 import 'package:movera/core/logging/driver_log.dart';
@@ -505,6 +506,10 @@ class LiveTripCommands {
     );
   }
 
+  /// A place's age grows from try to try; the retry is still the same tap.
+  static String _repeatText(Object payload) =>
+      jsonEncode(payload, toEncodable: SentPlace.plain);
+
   static bool _waitingAway(Map<String, dynamic> trip) {
     final waiting = trip['waiting'];
     return waiting is Map && waiting['away'] is Map;
@@ -660,7 +665,7 @@ class LiveTripCommands {
       await _api.post(
         '/api/v1/driver/location',
         body: {
-          'fixes': [fix],
+          'fixes': [SentPlace(fix)],
         },
         requireSession: true,
       );
@@ -825,10 +830,10 @@ class LiveTripCommands {
         return const LiveTripOutcome.ok();
       }
       final payload = {
-        if (fix != null) 'location': fix,
+        if (fix != null) 'location': SentPlace(fix),
         'expectedVersion': versionOf(tripId),
       };
-      final signature = '$path ${jsonEncode(payload)}';
+      final signature = '$path ${_repeatText(payload)}';
       final key = _keys.putIfAbsent(signature, ApiClient.randomKey);
       try {
         observe(await _api.post(path, body: payload, idempotencyKey: key));
@@ -1040,8 +1045,11 @@ class LiveTripCommands {
           (isDone?.call(current) ?? false)) {
         return const LiveTripOutcome.ok();
       }
-      final payload = {...body, 'expectedVersion': versionOf(tripId)};
-      final signature = '$path ${jsonEncode(payload)}';
+      final payload = withSentPlace({
+        ...body,
+        'expectedVersion': versionOf(tripId),
+      });
+      final signature = '$path ${_repeatText(payload)}';
       final key = _keys.putIfAbsent(signature, ApiClient.randomKey);
       final own = _own.putIfAbsent(tripId, () => <String>{});
       final added = leadsTo.difference(own);

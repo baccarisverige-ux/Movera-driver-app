@@ -675,7 +675,7 @@ class LivePresence {
               body: {
                 'expectedVersion': profile['version'],
                 'onlineStatus': 'online',
-                'location': fix,
+                'location': SentPlace(fix),
               },
               timeout: ApiClient.signInTimeout,
             );
@@ -1327,7 +1327,7 @@ class LiveLocationReporter {
       tried = fix;
       final ack = await _api.post(
         locationPath,
-        body: {'fixes': _batchWith(fix)},
+        body: {'fixes': SentPlace.all(_batchWith(fix))},
         // D-B: no readable session, no post (it could only be refused).
         requireSession: true,
       );

@@ -6,6 +6,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:movera/core/geo/geo_point.dart';
 import 'package:movera/core/live/fix_freshness.dart' show FixFreshnessFlags;
 import 'package:movera/core/location/driver_location_repository.dart';
+import 'package:movera/core/location/run_clock.dart';
 import 'package:movera/core/logging/driver_log.dart';
 import 'package:movera/core/push/notification_permission.dart';
 
@@ -653,12 +654,18 @@ class DriverLocationService implements DriverLocationRepository {
   }
 
   DriverLocation _toDriverLocation(Position position) {
+    // A place can be old when the phone hands it over (its cache): its age
+    // starts with that, read once from the phone's date, then counts on by
+    // the running clock.
+    final run = RunClock.now();
+    final old = DateTime.now().difference(position.timestamp).inMilliseconds;
     return DriverLocation(
       point: GeoPoint(position.latitude, position.longitude),
       headingDegrees: position.heading,
       speedMetersPerSecond: position.speed,
       measuredAt: position.timestamp,
       accuracyMeters: position.accuracy,
+      zeroAtRunMs: run == null ? null : run - (old > 0 ? old : 0),
     );
   }
 

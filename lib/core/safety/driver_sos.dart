@@ -139,7 +139,8 @@ class DriverSos {
     return {
       'lat': lat,
       'lng': lng,
-      if (accuracy is num && accuracy >= 0) 'accuracyM': accuracy,
+      // 0: the phone did not say how wide it is.
+      if (accuracy is num && accuracy > 0) 'accuracyM': accuracy,
       'at': at is String ? at : DateTime.now().toUtc().toIso8601String(),
     };
   }
