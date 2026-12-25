@@ -11,6 +11,7 @@ String ticketErrorText(Object error, AppLocalizations strings) {
   if (error is ApiError && error.reason == 'invalid_ticket_body') {
     return strings.enterMessage;
   }
+  if (tripNotTaken(error)) return strings.supportTripNotYours;
   if (topicClosed(error)) return strings.supportTopicClosed;
   return strings.supportSendFailed;
 }

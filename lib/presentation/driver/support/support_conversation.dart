@@ -3,12 +3,12 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:movera/core/api/api_error.dart';
-import 'package:movera/core/history/prefs_trip_history_repository.dart';
-import 'package:movera/core/history/trip_history.dart';
+import 'package:movera/core/history/driver_trip_details.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/notifications/foreground_notices.dart';
 import 'package:movera/core/support/server_support_tickets.dart';
 import 'package:movera/core/support/support_trip.dart';
+import 'package:movera/presentation/driver/support/newest_message_scroll.dart';
 import 'package:movera/presentation/driver/support/support_chat_parts.dart';
 import 'package:movera/presentation/driver/support/support_rating_panel.dart';
 import 'package:movera/presentation/driver/support/support_trip_card.dart';
@@ -30,7 +30,8 @@ mixin ReadsSupportAgain<T extends StatefulWidget> on State<T> {
 
   void _onPush() => unawaited(readAgain());
 
-  Future<void> read<R>(
+  /// False: the server did not answer.
+  Future<bool> read<R>(
     Future<R> Function() load,
     void Function(Future<R> next) show,
   ) async {
@@ -39,14 +40,15 @@ mixin ReadsSupportAgain<T extends StatefulWidget> on State<T> {
     try {
       next = await load();
     } catch (_) {
-      return;
+      return false;
     }
-    if (!mounted || number < shown) return;
+    if (!mounted || number < shown) return true;
     shown = number;
     // Synchronous: no spinner, so the box he may be writing in stays.
     setState(() {
       show(SynchronousFuture<R>(next));
     });
+    return true;
   }
 
   /// The page got something newer than every read so far (his own
@@ -97,6 +99,9 @@ class SupportConversation extends StatefulWidget {
   /// looks at is read again this often.
   static const readEvery = Duration(seconds: 20);
 
+  /// While the server does not answer the pause doubles, up to this.
+  static const readSlowest = Duration(minutes: 5);
+
   @override
   State<SupportConversation> createState() => _SupportConversationState();
 }
@@ -107,13 +112,17 @@ class _SupportConversationState extends State<SupportConversation>
     final sent? => SynchronousFuture(sent),
     null => widget.tickets.one(widget.ticketId),
   };
-  late final Timer _again;
+  Timer? _again;
 
-  /// The trip as this phone knows it: the car, and the card of an older
+  /// Reads in a row without an answer.
+  int _noAnswer = 0;
+
+  /// The trip as the server knows it (SC-2): the car, and the card of a
   /// conversation whose first message has no details.
-  TripHistoryRecord? _record;
+  DriverTripDetails? _facts;
   String? _askedTrip;
   final _reply = TextEditingController();
+  final _scroll = NewestMessageScroll();
   final _sendKey = SupportSendKey();
   bool _sending = false;
   String? _error;
@@ -131,15 +140,27 @@ class _SupportConversationState extends State<SupportConversation>
   @override
   void initState() {
     super.initState();
-    _again = Timer.periodic(SupportConversation.readEvery, (_) {
-      final state = WidgetsBinding.instance.lifecycleState;
-      if (_sending ||
-          _finished ||
-          (state != null && state != AppLifecycleState.resumed)) {
-        return;
-      }
-      unawaited(readAgain());
-    });
+    _wait();
+  }
+
+  /// The next quiet read: 20 s, slower while the server does not answer.
+  void _wait() {
+    _again?.cancel();
+    final pause = SupportConversation.readEvery * (1 << _noAnswer.clamp(0, 4));
+    _again = Timer(
+      pause < SupportConversation.readSlowest
+          ? pause
+          : SupportConversation.readSlowest,
+      () async {
+        final state = WidgetsBinding.instance.lifecycleState;
+        if (!_sending &&
+            !_finished &&
+            (state == null || state == AppLifecycleState.resumed)) {
+          await readAgain();
+        }
+        if (mounted) _wait();
+      },
+    );
   }
 
   /// Set by the last build: a finished conversation is not asked again.
@@ -149,13 +170,9 @@ class _SupportConversationState extends State<SupportConversation>
     if (tripId == null || tripId == _askedTrip) return;
     _askedTrip = tripId;
     unawaited(() async {
-      try {
-        final own = await PrefsTripHistoryRepository().list();
-        final record = own.where((r) => r.tripId == tripId).firstOrNull;
-        if (record != null && mounted) setState(() => _record = record);
-      } catch (_) {
-        // The card then has only what the conversation says.
-      }
+      // Not read: the card then has only what the conversation says.
+      final facts = await widget.tickets.rideFacts(tripId);
+      if (facts != null && mounted) setState(() => _facts = facts);
     }());
   }
 
@@ -170,8 +187,9 @@ class _SupportConversationState extends State<SupportConversation>
 
   @override
   void dispose() {
-    _again.cancel();
+    _again?.cancel();
     _reply.dispose();
+    _scroll.dispose();
     super.dispose();
   }
 
@@ -183,10 +201,11 @@ class _SupportConversationState extends State<SupportConversation>
       _readWhenBack = true;
       return;
     }
-    await read(
+    final answered = await read(
       () => widget.tickets.one(widget.ticketId),
       (next) => _ticket = next,
     );
+    _noAnswer = answered ? 0 : _noAnswer + 1;
   }
 
   Future<void> _send() async {
@@ -205,6 +224,7 @@ class _SupportConversationState extends State<SupportConversation>
       if (!mounted) return;
       _sendKey.sent();
       _reply.clear();
+      _scroll.showNewest();
       setState(() {
         _ticket = SynchronousFuture(next);
         _sending = false;
@@ -281,18 +301,18 @@ class _SupportConversationState extends State<SupportConversation>
         : readSupportMessage(first.text);
     final tripId = read.trip?.tripId ?? ticket.tripId;
     if (!ticket.fromMovera) _lookUp(tripId);
-    final record = _record?.tripId == tripId ? _record : null;
+    final facts = _facts?.tripId == tripId ? _facts : null;
     final (:title, :rest) = supportTicketTitle(ticket);
-    final trip = switch ((read.trip, record, tripId)) {
+    final trip = switch ((read.trip, facts, tripId)) {
       (final said?, _, _) => SupportTrip(
         tripId: said.tripId,
         at: said.at,
         pickup: said.pickup,
         dropoff: said.dropoff,
         money: said.money,
-        category: record?.category ?? '',
+        category: facts?.categoryText ?? '',
       ),
-      (null, final record?, _) => SupportTrip.ofRecord(record),
+      (null, final facts?, _) => SupportTrip.ofDetails(facts),
       (null, null, final id?) => SupportTrip(tripId: id),
       _ => null,
     };
@@ -397,9 +417,11 @@ class _SupportConversationState extends State<SupportConversation>
             ),
           );
         }
+        // SC-14: one message is read from its beginning.
+        _scroll.opensAtEnd = ticket.messages.length > 1;
         return page(
           SupportPageBody(
-            fromEnd: true,
+            scroll: _scroll,
             above: chat,
             // Step 6b: a message from Movera that Movera closed (or a send
             // the server refused as closed) ends with one line, no box.

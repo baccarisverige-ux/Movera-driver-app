@@ -7155,6 +7155,23 @@ class AppLocalizationsFr extends AppLocalizations {
   String get tripPickerNone => 'Aucune course ici.';
 
   @override
+  String notifYouWrote(String text) {
+    return 'Vous : $text';
+  }
+
+  @override
+  String notifSupportWrote(String text) {
+    return 'Support Movera : $text';
+  }
+
+  @override
+  String get supportWriteWithoutTrip => 'Écrire sans course';
+
+  @override
+  String get supportTripNotYours =>
+      'Cette course n’est plus la vôtre. Votre message part sans elle. Réessayez.';
+
+  @override
   String taximeterFixed(String fare) {
     return 'Taximètre : $fare (prix fixe)';
   }

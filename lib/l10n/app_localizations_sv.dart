@@ -7035,6 +7035,23 @@ class AppLocalizationsSv extends AppLocalizations {
   String get tripPickerNone => 'Inga resor här.';
 
   @override
+  String notifYouWrote(String text) {
+    return 'Du: $text';
+  }
+
+  @override
+  String notifSupportWrote(String text) {
+    return 'Movera Support: $text';
+  }
+
+  @override
+  String get supportWriteWithoutTrip => 'Skriv utan resa';
+
+  @override
+  String get supportTripNotYours =>
+      'Resan är inte din längre. Ditt meddelande skickas utan den. Försök igen.';
+
+  @override
   String taximeterFixed(String fare) {
     return 'Taxameter: $fare (fast pris)';
   }

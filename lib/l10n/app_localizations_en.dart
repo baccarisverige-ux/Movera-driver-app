@@ -7026,6 +7026,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tripPickerNone => 'No trips here.';
 
   @override
+  String notifYouWrote(String text) {
+    return 'You: $text';
+  }
+
+  @override
+  String notifSupportWrote(String text) {
+    return 'Movera Support: $text';
+  }
+
+  @override
+  String get supportWriteWithoutTrip => 'Write without a trip';
+
+  @override
+  String get supportTripNotYours =>
+      'This trip is no longer yours. Your message goes to Movera without it. Try again.';
+
+  @override
   String taximeterFixed(String fare) {
     return 'Taximeter: $fare (fixed price)';
   }

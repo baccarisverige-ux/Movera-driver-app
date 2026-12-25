@@ -27,7 +27,7 @@ class LiveSupportInbox extends StatefulWidget {
 
   /// The trip picker the topics about a trip open (tests give one with
   /// fixed trips); default [TripPickerPage] on the driver's own trips.
-  final Widget Function()? tripPicker;
+  final Widget Function(String? topic)? tripPicker;
 
   /// Today's clock; tests give a fixed one.
   final DateTime Function()? clock;
@@ -109,7 +109,11 @@ class _LiveSupportInboxState extends State<LiveSupportInbox>
         if (!mounted) return;
         SupportTrip? trip;
         if (supportTripTopics.contains(category)) {
-          final pick = await pickSupportTrip(context, widget.tripPicker);
+          final pick = await pickSupportTrip(
+            context,
+            topic: category,
+            picker: widget.tripPicker,
+          );
           if (pick == null || !mounted) return;
           if (pick.trip case final record?) trip = SupportTrip.ofRecord(record);
         }

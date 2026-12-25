@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:movera/core/history/driver_trip_details.dart';
+
 import 'package:movera/core/api/api_client.dart';
 import 'package:movera/core/api/api_error.dart';
 import 'package:movera/core/live/live_driver_services.dart';
@@ -12,7 +14,18 @@ class ServerTicketMessage {
     this.adminName,
     this.supportName,
     this.auto,
+    this.at,
   });
+
+  factory ServerTicketMessage.fromJson(Map<dynamic, dynamic> item) =>
+      ServerTicketMessage(
+        fromSupport: item['from'] == 'support',
+        text: item['text']?.toString() ?? '',
+        adminName: item['adminName']?.toString(),
+        supportName: item['supportName']?.toString(),
+        auto: item['auto']?.toString(),
+        at: _time(item['at']),
+      );
 
   final bool fromSupport;
   final String text;
@@ -25,7 +38,13 @@ class ServerTicketMessage {
   /// v0.18.231: an automatic message (`person_wrote`, `support_took`,
   /// `support_silent`, `person_silent`, `finished`); null: a person wrote it.
   final String? auto;
+
+  /// When it was written; null when the server does not say.
+  final DateTime? at;
 }
+
+DateTime? _time(Object? value) =>
+    value is String ? DateTime.tryParse(value)?.toLocal() : null;
 
 /// v0.18.15 (contract.json#supportDesk, owner QO-4): the same seven topics in
 /// both apps; the server says which are on for the driver's country.
@@ -74,9 +93,15 @@ class ServerTicket {
     this.origin = 'person',
     this.unread = false,
     this.tripId,
+    this.lastMessage,
+    this.lastMessageAt,
   });
 
   final String id;
+
+  /// SC-2: the trip the ticket is about (POST tripId, given back by the
+  /// server); the sent chat shows its ride card. Null: no trip.
+  final String? tripId;
 
   /// Contract v0.18.202 `SupportTicket.origin`: `movera` = a message from
   /// Movera (a ticket Movera opened), `person` = opened by the driver (the
@@ -86,9 +111,6 @@ class ServerTicket {
   bool get fromMovera => origin == 'movera';
   final String subject;
   final String category;
-
-  /// The trip the server tied to it (v0.18.226); null: none.
-  final String? tripId;
 
   /// `open`, `pending` (Movera answered), `resolved` or `closed`.
   final String status;
@@ -106,27 +128,50 @@ class ServerTicket {
   /// one ticket ([ServerSupportTickets.one]) marks it read on the server.
   final bool unread;
 
+  /// v0.18.268 (`supportDesk.lastWords`): the newest message, in the list
+  /// too; null from an older server.
+  final ServerTicketMessage? lastMessage;
+
+  /// When that message was written (`lastMessageAt`, every server).
+  final DateTime? lastMessageAt;
+
+  /// The same ticket once he has opened it.
+  ServerTicket asRead() => ServerTicket(
+    id: id,
+    subject: subject,
+    category: category,
+    status: status,
+    messages: messages,
+    feedback: feedback,
+    feedbackStars: feedbackStars,
+    origin: origin,
+    tripId: tripId,
+    lastMessage: lastMessage,
+    lastMessageAt: lastMessageAt,
+  );
+
   static ServerTicket fromJson(Map<String, dynamic> json) => ServerTicket(
     id: json['ticketId']?.toString() ?? '',
     subject: json['subject']?.toString() ?? '',
     category: json['category']?.toString() ?? '',
     status: json['status']?.toString() ?? 'open',
-    tripId: json['tripId']?.toString(),
     feedback: (json['feedback'] as Map?)?['text']?.toString(),
     feedbackStars: ((json['feedback'] as Map?)?['stars'] as num?)?.toInt(),
     unread: json['unread'] == true,
+    tripId: switch (json['tripId']) {
+      final String id when id.isNotEmpty => id,
+      _ => null,
+    },
     origin: json['origin'] == 'movera' ? 'movera' : 'person',
     messages: [
       for (final item in (json['messages'] as List? ?? const []))
-        if (item is Map)
-          ServerTicketMessage(
-            fromSupport: item['from'] == 'support',
-            text: item['text']?.toString() ?? '',
-            adminName: item['adminName']?.toString(),
-            supportName: item['supportName']?.toString(),
-            auto: item['auto']?.toString(),
-          ),
+        if (item is Map) ServerTicketMessage.fromJson(item),
     ],
+    lastMessage: switch (json['lastMessage']) {
+      final Map<dynamic, dynamic> last => ServerTicketMessage.fromJson(last),
+      _ => null,
+    },
+    lastMessageAt: _time(json['lastMessageAt']),
   );
 }
 
@@ -182,6 +227,22 @@ class ServerSupportTickets {
       for (final item in (page['items'] as List? ?? const []))
         if (item is Map) ServerTicket.fromJson(Map<String, dynamic>.from(item)),
     ];
+  }
+
+  /// The ride card's facts (whelp1): the same `GET /driver/trips/{id}/
+  /// details` that Trip details reads (no new server call). Null when it
+  /// cannot be read (offline, not found, an older server): the card then
+  /// shows the trip number alone.
+  Future<DriverTripDetails?> rideFacts(String tripId) async {
+    try {
+      return DriverTripDetails.tryParse(
+        await _api.get(
+          '/api/v1/driver/trips/${Uri.encodeComponent(tripId)}/details',
+        ),
+      );
+    } catch (_) {
+      return null;
+    }
   }
 
   Future<ServerTicket> one(String ticketId) async => ServerTicket.fromJson(

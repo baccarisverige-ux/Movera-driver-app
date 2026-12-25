@@ -2,9 +2,12 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:movera/core/dispatch/dispatch_repository.dart';
+import 'package:movera/core/notifications/foreground_notices.dart';
 import 'package:movera/core/notifications/notice_groups.dart';
+import 'package:movera/core/support/server_support_tickets.dart';
 import 'package:movera/presentation/driver/notifications/notice_source.dart';
 import 'package:movera/presentation/driver/notifications/notice_tile.dart';
+import 'package:movera/presentation/driver/notifications/support_conversations.dart';
 import 'package:movera/presentation/driver/scheduled rides/scheduled_rides.dart';
 import 'package:movera/core/account/account_error_message.dart';
 import 'package:movera/core/account/driver_account.dart';
@@ -44,6 +47,7 @@ class ServerNotificationsScreen extends StatefulWidget {
     this.openNotificationId,
     this.loadHistory,
     this.dispatchRepository,
+    this.tickets,
   }) : assert(account != null || source != null);
 
   /// The live account; null in a demo build.
@@ -62,6 +66,10 @@ class ServerNotificationsScreen extends StatefulWidget {
 
   /// Demo builds: "View" on a booked ride.
   final DispatchRepository? dispatchRepository;
+
+  /// The driver's support conversations (wnot2): the live build's own by
+  /// default, none in a demo build.
+  final ServerSupportTickets? tickets;
 
   @override
   State<ServerNotificationsScreen> createState() =>
@@ -94,6 +102,15 @@ class _ServerNotificationsScreenState extends State<ServerNotificationsScreen>
   late String? _pendingOpen = widget.openNotificationId;
   Listenable? _changes;
 
+  /// wnot2: his support conversations; what was read stays when a later
+  /// read fails (offline).
+  late final ServerSupportTickets? _support =
+      widget.tickets ??
+      (widget.account == null ? null : ServerSupportTickets.fromApp());
+  List<ServerTicket> _conversations = const [];
+  late bool _conversationsRead = _support == null;
+  int _conversationReads = 0;
+
   _TabList get _list => _tabs[_tab]!;
 
   @override
@@ -102,18 +119,28 @@ class _ServerNotificationsScreenState extends State<ServerNotificationsScreen>
     WidgetsBinding.instance.addObserver(this);
     _counts = widget.account?.unreadCounts.value;
     _changes = _source.changes?..addListener(_onChanged);
+    ForegroundNotices.instance.pushes.addListener(_onPush);
     _reload();
   }
 
   @override
   void dispose() {
     _changes?.removeListener(_onChanged);
+    ForegroundNotices.instance.pushes.removeListener(_onPush);
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
 
   void _onChanged() {
     if (mounted) unawaited(_load(_tab));
+  }
+
+  /// A push came while the list is open: support's answer shows at once.
+  /// Under another page the list is read when he comes back to it.
+  void _onPush() {
+    if (mounted && (ModalRoute.of(context)?.isCurrent ?? true)) {
+      unawaited(_reload());
+    }
   }
 
   @override
@@ -123,7 +150,45 @@ class _ServerNotificationsScreenState extends State<ServerNotificationsScreen>
 
   /// The list of the chip shown and the counts (pull to refresh, resume,
   /// back from a screen a row opened).
-  Future<void> _reload() => Future.wait([_load(_tab), _loadCounts()]);
+  Future<void> _reload() =>
+      Future.wait([_load(_tab), _loadCounts(), _loadConversations()]);
+
+  Future<void> _loadConversations() async {
+    final support = _support;
+    if (support == null) return;
+    final read = ++_conversationReads;
+    try {
+      final tickets = await support.mine();
+      // A late answer never replaces a newer one.
+      if (mounted && read == _conversationReads) {
+        setState(() => _conversations = tickets);
+      }
+    } catch (_) {
+      // What is known stays; the notices alone show as before.
+    } finally {
+      if (mounted && !_conversationsRead) {
+        setState(() => _conversationsRead = true);
+      }
+    }
+  }
+
+  /// The rows of the chip shown: a conversation stands under Messages, and
+  /// his own under All too (wnot2).
+  List<ServerNotification> _rows() {
+    final list = _list;
+    return switch (_tab) {
+      NoticeTab.messages => SupportConversations.into(
+        collapseByTicket(list.items),
+        _conversations,
+        more: list.cursor != null,
+      ),
+      NoticeTab.all => SupportConversations.into(list.items, [
+        for (final ticket in _conversations)
+          if (!ticket.fromMovera) ticket,
+      ], more: list.cursor != null),
+      _ => list.items,
+    };
+  }
 
   Future<void> _loadCounts() async {
     try {
@@ -257,12 +322,20 @@ class _ServerNotificationsScreenState extends State<ServerNotificationsScreen>
     // Step 6a: a Meddelanden row stands for its whole ticket.
     final ticket = notice.isMessage ? notice.ticketId : null;
     final unread = <String>{
-      if (!notice.read) notice.notificationId,
+      if (!notice.read && !SupportConversations.isRow(notice))
+        notice.notificationId,
       if (ticket != null)
         for (final tab in _tabs.values)
           for (final item in tab.items)
             if (!item.read && item.ticketId == ticket) item.notificationId,
     };
+    if (ticket != null && _conversations.any((t) => t.id == ticket)) {
+      setState(() {
+        _conversations = [
+          for (final t in _conversations) t.id == ticket ? t.asRead() : t,
+        ];
+      });
+    }
     if (unread.isNotEmpty) {
       setState(() {
         for (final tab in _tabs.values) {
@@ -400,12 +473,17 @@ class _ServerNotificationsScreenState extends State<ServerNotificationsScreen>
   Widget _body() {
     final list = _list;
     final key = PageStorageKey<String>('notifications-list-${_tab.name}');
-    if (!list.loaded && list.loading && list.error == null) {
+    final rows = _rows();
+    final waits =
+        !_conversationsRead &&
+        rows.isEmpty &&
+        (_tab == NoticeTab.all || _tab == NoticeTab.messages);
+    if ((!list.loaded && list.loading || waits) && list.error == null) {
       return const Center(
         child: CircularProgressIndicator(color: MoveraPageColors.blue),
       );
     }
-    if (list.items.isEmpty) {
+    if (rows.isEmpty) {
       final error = list.error;
       return RefreshIndicator(
         color: MoveraPageColors.blue,
@@ -442,9 +520,6 @@ class _ServerNotificationsScreenState extends State<ServerNotificationsScreen>
     }
     final error = list.error;
     final now = DateTime.now();
-    final rows = _tab == NoticeTab.messages
-        ? collapseByTicket(list.items)
-        : list.items;
     // Mockup: "Nytt" (unread) above "Tidigare" (read), newest first in each.
     final fresh = [
       for (final n in rows)

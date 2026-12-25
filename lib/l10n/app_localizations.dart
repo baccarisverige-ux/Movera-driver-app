@@ -11955,6 +11955,30 @@ abstract class AppLocalizations {
   /// **'No trips here.'**
   String get tripPickerNone;
 
+  /// (driver-support-2) wnot2: Notifications, a support conversation whose last words are the driver's own.
+  ///
+  /// In en, this message translates to:
+  /// **'You: {text}'**
+  String notifYouWrote(String text);
+
+  /// (driver-support-2) wnot2: Notifications, a support conversation whose last words are support's.
+  ///
+  /// In en, this message translates to:
+  /// **'Movera Support: {text}'**
+  String notifSupportWrote(String text);
+
+  /// (driver-support-2) Choose trip, topic Safety: the quiet line under the list (a trip that is going on is not in it).
+  ///
+  /// In en, this message translates to:
+  /// **'Write without a trip'**
+  String get supportWriteWithoutTrip;
+
+  /// (driver-support-2) Support, 404 trip_not_found and the message could not be sent without the trip either.
+  ///
+  /// In en, this message translates to:
+  /// **'This trip is no longer yours. Your message goes to Movera without it. Try again.'**
+  String get supportTripNotYours;
+
   /// Contract v0.18.209 moveraCredit.taximeter (owner 2026-12-11, full fare as a fixed price): the full fare keyed in the taximeter as a fixed price (the server's taximeter.fixedPrice). Verbatim contract moveraCredit.taximeter.texts.taximeterFixed.
   ///
   /// In en, this message translates to:

@@ -165,5 +165,9 @@
   "tripPickerRange": "{range} · {count, plural, =1{1 resa} other{{count} resor}}",
   "tripPickerFinished": "Avslutade",
   "tripPickerCancelled": "Avbrutna",
-  "tripPickerNone": "Inga resor här."
+  "tripPickerNone": "Inga resor här.",
+  "notifYouWrote": "Du: {text}",
+  "notifSupportWrote": "Movera Support: {text}",
+  "supportWriteWithoutTrip": "Skriv utan resa",
+  "supportTripNotYours": "Resan är inte din längre. Ditt meddelande skickas utan den. Försök igen."
 }

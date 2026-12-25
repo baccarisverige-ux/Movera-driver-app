@@ -353,5 +353,13 @@
   "tripPickerCancelled": "Cancelled",
   "@tripPickerCancelled": {"description": "(driver-support-2) Trip picker filter: only trips that were cancelled."},
   "tripPickerNone": "No trips here.",
-  "@tripPickerNone": {"description": "(driver-support-2) Trip picker: no trip for the chosen days and filter."}
+  "@tripPickerNone": {"description": "(driver-support-2) Trip picker: no trip for the chosen days and filter."},
+  "notifYouWrote": "You: {text}",
+  "@notifYouWrote": {"description": "(driver-support-2) wnot2: Notifications, a support conversation whose last words are the driver's own.", "placeholders": {"text": {"type": "String"}}},
+  "notifSupportWrote": "Movera Support: {text}",
+  "@notifSupportWrote": {"description": "(driver-support-2) wnot2: Notifications, a support conversation whose last words are support's.", "placeholders": {"text": {"type": "String"}}},
+  "supportWriteWithoutTrip": "Write without a trip",
+  "@supportWriteWithoutTrip": {"description": "(driver-support-2) Choose trip, topic Safety: the quiet line under the list (a trip that is going on is not in it)."},
+  "supportTripNotYours": "This trip is no longer yours. Your message goes to Movera without it. Try again.",
+  "@supportTripNotYours": {"description": "(driver-support-2) Support, 404 trip_not_found and the message could not be sent without the trip either."}
 }

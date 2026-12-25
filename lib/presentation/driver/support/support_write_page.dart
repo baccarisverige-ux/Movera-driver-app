@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:movera/core/history/driver_trip_details.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/support/local_support_repository.dart';
 import 'package:movera/core/support/server_support_tickets.dart';
@@ -16,10 +17,14 @@ import 'package:movera/widgets/movera_page.dart';
 
 /// Opens Choose trip; null: he went back without choosing.
 Future<TripPick?> pickSupportTrip(
-  BuildContext context, [
-  Widget Function()? picker,
-]) => Navigator.of(context).push<TripPick>(
-  MaterialPageRoute(builder: (_) => picker?.call() ?? const TripPickerPage()),
+  BuildContext context, {
+  required String? topic,
+  Widget Function(String? topic)? picker,
+}) => Navigator.of(context).push<TripPick>(
+  MaterialPageRoute(
+    builder: (_) =>
+        picker?.call(topic) ?? TripPickerPage(withoutTrip: topic == 'safety'),
+  ),
 );
 
 /// The writing page. It ends when he goes back or when the message is sent;
@@ -35,7 +40,7 @@ Future<void> openSupportWritePage(
   LocalSupportRepository? phoneDrafts,
   VoidCallback? onChanged,
   VoidCallback? onNew,
-  Widget Function()? tripPicker,
+  Widget Function(String? topic)? tripPicker,
   DateTime Function()? clock,
 }) {
   final navigator = Navigator.of(context);
@@ -129,7 +134,7 @@ class SupportWritePage extends StatefulWidget {
 
   /// [open]: this page is still in front, the conversation takes its place.
   final void Function(ServerTicket ticket, {required bool open}) onSent;
-  final Widget Function()? tripPicker;
+  final Widget Function(String? topic)? tripPicker;
   final DateTime Function()? clock;
 
   @override
@@ -165,9 +170,37 @@ class _SupportWritePageState extends State<SupportWritePage> {
   /// The trip he chose on this page after choosing the topic here.
   SupportTrip? _picked;
 
+  /// Movera switched his topic off (the trip's zone decides): his trip stays
+  /// with the message whatever topic he chooses now.
+  bool _keepTrip = false;
+
+  /// The server says the trip is not his: from then on sent without it.
+  bool _notHis = false;
+
+  /// The server's details of the trip (the total, its places).
+  DriverTripDetails? _facts;
+
+  /// Once he has sent, the text stays as it was: a second try after a lost
+  /// answer must be the same message.
+  bool _tried = false;
+
   /// The trip that goes with the message.
-  SupportTrip? get _trip =>
-      widget.trip ?? (supportTripTopics.contains(_category) ? _picked : null);
+  SupportTrip? get _trip {
+    final trip =
+        widget.trip ??
+        (_keepTrip || supportTripTopics.contains(_category) ? _picked : null);
+    final facts = _facts;
+    return trip == null || facts == null || facts.tripId != trip.tripId
+        ? trip
+        : trip.withDetails(facts);
+  }
+
+  Future<void> _learn(SupportTrip? trip) async {
+    if (trip == null || trip.whole) return;
+    final facts = await widget.tickets.rideFacts(trip.tripId);
+    if (facts == null || !mounted || _tried) return;
+    setState(() => _facts = facts);
+  }
 
   late final DateTime _opened = (widget.clock ?? DateTime.now)();
 
@@ -178,6 +211,7 @@ class _SupportWritePageState extends State<SupportWritePage> {
   void initState() {
     super.initState();
     unawaited(_fillFromPhone());
+    unawaited(_learn(widget.trip));
   }
 
   /// The page is open already: a slow phone storage never holds it back, and
@@ -228,6 +262,7 @@ class _SupportWritePageState extends State<SupportWritePage> {
   /// has that country's topics).
   Future<void> _readTopicsAgain(String refused) async {
     setState(() {
+      _keepTrip = true;
       _category = null;
       _error = tr.supportTopicClosed;
     });
@@ -276,10 +311,15 @@ class _SupportWritePageState extends State<SupportWritePage> {
       _error = null;
     });
     if (!supportTripTopics.contains(topic) || _trip != null) return;
-    final pick = await pickSupportTrip(context, widget.tripPicker);
+    final pick = await pickSupportTrip(
+      context,
+      topic: topic,
+      picker: widget.tripPicker,
+    );
     final record = pick?.trip;
     if (record == null || !mounted) return;
     setState(() => _picked = SupportTrip.ofRecord(record));
+    unawaited(_learn(_picked));
   }
 
   Future<void> _send() async {
@@ -296,6 +336,7 @@ class _SupportWritePageState extends State<SupportWritePage> {
     }
     setState(() {
       _sending = true;
+      _tried = true;
       _error = null;
     });
     final trip = _trip;
@@ -317,10 +358,11 @@ class _SupportWritePageState extends State<SupportWritePage> {
     try {
       ServerTicket ticket;
       try {
-        ticket = await open(trip?.tripId);
+        ticket = await open(_notHis ? null : trip?.tripId);
       } catch (error) {
-        if (trip == null || !tripNotTaken(error)) rethrow;
+        if (trip == null || _notHis || !tripNotTaken(error)) rethrow;
         // Not his trip on the server: the details are in the text.
+        _notHis = true;
         ticket = await open(null);
       }
       // Also when he closed the page meanwhile.
@@ -339,7 +381,10 @@ class _SupportWritePageState extends State<SupportWritePage> {
       }
       setState(() {
         _sending = false;
-        _error = ticketErrorText(error, tr);
+        // Never "try again" alone when the trip is what was refused.
+        _error = _notHis && ticketErrorText(error, tr) == tr.supportSendFailed
+            ? tr.supportTripNotYours
+            : ticketErrorText(error, tr);
       });
     }
   }
