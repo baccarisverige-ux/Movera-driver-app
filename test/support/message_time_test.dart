@@ -54,16 +54,19 @@ void main() {
       final his = t.getRect(find.text('21:52'));
       final own = bubble(t, 'The price is wrong');
       expect(his.top, greaterThan(own.bottom));
-      expect(his.right, closeTo(own.right, 26));
+      // The line under his bubble is the time and then the ticks: the ticks
+      // are its right end, the time stands left of them (chat-normal-1).
+      final ticks = byName('support-sent-ticks');
+      expect(ticks, findsOneWidget);
+      expect(t.getRect(ticks).right, closeTo(own.right, 6));
+      expect(his.right, lessThan(t.getRect(ticks).left));
 
       final under = t.getRect(find.text('22:10'));
       final support = bubble(t, 'I am looking at it.');
       expect(under.top, greaterThan(support.bottom));
-      expect(under.left, closeTo(support.left, 7));
+      expect(under.left, closeTo(support.left, 6));
       expect(t.widget<Text>(find.text('22:10')).style!.color, SupportLook.meta);
       expect(find.text('08:05'), findsOneWidget);
-      final ticks = byName('support-sent-ticks');
-      expect(ticks, findsOneWidget);
       expect(t.getCenter(ticks).dy, closeTo(his.center.dy, 3));
       // Who answers: the top bar only.
       expect(find.text('Muhammad'), findsOneWidget);

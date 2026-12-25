@@ -157,7 +157,7 @@ void main() {
       expect(
         tester.getTopLeft(find.byKey(const ValueKey('live-ticket-reply'))).dy -
             tester.getBottomLeft(find.text('Message 2')).dy,
-        lessThan(70),
+        closeTo(60, 2),
       );
       await tester.pumpWidget(const SizedBox());
       await open(tester, 1, text: List.filled(400, 'word').join(' '));
