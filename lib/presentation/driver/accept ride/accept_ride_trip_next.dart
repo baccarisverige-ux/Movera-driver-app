@@ -606,6 +606,7 @@ extension _AcceptRideTripNext on _AcceptRideState {
           paidByCash: _AcceptRidePayment(this)._paidByCashNow,
           paymentMethod: _AcceptRidePayment(this)._paymentMethodNow,
           ratingAllowed: finish.ratingAllowed,
+          cashCollected: cash?.formatted,
           receiptNumber: finish.receiptNumber,
         ),
       ),

@@ -304,7 +304,11 @@ extension _AcceptRideTrip on _AcceptRideState {
   /// with the waiting fee.
   ({WaybillRecord paid, String? cash}) _settledPaid() {
     var paid = _paidWaybill();
-    var cash = _AcceptRidePayment(this)._paidByCashNow ? _cashToCollect : null;
+    // Without the server's final numbers: what he confirmed on the collect
+    // page, which the server took with the finish.
+    var cash = _AcceptRidePayment(this)._paidByCashNow
+        ? _confirmedCash?.formatted ?? _cashToCollect
+        : null;
     final money = _AcceptRideLive(this)._settledMoney();
     if (money != null) {
       paid = _withMoney(paid, money);
@@ -1414,6 +1418,7 @@ extension _AcceptRideTrip on _AcceptRideState {
           nextRideLater: nextRideLater,
           paidByCash: _AcceptRidePayment(this)._paidByCashNow,
           paymentMethod: _AcceptRidePayment(this)._paymentMethodNow,
+          cashCollected: _settledPaid().cash,
           receiptNumber: _AcceptRideStateGetters(
             this,
           )._serverMoney?.finish?.receiptNumber,

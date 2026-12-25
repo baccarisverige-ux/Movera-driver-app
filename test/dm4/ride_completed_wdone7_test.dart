@@ -46,6 +46,8 @@ Future<List<String>> _pump(
   WidgetTester tester,
   WaybillRecord record, {
   String? receiptNumber = 'SE-2026-1042',
+  // What he took on the collect page: 50 kr came from the rider's wallet.
+  String? cashCollected = '194,00 kr',
   Future<TripDetailsResult> Function(String tripId)? loadDetails,
 }) async {
   // Each call opens a new page (as the trip screen pushes it).
@@ -72,6 +74,7 @@ Future<List<String>> _pump(
         paidByCash: record.paidByCash,
         paymentMethod: record.paymentMethod,
         receiptNumber: receiptNumber,
+        cashCollected: cashCollected,
         onHelp: (_, tripId) async => helped.add(tripId),
         loadDetails: loadDetails ?? (_) async => const TripDetailsUseLegacy(),
       ),
@@ -144,7 +147,7 @@ void main() {
     expect(_value(tester, 'Centralvägen 4'), 'Salem');
     expect(_value(tester, 'Passenger'), 'Anna');
     expect(_value(tester, 'Payment'), 'Cash');
-    expect(_value(tester, 'Cash collected'), '244,00 kr');
+    expect(_value(tester, 'Cash collected'), '194,00 kr');
     expect(_value(tester, 'Ride type'), 'Comfort');
     expect(_value(tester, 'Vehicle'), 'Volvo XC60');
     expect(_value(tester, 'License plate'), 'ABC 123');

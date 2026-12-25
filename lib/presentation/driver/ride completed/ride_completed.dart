@@ -47,6 +47,7 @@ class DriverRideCompleted extends StatefulWidget {
     this.ratingSender,
     this.ratingAllowed = true,
     this.receiptNumber,
+    this.cashCollected,
     this.onHelp,
     this.loadDetails,
   });
@@ -82,6 +83,11 @@ class DriverRideCompleted extends StatefulWidget {
   /// the running receipt number of this paid end (`finish.receiptNumber`),
   /// printed on the trip end; null hides the row (older trip or server).
   final String? receiptNumber;
+
+  /// On a cash trip, the cash the driver took, as the collect page showed
+  /// it: the fare less the rider's wallet part and Movera's credit. Null or
+  /// no amount: the server's trip details say it, else there is no row.
+  final String? cashCollected;
 
   /// "Get help with the trip": today's trip help ([openTripHelp]); a test
   /// gives its own.
@@ -487,8 +493,8 @@ class _DriverRideCompletedState extends State<DriverRideCompleted> {
     );
   }
 
-  /// Payment and, only when paid in cash, the cash collected (the rider's
-  /// fare as the server sent it). A card names its method and says
+  /// Payment and, only when paid in cash, the cash collected (never the
+  /// fare: a wallet or Movera may have paid a part). A card names its method and says
   /// "collect nothing" under it, as today. Unknown: no band.
   List<Widget> _payment(WaybillRecord? record) {
     final card =
@@ -500,7 +506,11 @@ class _DriverRideCompletedState extends State<DriverRideCompleted> {
       null => null,
     };
     if (method == null) return const [];
-    final collected = widget.paidByCash == true ? _riderFare(record) : null;
+    final settled = widget.cashCollected;
+    final collected = widget.paidByCash != true
+        ? null
+        : (settled == null ? null : Money.parseLabel(settled)) ??
+              _details?.summary.cashCollected;
     return [
       const SizedBox(height: _gap),
       MoveraBand(

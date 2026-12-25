@@ -170,10 +170,11 @@ class TripHistoryRecord {
     final owed = owedLabel == null ? null : Money.parseLabel(owedLabel);
     if (owed != null) {
       final share = Money.parseLabel(fare, currency: owed.currency);
-      final cash = Money.parseLabel(
-        cashCollected ?? fare,
-        currency: owed.currency,
-      );
+      // Not known: no line, never his own share as the cash he took.
+      final label = cashCollected;
+      final cash = label == null
+          ? null
+          : Money.parseLabel(label, currency: owed.currency);
       return share == null || cash == null
           ? null
           : CashBalance.fromServer(
