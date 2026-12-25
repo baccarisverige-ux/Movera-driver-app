@@ -11,6 +11,7 @@ class DriverLocation {
     this.speedMetersPerSecond,
     this.measuredAt,
     this.accuracyMeters,
+    this.zeroAtRunMs,
   });
 
   final GeoPoint point;
@@ -29,6 +30,11 @@ class DriverLocation {
       : previous;
   final DateTime? measuredAt;
   final double? accuracyMeters;
+
+  /// The phone's running clock (`run_clock.dart`) when this place was new:
+  /// its age at any later moment is the clock then minus this. Null: no
+  /// such clock, so its age is never told.
+  final int? zeroAtRunMs;
 
   /// Map and demo boundary. A real measured GPS fix must be fresh and
   /// accurate; metadata-free demo points remain usable for frontend previews.
