@@ -234,13 +234,16 @@ void main() {
         );
         await openSheet(tester);
         if (pulled) await pullSheet(tester);
-        Finder shield() => find
-            .byWidgetPredicate(
-              (w) =>
-                  w.key == const ValueKey('ride-sheet-safety') ||
-                  w.key == const ValueKey('active-ride-safety-above-sheet'),
-            )
-            .hitTestable();
+        Finder shield() => byKey('ride-sheet-safety').hitTestable();
+        // A small phone with large text: he scrolls to it (owner
+        // 2026-12-25: none floats over the open sheet).
+        Future<void> scrollToIt() async {
+          if (size.width > 320) return;
+          await tester.ensureVisible(byKey('ride-sheet-safety').first);
+          await tester.pump();
+        }
+
+        await scrollToIt();
         expect(shield(), findsOneWidget);
         if (byKey('ride-radar').hitTestable().evaluate().isEmpty) {
           await tester.ensureVisible(byKey('ride-radar'));
@@ -251,14 +254,20 @@ void main() {
         for (var i = 0; i < 45; i++) {
           await topFrames(tester, 1);
           if (byKey('ride-radar-notice-off').evaluate().isNotEmpty) seen++;
+          await scrollToIt();
           expect(shield(), findsAtLeastNWidgets(1), reason: 'frame $i');
         }
         expect(seen, greaterThan(10));
         expect(tester.takeException(), isNull);
 
+        if (size.width <= 320) {
+          await tester.ensureVisible(byKey('ride-radar').first);
+          await topFrames(tester, 2);
+        }
         await tester.tap(byKey('ride-radar'));
         await topFrames(tester, 13);
         await shoot(tester, 'radar-safety-${size.width.toInt()}');
+        await scrollToIt();
         await tester.tap(shield().first);
         await topFrames(tester, 8);
         expect(find.byType(SafetyToolKits), findsOneWidget);

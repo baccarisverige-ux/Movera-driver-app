@@ -225,7 +225,6 @@ void main() {
             'active-ride-recenter-button',
             'active-ride-navigation-button',
             'active-ride-safety-button',
-            'active-ride-safety-above-sheet',
           ]) {
             final button = find.byKey(ValueKey<String>(key));
             if (button.evaluate().isEmpty) continue;
