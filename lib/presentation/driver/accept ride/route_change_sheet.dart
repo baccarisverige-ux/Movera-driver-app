@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 export 'package:movera/core/waybill/waybill_route.dart';
 
@@ -10,6 +9,7 @@ import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/money/money.dart';
 import 'package:movera/core/ride/trip_live_details.dart';
 import 'package:movera/core/safety/ride_check.dart';
+import 'package:movera/presentation/driver/accept%20ride/bottom_ask_sheet.dart';
 import 'package:movera/presentation/driver/accept%20ride/cancel_sheets.dart';
 import 'package:movera/presentation/driver/accept%20ride/ride_sheet_style.dart';
 import 'package:movera/widgets/large_text.dart';
@@ -122,147 +122,17 @@ class _RouteChangeSheetState extends State<RouteChangeSheet> {
       if (earnings != null)
         _EarningsRow(earnings: earnings, difference: change.earningsDifference),
     ];
-    final bottom = math.max(
-      _Look.footSide,
-      MediaQuery.paddingOf(context).bottom - 1.7,
-    );
-    return ConstrainedBox(
-      constraints: BoxConstraints(maxHeight: widget.maxHeight),
-      child: RideLetters(
-        child: DecoratedBox(
-          // Its edge over the opened ride sheet, white on white.
-          decoration: const BoxDecoration(
-            borderRadius: _Look.corners,
-            boxShadow: [
-              BoxShadow(
-                color: Color(0x33121622),
-                offset: Offset(0, -2),
-                blurRadius: 16,
-              ),
-            ],
-          ),
-          child: Material(
-            key: const ValueKey<String>('route-change-sheet'),
-            color: Colors.white,
-            clipBehavior: Clip.antiAlias,
-            borderRadius: _Look.corners,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Flexible(
-                  child: ColoredBox(
-                    color: RideSheet.grey,
-                    child: SingleChildScrollView(
-                      physics: const ClampingScrollPhysics(),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          _head(),
-                          ConstrainedBox(
-                            constraints: const BoxConstraints(
-                              minHeight: _Look.bodyHeight,
-                            ),
-                            child: Padding(
-                              padding: const EdgeInsets.fromLTRB(
-                                _Look.side,
-                                14.9,
-                                _Look.side,
-                                20,
-                              ),
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  if (rows.isNotEmpty) _card(rows),
-                                  _under(change, left),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-                DecoratedBox(
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Color(0x101B1C20),
-                        offset: Offset(0, -2.6),
-                        blurRadius: 7.9,
-                      ),
-                    ],
-                  ),
-                  child: Padding(
-                    padding: EdgeInsets.fromLTRB(
-                      _Look.footSide,
-                      9.6,
-                      _Look.footSide,
-                      bottom,
-                    ),
-                    child: _buttons(left),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
+    return BottomAskSheet(
+      sheetKey: const ValueKey<String>('route-change-sheet'),
+      title: tr.g7RouteAsk,
+      titleKey: const ValueKey<String>('route-change-title'),
+      bodyHeight: 266,
+      maxHeight: widget.maxHeight,
+      rows: rows,
+      belowCard: _under(change, left),
+      buttons: _buttons(left),
     );
   }
-
-  Widget _head() => ColoredBox(
-    color: Colors.white,
-    child: Padding(
-      padding: const EdgeInsets.fromLTRB(20, 8.7, 20, 22),
-      child: Column(
-        children: [
-          const RideQuestionGrip(40.2, 3.5, Color(0xFFD3D6DD)),
-          const SizedBox(height: 17.6),
-          Semantics(
-            header: true,
-            child: KeepWordsText(
-              tr.g7RouteAsk,
-              textKey: const ValueKey<String>('route-change-title'),
-              textAlign: TextAlign.center,
-              style: _Look.title,
-            ),
-          ),
-        ],
-      ),
-    ),
-  );
-
-  Widget _card(List<Widget> rows) => DecoratedBox(
-    decoration: BoxDecoration(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(17.5),
-      boxShadow: const [
-        BoxShadow(
-          color: Color(0x0D1B1C20),
-          offset: Offset(0, 3.5),
-          blurRadius: 11,
-        ),
-      ],
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final (i, row) in rows.indexed) ...[
-          if (i > 0)
-            const SizedBox(
-              height: 1,
-              child: ColoredBox(color: Color(0xFFECEEF2)),
-            ),
-          row,
-        ],
-      ],
-    ),
-  );
 
   /// The stops, the seconds left and the thin bar of the same time.
   Widget _under(TripRouteChange change, int left) => Padding(
@@ -342,19 +212,9 @@ class _RouteChangeSheetState extends State<RouteChangeSheet> {
 
 /// The approved picture's sizes (its px x 402 / 920).
 abstract final class _Look {
-  static const corners = BorderRadius.vertical(top: Radius.circular(15.7));
-  static const side = 16.2, inside = 16.6, footSide = 7.9;
+  static const inside = BottomAskSheet.inside;
+  static const _quiet = BottomAskSheet.quiet;
 
-  /// The grey part, also when it holds little.
-  static const bodyHeight = 266.0;
-  static const _quiet = Color(0xFF737984);
-
-  static final title = MoveraPageText.style(
-    19.2,
-    weight: FontWeight.w700,
-    line: 23.3,
-    spacing: -.26,
-  );
   static final label = MoveraPageText.style(12.2, color: _quiet, line: 14.8);
   static final place = MoveraPageText.style(
     16.6,

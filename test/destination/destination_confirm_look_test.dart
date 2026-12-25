@@ -102,7 +102,7 @@ void main() {
     expect(_text(tester, 'destination-confirm-title'), 'Sergels torg 1');
     // Under the name: the way and the arrival, both in today's words.
     expect(
-      _text(tester, 'destination-confirm-summary'),
+      _text(tester, 'destination-confirm-summary').replaceAll('\u00A0', ' '),
       '38,1 km · 34 min · Framme kl. 13:05',
     );
     expect(find.text('Snabbaste vägen till ditt mål'), findsOneWidget);
