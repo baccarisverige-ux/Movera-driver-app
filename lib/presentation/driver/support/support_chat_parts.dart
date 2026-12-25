@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/widgets/movera_page.dart';
 
-/// wsup2 (right): one message. His own in Movera blue on the right,
-/// support's in grey on the left with the sender under it.
+/// driver-support-2 (3, 4): one message. His own black on the right,
+/// Movera's grey on the left with the sender above the words. Sizes:
+/// d2.cjs px / 2.341.
 class SupportBubble extends StatelessWidget {
   const SupportBubble({
     super.key,
@@ -16,96 +18,261 @@ class SupportBubble extends StatelessWidget {
   final String text;
   final bool mine;
 
-  /// Shown under a support message (the name line, or Movera's own).
+  /// Shown over a support message (the name line, or Movera's own).
   final Widget? sender;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 14),
-    child: Column(
-      crossAxisAlignment: mine
-          ? CrossAxisAlignment.end
-          : CrossAxisAlignment.start,
-      children: [
-        FractionallySizedBox(
-          widthFactor: 0.82,
+  Widget build(BuildContext context) {
+    const round = Radius.circular(18.8);
+    const small = Radius.circular(5.1);
+    return Padding(
+      padding: const EdgeInsets.only(top: 10.3),
+      child: FractionallySizedBox(
+        widthFactor: 0.82,
+        alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
+        child: Align(
           alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
-          child: Align(
-            alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: mine ? MoveraPageColors.blue : grey,
-                borderRadius: BorderRadius.circular(16),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: mine ? MoveraPageColors.ink : grey,
+              borderRadius: BorderRadius.only(
+                topLeft: round,
+                topRight: round,
+                bottomLeft: mine ? round : small,
+                bottomRight: mine ? small : round,
               ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 9,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 14.5,
+                vertical: 10.2,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (sender case final sender?)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 2.6),
+                      child: DefaultTextStyle.merge(
+                        style: MoveraPageText.style(
+                          12,
+                          color: MoveraPageColors.label,
+                        ),
+                        child: sender,
+                      ),
+                    ),
+                  Text(
+                    text,
+                    style: MoveraPageText.style(
+                      14.5,
+                      line: 18.8,
+                      color: mine ? Colors.white : MoveraPageColors.ink,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The scrolling part of a Support page over its writing field. With large
+/// text and the keyboard up on a small phone the field may be taller than
+/// what is left: then it scrolls, its last line and the button in view.
+class SupportPageBody extends StatelessWidget {
+  const SupportPageBody({
+    super.key,
+    required this.above,
+    required this.bottom,
+    this.fromEnd = false,
+  });
+
+  /// A conversation opens at its newest message; a short one stands at the
+  /// top of the page all the same.
+  final bool fromEnd;
+  final List<Widget> above;
+  final Widget bottom;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, room) => Column(
+      children: [
+        Expanded(
+          child: LayoutBuilder(
+            builder: (context, room) => SingleChildScrollView(
+              reverse: fromEnd,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight: room.maxHeight,
+                  minWidth: room.maxWidth,
                 ),
-                child: Text(
-                  text,
-                  style: MoveraPageText.style(
-                    16,
-                  ).copyWith(color: mine ? Colors.white : MoveraPageColors.ink),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(15.8, 18, 15.8, 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: above,
+                  ),
                 ),
               ),
             ),
           ),
         ),
-        if (sender != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 4, left: 3),
-            child: DefaultTextStyle.merge(
-              style: MoveraPageText.style(
-                13,
-              ).copyWith(color: MoveraPageColors.label),
-              child: sender!,
-            ),
-          ),
+        ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: room.maxHeight),
+          child: SingleChildScrollView(reverse: true, child: bottom),
+        ),
       ],
     ),
   );
 }
 
-/// wsup2 (right): the grey reply field and the blue Send pill.
-class SupportReplyBar extends StatelessWidget {
-  const SupportReplyBar({
+/// driver-support-2 (2, 3): the writing field and the round blue send
+/// button, the same on the writing page and in the conversation.
+class SupportComposer extends StatelessWidget {
+  const SupportComposer({
     super.key,
-    required this.field,
-    required this.send,
+    required this.controller,
+    required this.fieldKey,
+    required this.sendKey,
+    required this.onSend,
+    this.busy = false,
+    this.maxLength = 5000,
     this.error,
   });
 
-  final Widget field;
-  final Widget send;
+  final TextEditingController controller;
+  final Key fieldKey;
+  final Key sendKey;
+
+  /// Null: nothing can be sent now.
+  final VoidCallback? onSend;
+  final bool busy;
+  final int maxLength;
   final String? error;
 
+  static OutlineInputBorder _line(Color color) => OutlineInputBorder(
+    borderRadius: BorderRadius.circular(23),
+    borderSide: BorderSide(color: color, width: 1.3),
+  );
+
   @override
-  Widget build(BuildContext context) => MoveraBottomBar(
+  Widget build(BuildContext context) => ColoredBox(
     color: Colors.white,
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (error != null)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 6),
-            child: Text(
-              error!,
-              style: MoveraPageText.style(
-                14,
-              ).copyWith(color: MoveraPageColors.red),
-            ),
-          ),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
+    child: SafeArea(
+      top: false,
+      minimum: const EdgeInsets.only(bottom: 12),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(15.8, 8, 15.8, 0),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Expanded(child: field),
-            const SizedBox(width: 6),
-            send,
+            if (error case final error?)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    error,
+                    style: MoveraPageText.style(
+                      14,
+                      color: MoveraPageColors.red,
+                    ),
+                  ),
+                ),
+              ),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Expanded(
+                  child: TextField(
+                    key: fieldKey,
+                    controller: controller,
+                    maxLength: maxLength,
+                    minLines: 1,
+                    maxLines: 4,
+                    textCapitalization: TextCapitalization.sentences,
+                    cursorColor: MoveraPageColors.blue,
+                    style: MoveraPageText.style(15),
+                    decoration: InputDecoration(
+                      hintText: tr.supportReplyHint,
+                      hintStyle: MoveraPageText.style(
+                        15,
+                        color: MoveraPageColors.second,
+                      ),
+                      counterText: '',
+                      isDense: true,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 18,
+                        vertical: 13.5,
+                      ),
+                      enabledBorder: _line(const Color(0xFFDCE0E8)),
+                      focusedBorder: _line(MoveraPageColors.blue),
+                      border: _line(const Color(0xFFDCE0E8)),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 9.4),
+                IconButton(
+                  key: sendKey,
+                  tooltip: tr.supportReplySend,
+                  onPressed: busy ? null : onSend,
+                  style: IconButton.styleFrom(
+                    backgroundColor: MoveraPageColors.blue,
+                    disabledBackgroundColor: const Color(0xFFB9DDFF),
+                    fixedSize: const Size.square(46.1),
+                    minimumSize: const Size.square(46.1),
+                    padding: EdgeInsets.zero,
+                  ),
+                  icon: busy
+                      ? const SizedBox.square(
+                          dimension: 19.6,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const CustomPaint(
+                          size: Size.square(19.6),
+                          painter: _ArrowUp(),
+                        ),
+                ),
+              ],
+            ),
           ],
         ),
-      ],
+      ),
     ),
   );
+}
+
+/// d2.cjs: M12 20V4.5M5 11.5l7-7 7 7, 2.2 wide, of 24.
+class _ArrowUp extends CustomPainter {
+  const _ArrowUp();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.scale(size.width / 24);
+    canvas.drawPath(
+      Path()
+        ..moveTo(12, 20)
+        ..lineTo(12, 4.5)
+        ..moveTo(5, 11.5)
+        ..lineTo(12, 4.5)
+        ..lineTo(19, 11.5),
+      Paint()
+        ..color = Colors.white
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.2
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_ArrowUp oldDelegate) => false;
 }

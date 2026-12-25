@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:movera/core/support/support_trip.dart';
 import 'package:movera/core/contracts/category_name_text.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/live/live_driver_services.dart';
@@ -419,7 +420,8 @@ class _DriverRideCompletedState extends State<DriverRideCompleted> {
                 icon: MoveraIcon.questionCircle,
                 title: tr.tripDetailsGetHelp,
                 onTap: () =>
-                    (widget.onHelp ?? openTripHelp)(context, record.tripId),
+                    widget.onHelp?.call(context, record.tripId) ??
+                    openTripHelp(context, SupportTrip.ofWaybill(record)),
               ),
           ],
         ),

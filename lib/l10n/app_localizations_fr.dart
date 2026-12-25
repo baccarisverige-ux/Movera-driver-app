@@ -7160,6 +7160,15 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get tripPickerFinished => 'Terminées';
+
+  @override
+  String get tripPickerCancelled => 'Annulées';
+
+  @override
+  String get tripPickerNone => 'Aucune course ici.';
+
+  @override
   String taximeterFixed(String fare) {
     return 'Taximètre : $fare (prix fixe)';
   }

@@ -12,6 +12,7 @@ import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/core/location/driver_location_repository.dart';
 import 'package:movera/core/notifications/foreground_notices.dart';
 import 'package:movera/core/support/server_support_tickets.dart';
+import 'package:movera/core/support/support_trip.dart';
 import 'package:movera/presentation/driver/ride%20history/history%20detail/trip_details_page.dart';
 import 'package:movera/presentation/driver/support/live_support_inbox.dart';
 
@@ -132,7 +133,6 @@ void main() {
   }
 
   Future<void> fill(WidgetTester tester) async {
-    await tester.enterText(key('live-ticket-subject'), 'Hello');
     await tester.enterText(key('live-ticket-message'), 'My message');
     await tester.pump();
   }
@@ -338,8 +338,8 @@ void main() {
     expect(find.text('The answer'), findsOneWidget);
   });
 
-  testWidgets('N11: after "Get help with the trip" is sent, the driver is '
-      'told so', (tester) async {
+  testWidgets('N11: after "Get help with the trip" is sent, the driver sees '
+      'it: the conversation opens, and back leads to the trip', (tester) async {
     final live = LiveDriverServices.instance = LiveDriverServices(
       client: MockClient((request) => desk(request)),
       origin: Uri.parse('https://api.test.movera.se'),
@@ -352,7 +352,9 @@ void main() {
         home: Builder(
           builder: (context) => Scaffold(
             body: TextButton(
-              onPressed: () => unawaited(openTripHelp(context, 'trp_1')),
+              onPressed: () => unawaited(
+                openTripHelp(context, const SupportTrip(tripId: 'trp_1')),
+              ),
               child: const Text('help'),
             ),
           ),
@@ -365,14 +367,15 @@ void main() {
     await tester.tap(key('live-ticket-send'));
     await tester.pumpAndSettle();
     final sent = desk.tickets.length;
-    final told = find
-        .text('Sent to Movera. You will find the answer in Support.')
-        .evaluate()
-        .length;
+    final told = key('live-ticket-reply').evaluate().length;
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    final back = find.text('help').evaluate().length;
     await tester.pumpWidget(const SizedBox());
     await live.dispose();
     expect(sent, 1, reason: 'the ticket itself was sent');
-    expect(told, 1, reason: 'the sheet closed without a word');
+    expect(told, 1, reason: 'the page closed without a word');
+    expect(back, 1, reason: 'back leads to the trip, not to the form');
   });
 
   testWidgets('N12 (D6): he leaves the ticket while his reply is being sent: '

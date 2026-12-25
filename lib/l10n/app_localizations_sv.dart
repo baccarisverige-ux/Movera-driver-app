@@ -7039,6 +7039,15 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String get tripPickerFinished => 'Avslutade';
+
+  @override
+  String get tripPickerCancelled => 'Avbrutna';
+
+  @override
+  String get tripPickerNone => 'Inga resor här.';
+
+  @override
   String taximeterFixed(String fare) {
     return 'Taxameter: $fare (fast pris)';
   }

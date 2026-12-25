@@ -11961,6 +11961,24 @@ abstract class AppLocalizations {
   /// **'{range} · {count, plural, =1{1 trip} other{{count} trips}}'**
   String tripPickerRange(String range, int count);
 
+  /// No description provided for @tripPickerFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished'**
+  String get tripPickerFinished;
+
+  /// No description provided for @tripPickerCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get tripPickerCancelled;
+
+  /// No description provided for @tripPickerNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No trips here.'**
+  String get tripPickerNone;
+
   /// Contract v0.18.209 moveraCredit.taximeter (owner 2026-12-11, full fare as a fixed price): the full fare keyed in the taximeter as a fixed price (the server's taximeter.fixedPrice). Verbatim contract moveraCredit.taximeter.texts.taximeterFixed.
   ///
   /// In en, this message translates to:

@@ -12,13 +12,14 @@ import 'package:movera/core/safety/ride_check.dart';
 import 'package:movera/core/safety/ride_check_l10n.dart';
 import 'package:movera/core/safety/ride_check_log.dart';
 import 'package:movera/core/support/server_support_tickets.dart';
+import 'package:movera/core/support/support_trip.dart';
 import 'package:movera/presentation/common/chat/trip_call.dart';
 import 'package:movera/presentation/driver/deferred_screens.dart';
 import 'package:movera/presentation/driver/cleaning%20fee/cleaning_fee_link.dart';
 import 'package:movera/presentation/driver/ride%20history/history%20detail/trip_details_map.dart';
 import 'package:movera/presentation/driver/ride%20history/history%20detail/trip_details_summary.dart';
 import 'package:movera/presentation/driver/ride%20history/history%20detail/trip_details_waybill.dart';
-import 'package:movera/presentation/driver/support/live_support_inbox.dart';
+import 'package:movera/presentation/driver/support/support_write_page.dart';
 import 'package:movera/presentation/driver/waybill/waybill_sheet.dart';
 import 'package:movera/widgets/movera_page.dart';
 import 'package:movera/widgets/owned_route_exit.dart';
@@ -71,27 +72,21 @@ class TripDetailsPage extends StatefulWidget {
   State<TripDetailsPage> createState() => _TripDetailsPageState();
 }
 
-/// Today's support write sheet with this trip (R8); the Support screen in
-/// the demo build (no server tickets).
-Future<void> openTripHelp(BuildContext context, String tripId) async {
+/// Support's writing page with this trip (R8); the Support screen in the
+/// demo build (no server tickets). Sent, the conversation opens, and back
+/// from there leads here (driver-support-2).
+Future<void> openTripHelp(BuildContext context, SupportTrip trip) async {
   final tickets = ServerSupportTickets.fromApp();
-  // Job 34: one page or sheet for four quick taps on either help button
-  // (the write sheet reads the topics first).
-  final sent = await openSingle(context, () async {
-    if (tickets == null) {
-      await Navigator.of(
-        context,
-      ).push(MaterialPageRoute<void>(builder: (_) => supportScreen()));
-      return null;
-    }
-    return showSupportWriteSheet(context, tickets: tickets, tripId: tripId);
-  });
-  // Job 19 N11: told as on Support's own page, and where the answer comes.
-  if (sent == true && context.mounted) {
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(tr.supportTripHelpSent)));
-  }
+  // Job 34: one page for four quick taps on either help button (the writing
+  // page reads the topics first).
+  await openSingle<void>(
+    context,
+    () => tickets == null
+        ? Navigator.of(
+            context,
+          ).push(MaterialPageRoute<void>(builder: (_) => supportScreen()))
+        : openSupportTripHelp(context, tickets: tickets, trip: trip),
+  );
 }
 
 class _TripDetailsPageState extends State<TripDetailsPage> {
@@ -117,7 +112,9 @@ class _TripDetailsPageState extends State<TripDetailsPage> {
     return p != null && q != null ? TripPath.pinsOnly(p, q) : null;
   }
 
-  Future<void> _help() => (widget.onHelp ?? openTripHelp)(context, _d.tripId);
+  Future<void> _help() =>
+      widget.onHelp?.call(context, _d.tripId) ??
+      openTripHelp(context, SupportTrip.ofDetails(_d));
 
   String _locale(BuildContext context) =>
       Localizations.localeOf(context).languageCode;

@@ -1,25 +1,35 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:movera/core/contracts/trip_status.dart';
-import 'package:movera/core/history/prefs_trip_history_repository.dart';
 import 'package:movera/core/history/trip_history.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
+import 'package:movera/core/support/support_trip.dart';
+import 'package:movera/core/support/support_trips.dart';
 import 'package:movera/core/support/trip_picker_logic.dart';
 import 'package:movera/widgets/large_text.dart';
 import 'package:movera/widgets/movera_page.dart';
 
-/// The support trip picker, driver new design P2 (wtrip5; calendar wtrip3,
-/// right). The driver's recent trips, the week before this one, or chosen
-/// days; "Choose" closes the page with that trip's id (null: closed without
-/// a trip). It only picks: "Problem with a ride" (C) opens it and sends the
-/// id with the ticket (POST /support/tickets tripId, contract 0.18.226).
-/// Sizes: wtrip5.cjs / wtrip3.cjs, px / 3.069.
+/// What the trip picker closes with: the chosen trip, or no trip because
+/// there is none to choose (or none could be read). Closing it by hand
+/// gives nothing at all.
+typedef TripPick = ({TripHistoryRecord? trip});
+
+/// Which of his trips the list holds.
+enum TripPickerStatus { all, finished, cancelled }
+
+/// The support trip picker (driver-support-2, picture 1; calendar wtrip3).
+/// One row of filters: the days, and all, finished or cancelled trips; they
+/// work together. "Choose" closes the page with that trip. A driver without
+/// trips is not stopped here: the page closes itself.
+/// Sizes: d2.cjs px / 2.341; the rows wtrip5.cjs px / 3.069.
 class TripPickerPage extends StatefulWidget {
   const TripPickerPage({super.key, this.clock, this.load});
 
   /// Today's clock; tests give a fixed one.
   final DateTime Function()? clock;
 
-  /// The driver's trips (default: this phone's trip history).
+  /// The driver's trips (default: this phone's and the server's newest).
   final Future<List<TripHistoryRecord>> Function()? load;
 
   @override
@@ -31,10 +41,14 @@ typedef PickedDays = ({DateTime from, DateTime to});
 
 DateTime _day(DateTime t) => DateTime(t.year, t.month, t.day);
 
-/// "14 Dec" or "14 Dec – 20 Dec" in the driver's language.
-String pickedDaysText(PickedDays days) => _day(days.from) == _day(days.to)
-    ? DriverDates.dayMonth(days.from)
-    : '${DriverDates.dayMonth(days.from)} – ${DriverDates.dayMonth(days.to)}';
+/// "14 Dec", "14–20 Dec" or "28 Nov – 4 Dec" in the driver's language.
+String pickedDaysText(PickedDays days) {
+  final (:from, :to) = days;
+  if (_day(from) == _day(to)) return DriverDates.dayMonth(from);
+  return from.year == to.year && from.month == to.month
+      ? '${from.day}–${DriverDates.dayMonth(to)}'
+      : '${DriverDates.dayMonth(from)} – ${DriverDates.dayMonth(to)}';
+}
 
 /// The trips of [days], newest first (C's [tripsForPicker] day by day).
 List<TripHistoryRecord> tripsOnDays(
@@ -60,80 +74,86 @@ DateTime _monday(DateTime day) =>
 class _TripPickerPageState extends State<TripPickerPage> {
   List<TripHistoryRecord>? _all;
 
-  /// Null: the recent trips.
+  /// Null: the newest trips.
   PickedDays? _days;
-  bool _previousWeek = false;
+  TripPickerStatus _status = TripPickerStatus.all;
 
   DateTime get _now => (widget.clock ?? DateTime.now)();
 
   @override
   void initState() {
     super.initState();
-    _read();
+    unawaited(_read());
   }
 
   Future<void> _read() async {
-    final all = await (widget.load ?? PrefsTripHistoryRepository().list)();
-    if (mounted) setState(() => _all = all);
+    List<TripHistoryRecord> all;
+    try {
+      all = await (widget.load ?? supportTrips)();
+    } catch (_) {
+      all = const [];
+    }
+    if (!mounted) return;
+    if (all.isNotEmpty) {
+      setState(() => _all = all);
+    } else if (ModalRoute.of(context)?.isCurrent == true) {
+      // Nothing to choose: he writes without a trip.
+      Navigator.of(context).pop<TripPick>((trip: null));
+    }
   }
-
-  PickedDays get _lastWeek {
-    final monday = _monday(_day(_now));
-    return (
-      from: DateTime(monday.year, monday.month, monday.day - 7),
-      to: DateTime(monday.year, monday.month, monday.day - 1),
-    );
-  }
-
-  void _togglePreviousWeek() => setState(() {
-    _previousWeek = !_previousWeek;
-    _days = null;
-  });
 
   Future<void> _pickDate() async {
-    final all = _all ?? const <TripHistoryRecord>[];
+    final all = _all;
+    if (all == null) return;
     final days = await showMoveraSheet<PickedDays>(
       context: context,
       title: tr.acctPickDate,
-      builder: (_) => TripPickerCalendar(
-        trips: all,
-        now: _now,
-        initial: _days ?? (_previousWeek ? _lastWeek : null),
-      ),
+      builder: (_) =>
+          TripPickerCalendar(trips: _ofStatus(all), now: _now, initial: _days),
     );
     if (days == null || !mounted) return;
-    setState(() {
-      _days = days;
-      _previousWeek = false;
-    });
+    setState(() => _days = days);
   }
+
+  List<TripHistoryRecord> _ofStatus(List<TripHistoryRecord> all) => [
+    for (final trip in all)
+      if (switch (_status) {
+        TripPickerStatus.all => true,
+        TripPickerStatus.finished => trip.status == TripStatus.completed,
+        TripPickerStatus.cancelled => trip.status != TripStatus.completed,
+      })
+        trip,
+  ];
 
   @override
   Widget build(BuildContext context) {
     final all = _all;
     final now = _now;
-    final days = _days ?? (_previousWeek ? _lastWeek : null);
-    final trips = all == null
-        ? const <TripHistoryRecord>[]
-        : days == null
-        ? tripsForPicker(all, const RecentTrips(), now: now)
-        : _previousWeek
-        ? tripsForPicker(all, const PreviousWeek(), now: now)
-        : tripsOnDays(all, days, now: now);
-    final buttons = [
-      _PillButton(
-        key: const ValueKey('trip-picker-previous-week'),
-        label: tr.payoutPrevWeek,
-        selected: _previousWeek,
-        onTap: _togglePreviousWeek,
-      ),
-      _PillButton(
+    final days = _days;
+    final some = _ofStatus(all ?? const []);
+    final trips = days == null
+        ? tripsForPicker(some, const RecentTrips(), now: now)
+        : tripsOnDays(some, days, now: now);
+    final chips = [
+      _FilterChip(
         key: const ValueKey('trip-picker-pick-date'),
-        label: tr.acctPickDate,
+        label: days == null ? tr.rcDateLabel : pickedDaysText(days),
         icon: MoveraIcon.calendar,
-        selected: _days != null,
+        selected: days != null,
         onTap: _pickDate,
+        onClear: days == null ? null : () => setState(() => _days = null),
       ),
+      for (final (status, label) in [
+        (TripPickerStatus.all, tr.filterAll),
+        (TripPickerStatus.finished, tr.tripPickerFinished),
+        (TripPickerStatus.cancelled, tr.tripPickerCancelled),
+      ])
+        _FilterChip(
+          key: ValueKey('trip-picker-status-${status.name}'),
+          label: label,
+          selected: _status == status,
+          onTap: () => setState(() => _status = status),
+        ),
     ];
     return MoveraPage(
       title: tr.tripPickerTitle,
@@ -141,55 +161,51 @@ class _TripPickerPageState extends State<TripPickerPage> {
       onBack: () => Navigator.of(context).maybePop(),
       body: ListView(
         padding: EdgeInsets.only(
-          top: 15.64,
+          top: 12.5,
           bottom: 24 + MediaQuery.paddingOf(context).bottom,
         ),
         children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 15.64),
-            // Job 35: from text 1.6 the two buttons go under each other.
-            child: isLargeText(context)
-                ? Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      buttons[0],
-                      const SizedBox(height: 7.82),
-                      buttons[1],
-                    ],
-                  )
-                : Row(
-                    children: [
-                      Expanded(child: buttons[0]),
-                      const SizedBox(width: 7.82),
-                      Expanded(child: buttons[1]),
-                    ],
-                  ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(15.64, 13, 15.64, 2),
-            child: Semantics(
-              header: true,
+          // Job 35: from text 1.6 the filters go under each other; below it
+          // they are one row, which scrolls on a small phone.
+          if (isLargeText(context))
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 15.64),
+              child: Wrap(spacing: 5.1, runSpacing: 2, children: chips),
+            )
+          else
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 15.64),
+              child: Row(
+                children: [
+                  for (final (i, chip) in chips.indexed) ...[
+                    if (i > 0) const SizedBox(width: 5.1),
+                    chip,
+                  ],
+                ],
+              ),
+            ),
+          if (all == null) const MoveraLoadingLine(),
+          if (all != null && trips.isEmpty)
+            Padding(
+              key: const ValueKey('trip-picker-none'),
+              padding: const EdgeInsets.fromLTRB(15.64, 24, 15.64, 0),
               child: KeepWordsText(
-                days == null
-                    ? tr.tripPickerLatest
-                    : tr.tripPickerRange(pickedDaysText(days), trips.length),
-                textKey: const ValueKey('trip-picker-label'),
+                tr.tripPickerNone,
+                textAlign: TextAlign.center,
                 style: MoveraPageText.style(
-                  13.36,
-                  line: 19,
+                  14.3,
                   color: MoveraPageColors.label,
                 ),
               ),
             ),
-          ),
-          if (all == null) const MoveraLoadingLine(),
           for (final (i, trip) in trips.indexed)
             TripPickerRow(
               key: ValueKey('trip-picker-row-${trip.tripId}'),
               trip: trip,
               now: now,
               last: i == trips.length - 1,
-              onChoose: () => Navigator.of(context).pop(trip.tripId),
+              onChoose: () => Navigator.of(context).pop<TripPick>((trip: trip)),
             ),
         ],
       ),
@@ -197,60 +213,105 @@ class _TripPickerPageState extends State<TripPickerPage> {
   }
 }
 
-/// wtrip5: "Previous week" and "Pick a date", grey pills.
-class _PillButton extends StatelessWidget {
-  const _PillButton({
+/// driver-support-2 (1): one filter; 33 high in the picture, 44 to tap. The
+/// chosen days have a cross that takes them away.
+class _FilterChip extends StatelessWidget {
+  const _FilterChip({
     super.key,
     required this.label,
     required this.onTap,
+    required this.selected,
     this.icon,
-    this.selected = false,
+    this.onClear,
   });
 
   final String label;
   final VoidCallback onTap;
-  final MoveraIcon? icon;
   final bool selected;
+  final MoveraIcon? icon;
+  final VoidCallback? onClear;
 
   @override
   Widget build(BuildContext context) {
     final ink = selected ? Colors.white : MoveraPageColors.ink;
-    return Semantics(
-      selected: selected,
-      child: FilledButton(
-        onPressed: onTap,
-        style: FilledButton.styleFrom(
-          backgroundColor: selected
-              ? MoveraPageColors.ink
-              : MoveraPageColors.body,
-          foregroundColor: ink,
-          elevation: 0,
-          minimumSize: const Size(44, 44),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-          shape: const StadiumBorder(),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (icon case final icon?) ...[
-              MoveraPageIcon.thin(icon, size: 18.9, color: ink),
-              const SizedBox(width: 5.9),
-            ],
-            Flexible(
-              child: KeepWordsText(
-                label,
-                textAlign: TextAlign.center,
-                style: MoveraPageText.style(
-                  15,
-                  weight: FontWeight.w600,
-                  spacing: -.16,
-                  color: ink,
-                ),
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 44),
+      child: Stack(
+        children: [
+          Positioned.fill(
+            top: 5.5,
+            bottom: 5.5,
+            child: DecoratedBox(
+              decoration: ShapeDecoration(
+                color: selected ? MoveraPageColors.ink : MoveraPageColors.body,
+                shape: const StadiumBorder(),
               ),
             ),
-          ],
-        ),
+          ),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: Semantics(
+                  button: true,
+                  selected: selected,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: onTap,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        minHeight: 44,
+                        minWidth: 44,
+                      ),
+                      child: Padding(
+                        padding: EdgeInsets.fromLTRB(
+                          12.8,
+                          10,
+                          onClear == null ? 12.8 : 0,
+                          10,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            if (icon case final icon?) ...[
+                              MoveraPageIcon.thin(icon, size: 16.2, color: ink),
+                              const SizedBox(width: 5.1),
+                            ],
+                            Flexible(
+                              child: KeepWordsText(
+                                label,
+                                style: MoveraPageText.style(
+                                  13.7,
+                                  weight: FontWeight.w500,
+                                  color: ink,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              if (onClear case final onClear?)
+                Semantics(
+                  button: true,
+                  label: tr.clear,
+                  child: GestureDetector(
+                    key: const ValueKey('trip-picker-clear-date'),
+                    behavior: HitTestBehavior.opaque,
+                    onTap: onClear,
+                    child: SizedBox.square(
+                      dimension: 44,
+                      child: Icon(Icons.close_rounded, size: 16, color: ink),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -279,17 +340,10 @@ class TripPickerRow extends StatelessWidget {
   final VoidCallback onChoose;
   final bool last;
 
-  String get _when {
-    final at = trip.completedAt;
-    if (at == null) return trip.whenLabel;
-    final local = at.toLocal();
-    final day = switch (tripPickerDay(at, now: now)) {
-      TripPickerDay.today => tr.today,
-      TripPickerDay.yesterday => tr.yesterday,
-      TripPickerDay.earlier => DriverDates.dayMonth(local),
-    };
-    return '$day • ${DriverDates.time(local)}';
-  }
+  String get _when => switch (trip.completedAt?.toLocal()) {
+    null => trip.whenLabel,
+    final at => '${supportDay(at, now)} • ${DriverDates.time(at)}',
+  };
 
   String get _fareLine => trip.status == TripStatus.completed
       ? '${trip.fare} • ${trip.tripId}'
@@ -451,6 +505,25 @@ class _TripPickerCalendarState extends State<TripPickerCalendar> {
     }
   });
 
+  /// Last week is one tap.
+  PickedDays get _lastWeek {
+    final monday = _monday(_today);
+    return (
+      from: DateTime(monday.year, monday.month, monday.day - 7),
+      to: DateTime(monday.year, monday.month, monday.day - 1),
+    );
+  }
+
+  bool get _isLastWeek => _picked == _lastWeek;
+
+  void _pickLastWeek() => setState(() {
+    _mode = TripPickerMode.wholeWeek;
+    final week = _lastWeek;
+    _from = week.from;
+    _to = week.to;
+    _month = DateTime(week.to.year, week.to.month);
+  });
+
   void _setMode(TripPickerMode mode) => setState(() {
     _mode = mode;
     _from = _to = null;
@@ -505,9 +578,15 @@ class _TripPickerCalendarState extends State<TripPickerCalendar> {
                 ])
                   _ModeChip(
                     label: label,
-                    selected: _mode == mode,
+                    selected: _mode == mode && !_isLastWeek,
                     onTap: () => _setMode(mode),
                   ),
+                _ModeChip(
+                  key: const ValueKey('trip-picker-previous-week'),
+                  label: tr.payoutPrevWeek,
+                  selected: _isLastWeek,
+                  onTap: _pickLastWeek,
+                ),
               ],
             ),
           ),
@@ -552,9 +631,10 @@ class _TripPickerCalendarState extends State<TripPickerCalendar> {
               for (final l in letters)
                 Expanded(
                   child: ExcludeSemantics(
-                    child: SizedBox(
-                      height: 22.8,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 22.8),
                       child: Center(
+                        heightFactor: 1,
                         child: Text(
                           l,
                           style: MoveraPageText.style(
@@ -687,6 +767,7 @@ class _TripPickerCalendarState extends State<TripPickerCalendar> {
 /// wtrip3: "One day", "Several days", "Whole week"; the chosen one dark.
 class _ModeChip extends StatelessWidget {
   const _ModeChip({
+    super.key,
     required this.label,
     required this.selected,
     required this.onTap,

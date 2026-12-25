@@ -58,9 +58,6 @@
   "noticePayoutSentBody": "{amount} är på väg till din bank.",
   "supportTicketMovera": "Movera support",
   "supportSendFailed": "Kunde inte skicka. Försök igen.",
-  "supportSendToMovera": "Skicka till Movera",
-  "supportSentToMovera": "Skickat till Movera. Svaret visas här.",
-  "supportTripHelpSent": "Skickat till Movera. Svaret hittar du under Support.",
   "supportWriteToMovera": "Skriv till Movera",
   "supportChatTitle": "Chatta med Movera Support",
   "supportStartChat": "Starta chatt",
@@ -160,11 +157,13 @@
   "noticeRefundTakenTitle": "Avdrag från din utbetalning",
   "noticeRefundTakenBody": "Pengar drogs från din nästa utbetalning eftersom resenären fick pengar tillbaka för en resa.",
   "tripPickerTitle": "Välj resa",
-  "tripPickerLatest": "Dina senaste resor",
   "tripPickerChoose": "Välj",
   "tripPickerOneDay": "En dag",
   "tripPickerSeveralDays": "Flera dagar",
   "tripPickerWholeWeek": "Hel vecka",
   "tripPickerShow": "Visa {count, plural, =1{1 resa} other{{count} resor}}",
-  "tripPickerRange": "{range} · {count, plural, =1{1 resa} other{{count} resor}}"
+  "tripPickerRange": "{range} · {count, plural, =1{1 resa} other{{count} resor}}",
+  "tripPickerFinished": "Avslutade",
+  "tripPickerCancelled": "Avbrutna",
+  "tripPickerNone": "Inga resor här."
 }

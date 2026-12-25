@@ -88,6 +88,14 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// Sent, the conversation is open; back leads to Support, not the form.
+  Future<void> backToSupport(WidgetTester tester) async {
+    expect(_key('live-ticket-reply'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(_key('live-ticket-send'), findsNothing);
+  }
+
   String text(WidgetTester tester, String key) =>
       // New design: the shared field (MoveraField) around the text field.
       tester
@@ -171,48 +179,52 @@ void main() {
     Future<String> raw() async => (await SharedPreferences.getInstance())
         .getString(LocalSupportRepository.key)!;
 
-    testWidgets('a draft fills topic, subject and message; it is offered until '
-        'the server took the message, and its words stay on the phone', (
-      tester,
-    ) async {
-      onPhone({
-        'tickets': [ticket('Old subject', 'Old message')],
-      });
-      final before = await raw();
-      await openInbox(tester);
-      server.refuseWrites = true;
-      await openForm(tester);
-      // In the form's topic field (Support's own topic rows, new design
-      // wsup1, stay behind the form).
-      expect(
-        find.descendant(
-          of: _key('live-ticket-category'),
-          matching: find.text(supportCategoryLabel('payment')),
-        ),
-        findsOneWidget,
-      );
-      expect(text(tester, 'live-ticket-subject'), 'Old subject');
-      expect(text(tester, 'live-ticket-message'), 'Old message');
-      await send(tester);
-      expect(find.text(tr.supportSendFailed), findsOneWidget);
-      expect(await raw(), before);
+    testWidgets(
+      'a draft fills topic and message, its subject first; it is offered until '
+      'the server took the message, and its words stay on the phone',
+      (tester) async {
+        onPhone({
+          'tickets': [ticket('Old subject', 'Old message')],
+        });
+        final before = await raw();
+        await openInbox(tester);
+        server.refuseWrites = true;
+        await openForm(tester);
+        // In the form's topic field (Support's own topic rows, new design
+        // wsup1, stay behind the form).
+        expect(
+          find.descendant(
+            of: _key('live-ticket-category'),
+            matching: find.text(supportCategoryLabel('payment')),
+          ),
+          findsOneWidget,
+        );
+        // driver-support-2: one field; nothing he wrote is lost.
+        expect(text(tester, 'live-ticket-message'), 'Old subject\nOld message');
+        await send(tester);
+        expect(find.text(tr.supportSendFailed), findsOneWidget);
+        expect(await raw(), before);
 
-      // Closed without sending: offered again.
-      await tester.binding.handlePopRoute();
-      await tester.pumpAndSettle();
-      await openForm(tester);
-      expect(text(tester, 'live-ticket-message'), 'Old message');
-      server.refuseWrites = false;
-      await send(tester);
-      expect(server.sent.single['category'], 'payment');
-      expect(server.sent.single['subject'], 'Old subject');
-      expect(server.sent.single['text'], 'Old message');
+        // Closed without sending: offered again.
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        await openForm(tester);
+        expect(text(tester, 'live-ticket-message'), 'Old subject\nOld message');
+        server.refuseWrites = false;
+        await send(tester);
+        expect(server.sent.single['category'], 'payment');
+        expect(
+          server.sent.single['subject'],
+          startsWith('${supportCategoryLabel('payment')} • '),
+        );
+        expect(server.sent.single['text'], 'Old subject\nOld message');
 
-      await openForm(tester);
-      expect(text(tester, 'live-ticket-subject'), '');
-      expect(text(tester, 'live-ticket-message'), '');
-      expect(await raw(), contains('Old message'));
-    });
+        await backToSupport(tester);
+        await openForm(tester);
+        expect(text(tester, 'live-ticket-message'), '');
+        expect(await raw(), contains('Old message'));
+      },
+    );
 
     testWidgets('the unfinished form first, then each saved ticket, newest '
         'first', (tester) async {
@@ -227,14 +239,16 @@ void main() {
       await openInbox(tester);
       await openForm(tester);
       expect(text(tester, 'live-ticket-message'), 'Half written');
-      await tester.enterText(_key('live-ticket-subject'), 'S');
       await send(tester);
+      await backToSupport(tester);
       await openForm(tester);
-      expect(text(tester, 'live-ticket-message'), 'Newer');
+      expect(text(tester, 'live-ticket-message'), 'B\nNewer');
       await send(tester);
+      await backToSupport(tester);
       await openForm(tester);
-      expect(text(tester, 'live-ticket-message'), 'Older');
+      expect(text(tester, 'live-ticket-message'), 'A\nOlder');
       await send(tester);
+      await backToSupport(tester);
       await openForm(tester);
       expect(text(tester, 'live-ticket-message'), '');
     });
@@ -251,16 +265,15 @@ void main() {
       }
 
       await openForm(tester);
-      await tester.enterText(_key('live-ticket-subject'), '');
+      await tester.enterText(_key('live-ticket-message'), 'Newer');
       await close();
       // Half emptied is not a no.
       await openForm(tester);
-      expect(text(tester, 'live-ticket-message'), 'Newer');
-      await tester.enterText(_key('live-ticket-subject'), '');
+      expect(text(tester, 'live-ticket-message'), 'B\nNewer');
       await tester.enterText(_key('live-ticket-message'), ' ');
       await close();
       await openForm(tester);
-      expect(text(tester, 'live-ticket-message'), 'Older');
+      expect(text(tester, 'live-ticket-message'), 'A\nOlder');
       expect(await raw(), contains('Newer'));
     });
 
@@ -276,7 +289,7 @@ void main() {
       await send(tester);
       expect(server.sent, isEmpty);
       expect(find.text(tr.supportTopicClosed), findsOneWidget);
-      expect(text(tester, 'live-ticket-message'), 'Old message');
+      expect(text(tester, 'live-ticket-message'), 'Old subject\nOld message');
     });
 
     testWidgets('phone data that cannot be read: an empty form', (

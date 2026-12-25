@@ -6083,6 +6083,9 @@
   "@tripPickerShow": {"description": "(Q103, ANSWERS 03:30) Driver new design P2, support trip picker (wtrip5, calendar wtrip3). the calendar's button.", "placeholders": {"count": {"type": "int"}}},
   "tripPickerRange": "{range} · {count, plural, =1{1 trip} other{{count} trips}}",
   "@tripPickerRange": {"description": "(Q103, ANSWERS 03:30) Driver new design P2, support trip picker (wtrip5, calendar wtrip3). the chosen days and how many trips they hold.", "placeholders": {"range": {"type": "String"}, "count": {"type": "int"}}},
+  "tripPickerFinished": "Finished",
+  "tripPickerCancelled": "Cancelled",
+  "tripPickerNone": "No trips here.",
   "taximeterFixed": "Taximeter: {fare} (fixed price)",
   "@taximeterFixed": {
     "description": "Contract v0.18.209 moveraCredit.taximeter (owner 2026-12-11, full fare as a fixed price): the full fare keyed in the taximeter as a fixed price (the server's taximeter.fixedPrice). Verbatim contract moveraCredit.taximeter.texts.taximeterFixed.",

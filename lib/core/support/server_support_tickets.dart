@@ -73,6 +73,7 @@ class ServerTicket {
     this.feedbackStars,
     this.origin = 'person',
     this.unread = false,
+    this.tripId,
   });
 
   final String id;
@@ -85,6 +86,9 @@ class ServerTicket {
   bool get fromMovera => origin == 'movera';
   final String subject;
   final String category;
+
+  /// The trip the server tied to it (v0.18.226); null: none.
+  final String? tripId;
 
   /// `open`, `pending` (Movera answered), `resolved` or `closed`.
   final String status;
@@ -107,6 +111,7 @@ class ServerTicket {
     subject: json['subject']?.toString() ?? '',
     category: json['category']?.toString() ?? '',
     status: json['status']?.toString() ?? 'open',
+    tripId: json['tripId']?.toString(),
     feedback: (json['feedback'] as Map?)?['text']?.toString(),
     feedbackStars: ((json['feedback'] as Map?)?['stars'] as num?)?.toInt(),
     unread: json['unread'] == true,

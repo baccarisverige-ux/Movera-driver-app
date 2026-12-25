@@ -8,8 +8,10 @@ import 'package:movera/core/api/api_client.dart';
 import 'package:movera/core/auth/token_store.dart';
 import 'package:movera/core/support/server_support_tickets.dart';
 import 'package:movera/presentation/driver/support/live_support_inbox.dart';
+import 'package:movera/presentation/driver/support/trip_picker_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../support/trip_picker_fixtures.dart';
 import 'design_pages_harness.dart';
 
 /// Support in the new design (approved picture wsup1): the card, the
@@ -105,9 +107,14 @@ void main() {
   });
 
   testWidgets('a topic opens the write form with that topic chosen', (t) async {
+    // A topic about a trip asks for the trip first (driver-support-2);
+    // this driver has none, so he writes at once.
     final key = await pumpDesignPage(
       t,
-      LiveSupportInbox(tickets: _Server().tickets),
+      LiveSupportInbox(
+        tickets: _Server().tickets,
+        tripPicker: () => TripPickerPage(load: () async => []),
+      ),
     );
     await t.pumpAndSettle();
     await t.ensureVisible(_key('support-topic-lost_item'));
@@ -149,7 +156,9 @@ void main() {
           children: [
             TextButton(
               key: const ValueKey('pick'),
-              onPressed: () => Navigator.of(context).pop('trip_42'),
+              onPressed: () => Navigator.of(
+                context,
+              ).pop<TripPick>((trip: pickerTrips().first)),
               child: const Text('pick'),
             ),
             TextButton(

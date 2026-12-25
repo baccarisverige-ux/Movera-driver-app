@@ -208,16 +208,16 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('live-ticket-new')));
     await settle(tester);
     await tester.enterText(
-      find.byKey(const ValueKey('live-ticket-subject')),
-      'Country',
-    );
-    await tester.enterText(
       find.byKey(const ValueKey('live-ticket-message')),
       'I chose the wrong country',
     );
     await tester.tap(find.byKey(const ValueKey('live-ticket-send')));
     await settle(tester);
     expect(posted.single['text'], 'I chose the wrong country');
+    // The conversation he opened by sending, then Support, then here.
+    expect(find.byKey(const ValueKey('live-ticket-reply')), findsOneWidget);
+    await tester.pageBack();
+    await settle(tester);
     await tester.pageBack();
     await settle(tester);
     expect(

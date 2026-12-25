@@ -437,12 +437,22 @@ void main() {
 
     await tester.tap(_key('live-ticket-new'));
     await tester.pumpAndSettle();
-    final form = find.byType(BottomSheet);
-    expect(fill(form), Colors.white);
-    // New design (wsup2): the shared blue main button.
+    // driver-support-2: a white page with the round blue button.
+    expect(find.byType(BottomSheet), findsNothing);
+    expect(
+      tester
+          .widget<MoveraPage>(
+            find.ancestor(
+              of: _key('live-ticket-send'),
+              matching: find.byType(MoveraPage),
+            ),
+          )
+          .white,
+      isTrue,
+    );
     expect(fill(_key('live-ticket-send')), MoveraPageColors.blue);
     final scheme = Theme.of(
-      tester.element(_key('live-ticket-subject')),
+      tester.element(_key('live-ticket-message')),
     ).colorScheme;
     expect(purple, isNot(contains(scheme.primary)));
     await tester.tap(_key('live-ticket-category'));
@@ -455,12 +465,12 @@ void main() {
     );
     await tester.tapAt(const Offset(5, 5));
     await tester.pumpAndSettle();
-    await tester.tapAt(const Offset(5, 5));
+    await tester.pageBack();
     await tester.pumpAndSettle();
 
     await tester.tap(_key('live-ticket-T-1'));
     await tester.pumpAndSettle();
-    // wsup2: the reply's Send is the picture's blue pill.
+    // The same round blue button in the conversation.
     expect(fill(_key('live-ticket-reply-send')), MoveraPageColors.blue);
     expect(
       Theme.of(tester.element(_key('live-ticket-reply'))).colorScheme.primary,

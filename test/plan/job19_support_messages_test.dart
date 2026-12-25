@@ -148,9 +148,9 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('live-ticket-new')));
     await tester.pumpAndSettle();
     final fields = find.byType(TextField);
-    expect(fields, findsNWidgets(2));
-    await tester.enterText(fields.at(0), 'Paused');
-    await tester.enterText(fields.at(1), 'Why is my account paused?');
+    // driver-support-2: one field; the app writes the subject.
+    expect(fields, findsOneWidget);
+    await tester.enterText(fields, 'Why is my account paused?');
     await tester.pumpAndSettle();
     final liveSend = find.byKey(const ValueKey('live-ticket-send'));
     final send = liveSend.evaluate().isNotEmpty
@@ -206,10 +206,11 @@ void main() {
         return _json({'items': <Object>[], 'nextCursor': null});
       });
       final send = find.byKey(const ValueKey('live-ticket-send'));
-      await tester.enterText(
-        find.byKey(const ValueKey('live-ticket-subject')),
-        'My subject',
-      );
+      // From the card the page starts at "Something else" (driver-support-2).
+      await tester.tap(find.byKey(const ValueKey('live-ticket-category')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(supportCategoryLabel('help')).last);
+      await tester.pumpAndSettle();
       await tester.enterText(
         find.byKey(const ValueKey('live-ticket-message')),
         'My message',
@@ -221,7 +222,6 @@ void main() {
           'Your message is still here.';
       expect(find.text(tr.supportSendFailed), findsNothing);
       expect(find.text(closed), findsOneWidget);
-      expect(find.text('My subject'), findsOneWidget);
       expect(find.text('My message'), findsOneWidget);
       expect(asked, 2);
 

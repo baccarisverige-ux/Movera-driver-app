@@ -15,6 +15,11 @@ String ticketErrorText(Object error, AppLocalizations strings) {
   return strings.supportSendFailed;
 }
 
+/// `404 trip_not_found`: the trip is not his on the server (it was given to
+/// another driver). His message is then sent without it.
+bool tripNotTaken(Object error) =>
+    error is ApiError && error.reason == 'trip_not_found';
+
 /// `400 topic_off`: Movera switched the topic off for this ticket's country.
 /// The same topic is refused every time, so another one must be chosen.
 bool topicClosed(Object error) =>

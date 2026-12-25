@@ -221,10 +221,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(seen.where((r) => r.method == 'POST'), isEmpty);
     await tester.enterText(
-      find.byKey(const ValueKey('live-ticket-subject')),
-      'Utbetalning',
-    );
-    await tester.enterText(
       find.byKey(const ValueKey('live-ticket-message')),
       'Var är veckan?',
     );
@@ -232,8 +228,14 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       jsonDecode(seen.firstWhere((r) => r.method == 'POST').body)['category'],
-      'ride_dispute',
+      // Not a topic that asks for a trip, before he chooses one himself
+      // (driver-support-2).
+      'other',
     );
+    // The conversation is open at once; back leads to Support.
+    expect(find.byKey(const ValueKey('live-ticket-reply')), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('live-ticket-tkt_1')), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('live-ticket-tkt_1')));
     await tester.pumpAndSettle();
