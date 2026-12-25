@@ -218,8 +218,8 @@ class _SupportWritePageState extends State<SupportWritePage> {
   final _unsent = SupportUnsentWords();
 
   /// Where the words of this page are kept (SC-9): the topic and the trip
-  /// it was opened with, or the older phone draft that fills it.
-  late String _chatName = SupportUnsentWords.newMessage(
+  /// it was opened with.
+  late final String _chatName = SupportUnsentWords.newMessage(
     widget.initialCategory,
     widget.trip?.tripId,
   );
@@ -241,7 +241,11 @@ class _SupportWritePageState extends State<SupportWritePage> {
     _keepUnsent();
   }
 
-  void _keepUnsent() => unawaited(_unsent.write(_chatName, _message.text));
+  /// Not the older phone draft that fills the page: that one stays on the
+  /// phone as he wrote it and is offered again.
+  void _keepUnsent() {
+    if (_draft == null) unawaited(_unsent.write(_chatName, _message.text));
+  }
 
   Future<void> _fillFromDraft() async {
     final SupportPhoneDraft? draft;
@@ -251,20 +255,15 @@ class _SupportWritePageState extends State<SupportWritePage> {
       return; // Unreadable phone data is kept as it is.
     }
     if (draft == null) return;
-    final name = SupportUnsentWords.phoneDraft(draft);
-    final changed = await _unsent.read(name);
     if (!mounted || _sending || _message.text.isNotEmpty) return;
     final kept = draft.category;
     setState(() {
       _draft = draft;
-      _chatName = name;
       // One field now: its subject stands first, so he sees all he wrote.
-      _message.text = changed.isNotEmpty
-          ? changed
-          : [
-              draft!.subject.trim(),
-              draft.text.trim(),
-            ].where((part) => part.isNotEmpty).join('\n');
+      _message.text = [
+        draft!.subject.trim(),
+        draft.text.trim(),
+      ].where((part) => part.isNotEmpty).join('\n');
       if (kept == null || _topicsFailed) return;
       final topic = ServerSupportTickets.categoryOf(kept);
       _category = _categories.contains(topic) ? topic : null;
