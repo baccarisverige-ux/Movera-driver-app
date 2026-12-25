@@ -139,8 +139,12 @@ class IncomeRow {
     required this.ownPartOnly,
     required this.totals,
     required this.months,
+    this.payeeId = '',
   });
 
+  /// Whose row it is: the driver's own id or a company's. A year can hold one
+  /// row per payee and currency (contract `driverIncomeYear.payee`).
+  final String payeeId;
   final String kind;
   final String name;
   final String? orgNumber;
@@ -150,6 +154,10 @@ class IncomeRow {
   final List<IncomeMonth> months;
 
   bool get company => kind == 'company';
+
+  /// The same row in another answer (the month's trips).
+  bool sameRow(IncomeRow other) =>
+      payeeId == other.payeeId && currency == other.currency;
 }
 
 class IncomeStatement {
@@ -170,6 +178,7 @@ class IncomeStatement {
       final currency = '${row['currency'] ?? ''}';
       rows.add(
         IncomeRow(
+          payeeId: '${row['payeeId'] ?? ''}',
           kind: '${row['kind'] ?? 'driver'}',
           name: '${row['name'] ?? ''}',
           orgNumber: row['orgNumber'] as String?,
