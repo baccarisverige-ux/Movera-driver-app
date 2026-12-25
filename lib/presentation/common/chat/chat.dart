@@ -10,7 +10,6 @@ import 'package:movera/presentation/common/chat/chat_g92.dart';
 import 'package:movera/presentation/common/chat/components/chat_look.dart';
 import 'package:movera/presentation/common/chat/trip_call.dart';
 import 'package:movera/presentation/common/chat/local_chat_messages.dart';
-import 'package:movera/presentation/driver/support/support_chat_parts.dart';
 import 'package:movera/widgets/large_text.dart';
 import 'package:movera/widgets/movera_page.dart';
 import 'package:movera/widgets/owned_route_exit.dart';
@@ -216,7 +215,7 @@ class _ChatState extends State<Chat> {
     margin: const EdgeInsets.fromLTRB(15.6, 0, 15.6, 17),
     padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
     decoration: BoxDecoration(
-      color: SupportBubble.grey,
+      color: MoveraPageColors.body,
       borderRadius: BorderRadius.circular(13.7),
     ),
     child: Row(

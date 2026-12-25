@@ -1,13 +1,13 @@
-// Under each message stand the name and the time, small and grey, as in the
-// approved picture (admin-support-chat-5, 25 Dec): "Muhammad · 22:10" under
-// support's, "21:52" under his own.
+// Under each message stands the time, small and grey, and under his own two
+// ticks (approved pictures chat-normal-1, 25 Dec); the name of who answers
+// stands in the top bar.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:movera/core/content/driver_app_texts.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/presentation/driver/support/support_chat_parts.dart';
 import 'package:movera/presentation/driver/support/support_conversation.dart';
-import 'package:movera/widgets/movera_page.dart';
+import 'package:movera/presentation/driver/support/support_look.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../design/design_pages_harness.dart';
@@ -43,8 +43,8 @@ void main() {
   );
 
   for (final lang in ['sv', 'fr', 'en']) {
-    testWidgets('$lang: the name and the time under support\'s message, the '
-        'time under his own', (t) async {
+    testWidgets('$lang: the time under each message, the ticks under '
+        'his own only', (t) async {
       DriverAppTexts.language = lang;
       writes('The price is wrong', time: at(21, 52));
       says('I am looking at it.', name: 'Muhammad', time: at(22, 10));
@@ -54,31 +54,32 @@ void main() {
       final his = t.getRect(find.text('21:52'));
       final own = bubble(t, 'The price is wrong');
       expect(his.top, greaterThan(own.bottom));
-      expect(his.right, closeTo(own.right, 6));
+      expect(his.right, closeTo(own.right, 26));
 
-      final under = t.getRect(find.text('Muhammad · 22:10'));
+      final under = t.getRect(find.text('22:10'));
       final support = bubble(t, 'I am looking at it.');
       expect(under.top, greaterThan(support.bottom));
-      expect(under.left, closeTo(support.left, 6));
-      expect(
-        t.widget<Text>(find.text('Muhammad · 22:10')).style!.color,
-        MoveraPageColors.label,
-      );
-      expect(find.text('${tr.supportMovera} · 08:05'), findsOneWidget);
-      // Nothing above the bubble any more.
-      expect(find.text(tr.supportAgentLine('Muhammad')), findsNothing);
-      expect(find.text(tr.supportMovera), findsNothing);
+      expect(under.left, closeTo(support.left, 7));
+      expect(t.widget<Text>(find.text('22:10')).style!.color, SupportLook.meta);
+      expect(find.text('08:05'), findsOneWidget);
+      final ticks = byName('support-sent-ticks');
+      expect(ticks, findsOneWidget);
+      expect(t.getCenter(ticks).dy, closeTo(his.center.dy, 3));
+      // Who answers: the top bar only.
+      expect(find.text('Muhammad'), findsOneWidget);
+      expect(find.text(tr.supportMovera), findsOneWidget);
     });
   }
 
-  testWidgets('no time from the server: only the name, nothing under his own; '
-      'an e-mail is never a name', (t) async {
+  testWidgets('no time from the server: nothing under the messages; an '
+      'e-mail is never a name', (t) async {
     writes('Hello');
     says('Hi', name: 'Ada');
     says('Again', name: 'ada@example.test', time: at(9, 0));
     await openChat(t, desk);
     expect(find.text('Ada'), findsOneWidget);
-    expect(find.text('${tr.supportMovera} · 09:00'), findsOneWidget);
+    expect(find.text('09:00'), findsOneWidget);
+    expect(byName('support-sent-ticks'), findsNothing);
     expect(find.textContaining('@'), findsNothing);
     expect(
       t.getRect(find.text('Hi')).top - bubble(t, 'Hello').bottom,
@@ -106,7 +107,7 @@ void main() {
     says('Hi', name: 'Maximiliana-Alexandra', time: at(22, 10));
     await openChat(t, desk, size: const Size(320, 568));
     expect(t.takeException(), isNull);
-    final under = t.getRect(find.text('Maximiliana-Alexandra · 22:10'));
+    final under = t.getRect(find.text('Maximiliana-Alexandra'));
     expect(under.left, greaterThanOrEqualTo(0));
     expect(under.right, lessThanOrEqualTo(320));
     expect(find.byType(SupportBubble), findsNWidgets(2));
@@ -127,7 +128,7 @@ void main() {
       SupportConversation(ticketId: 'tkt_1', tickets: desk.tickets),
     );
     await t.pumpAndSettle();
-    expect(find.text('Muhammad · 22:10'), findsOneWidget);
+    expect(find.text('22:10'), findsOneWidget);
     await designShot(t, page, 'support-message-time');
     expect(t.takeException(), isNull);
   });

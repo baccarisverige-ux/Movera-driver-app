@@ -41,6 +41,8 @@ class SupportTrip {
     this.money = '',
     this.category = '',
     this.whole = false,
+    this.started,
+    this.ended,
   });
 
   /// A row of the driver's own trips. It has no total, only his earnings:
@@ -75,6 +77,8 @@ class SupportTrip {
       ]),
       category: details.categoryText,
       whole: true,
+      started: details.startTime,
+      ended: details.endedAt,
     );
   }
 
@@ -106,6 +110,8 @@ class SupportTrip {
       money: known.money.isEmpty ? money : known.money,
       category: known.category.isEmpty ? category : known.category,
       whole: true,
+      started: known.started,
+      ended: known.ended,
     );
   }
 
@@ -122,6 +128,24 @@ class SupportTrip {
 
   /// Everything the server's details would tell is here already.
   final bool whole;
+
+  /// Start and finish as the server's details say them: for the card only,
+  /// the text to Movera stays as it is.
+  final DateTime? started;
+  final DateTime? ended;
+
+  /// The trip as his message told it, with the times of [details].
+  SupportTrip withTimes(DriverTripDetails details) => SupportTrip(
+    tripId: tripId,
+    at: at,
+    pickup: pickup,
+    dropoff: dropoff,
+    money: money,
+    category: category,
+    whole: whole,
+    started: details.startTime,
+    ended: details.endedAt,
+  );
 
   static const dot = ' • ';
 
@@ -143,9 +167,16 @@ class SupportTrip {
         part.trim(),
   ].join(dot);
 
-  /// "I dag • 21:14 • …257077000".
+  /// "I dag • 21:14–21:38 • …257077000"; one time while the start and the
+  /// finish are not both known.
   String whenLine(DateTime now) => _join([
-    if (at case final at?) ...[supportDay(at, now), DriverDates.time(at)],
+    if ((started, ended) case (final from?, final to?)) ...[
+      supportDay(from, now),
+      '${DriverDates.time(from)}–${DriverDates.time(to)}',
+    ] else if (at case final at?) ...[
+      supportDay(at, now),
+      DriverDates.time(at),
+    ],
     shortTripId(tripId),
   ]);
 

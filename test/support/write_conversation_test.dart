@@ -14,10 +14,10 @@ import 'package:movera/core/content/driver_app_texts.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/support/server_support_tickets.dart';
 import 'package:movera/core/support/support_trip.dart';
+import 'package:movera/presentation/driver/support/support_look.dart';
 import 'package:movera/presentation/driver/support/support_chat_parts.dart';
 import 'package:movera/presentation/driver/support/support_topic_words.dart';
 import 'package:movera/presentation/driver/support/support_write_page.dart';
-import 'package:movera/widgets/movera_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../design/design_pages_harness.dart';
@@ -210,7 +210,7 @@ void main() {
     expect(shown(t, _key('live-ticket-choice-other')), 1);
     expect(_field, findsNothing);
     expect(question, findsNothing);
-    expect(find.text('Your trip'), findsOneWidget);
+    expect(_key('support-trip-card'), findsOneWidget);
     await picture(t, key, '2-choices');
 
     final before = t.getRect(lost);
@@ -220,7 +220,12 @@ void main() {
     final chosen = _key('live-ticket-chosen');
     expect(t.getRect(chosen).left, moreOrLessEquals(before.left, epsilon: 1));
     expect(
-      t.getRect(chosen).center.dy,
+      t
+          .getRect(
+            find.descendant(of: chosen, matching: find.text('Lost item')),
+          )
+          .center
+          .dy,
       moreOrLessEquals(before.center.dy, epsilon: 1),
     );
     await after(t, .45);
@@ -229,7 +234,7 @@ void main() {
     expect(lost, findsNothing);
     await picture(t, key, '3-moving');
     await after(t, .35);
-    expect(t.getRect(chosen).right, moreOrLessEquals(402 - 15.8, epsilon: 1));
+    expect(t.getRect(chosen).right, moreOrLessEquals(402 - 16, epsilon: 1));
     expect(_dots, findsNothing);
     await after(t, .6);
     expect(_dots, findsOneWidget);
@@ -244,7 +249,7 @@ void main() {
     await after(t, .35);
     await t.pumpAndSettle();
     expect(_field.hitTestable(), findsOneWidget);
-    expect(find.text('Your trip'), findsOneWidget);
+    expect(_key('support-trip-card'), findsOneWidget);
     await picture(t, key, '6-field');
 
     await t.enterText(_field, 'The rider left a bag in my car.');
@@ -253,16 +258,21 @@ void main() {
     await picture(t, key, '7-written');
     final at = t.getTopLeft(welcome);
     await t.tap(_key('live-ticket-send'));
-    // The answer, and the page goes on without a movement.
+    // The answer, and the page goes on from where it stands.
     for (var i = 0; i < 6; i++) {
       await t.pump();
     }
     expect(_key('live-ticket-reply'), findsOneWidget);
     expect(t.getTopLeft(welcome), at);
-    expect(find.text('Write to Movera'), findsOneWidget);
+    expect(find.text(tr.supportMovera), findsOneWidget);
     final thanks = find.textContaining('We have received your message');
     expect(shown(t, thanks), 0);
-    await after(t, 1);
+    // Then it glides up for what comes.
+    await after(t, .1);
+    final gliding = t.getTopLeft(welcome).dy;
+    expect(gliding, lessThan(at.dy));
+    await after(t, .9);
+    expect(t.getTopLeft(welcome).dy, lessThan(gliding));
     expect(shown(t, find.text('The rider left a bag in my car.')), 1);
     expect(_dots, findsOneWidget);
     await picture(t, key, '8-sent');
@@ -336,7 +346,7 @@ void main() {
     await t.pump();
     final chosen = _key('live-ticket-chosen');
     final home = t.getRect(chosen);
-    expect(home.right, moreOrLessEquals(402 - 15.8, epsilon: 1));
+    expect(home.right, moreOrLessEquals(402 - 16, epsilon: 1));
     await after(t, .3);
     expect(t.getRect(chosen), home);
     expect(_field, findsNothing);
@@ -357,7 +367,8 @@ void main() {
     await t.tapAt(payment);
     await t.pumpAndSettle();
     expect(find.text(supportCategoryLabel('payment')), findsNothing);
-    expect(find.text(supportCategoryLabel('help')), findsOneWidget);
+    // His choice, and on the trip's card.
+    expect(find.text(supportCategoryLabel('help')), findsNWidgets(2));
   });
 
   testWidgets('his topic was closed meanwhile: his words stay, the choices '
@@ -383,7 +394,7 @@ void main() {
     expect(_key('live-ticket-reply'), findsOneWidget);
   });
 
-  testWidgets('closed by Movera while he looks at it: the card says so', (
+  testWidgets('closed by Movera while he looks at it: the chat says so', (
     t,
   ) async {
     await open(t);
@@ -410,10 +421,10 @@ void main() {
         .style!
         .backgroundColor!
         .resolve({});
-    expect(fill(), SupportBubble.grey);
+    expect(fill(), SupportLook.sendOff);
     await t.enterText(_field, 'x');
     await t.pump();
-    expect(fill(), MoveraPageColors.blue);
+    expect(fill(), SupportLook.send);
   });
 
   for (final lang in ['sv', 'fr', 'en']) {

@@ -24,12 +24,22 @@ String supportSenderName(ServerTicketMessage message) {
       : name;
 }
 
-/// The line under a message (approved picture admin-support-chat-5):
-/// "Muhammad · 22:10", "21:52" under his own ([name] null). The clock only;
-/// null when there is nothing to say.
-String? supportMessageLine(ServerTicketMessage message, {String? name}) {
-  final parts = [?name, if (message.at case final at?) DriverDates.time(at)];
-  return parts.isEmpty ? null : parts.join(' · ');
+/// The time under a message; null when the server does not say it.
+String? supportMessageTime(ServerTicketMessage message) =>
+    message.at == null ? null : DriverDates.time(message.at!);
+
+/// The first name of the person who answers him now: the last one who joined
+/// or wrote; null while it is Movera. What a person writes in a conversation
+/// Movera started is Movera's, so it does not count there.
+String? supportPerson(ServerTicket ticket) {
+  for (final message in [?ticket.lastMessage, ...ticket.messages.reversed]) {
+    if (!message.fromSupport || (ticket.fromMovera && message.auto == null)) {
+      continue;
+    }
+    final name = supportSenderName(message);
+    if (name != tr.supportMovera) return name;
+  }
+  return null;
 }
 
 /// The date and the time of a conversation's last message on its row, today

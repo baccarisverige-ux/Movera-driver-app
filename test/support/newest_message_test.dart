@@ -149,23 +149,30 @@ void main() {
     expect(find.text('Message 12').hitTestable(), findsOneWidget);
   });
 
-  testWidgets('a short chat stands at the top; one long message is read from '
-      'its beginning', (tester) async {
-    await open(tester, 2);
-    expect(tester.getTopLeft(find.text('Message 1')).dy, lessThan(300));
-    await tester.pumpWidget(const SizedBox());
-    await open(tester, 1, text: List.filled(400, 'word').join(' '));
-    final p = tester
-        .state<ScrollableState>(
-          find
-              .ancestor(
-                of: find.textContaining('word word'),
-                matching: find.byType(Scrollable),
-              )
-              .first,
-        )
-        .position;
-    expect(p.maxScrollExtent, greaterThan(0));
-    expect(p.pixels, 0);
-  });
+  testWidgets(
+    'a short chat stands over the field; one long message is read from '
+    'its beginning',
+    (tester) async {
+      await open(tester, 2);
+      expect(
+        tester.getTopLeft(find.byKey(const ValueKey('live-ticket-reply'))).dy -
+            tester.getBottomLeft(find.text('Message 2')).dy,
+        lessThan(70),
+      );
+      await tester.pumpWidget(const SizedBox());
+      await open(tester, 1, text: List.filled(400, 'word').join(' '));
+      final p = tester
+          .state<ScrollableState>(
+            find
+                .ancestor(
+                  of: find.textContaining('word word'),
+                  matching: find.byType(Scrollable),
+                )
+                .first,
+          )
+          .position;
+      expect(p.maxScrollExtent, greaterThan(0));
+      expect(p.pixels, 0);
+    },
+  );
 }

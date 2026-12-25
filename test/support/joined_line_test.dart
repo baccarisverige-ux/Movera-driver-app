@@ -1,6 +1,6 @@
 // "Anna has joined the conversation" (contract 0.18.305
 // supportDesk.joinedLine, picture admin-support-chat-5): the server's whole
-// sentence as a small grey line in the middle, the name darker; no bubble.
+// sentence in a small grey pill in the middle; no bubble.
 // The app knows it by its mark, never by the words.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,7 +8,7 @@ import 'package:movera/core/content/driver_app_texts.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/presentation/driver/support/support_chat_parts.dart';
 import 'package:movera/presentation/driver/support/support_conversation.dart';
-import 'package:movera/widgets/movera_page.dart';
+import 'package:movera/presentation/driver/support/support_look.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../design/design_pages_harness.dart';
@@ -35,29 +35,19 @@ void main() {
         'at': _at(21, 54),
       });
 
-  /// The parts of the line [text]: words -> colour and weight.
-  Map<String, TextStyle?> parts(WidgetTester t, String text) {
-    final out = <String, TextStyle?>{};
-    t
-        .widget<Text>(find.text(text, findRichText: false))
-        .textSpan!
-        .visitChildren((span) {
-          if (span case TextSpan(:final text?, :final style)) out[text] = style;
-          return true;
-        });
-    return out;
-  }
+  /// The grey pill around [text].
+  Rect pill(WidgetTester t, String text) => t.getRect(
+    find
+        .ancestor(of: find.text(text), matching: find.byType(DecoratedBox))
+        .first,
+  );
 
-  for (final (lang, sentence, rest) in [
-    ('en', 'Anna has joined the conversation', ' has joined the conversation'),
-    (
-      'sv',
-      'Anna har gått med i konversationen',
-      ' har gått med i konversationen',
-    ),
-    ('fr', 'Anna a rejoint la conversation', ' a rejoint la conversation'),
+  for (final (lang, sentence) in [
+    ('en', 'Anna has joined the conversation'),
+    ('sv', 'Anna har gått med i konversationen'),
+    ('fr', 'Anna a rejoint la conversation'),
   ]) {
-    testWidgets('$lang: in the middle, no bubble, no time, the name darker', (
+    testWidgets('$lang: a small grey pill in the middle, no bubble, no time', (
       t,
     ) async {
       DriverAppTexts.language = lang;
@@ -68,11 +58,8 @@ void main() {
       expect(find.byType(SupportBubble), findsOneWidget, reason: 'his own');
       expect(t.getCenter(line).dx, closeTo(195, 1));
       expect(find.textContaining('21:54'), findsNothing);
-      final style = parts(t, sentence);
-      expect(style['Anna']!.color, MoveraPageColors.ink);
-      expect(style['Anna']!.fontWeight, FontWeight.w600);
-      expect(style.keys, contains(rest));
-      expect(t.widget<Text>(line).style!.color, MoveraPageColors.label);
+      expect(pill(t, sentence).width, lessThan(330));
+      expect(t.widget<Text>(line).style!.color, SupportLook.meta);
     });
   }
 
@@ -105,7 +92,7 @@ void main() {
     });
     await openChat(t, desk);
     expect(find.byType(SupportBubble), findsNWidgets(3));
-    expect(find.text('Anna · 21:54'), findsOneWidget);
+    expect(find.text('21:54'), findsOneWidget);
   });
 
   testWidgets('each new staff member has a line, in the order of the server', (
@@ -171,7 +158,7 @@ void main() {
     );
     await t.pumpAndSettle();
     expect(find.byType(SupportBubble), findsNWidgets(4));
-    expect(find.text(tr.support), findsOneWidget);
+    expect(find.text(tr.supportMovera), findsOneWidget);
     await designShot(t, page, 'support-joined');
   });
 }

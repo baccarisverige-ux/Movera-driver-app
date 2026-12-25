@@ -14,6 +14,7 @@ import 'package:movera/presentation/driver/support/newest_message_scroll.dart';
 import 'package:movera/presentation/driver/support/support_choices.dart';
 import 'package:movera/presentation/driver/support/support_conversation.dart';
 import 'package:movera/presentation/driver/support/support_opening.dart';
+import 'package:movera/presentation/driver/support/support_top_bar.dart';
 import 'package:movera/presentation/driver/support/support_words.dart';
 import 'package:movera/presentation/driver/support/trip_picker_page.dart';
 import 'package:movera/widgets/movera_dialog_theme.dart';
@@ -110,8 +111,8 @@ Future<void> openSupportTripHelp(
 /// Movera asks, he chooses, Movera asks what happened, and only then there
 /// is a field. With a topic chosen on Support the page starts at Movera's
 /// second question. Once the server has his words, [SupportConversation]
-/// goes on in its place. The app writes the subject itself; the trip's details go under
-/// his words and its id with the ticket.
+/// goes on in its place. The app writes the subject itself; the trip's
+/// details go under his words and its id with the ticket.
 class SupportWritePage extends StatefulWidget {
   const SupportWritePage({
     super.key,
@@ -227,7 +228,11 @@ class _SupportWritePageState extends State<SupportWritePage>
     setState(() => _facts = facts);
   }
 
-  late final DateTime _opened = (widget.clock ?? DateTime.now)();
+  DateTime _now() => (widget.clock ?? DateTime.now)();
+  late final DateTime _opened = _now();
+
+  /// When he chose his topic (the phone's clock, as [_opened]).
+  late DateTime _chose = _opened;
 
   bool _sending = false;
   String? _error;
@@ -253,22 +258,24 @@ class _SupportWritePageState extends State<SupportWritePage>
 
   /// He chose here: his choice goes to the right, Movera asks what happened.
   void _goOn() {
-    _answer.forward(from: 0);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !_scroll.hasClients) return;
-      final end = _scroll.position.maxScrollExtent;
-      if (MediaQuery.disableAnimationsOf(context)) {
-        _scroll.jumpTo(end);
-      } else {
-        unawaited(
-          _scroll.animateTo(
-            end,
-            duration: const Duration(milliseconds: 300),
-            curve: Curves.easeOut,
-          ),
+    final from = _scroll.hasClients ? _scroll.offset : 0.0;
+    void follow() {
+      final part = supportGlide(_answer.value / .5);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || !_scroll.hasClients) return;
+        final end = _scroll.position.maxScrollExtent;
+        _scroll.jumpTo(
+          MediaQuery.disableAnimationsOf(context)
+              ? end
+              : from + (end - from) * part,
         );
-      }
-    });
+      });
+      if (part == 1) _answer.removeListener(follow);
+    }
+
+    _answer
+      ..addListener(follow)
+      ..forward(from: 0);
   }
 
   /// His topic is not offered any more: the choices are there again.
@@ -334,6 +341,7 @@ class _SupportWritePageState extends State<SupportWritePage>
       final topic = ServerSupportTickets.categoryOf(kept);
       if (!_categories.contains(topic)) return;
       _category = topic;
+      _chose = _now();
       _alreadyChosen();
     });
   }
@@ -397,11 +405,6 @@ class _SupportWritePageState extends State<SupportWritePage>
     });
   }
 
-  /// A topic row on Support chose the topic: it is the page's title, unless
-  /// he must choose here after all (it was switched off).
-  bool get _chooses =>
-      widget.initialCategory == null || _category != widget.initialCategory;
-
   /// A topic about a trip asks for the trip. Back from there keeps the
   /// topic without a trip: he can always write.
   Future<void> _choose(String topic) async {
@@ -422,6 +425,7 @@ class _SupportWritePageState extends State<SupportWritePage>
     }
     setState(() {
       _category = topic;
+      _chose = _now();
       _error = null;
     });
     _goOn();
@@ -445,7 +449,6 @@ class _SupportWritePageState extends State<SupportWritePage>
       _error = null;
     });
     final trip = _trip;
-    final title = _title;
     final topic = supportTopics.contains(category)
         ? category
         : ServerSupportTickets.categoryOf(category);
@@ -480,15 +483,19 @@ class _SupportWritePageState extends State<SupportWritePage>
         ticket,
         open: mounted && ModalRoute.of(context)?.isCurrent == true,
         opening: SupportOpening(
-          title: title,
-          top: (status) => SupportOpeningTop(
+          day: _opened,
+          top: SupportOpeningTop(
             trip: trip,
-            status: status,
             topic: supportCategoryLabel(category),
-            now: _opened,
+            opened: _opened,
+            told: _chose,
             middle: Align(
               alignment: Alignment.centerRight,
-              child: SupportChosen(supportCategoryLabel(category)),
+              child: SupportChosen(
+                supportCategoryLabel(category),
+                time: DriverDates.time(_chose),
+                sent: true,
+              ),
             ),
           ),
         ),
@@ -509,10 +516,6 @@ class _SupportWritePageState extends State<SupportWritePage>
     }
   }
 
-  String get _title => _chooses
-      ? tr.supportWriteToMovera
-      : supportCategoryLabel(widget.initialCategory!);
-
   @override
   Widget build(BuildContext context) {
     final trip = _trip;
@@ -520,7 +523,8 @@ class _SupportWritePageState extends State<SupportWritePage>
     return MoveraDialogTheme(
       // Movera's colours, never the default purple (job 19).
       child: MoveraPage(
-        title: _title,
+        title: tr.supportMovera,
+        header: const SupportTopBar(),
         white: true,
         resizeToAvoidBottomInset: true,
         body: SupportPageBody(
@@ -528,13 +532,15 @@ class _SupportWritePageState extends State<SupportWritePage>
           above: [
             SupportOpeningTop(
               trip: trip,
-              now: _opened,
+              topic: category == null ? '' : supportCategoryLabel(category),
+              opened: _opened,
+              told: category == null ? null : _chose,
               ask: _ask,
               answer: _answer,
-              told: category != null,
               middle: SupportChoices(
                 topics: supportTopicsInOrder(_categories),
                 chosen: category,
+                time: DriverDates.time(_chose),
                 onChoose: _sending ? null : _choose,
                 ask: _ask,
                 answer: _answer,
@@ -549,7 +555,11 @@ class _SupportWritePageState extends State<SupportWritePage>
             ),
           ],
           bottom: !_field
-              ? const SizedBox(width: double.infinity)
+              ? const SafeArea(
+                  top: false,
+                  minimum: EdgeInsets.only(bottom: 12),
+                  child: SizedBox(width: double.infinity),
+                )
               : AnimatedBuilder(
                   animation: _rise,
                   builder: (context, child) => ClipRect(
@@ -569,7 +579,6 @@ class _SupportWritePageState extends State<SupportWritePage>
                     busy: _sending,
                     maxLength: trip?.room ?? 5000,
                     error: _error,
-                    greyWhenEmpty: true,
                   ),
                 ),
         ),

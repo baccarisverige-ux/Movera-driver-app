@@ -11,6 +11,7 @@ import 'package:movera/core/support/support_trip.dart';
 import 'package:movera/core/support/support_trips.dart';
 import 'package:movera/core/support/trip_picker_logic.dart';
 import 'package:movera/widgets/large_text.dart';
+import 'package:movera/presentation/driver/support/support_top_bar.dart';
 import 'package:movera/widgets/movera_page.dart';
 
 /// What the trip picker closes with: the chosen trip, or no trip because
@@ -218,6 +219,7 @@ class _TripPickerPageState extends State<TripPickerPage> {
       title: tr.tripPickerTitle,
       white: true,
       onBack: () => Navigator.of(context).maybePop(),
+      onClose: () => closeSupport(context),
       body: _overLine(
         ListView(
           padding: EdgeInsets.only(

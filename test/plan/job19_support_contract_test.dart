@@ -15,10 +15,10 @@ import 'package:movera/core/content/driver_app_texts.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/notifications/foreground_notices.dart';
 import 'package:movera/core/support/server_support_tickets.dart';
+import 'package:movera/presentation/driver/support/support_look.dart';
 import 'package:movera/presentation/driver/support/live_support_inbox.dart';
 import 'package:movera/widgets/movera_dialog_theme.dart';
 import 'package:movera/presentation/driver/support/support_chat_card.dart';
-import 'package:movera/presentation/driver/support/support_chat_parts.dart';
 import 'package:movera/widgets/movera_page.dart';
 
 import '../support/support_chat_fixture.dart' show chooseTopic;
@@ -214,9 +214,8 @@ void main() {
   });
 
   testWidgets('automatic messages are from "Movera Support"; the one of a '
-      'staff member has the first name, also on a ticket Movera opened', (
-    tester,
-  ) async {
+      'staff member puts the first name in the top bar, also on a ticket '
+      'Movera opened', (tester) async {
     for (final origin in ['person', 'movera']) {
       desk = _Desk()..ticket['origin'] = origin;
       desk
@@ -225,7 +224,7 @@ void main() {
         ..says('Still working on it.', auto: 'support_silent');
       await tester.pumpWidget(const SizedBox());
       await openTicket(tester);
-      expect(find.text(tr.supportMovera), findsNWidgets(2), reason: origin);
+      expect(find.text(tr.supportMovera), findsOneWidget, reason: origin);
       expect(find.text('Ada'), findsOneWidget, reason: origin);
     }
   });
@@ -322,7 +321,7 @@ void main() {
     });
   });
 
-  testWidgets('the comment is a rounded box (approved picture)', (
+  testWidgets('the comment is a light grey pill (chat-normal-1-5)', (
     tester,
   ) async {
     desk.finish();
@@ -337,7 +336,7 @@ void main() {
       expect(border, isA<OutlineInputBorder>());
       expect(
         (border! as OutlineInputBorder).borderRadius,
-        BorderRadius.circular(14),
+        BorderRadius.circular(21.35),
       );
     }
   });
@@ -439,7 +438,7 @@ void main() {
     await tester.tap(_key('live-ticket-new'));
     await tester.pumpAndSettle();
     await chooseTopic(tester, 'other');
-    // driver-support-2: a white page with the round blue button.
+    // driver-support-2: a white page with the round button.
     expect(find.byType(BottomSheet), findsNothing);
     expect(
       tester
@@ -453,10 +452,10 @@ void main() {
       isTrue,
     );
     // driver-support-3: grey until he has written something.
-    expect(fill(_key('live-ticket-send')), SupportBubble.grey);
+    expect(fill(_key('live-ticket-send')), SupportLook.sendOff);
     await tester.enterText(_key('live-ticket-message'), 'x');
     await tester.pump();
-    expect(fill(_key('live-ticket-send')), MoveraPageColors.blue);
+    expect(fill(_key('live-ticket-send')), SupportLook.send);
     final scheme = Theme.of(
       tester.element(_key('live-ticket-message')),
     ).colorScheme;
@@ -466,8 +465,8 @@ void main() {
 
     await tester.tap(_key('live-ticket-T-1'));
     await tester.pumpAndSettle();
-    // The same round blue button in the conversation.
-    expect(fill(_key('live-ticket-reply-send')), MoveraPageColors.blue);
+    // The same round button in the conversation.
+    expect(fill(_key('live-ticket-reply-send')), SupportLook.sendOff);
     expect(
       Theme.of(tester.element(_key('live-ticket-reply'))).colorScheme.primary,
       MoveraDialogTheme.ink,

@@ -326,7 +326,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.textContaining('Ada'), findsNothing);
       final time = DriverDates.time(DateTime.utc(2026, 10, 27, 9).toLocal());
-      expect(find.text('${tr.supportMovera} · $time'), findsOneWidget);
+      expect(find.text(tr.supportMovera), findsOneWidget);
+      expect(find.text(time), findsWidgets);
       await tester.enterText(
         find.byKey(const ValueKey('live-ticket-reply')),
         'Tack, den kom.',
@@ -336,7 +337,6 @@ void main() {
       final post = seen.lastWhere((r) => r.method == 'POST');
       expect(post.url.path, '/api/v1/support/tickets/tkt_1/messages');
       expect(jsonDecode(post.body), {'text': 'Tack, den kom.'});
-      expect(find.text(liveTicketStatus('open')), findsOneWidget);
       status = 'closed';
       await tester.pageBack();
       await tester.pumpAndSettle();

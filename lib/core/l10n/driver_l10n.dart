@@ -86,6 +86,16 @@ abstract final class DriverDates {
   /// "Monday" · "lundi" · "måndag".
   static String weekday(DateTime at) => DateFormat('EEEE', _locale).format(at);
 
+  /// "Friday 25 December" · "Vendredi 25 décembre" · "Fredag 25 december",
+  /// with the year when it is not the one of [now] (support's chat).
+  static String wholeDay(DateTime at, DateTime now) {
+    final day = DateFormat(
+      at.year == now.year ? 'EEEE d MMMM' : 'EEEE d MMMM y',
+      _locale,
+    ).format(at);
+    return day[0].toUpperCase() + day.substring(1);
+  }
+
   /// "20/10/2026" in English (as before), "20/10/2026" in French and
   /// "2026-10-20" in Swedish.
   static String numericDate(DateTime at) => _english

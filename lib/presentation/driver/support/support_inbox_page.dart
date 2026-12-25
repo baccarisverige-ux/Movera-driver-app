@@ -6,6 +6,8 @@ import 'package:movera/core/support/server_support_tickets.dart';
 import 'package:movera/presentation/driver/content/content_card.dart';
 import 'package:movera/presentation/driver/support/live_support_inbox.dart';
 import 'package:movera/presentation/driver/support/support_chat_card.dart';
+import 'package:movera/presentation/driver/support/support_message_row.dart';
+import 'package:movera/presentation/driver/support/support_top_bar.dart';
 import 'package:movera/widgets/movera_page.dart';
 
 /// Support in the new design (approved picture wsup1): the support card
@@ -36,8 +38,6 @@ class SupportInboxPage extends StatelessWidget {
   final VoidCallback onRetry;
   final ValueChanged<ServerTicket> onTicket;
 
-  static const unreadDot = Color(0xFFE8493F);
-
   /// The icon of each topic on wsup1; an unknown topic gets the "other" one.
   static MoveraIcon topicIcon(String category) => switch (category) {
     'ride_dispute' => MoveraIcon.routing2,
@@ -53,6 +53,7 @@ class SupportInboxPage extends StatelessWidget {
   Widget build(BuildContext context) => MoveraPage(
     key: const ValueKey<String>('live-support-inbox'),
     title: tr.support,
+    header: SupportTopBar.page(tr.support),
     white: true,
     body: ListView(
       padding: EdgeInsets.only(
@@ -78,7 +79,6 @@ class SupportInboxPage extends StatelessWidget {
           onRetry: onRetry,
           onTicket: onTicket,
           now: (clock ?? DateTime.now)(),
-          // One list: the line under the last ticket (wsup1).
           topics: _Topics(topics: topics, onTopic: onTopic),
         ),
       ],
@@ -101,20 +101,13 @@ class _Tickets extends StatelessWidget {
   final DateTime now;
   final _Topics topics;
 
-  /// "Open · 21 Dec · 21:52"; only the state when no time is known.
-  String _second(ServerTicket ticket) => [
-    liveTicketStatus(ticket.status),
-    if (ticket.lastMessage?.at ?? ticket.lastMessageAt case final at?)
-      supportRowTime(at, now),
-  ].join(' · ');
-
   @override
   Widget build(BuildContext context) => FutureBuilder<List<ServerTicket>>(
     future: tickets,
     builder: (context, snapshot) {
       Widget above(Widget state) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [state, topics.build(context, const [])],
+        children: [state, topics.build(context)],
       );
       if (snapshot.connectionState != ConnectionState.done) {
         return above(const MoveraLoadingLine());
@@ -143,57 +136,49 @@ class _Tickets extends StatelessWidget {
           ),
         );
       }
-      return topics.build(context, [
-        for (final ticket in list)
-          MoveraRow.thin(
-            key: ValueKey<String>('live-ticket-${ticket.id}'),
-            icon: MoveraIcon.chatRoundLine,
-            title: ticket.subject,
-            subtitle: _second(ticket),
-            // v0.18.231: the dot of an unread notice.
-            trailing: ticket.unread
-                ? Container(
-                    key: ValueKey<String>('live-ticket-unread-${ticket.id}'),
-                    width: 8.5,
-                    height: 8.5,
-                    decoration: const BoxDecoration(
-                      color: SupportInboxPage.unreadDot,
-                      shape: BoxShape.circle,
-                    ),
-                  )
-                : null,
-            chevron: true,
-            onTap: () => onTicket(ticket),
+      return above(
+        Padding(
+          padding: const EdgeInsets.fromLTRB(13.3, 0, 13.3, 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final ticket in list)
+                SupportMessageRow(
+                  key: ValueKey<String>('live-ticket-${ticket.id}'),
+                  ticket: ticket,
+                  now: now,
+                  onTap: () => onTicket(ticket),
+                ),
+            ],
           ),
-      ]);
+        ),
+      );
     },
   );
 }
 
-/// The topic rows, after [before] (the tickets) in one list.
+/// The topic rows.
 class _Topics {
   const _Topics({required this.topics, required this.onTopic});
 
   final Future<List<String>?> topics;
   final ValueChanged<String> onTopic;
 
-  Widget build(BuildContext context, List<Widget> before) =>
-      FutureBuilder<List<String>?>(
-        future: topics,
-        builder: (context, snapshot) {
-          final list = snapshot.data ?? const <String>[];
-          final rows = [
-            ...before,
-            for (final category in list)
-              MoveraRow.thin(
-                key: ValueKey<String>('support-topic-$category'),
-                icon: SupportInboxPage.topicIcon(category),
-                title: supportCategoryLabel(category),
-                onTap: () => onTopic(category),
-              ),
-          ];
-          if (rows.isEmpty) return const SizedBox.shrink();
-          return MoveraThinList(children: rows);
-        },
-      );
+  Widget build(BuildContext context) => FutureBuilder<List<String>?>(
+    future: topics,
+    builder: (context, snapshot) {
+      final list = snapshot.data ?? const <String>[];
+      final rows = [
+        for (final category in list)
+          MoveraRow.thin(
+            key: ValueKey<String>('support-topic-$category'),
+            icon: SupportInboxPage.topicIcon(category),
+            title: supportCategoryLabel(category),
+            onTap: () => onTopic(category),
+          ),
+      ];
+      if (rows.isEmpty) return const SizedBox.shrink();
+      return MoveraThinList(children: rows);
+    },
+  );
 }

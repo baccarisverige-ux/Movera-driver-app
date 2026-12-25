@@ -8,6 +8,10 @@ import 'dart:async';
 import 'package:movera/core/support/local_support_repository.dart';
 import 'package:movera/core/support/server_support_tickets.dart';
 import 'package:movera/presentation/driver/support/live_support_inbox.dart';
+import 'package:movera/presentation/driver/support/support_chat_parts.dart';
+import 'package:movera/presentation/driver/support/support_look.dart';
+import 'package:movera/presentation/driver/support/support_top_bar.dart';
+import 'package:movera/widgets/movera_page.dart';
 import 'package:flutter/material.dart';
 import 'package:movera/widgets/large_text.dart';
 
@@ -501,16 +505,7 @@ class _SupportInboxScreenState extends State<SupportInboxScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    backgroundColor: const Color(0xFFF2F4F5),
-    appBar: AppBar(
-      backgroundColor: const Color(0xFFF2F4F5),
-      surfaceTintColor: Colors.transparent,
-      title: Text(
-        tr.supportDemo,
-        style: TextStyle(fontWeight: FontWeight.w800),
-      ),
-      centerTitle: true,
-    ),
+    backgroundColor: Colors.white,
     floatingActionButton: isLargeText(context)
         ? _largeTextNewTicket(context)
         : FloatingActionButton.extended(
@@ -525,90 +520,100 @@ class _SupportInboxScreenState extends State<SupportInboxScreen> {
               style: TextStyle(fontWeight: FontWeight.w700),
             ),
           ),
-    body: PullUpEndGate(
-      open: () => true,
-      // The button above the list.
-      covered: isLargeText(context)
-          ? MediaQuery.textScalerOf(context).scale(64) + 24
-          : 72,
-      child: ListView(
-        // From large text the button above grows with its words: room for
-        // it under the last card, so it never covers one.
-        padding: EdgeInsets.fromLTRB(
-          16,
-          14,
-          16,
-          isLargeText(context)
-              ? MediaQuery.textScalerOf(context).scale(64) + 48
-              : 100,
-        ),
-        children: [
-          Container(
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              color: const Color(0xFF202A30),
-              borderRadius: BorderRadius.circular(24),
-            ),
-            child: Row(
+    body: Column(
+      children: [
+        SupportTopBar.page(tr.supportDemo),
+        Expanded(
+          child: PullUpEndGate(
+            open: () => true,
+            // The button above the list.
+            covered: isLargeText(context)
+                ? MediaQuery.textScalerOf(context).scale(64) + 24
+                : 72,
+            child: ListView(
+              // From large text the button above grows with its words: room for
+              // it under the last card, so it never covers one.
+              padding: EdgeInsets.fromLTRB(
+                16,
+                14,
+                16,
+                isLargeText(context)
+                    ? MediaQuery.textScalerOf(context).scale(64) + 48
+                    : 100,
+              ),
               children: [
-                _SupportIcon(),
-                SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                Container(
+                  padding: const EdgeInsets.all(18),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF202A30),
+                    borderRadius: BorderRadius.circular(24),
+                  ),
+                  child: Row(
                     children: [
-                      KeepWordsText(
-                        tr.supportLocalPreview,
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 17,
-                          fontWeight: FontWeight.w800,
+                      _SupportIcon(),
+                      SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            KeepWordsText(
+                              tr.supportLocalPreview,
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 17,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            SizedBox(height: 3),
+                            KeepWordsText(
+                              tr.supportLocalDraftsNoService,
+                              style: TextStyle(
+                                color: Color(0xFFBFC8CD),
+                                fontSize: 12,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                      SizedBox(height: 3),
-                      KeepWordsText(
-                        tr.supportLocalDraftsNoService,
-                        style: TextStyle(
-                          color: Color(0xFFBFC8CD),
-                          fontSize: 12,
-                        ),
+                      CircleAvatar(
+                        radius: 5,
+                        backgroundColor: Color(0xFF2FBE7B),
                       ),
                     ],
                   ),
                 ),
-                CircleAvatar(radius: 5, backgroundColor: Color(0xFF2FBE7B)),
+                const SizedBox(height: 20),
+                if (_loading) const LinearProgressIndicator(),
+                if (_restoreFailed) ...[
+                  TextButton(
+                    onPressed: _loading ? null : _restore,
+                    child: Text(tr.supportCouldNotLoadRetry),
+                  ),
+                  TextButton(
+                    onPressed: _loading ? null : _recover,
+                    child: Text(tr.supportRecoverPreserve),
+                  ),
+                ],
+                KeepWordsText(
+                  tr.supportYourConversations,
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF20282E),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                ...tickets.map(
+                  (t) => Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: _TicketCard(ticket: t, onTap: () => _open(t)),
+                  ),
+                ),
               ],
             ),
           ),
-          const SizedBox(height: 20),
-          if (_loading) const LinearProgressIndicator(),
-          if (_restoreFailed) ...[
-            TextButton(
-              onPressed: _loading ? null : _restore,
-              child: Text(tr.supportCouldNotLoadRetry),
-            ),
-            TextButton(
-              onPressed: _loading ? null : _recover,
-              child: Text(tr.supportRecoverPreserve),
-            ),
-          ],
-          KeepWordsText(
-            tr.supportYourConversations,
-            style: TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.w800,
-              color: Color(0xFF20282E),
-            ),
-          ),
-          const SizedBox(height: 12),
-          ...tickets.map(
-            (t) => Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: _TicketCard(ticket: t, onTap: () => _open(t)),
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     ),
   );
 }
@@ -631,114 +636,119 @@ class _TicketCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final open = ticket.status == 'OPEN';
-    return Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(21),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(21),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                height: 44,
-                width: 44,
-                decoration: BoxDecoration(
-                  color: open
-                      ? const Color(0xFFE7F6EF)
-                      : const Color(0xFFF0F2F3),
-                  borderRadius: BorderRadius.circular(14),
+    return DecoratedBox(
+      decoration: SupportLook.card,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(15.3),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  height: 44,
+                  width: 44,
+                  decoration: BoxDecoration(
+                    color: open
+                        ? const Color(0xFFE7F6EF)
+                        : const Color(0xFFF0F2F3),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Icon(
+                    open ? Icons.support_agent_rounded : Icons.task_alt_rounded,
+                    color: open
+                        ? const Color(0xFF16895B)
+                        : const Color(0xFF758087),
+                  ),
                 ),
-                child: Icon(
-                  open ? Icons.support_agent_rounded : Icons.task_alt_rounded,
-                  color: open
-                      ? const Color(0xFF16895B)
-                      : const Color(0xFF758087),
-                ),
-              ),
-              const SizedBox(width: 13),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            ticket.subject,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w800,
+                const SizedBox(width: 13),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              ticket.subject,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w800,
+                              ),
                             ),
                           ),
-                        ),
-                        if (ticket.unread)
-                          const CircleAvatar(
-                            radius: 4,
-                            backgroundColor: Color(0xFF2FBE7B),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 5),
-                    Text(
-                      ticket.preview,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Color(0xFF6F7B82),
-                        fontSize: 12,
-                        height: 1.35,
+                          if (ticket.unread)
+                            const CircleAvatar(
+                              radius: 4,
+                              backgroundColor: Color(0xFF2FBE7B),
+                            ),
+                        ],
                       ),
-                    ),
-                    const SizedBox(height: 10),
-                    Wrap(
-                      spacing: 8,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 9,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: open
-                                ? const Color(0xFFE7F6EF)
-                                : const Color(0xFFF0F2F3),
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: Text(
-                            ticket.status == 'LOCAL DRAFT'
-                                ? tr.supportLocalDraftBadge
-                                : ticket.status,
-                            style: TextStyle(
-                              color: open
-                                  ? const Color(0xFF16895B)
-                                  : const Color(0xFF758087),
-                              fontSize: 9,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
+                      const SizedBox(height: 5),
+                      Text(
+                        ticket.preview,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Color(0xFF6F7B82),
+                          fontSize: 12,
+                          height: 1.35,
                         ),
-                        if (ticket.category case final category?)
-                          Text(
-                            _supportCategoryLabel(category),
-                            style: const TextStyle(
-                              color: Color(0xFF6F7B82),
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
+                      ),
+                      const SizedBox(height: 10),
+                      Wrap(
+                        spacing: 8,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 9,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: open
+                                  ? const Color(0xFFE7F6EF)
+                                  : const Color(0xFFF0F2F3),
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Text(
+                              ticket.status == 'LOCAL DRAFT'
+                                  ? tr.supportLocalDraftBadge
+                                  : ticket.status,
+                              style: TextStyle(
+                                color: open
+                                    ? const Color(0xFF16895B)
+                                    : const Color(0xFF758087),
+                                fontSize: 9,
+                                fontWeight: FontWeight.w800,
+                              ),
                             ),
                           ),
-                      ],
-                    ),
-                  ],
+                          if (ticket.category case final category?)
+                            Text(
+                              _supportCategoryLabel(category),
+                              style: const TextStyle(
+                                color: Color(0xFF6F7B82),
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              const Icon(Icons.chevron_right_rounded, color: Color(0xFFABB3B8)),
-            ],
+                const Icon(
+                  Icons.chevron_right_rounded,
+                  color: Color(0xFFABB3B8),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -806,92 +816,39 @@ class _ConversationState extends State<_Conversation> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    backgroundColor: const Color(0xFFF2F4F5),
-    appBar: AppBar(
-      backgroundColor: const Color(0xFFF2F4F5),
-      surfaceTintColor: Colors.transparent,
-      title: Text(
-        tr.supportLocalDraftSubject(widget.ticket.subject),
-        style: const TextStyle(fontWeight: FontWeight.w800),
-      ),
+  Widget build(BuildContext context) => MoveraPage(
+    title: tr.supportLocalDraftSubject(widget.ticket.subject),
+    header: SupportTopBar.page(
+      tr.supportLocalDraftSubject(widget.ticket.subject),
     ),
+    white: true,
+    resizeToAvoidBottomInset: true,
     body: Column(
       children: [
         Expanded(
           child: ListView.builder(
             controller: _history,
             reverse: true,
-            padding: const EdgeInsets.all(16),
+            padding: supportInset,
             itemCount: widget.ticket.messages.length,
             itemBuilder: (_, index) {
               final m = widget
                   .ticket
                   .messages[widget.ticket.messages.length - 1 - index];
-              return Align(
-                alignment: m.support
-                    ? Alignment.centerLeft
-                    : Alignment.centerRight,
-                child: Container(
-                  margin: const EdgeInsets.only(bottom: 10),
-                  padding: const EdgeInsets.all(14),
-                  constraints: const BoxConstraints(maxWidth: 300),
-                  decoration: BoxDecoration(
-                    color: m.support ? Colors.white : const Color(0xFF202A30),
-                    borderRadius: BorderRadius.circular(18),
-                  ),
-                  child: Text(
-                    m.text,
-                    style: TextStyle(
-                      color: m.support ? const Color(0xFF283138) : Colors.white,
-                      height: 1.35,
-                    ),
-                  ),
-                ),
-              );
+              return SupportBubble(text: m.text, mine: !m.support);
             },
           ),
         ),
-        Container(
-          color: Colors.white,
-          padding: EdgeInsets.fromLTRB(
-            14,
-            10,
-            14,
-            MediaQuery.paddingOf(context).bottom + 10,
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: input,
-                  decoration: InputDecoration(
-                    hintText: tr.supportWriteLocalDraft,
-                    filled: true,
-                    fillColor: const Color(0xFFF2F4F5),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(22),
-                      borderSide: BorderSide.none,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 9),
-              ValueListenableBuilder<TextEditingValue>(
-                valueListenable: input,
-                builder: (_, value, __) => IconButton.filled(
-                  tooltip: tr.supportSaveLocalReply,
-                  key: const ValueKey('local-reply-save'),
-                  onPressed: _saving || value.text.trim().isEmpty
-                      ? null
-                      : saveMessage,
-                  style: IconButton.styleFrom(
-                    backgroundColor: const Color(0xFF202A30),
-                  ),
-                  icon: const Icon(Icons.arrow_upward_rounded),
-                ),
-              ),
-            ],
+        ValueListenableBuilder<TextEditingValue>(
+          valueListenable: input,
+          builder: (_, value, _) => SupportComposer(
+            controller: input,
+            fieldKey: const ValueKey('local-reply'),
+            sendKey: const ValueKey('local-reply-save'),
+            onSend: value.text.trim().isEmpty ? null : saveMessage,
+            busy: _saving,
+            hint: tr.supportWriteLocalDraft,
+            sendName: tr.supportSaveLocalReply,
           ),
         ),
       ],

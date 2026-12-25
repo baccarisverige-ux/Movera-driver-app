@@ -11,8 +11,10 @@ import 'package:movera/core/support/support_trip.dart';
 import 'package:movera/core/support/support_unsent_words.dart';
 import 'package:movera/presentation/driver/support/newest_message_scroll.dart';
 import 'package:movera/presentation/driver/support/support_chat_parts.dart';
+import 'package:movera/presentation/driver/support/support_look.dart';
 import 'package:movera/presentation/driver/support/support_opening.dart';
 import 'package:movera/presentation/driver/support/support_rating_panel.dart';
+import 'package:movera/presentation/driver/support/support_top_bar.dart';
 import 'package:movera/presentation/driver/support/support_trip_card.dart';
 import 'package:movera/presentation/driver/support/support_words.dart';
 import 'package:movera/widgets/movera_dialog_theme.dart';
@@ -288,7 +290,7 @@ class _SupportConversationState extends State<SupportConversation>
       final closed =
           error.statusCode == 409 &&
           (error.reason == 'ticket_closed' || error.reason == 'ticket_solved');
-      // The card then says "Solved" or "Closed" too. Asked before the page
+      // Asked before the page
       // is marked: only a later read opens it again (see [readAgain]).
       if (closed) unawaited(readAgain());
       setState(() {
@@ -347,91 +349,84 @@ class _SupportConversationState extends State<SupportConversation>
     }
   }
 
-  /// driver-support-2 (3, 4). A message Movera started keeps its own rules:
-  /// its subject as the title, the state under it, no card.
-  List<Widget> _chat(ServerTicket ticket) {
+  /// The card, then every message of the server's list in its order; the day
+  /// stands over the first message of each day (the phone's day). A message
+  /// Movera started has its subject on the card.
+  List<Widget> _chat(ServerTicket ticket, {required bool finished}) {
     final first = ticket.messages.where((m) => !m.joined).firstOrNull;
     final read = ticket.fromMovera || first == null || first.fromSupport
         ? (words: first?.text ?? '', trip: null)
         : readSupportMessage(first.text);
-    final tripId = read.trip?.tripId ?? ticket.tripId;
-    if (!ticket.fromMovera) _lookUp(tripId);
-    final facts = _facts?.tripId == tripId ? _facts : null;
-    final (:title, :rest) = supportTicketTitle(ticket);
-    final trip = switch ((read.trip, facts, tripId)) {
-      (final said?, _, _) => SupportTrip(
-        tripId: said.tripId,
-        at: said.at,
-        pickup: said.pickup,
-        dropoff: said.dropoff,
-        money: said.money,
-        category: facts?.categoryText ?? '',
-      ),
-      (null, final facts?, _) => SupportTrip.ofDetails(facts),
-      (null, null, final id?) => SupportTrip(tripId: id),
-      _ => null,
-    };
+    final opening = widget.opening;
+    final now = (widget.clock ?? DateTime.now)();
+    var day = opening?.day;
     return [
-      if (widget.opening case final begun?)
-        begun.top(_ended(ticket) ? liveTicketStatus(ticket.status) : '')
-      else if (ticket.fromMovera)
-        Text(
-          liveTicketStatus(ticket.status),
-          textAlign: TextAlign.center,
-          style: MoveraPageText.style(15, color: MoveraPageColors.label),
-        )
-      else
-        SupportTripCard(
-          title: title,
-          sub: rest,
-          trip: trip,
-          status: liveTicketStatus(ticket.status),
-          now: (widget.clock ?? DateTime.now)(),
+      opening?.top ?? _card(ticket, read.trip, now),
+      SupportGrows(
+        clock: _story,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final message in ticket.messages) ...[
+              if (message.at case final at?
+                  when day == null || !DateUtils.isSameDay(at, day))
+                SupportDateLine(DriverDates.wholeDay(day = at, now)),
+              if (message.joined)
+                SupportSystemLine(message.text)
+              else
+                _message(
+                  ticket,
+                  message,
+                  // The details stand on the card, not again in the bubble.
+                  text: identical(message, first) ? read.words : message.text,
+                  first: identical(message, first),
+                ),
+            ],
+            if (finished)
+              SupportSystemLine(
+                liveTicketStatus('closed'),
+                textKey: const ValueKey<String>('support-chat-ended'),
+              ),
+          ],
         ),
-      if (widget.opening == null) const SizedBox(height: 6.8),
-      for (final message in ticket.messages)
-        if (message.joined)
-          SupportJoinedLine(text: message.text, name: message.supportName)
-        else if (widget.opening != null)
-          _goesOn(
-            message,
-            first: identical(message, first),
-            text: identical(message, first) ? read.words : message.text,
-          )
-        else
-          SupportBubble(
-            // The details stand on the card, not again in the bubble.
-            text: identical(message, first) ? read.words : message.text,
-            mine: !message.fromSupport,
-            sender: _byMovera(ticket, message)
-                ? const MoveraSenderLine()
-                : null,
-            under: supportMessageLine(
-              message,
-              name: !message.fromSupport || _byMovera(ticket, message)
-                  ? null
-                  : supportSenderName(message),
-            ),
-          ),
+      ),
     ];
   }
 
-  /// A message of a conversation that began on the writing page
-  /// (driver-support-3): Movera beside the car, his own on the right.
-  Widget _goesOn(
+  Widget _card(ServerTicket ticket, SupportTrip? said, DateTime now) {
+    final tripId = said?.tripId ?? ticket.tripId;
+    if (!ticket.fromMovera) _lookUp(tripId);
+    final facts = _facts?.tripId == tripId ? _facts : null;
+    return SupportTripCard(
+      topic: ticket.fromMovera
+          ? ticket.subject
+          : supportTicketTitle(ticket).title,
+      trip: ticket.fromMovera
+          ? null
+          : switch ((said, facts, tripId)) {
+              (final said?, final facts?, _) => said.withTimes(facts),
+              (final said?, null, _) => said,
+              (null, final facts?, _) => SupportTrip.ofDetails(facts),
+              (null, null, final id?) => SupportTrip(tripId: id),
+              _ => null,
+            },
+      now: now,
+    );
+  }
+
+  Widget _message(
+    ServerTicket ticket,
     ServerTicketMessage message, {
-    required bool first,
     required String text,
+    required bool first,
   }) {
-    if (message.fromSupport) {
-      final greeting = message.auto == 'person_wrote';
+    final time = supportMessageTime(message);
+    // Movera's automatic answer to the message he has just sent.
+    if (_story != null && message.auto == 'person_wrote') {
       return SupportMoveraRow(
         text: text,
-        under: greeting
-            ? null
-            : supportMessageLine(message, name: supportSenderName(message)),
-        clock: greeting ? _story : null,
-        pictureAt: .65,
+        time: time,
+        clock: _story,
         dotsAt: .75,
         bubbleAt: 1.83,
       );
@@ -442,9 +437,11 @@ class _SupportConversationState extends State<SupportConversation>
       origin: Alignment.bottomRight,
       child: SupportBubble(
         text: text,
-        mine: true,
-        under: first ? null : supportMessageLine(message),
-        opening: true,
+        mine: !message.fromSupport,
+        sender: _byMovera(ticket, message) ? const MoveraSenderLine() : null,
+        time: time,
+        // It is in the server's answer.
+        sent: !message.fromSupport,
       ),
     );
   }
@@ -460,15 +457,12 @@ class _SupportConversationState extends State<SupportConversation>
       builder: (context, snapshot) {
         final ticket = snapshot.data;
         Widget page(Widget body) => MoveraPage(
-          title:
-              widget.opening?.title ??
-              (ticket != null && ticket.fromMovera
-                  ? ticket.subject
-                  : tr.support),
+          title: tr.supportMovera,
+          header: SupportTopBar(
+            person: ticket == null ? null : supportPerson(ticket),
+          ),
           white: true,
           resizeToAvoidBottomInset: true,
-          onBack: () => Navigator.of(context).maybePop(),
-          onClose: () => closeMoveraPages(context),
           body: body,
         );
         if (snapshot.connectionState != ConnectionState.done) {
@@ -491,9 +485,8 @@ class _SupportConversationState extends State<SupportConversation>
             ),
           );
         }
-        const inset = EdgeInsets.fromLTRB(15.8, 18, 15.8, 16);
-        final chat = _chat(ticket);
         final finished = _closedOnSend || _ended(ticket);
+        final chat = _chat(ticket, finished: finished);
         // Owner 2026-11-02 "Can't write": solved and closed tickets take no
         // more messages; the driver opens a new ticket.
         if (finished && !ticket.fromMovera) {
@@ -506,11 +499,11 @@ class _SupportConversationState extends State<SupportConversation>
                 child: ConstrainedBox(
                   constraints: BoxConstraints(minHeight: room.maxHeight),
                   child: Column(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    mainAxisAlignment: MainAxisAlignment.end,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Padding(
-                        padding: inset,
+                        padding: supportInset,
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: chat,
@@ -555,7 +548,6 @@ class _SupportConversationState extends State<SupportConversation>
                     onSend: _send,
                     busy: _sending,
                     error: _error,
-                    greyWhenEmpty: widget.opening != null,
                   ),
           ),
         );
@@ -610,31 +602,37 @@ class MoveraClosedLine extends StatelessWidget {
   final String unsent;
 
   @override
-  Widget build(BuildContext context) => SafeArea(
+  Widget build(BuildContext context) => DecoratedBox(
     key: const ValueKey<String>('live-ticket-closed-by-movera'),
-    top: false,
-    child: Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (unsent.isNotEmpty)
-            Container(
-              key: const ValueKey<String>('live-ticket-unsent'),
-              margin: const EdgeInsets.only(bottom: 10),
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: const Color(0xFFF1F2F4),
-                borderRadius: BorderRadius.circular(14),
+    decoration: const BoxDecoration(
+      color: Colors.white,
+      boxShadow: SupportLook.footShadow,
+    ),
+    child: SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (unsent.isNotEmpty)
+              Container(
+                key: const ValueKey<String>('live-ticket-unsent'),
+                margin: const EdgeInsets.only(bottom: 10),
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: SupportLook.field,
+                  borderRadius: BorderRadius.circular(15.3),
+                ),
+                child: SelectableText(unsent),
               ),
-              child: SelectableText(unsent),
+            Text(
+              tr.supportClosedByMovera,
+              textAlign: TextAlign.center,
+              style: SupportLook.text(13, line: 18, color: SupportLook.meta),
             ),
-          Text(
-            tr.supportClosedByMovera,
-            textAlign: TextAlign.center,
-            style: const TextStyle(color: Color(0xFF6F7A80)),
-          ),
-        ],
+          ],
+        ),
       ),
     ),
   );

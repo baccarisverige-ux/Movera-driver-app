@@ -77,6 +77,7 @@ class MoveraPage extends StatefulWidget {
     this.bottom,
     this.white = false,
     this.resizeToAvoidBottomInset,
+    this.header,
   }) : assert((children == null) != (body == null));
 
   final String title;
@@ -105,6 +106,9 @@ class MoveraPage extends StatefulWidget {
   final bool white;
   final bool? resizeToAvoidBottomInset;
 
+  /// In place of the header with [title]: the top bar of the support pages.
+  final Widget? header;
+
   @override
   State<MoveraPage> createState() => _MoveraPageState();
 }
@@ -118,7 +122,8 @@ final Map<Route<dynamic>, VoidCallback> moveraOpenMenus = {};
 /// The X: closes every page of the menu that is open and the menu itself,
 /// down to what is under it (Home, a ride). A page that does not let go (unsaved, saving) is asked
 /// first and stays when it says no.
-void closeMoveraPages(BuildContext context) {
+/// [only]: no other page than these (support, over a page of its own).
+void closeMoveraPages(BuildContext context, {Set<Route<dynamic>>? only}) {
   final own = ModalRoute.of(context);
   if (!context.mounted || own?.isCurrent != true) return;
   if (own!.isFirst || own.popDisposition == RoutePopDisposition.doNotPop) {
@@ -130,6 +135,7 @@ void closeMoveraPages(BuildContext context) {
     under = route;
     return route.isFirst ||
         !_pages.contains(route) ||
+        only?.contains(route) == false ||
         route.popDisposition == RoutePopDisposition.doNotPop;
   });
   moveraOpenMenus[under]?.call();
@@ -201,7 +207,8 @@ class _MoveraPageState extends State<MoveraPage> {
                   ),
                 ),
               ),
-              _Header(page: widget, shadow: widget.white || _scrolled),
+              widget.header ??
+                  _Header(page: widget, shadow: widget.white || _scrolled),
             ],
           ),
         ),

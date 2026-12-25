@@ -5,71 +5,72 @@ import 'package:flutter/rendering.dart' show BoxParentData, RenderShiftedBox;
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/support/support_trip.dart';
 import 'package:movera/presentation/driver/support/support_chat_parts.dart';
+import 'package:movera/presentation/driver/support/support_look.dart';
 import 'package:movera/presentation/driver/support/support_opening.dart';
 import 'package:movera/presentation/driver/support/support_topic_words.dart';
 import 'package:movera/presentation/driver/support/support_trip_card.dart';
 import 'package:movera/widgets/large_text.dart';
-import 'package:movera/widgets/movera_page.dart';
 
-/// The trip, Movera's welcome, [middle] (the choices or his choice) and,
-/// after his choice, what Movera asks then. Without clocks all is there.
+/// The trip, the day, Movera's welcome, [middle] (the choices or his choice)
+/// and, after his choice, what Movera asks then. Without clocks all is there.
 class SupportOpeningTop extends StatelessWidget {
   const SupportOpeningTop({
     super.key,
     required this.trip,
-    required this.now,
+    required this.opened,
     required this.middle,
+    this.told,
+    this.topic = '',
     this.ask,
     this.answer,
-    this.told = true,
-    this.status = '',
-    this.topic = '',
   });
 
   final SupportTrip? trip;
-  final DateTime now;
+
+  /// When he opened the page.
+  final DateTime opened;
   final Widget middle;
+
+  /// When he chose; null: not yet.
+  final DateTime? told;
+
+  /// His choice, on the trip's card too.
+  final String topic;
   final Animation<double>? ask;
   final Animation<double>? answer;
-  final bool told;
-
-  /// On the card, once the conversation has ended.
-  final String status;
-
-  /// What it is about: the card without a trip.
-  final String topic;
 
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      if (trip != null || status.isNotEmpty) ...[
-        SupportTripCard(
-          title: trip == null ? topic : tr.yourTrip,
-          trip: trip,
-          now: now,
-          status: status,
+      if (trip != null)
+        SupportGrows(
+          child: SupportTripCard(trip: trip, topic: topic, now: opened),
         ),
-        const SizedBox(height: 36),
-      ],
+      SupportDateLine(DriverDates.wholeDay(opened, opened)),
+      const SizedBox(height: 3.4),
       SupportMoveraRow(
         text: tr.supportWelcome,
+        time: DriverDates.time(opened),
         clock: ask,
-        pictureAt: .4,
         bubbleAt: .5,
       ),
-      const SizedBox(height: 15.4),
-      middle,
-      if (told) ...[
-        const SizedBox(height: 23.3),
-        SupportMoveraRow(
-          text: tr.supportTellUs,
-          clock: answer,
-          pictureAt: .85,
-          dotsAt: .95,
-          bubbleAt: 1.98,
+      SupportGrows(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            middle,
+            if (told case final told?)
+              SupportMoveraRow(
+                text: tr.supportTellUs,
+                time: DriverDates.time(told),
+                clock: answer,
+                dotsAt: .95,
+                bubbleAt: 1.98,
+              ),
+          ],
         ),
-      ],
+      ),
     ],
   );
 }
@@ -81,6 +82,7 @@ class SupportChoices extends StatefulWidget {
     super.key,
     required this.topics,
     required this.chosen,
+    required this.time,
     required this.onChoose,
     required this.ask,
     required this.answer,
@@ -90,13 +92,16 @@ class SupportChoices extends StatefulWidget {
   /// When the first choice comes up, on the clock [ask].
   static const at = 1.15;
 
-  /// The choices stand this much lower than his choice ends.
-  static const _lower = 2.9;
+  /// Over his bubble, and over the choices less what they have to the touch.
+  static const _lower = 11.3 - _touch;
 
   final List<String> topics;
 
   /// Null: the choices are there.
   final String? chosen;
+
+  /// When he chose, under his choice.
+  final String time;
 
   /// Null: he cannot choose now.
   final ValueChanged<String>? onChoose;
@@ -157,7 +162,7 @@ class _SupportChoicesState extends State<SupportChoices> {
   }
 
   Widget _mine(String label, Offset? from) {
-    final face = SupportChosen(label);
+    final face = SupportChosen(label, time: widget.time);
     if (from == null) {
       return SupportPop(
         clock: widget.answer,
@@ -172,11 +177,16 @@ class _SupportChoicesState extends State<SupportChoices> {
       builder: (context, _) {
         final t = widget.answer.value;
         return _Travel(
-          from: from + const Offset(0, SupportChoices._lower + _touch),
+          from: from + const Offset(0, SupportChoices._lower + _touch - 11.3),
           left: 1 - supportGlide((t - .15) / .55),
           child: Transform.scale(
             scale: t > .2 ? 1 : 1 - .05 * math.sin(t / .2 * math.pi),
-            child: SupportChosen(label, black: math.min(1, t / .2)),
+            child: SupportChosen(
+              label,
+              time: widget.time,
+              his: math.min(1, t / .2),
+              arrived: ((t - .65) / .15).clamp(0, 1),
+            ),
           ),
         );
       },
@@ -213,8 +223,7 @@ class _SupportChoicesState extends State<SupportChoices> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Wrap(
-          spacing: 8.7,
-          runSpacing: 1.2,
+          spacing: 7.3,
           children: [
             for (final (i, topic) in widget.topics.indexed)
               SupportPop(
@@ -243,35 +252,66 @@ class _SupportChoicesState extends State<SupportChoices> {
   }
 }
 
-/// 36.7 high to the eye, 44 to the finger: this much above and below.
-const _touch = 3.7;
+/// 37.3 high to the eye, 44 to the finger: this much above and below.
+const _touch = 3.65;
 
-/// How a choice looks: grey, and [black] when it is his.
+/// His choice, on the right as his message. [his]: how much it has become
+/// one; [arrived]: its time comes when it stands there.
 class SupportChosen extends StatelessWidget {
-  const SupportChosen(this.label, {this.black = 1})
-    : super(key: const ValueKey<String>('live-ticket-chosen'));
+  const SupportChosen(
+    this.label, {
+    required this.time,
+    this.his = 1,
+    this.arrived = 1,
+    this.sent = false,
+  }) : super(key: const ValueKey<String>('live-ticket-chosen'));
 
   final String label;
-  final double black;
+  final String time;
+  final double his;
+  final double arrived;
+
+  /// The server has it.
+  final bool sent;
 
   @override
-  Widget build(BuildContext context) => _Face(label, black: black);
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 11.3),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        _Face(label, his: his),
+        Opacity(
+          opacity: arrived,
+          child: SupportTimeLine(time, sent: sent),
+        ),
+      ],
+    ),
+  );
 }
 
+/// White with a thin line; [his]: his light blue bubble.
 class _Face extends StatelessWidget {
-  const _Face(this.label, {required this.black});
+  const _Face(this.label, {required this.his});
 
   final String label;
-  final double black;
+  final double his;
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
-      color: Color.lerp(SupportBubble.grey, MoveraPageColors.ink, black),
-      borderRadius: BorderRadius.circular(18.3),
+      color: Color.lerp(Colors.white, SupportLook.mine, his),
+      border: Border.all(
+        color: Color.lerp(SupportLook.choiceLine, SupportLook.mine, his)!,
+      ),
+      borderRadius: BorderRadius.lerp(
+        BorderRadius.circular(18.7),
+        SupportBubble.corners(mine: true),
+        his,
+      ),
     ),
     child: ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 36.7, minWidth: 44),
+      constraints: BoxConstraints(minHeight: 37.3 + 8.7 * his, minWidth: 44),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14.7, vertical: 8),
         child: Center(
@@ -279,11 +319,11 @@ class _Face extends StatelessWidget {
           heightFactor: 1,
           child: KeepWordsText(
             label,
-            textAlign: TextAlign.center,
-            style: MoveraPageText.style(
-              14.3,
-              weight: FontWeight.w500,
-              color: Color.lerp(MoveraPageColors.ink, Colors.white, black)!,
+            textAlign: his < 1 ? TextAlign.center : TextAlign.start,
+            style: TextStyle.lerp(
+              SupportLook.text(14.7, weight: FontWeight.w500, spacing: -.2),
+              SupportBubble.words,
+              his,
             ),
           ),
         ),
@@ -308,7 +348,7 @@ class _Choice extends StatelessWidget {
         customBorder: const StadiumBorder(),
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: _touch),
-          child: _Face(label, black: 0),
+          child: _Face(label, his: 0),
         ),
       ),
     ),

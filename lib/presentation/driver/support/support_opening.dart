@@ -1,8 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:movera/presentation/driver/support/support_chat_parts.dart';
+import 'package:movera/presentation/driver/support/support_look.dart';
 
 /// How a conversation with support begins (owner 2026-12-25, the approved
 /// film driver-support-3.mp4; the rider app has the same). Its times are the
@@ -83,108 +83,90 @@ class SupportPop extends StatelessWidget {
   }
 }
 
-/// Movera's side: the car picture, three dots for a moment ([dotsAt] to
-/// [bubbleAt]), then the bubble. The place is taken from the start, so
-/// nothing moves when it comes.
+/// Movera's side: three dots for a moment ([dotsAt] to [bubbleAt]), then the
+/// bubble. The place is taken from the start, so nothing moves when it comes.
 class SupportMoveraRow extends StatelessWidget {
   const SupportMoveraRow({
     super.key,
     required this.text,
-    this.under,
+    this.time,
     this.clock,
-    this.pictureAt = 0,
     this.dotsAt,
     this.bubbleAt = 0,
-    this.bubbleKey,
   });
 
   final String text;
-  final String? under;
+  final String? time;
 
   /// Null: everything is there.
   final Animation<double>? clock;
-  final double pictureAt;
   final double? dotsAt;
   final double bubbleAt;
-  final Key? bubbleKey;
-
-  static const _picture = 104 / 3;
 
   @override
   Widget build(BuildContext context) {
-    final time = clock;
+    final clock = this.clock;
     final from = dotsAt;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Stack(
+      clipBehavior: Clip.none,
       children: [
         SupportPop(
-          clock: time,
-          at: pictureAt,
-          length: .4,
-          origin: Alignment.center,
-          child: const ExcludeSemantics(
-            child: DecoratedBox(
-              key: ValueKey('support-movera-picture'),
-              decoration: BoxDecoration(
-                color: SupportBubble.grey,
-                shape: BoxShape.circle,
-              ),
-              child: SizedBox.square(
-                dimension: _picture,
-                child: Center(child: _Car()),
-              ),
-            ),
+          clock: clock,
+          at: bubbleAt,
+          child: Semantics(
+            container: true,
+            liveRegion: clock != null,
+            child: SupportBubble(text: text, mine: false, time: time),
           ),
         ),
-        const SizedBox(width: 8),
-        Flexible(
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              SupportPop(
-                clock: time,
-                at: bubbleAt,
-                child: Semantics(
-                  container: true,
-                  liveRegion: time != null,
-                  child: SupportBubble(
-                    key: bubbleKey,
-                    text: text,
-                    mine: false,
-                    under: under,
-                    opening: true,
+        if (clock != null && from != null)
+          AnimatedBuilder(
+            animation: clock,
+            builder: (context, _) =>
+                clock.value < from || clock.value >= bubbleAt + .12
+                ? const SizedBox.shrink()
+                : Padding(
+                    padding: const EdgeInsets.only(top: 11.3),
+                    child: _Dots(clock: clock, end: bubbleAt),
                   ),
-                ),
-              ),
-              if (time != null && from != null)
-                AnimatedBuilder(
-                  animation: time,
-                  builder: (context, dots) =>
-                      time.value > from && time.value < bubbleAt
-                      ? dots!
-                      : const SizedBox.shrink(),
-                  child: SupportPop(
-                    clock: time,
-                    at: from,
-                    length: .35,
-                    child: _Dots(clock: time, end: bubbleAt - .08),
-                  ),
-                ),
-            ],
           ),
-        ),
       ],
     );
   }
 }
 
-/// The support car with headphones, as on the card of Support.
-class _Car extends StatelessWidget {
-  const _Car();
+/// What comes under it pushes the page up gently, not at once; with less
+/// motion at once.
+class SupportGrows extends StatelessWidget {
+  const SupportGrows({super.key, required this.child, this.clock});
+
+  final Widget child;
+
+  /// Also what is there from the start comes up, on this clock.
+  final Animation<double>? clock;
 
   @override
-  Widget build(BuildContext context) =>
-      SvgPicture.asset('assets/icons/support_car.svg', width: 28);
+  Widget build(BuildContext context) {
+    if (MediaQuery.disableAnimationsOf(context)) return child;
+    final grows = AnimatedSize(
+      duration: const Duration(milliseconds: 350),
+      curve: Curves.easeOutCubic,
+      alignment: Alignment.topCenter,
+      clipBehavior: Clip.none,
+      child: child,
+    );
+    final clock = this.clock;
+    if (clock == null) return grows;
+    return AnimatedBuilder(
+      animation: clock,
+      child: grows,
+      builder: (context, child) => Align(
+        alignment: Alignment.topCenter,
+        heightFactor: supportEase(clock.value / .4),
+        child: child,
+      ),
+    );
+  }
 }
 
 /// Three dots: Movera writes. They fade at [end].
@@ -204,22 +186,17 @@ class _Dots extends StatelessWidget {
           opacity: still ? 1 : 1 - _part((clock.value - end) / .12),
           child: Container(
             key: const ValueKey('support-typing'),
-            height: SupportMoveraRow._picture,
-            padding: const EdgeInsets.symmetric(horizontal: 40 / 3),
-            decoration: const BoxDecoration(
-              color: SupportBubble.grey,
-              borderRadius: BorderRadius.only(
-                topLeft: Radius.circular(6),
-                topRight: Radius.circular(17.3),
-                bottomLeft: Radius.circular(17.3),
-                bottomRight: Radius.circular(17.3),
-              ),
+            height: 36,
+            padding: const EdgeInsets.symmetric(horizontal: 15.3),
+            decoration: BoxDecoration(
+              color: SupportLook.grey,
+              borderRadius: SupportBubble.corners(mine: false),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 for (var i = 0; i < 3; i++) ...[
-                  if (i > 0) const SizedBox(width: 14 / 3),
+                  if (i > 0) const SizedBox(width: 5.3),
                   _dot(still ? 0 : math.max(0, _wave(i))),
                 ],
               ],
@@ -238,10 +215,10 @@ class _Dots extends StatelessWidget {
       opacity: .5 + .5 * up,
       child: const DecoratedBox(
         decoration: BoxDecoration(
-          color: Color(0xFF8A8F99),
+          color: Color(0xFF8FA0B5),
           shape: BoxShape.circle,
         ),
-        child: SizedBox.square(dimension: 6),
+        child: SizedBox.square(dimension: 7.3),
       ),
     ),
   );
@@ -251,14 +228,13 @@ class _Dots extends StatelessWidget {
 /// page: the page goes on, and nothing the driver saw goes away. The server
 /// does not have it, so a chat opened later is without it.
 class SupportOpening {
-  const SupportOpening({required this.title, required this.top});
+  const SupportOpening({required this.top, required this.day});
 
-  /// The page's title stays too.
-  final String title;
+  /// In place of the conversation's own card.
+  final Widget top;
 
-  /// In place of the conversation's own card; [status] is the server's word
-  /// once the conversation has ended.
-  final Widget Function(String status) top;
+  /// The day over it.
+  final DateTime day;
 }
 
 /// The conversation takes the place of the page it began on without a

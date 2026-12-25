@@ -17,6 +17,7 @@ import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/notifications/foreground_notices.dart';
 import 'package:movera/core/support/server_support_tickets.dart';
 import 'package:movera/core/support/support_trip.dart';
+import 'package:movera/presentation/driver/support/support_look.dart';
 import 'package:movera/presentation/driver/support/live_support_inbox.dart';
 import 'package:movera/presentation/driver/support/support_chat_parts.dart';
 import 'package:movera/presentation/driver/support/support_write_page.dart';
@@ -602,8 +603,8 @@ void main() {
                       .decoration
                   as BoxDecoration)
               .color;
-      expect(fill('I found a bag'), MoveraPageColors.ink);
-      expect(fill('The rider comes today.'), SupportBubble.grey);
+      expect(fill('I found a bag'), SupportLook.mine);
+      expect(fill('The rider comes today.'), SupportLook.grey);
     });
 
     test('read back in every language, whatever the app speaks now', () {
@@ -651,7 +652,7 @@ void main() {
     });
 
     testWidgets('a long conversation opens at the newest message, a short '
-        'one stands at the top', (t) async {
+        'one stands at the bottom', (t) async {
       desk.tickets['tkt_8'] = {
         'ticketId': 'tkt_8',
         'category': 'help',
@@ -674,11 +675,15 @@ void main() {
       await t.pageBack();
       await t.pumpAndSettle();
       await tap(t, 'live-ticket-tkt_9');
-      expect(t.getRect(find.text('Only one')).top, lessThan(300));
+      expect(
+        t.getRect(_key('live-ticket-reply')).top -
+            t.getRect(find.text('Only one')).bottom,
+        lessThan(60),
+      );
     });
 
     testWidgets('a conversation Movera started keeps its rules: its subject '
-        'as the title, no card', (t) async {
+        'on the card, no trip', (t) async {
       desk.tickets['tkt_9'] = {
         'ticketId': 'tkt_9',
         'category': 'account',
@@ -691,8 +696,15 @@ void main() {
       };
       await openSupport(t);
       await tap(t, 'live-ticket-tkt_9');
+      expect(
+        find.descendant(
+          of: _key('support-trip-card'),
+          matching: find.byType(Text),
+        ),
+        findsOneWidget,
+      );
       expect(find.text('Your documents'), findsOneWidget);
-      expect(_key('support-trip-card'), findsNothing);
+      expect(find.text(tr.supportMovera), findsOneWidget);
       expect(find.byType(MoveraSenderLine), findsOneWidget);
       expect(_key('live-ticket-reply'), findsOneWidget);
     });

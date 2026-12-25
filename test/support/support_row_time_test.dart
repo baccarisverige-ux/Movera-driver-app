@@ -90,18 +90,14 @@ void main() {
       DriverAppTexts.language = lang;
       await pumpDesignPage(t, _list(tickets));
       String status(String code) => liveTicketStatus(code);
-      expect(
-        inRow('live-ticket-today', '${status('pending')} · $today'),
-        findsOneWidget,
-      );
-      expect(
-        inRow('live-ticket-days', '${status('open')} · $days'),
-        findsOneWidget,
-      );
-      expect(
-        inRow('live-ticket-older', '${status('closed')} · $older'),
-        findsOneWidget,
-      );
+      for (final (id, state, time) in [
+        ('today', 'pending', today),
+        ('days', 'open', days),
+        ('older', 'closed', older),
+      ]) {
+        expect(inRow('live-ticket-$id', status(state)), findsOneWidget);
+        expect(inRow('live-ticket-$id', time), findsOneWidget);
+      }
       expect(inRow('live-ticket-unknown', status('open')), findsOneWidget);
       expect(
         find.descendant(

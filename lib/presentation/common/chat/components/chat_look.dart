@@ -6,12 +6,11 @@ import 'package:flutter/services.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/presentation/common/chat/calls_on_gate.dart';
 import 'package:movera/presentation/driver/accept%20ride/ride_sheet_style.dart';
-import 'package:movera/presentation/driver/support/support_chat_parts.dart';
 import 'package:movera/widgets/large_text.dart';
 import 'package:movera/widgets/movera_page.dart';
 
 /// The message screen with the rider as in the approved picture wmsg1, in
-/// the style of the Support conversation ([SupportBubble]'s colours).
+/// the style of the Support conversation (blue and the pages' grey).
 
 /// The call button of the header: the ride sheet's phone in a grey circle.
 class ChatCallButton extends StatelessWidget {
@@ -216,7 +215,7 @@ class _Bubble extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11.1),
       decoration: BoxDecoration(
-        color: mine ? MoveraPageColors.blue : SupportBubble.grey,
+        color: mine ? MoveraPageColors.blue : MoveraPageColors.body,
         borderRadius: BorderRadius.only(
           topLeft: round,
           topRight: round,
@@ -342,7 +341,7 @@ class ChatField extends StatelessWidget {
         hintMaxLines: 1,
         hintStyle: MoveraPageText.style(15, color: MoveraPageColors.second),
         filled: true,
-        fillColor: SupportBubble.grey,
+        fillColor: MoveraPageColors.body,
         constraints: const BoxConstraints(minHeight: 48.9),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 15.6,
