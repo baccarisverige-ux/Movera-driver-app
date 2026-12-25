@@ -30,7 +30,6 @@ import 'package:movera/presentation/driver/home/components/home_island_notices.d
 import 'package:movera/presentation/driver/home/components/island_messages.dart';
 import 'package:movera/presentation/driver/home/components/reservation_route_map.dart';
 import 'package:movera/styles/movera_map_palette.dart';
-import 'package:movera/widgets/booked_route_marks.dart';
 import 'package:movera/widgets/driver_route_style.dart';
 import 'package:movera/widgets/route_mark_pins.dart';
 import 'package:movera/widgets/single_route_entry.dart';

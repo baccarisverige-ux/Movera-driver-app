@@ -385,8 +385,5 @@ void _openBookedRoute(BuildContext context, ReservationRequestPreview route) {
     context,
     route,
     route: Future<List<GeoPoint>>.value(points),
-    mapBuilder: (_, _) =>
-        bookedRouteMap(route, points, fitPadding: 64, interactive: true),
-    bookedMarks: true,
   );
 }
