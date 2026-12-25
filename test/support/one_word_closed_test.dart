@@ -13,10 +13,10 @@ void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
   tearDown(() => DriverAppTexts.language = 'en');
 
-  for (final (lang, word) in [
-    ('en', 'Closed'),
-    ('sv', 'Stängt'),
-    ('fr', 'Fermé'),
+  for (final (lang, word, foot) in [
+    ('en', 'Closed', 'This conversation is closed. '),
+    ('sv', 'Stängt', 'Det här ärendet är stängt. '),
+    ('fr', 'Fermé', 'Ce ticket est fermé. '),
   ]) {
     for (final status in ['resolved', 'closed']) {
       testWidgets('$lang, $status: "$word" in the list and in the '
@@ -50,6 +50,7 @@ void main() {
           find.text(tr.supportTicketClosedWhere(tr.supportWriteToMovera)),
           findsOneWidget,
         );
+        expect(find.textContaining(foot), findsOneWidget);
         expect(byName('live-ticket-star-5'), findsOneWidget);
       });
     }

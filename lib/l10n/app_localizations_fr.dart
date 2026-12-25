@@ -7083,7 +7083,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String supportTicketClosedWhere(String button) {
-    return 'Ce ticket est résolu. Pour plus d\'aide, touchez « $button » sur la page Assistance.';
+    return 'Ce ticket est fermé. Pour plus d\'aide, touchez « $button » sur la page Assistance.';
   }
 
   @override
