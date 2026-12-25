@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:movera/core/sound/app_tones.dart';
 import 'package:movera/core/session/driver_runtime_config.dart';
 import 'package:movera/core/logging/trace_log.dart';
+import 'package:movera/core/settings/settings_repository.dart';
 
 // Home reads the offer alert (G4-E6) and the phone's sound (decision 2)
 // through this file.
@@ -167,8 +168,23 @@ class AudioRadarSound implements RadarSoundPlayer {
       caller: 'AudioRadarSound',
     );
     await audio.setReleaseMode(ReleaseMode.loop);
-    await audio.play(_sound);
+    await audio.play(_sound, volume: await _volume());
   });
+
+  /// Sound & voice › General volume, kept on this phone. Full when it was
+  /// never chosen, cannot be read or the storage is slow: an offer must not
+  /// be missed for that.
+  static Future<double> _volume() async {
+    try {
+      final data = await SettingsRepository()
+          .read('sound')
+          .timeout(const Duration(milliseconds: 500));
+      final volume = data['generalVolume'];
+      return volume is num ? volume.toDouble().clamp(0.0, 1.0) : 1;
+    } catch (_) {
+      return 1;
+    }
+  }
 
   @override
   Future<void> stop() => _then((audio) => audio.stop(), create: false);

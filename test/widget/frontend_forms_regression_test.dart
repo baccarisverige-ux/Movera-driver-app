@@ -100,14 +100,16 @@ void main() {
       isNotNull,
     );
   });
-  testWidgets('019 voice switches have independent semantic labels', (
+  testWidgets('019 sound and voice controls have independent semantic labels', (
     tester,
   ) async {
     final semantics = tester.ensureSemantics();
     try {
       await tester.pumpWidget(app(const SoundAndVoice()));
       await tester.pumpAndSettle();
-      expect(find.bySemanticsLabel('Voice navigation'), findsOneWidget);
+      expect(find.bySemanticsLabel('General volume'), findsOneWidget);
+      // Hidden until it does something (W1-16).
+      expect(find.bySemanticsLabel('Voice navigation'), findsNothing);
       expect(find.bySemanticsLabel('Read rider messages'), findsOneWidget);
     } finally {
       semantics.dispose();
