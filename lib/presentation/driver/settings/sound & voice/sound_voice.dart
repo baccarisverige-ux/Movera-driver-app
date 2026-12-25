@@ -12,6 +12,10 @@ class SoundAndVoice extends StatefulWidget {
 }
 
 class _SoundAndVoiceState extends State<SoundAndVoice> {
+  /// These do nothing yet, so they are not shown; their code and stored
+  /// values stay.
+  static const bool _showUnbuilt = false;
+
   double generalVolume = 0.35;
   bool alwaysPlayRequests = true;
   bool voiceNavigation = true;
@@ -144,42 +148,46 @@ class _SoundAndVoiceState extends State<SoundAndVoice> {
         MoveraSection(tr.volume),
         MoveraBand(
           children: [
-            MoveraRow(
-              icon: MoveraIcon.volumeLoud,
-              title: tr.generalVolume,
-              subtitleWidget: MoveraSlider(
-                label: tr.generalVolume,
-                value: generalVolume,
-                semanticFormatterCallback: (value) =>
-                    '${(value * 100).round()}%',
-                onChanged: !_canEdit
-                    ? null
-                    : (value) {
-                        if (!_canEdit) return;
-                        setState(() => generalVolume = value);
-                        _persistSettings();
-                      },
+            // One name for a screen reader: the row's own.
+            MergeSemantics(
+              child: MoveraRow(
+                icon: MoveraIcon.volumeLoud,
+                title: tr.generalVolume,
+                subtitleWidget: MoveraSlider(
+                  value: generalVolume,
+                  semanticFormatterCallback: (value) =>
+                      '${(value * 100).round()}%',
+                  onChanged: !_canEdit
+                      ? null
+                      : (value) {
+                          if (!_canEdit) return;
+                          setState(() => generalVolume = value);
+                          _persistSettings();
+                        },
+                ),
               ),
             ),
-            MoveraSwitchRow(
-              icon: MoveraIcon.bell,
-              title: tr.alwaysPlayTripRequests,
-              subtitle: tr.playsEvenWhenPhoneIsSilent,
-              value: alwaysPlayRequests,
-              onChanged: change((v) => alwaysPlayRequests = v),
-            ),
+            if (_showUnbuilt)
+              MoveraSwitchRow(
+                icon: MoveraIcon.bell,
+                title: tr.alwaysPlayTripRequests,
+                subtitle: tr.playsEvenWhenPhoneIsSilent,
+                value: alwaysPlayRequests,
+                onChanged: change((v) => alwaysPlayRequests = v),
+              ),
           ],
         ),
         MoveraSection(tr.voice),
         MoveraBand(
           children: [
-            MoveraSwitchRow(
-              icon: MoveraIcon.routing2,
-              title: tr.voiceNavigation,
-              subtitle: tr.spokenTurnsWhileYouDrive,
-              value: voiceNavigation,
-              onChanged: change((v) => voiceNavigation = v),
-            ),
+            if (_showUnbuilt)
+              MoveraSwitchRow(
+                icon: MoveraIcon.routing2,
+                title: tr.voiceNavigation,
+                subtitle: tr.spokenTurnsWhileYouDrive,
+                value: voiceNavigation,
+                onChanged: change((v) => voiceNavigation = v),
+              ),
             MoveraSwitchRow(
               icon: MoveraIcon.chatRoundDots,
               title: tr.readRiderMessages,
@@ -189,10 +197,11 @@ class _SoundAndVoiceState extends State<SoundAndVoice> {
             ),
           ],
         ),
-        MoveraButtons(sideBySide: true, [
-          MoveraButton.white(label: tr.testAlerts, onTap: _onTestAlerts),
-          MoveraButton.white(label: tr.testVoice, onTap: _onTestVoice),
-        ]),
+        if (_showUnbuilt)
+          MoveraButtons(sideBySide: true, [
+            MoveraButton.white(label: tr.testAlerts, onTap: _onTestAlerts),
+            MoveraButton.white(label: tr.testVoice, onTap: _onTestVoice),
+          ]),
       ],
     );
   }
