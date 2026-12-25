@@ -386,7 +386,7 @@ void main() {
     });
 
     testWidgets('location was off and is on again, the position still slow: '
-        'the notice goes', (tester) async {
+        'the reminder goes', (tester) async {
       final gps = _Gps(
         const DriverLocationException('Location services are turned off.'),
       );

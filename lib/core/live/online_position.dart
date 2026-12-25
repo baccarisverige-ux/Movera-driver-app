@@ -60,6 +60,9 @@ class OnlinePosition {
   bool get looking => _stop != null;
   Completer<LiveFix?>? _stop;
 
+  /// What the phone said last; null: on and allowed.
+  Object? blocked;
+
   /// Told when a position was found (Home: from here the server is asked).
   void Function()? onFound;
 
@@ -77,7 +80,7 @@ class OnlinePosition {
     StreamSubscription<DriverLocation>? heard;
     try {
       while (!found.isCompleted) {
-        final block = await _block?.call();
+        final block = blocked = await _block?.call();
         if (block != null) return (fix: null, block: block);
         final read = await Future.any([_read(), found.future]);
         if (found.isCompleted) break;

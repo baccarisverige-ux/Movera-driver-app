@@ -346,19 +346,20 @@ extension _HomeAccount on _DriverHomeState {
     if (mounted) _refreshLiveBadges();
   }
 
-  /// The Home sheet box (live builds; nothing in the demo).
+  /// The Home sheet box (live builds; in the demo only the phone's own).
   Widget _remindersBox() {
     final session = accountSessionOf(context);
-    if (session == null) {
+    if (session == null && _gate.location == null) {
       return const SizedBox.shrink();
     }
     return ImportantRemindersBox(
+      phone: _gate.location,
       store: DriverRemindersStore.instance,
-      owner: session.account?.fleet?.isOwner ?? false,
+      owner: session?.account?.fleet?.isOwner ?? false,
       // v0.18.159 (review M3): grey + "We review it after…" only here.
       ownerOfPendingFleet:
-          (session.account?.fleet?.isOwner ?? false) &&
-          session.account?.fleet?.status == 'pending',
+          (session?.account?.fleet?.isOwner ?? false) &&
+          session?.account?.fleet?.status == 'pending',
       active: isAccountActivated,
       onFix: (reminder) => unawaited(_fixReminder(reminder)),
       onAction: (reminder, action) => unawaited(_fixReminder(reminder, action)),

@@ -174,7 +174,7 @@ extension _HomeStartPosition on _DriverHomeState {
       _place.tells &&
       _mapReady &&
       _gate.locationBlock == null &&
-      _gate.reason?.id.startsWith('location-') != true;
+      _gate.location == null;
 
   /// Soft neutral surface while the first position is found.
   Widget _locating() => ColoredBox(

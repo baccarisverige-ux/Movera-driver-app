@@ -63,6 +63,7 @@ extension _HomeUpdates on _DriverHomeState {
     }
     _camera.resume();
     _syncSurgeMap();
+    unawaited(_HomeOnlineGate(this)._askPhoneAgain());
     unawaited(_HomeMapSheet(this)._startDriverLocation());
     _HomeMapSheet(this)._recheckDestinationLimit();
     _HomeOfferRadar(this)._scheduleVisibleOffers();

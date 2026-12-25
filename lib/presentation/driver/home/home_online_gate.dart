@@ -3,8 +3,9 @@ part of 'home.dart';
 // Driver group 3 (owner decisions 1–3, G3-R1, R2, R5; contract v0.18.4
 // §29 `driverHome`): what Home tells the driver about going online.
 // - One reason card above the radar (never over Go online) instead of
-//   snackbars: the server's refusal, location off or not allowed with
-//   Open Settings, the one-time battery saver warning.
+//   snackbars: the server's refusal, the one-time battery saver warning.
+// - Location off, not allowed or approximate: a reminder in the Home sheet,
+//   which opens by itself (owner 2026-12-25).
 // - Owner 2026-10-31 ("new set offline message"): set offline without
 //   asking, the Home sheet shows the "You're offline" card in place of its
 //   icons (real reason, Check my phone, Go online, OK) for 2 minutes.
@@ -17,8 +18,6 @@ class _HomeReason {
   const _HomeReason(
     this.id,
     this.text, {
-    this.action,
-    this.onAction,
     this.onTap,
     this.closable = false,
     this.tone = HomeReasonTone.problem,
@@ -26,8 +25,6 @@ class _HomeReason {
 
   final String id;
   final String text;
-  final String? action;
-  final VoidCallback? onAction;
   final VoidCallback? onTap;
   final bool closable;
   final HomeReasonTone tone;
@@ -40,6 +37,10 @@ class _HomeGateState {
 
   /// Decision 2: Home's location read says location is off or not allowed.
   Object? locationBlock;
+
+  /// The location reminder in the Home sheet; the sheet opened for it.
+  PhoneReminder? location;
+  bool locationSheetOpened = false;
   Timer? slowServerTimer;
   bool slowServerShown = false;
 
@@ -123,105 +124,129 @@ extension _HomeOnlineGate on _DriverHomeState {
       _locationWorks();
       return;
     }
-    if (error is PreciseLocationRequiredException) {
-      _gate.locationBlock = null;
-      _showReason(
-        _HomeReason(
-          'location-precise',
-          tr.preciseLocationOff,
-          action: tr.settings,
-          onAction: () => unawaited(DriverLocationService.openSettings()),
-        ),
-      );
+    if (error is! DriverLocationException &&
+        error is! LocationServiceDisabledException) {
       return;
     }
-    if (error is LocationPermissionDeniedException) {
-      _gate.locationBlock = error;
-      _showReason(
-        _HomeReason(
-          'location-permission',
-          error.forever ? tr.locationBlockedSettings : tr.locationNotAllowed,
-          action: error.forever ? tr.settings : tr.allowLocation,
-          onAction: () {
-            if (error.forever) {
-              unawaited(DriverLocationService.openSettings());
-              return;
-            }
-            DriverLocationService.allowPrompt();
-            if (mounted) unawaited(_HomeMapSheet(this)._startDriverLocation());
-          },
-        ),
-      );
-      return;
-    }
-    if (error is DriverLocationException ||
-        error is LocationServiceDisabledException) {
-      _gate.locationBlock = error;
-      _showLocationRequired();
-    }
+    _gate.locationBlock = error;
+    _remindLocation(error);
   }
 
-  /// Location is on and allowed again (a position arrived).
+  /// Location is on and allowed again (a position arrived, or the phone
+  /// says so): the reminder goes at once.
   void _locationWorks() {
-    if (_gate.locationBlock == null &&
-        _gate.reason?.id.startsWith('location-') != true) {
-      return;
-    }
     _gate.locationBlock = null;
-    final id = _gate.reason?.id;
-    if (id != null && id.startsWith('location-')) _clearReason(id);
+    if (_gate.location == null) return;
+    _gate.locationSheetOpened = false;
+    if (mounted) _rebuild(() => _gate.location = null);
   }
 
-  /// "Turn on location to go online" + Open Settings.
-  void _showLocationRequired() {
-    final block = _gate.locationBlock;
-    _showReason(
-      _HomeReason(
-        'location-required',
-        tr.locationRequired,
-        action: tr.locationOpenSettings,
-        onAction: () {
-          if (block is LocationPermissionDeniedException && !block.forever) {
-            DriverLocationService.allowPrompt();
-            unawaited(_HomeMapSheet(this)._startDriverLocation());
-            return;
-          }
-          unawaited(DriverLocationService.openLocationSettings());
-        },
-      ),
-    );
+  /// Owner 2026-12-25 (location-reminder.png): location off, not allowed or
+  /// only approximate is a reminder in the Home sheet, no box on the map.
+  /// The sheet opens by itself once ([_openLocationSheet]); with [open] (he
+  /// touched the radar) every time.
+  void _remindLocation(Object? block, {bool open = false}) {
+    if (!mounted) return;
+    _rebuild(() => _gate.location = _locationReminder(block));
+    if (!open) return;
+    _gate.locationSheetOpened = true;
+    _HomeAccount(this)._showReminders();
   }
+
+  PhoneReminder _locationReminder(Object? block) => switch (block) {
+    PreciseLocationRequiredException() => PhoneReminder(
+      text: tr.preciseLocationOff,
+      action: tr.settings,
+      onFix: () => unawaited(DriverLocationService.openSettings()),
+    ),
+    LocationPermissionDeniedException(forever: true) => PhoneReminder(
+      text: tr.locationBlockedSettings,
+      action: tr.settings,
+      onFix: () => unawaited(DriverLocationService.openSettings()),
+    ),
+    LocationPermissionDeniedException() => PhoneReminder(
+      text: tr.locationNotAllowed,
+      action: tr.allowLocation,
+      onFix: () {
+        DriverLocationService.allowPrompt();
+        if (mounted) unawaited(_HomeMapSheet(this)._startDriverLocation());
+      },
+    ),
+    _ => PhoneReminder(
+      text: tr.locationRequired,
+      action: tr.locationOpenSettings,
+      onFix: () => unawaited(DriverLocationService.openLocationSettings()),
+    ),
+  };
+
+  /// Once per time location is missing, and never over a ride, an offer or
+  /// the offline card: it waits for them.
+  void _openLocationSheet() {
+    if (_gate.location == null || _gate.locationSheetOpened) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted ||
+          _gate.location == null ||
+          _gate.locationSheetOpened ||
+          !_liveVisible ||
+          !_panelController.isAttached ||
+          ModalRoute.of(context)?.isCurrent == false ||
+          !isAccountActivated ||
+          _driverSession.isSuspended ||
+          _driverSession.activeTripId != null ||
+          _HomeRecovery(this)._rideOpening ||
+          _offlineCardShown ||
+          _offerUp) {
+        return;
+      }
+      _gate.locationSheetOpened = true;
+      _HomeAccount(this)._showReminders();
+    });
+  }
+
+  /// An offer (or a booked ride's sheet) is on Home.
+  bool get _offerUp =>
+      _isOnline &&
+      (_hasRideOffers ||
+          _radarHomeOffers.isNotEmpty ||
+          _outsideRadarOffer != null ||
+          _HomeReservation(this)._reservationUp);
 
   /// Decision 2: location off or not allowed blocks Go online before the
   /// server is asked; Home tries to read it again at once.
   bool _locationBlocksOnline() {
-    if (_gate.locationBlock == null) return false;
+    final block = _gate.locationBlock;
+    if (block == null) return false;
     if (_driverLocationService is DriverLocationService) {
-      unawaited(_askPhoneAgain());
+      unawaited(_askPhoneAgain(goOnline: true));
       return true;
     }
-    _showLocationRequired();
+    _remindLocation(block, open: true);
     unawaited(_HomeMapSheet(this)._startDriverLocation());
     return true;
   }
 
-  /// He may have turned location on since: the phone says it now, and Go
-  /// online goes on at once.
-  Future<void> _askPhoneAgain() async {
+  /// He may have been in Settings (owner 2026-12-25: "change to always, the
+  /// notification doesn't disappear"): the phone itself says it now, no
+  /// position is waited for. With [goOnline] he touched the radar.
+  Future<void> _askPhoneAgain({bool goOnline = false}) async {
+    if (_driverLocationService is! DriverLocationService ||
+        !goOnline && _gate.location == null) {
+      return;
+    }
     final block = await DriverLocationService.locationBlock();
     if (!mounted) return;
     if (block == null) {
       _locationWorks();
-      if (!_isOnline && !_isGoingOnline) _goOnline();
-      return;
-    }
-    if (block is PreciseLocationRequiredException) {
-      _locationFailed(block);
+      // The stream that failed runs again now, not after the first read.
+      if (_liveVisible && _driverLocationSubscription == null) {
+        _HomeMapSheet(this)._listenToDriverLocation();
+      }
+      if (goOnline && !_isOnline && !_isGoingOnline) _goOnline();
       return;
     }
     _gate.locationBlock = block;
-    _showLocationRequired();
-    unawaited(_HomeMapSheet(this)._startDriverLocation());
+    _remindLocation(block, open: goOnline);
+    if (goOnline) unawaited(_HomeMapSheet(this)._startDriverLocation());
   }
 
   /// Decision 2: battery saver on (where the phone tells) warns once per
@@ -254,23 +279,18 @@ extension _HomeOnlineGate on _DriverHomeState {
   /// next try (owner: no 6 s snackbar). A tap opens the reminders, where
   /// each fix is.
   void _showServerRefusal(String message) {
-    final precise = message == tr.preciseLocationOff;
-    final location = precise || message == tr.locationRequired;
+    if (message == tr.locationRequired || message == tr.preciseLocationOff) {
+      final block = LiveDriverServices.instance?.presence.position.blocked;
+      _gate.locationBlock = block;
+      _remindLocation(block, open: !_offlineCardShown);
+      return;
+    }
     _showReason(
       _HomeReason(
-        // The next position takes a location notice away.
-        location ? 'location-refusal' : 'server-refusal',
+        'server-refusal',
         message,
-        action: precise
-            ? tr.settings
-            : location
-            ? tr.locationOpenSettings
-            : null,
-        onAction: location
-            ? () => unawaited(DriverLocationService.openLocationSettings())
-            : null,
-        onTap: location ? null : _HomeAccount(this)._showReminders,
-        closable: !location,
+        onTap: _HomeAccount(this)._showReminders,
+        closable: true,
       ),
     );
   }
@@ -492,6 +512,7 @@ extension _HomeOnlineGate on _DriverHomeState {
 
   /// The card and "Starting the server…", above the radar.
   Widget _reasonLayer() {
+    _openLocationSheet();
     final reason = _gate.reason;
     final looking = _tellsPositionWait;
     final slow = _gate.slowServerShown && !looking;
@@ -501,14 +522,8 @@ extension _HomeOnlineGate on _DriverHomeState {
     if (reason == null && !slow && !oldPlace) return const SizedBox.shrink();
     // The offline card has the sheet; nothing sits over it.
     if (_offlineCardShown) return const SizedBox.shrink();
-    if (_isOnline &&
-        (_hasRideOffers ||
-            _radarHomeOffers.isNotEmpty ||
-            _outsideRadarOffer != null ||
-            // It would look out behind the booked ride's sheet.
-            _HomeReservation(this)._reservationUp)) {
-      return const SizedBox.shrink();
-    }
+    // It would look out behind the booked ride's sheet.
+    if (_offerUp) return const SizedBox.shrink();
     return Positioned(
       left: 16,
       right: 16,
@@ -538,8 +553,6 @@ extension _HomeOnlineGate on _DriverHomeState {
                   HomeReasonCard(
                     key: ValueKey<String>('home-reason-${reason.id}'),
                     text: reason.text,
-                    actionLabel: reason.action,
-                    onAction: reason.onAction,
                     onTap: reason.onTap,
                     tone: reason.tone,
                     onClose: reason.closable ? () => _clearReason() : null,

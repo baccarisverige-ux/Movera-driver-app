@@ -16,12 +16,28 @@ import 'package:movera/presentation/driver/home/components/home_sheet_look.dart'
 /// Owner 2026-12-24 (new look): one reminder shows its full sentence with a
 /// full-width blue button; several are rows with an icon, a name, a status
 /// line and their own button.
+/// A reminder of the phone itself, not of the server (location is off, owner
+/// 2026-12-25): [text] whole, one button.
+@immutable
+class PhoneReminder {
+  const PhoneReminder({
+    required this.text,
+    required this.action,
+    required this.onFix,
+  });
+
+  final String text;
+  final String action;
+  final VoidCallback onFix;
+}
+
 class ImportantRemindersBox extends StatefulWidget {
   const ImportantRemindersBox({
     super.key,
     required this.store,
     required this.onFix,
     this.onAction,
+    this.phone,
     this.owner = false,
     this.ownerOfPendingFleet = false,
     this.active = true,
@@ -30,6 +46,9 @@ class ImportantRemindersBox extends StatefulWidget {
   });
 
   final DriverRemindersStore store;
+
+  /// Stands first.
+  final PhoneReminder? phone;
 
   /// A tap on a line with a fix.
   final void Function(DriverReminder reminder) onFix;
@@ -112,6 +131,12 @@ class ImportantRemindersBox extends StatefulWidget {
 class _ImportantRemindersBoxState extends State<ImportantRemindersBox> {
   late bool _open = widget.initiallyOpen;
 
+  @override
+  void didUpdateWidget(ImportantRemindersBox old) {
+    super.didUpdateWidget(old);
+    if (old.phone == null && widget.phone != null) _open = true;
+  }
+
   String _nameOf(String type) =>
       OnboardingSettingsStore.instance.nameOf(type, tr.localeName);
 
@@ -132,23 +157,26 @@ class _ImportantRemindersBoxState extends State<ImportantRemindersBox> {
       ]),
       builder: (context, _) {
         final items = widget.store.items;
-        if (items.isEmpty) return const SizedBox.shrink();
-        final single = items.length == 1;
+        final phone = widget.phone;
+        final count = items.length + (phone == null ? 0 : 1);
+        if (count == 0) return const SizedBox.shrink();
+        final single = count == 1;
         return Column(
           key: const ValueKey('home-reminders'),
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _head(items),
+            _head(count),
             if (_open)
               HomeSheetBand(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    if (single)
+                    if (phone != null) _phoneRow(phone, single: single),
+                    if (single && phone == null)
                       _single(items.first)
                     else
                       for (final (i, item) in items.indexed) ...[
-                        if (i > 0) const HomeSheetLine(),
+                        if (i > 0 || phone != null) const HomeSheetLine(),
                         _row(item, i),
                       ],
                   ],
@@ -162,7 +190,7 @@ class _ImportantRemindersBoxState extends State<ImportantRemindersBox> {
 
   /// "Important reminders (N)" over the band; the whole line opens and
   /// closes it.
-  Widget _head(List<DriverReminder> items) => Semantics(
+  Widget _head(int count) => Semantics(
     button: true,
     expanded: _open,
     label: _open ? tr.remHide : tr.remShow,
@@ -175,7 +203,7 @@ class _ImportantRemindersBoxState extends State<ImportantRemindersBox> {
           alignment: Alignment.bottomCenter,
           heightFactor: 1,
           child: HomeSheetSection(
-            tr.remTitle(items.length),
+            tr.remTitle(count),
             textKey: const ValueKey('home-reminders-title'),
             trailing: HomeSheetChevron(
               quarterTurns: _open ? 3 : 1,
@@ -197,6 +225,46 @@ class _ImportantRemindersBoxState extends State<ImportantRemindersBox> {
     ownerOfPendingFleet: widget.ownerOfPendingFleet,
   );
 
+  /// The phone's own reminder: its sentence and its button, full width when
+  /// it is alone. A screen reader says it when it comes.
+  Widget _phoneRow(PhoneReminder phone, {required bool single}) {
+    final (name, rest) = _firstSentence(phone.text);
+    return Semantics(
+      liveRegion: true,
+      child: InkWell(
+        key: const ValueKey('home-reminder-phone'),
+        onTap: phone.onFix,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ConstrainedBox(
+              constraints: BoxConstraints(minHeight: single ? 66 : 0),
+              child: HomeSheetRow(
+                asset: AppAssets.homeBoldBell,
+                name: name,
+                status: rest,
+                spoken: phone.text,
+                button: single ? null : phone.action,
+              ),
+            ),
+            if (single)
+              Padding(
+                padding: _wide,
+                child: HomeSheetButton(phone.action, wide: true),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  static const _wide = EdgeInsets.fromLTRB(
+    HomeSheetLook.pad,
+    0,
+    HomeSheetLook.pad,
+    14.3,
+  );
+
   /// The only reminder: its full sentence and full-width buttons. Its
   /// first sentence is the name, the rest stands under it.
   Widget _single(DriverReminder item) {
@@ -208,12 +276,6 @@ class _ImportantRemindersBoxState extends State<ImportantRemindersBox> {
         ? (words.title, null)
         : _firstSentence(words.title);
     final color = _colorOf(item);
-    const wide = EdgeInsets.fromLTRB(
-      HomeSheetLook.pad,
-      0,
-      HomeSheetLook.pad,
-      14.3,
-    );
     return InkWell(
       key: const ValueKey('home-reminder-0'),
       onTap: canFix ? () => widget.onFix(item) : null,
@@ -249,12 +311,12 @@ class _ImportantRemindersBoxState extends State<ImportantRemindersBox> {
           ),
           if (canFix && words.action != null)
             Padding(
-              padding: wide,
+              padding: _wide,
               child: HomeSheetButton(words.action!, wide: true),
             ),
           for (final action in item.actions)
             Padding(
-              padding: wide,
+              padding: _wide,
               child: _actionButton(item, 0, action, wide: true),
             ),
         ],

@@ -247,6 +247,7 @@ Future<DriverSessionController> pumpHome(
   String language = 'sv',
   Size size = iPhone,
   double text = 1,
+  DriverLocationRepository? location,
 }) async {
   if (shotsDir != null) await tester.runAsync(_loadFonts);
   SharedPreferences.setMockInitialValues({});
@@ -339,7 +340,7 @@ Future<DriverSessionController> pumpHome(
               child: DriverHome(
                 accountPending: hold,
                 sessionController: session,
-                locationRepository: _Gps(),
+                locationRepository: location ?? _Gps(),
                 activeRideRepository: MemoryActiveRideRepository(),
               ),
             ),
