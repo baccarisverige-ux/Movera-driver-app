@@ -6155,6 +6155,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get remPhotoInside => 'intérieur';
 
   @override
+  String schedPickupWas(String time) {
+    return 'La prise en charge était prévue à $time.';
+  }
+
+  @override
   String get rcDateLabel => 'Date';
 
   @override

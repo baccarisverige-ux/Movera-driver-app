@@ -10306,6 +10306,12 @@ abstract class AppLocalizations {
   /// **'inside'**
   String get remPhotoInside;
 
+  /// (W1-10) A booked ride whose pickup time has passed: the line under "Start now towards the pickup".
+  ///
+  /// In en, this message translates to:
+  /// **'The pickup time was {time}.'**
+  String schedPickupWas(String time);
+
   /// Ride completed (wdone7, order 12:39 UTC 24 Dec): the row title of the day the trip ended (server trip details endedAt).
   ///
   /// In en, this message translates to:

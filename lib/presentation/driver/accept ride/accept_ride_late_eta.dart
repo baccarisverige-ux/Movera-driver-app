@@ -1,5 +1,10 @@
 part of 'accept_ride.dart';
 
+// DEMO ONLY since 2026-12-25 (W1-4). In a live build the server owns the
+// ride: it takes a booked ride back by its own rule (movera-server
+// reservations/takeBack.ts) and its projection then closes the trip. The
+// phone alone would leave the rider waiting for a car told to stop.
+//
 // Late ETA (`reservations.lateEta`, owner rule): an ONLINE driver who
 // accepted a reservation is watched from "Leave now" until they arrive at
 // the pickup. When now plus their ETA is later than the pickup time plus
@@ -15,6 +20,7 @@ part of 'accept_ride.dart';
 
 extension _AcceptRideLateEta on _AcceptRideState {
   bool get _watchesLateEta =>
+      !SmartGap.liveBackend() &&
       widget.scheduledPickupAt != null &&
       ScheduledRideRules.current.lateEta.on &&
       _stage == ActiveRideStage.headingToPickup &&

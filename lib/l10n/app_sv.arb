@@ -1699,6 +1699,7 @@
   "remPhotoBack": "bakifrån med registreringsskylt",
   "remPhotoSide": "från sidan",
   "remPhotoInside": "inifrån",
+  "schedPickupWas": "Upphämtningen var kl. {time}.",
   "rcDateLabel": "Datum",
   "rcEndedAtLabel": "Avslutad",
   "rcMinutesLabel": "Minuter",

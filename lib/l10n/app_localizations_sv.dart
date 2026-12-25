@@ -6057,6 +6057,11 @@ class AppLocalizationsSv extends AppLocalizations {
   String get remPhotoInside => 'inifrån';
 
   @override
+  String schedPickupWas(String time) {
+    return 'Upphämtningen var kl. $time.';
+  }
+
+  @override
   String get rcDateLabel => 'Datum';
 
   @override

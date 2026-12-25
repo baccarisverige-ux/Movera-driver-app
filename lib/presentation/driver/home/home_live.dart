@@ -106,6 +106,14 @@ extension _HomeLive on _DriverHomeState {
     // Audit 2026-11-07 B2: a server slower than this phone still names a
     // trip that is over here (a newer projection is kept): not re-opened.
     if (_tripIsOver(found.ride.tripId)) return null;
+    // W1-4: this phone may have marked it as given back; the server says it
+    // is his, so it opens and can be saved again.
+    if (mounted) {
+      if (widget.activeRideRepository
+          case final ReopenableRideRepository repo) {
+        await repo.reopen(found.ride.tripId);
+      }
+    }
     return found.ride.stamped();
   }
 

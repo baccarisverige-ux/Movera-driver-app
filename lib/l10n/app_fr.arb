@@ -1699,6 +1699,7 @@
   "remPhotoBack": "arrière avec plaque",
   "remPhotoSide": "côté",
   "remPhotoInside": "intérieur",
+  "schedPickupWas": "La prise en charge était prévue à {time}.",
   "rcDateLabel": "Date",
   "rcEndedAtLabel": "Terminée à",
   "rcMinutesLabel": "Minutes",

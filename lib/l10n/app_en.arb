@@ -5384,6 +5384,8 @@
   "@remPhotoInside": {
     "description": "vehicle_photo_inside, inside remCarPhotosMissing."
   },
+  "schedPickupWas": "The pickup time was {time}.",
+  "@schedPickupWas": {"description": "(W1-10) A booked ride whose pickup time has passed: the line under \"Start now towards the pickup\".", "placeholders": {"time": {"type": "String"}}},
   "rcDateLabel": "Date",
   "@rcDateLabel": {
     "description": "Ride completed (wdone7, order 12:39 UTC 24 Dec): the row title of the day the trip ended (server trip details endedAt)."
