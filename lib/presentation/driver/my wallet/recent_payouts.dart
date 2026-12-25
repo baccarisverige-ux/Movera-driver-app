@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
+import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/core/live/live_earnings.dart';
 import 'package:movera/core/money/money.dart';
 import 'package:movera/presentation/driver/my%20wallet/payout_movera_parts.dart';
@@ -151,30 +154,129 @@ String? payoutRowDay(DriverPayout p) {
 }
 
 /// New design P4, picture wall2 9 ("Recent payouts", opened by "See more
-/// payouts"): every payout the server already sent in the wallet's
-/// `GET /driver/payouts` read, newest first; a week with the server's lines
-/// opens its payout page. No other call is made.
-class RecentPayoutsScreen extends StatelessWidget {
-  const RecentPayoutsScreen({super.key, required this.items});
+/// payouts"): the payouts, newest first; a week with the server's lines
+/// opens its payout page. It starts with the page the wallet has read
+/// ([items]); the end of the list reads the older pages, from [nextCursor]
+/// on, one at a time.
+class RecentPayoutsScreen extends StatefulWidget {
+  const RecentPayoutsScreen({super.key, required this.items, this.nextCursor});
 
   final List<DriverPayout> items;
 
+  /// [DriverPayoutPage.nextCursor] of the wallet's page; null: no older one.
+  final String? nextCursor;
+
+  @override
+  State<RecentPayoutsScreen> createState() => _RecentPayoutsScreenState();
+}
+
+class _RecentPayoutsScreenState extends State<RecentPayoutsScreen> {
+  /// So near the end (about one row) the older page is read.
+  static const _nearEnd = 60.0;
+
+  final _scroll = ScrollController();
+  late List<DriverPayout> _items = widget.items;
+  late String? _cursor = widget.nextCursor;
+
+  /// The cursors already read: no page is read twice.
+  final _read = <String>{};
+  bool _loading = false;
+  bool _failed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _scroll.addListener(_atEnd);
+    _afterLayout();
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  /// A list that ends on the screen has nothing to scroll: looked at after
+  /// each layout that can change it.
+  void _afterLayout() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (mounted) _atEnd();
+  });
+
+  void _atEnd() {
+    if (_cursor == null || _loading || _failed || !_scroll.hasClients) return;
+    if (_scroll.position.extentAfter <= _nearEnd) unawaited(_older());
+  }
+
+  static (DateTime, String) _weekOf(DriverPayout p) =>
+      (p.periodStart.toUtc(), p.amount.currency);
+
+  Future<void> _older() async {
+    final cursor = _cursor;
+    final live = LiveDriverServices.instance;
+    if (cursor == null || live == null || _loading) return;
+    setState(() {
+      _loading = true;
+      _failed = false;
+    });
+    try {
+      final page = await live.earnings.payoutPage(cursor: cursor);
+      if (!mounted) return;
+      _read.add(cursor);
+      final shown = {for (final p in _items) _weekOf(p)};
+      setState(() {
+        _loading = false;
+        // A new list: an open week page keeps the one it was given.
+        _items = [
+          ..._items,
+          for (final p in page.items)
+            if (shown.add(_weekOf(p))) p,
+        ];
+        _cursor = _read.contains(page.nextCursor) ? null : page.nextCursor;
+      });
+      _afterLayout();
+    } on Object {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _failed = true;
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    return MoveraPage(
-      title: tr.recentPayouts,
-      children: [
-        if (items.isEmpty)
-          MoveraNotice(tr.walletLiveNoPayouts)
-        else
-          MoveraBand(
-            separator: MoveraSeparator.text,
-            children: [
-              for (final (index, payout) in items.indexed)
-                _week(context, index, payout),
-            ],
-          ),
-      ],
+    return NotificationListener<ScrollMetricsNotification>(
+      // The phone was turned or the text size changed.
+      onNotification: (_) {
+        _afterLayout();
+        return false;
+      },
+      child: MoveraPage(
+        title: tr.recentPayouts,
+        controller: _scroll,
+        children: [
+          if (_items.isEmpty && _cursor == null)
+            MoveraNotice(tr.walletLiveNoPayouts)
+          else
+            MoveraBand(
+              separator: MoveraSeparator.text,
+              children: [
+                for (final (index, payout) in _items.indexed)
+                  _week(context, index, payout),
+                if (_loading) const MoveraLoadingLine(),
+                if (_failed)
+                  MoveraRow(
+                    title: tr.walletLiveUnavailable,
+                    trailing: MoveraTextButton(
+                      key: const ValueKey<String>('payouts-older-retry'),
+                      label: tr.retry,
+                      onTap: () => unawaited(_older()),
+                    ),
+                  ),
+              ],
+            ),
+        ],
+      ),
     );
   }
 
@@ -205,7 +307,7 @@ class RecentPayoutsScreen extends StatelessWidget {
                   context,
                   MaterialPageRoute<void>(
                     builder: (_) =>
-                        PayoutWeekScreen(weeks: items, index: index),
+                        PayoutWeekScreen(weeks: _items, index: index),
                   ),
                 ),
         ),
