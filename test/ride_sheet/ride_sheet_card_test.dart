@@ -213,6 +213,59 @@ void main() {
       await endTop(tester);
     });
 
+    // Double check of build 101, no 2: with the sheet pulled up nothing
+    // was left of the safety button for 2-3 s (10 s with a screen reader).
+    for (final (size, text, pulled) in const [
+      (Size(402, 874), 1.0, false),
+      (Size(402, 874), 1.0, true),
+      (Size(320, 568), 2.0, false),
+      (Size(320, 568), 2.0, true),
+    ]) {
+      testWidgets('its message never takes the safety button away, '
+          '${size.width.toInt()} wide, text $text, pulled $pulled', (
+        tester,
+      ) async {
+        await pumpSheet(
+          tester,
+          (_) => sheetRide(stage: _drive),
+          size: size,
+          text: text,
+          top: 20,
+        );
+        await openSheet(tester);
+        if (pulled) await pullSheet(tester);
+        Finder shield() => find
+            .byWidgetPredicate(
+              (w) =>
+                  w.key == const ValueKey('ride-sheet-safety') ||
+                  w.key == const ValueKey('active-ride-safety-above-sheet'),
+            )
+            .hitTestable();
+        expect(shield(), findsOneWidget);
+        if (byKey('ride-radar').hitTestable().evaluate().isEmpty) {
+          await tester.ensureVisible(byKey('ride-radar'));
+          await topFrames(tester, 2);
+        }
+        await tester.tap(byKey('ride-radar'));
+        var seen = 0;
+        for (var i = 0; i < 45; i++) {
+          await topFrames(tester, 1);
+          if (byKey('ride-radar-notice-off').evaluate().isNotEmpty) seen++;
+          expect(shield(), findsAtLeastNWidgets(1), reason: 'frame $i');
+        }
+        expect(seen, greaterThan(10));
+        expect(tester.takeException(), isNull);
+
+        await tester.tap(byKey('ride-radar'));
+        await topFrames(tester, 13);
+        await shoot(tester, 'radar-safety-${size.width.toInt()}');
+        await tester.tap(shield().first);
+        await topFrames(tester, 8);
+        expect(find.byType(SafetyToolKits), findsOneWidget);
+        await endTop(tester);
+      });
+    }
+
     testWidgets('Undo takes it back at once', (tester) async {
       final session = await pumpSheet(
         tester,

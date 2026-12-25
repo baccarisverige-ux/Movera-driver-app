@@ -621,13 +621,15 @@ extension _AcceptRideNewSheet on _AcceptRideState {
                   _callRider,
                 ),
               ),
+            ],
+            // Also over the radar's own message: safety never leaves.
+            if (message || _sheet.smallSafety)
               _smallButton(
                 'ride-sheet-safety',
                 tr.safetyToolkit,
                 RideSheet.picture(RideSheet.shield, 17),
                 _openSafety,
               ),
-            ],
           ],
         ),
       ),
@@ -1035,9 +1037,15 @@ extension _AcceptRideNewSheet on _AcceptRideState {
     final scroll = _tripMotion.fullScroll;
     final away = scroll.hasClients ? scroll.offset : 0.0;
     final card = _middleMeasured;
+    // Over a message it is the small one, above that message.
+    final up = _messageShown
+        ? 150
+        : _sheet.smallSafety
+        ? MediaQuery.textScalerOf(context).scale(150)
+        : 72;
     return height + away >=
             _AcceptRidePanel(this)._rideMiddleTotal(context) - 11 &&
-        (card == null || away <= card - (_messageShown ? 150 : 72));
+        (card == null || away <= card - up);
   }
 
   // --- heights -----------------------------------------------------------

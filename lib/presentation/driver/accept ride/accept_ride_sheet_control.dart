@@ -38,6 +38,10 @@ class _RideSheetControl {
   /// "Radar is off" / "Radar is on" over the buttons; null for none.
   bool? notice;
 
+  /// The small safety button is there: while [notice] stands and until the
+  /// white card's own button is back.
+  bool smallSafety = false;
+
   /// Suggestions after the arrival at the pickup; [sent]: what he sent.
   bool suggest = false, sending = false;
   String? sent, sentId;
@@ -248,7 +252,10 @@ class _RideSheetControl {
     // First the beam stops (or starts), then the message comes.
     _noticeTimer = Timer(const Duration(milliseconds: 600), () {
       if (!_s.mounted) return;
-      _s._rebuild(() => notice = on);
+      _s._rebuild(() {
+        notice = on;
+        smallSafety = true;
+      });
       final seconds = MediaQuery.accessibleNavigationOf(_s.context)
           ? 10
           : on
@@ -275,7 +282,11 @@ class _RideSheetControl {
 
   void hideNotice() {
     _noticeTimer?.cancel();
-    if (_s.mounted && notice != null) _s._rebuild(() => notice = null);
+    if (!_s.mounted || !smallSafety) return;
+    if (notice != null) _s._rebuild(() => notice = null);
+    _noticeTimer = Timer(RidePushCard.time, () {
+      if (_s.mounted) _s._rebuild(() => smallSafety = false);
+    });
   }
 
   // --- the messages ------------------------------------------------------
