@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:movera/core/api/api_client.dart';
 import 'package:movera/core/auth/token_store.dart';
+import 'package:movera/core/content/driver_app_texts.dart';
 import 'package:movera/core/contracts/driver_config_parts.dart';
 import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/core/location/driver_location_repository.dart';
@@ -25,6 +26,9 @@ class _Server {
 
   /// The next save is refused with this status, code and reason.
   (int, String, String)? refuse;
+
+  /// The refusal's `details`.
+  List<String> details = const [];
 
   /// The next save's answer is lost on its way.
   bool lose = false;
@@ -51,6 +55,7 @@ class _Server {
           'message': 'server words',
           'requestId': 'r1',
           'retryable': false,
+          if (details.isNotEmpty) 'details': details,
         }, status);
       }
       saved = {
@@ -236,6 +241,89 @@ void main() {
       expect(t.widget<Text>(_note).data, contains(words));
       expect(find.textContaining('server words'), findsNothing);
       expect(find.text('Test Driver'), findsOneWidget);
+    });
+  }
+
+  // Contract `driverBankDetails.holderName` / `refusalTexts`, word for word
+  // (PROPOSED: the owner decides them; the typed mode is off in every zone).
+  for (final (whose, language, words) in const [
+    (
+      'own',
+      'en',
+      "The account holder's name must be your own name, Alex Exempel. Check the name and try again.",
+    ),
+    (
+      'own',
+      'sv',
+      'Kontoinnehavarens namn måste vara ditt eget namn, Alex Exempel. Kontrollera namnet och försök igen.',
+    ),
+    (
+      'own',
+      'fr',
+      'Le nom du titulaire du compte doit être le vôtre, Alex Exempel. Vérifiez le nom et réessayez.',
+    ),
+    (
+      'company',
+      'en',
+      "The account holder's name must be the company owner's name, Alex Exempel. Check the name and try again.",
+    ),
+    (
+      'company',
+      'sv',
+      'Kontoinnehavarens namn måste vara företagsägarens namn, Alex Exempel. Kontrollera namnet och försök igen.',
+    ),
+    (
+      'company',
+      'fr',
+      "Le nom du titulaire du compte doit être celui du propriétaire de l'entreprise, Alex Exempel. Vérifiez le nom et réessayez.",
+    ),
+  ]) {
+    testWidgets('another name ($whose, $language): whose name it must be; what '
+        'he typed stays; the corrected name is a new save', (t) async {
+      _zone({'mode': 'typed'});
+      server
+        ..refuse = (400, 'invalid_request', 'holder_name_differs')
+        ..details = ['whose:$whose', 'first:Alex', 'last:Exempel'];
+      await open(t);
+      await fillSwedish(t);
+      DriverAppTexts.language = language;
+      addTearDown(() => DriverAppTexts.language = 'en');
+      await save(t);
+      expect(t.widget<Text>(_note).data, words);
+      expect(find.text('Test Driver'), findsOneWidget);
+
+      server.refuse = null;
+      await t.enterText(find.byType(TextField).first, 'Alex Exempel');
+      await t.pump();
+      expect(find.text(words), findsNothing);
+      await save(t);
+      expect(server.puts, hasLength(2));
+      expect(
+        server.puts.first.headers['Idempotency-Key'],
+        isNot(server.puts.last.headers['Idempotency-Key']),
+      );
+    });
+  }
+
+  for (final details in const <List<String>>[
+    [],
+    ['whose:own', 'first:', 'last:'],
+    ['whose:someone', 'first:Alex', 'last:Exempel'],
+    ['whose:own', 'first:Alex'],
+  ]) {
+    testWidgets('another name, but the server does not say whose ($details): '
+        'not saved, never half a sentence', (t) async {
+      _zone({'mode': 'typed'});
+      server
+        ..refuse = (400, 'invalid_request', 'holder_name_differs')
+        ..details = details;
+      await open(t);
+      await fillSwedish(t);
+      await save(t);
+      expect(
+        t.widget<Text>(_note).data,
+        'Could not save your bank account. Try again.',
+      );
     });
   }
 
