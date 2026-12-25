@@ -8,6 +8,7 @@ import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/notifications/foreground_notices.dart';
 import 'package:movera/core/support/server_support_tickets.dart';
 import 'package:movera/core/support/support_trip.dart';
+import 'package:movera/core/support/support_unsent_words.dart';
 import 'package:movera/presentation/driver/support/newest_message_scroll.dart';
 import 'package:movera/presentation/driver/support/support_chat_parts.dart';
 import 'package:movera/presentation/driver/support/support_rating_panel.dart';
@@ -141,7 +142,25 @@ class _SupportConversationState extends State<SupportConversation>
   void initState() {
     super.initState();
     _wait();
+    unawaited(_readUnsent());
   }
+
+  final _unsent = SupportUnsentWords();
+  late final String _chatName = SupportUnsentWords.ticket(widget.ticketId);
+
+  /// SC-9: what he wrote here and did not send; never over what he has
+  /// begun to write.
+  Future<void> _readUnsent() async {
+    final kept = await _unsent.read(_chatName);
+    if (!mounted) return;
+    if (kept.isNotEmpty && _reply.text.isEmpty) {
+      setState(() => _reply.text = kept);
+    }
+    _reply.addListener(_keepUnsent);
+    _keepUnsent();
+  }
+
+  void _keepUnsent() => unawaited(_unsent.write(_chatName, _reply.text));
 
   /// The next quiet read: 20 s, slower while the server does not answer.
   void _wait() {
@@ -153,8 +172,8 @@ class _SupportConversationState extends State<SupportConversation>
           : SupportConversation.readSlowest,
       () async {
         final state = WidgetsBinding.instance.lifecycleState;
+        // A finished one too: support can open it again.
         if (!_sending &&
-            !_finished &&
             (state == null || state == AppLifecycleState.resumed)) {
           await readAgain();
         }
@@ -162,9 +181,6 @@ class _SupportConversationState extends State<SupportConversation>
       },
     );
   }
-
-  /// Set by the last build: a finished conversation is not asked again.
-  bool _finished = false;
 
   void _lookUp(String? tripId) {
     if (tripId == null || tripId == _askedTrip) return;
@@ -193,6 +209,9 @@ class _SupportConversationState extends State<SupportConversation>
     super.dispose();
   }
 
+  static bool _ended(ServerTicket ticket) =>
+      ticket.status == 'closed' || ticket.status == 'resolved';
+
   @override
   Future<void> readAgain() async {
     // v0.18.231: reading the ticket marks it read, so not while he cannot
@@ -201,11 +220,29 @@ class _SupportConversationState extends State<SupportConversation>
       _readWhenBack = true;
       return;
     }
+    final refused = _closedOnSend;
+    late ServerTicket got;
     final answered = await read(
-      () => widget.tickets.one(widget.ticketId),
-      (next) => _ticket = next,
+      () async => got = await widget.tickets.one(widget.ticketId),
+      (next) {
+        _ticket = next;
+        // Asked on a page the server had closed, and open again.
+        if (refused && !_ended(got)) _closedOnSend = false;
+      },
     );
     _noAnswer = answered ? 0 : _noAnswer + 1;
+  }
+
+  /// The conversation did not load and he asks for it again.
+  void _loadAgain() {
+    // It may fail before the page listens to it; the page shows it then.
+    final next = widget.tickets.one(widget.ticketId)..ignore();
+    setState(() {
+      _ticket = next;
+    });
+    shown = ++asked;
+    _noAnswer = 0;
+    _wait();
   }
 
   Future<void> _send() async {
@@ -221,6 +258,8 @@ class _SupportConversationState extends State<SupportConversation>
         text,
         idempotencyKey: _sendKey.of(['write', text]),
       );
+      // Also when he left the page meanwhile.
+      unawaited(_unsent.write(_chatName, ''));
       if (!mounted) return;
       _sendKey.sent();
       _reply.clear();
@@ -235,13 +274,14 @@ class _SupportConversationState extends State<SupportConversation>
       final closed =
           error.statusCode == 409 &&
           (error.reason == 'ticket_closed' || error.reason == 'ticket_solved');
+      // The card then says "Solved" or "Closed" too. Asked before the page
+      // is marked: only a later read opens it again (see [readAgain]).
+      if (closed) unawaited(readAgain());
       setState(() {
         _sending = false;
         _closedOnSend = closed;
         _error = closed ? null : tr.supportReplyFailed;
       });
-      // The card then says "Solved" or "Closed" too.
-      if (closed) unawaited(readAgain());
     } catch (_) {
       if (!mounted) return;
       setState(() {
@@ -275,6 +315,7 @@ class _SupportConversationState extends State<SupportConversation>
         // Rated already, on another phone: show that.
         next = await widget.tickets.one(widget.ticketId);
       }
+      unawaited(_unsent.write(_chatName, ''));
       if (!mounted) return;
       _sendKey.sent();
       _reply.clear();
@@ -295,7 +336,7 @@ class _SupportConversationState extends State<SupportConversation>
   /// driver-support-2 (3, 4). A message Movera started keeps its own rules:
   /// its subject as the title, the state under it, no card.
   List<Widget> _chat(ServerTicket ticket) {
-    final first = ticket.messages.firstOrNull;
+    final first = ticket.messages.where((m) => !m.joined).firstOrNull;
     final read = ticket.fromMovera || first == null || first.fromSupport
         ? (words: first?.text ?? '', trip: null)
         : readSupportMessage(first.text);
@@ -332,19 +373,30 @@ class _SupportConversationState extends State<SupportConversation>
           now: (widget.clock ?? DateTime.now)(),
         ),
       const SizedBox(height: 6.8),
-      for (final (i, message) in ticket.messages.indexed)
-        SupportBubble(
-          // The details stand on the card, not again in the bubble.
-          text: i == 0 ? read.words : message.text,
-          mine: !message.fromSupport,
-          sender: !message.fromSupport
-              ? null
-              : ticket.fromMovera && message.auto == null
-              ? const MoveraSenderLine()
-              : Text(supportSenderLine(message)),
-        ),
+      for (final message in ticket.messages)
+        if (message.joined)
+          SupportJoinedLine(text: message.text, name: message.supportName)
+        else
+          SupportBubble(
+            // The details stand on the card, not again in the bubble.
+            text: identical(message, first) ? read.words : message.text,
+            mine: !message.fromSupport,
+            sender: _byMovera(ticket, message)
+                ? const MoveraSenderLine()
+                : null,
+            under: supportMessageLine(
+              message,
+              name: !message.fromSupport || _byMovera(ticket, message)
+                  ? null
+                  : supportSenderName(message),
+            ),
+          ),
     ];
   }
+
+  /// Its sender stands above the words (Movera's green "M").
+  static bool _byMovera(ServerTicket ticket, ServerTicketMessage message) =>
+      ticket.fromMovera && message.fromSupport && message.auto == null;
 
   @override
   Widget build(BuildContext context) => MoveraDialogTheme(
@@ -366,15 +418,25 @@ class _SupportConversationState extends State<SupportConversation>
           return page(const Center(child: CircularProgressIndicator()));
         }
         if (ticket == null) {
-          return page(Center(child: Text(tr.supportCouldNotLoadRetry)));
+          // The button and the words of Support's own list.
+          final error = snapshot.error;
+          return page(
+            Center(
+              child: MoveraInset(
+                child: MoveraTextButton(
+                  key: const ValueKey<String>('live-ticket-load-again'),
+                  label: error is ApiError && error.neverReachedServer
+                      ? tr.authErrOffline
+                      : tr.supportCouldNotLoadRetry,
+                  onTap: _loadAgain,
+                ),
+              ),
+            ),
+          );
         }
         const inset = EdgeInsets.fromLTRB(15.8, 18, 15.8, 16);
         final chat = _chat(ticket);
-        final finished =
-            _closedOnSend ||
-            ticket.status == 'closed' ||
-            ticket.status == 'resolved';
-        _finished = finished;
+        final finished = _closedOnSend || _ended(ticket);
         // Owner 2026-11-02 "Can't write": solved and closed tickets take no
         // more messages; the driver opens a new ticket.
         if (finished && !ticket.fromMovera) {
@@ -418,7 +480,7 @@ class _SupportConversationState extends State<SupportConversation>
           );
         }
         // SC-14: one message is read from its beginning.
-        _scroll.opensAtEnd = ticket.messages.length > 1;
+        _scroll.opensAtEnd = ticket.messages.where((m) => !m.joined).length > 1;
         return page(
           SupportPageBody(
             scroll: _scroll,
