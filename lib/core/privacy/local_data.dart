@@ -2,11 +2,13 @@ import 'package:movera/core/account/details_draft.dart';
 import 'package:movera/core/destination/destination_search.dart';
 import 'package:movera/core/history/prefs_trip_history_repository.dart';
 import 'package:movera/core/l10n/driver_language.dart';
+import 'package:movera/core/live/driver_location_share.dart';
 import 'package:movera/core/location/driver_start_position.dart';
 import 'package:movera/core/ride/completion_journal.dart';
 import 'package:movera/core/ride/prefs_active_ride_repository.dart';
 import 'package:movera/core/safety/ride_check_log.dart';
 import 'package:movera/core/safety/ride_check_recorder.dart';
+import 'package:movera/core/scheduled/hidden_booked_popups.dart';
 import 'package:movera/core/settings/navigation_app.dart';
 import 'package:movera/core/settings/settings_repository.dart';
 import 'package:movera/core/storage/local_quarantine.dart';
@@ -129,6 +131,18 @@ const localDataInventory = <LocalDataRecord>[
     retention: 'Until the details are sent, or until logout.',
   ),
   LocalDataRecord(
+    key: DriverLocationShare.offKey,
+    dataClass: LocalDataClass.personal,
+    purpose: 'Trip ids he switched "Share my location" off for.',
+    retention: 'The last 10, until logout.',
+  ),
+  LocalDataRecord(
+    key: HiddenBookedPopups.key,
+    dataClass: LocalDataClass.personal,
+    purpose: 'Trip ids of the booked rides whose pop-up he closed.',
+    retention: 'The last ${HiddenBookedPopups.limit}, until logout.',
+  ),
+  LocalDataRecord(
     key: localDataOwnerKey,
     dataClass: LocalDataClass.recovery,
     purpose:
@@ -237,9 +251,12 @@ Future<void> clearLocalUserData({
       LastTripRestore.prefsKey,
       // Follow-up 2026-11-26: the tag of the secure details draft.
       DetailsDraft.tagKey,
+      DriverLocationShare.offKey,
+      HiddenBookedPopups.key,
     ];
     guard?.call();
     DriverStartPosition.clearMemory();
+    HiddenBookedPopups.clearMemory();
     for (final key in exact) {
       guard?.call();
       if (!await prefs.remove(key)) {
