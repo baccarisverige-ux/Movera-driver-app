@@ -1770,7 +1770,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String bankErrHolderCompany(String first, String last) {
-    return 'Le nom du titulaire du compte doit être celui du propriétaire de l\'entreprise, $first $last. Vérifiez le nom et réessayez.';
+    return 'Le nom du titulaire du compte doit être celui du propriétaire de l’entreprise, $first $last. Vérifiez le nom et réessayez.';
   }
 
   @override

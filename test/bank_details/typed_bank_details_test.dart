@@ -275,7 +275,7 @@ void main() {
     (
       'company',
       'fr',
-      "Le nom du titulaire du compte doit être celui du propriétaire de l'entreprise, Alex Exempel. Vérifiez le nom et réessayez.",
+      'Le nom du titulaire du compte doit être celui du propriétaire de l’entreprise, Alex Exempel. Vérifiez le nom et réessayez.',
     ),
   ]) {
     testWidgets('another name ($whose, $language): whose name it must be; what '

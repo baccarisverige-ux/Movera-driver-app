@@ -485,7 +485,7 @@
   "bankErrIbanCountry": "Le compte bancaire doit être en Suède ou en France.",
   "bankErrNotSaved": "Impossible d'enregistrer votre compte bancaire. Réessayez.",
   "bankErrHolderOwn": "Le nom du titulaire du compte doit être le vôtre, {first} {last}. Vérifiez le nom et réessayez.",
-  "bankErrHolderCompany": "Le nom du titulaire du compte doit être celui du propriétaire de l'entreprise, {first} {last}. Vérifiez le nom et réessayez.",
+  "bankErrHolderCompany": "Le nom du titulaire du compte doit être celui du propriétaire de l’entreprise, {first} {last}. Vérifiez le nom et réessayez.",
   "chatHeaderLine": "Un problème ? Utilisez Support ou SOS",
   "chatTranslateTo": "Traduire en {language}",
   "chatSeeOriginal": "Voir l'original",
