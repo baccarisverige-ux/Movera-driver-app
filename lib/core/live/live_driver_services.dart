@@ -1084,14 +1084,18 @@ class LiveLocationReporter {
 
   final _newest = NewestPlace();
 
-  /// The newest place known, with its own width and time: what Arrived, SOS
-  /// and a ride check send. Not [lastFix]: that one is up to a tick old, and
-  /// older still when the last send failed. The server judges the width.
-  LiveFix? get newestFix {
+  /// The newest place known, with its own width and time: what Arrived
+  /// sends. Not [lastFix]: that one is up to a tick old, and older still
+  /// when the last send failed. The server judges the width.
+  LiveFix? get newestFix => _newerThan(lastFix);
+
+  /// [newestFix] by the time each was really measured: SOS and Ride Check.
+  LiveFix? get newestMeasuredFix => _newerThan(measuredFixOf(lastFix));
+
+  LiveFix? _newerThan(LiveFix? sent) {
     final read = _newest.dated == null ? null : _wire(_newest.dated!);
-    final at = _measuredAt(read), sentAt = _measuredAt(lastFix);
-    final newer = at != null && (sentAt == null || at.isAfter(sentAt));
-    return newer ? read : lastFix;
+    final at = _measuredAt(read), sentAt = _measuredAt(sent);
+    return at != null && (sentAt == null || at.isAfter(sentAt)) ? read : sent;
   }
 
   void _noteOff(Object error) {

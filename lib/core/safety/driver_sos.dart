@@ -430,7 +430,7 @@ class DriverSos {
   /// phone or the browser gave, with the time it was really measured (a
   /// browser sends a held position again stamped now, up to 30 minutes later).
   static LiveFix? lastPlaceOf(LiveDriverServices live) =>
-      measuredFixOf(live.reporter.newestFix);
+      live.reporter.newestMeasuredFix;
 
   /// The SOS from the app: the live build sends it with [lastPlaceOf] (or a
   /// fresh position); the demo, which has no server, answers
