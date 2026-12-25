@@ -748,12 +748,13 @@ void main() {
       await tester.pump();
     });
 
-    testWidgets('during a trip: SOS, Share trip and Ride check', (
+    testWidgets('during a trip: SOS and Ride check, no Share trip', (
       tester,
     ) async {
       await pump(tester, duringTrip: true);
       expect(find.byKey(const ValueKey('safety-sos')), findsOneWidget);
-      expect(find.text(tr.safetyShareTrip), findsOneWidget);
+      // Owner 2026-12-25: not built yet, so not shown.
+      expect(find.text(tr.safetyShareTrip), findsNothing);
       expect(find.byKey(const ValueKey('ride-check-info')), findsOneWidget);
       expect(find.textContaining('preview'), findsNothing);
     });
