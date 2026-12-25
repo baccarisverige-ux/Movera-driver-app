@@ -1959,7 +1959,7 @@
   "supportReplyHint": "Skriv ett meddelande",
   "supportReplySend": "Skicka",
   "supportTicketClosedNote": "Det här ärendet är löst. Öppna ett nytt ärende om du behöver mer hjälp.",
-  "supportTicketClosedWhere": "Det här ärendet är stängt. Behöver du mer hjälp, tryck på ”{button}” på Support-sidan.",
+  "supportTicketClosedWhere": "Den här konversationen är stängd. Behöver du mer hjälp, tryck på ”{button}” på Support-sidan.",
   "supportReplyFailed": "Meddelandet skickades inte. Försök igen.",
   "supportStatusSolved": "Löst",
   "supportNewTicket": "Nytt ärende",

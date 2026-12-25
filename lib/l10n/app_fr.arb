@@ -1959,7 +1959,7 @@
   "supportReplyHint": "Écrire un message",
   "supportReplySend": "Envoyer",
   "supportTicketClosedNote": "Ce ticket est résolu. Ouvrez un nouveau ticket si vous avez encore besoin d'aide.",
-  "supportTicketClosedWhere": "Ce ticket est fermé. Pour plus d'aide, touchez « {button} » sur la page Assistance.",
+  "supportTicketClosedWhere": "Cette conversation est fermée. Pour plus d'aide, touchez « {button} » sur la page Assistance.",
   "supportReplyFailed": "Le message n'a pas été envoyé. Réessayez.",
   "supportStatusSolved": "Résolu",
   "supportNewTicket": "Nouveau ticket",

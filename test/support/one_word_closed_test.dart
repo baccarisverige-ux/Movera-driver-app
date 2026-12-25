@@ -15,8 +15,8 @@ void main() {
 
   for (final (lang, word, foot) in [
     ('en', 'Closed', 'This conversation is closed. '),
-    ('sv', 'Stängt', 'Det här ärendet är stängt. '),
-    ('fr', 'Fermé', 'Ce ticket est fermé. '),
+    ('sv', 'Stängt', 'Den här konversationen är stängd. '),
+    ('fr', 'Fermé', 'Cette conversation est fermée. '),
   ]) {
     for (final status in ['resolved', 'closed']) {
       testWidgets('$lang, $status: "$word" in the list and in the '
