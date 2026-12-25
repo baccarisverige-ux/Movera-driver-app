@@ -479,11 +479,13 @@ extension _HomeScheduled on _DriverHomeState {
         final refused = await live.start(ride.id);
         if (!mounted) return;
         if (refused == null) {
-          _serverStartedReservations.add(ride.id);
           // The list may have been read again meanwhile: the ride as it is
           // there now, or gone from it because it is a trip already.
           final now = _acceptedRide(ride.id);
           if (now != null) {
+            // Only for the call below: a ride that opens as the server's
+            // trip and comes back later is asked for again.
+            _serverStartedReservations.add(ride.id);
             _startScheduledTrip(now, byHand: byHand);
           } else if (_driverSession.activeTripId == null) {
             if (byHand) _homeOnTop();

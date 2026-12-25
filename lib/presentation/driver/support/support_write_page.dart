@@ -6,6 +6,7 @@ import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/support/local_support_repository.dart';
 import 'package:movera/core/support/server_support_tickets.dart';
 import 'package:movera/core/support/support_trip.dart';
+import 'package:movera/core/support/support_unsent_words.dart';
 import 'package:movera/core/support/ticket_error_text.dart';
 import 'package:movera/presentation/driver/support/support_chat_parts.dart';
 import 'package:movera/presentation/driver/support/support_conversation.dart';
@@ -214,17 +215,47 @@ class _SupportWritePageState extends State<SupportWritePage> {
     unawaited(_learn(widget.trip));
   }
 
+  final _unsent = SupportUnsentWords();
+
+  /// Where the words of this page are kept (SC-9): the topic and the trip
+  /// it was opened with.
+  late final String _chatName = SupportUnsentWords.newMessage(
+    widget.initialCategory,
+    widget.trip?.tripId,
+  );
+
   /// The page is open already: a slow phone storage never holds it back, and
   /// what he has begun to write is never replaced.
   Future<void> _fillFromPhone() async {
+    final kept = await _unsent.read(_chatName);
+    if (!mounted) return;
+    if (_message.text.isEmpty && !_sending) {
+      if (kept.isNotEmpty) {
+        setState(() => _message.text = kept);
+      } else {
+        await _fillFromDraft();
+        if (!mounted) return;
+      }
+    }
+    _message.addListener(_keepUnsent);
+    _keepUnsent();
+  }
+
+  /// Not the older phone draft that fills the page: that one stays on the
+  /// phone as he wrote it and is offered again.
+  void _keepUnsent() {
+    if (_draft == null) unawaited(_unsent.write(_chatName, _message.text));
+  }
+
+  Future<void> _fillFromDraft() async {
     final SupportPhoneDraft? draft;
     try {
       draft = await widget.phoneDrafts?.nextUnhandled();
     } catch (_) {
       return; // Unreadable phone data is kept as it is.
     }
-    if (draft == null || !mounted || _sending) return;
-    if (_message.text.isNotEmpty) return;
+    if (draft == null) return;
+    if (!mounted || _sending || _message.text.isNotEmpty) return;
     final kept = draft.category;
     setState(() {
       _draft = draft;
@@ -366,6 +397,7 @@ class _SupportWritePageState extends State<SupportWritePage> {
         ticket = await open(null);
       }
       // Also when he closed the page meanwhile.
+      unawaited(_unsent.write(_chatName, ''));
       await _draftHandled();
       // Job 19 N12: a page he closed is still mounted while it slides away;
       // opening the conversation then would replace the page under it.

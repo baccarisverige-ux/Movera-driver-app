@@ -21,8 +21,11 @@ class SupportInboxPage extends StatelessWidget {
     required this.onTopic,
     required this.onRetry,
     required this.onTicket,
+    this.clock,
   });
 
+  /// Today's clock; tests give a fixed one.
+  final DateTime Function()? clock;
   final Future<List<ServerTicket>> tickets;
 
   /// The server's topics for the driver's country; null when they could
@@ -74,6 +77,7 @@ class SupportInboxPage extends StatelessWidget {
           tickets: tickets,
           onRetry: onRetry,
           onTicket: onTicket,
+          now: (clock ?? DateTime.now)(),
           // One list: the line under the last ticket (wsup1).
           topics: _Topics(topics: topics, onTopic: onTopic),
         ),
@@ -87,13 +91,22 @@ class _Tickets extends StatelessWidget {
     required this.tickets,
     required this.onRetry,
     required this.onTicket,
+    required this.now,
     required this.topics,
   });
 
   final Future<List<ServerTicket>> tickets;
   final VoidCallback onRetry;
   final ValueChanged<ServerTicket> onTicket;
+  final DateTime now;
   final _Topics topics;
+
+  /// "Open · 21 Dec · 21:52"; only the state when no time is known.
+  String _second(ServerTicket ticket) => [
+    liveTicketStatus(ticket.status),
+    if (ticket.lastMessage?.at ?? ticket.lastMessageAt case final at?)
+      supportRowTime(at, now),
+  ].join(' · ');
 
   @override
   Widget build(BuildContext context) => FutureBuilder<List<ServerTicket>>(
@@ -136,7 +149,7 @@ class _Tickets extends StatelessWidget {
             key: ValueKey<String>('live-ticket-${ticket.id}'),
             icon: MoveraIcon.chatRoundLine,
             title: ticket.subject,
-            subtitle: liveTicketStatus(ticket.status),
+            subtitle: _second(ticket),
             // v0.18.231: the dot of an unread notice.
             trailing: ticket.unread
                 ? Container(

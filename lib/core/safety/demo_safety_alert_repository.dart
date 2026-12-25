@@ -46,6 +46,7 @@ class DemoSafetyAlertRepository implements SafetyAlertRepository {
     required String topic,
     required List<RideCheckAnswer> answers,
     String? checkId,
+    RideCheckDetails? details,
   }) async {
     _check();
     final at = _now();
@@ -78,6 +79,15 @@ class DemoSafetyAlertRepository implements SafetyAlertRepository {
     required String checkId,
     required String tripId,
     required RideCheckTrigger trigger,
+    RideCheckDetails? details,
+  }) async {}
+
+  @override
+  Future<void> helpDetails({
+    required String checkId,
+    required String tripId,
+    required RideCheckTrigger trigger,
+    required RideCheckDetails details,
   }) async {}
 
   @override

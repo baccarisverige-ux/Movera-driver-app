@@ -20,9 +20,45 @@ extension _HomeRecovery on _DriverHomeState {
 
   /// Going online does nothing under a trip: the island never says it did.
   bool _heldTripBlocksOnline() {
-    if (_driverSession.activeTripId == null) return false;
+    if (_driverSession.activeTripId == null) {
+      // This start could not ask the server for his trip: asked first.
+      if (LiveDriverServices.instance == null ||
+          !(_tripReadFailed[this] ?? false)) {
+        return false;
+      }
+      unawaited(_askTripThenOnline());
+      return true;
+    }
     unawaited(_recheckHeldTrip());
     return true;
+  }
+
+  /// Go online after a start whose read of the server's trip failed: his
+  /// running trip opens instead; without one he goes online; with still no
+  /// answer he stays offline and is told.
+  Future<void> _askTripThenOnline() async {
+    if (_heldTripChecks[this] ?? false) return;
+    _heldTripChecks[this] = true;
+    PersistedActiveRide? ride;
+    try {
+      _tripReadFailed[this] = false;
+      ride = await _HomeLive(this)._serverActiveTrip();
+    } catch (error) {
+      DriverLog.warn('Trip before going online not read: $error');
+      _tripReadFailed[this] = true;
+    } finally {
+      _heldTripChecks[this] = false;
+    }
+    if (!mounted || !_routeVisible || _driverSession.activeTripId != null) {
+      return;
+    }
+    if (_tripReadFailed[this] ?? false) {
+      _HomeOnlineGate(this)._showServerRefusal(tr.liveOnlineFailed);
+    } else if (ride != null) {
+      _openRestoredRide(widget.activeRideRepository, ride);
+    } else {
+      _goOnline();
+    }
   }
 
   /// L-RADAR-STUCK: Home is in front while the session still holds a trip
@@ -89,6 +125,49 @@ extension _HomeRecovery on _DriverHomeState {
     ActiveRideRepository repo,
     PersistedActiveRide snapshot,
   ) async {
+    // Live: only the server ends a trip. It is asked first; the phone's copy
+    // is closed only when the server no longer has it with this driver.
+    final live = LiveDriverServices.instance != null;
+    PersistedActiveRide? running;
+    if (live) {
+      try {
+        _HomeLive(this)._tripCheckAsked();
+        running = await _HomeLive(this)._serverActiveTrip();
+      } catch (error) {
+        DriverLog.warn('Trip to close not looked up: $error');
+        _tripReadFailed[this] = true;
+      }
+      if (!mounted) return;
+      // Still his, but it cannot be shown (a place is missing).
+      final heldUnseen =
+          running == null &&
+          accountSessionOf(context)?.account?.activeTripId == snapshot.tripId &&
+          !_HomeLive(this)._tripIsOver(snapshot.tripId);
+      if ((_tripReadFailed[this] ?? false) || heldUnseen) {
+        _didAttemptActiveRideRestore = false;
+        _HomeMapSheet(this)._tripProblem(
+          HomeIslandNotices.savedTripNotClosed,
+          tr.savedTripCouldNotBeClosed,
+        );
+        return;
+      }
+    }
+    if (running != null && running.tripId == snapshot.tripId) {
+      try {
+        // The old copy goes: the server's stage may be behind it.
+        if (repo is TerminalRideRepository) {
+          await (repo as TerminalRideRepository).clearForTrip(snapshot.tripId);
+        } else {
+          await repo.clear();
+        }
+      } catch (error) {
+        DriverLog.warn('Old copy of the running trip kept: $error');
+      }
+      if (!mounted) return;
+      _rebuild(() => _recoveryResolved = true);
+      _openRestoredRide(repo, running);
+      return;
+    }
     final status =
         TripTransitions.target(
           snapshot.stage.tripStatus,
@@ -126,13 +205,13 @@ extension _HomeRecovery on _DriverHomeState {
       }
       if (mounted) {
         _rebuild(() => _recoveryResolved = true);
-        // v0.18.154 P16c: the saved trip is closed; the server was not
-        // asked, so only the demo (no live server) counts it as "no trip".
-        MinAppVersion.answerTripCheck(
-          askedServer: false,
-          serverReadFailed: false,
-          liveServer: LiveDriverServices.instance != null,
-        );
+        if (running != null) {
+          // The old one is over; another trip of his runs.
+          _openRestoredRide(repo, running);
+          return;
+        }
+        // v0.18.154 P16c: the saved trip is closed and there is no other.
+        _HomeLive(this)._tripCheckAnswered(live);
       }
     } catch (_) {
       _didAttemptActiveRideRestore = false;

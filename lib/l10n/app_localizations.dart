@@ -11874,7 +11874,7 @@ abstract class AppLocalizations {
   /// Job 14 (L-SUPPORT-RATING-DRIVER): end of a solved ticket; names the real button (supportWriteToMovera) instead of a "new ticket" button that does not exist.
   ///
   /// In en, this message translates to:
-  /// **'This conversation is solved. For more help, tap \"{button}\" on the Support page.'**
+  /// **'This conversation is closed. For more help, tap \"{button}\" on the Support page.'**
   String supportTicketClosedWhere(String button);
 
   /// No description provided for @supportReplyFailed.
