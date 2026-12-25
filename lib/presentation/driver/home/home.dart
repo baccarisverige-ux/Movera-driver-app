@@ -21,7 +21,6 @@ import 'package:movera/core/navigation/moving_route_refresh.dart';
 import 'package:movera/widgets/google_driver_camera_port.dart';
 import 'package:movera/widgets/driver_route_style.dart';
 import 'package:movera/core/session/driver_route_observer.dart';
-
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
