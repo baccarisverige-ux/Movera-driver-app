@@ -1400,24 +1400,25 @@ extension _AcceptRideTrip on _AcceptRideState {
     Future<Widget?>? nextRideLater;
     if (nextRide == null) {
       final screen = widget, waybills = _waybills;
-      nextRideLater = openNextTripAfter(screen.tripId).then<Widget?>(
-        (opened) => opened == null
-            ? null
-            : NextTripPopupHost(
-                next: opened.next,
-                child: AcceptRide.fromPersisted(
-                  opened.ride,
-                  justAccepted: true,
-                  locationRepository: screen.locationRepository,
-                  routeRepository: screen.routeRepository,
-                  waybillRepository: waybills,
-                  sessionController: screen.sessionController,
-                  activeRideRepository: screen.activeRideRepository,
-                  dispatchRepository: screen.dispatchRepository,
-                ),
-              ),
-        onError: (Object _) => null,
-      );
+      nextRideLater = openNextTripAfter(screen.tripId).then<Widget?>((opened) {
+        if (opened == null) return null;
+        final booked = opened.next.booked;
+        final ride = AcceptRide.fromPersisted(
+          opened.ride,
+          justAccepted: true,
+          // A booked ride has its own sheet, with Cancel ride.
+          bookedStart: booked,
+          locationRepository: screen.locationRepository,
+          routeRepository: screen.routeRepository,
+          waybillRepository: waybills,
+          sessionController: screen.sessionController,
+          activeRideRepository: screen.activeRideRepository,
+          dispatchRepository: screen.dispatchRepository,
+        );
+        return booked
+            ? ride
+            : NextTripPopupHost(next: opened.next, child: ride);
+      }, onError: (Object _) => null);
     }
     Navigator.of(context).pushReplacement(
       BottomToTopTransition(

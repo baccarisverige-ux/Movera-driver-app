@@ -152,6 +152,8 @@ extension _AcceptRideTripRadar on _AcceptRideState {
     _TripCancellationReason reason, {
     bool nextTrip = false,
     bool fromReasons = false,
+    double corner = 14,
+    Future<void> Function()? otherReason,
   }) async {
     final isOnTrip = !nextTrip && _stage == ActiveRideStage.onTrip;
     final noShow =
@@ -170,6 +172,7 @@ extension _AcceptRideTripRadar on _AcceptRideState {
           nextTrip: nextTrip,
           isOnTrip: isOnTrip,
           noShow: noShow,
+          corner: corner,
           // Decision 319: "Change" goes back to the reasons.
           onChange: fromReasons
               ? () => change = popOwned(sheetContext, false)
@@ -179,6 +182,7 @@ extension _AcceptRideTripRadar on _AcceptRideState {
     );
 
     if (change && mounted) {
+      if (otherReason != null) return otherReason();
       await _AcceptRideTripOptions(
         this,
       )._showCancellationReasons(nextTrip: nextTrip);

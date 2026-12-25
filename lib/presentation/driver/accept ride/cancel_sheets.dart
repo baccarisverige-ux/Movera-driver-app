@@ -33,11 +33,16 @@ CancelIcon cancelIconOf(String code, {bool toPickup = false}) => switch (code) {
     toPickup ? CancelIcon.person : CancelIcon.personAlert,
   'rider_requested_early_end' ||
   'next_trip_rider_requested' => CancelIcon.chatCross,
-  'vehicle_issue_on_trip' || 'next_trip_vehicle_issue' => CancelIcon.wrench,
+  'vehicle_issue_on_trip' ||
+  'next_trip_vehicle_issue' ||
+  'scheduled_vehicle_issue' => CancelIcon.wrench,
   'accident_or_road_emergency' => CancelIcon.carAlert,
-  'rider_behavior' || 'next_trip_driver_emergency' => CancelIcon.personAlert,
-  'trip_or_destination_issue' => CancelIcon.flag,
-  'next_trip_current_running_late' => CancelIcon.clock,
+  'rider_behavior' ||
+  'next_trip_driver_emergency' ||
+  'scheduled_personal_emergency' => CancelIcon.personAlert,
+  'trip_or_destination_issue' || 'scheduled_trip_details' => CancelIcon.flag,
+  'next_trip_current_running_late' ||
+  'scheduled_cannot_make_time' => CancelIcon.clock,
   'next_trip_pickup_too_far' => CancelIcon.pin,
   _ => CancelIcon.dots,
 };
@@ -233,6 +238,7 @@ String _noStop(String text) =>
 class CancelReasonsSheet extends StatelessWidget {
   const CancelReasonsSheet({
     super.key,
+    this.corner = 14,
     required this.maxHeight,
     required this.title,
     required this.subtitle,
@@ -240,13 +246,14 @@ class CancelReasonsSheet extends StatelessWidget {
     required this.onKeep,
   });
 
-  final double maxHeight;
+  final double corner, maxHeight;
   final String title, subtitle;
   final List<CancelReasonItem> reasons;
   final VoidCallback onKeep;
 
   @override
   Widget build(BuildContext context) => RideQuestionSheet(
+    corner: corner,
     maxHeight: maxHeight,
     head: Padding(
       padding: const EdgeInsets.fromLTRB(24, 9, 24, 14),
@@ -461,6 +468,7 @@ class _ChevronPainter extends CustomPainter {
 class CancelConfirmSheet extends StatelessWidget {
   const CancelConfirmSheet({
     super.key,
+    this.corner = 14,
     required this.maxHeight,
     required this.title,
     required this.reason,
@@ -475,7 +483,7 @@ class CancelConfirmSheet extends StatelessWidget {
     required this.onKeep,
   });
 
-  final double maxHeight;
+  final double corner, maxHeight;
   final String title, reason;
   final CancelIcon icon;
 
@@ -489,6 +497,7 @@ class CancelConfirmSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => RideQuestionSheet(
+    corner: corner,
     maxHeight: maxHeight,
     head: Padding(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 23),

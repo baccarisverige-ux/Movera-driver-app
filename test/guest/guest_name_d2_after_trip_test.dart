@@ -29,11 +29,10 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
-    expect(
-      find.text('Ali Omar is waiting at Odenplan. Drive there now.'),
-      findsOneWidget,
-    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.text('Ali Omar is waiting'), findsOneWidget);
+    expect(find.text('Odenplan. Drive there now.'), findsOneWidget);
     expect(find.textContaining('Maria'), findsNothing);
   });
 
@@ -48,11 +47,10 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
-    expect(
-      find.text('Maria is waiting at Odenplan. Drive there now.'),
-      findsOneWidget,
-    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.text('Maria is waiting'), findsOneWidget);
+    expect(find.text('Odenplan. Drive there now.'), findsOneWidget);
   });
 
   Future<void> completed(WidgetTester tester, WaybillRecord record) async {

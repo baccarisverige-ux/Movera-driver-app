@@ -29,6 +29,9 @@ abstract final class AppTones {
   /// important notice that comes while the app is open.
   static const String notice = 'sounds/sound-option-1.wav';
 
+  /// Owner 2026-12-25: the time to drive for a booked ride came (2.4 s).
+  static const String bookedRide = 'sounds/booked_ride.mp3';
+
   /// Tests put a fake here; else a new [AudioTonePlayer].
   @visibleForTesting
   static TonePlayer Function()? debugCreate;
@@ -46,8 +49,24 @@ abstract final class AppTones {
     }
   }
 
+  static TonePlayer? _booked;
+  static DateTime? _bookedAt;
+
+  /// The booked ride's chime, once; quiet while a call rings.
+  static Future<void> playBookedRide() async {
+    if (_busy.isNotEmpty) return;
+    _bookedAt = (debugClock ?? DateTime.now)();
+    try {
+      await (_booked ??= create()).playOnce(bookedRide);
+    } catch (_) {
+      // No audio: the sheet still shows.
+    }
+  }
+
   @visibleForTesting
   static void debugReset() {
+    _booked = null;
+    _bookedAt = null;
     _chat = null;
     _notice = null;
     _lastNotice = null;
@@ -101,6 +120,12 @@ abstract final class AppTones {
   static Future<bool> playNotice() async {
     if (_busy.isNotEmpty) return false;
     final now = (debugClock ?? DateTime.now)();
+    // The push about the same moment stays quiet under the chime.
+    final booked = _bookedAt;
+    if (booked != null &&
+        now.difference(booked) < const Duration(milliseconds: 2500)) {
+      return false;
+    }
     final last = _lastNotice;
     if (last != null && now.difference(last) < const Duration(seconds: 2)) {
       return false;

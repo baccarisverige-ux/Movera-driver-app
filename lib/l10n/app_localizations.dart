@@ -2365,13 +2365,13 @@ abstract class AppLocalizations {
   /// Cancel reason scheduled_cannot_make_time.
   ///
   /// In en, this message translates to:
-  /// **'I can no longer make the pickup time'**
+  /// **'I can\'t make it on time'**
   String get cancelReasonScheduledCannotMakeTime;
 
   /// Cancel reason scheduled_vehicle_issue.
   ///
   /// In en, this message translates to:
-  /// **'Vehicle issue'**
+  /// **'Problem with the car'**
   String get cancelReasonScheduledVehicleIssue;
 
   /// Cancel reason scheduled_personal_emergency.
@@ -14173,17 +14173,35 @@ abstract class AppLocalizations {
   /// **'Your next trip'**
   String get nextTripPopupTitle;
 
-  /// Fix job 5 (owner 2026-11-05): next trip card / popup after Complete.
+  /// Owner 2026-12-25: the start sheet over a ride (booked-ride-APPROVED.mp4, normal-ride-13.mp4).
   ///
   /// In en, this message translates to:
-  /// **'{rider} is waiting at {pickup}. Drive there now.'**
-  String nextTripPopupLive(String rider, String pickup);
+  /// **'{rider} is waiting'**
+  String nextTripStartWaiting(String rider);
 
-  /// Fix job 5 (owner 2026-11-05): next trip card / popup after Complete.
+  /// Owner 2026-12-25: the start sheet over a ride (booked-ride-APPROVED.mp4, normal-ride-13.mp4).
   ///
   /// In en, this message translates to:
-  /// **'Booked ride at {time} · {pickup}. Drive to the pickup now.'**
-  String nextTripPopupBooked(String time, String pickup);
+  /// **'{pickup}. Drive there now.'**
+  String nextTripStartDrive(String pickup);
+
+  /// Owner 2026-12-25: the start sheet over a ride (booked-ride-APPROVED.mp4, normal-ride-13.mp4).
+  ///
+  /// In en, this message translates to:
+  /// **'Your booked ride · {time}'**
+  String bookedStartSmall(String time);
+
+  /// Owner 2026-12-25: the start sheet over a ride (booked-ride-APPROVED.mp4, normal-ride-13.mp4).
+  ///
+  /// In en, this message translates to:
+  /// **'Time to drive to pickup'**
+  String get bookedStartTitle;
+
+  /// Owner 2026-12-25: the start sheet over a ride (booked-ride-APPROVED.mp4, normal-ride-13.mp4).
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel ride'**
+  String get bookedStartCancel;
 
   /// contract.json#bookedRide0_18_51.texts.beforePickup: label of the waiting timer while it counts down to a booked ride's pickup time.
   ///

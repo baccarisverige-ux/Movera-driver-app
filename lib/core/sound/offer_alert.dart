@@ -54,10 +54,16 @@ abstract final class OfferVibration {
   static void Function(List<int> pattern)? debugVibrate;
 
   /// True when it vibrated.
-  static bool forNewOffer() {
+  static bool forNewOffer() => _vibrate(OfferAlertRule.vibratePattern);
+
+  /// One short vibration: the time to drive for a booked ride came (owner
+  /// 2026-12-25).
+  static bool short() => _vibrate(const <int>[200]);
+
+  static bool _vibrate(List<int> pattern) {
     if (!OfferAlertSettings.vibrate.value) return false;
     try {
-      (debugVibrate ?? deviceVibrate)(OfferAlertRule.vibratePattern);
+      (debugVibrate ?? deviceVibrate)(pattern);
       return true;
     } catch (_) {
       return false;

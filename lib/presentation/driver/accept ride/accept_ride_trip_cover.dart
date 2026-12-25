@@ -69,6 +69,7 @@ extension _AcceptRideTripCover on _AcceptRideState {
       return;
     }
     _tripCovered = false;
+    _sheet.uncovered();
     if (!_liveUpdatesPaused) {
       _resumeOnTripOffer();
     }

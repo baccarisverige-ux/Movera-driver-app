@@ -273,6 +273,7 @@ void main() {
   final banner = find.byKey(
     const ValueKey<String>('scheduled-leave-countdown'),
   );
+  final startSheet = find.byKey(const ValueKey<String>('booked-start-sheet'));
 
   for (final withLeave in [true, false]) {
     testWidgets('pickup time passed (${withLeave ? 'with' : 'without'} the '
@@ -337,10 +338,15 @@ void main() {
       now.add(const Duration(minutes: 20)),
       now.subtract(const Duration(minutes: 1)),
     );
+    var sheet = false;
     await open(tester);
-    await frames(tester, 30);
+    for (var i = 0; i < 30; i++) {
+      await frames(tester, 1);
+      sheet |= startSheet.evaluate().isNotEmpty;
+    }
     expect(server.starts, ['trp_next']);
     expect(find.byType(AcceptRide), findsOneWidget);
+    expect(sheet, isTrue, reason: 'the start sheet came over the ride');
     expect(held(), contains('trp_late'));
     nothingGiven();
     await close(tester);
@@ -354,10 +360,15 @@ void main() {
       now.add(const Duration(minutes: 20)),
       now.subtract(const Duration(minutes: 1)),
     );
+    var sheet = false;
     await open(tester);
-    await frames(tester, 60);
+    for (var i = 0; i < 60; i++) {
+      sheet |= startSheet.evaluate().isNotEmpty;
+      await frames(tester, 1);
+    }
     expect(server.starts, ['trp_next']);
     expect(find.byType(AcceptRide), findsOneWidget);
+    expect(sheet, isTrue, reason: 'also when it opens as the current trip');
     await close(tester);
   });
 

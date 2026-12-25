@@ -70,6 +70,7 @@ class _RideSheetControl {
   /// The screen is there: 1.5 seconds after an accept the sheet opens. A
   /// ride that comes back after a restart stays as it is.
   void start() {
+    if (_s.widget.bookedStart) unawaited(_s._showBookedStart());
     _s._ridePanelPosition.addListener(_followPosition);
     _openedAt = _here ? _point : null;
     if (!_s.widget.justAccepted ||
@@ -78,12 +79,27 @@ class _RideSheetControl {
     }
     _openTimer = Timer(opensAfterAccept, () {
       // Not over a map he is looking around on.
-      if (_s.mounted && !_s._browsing) open();
+      if (!_s.mounted || _s._browsing) return;
+      // The start sheet is over the ride: it opens when that has gone.
+      _openWhenBack = _s._tripCovered;
+      if (!_openWhenBack) open();
     });
   }
 
+  bool _openWhenBack = false;
+
+  /// Nothing covers the ride any more.
+  void uncovered() {
+    if (!_openWhenBack) return;
+    _openWhenBack = false;
+    if (_s._stage == ActiveRideStage.headingToPickup && !_s._browsing) open();
+  }
+
   /// The driver took the sheet himself.
-  void touched() => _openTimer?.cancel();
+  void touched() {
+    _openTimer?.cancel();
+    _openWhenBack = false;
+  }
 
   String get _point =>
       _s._stage == ActiveRideStage.onTrip ? 'on-${_s._stopCursor}' : 'pickup';

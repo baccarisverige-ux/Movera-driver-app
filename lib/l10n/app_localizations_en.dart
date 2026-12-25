@@ -1341,11 +1341,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Another issue requires the trip to end early';
 
   @override
-  String get cancelReasonScheduledCannotMakeTime =>
-      'I can no longer make the pickup time';
+  String get cancelReasonScheduledCannotMakeTime => 'I can\'t make it on time';
 
   @override
-  String get cancelReasonScheduledVehicleIssue => 'Vehicle issue';
+  String get cancelReasonScheduledVehicleIssue => 'Problem with the car';
 
   @override
   String get cancelReasonScheduledPersonalEmergency => 'Personal emergency';
@@ -8323,14 +8322,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nextTripPopupTitle => 'Your next trip';
 
   @override
-  String nextTripPopupLive(String rider, String pickup) {
-    return '$rider is waiting at $pickup. Drive there now.';
+  String nextTripStartWaiting(String rider) {
+    return '$rider is waiting';
   }
 
   @override
-  String nextTripPopupBooked(String time, String pickup) {
-    return 'Booked ride at $time · $pickup. Drive to the pickup now.';
+  String nextTripStartDrive(String pickup) {
+    return '$pickup. Drive there now.';
   }
+
+  @override
+  String bookedStartSmall(String time) {
+    return 'Your booked ride · $time';
+  }
+
+  @override
+  String get bookedStartTitle => 'Time to drive to pickup';
+
+  @override
+  String get bookedStartCancel => 'Cancel ride';
 
   @override
   String get waitingBeforePickup => 'Before the pickup time';

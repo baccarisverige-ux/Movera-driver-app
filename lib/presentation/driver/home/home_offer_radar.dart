@@ -1091,6 +1091,7 @@ extension _HomeOfferRadar on _DriverHomeState {
     String? scheduledRideId,
     Money? acceptedPickupPay,
     String? tripId,
+    bool bookedStart = false,
   }) {
     _cancelAllOfferTimers();
     // G27: the offer's notices still waiting are over once its trip opens.
@@ -1182,6 +1183,7 @@ extension _HomeOfferRadar on _DriverHomeState {
           destinationPosition: _destinationPosition,
           scheduledPickupAt: scheduledPickupAt,
           scheduledRideId: scheduledRideId,
+          bookedStart: bookedStart,
           bookedTime:
               offer.bookedTime ??
               (offer.reservation ? offer.pickupTime : null) ??

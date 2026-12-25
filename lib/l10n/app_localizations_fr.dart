@@ -8476,14 +8476,26 @@ class AppLocalizationsFr extends AppLocalizations {
   String get nextTripPopupTitle => 'Votre prochaine course';
 
   @override
-  String nextTripPopupLive(String rider, String pickup) {
-    return '$rider vous attend à $pickup. Allez-y maintenant.';
+  String nextTripStartWaiting(String rider) {
+    return '$rider vous attend';
   }
 
   @override
-  String nextTripPopupBooked(String time, String pickup) {
-    return 'Course programmée à $time · $pickup. Allez à la prise en charge maintenant.';
+  String nextTripStartDrive(String pickup) {
+    return '$pickup. Allez-y maintenant.';
   }
+
+  @override
+  String bookedStartSmall(String time) {
+    return 'Votre course programmée · $time';
+  }
+
+  @override
+  String get bookedStartTitle =>
+      'C\'est l\'heure d\'aller à la prise en charge';
+
+  @override
+  String get bookedStartCancel => 'Annuler la course';
 
   @override
   String get waitingBeforePickup => 'Avant l’heure de prise en charge';

@@ -27,6 +27,10 @@ class _HomeScheduledState {
   /// (W1-10). Said once; they stay in Accepted and start by hand.
   final Set<String> passedSaid = <String>{};
 
+  /// The booked ride whose time came and that the server started: its ride
+  /// opens as the current trip, with the start sheet over it.
+  String? startedByTime;
+
   /// Planning right now: a store change it causes waits for the next plan.
   bool planning = false;
 
@@ -490,7 +494,12 @@ extension _HomeScheduled on _DriverHomeState {
           } else if (_driverSession.activeTripId == null) {
             if (byHand) _homeOnTop();
             _didAttemptActiveRideRestore = false;
-            unawaited(_restoreActiveRideIfNeeded());
+            if (!byHand) _scheduled.startedByTime = ride.id;
+            unawaited(
+              _restoreActiveRideIfNeeded().whenComplete(
+                () => _scheduled.startedByTime = null,
+              ),
+            );
           }
           return;
         }
@@ -559,6 +568,7 @@ extension _HomeScheduled on _DriverHomeState {
       // the trip taken away, and Home showed until it reopened the trip.
       // Used up here: the same ride booked by him again asks again.
       tripId: _serverStartedReservations.remove(ride.id) ? ride.id : null,
+      bookedStart: !byHand,
     );
     _planScheduled();
   }

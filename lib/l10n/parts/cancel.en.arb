@@ -125,11 +125,11 @@
   "@cancelReasonOtherOnTripDetail": {
     "description": "Cancel reason other_on_trip, the line under it."
   },
-  "cancelReasonScheduledCannotMakeTime": "I can no longer make the pickup time",
+  "cancelReasonScheduledCannotMakeTime": "I can't make it on time",
   "@cancelReasonScheduledCannotMakeTime": {
     "description": "Cancel reason scheduled_cannot_make_time."
   },
-  "cancelReasonScheduledVehicleIssue": "Vehicle issue",
+  "cancelReasonScheduledVehicleIssue": "Problem with the car",
   "@cancelReasonScheduledVehicleIssue": {
     "description": "Cancel reason scheduled_vehicle_issue."
   },

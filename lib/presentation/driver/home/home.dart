@@ -674,8 +674,7 @@ class _DriverHomeState extends State<DriverHome>
           await _HomeLive(this)._savedTripUnlessOver(repo) ??
           (askServer ? await _HomeLive(this)._serverActiveTrip() : null);
     } on ActiveRideStorageUnavailable {
-      // driver-u112: blocked storage holds no trip to recover; going online
-      // stays possible, and Retry reads again.
+      // driver-u112: blocked storage holds no trip; Retry reads it again.
       _didAttemptActiveRideRestore = false;
       if (!mounted) {
         return;
@@ -756,6 +755,7 @@ class _DriverHomeState extends State<DriverHome>
           routeRepository: _roadRouteService,
           activeRideRepository: repo,
           dispatchRepository: _dispatch,
+          bookedStart: _scheduled.startedByTime == snapshot.tripId,
         ),
       ),
     );

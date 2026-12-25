@@ -168,14 +168,14 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    // The sheet is up; it stays five seconds (owner 2026-12-25).
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
     expect(find.byKey(const ValueKey('next-trip-popup')), findsOneWidget);
     expect(find.text('Your next trip'), findsOneWidget);
-    expect(
-      find.text('Anna is waiting at Odenplan. Drive there now.'),
-      findsOneWidget,
-    );
-    await tester.tap(find.byKey(const ValueKey('next-trip-popup-ok')));
+    expect(find.text('Anna is waiting'), findsOneWidget);
+    expect(find.text('Odenplan. Drive there now.'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('ride-start-ok')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('next-trip-popup')), findsNothing);
     expect(find.text('next trip screen'), findsOneWidget);

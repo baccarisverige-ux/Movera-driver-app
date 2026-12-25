@@ -118,6 +118,7 @@ import 'package:movera/presentation/driver/accept%20ride/pickup_pin_sheet.dart';
 import 'package:movera/presentation/driver/accept%20ride/waiting_time_sheet.dart';
 import 'package:movera/presentation/driver/accept%20ride/cancel_reason_icons.dart';
 import 'package:movera/presentation/driver/accept%20ride/cancel_sheets.dart';
+import 'package:movera/presentation/driver/accept%20ride/ride_start_sheet.dart';
 import 'package:movera/presentation/driver/accept%20ride/cash_collect_sheet.dart';
 import 'package:movera/presentation/driver/accept%20ride/trip_card.dart';
 import 'package:movera/presentation/driver/accept%20ride/trip_sheet_motion.dart';
@@ -192,6 +193,7 @@ part 'accept_ride_route_change.dart';
 part 'accept_ride_state_getters.dart';
 part 'accept_ride_widgets.dart';
 part 'accept_ride_payment.dart';
+part 'accept_ride_booked_start.dart';
 
 class AcceptRide extends StatefulWidget {
   const AcceptRide({
@@ -240,6 +242,7 @@ class AcceptRide extends StatefulWidget {
     this.scheduledPickupAt,
     this.scheduledRideId,
     this.bookedTime,
+    this.bookedStart = false,
     bool? justAccepted,
   }) : tripId = tripId ?? 'demo-radar-offer',
        justAccepted = justAccepted ?? restoredSnapshot == null;
@@ -249,14 +252,14 @@ class AcceptRide extends StatefulWidget {
   final bool justAccepted;
 
   /// A scheduled ride opened at "Leave now": its pickup time, on
-  /// [ScheduledClock.instance]. While heading to the pickup the trip
-  /// watches the ETA to it (`reservations.lateEta`). Null: any other trip,
-  /// never watched.
+  /// [ScheduledClock.instance]. Heading to the pickup the trip watches the
+  /// ETA to it (`reservations.lateEta`). Null: any other trip, never watched.
   final DateTime? scheduledPickupAt;
 
   /// That reservation's id; empty for a sample ride.
   final String? scheduledRideId;
   final String? bookedTime; // "Booked ride" badge (owner 2026-11-03)
+  final bool bookedStart; // Its time came: the sheet over it (25 Dec).
 
   /// Bags the rider said they bring; the trip island mentions them.
   final int bags;
@@ -392,6 +395,7 @@ class AcceptRide extends StatefulWidget {
     DispatchRepository? dispatchRepository,
     DriverRealtime? realtime,
     bool justAccepted = false,
+    bool bookedStart = false,
   }) {
     if (!snapshot.hasVerifiedEndpoints) {
       throw StateError(
@@ -442,6 +446,7 @@ class AcceptRide extends StatefulWidget {
       pickupKm: snapshot.pickupKm,
       bags: snapshot.bags,
       justAccepted: justAccepted,
+      bookedStart: bookedStart,
     );
   }
 

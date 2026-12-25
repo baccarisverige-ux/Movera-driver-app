@@ -1,14 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:movera/widgets/large_text.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/core/live/live_trip_commands.dart';
 import 'package:movera/core/ride/cancel_reasons.dart';
 import 'package:movera/core/ride/next_trip.dart';
 import 'package:movera/core/scheduled/server_reservations.dart';
-import 'package:movera/widgets/whole_words_text.dart';
+import 'package:movera/presentation/driver/accept%20ride/ride_start_sheet.dart';
 
 export 'package:movera/core/ride/next_trip.dart'
     show NextTrip, openNextTripAfter;
@@ -262,7 +261,9 @@ class _NextTripCardState extends State<NextTripCard> {
 
 /// Fix job 5 (owner 2026-11-05): the next trip's screen, opened right after
 /// Complete, with an information popup on top — "Your next trip" and one OK
-/// button that only closes it (it accepts or declines nothing).
+/// button that only closes it (it accepts or declines nothing). Owner
+/// 2026-12-25 (normal-ride-13.mp4): the start sheet, without a sound. A
+/// booked ride has its own (`AcceptRide.bookedStart`).
 class NextTripPopupHost extends StatefulWidget {
   const NextTripPopupHost({super.key, required this.next, required this.child});
 
@@ -282,34 +283,17 @@ class _NextTripPopupHostState extends State<NextTripPopupHost> {
     });
   }
 
-  Future<void> _show() async {
+  Future<void> _show() {
     final next = widget.next;
-    final at = next.pickupAt;
-    final body = next.booked && at != null
-        ? tr.nextTripPopupBooked(
-            ServerReservation.clockOf(at),
-            next.pickupAddress,
-          )
-        : tr.nextTripPopupLive(
-            next.passengerName.isEmpty ? tr.rider : next.passengerName,
-            next.pickupAddress,
-          );
-    await showDialog<void>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        key: const ValueKey<String>('next-trip-popup'),
-        title: WholeWordsText(tr.nextTripPopupTitle),
-        content: Text(body),
-        actions: [
-          TextButton(
-            key: const ValueKey<String>('next-trip-popup-ok'),
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text(tr.ok),
-          ),
-        ],
-        // Job 35: from text 1.6 a long dialog scrolls; its buttons stay.
-        scrollable: isLargeText(dialogContext),
+    return showRideStartSheet(
+      context,
+      sheetKey: const ValueKey<String>('next-trip-popup'),
+      picture: 'assets/icons/ride_top/to_pickup.png',
+      small: tr.nextTripPopupTitle,
+      title: tr.nextTripStartWaiting(
+        next.passengerName.isEmpty ? tr.rider : next.passengerName,
       ),
+      line: tr.nextTripStartDrive(rideStartPlace(next.pickupAddress)),
     );
   }
 
