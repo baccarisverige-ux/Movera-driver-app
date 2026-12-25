@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:movera/core/live/live_public_profile.dart';
@@ -11,6 +13,10 @@ import 'package:movera/widgets/movera_page.dart';
 class _Fake implements PublicProfileApi {
   _Fake(this.state);
   OwnPublicProfile state;
+
+  /// Held: an answer that takes its time. [refuse]: it is not saved.
+  Completer<void>? held;
+  bool refuse = false;
   final saves = <Map<String, Object?>>[];
 
   @override
@@ -27,6 +33,9 @@ class _Fake implements PublicProfileApi {
       'showCity': showCity,
       'showYears': showYears,
     });
+    final answer = held;
+    if (answer != null) await answer.future;
+    if (refuse) throw StateError('not saved');
     state = OwnPublicProfile(
       languages: languages ?? state.languages,
       showCity: showCity ?? state.showCity,
@@ -130,6 +139,71 @@ void main() {
       expect(find.textContaining('Svenska, العربية'), findsOneWidget);
     },
   );
+
+  // Double check of build 101, no 4: a touch made while the one before it
+  // was being saved did nothing.
+  group('touches while it saves', () {
+    bool city(WidgetTester t) => t
+        .widget<MoveraSwitchRow>(
+          find.ancestor(
+            of: find.byKey(const ValueKey('mpp-show-city')),
+            matching: find.byType(MoveraSwitchRow),
+          ),
+        )
+        .value;
+    bool picked(WidgetTester t, String code) => t
+        .widget<MoveraChoiceChip>(find.byKey(ValueKey('mpp-lang-$code')))
+        .selected;
+
+    testWidgets('are shown at once and all saved, in one go', (tester) async {
+      final api = _Fake(_start())..held = Completer<void>();
+      await tester.pumpWidget(
+        MaterialApp(home: MyPublicProfileScreen(api: api)),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('mpp-lang-en')));
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('mpp-lang-ar')));
+      await tester.tap(find.byKey(const ValueKey('mpp-show-city')));
+      await tester.pump();
+      expect(picked(tester, 'en'), isTrue);
+      expect(picked(tester, 'ar'), isTrue);
+      expect(city(tester), isFalse);
+      expect(api.saves, hasLength(1), reason: 'one at a time');
+
+      api.held!.complete();
+      api.held = null;
+      await tester.pumpAndSettle();
+      expect(api.saves, hasLength(2));
+      expect(api.saves.last['languages'], ['sv', 'en', 'ar']);
+      expect(api.saves.last['showCity'], isFalse);
+      expect(api.saves.last['showYears'], isNull, reason: 'not touched');
+      expect(picked(tester, 'ar'), isTrue);
+      expect(city(tester), isFalse);
+    });
+
+    testWidgets('not saved: it says so and shows what the server has', (
+      tester,
+    ) async {
+      final api = _Fake(_start())
+        ..held = Completer<void>()
+        ..refuse = true;
+      await tester.pumpWidget(
+        MaterialApp(home: MyPublicProfileScreen(api: api)),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('mpp-lang-en')));
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('mpp-show-city')));
+      await tester.pump();
+      api.held!.complete();
+      api.held = null;
+      await tester.pumpAndSettle();
+      expect(find.byType(SnackBar), findsOneWidget);
+      expect(picked(tester, 'en'), isFalse);
+      expect(city(tester), isTrue);
+    });
+  });
 
   // Review round 1 (NO-GO e4d78ed8): View as rider shows the milestones and
   // the since month, no "0 Years" tile; at 6 languages the other chips are off.

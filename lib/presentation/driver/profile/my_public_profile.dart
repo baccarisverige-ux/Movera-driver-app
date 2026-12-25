@@ -71,10 +71,34 @@ String profileMonthText(String month) {
   return DriverDates.monthNameYear(at);
 }
 
+/// What he touched; null = not touched, and then not sent.
+class _Choice {
+  const _Choice({this.languages, this.showCity, this.showYears});
+
+  final List<String>? languages;
+  final bool? showCity;
+  final bool? showYears;
+
+  bool get isEmpty =>
+      languages == null && showCity == null && showYears == null;
+
+  _Choice with_(_Choice later) => _Choice(
+    languages: later.languages ?? languages,
+    showCity: later.showCity ?? showCity,
+    showYears: later.showYears ?? showYears,
+  );
+}
+
 class _MyPublicProfileScreenState extends State<MyPublicProfileScreen> {
   OwnPublicProfile? _profile;
   Object? _error;
   bool _saving = false;
+
+  /// Touched and not yet answered: shown over [_profile].
+  _Choice _shown = const _Choice();
+
+  /// Touched while a save runs: goes in the next one.
+  _Choice _next = const _Choice();
 
   @override
   void initState() {
@@ -92,33 +116,46 @@ class _MyPublicProfileScreenState extends State<MyPublicProfileScreen> {
     }
   }
 
-  Future<void> _save({
-    List<String>? languages,
-    bool? showCity,
-    bool? showYears,
-  }) async {
+  /// What he touched, shown at once. One save runs at a time; what he
+  /// touches meanwhile ([_next]) goes in the save after it. Not saved: what
+  /// the server has is shown again.
+  Future<void> _save(_Choice touched) async {
+    setState(() {
+      _shown = _shown.with_(touched);
+      _next = _next.with_(touched);
+    });
     if (_saving) return;
-    setState(() => _saving = true);
+    _saving = true;
     try {
-      final p = await widget.api.save(
-        languages: languages,
-        showCity: showCity,
-        showYears: showYears,
-      );
-      if (mounted) setState(() => _profile = p);
+      while (mounted && !_next.isEmpty) {
+        final now = _next;
+        _next = const _Choice();
+        final p = await widget.api.save(
+          languages: now.languages,
+          showCity: now.showCity,
+          showYears: now.showYears,
+        );
+        if (!mounted) return;
+        setState(() {
+          _profile = p;
+          _shown = _next;
+        });
+      }
     } catch (_) {
+      _next = const _Choice();
       if (mounted) {
+        setState(() => _shown = _next);
         ScaffoldMessenger.maybeOf(
           context,
         )?.showSnackBar(SnackBar(content: Text(ptr.mppSaveError)));
       }
     } finally {
-      if (mounted) setState(() => _saving = false);
+      _saving = false;
     }
   }
 
   void _toggleLanguage(String code) {
-    final now = [...?_profile?.languages];
+    final now = [...?(_shown.languages ?? _profile?.languages)];
     if (now.contains(code)) {
       now.remove(code);
     } else if (now.length < maxProfileLanguages) {
@@ -126,7 +163,7 @@ class _MyPublicProfileScreenState extends State<MyPublicProfileScreen> {
     } else {
       return;
     }
-    _save(languages: now);
+    _save(_Choice(languages: now));
   }
 
   @override
@@ -148,7 +185,8 @@ class _MyPublicProfileScreenState extends State<MyPublicProfileScreen> {
         ];
 
   List<Widget> _parts(OwnPublicProfile p) {
-    final full = p.languages.length >= maxProfileLanguages;
+    final languages = _shown.languages ?? p.languages;
+    final full = languages.length >= maxProfileLanguages;
     return [
       MoveraNotice(
         p.profileOn ? ptr.mppIntro : '${ptr.mppIntro}\n${ptr.mppProfileOff}',
@@ -159,7 +197,7 @@ class _MyPublicProfileScreenState extends State<MyPublicProfileScreen> {
           _panel(
             ptr.mppLanguages,
             subtitle: full ? ptr.mppLanguagesMax : ptr.mppLanguagesHint,
-            count: ptr.mppLanguagesCount(p.languages.length),
+            count: ptr.mppLanguagesCount(languages.length),
             // The chips' touch area is taller than they look.
             gap: 3,
             bottom: 7.3,
@@ -168,10 +206,9 @@ class _MyPublicProfileScreenState extends State<MyPublicProfileScreen> {
                 MoveraChoiceChip(
                   key: ValueKey('mpp-lang-${e.key}'),
                   label: e.value,
-                  selected: p.languages.contains(e.key),
-                  // At 6, the chips not picked are off. While a change is
-                  // saved, [_save] takes no second one.
-                  onTap: full && !p.languages.contains(e.key)
+                  selected: languages.contains(e.key),
+                  // At 6, the chips not picked are off.
+                  onTap: full && !languages.contains(e.key)
                       ? null
                       : () => _toggleLanguage(e.key),
                 ),
@@ -183,14 +220,14 @@ class _MyPublicProfileScreenState extends State<MyPublicProfileScreen> {
               MoveraSwitchRow(
                 switchKey: const ValueKey('mpp-show-city'),
                 title: ptr.mppShowCity,
-                value: p.showCity,
-                onChanged: (v) => _save(showCity: v),
+                value: _shown.showCity ?? p.showCity,
+                onChanged: (v) => _save(_Choice(showCity: v)),
               ),
               MoveraSwitchRow(
                 switchKey: const ValueKey('mpp-show-years'),
                 title: ptr.mppShowYears,
-                value: p.showYears,
-                onChanged: (v) => _save(showYears: v),
+                value: _shown.showYears ?? p.showYears,
+                onChanged: (v) => _save(_Choice(showYears: v)),
               ),
             ],
           ),
