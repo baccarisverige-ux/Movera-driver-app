@@ -271,28 +271,31 @@ void main() {
       expect(supportTopics, hasLength(7));
     });
 
-    test('the agent line: first name · Movera Support, never an e-mail', () {
-      expect(
-        supportSenderLine(
-          const ServerTicketMessage(
-            fromSupport: true,
-            text: 'x',
-            supportName: 'Ada',
+    test(
+      'who answered: the first name, else Movera Support, never an e-mail',
+      () {
+        expect(
+          supportSenderName(
+            const ServerTicketMessage(
+              fromSupport: true,
+              text: 'x',
+              supportName: 'Ada',
+            ),
           ),
-        ),
-        tr.supportAgentLine('Ada'),
-      );
-      expect(
-        supportSenderLine(
-          const ServerTicketMessage(
-            fromSupport: true,
-            text: 'x',
-            adminName: 'ada@movera.se',
+          'Ada',
+        );
+        expect(
+          supportSenderName(
+            const ServerTicketMessage(
+              fromSupport: true,
+              text: 'x',
+              adminName: 'ada@movera.se',
+            ),
           ),
-        ),
-        tr.supportMovera,
-      );
-    });
+          tr.supportMovera,
+        );
+      },
+    );
 
     testWidgets('the driver answers in the ticket; a closed one has no box', (
       tester,
@@ -320,8 +323,9 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('live-ticket-tkt_1')));
       await tester.pumpAndSettle();
-      expect(find.text(tr.supportAgentLine('Ada')), findsNothing);
-      expect(find.text(tr.supportMovera), findsOneWidget);
+      expect(find.textContaining('Ada'), findsNothing);
+      final time = DriverDates.time(DateTime.utc(2026, 10, 27, 9).toLocal());
+      expect(find.text('${tr.supportMovera} · $time'), findsOneWidget);
       await tester.enterText(
         find.byKey(const ValueKey('live-ticket-reply')),
         'Tack, den kom.',

@@ -5,6 +5,7 @@ import 'package:movera/core/notifications/foreground_notices.dart';
 import 'package:movera/core/support/support_trip.dart';
 import 'package:movera/presentation/driver/notifications/server_notifications_screen.dart';
 import 'package:movera/presentation/driver/support/support_inbox.dart';
+import 'package:movera/presentation/driver/support/support_words.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'notice_fake_server.dart';
@@ -84,7 +85,8 @@ void main() {
         inRow('T1', 'You: The rider changed the address in the car.'),
         findsOneWidget,
       );
-      expect(inRow('T1', 'Just now'), findsOneWidget);
+      final local = now.toLocal();
+      expect(inRow('T1', supportRowTime(local, local)), findsOneWidget);
       expect(dot('T1'), findsNothing);
       expect(find.text('Earlier'), findsOneWidget);
       expect(find.text('New'), findsNothing);
