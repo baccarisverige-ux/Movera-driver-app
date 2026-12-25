@@ -738,6 +738,83 @@ void main() {
     });
   });
 
+  // Contract drivingLimits.enforced: 0 = no limit. The phone's own 12 h must
+  // not warn, stop the driver or say "Rest until".
+  group('no driving limit from the server (maxMinutes 0)', () {
+    void server({required int maxMinutes, int drivenMinutes = 689}) =>
+        DrivingTimeClock.instance.loadServer(
+          drivenMinutes: drivenMinutes,
+          maxMinutes: maxMinutes,
+          reached: false,
+        );
+    void expectNoLimitNotice() {
+      final posted = IslandMessages.posted.map((m) => m.title);
+      expect(posted, isNot(contains(startsWith('Rest until'))));
+      for (final minutes in [30, 10]) {
+        expect(
+          posted,
+          isNot(contains(HomeIslandNotices.drivingLeft(minutes).title)),
+        );
+      }
+    }
+
+    testWidgets('past 12 h the driver stays online, with no warning', (
+      tester,
+    ) async {
+      server(maxMinutes: 0);
+      DrivingTimeClock.instance.syncDriving(true);
+      final home = await _pumpHome(tester);
+      expect(home.session.availableForOffers, isTrue);
+      await tester.pump(const Duration(minutes: 22));
+      await tester.pump(const Duration(minutes: 13));
+      await _frames(tester, const Duration(seconds: 2));
+      expect(home.session.isOnline, isTrue);
+      expectNoLimitNotice();
+      expect(
+        DrivingTimeClock.instance.worked,
+        greaterThan(const Duration(hours: 12)),
+      );
+      await _end(tester);
+    });
+
+    testWidgets('the limit switched off while he drives stops its timers', (
+      tester,
+    ) async {
+      server(maxMinutes: 720);
+      DrivingTimeClock.instance.syncDriving(true);
+      final home = await _pumpHome(tester);
+      server(maxMinutes: 0);
+      await tester.pump(const Duration(minutes: 35));
+      await _frames(tester, const Duration(seconds: 2));
+      expectNoLimitNotice();
+      expect(home.session.isOnline, isTrue);
+      await _end(tester);
+    });
+
+    testWidgets('a limit of 12 h set again warns and stops as before', (
+      tester,
+    ) async {
+      server(maxMinutes: 0);
+      DrivingTimeClock.instance.syncDriving(true);
+      final home = await _pumpHome(tester);
+      server(maxMinutes: 720);
+      await tester.pump(const Duration(minutes: 22));
+      await _frames(tester, const Duration(seconds: 1));
+      final posted = IslandMessages.posted.map((m) => m.title);
+      expect(posted, contains(HomeIslandNotices.drivingLeft(30).title));
+      expect(posted, contains(HomeIslandNotices.drivingLeft(10).title));
+      expect(home.session.isOnline, isTrue);
+      await tester.pump(const Duration(minutes: 10));
+      await _frames(tester, const Duration(seconds: 1));
+      expect(
+        IslandMessages.posted.map((m) => m.title),
+        contains(startsWith('Rest until')),
+      );
+      expect(home.session.isOnline, isFalse);
+      await _end(tester);
+    });
+  });
+
   group('driver-u121: Destination mode with no known position', () {
     testWidgets('the picker gets no origin to measure from', (tester) async {
       await _pumpHome(tester, online: false, location: _NoGps());

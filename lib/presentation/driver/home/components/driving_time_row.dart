@@ -11,7 +11,8 @@ import 'package:movera/widgets/large_text.dart';
 
 /// Driving time row: the small stopwatch, time left before the rest (or
 /// "Rest until 04:30") and the seconds running while the driver drives to
-/// the pickup or is on the trip (only driving counts).
+/// the pickup or is on the trip (only driving counts). With no limit from
+/// the server: the driven time only.
 class DrivingTimeRow extends StatefulWidget {
   const DrivingTimeRow({
     super.key,
@@ -69,6 +70,11 @@ class _DrivingTimeRowState extends State<DrivingTimeRow> {
     final large = isLargeText(context);
     final left = switch (clock.restUntil) {
       final until? => tr.restUntilTime(clockLabel(until)),
+      // While the seconds run, they are the driven time.
+      null when clock.noLimit =>
+        widget.running
+            ? tr.drivingTime
+            : '${tr.drivingTime} ${DrivingTimeClock.hoursMinutes(clock.worked)}',
       null => tr.timeLeftToDrive(DrivingTimeClock.hoursMinutes(clock.left)),
     };
     const leftStyle = HomeSheetLook.rowStyle;
