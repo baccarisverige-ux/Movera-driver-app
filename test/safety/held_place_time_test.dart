@@ -37,12 +37,29 @@ void main() {
   late LiveDriverServices live;
   late List<http.Request> sent;
 
+  late MemoryTokenStore tokens;
+  late http.Client client;
+
+  /// The app in a browser ([restamp]) or on a phone.
+  void useApp({required bool restamp}) {
+    final origin = Uri.parse('https://api.test.movera.se');
+    live = LiveDriverServices.instance = LiveDriverServices(
+      client: client,
+      origin: origin,
+      tokens: tokens,
+      api: ApiClient(client: client, baseUri: origin, tokens: tokens),
+      location: gps,
+      locationEvery: const Duration(hours: 1),
+      restampHeldFix: restamp,
+    );
+  }
+
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     gps = _StillBrowser();
     sent = [];
-    final tokens = MemoryTokenStore()..save(access: 'a', refresh: 'r');
-    final client = MockClient((request) async {
+    tokens = MemoryTokenStore()..save(access: 'a', refresh: 'r');
+    client = MockClient((request) async {
       sent.add(request);
       final path = request.url.path;
       return http.Response(
@@ -55,16 +72,7 @@ void main() {
         headers: {'content-type': 'application/json'},
       );
     });
-    final origin = Uri.parse('https://api.test.movera.se');
-    live = LiveDriverServices.instance = LiveDriverServices(
-      client: client,
-      origin: origin,
-      tokens: tokens,
-      api: ApiClient(client: client, baseUri: origin, tokens: tokens),
-      location: gps,
-      locationEvery: const Duration(hours: 1),
-      restampHeldFix: true,
-    );
+    useApp(restamp: true);
   });
 
   tearDown(() async {
@@ -73,9 +81,13 @@ void main() {
     await gps.stream.close();
   });
 
-  DriverLocation place(DateTime? measuredAt) => DriverLocation(
-    point: const GeoPoint(59.3326, 18.0649),
-    accuracyMeters: 35,
+  DriverLocation place(
+    DateTime? measuredAt, {
+    double lat = 59.3326,
+    double accuracy = 35,
+  }) => DriverLocation(
+    point: GeoPoint(lat, 18.0649),
+    accuracyMeters: accuracy,
     measuredAt: measuredAt,
   );
 
@@ -201,6 +213,50 @@ void main() {
       'heading',
       'measuredAt',
     });
+  });
+
+  // The newest place (LOC-4) and the really measured time, both at once.
+  test('a newer position that came after a held one was sent: it is the one '
+      'in both, with its own time', () async {
+    await held(const Duration(minutes: 12));
+    final at = DateTime.now().toUtc().subtract(const Duration(minutes: 1));
+    gps.stream.add(place(at, lat: 59.34, accuracy: 120));
+    await pumpEventQueue();
+    await DriverSos.fromApp();
+    await rideCheck();
+    for (final end in ['/sos', '/ride-check']) {
+      expect(positionOf(end), {
+        'lat': 59.34,
+        'lng': 18.0649,
+        'accuracyM': 120,
+        'at': at.toIso8601String(),
+      });
+    }
+  });
+
+  test('an older position that comes late is not taken', () async {
+    final at = await held(const Duration(minutes: 2));
+    gps.stream.add(place(at.subtract(const Duration(minutes: 5)), lat: 59.34));
+    await pumpEventQueue();
+    await DriverSos.fromApp();
+    expect(positionOf('/sos')['lat'], 59.3326);
+    expect(positionOf('/sos')['at'], at.toIso8601String());
+  });
+
+  test('the phone: a position not sent yet goes in both with its width and '
+      'time', () async {
+    useApp(restamp: false);
+    await held(const Duration(seconds: 20));
+    final at = DateTime.now().toUtc();
+    gps.stream.add(place(at, lat: 59.34, accuracy: 120));
+    await pumpEventQueue();
+    await DriverSos.fromApp();
+    await rideCheck();
+    for (final end in ['/sos', '/ride-check']) {
+      final position = positionOf(end);
+      expect((position['lat'], position['accuracyM']), (59.34, 120));
+      expect(position['at'], at.toIso8601String());
+    }
   });
 
   test('the app gives Ride Check the same position as SOS', () {
