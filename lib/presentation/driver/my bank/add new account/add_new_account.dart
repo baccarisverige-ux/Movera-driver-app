@@ -124,7 +124,7 @@ class _AddNewAccountState extends State<AddNewAccount> {
     });
     try {
       await save(input, _saveKey ??= ApiClient.randomKey());
-      if (_ownsRoute) popOwned(context);
+      if (mounted) popOwned(context);
     } catch (error) {
       // Answered: the next try is a new save.
       if (error is ApiError && error.statusCode != null) _saveKey = null;
