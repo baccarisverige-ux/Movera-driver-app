@@ -69,6 +69,10 @@ class DriverLocationShare extends ChangeNotifier {
   bool _busy = false;
   bool _tellOff = false;
 
+  /// Off is on its way to the server, or failed: it is said again, at the
+  /// pace of every other failed call, until the server has answered.
+  bool _offUnanswered = false;
+
   /// The phone had no good place (just started, a garage): it waits.
   bool _waitsForPlace = false;
   int _noAnswer = 0;
@@ -102,6 +106,7 @@ class DriverLocationShare extends ChangeNotifier {
     _on = true;
     _allowed = null;
     _tellOff = false;
+    _offUnanswered = false;
     _waitsForPlace = false;
     _noAnswer = 0;
     _tell();
@@ -113,6 +118,7 @@ class DriverLocationShare extends ChangeNotifier {
     if (trip == null || on == _on) return;
     _on = on;
     _tellOff = !on;
+    if (on) _offUnanswered = false;
     unawaited(_keep(trip, off: !on));
     _tell();
     unawaited(_send());
@@ -121,6 +127,7 @@ class DriverLocationShare extends ChangeNotifier {
   /// Signed out: nothing more goes out.
   void reset() {
     _over.clear();
+    _off = null;
     _begin(null);
   }
 
@@ -164,8 +171,9 @@ class DriverLocationShare extends ChangeNotifier {
       } else {
         // Off: said once. After a restart also once, to learn whether the
         // zone allows it at all (then there is a switch to show).
-        if (!_tellOff && _allowed != null) return;
+        if (!_tellOff && !_offUnanswered && _allowed != null) return;
         _tellOff = false;
+        _offUnanswered = true;
         body = const {'sharing': false};
       }
       final answer = await _api.put(
@@ -174,6 +182,7 @@ class DriverLocationShare extends ChangeNotifier {
         requireSession: true,
       );
       if (trip != _trip) return;
+      _offUnanswered = false;
       _noAnswer = 0;
       final every = answer['sendEverySeconds'];
       if (every is int && every >= 5 && every <= 10) {
@@ -194,6 +203,7 @@ class DriverLocationShare extends ChangeNotifier {
         _over.add(trip);
       } else if (status == 409) {
         _allowed = false;
+        _offUnanswered = false;
         _waitsForPlace = false;
         wait = null;
         _tell();
@@ -231,7 +241,7 @@ class DriverLocationShare extends ChangeNotifier {
       return;
     }
     // Zone off, or switched off and known: nothing left to do, no timer.
-    if (wait == null || (!_on && _allowed != null)) return;
+    if (wait == null || (!_on && !_offUnanswered && _allowed != null)) return;
     _timer?.cancel();
     _timer = Timer(wait, () => unawaited(_send()));
   }
