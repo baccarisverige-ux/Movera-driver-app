@@ -9,11 +9,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:movera/core/account/driver_account_repository.dart';
+import 'package:movera/core/account/driver_account_session.dart';
 import 'package:movera/core/api/api_client.dart';
 import 'package:movera/core/auth/token_store.dart';
 import 'package:movera/core/contracts/category_catalog.dart';
 import 'package:movera/core/live/live_reservations.dart';
 import 'package:movera/core/scheduled/smart_gap.dart';
+import 'package:movera/core/session/driver_runtime_scope.dart';
+import 'package:movera/core/session/driver_session_controller.dart';
 import 'package:movera/core/settings/server_settings_sync.dart';
 import 'package:movera/core/settings/settings_repository.dart';
 import 'package:movera/core/vehicle/ride_categories.dart';
@@ -26,6 +30,7 @@ void main() {
   late Map<String, Object?> preferences;
   var open = <Map<String, Object?>>[];
 
+  var profile = <String, Object?>{};
   late ApiClient api;
 
   setUp(() {
@@ -50,6 +55,9 @@ void main() {
             'items': request.url.queryParameters['scope'] == 'open' ? open : [],
             'nextCursor': null,
           });
+        }
+        if (request.url.path.endsWith('/driver/profile')) {
+          return json(profile);
         }
         if (request.method == 'PUT') {
           final off = (jsonDecode(request.body) as Map)['categoriesOff'];
@@ -134,10 +142,20 @@ void main() {
   });
 
   group('Ride preferences', () {
-    Future<void> open(WidgetTester tester) async {
+    Future<void> open(
+      WidgetTester tester, {
+      DriverAccountSession? account,
+    }) async {
       await tester.binding.setSurfaceSize(const Size(393, 1600));
       addTearDown(() => tester.binding.setSurfaceSize(null));
-      await tester.pumpWidget(const MaterialApp(home: Preferences()));
+      await tester.pumpWidget(
+        DriverRuntimeScope(
+          session: DriverSessionController(),
+          homeBuilder: () => const SizedBox(),
+          account: account,
+          child: const MaterialApp(home: Preferences()),
+        ),
+      );
       await tester.pumpAndSettle();
     }
 
@@ -169,6 +187,41 @@ void main() {
       await tap(tester, 'Movera XL');
       expect(saved.last, ['comfort', 'premium']);
       expect(DriverCategoryChoice.takes('XL'), isTrue);
+    });
+
+    testWidgets('only the categories of his own car, as his profile has them; '
+        'an "off" he cannot see here is kept', (tester) async {
+      profile = {
+        'driverId': 'd1',
+        'accountStatus': 'active',
+        'firstName': 'Ida',
+        'version': 1,
+        'categoryIds': ['economy', 'xl', 'electric'],
+      };
+      preferences = {
+        'categoriesOff': ['pet'],
+        'updatedAt': '2026-12-25T11:00:00Z',
+      };
+      final account = DriverAccountSession(
+        repository: DriverAccountRepository(api),
+      );
+      await account.refresh();
+      await open(tester, account: account);
+      for (final (name, there) in [
+        ('Movera', true),
+        ('Movera XL', true),
+        ('Electric', true),
+        ('Premium', false),
+        ('Movera Pet', false),
+      ]) {
+        expect(
+          find.text(name),
+          there ? findsOneWidget : findsNothing,
+          reason: name,
+        );
+      }
+      await tap(tester, 'Electric');
+      expect((saved.last! as List).toSet(), {'electric', 'pet'});
     });
   });
 }

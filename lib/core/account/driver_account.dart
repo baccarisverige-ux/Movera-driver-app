@@ -201,6 +201,7 @@ class DriverAccount {
     this.cityId,
     this.language,
     this.zoneIds = const [],
+    this.categoryIds = const [],
     this.vehicleId,
     this.fleet,
     this.payoutTo,
@@ -236,6 +237,7 @@ class DriverAccount {
       cityId: _text(json['cityId']),
       language: _text(json['language']),
       zoneIds: _strings(json['zoneIds']),
+      categoryIds: _strings(json['categoryIds']),
       vehicleId: _text(json['vehicleId']),
       fleet: fleet is Map ? FleetSummary.fromJson(_map(fleet)) : null,
       payoutTo: _text(json['payoutTo']),
@@ -294,6 +296,9 @@ class DriverAccount {
   final String? cityId;
   final String? language;
   final List<String> zoneIds;
+
+  /// The ride categories the admin gave him with his car.
+  final List<String> categoryIds;
   final String? vehicleId;
   final FleetSummary? fleet;
 
