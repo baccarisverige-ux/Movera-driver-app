@@ -97,9 +97,9 @@ class _YearStatementScreenState extends State<YearStatementScreen> {
   late Future<IncomeStatement> _statement = _load();
   final Map<String, Future<IncomeStatement>> _trips = {};
 
-  /// The days opened: only their month's trips are read (one read per
-  /// month, when a day of it is opened).
-  final Set<String> _openDays = {};
+  /// The days opened, each in its own row: only their month's trips are read
+  /// (one read per month, when a day of it is opened).
+  final Set<(String payeeId, String currency, String day)> _openDays = {};
 
   LiveIncomeStatement get _source =>
       widget.source ?? LiveDriverServices.instance!.incomeStatement;
@@ -291,7 +291,12 @@ class _YearStatementScreenState extends State<YearStatementScreen> {
         MoveraInset(child: KeepWordsText(org, style: MoveraPageText.second)),
       const SizedBox(height: 6.5),
       MoveraBand(
-        key: ValueKey<String>('year-total-${row.currency}'),
+        // Two payees can have the same currency: a key is used once.
+        key: ValueKey<String>(
+          s.rows.firstWhere((r) => r.currency == row.currency) == row
+              ? 'year-total-${row.currency}'
+              : 'year-total-${row.currency}-${row.payeeId}',
+        ),
         separator: MoveraSeparator.full,
         children: [
           _line(
@@ -379,10 +384,13 @@ class _YearStatementScreenState extends State<YearStatementScreen> {
           subtitle:
               '${d.totals.netEarnings.formatted} · ${tr.yearStatementRides(d.totals.rides)}',
           onChanged: (open) => setState(
-            () => open ? _openDays.add(d.day) : _openDays.remove(d.day),
+            () => open
+                ? _openDays.add((row.payeeId, row.currency, d.day))
+                : _openDays.remove((row.payeeId, row.currency, d.day)),
           ),
           children: [
-            if (_openDays.contains(d.day)) _dayTrips(row, m.month, d.day),
+            if (_openDays.contains((row.payeeId, row.currency, d.day)))
+              _dayTrips(row, m.month, d.day),
           ],
         ),
     ],
@@ -401,7 +409,7 @@ class _YearStatementScreenState extends State<YearStatementScreen> {
       if (snap.hasError) {
         return MoveraNotice(yearStatementError(snap.error));
       }
-      final same = snap.data!.rows.where((r) => r.currency == row.currency);
+      final same = snap.data!.rows.where(row.sameRow);
       final lines = [
         for (final r in same)
           for (final m in r.months)
