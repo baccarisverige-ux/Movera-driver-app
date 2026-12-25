@@ -27,6 +27,10 @@ void _samePage(WidgetTester tester) {
   expect(inside(byKey('destination-sheet-handle')), findsOneWidget);
   expect(inside(byKey('destination-search')).hitTestable(), findsOneWidget);
   expect(inside(byKey('destination-card')), findsOneWidget);
+  // The keyboard is open and the cursor in the field, as in the picture.
+  final field = tester.widget<TextField>(byKey('destination-search'));
+  expect(field.focusNode!.hasFocus, isTrue);
+  expect(tester.testTextInput.isVisible, isTrue);
   // It lies over the page behind, to the end of the screen.
   final screen = tester.view.physicalSize / tester.view.devicePixelRatio;
   final at = tester.getRect(sheet);
