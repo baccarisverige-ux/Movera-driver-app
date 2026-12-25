@@ -8,6 +8,7 @@ import 'package:movera/core/contracts/zone_settings.dart';
 import 'package:movera/core/money/money.dart';
 import 'package:movera/core/ride/waiting_rules.dart';
 import 'package:movera/core/scheduled/scheduled_ride_rules.dart';
+import 'package:movera/core/session/driving_time_clock.dart';
 
 /// One ride category of the zone (`catalog.categories[]`).
 class DriverAppCategory {
@@ -56,7 +57,7 @@ class DriverAppConfig {
         ZoneDefaults.missedExclusiveBeforeOffline,
     this.noFixMinutes = defaultNoFixMinutes,
     this.staleFixMaxMinutes,
-    this.restMinutes = DrivingRestRule.defaultBreakMinutes,
+    this.drivingRest = const DrivingRestRule(),
     this.driverBonus,
     this.reservations = const ScheduledRideRules(),
     this.parts = const DriverConfigParts(),
@@ -115,9 +116,13 @@ class DriverAppConfig {
   /// `offers.autoOffline` once the server sends it.
   final int? staleFixMaxMinutes;
 
+  /// `drivingLimits` (admin per country): on, the warnings, the block at the
+  /// limit (contract v0.18.288) and the break length the app shows.
+  final DrivingRestRule drivingRest;
+
   /// SV: `drivingLimits.restMinutes`, the break length the app shows
-  /// (admin per country, contract default 30; not enforced by the server).
-  final int restMinutes;
+  /// (contract default 30; not enforced by the server).
+  int get restMinutes => drivingRest.breakMinutes;
 
   /// Contract `configDefaults.noFixMinutesBeforeOffline`.
   static const defaultNoFixMinutes = 5;
@@ -169,7 +174,6 @@ class DriverAppConfig {
     final staleFix =
         _int(json['staleFixMaxMinutes']) ??
         _int(autoOffline?['staleFixMaxMinutes']);
-    final breakMinutes = _int(_map(json['drivingLimits'])?['restMinutes']);
     return DriverAppConfig(
       version: _int(json['version']) ?? seed.version,
       publishedAt: published is String ? DateTime.tryParse(published) : null,
@@ -215,9 +219,7 @@ class DriverAppConfig {
       staleFixMaxMinutes: staleFix != null && staleFix >= 5 && staleFix <= 60
           ? staleFix
           : null,
-      restMinutes: breakMinutes != null && breakMinutes >= 0
-          ? breakMinutes
-          : seed.restMinutes,
+      drivingRest: DrivingRestRule.fromJson(json['drivingLimits']),
       driverBonus: _bonus(_map(json['driverBonus']), currency),
       reservations: _reservations(json),
       parts: DriverConfigParts.fromJson(json, currency),
@@ -245,11 +247,16 @@ class DriverAppConfig {
     DestinationModeRules.current = destinationMode;
     NextTripRules.current = nextTrips;
     ScheduledRideRules.current = reservations;
-    // SV: the admin's break length (drivingLimits.restMinutes).
-    DriverAccountRules.current = DriverAccountRules(
-      country: DriverAccountRules.current.country,
-      rest: DriverAccountRules.current.rest.withBreak(restMinutes),
-    );
+    // SV: the admin's break length (drivingLimits.restMinutes); v0.18.288:
+    // the limit on or off, its warnings and the block.
+    final before = DriverAccountRules.current;
+    if (!before.rest.sameAs(drivingRest)) {
+      DriverAccountRules.current = DriverAccountRules(
+        country: before.country,
+        rest: drivingRest,
+      );
+      DrivingTimeClock.instance.ruleChanged();
+    }
     // G3-D2: admin's `features.performance` (on when not sent).
     DriverPerformanceConfig.featureOn = feature('performance', fallback: true);
   }

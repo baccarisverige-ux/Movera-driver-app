@@ -183,8 +183,9 @@ extension _HomeAccount on _DriverHomeState {
       for (final minutes in rule.warnMinutesLeft) {
         final at = left - Duration(minutes: minutes);
         if (at > Duration.zero) {
-          // Ahead again after a rest.
-          account.warned.remove(minutes);
+          // Ahead again after a rest. The server counts whole minutes, so a
+          // read can put a warning just given up to a minute ahead: not again.
+          if (at > const Duration(minutes: 1)) account.warned.remove(minutes);
           account.drivingTimers.add(Timer(at, () => _drivingWarning(minutes)));
         }
       }

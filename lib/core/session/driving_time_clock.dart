@@ -35,11 +35,11 @@ class DrivingTimeClock extends ChangeNotifier {
   /// it; 0 is [noLimit].
   Duration? _serverLimit;
 
-  /// Contract drivingLimits.enforced: the last server read said
-  /// `maxMinutes` 0 = no limit. The phone then never warns, stops the
-  /// driver or asks for a rest by its own count; [left] and [workLimit]
-  /// mean nothing and are not shown.
-  bool get noLimit => _noLimit;
+  /// Contract drivingLimits: the last server read said `maxMinutes` 0 = no
+  /// limit, or the zone's document has the limit off (v0.18.288 `on`). The
+  /// phone then never warns, stops the driver or asks for a rest by its own
+  /// count; [left] and [workLimit] mean nothing and are not shown.
+  bool get noLimit => _noLimit || !rule.on;
   bool _noLimit = false;
 
   /// BQ-V21 (decisions/driving-time-limits.md:4, owner "6 hours offline so
@@ -173,11 +173,16 @@ class DrivingTimeClock extends ChangeNotifier {
       _since = _now();
     }
     _offSince = null;
-    // Home's limit timers follow a limit that was switched off or on.
-    if (_noLimit != hadNoLimit) {
+    // Home's limit timers follow a limit that was switched off or on, and
+    // the server's count and limit while he drives.
+    if (_noLimit != hadNoLimit || running) {
       notifyListeners();
     }
   }
+
+  /// The zone's document changed [rule]: Home's limit timers and the rows
+  /// follow it at once.
+  void ruleChanged() => notifyListeners();
 
   /// Back to zero and offline.
   void reset() {
@@ -223,7 +228,7 @@ class DrivingTimeClock extends ChangeNotifier {
       }
       return now.isBefore(server) ? server : null;
     }
-    if (noLimit || !rule.on || !rule.blockAtLimit || worked < workLimit) {
+    if (noLimit || !rule.blockAtLimit || worked < workLimit) {
       return null;
     }
     final until = (_since == null ? _offSince ?? now : now).add(restLength);

@@ -14,7 +14,8 @@ import 'package:movera/widgets/movera_page.dart';
 /// Live: the server's count (`Driver.drivingTime`, contract v0.18.13) as
 /// [DrivingTimeClock.instance] holds it: time left, driven, the limit and
 /// the offline rest that starts the count again. The sentence
-/// liveDrivingLogsSoon is not shown any more (SPEC-BUILD P5).
+/// liveDrivingLogsSoon is not shown any more (SPEC-BUILD P5). Without a
+/// limit ([DrivingTimeClock.noLimit]) only the driven time is shown.
 /// Demo build: the same example week as before, marked as an example.
 class DrivingLogs extends StatefulWidget {
   const DrivingLogs({super.key, this.clock, this.live});
@@ -63,6 +64,7 @@ class _DrivingLogsState extends State<DrivingLogs> {
     }
     final clock = _clock;
     final restUntil = clock.restUntil;
+    final limited = !clock.noLimit;
     return MoveraPage(
       title: tr.drivingLogs,
       body: ListView(
@@ -71,10 +73,11 @@ class _DrivingLogsState extends State<DrivingLogs> {
           bottom: 28 + MediaQuery.paddingOf(context).bottom,
         ),
         children: [
-          _LeftCard(
-            left: DrivingTimeClock.hoursMinutes(clock.left),
-            used: clock.usedFraction,
-          ),
+          if (limited)
+            _LeftCard(
+              left: DrivingTimeClock.hoursMinutes(clock.left),
+              used: clock.usedFraction,
+            ),
           const SizedBox(height: 10.4),
           Center(
             child: ExcludeSemantics(
@@ -111,20 +114,22 @@ class _DrivingLogsState extends State<DrivingLogs> {
                 value: DrivingTimeClock.hoursMinutes(clock.worked),
                 valueKey: const ValueKey('driving-logs-driven'),
               ),
-              _LogRow(
-                icon: MoveraIcon.wheel,
-                title: tr.logsLimit,
-                subtitle: tr.logsLimitWhen,
-                value: _hours(clock.workLimit),
-                valueKey: const ValueKey('driving-logs-limit'),
-              ),
-              _LogRow(
-                icon: MoveraIcon.moonSleep,
-                title: tr.logsRest,
-                subtitle: tr.logsRestWhat,
-                value: _hours(clock.restLength),
-                valueKey: const ValueKey('driving-logs-rest'),
-              ),
+              if (limited)
+                _LogRow(
+                  icon: MoveraIcon.wheel,
+                  title: tr.logsLimit,
+                  subtitle: tr.logsLimitWhen,
+                  value: _hours(clock.workLimit),
+                  valueKey: const ValueKey('driving-logs-limit'),
+                ),
+              if (limited)
+                _LogRow(
+                  icon: MoveraIcon.moonSleep,
+                  title: tr.logsRest,
+                  subtitle: tr.logsRestWhat,
+                  value: _hours(clock.restLength),
+                  valueKey: const ValueKey('driving-logs-rest'),
+                ),
             ],
           ),
         ],

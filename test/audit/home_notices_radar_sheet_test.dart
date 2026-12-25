@@ -5,8 +5,10 @@ import 'package:flutter/rendering.dart' show SemanticsNode;
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_maps_flutter_platform_interface/google_maps_flutter_platform_interface.dart';
+import 'package:movera/core/account/driver_account_rules.dart';
 import 'package:movera/core/admin/driver_home_admin_content.dart';
 import 'package:movera/core/admin/trip_rules_admin_config.dart';
+import 'package:movera/core/contracts/driver_app_config.dart';
 import 'package:movera/core/dispatch/destination_mode_session.dart';
 import 'package:movera/core/dispatch/dispatch_repository.dart';
 import 'package:movera/core/dispatch/next_trip_gate.dart';
@@ -811,6 +813,144 @@ void main() {
         contains(startsWith('Rest until')),
       );
       expect(home.session.isOnline, isFalse);
+      await _end(tester);
+    });
+  });
+
+  // Contract v0.18.288 drivingLimits.switches: the zone's document decides
+  // the warnings, the block at the limit and whether there is a limit.
+  group('the driving limit follows the zone document', () {
+    void zone(Map<String, dynamic> limits) {
+      addTearDown(
+        () => DriverAccountRules.current = const DriverAccountRules(),
+      );
+      DriverAppConfig.fromJson({'drivingLimits': limits}).apply();
+    }
+
+    /// Driving, [left] minutes before the 12 h.
+    Future<_Home> drive(WidgetTester tester, {required int left}) {
+      DrivingTimeClock.instance
+        ..loadServer(drivenMinutes: 720 - left, maxMinutes: 720, reached: false)
+        ..syncDriving(true);
+      return _pumpHome(tester);
+    }
+
+    List<String> posted() => [for (final m in IslandMessages.posted) m.title];
+    String warning(int minutes) => HomeIslandNotices.drivingLeft(minutes).title;
+
+    testWidgets('warnFirstMin 45, warnLastMin 15: warned then, not at 30', (
+      tester,
+    ) async {
+      zone({'warnFirstMin': 45, 'warnLastMin': 15});
+      await drive(tester, left: 46);
+      await tester.pump(const Duration(minutes: 2));
+      await _frames(tester, const Duration(seconds: 1));
+      expect(posted(), contains(warning(45)));
+      await tester.pump(const Duration(minutes: 30));
+      await _frames(tester, const Duration(seconds: 1));
+      expect(posted(), contains(warning(15)));
+      expect(posted(), isNot(contains(warning(30))));
+      await _end(tester);
+    });
+
+    testWidgets('off: no warning and never offline by the limit', (
+      tester,
+    ) async {
+      zone({'on': false});
+      final home = await drive(tester, left: 31);
+      await tester.pump(const Duration(minutes: 35));
+      await _frames(tester, const Duration(seconds: 2));
+      expect(posted(), isNot(contains(warning(30))));
+      expect(posted(), isNot(contains(startsWith('Rest until'))));
+      expect(home.session.isOnline, isTrue);
+      expect(find.textContaining('left to drive'), findsNothing);
+      await _end(tester);
+    });
+
+    testWidgets('blockOnline off: warned, but still online past the limit', (
+      tester,
+    ) async {
+      zone({'blockOnline': false});
+      final home = await drive(tester, left: 31);
+      await tester.pump(const Duration(minutes: 35));
+      await _frames(tester, const Duration(seconds: 2));
+      expect(posted(), containsAll([warning(30), warning(10)]));
+      expect(posted(), isNot(contains(startsWith('Rest until'))));
+      expect(home.session.isOnline, isTrue);
+      await _end(tester);
+    });
+
+    testWidgets('a document published while he drives counts at once', (
+      tester,
+    ) async {
+      final home = await drive(tester, left: 31);
+      zone({'on': false});
+      await tester.pump(const Duration(minutes: 35));
+      await _frames(tester, const Duration(seconds: 2));
+      expect(posted(), isNot(contains(warning(30))));
+      expect(home.session.isOnline, isTrue);
+      await _end(tester);
+    });
+  });
+
+  // A server read while he drives moves the count: the warnings and the stop
+  // move with it, and "Rest until" is said when he goes offline.
+  group('the server moves the count while he drives', () {
+    void server(int drivenMinutes) => DrivingTimeClock.instance.loadServer(
+      drivenMinutes: drivenMinutes,
+      maxMinutes: 720,
+      reached: false,
+    );
+    Iterable<String> posted() => IslandMessages.posted.map((m) => m.title);
+
+    testWidgets('less driven: no stop at the old time, the notice at the new', (
+      tester,
+    ) async {
+      server(705);
+      DrivingTimeClock.instance.syncDriving(true);
+      final home = await _pumpHome(tester);
+      server(690);
+      await tester.pump(const Duration(minutes: 20));
+      await _frames(tester, const Duration(seconds: 1));
+      expect(home.session.isOnline, isTrue);
+      expect(posted(), isNot(contains(startsWith('Rest until'))));
+      await tester.pump(const Duration(minutes: 11));
+      await _frames(tester, const Duration(seconds: 1));
+      expect(home.session.isOnline, isFalse);
+      expect(posted().where((t) => t.startsWith('Rest until')), hasLength(1));
+      await _end(tester);
+    });
+
+    testWidgets(
+      'more driven: he stops at the server\'s time, with the notice',
+      (tester) async {
+        server(600);
+        DrivingTimeClock.instance.syncDriving(true);
+        final home = await _pumpHome(tester);
+        server(710);
+        await tester.pump(const Duration(minutes: 11));
+        await _frames(tester, const Duration(seconds: 1));
+        expect(home.session.isOnline, isFalse);
+        expect(posted(), contains(startsWith('Rest until')));
+        await _end(tester);
+      },
+    );
+
+    testWidgets('the same count read again does not warn twice', (
+      tester,
+    ) async {
+      server(689);
+      DrivingTimeClock.instance.syncDriving(true);
+      await _pumpHome(tester);
+      await tester.pump(const Duration(minutes: 1, seconds: 30));
+      final title = HomeIslandNotices.drivingLeft(30).title;
+      expect(posted().where((t) => t == title), hasLength(1));
+      IslandMessages.posted.clear();
+      // The server counts whole minutes: up to a minute behind the phone.
+      server(689);
+      await tester.pump(const Duration(minutes: 3));
+      await _frames(tester, const Duration(seconds: 1));
+      expect(posted(), isNot(contains(title)));
       await _end(tester);
     });
   });

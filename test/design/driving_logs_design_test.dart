@@ -49,6 +49,19 @@ void main() {
     await designShot(t, key, 'wlog3-built');
   });
 
+  testWidgets('no limit (maxMinutes 0): only what he drove', (t) async {
+    final free = clock()
+      ..loadServer(drivenMinutes: 725, maxMinutes: 0, reached: false);
+    await pumpDesignPage(t, DrivingLogs(clock: free, live: true));
+    expect(text(t, 'driving-logs-driven'), '12 h 05 min');
+    expect(text(t, 'driving-logs-state'), 'You can drive now');
+    for (final key in ['left', 'limit', 'rest']) {
+      expect(find.byKey(ValueKey('driving-logs-$key')), findsNothing);
+    }
+    expect(find.text('left to drive'), findsNothing);
+    expect(find.byType(LinearProgressIndicator), findsNothing);
+  });
+
   testWidgets('at the limit it says until when he rests, from the server', (
     t,
   ) async {

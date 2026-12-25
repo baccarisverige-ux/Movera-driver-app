@@ -1322,8 +1322,9 @@ extension _HomeMapSheet on _DriverHomeState {
         ],
         // SV (owner "It's 12 hours driving (mean driving to pickup or on
         // trip) not online time"): only driving counts; the limit and the
-        // offline reset are the clock's (the server's once read).
-        note: limited
+        // offline reset are the clock's (the server's once read). When the
+        // limit only warns there is no rest he must take: no note.
+        note: limited && clock.rule.blockAtLimit
             ? tr.countsOnlyWhileDriving(
                 clock.workLimit.inHours,
                 clock.restLength.inHours,
