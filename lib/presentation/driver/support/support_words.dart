@@ -32,6 +32,15 @@ String? supportMessageLine(ServerTicketMessage message, {String? name}) {
   return parts.isEmpty ? null : parts.join(' · ');
 }
 
+/// The date and the time of a conversation's last message on its row, today
+/// too: "21 Dec · 21:52"; the year only when it is another one.
+String supportRowTime(DateTime at, DateTime now) {
+  final day = at.year == now.year
+      ? DriverDates.dayMonth(at)
+      : DriverDates.dayMonthYear(at);
+  return '$day · ${DriverDates.time(at)}';
+}
+
 /// What a conversation is called on its card: the topic when the app wrote
 /// the subject itself ([supportSubject], in any language), with the rest of
 /// it as [rest]; else the subject he or Movera wrote.

@@ -155,6 +155,7 @@ class _LiveSupportInboxState extends State<LiveSupportInbox>
     onWrite: () => _write(),
     onTopic: (category) => _write(category: category),
     onRetry: _reloadAll,
+    clock: widget.clock,
     onTicket: (ticket) async {
       // Owner "Can't write": a solved ticket offers "New ticket".
       final again = await _openTicket(ticket.id);
