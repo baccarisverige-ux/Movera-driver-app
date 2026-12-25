@@ -8,7 +8,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'design_pages_harness.dart';
 
 /// Sound & voice in the new design (approved picture wsnd1): the same
-/// settings, saved as before; the test buttons still say what they play.
+/// settings, saved as before; the rows and buttons that do nothing yet
+/// are hidden (test/settings/sound_rows_hidden_test.dart).
 void main() {
   setUpAll(loadDesignFonts);
   setUp(() => SharedPreferences.setMockInitialValues({}));
@@ -27,8 +28,8 @@ void main() {
     await pumpDesignPage(t, SoundAndVoice(repository: repo));
     await t.pump(const Duration(milliseconds: 400));
     final switches = find.byType(MoveraSwitch);
-    expect(switches, findsNWidgets(3));
-    await t.tap(switches.at(2));
+    expect(switches, findsOneWidget);
+    await t.tap(switches);
     await t.pump(const Duration(milliseconds: 400));
     expect((await repo.read('sound'))['readRiderMessages'], isTrue);
     await t.drag(find.byType(Slider), const Offset(-200, 0));
@@ -36,11 +37,10 @@ void main() {
     expect((await repo.read('sound'))['generalVolume'], lessThan(.35));
   });
 
-  testWidgets('Test alerts and Test voice say what they play', (t) async {
+  testWidgets('Test alerts and Test voice are not offered', (t) async {
     await pumpDesignPage(t, const SoundAndVoice());
     await t.pump(const Duration(milliseconds: 400));
-    await t.tap(find.text('Test alerts'));
-    await t.pump();
-    expect(find.byType(SnackBar), findsOneWidget);
+    expect(find.text('Test alerts'), findsNothing);
+    expect(find.text('Test voice'), findsNothing);
   });
 }
