@@ -1,7 +1,13 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:movera/core/events/driver_events.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
-import 'package:movera/widgets/movera_event_marker.dart';
+import 'package:movera/presentation/driver/accept%20ride/cancel_sheets.dart';
+import 'package:movera/presentation/driver/accept%20ride/ride_sheet_style.dart';
+import 'package:movera/presentation/driver/home/components/event_icons.dart';
+import 'package:movera/widgets/large_text.dart';
+import 'package:movera/widgets/movera_page_style.dart';
 
 /// G4-F6 (owner "when clic see all details"): what a tap on an event's
 /// icon on the Home map shows: the title, whether it is on now or when it
@@ -17,6 +23,7 @@ Future<void> showEventDetails(
   context: context,
   isScrollControlled: true,
   backgroundColor: Colors.transparent,
+  barrierColor: const Color(0xAD05080B),
   builder: (_) => EventDetailsSheet(event: event, now: now),
 );
 
@@ -27,9 +34,6 @@ class EventDetailsSheet extends StatelessWidget {
 
   /// "Now" for the status line; the phone's clock by default.
   final DateTime? now;
-
-  static const Color _ink = Color(0xFF111315);
-  static const Color _muted = Color(0xFF66727A);
 
   /// "18:00" on the phone's clock.
   static String clock(DateTime time) => DriverDates.time(time.toLocal());
@@ -62,156 +66,162 @@ class EventDetailsSheet extends StatelessWidget {
         ? tr.eventRunning
         : tr.eventStarts(startLabel(event.startsAt, at));
     final note = event.pickupNote;
-    return Container(
-      key: ValueKey<String>('event-details-${event.eventId}'),
+    final rows = [
+      _row(EventIcon.time, timeRange(event)),
+      if (event.name != event.title) _row(EventIcon.place, event.name),
+      if (event.description.isNotEmpty)
+        _row(EventIcon.people, event.description),
+      if (note != null)
+        _row(
+          EventIcon.pickup,
+          note,
+          label: tr.eventPickupNote,
+          key: const ValueKey<String>('event-details-pickup'),
+        ),
+    ];
+    return ConstrainedBox(
       constraints: BoxConstraints(
         maxHeight: MediaQuery.sizeOf(context).height * 0.8,
       ),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFD5D9DC),
-                    borderRadius: BorderRadius.circular(2),
+      child: RideLetters(
+        child: Material(
+          key: ValueKey<String>('event-details-${event.eventId}'),
+          color: RideSheet.grey,
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _head(status),
+                Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    16.2,
+                    14.9,
+                    16.2,
+                    14 + math.max(6, MediaQuery.paddingOf(context).bottom),
                   ),
-                ),
-              ),
-              const SizedBox(height: 14),
-              Row(
-                children: [
-                  CustomPaint(
-                    size: MoveraEventMarker.size,
-                    painter: _EventMarkPainter(),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      event.title,
-                      style: const TextStyle(
-                        color: _ink,
-                        fontSize: 20,
-                        fontWeight: FontWeight.w800,
-                        height: 1.2,
-                      ),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(17.5),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (final (i, row) in rows.indexed) ...[
+                          if (i > 0)
+                            const Padding(
+                              padding: EdgeInsetsDirectional.only(start: 48),
+                              child: SizedBox(
+                                height: .7,
+                                child: ColoredBox(color: Color(0xFFECEEF2)),
+                              ),
+                            ),
+                          row,
+                        ],
+                      ],
                     ),
                   ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Container(
-                key: const ValueKey<String>('event-details-status'),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 5,
-                ),
-                decoration: BoxDecoration(
-                  color: running ? _ink : const Color(0xFFF4F1E8),
-                  borderRadius: BorderRadius.circular(99),
-                  border: Border.all(color: MoveraEventMarker.gold),
-                ),
-                child: Text(
-                  status,
-                  style: TextStyle(
-                    color: running ? MoveraEventMarker.goldLight : _ink,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 14),
-              _line(Icons.schedule_rounded, timeRange(event)),
-              if (event.name != event.title)
-                _line(Icons.place_outlined, event.name),
-              if (event.description.isNotEmpty) ...[
-                const SizedBox(height: 10),
-                Text(
-                  event.description,
-                  style: const TextStyle(
-                    color: _ink,
-                    fontSize: 15,
-                    height: 1.4,
-                  ),
                 ),
               ],
-              if (note != null) ...[
-                const SizedBox(height: 14),
-                Container(
-                  key: const ValueKey<String>('event-details-pickup'),
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF7F8F9),
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        tr.eventPickupNote,
-                        style: const TextStyle(
-                          color: _muted,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        note,
-                        style: const TextStyle(
-                          color: _ink,
-                          fontSize: 14,
-                          height: 1.4,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ],
+            ),
           ),
         ),
       ),
     );
   }
 
-  Widget _line(IconData icon, String text) => Padding(
-    padding: const EdgeInsets.only(bottom: 6),
-    child: Row(
-      children: [
-        Icon(icon, size: 18, color: _muted),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(
-            text,
-            style: const TextStyle(
-              color: _muted,
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-            ),
+  Widget _head(String status) => ColoredBox(
+    color: Colors.white,
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(17.5, 8.7, 17.5, 15.7),
+      child: Column(
+        children: [
+          const RideQuestionGrip(36.7, 3.5, Color(0xFFDDE0E6)),
+          const SizedBox(height: 17.5),
+          Row(
+            children: [
+              const EventSheetMark(),
+              const SizedBox(width: 14.9),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Semantics(
+                      header: true,
+                      child: KeepWordsText(event.title, style: _title),
+                    ),
+                    const SizedBox(height: 6.1),
+                    DecoratedBox(
+                      key: const ValueKey<String>('event-details-status'),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFE3F1FF),
+                        borderRadius: BorderRadius.circular(13.1),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10.5,
+                          vertical: 4.4,
+                        ),
+                        child: KeepWordsText(status, style: _status),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
-        ),
-      ],
+        ],
+      ),
     ),
   );
-}
 
-class _EventMarkPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) => MoveraEventMarker.paint(canvas, size);
+  Widget _row(EventIcon icon, String text, {String? label, Key? key}) =>
+      Padding(
+        key: key,
+        padding: const EdgeInsets.fromLTRB(15.7, 12.2, 14.9, 12.2),
+        child: Row(
+          children: [
+            icon.draw(),
+            const SizedBox(width: 12.2),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (label != null) ...[
+                    Text(label, style: _label),
+                    const SizedBox(height: 1.7),
+                  ],
+                  KeepWordsText(text, style: _text),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
 
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  // The picture's px x 402 / 920.
+  static final _title = MoveraPageText.style(
+    19.7,
+    weight: FontWeight.w700,
+    line: 22.7,
+    spacing: -.44,
+  );
+  static final _status = MoveraPageText.style(
+    13.1,
+    weight: FontWeight.w700,
+    color: const Color(0xFF0576DB),
+    line: 15.8,
+  );
+  static final _text = MoveraPageText.style(
+    15.3,
+    weight: FontWeight.w500,
+    line: 19.7,
+    spacing: -.13,
+  );
+  static final _label = MoveraPageText.style(
+    12.2,
+    color: const Color(0xFF737984),
+    line: 14.8,
+  );
 }

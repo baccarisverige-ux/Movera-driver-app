@@ -50,6 +50,7 @@ const _dataFiles = {
   'lib/presentation/driver/profile/card_solar_icons.dart',
   // Owner 2026-12-25 the page Destination: SVG path data, not words.
   'lib/presentation/driver/destination mode/destination_icons.dart',
+  'lib/presentation/driver/home/components/event_icons.dart',
   // Month and day names in en, fr AND sv, copied from package:intl; compared
   // with the package in test/l10n/driver_date_data_test.dart.
   'lib/core/l10n/driver_date_data.dart',
