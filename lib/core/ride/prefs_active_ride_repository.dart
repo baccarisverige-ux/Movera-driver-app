@@ -257,7 +257,7 @@ class PrefsActiveRideRepository
     final ids = prefs.getStringList(terminalKey) ?? <String>[];
     final kept = [
       for (final item in ids)
-        if (_terminalTripId(item) != tripId || !_releasedToDispatch(item)) item,
+        if (_terminalTripId(item) != tripId || !_mayReopen(item)) item,
     ];
     if (kept.length == ids.length) return;
     if (!await prefs.setStringList(terminalKey, kept)) {
@@ -265,13 +265,20 @@ class PrefsActiveRideRepository
     }
   });
 
-  /// The mark of a trip that went back to dispatch, not by the driver's own
-  /// cancel.
-  static bool _releasedToDispatch(String marker) {
+  /// The mark of a trip that went back to dispatch, or that "Close trip"
+  /// ended on this phone alone (in any stage): neither is the driver's own
+  /// cancel, which always carries its reason.
+  static bool _mayReopen(String marker) {
     final parts = marker.split('|');
-    if (parts.length < 4 || _unescapeField(parts[3]) == 'driver') return false;
+    if (parts.length < 4) return false;
     final status = TripStatusWire.tryParse(_unescapeField(parts[1]));
-    return status != null && status.isReleasedToDispatch;
+    if (status == null) return false;
+    if (parts[2].isNotEmpty) {
+      return status.isReleasedToDispatch &&
+          _unescapeField(parts[3]) != 'driver';
+    }
+    return status.isReleasedToDispatch ||
+        status == TripStatus.cancelledByDriver;
   }
 
   static List<String> _pruneTerminalMarkers(

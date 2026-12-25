@@ -714,8 +714,9 @@ bool validCoordinate(Object? value, {required bool latitude}) =>
 
 /// A trip the server gives this driver (again) after it was over here.
 abstract interface class ReopenableRideRepository {
-  /// Takes the mark "went back to dispatch" of [tripId] away. A trip that
-  /// ended, or that the driver gave back himself, stays over.
+  /// Takes the mark of [tripId] away when it went back to dispatch or was
+  /// only closed on this phone ("Close trip"). A trip that ended, or that the
+  /// driver cancelled himself (with a reason), stays over.
   Future<void> reopen(String tripId);
 }
 
