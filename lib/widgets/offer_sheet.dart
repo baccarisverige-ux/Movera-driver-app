@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:movera/core/pull_up_end.dart';
 import 'package:movera/constants/appassets.dart';
 import 'package:movera/core/content/driver_app_texts.dart';
 import 'package:movera/core/contracts/category_name_text.dart';
@@ -58,62 +59,65 @@ class OfferSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final up = listed ? _noHandle : 0.0;
-    final face = Material(
-      key: cardKey,
-      color: Colors.white,
-      borderRadius: listed ? null : _corner,
-      clipBehavior: listed ? Clip.none : Clip.antiAlias,
-      child: LayoutBuilder(
-        builder: (context, box) {
-          final body = Padding(
-            padding: EdgeInsets.only(top: 118 / 3 - up),
-            child: details,
-          );
-          return Stack(
-            children: [
-              Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (box.hasBoundedHeight)
-                    Flexible(
-                      child: SingleChildScrollView(
-                        physics: const ClampingScrollPhysics(),
-                        child: body,
+    // Nothing pulls on an offer card (owner 2026-12-25).
+    final face = PullUpEndGate(
+      child: Material(
+        key: cardKey,
+        color: Colors.white,
+        borderRadius: listed ? null : _corner,
+        clipBehavior: listed ? Clip.none : Clip.antiAlias,
+        child: LayoutBuilder(
+          builder: (context, box) {
+            final body = Padding(
+              padding: EdgeInsets.only(top: 118 / 3 - up),
+              child: details,
+            );
+            return Stack(
+              children: [
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (box.hasBoundedHeight)
+                      Flexible(
+                        child: SingleChildScrollView(
+                          physics: const ClampingScrollPhysics(),
+                          child: body,
+                        ),
+                      )
+                    else
+                      body,
+                    if (foot case final foot?)
+                      MediaQuery.withClampedTextScaling(
+                        maxScaleFactor: shortScreen(context) ? 1.5 : 2,
+                        child: foot,
                       ),
-                    )
-                  else
-                    body,
-                  if (foot case final foot?)
-                    MediaQuery.withClampedTextScaling(
-                      maxScaleFactor: shortScreen(context) ? 1.5 : 2,
-                      child: foot,
-                    ),
-                  bar,
-                  if (listed)
-                    const ColoredBox(
-                      color: OfferLook.ink,
-                      child: SizedBox(height: 7 / 3),
-                    ),
-                ],
-              ),
-              if (!listed && handle)
-                const Positioned(
-                  top: 29 / 3,
-                  left: 0,
-                  right: 0,
-                  child: Center(child: OfferHandle()),
+                    bar,
+                    if (listed)
+                      const ColoredBox(
+                        color: OfferLook.ink,
+                        child: SizedBox(height: 7 / 3),
+                      ),
+                  ],
                 ),
-              if (close case final close?)
-                Positioned(
-                  // 21 pt drawn, 48 pt to touch.
-                  top: listed ? 0 : 16 + 32 / 3 - 24,
-                  right: 50 / 3 + 32 / 3 - 24,
-                  child: close,
-                ),
-            ],
-          );
-        },
+                if (!listed && handle)
+                  const Positioned(
+                    top: 29 / 3,
+                    left: 0,
+                    right: 0,
+                    child: Center(child: OfferHandle()),
+                  ),
+                if (close case final close?)
+                  Positioned(
+                    // 21 pt drawn, 48 pt to touch.
+                    top: listed ? 0 : 16 + 32 / 3 - 24,
+                    right: 50 / 3 + 32 / 3 - 24,
+                    child: close,
+                  ),
+              ],
+            );
+          },
+        ),
       ),
     );
     // L-DRIVER-LARGE-TEXT (job 7b): text above 2.0 is held at 2.0.

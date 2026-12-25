@@ -1450,7 +1450,12 @@ extension _HomeMapSheet on _DriverHomeState {
       child: Column(
         children: [
           _sheetHead(),
-          Expanded(child: list),
+          Expanded(
+            child: PullUpEndGate(
+              open: () => _panelSlidePosition.value > .996,
+              child: list,
+            ),
+          ),
         ],
       ),
     );

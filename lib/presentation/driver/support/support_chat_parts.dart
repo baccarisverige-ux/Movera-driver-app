@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:movera/core/pull_up_end.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/widgets/movera_page.dart';
 
@@ -123,7 +124,10 @@ class SupportPageBody extends StatelessWidget {
         ),
         ConstrainedBox(
           constraints: BoxConstraints(maxHeight: room.maxHeight),
-          child: SingleChildScrollView(reverse: true, child: bottom),
+          child: PullUpEndGate(
+            // The bar with the buttons: it never moves.
+            child: SingleChildScrollView(reverse: true, child: bottom),
+          ),
         ),
       ],
     ),

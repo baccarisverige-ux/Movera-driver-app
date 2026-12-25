@@ -1,3 +1,5 @@
+import 'package:movera/core/movera_scroll_behavior.dart';
+import 'package:movera/core/pull_up_end.dart';
 import 'package:movera/presentation/common/chat/calls_on_gate.dart';
 import 'package:movera/widgets/radar_offer_card.dart';
 import 'package:movera/core/payments/card_method.dart';

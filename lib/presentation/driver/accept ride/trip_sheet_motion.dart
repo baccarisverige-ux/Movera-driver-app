@@ -123,9 +123,6 @@ class TripSheetMotion {
       return false;
     }
     final scroll = fullScroll.position;
-    if (scroll.maxScrollExtent <= 0) {
-      return false;
-    }
     final area = _scrollArea();
     if (area is! RenderBox || !area.attached) {
       return false;
@@ -134,6 +131,8 @@ class TripSheetMotion {
     if (!(origin & area.size).contains(down)) {
       return false;
     }
+    // Also with all of it on the screen: pushed up at its end it answers
+    // with the spring (PullUpEnd), and the open sheet stays where it is.
     return scroll.pixels > 0 || (dy < 0 && sheet.position > 0.996);
   }
 
@@ -142,29 +141,6 @@ class TripSheetMotion {
     face.dispose();
     atTop.dispose();
     fullScroll.dispose();
-  }
-}
-
-/// Bounces at the bottom like before, but never pulls down past the top:
-/// a pull down there moves the sheet instead.
-class TopClampedBouncingScrollPhysics extends BouncingScrollPhysics {
-  const TopClampedBouncingScrollPhysics({super.parent});
-
-  @override
-  TopClampedBouncingScrollPhysics applyTo(ScrollPhysics? ancestor) =>
-      TopClampedBouncingScrollPhysics(parent: buildParent(ancestor));
-
-  @override
-  double applyBoundaryConditions(ScrollMetrics position, double value) {
-    if (value < position.pixels &&
-        position.pixels <= position.minScrollExtent) {
-      return value - position.pixels;
-    }
-    if (value < position.minScrollExtent &&
-        position.minScrollExtent < position.pixels) {
-      return value - position.minScrollExtent;
-    }
-    return 0;
   }
 }
 

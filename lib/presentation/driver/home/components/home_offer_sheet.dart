@@ -1,3 +1,4 @@
+import 'package:movera/core/pull_up_end.dart';
 import 'package:movera/core/contracts/category_name_text.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'dart:async';
@@ -314,7 +315,10 @@ class _HomeOfferSheetState extends State<HomeOfferSheet>
   }
 
   @override
-  Widget build(BuildContext context) {
+  // Nothing pulls on an offer card (owner 2026-12-25).
+  Widget build(BuildContext context) => PullUpEndGate(child: _sheet(context));
+
+  Widget _sheet(BuildContext context) {
     final content = _shownContent;
     if (_shownId == null || content == null) return const SizedBox.shrink();
     final screen = MediaQuery.sizeOf(context).height;

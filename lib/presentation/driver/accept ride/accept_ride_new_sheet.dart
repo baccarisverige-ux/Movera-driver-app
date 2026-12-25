@@ -199,33 +199,37 @@ extension _AcceptRideNewSheet on _AcceptRideState {
 
   Widget _sheetBody() => ColoredBox(
     color: RideSheet.grey,
-    child: ScrollConfiguration(
-      behavior: ScrollConfiguration.of(context).copyWith(overscroll: false),
-      // Scrolls only when the sheet is as high as it goes and there is more
-      // (a small phone, large text, the trip's details).
-      child: ValueListenableBuilder<bool>(
-        valueListenable: _tripMotion.atTop,
-        builder: (context, atTop, child) => SingleChildScrollView(
-          key: _fullScrollKey,
-          controller: _tripMotion.fullScroll,
-          physics: atTop
-              ? const ClampingScrollPhysics()
-              : const NeverScrollableScrollPhysics(),
-          padding: EdgeInsets.only(bottom: _sizes.foot),
-          child: child,
-        ),
-        child: NotificationListener<SizeChangedLayoutNotification>(
-          onNotification: (_) {
-            WidgetsBinding.instance.addPostFrameCallback(
-              (_) => _measureSheet(),
-            );
-            return true;
-          },
-          child: SizeChangedLayoutNotifier(
-            child: Column(
-              key: _fullContentKey,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: _sheetRows(),
+    child: PullUpEndGate(
+      open: () => _tripMotion.atTop.value,
+      covered: _sizes.foot,
+      child: ScrollConfiguration(
+        behavior: const MoveraScrollBehavior(stretch: false),
+        // Scrolls only when the sheet is as high as it goes and there is more
+        // (a small phone, large text, the trip's details).
+        child: ValueListenableBuilder<bool>(
+          valueListenable: _tripMotion.atTop,
+          builder: (context, atTop, child) => SingleChildScrollView(
+            key: _fullScrollKey,
+            controller: _tripMotion.fullScroll,
+            physics: atTop
+                ? const ClampingScrollPhysics()
+                : const NeverScrollableScrollPhysics(),
+            padding: EdgeInsets.only(bottom: _sizes.foot),
+            child: child,
+          ),
+          child: NotificationListener<SizeChangedLayoutNotification>(
+            onNotification: (_) {
+              WidgetsBinding.instance.addPostFrameCallback(
+                (_) => _measureSheet(),
+              );
+              return true;
+            },
+            child: SizeChangedLayoutNotifier(
+              child: Column(
+                key: _fullContentKey,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: _sheetRows(),
+              ),
             ),
           ),
         ),

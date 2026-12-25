@@ -1,3 +1,4 @@
+import 'package:movera/core/pull_up_end.dart';
 import 'package:movera/core/dispatch/claim_lock.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'dart:async';
@@ -650,51 +651,55 @@ class _RideRequestsState extends State<RideRequests> {
         )
         .length;
 
-    return LayoutViewport(
-      child: RideLetters(
-        child: Material(
-          color: _page,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              SafeArea(
-                // White up to the phone's top edge: the header paints it.
-                top: false,
-                bottom: false,
-                child: Column(
-                  children: [
-                    _header(openCount),
-                    if (widget.destinationModeActive) _destinationModeBanner(),
-                    if (widget.towardPickupTime case final time?)
-                      _onYourWayBanner(
-                        tr.rrTripsTowardPickup(time),
-                        key: const ValueKey<String>('radar-schedule-filter'),
-                      ),
-                    Expanded(
-                      child: offers.isEmpty
-                          ? _emptyState()
-                          // The offers stand directly on each other.
-                          : ListView.builder(
-                              padding: EdgeInsets.only(
-                                bottom: MediaQuery.paddingOf(context).bottom,
+    // The Radar list is nothing but offer cards: no pull at its end.
+    return PullUpEndGate(
+      child: LayoutViewport(
+        child: RideLetters(
+          child: Material(
+            color: _page,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                SafeArea(
+                  // White up to the phone's top edge: the header paints it.
+                  top: false,
+                  bottom: false,
+                  child: Column(
+                    children: [
+                      _header(openCount),
+                      if (widget.destinationModeActive)
+                        _destinationModeBanner(),
+                      if (widget.towardPickupTime case final time?)
+                        _onYourWayBanner(
+                          tr.rrTripsTowardPickup(time),
+                          key: const ValueKey<String>('radar-schedule-filter'),
+                        ),
+                      Expanded(
+                        child: offers.isEmpty
+                            ? _emptyState()
+                            // The offers stand directly on each other.
+                            : ListView.builder(
+                                padding: EdgeInsets.only(
+                                  bottom: MediaQuery.paddingOf(context).bottom,
+                                ),
+                                physics: const ClampingScrollPhysics(),
+                                itemCount: offers.length,
+                                itemBuilder: (context, index) =>
+                                    _tripCard(offers[index]),
                               ),
-                              physics: const ClampingScrollPhysics(),
-                              itemCount: offers.length,
-                              itemBuilder: (context, index) =>
-                                  _tripCard(offers[index]),
-                            ),
-                    ),
-                  ],
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              if (_matchNotice != null)
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  top: 0,
-                  child: _buildMatchNotice(_matchNotice!),
-                ),
-            ],
+                if (_matchNotice != null)
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    top: 0,
+                    child: _buildMatchNotice(_matchNotice!),
+                  ),
+              ],
+            ),
           ),
         ),
       ),
