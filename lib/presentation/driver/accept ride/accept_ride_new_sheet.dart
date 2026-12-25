@@ -1029,28 +1029,6 @@ extension _AcceptRideNewSheet on _AcceptRideState {
     unawaited(_snapSheet.springTo(0, noOvershoot: true));
   }
 
-  /// The white card's own safety button is whole on the screen: the sheet
-  /// is up to it (its circle ends 11 above the place of the cut), and it is
-  /// not scrolled away.
-  bool _safetyInSight(double pos) {
-    final small = _sizes.small;
-    final height =
-        small +
-        pos * (_AcceptRidePanel(this)._rideExpandedHeight(context) - small);
-    final scroll = _tripMotion.fullScroll;
-    final away = scroll.hasClients ? scroll.offset : 0.0;
-    final card = _middleMeasured;
-    // Over a message it is the small one, above that message.
-    final up = _messageShown
-        ? 150
-        : _sheet.smallSafety
-        ? MediaQuery.textScalerOf(context).scale(150)
-        : 72;
-    return height + away >=
-            _AcceptRidePanel(this)._rideMiddleTotal(context) - 11 &&
-        (card == null || away <= card - up);
-  }
-
   // --- heights -----------------------------------------------------------
 
   /// The sheet's two heights from the laid-out content: open ends inside

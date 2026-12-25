@@ -80,7 +80,6 @@ bool _free(WidgetTester t, Finder f) {
 List<Finder> _shields(WidgetTester t) => [
   for (final key in const [
     'active-ride-safety-button',
-    'active-ride-safety-above-sheet',
     'active-ride-safety-above-offer',
     // Decision 319: the open sheet's own safety button.
     'ride-sheet-safety',
@@ -169,14 +168,12 @@ void main() {
           Future<void> frame() async {
             await t.pump(const Duration(milliseconds: 16));
             seen.add(panel.panelPosition);
-            expect(
-              _shields(t),
-              isNotEmpty,
-              reason: 'sheet at ${panel.panelPosition}',
-            );
+            // Owner 2026-12-25: none floats over the open sheet.
+            expect(_key('active-ride-safety-above-sheet'), findsNothing);
           }
 
           await frame();
+          expect(_free(t, _key('active-ride-safety-button')), isTrue);
           final finger = await t.startGesture(Offset(90, size.height - 40));
           for (var i = 0; i < 45 && panel.panelPosition < 0.999; i++) {
             await finger.moveBy(const Offset(0, -14));
@@ -189,6 +186,10 @@ void main() {
           expect(seen.length, greaterThan(8), reason: 'it did move');
           await _shot(t, 'sheet-up-${stage.name}-$name');
           expect(panel.panelPosition, closeTo(1, 0.001));
+          // Its own is in the row; with a small phone or large text he scrolls
+          // to it.
+          await t.ensureVisible(_key('ride-sheet-safety'));
+          await t.pump(const Duration(milliseconds: 100));
           await t.tap(_shields(t).single);
           await t.pump();
           await t.pump(const Duration(milliseconds: 600));
@@ -222,6 +223,14 @@ void main() {
             await finger.up();
           }
           final layer = _key('on-trip-radar-layer');
+          // The open sheet's own, scrolled to where it is out of sight.
+          if (up > 0) {
+            for (var i = 0; i < 20; i++) {
+              await t.pump(const Duration(milliseconds: 16));
+            }
+            await t.ensureVisible(_key('ride-sheet-safety'));
+            await t.pump();
+          }
           Rect? last;
           for (var i = 0; i < 400 && layer.evaluate().isEmpty; i++) {
             last = t.getRect(_shields(t).first);

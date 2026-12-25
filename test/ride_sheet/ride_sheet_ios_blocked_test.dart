@@ -89,10 +89,7 @@ void main() {
       await CreditHarness.frames(tester, 40);
       final panel = tester.getRect(_key('active-ride-panel'));
       final dim = _key('ride-sheet-dim').evaluate().isNotEmpty;
-      final shield = _key('active-ride-safety-above-sheet').evaluate().isEmpty
-          ? null
-          : tester.getRect(_key('active-ride-safety-above-sheet'));
-      debugPrint('BLOCKED $phone open panel=$panel dim=$dim shield=$shield');
+      debugPrint('BLOCKED $phone open panel=$panel dim=$dim');
       expect(panel.width, 402, reason: 'dark map, buttons, but no sheet');
       expect(874 - panel.top, greaterThan(200));
       await CreditHarness.close(tester);
