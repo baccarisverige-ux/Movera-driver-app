@@ -214,6 +214,18 @@ class _SupportConversationState extends State<SupportConversation>
     _noAnswer = answered ? 0 : _noAnswer + 1;
   }
 
+  /// The conversation did not load and he asks for it again.
+  void _loadAgain() {
+    // It may fail before the page listens to it; the page shows it then.
+    final next = widget.tickets.one(widget.ticketId)..ignore();
+    setState(() {
+      _ticket = next;
+    });
+    shown = ++asked;
+    _noAnswer = 0;
+    _wait();
+  }
+
   Future<void> _send() async {
     final text = _reply.text.trim();
     if (text.isEmpty || _sending) return;
@@ -373,7 +385,21 @@ class _SupportConversationState extends State<SupportConversation>
           return page(const Center(child: CircularProgressIndicator()));
         }
         if (ticket == null) {
-          return page(Center(child: Text(tr.supportCouldNotLoadRetry)));
+          // The button and the words of Support's own list.
+          final error = snapshot.error;
+          return page(
+            Center(
+              child: MoveraInset(
+                child: MoveraTextButton(
+                  key: const ValueKey<String>('live-ticket-load-again'),
+                  label: error is ApiError && error.neverReachedServer
+                      ? tr.authErrOffline
+                      : tr.supportCouldNotLoadRetry,
+                  onTap: _loadAgain,
+                ),
+              ),
+            ),
+          );
         }
         const inset = EdgeInsets.fromLTRB(15.8, 18, 15.8, 16);
         final chat = _chat(ticket);
