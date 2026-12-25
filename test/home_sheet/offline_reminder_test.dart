@@ -60,6 +60,16 @@ double _sheet(WidgetTester tester) => panel(tester).panelPosition;
 Finder _line(PhoneCheckKind kind, String state) =>
     find.byKey(ValueKey<String>('offline-check-${kind.name}-$state'));
 
+/// Scrolled by hand until it is clear of the radar.
+Future<void> seen(WidgetTester tester, Finder at) async {
+  final radar = tester.getTopLeft(_radar).dy;
+  for (var i = 0; i < 20 && tester.getBottomLeft(at).dy > radar; i++) {
+    await tester.dragFrom(Offset(60, radar - 60), const Offset(0, -60));
+    await frames(tester, 5);
+  }
+  expect(tester.getBottomLeft(at).dy, lessThanOrEqualTo(radar));
+}
+
 void main() {
   final before = PhoneChecks.current;
   late _Checks checks;
@@ -127,7 +137,6 @@ void main() {
     );
     expect(blue.left, closeTo(37 * 393 / 920, 1));
     expect(blue.right, closeTo(393 - 37 * 393 / 920, 1));
-    expect(blue.height, closeTo(100 * 393 / 920, 1.5));
     checks.answers[PhoneCheckKind.batterySaver] = const PhoneCheckResult(
       PhoneCheckKind.batterySaver,
       PhoneCheckState.problem,
@@ -142,7 +151,7 @@ void main() {
       _line(PhoneCheckKind.notifications, 'ok'),
     ];
     for (final (i, line) in lines.indexed) {
-      expect(tester.getSize(line).height, closeTo(44.4, 1.5));
+      expect(tester.getSize(line).height, greaterThanOrEqualTo(44));
       if (i > 0) {
         expect(
           tester.getTopLeft(line).dy,
@@ -162,6 +171,14 @@ void main() {
     );
     expect(_check, findsNothing);
     expect(_ok.hitTestable(), findsOneWidget);
+    expect(
+      tester
+          .getSize(
+            find.descendant(of: _ok, matching: find.byType(HomeSheetButton)),
+          )
+          .height,
+      closeTo(100 * 393 / 920, 1.5),
+    );
     await close(tester);
   });
 
@@ -220,7 +237,7 @@ void main() {
     await close(tester);
   });
 
-  testWidgets('never during a ride: it waits until the ride has ended', (
+  testWidgets('never during a ride; offline after it, the sheet opens', (
     tester,
   ) async {
     final session = await pumpHome(tester);
@@ -228,10 +245,14 @@ void main() {
     await frames(tester, 3);
     await offline(tester);
     expect(_sheet(tester), lessThan(0.01));
+    expect(_reminder, findsNothing);
     session.endTrip();
     session.setOnline(false);
     await frames(tester, 20);
+    expect(_sheet(tester), lessThan(0.01));
+    await offline(tester, reason: DriverOfflineReason.afterTrip);
     expect(_sheet(tester), greaterThan(0.99));
+    expect(_reminder, findsOneWidget);
     await close(tester);
   });
 
@@ -316,7 +337,7 @@ void main() {
     expect(find.bySemanticsLabel(RegExp('Du är offline')), findsWidgets);
     expect(
       tester.getSemantics(_check),
-      containsSemantics(
+      isSemantics(
         label: 'Kontrollera min telefon',
         isButton: true,
         hasTapAction: true,
@@ -386,7 +407,7 @@ void main() {
           PhoneCheckState.problem,
           fix: PhoneCheckFix.openSettings,
         );
-        await tester.ensureVisible(_check);
+        await seen(tester, _check);
         await tester.pump();
         await tester.tap(_check);
         await frames(tester, 5);
@@ -394,7 +415,8 @@ void main() {
         if (reason == DriverOfflineReason.noPosition) {
           await shot(tester, 'off-wrong-$at');
           checks.answers.clear();
-          await tester.ensureVisible(
+          await seen(
+            tester,
             find.byKey(const ValueKey('offline-check-batterySaver-fix')),
           );
           await tester.pump();

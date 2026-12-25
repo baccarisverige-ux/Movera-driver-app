@@ -349,14 +349,17 @@ extension _HomeAccount on _DriverHomeState {
     if (mounted) _refreshLiveBadges();
   }
 
-  /// The Home sheet box (live builds; in the demo only the phone's own).
+  /// The Home sheet box (live builds; in the demo only the phone's own
+  /// and "You're offline").
   Widget _remindersBox() {
     final session = accountSessionOf(context);
-    if (session == null && _gate.location == null) {
+    final offline = _HomeOnlineGate(this)._offlineReminder();
+    if (session == null && _gate.location == null && offline == null) {
       return const SizedBox.shrink();
     }
     return ImportantRemindersBox(
       phone: _gate.location,
+      offline: offline,
       store: DriverRemindersStore.instance,
       owner: session?.account?.fleet?.isOwner ?? false,
       // v0.18.159 (review M3): grey + "We review it after…" only here.

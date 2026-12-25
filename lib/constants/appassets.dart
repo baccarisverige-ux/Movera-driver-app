@@ -38,6 +38,10 @@ class AppAssets {
   static const String homeBoldFleet = 'assets/icons/home_bold_fleet.svg';
   static const String homeBoldCard = 'assets/icons/home_bold_card.svg';
   static const String homeBoldCalendar = 'assets/icons/home_bold_calendar.svg';
+  static const String homeBoldPhone = 'assets/icons/home_bold_phone.svg';
+  static const String homeBoldPin = 'assets/icons/home_bold_pin.svg';
+  static const String homeBoldWifi = 'assets/icons/home_bold_wifi.svg';
+  static const String homeBoldBattery = 'assets/icons/home_bold_battery.svg';
   static const String homeBoldPause = 'assets/icons/home_bold_pause.svg';
   static const String solarBillList = 'assets/icons/solar_bill_list.svg';
   // Radar offer card and Live list (Solar, CC BY 4.0).
