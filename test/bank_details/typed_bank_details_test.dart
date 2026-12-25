@@ -4,12 +4,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:movera/core/account/driver_account.dart';
+import 'package:movera/core/account/driver_account_repository.dart';
+import 'package:movera/core/account/driver_account_session.dart';
 import 'package:movera/core/api/api_client.dart';
 import 'package:movera/core/auth/token_store.dart';
 import 'package:movera/core/content/driver_app_texts.dart';
 import 'package:movera/core/contracts/driver_config_parts.dart';
 import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/core/location/driver_location_repository.dart';
+import 'package:movera/core/session/driver_runtime_scope.dart';
+import 'package:movera/core/session/driver_session_controller.dart';
 import 'package:movera/presentation/driver/my%20bank/my_bank.dart';
 import 'package:movera/presentation/driver/my%20wallet/wallet.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -117,7 +122,11 @@ void main() {
     live = null;
   });
 
-  Future<void> open(WidgetTester t, [Widget page = const MyBank()]) async {
+  Future<void> open(
+    WidgetTester t, [
+    Widget page = const MyBank(),
+    Map<String, Object?>? profile,
+  ]) async {
     t.view.physicalSize = const Size(430, 1200);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
@@ -131,7 +140,25 @@ void main() {
       api: ApiClient(client: client, baseUri: origin, tokens: tokens),
       location: _NoGps(),
     );
-    await t.pumpWidget(MaterialApp(home: page));
+    final app = MaterialApp(home: page);
+    if (profile == null) {
+      await t.pumpWidget(app);
+    } else {
+      final session = DriverSessionController();
+      addTearDown(session.dispose);
+      await t.pumpWidget(
+        DriverRuntimeScope(
+          session: session,
+          homeBuilder: () => const SizedBox(),
+          account: DriverAccountSession(
+            repository: DriverAccountRepository(
+              ApiClient(client: client, baseUri: origin, tokens: tokens),
+            ),
+          )..replace(DriverAccount.fromJson(profile)),
+          child: app,
+        ),
+      );
+    }
     await t.pumpAndSettle();
   }
 
@@ -325,6 +352,44 @@ void main() {
         'Could not save your bank account. Try again.',
       );
     });
+  }
+
+  // Contract `ownerOpen.q18_names` A (answered 2026-12-25): only the owner of
+  // a company adds the company's account; no form is opened for its others.
+  for (final (role, type, forms) in const [
+    ('member', 'driver', false),
+    ('owner', 'fleet', true),
+  ]) {
+    for (final saved in const [false, true]) {
+      testWidgets('company $role (saved bank: $saved): the form is '
+          '${forms ? 'there' : 'not offered, only who to ask'}', (t) async {
+        _zone({'mode': 'typed'});
+        if (saved) {
+          server.saved = {
+            'status': 'saved',
+            'kind': 'se',
+            'country': 'SE',
+            'last4': '7890',
+            'bankName': 'SEB',
+          };
+        }
+        await open(t, const MyBank(), {
+          'driverId': 'drv_1',
+          'version': 1,
+          'accountType': type,
+          'fleet': {'fleetId': 'f1', 'name': 'Test Company', 'role': role},
+        });
+        expect(_add, forms ? findsOneWidget : findsNothing);
+        expect(
+          find.textContaining('You drive for a fleet'),
+          forms ? findsNothing : findsOneWidget,
+        );
+        expect(
+          find.textContaining('7890'),
+          forms && saved ? findsOneWidget : findsNothing,
+        );
+      });
+    }
   }
 
   testWidgets('the answer was lost: the next try is the same save', (t) async {
