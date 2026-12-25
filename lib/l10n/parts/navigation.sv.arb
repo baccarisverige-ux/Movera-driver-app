@@ -171,5 +171,7 @@
   "destSearchStartBody": "Skriv en gata, en plats eller en stad. Dina 5 senaste destinationer visas här.",
   "offerMatched": "Matchad",
   "offerNotAvailable": "Inte tillgänglig",
-  "radarOffersCount": "{count, plural, =1{1 erbjudande} other{{count} erbjudanden}}"
+  "radarOffersCount": "{count, plural, =1{1 erbjudande} other{{count} erbjudanden}}",
+  "islandRadarListDriving": "Radarlistan är låst under körning",
+  "islandRadarListOff": "Radarlistan är avstängd"
 }

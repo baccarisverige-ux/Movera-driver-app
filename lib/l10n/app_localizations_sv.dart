@@ -5391,6 +5391,12 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String get islandRadarListDriving => 'Radarlistan är låst under körning';
+
+  @override
+  String get islandRadarListOff => 'Radarlistan är avstängd';
+
+  @override
   String get paidInAppCollectNothing => 'Betalt i appen – ta inte betalt';
 
   @override

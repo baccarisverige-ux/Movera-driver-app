@@ -1530,6 +1530,8 @@
   "offerMatched": "Attribuée",
   "offerNotAvailable": "Non disponible",
   "radarOffersCount": "{count, plural, =1{1 offre} other{{count} offres}}",
+  "islandRadarListDriving": "Liste radar verrouillée pendant la conduite",
+  "islandRadarListOff": "Liste radar désactivée",
   "paidInAppCollectNothing": "Payé dans l'app – rien à encaisser",
   "paidInAppCollectNothingSub": "Le passager a payé dans l'app avec Klarna, Revolut Pay ou Link. N'encaissez rien.",
   "payMoveraTitle": "Payer Movera",

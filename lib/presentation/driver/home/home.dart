@@ -406,7 +406,7 @@ class _DriverHomeState extends State<DriverHome>
   /// Dispatch's time on the radar (15 s by default).
   static Duration get _radarOfferPickWindow =>
       DriverOfferRules.current.radarTime;
-  static const int _maxHomeRadarOffers = 4;
+  final _HomeDriveMotion _motion = _HomeDriveMotion(); // §3.3 Radar limits
   double _sheetPointerVelocity = 0;
   double _sheetPointerTravel = 0;
   double _sheetPointerStartPos = 0;
@@ -1194,6 +1194,7 @@ class _DriverHomeState extends State<DriverHome>
   }
 
   void _openRideOffers() {
+    if (!_HomeOfferRadar(this)._radarListMayOpen()) return;
     if (_mainPanelPosition > 0.04 || isPanelOpen) return;
     _HomeMapPanels(this)._stopSheetForList();
     setState(() {

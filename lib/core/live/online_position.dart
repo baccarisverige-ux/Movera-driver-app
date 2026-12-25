@@ -1,18 +1,37 @@
 import 'dart:async';
 
+import 'package:movera/core/dispatch/radar_app_limits.dart';
 import 'package:movera/core/live/live_trip_commands.dart' show LiveFix;
 import 'package:movera/core/location/driver_location_repository.dart';
 import 'package:movera/core/logging/driver_log.dart';
 
+/// Contract `driverMotion`: `moving` changes after 10 seconds, never at a
+/// red light. The server limits the Radar offers by it.
+class SentMotion extends DriverMotion {
+  SentMotion() : super(firstFixDecides: true);
+
+  void feed(DriverLocation location, DateTime at) =>
+      update(speedMps: location.speedMetersPerSecond, at: at);
+
+  /// Stopped, and no fix since: a kept one that still says "moving". One
+  /// this never judged stays as it is: a moving car's is not a standing one.
+  LiveFix? still(LiveFix? fix, DateTime now) =>
+      fix?['moving'] == true && judged && !movingAt(now)
+      ? {...fix!, 'moving': false}
+      : fix;
+}
+
 /// [location] as the contract's `GeoFix`; null when it is no place.
 /// [measuredAt]: a time other than its own ([now] when it has none).
 LiveFix? liveFixOf(
-  DriverLocation location, {
+  DriverLocation location,
+  SentMotion motion, {
   required DateTime Function() now,
   DateTime? measuredAt,
 }) {
   final point = location.point;
   if (!point.isValid) return null;
+  motion.feed(location, location.measuredAt ?? now());
   final heading = location.headingDegrees;
   final speed = location.speedMetersPerSecond;
   final accuracy = location.accuracyMeters;
@@ -24,7 +43,7 @@ LiveFix? liveFixOf(
         : 100.0,
     if (heading.isFinite && heading >= 0 && heading < 360) 'heading': heading,
     if (speed != null && speed.isFinite && speed >= 0) 'speedMps': speed,
-    if (speed != null && speed.isFinite) 'moving': speed >= 1,
+    if (speed != null && speed.isFinite) 'moving': motion.movingAt(now()),
     'measuredAt': (measuredAt ?? location.measuredAt ?? now())
         .toUtc()
         .toIso8601String(),

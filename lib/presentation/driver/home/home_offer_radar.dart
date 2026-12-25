@@ -230,7 +230,86 @@ class _HomeDirectOffer {
   );
 }
 
+/// Stopped or driving, with the timer that ends a stop the GPS went quiet
+/// in (§3.3 Radar limits).
+class _HomeDriveMotion extends DriverMotion {
+  Timer? settle;
+
+  void stopTimer() {
+    settle?.cancel();
+    settle = null;
+  }
+
+  @override
+  void reset() {
+    stopTimer();
+    super.reset();
+  }
+}
+
 extension _HomeOfferRadar on _DriverHomeState {
+  /// Radar trips waiting for a card, shown or held, at most this many.
+  static const int _homeRadarQueue = 4;
+
+  /// Dispatch › Modes: Radar cards over the map now (`offers.radarApp`,
+  /// contract §3.3), stopped or driving.
+  int get _maxHomeRadarOffers =>
+      DriverOfferRules.current.radarApp.cardLimit(moving: _motion.moving);
+
+  /// Whether the full-screen Radar list may open now (off, or locked while
+  /// driving, in Dispatch › Modes).
+  bool get _radarListAllowed =>
+      DriverOfferRules.current.radarApp.listOpen(moving: _motion.moving);
+
+  /// The driver taps for the full list. Off or locked while driving in
+  /// Dispatch › Modes: it stays closed and the island says why.
+  bool _radarListMayOpen() {
+    if (_radarListAllowed) return true;
+    IslandMessages.show(
+      HomeIslandNotices.radarListClosed(
+        driving: DriverOfferRules.current.radarApp.fullOn,
+      ),
+    );
+    return false;
+  }
+
+  /// One GPS fix: stopped or driving now. A phone standing still may send
+  /// no more fixes, so a stop that began settles on a timer too: the list
+  /// never stays locked in a parked car.
+  void _feedMotion(DriverLocation location) {
+    if (!mounted || !_isOnline) {
+      _motion.reset();
+      return;
+    }
+    final changed = _motion.update(
+      speedMps: location.speedMetersPerSecond,
+      at: location.measuredAt ?? DateTime.now(),
+    );
+    if (!_motion.stopping) {
+      _motion.stopTimer();
+    } else {
+      _motion.settle ??= Timer(_motion.hysteresis, () {
+        _motion.settle = null;
+        if (mounted && _isOnline && _motion.settleStop()) _onMotionChanged();
+      });
+    }
+    // An open list that may not be open (it waited for its own Match, or
+    // admin switched it off) closes on the next fix.
+    if (changed || (showRideRequests && !_radarListAllowed)) {
+      _onMotionChanged();
+    }
+  }
+
+  /// Stopped ↔ driving changed the limits: close a locked list and move
+  /// cards over the new limit back to held (or held ones onto the deck).
+  void _onMotionChanged() {
+    // A Match being sent from the list is answered first (as Back does).
+    if (showRideRequests && !_radarListAllowed && !_radarListClaiming.value) {
+      _rebuild(() => showRideRequests = false);
+    }
+    _refreshRadarHomeOffers();
+  }
+
   void _maybeShowSoonReservation() {
     if (!_soonReservationReady ||
         !mounted ||
@@ -511,7 +590,7 @@ extension _HomeOfferRadar on _DriverHomeState {
         _radarHomeOffers.any((item) => item.id == offer.id) ||
         _pendingRadarHomeOffers.any((item) => item.id == offer.id) ||
         _radarHomeOffers.length + _pendingRadarHomeOffers.length >=
-            _DriverHomeState._maxHomeRadarOffers) {
+            math.max(_homeRadarQueue, _maxHomeRadarOffers)) {
       return;
     }
 
@@ -529,7 +608,7 @@ extension _HomeOfferRadar on _DriverHomeState {
 
     // New trips join the back of the deck, so the front card the driver
     // reads never changes under them.
-    if (_radarHomeOffers.length < _DriverHomeState._maxHomeRadarOffers) {
+    if (_radarHomeOffers.length < _maxHomeRadarOffers) {
       _activateRadarHomeOffer(offer);
       return;
     }
@@ -543,7 +622,7 @@ extension _HomeOfferRadar on _DriverHomeState {
   void _activateRadarHomeOffer(_HomeDirectOffer offer) {
     if (!mounted ||
         !_isOnline ||
-        _radarHomeOffers.length >= _DriverHomeState._maxHomeRadarOffers ||
+        _radarHomeOffers.length >= _maxHomeRadarOffers ||
         _radarHomeOffers.any((item) => item.id == offer.id)) {
       return;
     }
@@ -567,7 +646,10 @@ extension _HomeOfferRadar on _DriverHomeState {
         RideCheckGate.open ||
         _outsideRadarOffer != null ||
         _HomeReservationLive(this)._reservationHoldsOffers ||
-        _pendingRadarHomeOffers.isEmpty) {
+        (_pendingRadarHomeOffers.isEmpty &&
+            _radarHomeOffers.length <= _maxHomeRadarOffers) ||
+        // Cards are off in admin and none is up: nothing to change.
+        (_radarHomeOffers.isEmpty && _maxHomeRadarOffers == 0)) {
       return;
     }
 
@@ -576,16 +658,17 @@ extension _HomeOfferRadar on _DriverHomeState {
       ..._pendingRadarHomeOffers,
     ];
 
-    final seen = <String>{};
-    final next = <_HomeDirectOffer>[];
-    for (final offer in refreshed) {
-      if (seen.add(offer.id)) {
-        next.add(offer);
-      }
-      if (next.length >= _DriverHomeState._maxHomeRadarOffers) {
-        break;
-      }
-    }
+    // Over the card limit (§3.3): held until a slot frees, never lost.
+    final (shown: next, held: held) = splitRadarDeck(
+      refreshed,
+      limit: _maxHomeRadarOffers,
+      id: (offer) => offer.id,
+      gone: (offer) => _radarOfferExpired.contains(offer.id),
+      // A card whose Match is out, or that says "Taken", stays up.
+      keep: (offer) =>
+          _radarHomeOffers.contains(offer) &&
+          _homeRadarStateFor(offer.id) != _HomeRadarMatchState.available,
+    );
 
     // Trips whose pick window ran out leave on refresh.
     next.removeWhere((offer) => _radarOfferExpired.contains(offer.id));
@@ -602,8 +685,11 @@ extension _HomeOfferRadar on _DriverHomeState {
       _radarHomeOffers
         ..clear()
         ..addAll(next);
-      _pendingRadarHomeOffers.clear();
-      _hasRideOffers = _radarHomeOffers.isNotEmpty;
+      _pendingRadarHomeOffers
+        ..clear()
+        ..addAll(held);
+      _hasRideOffers =
+          _radarHomeOffers.isNotEmpty || _pendingRadarHomeOffers.isNotEmpty;
     });
 
     _dispatch.refreshOffers();
@@ -714,6 +800,12 @@ extension _HomeOfferRadar on _DriverHomeState {
 
     if (_radarHomeOffers.isEmpty && _pendingRadarHomeOffers.isNotEmpty) {
       _releasePendingRadarOffers();
+    } else if (_pendingRadarHomeOffers.isNotEmpty &&
+        !RideCheckGate.open &&
+        _outsideRadarOffer == null &&
+        !_HomeReservationLive(this)._reservationHoldsOffers) {
+      // A slot is free (§3.3): the next held trip joins the back.
+      _activateRadarHomeOffer(_pendingRadarHomeOffers.first);
     }
     // R13-3: the last card left (×, taken elsewhere, gone from dispatch):
     // its route and pins go too, and the map follows the car again.
@@ -900,6 +992,7 @@ extension _HomeOfferRadar on _DriverHomeState {
     // D-04: a pause (preserveClaim) keeps each pick window's deadline and
     // the trips whose window already ran out: resume must not revive them.
     if (!preserveClaim) {
+      _motion.reset(); // offline, going online or closed
       _radarOfferExpired.clear();
       _radarOfferDeadlines.clear();
     }

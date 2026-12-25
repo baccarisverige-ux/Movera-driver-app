@@ -1530,6 +1530,8 @@
   "offerMatched": "Matchad",
   "offerNotAvailable": "Inte tillgänglig",
   "radarOffersCount": "{count, plural, =1{1 erbjudande} other{{count} erbjudanden}}",
+  "islandRadarListDriving": "Radarlistan är låst under körning",
+  "islandRadarListOff": "Radarlistan är avstängd",
   "paidInAppCollectNothing": "Betalt i appen – ta inte betalt",
   "paidInAppCollectNothingSub": "Resenären betalade i appen med Klarna, Revolut Pay eller Link. Ta inte emot några pengar.",
   "payMoveraTitle": "Betala Movera",

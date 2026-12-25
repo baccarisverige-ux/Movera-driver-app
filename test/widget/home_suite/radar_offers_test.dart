@@ -11,6 +11,15 @@ import 'package:movera/core/sound/radar_offer_sound.dart';
 import '_helpers.dart';
 
 void main() {
+  // These cases look at a deck of up to 4 Radar cards: admin sets that in
+  // Dispatch › Modes (`offers.radarApp.popup`, contract §3.3; default 2).
+  setUp(
+    () => DriverOfferRules.current = const DriverOfferRules(
+      radarApp: RadarAppLimits(popup: 4),
+    ),
+  );
+  tearDown(() => DriverOfferRules.current = const DriverOfferRules());
+
   registerCommonSetUp();
 
   testWidgets('Full radar orb responds near its outer edge', (

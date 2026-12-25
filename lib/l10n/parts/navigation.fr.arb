@@ -171,5 +171,7 @@
   "destSearchStartBody": "Saisissez une rue, un lieu ou une ville. Vos 5 dernières destinations s’affichent ici.",
   "offerMatched": "Attribuée",
   "offerNotAvailable": "Non disponible",
-  "radarOffersCount": "{count, plural, =1{1 offre} other{{count} offres}}"
+  "radarOffersCount": "{count, plural, =1{1 offre} other{{count} offres}}",
+  "islandRadarListDriving": "Liste radar verrouillée pendant la conduite",
+  "islandRadarListOff": "Liste radar désactivée"
 }

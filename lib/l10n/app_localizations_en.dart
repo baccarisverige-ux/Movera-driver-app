@@ -5385,6 +5385,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get islandRadarListDriving => 'Radar list locked while driving';
+
+  @override
+  String get islandRadarListOff => 'Radar list is off';
+
+  @override
   String get paidInAppCollectNothing => 'Paid in the app – collect nothing';
 
   @override

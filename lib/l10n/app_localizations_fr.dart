@@ -5479,6 +5479,13 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get islandRadarListDriving =>
+      'Liste radar verrouillée pendant la conduite';
+
+  @override
+  String get islandRadarListOff => 'Liste radar désactivée';
+
+  @override
   String get paidInAppCollectNothing => 'Payé dans l\'app – rien à encaisser';
 
   @override
