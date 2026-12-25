@@ -54,12 +54,17 @@ class DriverRouteObserver extends RouteObserver<ModalRoute<void>> {
   }
 }
 
+/// A route that counts as a full screen although the page under it is still
+/// seen, dimmed (the page Destination as a sheet, owner 2026-12-25): that
+/// page pauses, and a new Exclusive offer brings Home back.
+abstract interface class CoversScreen {}
+
 /// driver-r5-28: a full screen is an opaque route, whatever its class.
 /// The trip (ActiveRideTransition, BottomToTopTransition) and the side
 /// menu's pages are plain [ModalRoute]s, not [PageRoute]s.
 class _ScreenObserver extends RouteObserver<ModalRoute<dynamic>> {
   static bool _opaque(Route<dynamic> route) =>
-      route is ModalRoute && route.opaque;
+      route is ModalRoute && (route.opaque || route is CoversScreen);
 
   /// The full screen pushed last: the screen under it reads it while it
   /// is told it is covered (audit 2026-11-07 B1: a trip, not a menu page).

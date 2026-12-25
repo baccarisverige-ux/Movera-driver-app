@@ -34,7 +34,16 @@ void main() {
       find.byKey(const ValueKey<String>('destination-search')),
       findsOneWidget,
     );
-    expect(find.byType(CustomGoogleMap), findsNothing);
+    // The picker has no map of its own; Home's stands behind the sheet since
+    // 2026-12-25, dimmed and out of reach.
+    expect(
+      find.descendant(
+        of: find.byType(DriverDestinationPicker),
+        matching: find.byType(CustomGoogleMap),
+      ),
+      findsNothing,
+    );
+    expect(find.byType(CustomGoogleMap).hitTestable(), findsNothing);
     expect(
       find.byKey(const ValueKey<String>('destination-result-solna')),
       findsOneWidget,

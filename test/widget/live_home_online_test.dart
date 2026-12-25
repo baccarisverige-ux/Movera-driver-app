@@ -243,6 +243,37 @@ void main() {
     await leave(tester);
   });
 
+  testWidgets('the page Destination, a sheet over Home since 2026-12-25: an '
+      'Exclusive offer still closes it and is shown', (tester) async {
+    availability = (request) =>
+        json(200, {'driverId': 'd1', 'onlineStatus': 'online', 'version': 2});
+    openOffers = [];
+    final session = await goOnline(tester);
+    expect(session.status, DriverOnlineStatus.online);
+    tester
+        .widget<InkWell>(
+          find.byKey(const ValueKey<String>('destination-mode-open')),
+        )
+        .onTap!();
+    await frames(tester, const Duration(seconds: 1));
+    expect(
+      find.byKey(const ValueKey<String>('destination-sheet')),
+      findsOneWidget,
+    );
+    openOffers = [_exclusiveOffer()];
+    live.dispatch.refreshOffers();
+    await frames(tester, const Duration(seconds: 4));
+    expect(
+      find.byKey(const ValueKey<String>('destination-sheet')),
+      findsNothing,
+    );
+    expect(
+      find.byKey(const ValueKey<String>('exclusive-offer-card-srv-offer-1')),
+      findsOneWidget,
+    );
+    await leave(tester);
+  });
+
   testWidgets('audit B1: after an accepted trip, its summary is not closed '
       'by a new Exclusive offer', (tester) async {
     availability = (request) =>

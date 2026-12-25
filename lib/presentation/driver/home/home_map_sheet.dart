@@ -360,16 +360,12 @@ extension _HomeMapSheet on _DriverHomeState {
     }
 
     // UI-07: one picker per tap burst, so one pick uses one daily use.
-    pushSingle<DriverDestinationResult>(
+    DriverDestinationPicker.open(
       context,
-      MaterialPageRoute(
-        builder: (_) => DriverDestinationPicker(
-          // driver-u121: no origin without a real position, so the
-          // picker skips its confirm step and invents no figures.
-          origin: _knownDriverPosition,
-          routeRepository: _roadRouteService,
-        ),
-      ),
+      // driver-u121: no origin without a real position, so the picker
+      // skips its confirm step and invents no figures.
+      origin: _knownDriverPosition,
+      routeRepository: _roadRouteService,
     ).then((result) {
       if (!mounted || result == null) {
         return;
