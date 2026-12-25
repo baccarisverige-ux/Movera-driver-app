@@ -1,3 +1,4 @@
+import 'package:movera/core/contracts/category_catalog.dart';
 import 'package:movera/core/contracts/category_name_text.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 
@@ -8,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:movera/core/dispatch/claim_lock.dart';
 import 'package:movera/core/settings/settings_repository.dart';
 import 'package:movera/core/vehicle/ride_categories.dart';
+import 'package:movera/presentation/driver/auth/auth_navigation.dart';
 import 'package:movera/widgets/large_text.dart';
 import 'package:movera/widgets/movera_page.dart';
 
@@ -40,11 +42,22 @@ class _PreferencesState extends State<Preferences> {
 
   static const List<int> _displayOrder = [0, 1, 2, 3, 4, 5, 6, 7];
 
-  /// Only the categories admin allows from the car (Q27), in list order.
-  List<int> get _visible => [
+  List<int> get _allowed => [
     for (final index in _displayOrder)
       if (DriverCategoryAccess.current.allows(_categories[index].title)) index,
   ];
+
+  /// Only the categories admin allows from the car (Q27), in list order: on
+  /// live those of the driver's profile, all while it is not known.
+  List<int> get _visible {
+    final own = accountSessionOf(context)?.account?.categoryIds ?? const [];
+    if (own.isEmpty) return _allowed;
+    final names = {for (final id in own) CategoryCatalog.labelOf(id)};
+    return [
+      for (final index in _allowed)
+        if (names.contains(_categories[index].title)) index,
+    ];
+  }
 
   late List<bool> _selected;
 
@@ -186,7 +199,7 @@ class _PreferencesState extends State<Preferences> {
   /// Offers follow the choice (Q27).
   void _publishChoice() {
     DriverCategoryChoice.off.value = {
-      for (final index in _visible)
+      for (final index in _allowed)
         if (!_selected[index]) _categories[index].title,
     };
   }

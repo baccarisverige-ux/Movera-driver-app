@@ -208,7 +208,7 @@ void main() {
       findsOneWidget,
     );
     expect(tester.getTopRight(time).dx, closeTo(400 - 15.64, .1));
-    expect(tester.widget<Text>(time).data, tr.now);
+    expect(tester.widget<Text>(time).data, tr.justNow);
     expect(
       tester
           .widget<MoveraPageIcon>(

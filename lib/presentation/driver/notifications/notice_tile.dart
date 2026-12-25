@@ -3,6 +3,7 @@ import 'package:movera/core/account/driver_account.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/notifications/driver_notifications.dart';
 import 'package:movera/core/notifications/notice_groups.dart';
+import 'package:movera/presentation/driver/notifications/support_conversations.dart';
 import 'package:movera/styles/movera_map_palette.dart';
 import 'package:movera/widgets/large_text.dart';
 import 'package:movera/widgets/movera_page.dart';
@@ -138,6 +139,7 @@ class NoticeTileData {
     this.important = false,
     this.area,
     this.actionLabel,
+    this.short = false,
   });
 
   /// A server notice (`GET /notifications`).
@@ -155,6 +157,7 @@ class NoticeTileData {
         : _withDevice(notice),
     at: notice.at,
     unread: !notice.read,
+    short: SupportConversations.isRow(notice),
     important: notice.important,
     // Decision 122: the mark and colour of cash, not of a trip that ended.
     mark: notice.riderPaysInCar
@@ -190,6 +193,9 @@ class NoticeTileData {
   final DemandArea? area;
   final String? actionLabel;
 
+  /// The start of the text only (a conversation: all of it is in the chat).
+  final bool short;
+
   @override
   bool operator ==(Object other) =>
       other is NoticeTileData &&
@@ -202,7 +208,8 @@ class NoticeTileData {
       other.mark == mark &&
       other.tone == tone &&
       other.area == area &&
-      other.actionLabel == actionLabel;
+      other.actionLabel == actionLabel &&
+      other.short == short;
 
   @override
   int get hashCode => Object.hash(
@@ -216,14 +223,15 @@ class NoticeTileData {
     tone,
     area,
     actionLabel,
+    short,
   );
 }
 
-/// "Now", "12 min ago", "3 h ago", "Yesterday", "4 days ago".
+/// "Just now" (wnot2), "12 min ago", "3 h ago", "Yesterday", "4 days ago".
 String noticeTimeLabel(DateTime at, DateTime now) {
   final ago = now.difference(at);
   if (ago.inMinutes < 1) {
-    return tr.now;
+    return tr.justNow;
   }
   if (ago.inMinutes < 60) {
     return tr.minutesAgo(ago.inMinutes);
@@ -392,6 +400,10 @@ class NoticeTile extends StatelessWidget {
                               ),
                             KeepWordsText(
                               data.body,
+                              maxLines: data.short ? (large ? 4 : 2) : null,
+                              overflow: data.short
+                                  ? TextOverflow.ellipsis
+                                  : null,
                               style: MoveraPageText.style(
                                 13.36,
                                 color: data.unread ? readTitle : grey,

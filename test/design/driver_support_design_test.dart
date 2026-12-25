@@ -43,6 +43,8 @@ void main() {
         DriverAppTexts.language = lang;
         t.platformDispatcher.textScaleFactorTestValue = scale;
         addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+        // As long as the real ones: the app shows the end.
+        String id(String short) => short.replaceFirst('MV-', 'trp_01JFX2570');
         final ticket = <String, Object?>{};
         http.Response json(Object body) => http.Response.bytes(
           utf8.encode(jsonEncode(body)),
@@ -52,6 +54,21 @@ void main() {
         final client = MockClient((request) async {
           if (request.url.path.endsWith('/topics')) {
             return json({'country': 'SE', 'topics': supportTopics});
+          }
+          if (request.url.path.endsWith('/details')) {
+            return json({
+              'tripId': id('MV-48213'),
+              'status': 'completed',
+              'createdAt': '2026-12-24T19:50:00Z',
+              'pickedUp': true,
+              'pickup': {'address': 'Sergels torg, Stockholm'},
+              'dropoff': {'address': 'Centralstationen, Stockholm'},
+              'paymentMethod': 'cash',
+              'summary': {
+                'earnings': {'amountMinor': 19500, 'currency': 'SEK'},
+                'fare': {'amountMinor': 24400, 'currency': 'SEK'},
+              },
+            });
           }
           if (request.method == 'POST') {
             final body = jsonDecode(request.body) as Map<String, dynamic>;
@@ -82,12 +99,13 @@ void main() {
               ),
             ),
             clock: () => pickerNow,
-            tripPicker: () => TripPickerPage(
+            tripPicker: (topic) => TripPickerPage(
+              withoutTrip: topic == 'safety',
               clock: () => pickerNow,
               load: () async => [
                 for (final r in pickerTrips())
                   TripHistoryRecord(
-                    tripId: r.tripId,
+                    tripId: id(r.tripId),
                     riderName: r.riderName,
                     whenLabel: '',
                     pickup: 'Sergels torg 1, 111 57 Stockholm',
@@ -122,6 +140,10 @@ void main() {
           await designShot(t, shot, 'support-look-$lang-$name-$step');
         }
 
+        await tap('support-topic-safety');
+        await picture('0-safety');
+        await t.tap(find.byTooltip(tr.back));
+        await t.pumpAndSettle();
         await tap('support-topic-lost_item');
         await picture('1-trip');
         await tap('trip-picker-pick-date');
@@ -131,7 +153,7 @@ void main() {
         await tap('trip-picker-status-finished');
         await picture('1c-days');
         await tap('trip-picker-clear-date');
-        await tap('trip-picker-choose-MV-48213');
+        await tap('trip-picker-choose-${id('MV-48213')}');
         await t.enterText(key('live-ticket-message'), words);
         await picture('2-write');
         await tap('live-ticket-send');

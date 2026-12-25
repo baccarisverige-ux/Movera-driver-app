@@ -76,12 +76,17 @@ class LiveEarnings {
       (await payoutPage(limit: limit)).items;
 
   /// `GET /driver/payouts` with the page's next payout moment (contract
-  /// v0.18.94 `DriverPayoutPage`, job A5). Throws when the server could
-  /// not answer.
-  Future<DriverPayoutPage> payoutPage({int limit = 10}) async =>
-      DriverPayoutPage.of(
-        await _api.get('/api/v1/driver/payouts?limit=$limit'),
-      );
+  /// v0.18.94 `DriverPayoutPage`, job A5). [cursor]: the
+  /// [DriverPayoutPage.nextCursor] of the page before, for the older one.
+  /// Throws when the server could not answer.
+  Future<DriverPayoutPage> payoutPage({int limit = 10, String? cursor}) async {
+    final older = cursor == null
+        ? ''
+        : '&cursor=${Uri.encodeQueryComponent(cursor)}';
+    return DriverPayoutPage.of(
+      await _api.get('/api/v1/driver/payouts?limit=$limit$older'),
+    );
+  }
 
   /// `GET /driver/payouts/week?periodStart=` (DRIVER-WALLET-PAYOUT-DETAILS):
   /// one week of his payouts with its lines. Null when the server has no
@@ -182,10 +187,15 @@ class LiveEarnings {
 /// job A5 / BQ-M13, owner decisions/driver-g10.md:6): the payouts and when
 /// the next one is made.
 class DriverPayoutPage {
-  const DriverPayoutPage({required this.items, this.nextPayoutLocal});
+  const DriverPayoutPage({
+    required this.items,
+    this.nextPayoutLocal,
+    this.nextCursor,
+  });
 
   factory DriverPayoutPage.of(Map<String, dynamic> page) {
     final items = page['items'];
+    final next = page['nextCursor'];
     return DriverPayoutPage(
       items: [
         if (items is List)
@@ -194,10 +204,14 @@ class DriverPayoutPage {
               ?DriverPayout.tryParse(Map<String, dynamic>.from(item)),
       ],
       nextPayoutLocal: _wallClock(page['nextPayoutLocal']),
+      nextCursor: next is String && next.isNotEmpty ? next : null,
     );
   }
 
   final List<DriverPayout> items;
+
+  /// Where the older page starts; null when there is none.
+  final String? nextCursor;
 
   /// The next payout as wall-clock time in the payout zone
   /// (`nextPayoutLocal`, "2026-11-16T08:00"), held as a UTC [DateTime]

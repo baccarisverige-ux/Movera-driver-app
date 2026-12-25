@@ -132,7 +132,7 @@ void main() {
   });
 
   test('noticeTimeLabel: now, minutes, hours, yesterday, days', () {
-    expect(noticeTimeLabel(now, now), 'Now');
+    expect(noticeTimeLabel(now, now), 'Just now');
     expect(
       noticeTimeLabel(now.subtract(const Duration(minutes: 5)), now),
       '5 min ago',

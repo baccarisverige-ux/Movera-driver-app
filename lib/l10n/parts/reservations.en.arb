@@ -499,5 +499,7 @@
   "remPhotoInside": "inside",
   "@remPhotoInside": {
     "description": "vehicle_photo_inside, inside remCarPhotosMissing."
-  }
+  },
+  "schedPickupWas": "The pickup time was {time}.",
+  "@schedPickupWas": {"description": "(W1-10) A booked ride whose pickup time has passed: the line under \"Start now towards the pickup\".", "placeholders": {"time": {"type": "String"}}}
 }

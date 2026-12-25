@@ -124,5 +124,6 @@
   "remPhotoFront": "avant avec plaque",
   "remPhotoBack": "arrière avec plaque",
   "remPhotoSide": "côté",
-  "remPhotoInside": "intérieur"
+  "remPhotoInside": "intérieur",
+  "schedPickupWas": "La prise en charge était prévue à {time}."
 }

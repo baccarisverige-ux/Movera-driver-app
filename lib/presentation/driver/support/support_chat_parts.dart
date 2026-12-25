@@ -88,12 +88,12 @@ class SupportPageBody extends StatelessWidget {
     super.key,
     required this.above,
     required this.bottom,
-    this.fromEnd = false,
+    this.scroll,
   });
 
-  /// A conversation opens at its newest message; a short one stands at the
-  /// top of the page all the same.
-  final bool fromEnd;
+  /// A conversation opens at its newest message ([NewestMessageScroll]); a
+  /// short one stands at the top of the page all the same.
+  final ScrollController? scroll;
   final List<Widget> above;
   final Widget bottom;
 
@@ -104,7 +104,7 @@ class SupportPageBody extends StatelessWidget {
         Expanded(
           child: LayoutBuilder(
             builder: (context, room) => SingleChildScrollView(
-              reverse: fromEnd,
+              controller: scroll,
               child: ConstrainedBox(
                 constraints: BoxConstraints(
                   minHeight: room.maxHeight,

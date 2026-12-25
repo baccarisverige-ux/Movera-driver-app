@@ -1,7 +1,8 @@
 import 'package:flutter/widgets.dart' show Locale;
 import 'package:movera/core/contracts/trip_status.dart';
-import 'package:movera/core/geo/compact_address.dart';
+import 'package:movera/core/geo/street_without_number.dart';
 import 'package:movera/core/history/driver_trip_details.dart';
+import 'package:movera/core/history/short_trip_id.dart';
 import 'package:movera/core/history/trip_history.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/support/trip_picker_logic.dart';
@@ -18,15 +19,17 @@ const supportTripTopics = <String>{
 };
 
 /// The trip a support message is about, with only what the driver already
-/// sees of it: never the rider's name.
+/// sees of it: never the rider's name, never a house number (owner
+/// 2026-12-16), and as money the trip's total (owner 2026-12-24), never his
+/// earnings.
 ///
 /// Its details go as text under the driver's own words, so Movera reads them
 /// in admin, and also when the server does not take the trip itself:
 ///
 ///     Jag hittade en väska
 ///
-///     MV-48213 • 2026-12-24 21:14
-///     Från: Sergels torg 1, Stockholm
+///     trp_01JFX2 • 2026-12-24 21:14
+///     Från: Sergels torg, Stockholm
 ///     Till: Centralstationen, Stockholm
 ///     244 kr • Kontant
 class SupportTrip {
@@ -37,17 +40,17 @@ class SupportTrip {
     this.dropoff = '',
     this.money = '',
     this.category = '',
+    this.whole = false,
   });
 
-  /// A row of the driver's own trips.
+  /// A row of the driver's own trips. It has no total, only his earnings:
+  /// the money comes with the server's details ([withDetails]).
   factory SupportTrip.ofRecord(TripHistoryRecord record) => SupportTrip(
     tripId: record.tripId,
     at: record.completedAt?.toLocal(),
-    // As Ride history shows them.
-    pickup: _line(compactAddress(record.pickup)),
-    dropoff: _line(compactAddress(record.dropoff)),
+    pickup: _line(streetWithoutNumber(record.pickup)),
+    dropoff: _line(streetWithoutNumber(record.dropoff)),
     money: _join([
-      supportTripAmount(record),
       record.status == TripStatus.completed
           ? paymentMethodText(record.paymentMethod)
           : tripOutcomeText(record.status),
@@ -58,18 +61,20 @@ class SupportTrip {
   /// The Trip details page: the places as the server masked them.
   factory SupportTrip.ofDetails(DriverTripDetails details) {
     final status = TripStatusWire.tryParse(details.status);
+    final done = status == null || status == TripStatus.completed;
     return SupportTrip(
       tripId: details.tripId,
       at: details.startTime,
       pickup: _line(details.pickup.address),
       dropoff: _line(details.dropoff.address),
       money: _join([
-        details.summary.earnings.formatted,
-        status == null || status == TripStatus.completed
+        if (done) details.summary.fare?.formatted,
+        done
             ? paymentMethodText(details.paymentMethod)
             : tripOutcomeText(status),
       ]),
       category: details.categoryText,
+      whole: true,
     );
   }
 
@@ -77,16 +82,32 @@ class SupportTrip {
   factory SupportTrip.ofWaybill(WaybillRecord record) => SupportTrip(
     tripId: record.tripId,
     at: record.issuedAt.toLocal(),
-    pickup: _line(compactAddress(record.pickup)),
-    dropoff: _line(compactAddress(record.dropoff)),
+    pickup: _line(streetWithoutNumber(record.pickup)),
+    dropoff: _line(streetWithoutNumber(record.dropoff)),
     money: _join([
-      record.fare,
+      record.riderFare,
       paymentMethodText(
         record.paymentMethod ?? (record.paidByCash ? 'cash' : ''),
       ),
     ]),
     category: record.service,
+    whole: true,
   );
+
+  /// The same trip with what the server's [details] know of it; its time
+  /// stays the one he saw in the list.
+  SupportTrip withDetails(DriverTripDetails details) {
+    final known = SupportTrip.ofDetails(details);
+    return SupportTrip(
+      tripId: tripId,
+      at: at ?? known.at,
+      pickup: known.pickup.isEmpty ? pickup : known.pickup,
+      dropoff: known.dropoff.isEmpty ? dropoff : known.dropoff,
+      money: known.money.isEmpty ? money : known.money,
+      category: known.category.isEmpty ? category : known.category,
+      whole: true,
+    );
+  }
 
   final String tripId;
   final DateTime? at;
@@ -98,6 +119,9 @@ class SupportTrip {
 
   /// For the picture of the car only.
   final String category;
+
+  /// Everything the server's details would tell is here already.
+  final bool whole;
 
   static const dot = ' • ';
 
@@ -119,13 +143,14 @@ class SupportTrip {
         part.trim(),
   ].join(dot);
 
-  /// "I dag • 21:14 • MV-48213".
+  /// "I dag • 21:14 • …257077000".
   String whenLine(DateTime now) => _join([
     if (at case final at?) ...[supportDay(at, now), DriverDates.time(at)],
-    tripId,
+    shortTripId(tripId),
   ]);
 
-  /// The details as they stand under the driver's words.
+  /// The details as they stand under the driver's words, with the whole trip
+  /// number: Movera finds the trip by it.
   String get text => [
     _join([if (at case final at?) _stamp(at), tripId].reversed.toList()),
     if (pickup.isNotEmpty) '${tr.from}: $pickup',
@@ -147,13 +172,6 @@ String supportDay(DateTime at, DateTime now) =>
       TripPickerDay.yesterday => tr.yesterday,
       TripPickerDay.earlier => DriverDates.dayMonth(at),
     };
-
-/// The driver's own money for a trip; for one that did not complete what he
-/// got for it, if anything is known.
-String supportTripAmount(TripHistoryRecord record) =>
-    record.status == TripStatus.completed
-    ? record.fare
-    : record.feeEarned ?? record.fare;
 
 /// The app's subject: the topic and the trip's day and time ([at]).
 String supportSubject(String topic, DateTime at) =>

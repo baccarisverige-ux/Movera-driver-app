@@ -10306,6 +10306,12 @@ abstract class AppLocalizations {
   /// **'inside'**
   String get remPhotoInside;
 
+  /// (W1-10) A booked ride whose pickup time has passed: the line under "Start now towards the pickup".
+  ///
+  /// In en, this message translates to:
+  /// **'The pickup time was {time}.'**
+  String schedPickupWas(String time);
+
   /// Ride completed (wdone7, order 12:39 UTC 24 Dec): the row title of the day the trip ended (server trip details endedAt).
   ///
   /// In en, this message translates to:
@@ -10863,6 +10869,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your company is the seller of the rides. These details are used on the rider\'s invoice.'**
   String get sellerWhyNeeded;
+
+  /// A 8 (contract.json#sellerDetails.texts.fromFleet): the Company details screen of a member of the fleet.
+  ///
+  /// In en, this message translates to:
+  /// **'Your rides are sold by your fleet. These details come from your fleet.'**
+  String get sellerFromFleet;
 
   /// v0.18.226 P1b (contract.json#sellerDetails.texts.address): the fleet owner's Company details screen.
   ///
@@ -11954,6 +11966,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No trips here.'**
   String get tripPickerNone;
+
+  /// (driver-support-2) wnot2: Notifications, a support conversation whose last words are the driver's own.
+  ///
+  /// In en, this message translates to:
+  /// **'You: {text}'**
+  String notifYouWrote(String text);
+
+  /// (driver-support-2) wnot2: Notifications, a support conversation whose last words are support's.
+  ///
+  /// In en, this message translates to:
+  /// **'Movera Support: {text}'**
+  String notifSupportWrote(String text);
+
+  /// (driver-support-2) Choose trip, topic Safety: the quiet line under the list (a trip that is going on is not in it).
+  ///
+  /// In en, this message translates to:
+  /// **'Write without a trip'**
+  String get supportWriteWithoutTrip;
+
+  /// (driver-support-2) Support, 404 trip_not_found and the message could not be sent without the trip either.
+  ///
+  /// In en, this message translates to:
+  /// **'This trip is no longer yours. Your message goes to Movera without it. Try again.'**
+  String get supportTripNotYours;
 
   /// Contract v0.18.209 moveraCredit.taximeter (owner 2026-12-11, full fare as a fixed price): the full fare keyed in the taximeter as a fixed price (the server's taximeter.fixedPrice). Verbatim contract moveraCredit.taximeter.texts.taximeterFixed.
   ///

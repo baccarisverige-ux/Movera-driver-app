@@ -12,6 +12,8 @@ import 'package:movera/widgets/movera_page.dart';
 /// documents): My fleet › Company details, READ-ONLY for the owner and the
 /// members — the address, the VAT answer, the VAT number and the day the
 /// answer applies from, then "contact Movera to change". No field, no Save.
+/// The first sentence is the reader's own: the owner's company sells the
+/// rides (whyNeeded), a member's rides are sold by his fleet (fromFleet).
 class FleetSellerDetailsScreen extends StatefulWidget {
   const FleetSellerDetailsScreen({super.key, required this.account});
 
@@ -73,11 +75,13 @@ class _FleetSellerDetailsScreenState extends State<FleetSellerDetailsScreen> {
       );
     }
     final vat = fleet.vatRegistered;
+    // The same answer as My fleet's.
+    final owner = widget.account.account?.fleet?.isOwner ?? false;
     return MoveraPage(
       title: tr.sellerTitle,
       listKey: const ValueKey('seller-details'),
       children: [
-        MoveraNotice(tr.sellerWhyNeeded),
+        MoveraNotice(owner ? tr.sellerWhyNeeded : tr.sellerFromFleet),
         MoveraBand(
           separator: MoveraSeparator.full,
           children: [

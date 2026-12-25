@@ -259,6 +259,25 @@ class _TripDetailsMapState extends State<_TripDetailsMap> {
       west = math.min(west, p.longitude);
       east = math.max(east, p.longitude);
     }
+    // L-RIDES-CARD-MAP-TOO-CLOSE (as the rider's Activity map): the same
+    // address at both ends made a box of a few metres, and the fit zoomed
+    // in until the map was one grey band. The box is at least
+    // [tripMapMinSpanMetres] each way, around its own centre.
+    const metresPerDegree = 111320.0;
+    final midLat = (south + north) / 2;
+    final minLat = tripMapMinSpanMetres / metresPerDegree;
+    final cos = math.cos(midLat * math.pi / 180).abs();
+    final minLng =
+        tripMapMinSpanMetres / (metresPerDegree * math.max(cos, 0.01));
+    if (north - south < minLat) {
+      south = midLat - minLat / 2;
+      north = midLat + minLat / 2;
+    }
+    if (east - west < minLng) {
+      final midLng = (west + east) / 2;
+      west = midLng - minLng / 2;
+      east = midLng + minLng / 2;
+    }
     return LatLngBounds(
       southwest: LatLng(south, west),
       northeast: LatLng(north, east),
@@ -333,3 +352,7 @@ class _TripDetailsMapState extends State<_TripDetailsMap> {
     );
   }
 }
+
+/// The trip page map's lowest width, each way (L-RIDES-CARD-MAP-TOO-CLOSE):
+/// a street or two around the address of a very short ride.
+const double tripMapMinSpanMetres = 300;

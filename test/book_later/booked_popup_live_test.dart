@@ -406,6 +406,34 @@ void main() {
     });
   }
 
+  // The phone hid these two with the demo car's list.
+  for (final category in ['xl', 'electric']) {
+    testWidgets('$category: the booked ride rises, and an Exclusive and a '
+        'Radar offer show their cards', (tester) async {
+      server.open.add(_row('trp_1', more: {'categoryId': category}));
+      await openApp(tester);
+      expect(_sheet, findsOneWidget);
+      server.open.clear();
+      await read(tester);
+      await topFrames(tester, 30);
+      for (final kind in ['exclusive', 'radar']) {
+        server.offers.add({..._offer(kind), 'categoryId': category});
+        await readOffers(tester);
+        await topFrames(tester, 30);
+        expect(
+          find.text('100,00 kr', findRichText: true),
+          findsWidgets,
+          reason: kind,
+        );
+        server.offers.clear();
+        await readOffers(tester);
+        await topFrames(tester, 90);
+        expect(find.text('100,00 kr', findRichText: true), findsNothing);
+      }
+      await closeApp(tester);
+    });
+  }
+
   testWidgets('no network: nothing is decided, Match works again', (
     tester,
   ) async {

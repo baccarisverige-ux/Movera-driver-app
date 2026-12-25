@@ -127,7 +127,8 @@ void main() {
             body: Center(
               child: TextButton(
                 key: const ValueKey('help'),
-                onPressed: () => openTripHelp(context, const SupportTrip(tripId: 'trp_1')),
+                onPressed: () =>
+                    openTripHelp(context, const SupportTrip(tripId: 'trp_1')),
                 child: const Text('Help'),
               ),
             ),

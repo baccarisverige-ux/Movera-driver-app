@@ -113,7 +113,7 @@ void main() {
       t,
       LiveSupportInbox(
         tickets: _Server().tickets,
-        tripPicker: () => TripPickerPage(load: () async => []),
+        tripPicker: (_) => TripPickerPage(load: () async => []),
       ),
     );
     await t.pumpAndSettle();
@@ -150,7 +150,7 @@ void main() {
 
   testWidgets('"Problem with a ride": the trip picker first; the picked trip '
       'goes with the ticket, back writes nothing', (t) async {
-    Widget picker() => Builder(
+    Widget picker(String? topic) => Builder(
       builder: (context) => Scaffold(
         body: Column(
           children: [

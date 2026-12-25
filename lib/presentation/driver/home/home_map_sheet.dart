@@ -1272,6 +1272,8 @@ extension _HomeMapSheet on _DriverHomeState {
 
   void _openDrivingTime() {
     final clock = DrivingTimeClock.instance;
+    // No limit from the server: no time left, limit, rest or note about them.
+    final limited = !clock.noLimit;
     unawaited(
       _openDetailsSheet(
         title: tr.drivingTime,
@@ -1282,32 +1284,35 @@ extension _HomeMapSheet on _DriverHomeState {
             value: DrivingTimeClock.hoursMinutes(clock.worked),
             last: last,
           ),
-          (last) => _todayRow(
-            mark: MoveraMark.route,
-            label: switch (clock.restUntil) {
-              null => tr.leftBeforeRest,
-              _ => tr.restUntil,
-            },
-            value: switch (clock.restUntil) {
-              final until? => clockLabel(until),
-              null => DrivingTimeClock.hoursMinutes(clock.left),
-            },
-            last: last,
-          ),
+          if (limited || clock.restUntil != null)
+            (last) => _todayRow(
+              mark: MoveraMark.route,
+              label: switch (clock.restUntil) {
+                null => tr.leftBeforeRest,
+                _ => tr.restUntil,
+              },
+              value: switch (clock.restUntil) {
+                final until? => clockLabel(until),
+                null => DrivingTimeClock.hoursMinutes(clock.left),
+              },
+              last: last,
+            ),
           // SV: the server's limit and offline reset (Driver.drivingTime)
           // once read, and the admin's break (drivingLimits.restMinutes).
-          (last) => _todayRow(
-            mark: MoveraMark.calendar,
-            label: tr.workLimit,
-            value: DrivingTimeClock.hoursMinutes(clock.workLimit),
-            last: last,
-          ),
-          (last) => _todayRow(
-            mark: MoveraMark.timer,
-            label: tr.restAfterIt,
-            value: DrivingTimeClock.hoursMinutes(clock.restLength),
-            last: last,
-          ),
+          if (limited)
+            (last) => _todayRow(
+              mark: MoveraMark.calendar,
+              label: tr.workLimit,
+              value: DrivingTimeClock.hoursMinutes(clock.workLimit),
+              last: last,
+            ),
+          if (limited)
+            (last) => _todayRow(
+              mark: MoveraMark.timer,
+              label: tr.restAfterIt,
+              value: DrivingTimeClock.hoursMinutes(clock.restLength),
+              last: last,
+            ),
           (last) => _todayRow(
             mark: MoveraMark.timer,
             label: tr.suggestedBreak,
@@ -1318,10 +1323,12 @@ extension _HomeMapSheet on _DriverHomeState {
         // SV (owner "It's 12 hours driving (mean driving to pickup or on
         // trip) not online time"): only driving counts; the limit and the
         // offline reset are the clock's (the server's once read).
-        note: tr.countsOnlyWhileDriving(
-          clock.workLimit.inHours,
-          clock.restLength.inHours,
-        ),
+        note: limited
+            ? tr.countsOnlyWhileDriving(
+                clock.workLimit.inHours,
+                clock.restLength.inHours,
+              )
+            : null,
       ),
     );
   }

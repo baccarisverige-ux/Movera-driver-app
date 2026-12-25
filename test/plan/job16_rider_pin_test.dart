@@ -480,6 +480,25 @@ void main() {
     await close(tester);
   });
 
+  testWidgets('the trip screen is built again after sharing stopped: grey '
+      'still at the last known place, not at the pickup', (tester) async {
+    await openTrip(tester);
+    _frame(sharing: true);
+    await settle(tester);
+    await expectBlue(tester);
+    _frame(sharing: false);
+    await frames(tester, 200);
+    await expectGreyAt(tester, _rider);
+    // A new trip screen for the same ride (the old one is gone, the ride is
+    // still on): the rider's last place is still known.
+    await tester.pumpWidget(const SizedBox.shrink());
+    await frames(tester, 200);
+    map.markers.clear();
+    await openTrip(tester);
+    await expectGreyAt(tester, _rider);
+    await close(tester);
+  });
+
   testWidgets('the last place is forgotten when the ride screen closes', (
     tester,
   ) async {

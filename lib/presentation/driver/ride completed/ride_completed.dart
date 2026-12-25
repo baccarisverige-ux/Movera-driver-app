@@ -7,6 +7,7 @@ import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/presentation/common/chat/call_window_gate.dart';
 import 'package:movera/presentation/common/chat/trip_call.dart';
 import 'package:movera/core/money/money.dart';
+import 'package:movera/core/history/short_trip_id.dart';
 import 'package:movera/core/history/driver_trip_details.dart';
 import 'package:movera/core/history/trip_history.dart';
 import 'package:movera/core/payments/card_method.dart';
@@ -252,9 +253,6 @@ class _DriverRideCompletedState extends State<DriverRideCompleted> {
     return (text.substring(0, comma).trim(), text.substring(comma + 1).trim());
   }
 
-  static String _shortId(String id) =>
-      id.length > 12 ? '…${id.substring(id.length - 9)}' : id;
-
   /// RIDE COMPLETED (approved 11:58 UTC 24 Dec, wdone7.png): the menu
   /// pages' shared parts, title only (no back, no X), the grey middle that
   /// scrolls, Call rider and Done fixed. Money: only Trip total (what the
@@ -418,7 +416,7 @@ class _DriverRideCompletedState extends State<DriverRideCompleted> {
               _FitRow(
                 icon: MoveraIcon.hashtag,
                 title: tr.tripId,
-                value: _shortId(record.tripId),
+                value: shortTripId(record.tripId),
               ),
             if (record != null)
               MoveraRow(

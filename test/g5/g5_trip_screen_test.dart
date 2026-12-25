@@ -1051,11 +1051,7 @@ void main() {
       },
     );
     final realtime = live.realtime();
-    addTearDown(() async {
-      LiveDriverServices.instance = null;
-      realtime.dispose();
-      await live.dispose();
-    });
+    addTearDown(() => LiveDriverServices.instance = null);
     final maps = GoogleMapsFlutterPlatform.instance;
     GoogleMapsFlutterPlatform.instance = HeadlessMapPlatform();
     addTearDown(() => GoogleMapsFlutterPlatform.instance = maps);
@@ -1095,6 +1091,11 @@ void main() {
       contains('3449'),
     );
     await tester.pumpWidget(const SizedBox.shrink());
+    // The driver's place is shared for the ride, not for its page: the next
+    // try (the server answered 503) ends with the session, so the session
+    // closes here, before the check for timers left behind.
+    realtime.dispose();
+    await live.dispose();
     await tester.pump(const Duration(seconds: 1));
   });
 }

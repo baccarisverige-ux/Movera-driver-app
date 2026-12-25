@@ -23,6 +23,10 @@ class _HomeScheduledState {
   /// driver was warned; the backup driver follows.
   DateTime? lateSince;
 
+  /// Live: rides whose pickup time had passed when this phone first saw it
+  /// (W1-10). Said once; they stay in Accepted and start by hand.
+  final Set<String> passedSaid = <String>{};
+
   /// Planning right now: a store change it causes waits for the next plan.
   bool planning = false;
 
@@ -162,8 +166,38 @@ extension _HomeScheduled on _DriverHomeState {
   /// The next accepted ride the smart gap works for.
   ReservationRequestPreview? get _nextScheduledRide {
     final upcoming = ScheduledRideStore.upcoming;
-    return upcoming.isEmpty ? null : upcoming.first;
+    if (!SmartGap.liveBackend()) {
+      return upcoming.isEmpty ? null : upcoming.first;
+    }
+    final now = _clock.now();
+    return upcoming.where((ride) => !_passedUnplanned(ride, now)).firstOrNull;
   }
+
+  /// Live: [ride]'s pickup time has passed and nothing was planned for it
+  /// here (the phone was closed). The server still has it with this driver
+  /// (only its answer takes a booked ride away), so it stays in Accepted;
+  /// it never starts by itself and holds no other ride or offer back. A
+  /// ride already late here goes on as planned.
+  bool _passedUnplanned(ReservationRequestPreview ride, DateTime now) {
+    final at = ride.pickupAt(now);
+    if (at == null || at.isAfter(now)) return false;
+    return _scheduled.lateSince == null || _scheduled.ride?.id != ride.id;
+  }
+
+  void _sayPassedRides() {
+    final now = _clock.now();
+    final passed = [
+      for (final ride in ScheduledRideStore.upcoming)
+        if (_passedUnplanned(ride, now) && _scheduled.passedSaid.add(ride.id))
+          ride,
+    ];
+    if (_rules.lateWarning) passed.forEach(_warnLateScheduled);
+  }
+
+  /// The booked ride [id] as Accepted has it now: every read of the list
+  /// makes new ones.
+  ReservationRequestPreview? _acceptedRide(String id) =>
+      ScheduledRideStore.upcoming.where((ride) => ride.id == id).firstOrNull;
 
   /// Plans reminders, "be online", "leave now" and the backup for the
   /// next accepted ride. [catchUp] after the app resumes: a "be online"
@@ -182,11 +216,14 @@ extension _HomeScheduled on _DriverHomeState {
       if (at == null) continue;
       state.timers.add(Timer(_clock.realUntil(at), ScheduledRideStore.refresh));
     }
+    final live = SmartGap.liveBackend();
+    if (live && mounted) _sayPassedRides();
     final ride = _nextScheduledRide;
     if (!identical(ride, state.ride)) {
-      state
-        ..ride = ride
-        ..lateSince = null;
+      // The same ride read again is as late as it was.
+      final same = live && ride != null && ride.id == state.ride?.id;
+      state.ride = ride;
+      if (!same) state.lateSince = null;
     }
     if (ride == null || !mounted) {
       return;
@@ -214,7 +251,8 @@ extension _HomeScheduled on _DriverHomeState {
     // assignment answered late) leaves Accepted for a backup driver:
     // kept, nothing would ever be planned for it and it would hold every
     // trip offer back (driver-u143).
-    if (state.lateSince == null && !pickupAt.isAfter(now)) {
+    // The demo only: on live it was sorted out above.
+    if (!live && state.lateSince == null && !pickupAt.isAfter(now)) {
       state.planning = true;
       ScheduledRideStore.giveToBackup(ride);
       state.planning = false;
@@ -329,6 +367,25 @@ extension _HomeScheduled on _DriverHomeState {
         _warnLateScheduled(ride);
       }
     }
+    if (SmartGap.liveBackend()) {
+      // The server decides about a driver who is offline (its own timers);
+      // here the ride stays his and is tried again.
+      _scheduled.timers.add(
+        Timer(
+          _clock.realUntil(
+            now.add(Duration(minutes: math.max(1, _rules.backupAfterMinutes))),
+          ),
+          () {
+            if (_canStartScheduled) {
+              _leaveNow(ride);
+            } else if (mounted && identical(_scheduled.ride, ride)) {
+              _lateScheduled(ride);
+            }
+          },
+        ),
+      );
+      return;
+    }
     final backupAt = _scheduled.lateSince!.add(
       Duration(minutes: _rules.backupAfterMinutes),
     );
@@ -366,10 +423,18 @@ extension _HomeScheduled on _DriverHomeState {
   /// over them, so Home never shows in between. When it cannot start,
   /// Home comes back on top as before.
   void _startBookedByHand(String id) {
-    final ride = _nextScheduledRide;
     if (!mounted) return;
+    final next = _nextScheduledRide;
+    final late = _acceptedRide(id);
+    // The next one, or a late one kept in Accepted.
+    final ride =
+        late != null &&
+            SmartGap.liveBackend() &&
+            _passedUnplanned(late, _clock.now())
+        ? late
+        : next;
     if (ride == null || ride.id != id) return _homeOnTop();
-    if (!identical(_scheduled.ride, ride)) _planScheduled();
+    if (!identical(_scheduled.ride, next)) _planScheduled();
     if (!_driverSession.isOnline) {
       _homeOnTop();
       _remindOnline(ride);
@@ -412,18 +477,30 @@ extension _HomeScheduled on _DriverHomeState {
             !_serverStartedReservations.contains(ride.id)) {
       unawaited(() async {
         final refused = await live.start(ride.id);
-        if (!mounted || !identical(_scheduled.ride, ride)) return;
+        if (!mounted) return;
         if (refused == null) {
           _serverStartedReservations.add(ride.id);
-          _startScheduledTrip(ride, byHand: byHand);
-        } else if (byHand) {
+          // The list may have been read again meanwhile: the ride as it is
+          // there now, or gone from it because it is a trip already.
+          final now = _acceptedRide(ride.id);
+          if (now != null) {
+            _startScheduledTrip(now, byHand: byHand);
+          } else if (_driverSession.activeTripId == null) {
+            if (byHand) _homeOnTop();
+            _didAttemptActiveRideRestore = false;
+            unawaited(_restoreActiveRideIfNeeded());
+          }
+          return;
+        }
+        if (!byHand && _scheduled.ride?.id != ride.id) return;
+        if (byHand) {
           final text = await bookedStartRefusalText(live, ride.id, refused);
           if (!mounted) return;
           ScaffoldMessenger.maybeOf(
             context,
           )?.showSnackBar(SnackBar(content: Text(text)));
         } else {
-          _lateScheduled(ride);
+          _lateScheduled(_scheduled.ride!);
         }
       }());
       return;
@@ -437,9 +514,11 @@ extension _HomeScheduled on _DriverHomeState {
     if (!started) {
       return;
     }
-    _scheduled
-      ..ride = null
-      ..lateSince = null;
+    if (_scheduled.ride?.id == ride.id) {
+      _scheduled
+        ..ride = null
+        ..lateSince = null;
+    }
     ScheduledRideStore.reminder.value = null;
     IslandMessages.show(
       HomeIslandNotices.leaveNow(
@@ -476,7 +555,8 @@ extension _HomeScheduled on _DriverHomeState {
       // started is its trip (`/driver/reservations/{tripId}/start`): it
       // opens under that id. A made-up one was 404 on the server, read as
       // the trip taken away, and Home showed until it reopened the trip.
-      tripId: _serverStartedReservations.contains(ride.id) ? ride.id : null,
+      // Used up here: the same ride booked by him again asks again.
+      tripId: _serverStartedReservations.remove(ride.id) ? ride.id : null,
     );
     _planScheduled();
   }

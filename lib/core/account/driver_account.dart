@@ -154,7 +154,7 @@ class FleetSummary {
 class DriverDrivingTime {
   const DriverDrivingTime({
     required this.drivenMinutes,
-    required this.maxMinutes,
+    this.maxMinutes,
     this.reached = false,
     this.canDriveAt,
     this.resetAfterOfflineHours,
@@ -163,7 +163,9 @@ class DriverDrivingTime {
   factory DriverDrivingTime.fromJson(Map<String, dynamic> json) =>
       DriverDrivingTime(
         drivenMinutes: _whole(json['drivenMinutes']),
-        maxMinutes: _whole(json['maxMinutes']),
+        maxMinutes: json['maxMinutes'] is num
+            ? _whole(json['maxMinutes'])
+            : null,
         reached: json['reached'] == true,
         canDriveAt: _time(json['canDriveAt']),
         resetAfterOfflineHours: json['resetAfterOfflineHours'] is num
@@ -172,7 +174,9 @@ class DriverDrivingTime {
       );
 
   final int drivenMinutes;
-  final int maxMinutes;
+
+  /// 0 = no limit; null when the server did not send it.
+  final int? maxMinutes;
   final bool reached;
   final DateTime? canDriveAt;
 
@@ -197,6 +201,7 @@ class DriverAccount {
     this.cityId,
     this.language,
     this.zoneIds = const [],
+    this.categoryIds = const [],
     this.vehicleId,
     this.fleet,
     this.payoutTo,
@@ -232,6 +237,7 @@ class DriverAccount {
       cityId: _text(json['cityId']),
       language: _text(json['language']),
       zoneIds: _strings(json['zoneIds']),
+      categoryIds: _strings(json['categoryIds']),
       vehicleId: _text(json['vehicleId']),
       fleet: fleet is Map ? FleetSummary.fromJson(_map(fleet)) : null,
       payoutTo: _text(json['payoutTo']),
@@ -290,6 +296,9 @@ class DriverAccount {
   final String? cityId;
   final String? language;
   final List<String> zoneIds;
+
+  /// The ride categories the admin gave him with his car.
+  final List<String> categoryIds;
   final String? vehicleId;
   final FleetSummary? fleet;
 

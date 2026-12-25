@@ -6054,6 +6054,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get remPhotoInside => 'inside';
 
   @override
+  String schedPickupWas(String time) {
+    return 'The pickup time was $time.';
+  }
+
+  @override
   String get rcDateLabel => 'Date';
 
   @override
@@ -6386,6 +6391,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get sellerWhyNeeded =>
       'Your company is the seller of the rides. These details are used on the rider\'s invoice.';
+
+  @override
+  String get sellerFromFleet =>
+      'Your rides are sold by your fleet. These details come from your fleet.';
 
   @override
   String get sellerAddress => 'Company address';
@@ -7024,6 +7033,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tripPickerNone => 'No trips here.';
+
+  @override
+  String notifYouWrote(String text) {
+    return 'You: $text';
+  }
+
+  @override
+  String notifSupportWrote(String text) {
+    return 'Movera Support: $text';
+  }
+
+  @override
+  String get supportWriteWithoutTrip => 'Write without a trip';
+
+  @override
+  String get supportTripNotYours =>
+      'This trip is no longer yours. Your message goes to Movera without it. Try again.';
 
   @override
   String taximeterFixed(String fare) {

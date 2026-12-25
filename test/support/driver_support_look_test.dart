@@ -17,7 +17,6 @@ import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/notifications/foreground_notices.dart';
 import 'package:movera/core/support/server_support_tickets.dart';
 import 'package:movera/core/support/support_trip.dart';
-import 'package:movera/core/support/support_trips.dart';
 import 'package:movera/presentation/driver/support/live_support_inbox.dart';
 import 'package:movera/presentation/driver/support/support_chat_parts.dart';
 import 'package:movera/presentation/driver/support/support_write_page.dart';
@@ -43,6 +42,33 @@ class _Desk {
   /// The trip is another driver's on the server.
   bool refuseTrip = false;
 
+  /// `GET /driver/trips/{id}/details`: the trip's total and the places as
+  /// the server masks them; false: it cannot be read.
+  bool detailsRead = true;
+  int detailReads = 0;
+
+  /// Topics refused with `topic_off`, and writes that fail without a trip.
+  final topicsOff = <String>{};
+  int failWithoutTrip = 0;
+
+  /// The server is away (every read of a conversation fails).
+  bool down = false;
+
+  http.Response _details(String tripId) => _json({
+    'tripId': tripId,
+    'status': 'completed',
+    'createdAt': '2026-12-24T19:50:00Z',
+    'pickedUp': true,
+    'pickup': {'address': 'Storgatan, Södertälje'},
+    'dropoff': {'address': 'Centralstationen, Stockholm'},
+    'riderFirstName': 'Ida',
+    'paymentMethod': 'cash',
+    'summary': {
+      'earnings': {'amountMinor': 24400, 'currency': 'SEK'},
+      'fare': {'amountMinor': 29900, 'currency': 'SEK'},
+    },
+  });
+
   /// The answer of the next write is held until completed.
   Completer<void>? hold;
 
@@ -60,7 +86,14 @@ class _Desk {
       if (parts.last == 'tickets') {
         return _json({'items': tickets.values.toList(), 'nextCursor': null});
       }
+      if (parts.last == 'details') {
+        detailReads++;
+        return detailsRead
+            ? _details(parts[parts.length - 2])
+            : _json({'code': 'unavailable', 'message': 'x'}, 503);
+      }
       ticketReads++;
+      if (down) return _json({'code': 'unavailable', 'message': 'x'}, 503);
       return _json(tickets[parts.last]!);
     }
     final body = jsonDecode(request.body) as Map<String, dynamic>;
@@ -83,6 +116,19 @@ class _Desk {
         'text': body['text'],
       });
       return _json(ticket, 201);
+    }
+    if (topicsOff.contains(body['category'])) {
+      return _json({
+        'code': 'invalid_request',
+        'message': 'x',
+        'requestId': 'r',
+        'retryable': false,
+        'reason': 'topic_off',
+      }, 400);
+    }
+    if (body['tripId'] == null && failWithoutTrip > 0) {
+      failWithoutTrip--;
+      return _json({'code': 'unavailable', 'message': 'x'}, 503);
     }
     if (refuseTrip && body['tripId'] != null) {
       return _json({
@@ -141,9 +187,10 @@ void main() {
         home: LiveSupportInbox(
           tickets: tickets,
           clock: () => pickerNow,
-          tripPicker: () => TripPickerPage(
+          tripPicker: (topic) => TripPickerPage(
             clock: () => pickerNow,
             load: trips ?? () async => pickerTrips(),
+            withoutTrip: topic == 'safety',
           ),
         ),
       ),
@@ -295,36 +342,142 @@ void main() {
     });
   });
 
-  group('the trips of the picker', () {
-    test('the phone and the server together, the server wins', () async {
-      final trips = await supportTrips(
-        phone: () async => [
-          pickerTrip('a', DateTime(2026, 12, 1), 'Phone'),
-          pickerTrip('b', DateTime(2026, 12, 2), 'Phone'),
-        ],
-        server: () async => [pickerTrip('b', DateTime(2026, 12, 2), 'Server')],
-      );
-      expect(
-        [for (final t in trips) '${t.tripId} ${t.dropoff}'],
-        ['b Server', 'a Phone'],
-      );
+  // SC-5: the trips come from the server; the rest of the picker's rules
+  // about it are in support_trips_test.dart.
+  testWidgets('the line under the list: Safety only, also with trips', (
+    t,
+  ) async {
+    await openSupport(t);
+    await tap(t, 'support-topic-lost_item');
+    expect(_key('trip-picker-without-trip'), findsNothing);
+    await t.pageBack();
+    await t.pumpAndSettle();
+    await tap(t, 'support-topic-safety');
+    expect(find.byType(TripPickerPage), findsOneWidget);
+    expect(
+      t.widget<MoveraTextButton>(_key('trip-picker-without-trip')).label,
+      'Write without a trip',
+    );
+    expect(_key('trip-picker-without-trip').hitTestable(), findsOneWidget);
+    await tap(t, 'trip-picker-without-trip');
+    expect(_key('support-trip-card'), findsNothing);
+    await write(t, 'Someone follows me');
+    expect(desk.sent.single['category'], 'safety');
+    expect(desk.sent.single.containsKey('tripId'), isFalse);
+  });
+
+  group('the server says no', () {
+    testWidgets('topic_off after choosing a trip: his text and the trip stay, '
+        'also with a topic that needs no trip', (t) async {
+      desk.topicsOff.add('lost_item');
+      await openSupport(t);
+      await tap(t, 'support-topic-lost_item');
+      await tap(t, 'trip-picker-choose-MV-48213');
+      await write(t, 'I found a bag');
+      expect(find.text(tr.supportTopicClosed), findsOneWidget);
+      expect(find.text('I found a bag'), findsOneWidget);
+      expect(_key('support-trip-card'), findsOneWidget);
+      await tap(t, 'live-ticket-category');
+      await t.tap(find.text(supportCategoryLabel('other')).last);
+      await t.pumpAndSettle();
+      expect(find.byType(TripPickerPage), findsNothing);
+      expect(_key('support-trip-card'), findsOneWidget);
+      await t.tap(_key('live-ticket-send'));
+      await t.pumpAndSettle();
+      expect(desk.sent.last['category'], 'other');
+      expect(desk.sent.last['tripId'], 'MV-48213');
+      expect(desk.sent.last['text'], startsWith('I found a bag\n\nMV-48213'));
+      expect(_key('live-ticket-reply'), findsOneWidget);
     });
 
-    test('one that fails or never answers does not hide the other', () async {
-      final trips = await supportTrips(
-        phone: () async => [pickerTrip('a', DateTime(2026, 12, 1), 'Phone')],
-        server: () => Completer<List<TripHistoryRecord>>().future,
-        wait: const Duration(milliseconds: 20),
-      );
-      expect(trips.single.tripId, 'a');
-      expect(
-        await supportTrips(
-          phone: () async => throw StateError('x'),
-          server: () async => throw StateError('x'),
-        ),
-        isEmpty,
-      );
+    testWidgets('topic_off, the trip chosen on the writing page itself: it '
+        'stays too', (t) async {
+      desk.topicsOff.add('lost_item');
+      await openSupport(t);
+      await tap(t, 'live-ticket-new');
+      Future<void> topic(String code) async {
+        await tap(t, 'live-ticket-category');
+        await t.tap(find.text(supportCategoryLabel(code)).last);
+        await t.pumpAndSettle();
+      }
+
+      await topic('lost_item');
+      await tap(t, 'trip-picker-choose-MV-48213');
+      await write(t, 'I found a bag');
+      expect(find.text(tr.supportTopicClosed), findsOneWidget);
+      expect(_key('support-trip-card'), findsOneWidget);
+      await topic('other');
+      expect(_key('support-trip-card'), findsOneWidget);
+      await t.tap(_key('live-ticket-send'));
+      await t.pumpAndSettle();
+      expect(desk.sent.last['category'], 'other');
+      expect(desk.sent.last['tripId'], 'MV-48213');
     });
+
+    testWidgets('a trip that is not his any more and a lost connection: own '
+        'words, and the next try goes without the trip', (t) async {
+      desk
+        ..refuseTrip = true
+        ..failWithoutTrip = 1;
+      await openSupport(t);
+      await tap(t, 'support-topic-lost_item');
+      await tap(t, 'trip-picker-choose-MV-48213');
+      await write(t, 'I found a bag');
+      expect(desk.sent, hasLength(2));
+      expect(find.text(tr.supportTripNotYours), findsOneWidget);
+      expect(find.text(tr.supportSendFailed), findsNothing);
+      await t.tap(_key('live-ticket-send'));
+      await t.pumpAndSettle();
+      expect(desk.sent, hasLength(3));
+      expect(desk.sent.last.containsKey('tripId'), isFalse);
+      expect(desk.sent.last['text'], contains('MV-48213'));
+      // The same message as the try before: never two conversations.
+      expect(desk.keys[2], desk.keys[1]);
+      expect(_key('live-ticket-reply'), findsOneWidget);
+    });
+
+    testWidgets('the details cannot be read: no amount, no guess; he writes', (
+      t,
+    ) async {
+      desk.detailsRead = false;
+      await openSupport(t);
+      await tap(t, 'support-topic-payment');
+      await tap(t, 'trip-picker-choose-MV-48213');
+      await write(t, 'Wrong pay');
+      final text = desk.sent.single['text'] as String;
+      expect(text, contains('From: Storgatan, Södertälje'));
+      expect(text, isNot(contains('kr')));
+      expect(text, isNot(contains('12,')), reason: 'no house number');
+      expect(_key('support-trip-card'), findsOneWidget);
+    });
+  });
+
+  testWidgets('an older conversation without the details: the card from the '
+      'server (SC-2)', (t) async {
+    desk.tickets['tkt_7'] = {
+      'ticketId': 'tkt_7',
+      'category': 'ride_dispute',
+      'subject': 'Wrong drop-off address',
+      'status': 'open',
+      'tripId': 'trp_01JFX2257077000',
+      'messages': <Object>[
+        {'from': 'driver', 'text': 'The price was wrong.'},
+      ],
+    };
+    await openSupport(t);
+    await tap(t, 'live-ticket-tkt_7');
+    expect(find.text('Centralstationen, Stockholm'), findsOneWidget);
+    expect(
+      find.text('299,00 kr • ${paymentMethodText('cash')}'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('…257077000'), findsOneWidget);
+    expect(find.textContaining('trp_'), findsNothing);
+    expect(find.textContaining('Ida'), findsNothing);
+    expect(
+      t.getRect(_key('support-trip-card')).bottom,
+      lessThan(t.getRect(find.text('The price was wrong.')).top),
+    );
   });
 
   group('3, 4. writing and sending', () {
@@ -346,12 +499,14 @@ void main() {
         body['text'],
         'I found a bag\n\n'
         'MV-48213 • 2026-12-24 21:14\n'
-        'From: Storgatan 12, Södertälje\n'
+        'From: Storgatan, Södertälje\n'
         'To: Centralstationen, Stockholm\n'
-        '244 kr',
+        '299,00 kr • ${paymentMethodText('cash')}',
       );
       // Never the rider.
       expect(jsonEncode(body), isNot(contains('Ida')));
+      // The trip's total, never his earnings.
+      expect(jsonEncode(body), isNot(contains('244')));
     });
 
     testWidgets('the conversation is open at once, without a new read; back '
@@ -412,7 +567,10 @@ void main() {
       await tap(t, 'trip-picker-choose-MV-48213');
       await write(t, 'a' * 6000);
       expect((desk.sent.single['text'] as String).length, 5000);
-      expect(desk.sent.single['text'], endsWith('244 kr'));
+      expect(
+        desk.sent.single['text'],
+        endsWith('299,00 kr • ${paymentMethodText('cash')}'),
+      );
     });
   });
 
@@ -428,7 +586,7 @@ void main() {
       await t.pumpAndSettle();
       expect(bubbles(t), ['I found a bag', 'The rider comes today.']);
       expect(find.text('Centralstationen, Stockholm'), findsOneWidget);
-      expect(find.text('Storgatan 12, Södertälje'), findsOneWidget);
+      expect(find.text('Storgatan, Södertälje'), findsOneWidget);
       expect(find.text('${tr.today} • 21:14 • MV-48213'), findsOneWidget);
       expect(find.text(tr.supportMovera), findsOneWidget);
       Color? fill(String text) =>
@@ -459,7 +617,7 @@ void main() {
           expect(read.words, 'Line 1\n\nLine 2', reason: '$written $now');
           expect(read.trip!.tripId, 'MV-48213');
           expect(read.trip!.at, DateTime(2026, 12, 24, 21, 14));
-          expect(read.trip!.pickup, 'Storgatan 12, Södertälje');
+          expect(read.trip!.pickup, 'Storgatan, Södertälje');
           expect(read.trip!.dropoff, 'Centralstationen, Stockholm');
           expect(read.trip!.money, trip.money);
         }
@@ -467,7 +625,14 @@ void main() {
     });
 
     test('in doubt the message stays whole', () {
-      final text = SupportTrip.ofRecord(pickerTrips().first).under('Hello');
+      final text = SupportTrip(
+        tripId: 'MV-48213',
+        at: DateTime(2026, 12, 24, 21, 14),
+        pickup: 'Storgatan, Södertälje',
+        dropoff: 'Centralstationen, Stockholm',
+        money: '299,00 kr',
+      ).under('Hello');
+      expect(readSupportMessage(text).words, 'Hello');
       for (final other in [
         'Hello',
         'Hello\n\nSecond part',
@@ -587,6 +752,33 @@ void main() {
       expect(find.text(tr.supportReplyFailed), findsNothing);
     });
 
+    testWidgets('no answer: it asks slower and slower, at most every 5 '
+        'minutes; an answer brings 20 s back', (t) async {
+      await openConversation(t);
+      desk.down = true;
+      var reads = desk.ticketReads;
+      Future<int> during(Duration time) async {
+        await t.pump(time);
+        await t.pump();
+        final now = desk.ticketReads - reads;
+        reads = desk.ticketReads;
+        return now;
+      }
+
+      expect(await during(const Duration(seconds: 21)), 1);
+      expect(await during(const Duration(seconds: 21)), 0);
+      expect(await during(const Duration(seconds: 21)), 1);
+      for (var i = 0; i < 6; i++) {
+        await during(const Duration(minutes: 5));
+      }
+      expect(await during(const Duration(minutes: 5, seconds: 5)), 1);
+      expect(_key('live-ticket-reply'), findsOneWidget, reason: 'it stays');
+      desk.down = false;
+      await during(const Duration(minutes: 5, seconds: 5));
+      expect(await during(const Duration(seconds: 21)), 1);
+      expect(await during(const Duration(seconds: 21)), 1);
+    });
+
     testWidgets('left, the conversation is not read any more', (t) async {
       await openConversation(t);
       await t.pageBack();
@@ -664,6 +856,6 @@ void main() {
     final trip = SupportTrip.ofRecord(
       pickerTrips().firstWhere((r) => r.status != TripStatus.completed),
     );
-    expect(trip.money, '0 kr • ${tr.swTripStatusCancelledByRider}');
+    expect(trip.money, tr.swTripStatusCancelledByRider);
   });
 }

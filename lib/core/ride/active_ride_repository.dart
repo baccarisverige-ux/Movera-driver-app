@@ -712,6 +712,13 @@ abstract interface class TerminalRideRepository {
 bool validCoordinate(Object? value, {required bool latitude}) =>
     value is num && value.isFinite && value.abs() <= (latitude ? 90 : 180);
 
+/// A trip the server gives this driver (again) after it was over here.
+abstract interface class ReopenableRideRepository {
+  /// Takes the mark "went back to dispatch" of [tripId] away. A trip that
+  /// ended, or that the driver gave back himself, stays over.
+  Future<void> reopen(String tripId);
+}
+
 /// A journal may replace only its own trip or replay its already-installed next trip.
 abstract interface class RideHandoffRepository {
   Future<void> handoff(String expectedTripId, PersistedActiveRide next);

@@ -5384,6 +5384,8 @@
   "@remPhotoInside": {
     "description": "vehicle_photo_inside, inside remCarPhotosMissing."
   },
+  "schedPickupWas": "The pickup time was {time}.",
+  "@schedPickupWas": {"description": "(W1-10) A booked ride whose pickup time has passed: the line under \"Start now towards the pickup\".", "placeholders": {"time": {"type": "String"}}},
   "rcDateLabel": "Date",
   "@rcDateLabel": {
     "description": "Ride completed (wdone7, order 12:39 UTC 24 Dec): the row title of the day the trip ended (server trip details endedAt)."
@@ -5677,6 +5679,10 @@
   "sellerWhyNeeded": "Your company is the seller of the rides. These details are used on the rider's invoice.",
   "@sellerWhyNeeded": {
     "description": "v0.18.226 P1b (contract.json#sellerDetails.texts.whyNeeded): the fleet owner's Company details screen."
+  },
+  "sellerFromFleet": "Your rides are sold by your fleet. These details come from your fleet.",
+  "@sellerFromFleet": {
+    "description": "A 8 (contract.json#sellerDetails.texts.fromFleet): the Company details screen of a member of the fleet."
   },
   "sellerAddress": "Company address",
   "@sellerAddress": {
@@ -6081,6 +6087,14 @@
   "@tripPickerCancelled": {"description": "(driver-support-2) Trip picker filter: only trips that were cancelled."},
   "tripPickerNone": "No trips here.",
   "@tripPickerNone": {"description": "(driver-support-2) Trip picker: no trip for the chosen days and filter."},
+  "notifYouWrote": "You: {text}",
+  "@notifYouWrote": {"description": "(driver-support-2) wnot2: Notifications, a support conversation whose last words are the driver's own.", "placeholders": {"text": {"type": "String"}}},
+  "notifSupportWrote": "Movera Support: {text}",
+  "@notifSupportWrote": {"description": "(driver-support-2) wnot2: Notifications, a support conversation whose last words are support's.", "placeholders": {"text": {"type": "String"}}},
+  "supportWriteWithoutTrip": "Write without a trip",
+  "@supportWriteWithoutTrip": {"description": "(driver-support-2) Choose trip, topic Safety: the quiet line under the list (a trip that is going on is not in it)."},
+  "supportTripNotYours": "This trip is no longer yours. Your message goes to Movera without it. Try again.",
+  "@supportTripNotYours": {"description": "(driver-support-2) Support, 404 trip_not_found and the message could not be sent without the trip either."},
   "taximeterFixed": "Taximeter: {fare} (fixed price)",
   "@taximeterFixed": {
     "description": "Contract v0.18.209 moveraCredit.taximeter (owner 2026-12-11, full fare as a fixed price): the full fare keyed in the taximeter as a fixed price (the server's taximeter.fixedPrice). Verbatim contract moveraCredit.taximeter.texts.taximeterFixed.",

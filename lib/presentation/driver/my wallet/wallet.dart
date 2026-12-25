@@ -398,6 +398,7 @@ class _LiveWalletState extends State<_LiveWallet> {
                   MaterialPageRoute<void>(
                     builder: (_) => RecentPayoutsScreen(
                       items: payouts.data?.items ?? const [],
+                      nextCursor: payouts.data?.nextCursor,
                     ),
                   ),
                 )

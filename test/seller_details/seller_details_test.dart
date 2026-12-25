@@ -152,6 +152,11 @@ void main() {
       for (final (key, arbKey) in sellerTextKeys) {
         expect(arb[arbKey], (sd[key] as Map)[lang], reason: '$lang $key');
       }
+      expect(
+        arb['sellerFromFleet'],
+        (sd['fromFleet'] as Map)[lang],
+        reason: '$lang fromFleet',
+      );
       for (final gone in [
         'sellerSave',
         'sellerSaved',
@@ -294,6 +299,37 @@ void main() {
           );
           expect(find.byKey(const ValueKey('seller-vat-number')), findsNothing);
           expect(find.byType(TextField), findsNothing);
+        }
+      });
+
+      // A 8: the member drives for the seller, he is not the seller.
+      testWidgets('the member reads the fromFleet sentence, the owner his '
+          'own', (tester) async {
+        final contract =
+            jsonDecode(File('contracts/contract.json').readAsStringSync())
+                as Map<String, dynamic>;
+        final texts = (contract['sellerDetails'] as Map)['texts'] as Map;
+        final lang = country == 'SE' ? 'sv' : 'fr';
+        final forMember = (texts['fromFleet'] as Map)[lang] as String;
+        final forOwner = (texts['whyNeeded'] as Map)[lang] as String;
+        for (final owner in [true, false]) {
+          await tester.pumpWidget(const SizedBox());
+          await _host(
+            tester,
+            FleetSellerDetailsScreen(
+              account: _Server(_fleet(), owner: owner).session(),
+            ),
+          );
+          expect(
+            find.text(forOwner),
+            owner ? findsOneWidget : findsNothing,
+            reason: 'owner: $owner',
+          );
+          expect(
+            find.text(forMember),
+            owner ? findsNothing : findsOneWidget,
+            reason: 'owner: $owner',
+          );
         }
       });
 

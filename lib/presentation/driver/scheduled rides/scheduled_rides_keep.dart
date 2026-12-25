@@ -214,6 +214,9 @@ class _LeaveCountdownState extends State<LeaveCountdown> {
     );
   }
 
+  /// W1-10: a late ride stays his until the server says otherwise.
+  bool get _passed => !widget.pickupAt.isAfter((widget.now ?? DateTime.now)());
+
   Widget _banner(bool go, int minutes, {required bool tap}) {
     final color = go ? Colors.white : MoveraPageColors.ink;
     return Container(
@@ -245,10 +248,14 @@ class _LeaveCountdownState extends State<LeaveCountdown> {
                   ),
                 ),
                 KeepWordsText(
-                  tr.schedLeaveArrive(
-                    '${widget.earlyMin}',
-                    ServerReservation.clockOf(widget.pickupAt),
-                  ),
+                  _passed
+                      ? tr.schedPickupWas(
+                          ServerReservation.clockOf(widget.pickupAt),
+                        )
+                      : tr.schedLeaveArrive(
+                          '${widget.earlyMin}',
+                          ServerReservation.clockOf(widget.pickupAt),
+                        ),
                   style: MoveraPageText.second.copyWith(
                     color: go ? Colors.white : null,
                   ),

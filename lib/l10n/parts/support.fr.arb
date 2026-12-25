@@ -165,5 +165,9 @@
   "tripPickerRange": "{range} · {count, plural, one{{count} course} other{{count} courses}}",
   "tripPickerFinished": "Terminées",
   "tripPickerCancelled": "Annulées",
-  "tripPickerNone": "Aucune course ici."
+  "tripPickerNone": "Aucune course ici.",
+  "notifYouWrote": "Vous : {text}",
+  "notifSupportWrote": "Support Movera : {text}",
+  "supportWriteWithoutTrip": "Écrire sans course",
+  "supportTripNotYours": "Cette course n’est plus la vôtre. Votre message part sans elle. Réessayez."
 }

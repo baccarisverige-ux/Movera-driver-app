@@ -72,10 +72,12 @@ void main() {
     expect(find.text('Centralstationen, Stockholm'), findsOneWidget);
     expect(find.text('${tr.today} • 21:14'), findsOneWidget);
     expect(find.text('${tr.yesterday} • 22:31'), findsOneWidget);
-    expect(find.text('244 kr • MV-48213'), findsOneWidget);
-    // A cancelled trip shows how it ended (the contract words), no id.
+    // No money: the row has only his earnings, never the trip's total.
+    expect(find.text('MV-48213'), findsOneWidget);
+    expect(find.textContaining('kr'), findsNothing);
+    // A cancelled trip shows how it ended (the contract words).
     expect(
-      find.text('0 kr • ${tr.swTripStatusCancelledByRider}'),
+      find.text('MV-47988 • ${tr.swTripStatusCancelledByRider}'),
       findsOneWidget,
     );
   });

@@ -2,8 +2,11 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:movera/core/contracts/trip_status.dart';
+import 'package:movera/core/geo/street_without_number.dart';
+import 'package:movera/core/history/short_trip_id.dart';
 import 'package:movera/core/history/trip_history.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
+import 'package:movera/core/live/live_trip_history.dart';
 import 'package:movera/core/support/support_trip.dart';
 import 'package:movera/core/support/support_trips.dart';
 import 'package:movera/core/support/trip_picker_logic.dart';
@@ -24,13 +27,27 @@ enum TripPickerStatus { all, finished, cancelled }
 /// trips is not stopped here: the page closes itself.
 /// Sizes: d2.cjs px / 2.341; the rows wtrip5.cjs px / 3.069.
 class TripPickerPage extends StatefulWidget {
-  const TripPickerPage({super.key, this.clock, this.load});
+  const TripPickerPage({
+    super.key,
+    this.clock,
+    this.load,
+    this.server,
+    this.withoutTrip = false,
+  });
 
   /// Today's clock; tests give a fixed one.
   final DateTime Function()? clock;
 
-  /// The driver's trips (default: this phone's and the server's newest).
+  /// The trips kept on this phone (default: its own), for when the server
+  /// cannot be read.
   final Future<List<TripHistoryRecord>> Function()? load;
+
+  /// The driver's trips from the server (default: the live build's).
+  final LiveTripHistory? server;
+
+  /// "Write without a trip" under the list (Safety: a trip that is going on
+  /// is not in it).
+  final bool withoutTrip;
 
   @override
   State<TripPickerPage> createState() => _TripPickerPageState();
@@ -72,7 +89,14 @@ DateTime _monday(DateTime day) =>
     DateTime(day.year, day.month, day.day - (day.weekday - DateTime.monday));
 
 class _TripPickerPageState extends State<TripPickerPage> {
+  late final _trips = SupportTrips(phone: widget.load, server: widget.server);
   List<TripHistoryRecord>? _all;
+
+  /// The trips read for [_days]; null while they are read.
+  List<TripHistoryRecord>? _ofDays;
+
+  /// Said over the list, with "Try again".
+  bool _failed = false;
 
   /// Null: the newest trips.
   PickedDays? _days;
@@ -87,32 +111,62 @@ class _TripPickerPageState extends State<TripPickerPage> {
   }
 
   Future<void> _read() async {
-    List<TripHistoryRecord> all;
-    try {
-      all = await (widget.load ?? supportTrips)();
-    } catch (_) {
-      all = const [];
-    }
+    final all = await _trips.newest();
     if (!mounted) return;
     if (all.isNotEmpty) {
-      setState(() => _all = all);
+      setState(() {
+        _all = all;
+        _failed = _trips.failed;
+      });
     } else if (ModalRoute.of(context)?.isCurrent == true) {
       // Nothing to choose: he writes without a trip.
       Navigator.of(context).pop<TripPick>((trip: null));
     }
   }
 
+  Future<void> _readDays(PickedDays days) async {
+    setState(() {
+      _days = days;
+      _ofDays = null;
+      _failed = false;
+    });
+    final trips = await _trips.on(days.from, days.to);
+    if (!mounted || _days != days) return;
+    setState(() {
+      _ofDays = trips;
+      _failed = _trips.failed;
+    });
+  }
+
+  void _readAgain() {
+    if (_days case final days?) {
+      unawaited(_readDays(days));
+      return;
+    }
+    setState(() {
+      _all = null;
+      _failed = false;
+    });
+    unawaited(_read());
+  }
+
   Future<void> _pickDate() async {
-    final all = _all;
-    if (all == null) return;
+    if (_all == null) return;
     final days = await showMoveraSheet<PickedDays>(
       context: context,
       title: tr.acctPickDate,
-      builder: (_) =>
-          TripPickerCalendar(trips: _ofStatus(all), now: _now, initial: _days),
+      builder: (_) => TripPickerCalendar(
+        trips: (days) async => tripsOnDays(
+          _ofStatus(await _trips.on(days.from, days.to)),
+          days,
+          now: _now,
+        ),
+        now: _now,
+        initial: _days,
+      ),
     );
     if (days == null || !mounted) return;
-    setState(() => _days = days);
+    await _readDays(days);
   }
 
   List<TripHistoryRecord> _ofStatus(List<TripHistoryRecord> all) => [
@@ -127,9 +181,9 @@ class _TripPickerPageState extends State<TripPickerPage> {
 
   @override
   Widget build(BuildContext context) {
-    final all = _all;
-    final now = _now;
     final days = _days;
+    final all = days == null ? _all : _ofDays;
+    final now = _now;
     final some = _ofStatus(all ?? const []);
     final trips = days == null
         ? tripsForPicker(some, const RecentTrips(), now: now)
@@ -141,7 +195,12 @@ class _TripPickerPageState extends State<TripPickerPage> {
         icon: MoveraIcon.calendar,
         selected: days != null,
         onTap: _pickDate,
-        onClear: days == null ? null : () => setState(() => _days = null),
+        onClear: days == null
+            ? null
+            : () => setState(() {
+                _days = null;
+                _failed = false;
+              }),
       ),
       for (final (status, label) in [
         (TripPickerStatus.all, tr.filterAll),
@@ -159,58 +218,106 @@ class _TripPickerPageState extends State<TripPickerPage> {
       title: tr.tripPickerTitle,
       white: true,
       onBack: () => Navigator.of(context).maybePop(),
-      body: ListView(
-        padding: EdgeInsets.only(
-          top: 12.5,
-          bottom: 24 + MediaQuery.paddingOf(context).bottom,
-        ),
-        children: [
-          // Job 35: from text 1.6 the filters go under each other; below it
-          // they are one row, which scrolls on a small phone.
-          if (isLargeText(context))
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 15.64),
-              child: Wrap(spacing: 5.1, runSpacing: 2, children: chips),
-            )
-          else
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 15.64),
-              child: Row(
-                children: [
-                  for (final (i, chip) in chips.indexed) ...[
-                    if (i > 0) const SizedBox(width: 5.1),
-                    chip,
+      body: _overLine(
+        ListView(
+          padding: EdgeInsets.only(
+            top: 12.5,
+            bottom: 24 + MediaQuery.paddingOf(context).bottom,
+          ),
+          children: [
+            // Job 35: from text 1.6 the filters go under each other; below it
+            // they are one row, which scrolls on a small phone.
+            if (isLargeText(context))
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 15.64),
+                child: Wrap(spacing: 5.1, runSpacing: 2, children: chips),
+              )
+            else
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 15.64),
+                child: Row(
+                  children: [
+                    for (final (i, chip) in chips.indexed) ...[
+                      if (i > 0) const SizedBox(width: 5.1),
+                      chip,
+                    ],
                   ],
-                ],
-              ),
-            ),
-          if (all == null) const MoveraLoadingLine(),
-          if (all != null && trips.isEmpty)
-            Padding(
-              key: const ValueKey('trip-picker-none'),
-              padding: const EdgeInsets.fromLTRB(15.64, 24, 15.64, 0),
-              child: KeepWordsText(
-                tr.tripPickerNone,
-                textAlign: TextAlign.center,
-                style: MoveraPageText.style(
-                  14.3,
-                  color: MoveraPageColors.label,
                 ),
               ),
-            ),
-          for (final (i, trip) in trips.indexed)
-            TripPickerRow(
-              key: ValueKey('trip-picker-row-${trip.tripId}'),
-              trip: trip,
-              now: now,
-              last: i == trips.length - 1,
-              onChoose: () => Navigator.of(context).pop<TripPick>((trip: trip)),
-            ),
-        ],
+            if (all == null) const MoveraLoadingLine(),
+            if (_failed)
+              Padding(
+                key: const ValueKey('trip-picker-not-read'),
+                padding: const EdgeInsets.fromLTRB(15.64, 14, 15.64, 0),
+                child: Wrap(
+                  spacing: 8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    KeepWordsText(
+                      tr.couldNotLoadRideHistory,
+                      style: MoveraPageText.style(
+                        14.3,
+                        color: MoveraPageColors.label,
+                      ),
+                    ),
+                    MoveraTextButton(
+                      key: const ValueKey('trip-picker-try-again'),
+                      label: tr.gateTryAgain,
+                      onTap: _readAgain,
+                    ),
+                  ],
+                ),
+              ),
+            if (all != null && trips.isEmpty)
+              Padding(
+                key: const ValueKey('trip-picker-none'),
+                padding: const EdgeInsets.fromLTRB(15.64, 24, 15.64, 0),
+                child: KeepWordsText(
+                  tr.tripPickerNone,
+                  textAlign: TextAlign.center,
+                  style: MoveraPageText.style(
+                    14.3,
+                    color: MoveraPageColors.label,
+                  ),
+                ),
+              ),
+            for (final (i, trip) in trips.indexed)
+              TripPickerRow(
+                key: ValueKey('trip-picker-row-${trip.tripId}'),
+                trip: trip,
+                now: now,
+                last: i == trips.length - 1,
+                onChoose: () =>
+                    Navigator.of(context).pop<TripPick>((trip: trip)),
+              ),
+          ],
+        ),
       ),
     );
   }
+
+  /// "Write without a trip" stays in sight under the list, however long.
+  Widget _overLine(Widget list) => !widget.withoutTrip
+      ? list
+      : Column(
+          children: [
+            Expanded(child: list),
+            const Divider(height: 1, thickness: 1, color: Color(0xFFE9EBEF)),
+            SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(15.64, 4, 15.64, 4),
+                child: MoveraTextButton(
+                  key: const ValueKey('trip-picker-without-trip'),
+                  label: tr.supportWriteWithoutTrip,
+                  onTap: () =>
+                      Navigator.of(context).pop<TripPick>((trip: null)),
+                ),
+              ),
+            ),
+          ],
+        );
 }
 
 /// driver-support-2 (1): one filter; 33 high in the picture, 44 to tap. The
@@ -324,8 +431,8 @@ String tripCarAsset(String category) =>
     ? 'assets/images/cars/car_van.webp'
     : 'assets/images/cars/car_sedan.webp';
 
-/// wtrip5: one trip; the car, where it ended, the day and time, the fare
-/// and the trip (or how it ended), and "Choose".
+/// wtrip5: one trip; the car, where it ended, the day and time, the trip
+/// (and how it ended), and "Choose".
 class TripPickerRow extends StatelessWidget {
   const TripPickerRow({
     super.key,
@@ -345,9 +452,12 @@ class TripPickerRow extends StatelessWidget {
     final at => '${supportDay(at, now)} • ${DriverDates.time(at)}',
   };
 
-  String get _fareLine => trip.status == TripStatus.completed
-      ? '${trip.fare} • ${trip.tripId}'
-      : '${trip.fare} • ${tripOutcomeText(trip.status)}';
+  /// No money: the server's row has only his earnings, not the trip's total
+  /// (owner 2026-12-24: "write only the total").
+  String get _tripLine => [
+    shortTripId(trip.tripId),
+    if (trip.status != TripStatus.completed) tripOutcomeText(trip.status),
+  ].join(' • ');
 
   @override
   Widget build(BuildContext context) {
@@ -361,7 +471,7 @@ class TripPickerRow extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         KeepWordsText(
-          trip.dropoff,
+          streetWithoutNumber(trip.dropoff),
           style: MoveraPageText.style(
             15.64,
             weight: FontWeight.w500,
@@ -370,7 +480,7 @@ class TripPickerRow extends StatelessWidget {
           ),
         ),
         KeepWordsText(_when, style: sub),
-        KeepWordsText(_fareLine, style: sub),
+        KeepWordsText(_tripLine, style: sub),
       ],
     );
     final choose = FilledButton(
@@ -454,7 +564,8 @@ class TripPickerCalendar extends StatefulWidget {
     this.initial,
   });
 
-  final List<TripHistoryRecord> trips;
+  /// The trips of the picked days, for their number.
+  final Future<List<TripHistoryRecord>> Function(PickedDays days) trips;
   final DateTime now;
   final PickedDays? initial;
 
@@ -467,6 +578,22 @@ class _TripPickerCalendarState extends State<TripPickerCalendar> {
   DateTime? _from;
   DateTime? _to;
   late DateTime _month;
+
+  /// How many trips [_counted] hold; null while it is not known.
+  int? _count;
+  PickedDays? _counted;
+
+  void _countAgain() {
+    final days = _picked;
+    if (days == _counted) return;
+    _counted = days;
+    _count = null;
+    if (days == null) return;
+    unawaited(() async {
+      final trips = await widget.trips(days);
+      if (mounted && _counted == days) setState(() => _count = trips.length);
+    }());
+  }
 
   DateTime get _today => _day(widget.now);
 
@@ -535,9 +662,8 @@ class _TripPickerCalendarState extends State<TripPickerCalendar> {
   @override
   Widget build(BuildContext context) {
     final picked = _picked;
-    final count = picked == null
-        ? 0
-        : tripsOnDays(widget.trips, picked, now: widget.now).length;
+    _countAgain();
+    final count = _count;
     final canNext = DateTime(
       _month.year,
       _month.month + 1,
@@ -668,14 +794,18 @@ class _TripPickerCalendarState extends State<TripPickerCalendar> {
           const SizedBox(height: 13),
           if (picked != null)
             KeepWordsText(
-              tr.tripPickerRange(pickedDaysText(picked), count),
+              count == null
+                  ? pickedDaysText(picked)
+                  : tr.tripPickerRange(pickedDaysText(picked), count),
               textAlign: TextAlign.center,
               style: MoveraPageText.style(14.3, color: MoveraPageColors.label),
             ),
           const SizedBox(height: 18),
           MoveraButton(
             key: const ValueKey('trip-picker-show'),
-            label: tr.tripPickerShow(count),
+            label: picked != null && count == null
+                ? tr.tripPickerChoose
+                : tr.tripPickerShow(count ?? 0),
             onTap: picked == null
                 ? null
                 : () => Navigator.of(context).pop(picked),

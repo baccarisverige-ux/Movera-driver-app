@@ -1,8 +1,9 @@
 import 'package:flutter/foundation.dart';
+import 'package:movera/core/scheduled/smart_gap.dart';
 import 'package:movera/core/settings/settings_repository.dart';
 
 /// Ride categories a driver can drive (Q27). Admin decides them from the
-/// car (Vehicles in admin); the driver can switch some off in Ride
+/// car (Vehicles in admin) and the server follows it; the driver can switch some off in Ride
 /// preferences, and offers follow that choice.
 class DriverCategoryAccess {
   const DriverCategoryAccess({required this.vehicleId, required this.allowed});
@@ -21,7 +22,7 @@ class DriverCategoryAccess {
   ];
 
   /// The demo car, a black Mercedes-Benz E 220 with 4 seats: not XL and
-  /// not electric. A backend sends the admin's choice.
+  /// not electric. For the demo only ([allows]).
   static DriverCategoryAccess current = const DriverCategoryAccess(
     vehicleId: 'V-418',
     allowed: <String>[
@@ -41,7 +42,11 @@ class DriverCategoryAccess {
   static String nameOf(String category) =>
       category == 'XL' ? 'Movera XL' : category;
 
+  /// Live: always. The server sends only what the driver's real car may
+  /// drive; hidden here, an Exclusive offer would run out unseen and count
+  /// as ignored.
   bool allows(String category) {
+    if (SmartGap.liveBackend()) return true;
     final name = nameOf(category);
     return !all.contains(name) || allowed.contains(name);
   }
