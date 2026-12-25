@@ -193,6 +193,9 @@ class _SupportConversationState extends State<SupportConversation>
     super.dispose();
   }
 
+  static bool _ended(ServerTicket ticket) =>
+      ticket.status == 'closed' || ticket.status == 'resolved';
+
   @override
   Future<void> readAgain() async {
     // v0.18.231: reading the ticket marks it read, so not while he cannot
@@ -201,9 +204,15 @@ class _SupportConversationState extends State<SupportConversation>
       _readWhenBack = true;
       return;
     }
+    final refused = _closedOnSend;
+    late ServerTicket got;
     final answered = await read(
-      () => widget.tickets.one(widget.ticketId),
-      (next) => _ticket = next,
+      () async => got = await widget.tickets.one(widget.ticketId),
+      (next) {
+        _ticket = next;
+        // Asked on a page the server had closed, and open again.
+        if (refused && !_ended(got)) _closedOnSend = false;
+      },
     );
     _noAnswer = answered ? 0 : _noAnswer + 1;
   }
@@ -235,13 +244,14 @@ class _SupportConversationState extends State<SupportConversation>
       final closed =
           error.statusCode == 409 &&
           (error.reason == 'ticket_closed' || error.reason == 'ticket_solved');
+      // The card then says "Solved" or "Closed" too. Asked before the page
+      // is marked: only a later read opens it again (see [readAgain]).
+      if (closed) unawaited(readAgain());
       setState(() {
         _sending = false;
         _closedOnSend = closed;
         _error = closed ? null : tr.supportReplyFailed;
       });
-      // The card then says "Solved" or "Closed" too.
-      if (closed) unawaited(readAgain());
     } catch (_) {
       if (!mounted) return;
       setState(() {
@@ -370,10 +380,7 @@ class _SupportConversationState extends State<SupportConversation>
         }
         const inset = EdgeInsets.fromLTRB(15.8, 18, 15.8, 16);
         final chat = _chat(ticket);
-        final finished =
-            _closedOnSend ||
-            ticket.status == 'closed' ||
-            ticket.status == 'resolved';
+        final finished = _closedOnSend || _ended(ticket);
         _finished = finished;
         // Owner 2026-11-02 "Can't write": solved and closed tickets take no
         // more messages; the driver opens a new ticket.

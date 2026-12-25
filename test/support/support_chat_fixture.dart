@@ -1,0 +1,137 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:movera/core/api/api_client.dart';
+import 'package:movera/core/auth/token_store.dart';
+import 'package:movera/core/support/server_support_tickets.dart';
+import 'package:movera/presentation/driver/support/support_conversation.dart';
+
+http.Response _json(Object body, [int status = 200]) => http.Response(
+  jsonEncode(body),
+  status,
+  headers: {'content-type': 'application/json; charset=utf-8'},
+);
+
+/// One support conversation on the server.
+class ChatDesk {
+  String status = 'open';
+  String origin = 'person';
+  final messages = <Map<String, Object?>>[
+    {'from': 'driver', 'text': 'Hello'},
+  ];
+  final sent = <Map<String, dynamic>>[];
+  int reads = 0;
+
+  /// Every request fails: no connection, or the server is away.
+  bool offline = false;
+  bool down = false;
+
+  /// Only reading the conversation fails.
+  bool readsDown = false;
+
+  /// The next read is held until completed; its answer is of the moment it
+  /// was asked.
+  Completer<void>? holdRead;
+
+  Map<String, Object?> ticket(String id) => {
+    'ticketId': id,
+    'category': 'help',
+    'subject': 'Help',
+    'status': status,
+    'origin': origin,
+    'messages': messages,
+  };
+
+  Future<http.Response> call(http.Request request) async {
+    if (offline) throw http.ClientException('no route');
+    final parts = request.url.pathSegments;
+    if (request.method == 'GET') {
+      if (parts.last == 'topics') {
+        return _json({'country': 'SE', 'topics': supportTopics});
+      }
+      reads++;
+      if (down || (readsDown && holdRead == null)) {
+        return _json({'code': 'unavailable', 'message': 'x'}, 503);
+      }
+      final answer = _json(ticket(parts.last));
+      final hold = holdRead;
+      holdRead = null;
+      await hold?.future;
+      return answer;
+    }
+    final body = jsonDecode(request.body) as Map<String, dynamic>;
+    if (down) return _json({'code': 'unavailable', 'message': 'x'}, 503);
+    if (parts.last == 'tickets') {
+      sent.add(body);
+      return _json(ticket('tkt_new'), 201);
+    }
+    if (parts.last == 'messages' &&
+        (status == 'closed' || status == 'resolved')) {
+      return _json({
+        'code': 'conflict',
+        'message': 'x',
+        'requestId': 'r',
+        'retryable': false,
+        'reason': status == 'closed' ? 'ticket_closed' : 'ticket_solved',
+      }, 409);
+    }
+    sent.add(body);
+    if (parts.last == 'messages') {
+      messages.add({'from': 'driver', 'text': body['text']});
+    }
+    return _json(ticket(parts[parts.length - 2]), 201);
+  }
+
+  late final tickets = ServerSupportTickets(
+    api: ApiClient(
+      client: MockClient(call),
+      baseUri: Uri.parse('https://api.test.movera.se'),
+      tokens: MemoryTokenStore()..save(access: 'a', refresh: 'r'),
+    ),
+  );
+}
+
+Finder byName(String name) => find.byKey(ValueKey<String>(name));
+final replyBox = byName('live-ticket-reply');
+final replySend = byName('live-ticket-reply-send');
+
+String wordsIn(WidgetTester t, Finder box) =>
+    t.widget<TextField>(box).controller!.text;
+
+Future<void> openChat(
+  WidgetTester t,
+  ChatDesk desk, {
+  String id = 'tkt_1',
+  Size size = const Size(390, 844),
+}) async {
+  await t.binding.setSurfaceSize(size);
+  addTearDown(() => t.binding.setSurfaceSize(null));
+  await t.pumpWidget(
+    MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: SupportConversation(
+        key: UniqueKey(),
+        ticketId: id,
+        tickets: desk.tickets,
+      ),
+    ),
+  );
+  await t.pumpAndSettle();
+}
+
+/// The next quiet read.
+Future<void> quietRead(WidgetTester t) async {
+  await t.pump(const Duration(seconds: 21));
+  await t.pumpAndSettle();
+}
+
+Future<void> sendReply(WidgetTester t, String words) async {
+  await t.enterText(replyBox, words);
+  await t.pump();
+  await t.tap(replySend);
+  await t.pumpAndSettle();
+}
