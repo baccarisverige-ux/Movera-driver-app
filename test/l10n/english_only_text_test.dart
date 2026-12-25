@@ -28,6 +28,8 @@ import 'literal_scanner.dart';
 /// inventory (not shown), the country list and the admin text defaults
 /// (both checked below), and the demo history seed.
 const _dataFiles = {
+  // The drawing of the paper (SVG).
+  'lib/presentation/driver/content/new_terms_page.dart',
   'lib/core/dispatch/demo_dispatch_repository.dart',
   'lib/core/admin/driver_home_admin_content.dart',
   'lib/core/money/bank_account.dart',

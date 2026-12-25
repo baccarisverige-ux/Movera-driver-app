@@ -11,7 +11,9 @@ import 'package:movera/core/legal/driver_legal.dart';
 import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/core/session/driver_session_controller.dart';
 import 'package:movera/presentation/driver/content/min_version_screen.dart';
+import 'package:movera/presentation/driver/content/new_terms_page.dart';
 import 'package:movera/presentation/driver/safety%20toolkits/safety_toolkits.dart';
+import 'package:movera/widgets/large_text.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// Contract v0.10.0 §19 over every screen: the app-versions rule ("Update
@@ -438,31 +440,15 @@ class _TermsAcceptScreenState extends State<TermsAcceptScreen> {
   @override
   Widget build(BuildContext context) {
     final item = widget.item;
-    return _FullScreen(
+    return NewTermsPage(
       key: const ValueKey<String>('content-terms'),
-      icon: Icons.article_outlined,
       title: item.title.isEmpty ? tr.contentTermsTitle : item.title,
-      body: SingleChildScrollView(
-        child: Text(item.textIn(DriverAppTexts.language), style: _bodyStyle),
-      ),
-      expandBody: true,
-      actions: [
-        if (_failed)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: Text(
-              tr.contentTermsFailed,
-              textAlign: TextAlign.center,
-              style: const TextStyle(color: Color(0xFFCB424B)),
-            ),
-          ),
-        FilledButton(
-          key: const ValueKey<String>('content-terms-accept'),
-          onPressed: _busy ? null : _accept,
-          style: _primary,
-          child: Text(tr.contentTermsAccept, style: _label),
-        ),
+      text: [
+        Text(item.textIn(DriverAppTexts.language), style: NewTermsPage.body),
       ],
+      acceptKey: const ValueKey<String>('content-terms-accept'),
+      failed: _failed,
+      onAccept: _busy ? null : _accept,
     );
   }
 }
@@ -501,54 +487,30 @@ class _LegalAcceptScreenState extends State<LegalAcceptScreen> {
   Widget build(BuildContext context) {
     final texts = widget.legal.current;
     final language = DriverAppTexts.language;
-    final title = TextStyle(
-      color: const Color(0xFF111614),
-      fontSize: 17,
-      fontWeight: FontWeight.w800,
-    );
-    return _FullScreen(
+    final docs = [
+      if (texts != null) ...[texts.terms, texts.privacy],
+    ];
+    return NewTermsPage(
       key: const ValueKey<String>('legal-accept'),
-      icon: Icons.article_outlined,
       title: tr.contentTermsTitle,
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (texts != null)
-              for (final doc in [texts.terms, texts.privacy]) ...[
-                Semantics(
-                  header: true,
-                  child: Text(doc.titleIn(language), style: title),
-                ),
-                const SizedBox(height: 8),
-                for (final paragraph in doc.paragraphsIn(language))
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: Text(paragraph, style: _bodyStyle),
-                  ),
-                const SizedBox(height: 12),
-              ],
-          ],
-        ),
-      ),
-      expandBody: true,
-      actions: [
-        if (_failed)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: Text(
-              tr.contentTermsFailed,
-              textAlign: TextAlign.center,
-              style: const TextStyle(color: Color(0xFFCB424B)),
-            ),
+      text: [
+        for (final (i, doc) in docs.indexed) ...[
+          if (i > 0) const SizedBox(height: 14.9),
+          Semantics(
+            header: true,
+            child: KeepWordsText(doc.titleIn(language), style: NewTermsPage.part),
           ),
-        FilledButton(
-          key: const ValueKey<String>('legal-accept-button'),
-          onPressed: _busy ? null : _accept,
-          style: _primary,
-          child: Text(tr.contentTermsAccept, style: _label),
-        ),
+          const SizedBox(height: 4.4),
+          for (final (k, paragraph) in doc.paragraphsIn(language).indexed)
+            Padding(
+              padding: EdgeInsets.only(top: k == 0 ? 0 : 10),
+              child: Text(paragraph, style: NewTermsPage.body),
+            ),
+        ],
       ],
+      acceptKey: const ValueKey<String>('legal-accept-button'),
+      failed: _failed,
+      onAccept: _busy ? null : _accept,
     );
   }
 }
@@ -574,14 +536,12 @@ class _FullScreen extends StatelessWidget {
     required this.title,
     required this.body,
     required this.actions,
-    this.expandBody = false,
   });
 
   final IconData icon;
   final String title;
   final Widget body;
   final List<Widget> actions;
-  final bool expandBody;
 
   @override
   Widget build(BuildContext context) {
@@ -594,7 +554,7 @@ class _FullScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (!expandBody) const Spacer(),
+                const Spacer(),
                 Icon(icon, size: 56, color: const Color(0xFF111614)),
                 const SizedBox(height: 18),
                 Text(
@@ -607,8 +567,8 @@ class _FullScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 12),
-                if (expandBody) Expanded(child: body) else body,
-                if (!expandBody) const Spacer(),
+                body,
+                const Spacer(),
                 const SizedBox(height: 16),
                 ...actions,
               ],
