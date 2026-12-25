@@ -138,6 +138,9 @@ class _HeldRoads implements RouteRepository {
     return road.future;
   }
 
+  /// A road is asked for and not answered yet.
+  bool get waiting => held.any((ask) => !ask.$3.isCompleted);
+
   void release() {
     for (final (from, to, road) in held) {
       if (!road.isCompleted) {
@@ -933,6 +936,15 @@ void main() {
         find.byKey(const ValueKey<String>('exclusive-radar-touch-target')),
         findsOneWidget,
       );
+      // The pins are painted in real time before the road is asked for; a
+      // test before this one in the file had painted them already.
+      for (var i = 0; i < 40 && !roads.waiting; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 25)),
+        );
+        await tester.pump();
+      }
+      expect(roads.waiting, isTrue, reason: 'the road is asked for');
       roads.release();
       await _frames(tester, const Duration(seconds: 1));
       final map = tester.widget<CustomGoogleMap>(find.byType(CustomGoogleMap));
