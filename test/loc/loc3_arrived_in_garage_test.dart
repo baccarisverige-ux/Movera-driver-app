@@ -343,6 +343,44 @@ void main() {
     });
   }
 
+  // The build switch is off (the default): as in build 103.
+  group('switch off', () {
+    for (final atStop in [false, true]) {
+      final where = atStop ? 'stop' : 'pickup';
+
+      testWidgets('$where: a rough tap is not sent, the driver reads that '
+          'there is no location', (tester) async {
+        if (!atStop) _Gps.point = const GeoPoint(59.3327, 18.0649);
+        _Gps.age = const Duration(seconds: 5);
+        final live = await reopen(
+          tester,
+          atStop ? projection(stop) : toPickup(),
+        );
+        await tapArrived(tester);
+        expect(places, isEmpty);
+        expect(
+          find.text(tr.locationUnavailableEnableLocationToConfirm),
+          findsOneWidget,
+        );
+        await leave(tester, live);
+      });
+
+      testWidgets('$where: a good place goes, without its age', (tester) async {
+        if (!atStop) _Gps.point = const GeoPoint(59.3327, 18.0649);
+        _Gps.accuracy = 8;
+        final live = await reopen(
+          tester,
+          atStop ? projection(stop) : toPickup(),
+        );
+        await tapArrived(tester);
+        final place = places.single! as Map;
+        expect(place['accuracy'], 8);
+        expect(place, isNot(contains('ageAtSendMs')));
+        await leave(tester, live);
+      });
+    }
+  });
+
   testWidgets('a newer good fix far away decides alone, not the wide one '
       'before it', (tester) async {
     _Gps.point = const GeoPoint(59.3327, 18.0649);
