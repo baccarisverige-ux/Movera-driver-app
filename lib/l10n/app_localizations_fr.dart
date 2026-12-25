@@ -6493,6 +6493,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get pinRequiredChip => 'Code PIN requis';
 
   @override
+  String get safetyPinAreaAlways => 'Cette zone demande toujours un PIN.';
+
+  @override
+  String get safetyPinWhenRiderAsks => 'Seulement si le passager le demande';
+
+  @override
+  String get safetyToolkitGetHelp => 'Obtenir de l’aide';
+
+  @override
   String get sellerTitle => 'Informations de l\'entreprise';
 
   @override

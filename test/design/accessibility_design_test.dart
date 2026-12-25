@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:movera/core/session/driver_runtime_config.dart';
 import 'package:movera/core/settings/settings_repository.dart';
@@ -25,7 +24,8 @@ void main() {
       authRequired: true,
     );
     final key = await pumpDesignPage(t, const Accessibility());
-    expect(find.text('Hearing'), findsOneWidget);
+    // Owner 2026-12-25: not built yet, so not shown.
+    expect(find.text('Hearing'), findsNothing);
     expect(
       t.widget<MoveraNotice>(find.byType(MoveraNotice)).text,
       'These preferences are saved on this phone.',
@@ -33,7 +33,7 @@ void main() {
     await designShot(t, key, 'wacc1-built');
   });
 
-  testWidgets('a tap on Flash saves it; Hearing opens its dialog', (t) async {
+  testWidgets('a tap on Flash saves it; no Hearing', (t) async {
     await pumpDesignPage(t, const Accessibility());
     await t.tap(find.byType(MoveraSwitch).first);
     await t.pump(const Duration(milliseconds: 400));
@@ -45,8 +45,6 @@ void main() {
       () => SettingsRepository().read('accessibility'),
     );
     expect(saved?['flash'], isTrue);
-    await t.tap(find.text('Hearing'));
-    await t.pump(const Duration(milliseconds: 400));
-    expect(find.byType(AlertDialog), findsOneWidget);
+    expect(find.text('Hearing'), findsNothing);
   });
 }

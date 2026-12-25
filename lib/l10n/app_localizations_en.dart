@@ -6386,6 +6386,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pinRequiredChip => 'PIN required';
 
   @override
+  String get safetyPinAreaAlways => 'This area always asks for a PIN.';
+
+  @override
+  String get safetyPinWhenRiderAsks => 'Only when the rider asks for it';
+
+  @override
+  String get safetyToolkitGetHelp => 'Get help';
+
+  @override
   String get sellerTitle => 'Company details';
 
   @override

@@ -13,6 +13,8 @@ import 'package:movera/core/safety/safety_audio_option.dart';
 import 'package:movera/presentation/driver/accept%20ride/ride_check_card.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:movera/widgets/movera_page.dart';
+import 'package:movera/core/settings/not_built_options.dart';
+import 'package:movera/core/ride/zone_pin_rule.dart';
 
 /// Contract v0.18.5 `safety.onlyDuringTrip` (owner 2026-10-30 "Only during
 /// a trip (Recommended)"): [duringTrip] false (Home, Settings) shows only
@@ -426,7 +428,7 @@ class _SafetyToolKitsState extends State<SafetyToolKits> {
   }
 
   /// Safety preferences in the new design (approved picture wsaf1): the
-  /// same three switches, all fixed (Ride check on, set by Movera).
+  /// switches, all fixed: PIN as the zone decides, Ride check on (Movera).
   Future<void> _openPreferences() {
     if (!_ownsRoute) return Future<void>.value();
     return showModalBottomSheet<void>(
@@ -442,20 +444,29 @@ class _SafetyToolKitsState extends State<SafetyToolKits> {
         child: MoveraBand(
           bottomLine: false,
           children: [
+            // The zone decides (contract `pickupPin`), or the rider
+            // (`pinPerZone`); never a choice on this phone.
             MoveraSwitchRow(
+              key: const ValueKey('pin-preference'),
               icon: MoveraIcon.password,
               title: tr.pinVerification,
-              subtitle: tr.safetyUnavailableWithoutVerification,
-              value: false,
+              subtitle: switch (ZonePinRule.current?.required) {
+                true => tr.safetyPinAreaAlways,
+                false => tr.safetyPinWhenRiderAsks,
+                null => tr.livePinSoon,
+              },
+              value: ZonePinRule.current?.required ?? false,
               onChanged: null,
             ),
-            MoveraSwitchRow(
-              icon: MoveraIcon.squareShareLine,
-              title: tr.safetyAutoTripSharing,
-              subtitle: tr.safetyUnavailableWithoutSharing,
-              value: false,
-              onChanged: null,
-            ),
+            // Not built yet, so not shown (owner 2026-12-25).
+            if (NotBuiltOptions.tripSharing)
+              MoveraSwitchRow(
+                icon: MoveraIcon.squareShareLine,
+                title: tr.safetyAutoTripSharing,
+                subtitle: tr.safetyUnavailableWithoutSharing,
+                value: false,
+                onChanged: null,
+              ),
             MoveraSwitchRow(
               key: const ValueKey('ride-check-preference'),
               icon: MoveraIcon.shieldCheck,
@@ -610,14 +621,17 @@ class _SafetyToolKitsState extends State<SafetyToolKits> {
                         ),
                         divider,
                       ],
-                      _row(
-                        icon: AppAssets.solarUploadMinimalistic,
-                        title: tr.safetyShareTrip,
-                        hint: tr.safetyShareTripHint,
-                        trailing: _chevron,
-                        onTap: _shareTrip,
-                      ),
-                      divider,
+                      // Not built yet, so not shown (owner 2026-12-25).
+                      if (NotBuiltOptions.tripSharing) ...[
+                        _row(
+                          icon: AppAssets.solarUploadMinimalistic,
+                          title: tr.safetyShareTrip,
+                          hint: tr.safetyShareTripHint,
+                          trailing: _chevron,
+                          onTap: _shareTrip,
+                        ),
+                        divider,
+                      ],
                       _row(
                         key: const ValueKey('ride-check-info'),
                         icon: AppAssets.solarShieldWarning,
