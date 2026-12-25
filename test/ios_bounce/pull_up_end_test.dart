@@ -84,7 +84,7 @@ void main() {
     await finger.up();
     await tester.pumpAndSettle();
     expect(top(tester, 'r29'), before);
-    expect(felt, everyElement('selectionClick'));
+    expect(felt, everyElement('lightImpact'));
     expect(felt, isNotEmpty);
   });
 
@@ -97,12 +97,7 @@ void main() {
     final before = top(tester, 'r29');
     final finger = await touch(tester);
     await up(tester, finger, 300);
-    expect(felt, [
-      'selectionClick',
-      'selectionClick',
-      'selectionClick',
-      'mediumImpact',
-    ]);
+    expect(felt, ['lightImpact', 'lightImpact', 'lightImpact', 'mediumImpact']);
     await tester.pump(const Duration(milliseconds: 100));
     await tester.pump(const Duration(seconds: 2));
     await tester.pump();
@@ -138,7 +133,7 @@ void main() {
     expect(top(tester, 'r29'), greaterThan(low));
     await finger.up();
     await tester.pumpAndSettle();
-    expect(felt, everyElement('selectionClick'));
+    expect(felt, everyElement('lightImpact'));
   });
 
   testWidgets('a throw that reaches the end does not pull', (tester) async {

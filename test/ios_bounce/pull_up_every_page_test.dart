@@ -109,10 +109,10 @@ void main() {
               await designShot(t, shot, 'pull-${entry.key}');
             }
           }
-          expect(felt.where((f) => f != 'lightImpact'), [
-            'selectionClick',
-            'selectionClick',
-            'selectionClick',
+          expect(felt, [
+            'lightImpact',
+            'lightImpact',
+            'lightImpact',
             'mediumImpact',
           ], reason: '$way $room');
           expect(list.position.pixels, end);

@@ -163,7 +163,7 @@ class _PullUpEndState extends State<PullUpEnd>
       _show(PullUpFilm.full);
       return;
     }
-    if (steps > _steps) HapticFeedback.selectionClick();
+    if (steps > _steps) HapticFeedback.lightImpact();
     _steps = steps;
     _show(pull);
   }
