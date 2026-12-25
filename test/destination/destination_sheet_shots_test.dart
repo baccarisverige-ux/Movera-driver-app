@@ -10,7 +10,6 @@ import 'package:movera/core/geo/geo_point.dart';
 import 'package:movera/core/ride/active_ride_repository.dart';
 import 'package:movera/presentation/driver/destination%20mode/destination_confirm.dart';
 import 'package:movera/presentation/driver/destination%20mode/destination_picker.dart';
-import 'package:movera/widgets/single_route_entry.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart' show LatLng;
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -111,13 +110,9 @@ void main() {
 
 void openDestination(WidgetTester tester, DestinationSearch search) {
   final page = tester.element(byKey('ride-sheet-head'));
-  pushSingle<DriverDestinationResult>(
+  DriverDestinationPicker.open(
     page,
-    MaterialPageRoute(
-      builder: (_) => DriverDestinationPicker(
-        origin: const LatLng(59.3293, 18.0686),
-        search: search,
-      ),
-    ),
+    origin: const LatLng(59.3293, 18.0686),
+    search: search,
   );
 }

@@ -5,7 +5,10 @@ import 'package:movera/core/geo/geo_point.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/core/routing/route_repository.dart';
+import 'package:movera/presentation/driver/accept%20ride/ride_sheet_style.dart';
 import 'package:movera/presentation/driver/destination%20mode/destination_confirm.dart';
+import 'package:movera/presentation/driver/destination%20mode/destination_sheet.dart';
+import 'package:movera/widgets/large_text.dart';
 import 'package:movera/widgets/owned_route_exit.dart';
 import 'package:movera/widgets/single_route_entry.dart';
 import 'package:flutter/material.dart';
@@ -48,17 +51,23 @@ class DriverDestinationPicker extends StatefulWidget {
   /// search on a live build, the demo's sample places otherwise.
   final DestinationSearch? search;
 
+  /// The one way the app opens it: a sheet over the page of [context].
   static Future<DriverDestinationResult?> open(
     BuildContext context, {
+    LatLng? origin,
+    RouteRepository? routeRepository,
     DestinationSearch? search,
-  }) {
-    return pushSingle<DriverDestinationResult>(
-      context,
-      MaterialPageRoute(
-        builder: (_) => DriverDestinationPicker(search: search),
+  }) => pushSingle<DriverDestinationResult>(
+    context,
+    DestinationSheetRoute(
+      context: context,
+      builder: (_) => DriverDestinationPicker(
+        origin: origin,
+        routeRepository: routeRepository,
+        search: search,
       ),
-    );
-  }
+    ),
+  );
 
   @override
   State<DriverDestinationPicker> createState() =>
@@ -66,11 +75,6 @@ class DriverDestinationPicker extends StatefulWidget {
 }
 
 class _DriverDestinationPickerState extends State<DriverDestinationPicker> {
-  static const Color _ink = Color(0xFF252E3A);
-  static const Color _muted = Color(0xFF7D898F);
-  static const Color _line = Color(0xFFE3E8E5);
-  static const Color _softGreen = Color(0xFFF0F6F2);
-
   /// How long typing pauses before the server is asked.
   static const Duration _debounce = Duration(milliseconds: 300);
 
@@ -193,7 +197,9 @@ class _DriverDestinationPickerState extends State<DriverDestinationPicker> {
     }
     _selectionReturned = true;
     final place = await _search.resolve(choice);
-    if (!mounted) {
+    // Closed meanwhile: on its way down it is still mounted, and a pop here
+    // would close the page behind.
+    if (!mounted || ModalRoute.of(context)?.isCurrent != true) {
       return;
     }
     final point = place?.position;
@@ -239,412 +245,35 @@ class _DriverDestinationPickerState extends State<DriverDestinationPicker> {
   @override
   Widget build(BuildContext context) {
     final results = _results;
-    final bottomInset = MediaQuery.paddingOf(context).bottom;
-
-    return Scaffold(
-      backgroundColor: const Color(0xFFFBFCFB),
-      body: SafeArea(
-        bottom: false,
-        child: SingleChildScrollView(
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
-                child: Row(
-                  children: [
-                    Material(
-                      color: Colors.white,
-                      elevation: 1,
-                      shadowColor: Colors.black.withValues(alpha: 0.08),
-                      shape: const CircleBorder(),
-                      child: IconButton(
-                        tooltip: tr.back,
-                        key: const ValueKey<String>('destination-picker-back'),
-                        onPressed: () => popOwned(context),
-                        icon: const Icon(
-                          Icons.arrow_back_ios_new_rounded,
-                          size: 17,
-                          color: _ink,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 13),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            tr.destination,
-                            style: TextStyle(
-                              color: _ink,
-                              fontSize: 22,
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: -0.5,
-                            ),
-                          ),
-                          SizedBox(height: 1),
-                          Text(
-                            tr.destChooseOneAddress,
-                            style: TextStyle(
-                              color: _muted,
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 18),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Container(
-                  padding: const EdgeInsets.fromLTRB(12, 11, 12, 11),
-                  decoration: BoxDecoration(
-                    color: _softGreen,
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: const Color(0xFFDDEAE2)),
-                  ),
-                  child: Row(
-                    children: [
-                      _DirectionBadge(),
-                      SizedBox(width: 11),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              tr.destTripsInYourDirection,
-                              style: TextStyle(
-                                color: _ink,
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                            SizedBox(height: 2),
-                            Text(
-                              tr.destMoveraPrioritizes,
-                              style: TextStyle(
-                                color: _muted,
-                                fontSize: 10.5,
-                                height: 1.3,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 15),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Material(
-                  color: Colors.white,
-                  elevation: 2,
-                  shadowColor: Colors.black.withValues(alpha: 0.08),
-                  borderRadius: BorderRadius.circular(20),
-                  child: TextField(
-                    key: const ValueKey<String>('destination-search'),
-                    controller: _searchController,
-                    focusNode: _searchFocus,
-                    onChanged: (_) => _onQueryChanged(),
-                    textInputAction: TextInputAction.search,
-                    style: const TextStyle(
-                      color: _ink,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                    ),
-                    decoration: InputDecoration(
-                      hintText: tr.destAddAddress,
-                      hintStyle: const TextStyle(
-                        color: Color(0xFF9BA4A8),
-                        fontWeight: FontWeight.w600,
-                      ),
-                      prefixIcon: const Padding(
-                        padding: EdgeInsets.only(left: 3),
-                        child: Icon(
-                          Icons.search_rounded,
-                          color: _ink,
-                          size: 22,
-                        ),
-                      ),
-                      suffixIcon: _searchController.text.isEmpty
-                          ? null
-                          : IconButton(
-                              tooltip: tr.close,
-                              key: const ValueKey<String>(
-                                'destination-search-clear',
-                              ),
-                              onPressed: () {
-                                _searchController.clear();
-                                _onQueryChanged();
-                              },
-                              icon: const Icon(
-                                Icons.close_rounded,
-                                size: 19,
-                                color: _muted,
-                              ),
-                            ),
-                      filled: true,
-                      fillColor: Colors.white,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(20),
-                        borderSide: BorderSide.none,
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(20),
-                        borderSide: const BorderSide(color: Color(0xFFE6EAE8)),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(20),
-                        borderSide: const BorderSide(
-                          color: Color(0xFFBFD1C6),
-                          width: 1.4,
-                        ),
-                      ),
-                      contentPadding: const EdgeInsets.symmetric(vertical: 17),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 19),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        _query.isNotEmpty
-                            ? tr.destResults
-                            : _recent.isNotEmpty
-                            ? tr.destRecentAddresses
-                            : tr.destSuggestedAddresses,
-                        style: const TextStyle(
-                          color: _ink,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    if (_query.isNotEmpty && !_searching)
-                      Text(
-                        tr.destResultsFound(results.length),
-                        style: const TextStyle(
-                          color: _muted,
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 8),
-              SizedBox(
-                child: _searching && results.isEmpty
-                    ? const Padding(
-                        padding: EdgeInsets.all(24),
-                        child: Center(
-                          child: SizedBox.square(
-                            dimension: 22,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2.4,
-                              color: _ink,
-                            ),
-                          ),
-                        ),
-                      )
-                    : _searchFailed
-                    ? _NoDestinationResults(
-                        title: tr.destSearchUnavailable,
-                        body: tr.destSearchTryAgain,
-                      )
-                    : results.isEmpty && _query.isEmpty
-                    ? _NoDestinationResults(
-                        icon: Icons.search_rounded,
-                        title: tr.destSearchStart,
-                        body: tr.destSearchStartBody,
-                      )
-                    : results.isEmpty
-                    ? const _NoDestinationResults()
-                    : ListView.separated(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        keyboardDismissBehavior:
-                            ScrollViewKeyboardDismissBehavior.onDrag,
-                        padding: EdgeInsets.fromLTRB(
-                          12,
-                          0,
-                          12,
-                          18 + bottomInset,
-                        ),
-                        itemCount: results.length,
-                        separatorBuilder: (_, __) => const Divider(
-                          height: 1,
-                          indent: 66,
-                          endIndent: 10,
-                          color: _line,
-                        ),
-                        itemBuilder: (context, index) {
-                          final place = results[index];
-                          return _DestinationRow(
-                            place: place,
-                            onTap: () => unawaited(_select(place)),
-                          );
-                        },
-                      ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _DirectionBadge extends StatelessWidget {
-  const _DirectionBadge();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 38,
-      width: 38,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFDDE7E1)),
-      ),
-      child: const Icon(
-        Icons.near_me_rounded,
-        color: Color(0xFF315E4D),
-        size: 18,
-      ),
-    );
-  }
-}
-
-class _DestinationRow extends StatelessWidget {
-  const _DestinationRow({required this.place, required this.onTap});
-
-  final DestinationPlace place;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        key: ValueKey<String>('destination-result-${place.id}'),
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(18),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(8, 11, 8, 11),
-          child: Row(
-            children: [
-              Container(
-                height: 42,
-                width: 42,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF0F3F2),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Icon(
-                  place.recent
-                      ? Icons.history_rounded
-                      : Icons.location_on_rounded,
-                  color: const Color(0xFF46534D),
-                  size: 20,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      place.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: _DriverDestinationPickerState._ink,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      place.address,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: _DriverDestinationPickerState._muted,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              const Icon(
-                Icons.arrow_forward_ios_rounded,
-                color: Color(0xFF9AA3A0),
-                size: 14,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _NoDestinationResults extends StatelessWidget {
-  const _NoDestinationResults({
-    this.icon = Icons.location_off_outlined,
-    this.title,
-    this.body,
-  });
-
-  final IconData icon;
-  final String? title;
-  final String? body;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
+    return DestinationSheet(
+      title: tr.destination,
+      underTitle: tr.destChooseOneAddress,
+      onBack: () => popOwned(context),
       child: Padding(
-        padding: EdgeInsets.fromLTRB(32, 0, 32, 72),
+        padding: const EdgeInsets.fromLTRB(
+          DestinationLook.side,
+          15.7,
+          DestinationLook.side,
+          0,
+        ),
         child: Column(
-          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Icon(icon, color: Color(0xFF9AA4A0), size: 30),
-            SizedBox(height: 10),
-            Text(
-              title ?? tr.destNoAddressFound,
-              style: TextStyle(
-                color: Color(0xFF252E3A),
-                fontSize: 14,
-                fontWeight: FontWeight.w800,
+            _field(),
+            if (_query.isEmpty) const _YourDirection(),
+            _label(results.length),
+            DecoratedBox(
+              key: const ValueKey<String>('destination-card'),
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                borderRadius: _DestinationRow.corners,
+                boxShadow: DestinationLook.shadow,
               ),
-            ),
-            SizedBox(height: 4),
-            Text(
-              body ?? tr.destTryAnother,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: Color(0xFF7D898F),
-                fontSize: 11,
-                height: 1.35,
-                fontWeight: FontWeight.w500,
+              child: Material(
+                type: MaterialType.transparency,
+                clipBehavior: Clip.antiAlias,
+                borderRadius: _DestinationRow.corners,
+                child: _card(results),
               ),
             ),
           ],
@@ -652,4 +281,317 @@ class _NoDestinationResults extends StatelessWidget {
       ),
     );
   }
+
+  Widget _field() => GestureDetector(
+    onTap: _searchFocus.requestFocus,
+    child: Container(
+      key: const ValueKey<String>('destination-search-field'),
+      constraints: const BoxConstraints(minHeight: 48.9),
+      padding: const EdgeInsetsDirectional.only(start: DestinationLook.inside),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24.5),
+        boxShadow: DestinationLook.shadow,
+      ),
+      child: Row(
+        children: [
+          DestinationIcon.search.draw(18.4),
+          const SizedBox(width: 10.5),
+          Expanded(
+            child: TextField(
+              key: const ValueKey<String>('destination-search'),
+              controller: _searchController,
+              focusNode: _searchFocus,
+              onChanged: (_) => _onQueryChanged(),
+              textInputAction: TextInputAction.search,
+              cursorColor: DestinationLook.cursor,
+              cursorWidth: 1.75,
+              style: DestinationLook.field,
+              decoration: InputDecoration(
+                isCollapsed: true,
+                filled: false,
+                hintText: tr.destAddAddress,
+                hintStyle: DestinationLook.field.copyWith(
+                  color: DestinationLook.hint,
+                ),
+                border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                contentPadding: const EdgeInsets.symmetric(vertical: 14),
+              ),
+            ),
+          ),
+          if (_searchController.text.isEmpty)
+            const SizedBox(width: DestinationLook.inside)
+          else
+            IconButton(
+              tooltip: tr.close,
+              key: const ValueKey<String>('destination-search-clear'),
+              onPressed: () {
+                _searchController.clear();
+                _onQueryChanged();
+              },
+              icon: DestinationIcon.clear.draw(
+                14.9,
+                color: DestinationLook.clear,
+              ),
+            ),
+        ],
+      ),
+    ),
+  );
+
+  Widget _label(int count) => Padding(
+    padding: const EdgeInsets.fromLTRB(
+      DestinationLook.inside,
+      19.2,
+      DestinationLook.inside,
+      8.7,
+    ),
+    child: Row(
+      children: [
+        Expanded(
+          child: Semantics(
+            header: true,
+            child: KeepWordsText(
+              _query.isNotEmpty
+                  ? tr.destResults
+                  : _recent.isNotEmpty
+                  ? tr.destRecentAddresses
+                  : tr.destSuggestedAddresses,
+              style: DestinationLook.address,
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        if (_query.isNotEmpty && !_searching)
+          Text(tr.destResultsFound(count), style: DestinationLook.address),
+      ],
+    ),
+  );
+
+  Widget _card(List<DestinationPlace> results) {
+    if (_searching && results.isEmpty) {
+      return const Padding(
+        padding: EdgeInsets.all(21.5),
+        child: Center(
+          child: SizedBox.square(
+            dimension: 22,
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              color: DestinationLook.ink,
+            ),
+          ),
+        ),
+      );
+    }
+    if (_searchFailed) {
+      return _DestinationNote(
+        icon: DestinationIcon.place,
+        title: tr.destSearchUnavailable,
+        body: tr.destSearchTryAgain,
+      );
+    }
+    if (results.isEmpty) {
+      return _query.isEmpty
+          ? _DestinationNote(
+              icon: DestinationIcon.search,
+              title: tr.destSearchStart,
+              body: tr.destSearchStartBody,
+            )
+          : _DestinationNote(
+              icon: DestinationIcon.place,
+              title: tr.destNoAddressFound,
+              body: tr.destTryAnother,
+            );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (i, place) in results.indexed)
+          _DestinationRow(
+            key: ValueKey<String>('destination-result-${place.id}'),
+            place: place,
+            last: i == results.length - 1,
+            onTap: () => unawaited(_select(place)),
+          ),
+      ],
+    );
+  }
+}
+
+/// "Trips in your direction", with the on trip sheet's arrow.
+class _YourDirection extends StatelessWidget {
+  const _YourDirection();
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(
+      DestinationLook.inside,
+      14.9,
+      DestinationLook.inside,
+      0,
+    ),
+    child: Row(
+      children: [
+        RideSheet.picture(RideSheet.car, 19.2),
+        const SizedBox(width: 11.4),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              KeepWordsText(
+                tr.destTripsInYourDirection,
+                style: DestinationLook.lead,
+              ),
+              const SizedBox(height: 1.3),
+              KeepWordsText(
+                tr.destMoveraPrioritizes,
+                style: DestinationLook.leadText,
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+/// The address without the place's name in front of it: "Arlanda Airport
+/// (ARN)" / "Stockholm-Arlanda, Sverige". Null when nothing else is in it.
+/// Only what is shown: the place keeps its whole address.
+String? destinationAddressLine(DestinationPlace place) {
+  final name = place.name.trim();
+  final address = place.address.trim();
+  if (!address.toLowerCase().startsWith(name.toLowerCase())) return address;
+  final rest = address.substring(name.length).trimLeft();
+  if (rest.isEmpty) return null;
+  if (!rest.startsWith(',')) return address;
+  final line = rest.substring(1).trim();
+  return line.isEmpty ? null : line;
+}
+
+/// The icon's place in the card, and the words beside it.
+class _CardLine extends StatelessWidget {
+  const _CardLine({required this.icon, required this.words, this.line = false});
+
+  final DestinationIcon icon;
+  final List<Widget> words;
+
+  /// The thin line under the words.
+  final bool line;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      const SizedBox(width: DestinationLook.inside),
+      SizedBox(width: 21, child: Center(child: icon.draw(18.8))),
+      const SizedBox(width: 12.2),
+      Expanded(
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 14),
+          decoration: line
+              ? const BoxDecoration(
+                  border: Border(
+                    bottom: BorderSide(color: DestinationLook.line, width: .66),
+                  ),
+                )
+              : null,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: words,
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
+class _DestinationRow extends StatelessWidget {
+  const _DestinationRow({
+    super.key,
+    required this.place,
+    required this.last,
+    required this.onTap,
+  });
+
+  static const corners = BorderRadius.all(Radius.circular(17.5));
+
+  final DestinationPlace place;
+  final bool last;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final lines = isLargeText(context) ? 2 : 1;
+    final address = destinationAddressLine(place);
+    return Semantics(
+      button: true,
+      child: InkWell(
+        onTap: onTap,
+        child: Row(
+          children: [
+            Expanded(
+              child: _CardLine(
+                icon: place.recent
+                    ? DestinationIcon.recent
+                    : DestinationIcon.place,
+                line: !last,
+                words: [
+                  Text(
+                    place.name,
+                    maxLines: lines,
+                    overflow: TextOverflow.ellipsis,
+                    style: DestinationLook.name,
+                  ),
+                  if (address != null) ...[
+                    const SizedBox(height: 3.5),
+                    Text(
+                      address,
+                      maxLines: lines,
+                      overflow: TextOverflow.ellipsis,
+                      style: DestinationLook.address,
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: 7, end: 14.9),
+              child: DestinationIcon.chevron.draw(
+                13.1,
+                color: DestinationLook.chevron,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Nothing to choose: why, in the card.
+class _DestinationNote extends StatelessWidget {
+  const _DestinationNote({
+    required this.icon,
+    required this.title,
+    required this.body,
+  });
+
+  final DestinationIcon icon;
+  final String title;
+  final String body;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsetsDirectional.only(end: DestinationLook.inside),
+    child: _CardLine(
+      icon: icon,
+      words: [
+        KeepWordsText(title, style: DestinationLook.name),
+        const SizedBox(height: 3.5),
+        KeepWordsText(body, style: DestinationLook.leadText),
+      ],
+    ),
+  );
 }
