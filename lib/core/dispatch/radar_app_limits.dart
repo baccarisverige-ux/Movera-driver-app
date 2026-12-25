@@ -124,6 +124,9 @@ class DriverMotion {
 
   bool get moving => _moving;
 
+  /// A fix was judged since [reset] (with [firstFixDecides]).
+  bool get judged => !_first;
+
   /// Driving, but the last fix was slow: a stop may have begun.
   bool get stopping => _moving && _otherSince != null;
 

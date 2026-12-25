@@ -13,9 +13,10 @@ class SentMotion extends DriverMotion {
   void feed(DriverLocation location, DateTime at) =>
       update(speedMps: location.speedMetersPerSecond, at: at);
 
-  /// Stopped, and no fix since: a kept one that still says "moving".
+  /// Stopped, and no fix since: a kept one that still says "moving". One
+  /// this never judged stays as it is: a moving car's is not a standing one.
   LiveFix? still(LiveFix? fix, DateTime now) =>
-      fix?['moving'] == true && !movingAt(now)
+      fix?['moving'] == true && judged && !movingAt(now)
       ? {...fix!, 'moving': false}
       : fix;
 }

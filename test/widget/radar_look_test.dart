@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:movera/core/dispatch/dispatch_repository.dart';
+import 'package:movera/core/dispatch/offer_rules.dart';
 import 'package:movera/core/geo/geo_point.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/money/money.dart';
@@ -194,6 +195,15 @@ void _reduceMotion(WidgetTester tester) {
 }
 
 void main() {
+  // The approved picture has 3 cards: admin's Radar cards over the map
+  // (Dispatch › Modes, `offers.radarApp.popup`) are 2 by default.
+  setUp(
+    () => DriverOfferRules.current = const DriverOfferRules(
+      radarApp: RadarAppLimits(popup: 3),
+    ),
+  );
+  tearDown(() => DriverOfferRules.current = const DriverOfferRules());
+
   void at(String what, double drawn, double value) =>
       expect(value, closeTo(drawn / 3, 1.5), reason: what);
 
