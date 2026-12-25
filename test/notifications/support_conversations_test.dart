@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:movera/core/content/driver_app_texts.dart';
 import 'package:movera/core/notifications/foreground_notices.dart';
+import 'package:movera/core/support/support_trip.dart';
 import 'package:movera/presentation/driver/notifications/server_notifications_screen.dart';
 import 'package:movera/presentation/driver/support/support_inbox.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -92,6 +93,28 @@ void main() {
       await chip(tester, name);
       expect(row('T1'), findsNothing);
     }
+  });
+
+  testWidgets('his words alone: the trip under them is on the card of the '
+      'conversation', (tester) async {
+    server.tickets = [
+      FakeNoticeServer.ticket(
+        'T1',
+        at: now,
+        last: words(
+          'driver',
+          SupportTrip(
+            tripId: 'trp_01JFX2257077000',
+            at: DateTime(2026, 12, 24, 21, 14),
+            pickup: 'Storgatan, Södertälje',
+            dropoff: 'Centralstationen, Stockholm',
+            money: '299,00 kr',
+          ).under('I found a bag'),
+        ),
+      ),
+    ];
+    await open(tester);
+    expect(inRow('T1', 'You: I found a bag'), findsOneWidget);
   });
 
   testWidgets('answered: the same row is new, never beside its notices; a '

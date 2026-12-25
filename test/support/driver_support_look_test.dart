@@ -390,6 +390,30 @@ void main() {
       expect(_key('live-ticket-reply'), findsOneWidget);
     });
 
+    testWidgets('topic_off, the trip chosen on the writing page itself: it '
+        'stays too', (t) async {
+      desk.topicsOff.add('lost_item');
+      await openSupport(t);
+      await tap(t, 'live-ticket-new');
+      Future<void> topic(String code) async {
+        await tap(t, 'live-ticket-category');
+        await t.tap(find.text(supportCategoryLabel(code)).last);
+        await t.pumpAndSettle();
+      }
+
+      await topic('lost_item');
+      await tap(t, 'trip-picker-choose-MV-48213');
+      await write(t, 'I found a bag');
+      expect(find.text(tr.supportTopicClosed), findsOneWidget);
+      expect(_key('support-trip-card'), findsOneWidget);
+      await topic('other');
+      expect(_key('support-trip-card'), findsOneWidget);
+      await t.tap(_key('live-ticket-send'));
+      await t.pumpAndSettle();
+      expect(desk.sent.last['category'], 'other');
+      expect(desk.sent.last['tripId'], 'MV-48213');
+    });
+
     testWidgets('a trip that is not his any more and a lost connection: own '
         'words, and the next try goes without the trip', (t) async {
       desk
