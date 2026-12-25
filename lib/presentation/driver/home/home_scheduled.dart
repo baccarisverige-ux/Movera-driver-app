@@ -184,8 +184,6 @@ extension _HomeScheduled on _DriverHomeState {
     return _scheduled.lateSince == null || _scheduled.ride?.id != ride.id;
   }
 
-  /// Once for each ride, also with admin's "Late warning" off: the ride is
-  /// still his, and nothing else tells him that its time has passed.
   void _sayPassedRides() {
     final now = _clock.now();
     final passed = [
@@ -193,7 +191,7 @@ extension _HomeScheduled on _DriverHomeState {
         if (_passedUnplanned(ride, now) && _scheduled.passedSaid.add(ride.id))
           ride,
     ];
-    passed.forEach(_warnLateScheduled);
+    if (_rules.lateWarning) passed.forEach(_warnLateScheduled);
   }
 
   /// The booked ride [id] as Accepted has it now: every read of the list
