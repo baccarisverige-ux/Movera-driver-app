@@ -18,7 +18,10 @@ import 'package:movera/core/support/server_support_tickets.dart';
 import 'package:movera/presentation/driver/support/live_support_inbox.dart';
 import 'package:movera/widgets/movera_dialog_theme.dart';
 import 'package:movera/presentation/driver/support/support_chat_card.dart';
+import 'package:movera/presentation/driver/support/support_chat_parts.dart';
 import 'package:movera/widgets/movera_page.dart';
+
+import '../support/support_chat_fixture.dart' show chooseTopic;
 
 /// Contract v0.18.231 (`contract.json#supportDesk`, job 19): the unread mark,
 /// the automatic messages and the stars of a finished conversation. With
@@ -410,6 +413,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text(tr.supportNewTicket));
     await tester.pumpAndSettle();
+    await chooseTopic(tester, 'other');
     expect(_key('live-ticket-send'), findsOneWidget);
   });
 
@@ -434,6 +438,7 @@ void main() {
 
     await tester.tap(_key('live-ticket-new'));
     await tester.pumpAndSettle();
+    await chooseTopic(tester, 'other');
     // driver-support-2: a white page with the round blue button.
     expect(find.byType(BottomSheet), findsNothing);
     expect(
@@ -447,21 +452,15 @@ void main() {
           .white,
       isTrue,
     );
+    // driver-support-3: grey until he has written something.
+    expect(fill(_key('live-ticket-send')), SupportBubble.grey);
+    await tester.enterText(_key('live-ticket-message'), 'x');
+    await tester.pump();
     expect(fill(_key('live-ticket-send')), MoveraPageColors.blue);
     final scheme = Theme.of(
       tester.element(_key('live-ticket-message')),
     ).colorScheme;
     expect(purple, isNot(contains(scheme.primary)));
-    await tester.tap(_key('live-ticket-category'));
-    await tester.pumpAndSettle();
-    expect(
-      tester
-          .widget<DropdownButton<String>>(find.byType(DropdownButton<String>))
-          .dropdownColor,
-      Colors.white,
-    );
-    await tester.tapAt(const Offset(5, 5));
-    await tester.pumpAndSettle();
     await tester.pageBack();
     await tester.pumpAndSettle();
 

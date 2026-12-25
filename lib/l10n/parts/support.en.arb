@@ -361,5 +361,9 @@
   "supportWriteWithoutTrip": "Write without a trip",
   "@supportWriteWithoutTrip": {"description": "(driver-support-2) Choose trip, topic Safety: the quiet line under the list (a trip that is going on is not in it)."},
   "supportTripNotYours": "This trip is no longer yours. Your message goes to Movera without it. Try again.",
-  "@supportTripNotYours": {"description": "(driver-support-2) Support, 404 trip_not_found and the message could not be sent without the trip either."}
+  "@supportTripNotYours": {"description": "(driver-support-2) Support, 404 trip_not_found and the message could not be sent without the trip either."},
+  "supportWelcome": "Hi, welcome to Movera support.\nWhat is it about?",
+  "@supportWelcome": {"description": "Owner 2026-12-25 (driver-support-3.mp4). Write to Movera: Movera's first bubble; the choices stand under it. The rider app's words."},
+  "supportTellUs": "Thank you. Tell us what happened and we will help you.",
+  "@supportTellUs": {"description": "Owner 2026-12-25 (driver-support-3.mp4). Write to Movera: Movera's bubble after his choice. The rider app's words."}
 }

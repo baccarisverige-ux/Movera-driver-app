@@ -16,6 +16,8 @@ import 'package:movera/presentation/driver/home/components/driver_suspended_shee
 import 'package:movera/presentation/driver/support/live_support_inbox.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../support/support_chat_fixture.dart' show chooseTopic;
+
 /// Job 19 (B5), driver part: three faults of the support messages.
 const _ticketsPath = '/api/v1/support/tickets';
 const _topicsPath = '/api/v1/support/topics';
@@ -51,24 +53,15 @@ http.Response _created() => _json({
   'messages': <Object>[],
 }, 201);
 
-/// The seven topics the open list of the write sheet offers.
-Future<List<String>> _offeredTopics(WidgetTester tester) async {
-  await tester.tap(find.byKey(const ValueKey('live-ticket-category')));
-  await tester.pumpAndSettle();
-  return [
-    // In the form's list only: Support's own topic rows (new design, wsup1)
-    // stay behind the form with the topics read when the page opened.
-    for (final topic in supportTopics)
-      if (find
-          .descendant(
-            of: find.byType(DropdownMenuItem<String>),
-            matching: find.text(supportCategoryLabel(topic)),
-          )
-          .evaluate()
-          .isNotEmpty)
-        topic,
-  ];
-}
+/// The topics he can choose from.
+List<String> _offeredTopics(WidgetTester tester) => [
+  for (final topic in supportTopics)
+    if (find
+        .byKey(ValueKey<String>('live-ticket-choice-$topic'))
+        .evaluate()
+        .isNotEmpty)
+      topic,
+];
 
 Future<void> _openWriteSheet(
   WidgetTester tester,
@@ -87,7 +80,8 @@ Future<void> _openWriteSheet(
   await tester.pumpAndSettle();
   await tester.tap(find.byKey(const ValueKey('live-ticket-new')));
   await tester.pumpAndSettle();
-  expect(find.byKey(const ValueKey('live-ticket-send')), findsOneWidget);
+  // The field comes after his choice.
+  expect(find.byKey(const ValueKey('live-ticket-send')), findsNothing);
 }
 
 void main() {
@@ -147,6 +141,7 @@ void main() {
     // the place and the key of the old round button).
     await tester.tap(find.byKey(const ValueKey('live-ticket-new')));
     await tester.pumpAndSettle();
+    // The older draft brought its topic, so the field is there.
     final fields = find.byType(TextField);
     // driver-support-2: one field; the app writes the subject.
     expect(fields, findsOneWidget);
@@ -206,11 +201,7 @@ void main() {
         return _json({'items': <Object>[], 'nextCursor': null});
       });
       final send = find.byKey(const ValueKey('live-ticket-send'));
-      // From the card the page starts at "Something else" (driver-support-2).
-      await tester.tap(find.byKey(const ValueKey('live-ticket-category')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text(supportCategoryLabel('help')).last);
-      await tester.pumpAndSettle();
+      await chooseTopic(tester, 'help');
       await tester.enterText(
         find.byKey(const ValueKey('live-ticket-message')),
         'My message',
@@ -231,9 +222,8 @@ void main() {
       expect(sent, hasLength(1));
       expect(find.text(closed), findsOneWidget);
 
-      expect(await _offeredTopics(tester), isNot(contains('help')));
-      await tester.tap(find.text(supportCategoryLabel('other')).last);
-      await tester.pumpAndSettle();
+      expect(_offeredTopics(tester), isNot(contains('help')));
+      await chooseTopic(tester, 'other');
       await tester.tap(send);
       await tester.pumpAndSettle();
       expect(sent, hasLength(2));
@@ -255,7 +245,7 @@ void main() {
             })
           : _json({'items': <Object>[], 'nextCursor': null}),
     );
-    expect(await _offeredTopics(tester), ['help', 'payment']);
+    expect(_offeredTopics(tester), ['help', 'payment']);
   });
 
   testWidgets('B5.4b: when the topic list fails to load, the app does not '
@@ -266,7 +256,7 @@ void main() {
           ? _error(500, 'internal')
           : _json({'items': <Object>[], 'nextCursor': null}),
     );
-    expect(await _offeredTopics(tester), ['other']);
+    expect(_offeredTopics(tester), ['other']);
   });
 
   testWidgets('control: an older server without topics (404) still offers all '
@@ -277,6 +267,6 @@ void main() {
           ? _error(404, 'not_found')
           : _json({'items': <Object>[], 'nextCursor': null}),
     );
-    expect(await _offeredTopics(tester), supportTopics);
+    expect(_offeredTopics(tester), supportTopics);
   });
 }

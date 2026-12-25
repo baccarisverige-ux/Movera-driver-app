@@ -13,12 +13,17 @@ import 'package:movera/core/support/server_support_tickets.dart';
 import 'package:movera/presentation/driver/support/live_support_inbox.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../support/support_chat_fixture.dart' show chooseTopic;
+
 /// Job 19, the write form of the live Support: "Try again" for the topics,
 /// long topic names, and the drafts an older version kept on the phone.
 class _Server {
   /// Null: the topic list answers 500.
   List<String>? topics = supportTopics;
   bool refuseWrites = false;
+
+  /// A topic that was switched off.
+  String? closed;
   int topicReads = 0;
   final sent = <Map<String, dynamic>>[];
 
@@ -42,7 +47,17 @@ class _Server {
           if (refuseWrites) {
             return _json({'code': 'internal', 'message': 'x'}, 500);
           }
-          sent.add(jsonDecode(request.body) as Map<String, dynamic>);
+          final body = jsonDecode(request.body) as Map<String, dynamic>;
+          if (body['category'] == closed) {
+            return _json({
+              'code': 'invalid_request',
+              'message': 'x',
+              'requestId': 'r',
+              'retryable': false,
+              'reason': 'topic_off',
+            }, 400);
+          }
+          sent.add(body);
           return _json({
             'ticketId': 'tkt_1',
             'category': 'help',
@@ -80,7 +95,7 @@ void main() {
   Future<void> openForm(WidgetTester tester) async {
     await tester.tap(_key('live-ticket-new'));
     await tester.pumpAndSettle();
-    expect(_key('live-ticket-send'), findsOneWidget);
+    expect(_key('live-ticket-new').hitTestable(), findsNothing);
   }
 
   Future<void> send(WidgetTester tester) async {
@@ -110,9 +125,9 @@ void main() {
     server.topics = null;
     await openInbox(tester);
     await openForm(tester);
-    expect(find.text(supportCategoryLabel('other')), findsOneWidget);
+    expect(_key('live-ticket-choice-other'), findsOneWidget);
+    expect(_key('live-ticket-choice-payment'), findsNothing);
     expect(find.text('Try again'), findsOneWidget);
-    await tester.enterText(_key('live-ticket-message'), 'My message');
 
     // Still failing: the button stays.
     await tester.tap(_key('live-ticket-topics-again'));
@@ -120,14 +135,18 @@ void main() {
     expect(server.topicReads, 2);
     expect(_key('live-ticket-topics-again'), findsOneWidget);
 
+    // What he wrote stays: here the topic he chose is closed meanwhile.
+    server.closed = 'other';
+    await chooseTopic(tester, 'other');
+    await tester.enterText(_key('live-ticket-message'), 'My message');
+    await send(tester);
     server.topics = ['payment', 'other'];
+    await tester.ensureVisible(_key('live-ticket-topics-again'));
     await tester.tap(_key('live-ticket-topics-again'));
     await tester.pumpAndSettle();
     expect(_key('live-ticket-topics-again'), findsNothing);
     expect(text(tester, 'live-ticket-message'), 'My message');
-    await tester.tap(_key('live-ticket-category'));
-    await tester.pumpAndSettle();
-    expect(find.text(supportCategoryLabel('payment')), findsWidgets);
+    expect(_key('live-ticket-choice-payment'), findsOneWidget);
   });
 
   testWidgets('control: no "Try again" when the topics were read', (
@@ -152,8 +171,7 @@ void main() {
         await openInbox(tester);
         await openForm(tester);
         expect(tester.takeException(), isNull);
-        await tester.tap(_key('live-ticket-category'));
-        await tester.pumpAndSettle();
+        await chooseTopic(tester, 'account');
         expect(tester.takeException(), isNull);
       },
     );
@@ -190,11 +208,10 @@ void main() {
         await openInbox(tester);
         server.refuseWrites = true;
         await openForm(tester);
-        // In the form's topic field (Support's own topic rows, new design
-        // wsup1, stay behind the form).
+        // The topic he chose then is his choice.
         expect(
           find.descendant(
-            of: _key('live-ticket-category'),
+            of: _key('live-ticket-chosen'),
             matching: find.text(supportCategoryLabel('payment')),
           ),
           findsOneWidget,
@@ -221,6 +238,7 @@ void main() {
 
         await backToSupport(tester);
         await openForm(tester);
+        await chooseTopic(tester, 'other');
         expect(text(tester, 'live-ticket-message'), '');
         expect(await raw(), contains('Old message'));
       },
@@ -250,6 +268,7 @@ void main() {
       await send(tester);
       await backToSupport(tester);
       await openForm(tester);
+      await chooseTopic(tester, 'other');
       expect(text(tester, 'live-ticket-message'), '');
     });
 
@@ -286,9 +305,8 @@ void main() {
       });
       await openInbox(tester);
       await openForm(tester);
-      await send(tester);
-      expect(server.sent, isEmpty);
-      expect(find.text(tr.supportTopicClosed), findsOneWidget);
+      expect(_key('live-ticket-send'), findsNothing);
+      await chooseTopic(tester, 'help');
       expect(text(tester, 'live-ticket-message'), 'Old subject\nOld message');
     });
 
@@ -300,6 +318,7 @@ void main() {
       });
       await openInbox(tester);
       await openForm(tester);
+      await chooseTopic(tester, 'other');
       expect(text(tester, 'live-ticket-message'), '');
       expect(await raw(), '{broken');
       expect(tester.takeException(), isNull);

@@ -7212,6 +7212,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'Cette course n’est plus la vôtre. Votre message part sans elle. Réessayez.';
 
   @override
+  String get supportWelcome =>
+      'Bonjour, bienvenue au support Movera.\nDe quoi s’agit-il ?';
+
+  @override
+  String get supportTellUs =>
+      'Merci. Dites-nous ce qui s’est passé et nous vous aiderons.';
+
+  @override
   String taximeterFixed(String fare) {
     return 'Taximètre : $fare (prix fixe)';
   }

@@ -12045,6 +12045,18 @@ abstract class AppLocalizations {
   /// **'This trip is no longer yours. Your message goes to Movera without it. Try again.'**
   String get supportTripNotYours;
 
+  /// Owner 2026-12-25 (driver-support-3.mp4). Write to Movera: Movera's first bubble; the choices stand under it. The rider app's words.
+  ///
+  /// In en, this message translates to:
+  /// **'Hi, welcome to Movera support.\nWhat is it about?'**
+  String get supportWelcome;
+
+  /// Owner 2026-12-25 (driver-support-3.mp4). Write to Movera: Movera's bubble after his choice. The rider app's words.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you. Tell us what happened and we will help you.'**
+  String get supportTellUs;
+
   /// Contract v0.18.209 moveraCredit.taximeter (owner 2026-12-11, full fare as a fixed price): the full fare keyed in the taximeter as a fixed price (the server's taximeter.fixedPrice). Verbatim contract moveraCredit.taximeter.texts.taximeterFixed.
   ///
   /// In en, this message translates to:

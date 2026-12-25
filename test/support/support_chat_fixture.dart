@@ -102,6 +102,15 @@ final replySend = byName('live-ticket-reply-send');
 String wordsIn(WidgetTester t, Finder box) =>
     t.widget<TextField>(box).controller!.text;
 
+/// His choice on "Write to Movera"; then the field comes.
+Future<void> chooseTopic(WidgetTester t, String topic) async {
+  final choice = byName('live-ticket-choice-$topic');
+  await t.ensureVisible(choice);
+  await t.pumpAndSettle();
+  await t.tap(choice);
+  await t.pumpAndSettle();
+}
+
 Future<void> openChat(
   WidgetTester t,
   ChatDesk desk, {

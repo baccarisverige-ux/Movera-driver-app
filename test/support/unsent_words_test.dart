@@ -56,11 +56,12 @@ void main() {
           initialCategory: topic,
           trip: trip == null ? null : SupportTrip(tripId: trip),
           phoneDrafts: phoneDrafts,
-          onSent: (_, {required open}) {},
+          onSent: (_, {required open, required opening}) {},
         ),
       ),
     );
     await t.pumpAndSettle();
+    if (topic == null) await chooseTopic(t, 'other');
   }
 
   /// The page keeps its spinner until the conversation takes its place.

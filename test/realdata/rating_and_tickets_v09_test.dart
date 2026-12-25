@@ -15,6 +15,8 @@ import 'package:movera/presentation/driver/ride completed/ride_completed.dart';
 import 'package:movera/presentation/driver/support/live_support_inbox.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 
+import '../support/support_chat_fixture.dart' show chooseTopic;
+
 /// Contract v0.9.0 §16 (owner, part 3): the driver rates the rider with
 /// stars, tags from the fixed list and an optional comment; help requests
 /// are support tickets on the server, and Movera's answer shows here.
@@ -217,6 +219,7 @@ void main() {
     expect(find.text(liveTicketStatus('x')), findsNothing);
     await tester.tap(find.byKey(const ValueKey('live-ticket-new')));
     await tester.pumpAndSettle();
+    await chooseTopic(tester, 'other');
     await tester.tap(find.byKey(const ValueKey('live-ticket-send')));
     await tester.pumpAndSettle();
     expect(seen.where((r) => r.method == 'POST'), isEmpty);
@@ -228,8 +231,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       jsonDecode(seen.firstWhere((r) => r.method == 'POST').body)['category'],
-      // Not a topic that asks for a trip, before he chooses one himself
-      // (driver-support-2).
       'other',
     );
     // The conversation is open at once; back leads to Support.
@@ -407,6 +408,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('live-ticket-new')));
       await tester.pumpAndSettle();
+      await chooseTopic(tester, 'other');
       expect(find.byKey(const ValueKey('live-ticket-send')), findsOneWidget);
     },
   );

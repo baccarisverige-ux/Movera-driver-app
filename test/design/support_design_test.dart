@@ -13,6 +13,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/trip_picker_fixtures.dart';
 import 'design_pages_harness.dart';
+import '../support/support_chat_fixture.dart' show chooseTopic;
 
 /// Support in the new design (approved picture wsup1): the card, the
 /// driver's tickets, the topics as rows; the card and a topic open the same
@@ -103,6 +104,8 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(_key('live-ticket-new'));
     await t.pumpAndSettle();
+    expect(_key('live-ticket-send'), findsNothing);
+    await chooseTopic(t, 'other');
     expect(_key('live-ticket-send'), findsOneWidget);
   });
 
@@ -121,8 +124,9 @@ void main() {
     await t.tap(_key('support-topic-lost_item'));
     await t.pumpAndSettle();
     expect(_key('live-ticket-send'), findsOneWidget);
-    // wsup2: the chosen topic is the page's title, no topic list.
-    expect(_key('live-ticket-category'), findsNothing);
+    // The chosen topic is the page's title and his first bubble, no choices.
+    expect(_key('live-ticket-choice-other'), findsNothing);
+    expect(_key('live-ticket-chosen'), findsOneWidget);
     expect(find.text('Lost item'), findsWidgets);
     await designShot(t, key, 'wsup2-built-form');
   });
@@ -187,6 +191,6 @@ void main() {
     await t.tap(_key('pick'));
     await t.pumpAndSettle();
     expect(_key('live-ticket-send'), findsOneWidget);
-    expect(_key('live-ticket-category'), findsNothing);
+    expect(_key('live-ticket-choice-other'), findsNothing);
   });
 }

@@ -64,10 +64,10 @@ Future<void> _fourTaps(WidgetTester t, Finder button) async {
   }
 }
 
-/// The write sheets open (its Send button, one per sheet; the sheets
+/// The write pages open (its first choice, one per page; the pages
 /// below the top one stay in the tree).
 int _sheets(WidgetTester t) => find
-    .byKey(const ValueKey('live-ticket-send'), skipOffstage: false)
+    .byKey(const ValueKey('live-ticket-choice-other'), skipOffstage: false)
     .evaluate()
     .length;
 
@@ -95,7 +95,7 @@ void main() {
 
     // Closed, the next tap opens it again: the guard is free.
     Navigator.of(
-      t.element(find.byKey(const ValueKey('live-ticket-send'))),
+      t.element(find.byKey(const ValueKey('live-ticket-choice-other'))),
     ).pop();
     await t.pumpAndSettle();
     expect(_sheets(t), 0);
@@ -143,7 +143,7 @@ void main() {
     expect(asked.where((p) => p.endsWith('/support/topics')), hasLength(1));
 
     Navigator.of(
-      t.element(find.byKey(const ValueKey('live-ticket-send'))),
+      t.element(find.byKey(const ValueKey('live-ticket-choice-other'))),
     ).pop();
     await t.pumpAndSettle();
     await _fourTaps(t, find.byKey(const ValueKey('help')));

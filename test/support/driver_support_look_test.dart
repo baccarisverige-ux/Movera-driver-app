@@ -24,6 +24,7 @@ import 'package:movera/presentation/driver/support/trip_picker_page.dart';
 import 'package:movera/widgets/movera_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'support_chat_fixture.dart' show chooseTopic;
 import 'trip_picker_fixtures.dart';
 
 http.Response _json(Object body, [int status = 200]) => http.Response(
@@ -214,7 +215,9 @@ void main() {
 
   Iterable<String> bubbles(WidgetTester t) => t
       .widgetList<SupportBubble>(find.byType(SupportBubble))
-      .map((b) => b.text);
+      .map((b) => b.text)
+      // Movera's questions before his first message.
+      .where((text) => text != tr.supportWelcome && text != tr.supportTellUs);
 
   group('1. the trip first', () {
     for (final topic in supportTopics) {
@@ -271,25 +274,29 @@ void main() {
         'asks for it, and back from there still lets him write', (t) async {
       await openSupport(t);
       await tap(t, 'live-ticket-new');
-      Future<void> choose(String topic) async {
-        await tap(t, 'live-ticket-category');
-        await t.tap(find.text(supportCategoryLabel(topic)).last);
-        await t.pumpAndSettle();
-      }
-
-      await choose('safety');
+      await chooseTopic(t, 'safety');
       expect(find.byType(TripPickerPage), findsOneWidget);
       await t.pageBack();
       await t.pumpAndSettle();
       expect(_key('support-trip-card'), findsNothing);
-      await choose('lost_item');
+      expect(_key('live-ticket-chosen'), findsOneWidget);
+      await write(t, 'Someone follows me');
+      expect(desk.sent.single['category'], 'safety');
+      expect(desk.sent.single.containsKey('tripId'), isFalse);
+    });
+
+    testWidgets('from the card with a trip, and with a topic that needs '
+        'none', (t) async {
+      await openSupport(t);
+      await tap(t, 'live-ticket-new');
+      await chooseTopic(t, 'lost_item');
       await tap(t, 'trip-picker-choose-MV-48190');
       expect(_key('support-trip-card'), findsOneWidget);
-      // Another topic about a trip keeps the trip; one without has no card.
-      await choose('payment');
+      await t.pageBack();
+      await t.pumpAndSettle();
+      await tap(t, 'live-ticket-new');
+      await chooseTopic(t, 'account');
       expect(find.byType(TripPickerPage), findsNothing);
-      expect(_key('support-trip-card'), findsOneWidget);
-      await choose('account');
       expect(_key('support-trip-card'), findsNothing);
       await write(t, 'My account');
       expect(desk.sent.single.containsKey('tripId'), isFalse);
@@ -315,6 +322,7 @@ void main() {
       await t.pumpAndSettle();
       expect(find.byType(TripPickerPage), findsNothing);
       expect(find.textContaining('MV-48213'), findsOneWidget);
+      await chooseTopic(t, 'payment');
       await write(t, 'Hello');
       expect(desk.sent.single['tripId'], 'MV-48213');
       expect(_key('live-ticket-reply'), findsOneWidget);
@@ -377,9 +385,7 @@ void main() {
       expect(find.text(tr.supportTopicClosed), findsOneWidget);
       expect(find.text('I found a bag'), findsOneWidget);
       expect(_key('support-trip-card'), findsOneWidget);
-      await tap(t, 'live-ticket-category');
-      await t.tap(find.text(supportCategoryLabel('other')).last);
-      await t.pumpAndSettle();
+      await chooseTopic(t, 'other');
       expect(find.byType(TripPickerPage), findsNothing);
       expect(_key('support-trip-card'), findsOneWidget);
       await t.tap(_key('live-ticket-send'));
@@ -395,18 +401,12 @@ void main() {
       desk.topicsOff.add('lost_item');
       await openSupport(t);
       await tap(t, 'live-ticket-new');
-      Future<void> topic(String code) async {
-        await tap(t, 'live-ticket-category');
-        await t.tap(find.text(supportCategoryLabel(code)).last);
-        await t.pumpAndSettle();
-      }
-
-      await topic('lost_item');
+      await chooseTopic(t, 'lost_item');
       await tap(t, 'trip-picker-choose-MV-48213');
       await write(t, 'I found a bag');
       expect(find.text(tr.supportTopicClosed), findsOneWidget);
       expect(_key('support-trip-card'), findsOneWidget);
-      await topic('other');
+      await chooseTopic(t, 'other');
       expect(_key('support-trip-card'), findsOneWidget);
       await t.tap(_key('live-ticket-send'));
       await t.pumpAndSettle();

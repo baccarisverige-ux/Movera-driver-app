@@ -11,6 +11,7 @@ import 'package:movera/core/support/support_trip.dart';
 import 'package:movera/core/support/support_unsent_words.dart';
 import 'package:movera/presentation/driver/support/newest_message_scroll.dart';
 import 'package:movera/presentation/driver/support/support_chat_parts.dart';
+import 'package:movera/presentation/driver/support/support_opening.dart';
 import 'package:movera/presentation/driver/support/support_rating_panel.dart';
 import 'package:movera/presentation/driver/support/support_trip_card.dart';
 import 'package:movera/presentation/driver/support/support_words.dart';
@@ -83,6 +84,7 @@ class SupportConversation extends StatefulWidget {
     required this.ticketId,
     required this.tickets,
     this.sent,
+    this.opening,
     this.clock,
   });
 
@@ -92,6 +94,9 @@ class SupportConversation extends StatefulWidget {
   /// The conversation he has just opened by sending: shown at once, without
   /// asking the server for it again.
   final ServerTicket? sent;
+
+  /// The page this conversation began on: it goes on here.
+  final SupportOpening? opening;
 
   /// Today's clock; tests give a fixed one.
   final DateTime Function()? clock;
@@ -108,7 +113,14 @@ class SupportConversation extends StatefulWidget {
 }
 
 class _SupportConversationState extends State<SupportConversation>
-    with ReadsSupportAgain<SupportConversation> {
+    with
+        ReadsSupportAgain<SupportConversation>,
+        SingleTickerProviderStateMixin {
+  /// From the first message: his bubble, then the server's automatic answer.
+  late final AnimationController? _story = widget.opening == null
+      ? null
+      : supportClock(this, 2.3);
+
   late Future<ServerTicket> _ticket = switch (widget.sent) {
     final sent? => SynchronousFuture(sent),
     null => widget.tickets.one(widget.ticketId),
@@ -141,6 +153,7 @@ class _SupportConversationState extends State<SupportConversation>
   @override
   void initState() {
     super.initState();
+    _story?.forward();
     _wait();
     unawaited(_readUnsent());
   }
@@ -204,6 +217,7 @@ class _SupportConversationState extends State<SupportConversation>
   @override
   void dispose() {
     _again?.cancel();
+    _story?.dispose();
     _reply.dispose();
     _scroll.dispose();
     super.dispose();
@@ -358,7 +372,9 @@ class _SupportConversationState extends State<SupportConversation>
       _ => null,
     };
     return [
-      if (ticket.fromMovera)
+      if (widget.opening case final begun?)
+        begun.top(_ended(ticket) ? liveTicketStatus(ticket.status) : '')
+      else if (ticket.fromMovera)
         Text(
           liveTicketStatus(ticket.status),
           textAlign: TextAlign.center,
@@ -372,10 +388,16 @@ class _SupportConversationState extends State<SupportConversation>
           status: liveTicketStatus(ticket.status),
           now: (widget.clock ?? DateTime.now)(),
         ),
-      const SizedBox(height: 6.8),
+      if (widget.opening == null) const SizedBox(height: 6.8),
       for (final message in ticket.messages)
         if (message.joined)
           SupportJoinedLine(text: message.text, name: message.supportName)
+        else if (widget.opening != null)
+          _goesOn(
+            message,
+            first: identical(message, first),
+            text: identical(message, first) ? read.words : message.text,
+          )
         else
           SupportBubble(
             // The details stand on the card, not again in the bubble.
@@ -394,6 +416,39 @@ class _SupportConversationState extends State<SupportConversation>
     ];
   }
 
+  /// A message of a conversation that began on the writing page
+  /// (driver-support-3): Movera beside the car, his own on the right.
+  Widget _goesOn(
+    ServerTicketMessage message, {
+    required bool first,
+    required String text,
+  }) {
+    if (message.fromSupport) {
+      final greeting = message.auto == 'person_wrote';
+      return SupportMoveraRow(
+        text: text,
+        under: greeting
+            ? null
+            : supportMessageLine(message, name: supportSenderName(message)),
+        clock: greeting ? _story : null,
+        pictureAt: .65,
+        dotsAt: .75,
+        bubbleAt: 1.83,
+      );
+    }
+    return SupportPop(
+      clock: first ? _story : null,
+      at: 0,
+      origin: Alignment.bottomRight,
+      child: SupportBubble(
+        text: text,
+        mine: true,
+        under: first ? null : supportMessageLine(message),
+        opening: true,
+      ),
+    );
+  }
+
   /// Its sender stands above the words (Movera's green "M").
   static bool _byMovera(ServerTicket ticket, ServerTicketMessage message) =>
       ticket.fromMovera && message.fromSupport && message.auto == null;
@@ -405,9 +460,11 @@ class _SupportConversationState extends State<SupportConversation>
       builder: (context, snapshot) {
         final ticket = snapshot.data;
         Widget page(Widget body) => MoveraPage(
-          title: ticket != null && ticket.fromMovera
-              ? ticket.subject
-              : tr.support,
+          title:
+              widget.opening?.title ??
+              (ticket != null && ticket.fromMovera
+                  ? ticket.subject
+                  : tr.support),
           white: true,
           resizeToAvoidBottomInset: true,
           onBack: () => Navigator.of(context).maybePop(),
@@ -480,7 +537,9 @@ class _SupportConversationState extends State<SupportConversation>
           );
         }
         // SC-14: one message is read from its beginning.
-        _scroll.opensAtEnd = ticket.messages.where((m) => !m.joined).length > 1;
+        _scroll.opensAtEnd =
+            widget.opening != null ||
+            ticket.messages.where((m) => !m.joined).length > 1;
         return page(
           SupportPageBody(
             scroll: _scroll,
@@ -496,6 +555,7 @@ class _SupportConversationState extends State<SupportConversation>
                     onSend: _send,
                     busy: _sending,
                     error: _error,
+                    greyWhenEmpty: widget.opening != null,
                   ),
           ),
         );

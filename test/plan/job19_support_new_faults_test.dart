@@ -16,6 +16,8 @@ import 'package:movera/core/support/support_trip.dart';
 import 'package:movera/presentation/driver/ride%20history/history%20detail/trip_details_page.dart';
 import 'package:movera/presentation/driver/support/live_support_inbox.dart';
 
+import '../support/support_chat_fixture.dart' show chooseTopic;
+
 /// Job 19, driver part, the new faults N3, N6, N11, N12 of
 /// support-investigation-apps.md (2026-12-22).
 class _NoGps implements DriverLocationRepository {
@@ -133,6 +135,7 @@ void main() {
   }
 
   Future<void> fill(WidgetTester tester) async {
+    await chooseTopic(tester, 'other');
     await tester.enterText(key('live-ticket-message'), 'My message');
     await tester.pump();
   }

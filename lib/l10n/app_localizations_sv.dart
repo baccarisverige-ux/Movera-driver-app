@@ -7090,6 +7090,13 @@ class AppLocalizationsSv extends AppLocalizations {
       'Resan är inte din längre. Ditt meddelande skickas utan den. Försök igen.';
 
   @override
+  String get supportWelcome =>
+      'Hej, välkommen till Movera support.\nVad gäller det?';
+
+  @override
+  String get supportTellUs => 'Tack. Berätta vad som hände så hjälper vi dig.';
+
+  @override
   String taximeterFixed(String fare) {
     return 'Taxameter: $fare (fast pris)';
   }

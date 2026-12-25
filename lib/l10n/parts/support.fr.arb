@@ -169,5 +169,7 @@
   "notifYouWrote": "Vous : {text}",
   "notifSupportWrote": "Support Movera : {text}",
   "supportWriteWithoutTrip": "Écrire sans course",
-  "supportTripNotYours": "Cette course n’est plus la vôtre. Votre message part sans elle. Réessayez."
+  "supportTripNotYours": "Cette course n’est plus la vôtre. Votre message part sans elle. Réessayez.",
+  "supportWelcome": "Bonjour, bienvenue au support Movera.\nDe quoi s’agit-il ?",
+  "supportTellUs": "Merci. Dites-nous ce qui s’est passé et nous vous aiderons."
 }

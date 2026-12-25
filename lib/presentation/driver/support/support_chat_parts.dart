@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:movera/core/pull_up_end.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
+import 'package:movera/widgets/large_text.dart';
 import 'package:movera/widgets/movera_page.dart';
 
 /// driver-support-2 (3, 4): one message. His own black on the right,
@@ -13,6 +14,7 @@ class SupportBubble extends StatelessWidget {
     required this.mine,
     this.sender,
     this.under,
+    this.opening = false,
   });
 
   static const grey = Color(0xFFF1F2F7);
@@ -26,10 +28,15 @@ class SupportBubble extends StatelessWidget {
   /// The name and the time, under the bubble.
   final String? under;
 
+  /// In a conversation that began on the writing page (its approved film):
+  /// Movera's small corner is beside the car picture.
+  final bool opening;
+
   @override
   Widget build(BuildContext context) {
     const round = Radius.circular(18.8);
     const small = Radius.circular(5.1);
+    if (opening) return _opening(context);
     final side = mine ? CrossAxisAlignment.end : CrossAxisAlignment.start;
     return Padding(
       padding: const EdgeInsets.only(top: 10.3),
@@ -78,6 +85,64 @@ class SupportBubble extends StatelessWidget {
                       ),
                     ),
                   ],
+                ),
+              ),
+            ),
+            if (under case final under?)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(4, 4.6, 4, 0),
+                child: Text(
+                  under,
+                  textAlign: mine ? TextAlign.end : TextAlign.start,
+                  style: MoveraPageText.style(
+                    12,
+                    color: MoveraPageColors.label,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// driver-support-3.cjs, px / 3.
+  Widget _opening(BuildContext context) {
+    const round = Radius.circular(18);
+    const small = Radius.circular(6);
+    return Align(
+      alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 15.3),
+        child: Column(
+          crossAxisAlignment: mine
+              ? CrossAxisAlignment.end
+              : CrossAxisAlignment.start,
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 14.7,
+                vertical: 10.7,
+              ),
+              constraints: const BoxConstraints(maxWidth: 283),
+              decoration: BoxDecoration(
+                color: mine ? MoveraPageColors.ink : grey,
+                borderRadius: BorderRadius.only(
+                  topLeft: mine ? round : small,
+                  topRight: round,
+                  bottomLeft: round,
+                  bottomRight: mine ? small : round,
+                ),
+              ),
+              child: DefaultTextStyle.merge(
+                textWidthBasis: TextWidthBasis.longestLine,
+                child: KeepWordsText(
+                  text,
+                  style: MoveraPageText.style(
+                    14.7,
+                    line: 20.7,
+                    color: mine ? Colors.white : MoveraPageColors.ink,
+                  ),
                 ),
               ),
             ),
@@ -206,6 +271,7 @@ class SupportComposer extends StatelessWidget {
     this.busy = false,
     this.maxLength = 5000,
     this.error,
+    this.greyWhenEmpty = false,
   });
 
   final TextEditingController controller;
@@ -217,6 +283,9 @@ class SupportComposer extends StatelessWidget {
   final bool busy;
   final int maxLength;
   final String? error;
+
+  /// The button is grey until he has written something (driver-support-3).
+  final bool greyWhenEmpty;
 
   static OutlineInputBorder _line(Color color) => OutlineInputBorder(
     borderRadius: BorderRadius.circular(23),
@@ -263,10 +332,13 @@ class SupportComposer extends StatelessWidget {
                     cursorColor: MoveraPageColors.blue,
                     style: MoveraPageText.style(15),
                     decoration: InputDecoration(
-                      hintText: tr.supportReplyHint,
-                      hintStyle: MoveraPageText.style(
-                        15,
-                        color: MoveraPageColors.second,
+                      // Its longest word stays whole with large text.
+                      hint: KeepWordsText(
+                        tr.supportReplyHint,
+                        style: MoveraPageText.style(
+                          15,
+                          color: MoveraPageColors.second,
+                        ),
                       ),
                       counterText: '',
                       isDense: true,
@@ -281,29 +353,40 @@ class SupportComposer extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 9.4),
-                IconButton(
-                  key: sendKey,
-                  tooltip: tr.supportReplySend,
-                  onPressed: busy ? null : onSend,
-                  style: IconButton.styleFrom(
-                    backgroundColor: MoveraPageColors.blue,
-                    disabledBackgroundColor: const Color(0xFFB9DDFF),
-                    fixedSize: const Size.square(46.1),
-                    minimumSize: const Size.square(46.1),
-                    padding: EdgeInsets.zero,
-                  ),
-                  icon: busy
-                      ? const SizedBox.square(
-                          dimension: 19.6,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.white,
-                          ),
-                        )
-                      : const CustomPaint(
-                          size: Size.square(19.6),
-                          painter: _ArrowUp(),
-                        ),
+                ValueListenableBuilder(
+                  valueListenable: controller,
+                  builder: (context, words, _) {
+                    final grey =
+                        greyWhenEmpty && !busy && words.text.trim().isEmpty;
+                    return IconButton(
+                      key: sendKey,
+                      tooltip: tr.supportReplySend,
+                      onPressed: busy ? null : onSend,
+                      style: IconButton.styleFrom(
+                        backgroundColor: grey
+                            ? SupportBubble.grey
+                            : MoveraPageColors.blue,
+                        disabledBackgroundColor: const Color(0xFFB9DDFF),
+                        fixedSize: const Size.square(46.1),
+                        minimumSize: const Size.square(46.1),
+                        padding: EdgeInsets.zero,
+                      ),
+                      icon: busy
+                          ? const SizedBox.square(
+                              dimension: 19.6,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
+                          : CustomPaint(
+                              size: const Size.square(19.6),
+                              painter: _ArrowUp(
+                                grey ? const Color(0xFF8A8F99) : Colors.white,
+                              ),
+                            ),
+                    );
+                  },
                 ),
               ],
             ),
@@ -316,7 +399,9 @@ class SupportComposer extends StatelessWidget {
 
 /// d2.cjs: M12 20V4.5M5 11.5l7-7 7 7, 2.2 wide, of 24.
 class _ArrowUp extends CustomPainter {
-  const _ArrowUp();
+  const _ArrowUp(this.color);
+
+  final Color color;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -329,7 +414,7 @@ class _ArrowUp extends CustomPainter {
         ..lineTo(12, 4.5)
         ..lineTo(19, 11.5),
       Paint()
-        ..color = Colors.white
+        ..color = color
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2.2
         ..strokeCap = StrokeCap.round
@@ -338,5 +423,5 @@ class _ArrowUp extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_ArrowUp oldDelegate) => false;
+  bool shouldRepaint(_ArrowUp old) => old.color != color;
 }

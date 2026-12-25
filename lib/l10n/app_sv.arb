@@ -1988,6 +1988,8 @@
   "notifSupportWrote": "Movera Support: {text}",
   "supportWriteWithoutTrip": "Skriv utan resa",
   "supportTripNotYours": "Resan är inte din längre. Ditt meddelande skickas utan den. Försök igen.",
+  "supportWelcome": "Hej, välkommen till Movera support.\nVad gäller det?",
+  "supportTellUs": "Tack. Berätta vad som hände så hjälper vi dig.",
   "taximeterFixed": "Taxameter: {fare} (fast pris)",
   "taximeterCollect": "Ta betalt av resenären: {cash}",
   "taximeterMoveraPart": "Faktura/kredit Movera: {credit}",

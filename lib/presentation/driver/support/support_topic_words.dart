@@ -21,3 +21,22 @@ String _label(String category, AppLocalizations tr) => switch (category) {
   'Something else' => tr.cancelReasonSomethingElse,
   _ => category,
 };
+
+/// The topics of his country in the order of the approved film
+/// (driver-support-3); one the app does not know comes last.
+List<String> supportTopicsInOrder(List<String> topics) {
+  const order = [
+    'ride_dispute',
+    'lost_item',
+    'payment',
+    'safety',
+    'account',
+    'help',
+  ];
+  return [
+    for (final topic in order)
+      if (topics.contains(topic)) topic,
+    for (final topic in topics)
+      if (!order.contains(topic)) topic,
+  ];
+}

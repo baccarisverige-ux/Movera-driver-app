@@ -207,6 +207,12 @@ void main() {
     await settle(tester);
     await tester.tap(find.byKey(const ValueKey('live-ticket-new')));
     await settle(tester);
+    // Movera asks first; the field comes after his choice.
+    await settle(tester);
+    await tester.tap(find.byKey(const ValueKey('live-ticket-choice-account')));
+    for (var i = 0; i < 4; i++) {
+      await settle(tester);
+    }
     await tester.enterText(
       find.byKey(const ValueKey('live-ticket-message')),
       'I chose the wrong country',

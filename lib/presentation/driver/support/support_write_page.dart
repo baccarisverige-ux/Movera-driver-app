@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:movera/core/history/driver_trip_details.dart';
@@ -9,8 +10,10 @@ import 'package:movera/core/support/support_trip.dart';
 import 'package:movera/core/support/support_unsent_words.dart';
 import 'package:movera/core/support/ticket_error_text.dart';
 import 'package:movera/presentation/driver/support/support_chat_parts.dart';
+import 'package:movera/presentation/driver/support/newest_message_scroll.dart';
+import 'package:movera/presentation/driver/support/support_choices.dart';
 import 'package:movera/presentation/driver/support/support_conversation.dart';
-import 'package:movera/presentation/driver/support/support_trip_card.dart';
+import 'package:movera/presentation/driver/support/support_opening.dart';
 import 'package:movera/presentation/driver/support/support_words.dart';
 import 'package:movera/presentation/driver/support/trip_picker_page.dart';
 import 'package:movera/widgets/movera_dialog_theme.dart';
@@ -55,17 +58,18 @@ Future<void> openSupportWritePage(
         phoneDrafts: phoneDrafts,
         tripPicker: tripPicker,
         clock: clock,
-        onSent: (ticket, {required open}) {
+        onSent: (ticket, {required open, required opening}) {
           onChanged?.call();
           if (!open) return;
           unawaited(
             navigator
                 .pushReplacement<bool, void>(
-                  MaterialPageRoute(
+                  SupportGoesOnRoute(
                     builder: (_) => SupportConversation(
                       ticketId: ticket.id,
                       tickets: tickets,
                       sent: ticket,
+                      opening: opening,
                       clock: clock,
                     ),
                   ),
@@ -102,8 +106,11 @@ Future<void> openSupportTripHelp(
   );
 }
 
-/// driver-support-2 (2): the trip card, the writing field and the round blue
-/// button. The app writes the subject itself; the trip's details go under
+/// Owner 2026-12-25 (driver-support-3.mp4, "Approve"): it is a conversation.
+/// Movera asks, he chooses, Movera asks what happened, and only then there
+/// is a field. With a topic chosen on Support the page starts at Movera's
+/// second question. Once the server has his words, [SupportConversation]
+/// goes on in its place. The app writes the subject itself; the trip's details go under
 /// his words and its id with the ticket.
 class SupportWritePage extends StatefulWidget {
   const SupportWritePage({
@@ -134,7 +141,13 @@ class SupportWritePage extends StatefulWidget {
   final LocalSupportRepository? phoneDrafts;
 
   /// [open]: this page is still in front, the conversation takes its place.
-  final void Function(ServerTicket ticket, {required bool open}) onSent;
+  /// [opening]: what stands above his first message there.
+  final void Function(
+    ServerTicket ticket, {
+    required bool open,
+    required SupportOpening opening,
+  })
+  onSent;
   final Widget Function(String? topic)? tripPicker;
   final DateTime Function()? clock;
 
@@ -142,7 +155,29 @@ class SupportWritePage extends StatefulWidget {
   State<SupportWritePage> createState() => _SupportWritePageState();
 }
 
-class _SupportWritePageState extends State<SupportWritePage> {
+class _SupportWritePageState extends State<SupportWritePage>
+    with TickerProviderStateMixin {
+  /// The welcome and the choices.
+  late final AnimationController _ask = supportClock(this, 2.2);
+
+  /// From his choice to the field.
+  late final AnimationController _answer = supportClock(this, 2.75)
+    ..addStatusListener((status) {
+      if (status == AnimationStatus.completed && !_field) {
+        setState(() => _field = true);
+        _rise.forward();
+      }
+    });
+  late final AnimationController _rise;
+
+  /// The field is there; it stays, also when his topic was closed.
+  bool _field = false;
+
+  final _scroll = NewestMessageScroll()..opensAtEnd = false;
+
+  /// Choose trip lies over this page.
+  bool _picking = false;
+
   final _message = TextEditingController();
   final _sendKey = SupportSendKey();
   static const _unread = ['other'];
@@ -150,21 +185,10 @@ class _SupportWritePageState extends State<SupportWritePage> {
   late bool _topicsFailed = widget.categories == null;
   bool _readingTopics = false;
 
-  /// Null when his topic is closed: he picks another.
+  /// Null: he has not chosen, or his topic is closed and he picks another.
   late String? _category = _categories.contains(widget.initialCategory)
       ? widget.initialCategory
-      : _firstTopic;
-
-  /// Before he chooses: with a trip the first topic; without one a topic
-  /// that needs no trip ("Something else" when it is on).
-  String get _firstTopic {
-    if (widget.trip != null) return _categories.first;
-    if (_categories.contains('other')) return 'other';
-    return _categories.firstWhere(
-      (topic) => !supportTripTopics.contains(topic),
-      orElse: () => _categories.first,
-    );
-  }
+      : null;
 
   SupportPhoneDraft? _draft;
 
@@ -213,6 +237,45 @@ class _SupportWritePageState extends State<SupportWritePage> {
     super.initState();
     unawaited(_fillFromPhone());
     unawaited(_learn(widget.trip));
+    _rise = supportClock(this, .6);
+    if (_category == null) {
+      _ask.forward();
+    } else {
+      _alreadyChosen();
+    }
+  }
+
+  /// His topic is known: the page starts at Movera's second question.
+  void _alreadyChosen() {
+    _ask.value = _ask.upperBound;
+    _answer.forward(from: .6);
+  }
+
+  /// He chose here: his choice goes to the right, Movera asks what happened.
+  void _goOn() {
+    _answer.forward(from: 0);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scroll.hasClients) return;
+      final end = _scroll.position.maxScrollExtent;
+      if (MediaQuery.disableAnimationsOf(context)) {
+        _scroll.jumpTo(end);
+      } else {
+        unawaited(
+          _scroll.animateTo(
+            end,
+            duration: const Duration(milliseconds: 300),
+            curve: Curves.easeOut,
+          ),
+        );
+      }
+    });
+  }
+
+  /// His topic is not offered any more: the choices are there again.
+  void _chooseAgain() {
+    _category = null;
+    _answer.value = 0;
+    _ask.forward();
   }
 
   final _unsent = SupportUnsentWords();
@@ -264,9 +327,14 @@ class _SupportWritePageState extends State<SupportWritePage> {
         draft!.subject.trim(),
         draft.text.trim(),
       ].where((part) => part.isNotEmpty).join('\n');
-      if (kept == null || _topicsFailed) return;
+      // What he chose now counts before what he chose then.
+      if (kept == null || _topicsFailed || _category != null || _picking) {
+        return;
+      }
       final topic = ServerSupportTickets.categoryOf(kept);
-      _category = _categories.contains(topic) ? topic : null;
+      if (!_categories.contains(topic)) return;
+      _category = topic;
+      _alreadyChosen();
     });
   }
 
@@ -285,6 +353,10 @@ class _SupportWritePageState extends State<SupportWritePage> {
     // He emptied the field and closed the page: he does not want this draft.
     if (_message.text.trim().isEmpty) unawaited(_draftHandled());
     _message.dispose();
+    _ask.dispose();
+    _answer.dispose();
+    _rise.dispose();
+    _scroll.dispose();
     super.dispose();
   }
 
@@ -294,7 +366,7 @@ class _SupportWritePageState extends State<SupportWritePage> {
   Future<void> _readTopicsAgain(String refused) async {
     setState(() {
       _keepTrip = true;
-      _category = null;
+      _chooseAgain();
       _error = tr.supportTopicClosed;
     });
     final on = await widget.tickets.topics();
@@ -321,36 +393,38 @@ class _SupportWritePageState extends State<SupportWritePage> {
       if (on == null) return;
       _topicsFailed = false;
       _categories = on;
-      if (!on.contains(_category)) _category = null;
+      if (_category != null && !on.contains(_category)) _chooseAgain();
     });
   }
 
-  /// A topic row on Support chose the topic: it is the page's title and
-  /// no list is shown. The list comes back when he must choose: from the
-  /// card, the topics not read, a topic switched off.
+  /// A topic row on Support chose the topic: it is the page's title, unless
+  /// he must choose here after all (it was switched off).
   bool get _chooses =>
-      widget.initialCategory == null ||
-      _topicsFailed ||
-      _category != widget.initialCategory;
+      widget.initialCategory == null || _category != widget.initialCategory;
 
   /// A topic about a trip asks for the trip. Back from there keeps the
   /// topic without a trip: he can always write.
-  Future<void> _choose(String? topic) async {
-    if (topic == null || topic == _category) return;
+  Future<void> _choose(String topic) async {
+    if (_picking || _category != null) return;
+    if (supportTripTopics.contains(topic) && (widget.trip ?? _picked) == null) {
+      _picking = true;
+      final pick = await pickSupportTrip(
+        context,
+        topic: topic,
+        picker: widget.tripPicker,
+      );
+      _picking = false;
+      if (!mounted) return;
+      if (pick?.trip case final record?) {
+        _picked = SupportTrip.ofRecord(record);
+        unawaited(_learn(_picked));
+      }
+    }
     setState(() {
       _category = topic;
       _error = null;
     });
-    if (!supportTripTopics.contains(topic) || _trip != null) return;
-    final pick = await pickSupportTrip(
-      context,
-      topic: topic,
-      picker: widget.tripPicker,
-    );
-    final record = pick?.trip;
-    if (record == null || !mounted) return;
-    setState(() => _picked = SupportTrip.ofRecord(record));
-    unawaited(_learn(_picked));
+    _goOn();
   }
 
   Future<void> _send() async {
@@ -371,6 +445,7 @@ class _SupportWritePageState extends State<SupportWritePage> {
       _error = null;
     });
     final trip = _trip;
+    final title = _title;
     final topic = supportTopics.contains(category)
         ? category
         : ServerSupportTickets.categoryOf(category);
@@ -404,6 +479,19 @@ class _SupportWritePageState extends State<SupportWritePage> {
       widget.onSent(
         ticket,
         open: mounted && ModalRoute.of(context)?.isCurrent == true,
+        opening: SupportOpening(
+          title: title,
+          top: (status) => SupportOpeningTop(
+            trip: trip,
+            status: status,
+            topic: supportCategoryLabel(category),
+            now: _opened,
+            middle: Align(
+              alignment: Alignment.centerRight,
+              child: SupportChosen(supportCategoryLabel(category)),
+            ),
+          ),
+        ),
       );
     } catch (error) {
       if (!mounted) return;
@@ -421,6 +509,10 @@ class _SupportWritePageState extends State<SupportWritePage> {
     }
   }
 
+  String get _title => _chooses
+      ? tr.supportWriteToMovera
+      : supportCategoryLabel(widget.initialCategory!);
+
   @override
   Widget build(BuildContext context) {
     final trip = _trip;
@@ -428,59 +520,58 @@ class _SupportWritePageState extends State<SupportWritePage> {
     return MoveraDialogTheme(
       // Movera's colours, never the default purple (job 19).
       child: MoveraPage(
-        title: _chooses
-            ? tr.supportWriteToMovera
-            : supportCategoryLabel(widget.initialCategory!),
+        title: _title,
         white: true,
         resizeToAvoidBottomInset: true,
         body: SupportPageBody(
+          scroll: _scroll,
           above: [
-            if (_chooses)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 14),
-                child: DropdownButtonFormField<String>(
-                  // Rebuilt with the topic: the field keeps its own.
-                  key: const ValueKey<String>('live-ticket-category'),
-                  initialValue: category,
-                  isExpanded: true,
-                  dropdownColor: Colors.white,
-                  decoration: InputDecoration(labelText: tr.category),
-                  items: [
-                    for (final item in _categories)
-                      DropdownMenuItem(
-                        value: item,
-                        child: Text(
-                          supportCategoryLabel(item),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                  ],
-                  onChanged: _sending ? null : _choose,
-                ),
+            SupportOpeningTop(
+              trip: trip,
+              now: _opened,
+              ask: _ask,
+              answer: _answer,
+              told: category != null,
+              middle: SupportChoices(
+                topics: supportTopicsInOrder(_categories),
+                chosen: category,
+                onChoose: _sending ? null : _choose,
+                ask: _ask,
+                answer: _answer,
+                below: _topicsFailed
+                    ? MoveraTextButton(
+                        key: const ValueKey<String>('live-ticket-topics-again'),
+                        label: tr.gateTryAgain,
+                        onTap: _readingTopics || _sending ? null : _retryTopics,
+                      )
+                    : null,
               ),
-            if (_topicsFailed)
-              MoveraTextButton(
-                key: const ValueKey<String>('live-ticket-topics-again'),
-                label: tr.gateTryAgain,
-                onTap: _readingTopics || _sending ? null : _retryTopics,
-              ),
-            if (trip != null)
-              SupportTripCard(
-                title: supportCategoryLabel(category ?? 'other'),
-                trip: trip,
-                now: _opened,
-              ),
+            ),
           ],
-          bottom: SupportComposer(
-            controller: _message,
-            fieldKey: const ValueKey<String>('live-ticket-message'),
-            sendKey: const ValueKey<String>('live-ticket-send'),
-            onSend: _readingTopics ? null : _send,
-            busy: _sending,
-            maxLength: trip?.room ?? 5000,
-            error: _error,
-          ),
+          bottom: !_field
+              ? const SizedBox(width: double.infinity)
+              : AnimatedBuilder(
+                  animation: _rise,
+                  builder: (context, child) => ClipRect(
+                    child: Align(
+                      alignment: Alignment.topCenter,
+                      heightFactor: MediaQuery.disableAnimationsOf(context)
+                          ? 1
+                          : math.max(0, supportSpring(_rise.value / .6)),
+                      child: child,
+                    ),
+                  ),
+                  child: SupportComposer(
+                    controller: _message,
+                    fieldKey: const ValueKey<String>('live-ticket-message'),
+                    sendKey: const ValueKey<String>('live-ticket-send'),
+                    onSend: _readingTopics ? null : _send,
+                    busy: _sending,
+                    maxLength: trip?.room ?? 5000,
+                    error: _error,
+                    greyWhenEmpty: true,
+                  ),
+                ),
         ),
       ),
     );
