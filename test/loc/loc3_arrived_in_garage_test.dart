@@ -20,6 +20,7 @@ import 'package:movera/core/auth/token_store.dart';
 import 'package:movera/core/content/driver_app_texts.dart';
 import 'package:movera/core/geo/geo_point.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
+import 'package:movera/core/live/fix_freshness.dart';
 import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/core/location/driver_location_repository.dart';
 import 'package:movera/core/location/run_clock.dart';
@@ -119,6 +120,7 @@ void main() {
     _Gps.point = const GeoPoint(59.3429, 18.0498);
     _Gps.accuracy = 65;
     _Gps.run = 1000000;
+    FixFreshnessFlags.debugSendAge = true;
     RunClock.debugRead = () => _Gps.run;
     SharedPreferences.setMockInitialValues({});
     IslandMessages.reset();
@@ -128,6 +130,7 @@ void main() {
     DriverRuntimeConfig.current = previousConfig;
     LiveDriverServices.instance = null;
     DriverAppTexts.reset();
+    FixFreshnessFlags.debugSendAge = null;
     RunClock.debugRead = null;
   });
 
@@ -345,6 +348,8 @@ void main() {
 
   // The build switch is off (the default): as in build 103.
   group('switch off', () {
+    setUp(() => FixFreshnessFlags.debugSendAge = null);
+
     for (final atStop in [false, true]) {
       final where = atStop ? 'stop' : 'pickup';
 

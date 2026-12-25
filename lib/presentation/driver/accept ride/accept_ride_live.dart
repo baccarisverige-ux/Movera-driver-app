@@ -315,8 +315,9 @@ extension _AcceptRideLive on _AcceptRideState {
 
   /// LOC-3: in a garage or under a roof every fix is wide. Such a fix never
   /// moves the car on the map, but the Arrived tap may go to the server with
-  /// it: the server is the judge.
+  /// it: the server is the judge, by its age. Without a clock it stays here.
   void _keepForArrival(DriverLocation fix) {
+    if (RunClock.now() == null) return;
     final at = fix.measuredAt, had = _arrivalFix?.measuredAt;
     if (at == null || had != null && at.isBefore(had)) return;
     _arrivalFix = fix;

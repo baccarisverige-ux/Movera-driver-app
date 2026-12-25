@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:movera/core/live/fix_freshness.dart' show FixFreshnessFlags;
 import 'package:movera/core/live/live_trip_commands.dart' show LiveFix;
 import 'package:movera/core/location/driver_location_repository.dart';
 import 'package:movera/core/location/run_clock.dart';
@@ -45,7 +46,9 @@ LiveFix? liveFixOf(
     'lng': point.longitude,
     'accuracy': accuracy != null && accuracy.isFinite && accuracy >= 0
         ? accuracy
-        : 0.0, // no width from the phone: 0, never an invented one
+        : FixFreshnessFlags.sendAge
+        ? 0.0 // no width from the phone: 0, never an invented one
+        : 100.0,
     if (heading.isFinite && heading >= 0 && heading < 360) 'heading': heading,
     if (speed != null && speed.isFinite && speed >= 0) 'speedMps': speed,
     if (speed != null && speed.isFinite) 'moving': speed >= 1,

@@ -58,6 +58,7 @@ void main() {
   setUp(() {
     run = runAtStart = 5000000;
     wallAtStart = DateTime.now();
+    FixFreshnessFlags.debugSendAge = true;
     RunClock.debugRead = () => run;
     sent = [];
     answers = [];
@@ -86,7 +87,10 @@ void main() {
     );
   });
 
-  tearDown(() => RunClock.debugRead = null);
+  tearDown(() {
+    FixFreshnessFlags.debugSendAge = null;
+    RunClock.debugRead = null;
+  });
 
   List<Map<String, dynamic>> places() => [
     for (final (_, body) in sent) ...[
