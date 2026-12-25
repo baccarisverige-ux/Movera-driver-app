@@ -307,7 +307,8 @@ class DriverLegal extends ChangeNotifier {
   /// Sends the kept tick, never twice at the same time. No answer or a
   /// server fault keeps it: the next profile read, text read or resume
   /// tries again. A version that is no longer live can never be taken: it
-  /// is dropped and the newer one is never sent for it.
+  /// is dropped and the newer one is never sent for it. Not valid as it is
+  /// (400): the same answer every time, so it is dropped too.
   Future<void> _sendTick() async {
     final tick = _tick;
     final api = _api;
@@ -331,7 +332,8 @@ class DriverLegal extends ChangeNotifier {
     } on ApiError catch (error) {
       DriverLog.warn('legal.tick_failed: ${error.detail}');
       notLive = error.detail == 'terms_version_not_current';
-      if (notLive && identical(_tick, tick)) _tick = null;
+      final dropped = notLive || error.statusCode == 400;
+      if (dropped && identical(_tick, tick)) _tick = null;
     } catch (error) {
       DriverLog.warn('legal.tick_failed: ${error.runtimeType}');
     } finally {
