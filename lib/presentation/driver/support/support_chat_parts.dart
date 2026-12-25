@@ -99,6 +99,47 @@ class SupportBubble extends StatelessWidget {
   }
 }
 
+/// "Anna has joined the conversation" (approved picture
+/// admin-support-chat-5): the server's sentence, small and grey in the
+/// middle, [name] darker where it stands in it.
+class SupportJoinedLine extends StatelessWidget {
+  const SupportJoinedLine({super.key, required this.text, this.name});
+
+  final String text;
+  final String? name;
+
+  @override
+  Widget build(BuildContext context) {
+    final name = this.name?.trim() ?? '';
+    final at = name.isEmpty ? -1 : text.indexOf(name);
+    final after = at + name.length;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 14, 4, 2),
+      child: Text.rich(
+        TextSpan(
+          children: [
+            if (at < 0)
+              TextSpan(text: text)
+            else ...[
+              if (at > 0) TextSpan(text: text.substring(0, at)),
+              TextSpan(
+                text: name,
+                style: const TextStyle(
+                  color: MoveraPageColors.ink,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              if (after < text.length) TextSpan(text: text.substring(after)),
+            ],
+          ],
+        ),
+        textAlign: TextAlign.center,
+        style: MoveraPageText.style(12.8, color: MoveraPageColors.label),
+      ),
+    );
+  }
+}
+
 /// The scrolling part of a Support page over its writing field. With large
 /// text and the keyboard up on a small phone the field may be taller than
 /// what is left: then it scrolls, its last line and the button in view.

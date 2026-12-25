@@ -39,6 +39,11 @@ class ServerTicketMessage {
   /// `support_silent`, `person_silent`, `finished`); null: a person wrote it.
   final String? auto;
 
+  /// v0.18.305 (`supportDesk.joinedLine`): "Anna has joined the
+  /// conversation", a line in the chat and not a message. Known by its mark,
+  /// never by the words; another unknown mark is an ordinary message.
+  bool get joined => fromSupport && auto == 'support_joined';
+
   /// When it was written; null when the server does not say.
   final DateTime? at;
 }

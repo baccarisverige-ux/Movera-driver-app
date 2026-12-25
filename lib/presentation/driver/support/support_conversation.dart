@@ -336,7 +336,7 @@ class _SupportConversationState extends State<SupportConversation>
   /// driver-support-2 (3, 4). A message Movera started keeps its own rules:
   /// its subject as the title, the state under it, no card.
   List<Widget> _chat(ServerTicket ticket) {
-    final first = ticket.messages.firstOrNull;
+    final first = ticket.messages.where((m) => !m.joined).firstOrNull;
     final read = ticket.fromMovera || first == null || first.fromSupport
         ? (words: first?.text ?? '', trip: null)
         : readSupportMessage(first.text);
@@ -373,19 +373,24 @@ class _SupportConversationState extends State<SupportConversation>
           now: (widget.clock ?? DateTime.now)(),
         ),
       const SizedBox(height: 6.8),
-      for (final (i, message) in ticket.messages.indexed)
-        SupportBubble(
-          // The details stand on the card, not again in the bubble.
-          text: i == 0 ? read.words : message.text,
-          mine: !message.fromSupport,
-          sender: _byMovera(ticket, message) ? const MoveraSenderLine() : null,
-          under: supportMessageLine(
-            message,
-            name: !message.fromSupport || _byMovera(ticket, message)
-                ? null
-                : supportSenderName(message),
+      for (final message in ticket.messages)
+        if (message.joined)
+          SupportJoinedLine(text: message.text, name: message.supportName)
+        else
+          SupportBubble(
+            // The details stand on the card, not again in the bubble.
+            text: identical(message, first) ? read.words : message.text,
+            mine: !message.fromSupport,
+            sender: _byMovera(ticket, message)
+                ? const MoveraSenderLine()
+                : null,
+            under: supportMessageLine(
+              message,
+              name: !message.fromSupport || _byMovera(ticket, message)
+                  ? null
+                  : supportSenderName(message),
+            ),
           ),
-        ),
     ];
   }
 
@@ -475,7 +480,7 @@ class _SupportConversationState extends State<SupportConversation>
           );
         }
         // SC-14: one message is read from its beginning.
-        _scroll.opensAtEnd = ticket.messages.length > 1;
+        _scroll.opensAtEnd = ticket.messages.where((m) => !m.joined).length > 1;
         return page(
           SupportPageBody(
             scroll: _scroll,
