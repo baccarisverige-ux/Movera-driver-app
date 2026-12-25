@@ -116,11 +116,29 @@ String bankDetailsErrorText(Object error) {
     'company_driver_no_bank' => tr.payErrPayoutGoesToFleet,
     'bank_country_not_supported' => tr.payErrPayoutCountryNotSupported,
     'iban_country_not_supported' => tr.bankErrIbanCountry,
+    'holder_name_differs' => _holderText((error as ApiError).details),
     'holder_missing' => tr.bankAddHolderName,
     'invalid_iban' => tr.bankCheckIban,
     'invalid_bic' => tr.bankBicFormat,
     'invalid_clearing' => tr.bankCheckClearing,
     'invalid_account' => tr.bankAccountDigits,
     _ => paymentErrorText(reason) ?? tr.bankErrNotSaved,
+  };
+}
+
+/// Whose name the account must be in (`driverBankDetails.holderName`): the
+/// refusal's details `whose:own | whose:company`, `first:`, `last:`. Without
+/// all three only that it was not saved, never half a sentence.
+String _holderText(List<String> details) {
+  String part(String key) => details
+      .firstWhere((d) => d.startsWith('$key:'), orElse: () => '$key:')
+      .substring(key.length + 1)
+      .trim();
+  final (first, last) = (part('first'), part('last'));
+  if (first.isEmpty || last.isEmpty) return tr.bankErrNotSaved;
+  return switch (part('whose')) {
+    'own' => tr.bankErrHolderOwn(first, last),
+    'company' => tr.bankErrHolderCompany(first, last),
+    _ => tr.bankErrNotSaved,
   };
 }

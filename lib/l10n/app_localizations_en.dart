@@ -1723,6 +1723,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bankErrNotSaved => 'Could not save your bank account. Try again.';
 
   @override
+  String bankErrHolderOwn(String first, String last) {
+    return 'The account holder\'s name must be your own name, $first $last. Check the name and try again.';
+  }
+
+  @override
+  String bankErrHolderCompany(String first, String last) {
+    return 'The account holder\'s name must be the company owner\'s name, $first $last. Check the name and try again.';
+  }
+
+  @override
   String get chatHeaderLine => 'Problem? Use Support or SOS';
 
   @override

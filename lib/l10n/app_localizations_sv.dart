@@ -1726,6 +1726,16 @@ class AppLocalizationsSv extends AppLocalizations {
   String get bankErrNotSaved => 'Kunde inte spara ditt bankkonto. Försök igen.';
 
   @override
+  String bankErrHolderOwn(String first, String last) {
+    return 'Kontoinnehavarens namn måste vara ditt eget namn, $first $last. Kontrollera namnet och försök igen.';
+  }
+
+  @override
+  String bankErrHolderCompany(String first, String last) {
+    return 'Kontoinnehavarens namn måste vara företagsägarens namn, $first $last. Kontrollera namnet och försök igen.';
+  }
+
+  @override
   String get chatHeaderLine => 'Problem? Använd Support eller SOS';
 
   @override

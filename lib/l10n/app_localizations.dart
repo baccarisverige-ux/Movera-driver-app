@@ -3004,6 +3004,18 @@ abstract class AppLocalizations {
   /// **'Could not save your bank account. Try again.'**
   String get bankErrNotSaved;
 
+  /// contract.json#driverBankDetails.refusalTexts.own, word for word. PROPOSED: shown to the owner before release.
+  ///
+  /// In en, this message translates to:
+  /// **'The account holder\'s name must be your own name, {first} {last}. Check the name and try again.'**
+  String bankErrHolderOwn(String first, String last);
+
+  /// contract.json#driverBankDetails.refusalTexts.company, word for word. PROPOSED: shown to the owner before release.
+  ///
+  /// In en, this message translates to:
+  /// **'The account holder\'s name must be the company owner\'s name, {first} {last}. Check the name and try again.'**
+  String bankErrHolderCompany(String first, String last);
+
   /// v0.18.56 §78 G9 part 2 chat (owner Q79–Q85, 2026-11-10).
   ///
   /// In en, this message translates to:

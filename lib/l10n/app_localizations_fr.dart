@@ -1764,6 +1764,16 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible d\'enregistrer votre compte bancaire. Réessayez.';
 
   @override
+  String bankErrHolderOwn(String first, String last) {
+    return 'Le nom du titulaire du compte doit être le vôtre, $first $last. Vérifiez le nom et réessayez.';
+  }
+
+  @override
+  String bankErrHolderCompany(String first, String last) {
+    return 'Le nom du titulaire du compte doit être celui du propriétaire de l\'entreprise, $first $last. Vérifiez le nom et réessayez.';
+  }
+
+  @override
   String get chatHeaderLine => 'Un problème ? Utilisez Support ou SOS';
 
   @override

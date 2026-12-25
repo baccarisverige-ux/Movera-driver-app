@@ -189,5 +189,29 @@
   "bankErrNotSaved": "Could not save your bank account. Try again.",
   "@bankErrNotSaved": {
     "description": "Any other failed save of the bank form. PROPOSED: shown to the owner before release."
+  },
+  "bankErrHolderOwn": "The account holder's name must be your own name, {first} {last}. Check the name and try again.",
+  "@bankErrHolderOwn": {
+    "description": "contract.json#driverBankDetails.refusalTexts.own, word for word. PROPOSED: shown to the owner before release.",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "bankErrHolderCompany": "The account holder's name must be the company owner's name, {first} {last}. Check the name and try again.",
+  "@bankErrHolderCompany": {
+    "description": "contract.json#driverBankDetails.refusalTexts.company, word for word. PROPOSED: shown to the owner before release.",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
   }
 }
