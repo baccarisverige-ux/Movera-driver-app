@@ -223,11 +223,7 @@ void main() {
       await tester.pumpWidget(const SizedBox());
       await openTicket(tester);
       expect(find.text(tr.supportMovera), findsNWidgets(2), reason: origin);
-      expect(
-        find.text(tr.supportAgentLine('Ada')),
-        findsOneWidget,
-        reason: origin,
-      );
+      expect(find.text('Ada'), findsOneWidget, reason: origin);
     }
   });
 
@@ -389,15 +385,16 @@ void main() {
     expect(_key('live-ticket-new'), findsOneWidget);
   });
 
-  test('a finished ticket is "Solved", as in the rider app', () {
+  test('a finished ticket is "Closed", solved or closed', () {
     addTearDown(() => DriverAppTexts.language = 'en');
     for (final (code, word) in const [
-      ('en', 'Solved'),
-      ('sv', 'Löst'),
-      ('fr', 'Résolu'),
+      ('en', 'Closed'),
+      ('sv', 'Stängt'),
+      ('fr', 'Fermé'),
     ]) {
       DriverAppTexts.language = code;
       expect(liveTicketStatus('resolved'), word);
+      expect(liveTicketStatus('closed'), word);
     }
   });
 

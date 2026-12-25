@@ -6969,7 +6969,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String supportTicketClosedWhere(String button) {
-    return 'This conversation is solved. For more help, tap \"$button\" on the Support page.';
+    return 'This conversation is closed. For more help, tap \"$button\" on the Support page.';
   }
 
   @override

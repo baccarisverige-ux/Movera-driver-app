@@ -4,6 +4,7 @@ import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/notifications/driver_notifications.dart';
 import 'package:movera/core/notifications/notice_groups.dart';
 import 'package:movera/presentation/driver/notifications/support_conversations.dart';
+import 'package:movera/presentation/driver/support/support_words.dart';
 import 'package:movera/styles/movera_map_palette.dart';
 import 'package:movera/widgets/large_text.dart';
 import 'package:movera/widgets/movera_page.dart';
@@ -193,7 +194,8 @@ class NoticeTileData {
   final DemandArea? area;
   final String? actionLabel;
 
-  /// The start of the text only (a conversation: all of it is in the chat).
+  /// A support conversation: the start of the text only (all of it is in
+  /// the chat).
   final bool short;
 
   @override
@@ -326,7 +328,10 @@ class NoticeTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final area = data.area;
-    final when = noticeTimeLabel(data.at, now);
+    // A support conversation says the date and the time, as Support's list.
+    final when = data.short
+        ? supportRowTime(data.at, now)
+        : noticeTimeLabel(data.at, now);
     final large = isLargeText(context);
     final title = KeepWordsText(
       data.title,

@@ -65,7 +65,7 @@ void main() {
       expect(find.text(text), findsOneWidget);
     }
     expect(find.text(tr.supportMovera), findsNWidgets(2));
-    expect(find.text(tr.supportAgentLine('Ada')), findsOneWidget);
+    expect(find.text('Ada'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

@@ -6978,7 +6978,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String supportTicketClosedWhere(String button) {
-    return 'Det här ärendet är löst. Behöver du mer hjälp, tryck på ”$button” på Support-sidan.';
+    return 'Det här ärendet är stängt. Behöver du mer hjälp, tryck på ”$button” på Support-sidan.';
   }
 
   @override

@@ -244,6 +244,21 @@ enum RideCheckTopic {
   /// Red rows alert the Movera safety team at once.
   final bool red;
 
+  /// The contract's name of this row (v0.18.285 `details.reasonCode`).
+  String get code => switch (this) {
+    accident => 'accident',
+    hurt => 'someone_hurt',
+    unsafe => 'feel_unsafe',
+    carProblem => 'car_problem',
+    riderAskedStop => 'rider_asked_stop',
+    traffic => 'traffic',
+    riderStopHere => 'rider_stop_here',
+    riderChangedDestination => 'rider_changed_destination',
+    roadClosed => 'road_closed',
+    riderOtherRoute => 'rider_other_route',
+    somethingElse => 'something_else',
+  };
+
   /// Rows on the driver card. The red ones always come first.
   static List<RideCheckTopic> forDriver(RideCheckTrigger trigger) => [
     accident,
@@ -286,8 +301,15 @@ enum RideCheckTopic {
 }
 
 class RideCheckQuestion {
-  const RideCheckQuestion(this.text, this.options, {this.alerts = false});
+  const RideCheckQuestion(
+    this.id,
+    this.text,
+    this.options, {
+    this.alerts = false,
+  });
 
+  /// The contract's name of this question (v0.18.285 `questionId`).
+  final String id;
   final String text;
   final List<String> options;
 
@@ -298,37 +320,87 @@ class RideCheckQuestion {
   static const no = 'No';
   static const notSure = 'Not sure';
 
-  static const anyoneHurt = RideCheckQuestion('Is anyone hurt?', [
-    yes,
-    no,
-    notSure,
-  ]);
-  static const carSafe = RideCheckQuestion('Is the car in a safe place?', [
-    yes,
-    no,
-  ]);
-  static const otherPersonOk = RideCheckQuestion('Is the other person OK?', [
-    yes,
-    no,
-    notSure,
-  ]);
-  static const whoNeedsHelp = RideCheckQuestion('Who needs help?', [
-    'Me',
-    'The rider',
-    'Someone else',
-  ], alerts: true);
-  static const inDanger = RideCheckQuestion('Are you in danger right now?', [
-    yes,
-    no,
-  ]);
-  static const canContinue = RideCheckQuestion('Can you continue the trip?', [
-    yes,
-    no,
-  ]);
+  static const anyoneHurt = RideCheckQuestion(
+    'anyone_hurt',
+    'Is anyone hurt?',
+    [yes, no, notSure],
+  );
+  static const carSafe = RideCheckQuestion(
+    'car_safe_place',
+    'Is the car in a safe place?',
+    [yes, no],
+  );
+  static const otherPersonOk = RideCheckQuestion(
+    'other_person_ok',
+    'Is the other person OK?',
+    [yes, no, notSure],
+  );
+  static const whoNeedsHelp = RideCheckQuestion(
+    'who_needs_help',
+    'Who needs help?',
+    ['Me', 'The rider', 'Someone else'],
+    alerts: true,
+  );
+  static const inDanger = RideCheckQuestion(
+    'in_danger',
+    'Are you in danger right now?',
+    [yes, no],
+  );
+  static const canContinue = RideCheckQuestion(
+    'can_continue',
+    'Can you continue the trip?',
+    [yes, no],
+  );
 
   /// Alert rule: "Yes" and "Not sure" update a sent alert.
   bool updatesAlert(String answer) =>
       alerts || answer == yes || answer == notSure;
+}
+
+/// What the driver said on the card, for Movera (contract v0.18.285
+/// `details`): the row, its follow-up answers and the driver's own words.
+/// The words are private: never in a log.
+class RideCheckDetails {
+  const RideCheckDetails({
+    required this.topic,
+    this.picks = const <String, String>{},
+    this.note = '',
+  });
+
+  final RideCheckTopic topic;
+
+  /// The chosen option by [RideCheckQuestion.text].
+  final Map<String, String> picks;
+  final String note;
+
+  static const int maxNoteLength = 280;
+
+  /// `optionId`: "Not sure" -> "not_sure".
+  static String optionId(String option) =>
+      option.toLowerCase().replaceAll(' ', '_');
+
+  /// At most [maxNoteLength] long, never ending in half an emoji.
+  String get _shortNote {
+    final text = note.trim();
+    if (text.length <= maxNoteLength) return text;
+    final last = text.codeUnitAt(maxNoteLength - 1);
+    final half = last >= 0xD800 && last <= 0xDBFF;
+    return text.substring(0, half ? maxNoteLength - 1 : maxNoteLength);
+  }
+
+  Map<String, Object?> toJson() {
+    final answers = [
+      for (final question in topic.questions)
+        if (picks[question.text] case final option?)
+          {'questionId': question.id, 'optionId': optionId(option)},
+    ];
+    final words = _shortNote;
+    return {
+      'reasonCode': topic.code,
+      if (answers.isNotEmpty) 'answers': answers,
+      if (words.isNotEmpty) 'note': words,
+    };
+  }
 }
 
 /// One answer on the card, with when it was given.

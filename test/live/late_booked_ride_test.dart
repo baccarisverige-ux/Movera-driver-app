@@ -379,4 +379,67 @@ void main() {
     expect(saved?.tripId, 'trp_late', reason: 'Arrived and Start save here');
     await close(tester);
   });
+
+  for (final on in [true, false]) {
+    testWidgets(
+      'pickup time passed while the app was closed, late warning '
+      '${on ? 'on: he is told, once for each ride' : 'off: nothing is said'}',
+      (tester) async {
+        ScheduledRideRules.current = ScheduledRideRules(lateWarning: on);
+        server.rides['trp_late'] = (
+          now.subtract(const Duration(minutes: 20)),
+          null,
+        );
+        server.rides['trp_older'] = (
+          now.subtract(const Duration(hours: 2)),
+          null,
+        );
+        List<String> told() => [
+          for (final message in IslandMessages.posted)
+            if (message.title.startsWith('Head to your ')) message.title,
+        ];
+        await open(tester, online: false);
+        expect(told().toSet(), hasLength(on ? 2 : 0));
+        expect(told(), hasLength(on ? 2 : 0));
+        expect(
+          ScheduledRideStore.reminder.value,
+          on ? startsWith('Head to your ') : isNull,
+        );
+        await read(tester);
+        await read(tester);
+        expect(told(), hasLength(on ? 2 : 0));
+        expect(held(), ['trp_older', 'trp_late'], reason: 'they stay his');
+        await close(tester);
+      },
+    );
+  }
+
+  testWidgets('started from the server, gone from the list, back with him '
+      'later in the same run: the next start reaches the server too', (
+    tester,
+  ) async {
+    server.duringStart = () =>
+        ScheduledRideStore.syncFromServer(live.reservations);
+    server.rides['trp_back'] = (
+      now.add(const Duration(minutes: 20)),
+      now.subtract(const Duration(minutes: 1)),
+    );
+    await open(tester);
+    await frames(tester, 60);
+    expect(server.starts, ['trp_back']);
+    await close(tester);
+
+    // It was given back, and the server gives it to him again.
+    server
+      ..started = null
+      ..duringStart = null;
+    SharedPreferences.setMockInitialValues({});
+    CompletionJournal.resetForTesting();
+    phone = PrefsActiveRideRepository();
+    await open(tester);
+    await frames(tester, 60);
+    expect(server.starts, ['trp_back', 'trp_back']);
+    expect(find.byType(AcceptRide), findsOneWidget);
+    await close(tester);
+  });
 }

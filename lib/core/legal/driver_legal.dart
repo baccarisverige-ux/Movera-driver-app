@@ -109,6 +109,43 @@ class LegalTexts {
   };
 }
 
+/// The terms box of the sign-in page: exactly the country and version the
+/// person could open there when it was ticked. [driverId] once the account
+/// is known (null between the sign-in and the first profile read).
+class TermsTick {
+  const TermsTick({
+    required this.country,
+    required this.version,
+    this.driverId,
+  });
+
+  static TermsTick? fromJson(Object? json) {
+    if (json is! Map) return null;
+    final country = json['country'];
+    final version = json['version'];
+    final driverId = json['driverId'];
+    if (country is! String || version is! num) return null;
+    return TermsTick(
+      country: country,
+      version: version.toInt(),
+      driverId: driverId is String ? driverId : null,
+    );
+  }
+
+  final String country;
+  final int version;
+  final String? driverId;
+
+  TermsTick of(String driverId) =>
+      TermsTick(country: country, version: version, driverId: driverId);
+
+  Map<String, dynamic> toJson() => {
+    'country': country,
+    'version': version,
+    if (driverId != null) 'driverId': driverId,
+  };
+}
+
 /// Where the last answers and the accepted versions are kept on the phone
 /// (`legal.read`: "keep the last answer offline").
 abstract class DriverLegalCache {
@@ -184,6 +221,10 @@ class DriverLegal extends ChangeNotifier {
   bool _asked = false;
   bool _failed = false;
 
+  /// The tick of the last sign-in the server has not taken yet.
+  TermsTick? _tick;
+  bool _sendingTick = false;
+
   /// The signed-in driver (`Driver.driverId`); null before sign-in and
   /// after sign-out. Checker blocker 1: nothing is asked without one.
   String? _driverId;
@@ -225,7 +266,86 @@ class DriverLegal extends ChangeNotifier {
     // reaccept flag (v2 with reaccept, then v3 without: v2 still counts).
     final from = texts.reacceptFrom;
     if (from == null || from <= 0) return false;
+    // Ticked at this sign-in and on its way: not asked for twice.
+    final tick = _tick;
+    if (tick != null &&
+        tick.driverId == _driverId &&
+        tick.country == texts.country &&
+        tick.version >= from) {
+      return false;
+    }
     return (_accepted[_acceptKey(texts.country)] ?? -1) < from;
+  }
+
+  /// What a tick on the sign-in page stands for now; null when no published
+  /// texts are known (version 0 = Movera's drafts, nothing to record).
+  TermsTick? get tickable {
+    final texts = current;
+    if (texts == null || texts.version < 1) return null;
+    return TermsTick(country: texts.country, version: texts.version);
+  }
+
+  /// A sign-in succeeded with [tick] (null: none, as with Face ID). Kept on
+  /// the phone and sent when the account is known ([useAccount]).
+  Future<void> signedInWith(TermsTick? tick) async {
+    if (tick == null) {
+      // One without an account belongs to an earlier sign-in.
+      if (_tick == null || _tick!.driverId != null) return;
+    }
+    _tick = tick;
+    await _save();
+  }
+
+  /// The tick goes to this account only; another account's is dropped.
+  void _tickFor(String driverId) {
+    final tick = _tick;
+    if (tick == null || tick.driverId == driverId) return;
+    _tick = tick.driverId == null ? tick.of(driverId) : null;
+    unawaited(_save());
+  }
+
+  /// Sends the kept tick, never twice at the same time. No answer or a
+  /// server fault keeps it: the next profile read, text read or resume
+  /// tries again. A version that is no longer live can never be taken: it
+  /// is dropped and the newer one is never sent for it. Not valid as it is
+  /// (400): the same answer every time, so it is dropped too.
+  Future<void> _sendTick() async {
+    final tick = _tick;
+    final api = _api;
+    if (tick == null || api == null || _sendingTick) return;
+    if (_driverId == null || tick.driverId != _driverId) return;
+    final key = _acceptKey(tick.country);
+    if ((_accepted[key] ?? -1) >= tick.version) {
+      _tick = null;
+      await _save();
+      return;
+    }
+    _sendingTick = true;
+    var notLive = false;
+    try {
+      await api.post(
+        acceptPath,
+        body: {'country': tick.country, 'version': tick.version},
+      );
+      if (_driverId == tick.driverId) _accepted[key] = tick.version;
+      if (identical(_tick, tick)) _tick = null;
+    } on ApiError catch (error) {
+      DriverLog.warn('legal.tick_failed: ${error.detail}');
+      notLive = error.detail == 'terms_version_not_current';
+      final dropped = notLive || error.statusCode == 400;
+      if (dropped && identical(_tick, tick)) _tick = null;
+    } catch (error) {
+      DriverLog.warn('legal.tick_failed: ${error.runtimeType}');
+    } finally {
+      _sendingTick = false;
+    }
+    await _save();
+    if (notLive) {
+      await refresh();
+      _startChecked = false;
+      _checkAtStart();
+    }
+    notifyListeners();
   }
 
   /// The terms screen shows: only for a signed-in driver (never on the
@@ -252,6 +372,7 @@ class DriverLegal extends ChangeNotifier {
           }
         }
       }
+      _tick ??= TermsTick.fromJson(state?['tick']);
       final accepted = state?['accepted'];
       if (accepted is Map) {
         for (final entry in accepted.entries) {
@@ -294,9 +415,11 @@ class DriverLegal extends ChangeNotifier {
       _asked = false;
       _forced = false;
     }
+    _tickFor(driverId);
     useAccountCountry(country);
     _checkAtStart();
     notifyListeners();
+    unawaited(_sendTick());
   }
 
   /// Sign-out (own or ended by Movera): this driver's acceptances leave
@@ -307,10 +430,13 @@ class DriverLegal extends ChangeNotifier {
     _asked = false;
     _forced = false;
     _startChecked = false;
+    // A tick whose account was never known is nobody's now.
+    final loose = _tick != null && _tick!.driverId == null;
+    if (loose) _tick = null;
     if (id != null) {
       _accepted.removeWhere((key, _) => key.startsWith('$id|'));
-      await _save();
     }
+    if (id != null || loose) await _save();
     notifyListeners();
   }
 
@@ -370,6 +496,7 @@ class DriverLegal extends ChangeNotifier {
       _checkAtStart();
       notifyListeners();
       await _save();
+      unawaited(_sendTick());
       return texts;
     } catch (error) {
       DriverLog.warn('legal.fetch_failed: ${_describe(error)}');
@@ -428,6 +555,7 @@ class DriverLegal extends ChangeNotifier {
           for (final entry in _texts.entries) entry.key: entry.value.toJson(),
         },
         'accepted': _accepted,
+        if (_tick case final tick?) 'tick': tick.toJson(),
       });
     } catch (error) {
       DriverLog.warn('legal.cache_write_failed: ${error.runtimeType}');
@@ -443,6 +571,8 @@ class DriverLegal extends ChangeNotifier {
     _readAt.clear();
     _accepted.clear();
     _inFlight.clear();
+    _tick = null;
+    _sendingTick = false;
     _country = 'SE';
     _asked = false;
     _failed = false;

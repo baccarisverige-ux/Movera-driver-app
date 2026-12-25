@@ -1,6 +1,7 @@
 import 'package:movera/core/safety/emergency_numbers.dart';
 
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:movera/core/logging/driver_log.dart';
@@ -57,6 +58,12 @@ class RideCheckController extends ChangeNotifier {
   String _note = '';
   SafetyAlert? _alert;
   bool _alertFailed = false;
+
+  /// The topic of "I need help" once a red row or Call 112 asked for it.
+  String? _helpTopic;
+
+  /// The details Movera has or is being sent (contract v0.18.285).
+  String? _detailsSent;
   bool _dialOpened = false;
   bool _dialFailed = false;
   String? _dialOutcome;
@@ -137,6 +144,8 @@ class RideCheckController extends ChangeNotifier {
     _note = '';
     _alert = null;
     _alertFailed = false;
+    _helpTopic = null;
+    _detailsSent = null;
     _dialOpened = false;
     _dialFailed = false;
     _dialOutcome = null;
@@ -348,6 +357,7 @@ class RideCheckController extends ChangeNotifier {
     if (_topic?.red == true && question.updatesAlert(option)) {
       _queueAlert((alert) => services.alerts.update(alert.id, answer));
     }
+    if (_helpTopic != null) _reportHelpDetails();
     notifyListeners();
   }
 
@@ -362,8 +372,17 @@ class RideCheckController extends ChangeNotifier {
     if (_topic == RideCheckTopic.somethingElse && note.isNotEmpty) {
       _addAnswer('What happened', note);
     }
-    // A non-red row without an alert is an "I'm OK" for Movera.
-    if (_alert == null && !_sending) _reportOk();
+    if (_helpTopic case final topic?) {
+      // An alert that did not go out goes again: never an "I'm OK".
+      if (_alert == null && !_sending) {
+        _ensureAlert(topic);
+      } else {
+        _reportHelpDetails();
+      }
+    } else {
+      // A non-red row without an alert is an "I'm OK" for Movera.
+      _reportOk();
+    }
     await _close();
   }
 
@@ -499,9 +518,26 @@ class RideCheckController extends ChangeNotifier {
     return answer;
   }
 
+  /// The chosen row with what followed it; null before a row is chosen.
+  RideCheckDetails? _details() => switch (_topic) {
+    null => null,
+    final topic => RideCheckDetails(
+      topic: topic,
+      picks: Map<String, String>.of(_picks),
+      note: topic == RideCheckTopic.somethingElse ? _note : '',
+    ),
+  };
+
+  static String? _detailsKey(RideCheckDetails? details) =>
+      details == null ? null : jsonEncode(details.toJson());
+
   void _ensureAlert(String topic) {
     if (_alert != null || _sending) return;
     _sending = true;
+    _helpTopic = topic;
+    final id = _record?.id;
+    final details = _details();
+    _detailsSent = _detailsKey(details);
     // What is known right now; later answers follow as updates.
     final trip = tripDetails();
     final event = _event!;
@@ -516,9 +552,11 @@ class RideCheckController extends ChangeNotifier {
           reason: event.reason.english,
           topic: topic,
           answers: answers,
-          checkId: _record?.id,
+          checkId: id,
+          details: details,
         );
-        if (_disposed) return;
+        // The next check is open: its own alert is not sent yet.
+        if (_disposed || _record?.id != id) return;
         _alert = sent;
         _alertFailed = false;
         _record = _record?.copyWith(
@@ -528,10 +566,38 @@ class RideCheckController extends ChangeNotifier {
         _save();
       } catch (error) {
         DriverLog.warn('Ride check alert failed: $error');
-        _alertFailed = true;
+        if (_record?.id == id) {
+          _alertFailed = true;
+          _detailsSent = null;
+        }
       } finally {
-        _sending = false;
+        if (_record?.id == id) _sending = false;
         if (!_disposed) notifyListeners();
+      }
+    });
+  }
+
+  /// After "I need help": the answers given since, once each.
+  void _reportHelpDetails() {
+    final record = _record;
+    final event = _event;
+    final details = _details();
+    if (record == null || event == null || details == null) return;
+    final key = _detailsKey(details);
+    if (key == _detailsSent) return;
+    _detailsSent = key;
+    _report('details', () async {
+      try {
+        await services.alerts.helpDetails(
+          checkId: record.id,
+          tripId: tripId,
+          trigger: event.trigger,
+          details: details,
+        );
+      } catch (_) {
+        // Done sends them again.
+        if (_record?.id == record.id) _detailsSent = null;
+        rethrow;
       }
     });
   }
@@ -554,12 +620,14 @@ class RideCheckController extends ChangeNotifier {
     final record = _record;
     final event = _event;
     if (record == null || event == null) return;
+    final details = _details();
     _report(
       'ok',
       () => services.alerts.answeredOk(
         checkId: record.id,
         tripId: tripId,
         trigger: event.trigger,
+        details: details,
       ),
     );
   }

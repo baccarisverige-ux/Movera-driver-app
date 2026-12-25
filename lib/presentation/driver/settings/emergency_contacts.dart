@@ -74,28 +74,13 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
     });
     try {
       final data = await _settings.read('contacts');
-      final rows = data['rows'];
+      if (mounted) setState(() => _show(data));
+    } on SettingsNotFromServer catch (error) {
+      // The phone's copy, to call from; adding waits for the server's list.
       if (mounted) {
         setState(() {
-          if (rows is List) {
-            _contacts.removeWhere((c) => !c.builtIn);
-            for (final row in rows) {
-              if (row is Map &&
-                  row['name'] is String &&
-                  row['phone'] is String &&
-                  _validPhone(row['phone'] as String)) {
-                _contacts.add(
-                  _EmergencyContact(
-                    name: row['name'] as String,
-                    phone: row['phone'] as String,
-                    relation: row['relation'] is String
-                        ? row['relation'] as String
-                        : tr.trustedContact,
-                  ),
-                );
-              }
-            }
-          }
+          _show(error.local);
+          _restoreFailed = true;
         });
       }
     } catch (_) {
@@ -108,6 +93,35 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
       _restoring = false;
       if (mounted) {
         setState(() => _loading = false);
+      }
+    }
+  }
+
+  /// The saved rows as they came, also one this page cannot show: a save
+  /// sends them all back.
+  List<Map<Object?, Object?>> _saved = const [];
+
+  void _show(Map<String, dynamic> data) {
+    final rows = data['rows'];
+    if (rows is! List) return;
+    _saved = [
+      for (final row in rows)
+        if (row is Map) row,
+    ];
+    _contacts.removeWhere((c) => !c.builtIn);
+    for (final row in _saved) {
+      if (row['name'] is String &&
+          row['phone'] is String &&
+          _validPhone(row['phone'] as String)) {
+        _contacts.add(
+          _EmergencyContact(
+            name: row['name'] as String,
+            phone: row['phone'] as String,
+            relation: row['relation'] is String
+                ? row['relation'] as String
+                : tr.trustedContact,
+          ),
+        );
       }
     }
   }
@@ -140,6 +154,10 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
         builder: (_) => _ContactComposer(
           validPhone: _validPhone,
           onSave: (contact) async {
+            if (_settings.mustReadFirst('contacts')) {
+              final data = await _settings.read('contacts');
+              mounted ? setState(() => _show(data)) : _show(data);
+            }
             final number = contact.phone.replaceAll(RegExp(r'[\s()-]'), '');
             if (_contacts.any(
               (existing) =>
@@ -147,19 +165,16 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
             )) {
               throw FormatException(tr.emAlreadyInContacts);
             }
-            final updated = [..._contacts, contact];
-            await _settings.save('contacts', {
-              'rows': updated
-                  .where((c) => !c.builtIn)
-                  .map(
-                    (c) => {
-                      'name': c.name,
-                      'phone': c.phone,
-                      'relation': c.relation,
-                    },
-                  )
-                  .toList(),
-            });
+            final rows = [
+              ..._saved,
+              {
+                'name': contact.name,
+                'phone': contact.phone,
+                'relation': contact.relation,
+              },
+            ];
+            await _settings.save('contacts', {'rows': rows});
+            _saved = rows;
           },
         ),
       );
