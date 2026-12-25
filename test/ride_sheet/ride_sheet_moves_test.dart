@@ -4,6 +4,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:movera/core/geo/geo_point.dart';
 import 'package:movera/core/ride/active_ride_repository.dart';
+import 'package:movera/presentation/driver/ride%20history/ride_history.dart';
 import 'package:movera/presentation/driver/accept%20ride/accept_ride.dart';
 import 'package:movera/presentation/driver/side%20menu/side_menu.dart';
 
@@ -113,6 +114,34 @@ void main() {
     await tester.tapAt(const Offset(200, 250));
     await topFrames(tester, 10);
     expect(sheetAt(tester), closeTo(0, .002));
+    await endTop(tester);
+  });
+
+  // Double check of build 101, no 5: the X stopped at the open menu.
+  testWidgets('the X of a page opened from the menu closes the menu too; '
+      'its Back shows the menu', (tester) async {
+    await pumpSheet(tester, (_) => _still());
+    await openSheet(tester);
+    Future<void> openHistory() async {
+      await tester.tap(byKey('ride-sheet-menu'));
+      await topFrames(tester, 5);
+      await tester.tap(find.text('Ride history'));
+      await topFrames(tester, 8);
+      expect(find.byType(DriverRideHistory), findsOneWidget);
+    }
+
+    await openHistory();
+    await tester.tap(find.byTooltip('Back').hitTestable().last);
+    await topFrames(tester, 8);
+    expect(find.byType(DriverRideHistory), findsNothing);
+    expect(find.byType(DriverSideMenu).hitTestable(), findsOneWidget);
+    await tester.tap(find.text('Ride history'));
+    await topFrames(tester, 8);
+    await tester.tap(byKey('movera-page-close').hitTestable().last);
+    await topFrames(tester, 8);
+    expect(find.byType(DriverRideHistory), findsNothing);
+    expect(find.byType(DriverSideMenu), findsNothing);
+    expect(byKey('ride-sheet-menu').hitTestable(), findsOneWidget);
     await endTop(tester);
   });
 

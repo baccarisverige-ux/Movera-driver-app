@@ -112,8 +112,11 @@ class MoveraPage extends StatefulWidget {
 /// The routes that show a [MoveraPage] now.
 final Set<Route<dynamic>> _pages = {};
 
-/// The X: closes every page of the menu that is open, down to what is under
-/// it (Home, a ride). A page that does not let go (unsaved, saving) is asked
+/// The open menu of a route (a drawer, so no page of its own): what closes it.
+final Map<Route<dynamic>, VoidCallback> moveraOpenMenus = {};
+
+/// The X: closes every page of the menu that is open and the menu itself,
+/// down to what is under it (Home, a ride). A page that does not let go (unsaved, saving) is asked
 /// first and stays when it says no.
 void closeMoveraPages(BuildContext context) {
   final own = ModalRoute.of(context);
@@ -122,12 +125,14 @@ void closeMoveraPages(BuildContext context) {
     maybePopOwned(context);
     return;
   }
-  Navigator.of(context).popUntil(
-    (route) =>
-        route.isFirst ||
+  Route<dynamic>? under;
+  Navigator.of(context).popUntil((route) {
+    under = route;
+    return route.isFirst ||
         !_pages.contains(route) ||
-        route.popDisposition == RoutePopDisposition.doNotPop,
-  );
+        route.popDisposition == RoutePopDisposition.doNotPop;
+  });
+  moveraOpenMenus[under]?.call();
 }
 
 class _MoveraPageState extends State<MoveraPage> {

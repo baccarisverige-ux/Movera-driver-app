@@ -59,8 +59,21 @@ class _DriverSideMenuState extends State<DriverSideMenu> {
     color: const Color(0xFF70757F),
   );
 
+  Route<dynamic>? _route;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (route == _route) return;
+    moveraOpenMenus.remove(_route);
+    _route = route;
+    if (route != null) moveraOpenMenus[route] = () => _close(context);
+  }
+
   @override
   void dispose() {
+    moveraOpenMenus.remove(_route);
     _pager.dispose();
     super.dispose();
   }
