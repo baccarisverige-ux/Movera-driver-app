@@ -380,28 +380,39 @@ void main() {
     await close(tester);
   });
 
-  testWidgets('pickup time passed while the app was closed: he is told, once, '
-      'whatever the late warning is set to', (tester) async {
-    ScheduledRideRules.current = const ScheduledRideRules(lateWarning: false);
-    server.rides['trp_late'] = (
-      now.subtract(const Duration(minutes: 20)),
-      null,
+  for (final on in [true, false]) {
+    testWidgets(
+      'pickup time passed while the app was closed, late warning '
+      '${on ? 'on: he is told, once for each ride' : 'off: nothing is said'}',
+      (tester) async {
+        ScheduledRideRules.current = ScheduledRideRules(lateWarning: on);
+        server.rides['trp_late'] = (
+          now.subtract(const Duration(minutes: 20)),
+          null,
+        );
+        server.rides['trp_older'] = (
+          now.subtract(const Duration(hours: 2)),
+          null,
+        );
+        List<String> told() => [
+          for (final message in IslandMessages.posted)
+            if (message.title.startsWith('Head to your ')) message.title,
+        ];
+        await open(tester, online: false);
+        expect(told().toSet(), hasLength(on ? 2 : 0));
+        expect(told(), hasLength(on ? 2 : 0));
+        expect(
+          ScheduledRideStore.reminder.value,
+          on ? startsWith('Head to your ') : isNull,
+        );
+        await read(tester);
+        await read(tester);
+        expect(told(), hasLength(on ? 2 : 0));
+        expect(held(), ['trp_older', 'trp_late'], reason: 'they stay his');
+        await close(tester);
+      },
     );
-    server.rides['trp_older'] = (now.subtract(const Duration(hours: 2)), null);
-    List<String> told() => [
-      for (final message in IslandMessages.posted)
-        if (message.title.startsWith('Head to your ')) message.title,
-    ];
-    await open(tester, online: false);
-    expect(told().toSet(), hasLength(2), reason: 'one for each ride');
-    expect(told(), hasLength(2));
-    expect(ScheduledRideStore.reminder.value, startsWith('Head to your '));
-    await read(tester);
-    await read(tester);
-    expect(told(), hasLength(2));
-    expect(held(), ['trp_older', 'trp_late']);
-    await close(tester);
-  });
+  }
 
   testWidgets('started from the server, gone from the list, back with him '
       'later in the same run: the next start reaches the server too', (
