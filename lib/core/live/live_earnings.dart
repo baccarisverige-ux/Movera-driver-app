@@ -640,6 +640,7 @@ class EarningsTotals {
     this.tipsAndFees,
     this.bonus,
     this.rideCount,
+    this.online,
     this.currencies = const [],
   });
 
@@ -695,6 +696,10 @@ class EarningsTotals {
       tipsAndFees: tipsAndFees,
       bonus: bonus,
       rideCount: rides,
+      online: switch (report['onlineSeconds']) {
+        final int seconds when seconds >= 0 => Duration(seconds: seconds),
+        _ => null,
+      },
       currencies: [
         if (listed is List)
           for (final c in listed)
@@ -724,6 +729,11 @@ class EarningsTotals {
   /// by the server from trips; null from a server before v0.18.146 (the
   /// app then shows [tripCount]).
   final int? rideCount;
+
+  /// Contract `driverOnlineTime`: how long he was online in the whole asked
+  /// time, as the server counted it; null when it does not know (the time
+  /// began before it counted, or an older server).
+  final Duration? online;
   final Money cashCollected;
 
   /// The driver's tips and his shares of cancel / no-show fees over the
