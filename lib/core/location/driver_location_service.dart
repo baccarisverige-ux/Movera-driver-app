@@ -93,6 +93,7 @@ class DriverLocationService implements DriverLocationRepository {
     _declined = false;
     _online = null;
     _reopening = null;
+    _iPhoneRead = null;
     _watches.clear();
     clock = DateTime.now;
     appResumed = _bindingResumed;
@@ -139,6 +140,20 @@ class DriverLocationService implements DriverLocationRepository {
   /// he is still offline while it is read.
   Future<DriverLocation> getFreshPosition() => _read(again: true);
 
+  static Future<Position>? _iPhoneRead;
+
+  /// One read of the phone. The iPhone plugin holds one answer only: a second
+  /// question takes the first one's place, and the first is never answered
+  /// (Home and Go online ask together). So on an iPhone they share one read.
+  static Future<Position> _ask(LocationSettings settings) {
+    Future<Position> read() =>
+        Geolocator.getCurrentPosition(locationSettings: settings);
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.iOS) return read();
+    return _iPhoneRead ??= read()
+        .timeout(settings.timeLimit ?? oneShotLimit)
+        .whenComplete(() => _iPhoneRead = null);
+  }
+
   /// [again]: an old answer is asked again. Not while offline (owner
   /// 2026-12-24: offline we do not need his exact place): one read.
   Future<DriverLocation> _read({required bool again}) async {
@@ -150,9 +165,7 @@ class DriverLocationService implements DriverLocationRepository {
       // becomes 8,000 s) and adds no timeout of its own, so a browser that
       // never answers would block Home and the trip. Enforce it here too.
       final clock = Stopwatch()..start();
-      final position = await Geolocator.getCurrentPosition(
-        locationSettings: _settings,
-      ).timeout(oneShotLimit);
+      final position = await _ask(_settings).timeout(oneShotLimit);
       final first = _toDriverLocation(position);
       if (!again) return first;
       return await _askAgainIfOld(first, clock.elapsed) ?? first;
@@ -204,8 +217,8 @@ class DriverLocationService implements DriverLocationRepository {
     if (left <= Duration.zero) return null;
     try {
       final again = _toDriverLocation(
-        await Geolocator.getCurrentPosition(
-          locationSettings: LocationSettings(
+        await _ask(
+          LocationSettings(
             accuracy: LocationAccuracy.bestForNavigation,
             timeLimit: left,
           ),
@@ -595,7 +608,8 @@ class DriverLocationService implements DriverLocationRepository {
   }
 
   /// Decision 2: whether the phone's location is off or not allowed, read
-  /// without asking (Go online is blocked then). Null: allowed and on.
+  /// without asking (Go online is blocked then); also when it is approximate
+  /// only. Null: allowed and on.
   static Future<DriverLocationException?> locationBlock() async {
     try {
       if (!await Geolocator.isLocationServiceEnabled()) {
@@ -609,6 +623,14 @@ class DriverLocationService implements DriverLocationRepository {
       }
       if (permission == LocationPermission.denied && _declined) {
         return const LocationPermissionDeniedException();
+      }
+      // Approximate only: no such position is good enough for a trip.
+      if (!kIsWeb &&
+          (permission == LocationPermission.always ||
+              permission == LocationPermission.whileInUse) &&
+          await Geolocator.getLocationAccuracy() ==
+              LocationAccuracyStatus.reduced) {
+        return const PreciseLocationRequiredException();
       }
     } catch (error) {
       DriverLog.warn('Location state unknown: ${error.runtimeType}');

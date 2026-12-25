@@ -151,10 +151,19 @@ extension _HomeLive on _DriverHomeState {
   /// Asks the server to go online while the switch animates; null in the
   /// demo.
   Future<String?>? _askServerOnline() {
-    final answer = LiveDriverServices.instance?.presence.goOnline();
-    if (answer == null) return null;
+    final presence = LiveDriverServices.instance?.presence;
+    if (presence == null) return null;
+    presence.position.onFound = () {
+      if (mounted && _isGoingOnline) _HomeOnlineGate(this)._serverWaitStarted();
+    };
+    final answer = presence.goOnline();
     _HomeOnlineGate(this)._serverWaitStarted();
-    return answer.whenComplete(() => _HomeOnlineGate(this)._serverWaitEnded());
+    late final Future<String?> mine;
+    mine = answer.whenComplete(() {
+      if (!identical(_gate.onlineAnswer, mine)) return;
+      _HomeOnlineGate(this)._serverWaitEnded();
+    });
+    return _gate.onlineAnswer = mine;
   }
 
   /// After the animation: true when Home may go online. A refusal (no car,
@@ -162,7 +171,9 @@ extension _HomeLive on _DriverHomeState {
   /// offline.
   Future<bool> _serverAgreed(Future<String?> answer) async {
     final refused = await answer;
-    if (!mounted || !_driverSession.isGoingOnline) {
+    if (!mounted ||
+        !_driverSession.isGoingOnline ||
+        !identical(_gate.onlineAnswer, answer)) {
       return false;
     }
     if (refused == null) {

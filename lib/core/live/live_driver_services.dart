@@ -37,6 +37,7 @@ import 'package:movera/core/live/live_trip_chat.dart';
 import 'package:movera/core/live/live_trip_commands.dart';
 import 'package:movera/core/live/next_trips_switch.dart';
 import 'package:movera/core/live/offline_after_trips.dart';
+import 'package:movera/core/live/online_position.dart';
 import 'package:movera/core/live/page_visibility.dart';
 import 'package:movera/core/driver/driver_home_notices.dart';
 import 'package:movera/core/location/driver_location_repository.dart';
@@ -443,20 +444,22 @@ class LivePresence {
     required ApiDispatchRepository dispatch,
     required LiveLocationReporter reporter,
     Future<Object?> Function()? locationBlock,
+    this.resumeLooksFor = const Duration(seconds: 30),
   }) : _api = api,
        _dispatch = dispatch,
        _reporter = reporter,
-       _locationBlock = locationBlock;
+       position = reporter.onlinePosition(locationBlock);
 
   final ApiClient _api;
   final ApiDispatchRepository _dispatch;
   final LiveLocationReporter _reporter;
 
-  /// Decision 2 (live test 2026-10-30: a driver with location blocked went
-  /// online because the server still had a fix under 2 min old): the
-  /// phone's location off or not allowed, read without asking; null when
-  /// it is on and allowed (or the platform cannot tell).
-  final Future<Object?> Function()? _locationBlock;
+  /// Decision 2 (live test 2026-10-30): the phone's location off or not
+  /// allowed; else it looks for the position until one comes.
+  final OnlinePosition position;
+
+  /// A quick reopen (the server holds him online): not longer.
+  final Duration resumeLooksFor;
 
   static const profilePath = '/api/v1/driver/profile';
   static const availabilityPath = '/api/v1/driver/availability';
@@ -533,6 +536,7 @@ class LivePresence {
   }
 
   void detach() {
+    if (_session != null) position.stop();
     OfflineAfterTrips.pending.removeListener(_onPending);
     _session?.removeListener(_onSession);
     _session = null;
@@ -603,7 +607,7 @@ class LivePresence {
   /// driver (no car, fleet not approved, no connection…).
   Future<String?> goOnline() {
     final resuming = _resumePending;
-    final answer = _goOnline();
+    final answer = _goOnline(limit: resuming ? resumeLooksFor : null);
     if (!resuming) return answer;
     // v0.18.198 (Fable NO-GO 2026-12-03): the Go online a quick reopen
     // started was refused (no fix, location off, terms, no answer): the
@@ -612,7 +616,7 @@ class LivePresence {
     // here, as decision 3.
     return answer.then((failed) async {
       _resumePending = false;
-      if (failed != null) await settleOfflineNow();
+      if (failed != null || !serverOnline) await settleOfflineNow();
       return failed;
     });
   }
@@ -621,7 +625,7 @@ class LivePresence {
   /// not answered yet.
   bool _resumePending = false;
 
-  Future<String?> _goOnline() {
+  Future<String?> _goOnline({Duration? limit}) {
     _wantOnline = true;
     // Contract §19: until the new terms are accepted the driver cannot go
     // online (the server refuses too); the terms screen shows again.
@@ -642,20 +646,19 @@ class LivePresence {
     return _serial(() async {
       if (!_wantOnline) return null;
       try {
-        // Decision 2: location off or not allowed on the phone keeps the
-        // driver offline, and the server is not asked at all.
-        final block = await _locationBlock?.call();
+        // Decision 2: location off or not allowed on the phone: the server
+        // is not asked. A slow position is waited for (owner 2026-12-25).
+        final (:fix, :block) = await position.find(limit: limit);
         if (block != null) {
           _wantOnline = false;
-          return tr.locationRequired;
+          return block is PreciseLocationRequiredException
+              ? tr.preciseLocationOff
+              : tr.locationRequired;
         }
-        final fix = await _reporter.freshFix();
-        // G3 live check (after 03c): going online without a position is
-        // always refused (409 location_required), so it is not sent at all
-        // (a long press, a reload while the GPS was still waking up).
+        if (!_wantOnline) return null;
         if (fix == null) {
           _wantOnline = false;
-          return tr.locationRequired;
+          return tr.liveOnlineFailed;
         }
         // v0.18.4 `auth.slowStart` covers going online: a sleeping server
         // answers after about 50 s, so wait up to 60 s.
@@ -826,6 +829,7 @@ class LivePresence {
       });
     }
     _wantOnline = false;
+    position.stop();
     _onlineVersion = null;
     DriverAreaWatch.instance.reset();
     _stopOnline();
@@ -866,6 +870,7 @@ class LivePresence {
   void signedOut() {
     if (onTrip) return;
     _wantOnline = false;
+    position.stop();
     serverOnline = false;
     _settled = false;
     _stopOnline();
@@ -1475,24 +1480,18 @@ class LiveLocationReporter {
     return candidate;
   }
 
-  LiveFix? _wire(DriverLocation location, {DateTime? measuredAt}) {
-    final point = location.point;
-    if (!point.isValid) return null;
-    final heading = location.headingDegrees;
-    final speed = location.speedMetersPerSecond;
-    final accuracy = location.accuracyMeters;
-    return {
-      'lat': point.latitude,
-      'lng': point.longitude,
-      'accuracy': accuracy != null && accuracy.isFinite && accuracy >= 0
-          ? accuracy
-          : 100.0,
-      if (heading.isFinite && heading >= 0 && heading < 360) 'heading': heading,
-      if (speed != null && speed.isFinite && speed >= 0) 'speedMps': speed,
-      if (speed != null && speed.isFinite) 'moving': speed >= 1,
-      'measuredAt': (measuredAt ?? location.measuredAt ?? _now())
-          .toUtc()
-          .toIso8601String(),
-    };
-  }
+  LiveFix? _wire(DriverLocation location, {DateTime? measuredAt}) =>
+      liveFixOf(location, now: _now, measuredAt: measuredAt);
+
+  OnlinePosition onlinePosition(Future<Object?> Function()? block) =>
+      OnlinePosition(
+        read: freshFix,
+        stream: () => _location.watchPosition(distanceFilterMeters: 0),
+        fresh: (heard) {
+          final at = heard.measuredAt;
+          final old = at != null && _now().difference(at) > heldFresh;
+          return old ? null : _wire(heard);
+        },
+        block: block,
+      );
 }

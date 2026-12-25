@@ -42,6 +42,9 @@ class _HomeGateState {
   Object? locationBlock;
   Timer? slowServerTimer;
   bool slowServerShown = false;
+
+  /// The Go online under way: an answer to an earlier one counts no more.
+  Future<String?>? onlineAnswer;
   VoidCallback? areaListener;
   VoidCallback? setOfflineListener;
 
@@ -114,6 +117,12 @@ extension _HomeOnlineGate on _DriverHomeState {
 
   /// What Home's own location read said: off, not allowed, approximate.
   void _locationFailed(Object error) {
+    // A read is only asked of a phone whose location is on and allowed:
+    // no answer in time is a slow position, not "location is off".
+    if (error is TimeoutException) {
+      _locationWorks();
+      return;
+    }
     if (error is PreciseLocationRequiredException) {
       _gate.locationBlock = null;
       _showReason(
@@ -152,7 +161,7 @@ extension _HomeOnlineGate on _DriverHomeState {
     }
   }
 
-  /// A position arrived: location is on and allowed again.
+  /// Location is on and allowed again (a position arrived).
   void _locationWorks() {
     if (_gate.locationBlock == null &&
         _gate.reason?.id.startsWith('location-') != true) {
@@ -187,9 +196,32 @@ extension _HomeOnlineGate on _DriverHomeState {
   /// server is asked; Home tries to read it again at once.
   bool _locationBlocksOnline() {
     if (_gate.locationBlock == null) return false;
+    if (_driverLocationService is DriverLocationService) {
+      unawaited(_askPhoneAgain());
+      return true;
+    }
     _showLocationRequired();
     unawaited(_HomeMapSheet(this)._startDriverLocation());
     return true;
+  }
+
+  /// He may have turned location on since: the phone says it now, and Go
+  /// online goes on at once.
+  Future<void> _askPhoneAgain() async {
+    final block = await DriverLocationService.locationBlock();
+    if (!mounted) return;
+    if (block == null) {
+      _locationWorks();
+      if (!_isOnline && !_isGoingOnline) _goOnline();
+      return;
+    }
+    if (block is PreciseLocationRequiredException) {
+      _locationFailed(block);
+      return;
+    }
+    _gate.locationBlock = block;
+    _showLocationRequired();
+    unawaited(_HomeMapSheet(this)._startDriverLocation());
   }
 
   /// Decision 2: battery saver on (where the phone tells) warns once per
@@ -222,12 +254,18 @@ extension _HomeOnlineGate on _DriverHomeState {
   /// next try (owner: no 6 s snackbar). A tap opens the reminders, where
   /// each fix is.
   void _showServerRefusal(String message) {
-    final location = message == tr.locationRequired;
+    final precise = message == tr.preciseLocationOff;
+    final location = precise || message == tr.locationRequired;
     _showReason(
       _HomeReason(
-        'server-refusal',
+        // The next position takes a location notice away.
+        location ? 'location-refusal' : 'server-refusal',
         message,
-        action: location ? tr.locationOpenSettings : null,
+        action: precise
+            ? tr.settings
+            : location
+            ? tr.locationOpenSettings
+            : null,
         onAction: location
             ? () => unawaited(DriverLocationService.openLocationSettings())
             : null,
@@ -425,8 +463,10 @@ extension _HomeOnlineGate on _DriverHomeState {
   /// v0.18.4 `auth.slowStart` covers going online: after
   /// `showAfterSeconds` (5 s) without the server's answer, "Starting the
   /// server…" says why the driver waits (up to 60 s).
+  /// While the phone still looks for its position the same place says
+  /// "Location updating…"; the server's 5 s start when it is found.
   void _serverWaitStarted() {
-    _gate.slowServerTimer?.cancel();
+    _serverWaitEnded();
     _gate.slowServerTimer = Timer(SlowServerNote.defaultShowAfter, () {
       if (mounted) _rebuild(() => _gate.slowServerShown = true);
     });
@@ -440,14 +480,24 @@ extension _HomeOnlineGate on _DriverHomeState {
     }
   }
 
+  /// Go online waits for the position, and the note says so.
+  bool get _tellsPositionWait =>
+      _gate.slowServerShown &&
+      (LiveDriverServices.instance?.presence.position.looking ?? false);
+
+  /// It may look for long: a tap on the radar ends it.
+  VoidCallback? get _stopLooking => _tellsPositionWait ? _goOffline : null;
+
   // Layout.
 
   /// The card and "Starting the server…", above the radar.
   Widget _reasonLayer() {
     final reason = _gate.reason;
-    final slow = _gate.slowServerShown;
+    final looking = _tellsPositionWait;
+    final slow = _gate.slowServerShown && !looking;
     // Decision 274: the car on the map stands on an old place.
-    final oldPlace = reason == null && _HomeStartPosition(this)._tellsOldPlace;
+    final oldPlace =
+        reason == null && (looking || _HomeStartPosition(this)._tellsOldPlace);
     if (reason == null && !slow && !oldPlace) return const SizedBox.shrink();
     // The offline card has the sheet; nothing sits over it.
     if (_offlineCardShown) return const SizedBox.shrink();

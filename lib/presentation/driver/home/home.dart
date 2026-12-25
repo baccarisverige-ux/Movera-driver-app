@@ -1246,17 +1246,16 @@ class _DriverHomeState extends State<DriverHome>
         _goOnlinePulseController,
         _radarSweepController,
       ]),
-      builder: (context, child) {
-        return _buildRadarOrb(
-          title: tr.radar,
-          status: tr.orbStarting,
-          subtitle: tr.connecting,
-          active: true,
-          loading: true,
-          pulse: _goOnlinePulseController.value,
-          sweep: _radarSweepController.value,
-        );
-      },
+      builder: (context, child) => _buildRadarOrb(
+        title: tr.radar,
+        status: tr.orbStarting,
+        subtitle: tr.connecting,
+        active: true,
+        loading: true,
+        onTap: _HomeOnlineGate(this)._stopLooking,
+        pulse: _goOnlinePulseController.value,
+        sweep: _radarSweepController.value,
+      ),
     );
   }
 

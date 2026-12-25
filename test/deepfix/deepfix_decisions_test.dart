@@ -925,7 +925,19 @@ void main() {
         dispatch: _FakeDispatch(),
         reporter: reporter,
       );
-      expect(await presence.goOnline(), tr.locationRequired);
+      // Owner 2026-12-25: a slow position is not "location is off"; it looks
+      // for one until the driver stops it.
+      String? told = 'looking';
+      unawaited(presence.goOnline().then((t) => told = t));
+      await pumpEventQueue();
+      expect(told, 'looking');
+      expect(
+        requests.where((r) => r.url.path.endsWith('/driver/availability')),
+        isEmpty,
+      );
+      await presence.goOffline();
+      await pumpEventQueue();
+      expect(told, isNull);
       expect(
         requests.where((r) => r.url.path.endsWith('/driver/availability')),
         isEmpty,
