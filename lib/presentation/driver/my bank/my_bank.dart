@@ -1,5 +1,7 @@
 import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
+import 'package:movera/core/payout/bank_details.dart';
+import 'package:movera/presentation/driver/my%20bank/bank_details_card.dart';
 import 'package:movera/widgets/owned_route_exit.dart';
 import 'package:movera/widgets/single_route_entry.dart';
 import 'package:flutter/material.dart';
@@ -49,7 +51,10 @@ class MyBank extends StatelessWidget {
             // build, the bank for card rides (Stripe Connect Express) and the
             // money kept for him. The older texts below stay (Rule 21).
             if (LiveDriverServices.active)
-              const PayoutAccountCard()
+              // Contract driverBankDetails: the zone says which one.
+              BankDetailsMode.current == BankDetailsMode.typed
+                  ? const BankDetailsCard()
+                  : const PayoutAccountCard()
             else ...[
               MoveraBand(
                 children: [

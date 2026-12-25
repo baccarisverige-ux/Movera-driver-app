@@ -10,6 +10,7 @@ import 'package:movera/core/contracts/driver_config_parts.dart';
 import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/core/location/driver_location_repository.dart';
 import 'package:movera/presentation/driver/my%20bank/my_bank.dart';
+import 'package:movera/presentation/driver/my%20wallet/wallet.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Contract `driverBankDetails` (draft 0.18.281): in a zone whose
@@ -69,6 +70,13 @@ class _Server {
         'nextPayoutAt': null,
       });
     }
+    if (r.url.path.endsWith('/driver/earnings')) {
+      return _json({
+        'currency': 'SEK',
+        'currencies': ['SEK'],
+        'periods': <Object>[],
+      });
+    }
     return _json({'items': <Object>[], 'nextCursor': null});
   }
 }
@@ -104,7 +112,7 @@ void main() {
     live = null;
   });
 
-  Future<void> open(WidgetTester t) async {
+  Future<void> open(WidgetTester t, [Widget page = const MyBank()]) async {
     t.view.physicalSize = const Size(430, 1200);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
@@ -118,7 +126,7 @@ void main() {
       api: ApiClient(client: client, baseUri: origin, tokens: tokens),
       location: _NoGps(),
     );
-    await t.pumpWidget(const MaterialApp(home: MyBank()));
+    await t.pumpWidget(MaterialApp(home: page));
     await t.pumpAndSettle();
   }
 
@@ -244,7 +252,22 @@ void main() {
       server.puts.first.headers['Idempotency-Key'],
       server.puts.last.headers['Idempotency-Key'],
     );
-    expect(find.text('SEB'), findsOneWidget);
+    expect(find.textContaining('7890'), findsOneWidget);
+  });
+
+  testWidgets('the Wallet row says what is true of the typed bank, also right '
+      'after he saved it', (t) async {
+    _zone({'mode': 'typed'});
+    await open(t, const WalletScreen());
+    final state = find.byKey(const ValueKey<String>('wallet-bank-state'));
+    expect(t.widget<Text>(state).data, 'No payout account connected');
+    await t.tap(find.text('Payout account'));
+    await t.pumpAndSettle();
+    await fillSwedish(t);
+    await save(t);
+    await t.pageBack();
+    await t.pumpAndSettle();
+    expect(t.widget<Text>(state).data, 'Bank added');
   });
 
   for (final mode in <Object?>[

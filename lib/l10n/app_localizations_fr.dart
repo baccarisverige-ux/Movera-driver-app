@@ -1734,6 +1734,36 @@ class AppLocalizationsFr extends AppLocalizations {
   String get bookedPayInCar => 'Payer à bord';
 
   @override
+  String get bankTypedBody =>
+      'Ajoutez le compte bancaire où vous voulez recevoir votre argent.';
+
+  @override
+  String get bankTypedChange => 'Changer de compte bancaire';
+
+  @override
+  String get bankTypedSave => 'Enregistrer le compte bancaire';
+
+  @override
+  String get bankTypedKept =>
+      'Conservé chiffré chez Movera. Seuls les 4 derniers chiffres sont affichés.';
+
+  @override
+  String get bankErrSignInAgain =>
+      'Reconnectez-vous d\'abord, puis enregistrez votre compte bancaire';
+
+  @override
+  String get bankErrRecentContactChange =>
+      'Vous avez récemment changé de numéro ou d\'e-mail. Pour votre sécurité, attendez quelques jours avant d\'enregistrer un compte bancaire.';
+
+  @override
+  String get bankErrIbanCountry =>
+      'Le compte bancaire doit être en Suède ou en France.';
+
+  @override
+  String get bankErrNotSaved =>
+      'Impossible d\'enregistrer votre compte bancaire. Réessayez.';
+
+  @override
   String get chatHeaderLine => 'Un problème ? Utilisez Support ou SOS';
 
   @override

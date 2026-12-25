@@ -5,6 +5,7 @@ import 'package:movera/core/logging/driver_log.dart';
 import 'package:movera/core/money/money.dart';
 import 'package:movera/core/live/payout_breakdown.dart';
 import 'package:movera/core/payments/stripe_keys.dart';
+import 'package:movera/core/payout/bank_details.dart';
 import 'package:movera/core/payout/payout_account.dart';
 
 /// `GET /driver/earnings?period=day` (contract `EarningsReport`): today's
@@ -138,6 +139,30 @@ class LiveEarnings {
   /// bank he has just added there, without a call of its own.
   final ValueNotifier<DriverPayoutAccount?> lastPayoutAccount = ValueNotifier(
     null,
+  );
+
+  /// `GET /driver/bank-details` (contract `driverBankDetails`): his typed
+  /// bank, masked. Only asked in a zone whose mode is `typed`.
+  Future<DriverBankDetails> bankDetails() async =>
+      _keepBank(await _api.get('/api/v1/driver/bank-details'));
+
+  DriverBankDetails _keepBank(Map<String, dynamic> json) =>
+      lastBankDetails.value = DriverBankDetails.of(json);
+
+  /// The last answer about his typed bank, for the Wallet under My bank.
+  final ValueNotifier<DriverBankDetails?> lastBankDetails = ValueNotifier(null);
+
+  /// `PUT /driver/bank-details`: the first add and every change. The same
+  /// [idempotencyKey] again when the answer of a save was lost.
+  Future<DriverBankDetails> saveBankDetails(
+    BankDetailsInput input, {
+    required String idempotencyKey,
+  }) async => _keepBank(
+    await _api.put(
+      '/api/v1/driver/bank-details',
+      body: input.toJson(),
+      idempotencyKey: idempotencyKey,
+    ),
   );
 
   /// `POST /driver/payout-account/onboarding-link` (v0.18.223): the Stripe

@@ -2956,6 +2956,54 @@ abstract class AppLocalizations {
   /// **'Pay in car'**
   String get bookedPayInCar;
 
+  /// My bank, the driver types his bank in the app and none is saved. PROPOSED: shown to the owner before release.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the bank account where you want your money.'**
+  String get bankTypedBody;
+
+  /// My bank, the button when a bank is saved. PROPOSED: shown to the owner before release.
+  ///
+  /// In en, this message translates to:
+  /// **'Change bank account'**
+  String get bankTypedChange;
+
+  /// The bank form's button. PROPOSED: shown to the owner before release.
+  ///
+  /// In en, this message translates to:
+  /// **'Save bank account'**
+  String get bankTypedSave;
+
+  /// Under the bank form's button. PROPOSED: shown to the owner before release.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept encrypted at Movera. Only the last 4 digits are shown.'**
+  String get bankTypedKept;
+
+  /// 403 reauth_required on the bank form (the same rule as contactReauthRequired). PROPOSED: shown to the owner before release.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again first, then save your bank account'**
+  String get bankErrSignInAgain;
+
+  /// 409 recent_contact_change on the bank form. PROPOSED: shown to the owner before release.
+  ///
+  /// In en, this message translates to:
+  /// **'You changed your phone number or e-mail recently. For your safety, wait a few days before you save a bank account.'**
+  String get bankErrRecentContactChange;
+
+  /// IBAN of another country on the bank form. PROPOSED: shown to the owner before release.
+  ///
+  /// In en, this message translates to:
+  /// **'The bank account must be in Sweden or France.'**
+  String get bankErrIbanCountry;
+
+  /// Any other failed save of the bank form. PROPOSED: shown to the owner before release.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save your bank account. Try again.'**
+  String get bankErrNotSaved;
+
   /// v0.18.56 §78 G9 part 2 chat (owner Q79–Q85, 2026-11-10).
   ///
   /// In en, this message translates to:

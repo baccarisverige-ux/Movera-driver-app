@@ -1614,6 +1614,38 @@
   "@bookedPayInCar": {
     "description": "The driver's booked ride, before the server's amount. Verbatim contract.json#finish.paymentMethods.texts.cash."
   },
+  "bankTypedBody": "Add the bank account where you want your money.",
+  "@bankTypedBody": {
+    "description": "My bank, the driver types his bank in the app and none is saved. PROPOSED: shown to the owner before release."
+  },
+  "bankTypedChange": "Change bank account",
+  "@bankTypedChange": {
+    "description": "My bank, the button when a bank is saved. PROPOSED: shown to the owner before release."
+  },
+  "bankTypedSave": "Save bank account",
+  "@bankTypedSave": {
+    "description": "The bank form's button. PROPOSED: shown to the owner before release."
+  },
+  "bankTypedKept": "Kept encrypted at Movera. Only the last 4 digits are shown.",
+  "@bankTypedKept": {
+    "description": "Under the bank form's button. PROPOSED: shown to the owner before release."
+  },
+  "bankErrSignInAgain": "Sign in again first, then save your bank account",
+  "@bankErrSignInAgain": {
+    "description": "403 reauth_required on the bank form (the same rule as contactReauthRequired). PROPOSED: shown to the owner before release."
+  },
+  "bankErrRecentContactChange": "You changed your phone number or e-mail recently. For your safety, wait a few days before you save a bank account.",
+  "@bankErrRecentContactChange": {
+    "description": "409 recent_contact_change on the bank form. PROPOSED: shown to the owner before release."
+  },
+  "bankErrIbanCountry": "The bank account must be in Sweden or France.",
+  "@bankErrIbanCountry": {
+    "description": "IBAN of another country on the bank form. PROPOSED: shown to the owner before release."
+  },
+  "bankErrNotSaved": "Could not save your bank account. Try again.",
+  "@bankErrNotSaved": {
+    "description": "Any other failed save of the bank form. PROPOSED: shown to the owner before release."
+  },
   "chatHeaderLine": "Problem? Use Support or SOS",
   "@chatHeaderLine": {
     "description": "v0.18.56 §78 G9 part 2 chat (owner Q79–Q85, 2026-11-10)."

@@ -1,14 +1,24 @@
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/widgets/owned_route_exit.dart';
 import 'package:flutter/material.dart';
+import 'package:movera/core/api/api_client.dart';
+import 'package:movera/core/api/api_error.dart';
 import 'package:movera/core/money/bank_account.dart';
+import 'package:movera/core/payout/bank_details.dart';
 import 'package:movera/widgets/keep_above_keyboard.dart';
 import 'package:movera/widgets/large_text.dart';
 import 'package:movera/widgets/button_label.dart';
 
-/// Local-only validation preview; no account details are persisted or sent.
+/// The bank form. With [save] (a zone where the driver types his bank,
+/// contract `driverBankDetails`) the details go to the server and are not kept
+/// on the phone; without it a local-only validation preview, nothing is
+/// persisted or sent.
 class AddNewAccount extends StatefulWidget {
-  const AddNewAccount({super.key});
+  const AddNewAccount({super.key, this.save});
+
+  /// Saves; throws when the server refused. The key is the same while the
+  /// answer of a save is unknown, so a second try is never a second change.
+  final Future<void> Function(BankDetailsInput input, String key)? save;
 
   @override
   State<AddNewAccount> createState() => _AddNewAccountState();
@@ -31,6 +41,13 @@ class _AddNewAccountState extends State<AddNewAccount> {
   final _bic = TextEditingController();
   bool _international = false;
   bool _tried = false;
+  bool _busy = false;
+
+  /// Why the server refused; gone when he types again.
+  String? _refused;
+  String? _saveKey;
+
+  bool get _live => widget.save != null;
   bool get _ownsRoute => mounted && ModalRoute.of(context)?.isCurrent == true;
 
   @override
@@ -54,6 +71,11 @@ class _AddNewAccountState extends State<AddNewAccount> {
       if (!BankAccountRules.validIban(_iban.text)) {
         return tr.bankCheckIban;
       }
+      if (_live && !BankDetailsInput.countryAllowed(_iban.text)) {
+        return tr.bankErrIbanCountry;
+      }
+      // The server needs no BIC (contract: `bic?`).
+      if (_live && _bic.text.trim().isEmpty) return null;
       if (!BankAccountRules.validBic(_bic.text)) {
         return tr.bankBicFormat;
       }
@@ -72,9 +94,53 @@ class _AddNewAccountState extends State<AddNewAccount> {
     if (!_ownsRoute) return;
     setState(() => _tried = true);
     final problem = _problem;
+    if (widget.save case final save?) {
+      if (problem == null) _send(save);
+      return;
+    }
     ScaffoldMessenger.of(
       context,
     ).showSnackBar(SnackBar(content: Text(problem ?? tr.bankPreviewNotSaved)));
+  }
+
+  Future<void> _send(
+    Future<void> Function(BankDetailsInput input, String key) save,
+  ) async {
+    if (_busy) return;
+    final input = _international
+        ? BankDetailsInput.iban(
+            holder: _holder.text,
+            iban: _iban.text,
+            bic: _bic.text,
+          )
+        : BankDetailsInput.swedish(
+            holder: _holder.text,
+            clearing: _clearing.text,
+            account: _account.text,
+          );
+    setState(() {
+      _busy = true;
+      _refused = null;
+    });
+    try {
+      await save(input, _saveKey ??= ApiClient.randomKey());
+      if (_ownsRoute) popOwned(context);
+    } catch (error) {
+      // Answered: the next try is a new save.
+      if (error is ApiError && error.statusCode != null) _saveKey = null;
+      if (mounted) setState(() => _refused = bankDetailsErrorText(error));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  /// He changed a field: the old refusal is not about this any more.
+  void _typedAgain() {
+    if (!_ownsRoute) return;
+    setState(() {
+      _refused = null;
+      _saveKey = null;
+    });
   }
 
   Widget _tabs() => Container(
@@ -103,6 +169,8 @@ class _AddNewAccountState extends State<AddNewAccount> {
                 setState(() {
                   _international = intl;
                   _tried = false;
+                  _refused = null;
+                  _saveKey = null;
                 });
               },
               child: Semantics(
@@ -203,9 +271,8 @@ class _AddNewAccountState extends State<AddNewAccount> {
                       autocorrect: false,
                       style: valueStyle,
                       cursorColor: _ink,
-                      onChanged: (_) {
-                        if (_ownsRoute) setState(() {});
-                      },
+                      enabled: !_busy,
+                      onChanged: (_) => _typedAgain(),
                       decoration: InputDecoration(
                         isCollapsed: true,
                         border: InputBorder.none,
@@ -238,7 +305,7 @@ class _AddNewAccountState extends State<AddNewAccount> {
     final foreignIban =
         _international &&
         !BankAccountRules.compact(_iban.text).startsWith('SE');
-    final problem = _tried ? _problem : null;
+    final problem = _refused ?? (_tried ? _problem : null);
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
@@ -353,7 +420,7 @@ class _AddNewAccountState extends State<AddNewAccount> {
                 height: 52,
                 child: FilledButton(
                   key: const ValueKey<String>('bank-save'),
-                  onPressed: _save,
+                  onPressed: _busy ? null : _save,
                   style: FilledButton.styleFrom(
                     backgroundColor: _ink,
                     foregroundColor: Colors.white,
@@ -362,7 +429,7 @@ class _AddNewAccountState extends State<AddNewAccount> {
                     ),
                   ),
                   child: ButtonLabel(
-                    tr.checkDetails,
+                    _live ? tr.bankTypedSave : tr.checkDetails,
                     style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                   ),
                 ),
@@ -376,7 +443,7 @@ class _AddNewAccountState extends State<AddNewAccount> {
                 SizedBox(width: 6),
                 Flexible(
                   child: Text(
-                    tr.bankDemoNotSaved,
+                    _live ? tr.bankTypedKept : tr.bankDemoNotSaved,
                     textAlign: TextAlign.center,
                     style: TextStyle(color: _muted, fontSize: 12.5),
                   ),

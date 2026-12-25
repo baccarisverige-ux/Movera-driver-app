@@ -1697,6 +1697,35 @@ class AppLocalizationsSv extends AppLocalizations {
   String get bookedPayInCar => 'Betala i bilen';
 
   @override
+  String get bankTypedBody =>
+      'Lägg till bankkontot där du vill ha dina pengar.';
+
+  @override
+  String get bankTypedChange => 'Byt bankkonto';
+
+  @override
+  String get bankTypedSave => 'Spara bankkontot';
+
+  @override
+  String get bankTypedKept =>
+      'Sparas krypterat hos Movera. Bara de 4 sista siffrorna visas.';
+
+  @override
+  String get bankErrSignInAgain =>
+      'Logga in igen först och spara sedan ditt bankkonto';
+
+  @override
+  String get bankErrRecentContactChange =>
+      'Du ändrade nyligen ditt nummer eller din e-post. För din säkerhet, vänta några dagar innan du sparar ett bankkonto.';
+
+  @override
+  String get bankErrIbanCountry =>
+      'Bankkontot måste finnas i Sverige eller Frankrike.';
+
+  @override
+  String get bankErrNotSaved => 'Kunde inte spara ditt bankkonto. Försök igen.';
+
+  @override
   String get chatHeaderLine => 'Problem? Använd Support eller SOS';
 
   @override
