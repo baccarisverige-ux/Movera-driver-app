@@ -11,6 +11,7 @@ import 'package:movera/core/settings/navigation_app.dart';
 import 'package:movera/core/settings/settings_repository.dart';
 import 'package:movera/core/storage/local_quarantine.dart';
 import 'package:movera/core/support/local_support_repository.dart';
+import 'package:movera/core/support/support_unsent_words.dart';
 import 'package:movera/core/storage/local_write_session.dart';
 import 'package:movera/core/waybill/last_trip_restore.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -83,6 +84,12 @@ const localDataInventory = <LocalDataRecord>[
     dataClass: LocalDataClass.personal,
     purpose: 'Unsent support draft text.',
     retention: 'Until logout.',
+  ),
+  LocalDataRecord(
+    key: SupportUnsentWords.key,
+    dataClass: LocalDataClass.personal,
+    purpose: 'Words written to support and not sent, per conversation.',
+    retention: 'Until they are sent or emptied, or until logout.',
   ),
   LocalDataRecord(
     key: SettingsRepository.key,
@@ -222,6 +229,7 @@ Future<void> clearLocalUserData({
     await PrefsTripHistoryRepository.settle();
     await PrefsRideCheckLog.settle();
     await LocalSupportRepository.settle();
+    await SupportUnsentWords.settle();
     final prefs = await (load ?? SharedPreferences.getInstance)();
     const exact = <String>[
       PrefsActiveRideRepository.key,
@@ -229,6 +237,7 @@ Future<void> clearLocalUserData({
       PrefsTripHistoryRepository.key,
       PrefsRideCheckLog.key,
       LocalSupportRepository.key,
+      SupportUnsentWords.key,
       SettingsRepository.key,
       PrefsActiveRideRepository.terminalKey,
       DriverStartPosition.key,

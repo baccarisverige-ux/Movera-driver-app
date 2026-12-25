@@ -8,6 +8,7 @@ import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/notifications/foreground_notices.dart';
 import 'package:movera/core/support/server_support_tickets.dart';
 import 'package:movera/core/support/support_trip.dart';
+import 'package:movera/core/support/support_unsent_words.dart';
 import 'package:movera/presentation/driver/support/newest_message_scroll.dart';
 import 'package:movera/presentation/driver/support/support_chat_parts.dart';
 import 'package:movera/presentation/driver/support/support_rating_panel.dart';
@@ -141,7 +142,25 @@ class _SupportConversationState extends State<SupportConversation>
   void initState() {
     super.initState();
     _wait();
+    unawaited(_readUnsent());
   }
+
+  final _unsent = SupportUnsentWords();
+  late final String _chatName = SupportUnsentWords.ticket(widget.ticketId);
+
+  /// SC-9: what he wrote here and did not send; never over what he has
+  /// begun to write.
+  Future<void> _readUnsent() async {
+    final kept = await _unsent.read(_chatName);
+    if (!mounted) return;
+    if (kept.isNotEmpty && _reply.text.isEmpty) {
+      setState(() => _reply.text = kept);
+    }
+    _reply.addListener(_keepUnsent);
+    _keepUnsent();
+  }
+
+  void _keepUnsent() => unawaited(_unsent.write(_chatName, _reply.text));
 
   /// The next quiet read: 20 s, slower while the server does not answer.
   void _wait() {
@@ -239,6 +258,8 @@ class _SupportConversationState extends State<SupportConversation>
         text,
         idempotencyKey: _sendKey.of(['write', text]),
       );
+      // Also when he left the page meanwhile.
+      unawaited(_unsent.write(_chatName, ''));
       if (!mounted) return;
       _sendKey.sent();
       _reply.clear();
@@ -294,6 +315,7 @@ class _SupportConversationState extends State<SupportConversation>
         // Rated already, on another phone: show that.
         next = await widget.tickets.one(widget.ticketId);
       }
+      unawaited(_unsent.write(_chatName, ''));
       if (!mounted) return;
       _sendKey.sent();
       _reply.clear();
