@@ -141,6 +141,11 @@ void main() {
   late bool answerLost;
   late LiveDriverServices live;
 
+  /// The server's reason for refusing head-to-pickup; null accepts it.
+  late String? refusedFor;
+  late DriverSessionController driver;
+  late MemoryActiveRideRepository savedTrip;
+
   LiveDriverServices services(_Answer answer) {
     final client = MockClient.streaming((request, _) async {
       http.StreamedResponse json(Object body, [int status = 200]) =>
@@ -162,7 +167,7 @@ void main() {
           return json({
             'items': [
               if (won &&
-                  answer == _Answer.kept &&
+                  (answer == _Answer.kept || refusedFor != null) &&
                   request.url.queryParameters['scope'] == 'accepted')
                 row(),
             ],
@@ -179,6 +184,17 @@ void main() {
           won = true;
           if (answerLost) throw http.ClientException('dropped');
           offers = [];
+          return json(projection(answer));
+        case '/api/v1/trips/trp_1/head-to-pickup' when refusedFor != null:
+          return json({
+            'code': 'conflict',
+            'reason': refusedFor,
+            'message': 'no',
+            // Only the too early answer carries the trip.
+            if (refusedFor == 'reservation_too_early')
+              'projection': projection(answer),
+          }, 409);
+        case '/api/v1/trips/trp_1':
           return json(projection(answer));
         case '/api/v1/driver/location':
           return json({'accepted': 1});
@@ -211,6 +227,8 @@ void main() {
     posts.clear();
     offers = [];
     won = answerLost = false;
+    refusedFor = null;
+    savedTrip = MemoryActiveRideRepository();
   });
   tearDown(() {
     LiveDriverServices.instance = null;
@@ -234,7 +252,7 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     LiveDriverServices.instance = live;
     ScheduledRideStore.clearRides();
-    final session = DriverSessionController();
+    final session = driver = DriverSessionController();
     live.attach(session);
     await tester.pumpWidget(
       LayoutViewport(
@@ -305,7 +323,7 @@ void main() {
         sessionController: session,
         dispatchRepository: live.dispatch,
         locationRepository: _Gps(),
-        activeRideRepository: MemoryActiveRideRepository(),
+        activeRideRepository: savedTrip,
       ),
     );
     await run(tester, 1000);
@@ -358,6 +376,82 @@ void main() {
     await acceptOnHome(tester, 'exclusive', _Answer.kept);
     isKept();
     expect(IslandMessages.posted.map((m) => m.title), contains(saved));
+    await leave(tester);
+  });
+
+  /// On Scheduled rides with the ride in his list, and Home behind it.
+  Future<void> isInScheduledRides(WidgetTester tester) async {
+    expect(trip, findsNothing, reason: 'no trip page');
+    expect(find.byType(ScheduledRidesScreen), findsOneWidget);
+    expect(find.textContaining('Odenplan'), findsWidgets);
+    expect(driver.activeTripId, isNull);
+    expect(await savedTrip.read(), isNull);
+    Navigator.of(tester.element(find.byType(ScheduledRidesScreen))).pop();
+    await run(tester, 1000);
+    await network(tester);
+    await run(tester, 3000);
+    expect(find.byType(DriverHome), findsOneWidget);
+    expect(trip, findsNothing, reason: 'it does not come back');
+  }
+
+  for (final (reason, words) in [
+    ('reservation_too_early', () => tr.schedStartTooEarly),
+    ('driver_on_trip', () => tr.schedStartOnTrip),
+    ('driver_not_available', () => tr.schedStartOffline),
+  ]) {
+    testWidgets('the server refuses the start of a booked ride, $reason: '
+        'Scheduled rides, and why', (tester) async {
+      refusedFor = reason;
+      await acceptOnHome(tester, 'exclusive', _Answer.bookedNow);
+      expect(headed(), isTrue);
+      expect(find.text(words()), findsOneWidget);
+      await isInScheduledRides(tester);
+      await leave(tester);
+    });
+  }
+
+  testWidgets('the start of an ordinary ride is refused: its page stays', (
+    tester,
+  ) async {
+    refusedFor = 'driver_not_available';
+    await acceptOnHome(tester, 'exclusive', _Answer.live);
+    expect(headed(), isTrue);
+    expect(trip, findsOneWidget);
+    expect(find.byType(ScheduledRidesScreen), findsNothing);
+    await leave(tester);
+  });
+
+  testWidgets('a saved trip page of a ride kept for later opens Scheduled '
+      'rides, nothing is started', (tester) async {
+    won = true;
+    await savedTrip.save(
+      PersistedActiveRide(
+        tripId: 'trp_1',
+        stage: ActiveRideStage.headingToPickup,
+        pickupAddress: 'Kungsgatan 1',
+        dropoffAddress: 'Odenplan',
+        pickupLat: 59.334,
+        pickupLng: 18.06,
+        dropoffLat: 59.343,
+        dropoffLng: 18.05,
+        savedAt: DateTime.now(),
+      ),
+    );
+    live = services(_Answer.kept);
+    await mount(
+      tester,
+      (session) => DriverHome(
+        sessionController: session,
+        dispatchRepository: live.dispatch,
+        locationRepository: _Gps(),
+        activeRideRepository: savedTrip,
+      ),
+    );
+    await network(tester);
+    await run(tester, 3000);
+    await network(tester);
+    expect(headed(), isFalse);
+    await isInScheduledRides(tester);
     await leave(tester);
   });
 

@@ -81,7 +81,51 @@ extension _AcceptRideLive on _AcceptRideState {
     if (trips == null) {
       return;
     }
-    unawaited(trips.begin(widget.tripId));
+    unawaited(() async {
+      final begun = await trips.begin(widget.tripId);
+      if (_startRefusedForLater(trips, begun) ||
+          (begun.ok && keptForLater(trips.projectionOf(widget.tripId)))) {
+        await _leaveForScheduledRides(begun.message);
+      }
+    }());
+  }
+
+  bool _startRefusedForLater(LiveTripCommands trips, LiveTripOutcome outcome) {
+    final error = outcome.error;
+    return !outcome.ok &&
+        startRefusedForLater(
+          trips.projectionOf(widget.tripId),
+          error is ApiError ? error.detail : null,
+        );
+  }
+
+  /// W1-14: this booked ride does not start now. It stays the driver's, so
+  /// nothing ends on the server: the page lets go of it and Scheduled rides
+  /// › Accepted opens in its place, with [why] when the server said so.
+  Future<void> _leaveForScheduledRides(String? why) async {
+    if (!mounted || _rideLifecycle.terminal) return;
+    // Leaves also when the phone's storage failed: the page has no ride.
+    await _rideLifecycle.leaveForLater();
+    if (!mounted) return;
+    _waitTimer?.cancel();
+    _nextTripRadarDemoTimer?.cancel();
+    _nextTripRadarMatchTimer?.cancel();
+    _nextTripOfferExpiry?.cancel();
+    _AcceptRideTrip(this)._pauseLiveUpdates();
+    if (_waybills.current?.tripId == widget.tripId) _waybills.discardCurrent();
+    widget.sessionController?.stayOnlineAfterTrip(widget.tripId);
+    final navigator = _AcceptRideTrip(this)._navigatorAtTripRoute();
+    if (why != null) _showServerRefusal(why);
+    unawaited(
+      navigator.pushReplacement(
+        MaterialPageRoute<void>(
+          builder: (_) => ScheduledRidesScreen(
+            dispatchRepository: widget.dispatchRepository,
+            accepted: true,
+          ),
+        ),
+      ),
+    );
   }
 
   /// True when the step may go on here: the server recorded it (or this is
@@ -110,6 +154,10 @@ extension _AcceptRideLive on _AcceptRideState {
         _AcceptRideTrip(this)._applyLive(TripLiveDetails.fromProjection(known));
       }
       return true;
+    }
+    if (_startRefusedForLater(trips, outcome)) {
+      await _leaveForScheduledRides(outcome.message);
+      return false;
     }
     // A: a payment change shows the new collect step, not a refusal.
     if (!trips.paymentChangedOn(widget.tripId)) {
