@@ -295,17 +295,21 @@ void main() {
     );
   });
 
-  test('sender with no fix sends nothing', () async {
-    var puts = 0;
-    share(
-      api((_) async {
-        puts++;
+  test('sender with no fix sends no place: it asks the zone once', () async {
+    final puts = <Object?>[];
+    final it = share(
+      api((r) async {
+        puts.add(jsonDecode(r.body));
         return ok();
       }),
       at: null,
     );
     await Future<void>.delayed(const Duration(milliseconds: 50));
-    expect(puts, 0);
+    it.sync();
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    expect(puts, [
+      {'sharing': false},
+    ]);
   });
 
   testWidgets('app paused: sharing goes on (owner 2026-12-24)', (tester) async {

@@ -275,15 +275,18 @@ void main() {
     gps.emit();
     app.trips.observe(trip('driver_to_pickup'));
     await run(tester, 20);
-    expect(server.puts, isEmpty, reason: '180 m wide');
+    // The zone may be asked, never with a place.
+    Iterable<_Put> places() =>
+        server.puts.where((p) => p.body['sharing'] != false);
+    expect(places(), isEmpty, reason: '180 m wide');
     gps.accuracy = 0;
     gps.emit();
     await run(tester, 11);
-    expect(server.puts, isEmpty, reason: 'the width is not known');
+    expect(places(), isEmpty, reason: 'the width is not known');
     gps.accuracy = 12;
     gps.emit();
     await run(tester, 11);
-    expect(server.puts, isNotEmpty);
+    expect(places(), isNotEmpty);
     expect(server.puts.last.body['accuracyM'], 12.0);
     expect(gps.streams, 1);
     await close();

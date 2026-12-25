@@ -150,14 +150,17 @@ class DriverLocationShare extends ChangeNotifier {
           // No timer: the next position report wakes it ([sync]).
           _waitsForPlace = true;
           wait = null;
-          return;
+          if (_allowed != null) return;
+          // Asked once without a place, so the switch does not wait for it.
+          body = const {'sharing': false};
+        } else {
+          body = {
+            'sharing': true,
+            'lat': at.point.latitude,
+            'lng': at.point.longitude,
+            if (at.accuracyM != null) 'accuracyM': at.accuracyM,
+          };
         }
-        body = {
-          'sharing': true,
-          'lat': at.point.latitude,
-          'lng': at.point.longitude,
-          if (at.accuracyM != null) 'accuracyM': at.accuracyM,
-        };
       } else {
         // Off: said once. After a restart also once, to learn whether the
         // zone allows it at all (then there is a switch to show).
@@ -174,8 +177,9 @@ class DriverLocationShare extends ChangeNotifier {
       _noAnswer = 0;
       final every = answer['sendEverySeconds'];
       if (every is int && every >= 5 && every <= 10) {
-        wait = _every = Duration(seconds: every);
+        _every = Duration(seconds: every);
       }
+      wait = _waitsForPlace ? null : _every;
       if (_allowed != true) {
         _allowed = true;
         _tell();
@@ -190,6 +194,7 @@ class DriverLocationShare extends ChangeNotifier {
         _over.add(trip);
       } else if (status == 409) {
         _allowed = false;
+        _waitsForPlace = false;
         wait = null;
         _tell();
       } else {
@@ -217,6 +222,11 @@ class DriverLocationShare extends ChangeNotifier {
     if (_disposed) return;
     if (_trip != was || _tellOff || _over.contains(was)) {
       // Another ride, or the switch, came while it was sending.
+      unawaited(_send());
+      return;
+    }
+    if (wait == null && _waitsForPlace && _point() != null) {
+      // The place came while it asked.
       unawaited(_send());
       return;
     }

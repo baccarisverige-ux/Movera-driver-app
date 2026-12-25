@@ -68,88 +68,87 @@ class _DriverLiveLocationCardState extends State<DriverLiveLocationCard> {
   );
 
   @override
-  Widget build(BuildContext context) =>
-      ListenableBuilder(listenable: widget.share, builder: (_, __) => _card());
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge([widget.share, LiveLocationHub.riderDot]),
+    builder: (_, __) => _card(),
+  );
 
   Widget _card() {
     final share = widget.share;
-    if (share.tripId != widget.tripId || share.allowed != true) {
+    // The rider's line does not wait for the driver's own switch.
+    final mine = share.tripId == widget.tripId && share.allowed == true;
+    final first = widget.riderName.split(' ').first;
+    if (!mine && LiveLocationHub.freshFor(widget.tripId) == null) {
       return const SizedBox.shrink();
     }
-    final first = widget.riderName.split(' ').first;
     return Padding(
       key: const ValueKey<String>('driver-live-location-card'),
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ValueListenableBuilder<RiderLiveDot?>(
-            valueListenable: LiveLocationHub.riderDot,
-            builder: (context, _, __) {
-              final dot = LiveLocationHub.freshFor(widget.tripId);
-              if (dot == null) return const SizedBox.shrink();
-              final meters = dot.point.distanceMetersTo(widget.pickup).round();
-              return Container(
-                key: const ValueKey<String>('rider-sharing-banner'),
-                margin: const EdgeInsets.only(bottom: 8),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 8,
-                ),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFE8F5EC),
-                  borderRadius: BorderRadius.circular(12),
-                ),
+          if (LiveLocationHub.freshFor(widget.tripId) case final dot?)
+            _riderLine(first, dot),
+          if (mine)
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(9),
+              ),
+              child: Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(14, 10, 10, 10),
                 child: Row(
                   children: [
-                    const Icon(
-                      Icons.circle,
-                      size: 10,
-                      color: Color(0xFF1E9E53),
-                    ),
-                    const SizedBox(width: 8),
                     Expanded(
-                      child: Text(tr.liveRiderSharing(first, '$meters')),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          KeepWordsText(tr.liveShareSwitch, style: _title),
+                          const SizedBox(height: 2),
+                          KeepWordsText(
+                            tr.liveDriverShareBody(first),
+                            style: _small,
+                          ),
+                          KeepWordsText(
+                            tr.liveDriverPrivacyNote,
+                            style: _small,
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    MoveraSwitch(
+                      key: const ValueKey<String>(
+                        'driver-share-location-switch',
+                      ),
+                      label: tr.liveShareSwitch,
+                      value: share.on,
+                      onChanged: share.set,
                     ),
                   ],
                 ),
-              );
-            },
-          ),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(9),
-            ),
-            child: Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(14, 10, 10, 10),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        KeepWordsText(tr.liveShareSwitch, style: _title),
-                        const SizedBox(height: 2),
-                        KeepWordsText(
-                          tr.liveDriverShareBody(first),
-                          style: _small,
-                        ),
-                        KeepWordsText(tr.liveDriverPrivacyNote, style: _small),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  MoveraSwitch(
-                    key: const ValueKey<String>('driver-share-location-switch'),
-                    label: tr.liveShareSwitch,
-                    value: share.on,
-                    onChanged: share.set,
-                  ),
-                ],
               ),
             ),
-          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _riderLine(String first, RiderLiveDot dot) {
+    final meters = dot.point.distanceMetersTo(widget.pickup).round();
+    return Container(
+      key: const ValueKey<String>('rider-sharing-banner'),
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: const Color(0xFFE8F5EC),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.circle, size: 10, color: Color(0xFF1E9E53)),
+          const SizedBox(width: 8),
+          Expanded(child: Text(tr.liveRiderSharing(first, '$meters'))),
         ],
       ),
     );
