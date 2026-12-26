@@ -7089,6 +7089,21 @@ class AppLocalizationsEn extends AppLocalizations {
       'Thank you. Tell us what happened and we will help you.';
 
   @override
+  String get supportYes => 'Yes';
+
+  @override
+  String get supportNo => 'No';
+
+  @override
+  String get supportAiName => 'Movera AI assistant';
+
+  @override
+  String get supportAiAgent => 'AI support agent';
+
+  @override
+  String get supportAiWriting => 'is writing…';
+
+  @override
   String taximeterFixed(String fare) {
     return 'Taximeter: $fare (fixed price)';
   }

@@ -10,6 +10,7 @@ import 'package:movera/core/support/server_support_tickets.dart';
 import 'package:movera/core/support/support_trip.dart';
 import 'package:movera/core/support/support_unsent_words.dart';
 import 'package:movera/presentation/driver/support/newest_message_scroll.dart';
+import 'package:movera/presentation/driver/support/support_ai.dart';
 import 'package:movera/presentation/driver/support/support_chat_parts.dart';
 import 'package:movera/presentation/driver/support/support_look.dart';
 import 'package:movera/presentation/driver/support/support_opening.dart';
@@ -107,6 +108,9 @@ class SupportConversation extends StatefulWidget {
   /// looks at is read again this often.
   static const readEvery = Duration(seconds: 20);
 
+  /// While the AI writes (contract 0.18.323): its answer takes seconds.
+  static const readWhileAiWrites = Duration(seconds: 3);
+
   /// While the server does not answer the pause doubles, up to this.
   static const readSlowest = Duration(minutes: 5);
 
@@ -142,6 +146,13 @@ class _SupportConversationState extends State<SupportConversation>
   bool _sending = false;
   String? _error;
 
+  /// The key of his Yes or No, and whether the last one was not taken.
+  final _answerKey = SupportSendKey();
+  bool _answerFailed = false;
+
+  /// The newest ticket says that the AI writes.
+  bool _aiWrites = false;
+
   /// Step 6b: the server said the ticket is closed (409 ticket_closed or
   /// ticket_solved) while the driver wrote; what he typed stays shown.
   bool _closedOnSend = false;
@@ -157,6 +168,7 @@ class _SupportConversationState extends State<SupportConversation>
     super.initState();
     _story?.forward();
     _wait();
+    _follow(_ticket);
     unawaited(_readUnsent());
   }
 
@@ -177,10 +189,22 @@ class _SupportConversationState extends State<SupportConversation>
 
   void _keepUnsent() => unawaited(_unsent.write(_chatName, _reply.text));
 
-  /// The next quiet read: 20 s, slower while the server does not answer.
+  /// The pace of the quiet reads follows the newest ticket.
+  void _follow(Future<ServerTicket> next) => unawaited(
+    next.then((ticket) {
+      if (!mounted || next != _ticket || ticket.aiWrites == _aiWrites) return;
+      _aiWrites = ticket.aiWrites;
+      _wait();
+    }, onError: (_) {}),
+  );
+
+  /// The next quiet read: 20 s (3 s while the AI writes), slower while the server does not answer.
   void _wait() {
     _again?.cancel();
-    final pause = SupportConversation.readEvery * (1 << _noAnswer.clamp(0, 4));
+    final every = _aiWrites
+        ? SupportConversation.readWhileAiWrites
+        : SupportConversation.readEvery;
+    final pause = every * (1 << _noAnswer.clamp(0, 4));
     _again = Timer(
       pause < SupportConversation.readSlowest
           ? pause
@@ -242,6 +266,7 @@ class _SupportConversationState extends State<SupportConversation>
       () async => got = await widget.tickets.one(widget.ticketId),
       (next) {
         _ticket = next;
+        _follow(next);
         // Asked on a page the server had closed, and open again.
         if (refused && !_ended(got)) _closedOnSend = false;
       },
@@ -259,6 +284,48 @@ class _SupportConversationState extends State<SupportConversation>
     shown = ++asked;
     _noAnswer = 0;
     _wait();
+    _follow(next);
+  }
+
+  /// Yes or No to the server's open question: once for each question.
+  Future<void> _answer(ServerTicket ticket, String question, bool yes) async {
+    if (_sending) return;
+    setState(() {
+      _sending = true;
+      _error = null;
+      _answerFailed = false;
+    });
+    try {
+      final next = await widget.tickets.answer(
+        widget.ticketId,
+        question,
+        yes: yes,
+        // A later question may get the same answer: that is another one.
+        idempotencyKey: _answerKey.of([
+          question,
+          '$yes',
+          '${ticket.messages.length}',
+        ]),
+      );
+      if (!mounted) return;
+      _answerKey.sent();
+      _scroll.showNewest();
+      setState(() {
+        _ticket = SynchronousFuture(next);
+        _sending = false;
+      });
+      _follow(_ticket);
+      replaced();
+    } catch (error) {
+      if (!mounted) return;
+      // Not open any more: what the server has now says why.
+      final over = error is ApiError && error.statusCode == 409;
+      setState(() {
+        _sending = false;
+        _answerFailed = !over;
+      });
+      if (over) await readAgain();
+    }
   }
 
   Future<void> _send() async {
@@ -267,6 +334,7 @@ class _SupportConversationState extends State<SupportConversation>
     setState(() {
       _sending = true;
       _error = null;
+      _answerFailed = false;
     });
     try {
       final next = await widget.tickets.write(
@@ -284,6 +352,7 @@ class _SupportConversationState extends State<SupportConversation>
         _ticket = SynchronousFuture(next);
         _sending = false;
       });
+      _follow(_ticket);
       replaced();
     } on ApiError catch (error) {
       if (!mounted) return;
@@ -382,6 +451,18 @@ class _SupportConversationState extends State<SupportConversation>
                   first: identical(message, first),
                 ),
             ],
+            if (!finished && ticket.aiWrites)
+              SupportPop(
+                clock: _story,
+                at: .75,
+                child: const SupportAiWrites(),
+              ),
+            if (ticket.aiQuestion case final question? when !finished)
+              SupportYesNo(
+                onAnswer: _sending
+                    ? null
+                    : (yes) => unawaited(_answer(ticket, question, yes)),
+              ),
             if (finished)
               SupportSystemLine(
                 liveTicketStatus('closed'),
@@ -431,6 +512,25 @@ class _SupportConversationState extends State<SupportConversation>
         bubbleAt: 1.83,
       );
     }
+    if (message.byAi) {
+      final parts = message.parts;
+      return Semantics(
+        container: true,
+        liveRegion: identical(message, ticket.messages.last),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (i, part) in parts.indexed)
+              SupportBubble(
+                text: part,
+                mine: false,
+                above: i == 0 ? 11.3 : 4.7,
+                time: i == parts.length - 1 ? time : null,
+              ),
+          ],
+        ),
+      );
+    }
     return SupportPop(
       clock: first ? _story : null,
       at: 0,
@@ -460,6 +560,8 @@ class _SupportConversationState extends State<SupportConversation>
           title: tr.supportMovera,
           header: SupportTopBar(
             person: ticket == null ? null : supportPerson(ticket),
+            ai: ticket == null ? null : supportAiName(ticket),
+            aiWrites: ticket?.aiWrites ?? false,
           ),
           white: true,
           resizeToAvoidBottomInset: true,
@@ -547,7 +649,11 @@ class _SupportConversationState extends State<SupportConversation>
                     sendKey: const ValueKey<String>('live-ticket-reply-send'),
                     onSend: _send,
                     busy: _sending,
-                    error: _error,
+                    error:
+                        _error ??
+                        (_answerFailed && ticket.aiQuestion != null
+                            ? tr.supportReplyFailed
+                            : null),
                   ),
           ),
         );

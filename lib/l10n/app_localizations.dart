@@ -12057,6 +12057,36 @@ abstract class AppLocalizations {
   /// **'Thank you. Tell us what happened and we will help you.'**
   String get supportTellUs;
 
+  /// PROPOSAL, waits for the owner (support AI, contract 0.18.323): the answer under a question of the AI chat; contract words.yes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get supportYes;
+
+  /// PROPOSAL, waits for the owner (support AI, contract 0.18.323): the answer under a question of the AI chat; contract words.no.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get supportNo;
+
+  /// PROPOSAL, waits for the owner (support AI, contract 0.18.323): the AI's name before its first message; contract words.name, the same in every language.
+  ///
+  /// In en, this message translates to:
+  /// **'Movera AI assistant'**
+  String get supportAiName;
+
+  /// PROPOSAL, waits for the owner (support AI, contract 0.18.323): under the AI's name in the top bar.
+  ///
+  /// In en, this message translates to:
+  /// **'AI support agent'**
+  String get supportAiAgent;
+
+  /// PROPOSAL, waits for the owner (support AI, contract 0.18.323): under the AI's name in the top bar while it writes.
+  ///
+  /// In en, this message translates to:
+  /// **'is writing…'**
+  String get supportAiWriting;
+
   /// Contract v0.18.209 moveraCredit.taximeter (owner 2026-12-11, full fare as a fixed price): the full fare keyed in the taximeter as a fixed price (the server's taximeter.fixedPrice). Verbatim contract moveraCredit.taximeter.texts.taximeterFixed.
   ///
   /// In en, this message translates to:

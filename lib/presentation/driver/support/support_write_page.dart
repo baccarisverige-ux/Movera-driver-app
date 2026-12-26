@@ -47,6 +47,7 @@ Future<void> openSupportWritePage(
   VoidCallback? onNew,
   Widget Function(String? topic)? tripPicker,
   DateTime Function()? clock,
+  String? ai,
 }) {
   final navigator = Navigator.of(context);
   return navigator.push<void>(
@@ -59,6 +60,7 @@ Future<void> openSupportWritePage(
         phoneDrafts: phoneDrafts,
         tripPicker: tripPicker,
         clock: clock,
+        ai: ai,
         onSent: (ticket, {required open, required opening}) {
           onChanged?.call();
           if (!open) return;
@@ -124,6 +126,7 @@ class SupportWritePage extends StatefulWidget {
     this.phoneDrafts,
     this.tripPicker,
     this.clock,
+    this.ai,
   });
 
   final ServerSupportTickets tickets;
@@ -151,6 +154,11 @@ class SupportWritePage extends StatefulWidget {
   onSent;
   final Widget Function(String? topic)? tripPicker;
   final DateTime Function()? clock;
+
+  /// The AI's name when the server says before his first message that the AI
+  /// answers him; null: today's page. No server says it yet, so nothing
+  /// gives it. After his message only the ticket counts.
+  final String? ai;
 
   @override
   State<SupportWritePage> createState() => _SupportWritePageState();
@@ -524,7 +532,7 @@ class _SupportWritePageState extends State<SupportWritePage>
       // Movera's colours, never the default purple (job 19).
       child: MoveraPage(
         title: tr.supportMovera,
-        header: const SupportTopBar(),
+        header: SupportTopBar(ai: widget.ai),
         white: true,
         resizeToAvoidBottomInset: true,
         body: SupportPageBody(

@@ -127,7 +127,7 @@ class SupportMoveraRow extends StatelessWidget {
                 ? const SizedBox.shrink()
                 : Padding(
                     padding: const EdgeInsets.only(top: 11.3),
-                    child: _Dots(clock: clock, end: bubbleAt),
+                    child: SupportDots(clock: clock, end: bubbleAt),
                   ),
           ),
       ],
@@ -170,8 +170,12 @@ class SupportGrows extends StatelessWidget {
 }
 
 /// Three dots: Movera writes. They fade at [end].
-class _Dots extends StatelessWidget {
-  const _Dots({required this.clock, required this.end});
+class SupportDots extends StatelessWidget {
+  const SupportDots({
+    super.key,
+    required this.clock,
+    this.end = double.infinity,
+  });
 
   final Animation<double> clock;
   final double end;

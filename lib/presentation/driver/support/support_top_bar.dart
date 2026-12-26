@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
+import 'package:movera/presentation/driver/support/support_ai.dart';
 import 'package:movera/presentation/driver/support/support_look.dart';
 import 'package:movera/widgets/large_text.dart';
 import 'package:movera/widgets/movera_page.dart';
@@ -19,12 +20,19 @@ void closeSupport(BuildContext context) => closeMoveraPages(
 /// The top bar of every support page: back, who he talks to, X.
 class SupportTopBar extends StatefulWidget {
   /// "Movera Support" with the car; once a person has joined, [person].
-  const SupportTopBar({super.key, this.person}) : title = null;
+  /// While the AI has it: [ai], its name, with the robot.
+  const SupportTopBar({super.key, this.person, this.ai, this.aiWrites = false})
+    : title = null;
 
   /// A page that is no conversation: only its name.
-  const SupportTopBar.page(String this.title, {super.key}) : person = null;
+  const SupportTopBar.page(String this.title, {super.key})
+    : person = null,
+      ai = null,
+      aiWrites = false;
 
   final String? person;
+  final String? ai;
+  final bool aiWrites;
   final String? title;
 
   @override
@@ -66,7 +74,13 @@ class _SupportTopBarState extends State<SupportTopBar> {
 
   @override
   Widget build(BuildContext context) {
-    final person = widget.person;
+    final ai = widget.ai;
+    final person = ai == null ? widget.person : null;
+    final under = switch ((ai, person)) {
+      (_?, _) => widget.aiWrites ? tr.supportAiWriting : tr.supportAiAgent,
+      (_, _?) => tr.supportMovera,
+      _ => null,
+    };
     final title = widget.title;
     return DecoratedBox(
       decoration: const BoxDecoration(
@@ -93,7 +107,10 @@ class _SupportTopBarState extends State<SupportTopBar> {
                 ),
                 const SizedBox(width: 4),
                 if (title == null) ...[
-                  SupportFace(name: person, size: 44),
+                  if (ai == null)
+                    SupportFace(name: person, size: 44)
+                  else
+                    SupportRobot(size: 44, moves: widget.aiWrites),
                   const SizedBox(width: 12),
                 ],
                 Expanded(
@@ -106,7 +123,7 @@ class _SupportTopBarState extends State<SupportTopBar> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           KeepWordsText(
-                            title ?? person ?? tr.supportMovera,
+                            title ?? ai ?? person ?? tr.supportMovera,
                             from: 0,
                             style: SupportLook.text(
                               16.7,
@@ -115,14 +132,16 @@ class _SupportTopBarState extends State<SupportTopBar> {
                               spacing: -.27,
                             ),
                           ),
-                          if (person != null)
+                          if (under != null)
                             KeepWordsText(
-                              tr.supportMovera,
+                              under,
                               from: 0,
                               style: SupportLook.text(
                                 12.7,
                                 line: 15.3,
-                                color: const Color(0xFF737984),
+                                color: widget.aiWrites && ai != null
+                                    ? SupportLook.dot
+                                    : const Color(0xFF737984),
                               ),
                             ),
                         ],

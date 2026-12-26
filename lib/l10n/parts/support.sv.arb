@@ -171,5 +171,10 @@
   "supportWriteWithoutTrip": "Skriv utan resa",
   "supportTripNotYours": "Resan är inte din längre. Ditt meddelande skickas utan den. Försök igen.",
   "supportWelcome": "Hej, välkommen till Movera support.\nVad gäller det?",
-  "supportTellUs": "Tack. Berätta vad som hände så hjälper vi dig."
+  "supportTellUs": "Tack. Berätta vad som hände så hjälper vi dig.",
+  "supportYes": "Ja",
+  "supportNo": "Nej",
+  "supportAiName": "Movera AI assistant",
+  "supportAiAgent": "AI-supportagent",
+  "supportAiWriting": "skriver…"
 }
