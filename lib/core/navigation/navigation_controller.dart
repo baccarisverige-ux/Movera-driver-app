@@ -155,6 +155,36 @@ class NavigationController extends ChangeNotifier {
 
   /// GPS went quiet and the last known position is kept.
   bool get locationLost => _locationLost;
+
+  /// A2-2 repair 2: no fresh position for longer than this (the age at
+  /// which a fix is old, DriverLocation.isUsableAt) hides the turn.
+  static const Duration staleTurnAfter = Duration(seconds: 30);
+  Timer? _staleTurn;
+  bool _positionStale = false;
+
+  /// A poor position never keeps a turn on the bar as if it were true.
+  bool get _turnHidden => _locationLost || _positionStale;
+
+  /// Turns from our own route server (RouteMaker.own); an older server's
+  /// road (no maker) is as before.
+  bool get _routeHasTurns =>
+      _route?.routedBy == RouteMaker.own &&
+      (_route?.instructions.isNotEmpty ?? false);
+
+  /// Started again by every fresh position, only on a road with our own
+  /// turns.
+  void _armStaleTurn() {
+    _staleTurn?.cancel();
+    _staleTurn = null;
+    if (!_routeHasTurns) return;
+    _staleTurn = Timer(staleTurnAfter, () {
+      _staleTurn = null;
+      if (_disposed || !_routeHasTurns) return;
+      _positionStale = true;
+      _rebuildBanner();
+    });
+  }
+
   Timer? _rerouteDebounce;
   bool _disposed = false;
   bool _routeInFlight = false;
@@ -323,6 +353,9 @@ class NavigationController extends ChangeNotifier {
       _quietReroutes = 0;
       _quietReroute = false;
       _recalculatingSince = null;
+      _staleTurn?.cancel();
+      _staleTurn = null;
+      _positionStale = false;
     }
     _stage = stage;
     if (stage == ActiveRideStage.waitingForRider) {
@@ -383,8 +416,12 @@ class NavigationController extends ChangeNotifier {
     if (restoredGps) {
       _locationLost = false;
     }
+    final wasStale = _positionStale;
+    _positionStale = false;
+    _armStaleTurn();
     final moved = _snapshot.vehicle.distanceMetersTo(location.point);
     if (!restoredGps &&
+        !wasStale &&
         moved < 0.4 &&
         (location.headingDegrees - _snapshot.headingDegrees).abs() < 1) {
       return true;
@@ -594,6 +631,7 @@ class NavigationController extends ChangeNotifier {
       _instructionHint = 0;
       _progressAlong = null;
       _drivenAlong = null;
+      if (_staleTurn == null && !_positionStale) _armStaleTurn();
       // The same road back is not "Route updated".
       // v0.18.171: an estimate is no "Route updated" either.
       if (rerouting &&
@@ -722,7 +760,9 @@ class NavigationController extends ChangeNotifier {
 
   NavigationBanner _bannerFor(RouteProgress? progress) {
     final arrivingToPickup = _stage == ActiveRideStage.headingToPickup;
-    final instruction = progress?.nextInstruction;
+    // A2-2 repair 2: with a poor position the bar shows what it shows for
+    // a road without turns.
+    final instruction = _turnHidden ? null : progress?.nextInstruction;
     if (instruction == null) {
       return NavigationBanner(
         primary: arrivingToPickup
@@ -889,6 +929,7 @@ class NavigationController extends ChangeNotifier {
     _disposed = true;
     _routeRequestToken++;
     _rerouteDebounce?.cancel();
+    _staleTurn?.cancel();
     super.dispose();
   }
 }
