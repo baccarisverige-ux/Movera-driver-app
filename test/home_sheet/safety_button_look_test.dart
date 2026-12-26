@@ -3,9 +3,10 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '_home.dart';
 
-// P1 (owner, approved 24 Dec): the safety button stays a 48 pt round
-// button; its icon is the rider app's own shield
-// (assets/images/safety_kit_shield.png, 20 x 24 pt, its own colours).
+// P1 (owner, approved 24 Dec): the safety button's icon is the rider app's
+// own shield (assets/images/safety_kit_shield.png, its own colours). Since
+// 26 Dec the button is painted 39.3 pt, its shield 16.3 x 19.5 with it; the
+// touch area stays 48 pt.
 void main() {
   testWidgets('the safety button shows the rider app\'s shield', (
     tester,
@@ -24,7 +25,7 @@ void main() {
       ),
     );
     expect(image, findsOneWidget);
-    expect(tester.getSize(image), const Size(20, 24));
+    expect(tester.getSize(image), const Size(16.3, 19.5));
     expect(tester.getSize(button).shortestSide, greaterThanOrEqualTo(48));
   });
 }

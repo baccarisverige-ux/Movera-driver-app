@@ -87,7 +87,6 @@ import 'package:movera/core/waybill/last_trip_restore.dart';
 import 'package:movera/core/waybill/waybill.dart';
 import 'package:movera/constants/appassets.dart';
 import 'package:movera/widgets/movera_line_icon.dart';
-import 'package:movera/widgets/map_control_button.dart';
 import 'package:movera/presentation/driver/accept%20ride/accept_ride.dart';
 import 'package:movera/presentation/driver/destination%20mode/destination_picker.dart';
 import 'package:movera/presentation/driver/destination%20mode/destination_confirm.dart';
@@ -1055,6 +1054,7 @@ class _DriverHomeState extends State<DriverHome>
                           ],
                         ),
                       ),
+                      _HomeMapTopIsland(this)._sheetEdgeLayer(),
                       _HomeMapPanels(this)._sheetDeadZoneLayer(),
                       _HomeOnlineGate(this)._reasonLayer(), // over radar
                       _HomeMapTopIsland(this)._homeRadarLayer(),

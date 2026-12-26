@@ -4,19 +4,20 @@ import 'package:flutter/material.dart';
 import 'package:movera/constants/appassets.dart';
 import 'package:movera/presentation/driver/home/components/island_messages.dart';
 
-/// Sizes, colours and texts at the top of Home (owner 2026-12-23): a nearly
-/// white island between two round buttons. The trip's black island keeps
+/// Sizes, colours and texts at the top of Home (owner 2026-12-23, new look
+/// 26 Dec): a white island between two round buttons. The trip's black island keeps
 /// its own look (DigitalIslandShell).
 abstract final class HomeIslandLook {
-  /// The island and the two buttons are equally high (owner 24 Dec: 35,
-  /// was 32; icons and words 10 % larger with it).
-  static const double height = 35;
+  /// The island and Home's four round buttons are equally high (owner 26
+  /// Dec: 39.3, was 35; icons and words 12 % larger with it).
+  static const double height = 39.3;
+  static const double _grown = 1.1 * 1.12;
 
   /// The island at rest.
-  static const double width = 155;
+  static const double width = 155 * 1.12;
 
   /// A message: at least this wide where the phone has the room.
-  static const double messageWidth = 250;
+  static const double messageWidth = 280;
 
   /// The buttons from the screen's sides, and the least room to the island.
   static const double side = 16;
@@ -26,17 +27,17 @@ abstract final class HomeIslandLook {
   static const double touch = 48;
   static const double slop = (touch - height) / 2;
 
-  /// The island takes touches this much above it (44 in all).
+  /// The island takes touches this much above it (over 44 in all).
   static const double above = 12;
 
   /// The island's top edge under the phone's own status bar.
   static const double underStatusBar = 14;
 
   /// Free space inside the island's two round ends.
-  static const double ends = 12;
+  static const double ends = 12 * 1.12;
 
-  static const double icon = 19 * 1.1;
-  static const double gap = 7;
+  static const double icon = 19 * _grown;
+  static const double gap = 7 * 1.12;
 
   static const Color ink = Color(0xFF0D1118);
   static const Color icons = Color(0xFF14181F);
@@ -46,14 +47,14 @@ abstract final class HomeIslandLook {
 
   static const TextStyle words = TextStyle(
     color: ink,
-    fontSize: 13.5 * 1.1,
+    fontSize: 13.5 * _grown,
     height: 1.2,
     fontWeight: FontWeight.w700,
     letterSpacing: 0,
   );
   static const TextStyle quiet = TextStyle(
     color: grey,
-    fontSize: 13 * 1.1,
+    fontSize: 13 * _grown,
     height: 1.2,
     fontWeight: FontWeight.w600,
     letterSpacing: 0,
@@ -62,14 +63,14 @@ abstract final class HomeIslandLook {
   /// The hidden total, "•••• kr".
   static const TextStyle hidden = TextStyle(
     color: ink,
-    fontSize: 13.5 * 1.1,
+    fontSize: 13.5 * _grown,
     height: 1.2,
     fontWeight: FontWeight.w700,
     letterSpacing: 1.2,
   );
   static const TextStyle amount = TextStyle(
     color: ink,
-    fontSize: 14 * 1.1,
+    fontSize: 14 * _grown,
     height: 1.15,
     fontWeight: FontWeight.w700,
     letterSpacing: 0,
@@ -77,7 +78,7 @@ abstract final class HomeIslandLook {
   );
   static const TextStyle label = TextStyle(
     color: grey,
-    fontSize: 8 * 1.1,
+    fontSize: 8 * _grown,
     height: 1.2,
     fontWeight: FontWeight.w700,
     letterSpacing: 1.2,
@@ -140,7 +141,7 @@ class HomeIslandPicture extends StatelessWidget {
   );
 }
 
-/// The nearly white surface of the island and of the two round buttons.
+/// The white surface of the island and of Home's round buttons.
 class HomeTopSurface extends StatelessWidget {
   const HomeTopSurface({super.key, required this.child, this.ring});
 
@@ -157,12 +158,7 @@ class HomeTopSurface extends StatelessWidget {
   Widget build(BuildContext context) => DecoratedBox(
     decoration: const BoxDecoration(
       borderRadius: _radius,
-      gradient: LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        stops: [0, 0.55, 1],
-        colors: [Color(0xFFFFFFFF), Color(0xFFFEFEFD), Color(0xFFFBFAF8)],
-      ),
+      color: Color(0xFFFFFFFF),
       boxShadow: [
         BoxShadow(
           color: Color(0x1F1E1E1E),
@@ -177,54 +173,35 @@ class HomeTopSurface extends StatelessWidget {
       ],
     ),
     child: CustomPaint(
-      foregroundPainter: _EdgePainter(ring),
+      foregroundPainter: switch (ring) {
+        final ring? => _RingPainter(ring),
+        null => null,
+      },
       child: ClipRRect(borderRadius: _radius, child: child),
     ),
   );
 }
 
-/// The very light edge, a touch darker along the bottom.
-class _EdgePainter extends CustomPainter {
-  const _EdgePainter(this.ring);
+/// The blue ring while offers are up.
+class _RingPainter extends CustomPainter {
+  const _RingPainter(this.ring);
 
-  final Color? ring;
+  final Color ring;
 
   @override
-  void paint(Canvas canvas, Size size) {
-    final shape = RRect.fromRectAndRadius(
+  void paint(Canvas canvas, Size size) => canvas.drawRRect(
+    RRect.fromRectAndRadius(
       Offset.zero & size,
       Radius.circular(size.height / 2),
-    );
-    canvas
-      ..drawPath(
-        Path.combine(
-          PathOperation.difference,
-          Path()..addRRect(shape),
-          Path()..addRRect(shape.shift(const Offset(0, -0.8))),
-        ),
-        Paint()..color = const Color(0x1C6E6C64),
-      )
-      ..drawRRect(
-        shape.deflate(0.25),
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 0.5
-          ..color = const Color(0x146E6C64),
-      );
-    final ring = this.ring;
-    if (ring != null) {
-      canvas.drawRRect(
-        shape.deflate(1),
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2
-          ..color = ring,
-      );
-    }
-  }
+    ).deflate(1),
+    Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2
+      ..color = ring,
+  );
 
   @override
-  bool shouldRepaint(_EdgePainter oldDelegate) => oldDelegate.ring != ring;
+  bool shouldRepaint(_RingPainter oldDelegate) => oldDelegate.ring != ring;
 }
 
 /// The island in the middle. Only its width changes, with a soft glide. It
@@ -275,8 +252,8 @@ class HomeIslandShell extends StatelessWidget {
   );
 }
 
-/// One round button beside the island: [HomeIslandLook.height] across, with
-/// a 48 x 48 touch area that ends where the widest island begins.
+/// One of Home's four round buttons: [HomeIslandLook.height] across, with a
+/// 48 x 48 touch area; at the top it ends where the widest island begins.
 class HomeTopButton extends StatelessWidget {
   const HomeTopButton({
     super.key,
@@ -316,7 +293,7 @@ class HomeMenuIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) => const CustomPaint(
     key: ValueKey<String>('home-menu-icon'),
-    size: Size.square(18 * 1.1),
+    size: Size.square(18 * HomeIslandLook._grown),
     painter: _MenuPainter(),
   );
 }
@@ -348,8 +325,8 @@ class HomeSearchIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Image.asset(
     AppAssets.homeSearch,
-    width: 18 * 1.1,
-    height: 18 * 1.1,
+    width: 18 * HomeIslandLook._grown,
+    height: 18 * HomeIslandLook._grown,
     filterQuality: FilterQuality.medium,
     excludeFromSemantics: true,
   );
@@ -407,7 +384,7 @@ class HomeMessageFace extends StatefulWidget {
   /// Shows a small arrow: tapping the island acts on the message.
   final bool tappable;
 
-  static const double _arrow = 18 * 1.1;
+  static const double _arrow = 18 * HomeIslandLook._grown;
 
   static double _around(bool tappable) =>
       HomeIslandLook.icon + HomeIslandLook.gap + (tappable ? _arrow : 0);
@@ -509,8 +486,8 @@ class _MessageWords extends StatelessWidget {
   final double room;
 
   /// One line never gets smaller than this while two lines can do better.
-  static const double _oneLine = 12 * 1.1;
-  static const double _twoLines = 12 * 1.1;
+  static const double _oneLine = 12 * HomeIslandLook._grown;
+  static const double _twoLines = 12 * HomeIslandLook._grown;
   static const double _smallest = 7;
 
   (int, TextStyle) _fit(BuildContext context) {

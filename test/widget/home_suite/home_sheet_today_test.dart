@@ -220,9 +220,10 @@ void main() {
     final safety = tester.getRect(
       find.byKey(const ValueKey<String>('home-safety-button')),
     );
-    expect(location.center.dy, closeTo(safety.center.dy, 16));
-    // Safety sits on the left, recenter on the right.
-    expect(location.left, greaterThan(safety.left));
+    // Safety stands right above recenter (owner 26 Dec).
+    expect(location.center.dx, closeTo(safety.center.dx, .1));
+    expect(location.top, greaterThanOrEqualTo(safety.bottom));
+    expect(location.top - safety.bottom, lessThan(16));
     expectNoException(tester);
   });
 

@@ -172,8 +172,6 @@ void main() {
                 child: DriverSheetNav.collapsedDock(
                   context: context,
                   scaffoldKey: scaffoldKey,
-                  isOnline: false,
-                  hasRideOffers: false,
                   hasScheduledRideOffers: true,
                   goOnlinePulseController: pulseController,
                   onOpenScheduledRides: () {

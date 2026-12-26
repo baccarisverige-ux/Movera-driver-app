@@ -15,27 +15,27 @@ class DriverSheetNav {
   /// The white ring behind the radar over the open sheet.
   static const double radarRing = 101;
 
+  /// The bottom bar's icons (owner 26 Dec), his own drawings.
+  static const double dockIcon = 32.2;
+
+  static Widget _dockPicture(String asset) => Image.asset(
+    asset,
+    width: dockIcon,
+    height: dockIcon,
+    filterQuality: FilterQuality.medium,
+    excludeFromSemantics: true,
+  );
+
   static Widget collapsedDock({
     required BuildContext context,
     required GlobalKey<ScaffoldState> scaffoldKey,
-    required bool isOnline,
-    required bool hasRideOffers,
     required bool hasScheduledRideOffers,
     required AnimationController goOnlinePulseController,
     required VoidCallback onOpenScheduledRides,
     double notchDepth = 58,
-    double elevation = 8,
-    // Outline and online dash along the notch; they fade as the sheet
-    // opens over the dock.
-    double edgeOpacity = 1,
     // Once the open sheet sits above the dock: a soft shadow over its edge
     // and the white ring that joins the radar to it.
     double openOpacity = 0,
-    // A plain contour in this colour instead of the grey outline and the
-    // online dash, e.g. black while a reservation sits on the dock.
-    Color? contourColor,
-    // Its width.
-    double contourWidth = 1,
   }) {
     final safeBottom = MediaQuery.paddingOf(context).bottom;
     final open = openOpacity.clamp(0.0, 1.0);
@@ -43,19 +43,20 @@ class DriverSheetNav {
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        PhysicalShape(
-          clipper: RadarSheetClipper(
-            notchWidth: 126,
-            notchDepth: notchDepth,
-            // A straight edge under the open sheet's grey body.
-            cornerRadius: 24 * (1 - open),
-          ),
-          color: Colors.white,
-          elevation: elevation,
-          shadowColor: const Color(0x3311181C),
-          clipBehavior: Clip.antiAlias,
-          child: ColoredBox(
-            color: Colors.white,
+        ClipPath(
+          clipper: RadarSheetClipper(notchDepth: notchDepth),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              // A touch darker to its foot while closed.
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Colors.white,
+                  Color.lerp(const Color(0xFFF6F7FA), Colors.white, open)!,
+                ],
+              ),
+            ),
             child: Stack(
               children: [
                 Padding(
@@ -71,12 +72,12 @@ class DriverSheetNav {
                         child: Row(
                           children: [
                             _dockAction(
-                              asset: AppAssets.homeGreyMenu,
+                              asset: AppAssets.homeDockRoute,
                               tooltip: tr.ridePreferences,
                               onTap: () => _openRidePreferences(context),
                             ),
                             _dockAction(
-                              asset: AppAssets.homeBoldCard,
+                              asset: AppAssets.homeDockCard,
                               tooltip: tr.wallet,
                               onTap: () {
                                 pushSingle(
@@ -95,7 +96,7 @@ class DriverSheetNav {
                         child: Row(
                           children: [
                             _dockAction(
-                              asset: AppAssets.homeBoldChat,
+                              asset: AppAssets.homeDockChat,
                               tooltip: tr.inbox,
                               onTap: () {
                                 pushSingle(
@@ -174,37 +175,6 @@ class DriverSheetNav {
             ),
           ),
         ],
-        if (edgeOpacity > 0)
-          Positioned.fill(
-            child: IgnorePointer(
-              child: Opacity(
-                opacity: edgeOpacity.clamp(0.0, 1.0),
-                child: RadarSheetOutline(
-                  key: contourColor == null
-                      ? null
-                      : const ValueKey<String>('dock-contour-custom'),
-                  notchDepth: notchDepth,
-                  color: contourColor ?? const Color(0xFFCDD2D6),
-                  strokeWidth: contourColor == null ? 1 : contourWidth,
-                ),
-              ),
-            ),
-          ),
-        if (isOnline && edgeOpacity > 0 && contourColor == null)
-          Positioned.fill(
-            child: IgnorePointer(
-              child: Opacity(
-                opacity: edgeOpacity.clamp(0.0, 1.0),
-                child: RadarEdgeDash(
-                  notchWidth: 126,
-                  notchDepth: notchDepth,
-                  cornerRadius: 24,
-                  // R15: grey with or without offers.
-                  color: MoveraRadarOrb.offerAccent,
-                ),
-              ),
-            ),
-          ),
       ],
     );
   }
@@ -272,30 +242,32 @@ class DriverSheetNav {
     );
   }
 
-  static Widget onlineEdgeDashOverlay({
+  /// The sheet's edge towards the map, over [collapsedDock] in every state:
+  /// one thin light line with a soft shadow upwards, and the light that
+  /// moves along it while online. Its own layer, as the sheet's box cuts
+  /// off what stands above it.
+  static Widget sheetEdge({
     required bool isOnline,
-    required bool hasRideOffers,
-  }) {
-    return Positioned.fill(
-      child: IgnorePointer(
-        child: Stack(
-          children: [
-            const Positioned.fill(child: RadarSheetOutline()),
-            if (isOnline)
-              Positioned.fill(
-                child: RadarEdgeDash(
-                  notchWidth: 126,
-                  notchDepth: 58,
-                  cornerRadius: 24,
-                  // R15: grey with or without offers.
-                  color: MoveraRadarOrb.offerAccent,
-                ),
-              ),
-          ],
-        ),
+    required double notchDepth,
+    required double opacity,
+  }) => IgnorePointer(
+    child: Opacity(
+      opacity: opacity.clamp(0.0, 1.0),
+      child: Stack(
+        fit: StackFit.expand,
+        clipBehavior: Clip.none,
+        children: [
+          RadarSheetOutline(notchDepth: notchDepth),
+          if (isOnline)
+            // R15: grey with or without offers.
+            RadarEdgeDash(
+              notchDepth: notchDepth,
+              color: MoveraRadarOrb.offerAccent,
+            ),
+        ],
       ),
-    );
-  }
+    ),
+  );
 
   static void _openRidePreferences(BuildContext context) {
     pushSingle(
@@ -340,18 +312,7 @@ class DriverSheetNav {
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
-                    customIcon ??
-                        SvgPicture.asset(
-                          asset!,
-                          width: 28,
-                          height: 28,
-                          colorFilter: hasAlert
-                              ? const ColorFilter.mode(
-                                  Color(0xFF19865C),
-                                  BlendMode.srcIn,
-                                )
-                              : null,
-                        ),
+                    customIcon ?? _dockPicture(asset!),
                     if (hasAlert)
                       Positioned(
                         top: 7,
@@ -479,14 +440,14 @@ class _ScheduledRideIcon extends StatelessWidget {
     final scale = shouldAnimate ? 1 + (0.045 * phase) : 1.0;
 
     return SizedBox(
-      width: 31,
-      height: 31,
+      width: DriverSheetNav.dockIcon + 3,
+      height: DriverSheetNav.dockIcon + 3,
       child: Transform.scale(
         scale: scale,
         child: Stack(
           alignment: Alignment.center,
           children: [
-            SvgPicture.asset(AppAssets.homeBoldCalendar, width: 28, height: 28),
+            DriverSheetNav._dockPicture(AppAssets.homeDockCalendar),
             // New reservations: the green dot.
             if (animateClock)
               Positioned(
@@ -512,49 +473,31 @@ class _ScheduledRideIcon extends StatelessWidget {
 
 /// Public copy of the radar sheet clipper so nav chrome can share the path.
 class RadarSheetClipper extends CustomClipper<Path> {
-  final double notchWidth;
   final double notchDepth;
+
+  /// The top corners; straight on Home (owner 26 Dec).
   final double cornerRadius;
 
-  const RadarSheetClipper({
-    required this.notchWidth,
-    required this.notchDepth,
-    required this.cornerRadius,
-  });
+  const RadarSheetClipper({required this.notchDepth, this.cornerRadius = 0});
 
   @override
   Path getClip(Size size) {
-    final path = Path();
-    final centerX = size.width / 2;
-    final notchLeft = centerX - (notchWidth / 2);
-    final notchRight = centerX + (notchWidth / 2);
     final radius = cornerRadius.clamp(0.0, size.width / 2).toDouble();
-
-    path.moveTo(radius, 0);
-    path.lineTo(notchLeft, 0);
-    path.cubicTo(
-      notchLeft + 9,
-      0,
-      centerX - 54,
-      notchDepth,
-      centerX,
-      notchDepth,
-    );
-    path.cubicTo(centerX + 54, notchDepth, notchRight - 9, 0, notchRight, 0);
-    path.lineTo(size.width - radius, 0);
-    path.quadraticBezierTo(size.width, 0, size.width, radius);
-    path.lineTo(size.width, size.height);
-    path.lineTo(0, size.height);
-    path.lineTo(0, radius);
-    path.quadraticBezierTo(0, 0, radius, 0);
-    path.close();
-    return path;
+    return radarSheetTopEdge(
+        size,
+        notchDepth: notchDepth,
+        cornerRadius: radius,
+        includeCorners: true,
+      )
+      ..lineTo(size.width, size.height)
+      ..lineTo(0, size.height)
+      ..lineTo(0, radius)
+      ..close();
   }
 
   @override
   bool shouldReclip(covariant RadarSheetClipper oldClipper) {
-    return oldClipper.notchWidth != notchWidth ||
-        oldClipper.notchDepth != notchDepth ||
+    return oldClipper.notchDepth != notchDepth ||
         oldClipper.cornerRadius != cornerRadius;
   }
 }

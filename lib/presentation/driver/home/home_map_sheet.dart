@@ -3,10 +3,6 @@ part of 'home.dart';
 // Map, location, and sheet presentation for DriverHome.
 // Timers and fields stay on the state. Geometry and map controls are unchanged.
 
-/// One size for the floating controls on Home: recenter, safety and the
-/// top island.
-const double _homeMapButtonSize = 48;
-
 /// Faces of the top island's screen, in tap order.
 enum _IslandFace { hidden, lastTrip, today, history }
 
@@ -174,42 +170,6 @@ extension _HomeMapSheet on _DriverHomeState {
     if (mounted) {
       await _animateToDriverLocation();
     }
-  }
-
-  Widget _buildDriverLocationButton() {
-    return PointerInterceptor(
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          MapControlButton(
-            key: const ValueKey<String>('driver-location-zoom'),
-            tooltip: tr.recenter,
-            size: _homeMapButtonSize,
-            onTap: _zoomToDriverLocation,
-            // The driver's own arrow, the same as his pin.
-            child: const PositionArrowIcon(),
-          ),
-          // Live GPS indicator.
-          Positioned(
-            right: 2,
-            top: 2,
-            child: IgnorePointer(
-              child: Container(
-                width: 11,
-                height: 11,
-                decoration: BoxDecoration(
-                  color: _hasLiveDriverLocation && !_place.old
-                      ? const Color(0xFF2F8F55)
-                      : const Color(0xFFAAB2B6),
-                  shape: BoxShape.circle,
-                  border: Border.all(color: Colors.white, width: 2),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
   }
 
   bool get _mapButtons => _HomeRadarSheet(this)._mapButtonsShown;
@@ -974,7 +934,7 @@ extension _HomeMapSheet on _DriverHomeState {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   // The top island is drawn above the scrim, further down.
-                  const SizedBox(height: _homeMapButtonSize),
+                  const SizedBox(height: HomeIslandLook.touch),
                   // Destination mode shows on the island (R10-9).
                   // Audit B3: the airport queue is a sample until the real
                   // queue is built (G15 Q5); demo builds only.
@@ -996,32 +956,21 @@ extension _HomeMapSheet on _DriverHomeState {
           ),
 
           if (!isDestinationPanel && _mapButtons)
-            AnimatedPositioned(
-              duration: const Duration(milliseconds: 320),
-              curve: Curves.easeOutCubic,
-              right: 16,
-              bottom: 138,
-              child: _buildDriverLocationButton(),
-            ),
-          if (!isDestinationPanel && _mapButtons)
-            AnimatedPositioned(
-              duration: const Duration(milliseconds: 320),
-              curve: Curves.easeOutCubic,
-              left: 16,
-              bottom: 138,
-              child: MapControlButton(
-                key: const ValueKey<String>('home-safety-button'),
-                tooltip: tr.safetyToolkit,
-                size: _homeMapButtonSize,
-                onTap: () => showSafetyToolKitSheet(context),
-                child: Image.asset(
-                  AppAssets.safetyKitShield,
-                  width: 20,
-                  height: 24,
-                  excludeFromSemantics: true,
-                ),
+            for (final (bottom, button) in [
+              (
+                HomeMapButtonLayout.positionBottom,
+                _HomeMapTopIsland(this)._positionButton(),
               ),
-            ),
+              (
+                HomeMapButtonLayout.safetyBottom,
+                _HomeMapTopIsland(this)._safetyButton(),
+              ),
+            ])
+              Positioned(
+                right: HomeIslandLook.side - HomeIslandLook.slop,
+                bottom: bottom - HomeIslandLook.slop,
+                child: button,
+              ),
           if (!isDestinationPanel) ...[
             Positioned.fill(child: _HomeReservation(this)._reservationDim()),
             // Just under the clock and the notch.
@@ -1205,14 +1154,10 @@ extension _HomeMapSheet on _DriverHomeState {
             return DriverSheetNav.collapsedDock(
               context: context,
               scaffoldKey: _scaffoldKey,
-              isOnline: _isOnline,
-              hasRideOffers: _hasRideOffers || _radarHomeOffers.isNotEmpty,
               hasScheduledRideOffers: _hasScheduledRideOffers,
               goOnlinePulseController: _goOnlinePulseController,
               onOpenScheduledRides: _openScheduledRides,
               notchDepth: 58 * (1 - cover),
-              elevation: 8 * (1 - cover),
-              edgeOpacity: 1 - cover,
               openOpacity: cover,
             );
           },
@@ -1468,13 +1413,11 @@ extension _HomeMapSheet on _DriverHomeState {
       child: content,
       builder: (context, position, child) => PhysicalShape(
         clipper: RadarSheetClipper(
-          notchWidth: 126,
           notchDepth: 58 * (1 - _notchCover(position)),
-          // The top corners get a little smaller at the top.
-          cornerRadius: 24 - 6 * ((position - 0.9) / 0.1).clamp(0.0, 1.0),
         ),
         color: Colors.white,
-        elevation: 8,
+        // Closed, the dock over it has the edge's own soft shadow.
+        elevation: 8 * _notchCover(position),
         shadowColor: const Color(0x3311181C),
         clipBehavior: Clip.antiAlias,
         child: child,

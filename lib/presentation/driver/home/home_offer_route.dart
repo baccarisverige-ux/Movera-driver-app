@@ -83,17 +83,20 @@ const double _logoWidth = 62;
 const double _logoInset = 5;
 const double _radarGap = 4;
 
-/// P1 (owner 24 Dec): closed Home's logo, lower and more to the left than
-/// before (phone; Google's free space: 10 around, 5 under it).
+/// Closed Home's logo (phone; Google's free space: 10 around, 5 under it):
+/// 19 pt lower than on the other maps (owner 24 Dec), and since the Safety
+/// button left its side, 16 pt from the left edge (owner 26 Dec).
 const double _logoLower = 19;
-const double _logoMoreLeft = 10;
 
-/// Web: the logo right of the round safety button, its legal text above the
-/// buttons until the sheet takes both along.
+/// The camera's own number (MapOverlayInsets.forHome) is 64.
+const double _logoMoreLeft = 64 - (HomeIslandLook.side - _logoInset);
+
+/// Web: the logo at the same place, its legal text above the buttons on the
+/// right until the sheet takes both along.
 const _webHomeLegal = WebMapLegal(
-  logoLeft: 16 + HomeMapButtonLayout.buttonSize + 10,
+  logoLeft: HomeIslandLook.side,
   textAbove: 36,
-  textFloor: HomeMapButtonLayout.bellBottom,
+  textFloor: HomeMapButtonLayout.reasonBottom,
 );
 
 extension _HomeOfferRoute on _DriverHomeState {
@@ -251,12 +254,11 @@ extension _HomeOfferRoute on _DriverHomeState {
   /// same change on top and bottom keeps the map's centre; the camera sums
   /// keep [_homeMapInsets]. An offer's card stands higher than the sheet.
   SheetMapPlace _homeMapPlace() {
-    // P1 (owner 24 Dec, whometop16): on the phone, closed Home's logo
-    // rests 19 pt lower and 10 pt more to the left; the same change on both
-    // sides keeps the map's centre, and the camera sums keep
-    // [_homeMapInsets]. Only where it then still rests beside the radar
-    // (a narrow phone has no room: Google's free space from our round
-    // button and the radar comes first, the logo stays where it was).
+    // On the phone, closed Home's logo rests lower and at the left edge
+    // ([_logoLower], [_logoMoreLeft]); the same change on both sides keeps
+    // the map's centre, and the camera sums keep [_homeMapInsets]. Only
+    // where it then still rests beside the radar (Google's free space comes
+    // first).
     // The web page keeps its own numbers (_webHomeLegal).
     final insets = _homeMapInsets(context).edgeInsets;
     final screen = MediaQuery.sizeOf(context);

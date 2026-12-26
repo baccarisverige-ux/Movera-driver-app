@@ -45,6 +45,14 @@ class _AdminTexts extends DriverContentStore {
   ];
 }
 
+/// One of the bottom bar's four pictures (owner 26 Dec).
+Finder _picture(String asset) => find.byWidgetPredicate(
+  (w) =>
+      w is Image &&
+      w.image is AssetImage &&
+      (w.image as AssetImage).assetName == asset,
+);
+
 void main() {
   testWidgets('one reminder: the head, the cards, the full-width button', (
     tester,
@@ -86,12 +94,16 @@ void main() {
       AppAssets.homeBoldWatch,
       AppAssets.homeBoldMedal,
       AppAssets.homeBoldReceipt,
-      AppAssets.homeGreyMenu,
-      AppAssets.homeBoldCard,
-      AppAssets.homeBoldChat,
-      AppAssets.homeBoldCalendar,
     ]) {
       expect(_asset(asset), findsOneWidget, reason: asset);
+    }
+    for (final asset in [
+      AppAssets.homeDockRoute,
+      AppAssets.homeDockCard,
+      AppAssets.homeDockChat,
+      AppAssets.homeDockCalendar,
+    ]) {
+      expect(_picture(asset), findsOneWidget, reason: asset);
     }
     // The white ring under the radar has the radar's middle.
     expect(
@@ -107,7 +119,7 @@ void main() {
     await shot(tester, '05-closed');
     expect(_key('dock-radar-ring'), findsNothing);
     expect(_key('dock-open-shadow'), findsNothing);
-    expect(_asset(AppAssets.homeBoldCalendar), findsOneWidget);
+    expect(_picture(AppAssets.homeDockCalendar), findsOneWidget);
     await close(tester);
   });
 

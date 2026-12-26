@@ -350,6 +350,83 @@ extension _HomeMapTopIsland on _DriverHomeState {
     );
   }
 
+  /// The driver's own arrow, the same as his pin, with the live GPS dot.
+  Widget _positionButton() {
+    return PointerInterceptor(
+      child: Stack(
+        children: [
+          Tooltip(
+            message: tr.recenter,
+            child: HomeTopButton(
+              key: const ValueKey<String>('driver-location-zoom'),
+              onTap: _HomeMapSheet(this)._zoomToDriverLocation,
+              child: const PositionArrowIcon(),
+            ),
+          ),
+          Positioned(
+            right: 6.2,
+            top: 6.2,
+            child: IgnorePointer(
+              child: Container(
+                width: 7.8,
+                height: 7.8,
+                decoration: BoxDecoration(
+                  color: _hasLiveDriverLocation && !_place.old
+                      ? const Color(0xFF2F8F55)
+                      : const Color(0xFFAAB2B6),
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.white, width: 1.3),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Safety, right above the position button (owner 26 Dec): nothing on
+  /// Home stands over it.
+  Widget _safetyButton() {
+    return PointerInterceptor(
+      child: Tooltip(
+        message: tr.safetyToolkit,
+        child: HomeTopButton(
+          key: const ValueKey<String>('home-safety-button'),
+          onTap: () => showSafetyToolKitSheet(context),
+          child: Image.asset(
+            AppAssets.safetyKitShield,
+            width: 16.3,
+            height: 19.5,
+            filterQuality: FilterQuality.medium,
+            excludeFromSemantics: true,
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// The closed sheet's edge towards the map; gone once the sheet rises.
+  Widget _sheetEdgeLayer() => Positioned(
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: MoveraSheetMetrics.collapsedHeight,
+    child: ValueListenableBuilder<double>(
+      valueListenable: _panelSlidePosition,
+      builder: (context, position, _) {
+        final cover = _HomeMapSheet._notchCover(position);
+        return cover >= 1
+            ? const SizedBox.shrink()
+            : DriverSheetNav.sheetEdge(
+                isOnline: _isOnline,
+                notchDepth: 58 * (1 - cover),
+                opacity: 1 - cover,
+              );
+      },
+    ),
+  );
+
   /// The radar never moves: it sits in the dock, closed or open. With the
   /// sheet open and Radar on, the same radar reads "Hold · OFF" and a
   /// one-second hold goes offline.

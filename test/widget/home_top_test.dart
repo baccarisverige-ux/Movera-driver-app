@@ -25,6 +25,16 @@ final _menuTap = find.ancestor(
   matching: find.byType(InkWell),
 );
 
+/// The painted height of the island and the buttons.
+const _high = 39.3;
+
+/// A round button with this top-left corner.
+Matcher _near(double left, double top) => isA<Rect>()
+    .having((r) => r.left, 'left', closeTo(left, .01))
+    .having((r) => r.top, 'top', closeTo(top, .01))
+    .having((r) => r.width, 'width', closeTo(_high, .01))
+    .having((r) => r.height, 'height', closeTo(_high, .01));
+
 /// What is painted of a button.
 Rect _painted(WidgetTester tester, Finder tap) => tester.getRect(
   find.descendant(of: tap, matching: find.byType(HomeTopSurface)),
@@ -60,19 +70,18 @@ IslandMessage _longest() {
 void main() {
   setUpAll(() => WidgetController.hitTestWarningShouldBeFatal = true);
 
-  testWidgets('sizes: 35 high buttons 16 from the sides, island 155 x 35', (
+  // Owner 26 Dec: 39.3 high (was 35), the island 12 % wider (was 155).
+  testWidgets('sizes: 39.3 high buttons 16 from the sides, island 173.6', (
     tester,
   ) async {
     await pumpTop(tester);
     final island = tester.getRect(find.byKey(_island));
-    expect(island.size, const Size(155, 35));
+    expect(island.width, closeTo(155 * 1.12, .01));
+    expect(island.height, closeTo(_high, .01));
     expect(island.center.dx, 201);
     expect(island.top, 76);
-    expect(_painted(tester, _menuTap), const Rect.fromLTWH(16, 76, 35, 35));
-    expect(
-      _painted(tester, find.byKey(_search)),
-      const Rect.fromLTWH(351, 76, 35, 35),
-    );
+    expect(_painted(tester, _menuTap), _near(16, 76));
+    expect(_painted(tester, find.byKey(_search)), _near(402 - 16 - _high, 76));
     await endTop(tester);
   });
 
@@ -92,11 +101,11 @@ void main() {
           final island = tester.getRect(find.byKey(_island));
           final menu = _painted(tester, _menuTap);
           final search = _painted(tester, find.byKey(_search));
-          expect(menu, Rect.fromLTWH(16, 76, 35, 35));
-          expect(search, Rect.fromLTWH(width - 51, 76, 35, 35));
-          expect(island.left - menu.right, greaterThanOrEqualTo(8));
-          expect(search.left - island.right, greaterThanOrEqualTo(8));
-          expect(island.height, 35);
+          expect(menu, _near(16, 76));
+          expect(search, _near(width - 16 - _high, 76));
+          expect(island.left - menu.right, greaterThanOrEqualTo(7.999));
+          expect(search.left - island.right, greaterThanOrEqualTo(7.999));
+          expect(island.height, closeTo(_high, .01));
           // Whole, inside the island.
           final words = find.descendant(
             of: find.byType(HomeMessageFace),
@@ -115,8 +124,11 @@ void main() {
             (_menuTap, menu),
             (find.byKey(_search), search),
           ]) {
-            final touch = at.inflate((48 - 35) / 2);
-            expect(tester.getRect(target), touch);
+            final touch = at.inflate((48 - _high) / 2);
+            expect(
+              tester.getRect(target),
+              rectMoreOrLessEquals(touch, epsilon: .01),
+            );
             for (final corner in [
               touch.topLeft + const Offset(.5, .5),
               touch.bottomRight - const Offset(.5, .5),
@@ -146,7 +158,7 @@ void main() {
     await tester.tapAt(const Offset(201, 92));
     await topFrames(tester, 8);
     expect(find.text('LAST TRIP'), findsOneWidget);
-    // The 48 x 48 touch area's top-left corner around the 35 pt button.
+    // The 48 x 48 touch area's top-left corner around the 39.3 pt button.
     await tester.tapAt(const Offset(10, 70));
     await topFrames(tester, 6);
     expect(find.byKey(const ValueKey('driver-side-menu')), findsOneWidget);

@@ -93,16 +93,16 @@ void main() {
       addTearDown(() => tester.binding.setSurfaceSize(null));
       await pumpHome(tester, const Size(375, 812));
 
-      AnimatedPositioned safetyPosition() {
-        return tester.widget<AnimatedPositioned>(
-          find.ancestor(
-            of: find.byKey(const ValueKey<String>('home-safety-button')),
-            matching: find.byType(AnimatedPositioned),
-          ),
-        );
-      }
+      // Its place, from the bottom of the screen: right above the position
+      // button (owner 26 Dec).
+      double safetyBottom() =>
+          812 -
+          tester
+              .getRect(find.byKey(const ValueKey<String>('home-safety-button')))
+              .bottom;
 
-      expect(safetyPosition().bottom, 138);
+      const place = 138 + 39.3 + 14.3 - (48 - 39.3) / 2;
+      expect(safetyBottom(), closeTo(place, .05));
 
       await tester.tap(find.text('OFF'));
       await tester.pump(const Duration(milliseconds: 3800));
@@ -124,7 +124,7 @@ void main() {
       }
       await advanceAnimation(tester, const Duration(milliseconds: 900));
       expect(find.text('Kungsgatan 42'), findsNothing);
-      expect(safetyPosition().bottom, 138);
+      expect(safetyBottom(), closeTo(place, .05));
       expectNoException(tester);
     },
   );

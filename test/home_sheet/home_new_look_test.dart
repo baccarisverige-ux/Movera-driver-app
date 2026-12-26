@@ -263,7 +263,18 @@ void main() {
     });
 
     test('the line and the moving light run on the same edge', () {
-      final edge = radarSheetTopEdge(size, notchDepth: 58, cornerRadius: 0);
+      final edge = radarSheetTopEdge(size, notchDepth: 58);
+      final line = radarSheetTopEdge(size, notchDepth: 58, outset: .4);
+      expect(
+        line.computeMetrics().single.length,
+        closeTo(edge.computeMetrics().single.length, 1.5),
+      );
+      for (final metric in line.computeMetrics()) {
+        for (var d = 1.0; d < metric.length; d += 2) {
+          final p = metric.getTangentForOffset(d)!.position;
+          expect(at(58).contains(p), isFalse, reason: 'outside the sheet');
+        }
+      }
       final sheet = at(58);
       for (final metric in edge.computeMetrics()) {
         for (var d = 3.0; d < metric.length - 3; d += 2) {
@@ -295,7 +306,7 @@ void main() {
         find.byType(RadarSheetOutline),
       );
       expect(line.color, const Color(0xFFC8CED7));
-      expect(line.strokeWidth, .8);
+      expect(RadarSheetOutline.edgeLine, .8);
       await open(tester);
       for (final s in shapes()) {
         expect(s.cornerRadius, 0, reason: 'open');
