@@ -360,45 +360,47 @@ class DriverSideMenuV1 extends StatelessWidget {
                             // sample, a live driver's real one (G3-D2).
                             // BQ-V15 (owner driver-g12.md:4): "New driver"
                             // until the first rating.
-                            Semantics(
-                              label: DriverPerformanceConfig.current.isSample
-                                  ? tr.sampleRating(
-                                      DriverPerformanceConfig
-                                          .current
-                                          .ratingLabel,
-                                    )
-                                  : _rated
-                                  ? '${tr.rating} ${DriverPerformanceConfig.current.ratingLabel}'
-                                  : tr.menuNewDriver,
-                              excludeSemantics: true,
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  if (_rated) ...const [
-                                    Icon(
-                                      Icons.star_rounded,
-                                      size: 16,
-                                      color: Color(0xFF111614),
-                                    ),
-                                    SizedBox(width: 4),
-                                  ],
-                                  Flexible(
-                                    child: Text(
-                                      _rated
-                                          ? DriverPerformanceConfig
-                                                .current
-                                                .ratingLabel
-                                          : tr.menuNewDriver,
-                                      style: const TextStyle(
+                            // Admin's Show rating off: nothing here.
+                            if (DriverPerformanceConfig.current.showRating)
+                              Semantics(
+                                label: DriverPerformanceConfig.current.isSample
+                                    ? tr.sampleRating(
+                                        DriverPerformanceConfig
+                                            .current
+                                            .ratingLabel,
+                                      )
+                                    : _rated
+                                    ? '${tr.rating} ${DriverPerformanceConfig.current.ratingLabel}'
+                                    : tr.menuNewDriver,
+                                excludeSemantics: true,
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    if (_rated) ...const [
+                                      Icon(
+                                        Icons.star_rounded,
+                                        size: 16,
                                         color: Color(0xFF111614),
-                                        fontSize: 14.5,
-                                        fontWeight: FontWeight.w600,
+                                      ),
+                                      SizedBox(width: 4),
+                                    ],
+                                    Flexible(
+                                      child: Text(
+                                        _rated
+                                            ? DriverPerformanceConfig
+                                                  .current
+                                                  .ratingLabel
+                                            : tr.menuNewDriver,
+                                        style: const TextStyle(
+                                          color: Color(0xFF111614),
+                                          fontSize: 14.5,
+                                          fontWeight: FontWeight.w600,
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
-                            ),
                             Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [

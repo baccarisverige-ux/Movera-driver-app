@@ -96,7 +96,7 @@ class ProfileCard extends StatelessWidget {
                 Wrap(
                   spacing: 8,
                   children: [
-                    if (performance.rating != null)
+                    if (performance.showRating && performance.rating != null)
                       Text(
                         '★ ${performance.ratingLabel}',
                         key: const ValueKey('profile-header-rating'),

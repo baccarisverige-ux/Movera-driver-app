@@ -90,9 +90,8 @@ class DriverPerformanceConfig {
 
   /// What the side menu, Home and Analytics show: the demo's sample, or
   /// on a live build the server's numbers ([live]).
-  static DriverPerformanceConfig get current => _liveBuild
-      ? (live.value ?? none).withFeature(featureOn)
-      : sample.withFeature(featureOn);
+  static DriverPerformanceConfig get current =>
+      _liveBuild ? (live.value ?? none)._switched() : sample._switched();
 
   /// G3-D2: the server's numbers, set from every `GET /driver/profile`.
   static final ValueNotifier<DriverPerformanceConfig?> live =
@@ -100,6 +99,13 @@ class DriverPerformanceConfig {
 
   /// `DriverAppConfig.features.performance` (admin); on when not sent.
   static bool featureOn = true;
+
+  /// `features.showRating`, `showAcceptance` and `showCancellation`
+  /// (admin's three switches); null (not sent) follows [featureOn], as the
+  /// admin page reads it. Every page asks [current]'s show values.
+  static bool? ratingOn;
+  static bool? acceptanceOn;
+  static bool? cancellationOn;
 
   /// Set by a live build (signed-in server) so the sample is never shown.
   static bool liveBuild = false;
@@ -123,19 +129,21 @@ class DriverPerformanceConfig {
   final int? offersAccepted;
   final int? offersAnswerable;
 
-  DriverPerformanceConfig withFeature(bool on) => on
-      ? this
-      : DriverPerformanceConfig(
-          rating: rating,
-          acceptanceRate: acceptanceRate,
-          cancellationRate: cancellationRate,
-          showRating: false,
-          showAcceptanceRate: false,
-          showCancellationRate: false,
-          isSample: isSample,
-          offersAccepted: offersAccepted,
-          offersAnswerable: offersAnswerable,
-        );
+  /// At least one of the three numbers is shown.
+  bool get showAny => showRating || showAcceptanceRate || showCancellationRate;
+
+  /// These numbers with the admin's switches: the one place that decides.
+  DriverPerformanceConfig _switched() => DriverPerformanceConfig(
+    rating: rating,
+    acceptanceRate: acceptanceRate,
+    cancellationRate: cancellationRate,
+    showRating: ratingOn ?? featureOn,
+    showAcceptanceRate: acceptanceOn ?? featureOn,
+    showCancellationRate: cancellationOn ?? featureOn,
+    isSample: isSample,
+    offersAccepted: offersAccepted,
+    offersAnswerable: offersAnswerable,
+  );
 
   /// "4.88", "4,88" in French and Swedish; "—" without a rating.
   String get ratingLabel => switch (rating) {

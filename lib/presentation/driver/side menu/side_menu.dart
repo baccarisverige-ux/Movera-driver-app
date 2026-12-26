@@ -415,27 +415,30 @@ class _DriverSideMenuState extends State<DriverSideMenu> {
       final second = Wrap(
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          Semantics(
-            label: DriverPerformanceConfig.current.isSample
-                ? tr.sampleRating(DriverPerformanceConfig.current.ratingLabel)
-                : _rated
-                ? '${tr.rating} ${DriverPerformanceConfig.current.ratingLabel}'
-                : tr.menuNewDriver,
-            excludeSemantics: true,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (_rated) Text('★ ', style: _statusStyle),
-                Text(
-                  _rated
-                      ? DriverPerformanceConfig.current.ratingLabel
-                      : tr.menuNewDriver,
-                  style: _statusStyle,
-                ),
-              ],
+          // Admin's Show rating off: no rating and no words in its place.
+          if (DriverPerformanceConfig.current.showRating) ...[
+            Semantics(
+              label: DriverPerformanceConfig.current.isSample
+                  ? tr.sampleRating(DriverPerformanceConfig.current.ratingLabel)
+                  : _rated
+                  ? '${tr.rating} ${DriverPerformanceConfig.current.ratingLabel}'
+                  : tr.menuNewDriver,
+              excludeSemantics: true,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (_rated) Text('★ ', style: _statusStyle),
+                  Text(
+                    _rated
+                        ? DriverPerformanceConfig.current.ratingLabel
+                        : tr.menuNewDriver,
+                    style: _statusStyle,
+                  ),
+                ],
+              ),
             ),
-          ),
-          dot,
+            dot,
+          ],
           KeepWordsText(
             widget.accountActive ? tr.active : tr.pending,
             textKey: const ValueKey<String>('menu-account-state'),

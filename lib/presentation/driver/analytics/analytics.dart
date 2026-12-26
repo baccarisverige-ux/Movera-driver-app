@@ -32,7 +32,7 @@ class Analytics extends StatelessWidget {
         // With his numbers on the page (approved picture wsta1) nothing is
         // still to come, so the words go; without them they stay.
         if (LiveDriverServices.active) ...[
-          if (!DriverPerformanceConfig.featureOn)
+          if (!_performance.showAny)
             MoveraInset(child: LiveSoonNotice(message: tr.liveAnalyticsSoon)),
         ] else ...[
           MoveraSection(tr.demoDataBadge),
@@ -54,8 +54,8 @@ class Analytics extends StatelessWidget {
           ..._demand(
             const DriverHomeAdminContentService().load().stockholmWork,
           ),
-        // G3-D2: admin's features.performance off hides the numbers.
-        if (DriverPerformanceConfig.featureOn)
+        // G3-D2: each number and each row by its own admin switch.
+        if (_performance.showAny)
           MoveraBand(
             children: [
               _Performance(
@@ -63,14 +63,19 @@ class Analytics extends StatelessWidget {
                     ? tr.anaSamplePerformance
                     : tr.anaYourPerformance,
                 metrics: [
-                  (tr.rating, _performance.ratingLabel),
-                  (tr.acceptance, _performance.acceptanceLabel),
-                  (tr.anaCancel, _performance.cancellationLabel),
+                  if (_performance.showRating)
+                    (tr.rating, _performance.ratingLabel),
+                  if (_performance.showAcceptanceRate)
+                    (tr.acceptance, _performance.acceptanceLabel),
+                  if (_performance.showCancellationRate)
+                    (tr.anaCancel, _performance.cancellationLabel),
                 ],
               ),
             ],
           ),
-        if (driverDemoFeatures || DriverPerformanceConfig.featureOn)
+        if (driverDemoFeatures ||
+            _performance.showAcceptanceRate ||
+            _performance.showCancellationRate)
           MoveraBand(
             separator: MoveraSeparator.text,
             children: [
@@ -83,7 +88,7 @@ class Analytics extends StatelessWidget {
                   subtitle: tr.anaSamePeriodHome,
                   onTap: () => _open(context, const EarningStatsScreen()),
                 ),
-              if (DriverPerformanceConfig.featureOn) ...[
+              if (_performance.showAcceptanceRate)
                 MoveraRow(
                   icon: MoveraIcon.checkCircle,
                   title: tr.acceptanceRate,
@@ -94,6 +99,7 @@ class Analytics extends StatelessWidget {
                       : tr.anaAcceptanceDetail(_performance.acceptanceLabel),
                   onTap: () => _open(context, const AcceptanceRate()),
                 ),
+              if (_performance.showCancellationRate)
                 MoveraRow(
                   icon: MoveraIcon.closeCircle,
                   title: tr.cancellationRate,
@@ -106,7 +112,6 @@ class Analytics extends StatelessWidget {
                         ),
                   onTap: () => _open(context, const CancelationRate()),
                 ),
-              ],
             ],
           ),
       ],

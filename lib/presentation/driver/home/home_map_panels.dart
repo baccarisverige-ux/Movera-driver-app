@@ -415,11 +415,7 @@ extension _HomeMapPanels on _DriverHomeState {
   /// Home sheet, open: "Today", then one band with driving time,
   /// Performance and the latest waybill. Each row opens its details.
   List<Widget> _todayList() {
-    final performance = DriverPerformanceConfig.current;
-    final showPerformance =
-        performance.showRating ||
-        performance.showAcceptanceRate ||
-        performance.showCancellationRate;
+    final showPerformance = DriverPerformanceConfig.current.showAny;
     return [
       // Contract v0.17.0 (owner group 2 items 2, 3 and 9): "Important
       // reminders (N)" first (live builds; the demo has none).
