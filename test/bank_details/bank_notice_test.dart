@@ -1,5 +1,9 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:movera/core/content/driver_app_texts.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/onboarding/driver_reminders.dart';
 import 'package:movera/presentation/driver/documents/document_line.dart';
@@ -53,6 +57,27 @@ void main() {
     await t.tap(find.text('About your bank'));
     await t.pumpAndSettle();
     expect(find.byType(MyBank), findsOneWidget);
+  });
+
+  test('the notices say the name of the page and the word of the pill, nothing '
+      'else', () {
+    final contract =
+        jsonDecode(File('contracts/contract.json').readAsStringSync()) as Map;
+    final texts =
+        ((contract['driverBankDetails'] as Map)['review'] as Map)['noticeTexts']
+            as Map;
+    addTearDown(() => DriverAppTexts.language = 'en');
+    for (final language in const ['sv', 'fr', 'en']) {
+      DriverAppTexts.language = language;
+      for (final (kind, word) in [
+        ('bank_approved', tr.swDocumentStatusApproved),
+        ('bank_refused', tr.swDocumentStatusRejected),
+      ]) {
+        final text = texts[kind] as Map;
+        expect((text['title'] as Map)[language], tr.myBank);
+        expect((text['body'] as Map)[language], word);
+      }
+    }
   });
 
   // The Documents page and the reminders are not changed: the server sends no
