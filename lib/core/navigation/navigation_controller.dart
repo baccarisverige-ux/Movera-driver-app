@@ -255,6 +255,16 @@ class NavigationController extends ChangeNotifier {
   /// instructions stay on screen while it loads.
   static const silentRefreshInterval = Duration(seconds: 90);
 
+  /// A2-2 repair 4: a line from our own route server (RouteMaker.own) is
+  /// asked again this often (Google's terms for a route that is not
+  /// Google's on its map); Google's line stays at [silentRefreshInterval].
+  static const ownRefreshInterval = Duration(seconds: 15);
+
+  static Duration _refreshFor(RoadRoute route) =>
+      route.routedBy == RouteMaker.own
+      ? ownRefreshInterval
+      : silentRefreshInterval;
+
   /// Review round 3: a leg version that came while a request was on its way;
   /// the route is asked again as soon as that request ends.
   bool _legRefetchPending = false;
@@ -530,7 +540,7 @@ class NavigationController extends ChangeNotifier {
         if (_routeInFlight ||
             _snapshot.offRoute ||
             lastAt == null ||
-            now.difference(lastAt) < silentRefreshInterval) {
+            now.difference(lastAt) < _refreshFor(kept)) {
           return;
         }
       } else if (lastAt != null &&
@@ -641,13 +651,22 @@ class NavigationController extends ChangeNotifier {
       if (lateEtaTrustsRoute(route)) {
         SmartGap.recordRoadTime(origin, destination, route.durationSeconds);
       }
+      // A2-2 repair 4: a refresh of our own road starts at the car; its
+      // "head out" is never the next turn when a later step exists.
+      final steps =
+          kept != null &&
+              route.routedBy == RouteMaker.own &&
+              route.instructions.length > 1 &&
+              route.instructions.first.type == RouteManeuverType.depart
+          ? route.instructions.skip(1)
+          : route.instructions;
       // The provider may reuse its lists. Own a snapshot so projection's
       // cached geometry and the displayed polyline cannot diverge later.
       _route = RoadRoute(
         points: List<GeoPoint>.unmodifiable(route.points),
         distanceMeters: route.distanceMeters,
         durationSeconds: route.durationSeconds,
-        instructions: List<RouteInstruction>.unmodifiable(route.instructions),
+        instructions: List<RouteInstruction>.unmodifiable(steps),
         source: route.source,
         approximate: route.approximate,
         routedBy: route.routedBy,
