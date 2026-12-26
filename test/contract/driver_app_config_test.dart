@@ -262,7 +262,7 @@ void main() {
     test('ZoneDefaults equal contract.json#configDefaults', () {
       final contract = _read('contracts/contract.json') as Map<String, dynamic>;
       final defaults = contract['configDefaults'] as Map<String, dynamic>;
-      expect(contract['version'], '0.18.263');
+      expect(contract['version'], '0.18.285');
       // v0.18.229 (appPaymentMethods.viewers.driver): klarna, revolut_pay and
       // link are zone methods in the contract, but the driver only ever reads
       // "card" for them (served to rider apps only), so its list leaves them out.
