@@ -44,16 +44,16 @@ void main() {
     }
   });
 
-  // 2026-12-26: the copy is v0.18.285 (movera-contracts 36b7c023), the same in
+  // 2026-12-26: the copy is v0.18.326 (movera-contracts 2bdb1c8d), the same in
   // all five repositories; the claim stays 0.18.252. Before:
   // Release session 21:50: the copy is v0.18.263 (movera-contracts c55c4811,
   // the cleaning fee's own payout lines). Before: v0.18.262 (ANSWERS 18:28),
   // (movera-contracts d5fa63a4); the app still claims 0.18.252
   // (g30/claim_gate_test.dart says why). Before: v0.18.254 (L-DRIVER-CARD-PAYS).
-  test('the copy is contract v0.18.285', () {
+  test('the copy is contract v0.18.326', () {
     expect(
       File('contracts/contract.json').readAsStringSync(),
-      contains('"version": "0.18.285"'),
+      contains('"version": "0.18.326"'),
     );
   });
 
