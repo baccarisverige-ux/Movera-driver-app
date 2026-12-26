@@ -155,6 +155,7 @@ void main() {
     (400, 'invalid_request', 'holder_missing', 'holder’s name'),
     (400, 'invalid_request', 'invalid_iban', 'Check the IBAN'),
     (503, 'unavailable', 'bank_storage_unavailable', 'Could not save'),
+    (409, 'conflict', 'bank_details_mode_stripe', 'Could not save'),
     (409, 'conflict', 'something_new', 'Could not save'),
   ]) {
     testWidgets('refused ($reason): said in his words; what he typed stays; '
