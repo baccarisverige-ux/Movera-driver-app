@@ -1690,6 +1690,61 @@ class AppLocalizationsSv extends AppLocalizations {
   String get bookedPayInCar => 'Betala i bilen';
 
   @override
+  String get bankWaitingForYou => 'Väntar på dig';
+
+  @override
+  String get bankTotalWhenApproved =>
+      'Du får hela summan när din bank är godkänd.';
+
+  @override
+  String get bankAllWeeksIncluded => 'Alla dina väntande veckor är med.';
+
+  @override
+  String get bankRowAdd => 'Lägg till';
+
+  @override
+  String get bankRowChange => 'Ändra';
+
+  @override
+  String get bankPayouts => 'Utbetalningar';
+
+  @override
+  String get bankWeekNeedsBank => 'Väntar på bankuppgifter';
+
+  @override
+  String get bankWeekInReview => 'Väntar på granskning';
+
+  @override
+  String bankWeekPayoutOn(String date) {
+    return 'Betalas ut $date';
+  }
+
+  @override
+  String get bankErrSignInAgain =>
+      'Logga in igen först och spara sedan ditt bankkonto';
+
+  @override
+  String get bankErrRecentContactChange =>
+      'Du ändrade nyligen ditt nummer eller din e-post. För din säkerhet, vänta några dagar innan du sparar ett bankkonto.';
+
+  @override
+  String get bankErrIbanCountry =>
+      'Bankkontot måste finnas i Sverige eller Frankrike.';
+
+  @override
+  String get bankErrNotSaved => 'Kunde inte spara ditt bankkonto. Försök igen.';
+
+  @override
+  String bankErrHolderOwn(String first, String last) {
+    return 'Kontoinnehavarens namn måste vara ditt eget namn, $first $last. Kontrollera namnet och försök igen.';
+  }
+
+  @override
+  String bankErrHolderCompany(String first, String last) {
+    return 'Kontoinnehavarens namn måste vara företagsägarens namn, $first $last. Kontrollera namnet och försök igen.';
+  }
+
+  @override
   String get chatHeaderLine => 'Problem? Använd Support eller SOS';
 
   @override

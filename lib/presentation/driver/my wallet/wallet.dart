@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/core/live/live_earnings.dart';
 import 'package:movera/core/money/money.dart';
+import 'package:movera/core/payout/bank_details.dart';
 import 'package:movera/core/payout/payout_account.dart';
 import 'package:movera/core/session/driver_runtime_scope.dart';
 import 'package:movera/presentation/driver/my%20bank/my_bank.dart';
@@ -244,6 +247,20 @@ class _LiveWalletState extends State<_LiveWallet> {
   late Future<DriverPayoutPage> _payouts = _earnings.payoutPage();
   late final Future<DriverPayoutAccount> _account = _earnings.payoutAccount();
 
+  /// Contract driverBankDetails: he types his bank in the app here.
+  final bool _typed = BankDetailsMode.current == BankDetailsMode.typed;
+
+  /// What [LiveEarnings.lastBankDetails] shows; nothing while it runs and
+  /// when it failed.
+  Future<void> _readTypedBank() async {
+    _earnings.lastBankDetails.value = null;
+    try {
+      await _earnings.bankDetails();
+    } catch (_) {
+      _earnings.lastBankDetails.value = null;
+    }
+  }
+
   Future<EarningsWeek> _loadWeek(String? currency) =>
       _earnings.week(currency: currency);
 
@@ -251,6 +268,7 @@ class _LiveWalletState extends State<_LiveWallet> {
   void initState() {
     super.initState();
     Money.zoneCurrencyChanges.addListener(_zoneArrived);
+    if (_typed) unawaited(_readTypedBank());
   }
 
   @override
@@ -399,6 +417,10 @@ class _LiveWalletState extends State<_LiveWallet> {
                     builder: (_) => RecentPayoutsScreen(
                       items: payouts.data?.items ?? const [],
                       nextCursor: payouts.data?.nextCursor,
+                      paidOnly:
+                          _typed &&
+                          _earnings.lastBankDetails.value?.state ==
+                              BankState.approved,
                     ),
                   ),
                 )
@@ -591,17 +613,35 @@ class _LiveWalletState extends State<_LiveWallet> {
 
   /// No line while the read runs, when it failed, and for a fleet's driver.
   Widget _bankRow(AsyncSnapshot<DriverPayoutAccount> snap) => Builder(
-    builder: (context) => ValueListenableBuilder<DriverPayoutAccount?>(
-      valueListenable: _earnings.lastPayoutAccount,
-      builder: (context, last, _) => walletBankRow(
-        !snap.hasData || _drivesForFleet(context)
-            ? null
-            : switch ((last ?? snap.data!).status) {
-                PayoutAccountStatus.active => tr.payoutBankAdded,
-                PayoutAccountStatus.pending => tr.payoutFinishBankButton,
-                PayoutAccountStatus.none => tr.noPayoutAccountConnected,
-              },
-      ),
-    ),
+    builder: (context) => _typed
+        ? _typedBankRow(context)
+        : ValueListenableBuilder<DriverPayoutAccount?>(
+            valueListenable: _earnings.lastPayoutAccount,
+            builder: (context, last, _) => walletBankRow(
+              !snap.hasData || _drivesForFleet(context)
+                  ? null
+                  : switch ((last ?? snap.data!).status) {
+                      PayoutAccountStatus.active => tr.payoutBankAdded,
+                      PayoutAccountStatus.pending => tr.payoutFinishBankButton,
+                      PayoutAccountStatus.none => tr.noPayoutAccountConnected,
+                    },
+            ),
+          ),
   );
+
+  /// The last answer: a bank he just saved on My bank shows here at once.
+  Widget _typedBankRow(BuildContext context) =>
+      ValueListenableBuilder<DriverBankDetails?>(
+        valueListenable: _earnings.lastBankDetails,
+        builder: (context, bank, _) => walletBankRow(
+          _drivesForFleet(context)
+              ? null
+              : switch (bank?.state) {
+                  null || BankState.unknown => null,
+                  BankState.none => tr.noPayoutAccountConnected,
+                  BankState.refused => tr.swDocumentStatusRejected,
+                  _ => tr.payoutBankAdded,
+                },
+        ),
+      );
 }

@@ -2950,6 +2950,96 @@ abstract class AppLocalizations {
   /// **'Pay in car'**
   String get bookedPayInCar;
 
+  /// My bank, over the total while the bank is not approved. French: the approved picture; en/sv PROPOSED: shown to the owner before release.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for you'**
+  String get bankWaitingForYou;
+
+  /// My bank, under the total while the bank is not approved. French: the approved picture; en/sv PROPOSED: shown to the owner before release.
+  ///
+  /// In en, this message translates to:
+  /// **'You get this total when your bank is approved.'**
+  String get bankTotalWhenApproved;
+
+  /// My bank, under the total when the bank is approved. French: the approved picture; en/sv PROPOSED: shown to the owner before release.
+  ///
+  /// In en, this message translates to:
+  /// **'All your waiting weeks are included.'**
+  String get bankAllWeeksIncluded;
+
+  /// My bank, the button when there is no bank. French: the approved picture; en/sv PROPOSED: shown to the owner before release.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get bankRowAdd;
+
+  /// My bank, the button when there is a bank. French: the approved picture; en/sv PROPOSED: shown to the owner before release.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get bankRowChange;
+
+  /// My bank, the title over the waiting weeks. French: the approved picture; en/sv PROPOSED: shown to the owner before release.
+  ///
+  /// In en, this message translates to:
+  /// **'Payouts'**
+  String get bankPayouts;
+
+  /// My bank, under a waiting week without a bank. French: the approved picture; en/sv PROPOSED: shown to the owner before release.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for bank details'**
+  String get bankWeekNeedsBank;
+
+  /// My bank, under a waiting week while the bank is checked. French: the approved picture; en/sv PROPOSED: shown to the owner before release.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for review'**
+  String get bankWeekInReview;
+
+  /// My bank, under a waiting week when the bank is approved. French: the approved picture; en/sv PROPOSED: shown to the owner before release.
+  ///
+  /// In en, this message translates to:
+  /// **'Payout on {date}'**
+  String bankWeekPayoutOn(String date);
+
+  /// 403 reauth_required on the bank form (the same rule as contactReauthRequired). PROPOSED: shown to the owner before release.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again first, then save your bank account'**
+  String get bankErrSignInAgain;
+
+  /// 409 recent_contact_change on the bank form. PROPOSED: shown to the owner before release.
+  ///
+  /// In en, this message translates to:
+  /// **'You changed your phone number or e-mail recently. For your safety, wait a few days before you save a bank account.'**
+  String get bankErrRecentContactChange;
+
+  /// IBAN of another country on the bank form. PROPOSED: shown to the owner before release.
+  ///
+  /// In en, this message translates to:
+  /// **'The bank account must be in Sweden or France.'**
+  String get bankErrIbanCountry;
+
+  /// Any other failed save of the bank form. PROPOSED: shown to the owner before release.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save your bank account. Try again.'**
+  String get bankErrNotSaved;
+
+  /// contract.json#driverBankDetails.refusalTexts.own, word for word. PROPOSED: shown to the owner before release.
+  ///
+  /// In en, this message translates to:
+  /// **'The account holder\'s name must be your own name, {first} {last}. Check the name and try again.'**
+  String bankErrHolderOwn(String first, String last);
+
+  /// contract.json#driverBankDetails.refusalTexts.company, word for word. PROPOSED: shown to the owner before release.
+  ///
+  /// In en, this message translates to:
+  /// **'The account holder\'s name must be the company owner\'s name, {first} {last}. Check the name and try again.'**
+  String bankErrHolderCompany(String first, String last);
+
   /// v0.18.56 §78 G9 part 2 chat (owner Q79–Q85, 2026-11-10).
   ///
   /// In en, this message translates to:

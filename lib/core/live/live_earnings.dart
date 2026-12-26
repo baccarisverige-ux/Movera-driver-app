@@ -5,6 +5,7 @@ import 'package:movera/core/logging/driver_log.dart';
 import 'package:movera/core/money/money.dart';
 import 'package:movera/core/live/payout_breakdown.dart';
 import 'package:movera/core/payments/stripe_keys.dart';
+import 'package:movera/core/payout/bank_details.dart';
 import 'package:movera/core/payout/payout_account.dart';
 
 /// `GET /driver/earnings?period=day` (contract `EarningsReport`): today's
@@ -88,6 +89,27 @@ class LiveEarnings {
     );
   }
 
+  /// Every waiting week of `GET /driver/payouts`, newest first, from all its
+  /// pages, and the next payout moment. Throws when one page failed: a part
+  /// is never shown as the whole.
+  Future<DriverPayoutPage> waitingPayouts() async {
+    final read = <String>{};
+    final weeks = <(DateTime, String), DriverPayout>{};
+    var page = await payoutPage(limit: 50);
+    final next = page.nextPayoutLocal;
+    while (true) {
+      for (final p in page.items) {
+        if (!p.paid) {
+          weeks[(p.periodStart.toUtc(), p.amount.currency)] ??= p;
+        }
+      }
+      final cursor = page.nextCursor;
+      if (cursor == null || !read.add(cursor)) break;
+      page = await payoutPage(limit: 50, cursor: cursor);
+    }
+    return DriverPayoutPage(items: [...weeks.values], nextPayoutLocal: next);
+  }
+
   /// `GET /driver/payouts/week?periodStart=` (DRIVER-WALLET-PAYOUT-DETAILS):
   /// one week of his payouts with its lines. Null when the server has no
   /// payout for that week (404). Throws when the server could not answer.
@@ -139,6 +161,32 @@ class LiveEarnings {
   final ValueNotifier<DriverPayoutAccount?> lastPayoutAccount = ValueNotifier(
     null,
   );
+
+  /// `GET /driver/bank-details` (contract `driverBankDetails`): the bank he
+  /// typed, masked. Only asked in a zone whose mode is `typed`.
+  Future<DriverBankDetails> bankDetails() async => lastBankDetails.value =
+      DriverBankDetails.of(await _api.get('/api/v1/driver/bank-details'));
+
+  /// The last answer about his typed bank, for the Wallet under My bank;
+  /// null from a save until its answer.
+  final ValueNotifier<DriverBankDetails?> lastBankDetails = ValueNotifier(null);
+
+  /// `PUT /driver/bank-details`: the first add and every change. The same
+  /// [idempotencyKey] again when the answer of a save was lost. What the bank
+  /// is after it says the server's answer, never this phone.
+  Future<void> saveBankDetails(
+    BankDetailsInput input, {
+    required String idempotencyKey,
+  }) async {
+    lastBankDetails.value = null;
+    lastBankDetails.value = DriverBankDetails.of(
+      await _api.put(
+        '/api/v1/driver/bank-details',
+        body: input.toJson(),
+        idempotencyKey: idempotencyKey,
+      ),
+    );
+  }
 
   /// `POST /driver/payout-account/onboarding-link` (v0.18.223): the Stripe
   /// Connect Express link where he adds his bank.

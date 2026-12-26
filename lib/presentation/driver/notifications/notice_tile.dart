@@ -3,6 +3,7 @@ import 'package:movera/core/account/driver_account.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/notifications/driver_notifications.dart';
 import 'package:movera/core/notifications/notice_groups.dart';
+import 'package:movera/core/payout/bank_details.dart';
 import 'package:movera/presentation/driver/notifications/support_conversations.dart';
 import 'package:movera/presentation/driver/support/support_words.dart';
 import 'package:movera/styles/movera_map_palette.dart';
@@ -48,12 +49,17 @@ NoticeMark noticeMark({NoticeGroup? group, required String kind}) {
         _warning(kind) ? MoveraIcon.dangerTriangle : _tripIcon(kind),
       );
     case NoticeGroup.money:
-      return NoticeMark.icon(
-        kind == 'driver_pay_movera' ? MoveraIcon.card : MoveraIcon.wallet,
-      );
+      return NoticeMark.icon(switch (kind) {
+        'driver_pay_movera' ||
+        BankDetailsWire.approvedNotice ||
+        BankDetailsWire.refusedNotice => MoveraIcon.card,
+        _ => MoveraIcon.wallet,
+      });
     case NoticeGroup.account:
       return NoticeMark.icon(switch (kind) {
         'signed_in_elsewhere' => MoveraIcon.shieldWarning,
+        BankDetailsWire.approvedNotice ||
+        BankDetailsWire.refusedNotice => MoveraIcon.card,
         'vehicle_approved' => MoveraIcon.checkCircle,
         'fleet_invitation' || 'fleet_membership' => MoveraIcon.buildings2,
         _ when kind.endsWith('_changed') => MoveraIcon.shieldCheck,
@@ -63,7 +69,9 @@ NoticeMark noticeMark({NoticeGroup? group, required String kind}) {
       return NoticeMark.icon(switch (kind) {
         _ when _warning(kind) => MoveraIcon.dangerTriangle,
         'driver_refund_taken' || 'payout_sent' => MoveraIcon.wallet,
-        'driver_pay_movera' => MoveraIcon.card,
+        'driver_pay_movera' ||
+        BankDetailsWire.approvedNotice ||
+        BankDetailsWire.refusedNotice => MoveraIcon.card,
         'fleet_invitation' ||
         'fleet_membership' ||
         'vehicle_approved' ||

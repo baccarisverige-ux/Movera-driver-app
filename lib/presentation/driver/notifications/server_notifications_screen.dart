@@ -5,6 +5,7 @@ import 'package:movera/core/dispatch/dispatch_repository.dart';
 import 'package:movera/core/notifications/foreground_notices.dart';
 import 'package:movera/core/notifications/notice_groups.dart';
 import 'package:movera/core/support/server_support_tickets.dart';
+import 'package:movera/presentation/driver/my%20bank/my_bank.dart';
 import 'package:movera/presentation/driver/notifications/notice_source.dart';
 import 'package:movera/presentation/driver/notifications/notice_tile.dart';
 import 'package:movera/presentation/driver/notifications/support_conversations.dart';
@@ -386,6 +387,9 @@ class _ServerNotificationsScreenState extends State<ServerNotificationsScreen>
         context,
         RightToLeftTransition(MyFleetScreen(account: account)),
       );
+      if (mounted) await _reload();
+    } else if (notice.opensMyBank) {
+      await pushSingle(context, RightToLeftTransition(const MyBank()));
       if (mounted) await _reload();
     } else if (notice.kind == 'document_rejected' &&
         notice.documentLink != null) {

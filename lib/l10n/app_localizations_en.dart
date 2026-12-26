@@ -1688,6 +1688,61 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bookedPayInCar => 'Pay in car';
 
   @override
+  String get bankWaitingForYou => 'Waiting for you';
+
+  @override
+  String get bankTotalWhenApproved =>
+      'You get this total when your bank is approved.';
+
+  @override
+  String get bankAllWeeksIncluded => 'All your waiting weeks are included.';
+
+  @override
+  String get bankRowAdd => 'Add';
+
+  @override
+  String get bankRowChange => 'Change';
+
+  @override
+  String get bankPayouts => 'Payouts';
+
+  @override
+  String get bankWeekNeedsBank => 'Waiting for bank details';
+
+  @override
+  String get bankWeekInReview => 'Waiting for review';
+
+  @override
+  String bankWeekPayoutOn(String date) {
+    return 'Payout on $date';
+  }
+
+  @override
+  String get bankErrSignInAgain =>
+      'Sign in again first, then save your bank account';
+
+  @override
+  String get bankErrRecentContactChange =>
+      'You changed your phone number or e-mail recently. For your safety, wait a few days before you save a bank account.';
+
+  @override
+  String get bankErrIbanCountry =>
+      'The bank account must be in Sweden or France.';
+
+  @override
+  String get bankErrNotSaved => 'Could not save your bank account. Try again.';
+
+  @override
+  String bankErrHolderOwn(String first, String last) {
+    return 'The account holder\'s name must be your own name, $first $last. Check the name and try again.';
+  }
+
+  @override
+  String bankErrHolderCompany(String first, String last) {
+    return 'The account holder\'s name must be the company owner\'s name, $first $last. Check the name and try again.';
+  }
+
+  @override
   String get chatHeaderLine => 'Problem? Use Support or SOS';
 
   @override

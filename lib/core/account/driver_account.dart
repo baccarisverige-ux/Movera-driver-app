@@ -5,6 +5,7 @@ library;
 import 'package:movera/core/admin/driver_home_admin_content.dart';
 import 'package:movera/core/notifications/notice_groups.dart';
 import 'package:movera/core/money/money.dart';
+import 'package:movera/core/payout/bank_details.dart';
 
 String? _text(Object? value) =>
     value is String && value.isNotEmpty ? value : null;
@@ -829,6 +830,13 @@ class ServerNotification {
   /// (which opens the bell list on the notice), opens the Pay Movera screen.
   bool get opensPayMovera =>
       kind == 'driver_pay_movera' || deepLink == 'movera-driver://pay-movera';
+
+  /// Contract `driverBankDetails`: his bank was approved or refused; a tap
+  /// opens My bank, which says the state (never why).
+  bool get opensMyBank =>
+      kind == BankDetailsWire.approvedNotice ||
+      kind == BankDetailsWire.refusedNotice ||
+      deepLink == BankDetailsWire.link;
 
   /// Contract v0.18.3 `reviewNotices` (R6): the document of a
   /// `document_approved` / `document_rejected` notice, from its deep link

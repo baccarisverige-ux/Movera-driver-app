@@ -7,6 +7,9 @@ abstract final class MoveraPageColors {
   static const bandLine = Color(0xFFE1E3E8);
   static const separator = Color(0xFFE4E6EB);
 
+  /// The lines of a white page without bands (My bank).
+  static const thinLine = Color(0xFFE6E8ED);
+
   static const ink = Color(0xFF1B1C20);
   static const second = Color(0xFF777C86);
   static const label = Color(0xFF5B5F68);
