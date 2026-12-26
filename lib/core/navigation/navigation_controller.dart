@@ -571,7 +571,24 @@ class NavigationController extends ChangeNotifier {
       // route-eta-2026-12-01 (review round 2): no geometry from the server
       // (no road line right now) keeps the last road line, with no
       // "Route unavailable" banner and never a straight line.
+      // A2-2 repair 3: another maker of the line (RouteMaker) means the
+      // old steps go at once, with or without a new line.
+      final otherMaker =
+          kept != null && RouteMaker.changed(kept.routedBy, route.routedBy);
       if (route.points.isEmpty) {
+        if (kept != null && otherMaker && kept.instructions.isNotEmpty) {
+          // The line on screen stays (it still leads there); its steps go.
+          _route = RoadRoute(
+            points: kept.points,
+            distanceMeters: kept.distanceMeters,
+            durationSeconds: kept.durationSeconds,
+            source: kept.source,
+            approximate: kept.approximate,
+            routedBy: kept.routedBy,
+          );
+          _instructionHint = 0;
+          _rebuildBanner();
+        }
         if (kept == null) {
           // Review round 3: a neutral waiting state (no "Route unavailable"):
           // the server has no road line yet; a new leg version brings it.
@@ -603,6 +620,19 @@ class NavigationController extends ChangeNotifier {
           route.distanceMeters < 0 ||
           route.durationSeconds < 0) {
         throw const FormatException('Invalid route');
+      }
+      // A2-2 repair 3: the same maker answering without steps while the
+      // car is on the road keeps the road and its turns on screen.
+      if (kept != null &&
+          !otherMaker &&
+          !rerouting &&
+          route.routedBy != null &&
+          route.routedBy == kept.routedBy &&
+          route.instructions.isEmpty &&
+          kept.instructions.isNotEmpty) {
+        _routeState = RouteLoadState.ready;
+        _clearUpdatingEscalation();
+        return;
       }
       _routeState = RouteLoadState.ready;
       _clearUpdatingEscalation();
