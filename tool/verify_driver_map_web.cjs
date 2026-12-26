@@ -444,9 +444,9 @@ assert.equal(map.camera.center.y, 224, '75% screen anchor above overlays');
 // Owner 2026-10-31 (Rules plan/driver-pin/SPEC.md): the own vehicle is a
 // native marker (Maps places it on every frame: no overlay that lags the
 // map under a pinch; no size that steps with the zoom) drawn as Symbols:
-// (the owner's own arrow, 2026-12-24) the turquoise face on the car's marker
-// with its three lighter steps to the tip on it, the white outline, the mint-grey
-// wall (tilted map only) and the shadow on native markers under it, and a
+// (the owner's own arrow, in the look of 2026-12-26) the light blue face on
+// the car's marker with its three lighter steps to the tip on it, the white
+// edge, the thin grey side and the shadow on native markers under it, and a
 // grey halo circle (60 pt) (lib MoveraVehicleMarker; keep in step).
 assert.equal(api.vehicleRotation(90, 90), 0, 'Heading-up: the arrow points up');
 assert.equal(api.vehicleRotation(90, 30), 60, 'Map turned 30: the arrow turns back by 30');
@@ -463,12 +463,18 @@ const box = path => { const p = points(path);
 {
   const flat = api.arrowLayers(0, 0);
   const b = box(flat.outline);
-  assert.ok(Math.abs(b.w - 20) < 1 && Math.abs(b.h - 23) < 1, `Flat arrow about 20 x 23 pt (${b.w} x ${b.h})`);
+  assert.ok(Math.abs(b.w - 50 / 3) < .6 && Math.abs(b.h - 20) < .8, `Flat arrow about 17 x 20 pt (${b.w} x ${b.h})`);
   assert.ok(Math.abs(b.top + b.bottom) < 1, 'Centred on the position');
-  assert.equal(flat.wallBottom, null, 'Seen from above: no thickness');
+  const shifted = (path, dx, dy) => points(path).map(p => [p[0] + dx, p[1] + dy]);
+  const same = (a, b2) => a.length === b2.length && a.every((p, i) =>
+    Math.abs(p[0] - b2[i][0]) < .011 && Math.abs(p[1] - b2[i][1]) < .011);
+  assert.ok(same(points(flat.side), shifted(flat.outline, 0, .9)), 'One thin side at its back');
   // Turned 90 degrees on screen: it points right, the box turns with it.
   const right = box(api.arrowLayers(90, 0).outline);
-  assert.ok(Math.abs(right.w - 23) < 1 && Math.abs(right.h - 20) < 1, 'Turned 90: 23 x 20');
+  assert.ok(Math.abs(right.w - 20) < .8 && Math.abs(right.h - 50 / 3) < .6, 'Turned 90: 20 x 17');
+  // Phones turn the flat picture as a whole, its side too: so here.
+  assert.ok(same(points(api.arrowLayers(90, 0).side), shifted(api.arrowLayers(90, 0).outline, -.9, 0)),
+    'Seen from above the side turns with the arrow');
   const tip = points(api.arrowLayers(90, 0).outline).reduce((a, q) => q[0] > a[0] ? q : a);
   assert.ok(Math.abs(tip[1]) < 1, 'Its tip is on the right, on the axis');
   // Owner: one size at every zoom and tilt. Tilted, the arrow lies in
@@ -483,12 +489,11 @@ const box = path => { const p = points(path);
       `Same long side at rotation ${rotation}, tilt ${tilt}`);
   }
   const tilted = api.arrowLayers(90, 67.5);
-  const t = box(tilted.outline), wall = box(tilted.wallBottom);
+  const t = box(tilted.outline);
   assert.ok(t.w < flatLong + .1, `Tilted, across: no growth (${t.w})`);
   const up = box(api.arrowLayers(0, 67.5).outline);
-  assert.ok(up.h < 15, 'Pointing up a tilted map: foreshortened');
-  assert.ok(wall.bottom - t.bottom > 3 && wall.bottom - t.bottom < 4.5, 'A 3-4 pt thickness under it');
-  assert.ok(tilted.wallTop, 'Two-tone wall');
+  assert.ok(up.h < 15 * .8, 'Pointing up a tilted map: foreshortened');
+  assert.ok(same(points(tilted.side), shifted(tilted.outline, 0, .9)), 'Tilted: the side straight under it');
 }
 {
   const {url, radiusPx} = api.haloIcon();
@@ -510,9 +515,8 @@ assert.equal(arrow().url, undefined, 'Not the raster icon (a raster icon cannot 
 assert.equal(arrow().path, api.arrowLayers(90, 0).face, 'North-up: the face turned to the compass heading');
 assert.equal(arrow().scale, 1, 'Drawn in points, whatever the zoom');
 assert.deepEqual([arrow().anchor.x, arrow().anchor.y], [0, 0], 'Centred on the position');
-assert.equal(arrow().fillColor, '#1DBCCE', 'Turquoise face');
-assert.equal(arrow().strokeColor, '#1894A5', 'Darker inner edge');
-assert.equal(arrow().strokeWeight, .45);
+assert.equal(arrow().fillColor, '#50B4F3', 'Light blue face');
+assert.equal(arrow().strokeWeight, 0, 'No darker line round it');
 assert.equal(marker.options.title, undefined, 'No tooltip on the car');
 assert.equal(marker.options.clickable, false, 'No info window on the car');
 map.moveCamera({heading:90});
@@ -538,23 +542,22 @@ for (const zoom of [5, 11.7, 15, 18, 21]) {
 // The layers: native markers under the face, following the car.
 const parts = api.vehicleParts(7);
 const layer = name => parts.under[name];
-assert.equal(MarkerMock.all.length - markersBefore, 11, 'The face, six layers and the halo under it, three steps on it');
+assert.equal(MarkerMock.all.length - markersBefore, 10, 'The face, five layers and the halo under it, three steps on it');
 assert.equal(layer('outline').getIcon().fillColor, '#FFFFFF', 'White outline');
 assert.equal(layer('outline').getIcon().path, api.arrowLayers(0, 0).outline);
-assert.equal(layer('shadowInner').getIcon().fillColor, '#000000', 'Dark shadow');
+assert.equal(layer('shadowInner').getIcon().fillColor, '#1E2636', 'Dark shadow');
 assert.ok(['shadowInner', 'shadowMid', 'shadowOuter'].reduce((sum, name) =>
   sum + layer(name).getIcon().fillOpacity, 0) <= .25, 'Soft: at most 25 %, fading out');
-assert.equal(layer('wallBottom').getVisible(), false, 'Seen from above: no wall');
+assert.equal(layer('side').getVisible(), true, 'Seen from above: its thin side');
 map.moveCamera({tilt: 67.5});
-assert.equal(layer('wallBottom').getVisible(), true, 'Tilted: the wall shows on that frame');
-assert.equal(layer('wallBottom').getIcon().fillColor, '#B0CCCC');
-assert.equal(layer('wallTop').getIcon().fillColor, '#C8E0E0');
+assert.equal(layer('side').getIcon().path, api.arrowLayers(0, 68).side, 'Tilted: the side on that frame');
+assert.equal(layer('side').getIcon().fillColor, '#BEC6D1');
 assert.equal(arrow().path, api.arrowLayers(0, 68).face, 'Tilting redraws the face in perspective (whole degrees)');
 const at68 = arrow();
 map.moveCamera({tilt: 67.8});
 assert.equal(arrow(), at68, 'A fraction of a degree of tilt is not a new icon');
 map.moveCamera({tilt: 0});
-for (const name of ['shadowOuter', 'shadowMid', 'shadowInner', 'wallBottom', 'wallTop', 'outline']) {
+for (const name of ['shadowOuter', 'shadowMid', 'shadowInner', 'side', 'outline']) {
   const m = layer(name);
   assert.equal(m.getMap(), map, `${name} on the car's map`);
   assert.deepEqual(m.getPosition(), {x:1,y:2}, `${name} under the car`);
@@ -564,13 +567,13 @@ for (const name of ['shadowOuter', 'shadowMid', 'shadowInner', 'wallBottom', 'wa
 // The face gets lighter to the tip: three smaller pieces on it, in order.
 {
   let reach = Infinity;
-  for (const [name, color] of [['faceLow', '#25C2D3'], ['faceMid', '#2DC8D7'], ['faceTip', '#34CEDB']]) {
+  for (const [name, color] of [['faceLow', '#57B8F4'], ['faceMid', '#61BEF7'], ['faceTip', '#6AC4F9']]) {
     const m = layer(name), b = box(m.getIcon().path);
     assert.equal(m.getIcon().fillColor, color);
     assert.equal(m.getZIndex(), 12, `${name} on the face`);
     assert.equal(m.getMap(), map); assert.equal(m.options.clickable, false);
     assert.deepEqual(m.getPosition(), {x:1,y:2});
-    assert.ok(b.bottom < reach && b.h > 4, `${name} ends nearer the tip`);
+    assert.ok(b.bottom < reach && b.h > 3, `${name} ends nearer the tip`);
     reach = b.bottom;
   }
 }
@@ -599,7 +602,7 @@ assert.deepEqual(layer('outline').getPosition(), {x:3,y:4}, 'A Flutter marker up
 assert.deepEqual(halo.getPosition(), {x:3,y:4}, 'and the halo');
 assert.equal(halo.getZIndex(), 0, 'The halo stays under the trip pins when the car moves up');
 assert.equal(layer('outline').getZIndex(), 19);
-assert.equal(arrow().fillColor, '#1DBCCE', 'The update keeps the Symbol arrow, not the raster');
+assert.equal(arrow().fillColor, '#50B4F3', 'The update keeps the Symbol arrow, not the raster');
 assert.equal(marker.options.title, undefined);
 marker.setVisible(false);
 assert.equal(layer('outline').getVisible(), false, 'Hidden car: hidden layers');
@@ -626,7 +629,7 @@ assert.equal(halo.getMap(), null, 'The halo leaves with the car');
 {
   const late = new maps.Marker({title:'Driver camera vehicle', position:{x:1,y:2}, visible:true});
   late.setMap(map);
-  assert.equal(late.getIcon().fillColor, '#1DBCCE', 'Default icon: the Symbol arrow already');
+  assert.equal(late.getIcon().fillColor, '#50B4F3', 'Default icon: the Symbol arrow already');
   late.setOptions({icon:{url:'vehicle.png',scaledSize:{width:64,height:64}}});
   api.vehicle(7, 90);
   assert.equal(late.getIcon().path, api.arrowLayers(90, 0).face, 'Late raster ignored; the arrow turns with the heading');
