@@ -101,7 +101,9 @@ void main() {
     await home.pumpHome(tester);
     feel(tester);
     final panel = home.panel(tester);
-    var finger = await tester.startGesture(const Offset(80, 820));
+    // On the icons, over the phone's own bottom line (owner 26 Dec: a finger
+    // that starts on that line is the phone's, not the sheet's).
+    var finger = await tester.startGesture(const Offset(80, 800));
     await up(tester, finger, 300);
     expect(panel.panelPosition, greaterThan(.3));
     expect(felt.where((f) => f == 'mediumImpact'), isEmpty);
