@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:movera/core/geo/geo_point.dart';
+import 'package:movera/core/routing/route_repository.dart';
 import 'package:movera/core/safety/ride_check.dart';
 
 /// Decides when a Ride check opens. Pure logic: the trip screen feeds it
@@ -18,6 +19,8 @@ class RideCheckDetector {
   double? _expectedSeconds;
   String? _legKey;
   List<GeoPoint> _planned = const <GeoPoint>[];
+  String? _plannedMaker;
+  bool _makerFollowed = false;
   GeoPoint? _stillAt;
   DateTime? _stillSince;
 
@@ -79,14 +82,28 @@ class RideCheckDetector {
   /// accepted route change is a new [key], so the new route is the plan.
   /// [wholeTrip]: this leg ends at the drop-off with no stops before it, so
   /// its time is the trip's expected time.
+  /// [maker] (RouteMaker, A2-2): when the maker of the line changes within
+  /// the leg (our own route server to Google), the new line becomes the
+  /// plan, once per leg. An unknown maker (null) never moves the plan.
   void planLeg(
     String key,
     List<GeoPoint> points,
     double durationSeconds, {
     required bool wholeTrip,
+    String? maker,
   }) {
-    if (_legKey == key || points.length < 2) return;
+    if (points.length < 2) return;
+    if (_legKey == key) {
+      if (_makerFollowed || !RouteMaker.changed(_plannedMaker, maker)) return;
+      _makerFollowed = true;
+      _plannedMaker = maker;
+      _planned = List<GeoPoint>.unmodifiable(points);
+      _offRouteSince = null;
+      return;
+    }
     _legKey = key;
+    _plannedMaker = maker;
+    _makerFollowed = false;
     _planned = List<GeoPoint>.unmodifiable(points);
     _offRouteSince = null;
     if (wholeTrip && _expectedSeconds == null && durationSeconds > 0) {

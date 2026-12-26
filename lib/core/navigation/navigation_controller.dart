@@ -583,6 +583,7 @@ class NavigationController extends ChangeNotifier {
         instructions: List<RouteInstruction>.unmodifiable(route.instructions),
         source: route.source,
         approximate: route.approximate,
+        routedBy: route.routedBy,
       );
       _routeLength = 0;
       for (var i = 1; i < route.points.length; i++) {

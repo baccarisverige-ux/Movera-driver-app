@@ -691,6 +691,7 @@ extension _AcceptRideTripNext on _AcceptRideState {
       route.points,
       route.durationSeconds,
       wholeTrip: _stopAddresses.isEmpty,
+      maker: route.routedBy,
     );
   }
 
