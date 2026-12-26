@@ -172,6 +172,9 @@ class RouteProgressCalculator {
 
 const double _tieMeters = 10;
 
+/// Room for a bend between two places of one pass of the road.
+const double _samePassSlackMeters = 10;
+
 /// Forward movement is cheap; moving backwards beyond GPS jitter is costly.
 double _progressCost(double along, double preferAlong) =>
     along >= preferAlong - 5
@@ -184,11 +187,15 @@ typedef _Projection = ({int index, double distance, double along});
 /// position of each maneuver, resolved in order so repeated road sections on a
 /// loop map to the correct pass.
 class _RouteGeometry {
-  _RouteGeometry._(this.points, this.cumulative, this.total);
+  _RouteGeometry._(this.points, this.cumulative, this.total, this.hasTurns);
 
   final List<GeoPoint> points;
   final List<double> cumulative;
   final double total;
+
+  /// A2-2 repair 6: a road with turns; only there does one pass of the
+  /// road take its nearest place (a road without turns is as before).
+  final bool hasTurns;
   late final List<double> maneuverAlong;
 
   static _RouteGeometry of(RoadRoute route) {
@@ -198,7 +205,12 @@ class _RouteGeometry {
       cumulative[i] =
           cumulative[i - 1] + points[i - 1].distanceMetersTo(points[i]);
     }
-    final geometry = _RouteGeometry._(points, cumulative, cumulative.last);
+    final geometry = _RouteGeometry._(
+      points,
+      cumulative,
+      cumulative.last,
+      route.instructions.isNotEmpty,
+    );
     var from = 0.0;
     geometry.maneuverAlong = [
       for (final instruction in route.instructions)
@@ -247,8 +259,17 @@ class _RouteGeometry {
           cumulative[i] + (cumulative[i + 1] - cumulative[i]) * t;
       // Where two passes of the same road are equally close (U-turn, loop),
       // keep the one that continues forward from the previous progress.
+      // A2-2 repair 6: on a road with turns, two places of ONE pass (no
+      // farther apart along the road than they can be in space) are no
+      // tie: the nearest counts, so the bar does not lag behind a turn.
+      final samePass =
+          hasTurns &&
+          (candidateAlong - along).abs() <=
+              distance + bestDistance + _samePassSlackMeters;
       final tie =
-          preferAlong != null && (distance - bestDistance).abs() <= _tieMeters;
+          preferAlong != null &&
+          !samePass &&
+          (distance - bestDistance).abs() <= _tieMeters;
       if (tie
           ? _progressCost(candidateAlong, preferAlong) <
                 _progressCost(along, preferAlong)
