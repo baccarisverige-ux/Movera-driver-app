@@ -34,6 +34,9 @@ class ChatDesk {
 
   /// The answer call: held until completed, or refused.
   Completer<void>? holdAnswer;
+
+  /// The answer's 409 with this reason in place of taking it.
+  String? answerRefused;
   bool answersDown = false;
 
   /// What the server does with an answer it took.
@@ -88,13 +91,13 @@ class ChatDesk {
         return _json({'code': 'unavailable', 'message': 'x'}, 503);
       }
       final open = body.containsKey('solved') ? 'asked' : 'offered';
-      if (aiState != open) {
+      if (aiState != open || answerRefused != null) {
         return _json({
           'code': 'invalid_transition',
           'message': 'x',
           'requestId': 'r',
           'retryable': false,
-          'reason': 'ticket_not_asked',
+          'reason': answerRefused ?? 'ticket_not_asked',
         }, 409);
       }
       onAnswer?.call(body);

@@ -319,7 +319,14 @@ class _SupportConversationState extends State<SupportConversation>
     } catch (error) {
       if (!mounted) return;
       // Not open any more: what the server has now says why.
-      final over = error is ApiError && error.statusCode == 409;
+      final over =
+          error is ApiError &&
+          error.statusCode == 409 &&
+          const {
+            'ticket_not_asked',
+            'ticket_closed',
+            'ticket_solved',
+          }.contains(error.reason);
       setState(() {
         _sending = false;
         _answerFailed = !over;

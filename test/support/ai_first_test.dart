@@ -393,6 +393,82 @@ void main() {
     expect(robot, findsNothing);
   });
 
+  testWidgets('another 409: not taken, so it says so and the buttons stay', (
+    t,
+  ) async {
+    talk();
+    desk.answerRefused = 'something_else';
+    await show(t, chat());
+    await t.tap(yes);
+    await t.pumpAndSettle();
+    expect(find.text(tr.supportReplyFailed), findsOneWidget);
+    expect(yes, findsOneWidget);
+    expect(no, findsOneWidget);
+  });
+
+  testWidgets('danger and no answer of the AI: the emergency line is a message '
+      'of its own, in the server\'s words, and names nobody', (t) async {
+    final w = _words['en']!;
+    writes('He hit me', m: 40);
+    says(w.danger, auto: 'emergency', m: 41);
+    says(w.over, name: _ai, auto: 'ai_handed', m: 41);
+    desk.aiState = 'handed';
+    await show(t, chat());
+    expect(find.text(w.danger), findsOneWidget);
+    expect(top(t, w.danger), lessThan(top(t, w.over)));
+    expect(robot, findsNothing);
+    expect(inBar(tr.supportMovera), findsOneWidget);
+  });
+
+  testWidgets('a kind of message the app does not know: the words stand there '
+      'as an ordinary message', (t) async {
+    says('First.\n\nSecond.', name: 'Muhammad', auto: 'from_mars', m: 41);
+    await show(t, chat());
+    expect(find.text('First.\n\nSecond.'), findsOneWidget);
+    expect(robot, findsNothing);
+  });
+
+  testWidgets('opened again after a second person joined: the whole talk, the '
+      'AI\'s too, in the server\'s order', (t) async {
+    final w = _words['en']!;
+    talk();
+    writes(w.no, m: 43);
+    says(w.over, name: _ai, auto: 'ai_handed', m: 43);
+    says(w.joined, name: 'Muhammad', auto: 'support_joined', m: 44);
+    says(w.hello, name: 'Muhammad', m: 44);
+    says(
+      'Sara has joined the conversation',
+      name: 'Sara',
+      auto: 'support_joined',
+      m: 45,
+    );
+    says('I take it from here.', name: 'Sara', m: 45);
+    desk.aiState = 'handed';
+    for (var opened = 0; opened < 2; opened++) {
+      await show(t, chat());
+      await t.pumpAndSettle();
+      expect(inBar('Sara'), findsOneWidget);
+      expect(robot, findsNothing);
+      final order = [
+        for (final text in [
+          w.said,
+          w.ask,
+          w.yes,
+          w.full,
+          w.question,
+          w.no,
+          w.over,
+          w.joined,
+          w.hello,
+          'Sara has joined the conversation',
+          'I take it from here.',
+        ])
+          t.getTopLeft(find.text(text, skipOffstage: false)).dy,
+      ];
+      expect(order, [...order]..sort());
+    }
+  });
+
   testWidgets('he writes in place of pressing: sent as a message, and the AI '
       'writes', (t) async {
     talk();
