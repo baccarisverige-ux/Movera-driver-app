@@ -1,8 +1,6 @@
 // The route server's real answers, driven from start to end through the
 // app's own route and navigation code. Counts what the bar shows for every
 // step. Map data © OpenStreetMap contributors.
-//
-// WIP: red, shows 25 steps the bar never shows; not a live fault.
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
@@ -284,6 +282,22 @@ void main() {
       out.writeln(
         '$type, ${modifier ?? 'no modifier'} -> ${banner.symbol.name}: "${banner.primary}"',
       );
+      // Point 7 (owner, 26 Dec 21:17 local): a kind the app does not know
+      // shows no arrow and no turn words; a known kind keeps today's words.
+      final unknown =
+          RouteManeuverTypeX.fromOsrm(type) == RouteManeuverType.unknown;
+      final arrow = RideTopIcons.maneuver(banner.symbol) != null;
+      expect(
+        unknown ? banner.goalPicture || !arrow : arrow,
+        isTrue,
+        reason: '$type, $modifier',
+      );
+      if (unknown) {
+        expect(banner.primary, isNot(contains('Turn')));
+        expect(banner.primary, isNot(contains('Continue')));
+      } else {
+        expect(banner.primary, startsWith('Continue'));
+      }
     }
     if (_out.isNotEmpty) {
       File('$_out/app-unknown.txt').writeAsStringSync('$out');
