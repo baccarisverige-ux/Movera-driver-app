@@ -201,6 +201,8 @@ class DriverAccount {
     this.country,
     this.cityId,
     this.language,
+    this.appLanguage,
+    this.knowsAppLanguage = false,
     this.zoneIds = const [],
     this.categoryIds = const [],
     this.vehicleId,
@@ -237,6 +239,8 @@ class DriverAccount {
       country: _text(json['country']),
       cityId: _text(json['cityId']),
       language: _text(json['language']),
+      appLanguage: _text(json['appLanguage']),
+      knowsAppLanguage: json.containsKey('appLanguage'),
       zoneIds: _strings(json['zoneIds']),
       categoryIds: _strings(json['categoryIds']),
       vehicleId: _text(json['vehicleId']),
@@ -296,6 +300,13 @@ class DriverAccount {
   final String? country;
   final String? cityId;
   final String? language;
+
+  /// `Driver.appLanguage` (contract `noticeLanguage.appLanguage`): the
+  /// language the server was last told the app shows; null: never told.
+  final String? appLanguage;
+
+  /// False: a server from before that field. It is told nothing.
+  final bool knowsAppLanguage;
   final List<String> zoneIds;
 
   /// The ride categories the admin gave him with his car.

@@ -435,15 +435,31 @@ class DriverAccountRepository {
   /// `PATCH /driver/profile { language }` (contract v0.18.12): the app
   /// language saved to the account, so the server's notices and pushes
   /// come in it (G9 live 2026-11-02, as the rider's PATCH /rider/profile).
+  ///
+  /// [withAppLanguage]: the server knows `appLanguage`; it goes along, or
+  /// the save counts as one from an older app and empties it.
   Future<DriverAccount> saveLanguage(
     String language,
-    int expectedVersion,
-  ) async => DriverAccount.fromJson(
+    int expectedVersion, {
+    bool withAppLanguage = false,
+  }) async => DriverAccount.fromJson(
     await _api.patch(
       profilePath,
-      body: {'expectedVersion': expectedVersion, 'language': language},
+      body: {
+        'expectedVersion': expectedVersion,
+        'language': language,
+        if (withAppLanguage) 'appLanguage': language,
+      },
     ),
   );
+
+  /// `PATCH /driver/profile { appLanguage }` alone (contract
+  /// `noticeLanguage.appLanguage.report`): the language the app shows. No
+  /// expectedVersion; the profile's version and language stay.
+  Future<DriverAccount> reportAppLanguage(String language) async =>
+      DriverAccount.fromJson(
+        await _api.patch(profilePath, body: {'appLanguage': language}),
+      );
 
   /// `GET /driver/documents`: the account's and its cars' documents.
   Future<List<AccountDocument>> documents() async {

@@ -14,7 +14,9 @@ import 'package:movera/core/session/driving_time_clock.dart';
 /// and the fleet. Demo builds never load it ([account] stays null).
 class DriverAccountSession extends ChangeNotifier {
   DriverAccountSession({required DriverAccountRepository repository})
-    : _repository = repository;
+    : _repository = repository {
+    DriverLanguage.current.addListener(_tellShownSoon);
+  }
 
   final DriverAccountRepository _repository;
   DriverAccount? _account;
@@ -156,20 +158,64 @@ class DriverAccountSession extends ChangeNotifier {
     final account = _account;
     if (account == null || account.language == code) return;
     final cleared = _cleared;
+    Future<void> save(DriverAccount account) async {
+      final saved = await _repository.saveLanguage(
+        code,
+        account.version,
+        withAppLanguage: account.knowsAppLanguage,
+      );
+      if (cleared == _cleared) replace(saved);
+    }
+
+    _savingLanguage++;
     try {
-      final saved = await _repository.saveLanguage(code, account.version);
-      if (cleared != _cleared) return;
-      replace(saved);
+      await save(account);
     } catch (_) {
       try {
         final fresh = await refresh();
-        if (fresh.language == code) return;
-        final saved = await _repository.saveLanguage(code, fresh.version);
-        if (cleared != _cleared) return;
-        replace(saved);
+        if (fresh.language != code) await save(fresh);
       } catch (_) {
         // Offline or refused: the phone keeps the choice.
       }
+    } finally {
+      _savingLanguage--;
+      _tellShownSoon();
+    }
+  }
+
+  /// Language saves on their way; they tell the shown language themselves.
+  int _savingLanguage = 0;
+  bool _telling = false;
+
+  void _tellShownSoon() => scheduleMicrotask(() => _tellShown().ignore());
+
+  /// Contract `noticeLanguage.appLanguage.when`: after a profile read and
+  /// when the app's language changes, the server is told the language the
+  /// app shows, if its answer says another one. Quiet on failure: the next
+  /// profile read tries again.
+  Future<void> _tellShown() async {
+    final account = _account;
+    final shown = DriverLanguage.current.value;
+    if (account == null ||
+        !account.knowsAppLanguage ||
+        account.appLanguage == shown ||
+        _savingLanguage > 0 ||
+        _telling) {
+      return;
+    }
+    final cleared = _cleared;
+    _telling = true;
+    try {
+      final told = await _repository.reportAppLanguage(shown);
+      if (cleared == _cleared) _replaceIfNotOlder(told);
+    } catch (_) {
+      // The texts keep the language the server had.
+    } finally {
+      _telling = false;
+    }
+    // Changed meanwhile, or another driver signed in.
+    if (cleared != _cleared || DriverLanguage.current.value != shown) {
+      _tellShownSoon();
     }
   }
 
@@ -210,6 +256,7 @@ class DriverAccountSession extends ChangeNotifier {
       _languageSynced = attempt;
       scheduleMicrotask(() => save(picked).ignore());
     }
+    if (!_telling) _tellShownSoon();
     // Contract v0.18.5 `legal.apps`: the account's country's terms.
     DriverLegal.instance.useAccount(
       driverId: account.driverId,
@@ -231,5 +278,11 @@ class DriverAccountSession extends ChangeNotifier {
     unreadCounts.value = null;
     DriverPerformanceConfig.live.value = null;
     notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    DriverLanguage.current.removeListener(_tellShownSoon);
+    super.dispose();
   }
 }
