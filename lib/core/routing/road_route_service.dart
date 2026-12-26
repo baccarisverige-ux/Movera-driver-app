@@ -200,14 +200,19 @@ class RoadRouteService implements RouteRepository {
       final String s when _sources.contains(s) => s,
       _ => null,
     };
-    if (source == null) return parsed;
+    final maker = switch (decoded[RoadRoute.makerField]) {
+      final String s when s.trim().isNotEmpty => s.trim(),
+      _ => null,
+    };
+    if (source == null && maker == null) return parsed;
     return RoadRoute(
       points: parsed.points,
       distanceMeters: parsed.distanceMeters,
       durationSeconds: parsed.durationSeconds,
       instructions: parsed.instructions,
       source: source,
-      approximate: source == 'estimate',
+      approximate: source == null ? parsed.approximate : source == 'estimate',
+      maker: maker,
     );
   }
 

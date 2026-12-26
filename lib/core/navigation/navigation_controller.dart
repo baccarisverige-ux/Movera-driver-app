@@ -576,13 +576,9 @@ class NavigationController extends ChangeNotifier {
       }
       // The provider may reuse its lists. Own a snapshot so projection's
       // cached geometry and the displayed polyline cannot diverge later.
-      _route = RoadRoute(
+      _route = route.copyWith(
         points: List<GeoPoint>.unmodifiable(route.points),
-        distanceMeters: route.distanceMeters,
-        durationSeconds: route.durationSeconds,
         instructions: List<RouteInstruction>.unmodifiable(route.instructions),
-        source: route.source,
-        approximate: route.approximate,
       );
       _routeLength = 0;
       for (var i = 1; i < route.points.length; i++) {

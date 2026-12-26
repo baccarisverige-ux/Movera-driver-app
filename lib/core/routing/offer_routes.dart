@@ -56,6 +56,7 @@ abstract final class OfferRoutes {
         points: List<GeoPoint>.unmodifiable(piece),
         distanceMeters: meters,
         durationSeconds: total <= 0 ? 0 : tripSeconds * meters / total,
+        maker: RoadRoute.googleMaker,
       );
       from = to;
     }

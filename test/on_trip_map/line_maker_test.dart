@@ -2,6 +2,7 @@
 // for Ride check: the first road of its maker.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:movera/core/geo/geo_point.dart';
+import 'package:movera/core/routing/offer_routes.dart';
 
 import 'turns_kit.dart';
 
@@ -40,11 +41,8 @@ void main() {
   testWidgets('the other maker’s next roads are not the plan', (tester) async {
     final ride = await _leaveFirstRoad(tester, first('google'), 'movera');
     // Leaves the new plan too: 3 km to the east, a new road from there.
-    ride.roads.next = (car) => answer([
-      car,
-      north(car, 40),
-      end,
-    ], extra: {'maker': 'movera'});
+    ride.roads.next = (car) =>
+        answer([car, north(car, 40), end], extra: {'maker': 'movera'});
     await ride.car(north(start, -3000, east: -90));
     expect(ride.asksWhy, isTrue);
     await ride.close();
@@ -60,6 +58,15 @@ void main() {
     await ride.car(north(start, 180, east: -2900));
     expect(ride.asksWhy, isTrue);
     await ride.close();
+  });
+
+  test('the road kept from the offer is Google’s', () {
+    addTearDown(OfferRoutes.clear);
+    // The example line of Google's polyline format.
+    const line = '_p~iF~ps|U_ulLnnqC_mqNvxq`@';
+    const from = GeoPoint(38.5, -120.2), to = GeoPoint(43.252, -126.453);
+    OfferRoutes.remember([from, to], line);
+    expect(OfferRoutes.leg(from, to)?.maker, 'google');
   });
 
   for (final (name, before, after) in [

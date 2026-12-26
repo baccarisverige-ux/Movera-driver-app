@@ -18,6 +18,10 @@ class RideCheckDetector {
   double? _expectedSeconds;
   String? _legKey;
   List<GeoPoint> _planned = const <GeoPoint>[];
+
+  /// The leg's plan of each maker of roads that said its name.
+  final Map<String, List<GeoPoint>> _plans = <String, List<GeoPoint>>{};
+  String? _planMaker;
   GeoPoint? _stillAt;
   DateTime? _stillSince;
 
@@ -79,15 +83,30 @@ class RideCheckDetector {
   /// accepted route change is a new [key], so the new route is the plan.
   /// [wholeTrip]: this leg ends at the drop-off with no stops before it, so
   /// its time is the trip's expected time.
+  ///
+  /// [maker]: who made the line. Another maker inside the leg: the plan is
+  /// that maker's first line, once; the expected time stays. Null (not
+  /// said): as if nothing changed.
   void planLeg(
     String key,
     List<GeoPoint> points,
     double durationSeconds, {
     required bool wholeTrip,
+    String? maker,
   }) {
-    if (_legKey == key || points.length < 2) return;
+    if (points.length < 2) return;
+    if (_legKey == key) {
+      if (maker == null || maker == _planMaker) return;
+      _planMaker = maker;
+      _planned = _plans[maker] ??= List<GeoPoint>.unmodifiable(points);
+      _offRouteSince = null;
+      return;
+    }
     _legKey = key;
     _planned = List<GeoPoint>.unmodifiable(points);
+    _planMaker = maker;
+    _plans.clear();
+    if (maker != null) _plans[maker] = _planned;
     _offRouteSince = null;
     if (wholeTrip && _expectedSeconds == null && durationSeconds > 0) {
       _expectedSeconds = durationSeconds;
