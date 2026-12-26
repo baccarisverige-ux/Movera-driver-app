@@ -1,6 +1,8 @@
 // The route server's real answers, driven from start to end through the
 // app's own route and navigation code. Counts what the bar shows for every
 // step. Map data © OpenStreetMap contributors.
+//
+// WIP: red, shows 25 steps the bar never shows; not a live fault.
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
