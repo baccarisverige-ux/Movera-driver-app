@@ -32,6 +32,7 @@ class _SettingsState extends State<Settings> {
   Widget build(BuildContext context) {
     return MoveraPage(
       title: tr.appSettings,
+      bottom: const _MapName(),
       children: [
         MoveraBand(
           children: [
@@ -153,5 +154,35 @@ class _SettingsState extends State<Settings> {
         context,
       ).showSnackBar(SnackBar(content: Text(tr.languageSaveFailed)));
     }
+  }
+}
+
+/// A2-2 (owner, 26 Dec 21:15 local, approved picture
+/// mock-settings-map-name-1.png): the map's name, very small and light
+/// grey, as the last line of App settings; the same words in every
+/// language. Nowhere on the driving screen.
+class _MapName extends StatelessWidget {
+  const _MapName();
+
+  static const words = '© OpenStreetMap contributors';
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.only(top: 8, bottom: 4),
+        child: Text(
+          words,
+          key: const ValueKey<String>('settings-map-name'),
+          textAlign: TextAlign.center,
+          style: MoveraPageText.style(
+            8,
+            weight: FontWeight.w500,
+            color: const Color(0xFFA3A8B1),
+          ),
+        ),
+      ),
+    );
   }
 }
