@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:movera/core/api/api_client.dart';
-import 'package:movera/core/api/api_error.dart';
 import 'package:movera/core/live/live_trip_commands.dart' show LiveFix;
 import 'package:movera/core/safety/driver_sos.dart';
+import 'package:movera/core/safety/kept_ride_checks.dart';
 import 'package:movera/core/safety/ride_check.dart';
 import 'package:movera/core/safety/safety_alert_repository.dart';
 
@@ -20,7 +20,8 @@ String rideCheckTriggerWire(RideCheckTrigger trigger) => switch (trigger) {
 /// shows (no answer: Movera's 2-minute clock starts) and once with the
 /// answer. "I'm OK" is only saved; a red row or Call 112 is "I need help",
 /// the safety team's red alarm. One Idempotency-Key per report, kept for
-/// every retry. Afterwards the card says only "Sent".
+/// every retry. Afterwards the card says only "Sent". A report that does not
+/// get through stays on the phone and goes again ([KeptRideChecks]).
 ///
 /// Contract v0.18.285: a report after a row carries `details` (the row, the
 /// follow-up answers, the driver's own words). They never cost the answer:
@@ -31,18 +32,14 @@ class LiveSafetyAlertRepository implements SafetyAlertRepository {
     LiveFix? Function()? fix,
     Future<void> Function(Duration)? sleep,
     DateTime Function()? now,
-  }) : _api = api,
+  }) : _reports = KeptRideChecks(api: api, sleep: sleep, now: now),
        _fix = fix ?? (() => null),
-       _sleep = sleep ?? Future<void>.delayed,
        _now = now ?? DateTime.now;
 
-  final ApiClient _api;
+  final KeptRideChecks _reports;
   final LiveFix? Function() _fix;
-  final Future<void> Function(Duration) _sleep;
   final DateTime Function() _now;
   final Map<String, SafetyAlert> _alerts = <String, SafetyAlert>{};
-
-  static const retryDelays = DriverSos.retryDelays;
 
   @override
   Future<void> shown({
@@ -138,8 +135,7 @@ class LiveSafetyAlertRepository implements SafetyAlertRepository {
     required DateTime at,
     String? answer,
     RideCheckDetails? details,
-  }) async {
-    var key = 'ride-check-${ApiClient.randomKey()}';
+  }) {
     final position = DriverSos.positionOf(_fix());
     final body = <String, Object?>{
       'checkId': checkId,
@@ -149,32 +145,6 @@ class LiveSafetyAlertRepository implements SafetyAlertRepository {
       if (position != null) 'position': position,
       if (details != null) 'details': details.toJson(),
     };
-    final path =
-        '/api/v1/driver/trips/${Uri.encodeComponent(tripId)}/ride-check';
-    var attempt = 0;
-    while (true) {
-      try {
-        return await _api.post(path, body: body, idempotencyKey: key);
-      } on ApiError catch (error) {
-        if (error.statusCode == 409 || error.statusCode == 404) return null;
-        if (error.statusCode == 400 && body.remove('details') != null) {
-          // Another body needs its own key: the server answers a known key
-          // with another body with 409.
-          key = 'ride-check-${ApiClient.randomKey()}';
-          continue;
-        }
-        if (!_retryable(error) || attempt >= retryDelays.length) rethrow;
-      } catch (_) {
-        if (attempt >= retryDelays.length) rethrow;
-      }
-      await _sleep(retryDelays[attempt++]);
-    }
+    return _reports.send(tripId: tripId, body: body);
   }
-
-  static bool _retryable(ApiError error) =>
-      error.code == ApiError.network ||
-      error.code == ApiError.timeout ||
-      error.code == 'rate_limited' ||
-      error.code == 'unavailable' ||
-      (error.statusCode != null && error.statusCode! >= 500);
 }

@@ -250,7 +250,7 @@ class DriverSos {
             toldByNotice: true,
           );
         }
-        if (!_keepTrying(error)) {
+        if (!keepTrying(error)) {
           _store(() => _pending.clear(key));
           DriverLog.warn('sos not sent: ${error.code}', name: 'safety');
           return failed;
@@ -355,7 +355,7 @@ class DriverSos {
         // 404, 403, 400) is final: dropped and told to the driver.
         if (error.statusCode == 409 ||
             error.statusCode == 404 ||
-            !_keepTrying(error)) {
+            !keepTrying(error)) {
           await _giveUp(sos, 'kept sos refused: ${error.code}');
           return;
         }
@@ -407,7 +407,7 @@ class DriverSos {
       id is String && id.trim().isNotEmpty ? id : null;
 
   /// Not given up on: a network or server trouble, or a sign-in to renew.
-  static bool _keepTrying(ApiError error) =>
+  static bool keepTrying(ApiError error) =>
       _retryable(error) || error.statusCode == 401 || error.statusCode == 408;
 
   Future<String?> _activeTripId() async {

@@ -8,6 +8,7 @@ import 'package:movera/core/auth/signed_out_notice.dart';
 import 'package:movera/core/legal/driver_legal.dart';
 import 'package:movera/core/routing/offer_routes.dart';
 import 'package:movera/core/safety/driver_sos.dart';
+import 'package:movera/core/safety/kept_ride_checks.dart';
 
 /// The sign-in flow's state between its three steps, over [AuthRepository].
 ///
@@ -192,6 +193,8 @@ class AuthController {
     // driver is told it was not sent.
     // Not awaited: sign-out never waits for the phone storage.
     unawaited(DriverSos.signedOut().catchError((Object _) {}));
+    // Kept Ride check reports are this driver's too.
+    unawaited(KeptRideChecks.signedOut().catchError((Object _) {}));
     // Contract v0.18.5 `auth.signedOut.ownSignOut`: no message after the
     // driver's own Sign out.
     SignedOutNotice.clear();

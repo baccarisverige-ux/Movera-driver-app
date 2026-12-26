@@ -6,6 +6,7 @@ import 'package:movera/core/live/driver_location_share.dart';
 import 'package:movera/core/location/driver_start_position.dart';
 import 'package:movera/core/ride/completion_journal.dart';
 import 'package:movera/core/ride/prefs_active_ride_repository.dart';
+import 'package:movera/core/safety/kept_ride_checks.dart';
 import 'package:movera/core/safety/ride_check_log.dart';
 import 'package:movera/core/safety/ride_check_recorder.dart';
 import 'package:movera/core/scheduled/hidden_booked_popups.dart';
@@ -80,6 +81,12 @@ const localDataInventory = <LocalDataRecord>[
         'Newest ${PrefsRideCheckLog.maxRows} checks, until logout. '
         'Audio recordings are separate files on the phone, deleted at '
         'logout too.',
+  ),
+  LocalDataRecord(
+    key: KeptRideCheckStore.prefKey,
+    dataClass: LocalDataClass.personal,
+    purpose: 'Ride check reports Movera has not confirmed, to send again.',
+    retention: 'Until Movera confirms or refuses each one, or until logout.',
   ),
   LocalDataRecord(
     key: LocalSupportRepository.key,
@@ -250,6 +257,7 @@ Future<void> clearLocalUserData({
       CompletionJournal.key,
       PrefsTripHistoryRepository.key,
       PrefsRideCheckLog.key,
+      KeptRideCheckStore.prefKey,
       LocalSupportRepository.key,
       SupportUnsentWords.key,
       SettingsRepository.key,

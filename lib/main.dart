@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:movera/presentation/common/chat/trip_call.dart';
 import 'package:movera/core/safety/driver_sos.dart';
+import 'package:movera/core/safety/kept_ride_checks.dart';
 import 'package:movera/core/safety/sos_not_sent_notice.dart';
 import 'package:movera/core/session/driver_composition_guard.dart';
 import 'package:movera/core/session/driver_route_observer.dart';
@@ -334,6 +335,8 @@ class _MoveraAppState extends State<MoveraApp> {
       // Audit 2026-11-20 item 1: an SOS not confirmed before the app
       // stopped is sent again now.
       unawaited(DriverSos(api: live.api).retryPending());
+      // The same for Ride check reports Movera has not confirmed.
+      unawaited(KeptRideChecks(api: live.api).retryPending());
       // Owner 2026-11-20 "Show 'SOS not sent'": a dialog until OK, also
       // after a lock, the background or a restart.
       SosNotSentNotice.instance.attach(() => _navigatorKey.currentContext);
@@ -503,6 +506,7 @@ class _MoveraAppState extends State<MoveraApp> {
     // A refused session (401): a kept SOS is told as not sent and dropped,
     // so it never goes with whoever signs in next.
     unawaited(DriverSos.signedOut());
+    unawaited(KeptRideChecks.signedOut());
     // Checker blocker 1 / HIGH 2: no terms screen over Sign in.
     unawaited(DriverLegal.instance.signedOut());
     final navigator = _navigatorKey.currentState;
