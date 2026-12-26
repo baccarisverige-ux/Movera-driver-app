@@ -33,7 +33,7 @@ void main() {
     expect(find.byTooltip('Menu'), findsOneWidget);
 
     await wakeIsland(tester);
-    expect(tester.getSize(island).width, closeTo(155, 1));
+    expect(tester.getSize(island).width, closeTo(155 * 1.12, 1));
     expect(find.text('•••• kr'), findsOneWidget);
     expectNoException(tester);
   });
@@ -169,10 +169,11 @@ void main() {
       matching: find.byType(HomeIslandShell),
     );
     final normal = tester.getSize(island);
-    expect(normal.width, closeTo(155, 1));
-    // 35 high (owner 24 Dec).
+    expect(normal.width, closeTo(155 * 1.12, 1));
+    // 39.3 high, 12 % wider (owner 26 Dec).
     final painted = find.byKey(const ValueKey<String>('home-island'));
-    expect(tester.getSize(painted), const Size(155, 35));
+    expect(tester.getSize(painted).width, closeTo(155 * 1.12, .01));
+    expect(tester.getSize(painted).height, closeTo(39.3, .01));
 
     IslandMessages.show(const IslandMessage(title: 'Matched'));
     await advanceAnimation(tester, const Duration(milliseconds: 900));
@@ -190,8 +191,8 @@ void main() {
 
     expect(long.width, greaterThan(short.width));
     // Up to 8 from the two buttons, which stay in place.
-    expect(long.width, lessThanOrEqualTo(390 - 2 * (16 + 35 + 8)));
-    expect(tester.getSize(painted).height, 35);
+    expect(long.width, lessThanOrEqualTo(390 - 2 * (16 + 39.3 + 8) + .01));
+    expect(tester.getSize(painted).height, closeTo(39.3, .01));
     // Only the length changes; the height is always the same.
     expect(short.height, normal.height);
     expect(long.height, normal.height);
@@ -199,7 +200,7 @@ void main() {
     // And it goes back to the normal island afterwards.
     await tester.pump(const Duration(seconds: 3));
     await advanceAnimation(tester, const Duration(milliseconds: 900));
-    expect(tester.getSize(island).width, closeTo(155, 1));
+    expect(tester.getSize(island).width, closeTo(155 * 1.12, 1));
     expect(find.text('•••• kr'), findsOneWidget);
     expectNoException(tester);
   });

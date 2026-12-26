@@ -2,6 +2,7 @@
 // island, Safety over the position button, Google's logo at the left edge,
 // a round hollow for the radar in a sheet with straight corners, four new
 // icons. The numbers are the approved picture's (3 px = 1 pt, 402 pt wide).
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -158,7 +159,7 @@ void main() {
           );
           if (hold) {
             // The radar's tap opened the sheet that says why.
-            await panel(tester).close();
+            unawaited(panel(tester).close());
             await frames(tester, 12);
           }
           final safety = tester.getRect(_safety);

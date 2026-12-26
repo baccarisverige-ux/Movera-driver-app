@@ -287,22 +287,27 @@ void main() {
         );
         final menu = tester.getRect(menuFinder);
         final search = tester.getRect(searchFinder);
-        // Painted 32 across, as high as the island, in the middle of it.
+        // Painted 39.3 across (owner 26 Dec), as high as the island, in the
+        // middle of it.
         for (final (finder, touch) in [
           (menuFinder, menu),
           (searchFinder, search),
         ]) {
-          expect(touch.size, const Size(48, 48));
+          expect(touch.width, closeTo(48, .001));
+          expect(touch.height, closeTo(48, .001));
           final painted = tester.getRect(
             find.descendant(of: finder, matching: find.byType(HomeTopSurface)),
           );
-          expect(painted, touch.deflate((48 - 35) / 2));
+          expect(
+            painted,
+            rectMoreOrLessEquals(touch.deflate((48 - 39.3) / 2), epsilon: .01),
+          );
         }
         final island = tester.getRect(
           find.byKey(const ValueKey<String>('home-island')),
         );
-        expect(island.height, 35);
-        expect(island.center.dy, menu.center.dy);
+        expect(island.height, closeTo(39.3, .01));
+        expect(island.center.dy, closeTo(menu.center.dy, .01));
         expectSideTargets(
           tester,
           menu: menuFinder,

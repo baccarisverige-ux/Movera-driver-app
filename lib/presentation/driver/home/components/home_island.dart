@@ -17,7 +17,7 @@ abstract final class HomeIslandLook {
   static const double width = 155 * 1.12;
 
   /// A message: at least this wide where the phone has the room.
-  static const double messageWidth = 280;
+  static const double messageWidth = 250;
 
   /// The buttons from the screen's sides, and the least room to the island.
   static const double side = 16;
@@ -486,7 +486,7 @@ class _MessageWords extends StatelessWidget {
   final double room;
 
   /// One line never gets smaller than this while two lines can do better.
-  static const double _oneLine = 12 * HomeIslandLook._grown;
+  static const double _oneLine = 12 * 1.1;
   static const double _twoLines = 12 * HomeIslandLook._grown;
   static const double _smallest = 7;
 

@@ -8,3 +8,4 @@ The schedule calendar+clock glyph in nav_calendar_days.svg is an original Movera
 
 home_duo_menu.svg and home_bold_taxi.svg are original Movera vector assets.
 The other home_duo_*.svg and home_bold_*.svg are Solar Icons (Bold Duotone, Bold), see SOLAR_LICENSE.txt.
+The four home_dock_*.png are original Movera pictures.

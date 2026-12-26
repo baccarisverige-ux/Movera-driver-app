@@ -159,7 +159,7 @@ void main() {
     await topFrames(tester, 8);
     expect(find.text('LAST TRIP'), findsOneWidget);
     // The 48 x 48 touch area's top-left corner around the 39.3 pt button.
-    await tester.tapAt(const Offset(10, 70));
+    await tester.tapAt(const Offset(12.5, 72.5));
     await topFrames(tester, 6);
     expect(find.byKey(const ValueKey('driver-side-menu')), findsOneWidget);
     await endTop(tester);

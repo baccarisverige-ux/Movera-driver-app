@@ -172,9 +172,10 @@ void main() {
     // Only its own 48 x 48 at the right edge; the map takes the touches
     // between the island and the button.
     final button = tester.getRect(interceptor);
-    expect(button.size, const Size(48, 48));
-    // 35 pt button 16 from the edge, its 48 pt touch area around it.
-    expect(button.right, 375 - 16 + (48 - 35) / 2);
+    expect(button.width, closeTo(48, .001));
+    expect(button.height, closeTo(48, .001));
+    // 39.3 pt button 16 from the edge, its 48 pt touch area around it.
+    expect(button.right, closeTo(375 - 16 + (48 - 39.3) / 2, .01));
     final island = tester.getRect(find.byType(HomeIslandShell));
     expect(island.width, lessThanOrEqualTo(250));
     expect(island.center.dx, closeTo(375 / 2, 2));

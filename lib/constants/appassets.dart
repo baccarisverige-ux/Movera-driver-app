@@ -19,18 +19,14 @@ class AppAssets {
   // Home's dock and shield in two tones, and the solid grey icons of its
   // sheet (Solar, see SOLAR_LICENSE.txt; menu and taxi are Movera's own).
 
-  /// The bottom bar (owner 24 Dec, whometop16): solid grey #8E939C with
-  /// white details, as the sheet's icons.
   /// The safety button (owner 24 Dec): the rider app's shield, 20 x 24 pt.
   static const String safetyKitShield = 'assets/images/safety_kit_shield.png';
-  static const String homeGreyMenu = 'assets/icons/home_grey_menu.svg';
 
   /// The bottom bar (owner 26 Dec): his own four pictures, 32.2 pt.
   static const String homeDockRoute = 'assets/icons/home_dock_route.png';
   static const String homeDockCard = 'assets/icons/home_dock_card.png';
   static const String homeDockChat = 'assets/icons/home_dock_chat.png';
   static const String homeDockCalendar = 'assets/icons/home_dock_calendar.png';
-  static const String homeBoldChat = 'assets/icons/home_bold_chat.svg';
   static const String homeBoldBell = 'assets/icons/home_bold_bell.svg';
   static const String homeBoldMedal = 'assets/icons/home_bold_medal.svg';
   static const String homeBoldReceipt = 'assets/icons/home_bold_receipt.svg';
