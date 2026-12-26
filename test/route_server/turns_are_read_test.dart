@@ -61,11 +61,15 @@ double _length(List<GeoPoint> line) {
 typedef _Seen = ({double along, NavigationBanner banner});
 
 /// Drives the whole line, a place at least every [every] metres.
-Future<List<_Seen>> _drive(_Json answer, {double every = 12}) async {
+Future<List<_Seen>> _drive(_Json answer, {double every = 2}) async {
   final routes = RoadRouteService(
     api: ApiClient(
       client: MockClient(
-        (_) async => http.Response.bytes(utf8.encode(jsonEncode(answer)), 200),
+        (_) async => http.Response.bytes(
+          utf8.encode(jsonEncode(answer)),
+          200,
+          headers: {'content-type': 'application/json'},
+        ),
       ),
       baseUri: Uri.parse('https://api.movera.test'),
       tokens: MemoryTokenStore()..save(access: 'a', refresh: 'r'),
@@ -158,7 +162,7 @@ void main() {
             if (v.banner.distanceMeters != null &&
                 v.along > starts[k - 1] + 4 &&
                 v.along <= starts[k] &&
-                (v.along + v.banner.distanceMeters! - starts[k]).abs() <= 6)
+                (v.along + v.banner.distanceMeters! - starts[k]).abs() <= 1.5)
               v,
         ];
         count('$area steps');
@@ -175,7 +179,16 @@ void main() {
                 ? '$area no bar: the step before is 5 m or less'
                 : '$area NO BAR',
           );
-          list(short ? 'no bar, step before too short' : 'NO BAR', where);
+          final there = [
+            for (final v in seen)
+              if (v.along > starts[k - 1] && v.along <= starts[k])
+                '${(v.along - starts[k - 1]).round()}m: ${v.banner.symbol.name}'
+                    ' in ${v.banner.distanceMeters?.toStringAsFixed(1)}',
+          ];
+          list(
+            short ? 'no bar, step before too short' : 'NO BAR',
+            '$where; shown: ${there.join(' | ')}',
+          );
           continue;
         }
         count('$area with symbol and distance');
@@ -260,7 +273,12 @@ void main() {
       final step = _steps(answer)[1]['maneuver'] as _Json;
       step['type'] = type;
       modifier == null ? step.remove('modifier') : step['modifier'] = modifier;
-      final banner = (await _drive(answer, every: 40)).first.banner;
+      final banner = (await _drive(answer))
+          .firstWhere(
+            (v) =>
+                v.banner.symbol != NavigationBannerSymbol.depart && v.along > 5,
+          )
+          .banner;
       out.writeln(
         '$type, ${modifier ?? 'no modifier'} -> ${banner.symbol.name}: "${banner.primary}"',
       );
@@ -299,6 +317,25 @@ void main() {
           if (kind == 'roundabout' || kind == 'left' || kind == 'right') {
             wanted.putIfAbsent('$area-$kind', () => b);
           }
+        }
+      }
+    });
+    // One roundabout, on the way in and inside: the picture must be the same.
+    await t.runAsync(() async {
+      final file = _files().firstWhere((f) => f.path.contains('IDF-long-27'));
+      NavigationBanner? before;
+      for (final v in await _drive(
+        jsonDecode(file.readAsStringSync()) as _Json,
+      )) {
+        final b = v.banner;
+        if (!b.symbol.isRoundabout || b.exitNumber != '4') continue;
+        if (b.exitAngleDegrees != null && (b.distanceMeters ?? 0) > 30) {
+          before = b;
+        }
+        if (b.exitAngleDegrees == null && before != null) {
+          wanted['ROUND-1-before'] = before;
+          wanted['ROUND-2-inside'] = b;
+          break;
         }
       }
     });
