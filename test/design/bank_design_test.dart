@@ -34,12 +34,14 @@ void main() {
     Widget page, {
     required double scale,
     required double width,
+    Map<String, Object?>? profile,
   }) async {
     final key = GlobalKey();
     await openBank(
       t,
       server,
       page,
+      profile: profile,
       size: Size(width, 852),
       around: (app) => RepaintBoundary(
         key: key,
@@ -100,6 +102,31 @@ void main() {
           await designShot(t, key, 'bank-$state-$name');
         });
       }
+
+      testWidgets('a company\'s driver taps the bank, $name', (t) async {
+        DriverAppTexts.language = language;
+        final key = await open(
+          t,
+          server('none'),
+          const MyBank(),
+          scale: scale,
+          width: width,
+          profile: driverProfile('member'),
+        );
+        expect(t.takeException(), isNull);
+        await designShot(t, key, 'bank-member-$name');
+        final edit = find.byKey(const ValueKey<String>('bank-edit'));
+        await t.ensureVisible(edit);
+        await t.tap(edit);
+        await t.pumpAndSettle();
+        expect(t.takeException(), isNull);
+        final note = find.byKey(const ValueKey<String>('bank-note'));
+        expect(note, findsOneWidget);
+        // The whole sentence is on the screen, also at large text.
+        expect(t.getRect(note).bottom, lessThanOrEqualTo(852));
+        expect(t.getRect(note).top, greaterThan(59));
+        await designShot(t, key, 'bank-member-said-$name');
+      });
 
       testWidgets('form, $name', (t) async {
         DriverAppTexts.language = language;

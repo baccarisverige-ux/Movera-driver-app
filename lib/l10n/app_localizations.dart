@@ -3040,6 +3040,12 @@ abstract class AppLocalizations {
   /// **'The account holder\'s name must be the company owner\'s name, {first} {last}. Check the name and try again.'**
   String bankErrHolderCompany(String first, String last);
 
+  /// The owner's words, 26 Dec 2026: a company's driver (not its owner) taps the bank on My bank, or the server refuses his save (company_driver_no_bank).
+  ///
+  /// In en, this message translates to:
+  /// **'You are connected to your fleet\'s bank.'**
+  String get bankFleetConnected;
+
   /// v0.18.56 §78 G9 part 2 chat (owner Q79–Q85, 2026-11-10).
   ///
   /// In en, this message translates to:

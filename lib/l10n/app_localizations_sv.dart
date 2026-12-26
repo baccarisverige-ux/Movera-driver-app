@@ -1745,6 +1745,9 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String get bankFleetConnected => 'Du är kopplad till ditt åkeris bank.';
+
+  @override
   String get chatHeaderLine => 'Problem? Använd Support eller SOS';
 
   @override

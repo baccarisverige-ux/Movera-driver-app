@@ -238,5 +238,9 @@
         "type": "String"
       }
     }
+  },
+  "bankFleetConnected": "You are connected to your fleet's bank.",
+  "@bankFleetConnected": {
+    "description": "The owner's words, 26 Dec 2026: a company's driver (not its owner) taps the bank on My bank, or the server refuses his save (company_driver_no_bank)."
   }
 }

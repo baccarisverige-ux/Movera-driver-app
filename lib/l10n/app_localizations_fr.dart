@@ -1785,6 +1785,10 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get bankFleetConnected =>
+      'Vous êtes connecté à la banque de votre flotte.';
+
+  @override
   String get chatHeaderLine => 'Un problème ? Utilisez Support ou SOS';
 
   @override

@@ -7,7 +7,6 @@ import 'package:movera/core/money/bank_account.dart';
 import 'package:movera/core/payout/bank_details.dart';
 import 'package:movera/presentation/driver/my%20bank/bank_details_page.dart';
 import 'package:movera/widgets/keep_above_keyboard.dart';
-import 'package:movera/widgets/large_text.dart';
 import 'package:movera/widgets/movera_page.dart';
 import 'package:movera/widgets/owned_route_exit.dart';
 
@@ -130,18 +129,7 @@ class _BankDetailsFormState extends State<BankDetailsForm> {
             if (_refused case final refused?)
               Padding(
                 padding: const EdgeInsets.only(bottom: 16),
-                child: Semantics(
-                  liveRegion: true,
-                  child: KeepWordsText(
-                    refused,
-                    textKey: const ValueKey<String>('bank-note'),
-                    style: MoveraPageText.style(
-                      14.5,
-                      line: 21,
-                      color: MoveraPageColors.red,
-                    ),
-                  ),
-                ),
+                child: BankNote(refused),
               ),
             KeepAboveKeyboard(
               child: MoveraButton(

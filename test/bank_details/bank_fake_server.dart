@@ -39,6 +39,9 @@ class BankServer {
   final List<http.Request> puts = [];
   final List<String> asked = [];
 
+  /// `GET /driver/profile`: who he is on the server now (null: 503).
+  Map<String, Object?>? profile;
+
   /// The next save is refused with this status, code and reason.
   (int, String, String)? refuse;
 
@@ -97,6 +100,12 @@ class BankServer {
     if (r.method == 'GET' && broken.any(path.endsWith)) {
       return _json({'code': 'unavailable', 'message': 'no'}, 503);
     }
+    if (path.endsWith('/driver/profile')) {
+      return switch (profile) {
+        final profile? => _json(profile),
+        null => _json({'code': 'unavailable', 'message': 'no'}, 503),
+      };
+    }
     if (path.endsWith('/driver/bank-details')) {
       if (r.method == 'GET') return _json(bank);
       puts.add(r);
@@ -144,6 +153,31 @@ class BankServer {
   }
 }
 
+/// A profile: alone (null), a company's driver ("member") or its owner.
+Map<String, Object?> driverProfile(String? role) => {
+  'driverId': 'drv_1',
+  'version': 1,
+  'accountType': role == 'owner' ? 'fleet' : 'driver',
+  'payoutTo': role == 'member' ? 'fleet' : 'self',
+  if (role != null)
+    'fleet': {'fleetId': 'f_$role', 'name': 'Test Company', 'role': role},
+};
+
+/// The app goes to the back and comes to the front again.
+Future<void> backToFront(WidgetTester t) async {
+  for (final state in const [
+    AppLifecycleState.inactive,
+    AppLifecycleState.hidden,
+    AppLifecycleState.paused,
+    AppLifecycleState.hidden,
+    AppLifecycleState.inactive,
+    AppLifecycleState.resumed,
+  ]) {
+    t.binding.handleAppLifecycleStateChanged(state);
+  }
+  await t.pumpAndSettle();
+}
+
 class _NoGps implements DriverLocationRepository {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -169,6 +203,7 @@ Future<void> openBank(
   t.view.physicalSize = size;
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
+  server.profile ??= profile;
   final client = MockClient(server.answer);
   final tokens = MemoryTokenStore()..save(access: 'a', refresh: 'r');
   final origin = Uri.parse('https://api.test.movera.se');

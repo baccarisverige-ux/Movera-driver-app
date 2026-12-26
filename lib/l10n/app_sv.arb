@@ -490,6 +490,7 @@
   "bankErrNotSaved": "Kunde inte spara ditt bankkonto. Försök igen.",
   "bankErrHolderOwn": "Kontoinnehavarens namn måste vara ditt eget namn, {first} {last}. Kontrollera namnet och försök igen.",
   "bankErrHolderCompany": "Kontoinnehavarens namn måste vara företagsägarens namn, {first} {last}. Kontrollera namnet och försök igen.",
+  "bankFleetConnected": "Du är kopplad till ditt åkeris bank.",
   "chatHeaderLine": "Problem? Använd Support eller SOS",
   "chatTranslateTo": "Översätt till {language}",
   "chatSeeOriginal": "Visa original",

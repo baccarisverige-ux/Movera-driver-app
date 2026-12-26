@@ -325,40 +325,6 @@ void main() {
     expect(pillWord(t), 'Approuvé');
   });
 
-  // Only the owner of a company adds the company's account.
-  for (final (role, type, forms) in const [
-    ('member', 'driver', false),
-    ('owner', 'fleet', true),
-  ]) {
-    testWidgets('company $role: '
-        '${forms ? 'his page' : 'the sentence, no button, no pill'}', (
-      t,
-    ) async {
-      server.bank = bank('approved');
-      await openBank(
-        t,
-        server,
-        const MyBank(),
-        profile: {
-          'driverId': 'drv_1',
-          'version': 1,
-          'accountType': type,
-          'fleet': {'fleetId': 'f1', 'name': 'Test Company', 'role': role},
-        },
-      );
-      expect(add, forms ? findsOneWidget : findsNothing);
-      expect(pill, forms ? findsOneWidget : findsNothing);
-      expect(
-        find.byKey(const ValueKey<String>('payout-to-fleet')),
-        forms ? findsNothing : findsOneWidget,
-      );
-      expect(
-        find.textContaining('7466'),
-        forms ? findsOneWidget : findsNothing,
-      );
-    });
-  }
-
   group('the list Recent payouts', () {
     Future<void> openList(WidgetTester t) async {
       await openBank(t, server, const WalletScreen());

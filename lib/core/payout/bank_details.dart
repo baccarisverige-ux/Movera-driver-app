@@ -134,7 +134,7 @@ String bankDetailsErrorText(Object error) {
   return switch (reason) {
     'reauth_required' => tr.bankErrSignInAgain,
     'recent_contact_change' => tr.bankErrRecentContactChange,
-    'company_driver_no_bank' => tr.payErrPayoutGoesToFleet,
+    'company_driver_no_bank' => tr.bankFleetConnected,
     'bank_country_not_supported' => tr.payErrPayoutCountryNotSupported,
     'iban_country_not_supported' => tr.bankErrIbanCountry,
     'holder_name_differs' => _holderText((error as ApiError).details),

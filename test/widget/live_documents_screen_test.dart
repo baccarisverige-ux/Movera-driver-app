@@ -69,6 +69,9 @@ const _profile = {
 };
 
 class _Server {
+  /// More rows of `GET /documents`.
+  final List<Map<String, Object?>> documents = [];
+
   final List<http.Request> uploads = [];
 
   http.Client get client => MockClient((request) async {
@@ -117,6 +120,7 @@ class _Server {
               'reviewNote': 'Blurry photo',
               'version': 2,
             },
+            ...documents,
           ],
         });
       case DriverAccountRepository.documentsPath:
@@ -140,12 +144,16 @@ class _Server {
   });
 }
 
-Future<_Server> _pump(WidgetTester tester, _FakePicker picker) async {
+Future<_Server> _pump(
+  WidgetTester tester,
+  _FakePicker picker, {
+  List<Map<String, Object?>> documents = const [],
+}) async {
   tester.view.physicalSize = const Size(390, 1800);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
-  final server = _Server();
+  final server = _Server()..documents.addAll(documents);
   final api = ApiClient(
     client: server.client,
     baseUri: Uri.parse('https://api.test.movera.se'),
@@ -196,6 +204,45 @@ void main() {
     expect(find.text(tr.swDocumentStatusNeeded), findsWidgets);
     await tester.pumpWidget(const SizedBox.shrink());
   });
+
+  // Contract 0.18.332 `driverBankDetails.review.statementFile`: the bank
+  // statement does not expire, so the server sends no end date for it.
+  for (final end in const [null, '2030-11-10T00:00:00Z']) {
+    testWidgets(
+      'an approved bank statement ${end == null ? 'without an end '
+                'date: no word about one, on its row and on its page' : 'with an '
+                'end date (the words this test looks for)'}',
+      (tester) async {
+        final words = end == null ? findsNothing : findsOneWidget;
+        await _pump(
+          tester,
+          _FakePicker(null),
+          documents: [
+            {
+              'documentId': 'doc_bank',
+              'ownerId': 'drv_1',
+              'type': 'bank_statement',
+              'status': 'approved',
+              'expiresAt': ?end,
+              'version': 1,
+            },
+          ],
+        );
+        final row = find.byKey(const ValueKey('doc-row-drv_1-bank_statement'));
+        Finder inRow(Finder f) => find.descendant(of: row, matching: f);
+        expect(inRow(find.text(tr.swDocumentStatusApproved)), findsOneWidget);
+        expect(inRow(find.textContaining('2030')), words);
+        expect(inRow(find.textContaining('xpires')), words);
+        await tester.ensureVisible(row);
+        await tester.tap(row);
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey('guide-status')), findsOneWidget);
+        expect(find.textContaining('2030'), words);
+        expect(find.textContaining('xpires'), words);
+        await tester.pumpWidget(const SizedBox.shrink());
+      },
+    );
+  }
 
   testWidgets('tap a needed car document, choose a photo: multipart upload '
       'with the vehicle as owner, the row turns In review', (tester) async {

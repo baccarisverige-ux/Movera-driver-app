@@ -7,6 +7,7 @@ import 'package:movera/core/live/live_earnings.dart';
 import 'package:movera/core/money/money.dart';
 import 'package:movera/core/payout/bank_details.dart';
 import 'package:movera/core/payout/payout_account.dart';
+import 'package:movera/core/session/driver_runtime_scope.dart';
 import 'package:movera/presentation/driver/my%20bank/bank_details_form.dart';
 import 'package:movera/presentation/driver/my%20bank/payout_bank_hold_line.dart';
 import 'package:movera/presentation/driver/my%20wallet/recent_payouts.dart';
@@ -22,6 +23,11 @@ import 'package:movera/widgets/single_route_entry.dart';
 /// him, his bank with its state, and every waiting week. All of it is the
 /// server's: the app adds nothing up and never remembers "approved". There
 /// is no way to remove the bank, and a refusal never says why.
+///
+/// A company's driver has the same page (owner, 26 Dec 2026); only a tap on
+/// the bank says that he is connected to his fleet's bank. Who he is, is read
+/// again with the bank and at that tap, so he can type his bank as soon as he
+/// left or has his own company.
 class BankDetailsPage extends StatefulWidget {
   const BankDetailsPage({super.key});
 
@@ -83,6 +89,16 @@ class _BankDetailsPageState extends State<BankDetailsPage> {
   bool _loading = false;
   bool _failed = false;
 
+  /// A company's driver tapped the bank: the server is asked who he is now.
+  bool _asking = false;
+
+  /// He is still one: the sentence stands under the bank.
+  bool _toFleet = false;
+  final _fleetNote = GlobalKey();
+
+  /// By the newest profile on the phone. The server decides at the save.
+  bool get _drivesForFleet => payoutToFleetText(context) != null;
+
   /// The newest read; an older answer that comes later is dropped.
   int _read = 0;
 
@@ -117,8 +133,9 @@ class _BankDetailsPageState extends State<BankDetailsPage> {
         _payouts = DriverPayoutPage(items: _payouts?.items ?? const []);
       }
       _loading = true;
-      _failed = false;
+      _failed = _toFleet = false;
     });
+    unawaited(_readWhoHeIs());
     try {
       if (earnings == null) throw StateError('no live server');
       final (bank, payouts) = await (
@@ -139,6 +156,45 @@ class _BankDetailsPageState extends State<BankDetailsPage> {
         _failed = true;
       });
     }
+  }
+
+  /// Quiet: without an answer the phone keeps what it knew.
+  Future<void> _readWhoHeIs() async {
+    try {
+      await DriverRuntimeScope.maybeOf(
+        context,
+      )?.account?.refresh().timeout(const Duration(seconds: 4));
+    } catch (_) {}
+  }
+
+  Future<void> _tapped() async {
+    if (_asking) return;
+    if (_drivesForFleet) {
+      setState(() => _asking = true);
+      await _readWhoHeIs();
+      if (!mounted) return;
+      setState(() {
+        _asking = false;
+        _toFleet = _drivesForFleet;
+      });
+      if (_toFleet) {
+        // With large text it may stand under the edge of the screen.
+        await WidgetsBinding.instance.endOfFrame;
+        if (_fleetNote.currentContext case final note? when note.mounted) {
+          await Scrollable.ensureVisible(
+            note,
+            alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+          );
+        }
+        return;
+      }
+      // He left, or has his own company: his own bank, as the server has it.
+      await _load();
+      if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+      final bank = _bank;
+      if (bank == null || _wordsOf(bank.state, null).button == null) return;
+    }
+    await _edit();
   }
 
   Future<void> _edit() async {
@@ -172,7 +228,8 @@ class _BankDetailsPageState extends State<BankDetailsPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (_loading && bank == null) const MoveraLoadingLine(),
+            if (_asking || (_loading && bank == null))
+              const MoveraLoadingLine(),
             Padding(
               padding: EdgeInsets.fromLTRB(
                 BankDetailsPage.side,
@@ -225,8 +282,19 @@ class _BankDetailsPageState extends State<BankDetailsPage> {
         const SizedBox(height: 22),
       ],
       const _Line(),
-      _BankRow(bank: bank, onEdit: () => unawaited(_edit())),
+      _BankRow(
+        bank: bank,
+        onTap: _drivesForFleet || _wordsOf(bank.state, null).button != null
+            ? () => unawaited(_tapped())
+            : null,
+      ),
       const _Line(),
+      if (_toFleet)
+        Padding(
+          key: _fleetNote,
+          padding: const EdgeInsets.only(top: 16),
+          child: BankNote(tr.bankFleetConnected),
+        ),
       if (hold != null && hold.isAfter(DateTime.now()))
         Padding(
           padding: const EdgeInsets.only(top: 16),
@@ -260,6 +328,23 @@ class _BankDetailsPageState extends State<BankDetailsPage> {
       ],
     ];
   }
+}
+
+/// Why he cannot give this bank: the red words of the page and of its form.
+class BankNote extends StatelessWidget {
+  const BankNote(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    liveRegion: true,
+    child: KeepWordsText(
+      text,
+      textKey: const ValueKey<String>('bank-note'),
+      style: MoveraPageText.style(14.5, line: 21, color: MoveraPageColors.red),
+    ),
+  );
 }
 
 class _Line extends StatelessWidget {
@@ -343,12 +428,12 @@ class _Total extends StatelessWidget {
 }
 
 /// "Bank account": the bank and its last 4, "Add" or "Change", and the pill.
-/// The whole row opens the form.
+/// The whole row is one button.
 class _BankRow extends StatelessWidget {
-  const _BankRow({required this.bank, required this.onEdit});
+  const _BankRow({required this.bank, required this.onTap});
 
   final DriverBankDetails bank;
-  final VoidCallback onEdit;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -448,13 +533,13 @@ class _BankRow extends StatelessWidget {
         ),
       ),
     );
-    if (words.button == null) return MergeSemantics(child: row);
+    if (onTap == null) return MergeSemantics(child: row);
     return MergeSemantics(
       child: Semantics(
         button: true,
         child: InkWell(
           key: const ValueKey<String>('bank-edit'),
-          onTap: onEdit,
+          onTap: onTap,
           child: row,
         ),
       ),

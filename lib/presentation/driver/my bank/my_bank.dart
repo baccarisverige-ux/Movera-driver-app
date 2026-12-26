@@ -2,7 +2,6 @@ import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/payout/bank_details.dart';
 import 'package:movera/presentation/driver/my%20bank/bank_details_page.dart';
-import 'package:movera/presentation/driver/my%20bank/payout_bank_hold_line.dart';
 import 'package:movera/widgets/owned_route_exit.dart';
 import 'package:movera/widgets/single_route_entry.dart';
 import 'package:flutter/material.dart';
@@ -18,11 +17,9 @@ class MyBank extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Contract driverBankDetails: the zone says where he gives his bank. A
-    // company's driver who is not its owner gives none: his page as before.
+    // Contract driverBankDetails: the zone says where he gives his bank.
     if (LiveDriverServices.active &&
-        BankDetailsMode.current == BankDetailsMode.typed &&
-        payoutToFleetText(context) == null) {
+        BankDetailsMode.current == BankDetailsMode.typed) {
       return const BankDetailsPage();
     }
     return MoveraPage(

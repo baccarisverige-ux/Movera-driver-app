@@ -149,7 +149,7 @@ void main() {
   for (final (status, code, reason, words) in const [
     (403, 'forbidden', 'reauth_required', 'Sign in again'),
     (409, 'conflict', 'recent_contact_change', 'phone number or e-mail'),
-    (409, 'conflict', 'company_driver_no_bank', 'fleet'),
+    (409, 'conflict', 'company_driver_no_bank', 'connected to your fleet'),
     (409, 'conflict', 'bank_country_not_supported', 'your country'),
     (400, 'invalid_request', 'iban_country_not_supported', 'France'),
     (400, 'invalid_request', 'holder_missing', 'holder’s name'),

@@ -48,7 +48,7 @@ void main() {
   // the cleaning fee's own payout lines). Before: v0.18.262 (ANSWERS 18:28),
   // (movera-contracts d5fa63a4); the app still claims 0.18.252
   // (g30/claim_gate_test.dart says why). Before: v0.18.254 (L-DRIVER-CARD-PAYS).
-  // Bank page: the copy is v0.18.332 (movera-contracts 72974a17, branch
+  // Bank page: the copy is v0.18.332 (movera-contracts 4a445e2c, branch
   // claude/driver-bank-checked); the claim is unchanged.
   test('the copy is contract v0.18.332', () {
     expect(
