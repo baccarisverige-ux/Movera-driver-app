@@ -5,6 +5,7 @@ name: Map film (simulator, no signing, no upload)
 on:
   push:
     branches: [claude/map-edge-film]
+    paths: ['tool/map_film/**']
 
 permissions:
   contents: read

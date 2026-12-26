@@ -1,0 +1,28 @@
+name: Map film into the log
+
+# A copy of the simulator pictures readable from the run log alone.
+on:
+  push:
+    branches: [claude/map-edge-film]
+    paths: ['.github/workflows/map-film-log.yml']
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  log:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: map-film
+          path: shots
+          run-id: 51885721254
+          github-token: ${{ github.token }}
+      - run: |
+          command -v ffmpeg >/dev/null || { sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg >/dev/null; }
+          ls -la shots
+          cd shots; for f in s*.png; do ffmpeg -v error -i "$f" -vf scale=804:-2 -q:v 4 "${f%.png}.jpg"; done
+          ffmpeg -v error -i film.mp4 -vf "scale=540:-2,fps=24" -c:v libx264 -crf 24 -preset fast -an small.mp4; ls -la small.mp4
+          tar cf - s*.jpg small.mp4 | base64 -w 4000 | sed 's/^/B64:/'
