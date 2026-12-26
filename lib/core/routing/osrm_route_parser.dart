@@ -94,17 +94,37 @@ class OsrmRouteParser {
       if (steps is! List) {
         continue;
       }
+      // A2-2 repair 5: the way out of a roundabout keeps the arrow of its
+      // way in (the same angle and exit), so it does not change inside.
+      RouteInstruction? entry;
       for (var index = 0; index < steps.length; index++) {
         final step = steps[index];
         if (step is! Map<String, dynamic>) {
           continue;
         }
+        final kind = RouteManeuverTypeX.fromOsrm(_type(step));
+        final wayOut =
+            entry != null &&
+            (kind == RouteManeuverType.exitRoundabout ||
+                kind == RouteManeuverType.exitRotary);
         final parsed = _parseStep(
           step,
-          exitAngleDegrees: _exitAngle(steps, index),
+          exitAngleDegrees: wayOut
+              ? entry.exitAngleDegrees
+              : _exitAngle(steps, index),
+          exitNumberOf: wayOut ? entry.exitNumber : null,
         );
         if (parsed != null) {
           instructions.add(parsed);
+        }
+        if (kind == RouteManeuverType.roundabout ||
+            kind == RouteManeuverType.rotary) {
+          entry = parsed;
+        } else if (wayOut ||
+            (kind != RouteManeuverType.continueStraight &&
+                kind != RouteManeuverType.notification &&
+                kind != RouteManeuverType.newName)) {
+          entry = null;
         }
       }
     }
@@ -162,9 +182,17 @@ class OsrmRouteParser {
     return after == null ? null : (after - before + 540) % 360 - 180;
   }
 
+  static String? _type(Map<String, dynamic> step) {
+    final maneuver = step['maneuver'];
+    return maneuver is Map<String, dynamic> && maneuver['type'] is String
+        ? maneuver['type'] as String
+        : null;
+  }
+
   RouteInstruction? _parseStep(
     Map<String, dynamic> step, {
     double? exitAngleDegrees,
+    String? exitNumberOf,
   }) {
     final maneuver = step['maneuver'];
     if (maneuver is! Map<String, dynamic>) {
@@ -201,9 +229,9 @@ class OsrmRouteParser {
         : exit is num && exit.isFinite && exit == exit.truncateToDouble()
         ? exit.toInt()
         : null;
-    final exitNumber = parsedExit != null && parsedExit > 0
-        ? parsedExit.toString()
-        : null;
+    final exitNumber =
+        exitNumberOf ??
+        (parsedExit != null && parsedExit > 0 ? parsedExit.toString() : null);
     final distance = step['distance'];
     String? text(String key) {
       final value = step[key];
