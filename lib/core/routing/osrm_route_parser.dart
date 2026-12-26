@@ -182,6 +182,13 @@ class OsrmRouteParser {
     return after == null ? null : (after - before + 540) % 360 - 180;
   }
 
+  /// A2-2 names guard (owner: names in French, English or Swedish only):
+  /// a name with a letter outside the Latin script is not shown.
+  static final _notLatin = RegExp(r'[^\P{L}\p{Script=Latin}]', unicode: true);
+
+  static String? _latinOnly(String? name) =>
+      name == null || _notLatin.hasMatch(name) ? null : name;
+
   static String? _type(Map<String, dynamic> step) {
     final maneuver = step['maneuver'];
     return maneuver is Map<String, dynamic> && maneuver['type'] is String
@@ -220,7 +227,9 @@ class OsrmRouteParser {
     final modifier = maneuver['modifier'] is String
         ? maneuver['modifier'] as String
         : '';
-    final roadName = step['name'] is String ? step['name'] as String : null;
+    final roadName = _latinOnly(
+      step['name'] is String ? step['name'] as String : null,
+    );
     final exit = maneuver['exit'];
     final int? parsedExit = exit is int
         ? exit
@@ -235,7 +244,9 @@ class OsrmRouteParser {
     final distance = step['distance'];
     String? text(String key) {
       final value = step[key];
-      return value is String && value.trim().isNotEmpty ? value.trim() : null;
+      return value is String && value.trim().isNotEmpty
+          ? _latinOnly(value.trim())
+          : null;
     }
 
     // The first intersection is the maneuver itself: its lanes are the
