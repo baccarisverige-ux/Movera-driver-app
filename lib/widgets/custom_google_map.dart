@@ -402,8 +402,12 @@ class _CustomGoogleMapState extends State<CustomGoogleMap> {
     if (!mounted || _livePushQueued) return;
     _livePushQueued = true;
     SchedulerBinding.instance.addPostFrameCallback((_) {
-      _livePushQueued = false;
-      _pushLiveMarker();
+      // After the messages of this frame's build (they leave in a microtask),
+      // or a change could reach the phone before its marker does.
+      scheduleMicrotask(() {
+        _livePushQueued = false;
+        _pushLiveMarker();
+      });
     });
     SchedulerBinding.instance.scheduleFrame();
   }
@@ -417,12 +421,16 @@ class _CustomGoogleMapState extends State<CustomGoogleMap> {
     }
     final next = _liveNow;
     final updates = MarkerUpdates.from(_liveShown, next);
-    _liveShown = next;
-    if (updates.markersToAdd.isEmpty &&
-        updates.markersToChange.isEmpty &&
-        updates.markerIdsToRemove.isEmpty) {
+    // Only [GoogleMap] itself adds and removes: it keeps its own list, and
+    // the phone draws an id added twice as two markers, the first one never
+    // to be removed. What is sent here only changes markers it knows.
+    if (updates.markersToAdd.isNotEmpty ||
+        updates.markerIdsToRemove.isNotEmpty) {
+      setState(() {});
       return;
     }
+    _liveShown = next;
+    if (updates.markersToChange.isEmpty) return;
     unawaited(
       GoogleMapsFlutterPlatform.instance.updateMarkers(
         updates,
