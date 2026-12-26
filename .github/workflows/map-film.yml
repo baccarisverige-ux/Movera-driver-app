@@ -1,0 +1,64 @@
+name: Map film (simulator, no signing, no upload)
+
+# Films the real Google map on an iPhone simulator: today's map and the
+# separate test map. Runs only on its own branch.
+on:
+  push:
+    branches: [claude/map-edge-film]
+
+permissions:
+  contents: read
+
+jobs:
+  film:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode 26
+        run: |
+          set -euo pipefail
+          x="$(ls -d /Applications/Xcode_2[6-9]*.app | grep -v -i beta | sort -V | tail -1)"
+          sudo xcode-select -s "$x/Contents/Developer"
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.47.7'
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - name: Build
+        env:
+          MAPS_KEY: ${{ secrets.IOS_MAPS_API_KEY }}
+        run: |
+          set -euo pipefail
+          MAPS_KEY="$(printf '%s' "${MAPS_KEY:-}" | tr -d '[:space:]')"
+          [ -n "$MAPS_KEY" ] || { echo "::error::No maps key"; exit 1; }
+          echo "::add-mask::$MAPS_KEY"
+          printf 'GOOGLE_MAPS_API_KEY = %s\n' "$MAPS_KEY" > ios/Flutter/Secrets.xcconfig
+          grep -q 'Secrets.xcconfig' ios/Flutter/Debug.xcconfig || echo '#include? "Secrets.xcconfig"' >> ios/Flutter/Debug.xcconfig
+          export GOOGLE_MAPS_API_KEY="$MAPS_KEY"
+          flutter build ios --simulator --debug -t tool/map_film/main.dart \
+            --dart-define=MAP_TODAY=9fdc5d9e56d4a0916c77a424 \
+            --dart-define=MAP_TEST=9fdc5d9e56d4a091fb18b221
+          rm -f ios/Flutter/Secrets.xcconfig
+      - name: Film
+        run: |
+          set -euo pipefail
+          mkdir -p shots
+          rt="$(xcrun simctl list runtimes -j | python3 -c 'import json,sys; r=[x for x in json.load(sys.stdin)["runtimes"] if x.get("isAvailable") and ".iOS-2" in x["identifier"]]; r.sort(key=lambda x:[int(y) for y in x["version"].split(".")]); print(r[-1]["identifier"])')"
+          ty="$(xcrun simctl list devicetypes -j | python3 -c 'import json,sys; d={x["name"]:x["identifier"] for x in json.load(sys.stdin)["devicetypes"]}; print(next(d[n] for n in ("iPhone 17 Pro","iPhone 16 Pro","iPhone 17") if n in d))')"
+          u="$(xcrun simctl create film "$ty" "$rt")"
+          xcrun simctl boot "$u"; xcrun simctl bootstatus "$u" -b
+          xcrun simctl install "$u" build/ios/iphonesimulator/Runner.app
+          xcrun simctl io "$u" recordVideo --codec h264 --force shots/film.mp4 & rec=$!
+          sleep 3
+          xcrun simctl launch "$u" se.movera.driver
+          for i in $(seq 1 26); do sleep 10; xcrun simctl io "$u" screenshot "shots/s$(printf %02d $i).png" >/dev/null 2>&1 || true; done
+          kill -INT $rec; wait $rec || true
+          ls -la shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: map-film
+          path: shots/
+          if-no-files-found: warn
