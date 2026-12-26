@@ -1084,18 +1084,6 @@ abstract class AppLocalizations {
   /// **'Too many changes — try again in an hour'**
   String get contactChangeTooMany;
 
-  /// Owner 2026-11-11 (v0.18.66 §87, app only): bottom line of the Account screen, app version and build number, e.g. Version 1.0.0 (583).
-  ///
-  /// In en, this message translates to:
-  /// **'Version {version} ({build})'**
-  String appVersionLine(String version, String build);
-
-  /// Owner 2026-11-11 (v0.18.66 §87): the Account version line when the build has no build number.
-  ///
-  /// In en, this message translates to:
-  /// **'Version {version}'**
-  String appVersionOnly(String version);
-
   /// G30 (contract v0.18.76 emailVerified, owner 2026-11-12): title and button of the check of the current address; the Home line's button.
   ///
   /// In en, this message translates to:

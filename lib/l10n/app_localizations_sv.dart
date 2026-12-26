@@ -565,16 +565,6 @@ class AppLocalizationsSv extends AppLocalizations {
       'För många ändringar – försök igen om en timme';
 
   @override
-  String appVersionLine(String version, String build) {
-    return 'Version $version ($build)';
-  }
-
-  @override
-  String appVersionOnly(String version) {
-    return 'Version $version';
-  }
-
-  @override
   String get contactVerifyEmail => 'Verifiera e-post';
 
   @override

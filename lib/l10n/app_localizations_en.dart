@@ -567,16 +567,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get contactChangeTooMany => 'Too many changes — try again in an hour';
 
   @override
-  String appVersionLine(String version, String build) {
-    return 'Version $version ($build)';
-  }
-
-  @override
-  String appVersionOnly(String version) {
-    return 'Version $version';
-  }
-
-  @override
   String get contactVerifyEmail => 'Verify e-mail';
 
   @override

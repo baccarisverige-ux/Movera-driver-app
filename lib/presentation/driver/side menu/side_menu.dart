@@ -10,6 +10,7 @@ import 'package:movera/core/notifications/driver_notifications.dart';
 import 'package:movera/presentation/driver/auth/auth_navigation.dart';
 import 'package:movera/presentation/driver/deferred_screens.dart';
 import 'package:movera/presentation/driver/preferences/preferences.dart';
+import 'package:movera/presentation/driver/profile/app_version_line.dart';
 import 'package:movera/presentation/driver/promotions/promotions_badge.dart';
 import 'package:movera/presentation/driver/scheduled%20rides/scheduled_rides.dart';
 import 'package:movera/presentation/driver/side%20menu/side_menu_v1.dart';
@@ -181,7 +182,7 @@ class _DriverSideMenuState extends State<DriverSideMenu> {
               controller: _pager,
               onPageChanged: (page) => setState(() => _page = page),
               children: [
-                _list('driver-menu-list', [
+                _list(0, 'driver-menu-list', [
                   _profileRow(context, session),
                   MoveraRow.thin(
                     icon: MoveraIcon.wallet,
@@ -205,7 +206,7 @@ class _DriverSideMenuState extends State<DriverSideMenu> {
                     ),
                   ),
                 ]),
-                _list('driver-menu-list-2', [
+                _list(1, 'driver-menu-list-2', [
                   MoveraRow.thin(
                     // The car-types icon of wmenu5 (wsup1.cjs TX), thin like the rest.
                     leading: SvgPicture.asset(
@@ -237,24 +238,59 @@ class _DriverSideMenuState extends State<DriverSideMenu> {
     );
   }
 
-  Widget _list(String key, List<Widget> rows) => ListView(
-    key: PageStorageKey<String>(key),
-    // The dots' touch row reaches (48 − 6.5) / 2 below the dots; the
-    // bottom padding gives it back, so the list is exactly as long as before.
-    padding: EdgeInsets.only(
-      bottom:
-          24 -
-          (_dotTouch - _dotSize) / 2 +
-          MediaQuery.paddingOf(context).bottom,
+  Widget _list(int page, String key, List<Widget> rows) => ClipRect(
+    child: CustomScrollView(
+      key: PageStorageKey<String>(key),
+      slivers: [
+        SliverToBoxAdapter(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            // wmenu5: the dots stand under the rows.
+            children: [
+              MoveraThinList(children: rows),
+              // The dots' 48-point touch row takes its middle from this gap,
+              // so the dots stand where they stood (wmenu5).
+              const SizedBox(height: 70 - (_dotTouch - _dotSize) / 2),
+              _dots(),
+            ],
+          ),
+        ),
+        // The version at the very bottom of the page; when the rows fill the
+        // page, after them.
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: Align(
+            alignment: Alignment.bottomCenter,
+            child: Padding(
+              padding: EdgeInsets.only(bottom: _versionBottom()),
+              child: _still(page, const AppVersionLine()),
+            ),
+          ),
+        ),
+      ],
     ),
-    // wmenu5: the dots stand under the rows.
-    children: [
-      MoveraThinList(children: rows),
-      // The dots' 48-point touch row takes its middle from this gap, so the
-      // dots stand where they stood (wmenu5).
-      const SizedBox(height: 70 - (_dotTouch - _dotSize) / 2),
-      _dots(),
-    ],
+  );
+
+  /// version-small-1.png: the line's middle 33 above the bottom edge, over
+  /// iPhone's home line; above a taller bar of buttons (Android).
+  double _versionBottom() {
+    final bar = MediaQuery.paddingOf(context).bottom;
+    return bar > 34 ? bar + 4 : 27.6;
+  }
+
+  /// Keeps [child] in its place on the screen while the pages are swiped:
+  /// it goes back as far as its page has moved. Each page shows only the part
+  /// inside itself (the ClipRect), so the two parts make one line.
+  Widget _still(int page, Widget child) => AnimatedBuilder(
+    animation: _pager,
+    child: child,
+    builder: (_, child) {
+      final at = _pager.hasClients ? _pager.position : null;
+      final moved = at != null && at.hasPixels && at.hasViewportDimension
+          ? at.pixels - page * at.viewportDimension
+          : 0.0;
+      return Transform.translate(offset: Offset(moved, 0), child: child);
+    },
   );
 
   static const double _dotSize = 6.5;
