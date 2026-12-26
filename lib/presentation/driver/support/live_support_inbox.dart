@@ -105,7 +105,7 @@ class _LiveSupportInboxState extends State<LiveSupportInbox>
       // Job 34: one page for four quick taps.
       openSingle<void>(context, () async {
         // The topics the page read for its rows: no second read.
-        final topics = await _topics;
+        final start = await _start;
         if (!mounted) return;
         SupportTrip? trip;
         if (supportTripTopics.contains(category)) {
@@ -120,7 +120,8 @@ class _LiveSupportInboxState extends State<LiveSupportInbox>
         await openSupportWritePage(
           context,
           tickets: widget.tickets,
-          topics: topics,
+          topics: start.topics,
+          ai: start.ai,
           category: category,
           trip: trip,
           tripPicker: widget.tripPicker,
@@ -141,12 +142,14 @@ class _LiveSupportInboxState extends State<LiveSupportInbox>
     if (!mounted) return;
     // A block, not an arrow: setState must not get the Future back.
     setState(() {
-      _topics = widget.tickets.topics();
+      _start = widget.tickets.start();
+      _topics = _start.then((start) => start.topics);
     });
   }
 
   /// The topics as rows on the page (wsup1), read with the tickets.
-  late Future<List<String>?> _topics = widget.tickets.topics();
+  late var _start = widget.tickets.start();
+  late Future<List<String>?> _topics = _start.then((start) => start.topics);
 
   @override
   Widget build(BuildContext context) => SupportInboxPage(

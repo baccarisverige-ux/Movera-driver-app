@@ -11,12 +11,12 @@ import 'package:movera/core/content/driver_app_texts.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/support/server_support_tickets.dart';
 import 'package:movera/core/support/support_trip.dart';
+import 'package:movera/presentation/driver/support/live_support_inbox.dart';
 import 'package:movera/presentation/driver/support/support_ai.dart';
 import 'package:movera/presentation/driver/support/support_chat_parts.dart';
 import 'package:movera/presentation/driver/support/support_conversation.dart';
 import 'package:movera/presentation/driver/support/support_inbox_page.dart';
 import 'package:movera/presentation/driver/support/support_top_bar.dart';
-import 'package:movera/presentation/driver/support/support_words.dart';
 import 'package:movera/presentation/driver/support/support_write_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -581,6 +581,117 @@ void main() {
     await t.pumpAndSettle();
     expect(robot, findsNothing);
     expect(inBar(tr.supportMovera), findsOneWidget);
+  });
+
+  group('told with the topics, before he writes', () {
+    const yesHint = {'answersFirst': true, 'name': _ai};
+
+    Future<GlobalKey> opens(WidgetTester t) async {
+      final page = await show(
+        t,
+        LiveSupportInbox(tickets: desk.tickets, clock: () => _now),
+      );
+      await t.pumpAndSettle();
+      await t.tap(byName('live-ticket-new'));
+      await t.pumpAndSettle();
+      return page;
+    }
+
+    Future<void> sends(WidgetTester t) async {
+      await chooseTopic(t, 'other');
+      writes('A question');
+      await t.enterText(byName('live-ticket-message'), 'A question');
+      await t.pump();
+      await t.tap(byName('live-ticket-send'));
+      await rest(t, 3000);
+    }
+
+    testWidgets('yes: the robot from the start, and it stays when the ticket '
+        'says that the AI writes', (t) async {
+      desk.hint = yesHint;
+      final page = await opens(t);
+      await designShot(t, page, 'ai-start-en');
+      expect(robot, findsOneWidget);
+      expect(inBar(_ai), findsOneWidget);
+      expect(inBar(tr.supportAiAgent), findsOneWidget);
+      desk.aiState = 'thinking';
+      await sends(t);
+      expect(robot, findsOneWidget);
+      expect(inBar(tr.supportAiWriting), findsOneWidget);
+      await t.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('yes, but the ticket has no state: an ordinary chat, the bar '
+        'as high as before, nothing says why', (t) async {
+      desk.hint = yesHint;
+      await opens(t);
+      expect(robot, findsOneWidget);
+      final high = t.getSize(find.byType(SupportTopBar)).height;
+      await sends(t);
+      await t.pumpAndSettle();
+      expect(robot, findsNothing);
+      expect(dots, findsNothing);
+      expect(inBar(_ai), findsNothing);
+      expect(inBar(tr.supportMovera), findsOneWidget);
+      expect(find.text('A question'), findsOneWidget);
+      expect(find.text(tr.supportReplyFailed), findsNothing);
+      expect(t.getSize(find.byType(SupportTopBar)).height, high);
+    });
+
+    for (final (what, hint) in <(String, Object?)>[
+      ('absent', null),
+      ('no', {'answersFirst': false, 'name': _ai}),
+      ('not a yes', {'answersFirst': 'true', 'name': _ai}),
+      ('no name', {'answersFirst': true}),
+      ('an empty name', {'answersFirst': true, 'name': ' '}),
+      ('a name that is no text', {'answersFirst': true, 'name': 7}),
+      ('a word', 'yes'),
+      ('a list', [true]),
+    ]) {
+      testWidgets('$what: the page of today, with its topics', (t) async {
+        desk.hint = hint;
+        expect(await t.runAsync(desk.tickets.topics), supportTopics);
+        final page = await opens(t);
+        if (hint == null) await designShot(t, page, 'ai-start-off-en');
+        expect(robot, findsNothing);
+        expect(inBar(tr.supportMovera), findsOneWidget);
+        expect(inBar(tr.supportAiAgent), findsNothing);
+        expect(byName('live-ticket-choice-other'), findsOneWidget);
+      });
+    }
+
+    testWidgets('the topics could not be read: the page of today; read again '
+        'it says yes, and the robot comes', (t) async {
+      desk
+        ..hint = yesHint
+        ..topicsDown = true;
+      await opens(t);
+      expect(robot, findsNothing);
+      desk.topicsDown = false;
+      await t.tap(byName('live-ticket-topics-again'));
+      await t.pumpAndSettle();
+      expect(robot, findsOneWidget);
+    });
+
+    testWidgets('help with one trip reads it too', (t) async {
+      desk.hint = yesHint;
+      await show(
+        t,
+        Builder(
+          builder: (context) => TextButton(
+            onPressed: () => openSupportTripHelp(
+              context,
+              tickets: desk.tickets,
+              trip: const SupportTrip(tripId: 'trp_1'),
+            ),
+            child: const Text('open'),
+          ),
+        ),
+      );
+      await t.tap(find.text('open'));
+      await t.pumpAndSettle();
+      expect(robot, findsOneWidget);
+    });
   });
 
   testWidgets('less motion: nothing moves, all is there', (t) async {

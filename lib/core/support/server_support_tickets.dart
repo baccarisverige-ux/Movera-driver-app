@@ -345,18 +345,33 @@ class ServerSupportTickets {
   /// v0.18.15: the topics that are on (contract order); all seven when the
   /// server is older (404). Job 19: null when the list could not be read; the
   /// app then does not offer topics that may be off.
-  Future<List<String>?> topics() async {
+  Future<List<String>?> topics() async => (await start()).topics;
+
+  /// The same read for the page he writes on, with `supportAi` of v0.18.323
+  /// (`supportDesk.aiFirst.beforeWriting`). [ai]: the AI's name when it
+  /// answers first if he writes now; null in every other case, and nothing
+  /// says which. Only a hint: after his first message [ServerTicket.aiState]
+  /// decides.
+  Future<({List<String>? topics, String? ai})> start() async {
     try {
       final answer = await _api.get('/api/v1/support/topics');
       final on = [
         for (final item in (answer['topics'] as List? ?? const []))
           if (supportTopics.contains(item)) item.toString(),
       ];
-      return on.isEmpty ? supportTopics : on;
+      return (
+        topics: on.isEmpty ? supportTopics : on,
+        ai: switch (answer['supportAi']) {
+          {'answersFirst': true, 'name': final String name}
+              when name.trim().isNotEmpty =>
+            name.trim(),
+          _ => null,
+        },
+      );
     } on ApiError catch (error) {
-      return error.statusCode == 404 ? supportTopics : null;
+      return (topics: error.statusCode == 404 ? supportTopics : null, ai: null);
     } catch (_) {
-      return null;
+      return (topics: null, ai: null);
     }
   }
 }

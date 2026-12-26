@@ -95,12 +95,13 @@ Future<void> openSupportTripHelp(
   required ServerSupportTickets tickets,
   required SupportTrip trip,
 }) async {
-  final topics = await tickets.topics();
+  final start = await tickets.start();
   if (!context.mounted) return;
   return openSupportWritePage(
     context,
     tickets: tickets,
-    topics: topics,
+    topics: start.topics,
+    ai: start.ai,
     trip: trip,
     onNew: () {
       if (!context.mounted) return;
@@ -156,8 +157,8 @@ class SupportWritePage extends StatefulWidget {
   final DateTime Function()? clock;
 
   /// The AI's name when the server says before his first message that the AI
-  /// answers him; null: today's page. No server says it yet, so nothing
-  /// gives it. After his message only the ticket counts.
+  /// answers him ([ServerSupportTickets.start]); null: today's page. After
+  /// his message only the ticket counts.
   final String? ai;
 
   @override
@@ -191,6 +192,7 @@ class _SupportWritePageState extends State<SupportWritePage>
   final _sendKey = SupportSendKey();
   static const _unread = ['other'];
   late List<String> _categories = widget.categories ?? _unread;
+  late String? _ai = widget.ai;
   late bool _topicsFailed = widget.categories == null;
   bool _readingTopics = false;
 
@@ -385,14 +387,16 @@ class _SupportWritePageState extends State<SupportWritePage>
       _chooseAgain();
       _error = tr.supportTopicClosed;
     });
-    final on = await widget.tickets.topics();
+    final start = await widget.tickets.start();
     if (!mounted) return;
+    final on = start.topics;
     final all = on ?? _unread;
     final others = [
       for (final topic in all)
         if (topic != refused) topic,
     ];
     setState(() {
+      _ai = start.ai;
       _topicsFailed = on == null;
       _categories = others.isEmpty ? all : others;
       _sending = false;
@@ -402,11 +406,13 @@ class _SupportWritePageState extends State<SupportWritePage>
   /// "Try again" under the topic: only the list changes, not what he wrote.
   Future<void> _retryTopics() async {
     setState(() => _readingTopics = true);
-    final on = await widget.tickets.topics();
+    final start = await widget.tickets.start();
     if (!mounted) return;
+    final on = start.topics;
     setState(() {
       _readingTopics = false;
       if (on == null) return;
+      _ai = start.ai;
       _topicsFailed = false;
       _categories = on;
       if (_category != null && !on.contains(_category)) _chooseAgain();
@@ -532,7 +538,7 @@ class _SupportWritePageState extends State<SupportWritePage>
       // Movera's colours, never the default purple (job 19).
       child: MoveraPage(
         title: tr.supportMovera,
-        header: SupportTopBar(ai: widget.ai),
+        header: SupportTopBar(ai: _ai),
         white: true,
         resizeToAvoidBottomInset: true,
         body: SupportPageBody(

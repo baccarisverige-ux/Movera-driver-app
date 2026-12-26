@@ -35,6 +35,10 @@ class ChatDesk {
   /// The answer call: held until completed, or refused.
   Completer<void>? holdAnswer;
 
+  /// `supportAi` of the topics (contract `aiFirst.beforeWriting`).
+  Object? hint;
+  bool topicsDown = false;
+
   /// The answer's 409 with this reason in place of taking it.
   String? answerRefused;
   bool answersDown = false;
@@ -68,7 +72,12 @@ class ChatDesk {
     final parts = request.url.pathSegments;
     if (request.method == 'GET') {
       if (parts.last == 'topics') {
-        return _json({'country': 'SE', 'topics': supportTopics});
+        if (topicsDown) return _json({'code': 'unavailable'}, 503);
+        return _json({
+          'country': 'SE',
+          'topics': supportTopics,
+          'supportAi': ?hint,
+        });
       }
       reads++;
       if (down || (readsDown && holdRead == null)) {
