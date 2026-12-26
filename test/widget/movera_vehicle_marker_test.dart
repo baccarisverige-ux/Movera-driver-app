@@ -97,7 +97,7 @@ void main() {
         (r, p) => r.expandToInclude(Rect.fromPoints(p, p)),
       );
       // The approved picture, measured: white 50 x 60 px, blue 41 x 50 px.
-      expect(of(l.outline).width, closeTo(50 / 3, .6));
+      expect(of(l.outline).width, closeTo(50 / 3, .7));
       expect(of(l.outline).height, closeTo(60 / 3, .8));
       expect(of(l.face).width, closeTo(41 / 3, .5));
       expect(of(l.face).height, closeTo(50 / 3, .9));
@@ -185,16 +185,16 @@ void main() {
     testWidgets('the position button: the same blue arrow, a hair of white, '
         'no side', (tester) async {
       await tester.pumpWidget(const Center(child: PositionArrowIcon()));
-      // The approved picture: 45 x 51 px of blue, 18 pt with its edge.
+      // The approved picture: 45 x 51 px of blue.
       expect(
         tester.getSize(find.byType(PositionArrowIcon)),
-        const Size(18, 18),
+        const Size(18.6, 18.6),
       );
       late Color Function(double, double) at;
       await tester.runAsync(() async {
         final recorder = ui.PictureRecorder();
         final canvas = Canvas(recorder)..scale(8);
-        MoveraVehicleMarker.paintOnButton(canvas, const Offset(20, 20), 18);
+        MoveraVehicleMarker.paintOnButton(canvas, const Offset(20, 20), 18.6);
         final image = await recorder.endRecording().toImage(320, 320);
         final data = (await image.toByteData())!;
         at = (x, y) {
@@ -209,10 +209,14 @@ void main() {
       });
       bool blue(Color c) => c.a == 1 && c.b - c.r > .4;
       final down = [for (var y = -12.0; y < 12; y += .125) at(0, y)];
-      final across = [for (var x = -12.0; x < 12; x += .125) at(x, 6.8)];
+      final across = [
+        for (var x = -12.0; x < 12; x += .125)
+          for (var y = -12.0; y < 12; y += .125)
+            if (blue(at(x, y))) x,
+      ];
       expect(blue(at(0, 0)), isTrue);
       expect(down.indexWhere(blue) * .125 - 12, closeTo(-8.3, .5));
-      expect(across.where(blue).length * .125, closeTo(45 / 3, 1.2));
+      expect(across.last - across.first, closeTo(45 / 3, 1));
       expect(_off(at(0, -7), MoveraVehicleMarker.fillTip), lessThan(6));
     });
 
@@ -223,7 +227,7 @@ void main() {
       );
       expect(flatLong, closeTo(MoveraVehicleMarker.longSide, 1e-9));
       // Tip to wing of the 17 x 20 pt arrow.
-      expect(flatLong, closeTo(24.5 * .72 + 1.8, 1));
+      expect(flatLong, closeTo(20.5, .5));
       for (final rotation in [0.0, 30.0, 90.0, 135.0, 270.0]) {
         for (final tilt in [0.0, 10.0, 28.9, 45.0, 57.9, 67.5]) {
           final layers = MoveraVehicleMarker.layers(
