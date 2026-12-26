@@ -28,7 +28,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:flutter/gestures.dart' show PointerDeviceKind, VelocityTracker;
+import 'package:flutter/gestures.dart'
+    show GestureBinding, PointerDeviceKind, VelocityTracker;
 import 'package:movera/core/navigation/route_camera_fit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
@@ -255,6 +256,9 @@ class _DriverHomeState extends State<DriverHome>
     _foreground =
         state == AppLifecycleState.resumed ||
         state == AppLifecycleState.inactive;
+    if (state != AppLifecycleState.resumed) {
+      _HomeMapPanels(this)._letGoOfSheet();
+    }
     if (state == AppLifecycleState.resumed) {
       _HomeRecovery(this)._rearmWallClockTimers();
       _HomeAccount(this)._refreshLiveBadgesOnResume();
@@ -410,6 +414,10 @@ class _DriverHomeState extends State<DriverHome>
   double _sheetPointerVelocity = 0;
   double _sheetPointerTravel = 0;
   double _sheetPointerStartPos = 0;
+
+  /// The finger that drags the sheet (its dock, its list or the radar).
+  int? _sheetFinger;
+  bool _sheetFingerTaken = false;
   double _sheetPointerLastY = 0;
   VelocityTracker _sheetVelocity = VelocityTracker.withKind(
     PointerDeviceKind.touch,
@@ -1023,25 +1031,10 @@ class _DriverHomeState extends State<DriverHome>
                         footer: _HomeMapSheet(this)._homeDockFooter(),
 
                         panelBuilder: (ScrollController sc) =>
-                            PointerInterceptor(
-                              child: Listener(
-                                behavior: HitTestBehavior.opaque,
-                                onPointerDown: _HomeMapSheet(
-                                  this,
-                                )._onSheetPointerDown,
-                                onPointerMove: _HomeMapSheet(
-                                  this,
-                                )._onSheetPointerMove,
-                                onPointerUp: _HomeMapSheet(
-                                  this,
-                                )._onSheetPointerEnd,
-                                onPointerCancel: _HomeMapSheet(
-                                  this,
-                                )._onSheetPointerEnd,
-                                child: _activationHold && !isAccountActivated
-                                    ? _HomeMapSheet(this)._inactiveSheetFace()
-                                    : _HomeMapSheet(this).panelColumn(sc),
-                              ),
+                            _HomeMapPanels(this)._sheetPointer(
+                              _activationHold && !isAccountActivated
+                                  ? _HomeMapSheet(this)._inactiveSheetFace()
+                                  : _HomeMapSheet(this).panelColumn(sc),
                             ),
                         body: Stack(
                           fit: StackFit.expand,

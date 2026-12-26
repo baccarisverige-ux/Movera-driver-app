@@ -14,8 +14,11 @@ PanelController _panel(WidgetTester t) =>
     t.widget<SlidingUpPanel>(find.byType(SlidingUpPanel)).controller!;
 double _pos(WidgetTester t) => _panel(t).panelPosition;
 
-Future<void> _settle(WidgetTester t) =>
-    advanceAnimation(t, const Duration(milliseconds: 900));
+Future<void> _settle(WidgetTester t) async {
+  for (var i = 0; i < 30; i++) {
+    await t.pump(const Duration(milliseconds: 50));
+  }
+}
 
 /// Home on a phone whose own line at the bottom is [line] pt high;
 /// [gestures] is the strip Android keeps for its own swipes.
@@ -135,7 +138,10 @@ void main() {
     }
   });
 
-  for (final (name, x, up) in [('an icon', 40.0, 66.0), ('radar', 195.0, 100.0)]) {
+  for (final (name, x, up) in [
+    ('an icon', 40.0, 66.0),
+    ('radar', 195.0, 100.0),
+  ]) {
     testWidgets('app goes inactive in the middle of a drag from $name: back '
         'to closed', (t) async {
       await _home(t);

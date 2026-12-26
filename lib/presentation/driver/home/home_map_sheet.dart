@@ -545,6 +545,7 @@ extension _HomeMapSheet on _DriverHomeState {
   void _onSheetPointerDown(PointerDownEvent event) {
     _sheetTrace.down();
     _sheetPointerActive = true;
+    _sheetFinger = event.pointer;
     _sheetPointerLastY = event.position.dy;
     _sheetVelocity = VelocityTracker.withKind(event.kind)
       ..addPosition(event.timeStamp, event.position);
@@ -572,6 +573,7 @@ extension _HomeMapSheet on _DriverHomeState {
         : _sheetVelocity.getVelocity().pixelsPerSecond.dy;
     _sheetTrace.up(_sheetPointerVelocity);
     _sheetPointerActive = false;
+    _sheetFinger = null;
     // Resting at middle or fully open cannot suppress gestures on the
     // *exposed* area above the sheet. Its own overlay handles touch blocking.
     _setMapGesturesBlocked(false);
@@ -582,6 +584,11 @@ extension _HomeMapSheet on _DriverHomeState {
     // spring as a tap; no late correction afterwards.
     // An Exclusive card on top holds the sheet closed.
     if (_sheetPointerTravel > 6 && _outsideRadarOffer == null) {
+      if (event is PointerCancelEvent) {
+        // The phone took the finger (app switch): as if never touched.
+        unawaited(_springPanelTo(_sheetPointerStartPos));
+        return;
+      }
       unawaited(_snapHomeSheet(velocity: _sheetPointerVelocity));
     }
   }

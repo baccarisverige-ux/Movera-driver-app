@@ -23,17 +23,51 @@ extension _HomeMapPanels on _DriverHomeState {
   }
 
   void _onRadarSheetDragEnd(DragEndDetails details) {
+    if (_sheetFingerTaken) {
+      if (_panelController.isAttached && _outsideRadarOffer == null) {
+        unawaited(_springPanelTo(_sheetPointerStartPos));
+      }
+      return;
+    }
     _settleHomeSheet(velocity: details.primaryVelocity ?? 0);
   }
 
   Widget _radarDragToSheet({required Widget child}) {
-    return GestureDetector(
-      behavior: HitTestBehavior.translucent,
-      onVerticalDragStart: _onRadarSheetDragStart,
-      onVerticalDragUpdate: _onRadarSheetDragUpdate,
-      onVerticalDragEnd: _onRadarSheetDragEnd,
-      child: child,
+    return Listener(
+      onPointerDown: (event) {
+        _sheetFinger = event.pointer;
+        _sheetFingerTaken = false;
+        _sheetPointerStartPos = _panelController.isAttached
+            ? _panelController.panelPosition
+            : 0;
+      },
+      onPointerUp: (_) => _sheetFinger = null,
+      onPointerCancel: (_) {
+        _sheetFinger = null;
+        _sheetFingerTaken = true;
+      },
+      child: GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        onVerticalDragStart: _onRadarSheetDragStart,
+        onVerticalDragUpdate: _onRadarSheetDragUpdate,
+        onVerticalDragEnd: _onRadarSheetDragEnd,
+        child: child,
+      ),
     );
+  }
+
+  /// Owner 2026-12-26: the app goes away in the middle of a drag (an app
+  /// switch, a call). The finger is no longer the sheet's, and the sheet
+  /// goes back to where it was; it is never left half open. A finger that
+  /// has not moved the sheet keeps its tap or its scroll.
+  void _letGoOfSheet() {
+    final finger = _sheetFinger;
+    if (finger == null ||
+        !_panelController.isAttached ||
+        (_panelController.panelPosition - _sheetPointerStartPos).abs() < .003) {
+      return;
+    }
+    GestureBinding.instance.cancelPointer(finger);
   }
 
   /// One quiet row of the Home sheet list: line icon, label, and a value
@@ -149,20 +183,27 @@ extension _HomeMapPanels on _DriverHomeState {
     );
   }
 
-  /// Owner 2026-12-03: height of the dead strip at the very bottom of the
-  /// Home sheet (8 pt ≈ 2 mm), measured from the bottom screen edge.
-  static const double sheetDeadZone = 8;
+  /// Height of the strip at the very bottom where a finger belongs to the
+  /// phone (owner 2026-12-26): the phone's own line, 34 pt on an iPhone
+  /// without a home button. Android's gesture strip counts too, up to the
+  /// 4 pt under the dock's icons, so it never covers one. A phone without
+  /// such a line keeps the 8 pt (about 2 mm) of 2026-12-03.
+  static double sheetDeadZone(BuildContext context) {
+    final line = MediaQuery.paddingOf(context).bottom;
+    if (line <= 0) return 8;
+    final gestures = MediaQuery.systemGestureInsetsOf(context).bottom;
+    return math.max(8, math.min(math.max(line, gestures), line + 4));
+  }
 
-  /// Owner 2026-12-03: the bottom 8 pt (~2 mm) of the Home sheet is dead
-  /// to touch. A pointer that starts there (the iOS home-indicator swipe)
-  /// reaches neither the sheet's drag nor the dock buttons. Nothing else
-  /// changes from 8 pt up.
+  /// A finger that starts on that strip (the swipe to another app) reaches
+  /// neither the sheet's drag nor the dock, however far it goes; only the
+  /// start counts. Nothing else changes above it.
   Widget _sheetDeadZoneLayer() {
     return Positioned(
       left: 0,
       right: 0,
       bottom: 0,
-      height: sheetDeadZone,
+      height: sheetDeadZone(context),
       child: PointerInterceptor(
         child: const AbsorbPointer(
           key: ValueKey<String>('home-sheet-dead-zone'),
