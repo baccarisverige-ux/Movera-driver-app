@@ -76,6 +76,7 @@ class MoveraPage extends StatefulWidget {
     this.action,
     this.bottom,
     this.white = false,
+    this.flat = false,
     this.resizeToAvoidBottomInset,
     this.header,
   }) : assert((children == null) != (body == null));
@@ -104,6 +105,9 @@ class MoveraPage extends StatefulWidget {
   /// Stays at the bottom ([MoveraBottomBar]).
   final Widget? bottom;
   final bool white;
+
+  /// The header has only a thin line under it, no shadow (My bank).
+  final bool flat;
   final bool? resizeToAvoidBottomInset;
 
   /// In place of the header with [title]: the top bar of the support pages.
@@ -270,18 +274,23 @@ class _Header extends StatelessWidget {
       padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top),
       decoration: BoxDecoration(
         color: Colors.white,
-        boxShadow: [
-          BoxShadow(
-            color: Color.fromRGBO(40, 44, 56, shadow ? .3 : 0),
-            offset: const Offset(0, 2),
-            blurRadius: 16.3,
-            spreadRadius: 3.3,
-          ),
-          const BoxShadow(
-            color: MoveraPageColors.headerLine,
-            spreadRadius: 1.63,
-          ),
-        ],
+        border: page.flat
+            ? const Border(bottom: BorderSide(color: MoveraPageColors.thinLine))
+            : null,
+        boxShadow: page.flat
+            ? null
+            : [
+                BoxShadow(
+                  color: Color.fromRGBO(40, 44, 56, shadow ? .3 : 0),
+                  offset: const Offset(0, 2),
+                  blurRadius: 16.3,
+                  spreadRadius: 3.3,
+                ),
+                const BoxShadow(
+                  color: MoveraPageColors.headerLine,
+                  spreadRadius: 1.63,
+                ),
+              ],
       ),
       child: Material(
         type: MaterialType.transparency,

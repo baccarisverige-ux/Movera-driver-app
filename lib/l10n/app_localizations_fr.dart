@@ -1728,6 +1728,63 @@ class AppLocalizationsFr extends AppLocalizations {
   String get bookedPayInCar => 'Payer à bord';
 
   @override
+  String get bankWaitingForYou => 'En attente pour vous';
+
+  @override
+  String get bankTotalWhenApproved =>
+      'Vous recevrez ce total quand votre banque sera approuvée.';
+
+  @override
+  String get bankAllWeeksIncluded =>
+      'Toutes vos semaines en attente sont incluses.';
+
+  @override
+  String get bankRowAdd => 'Ajouter';
+
+  @override
+  String get bankRowChange => 'Changer';
+
+  @override
+  String get bankPayouts => 'Versements';
+
+  @override
+  String get bankWeekNeedsBank => 'En attente des coordonnées bancaires';
+
+  @override
+  String get bankWeekInReview => 'En attente de vérification';
+
+  @override
+  String bankWeekPayoutOn(String date) {
+    return 'Versement le $date';
+  }
+
+  @override
+  String get bankErrSignInAgain =>
+      'Reconnectez-vous d\'abord, puis enregistrez votre compte bancaire';
+
+  @override
+  String get bankErrRecentContactChange =>
+      'Vous avez récemment changé de numéro ou d\'e-mail. Pour votre sécurité, attendez quelques jours avant d\'enregistrer un compte bancaire.';
+
+  @override
+  String get bankErrIbanCountry =>
+      'Le compte bancaire doit être en Suède ou en France.';
+
+  @override
+  String get bankErrNotSaved =>
+      'Impossible d\'enregistrer votre compte bancaire. Réessayez.';
+
+  @override
+  String bankErrHolderOwn(String first, String last) {
+    return 'Le nom du titulaire du compte doit être le vôtre, $first $last. Vérifiez le nom et réessayez.';
+  }
+
+  @override
+  String bankErrHolderCompany(String first, String last) {
+    return 'Le nom du titulaire du compte doit être celui du propriétaire de l’entreprise, $first $last. Vérifiez le nom et réessayez.';
+  }
+
+  @override
   String get chatHeaderLine => 'Un problème ? Utilisez Support ou SOS';
 
   @override

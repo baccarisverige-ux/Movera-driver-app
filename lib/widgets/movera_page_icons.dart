@@ -5,8 +5,8 @@ import 'package:movera/widgets/movera_page_style.dart';
 /// The Solar icons of the driver pages: solid ("bold", 27 pt grey) on the
 /// grey pages, thin ("linear", 24 pt dark) on the white ones (main menu,
 /// Support, Profile). By 480 Design, CC BY 4.0, from npm
-/// `@iconify-json/solar` 1.2.17 (credit in docs/DEPENDENCIES.md); [taxi] and
-/// [logOut] are Movera's own drawings.
+/// `@iconify-json/solar` 1.2.17 (credit in docs/DEPENDENCIES.md); [taxi],
+/// [logOut] and [bank] are Movera's own drawings.
 ///
 /// They are files in `assets/icons/solar/`, not Dart strings: main.dart.js
 /// does not grow. A new icon = its svg in `bold/` and/or `linear/` and one
@@ -17,6 +17,7 @@ enum MoveraIcon {
   alarm('alarm'),
   armchair('armchair'),
   bag5('bag-5', thin: true),
+  bank('bank', bold: false, thin: true),
   banknote('banknote'),
   banknote2('banknote-2'),
   bell('bell', thin: true),

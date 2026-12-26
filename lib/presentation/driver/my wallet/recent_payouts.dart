@@ -5,6 +5,7 @@ import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/core/live/live_earnings.dart';
 import 'package:movera/core/money/money.dart';
+import 'package:movera/presentation/driver/my%20bank/bank_details_page.dart';
 import 'package:movera/presentation/driver/my%20wallet/payout_movera_parts.dart';
 import 'package:movera/presentation/driver/my%20wallet/payout_week.dart';
 import 'package:movera/widgets/large_text.dart';
@@ -159,12 +160,21 @@ String? payoutRowDay(DriverPayout p) {
 /// ([items]); the end of the list reads the older pages, from [nextCursor]
 /// on, one at a time.
 class RecentPayoutsScreen extends StatefulWidget {
-  const RecentPayoutsScreen({super.key, required this.items, this.nextCursor});
+  const RecentPayoutsScreen({
+    super.key,
+    required this.items,
+    this.nextCursor,
+    this.paidOnly = false,
+  });
 
   final List<DriverPayout> items;
 
   /// [DriverPayoutPage.nextCursor] of the wallet's page; null: no older one.
   final String? nextCursor;
+
+  /// His typed bank is approved (picture driver-bank-11, screen 6): the
+  /// waiting weeks stand on My bank, so only the paid ones are here.
+  final bool paidOnly;
 
   @override
   State<RecentPayoutsScreen> createState() => _RecentPayoutsScreenState();
@@ -251,32 +261,106 @@ class _RecentPayoutsScreenState extends State<RecentPayoutsScreen> {
         _afterLayout();
         return false;
       },
-      child: MoveraPage(
-        title: tr.recentPayouts,
-        controller: _scroll,
-        children: [
-          if (_items.isEmpty && _cursor == null)
-            MoveraNotice(tr.walletLiveNoPayouts)
-          else
-            MoveraBand(
-              separator: MoveraSeparator.text,
+      child: widget.paidOnly
+          ? _paidPage(context)
+          : MoveraPage(
+              title: tr.recentPayouts,
+              controller: _scroll,
               children: [
-                for (final (index, payout) in _items.indexed)
-                  _week(context, index, payout),
-                if (_loading) const MoveraLoadingLine(),
-                if (_failed)
-                  MoveraRow(
-                    title: tr.walletLiveUnavailable,
-                    trailing: MoveraTextButton(
-                      key: const ValueKey<String>('payouts-older-retry'),
-                      label: tr.retry,
-                      onTap: () => unawaited(_older()),
-                    ),
+                if (_items.isEmpty && _cursor == null)
+                  MoveraNotice(tr.walletLiveNoPayouts)
+                else
+                  MoveraBand(
+                    separator: MoveraSeparator.text,
+                    children: [
+                      for (final (index, payout) in _items.indexed)
+                        _week(context, index, payout),
+                      if (_loading) const MoveraLoadingLine(),
+                      if (_failed)
+                        MoveraRow(
+                          title: tr.walletLiveUnavailable,
+                          trailing: MoveraTextButton(
+                            key: const ValueKey<String>('payouts-older-retry'),
+                            label: tr.retry,
+                            onTap: () => unawaited(_older()),
+                          ),
+                        ),
+                    ],
                   ),
               ],
             ),
-        ],
-      ),
+    );
+  }
+
+  /// The paid weeks as the owner's picture shows them; a tap still opens the
+  /// week's page.
+  Widget _paidPage(BuildContext context) {
+    final paid = [
+      for (final p in _items)
+        if (p.paid) p,
+    ];
+    return MoveraPage(
+      title: tr.recentPayouts,
+      controller: _scroll,
+      white: true,
+      flat: true,
+      closeButton: false,
+      children: [
+        if (paid.isEmpty && _cursor == null)
+          Padding(
+            padding: const EdgeInsets.only(top: 22),
+            child: MoveraNotice(tr.walletLiveNoPayouts),
+          ),
+        const SizedBox(height: 4),
+        for (final (index, payout) in paid.indexed)
+          InkWell(
+            key: ValueKey<String>(
+              'payouts-week-${payout.periodStart.toUtc().toIso8601String()}',
+            ),
+            onTap: payout.breakdown == null
+                ? null
+                : () => pushSingle(
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (_) =>
+                          PayoutWeekScreen(weeks: paid, index: index),
+                    ),
+                  ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: BankDetailsPage.side,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  BankWeekRow(
+                    week: payout,
+                    line: switch (payout.paidAt?.toLocal()) {
+                      final at? => tr.payoutChipPaid(DriverDates.dayMonth(at)),
+                      null => null,
+                    },
+                  ),
+                  if (payout.moveraParts.isNotEmpty)
+                    PayoutMoveraParts(parts: payout.moveraParts),
+                  const SizedBox(
+                    height: 1,
+                    child: ColoredBox(color: MoveraPageColors.thinLine),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        if (_loading) const MoveraLoadingLine(),
+        if (_failed)
+          MoveraRow(
+            title: tr.walletLiveUnavailable,
+            trailing: MoveraTextButton(
+              key: const ValueKey<String>('payouts-older-retry'),
+              label: tr.retry,
+              onTap: () => unawaited(_older()),
+            ),
+          ),
+      ],
     );
   }
 

@@ -4,6 +4,7 @@ import 'package:movera/core/admin/ride_check_admin_config.dart';
 import 'package:movera/core/content/driver_app_texts.dart';
 import 'package:movera/core/money/money.dart';
 import 'package:movera/core/notifications/driver_notifications.dart';
+import 'package:movera/core/payout/bank_details.dart';
 import 'package:movera/core/ratings/dont_match_again.dart';
 import 'package:movera/core/ride/zone_pin_rule.dart';
 
@@ -23,10 +24,14 @@ class DriverConfigParts {
     this.onTrip,
     this.dontMatchAgain,
     this.zonePin,
+    this.bankDetails,
   });
 
   /// Fix job 10 (v0.18.43 §64): the 1-star "don't match again" tick.
   final DontMatchAgain? dontMatchAgain;
+
+  /// Contract `bankDetails.mode`; a document without it = stripe.
+  final BankDetailsMode? bankDetails;
 
   /// Contract v0.18.8 `pickupPin`: whether the zone asks for a PIN on every
   /// ride.
@@ -63,6 +68,7 @@ class DriverConfigParts {
           ? DontMatchAgain.fromJson(json['dontMatchAgain'])
           : null,
       zonePin: ZonePinRule.fromJson(json['pickupPin']),
+      bankDetails: BankDetailsMode.of(json['bankDetails']),
     );
   }
 
@@ -70,6 +76,7 @@ class DriverConfigParts {
   void apply() {
     if (dontMatchAgain case final value?) DontMatchAgain.current = value;
     if (zonePin case final value?) ZonePinRule.current = value;
+    if (bankDetails case final value?) BankDetailsMode.current = value;
     if (pickupPay case final value?) PickupPayConfig.current = value;
     if (rideCheck case final value?) RideCheckAdminConfig.current = value;
     if (texts case final value?) DriverAppTexts.overrides = value;

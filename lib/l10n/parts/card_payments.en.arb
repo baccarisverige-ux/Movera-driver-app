@@ -157,5 +157,86 @@
   "bookedPayInCar": "Pay in car",
   "@bookedPayInCar": {
     "description": "The driver's booked ride, before the server's amount. Verbatim contract.json#finish.paymentMethods.texts.cash."
+  },
+  "bankWaitingForYou": "Waiting for you",
+  "@bankWaitingForYou": {
+    "description": "My bank, over the total while the bank is not approved. French: the approved picture; en/sv PROPOSED: shown to the owner before release."
+  },
+  "bankTotalWhenApproved": "You get this total when your bank is approved.",
+  "@bankTotalWhenApproved": {
+    "description": "My bank, under the total while the bank is not approved. French: the approved picture; en/sv PROPOSED: shown to the owner before release."
+  },
+  "bankAllWeeksIncluded": "All your waiting weeks are included.",
+  "@bankAllWeeksIncluded": {
+    "description": "My bank, under the total when the bank is approved. French: the approved picture; en/sv PROPOSED: shown to the owner before release."
+  },
+  "bankRowAdd": "Add",
+  "@bankRowAdd": {
+    "description": "My bank, the button when there is no bank. French: the approved picture; en/sv PROPOSED: shown to the owner before release."
+  },
+  "bankRowChange": "Change",
+  "@bankRowChange": {
+    "description": "My bank, the button when there is a bank. French: the approved picture; en/sv PROPOSED: shown to the owner before release."
+  },
+  "bankPayouts": "Payouts",
+  "@bankPayouts": {
+    "description": "My bank, the title over the waiting weeks. French: the approved picture; en/sv PROPOSED: shown to the owner before release."
+  },
+  "bankWeekNeedsBank": "Waiting for bank details",
+  "@bankWeekNeedsBank": {
+    "description": "My bank, under a waiting week without a bank. French: the approved picture; en/sv PROPOSED: shown to the owner before release."
+  },
+  "bankWeekInReview": "Waiting for review",
+  "@bankWeekInReview": {
+    "description": "My bank, under a waiting week while the bank is checked. French: the approved picture; en/sv PROPOSED: shown to the owner before release."
+  },
+  "bankWeekPayoutOn": "Payout on {date}",
+  "@bankWeekPayoutOn": {
+    "description": "My bank, under a waiting week when the bank is approved. French: the approved picture; en/sv PROPOSED: shown to the owner before release.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bankErrSignInAgain": "Sign in again first, then save your bank account",
+  "@bankErrSignInAgain": {
+    "description": "403 reauth_required on the bank form (the same rule as contactReauthRequired). PROPOSED: shown to the owner before release."
+  },
+  "bankErrRecentContactChange": "You changed your phone number or e-mail recently. For your safety, wait a few days before you save a bank account.",
+  "@bankErrRecentContactChange": {
+    "description": "409 recent_contact_change on the bank form. PROPOSED: shown to the owner before release."
+  },
+  "bankErrIbanCountry": "The bank account must be in Sweden or France.",
+  "@bankErrIbanCountry": {
+    "description": "IBAN of another country on the bank form. PROPOSED: shown to the owner before release."
+  },
+  "bankErrNotSaved": "Could not save your bank account. Try again.",
+  "@bankErrNotSaved": {
+    "description": "Any other failed save of the bank form. PROPOSED: shown to the owner before release."
+  },
+  "bankErrHolderOwn": "The account holder's name must be your own name, {first} {last}. Check the name and try again.",
+  "@bankErrHolderOwn": {
+    "description": "contract.json#driverBankDetails.refusalTexts.own, word for word. PROPOSED: shown to the owner before release.",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "bankErrHolderCompany": "The account holder's name must be the company owner's name, {first} {last}. Check the name and try again.",
+  "@bankErrHolderCompany": {
+    "description": "contract.json#driverBankDetails.refusalTexts.company, word for word. PROPOSED: shown to the owner before release.",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
   }
 }
