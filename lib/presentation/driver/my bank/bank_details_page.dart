@@ -104,14 +104,18 @@ class _BankDetailsPageState extends State<BankDetailsPage> {
     super.dispose();
   }
 
-  /// [forget]: what stands here may be wrong now (he saved a bank), so it is
-  /// not shown while the server is asked.
-  Future<void> _load({bool forget = false}) async {
+  /// [saved]: he sent a bank, so what stood here is wrong now: the answer of
+  /// the save is shown (nothing when it was lost) while all is read again.
+  Future<void> _load({bool saved = false}) async {
     if (!mounted) return;
     final read = ++_read;
     final earnings = LiveDriverServices.instance?.earnings;
     setState(() {
-      if (forget) _bank = _payouts = null;
+      if (saved) {
+        _bank = earnings?.lastBankDetails.value;
+        // His weeks stay; a payout day belonged to the bank before.
+        _payouts = DriverPayoutPage(items: _payouts?.items ?? const []);
+      }
       _loading = true;
       _failed = false;
     });
@@ -152,7 +156,7 @@ class _BankDetailsPageState extends State<BankDetailsPage> {
         ),
       ),
     );
-    if (sent) await _load(forget: true);
+    if (sent) await _load(saved: true);
   }
 
   @override
@@ -307,7 +311,7 @@ class _Total extends StatelessWidget {
               children: [
                 if (number != text) ...[
                   // The picture's room before the unit.
-                  TextSpan(text: ' ', style: MoveraPageText.style(38)),
+                  TextSpan(text: ' ', style: MoveraPageText.style(34)),
                   TextSpan(
                     text: unit,
                     style: MoveraPageText.style(

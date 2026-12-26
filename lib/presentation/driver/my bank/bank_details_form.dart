@@ -122,8 +122,8 @@ class _BankDetailsFormState extends State<BankDetailsForm> {
               problem: _ibanProblem,
               capitals: TextCapitalization.characters,
               formatters: const [IbanGroups()],
-              // At large text the whole number is seen, on two lines.
-              lines: 2,
+              // At large text the whole number is seen, on more lines.
+              lines: null,
               action: TextInputAction.done,
             ),
             const SizedBox(height: 24),
@@ -168,7 +168,7 @@ class _BankDetailsFormState extends State<BankDetailsForm> {
     required TextCapitalization capitals,
     required TextInputAction action,
     List<TextInputFormatter>? formatters,
-    int lines = 1,
+    int? lines = 1,
   }) {
     UnderlineInputBorder line(Color color, [double width = 1]) =>
         UnderlineInputBorder(

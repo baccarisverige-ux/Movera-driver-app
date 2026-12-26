@@ -48,6 +48,9 @@ class BankServer {
   /// The next save's answer is lost on its way (the server has stored it).
   bool lose = false;
 
+  /// Every answer takes this long.
+  Duration? slow;
+
   /// These reads fail with 503.
   final Set<String> broken = {};
 
@@ -90,6 +93,7 @@ class BankServer {
   Future<http.Response> answer(http.Request r) async {
     asked.add('${r.method} ${r.url.path}');
     final path = r.url.path;
+    if (slow case final wait?) await Future<void>.delayed(wait);
     if (r.method == 'GET' && broken.any(path.endsWith)) {
       return _json({'code': 'unavailable', 'message': 'no'}, 503);
     }
@@ -106,7 +110,7 @@ class BankServer {
           if (details.isNotEmpty) 'details': details,
         }, status);
       }
-      bank = {'waitingTotal': ?bank['waitingTotal'], ...afterSave};
+      bank = {'waitingPayouts': ?bank['waitingPayouts'], ...afterSave};
       if (lose) {
         lose = false;
         throw http.ClientException('lost');

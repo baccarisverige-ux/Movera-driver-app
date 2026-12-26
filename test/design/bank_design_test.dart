@@ -63,7 +63,7 @@ void main() {
     ..bank = {
       'state': state,
       if (state != 'none') ...{'last4': '7466', 'bankName': 'SEB'},
-      'waitingTotal': BankServer.money(50000),
+      'waitingPayouts': [BankServer.money(50000)],
     }
     ..nextPayoutLocal = state == 'approved' ? '2026-12-29T08:00' : null
     ..weeks = [

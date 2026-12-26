@@ -19,17 +19,19 @@ enum BankDetailsMode {
   static BankDetailsMode current = stripe;
 }
 
-/// The words of the wire that are not in the published contract yet (0.18.332
-/// is still being written): all of them here, in one place.
+/// The words of contract 0.18.332 `driverBankDetails.review` the app reads.
 abstract final class BankDetailsWire {
   static const state = 'state';
 
-  /// The sum of the waiting weeks minus what he owes, worked out by the
-  /// server; the app never adds up.
-  static const waitingTotal = 'waitingTotal';
+  /// The sum of his waiting weeks, worked out by the server: one Money for
+  /// each currency, his country's first. The app never adds up.
+  static const waitingPayouts = 'waitingPayouts';
 
   static const approvedNotice = 'bank_approved';
   static const refusedNotice = 'bank_refused';
+
+  /// The link of both notices.
+  static const link = 'movera-driver://bank';
 }
 
 /// How far Movera is with his bank.
@@ -76,8 +78,9 @@ class DriverBankDetails {
   /// Payouts wait until then because the bank was changed; null: no wait.
   final DateTime? holdUntil;
 
-  /// What he gets for his waiting weeks, the server's number; null when it
-  /// sent none that can be read (then no number is shown).
+  /// What he gets for his waiting weeks, the server's number, in his
+  /// country's currency (the first of the list: one number, never two added);
+  /// null when it sent none that can be read (then no number is shown).
   final Money? waitingTotal;
 
   factory DriverBankDetails.of(Map<String, dynamic> json) {
@@ -91,7 +94,10 @@ class DriverBankDetails {
           : null,
       bankName: name is String && name.trim().isNotEmpty ? name.trim() : null,
       holdUntil: hold is String ? DateTime.tryParse(hold) : null,
-      waitingTotal: _money(json[BankDetailsWire.waitingTotal]),
+      waitingTotal: switch (json[BankDetailsWire.waitingPayouts]) {
+        [final first, ...] => _money(first),
+        _ => null,
+      },
     );
   }
 

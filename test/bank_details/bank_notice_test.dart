@@ -42,6 +42,19 @@ void main() {
     }
   }
 
+  testWidgets('the link movera-driver://bank opens My bank', (t) async {
+    final server = FakeNoticeServer()
+      ..rows.add({
+        ...FakeNoticeServer.row('n1', kind: 'something_new', group: 'money'),
+        'title': 'About your bank',
+        'deepLink': 'movera-driver://bank',
+      });
+    await hostScreen(t, ServerNotificationsScreen(account: server.session()));
+    await t.tap(find.text('About your bank'));
+    await t.pumpAndSettle();
+    expect(find.byType(MyBank), findsOneWidget);
+  });
+
   // The Documents page and the reminders are not changed: the server sends no
   // note for a bank statement, and then no reason stands there.
   test(

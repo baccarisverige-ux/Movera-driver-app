@@ -32,7 +32,7 @@ void main() {
     'state': state,
     'status': state == 'none' ? 'none' : 'saved',
     if (state != 'none') ...{'last4': '7466', 'bankName': 'SEB'},
-    'waitingTotal': BankServer.money(50000),
+    'waitingPayouts': [BankServer.money(50000)],
     ...?more,
   };
 
@@ -134,7 +134,9 @@ void main() {
       'to it', (t) async {
     server.bank = bank(
       'in_review',
-      more: {'waitingTotal': BankServer.money(43210)},
+      more: {
+        'waitingPayouts': [BankServer.money(43210)],
+      },
     );
     await openBank(t, server, const MyBank());
     expect(t.widget<Text>(total).textSpan!.toPlainText(), '432,10 kr');
@@ -143,11 +145,17 @@ void main() {
 
   for (final (name, value) in <(String, Object?)>[
     ('missing', null),
-    ('broken', {'amountMinor': 'x', 'currency': 'SEK'}),
+    ('empty', <Object>[]),
+    (
+      'broken',
+      [
+        {'amountMinor': 'x', 'currency': 'SEK'},
+      ],
+    ),
   ]) {
     testWidgets('the server\'s total is $name: no number, never one of our '
         'own', (t) async {
-      server.bank = bank('none', more: {'waitingTotal': value});
+      server.bank = bank('none', more: {'waitingPayouts': value});
       await openBank(t, server, const MyBank());
       expect(total, findsNothing);
       expect(sentence, findsNothing);
@@ -156,6 +164,21 @@ void main() {
       expect(weekLines, findsNWidgets(3));
     });
   }
+
+  testWidgets('two currencies: his country\'s only, never added', (t) async {
+    server.bank = bank(
+      'none',
+      more: {
+        'waitingPayouts': [
+          BankServer.money(43210),
+          {'amountMinor': 1000, 'currency': 'EUR'},
+        ],
+      },
+    );
+    await openBank(t, server, const MyBank());
+    expect(t.widget<Text>(total).textSpan!.toPlainText(), '432,10 kr');
+    expect(find.textContaining('€'), findsNothing);
+  });
 
   testWidgets('every waiting week is listed, also those on older pages', (
     t,
@@ -177,7 +200,12 @@ void main() {
 
   testWidgets('no waiting week: no empty title', (t) async {
     server
-      ..bank = bank('none', more: {'waitingTotal': BankServer.money(0)})
+      ..bank = bank(
+        'none',
+        more: {
+          'waitingPayouts': [BankServer.money(0)],
+        },
+      )
       ..weeks = [];
     await openBank(t, server, const MyBank());
     expect(find.text('Versements'), findsNothing);

@@ -168,21 +168,23 @@ class LiveEarnings {
       DriverBankDetails.of(await _api.get('/api/v1/driver/bank-details'));
 
   /// The last answer about his typed bank, for the Wallet under My bank;
-  /// null again from a save until the server is asked.
+  /// null from a save until its answer.
   final ValueNotifier<DriverBankDetails?> lastBankDetails = ValueNotifier(null);
 
   /// `PUT /driver/bank-details`: the first add and every change. The same
   /// [idempotencyKey] again when the answer of a save was lost. What the bank
-  /// is after it says [bankDetails], never this phone.
+  /// is after it says the server's answer, never this phone.
   Future<void> saveBankDetails(
     BankDetailsInput input, {
     required String idempotencyKey,
   }) async {
     lastBankDetails.value = null;
-    await _api.put(
-      '/api/v1/driver/bank-details',
-      body: input.toJson(),
-      idempotencyKey: idempotencyKey,
+    lastBankDetails.value = DriverBankDetails.of(
+      await _api.put(
+        '/api/v1/driver/bank-details',
+        body: input.toJson(),
+        idempotencyKey: idempotencyKey,
+      ),
     );
   }
 

@@ -835,7 +835,8 @@ class ServerNotification {
   /// opens My bank, which says the state (never why).
   bool get opensMyBank =>
       kind == BankDetailsWire.approvedNotice ||
-      kind == BankDetailsWire.refusedNotice;
+      kind == BankDetailsWire.refusedNotice ||
+      deepLink == BankDetailsWire.link;
 
   /// Contract v0.18.3 `reviewNotices` (R6): the document of a
   /// `document_approved` / `document_rejected` notice, from its deep link

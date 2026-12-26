@@ -106,6 +106,30 @@ void main() {
     expect(find.text('In review'), findsOneWidget);
   });
 
+  testWidgets('right after the save the answer of the save is shown, while the '
+      'page is read again', (t) async {
+    server
+      ..bank = {...server.afterSave, 'state': 'approved'}
+      ..nextPayoutLocal = '2026-12-29T08:00'
+      ..weeks = [BankServer.week('2026-12-14', 20000)];
+    await openBank(t, server, const MyBank());
+    expect(find.text('Payout on 29 Dec'), findsOneWidget);
+    await fill(t);
+    server
+      ..nextPayoutLocal = null
+      ..slow = const Duration(seconds: 3);
+    await t.tap(save);
+    await t.pump(const Duration(seconds: 3));
+    await t.pump(const Duration(seconds: 1));
+    expect(find.text('In review'), findsOneWidget);
+    expect(find.text('Approved'), findsNothing);
+    expect(find.text('Payout on 29 Dec'), findsNothing);
+    expect(find.text('Waiting for review'), findsOneWidget);
+    await t.pump(const Duration(seconds: 5));
+    await t.pumpAndSettle();
+    expect(find.text('In review'), findsOneWidget);
+  });
+
   testWidgets('no name, or an IBAN that cannot be right: said, not sent', (
     t,
   ) async {
