@@ -70,6 +70,7 @@ enum NavigationRouteStatus {
       lanes: banner.lanes,
       laneModifier: banner.laneModifier,
       toll: banner.toll,
+      goalPicture: banner.goalPicture,
     );
   }
 }
@@ -811,7 +812,12 @@ class NavigationController extends ChangeNotifier {
     final arrivingToPickup = _stage == ActiveRideStage.headingToPickup;
     // A2-2 repair 2: with a poor position the bar shows what it shows for
     // a road without turns.
-    final instruction = _turnHidden ? null : progress?.nextInstruction;
+    final next = _turnHidden ? null : progress?.nextInstruction;
+    // A2-2 point 7: a kind the app does not know has no arrow and no turn
+    // words; without a street name it is a road without a turn.
+    final unknown = next?.type == RouteManeuverType.unknown;
+    final road = (next?.roadName ?? '').trim();
+    final instruction = unknown && road.isEmpty ? null : next;
     if (instruction == null) {
       return NavigationBanner(
         primary: arrivingToPickup
@@ -865,6 +871,17 @@ class NavigationController extends ChangeNotifier {
         roadName: instruction.roadName,
         symbol: side,
         status: _displayStatus,
+      );
+    }
+
+    if (unknown) {
+      return NavigationBanner(
+        primary: road,
+        instruction: road,
+        distanceLabel: RouteInstructionCopy.formatDistance(meters),
+        distanceMeters: meters,
+        status: _displayStatus,
+        goalPicture: true,
       );
     }
 

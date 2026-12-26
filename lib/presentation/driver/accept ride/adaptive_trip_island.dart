@@ -573,7 +573,7 @@ class AdaptiveTripIslandState extends State<AdaptiveTripIsland>
       (widget.eta, tr.rcPercent((widget.progress.clamp(0, 1) * 100).round()));
 
   static String _cueWords(NavigationBanner? live) {
-    if (live == null) return '';
+    if (live == null || live.goalPicture) return '';
     final cue = live.symbol.cueLabel();
     final exit = live.exitNumber ?? live.exitRef;
     return exit == null ? cue : tr.navExitSemantics(cue, exit);
@@ -581,6 +581,13 @@ class AdaptiveTripIslandState extends State<AdaptiveTripIsland>
 
   /// The picture of the next maneuver.
   Widget _cue(NavigationBanner? live) {
+    // A2-2 point 7: a turn of an unknown kind has the goal's picture.
+    if (live != null && live.goalPicture) {
+      return RideTopIcons.image(
+        RideTopIcons.onTheWay(widget.pointKind),
+        _iconSize,
+      );
+    }
     final symbol = live?.symbol;
     if (live != null && symbol != null && symbol.isRoundabout) {
       // Hand-made banners without the numbers: read the exit in the text.

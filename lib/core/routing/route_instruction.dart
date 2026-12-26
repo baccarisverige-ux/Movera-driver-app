@@ -246,6 +246,7 @@ class NavigationBanner {
     this.lanes = const <RouteLane>[],
     this.laneModifier = '',
     this.toll = false,
+    this.goalPicture = false,
   });
 
   final String primary;
@@ -280,6 +281,11 @@ class NavigationBanner {
 
   /// The road after the next maneuver has a toll.
   final bool toll;
+
+  /// A2-2 point 7 (owner, 26 Dec): a turn of a kind the app does not know.
+  /// No arrow: the bar shows the goal's picture, the distance and the
+  /// street ([primary]); [symbol] is then not drawn.
+  final bool goalPicture;
 }
 
 enum NavigationBannerSymbol {
