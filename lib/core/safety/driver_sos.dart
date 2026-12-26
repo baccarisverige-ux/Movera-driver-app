@@ -73,7 +73,8 @@ class DriverSos {
   ];
 
   /// The wait before a kept SOS without a known trip looks up the driver's
-  /// trip again.
+  /// trip again, once Movera answered that there is none (or refused the
+  /// lookup). A lookup that got no answer waits [backgroundDelays].
   static const refusedDelay = Duration(minutes: 5);
 
   /// A kept SOS older than this (from its `at`) is not sent any more: a
@@ -95,6 +96,10 @@ class DriverSos {
 
   /// One background retry loop per app run.
   static Future<void>? _retrying;
+
+  /// The [_generation] [_retrying] was started in: after a sign-out a new
+  /// SOS never joins the ending loop of before (as the rider app).
+  static int _retryingGeneration = -1;
 
   /// The phone storage writes of the SOS, in order; the send never waits
   /// for them (the POST goes out at once).
@@ -284,12 +289,26 @@ class DriverSos {
   /// `at` unchanged), with growing waits, until Movera confirms it, refuses
   /// it, or it is [maxAge] old (contract v0.18.148 sosPressTime). Called
   /// after a failed press and on app start; a second call while one runs
-  /// joins it.
-  Future<void> retryPending() =>
-      _retrying ??= _retryLoop().whenComplete(() => _retrying = null);
+  /// joins it, unless that one is from before a sign-out.
+  Future<void> retryPending() {
+    final running = _retrying;
+    if (running != null && _retryingGeneration == _generation) return running;
+    late final Future<void> loop;
+    loop = _retryLoop().whenComplete(() {
+      if (identical(_retrying, loop)) _retrying = null;
+    });
+    _retrying = loop;
+    _retryingGeneration = _generation;
+    return loop;
+  }
 
   Future<void> _retryLoop() async {
     final generation = _generation;
+    Future<void> shortWait(int attempt) {
+      final last = backgroundDelays.length - 1;
+      return _sleep(backgroundDelays[attempt < last ? attempt : last]);
+    }
+
     for (var attempt = 0; ; attempt++) {
       await _writes;
       // Signed out meanwhile: the SOS of before is gone, the loop stops.
@@ -318,10 +337,16 @@ class DriverSos {
         }
         try {
           id = _idOf((await _api.get(profilePath))['activeTripId']);
+        } on ApiError catch (error) {
+          // A profile read that fails never drops the SOS. Refused (403): as
+          // no trip. No answer, or a server or sign-in trouble: soon again.
+          if (keepTrying(error)) {
+            await shortWait(attempt);
+            continue;
+          }
         } catch (_) {
-          // A profile read that fails (network, 401, 403, 5xx) never drops
-          // the SOS: tried again after the wait.
-          id = null;
+          await shortWait(attempt);
+          continue;
         }
         if (id == null) {
           await _sleep(refusedDelay);
@@ -362,8 +387,7 @@ class DriverSos {
       } catch (_) {
         // Network or storage trouble: try again after the wait.
       }
-      final last = backgroundDelays.length - 1;
-      await _sleep(backgroundDelays[attempt < last ? attempt : last]);
+      await shortWait(attempt);
     }
   }
 
