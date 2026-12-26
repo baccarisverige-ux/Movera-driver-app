@@ -226,6 +226,7 @@ class DriverAccountSession extends ChangeNotifier {
     _unreadLoading = null;
     _account = null;
     _languageSynced = null;
+    DriverLanguage.useAccount(null);
     unreadNotifications.value = 0;
     unreadCounts.value = null;
     DriverPerformanceConfig.live.value = null;

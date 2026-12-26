@@ -35,6 +35,7 @@ abstract final class DriverLanguage {
 
   static String _zoneDefault = 'en';
   static String? _choice;
+  static String? _account;
   static String? _firstOpen;
   static List<String> _available = supported;
 
@@ -136,13 +137,13 @@ abstract final class DriverLanguage {
 
   /// The account's language (`Driver.language`): used when nothing was
   /// picked on this phone (contract v0.18.2 `auth.firstLanguage`: the
-  /// phone's language only until a pick or the account has one). Not
-  /// saved; a pick here still wins.
+  /// phone's language only until a pick or the account has one). Never a
+  /// [choice] and not saved; a pick here still wins. Null (none, or signed
+  /// out): the phone's language again.
   static void useAccount(String? code) {
-    if (_choice != null || code == null) return;
-    final usable = _usable(code);
-    if (usable == null) return;
-    _choice = usable;
+    final usable = _usable(code ?? '');
+    if (usable == _account) return;
+    _account = usable;
     _apply();
   }
 
@@ -152,6 +153,7 @@ abstract final class DriverLanguage {
     _zoneDefault = 'en';
     _available = supported;
     _choice = null;
+    _account = null;
     _firstOpen = null;
     final old = _observer;
     if (old != null) WidgetsBinding.instance.removeObserver(old);
@@ -165,7 +167,7 @@ abstract final class DriverLanguage {
   }
 
   static void _apply() {
-    final code = _choice ?? _firstOpen ?? _zoneDefault;
+    final code = _choice ?? _account ?? _firstOpen ?? _zoneDefault;
     DriverAppTexts.language = code;
     current.value = code;
   }
