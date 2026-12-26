@@ -1,3 +1,4 @@
+// ignore_for_file: depend_on_referenced_packages
 // A2-2 repair 2: a poor position (wider than 50 m, or no fresh position for
 // more than 30 s) hides the turn on the bar; it is never kept as if true,
 // also while the server's time is fresh. Only what the bar already shows
