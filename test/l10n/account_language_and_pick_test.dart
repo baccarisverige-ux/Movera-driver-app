@@ -137,4 +137,18 @@ void main() {
     await signIn('A', 'sv');
     expect(saved, ['A sv']);
   });
+
+  // States what the app does; which of the two should win is not decided here.
+  test('nothing picked, account sv on a phone in fr: sv once the account is '
+      'read; after a restart fr until it is read again', () async {
+    await restart(phone: 'fr');
+    expect(shown(), 'fr');
+    await signIn('A', 'sv');
+    expect(shown(), 'sv');
+    await restart(phone: 'fr');
+    expect(shown(), 'fr');
+    await signIn('A', 'sv');
+    expect(shown(), 'sv');
+    expect(saved, isEmpty);
+  });
 }
