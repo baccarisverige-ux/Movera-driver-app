@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:movera/core/onboarding/onboarding_settings.dart';
 import 'package:movera/core/account/driver_account_repository.dart';
 import 'package:movera/core/account/driver_account_session.dart';
 import 'package:movera/core/api/api_client.dart';
@@ -72,6 +73,9 @@ class _Server {
   /// More rows of `GET /documents`.
   final List<Map<String, Object?>> documents = [];
 
+  /// `GET /driver/profile`.
+  Map<String, Object?> profile = _profile;
+
   final List<http.Request> uploads = [];
 
   http.Client get client => MockClient((request) async {
@@ -82,7 +86,7 @@ class _Server {
     );
     switch (request.url.path) {
       case DriverAccountRepository.profilePath:
-        return json(200, _profile);
+        return json(200, profile);
       case DriverAccountRepository.vehiclesPath:
         return json(200, {
           'items': [
@@ -148,12 +152,15 @@ Future<_Server> _pump(
   WidgetTester tester,
   _FakePicker picker, {
   List<Map<String, Object?>> documents = const [],
+  Map<String, Object?> profile = _profile,
 }) async {
   tester.view.physicalSize = const Size(390, 1800);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
-  final server = _Server()..documents.addAll(documents);
+  final server = _Server()
+    ..profile = profile
+    ..documents.addAll(documents);
   final api = ApiClient(
     client: server.client,
     baseUri: Uri.parse('https://api.test.movera.se'),
@@ -243,6 +250,101 @@ void main() {
       },
     );
   }
+
+  // Contract 0.18.332 `driverBankDetails.review.statementFile`: where a bank
+  // is typed, a driver without a company finds the bank statement last in
+  // his own list; a company's driver finds it nowhere.
+  Map<String, Object?> alone(List<String> documents, {String? role}) => {
+    ..._profile,
+    'accountType': 'driver',
+    'fleet': role == null
+        ? null
+        : {
+            'fleetId': 'flt_1',
+            'name': 'Nord AB',
+            'role': role,
+            'status': 'approved',
+          },
+    'requiredDocuments': documents,
+    'requiredFleetDocuments': <String>[],
+  };
+
+  testWidgets('a driver without a company sends his bank statement', (
+    tester,
+  ) async {
+    final picker = _FakePicker(
+      PickedDocumentFile(
+        bytes: Uint8List.fromList([0xFF, 0xD8, 1, 2, 3]),
+        fileName: 'photo.jpg',
+        mediaType: 'image/jpeg',
+      ),
+    );
+    final server = await _pump(
+      tester,
+      picker,
+      profile: alone(['terms', 'driving_license', 'bank_statement']),
+    );
+    final you = find.byKey(const ValueKey('doc-card-you'));
+    final row = find.byKey(const ValueKey('doc-row-drv_1-bank_statement'));
+    expect(find.descendant(of: you, matching: row), findsOneWidget);
+    // Its name today, as for a company's owner.
+    for (final (country, language, name) in const [
+      ('SE', 'en', 'Company bank account statement'),
+      ('SE', 'sv', 'Kontobevis'),
+      ('SE', 'fr', 'Relevé bancaire de l’entreprise'),
+      ('FR', 'en', 'Company bank details (RIB)'),
+      ('FR', 'sv', 'Företagets bankuppgifter (RIB)'),
+      ('FR', 'fr', 'RIB de la société'),
+    ]) {
+      expect(
+        OnboardingSettings.shownName(
+          'bank_statement',
+          language,
+          country: country,
+        ),
+        name,
+      );
+    }
+    await tester.ensureVisible(row);
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('guide-upload')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('doc-pick-gallery')));
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await tester.pumpAndSettle();
+    final sent = latin1.decode(server.uploads.single.bodyBytes);
+    expect(sent, contains('name="type"\r\n\r\nbank_statement'));
+    expect(
+      find.descendant(
+        of: row,
+        matching: find.text(tr.swDocumentStatusInReview),
+      ),
+      findsOneWidget,
+    );
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('a company\'s driver has no row for a bank statement', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      _FakePicker(null),
+      profile: alone(['terms', 'driving_license'], role: 'member'),
+    );
+    expect(
+      find.byKey(const ValueKey('doc-row-drv_1-driving_license')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('doc-row-drv_1-bank_statement')),
+      findsNothing,
+    );
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
 
   testWidgets('tap a needed car document, choose a photo: multipart upload '
       'with the vehicle as owner, the row turns In review', (tester) async {

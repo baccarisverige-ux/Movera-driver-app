@@ -32794,13 +32794,17 @@ paths:
         old contact are told (beforeTyped.recentChangeAlert). The first e-mail of an account (none before) is no change. A
         driver of a company (fleet) who is not its owner: 409 conflict, reason company_driver_no_bank. The company is paid
         as today (Driver.payoutTo). So today only the company''s owner saves for a company, compared with the owner''s own
-        name (ownerOpen.q18 A). Swedish details (kind se) and an IBAN whose country is in countries (defaults SE, FR; ownerOpen.q4).
-        Another IBAN country: 400 invalid_request, reason iban_country_not_supported. A driver whose zones are only cash-only
-        countries (Tunisia): 409 conflict, reason bank_country_not_supported (ownerOpen.q9). Before storing: holderName trimmed
-        2..120 (else reason holder_missing); IBAN upper case without spaces, its length for its country and the mod-97 check
-        digits (else invalid_iban); BIC format when given (else invalid_bic); Swedish clearing number 4-5 digits and in the
-        banks'' clearing table, account number of the length that bank uses (the table of the driver app''s bank_account.dart;
-        else invalid_clearing / invalid_account). All 400 invalid_request with that reason. L 4, the owner 2026-12-25 (a different
+        name (ownerOpen.q18 A). The way back (the owner, 26 December 2026: "if driver swich to his own company or remove fleet
+        from his account it come back bank can add details"): from the moment the driver leaves, is taken out or starts a
+        company of their own, PUT /driver/bank-details is open again and the review is the same. A bank from before the company
+        comes back as it is: the same bank and the same statement file keep their decision, anything changed is checked again.
+        Swedish details (kind se) and an IBAN whose country is in countries (defaults SE, FR; ownerOpen.q4). Another IBAN
+        country: 400 invalid_request, reason iban_country_not_supported. A driver whose zones are only cash-only countries
+        (Tunisia): 409 conflict, reason bank_country_not_supported (ownerOpen.q9). Before storing: holderName trimmed 2..120
+        (else reason holder_missing); IBAN upper case without spaces, its length for its country and the mod-97 check digits
+        (else invalid_iban); BIC format when given (else invalid_bic); Swedish clearing number 4-5 digits and in the banks''
+        clearing table, account number of the length that bank uses (the table of the driver app''s bank_account.dart; else
+        invalid_clearing / invalid_account). All 400 invalid_request with that reason. L 4, the owner 2026-12-25 (a different
         name is refused until it is fixed; whose name: a driver of a company = the company owner''s, no company = the driver''s
         own): the holder''s name is compared with that person''s first_name and last_name in Movera before anything is stored.
         Another name: 400 invalid_request, reason holder_name_differs, nothing stored; details [whose:own | whose:company,
@@ -33070,11 +33074,11 @@ paths:
         (documents.approve, the admin''s zones as the drivers list) -> BankReviewPage { items [{ driverId, name, country,
         state, statement, waitingSince?, last4? }], counts { waiting, approved, notApproved, rejected, all }, nextCursor }:
         the tab Banks inside Drivers; its number is counts.waiting. Who: every driver who is paid himself: a company''s owner,
-        or one outside every company who typed a bank or has a payout above 0 that waits; never a member of another person''s
-        company, never an erased account. filter: waiting = in_review; approved; rejected = refused; not_approved = everyone
-        without an approved bank (waiting, rejected and those with a part missing); all (default waiting). waitingSince =
-        the later of the save and the statement''s upload, while in_review. The longest waiting first. No audit row (the window
-        writes it).'
+        or one outside every company who typed a bank, sent a statement or has a payout above 0 that waits (only a statement:
+        state none, so under not_approved and all, never waiting); never a member of another person''s company, never an erased
+        account. filter: waiting = in_review; approved; rejected = refused; not_approved = everyone without an approved bank
+        (waiting, rejected and those with a part missing); all (default waiting). waitingSince = the later of the save and
+        the statement''s upload, while in_review. The longest waiting first. No audit row (the window writes it).'
       tags:
       - Admin · People
       x-actor:
@@ -36191,7 +36195,9 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/DocumentType'
-          description: 'v0.5.3: the person''s documents this account must have approved (contract.json#driverOnboarding.documents.required[country].driver).'
+          description: 'v0.5.3: the person''s documents this account must have approved (contract.json#driverOnboarding.documents.required[country].driver).
+            v0.18.332: in the driver''s own answer, for a driver without a company who types a bank, bank_statement is the
+            last entry; it is not needed for the activation (contract.json#driverBankDetails.review.statementFile).'
         requiredFleetDocuments:
           type: array
           items:
@@ -68890,10 +68896,18 @@ components:
             $ref: '#/components/schemas/Money'
           minItems: 1
           description: 'v0.18.332 (contract.json#driverBankDetails.review.waitingPayouts): DriverBankDetails.waitingPayouts:
-            the top of My bank ("En attente pour vous"): the sum of exactly the finished weeks GET /driver/payouts lists as
-            pending (a run waiting for approval too), a week below 0 taken off with what was paid on it since; never below
-            0. The running week is not in it (the owner: "the total of the weeks he worked before the bank is approved"; picture
-            driver-bank-14). One Money per currency, the currency of the driver''s country first, always at least one.'
+            the top of My bank ("En attente pour vous"): the sum of the finished weeks GET /driver/payouts lists as pending
+            (a run waiting for approval too), of those that are the driver''s (whose weeks, below), a week below 0 taken off
+            with what was paid on it since; never below 0. The running week is not in it (the owner: "the total of the weeks
+            he worked before the bank is approved"; picture driver-bank-14). One Money per currency, the currency of the driver''s
+            country first, always at least one. Whose weeks: for a driver who is not inside another person''s company now
+            (left it, or has their own), only the weeks that will be paid to this driver (approvedBank.whoIsPaid); a week
+            an old company is paid is not in it. For a company''s owner: their own weeks, not the members'' (those are in
+            each member''s list). For a driver inside a company: every waiting week of the list. A week below 0 is the driver''s
+            own debt and is always taken off (companyPay.companyPayout). In the list each week that waits says whose it is:
+            Payout.payee, sent in GET /driver/payouts and /driver/payouts/week while the week is not paid (a week of 0 or
+            less: driver). So the waiting list on My bank of a driver not inside a company leaves out payee.kind company,
+            and the rows and the number are the same weeks.'
       additionalProperties: false
     DriverBankDetailsUpdate:
       type: object
@@ -69358,11 +69372,11 @@ components:
         (documents.approve, the admin''s zones as the drivers list) -> BankReviewPage { items [{ driverId, name, country,
         state, statement, waitingSince?, last4? }], counts { waiting, approved, notApproved, rejected, all }, nextCursor }:
         the tab Banks inside Drivers; its number is counts.waiting. Who: every driver who is paid himself: a company''s owner,
-        or one outside every company who typed a bank or has a payout above 0 that waits; never a member of another person''s
-        company, never an erased account. filter: waiting = in_review; approved; rejected = refused; not_approved = everyone
-        without an approved bank (waiting, rejected and those with a part missing); all (default waiting). waitingSince =
-        the later of the save and the statement''s upload, while in_review. The longest waiting first. No audit row (the window
-        writes it).'
+        or one outside every company who typed a bank, sent a statement or has a payout above 0 that waits (only a statement:
+        state none, so under not_approved and all, never waiting); never a member of another person''s company, never an erased
+        account. filter: waiting = in_review; approved; rejected = refused; not_approved = everyone without an approved bank
+        (waiting, rejected and those with a part missing); all (default waiting). waitingSince = the later of the save and
+        the statement''s upload, while in_review. The longest waiting first. No audit row (the window writes it).'
       required:
       - items
       - counts

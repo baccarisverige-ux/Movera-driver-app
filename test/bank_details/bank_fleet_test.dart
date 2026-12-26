@@ -218,6 +218,60 @@ void main() {
     expect(find.byKey(const ValueKey<String>('bank-retry')), findsOneWidget);
   });
 
+  group('whose weeks', () {
+    final company = find.text('200,00 kr');
+    final own = find.text('180,00 kr');
+    final below = find.text('−50,00 kr');
+    final old = find.text('70,00 kr');
+
+    setUp(
+      () => server.weeks = [
+        // He left in the middle of this week: a part of the company, his own.
+        BankServer.week('2026-12-14', 20000, payee: 'company'),
+        BankServer.week('2026-12-14', 18000, payee: 'driver'),
+        BankServer.week('2026-12-07', -5000, payee: 'driver'),
+        BankServer.week('2026-11-30', 7000),
+      ],
+    );
+
+    for (final role in const [null, 'owner']) {
+      testWidgets('${role ?? 'no company'}: only what is paid to him, also '
+          'below 0 and without a mark', (t) async {
+        await open(t, role);
+        expect(company, findsNothing);
+        expect(own, findsOneWidget);
+        expect(below, findsOneWidget);
+        expect(old, findsOneWidget);
+        // The number is the server's, never the sum of the rows.
+        expect(
+          t
+              .widget<Text>(find.byKey(const ValueKey<String>('bank-total')))
+              .textSpan!
+              .toPlainText(),
+          '380,00 kr',
+        );
+      });
+    }
+
+    testWidgets('a company\'s driver: every week', (t) async {
+      await open(t, 'member');
+      for (final week in [company, own, below, old]) {
+        expect(week, findsOneWidget);
+      }
+    });
+
+    testWidgets('he left: the company\'s weeks go with the next read', (
+      t,
+    ) async {
+      await open(t, 'member');
+      expect(company, findsOneWidget);
+      server.profile = driverProfile(null);
+      await backToFront(t);
+      expect(company, findsNothing);
+      expect(own, findsOneWidget);
+    });
+  });
+
   testWidgets('another kind of zone: a company\'s driver as before', (t) async {
     bankZone({'mode': 'stripe'});
     await open(t, 'member');

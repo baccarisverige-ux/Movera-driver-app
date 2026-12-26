@@ -135,12 +135,13 @@ class _BankDetailsPageState extends State<BankDetailsPage> {
       _loading = true;
       _failed = _toFleet = false;
     });
-    unawaited(_readWhoHeIs());
     try {
       if (earnings == null) throw StateError('no live server');
-      final (bank, payouts) = await (
+      final (bank, payouts, _) = await (
         earnings.bankDetails(),
         earnings.waitingPayouts(),
+        // With them: who he is decides which weeks are his.
+        _readWhoHeIs(),
       ).wait;
       if (!mounted || read != _read) return;
       setState(() {
@@ -268,8 +269,15 @@ class _BankDetailsPageState extends State<BankDetailsPage> {
     ),
   ];
 
+  /// The waiting weeks his number counts (contract `waitingPayouts`, whose
+  /// weeks): all of them inside a company; else not those a company is paid.
+  List<DriverPayout> _weeksOf(DriverPayoutPage payouts) => [
+    for (final week in payouts.items)
+      if (_drivesForFleet || week.companyId == null) week,
+  ];
+
   List<Widget> _content(DriverBankDetails bank, DriverPayoutPage payouts) {
-    final weeks = payouts.items;
+    final weeks = _weeksOf(payouts);
     final total = bank.waitingTotal;
     final hold = bank.holdUntil;
     return [

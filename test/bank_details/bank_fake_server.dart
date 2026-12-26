@@ -62,16 +62,24 @@ class BankServer {
     'currency': 'SEK',
   };
 
-  /// A week that starts on Monday [start] ("2026-12-14"); [paid]: the day.
+  /// A week that starts on Monday [start] ("2026-12-14"); [paid]: the day;
+  /// [payee]: whose money it is, `driver` or `company` (null: older server).
   static Map<String, Object?> week(
     String start,
     int minor, {
     String? paid,
     String? due,
+    String? payee,
   }) {
     final from = DateTime.parse('${start}T00:00:00');
     return {
-      'payoutId': 'po_$start',
+      'payoutId': 'po_${start}_$payee',
+      if (payee != null)
+        'payee': {
+          'kind': payee,
+          if (payee == 'company') 'fleetId': 'f_old',
+          'name': 'Test',
+        },
       'status': paid == null ? 'pending' : 'paid',
       'amount': money(minor),
       'periodStart': from.toUtc().toIso8601String(),

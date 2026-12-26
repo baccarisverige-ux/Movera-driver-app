@@ -94,13 +94,14 @@ class LiveEarnings {
   /// is never shown as the whole.
   Future<DriverPayoutPage> waitingPayouts() async {
     final read = <String>{};
-    final weeks = <(DateTime, String), DriverPayout>{};
+    // A week can hold two payouts: a company's and his own.
+    final weeks = <(DateTime, String, String?), DriverPayout>{};
     var page = await payoutPage(limit: 50);
     final next = page.nextPayoutLocal;
     while (true) {
       for (final p in page.items) {
         if (!p.paid) {
-          weeks[(p.periodStart.toUtc(), p.amount.currency)] ??= p;
+          weeks[(p.periodStart.toUtc(), p.amount.currency, p.companyId)] ??= p;
         }
       }
       final cursor = page.nextCursor;
@@ -291,9 +292,14 @@ class DriverPayout {
     this.adjustments = const [],
     this.paidAt,
     this.payoutDueLocal,
+    this.companyId,
   });
 
   final Money amount;
+
+  /// Contract `companyPay.payee`: the company this payout is paid to; null
+  /// when it is his own (also from an older server, which says nothing).
+  final String? companyId;
 
   /// DRIVER-WALLET-PAYOUT-DETAILS (owner 2026-12-14): the week's lines
   /// (rides, tips, other, cash, debt, Movera's part), null from an older
@@ -380,6 +386,11 @@ class DriverPayout {
             ? DateTime.tryParse(json['paidAt'] as String)
             : null,
         payoutDueLocal: DriverPayoutPage._wallClock(json['payoutDueLocal']),
+        companyId: switch (json['payee']) {
+          {'kind': 'company', 'fleetId': final String id} => id,
+          {'kind': 'company'} => '',
+          _ => null,
+        },
       );
     } on FormatException {
       return null;
