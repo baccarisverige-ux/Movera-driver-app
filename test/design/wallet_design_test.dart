@@ -191,6 +191,27 @@ void main() {
     expect(find.text('4 502,25 kr'), findsNothing);
     expect(find.text('Bank added'), findsOneWidget);
     expect(find.byKey(const ValueKey('wallet-next-payout')), findsOneWidget);
+    // T17 (APPROVED-driver-wallet-no-car.png): no car and no point under
+    // the card; the next payout line stands 13 pt under it.
+    expectNoCarMascot(t);
+    final card = find.descendant(
+      of: find.byType(WalletHero),
+      matching: find.byWidgetPredicate(
+        (w) =>
+            w is Container &&
+            w.decoration is BoxDecoration &&
+            (w.decoration! as BoxDecoration).color == Colors.white,
+      ),
+    );
+    expect(card, findsOneWidget);
+    final next = find.descendant(
+      of: find.byType(WalletHero),
+      matching: find.byKey(const ValueKey('wallet-next-payout')),
+    );
+    expect(
+      t.getTopLeft(next).dy - t.getBottomLeft(card).dy,
+      closeTo(WalletHero.gapUnderCard, 0.5),
+    );
     await designShot(t, key, 'wwal7-built');
   });
 

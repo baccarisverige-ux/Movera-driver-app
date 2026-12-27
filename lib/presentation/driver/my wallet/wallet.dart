@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/core/live/live_earnings.dart';
@@ -123,6 +122,9 @@ class WalletHero extends StatelessWidget {
   final List<Widget> card;
   final Widget next;
 
+  /// T17: card to the next payout line (APPROVED-driver-wallet-no-car).
+  static const double gapUnderCard = 13;
+
   static Widget amount(String text, {Key? key}) => Text(
     text,
     key: key,
@@ -153,30 +155,26 @@ class WalletHero extends StatelessWidget {
               constraints: BoxConstraints(
                 maxWidth: isLargeText(context) ? double.infinity : 224.2,
               ),
-              child: CustomPaint(
-                painter: const _Point(),
-                child: Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.fromLTRB(16.3, 12.4, 16.3, 18.9),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(9.1),
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: card,
-                  ),
+              // T17 (owner approved, APPROVED-driver-wallet-no-car.png): no
+              // car under the card, so no point that shows to it either.
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.fromLTRB(16.3, 12.4, 16.3, 18.9),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(9.1),
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: card,
                 ),
               ),
             ),
           ),
         ),
-        const SizedBox(height: 9.8),
-        ExcludeSemantics(
-          child: SvgPicture.asset('assets/images/wallet_car.svg', height: 36.5),
-        ),
-        const SizedBox(height: 7.2),
+        // T17: the car is gone; the next payout moves up under the card.
+        const SizedBox(height: WalletHero.gapUnderCard),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: next,
@@ -184,27 +182,6 @@ class WalletHero extends StatelessWidget {
       ],
     );
   }
-}
-
-/// The card's point (22 x 6.8 pt) under its middle.
-class _Point extends CustomPainter {
-  const _Point();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final x = size.width / 2;
-    canvas.drawPath(
-      Path()
-        ..moveTo(x - 11.08, size.height - .5)
-        ..lineTo(x + 11.08, size.height - .5)
-        ..lineTo(x, size.height + 6.84)
-        ..close(),
-      Paint()..color = Colors.white,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_Point oldDelegate) => false;
 }
 
 /// Owner 2026-11-10: the currency the wallet opens on, the driver's zone

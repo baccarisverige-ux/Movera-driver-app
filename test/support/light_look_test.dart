@@ -100,6 +100,26 @@ void main() {
   Finder face(String name) =>
       find.descendant(of: find.byType(SupportTopBar), matching: byName(name));
 
+  /// T17: Movera's round face shows the AI robot picture.
+  void expectRobot(WidgetTester t, Finder face) {
+    final robot = find.descendant(of: face, matching: find.byType(Image));
+    expect(robot, findsOneWidget);
+    expect(
+      (t.widget<Image>(robot).image as AssetImage).assetName,
+      'assets/images/support_robot.png',
+    );
+  }
+
+  /// Picture files load late in tests: wait for them before a shot.
+  Future<void> loadPictures(WidgetTester t) async {
+    await t.runAsync(() async {
+      for (final e in find.byType(Image).evaluate().toList()) {
+        await precacheImage((e.widget as Image).image, e);
+      }
+    });
+    await t.pump();
+  }
+
   Future<GlobalKey> show(
     WidgetTester t,
     Widget page, {
@@ -131,6 +151,9 @@ void main() {
     await show(t, chat());
     expect(inBar(tr.supportMovera), findsOneWidget);
     expect(face('support-movera-picture'), findsOneWidget);
+    // T17 (boss choice A): Movera's face is the AI robot, never the car.
+    expectRobot(t, face('support-movera-picture'));
+    expectNoCarMascot(t);
 
     joins('Muhammad', m: 2);
     says('Hi, I look at it.', name: 'Muhammad', m: 3);
@@ -413,6 +436,16 @@ void main() {
         ),
         findsOneWidget,
       );
+      // T17 (boss choice A): the AI robot in the row, never the car.
+      expectRobot(
+        t,
+        find.descendant(
+          of: byName('live-ticket-c'),
+          matching: byName('support-movera-picture'),
+        ),
+      );
+      expectNoCarMascot(t);
+      await loadPictures(t);
       // The topics keep their rows under the cards.
       expect(
         t.getTopLeft(byName('support-topic-ride_dispute')).dy,
@@ -475,6 +508,7 @@ void main() {
     expect(inBar(tr.supportMovera), findsOneWidget);
     expect(find.text('Help'), findsOneWidget);
     expect(find.byType(MoveraSenderLine), findsOneWidget);
+    await loadPictures(t);
     await designShot(t, key, 'light-movera');
   });
 

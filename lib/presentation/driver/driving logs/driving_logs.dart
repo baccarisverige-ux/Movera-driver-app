@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/core/scheduled/scheduled_clock.dart';
@@ -75,17 +74,9 @@ class _DrivingLogsState extends State<DrivingLogs> {
             left: DrivingTimeClock.hoursMinutes(clock.left),
             used: clock.usedFraction,
           ),
-          const SizedBox(height: 10.4),
-          Center(
-            child: ExcludeSemantics(
-              child: SvgPicture.asset(
-                'assets/icons/driving_logs_car.svg',
-                width: 40.7,
-                height: 36.5,
-              ),
-            ),
-          ),
-          const SizedBox(height: 7.2),
+          // T17 (owner approved): no car under the card; the state line
+          // moves up under it, as on the wallet.
+          const SizedBox(height: 13),
           MoveraInset(
             child: KeepWordsText(
               restUntil == null
@@ -206,15 +197,7 @@ class _CardPainter extends CustomPainter {
       RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(9.1)),
       paint,
     );
-    final mid = size.width / 2;
-    canvas.drawPath(
-      Path()
-        ..moveTo(mid - 11.1, size.height)
-        ..lineTo(mid + 11.1, size.height)
-        ..lineTo(mid, size.height + 6.8)
-        ..close(),
-      paint,
-    );
+    // T17: no point under the card: the car it showed to is gone.
   }
 
   @override

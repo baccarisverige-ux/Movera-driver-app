@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// The new design's page tests (SPEC-BUILD.md rule 6): a page in 393 x 852
@@ -76,4 +77,23 @@ Future<void> designShot(WidgetTester t, GlobalKey key, String name) async {
       ..createSync(recursive: true)
       ..writeAsBytesSync(png!.buffer.asUint8List());
   });
+}
+
+/// T17 (owner approved): the smiling blue car is shown on no driver screen.
+/// The files stay in assets/; no widget may draw them.
+const carMascotAssets = {
+  'assets/images/wallet_car.svg',
+  'assets/icons/driving_logs_car.svg',
+  'assets/icons/support_car.svg',
+};
+
+void expectNoCarMascot(WidgetTester t) {
+  final cars = t
+      .widgetList<SvgPicture>(find.byType(SvgPicture))
+      .map((w) => w.bytesLoader)
+      .whereType<SvgAssetLoader>()
+      .map((l) => l.assetName)
+      .where(carMascotAssets.contains)
+      .toList();
+  expect(cars, isEmpty, reason: 'the car mascot is shown: $cars');
 }

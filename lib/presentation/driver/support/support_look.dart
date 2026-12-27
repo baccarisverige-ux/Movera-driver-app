@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:movera/presentation/driver/support/support_chat_card.dart';
 import 'package:movera/widgets/large_text.dart';
 import 'package:movera/widgets/movera_page_style.dart';
 
@@ -69,7 +69,7 @@ abstract final class SupportLook {
 }
 
 /// The round picture of who he talks to: the letter of [name], or Movera's
-/// car while no person has joined.
+/// AI robot while no person has joined.
 class SupportFace extends StatelessWidget {
   const SupportFace({super.key, required this.name, required this.size});
 
@@ -87,14 +87,19 @@ class SupportFace extends StatelessWidget {
         width: size,
         height: size,
         alignment: Alignment.center,
+        clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           color: name == null ? const Color(0xFFF0F1F5) : SupportLook.mine,
           shape: BoxShape.circle,
         ),
+        // T17 (owner approved, boss choice A): the AI robot of the support
+        // card (T16) in place of the car.
         child: name == null
-            ? SvgPicture.asset(
-                'assets/icons/support_car.svg',
-                width: size * .78,
+            ? Image.asset(
+                SupportChatCard.robotAsset,
+                width: size,
+                height: size,
+                fit: BoxFit.cover,
               )
             : Text(
                 name.characters.first.toUpperCase(),

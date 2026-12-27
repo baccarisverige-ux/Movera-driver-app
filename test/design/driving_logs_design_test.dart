@@ -4,6 +4,7 @@ import 'package:movera/core/account/driver_account_rules.dart';
 import 'package:movera/core/session/driving_time_clock.dart';
 import 'package:movera/presentation/driver/driving%20logs/driving_logs.dart';
 
+import 'design_pages_harness.dart' show expectNoCarMascot;
 import 'rides_b_harness.dart';
 
 /// Driving logs in the new design (approved picture wlog3): the server's
@@ -46,6 +47,8 @@ void main() {
     );
     // SPEC-BUILD P5: the "soon" sentence is not shown any more.
     expect(find.textContaining('once Movera counts them'), findsNothing);
+    // T17 (owner approved): no car under the card.
+    expectNoCarMascot(t);
     await designShot(t, key, 'wlog3-built');
   });
 
