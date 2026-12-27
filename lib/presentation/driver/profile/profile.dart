@@ -41,6 +41,10 @@ import 'package:movera/widgets/movera_page.dart';
 class DriverProfile extends StatefulWidget {
   const DriverProfile({super.key});
 
+  /// T25, owner 27 Dec 2026: the Analytics row of the side menu is hidden,
+  /// not deleted. True shows it again, as it was.
+  static const showAnalytics = false;
+
   @override
   State<DriverProfile> createState() => _DriverProfileState();
 }
@@ -272,7 +276,14 @@ class _DriverProfileState extends State<DriverProfile> {
                     photo: _photo,
                   ),
                 ),
-              _item(MoveraIcon.graphUp, tr.analytics, () => const Analytics()),
+              // T25, owner 27 Dec 2026 ("I don't want that"): hidden, not
+              // deleted; the page and its code stay ([showAnalytics]).
+              if (DriverProfile.showAnalytics)
+                _item(
+                  MoveraIcon.graphUp,
+                  tr.analytics,
+                  () => const Analytics(),
+                ),
               _item(MoveraIcon.card, tr.myBank, () => const MyBank()),
               _item(
                 MoveraIcon.documentText,

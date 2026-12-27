@@ -210,7 +210,7 @@ void main() {
       tr.contactChangePhone,
       tr.acctEmail,
       tr.myFleet,
-      tr.analytics,
+      // T25: the Analytics row is hidden (its own test below).
       tr.myBank,
       tr.documents,
       tr.privacyPolicyTitle,
@@ -275,6 +275,7 @@ void main() {
       );
     }
     expect(find.text(tr.analytics), findsNothing);
+    expect(DriverProfile.showAnalytics, isFalse);
     expect(find.text(tr.myBank), findsOneWidget);
     expect(find.text(tr.documents), findsOneWidget);
   });
