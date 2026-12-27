@@ -305,7 +305,7 @@ S["Driver"]["properties"].update({
     "fleet": {"allOf": [ref("FleetLink")], "description": "v0.5.3: the fleet this driver belongs to; missing = none (a driver account waits for a fleet)."},
     "payoutTo": s("v0.5.3: who Movera pays (contract.json#driverOnboarding.payouts): fleet for a driver linked to a fleet, self for a fleet account.",
                   enum=["self", "fleet"]),
-    "requiredDocuments": arr(ref("DocumentType"), description="v0.5.3: the person's documents this account must have approved (contract.json#driverOnboarding.documents.required[country].driver). v0.18.332: in the driver's own answer, for a driver without a company who types a bank, bank_statement is the last entry; it is not needed for the activation (contract.json#driverBankDetails.review.statementFile)."),
+    "requiredDocuments": arr(ref("DocumentType"), description="v0.5.3: the person's documents this account must have approved (contract.json#driverOnboarding.documents.required[country].driver)."),
     "requiredFleetDocuments": arr(ref("DocumentType"), description="v0.5.3: fleet accounts only: the company's documents (…required[country].fleet)."),
     "pendingFleetInvitations": i("v0.5.3: pending invitations waiting for this account's answer (a driver's incoming invites, or an owner's incoming requests), for the badge.", minimum=0),
 })
@@ -453,7 +453,7 @@ S["ReviewDoneCommand"] = obj({"note": s(minLength=1, maxLength=500)}, ["note"], 
 SF = C["safety"]
 S["IncidentPosition"] = obj({"lat": n(minimum=-90, maximum=90), "lng": n(minimum=-180, maximum=180),
                              "accuracyM": n("Horizontal accuracy, metres.", minimum=0), "at": ref("Timestamp")},
-                            ["lat", "lng", "at"], "v0.7.0: a phone's GPS position, measured once (CONTRACT.md §15).")
+                            ["lat", "lng", "at"], "v0.7.0: a phone's GPS position, measured once (CONTRACT.md §15). v0.18.334 (contract.json#sosPlaceTime): at = when the phone measured this place, never when it was sent or pressed; no readable measured time = no position; accuracyM = this place's own width, left out when not known (never 0).")
 S["Incident"] = obj(OrderedDict([
     ("incidentId", ref("Id")), ("tripId", ref("Id")),
     ("kind", s("v0.7.0: contract.json#safety.incidentKinds (sos, driver_silent; v0.12.0 ride_check). Older rows may hold other snake_case kinds.",
