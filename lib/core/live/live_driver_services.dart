@@ -1179,11 +1179,6 @@ class LiveLocationReporter {
   /// When the held fix was really measured (or received, if undated).
   DateTime? _heldAt;
 
-  /// Checker on G5 re-test round 2: a visible web tab re-sends its held
-  /// fix stamped now for at most this long after the real measurement, so
-  /// a dead GPS never looks fresh to dispatch forever.
-  static const restampLimit = Duration(minutes: 30);
-
   /// Go online on the web takes the held fix (stamped now) only when it
   /// was really measured within this time (never yesterday's position).
   static const onlineHeldLimit = Duration(minutes: 10);
@@ -1203,15 +1198,11 @@ class LiveLocationReporter {
       _source = FixSource.fresh;
       return _wire(held);
     }
-    if (!_restamp || !_pageVisible || !_heldWithin(restampLimit)) {
-      return null;
-    }
-    _source = FixSource.resent;
-    // G5 live re-test round 2: a visible tab keeps sending its held fix
-    // stamped now on every tick for [restampLimit] after the real fix
-    // (the old noFixMinutes limit set a still laptop offline at 5 min).
-    // A hidden tab still sends nothing.
-    return _wire(held, measuredAt: _now());
+    // S1 (c), owner 26 Dec ("Yes, send the real time"): a held fix that is
+    // not fresh is never stamped now. A visible web tab sends it again as a
+    // phone does, with its real time and resentAt ([_lastOsFix] in
+    // [sendNow]); a hidden tab still sends nothing.
+    return null;
   }
 
   /// A fix read now, or null when the phone has none (no permission, no
@@ -1227,7 +1218,9 @@ class LiveLocationReporter {
     final read = await _readOnce();
     if (read == null) {
       // Web, G5 re-test round 2: no answer for a still position; the last
-      // real position, stamped now, while the tab is visible.
+      // real position while the tab is visible. S1 (c): with the time it
+      // was really measured (the server judges it: older than its limit,
+      // going online says "Turn on location").
       final held = _held;
       if (!_restamp ||
           !_pageVisible ||
@@ -1235,19 +1228,12 @@ class LiveLocationReporter {
           !_heldWithin(onlineHeldLimit)) {
         return null;
       }
-      return _wire(held, measuredAt: _now());
+      return _wire(held);
     }
     if (_restamp) _hold(read);
-    final at = read.measuredAt;
-    // The bound: this read is a one-shot asked of the browser with
-    // `maximumAge` 30 s (DriverLocationService.webMaximumAge), so the
-    // browser vouches that the position is at most 30 s old even when its
-    // timestamp says otherwise (a stamp kept from before the reload). Only
-    // such an answer, read just now, is restamped; the stream's held fix
-    // is never used here, and a phone build (no restamp) sends the stamp
-    // as it came.
-    final stale = at == null || _now().difference(at) > heldFresh;
-    return _wire(read, measuredAt: _restamp && stale ? _now() : null);
+    // S1 (c): a browser answer goes with its own stamp, also when it is
+    // older than the read (never the time of sending).
+    return _wire(read);
   }
 
   /// [recover]: the stream is quiet; the read asks the GPS itself
@@ -1291,7 +1277,8 @@ class LiveLocationReporter {
       // the driver is not stale after 120 s. Never re-stamped on a phone;
       // older than [maxResendAge] the server drops it anyway.
       // A [fresh] ask (the tab shows again, a resume) wants a new read only.
-      if (fix == null && !_restamp && !fresh) {
+      // S1 (c): a visible web tab too (a hidden one returned above).
+      if (fix == null && !fresh) {
         fix = _lastOsFix();
         if (fix != null) {
           _source = FixSource.resent;
@@ -1443,7 +1430,9 @@ class LiveLocationReporter {
         DateTime.tryParse('${fix?['measuredAt']}');
     final held = _held;
     final stream = held?.measuredAt == null ? null : _wire(held!);
-    final sent = lastFix;
+    // S1 (c): the web sends again only the place it still holds; a revoked
+    // permission or location off cleared it ([_openWatch]), so nothing.
+    final sent = _restamp ? null : lastFix;
     final streamAt = timeOf(stream), sentAt = timeOf(sent);
     final candidate =
         streamAt != null && (sentAt == null || streamAt.isAfter(sentAt))

@@ -884,7 +884,10 @@ void main() {
 
   group('G3 after a reload Go online sends a fresh position', () {
     test(
-      'a browser answer stamped before the reload goes out stamped now',
+      // S1 (c), owner 26 Dec ("Yes, send the real time"): its own stamp;
+      // the server judges its age.
+      'a browser answer stamped before the reload goes out with its own '
+      'stamp, never the time of sending',
       () async {
         final now = DateTime.utc(2026, 10, 30, 20);
         final reporter = LiveLocationReporter(
@@ -899,7 +902,7 @@ void main() {
           restampHeldFix: true,
         );
         final fix = await reporter.freshFix();
-        expect(fix?['measuredAt'], '2026-10-30T20:00:00.000Z');
+        expect(fix?['measuredAt'], '2026-10-30T19:53:00.000Z');
       },
     );
 

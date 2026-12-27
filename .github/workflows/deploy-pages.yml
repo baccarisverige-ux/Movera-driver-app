@@ -147,6 +147,7 @@ jobs:
             --dart-define=MOVERA_AUTH_REQUIRED=true \
             --dart-define=MOVERA_API_BASE_URL="$LIVE_API" \
             --dart-define=MOVERA_APP_VERSION="$app_version" \
+            --dart-define=MOVERA_MARK_RESENT_FIX=true \
             --dart-define=SENTRY_DSN="$(printf '%s' "${SENTRY_DSN:-}" | tr -d '[:space:]')" \
             --dart-define=GOOGLE_CLIENT_ID_WEB="${GOOGLE_CLIENT_ID_WEB:-}" \
             --dart-define=GOOGLE_CLIENT_ID_IOS="${GOOGLE_CLIENT_ID_IOS:-}" \
@@ -199,6 +200,7 @@ jobs:
             --dart-define=MOVERA_AUTH_REQUIRED=true \
             --dart-define=MOVERA_API_BASE_URL="$PROD_API" \
             --dart-define=MOVERA_APP_VERSION="$app_version" \
+            --dart-define=MOVERA_MARK_RESENT_FIX=true \
             --dart-define=SENTRY_DSN="$(printf '%s' "${SENTRY_DSN:-}" | tr -d '[:space:]')" \
             --dart-define=GOOGLE_CLIENT_ID_WEB="${GOOGLE_CLIENT_ID_WEB:-}" \
             --dart-define=GOOGLE_CLIENT_ID_IOS="${GOOGLE_CLIENT_ID_IOS:-}" \

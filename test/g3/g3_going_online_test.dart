@@ -77,28 +77,35 @@ void main() {
       await gps.stream.close();
     });
 
-    test('web: a still position (no new stream event) goes out stamped now, '
-        'so the server keeps the driver online', () async {
-      final gps = _FirstReadOnly(firstFails: true);
-      var now = DateTime.utc(2026, 10, 30, 12);
-      final reporter = LiveLocationReporter(
-        api: api(),
-        location: gps,
-        every: const Duration(hours: 1),
-        now: () => now,
-        restampHeldFix: true,
-      );
-      reporter.start();
-      await pumpEventQueue();
-      gps.stream.add(gps.fix(now));
-      await pumpEventQueue();
-      now = now.add(const Duration(minutes: 3));
-      expect(await reporter.sendNow(), isTrue);
-      final fix = (body(requests.last)['fixes'] as List).single as Map;
-      expect(fix['measuredAt'], '2026-10-30T12:03:00.000Z');
-      reporter.stop();
-      await gps.stream.close();
-    });
+    // S1 (c), owner 26 Dec ("Yes, send the real time"): its own time and
+    // resentAt, as a phone; the server keeps the driver online by resentAt.
+    test(
+      'web: a still position (no new stream event) goes out with its '
+      'real time and resentAt, so the server keeps the driver online',
+      () async {
+        final gps = _FirstReadOnly(firstFails: true);
+        var now = DateTime.utc(2026, 10, 30, 12);
+        final reporter = LiveLocationReporter(
+          api: api(),
+          location: gps,
+          every: const Duration(hours: 1),
+          now: () => now,
+          restampHeldFix: true,
+          markResent: true,
+        );
+        reporter.start();
+        await pumpEventQueue();
+        gps.stream.add(gps.fix(now));
+        await pumpEventQueue();
+        now = now.add(const Duration(minutes: 3));
+        expect(await reporter.sendNow(), isTrue);
+        final fix = (body(requests.last)['fixes'] as List).single as Map;
+        expect(fix['measuredAt'], '2026-10-30T12:00:00.000Z');
+        expect(fix['resentAt'], '2026-10-30T12:03:00.000Z');
+        reporter.stop();
+        await gps.stream.close();
+      },
+    );
 
     test('a phone (no restamp): an old stream fix is not passed off as new '
         '(G5 live re-test: it is sent again with its own OS time)', () async {
@@ -159,8 +166,11 @@ void main() {
       await gps.stream.close();
     });
 
+    // S1 (c): with its real time and resentAt, for the country's
+    // staleFixMaxMinutes (20 here), never 30 min stamped now.
     test('G5 live re-test round 2: a visible stationary tab keeps '
-        're-sending past noFixMinutes (stamped now), up to 30 min', () async {
+        're-sending past noFixMinutes (real time), up to the country\'s '
+        'minutes', () async {
       final gps = _FirstReadOnly(firstFails: true);
       final page = _FakeVisibility();
       var now = DateTime.utc(2026, 10, 30, 12);
@@ -171,6 +181,8 @@ void main() {
         now: () => now,
         restampHeldFix: true,
         visibility: page,
+        markResent: true,
+        staleFixMaxMinutes: () => 20,
       );
       reporter.start();
       await pumpEventQueue();
@@ -181,11 +193,11 @@ void main() {
       now = now.add(const Duration(seconds: 20));
       requests.clear();
       expect(await reporter.sendNow(), isTrue);
-      now = now.add(const Duration(minutes: 20));
+      now = now.add(const Duration(minutes: 14));
       expect(await reporter.sendNow(), isTrue);
       expect(sends(), 2);
-      // Checker: never past LiveLocationReporter.restampLimit (30 min).
-      now = now.add(const Duration(minutes: 10));
+      // Never past the country's minutes (20) after the real fix.
+      now = now.add(const Duration(minutes: 2));
       expect(await reporter.sendNow(), isFalse);
       reporter.stop();
       await gps.stream.close();
