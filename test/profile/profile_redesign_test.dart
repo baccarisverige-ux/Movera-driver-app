@@ -7,8 +7,10 @@
 //
 // No real name or address: only example.test.
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -99,7 +101,11 @@ void main() {
     DriverLanguage.resetForTest();
   });
 
-  Future<void> pump(WidgetTester tester, DriverAccountSession account) async {
+  Future<void> pump(
+    WidgetTester tester,
+    DriverAccountSession account, {
+    ThemeData? theme,
+  }) async {
     await tester.binding.setSurfaceSize(const Size(393, 1400));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final controller = DriverSessionController();
@@ -108,6 +114,8 @@ void main() {
       ScreenUtilInit(
         designSize: const Size(375, 812),
         builder: (_, _) => MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: theme,
           home: DriverRuntimeScope(
             session: controller,
             homeBuilder: () => const SizedBox(),
@@ -230,6 +238,45 @@ void main() {
     for (final row in find.byType(ProfileRow).evaluate()) {
       expect(row.size!.height, greaterThanOrEqualTo(44));
     }
+  });
+
+  // T25, owner 27 Dec 2026 ("I don't want that"): the Analytics page is not
+  // shown in the side menu. Hidden, not deleted: the page and its code stay
+  // (test/design/analytics_design_test.dart still draws it). The rows
+  // around it keep their places.
+  // Picture: --dart-define=PROFILE_SHOTS=dir --update-goldens.
+  testWidgets('Analytics is not shown in the side menu', (tester) async {
+    const shots = String.fromEnvironment('PROFILE_SHOTS');
+    if (shots.isNotEmpty) {
+      // Real letters in the picture only (the other tests keep the test font).
+      for (final (family, folder, weights) in const [
+        ('Urbanist', 'urbanist', ['500', '600', '800']),
+        ('Inter', 'inter', ['400', '500', '600']),
+      ]) {
+        final loader = FontLoader(family);
+        for (final w in weights) {
+          final file = File('assets/fonts/$folder/$family-$w.ttf');
+          loader.addFont(
+            Future.value(ByteData.sublistView(file.readAsBytesSync())),
+          );
+        }
+        await loader.load();
+      }
+    }
+    await pump(
+      tester,
+      _session('active'),
+      theme: shots.isEmpty ? null : ThemeData(fontFamily: 'Urbanist'),
+    );
+    if (shots.isNotEmpty) {
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('$shots/side-menu.png'),
+      );
+    }
+    expect(find.text(tr.analytics), findsNothing);
+    expect(find.text(tr.myBank), findsOneWidget);
+    expect(find.text(tr.documents), findsOneWidget);
   });
 
   // Owner 2026-11-29: the avatar is the driver's real sign-up photo when he
