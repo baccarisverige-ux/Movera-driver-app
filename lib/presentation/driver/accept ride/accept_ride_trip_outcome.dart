@@ -270,8 +270,9 @@ extension _AcceptRideTripOutcome on _AcceptRideState {
       _waybills.promoteNextToCurrent();
       navigator.pushReplacement(
         BottomToTopTransition(
-          AcceptRide.fromPersisted(
+          tripScreenFor(
             next,
+            start: TripScreenStart.saved,
             justAccepted: true,
             waybillRepository: _waybills,
             sessionController: widget.sessionController,
@@ -501,8 +502,9 @@ extension _AcceptRideTripOutcome on _AcceptRideState {
       _waybills.promoteNextToCurrent();
       navigator.pushReplacement(
         BottomToTopTransition(
-          AcceptRide.fromPersisted(
+          tripScreenFor(
             next,
+            start: TripScreenStart.saved,
             justAccepted: true,
             waybillRepository: _waybills,
             sessionController: widget.sessionController,

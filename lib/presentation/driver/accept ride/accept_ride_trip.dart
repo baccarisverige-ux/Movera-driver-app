@@ -1403,8 +1403,9 @@ extension _AcceptRideTrip on _AcceptRideState {
       nextRideLater = openNextTripAfter(screen.tripId).then<Widget?>((opened) {
         if (opened == null) return null;
         final booked = opened.next.booked;
-        final ride = AcceptRide.fromPersisted(
+        final ride = tripScreenFor(
           opened.ride,
+          start: TripScreenStart.saved,
           justAccepted: true,
           // A booked ride has its own sheet, with Cancel ride.
           bookedStart: booked,

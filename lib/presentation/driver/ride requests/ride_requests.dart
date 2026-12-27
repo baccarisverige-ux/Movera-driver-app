@@ -532,45 +532,55 @@ class _RideRequestsState extends State<RideRequests> {
         driverBonus: rider.driverBonus,
         cashToCollect: paidByCash ? rider.riderCashLabel : null,
       );
-      final ride = AcceptRide(
-        // X9: the offer and the trip keep their own ids. Until a backend
-        // sends the trip id, the demo makes one per accepted occurrence.
+      // T21 / D-1: the one road. The trip goes into one saved-ride record
+      // first, then opens the same way as every other road.
+      final ride = tripScreenFor(
+        PersistedActiveRide(
+          // X9: the offer and the trip keep their own ids. Until a backend
+          // sends the trip id, the demo makes one per accepted occurrence.
+          tripId: rider.tripId ?? tripOccurrenceId(trip.id),
+          stage: ActiveRideStage.headingToPickup,
+          riderName: rider.riderName.isEmpty ? tr.rider : rider.riderName,
+          // G4 decision 3: no made-up 4.9; an unknown rating stays unknown.
+          riderRating: double.tryParse(rider.rating),
+          riderTrips: rider.riderTrips,
+          fare: terms.fare,
+          paidByCash: paidByCash,
+          // Fable review 2026-12-14: the server's wire paymentMethod.
+          paymentMethod: rider.paymentMethod,
+          cashToCollect: terms.cashToCollect,
+          driverBonus: terms.driverBonus,
+          pickupPay: terms.pickupPay,
+          riderFare: rider.riderFareLabel,
+          category: trip.category,
+          matchedVia: 'Movera Radar',
+          pickupAddress: trip.pickup,
+          pickupArea: trip.pickup.split(',').last.trim(),
+          dropoffAddress: trip.dropoff,
+          stopAddresses: [for (final stop in rider.stops) stop.address],
+          stopPoints: [for (final stop in rider.stops) stop.point],
+          pickupLat: trip.pickupPosition.latitude,
+          pickupLng: trip.pickupPosition.longitude,
+          dropoffLat: trip.dropoffPosition.latitude,
+          dropoffLng: trip.dropoffPosition.longitude,
+          pickupKm: trip.pickupKm,
+          // Job 3 / L13: a booked ride taken from the Radar list keeps its
+          // "Booked ride" badge on the trip.
+          bookedTime: trip.reservationTime ?? rider.badgeTime,
+          destinationModeActive: widget.destinationModeActive,
+          destinationAddress: widget.destinationAddress,
+          destinationPoint: widget.destinationPosition == null
+              ? null
+              : GeoPointMaps.fromLatLng(widget.destinationPosition!),
+        ),
+        start: TripScreenStart.accepted,
         offerId: trip.id,
-        tripId: rider.tripId ?? tripOccurrenceId(trip.id),
         dispatchRepository: _dispatch,
-        riderName: rider.riderName.isEmpty ? tr.rider : rider.riderName,
-        // G4 decision 3: no made-up 4.9; an unknown rating stays unknown.
-        riderRating: double.tryParse(rider.rating),
-        riderTrips: rider.riderTrips,
-        fare: terms.fare,
-        paidByCash: paidByCash,
-        // Fable review 2026-12-14: the server's wire paymentMethod.
-        paymentMethod: rider.paymentMethod,
-        cashToCollect: terms.cashToCollect,
-        driverBonus: terms.driverBonus,
-        pickupPay: terms.pickupPay,
-        riderFare: rider.riderFareLabel,
-        category: trip.category,
-        matchedVia: 'Movera Radar',
         sessionController: widget.sessionController,
         waybillRepository: widget.waybillRepository,
         locationRepository: widget.locationRepository,
         routeRepository: widget.routeRepository,
         activeRideRepository: widget.activeRideRepository,
-        pickupAddress: trip.pickup,
-        pickupArea: trip.pickup.split(',').last.trim(),
-        dropoffAddress: trip.dropoff,
-        stopAddresses: [for (final stop in rider.stops) stop.address],
-        stopPositions: [for (final stop in rider.stops) stop.point.toLatLng()],
-        pickupPosition: trip.pickupPosition,
-        dropoffPosition: trip.dropoffPosition,
-        pickupKm: trip.pickupKm,
-        // Job 3 / L13: a booked ride taken from the Radar list keeps its
-        // "Booked ride" badge on the trip.
-        bookedTime: trip.reservationTime ?? rider.badgeTime,
-        destinationModeActive: widget.destinationModeActive,
-        destinationAddress: widget.destinationAddress,
-        destinationPosition: widget.destinationPosition,
       );
 
       navigator.push(ActiveRideTransition(ride));

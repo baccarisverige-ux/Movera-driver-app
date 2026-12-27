@@ -145,11 +145,19 @@ extension _HomeMapTopIsland on _DriverHomeState {
               onPointerDown: (_) => _islandWaiting.touch(),
               child: HomeIslandShell(
                 width: width,
-                exclusive: exclusive != null,
-                // Radar offers put a ring around it.
+                // T21 (owner 27 Dec): the blue ring shows EVERY time an
+                // offer waits, Exclusive and Radar, also while a message
+                // (or anything else) is on the island, from the moment it
+                // arrives until it leaves; only the face waits for the
+                // message, never the ring.
+                exclusive: _HomeExclusive(this)._exclusiveLive,
+                // Radar offers put a ring around it, also those waiting
+                // off screen behind an Exclusive offer.
                 offers:
                     _isOnline &&
-                    (_hasRideOffers || _radarHomeOffers.isNotEmpty),
+                    (_hasRideOffers ||
+                        _radarHomeOffers.isNotEmpty ||
+                        _pendingRadarHomeOffers.isNotEmpty),
                 touch: (island) => ExcludeSemantics(
                   excluding:
                       message == null &&

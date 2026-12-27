@@ -1139,55 +1139,65 @@ extension _HomeOfferRadar on _DriverHomeState {
     pushSingle(
       context,
       ActiveRideTransition(
-        AcceptRide(
-          // X9: the offer and the trip keep their own ids. Until a backend
-          // sends the trip id, the demo makes one per accepted occurrence.
-          // A sample scheduled ride has no dispatch id.
+        // T21 / D-1: the one road. The trip goes into one saved-ride
+        // record first, then opens the same way as every other road.
+        tripScreenFor(
+          PersistedActiveRide(
+            // X9: the offer and the trip keep their own ids. Until a
+            // backend sends the trip id, the demo makes one per accepted
+            // occurrence. A sample scheduled ride has no dispatch id.
+            tripId:
+                tripId ??
+                offer.tripId ??
+                tripOccurrenceId(offer.id.isEmpty ? 'scheduled' : offer.id),
+            stage: ActiveRideStage.headingToPickup,
+            riderName: offer.riderName.isEmpty ? tr.rider : offer.riderName,
+            // driver-u133: no usable rating stays unknown ("New").
+            riderRating: double.tryParse(offer.rating),
+            riderTrips: offer.riderTrips,
+            fare: terms.fare,
+            paidByCash: offer.cash,
+            paymentMethod: offer.paymentMethod,
+            cashToCollect: terms.cashToCollect,
+            driverBonus: terms.driverBonus,
+            pickupPay: terms.pickupPay,
+            riderFare: offer.riderFare,
+            category: offer.category,
+            matchedVia: matchedVia,
+            pickupAddress: offer.pickup,
+            pickupArea: offer.pickup.split(',').last.trim(),
+            dropoffAddress: offer.dropoff,
+            stopAddresses: [for (final stop in offer.stops) stop.address],
+            stopPoints: [for (final stop in offer.stops) stop.point],
+            pickupLat: offer.pickupPosition.latitude,
+            pickupLng: offer.pickupPosition.longitude,
+            dropoffLat: offer.dropoffPosition.latitude,
+            dropoffLng: offer.dropoffPosition.longitude,
+            pickupKm: offer.pickupKm,
+            bags: offer.bags,
+            destinationModeActive: _destinationModeActive,
+            destinationAddress: _destinationAddress,
+            destinationPoint: _destinationPosition == null
+                ? null
+                : GeoPointMaps.fromLatLng(_destinationPosition!),
+            scheduledPickupAt: scheduledPickupAt,
+            scheduledRideId: scheduledRideId,
+            bookedTime:
+                offer.bookedTime ??
+                (offer.reservation ? offer.pickupTime : null) ??
+                (scheduledPickupAt == null
+                    ? null
+                    : zoneClock(scheduledPickupAt)),
+          ),
+          start: TripScreenStart.accepted,
           offerId: offer.id.isEmpty ? null : offer.id,
-          tripId:
-              tripId ??
-              offer.tripId ??
-              tripOccurrenceId(offer.id.isEmpty ? 'scheduled' : offer.id),
           dispatchRepository: _dispatch,
-          riderName: offer.riderName.isEmpty ? tr.rider : offer.riderName,
-          // driver-u133: no usable rating stays unknown ("New").
-          riderRating: double.tryParse(offer.rating),
-          riderTrips: offer.riderTrips,
-          fare: terms.fare,
-          paidByCash: offer.cash,
-          paymentMethod: offer.paymentMethod,
-          cashToCollect: terms.cashToCollect,
-          driverBonus: terms.driverBonus,
-          pickupPay: terms.pickupPay,
-          riderFare: offer.riderFare,
-          category: offer.category,
-          matchedVia: matchedVia,
           waybillRepository: _waybills,
           sessionController: _driverSession,
           locationRepository: _driverLocationService,
           routeRepository: _roadRouteService,
           activeRideRepository: widget.activeRideRepository,
-          pickupAddress: offer.pickup,
-          pickupArea: offer.pickup.split(',').last.trim(),
-          dropoffAddress: offer.dropoff,
-          stopAddresses: [for (final stop in offer.stops) stop.address],
-          stopPositions: [
-            for (final stop in offer.stops) stop.point.toLatLng(),
-          ],
-          pickupPosition: offer.pickupPosition,
-          dropoffPosition: offer.dropoffPosition,
-          pickupKm: offer.pickupKm,
-          bags: offer.bags,
-          destinationModeActive: _destinationModeActive,
-          destinationAddress: _destinationAddress,
-          destinationPosition: _destinationPosition,
-          scheduledPickupAt: scheduledPickupAt,
-          scheduledRideId: scheduledRideId,
           bookedStart: bookedStart,
-          bookedTime:
-              offer.bookedTime ??
-              (offer.reservation ? offer.pickupTime : null) ??
-              (scheduledPickupAt == null ? null : zoneClock(scheduledPickupAt)),
         ),
       ),
     );

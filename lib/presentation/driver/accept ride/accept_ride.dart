@@ -194,6 +194,7 @@ part 'accept_ride_state_getters.dart';
 part 'accept_ride_widgets.dart';
 part 'accept_ride_payment.dart';
 part 'accept_ride_booked_start.dart';
+part 'trip_screen_road.dart';
 
 class AcceptRide extends StatefulWidget {
   const AcceptRide({
@@ -219,8 +220,8 @@ class AcceptRide extends StatefulWidget {
     this.dropoffAddress = 'T-Centralen, Stockholm',
     this.stopAddresses = const <String>[],
     this.stopPositions = const <LatLng>[],
-    this.pickupPosition = const LatLng(59.3279, 18.0615),
-    this.dropoffPosition = const LatLng(59.3326, 18.0649),
+    this.pickupPosition = _demoPickup,
+    this.dropoffPosition = _demoDropoff,
     this.locationRepository,
     this.routeRepository,
     this.waybillRepository,
@@ -349,6 +350,8 @@ class AcceptRide extends StatefulWidget {
   final String? destinationAddress;
   final LatLng? destinationPosition;
 
+  /// A queued trip from its waybill. T21: through the one road
+  /// ([tripScreenFor]); the positions stay the screen's defaults, as before.
   factory AcceptRide.fromQueuedWaybill(
     WaybillRecord record, {
     Key? key,
@@ -360,21 +363,29 @@ class AcceptRide extends StatefulWidget {
     DispatchRepository? dispatchRepository,
   }) {
     final pickup = record.pickup;
-    return AcceptRide(
+    return tripScreenFor(
+      PersistedActiveRide(
+        tripId: record.tripId,
+        stage: ActiveRideStage.headingToPickup,
+        riderName: record.riderName,
+        guestName: record.guestName,
+        fare: record.fare,
+        riderFare: record.riderFare,
+        category: record.service,
+        matchedVia: record.source,
+        pickupAddress: pickup,
+        pickupArea: pickup.split(',').last.trim(),
+        dropoffAddress: record.dropoff,
+        // Fable review 2026-12-14: the queued ride keeps how the rider pays.
+        paidByCash: record.paidByCash,
+        paymentMethod: record.paymentMethod,
+        pickupLat: _demoPickup.latitude,
+        pickupLng: _demoPickup.longitude,
+        dropoffLat: _demoDropoff.latitude,
+        dropoffLng: _demoDropoff.longitude,
+      ),
+      start: TripScreenStart.accepted,
       key: key,
-      tripId: record.tripId,
-      riderName: record.riderName,
-      guestName: record.guestName,
-      fare: record.fare,
-      riderFare: record.riderFare,
-      category: record.service,
-      matchedVia: record.source,
-      pickupAddress: pickup,
-      pickupArea: pickup.split(',').last.trim(),
-      dropoffAddress: record.dropoff,
-      // Fable review 2026-12-14: the queued ride keeps how the rider pays.
-      paidByCash: record.paidByCash,
-      paymentMethod: record.paymentMethod,
       locationRepository: locationRepository,
       routeRepository: routeRepository,
       waybillRepository: waybillRepository,
@@ -384,6 +395,12 @@ class AcceptRide extends StatefulWidget {
     );
   }
 
+  /// The screen's default positions (a bare widget, a queued waybill).
+  static const _demoPickup = LatLng(59.3279, 18.0615);
+  static const _demoDropoff = LatLng(59.3326, 18.0649);
+
+  /// The saved trip, opened again. T21: through the one road
+  /// ([tripScreenFor]).
   factory AcceptRide.fromPersisted(
     PersistedActiveRide snapshot, {
     Key? key,
@@ -396,59 +413,20 @@ class AcceptRide extends StatefulWidget {
     DriverRealtime? realtime,
     bool justAccepted = false,
     bool bookedStart = false,
-  }) {
-    if (!snapshot.hasVerifiedEndpoints) {
-      throw StateError(
-        'Saved trip requires verified pickup and drop-off coordinates',
-      );
-    }
-    final pickup = snapshot.pickupAddress ?? tr.addressUnavailable;
-    return AcceptRide(
-      key: key,
-      tripId: snapshot.tripId,
-      riderName: snapshot.riderName ?? tr.riderDataUnavailable,
-      riderRating: snapshot.riderRating,
-      riderTrips: snapshot.riderTrips ?? 0,
-      guestName: snapshot.guestName,
-      fare: snapshot.fare ?? '—',
-      paidByCash: snapshot.paidByCash,
-      paymentMethod: snapshot.paymentMethod,
-      cashToCollect: snapshot.cashToCollect,
-      riderFare: snapshot.riderFare,
-      driverBonus: snapshot.driverBonus,
-      pickupPay: snapshot.pickupPay,
-      category: snapshot.category ?? 'Movera',
-      matchedVia: snapshot.matchedVia ?? WaybillRecord.demoRadarSource,
-      pickupAddress: pickup,
-      pickupArea: snapshot.pickupArea ?? pickup.split(',').last.trim(),
-      dropoffAddress: snapshot.dropoffAddress ?? tr.addressUnavailable,
-      stopAddresses: snapshot.stopAddresses,
-      stopPositions: snapshot.stopPoints
-          .map((point) => point.toLatLng())
-          .toList(),
-      pickupPosition: LatLng(snapshot.pickupLat!, snapshot.pickupLng!),
-      dropoffPosition: LatLng(snapshot.dropoffLat!, snapshot.dropoffLng!),
-      locationRepository: locationRepository,
-      routeRepository: routeRepository,
-      waybillRepository: waybillRepository,
-      sessionController: sessionController,
-      activeRideRepository: activeRideRepository,
-      dispatchRepository: dispatchRepository,
-      realtime: realtime,
-      initialStage: snapshot.stage,
-      initialWaitSeconds: snapshot.waitSeconds ?? 0,
-      restoredSnapshot: snapshot,
-      destinationModeActive: snapshot.destinationModeActive,
-      destinationAddress: snapshot.destinationAddress,
-      destinationPosition: snapshot.destinationPoint?.toLatLng(),
-      scheduledPickupAt: snapshot.scheduledPickupAt,
-      scheduledRideId: snapshot.scheduledRideId,
-      pickupKm: snapshot.pickupKm,
-      bags: snapshot.bags,
-      justAccepted: justAccepted,
-      bookedStart: bookedStart,
-    );
-  }
+  }) => tripScreenFor(
+    snapshot,
+    start: TripScreenStart.saved,
+    key: key,
+    locationRepository: locationRepository,
+    routeRepository: routeRepository,
+    waybillRepository: waybillRepository,
+    sessionController: sessionController,
+    activeRideRepository: activeRideRepository,
+    dispatchRepository: dispatchRepository,
+    realtime: realtime,
+    justAccepted: justAccepted,
+    bookedStart: bookedStart,
+  );
 
   @override
   State<AcceptRide> createState() => _AcceptRideState();

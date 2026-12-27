@@ -5,32 +5,42 @@ part of 'accept_ride.dart';
 extension _AcceptRideTripNext on _AcceptRideState {
   /// The secured next trip, as completion, a driver cancel and the
   /// journal's `next` snapshot all start it: destination mode included.
-  AcceptRide _nextRideFor(_NextTripRadarOffer offer) => AcceptRide(
-    tripId: offer.id,
-    riderName: offer.riderName,
-    riderRating: offer.rating,
-    fare: offer.terms.fare,
-    driverBonus: offer.terms.driverBonus,
-    pickupPay: offer.terms.pickupPay,
-    // Fable review 2026-12-14: how the rider of the next trip pays.
-    paidByCash: offer.cash,
-    paymentMethod: offer.paymentMethod,
-    category: offer.category,
-    matchedVia: WaybillRecord.exclusiveOfferSource,
-    pickupAddress: offer.pickup,
-    pickupArea: offer.pickup.split(',').last.trim(),
-    dropoffAddress: offer.dropoff,
-    pickupPosition: offer.pickupPosition,
-    dropoffPosition: offer.dropoffPosition,
+  /// T21 / D-1: through the one road, from one saved-ride record with the
+  /// values this trip always started with (no pickupKm, as before).
+  AcceptRide _nextRideFor(_NextTripRadarOffer offer) => tripScreenFor(
+    PersistedActiveRide(
+      tripId: offer.id,
+      stage: ActiveRideStage.headingToPickup,
+      riderName: offer.riderName,
+      riderRating: offer.rating,
+      fare: offer.terms.fare,
+      driverBonus: offer.terms.driverBonus,
+      pickupPay: offer.terms.pickupPay,
+      // Fable review 2026-12-14: how the rider of the next trip pays.
+      paidByCash: offer.cash,
+      paymentMethod: offer.paymentMethod,
+      category: offer.category,
+      matchedVia: WaybillRecord.exclusiveOfferSource,
+      pickupAddress: offer.pickup,
+      pickupArea: offer.pickup.split(',').last.trim(),
+      dropoffAddress: offer.dropoff,
+      pickupLat: offer.pickupPosition.latitude,
+      pickupLng: offer.pickupPosition.longitude,
+      dropoffLat: offer.dropoffPosition.latitude,
+      dropoffLng: offer.dropoffPosition.longitude,
+      destinationModeActive: _destinationActive,
+      destinationAddress: _destinationAddress,
+      destinationPoint: _destinationPosition == null
+          ? null
+          : GeoPointMaps.fromLatLng(_destinationPosition!),
+    ),
+    start: TripScreenStart.accepted,
     locationRepository: widget.locationRepository,
     routeRepository: widget.routeRepository,
     waybillRepository: _waybills,
     sessionController: widget.sessionController,
     activeRideRepository: widget.activeRideRepository,
     dispatchRepository: widget.dispatchRepository,
-    destinationModeActive: _destinationActive,
-    destinationAddress: _destinationAddress,
-    destinationPosition: _destinationPosition,
   );
 
   PersistedActiveRide _snapshotForOffer(_NextTripRadarOffer offer) =>

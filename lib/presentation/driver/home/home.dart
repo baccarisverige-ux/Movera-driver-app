@@ -746,8 +746,9 @@ class _DriverHomeState extends State<DriverHome>
     final page = pushSingle<void>(
       context,
       BottomToTopTransition(
-        AcceptRide.fromPersisted(
+        tripScreenFor(
           snapshot,
+          start: TripScreenStart.saved,
           waybillRepository: _waybills,
           sessionController: _driverSession,
           locationRepository: _driverLocationService,
