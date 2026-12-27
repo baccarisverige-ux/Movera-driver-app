@@ -1192,11 +1192,6 @@ class LiveLocationReporter {
   /// When the held fix was really measured (or received, if undated).
   DateTime? _heldAt;
 
-  /// Checker on G5 re-test round 2: a visible web tab re-sends its held
-  /// fix stamped now for at most this long after the real measurement, so
-  /// a dead GPS never looks fresh to dispatch forever.
-  static const restampLimit = Duration(minutes: 30);
-
   /// Go online on the web takes the held fix (stamped now) only when it
   /// was really measured within this time (never yesterday's position).
   static const onlineHeldLimit = Duration(minutes: 10);
@@ -1216,12 +1211,11 @@ class LiveLocationReporter {
       _source = FixSource.fresh;
       return _wire(held);
     }
-    if (!_restamp || !_pageVisible || !_heldWithin(restampLimit)) {
-      return null;
-    }
-    _source = FixSource.resent;
-    // Stamped now for [restampLimit], see [_restamp]; SOS reads the real time.
-    return _wire(held, measuredAt: _now());
+    // S1 (c), owner 26 Dec ("Yes, send the real time"): a held fix that is
+    // not fresh is never stamped now. A visible web tab sends it again as a
+    // phone does, with its real time and resentAt ([_lastOsFix] in
+    // [sendNow]); a hidden tab still sends nothing.
+    return null;
   }
 
   /// A fix read now, or null when the phone has none (no permission, no
@@ -1239,7 +1233,9 @@ class LiveLocationReporter {
     final read = await _readOnce(goingOnline: goingOnline);
     if (read == null) {
       // Web, G5 re-test round 2: no answer for a still position; the last
-      // real position, stamped now, while the tab is visible.
+      // real position while the tab is visible. S1 (c): with the time it
+      // was really measured (the server judges it: older than its limit,
+      // going online says "Turn on location").
       final held = _held;
       if (!_restamp ||
           !_pageVisible ||
@@ -1247,19 +1243,12 @@ class LiveLocationReporter {
           !_heldWithin(onlineHeldLimit)) {
         return null;
       }
-      return _wire(held, measuredAt: _now());
+      return _wire(held);
     }
     if (_restamp) _hold(read);
-    final at = read.measuredAt;
-    // The bound: this read is a one-shot asked of the browser with
-    // `maximumAge` 30 s (DriverLocationService.webMaximumAge), so the
-    // browser vouches that the position is at most 30 s old even when its
-    // timestamp says otherwise (a stamp kept from before the reload). Only
-    // such an answer, read just now, is restamped; the stream's held fix
-    // is never used here, and a phone build (no restamp) sends the stamp
-    // as it came.
-    final stale = at == null || _now().difference(at) > heldFresh;
-    return _wire(read, measuredAt: _restamp && stale ? _now() : null);
+    // S1 (c): a browser answer goes with its own stamp, also when it is
+    // older than the read (never the time of sending).
+    return _wire(read);
   }
 
   /// [recover]: the stream is quiet; the read asks the GPS itself
@@ -1311,7 +1300,8 @@ class LiveLocationReporter {
       // the driver is not stale after 120 s. Never re-stamped on a phone;
       // older than [maxResendAge] the server drops it anyway.
       // A [fresh] ask (the tab shows again, a resume) wants a new read only.
-      if (fix == null && !_restamp && !fresh && !_newest.off) {
+      // S1 (c): a visible web tab too (a hidden one returned above).
+      if (fix == null && !fresh && !_newest.off) {
         fix = _lastOsFix();
         if (fix != null) {
           _source = FixSource.resent;
@@ -1460,7 +1450,9 @@ class LiveLocationReporter {
   /// The newest real fix of the phone (the stream's, else the last sent),
   /// unchanged, when the server still takes it.
   LiveFix? _lastOsFix() {
-    final newest = _newer(heldFix, lastFix);
+    // S1 (c): the web sends again only the place it still holds; a revoked
+    // permission or location off cleared it ([_openWatch]), so nothing.
+    final newest = _newer(heldFix, _restamp ? null : lastFix);
     final candidate = _newest.motion.still(newest, _now());
     final at = _measuredAt(candidate);
     if (candidate == null || at == null) return null;

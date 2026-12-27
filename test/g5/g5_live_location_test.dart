@@ -202,9 +202,12 @@ class _WebStillGps implements DriverLocationRepository {
 }
 
 void webGroup(List<http.Request> Function() sent, ApiClient Function() api) {
-  test('web: a still tab keeps sending the held fix (stamped now) every '
-      'tick for 6 min; a re-online takes the held fix', () async {
-    var now = DateTime.utc(2026, 11, 1, 1, 52, 53);
+  // S1 (c), owner 26 Dec ("Yes, send the real time"): the held fix keeps
+  // its real time, sent again with resentAt as a phone does.
+  test('web: a still tab keeps sending the held fix (real time, resentAt) '
+      'every tick for 6 min; a re-online takes the held fix', () async {
+    final start = DateTime.utc(2026, 11, 1, 1, 52, 53);
+    var now = start;
     final gps = _WebStillGps(() => now);
     final reporter = LiveLocationReporter(
       api: api(),
@@ -212,6 +215,7 @@ void webGroup(List<http.Request> Function() sent, ApiClient Function() api) {
       every: const Duration(hours: 1),
       now: () => now,
       restampHeldFix: true,
+      markResent: true,
     );
     final first = await reporter.freshFix();
     expect(first, isNotNull);
@@ -230,60 +234,61 @@ void webGroup(List<http.Request> Function() sent, ApiClient Function() api) {
     expect(posts, hasLength(37));
     final last =
         (((jsonDecode(posts.last.body) as Map)['fixes'] as List).single as Map);
-    expect(last['measuredAt'], now.toIso8601String());
-    // Offline, then Go online again: the held fix answers (stamped now).
+    expect(last['measuredAt'], start.toIso8601String());
+    expect(last['resentAt'], now.toIso8601String());
+    // Offline, then Go online again: the held fix answers (its real time).
     reporter.stop();
     now = now.add(const Duration(minutes: 1));
     final again = await reporter.freshFix();
-    expect(again?['measuredAt'], now.toIso8601String());
+    expect(again?['measuredAt'], start.toIso8601String());
     await gps.stream.close();
   });
 
-  test(
-    'checker: the web re-stamp stops 30 min after the real fix; a '
-    'next-day Go online gets no held fix; a permission error clears it',
-    () async {
-      var now = DateTime.utc(2026, 11, 1, 1, 52, 53);
-      final gps = _WebStillGps(() => now);
-      final reporter = LiveLocationReporter(
-        api: api(),
-        location: gps,
-        every: const Duration(hours: 1),
-        now: () => now,
-        restampHeldFix: true,
-      );
-      final first = await reporter.freshFix();
-      reporter.start(first: first);
-      await pumpEventQueue();
-      now = now.add(const Duration(minutes: 29));
-      expect(await reporter.sendNow(), isTrue);
-      now = now.add(const Duration(minutes: 2));
-      expect(await reporter.sendNow(), isFalse, reason: 'past 30 min');
-      reporter.stop();
-      now = now.add(const Duration(days: 1));
-      expect(await reporter.freshFix(), isNull, reason: 'yesterday\'s fix');
+  test('checker: the web re-send stops after the country\'s minutes (S1 (c): '
+      'real time, never 30 min stamped now); a next-day Go online gets no '
+      'held fix; a permission error clears it', () async {
+    var now = DateTime.utc(2026, 11, 1, 1, 52, 53);
+    final gps = _WebStillGps(() => now);
+    final reporter = LiveLocationReporter(
+      api: api(),
+      location: gps,
+      every: const Duration(hours: 1),
+      now: () => now,
+      restampHeldFix: true,
+      markResent: true,
+      staleFixMaxMinutes: () => 20,
+    );
+    final first = await reporter.freshFix();
+    reporter.start(first: first);
+    await pumpEventQueue();
+    now = now.add(const Duration(minutes: 19));
+    expect(await reporter.sendNow(), isTrue);
+    now = now.add(const Duration(minutes: 2));
+    expect(await reporter.sendNow(), isFalse, reason: 'past 20 min');
+    reporter.stop();
+    now = now.add(const Duration(days: 1));
+    expect(await reporter.freshFix(), isNull, reason: 'yesterday\'s fix');
 
-      // A permission error on the watch clears the held fix.
-      now = DateTime.utc(2026, 11, 3, 9);
-      final gps2 = _WebStillGps(() => now);
-      final reporter2 = LiveLocationReporter(
-        api: api(),
-        location: gps2,
-        every: const Duration(hours: 1),
-        now: () => now,
-        restampHeldFix: true,
-      );
-      final held = await reporter2.freshFix();
-      reporter2.start(first: held);
-      await pumpEventQueue();
-      gps2.stream.addError(const LocationPermissionDeniedException());
-      await pumpEventQueue();
-      now = now.add(const Duration(minutes: 1));
-      expect(await reporter2.sendNow(), isFalse);
-      reporter2.stop();
-      expect(await reporter2.freshFix(), isNull);
-      await gps.stream.close();
-      await gps2.stream.close();
-    },
-  );
+    // A permission error on the watch clears the held fix.
+    now = DateTime.utc(2026, 11, 3, 9);
+    final gps2 = _WebStillGps(() => now);
+    final reporter2 = LiveLocationReporter(
+      api: api(),
+      location: gps2,
+      every: const Duration(hours: 1),
+      now: () => now,
+      restampHeldFix: true,
+    );
+    final held = await reporter2.freshFix();
+    reporter2.start(first: held);
+    await pumpEventQueue();
+    gps2.stream.addError(const LocationPermissionDeniedException());
+    await pumpEventQueue();
+    now = now.add(const Duration(minutes: 1));
+    expect(await reporter2.sendNow(), isFalse);
+    reporter2.stop();
+    expect(await reporter2.freshFix(), isNull);
+    await gps.stream.close();
+    await gps2.stream.close();
+  });
 }
