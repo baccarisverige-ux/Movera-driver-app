@@ -403,5 +403,6 @@
   "previewBanner": "Aperçu",
   "previewNotSent": "Aperçu – non envoyé",
   "swPayoutStatusPendingApproval": "En attente d’approbation",
-  "statusStripOnline": "Vous êtes en ligne"
+  "statusStripOnline": "Vous êtes en ligne",
+  "settingsMapCredit": "© OpenStreetMap contributors"
 }

@@ -164,8 +164,6 @@ class _SettingsState extends State<Settings> {
 class _MapName extends StatelessWidget {
   const _MapName();
 
-  static const words = '© OpenStreetMap contributors';
-
   @override
   Widget build(BuildContext context) {
     return SafeArea(
@@ -173,7 +171,7 @@ class _MapName extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.only(top: 8, bottom: 4),
         child: Text(
-          words,
+          tr.settingsMapCredit,
           key: const ValueKey<String>('settings-map-name'),
           textAlign: TextAlign.center,
           style: MoveraPageText.style(

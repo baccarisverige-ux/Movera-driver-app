@@ -8146,6 +8146,12 @@ abstract class AppLocalizations {
   /// **'You\'re online'**
   String get statusStripOnline;
 
+  /// The map's name, very small at the bottom of App settings (owner-approved 2026-12-26, picture mock-settings-map-name-1.png). The same words in every language.
+  ///
+  /// In en, this message translates to:
+  /// **'© OpenStreetMap contributors'**
+  String get settingsMapCredit;
+
   /// v0.18.37 §61: trip settings row; he goes offline when his trips end.
   ///
   /// In en, this message translates to:

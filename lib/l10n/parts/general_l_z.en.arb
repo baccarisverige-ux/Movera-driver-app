@@ -953,5 +953,9 @@
   "statusStripOnline": "You're online",
   "@statusStripOnline": {
     "description": "Status strip under the clock while the driver is online (owner-approved)."
+  },
+  "settingsMapCredit": "© OpenStreetMap contributors",
+  "@settingsMapCredit": {
+    "description": "The map's name, very small at the bottom of App settings (owner-approved 2026-12-26, picture mock-settings-map-name-1.png). The same words in every language."
   }
 }

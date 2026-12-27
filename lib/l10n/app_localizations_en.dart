@@ -4674,6 +4674,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statusStripOnline => 'You\'re online';
 
   @override
+  String get settingsMapCredit => '© OpenStreetMap contributors';
+
+  @override
   String get goOfflineAfterTrip => 'Go offline after this trip';
 
   @override

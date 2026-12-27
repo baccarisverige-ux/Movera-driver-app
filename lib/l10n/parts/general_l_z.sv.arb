@@ -403,5 +403,6 @@
   "previewBanner": "Förhandsvisning",
   "previewNotSent": "Förhandsvisning – inte skickat",
   "swPayoutStatusPendingApproval": "Väntar på godkännande",
-  "statusStripOnline": "Du är online"
+  "statusStripOnline": "Du är online",
+  "settingsMapCredit": "© OpenStreetMap contributors"
 }
