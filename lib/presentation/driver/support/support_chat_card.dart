@@ -43,10 +43,12 @@ class SupportChatCard extends StatelessWidget {
                 child: Row(
                   children: [
                     // T16: the AI robot (the rider app's picture), a 50 px
-                    // circle in the car's old 57.3 x 55.4 place.
+                    // circle in the car's old place: 55.4 high, and as wide
+                    // as the car drew (its 176 x 170 shape), so the words
+                    // stay exactly where they were.
                     ExcludeSemantics(
                       child: SizedBox(
-                        width: 57.3,
+                        width: 55.4 * 176 / 170,
                         height: 55.4,
                         child: Center(
                           child: ClipOval(
