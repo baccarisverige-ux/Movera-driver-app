@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:movera/presentation/driver/deferred_screens.dart';
 import 'package:movera/presentation/driver/side%20menu/side_menu.dart';
+import 'package:movera/presentation/driver/support/support_chat_card.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../menu/menu_pages.dart';
@@ -32,6 +33,12 @@ void main() {
       expect(find.text(row), findsOneWidget, reason: row);
     }
     expect(find.byKey(const ValueKey('menu-live-status')), findsOneWidget);
+    // T16: the robot is a picture file; wait for it before the shot.
+    await t.runAsync(() async {
+      final robot = find.byKey(const ValueKey('support-card-robot'));
+      await precacheImage(t.widget<Image>(robot).image, t.element(robot));
+    });
+    await t.pump();
     await designShot(t, key, 'wmenu5-built-1');
 
     await showMenuSecondPage(t);
@@ -64,6 +71,39 @@ void main() {
       );
     });
   }
+
+  // T16 (owner approved, APPROVED-driver-menu-ai.png): the AI robot in
+  // place of the car, a lighter card; words and tap unchanged.
+  testWidgets('the support card shows the AI robot on #F8F8FB', (t) async {
+    await pumpDesignPage(t, menu());
+    final card = find.byKey(const ValueKey('menu-support-card'));
+    final robot = find.descendant(
+      of: card,
+      matching: find.byKey(const ValueKey('support-card-robot')),
+    );
+    expect(robot, findsOneWidget);
+    final image = t.widget<Image>(robot).image as AssetImage;
+    expect(image.assetName, 'assets/images/support_robot.png');
+    expect(t.getSize(robot), const Size(50, 50));
+    expect(
+      find.descendant(of: card, matching: find.byType(ClipOval)),
+      findsOneWidget,
+    );
+    final fill = t
+        .widget<Material>(
+          find.descendant(of: card, matching: find.byType(Material)).first,
+        )
+        .color;
+    expect(fill, const Color(0xFFF8F8FB));
+    expect(SupportChatCard.background, const Color(0xFFF8F8FB));
+    expect(
+      find.descendant(
+        of: card,
+        matching: find.text('Chat with Movera Support'),
+      ),
+      findsOneWidget,
+    );
+  });
 
   testWidgets('the support card opens Support', (t) async {
     await pumpDesignPage(t, menu());

@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:movera/widgets/large_text.dart';
 import 'package:movera/widgets/movera_page.dart';
 
-/// The grey card at the top of the main menu and of Support (wmenu5,
-/// wsup1): the support car with headphones, a title and a blue link.
-/// Sizes are wsup1.cjs `.pf` in px / 3.069.
+/// The light card at the top of the main menu and of Support (wmenu5,
+/// wsup1): the AI support robot, a title and a blue link.
+/// Sizes are wsup1.cjs `.pf` in px / 3.069. T16 (owner approved,
+/// APPROVED-driver-menu-ai.png): the robot replaces the car, the card is
+/// lighter; words, layout and tap unchanged.
 class SupportChatCard extends StatelessWidget {
   const SupportChatCard({
     super.key,
@@ -18,8 +19,9 @@ class SupportChatCard extends StatelessWidget {
   final String link;
   final VoidCallback onTap;
 
-  static const background = Color(0xFFF1F2F7);
+  static const background = Color(0xFFF8F8FB);
   static const linkBlue = Color(0xFF1F6FD6);
+  static const robotAsset = 'assets/images/support_robot.png';
 
   @override
   Widget build(BuildContext context) {
@@ -40,12 +42,23 @@ class SupportChatCard extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(12.4, 10, 13, 10),
                 child: Row(
                   children: [
-                    // wsup1.cjs CAR, unchanged.
+                    // T16: the AI robot (the rider app's picture), a 50 px
+                    // circle in the car's old 57.3 x 55.4 place.
                     ExcludeSemantics(
-                      child: SvgPicture.asset(
-                        'assets/icons/support_car.svg',
+                      child: SizedBox(
                         width: 57.3,
                         height: 55.4,
+                        child: Center(
+                          child: ClipOval(
+                            child: Image.asset(
+                              robotAsset,
+                              key: const ValueKey<String>('support-card-robot'),
+                              width: 50,
+                              height: 50,
+                              fit: BoxFit.cover,
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                     const SizedBox(width: 11.7),
