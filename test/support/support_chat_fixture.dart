@@ -26,6 +26,26 @@ class ChatDesk {
   final sent = <Map<String, dynamic>>[];
   int reads = 0;
 
+  /// Contract 0.18.323 `SupportTicket.aiState`; null: a person's chat.
+  String? aiState;
+
+  /// What came to POST /support/tickets/{id}/solved, with its key.
+  final answers = <(Map<String, dynamic>, String?)>[];
+
+  /// The answer call: held until completed, or refused.
+  Completer<void>? holdAnswer;
+
+  /// `supportAi` of the topics (contract `aiFirst.beforeWriting`).
+  Object? hint;
+  bool topicsDown = false;
+
+  /// The answer's 409 with this reason in place of taking it.
+  String? answerRefused;
+  bool answersDown = false;
+
+  /// What the server does with an answer it took.
+  void Function(Map<String, dynamic> body)? onAnswer;
+
   /// Every request fails: no connection, or the server is away.
   bool offline = false;
   bool down = false;
@@ -43,6 +63,7 @@ class ChatDesk {
     'subject': 'Help',
     'status': status,
     'origin': origin,
+    'aiState': ?aiState,
     'messages': messages,
   };
 
@@ -51,7 +72,12 @@ class ChatDesk {
     final parts = request.url.pathSegments;
     if (request.method == 'GET') {
       if (parts.last == 'topics') {
-        return _json({'country': 'SE', 'topics': supportTopics});
+        if (topicsDown) return _json({'code': 'unavailable'}, 503);
+        return _json({
+          'country': 'SE',
+          'topics': supportTopics,
+          'supportAi': ?hint,
+        });
       }
       reads++;
       if (down || (readsDown && holdRead == null)) {
@@ -65,6 +91,27 @@ class ChatDesk {
     }
     final body = jsonDecode(request.body) as Map<String, dynamic>;
     if (down) return _json({'code': 'unavailable', 'message': 'x'}, 503);
+    if (parts.last == 'solved') {
+      answers.add((body, request.headers['Idempotency-Key']));
+      final hold = holdAnswer;
+      holdAnswer = null;
+      await hold?.future;
+      if (answersDown) {
+        return _json({'code': 'unavailable', 'message': 'x'}, 503);
+      }
+      final open = body.containsKey('solved') ? 'asked' : 'offered';
+      if (aiState != open || answerRefused != null) {
+        return _json({
+          'code': 'invalid_transition',
+          'message': 'x',
+          'requestId': 'r',
+          'retryable': false,
+          'reason': answerRefused ?? 'ticket_not_asked',
+        }, 409);
+      }
+      onAnswer?.call(body);
+      return _json(ticket(parts[parts.length - 2]));
+    }
     if (parts.last == 'tickets') {
       sent.add(body);
       return _json(ticket('tkt_new'), 201);

@@ -16,10 +16,14 @@ class SupportBubble extends StatelessWidget {
     this.sender,
     this.time,
     this.sent = false,
+    this.above = 11.3,
   });
 
   final String text;
   final bool mine;
+
+  /// The room over it.
+  final double above;
 
   /// Movera's own line, over the words of a message Movera started.
   final Widget? sender;
@@ -43,7 +47,7 @@ class SupportBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 11.3),
+    padding: EdgeInsets.only(top: above),
     child: FractionallySizedBox(
       widthFactor: .876,
       alignment: mine ? Alignment.centerRight : Alignment.centerLeft,

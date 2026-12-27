@@ -33,13 +33,27 @@ String? supportMessageTime(ServerTicketMessage message) =>
 /// Movera started is Movera's, so it does not count there.
 String? supportPerson(ServerTicket ticket) {
   for (final message in [?ticket.lastMessage, ...ticket.messages.reversed]) {
-    if (!message.fromSupport || (ticket.fromMovera && message.auto == null)) {
+    if (!message.fromSupport ||
+        message.ofAiPart ||
+        (ticket.fromMovera && message.auto == null)) {
       continue;
     }
     final name = supportSenderName(message);
     if (name != tr.supportMovera) return name;
   }
   return null;
+}
+
+/// The AI's name while it has the conversation, as the server says it with
+/// its messages; before its first one the contract's name. Null: it does not
+/// have it.
+String? supportAiName(ServerTicket ticket) {
+  if (!ticket.aiHas) return null;
+  for (final message in [?ticket.lastMessage, ...ticket.messages.reversed]) {
+    final name = message.byAi ? message.supportName?.trim() ?? '' : '';
+    if (name.isNotEmpty) return name;
+  }
+  return tr.supportAiName;
 }
 
 /// The date and the time of a conversation's last message on its row, today

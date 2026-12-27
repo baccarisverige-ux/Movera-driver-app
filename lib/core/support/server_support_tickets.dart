@@ -44,6 +44,25 @@ class ServerTicketMessage {
   /// never by the words; another unknown mark is an ordinary message.
   bool get joined => fromSupport && auto == 'support_joined';
 
+  /// v0.18.323 (`supportDesk.aiFirst`): the AI wrote it. Its [supportName]
+  /// is the AI's name, never a person's.
+  bool get byAi => fromSupport && auto == 'ai';
+
+  /// The AI's words and the server's line that a person takes over.
+  bool get ofAiPart => byAi || (fromSupport && auto == 'ai_handed');
+
+  /// The bubbles of the message. The server puts its own lines (the
+  /// emergency number, its question) into the AI's message, each after an
+  /// empty line; every other message is one bubble.
+  List<String> get parts {
+    if (!byAi) return [text];
+    final parts = [
+      for (final part in text.split(RegExp(r'\n\s*\n')))
+        if (part.trim().isNotEmpty) part.trim(),
+    ];
+    return parts.isEmpty ? [text] : parts;
+  }
+
   /// When it was written; null when the server does not say.
   final DateTime? at;
 }
@@ -100,6 +119,7 @@ class ServerTicket {
     this.tripId,
     this.lastMessage,
     this.lastMessageAt,
+    this.aiState,
   });
 
   final String id;
@@ -140,6 +160,27 @@ class ServerTicket {
   /// When that message was written (`lastMessageAt`, every server).
   final DateTime? lastMessageAt;
 
+  /// v0.18.323 (`supportDesk.aiFirst.state`): who has the conversation.
+  /// Null (a person, or the AI does not work), `handed`, `solved` and every
+  /// word this app does not know: an ordinary chat.
+  final String? aiState;
+
+  /// The AI has it: it writes, waits for him or asks him.
+  bool get aiHas => aiWrites || aiState == 'talking' || aiQuestion != null;
+  bool get aiWrites => aiState == 'thinking';
+
+  /// The server's open question, by the name of its answer in
+  /// [ServerSupportTickets.answer]: `solved` ("Is your problem solved?") or
+  /// `person` ("Do you want to talk to an agent?").
+  String? get aiQuestion => switch (aiState) {
+    'asked' => 'solved',
+    'offered' => 'person',
+    _ => null,
+  };
+
+  /// The AI has it, or it ended with the AI.
+  bool get aiOnly => aiHas || aiState == 'solved';
+
   /// The same ticket once he has opened it.
   ServerTicket asRead() => ServerTicket(
     id: id,
@@ -153,6 +194,7 @@ class ServerTicket {
     tripId: tripId,
     lastMessage: lastMessage,
     lastMessageAt: lastMessageAt,
+    aiState: aiState,
   );
 
   static ServerTicket fromJson(Map<String, dynamic> json) => ServerTicket(
@@ -177,6 +219,7 @@ class ServerTicket {
       _ => null,
     },
     lastMessageAt: _time(json['lastMessageAt']),
+    aiState: json['aiState']?.toString(),
   );
 }
 
@@ -268,6 +311,22 @@ class ServerSupportTickets {
     ),
   );
 
+  /// v0.18.323: Yes or No to the server's open question
+  /// ([ServerTicket.aiQuestion]); 409 `ticket_not_asked` when it is not open
+  /// any more. His choice comes back as his own message.
+  Future<ServerTicket> answer(
+    String ticketId,
+    String question, {
+    required bool yes,
+    required String idempotencyKey,
+  }) async => ServerTicket.fromJson(
+    await _api.post(
+      '/api/v1/support/tickets/${Uri.encodeComponent(ticketId)}/solved',
+      body: {question: yes},
+      idempotencyKey: idempotencyKey,
+    ),
+  );
+
   /// v0.18.231: 1 to 5 stars and an optional comment once the ticket is
   /// solved; the server needs at least one of the two and takes it once.
   Future<ServerTicket> comment(
@@ -286,18 +345,33 @@ class ServerSupportTickets {
   /// v0.18.15: the topics that are on (contract order); all seven when the
   /// server is older (404). Job 19: null when the list could not be read; the
   /// app then does not offer topics that may be off.
-  Future<List<String>?> topics() async {
+  Future<List<String>?> topics() async => (await start()).topics;
+
+  /// The same read for the page he writes on, with `supportAi` of v0.18.323
+  /// (`supportDesk.aiFirst.beforeWriting`). [ai]: the AI's name when it
+  /// answers first if he writes now; null in every other case, and nothing
+  /// says which. Only a hint: after his first message [ServerTicket.aiState]
+  /// decides.
+  Future<({List<String>? topics, String? ai})> start() async {
     try {
       final answer = await _api.get('/api/v1/support/topics');
       final on = [
         for (final item in (answer['topics'] as List? ?? const []))
           if (supportTopics.contains(item)) item.toString(),
       ];
-      return on.isEmpty ? supportTopics : on;
+      return (
+        topics: on.isEmpty ? supportTopics : on,
+        ai: switch (answer['supportAi']) {
+          {'answersFirst': true, 'name': final String name}
+              when name.trim().isNotEmpty =>
+            name.trim(),
+          _ => null,
+        },
+      );
     } on ApiError catch (error) {
-      return error.statusCode == 404 ? supportTopics : null;
+      return (topics: error.statusCode == 404 ? supportTopics : null, ai: null);
     } catch (_) {
-      return null;
+      return (topics: null, ai: null);
     }
   }
 }

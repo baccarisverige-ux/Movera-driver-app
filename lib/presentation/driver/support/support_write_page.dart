@@ -47,6 +47,7 @@ Future<void> openSupportWritePage(
   VoidCallback? onNew,
   Widget Function(String? topic)? tripPicker,
   DateTime Function()? clock,
+  String? ai,
 }) {
   final navigator = Navigator.of(context);
   return navigator.push<void>(
@@ -59,6 +60,7 @@ Future<void> openSupportWritePage(
         phoneDrafts: phoneDrafts,
         tripPicker: tripPicker,
         clock: clock,
+        ai: ai,
         onSent: (ticket, {required open, required opening}) {
           onChanged?.call();
           if (!open) return;
@@ -93,12 +95,13 @@ Future<void> openSupportTripHelp(
   required ServerSupportTickets tickets,
   required SupportTrip trip,
 }) async {
-  final topics = await tickets.topics();
+  final start = await tickets.start();
   if (!context.mounted) return;
   return openSupportWritePage(
     context,
     tickets: tickets,
-    topics: topics,
+    topics: start.topics,
+    ai: start.ai,
     trip: trip,
     onNew: () {
       if (!context.mounted) return;
@@ -124,6 +127,7 @@ class SupportWritePage extends StatefulWidget {
     this.phoneDrafts,
     this.tripPicker,
     this.clock,
+    this.ai,
   });
 
   final ServerSupportTickets tickets;
@@ -151,6 +155,11 @@ class SupportWritePage extends StatefulWidget {
   onSent;
   final Widget Function(String? topic)? tripPicker;
   final DateTime Function()? clock;
+
+  /// The AI's name when the server says before his first message that the AI
+  /// answers him ([ServerSupportTickets.start]); null: today's page. After
+  /// his message only the ticket counts.
+  final String? ai;
 
   @override
   State<SupportWritePage> createState() => _SupportWritePageState();
@@ -183,6 +192,7 @@ class _SupportWritePageState extends State<SupportWritePage>
   final _sendKey = SupportSendKey();
   static const _unread = ['other'];
   late List<String> _categories = widget.categories ?? _unread;
+  late String? _ai = widget.ai;
   late bool _topicsFailed = widget.categories == null;
   bool _readingTopics = false;
 
@@ -377,14 +387,16 @@ class _SupportWritePageState extends State<SupportWritePage>
       _chooseAgain();
       _error = tr.supportTopicClosed;
     });
-    final on = await widget.tickets.topics();
+    final start = await widget.tickets.start();
     if (!mounted) return;
+    final on = start.topics;
     final all = on ?? _unread;
     final others = [
       for (final topic in all)
         if (topic != refused) topic,
     ];
     setState(() {
+      _ai = start.ai;
       _topicsFailed = on == null;
       _categories = others.isEmpty ? all : others;
       _sending = false;
@@ -394,11 +406,13 @@ class _SupportWritePageState extends State<SupportWritePage>
   /// "Try again" under the topic: only the list changes, not what he wrote.
   Future<void> _retryTopics() async {
     setState(() => _readingTopics = true);
-    final on = await widget.tickets.topics();
+    final start = await widget.tickets.start();
     if (!mounted) return;
+    final on = start.topics;
     setState(() {
       _readingTopics = false;
       if (on == null) return;
+      _ai = start.ai;
       _topicsFailed = false;
       _categories = on;
       if (_category != null && !on.contains(_category)) _chooseAgain();
@@ -524,7 +538,7 @@ class _SupportWritePageState extends State<SupportWritePage>
       // Movera's colours, never the default purple (job 19).
       child: MoveraPage(
         title: tr.supportMovera,
-        header: const SupportTopBar(),
+        header: SupportTopBar(ai: _ai),
         white: true,
         resizeToAvoidBottomInset: true,
         body: SupportPageBody(

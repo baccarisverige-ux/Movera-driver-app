@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/support/server_support_tickets.dart';
 import 'package:movera/core/support/support_trip.dart';
+import 'package:movera/presentation/driver/support/support_ai.dart';
 import 'package:movera/presentation/driver/support/support_look.dart';
 import 'package:movera/presentation/driver/support/support_words.dart';
 import 'package:movera/widgets/large_text.dart';
@@ -26,7 +27,7 @@ class SupportMessageRow extends StatelessWidget {
     final last = ticket.lastMessage;
     // The trip under his words is on the conversation's card.
     final words = readSupportMessage(
-      last?.text ?? '',
+      last?.parts.last ?? '',
     ).words.replaceAll(RegExp(r'\s+'), ' ').trim();
     if (last == null || words.isEmpty) return '';
     if (last.joined) return words;
@@ -116,7 +117,10 @@ class SupportMessageRow extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-                    SupportFace(name: supportPerson(ticket), size: 41.3),
+                    if (ticket.aiOnly)
+                      const SupportRobot(size: 41.3)
+                    else
+                      SupportFace(name: supportPerson(ticket), size: 41.3),
                     const SizedBox(width: 11.3),
                     Expanded(
                       child: Column(

@@ -233,7 +233,7 @@ class _SupportChoicesState extends State<SupportChoices> {
                 scales: false,
                 child: Visibility.maintain(
                   visible: topic != without,
-                  child: _Choice(
+                  child: SupportChoice(
                     key: without == null
                         ? ValueKey<String>('live-ticket-choice-$topic')
                         : null,
@@ -332,8 +332,9 @@ class _Face extends StatelessWidget {
   );
 }
 
-class _Choice extends StatelessWidget {
-  const _Choice({super.key, required this.label, required this.onTap});
+/// A choice as a white pill: a topic, Yes, No.
+class SupportChoice extends StatelessWidget {
+  const SupportChoice({super.key, required this.label, required this.onTap});
 
   final String label;
   final void Function(BuildContext chip)? onTap;
