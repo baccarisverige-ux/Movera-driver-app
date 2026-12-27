@@ -114,9 +114,10 @@ void main() {
     final strip = t.getRect(
       find.byKey(const ValueKey<String>('home-sheet-dead-zone')),
     );
-    for (final tip in ['Ride preferences', 'Wallet', 'Inbox', 'Scheduled']) {
+    // T18 (owner 27 Dec): the flat bar's two icons.
+    for (final tip in ['home-bar-arrows-icon', 'home-bar-keypad-icon']) {
       expect(
-        t.getRect(find.byTooltip(tip).first).bottom,
+        t.getRect(find.byKey(ValueKey<String>(tip))).bottom,
         lessThanOrEqualTo(strip.top + .01),
         reason: tip,
       );
@@ -129,9 +130,10 @@ void main() {
       find.byKey(const ValueKey<String>('home-sheet-dead-zone')),
     );
     expect(strip.height, 34);
-    for (final tip in ['Ride preferences', 'Wallet', 'Inbox', 'Scheduled']) {
+    // T18 (owner 27 Dec): the flat bar's two icons.
+    for (final tip in ['home-bar-arrows-icon', 'home-bar-keypad-icon']) {
       expect(
-        t.getRect(find.byTooltip(tip).first).bottom,
+        t.getRect(find.byKey(ValueKey<String>(tip))).bottom,
         lessThanOrEqualTo(strip.top),
         reason: tip,
       );

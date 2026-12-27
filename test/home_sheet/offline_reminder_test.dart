@@ -12,7 +12,7 @@ import 'package:movera/core/location/driver_location_service.dart';
 import 'package:movera/core/phone/phone_checks.dart';
 import 'package:movera/presentation/driver/home/components/home_offline_card.dart';
 import 'package:movera/presentation/driver/home/components/home_sheet_look.dart';
-import 'package:movera/widgets/movera_radar_orb.dart';
+import 'package:movera/presentation/driver/home/components/home_go_button.dart';
 
 import '_home.dart';
 
@@ -53,7 +53,7 @@ final _reminder = find.byKey(const ValueKey<String>('home-offline-card'));
 final _check = find.byKey(const ValueKey<String>('offline-card-check'));
 final _ok = find.byKey(const ValueKey<String>('offline-card-ok'));
 final _good = find.byKey(const ValueKey<String>('offline-check-good'));
-final _radar = find.byType(MoveraRadarOrb);
+final _radar = find.byType(HomeGoButton);
 final _notice = DriverSetOfflineNotice.instance;
 
 double _sheet(WidgetTester tester) => panel(tester).panelPosition;

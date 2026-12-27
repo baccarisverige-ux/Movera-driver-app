@@ -14,6 +14,7 @@ import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/onboarding/driver_reminder_rows.dart';
 import 'package:movera/core/onboarding/driver_reminders.dart';
 import 'package:movera/presentation/driver/home/components/driver_suspended_sheet.dart';
+import 'package:movera/presentation/driver/home/components/home_go_button.dart';
 import 'package:movera/presentation/driver/home/components/home_sheet_look.dart';
 import 'package:movera/presentation/driver/home/components/important_reminders.dart';
 import 'package:movera/widgets/movera_radar_orb.dart';
@@ -87,8 +88,8 @@ void main() {
     for (final value in [tr.paused, tr.noneYet]) {
       expect(tester.getRect(find.text(value)).right, greaterThan(300));
     }
-    // whome5: envelope (the e-mail reminder), stopwatch, medal, receipt,
-    // and the four bottom icons.
+    // whome5: envelope (the e-mail reminder), stopwatch, medal, receipt.
+    // T18 (owner 27 Dec): the four bottom icons left the flat bar.
     for (final asset in [
       AppAssets.homeBoldMail,
       AppAssets.homeBoldWatch,
@@ -103,13 +104,11 @@ void main() {
       AppAssets.homeDockChat,
       AppAssets.homeDockCalendar,
     ]) {
-      expect(_picture(asset), findsOneWidget, reason: asset);
+      expect(_picture(asset), findsNothing, reason: asset);
     }
-    // The white ring under the radar has the radar's middle.
-    expect(
-      tester.getCenter(_key('dock-radar-ring')).dy,
-      closeTo(tester.getCenter(find.byType(MoveraRadarOrb).last).dy, 1),
-    );
+    // No white ring under the button any more; the bar is flat.
+    expect(_key('dock-radar-ring'), findsNothing);
+    expect(_key('home-flat-bar'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await close(tester);
   });
@@ -119,7 +118,7 @@ void main() {
     await shot(tester, '05-closed');
     expect(_key('dock-radar-ring'), findsNothing);
     expect(_key('dock-open-shadow'), findsNothing);
-    expect(_picture(AppAssets.homeDockCalendar), findsOneWidget);
+    expect(_key('home-bar-keypad-icon'), findsOneWidget);
     await close(tester);
   });
 
@@ -162,9 +161,9 @@ void main() {
   });
 
   testWidgets('the new driver: the same sheet, Documents and My fleet as rows, '
-      'the red radar at the bottom', (tester) async {
+      'the button at the bottom', (tester) async {
     await pumpHome(tester, reminders: newDriver, hold: true);
-    final orb = tester.getRect(find.byType(MoveraRadarOrb).last);
+    final orb = tester.getRect(find.byType(HomeGoButton));
     // At rest, a little open: the first line stands above the radar.
     expect(
       tester.getRect(_key('hold-being-checked')).bottom,
@@ -174,10 +173,11 @@ void main() {
     await open(tester);
     expect(panel(tester).panelPosition, greaterThan(0.99));
     await shot(tester, '10-new-driver-sv');
-    expect(tester.getRect(find.byType(MoveraRadarOrb).last), orb);
+    expect(tester.getRect(find.byType(HomeGoButton)), orb);
+    // T18: the hold keeps its word on the blue button (not "Go").
     expect(
-      tester.widget<MoveraRadarOrb>(find.byType(MoveraRadarOrb).last).blocked,
-      isTrue,
+      tester.widget<HomeGoButton>(find.byType(HomeGoButton)).face,
+      isA<HomeGoStatus>(),
     );
     expect(find.text(tr.holdBeingChecked), findsOneWidget);
     expect(find.text(tr.swDocumentStatusMissing), findsNWidgets(3));
@@ -318,7 +318,7 @@ void main() {
     }
   });
 
-  testWidgets('online, the open sheet keeps the radar of today', (
+  testWidgets('online, the open sheet: OFF and a stop hand (T18)', (
     tester,
   ) async {
     final session = await pumpHome(tester, reminders: email);
@@ -328,7 +328,7 @@ void main() {
     await frames(tester, 5);
     await open(tester);
     await shot(tester, '07-open-online');
-    expect(_key('home-radar-hold-off'), findsOneWidget);
+    expect(_key('home-go-hand'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await close(tester);
   });

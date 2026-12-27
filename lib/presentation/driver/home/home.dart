@@ -78,7 +78,8 @@ import 'package:movera/core/routing/route_repository.dart';
 import 'package:movera/core/session/driver_session_controller.dart';
 import 'package:movera/core/safety/ride_check_gate.dart';
 import 'package:movera/core/session/driving_time_clock.dart';
-import 'package:movera/presentation/driver/home/components/radar_hold_off.dart';
+import 'package:movera/presentation/driver/home/components/home_go_button.dart';
+import 'package:movera/presentation/driver/home/components/home_quick_pages.dart';
 import 'package:movera/presentation/driver/home/components/offer_feed_down.dart';
 import 'package:movera/presentation/driver/home/components/radar_offer_deck.dart';
 import 'package:movera/widgets/radar_offer_card.dart';
@@ -139,6 +140,7 @@ import 'package:movera/presentation/driver/my%20queue%20position/components/in_a
 import 'package:movera/presentation/driver/airport_queue/airport_queue_card.dart';
 import 'package:movera/core/airport/airport_queue.dart';
 import 'package:movera/presentation/driver/deferred_screens.dart';
+import 'package:movera/widgets/movera_page_icons.dart';
 import 'package:movera/presentation/driver/ride%20requests/ride_requests.dart';
 import 'package:movera/presentation/driver/scheduled%20rides/scheduled_rides.dart';
 import 'package:movera/presentation/driver/home/booked_start_refusal.dart';
@@ -149,7 +151,6 @@ import 'package:movera/widgets/navigation_transition.dart';
 import 'package:movera/widgets/responsive_size.dart';
 import 'package:movera/widgets/custom_google_map.dart';
 import 'package:movera/widgets/sheet_map_frame.dart';
-import 'package:movera/widgets/movera_radar_orb.dart';
 import 'package:movera/widgets/movera_sheet_metrics.dart';
 import 'package:movera/widgets/movera_vehicle_marker.dart';
 import 'package:movera/widgets/offer_route_line.dart';
@@ -284,17 +285,6 @@ class _DriverHomeState extends State<DriverHome>
   late final AnimationController _radarMotionController;
   final RadarOfferSound _offerSound = _HomeSoundNotice.newOfferSound();
   bool _offerSoundQueued = false;
-  double _radarWedge({required bool found}) =>
-      (_radarMotionController.value * (found ? 5 : 3)) % 1;
-  double get _matchPulse {
-    final t = (_radarMotionController.value * 4) % 1;
-    final x = t < 0.35
-        ? t / 0.35
-        : t < 0.7
-        ? 1 - (t - 0.35) / 0.35
-        : 0.0;
-    return 0.5 - 0.5 * math.cos(math.pi * x);
-  }
 
   Timer? _onlineTransitionTimer;
   final _HomeGateState _gate = _HomeGateState(); // home_online_gate.dart
@@ -1211,120 +1201,118 @@ class _DriverHomeState extends State<DriverHome>
     );
   }
 
-  Widget _buildGoOnlineButton() {
+  /// T18 (owner approved 27 Dec): Home's blue button. ONE tap on "Go" goes
+  /// online (the same call as before; the face charges while it runs).
+  /// Online with the sheet down it says "ON" and a tap does nothing; with
+  /// the sheet up "OFF" and a stop hand, and ONE tap goes offline (no hold,
+  /// no ring). Today's other states keep their behaviour and their word.
+  /// One button the whole time: a thin ring fills (1.6 s) going online
+  /// and empties back (1.6 s) going offline; no glow, no flash.
+  Widget _goButton({required bool sheetUp}) {
     return AnimatedBuilder(
       animation: _goOnlinePulseController,
-      builder: (context, child) {
-        final suspended = _driverSession.isSuspended;
-        // Q25/Q26: resting after the driving limit, or an expired document.
-        final hold = suspended ? null : _HomeAccount(this)._onlineHold();
-        return _buildRadarOrb(
-          title: suspended ? tr.account : tr.radar,
-          status: suspended
-              ? tr.orbPaused
-              : hold?.status ?? (_activationHold ? tr.statusHold : tr.orbOff),
-          subtitle: suspended
+      builder: (context, _) {
+        final HomeGoFace face;
+        final VoidCallback? onTap;
+        final String label;
+        if (_isOnline) {
+          face = sheetUp
+              ? HomeGoStatus(tr.orbGoOff, hand: true)
+              : HomeGoStatus(tr.orbGoOn);
+          // A Match or Accept already sent is answered first, as before
+          // (_confirmGoOffline). Sheet down a tap does nothing, except
+          // with trips waiting: then it opens the Radar list as today,
+          // the one way back to them (Boss, 27 Dec); the face stays "ON".
+          onTap = sheetUp
+              ? () => unawaited(_confirmGoOffline())
+              : _HomeMapPanels(this)._radarTripsFound
+              ? () => unawaited(_HomeMapPanels(this)._openTripsFromSheet())
+              : null;
+          label = sheetUp ? tr.tapToGoOffline : tr.orbGoOn;
+        } else if (_isGoingOnline) {
+          face = const HomeGoCharge();
+          // As before: a tap while it starts stops looking.
+          onTap = _HomeOnlineGate(this)._stopLooking;
+          label = tr.connecting;
+        } else {
+          final suspended = _driverSession.isSuspended;
+          // Q25/Q26: resting after the driving limit, or an expired
+          // document. Their word stays; only plain offline says "Go".
+          final hold = suspended ? null : _HomeAccount(this)._onlineHold();
+          face = suspended
+              ? HomeGoStatus(tr.orbPaused)
+              : hold != null
+              ? HomeGoStatus(hold.status)
+              : _activationHold
+              ? HomeGoStatus(tr.statusHold)
+              : HomeGoWord(tr.orbGo);
+          onTap = _goOnline;
+          label = suspended
               ? tr.tapForDetails
               : hold?.subtitle ??
-                    (_activationHold ? tr.notActive : tr.tapToScan),
-          onTap: _goOnline,
-          blocked: (_activationHold || hold != null) && !suspended,
-          pulse: suspended ? 0 : _goOnlinePulseController.value,
+                    (_activationHold ? tr.notActive : tr.tapToScan);
+        }
+        return GestureDetector(
+          // The radar's old tap key: the same place to tap, so every flow
+          // that taps it (go online, the hold sheet) stays the same.
+          key: const ValueKey<String>('trip-radar-touch-target'),
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: HomeGoButton(
+            key: const ValueKey<String>('home-go'),
+            face: face,
+            light: _isOnline,
+            online: _driverSession.availableForOffers,
+            semanticsLabel: label,
+          ),
         );
       },
     );
   }
 
-  Widget _buildGoingOnlineButton() {
-    return AnimatedBuilder(
-      animation: Listenable.merge([
-        _goOnlinePulseController,
-        _radarSweepController,
-      ]),
-      builder: (context, child) => _buildRadarOrb(
-        title: tr.radar,
-        status: tr.orbStarting,
-        subtitle: tr.connecting,
-        active: true,
-        loading: true,
-        onTap: _HomeOnlineGate(this)._stopLooking,
-        pulse: _goOnlinePulseController.value,
-        sweep: _radarSweepController.value,
+  /// T18: the bar's right icon: the Menu's four rows in a small glass
+  /// window above it, the same pages and the same badge as the Menu.
+  void _openQuickPages() {
+    final session = accountSessionOf(context);
+    void open(Widget page) =>
+        pushSingle(context, MaterialPageRoute<void>(builder: (_) => page));
+    unawaited(
+      HomeQuickPages.show(
+        context,
+        barHeight: MoveraSheetMetrics.collapsedHeight,
+        pages: [
+          HomeQuickPage(
+            key: 'home-quick-wallet',
+            icon: MoveraIcon.wallet,
+            label: tr.wallet,
+            onOpen: () => open(walletScreen()),
+          ),
+          HomeQuickPage(
+            key: 'home-quick-history',
+            icon: MoveraIcon.history,
+            label: tr.quickHistory,
+            onOpen: () => open(rideHistoryScreen()),
+          ),
+          HomeQuickPage(
+            key: 'home-quick-notifications',
+            icon: MoveraIcon.bell,
+            label: tr.notifications,
+            badge: () => driverUnreadBadge(session),
+            badgeChanges: session?.unreadNotifications,
+            onOpen: () => open(
+              session != null
+                  ? notificationsScreen(account: session)
+                  : notificationsScreen(dispatchRepository: _dispatch),
+            ),
+          ),
+          HomeQuickPage(
+            key: 'home-quick-scheduled',
+            icon: MoveraIcon.calendar,
+            label: tr.scheduled,
+            onOpen: _openScheduledRides,
+          ),
+        ],
       ),
-    );
-  }
-
-  Widget _buildTripRadarButton() {
-    // Every Radar trip open right now, as the full Radar screen lists them.
-    // Counted once per build, not on every animation frame (D-16).
-    final radarTrips = _HomeOfferRadar(this)._radarTripsOpen;
-    final openListed = _radarHomeOffers
-        .where(
-          (offer) =>
-              _homeRadarMatchStates[offer.id] !=
-              _HomeRadarMatchState.claimedElsewhere,
-        )
-        .length;
-    final homeTrips = openListed + _pendingRadarHomeOffers.length;
-    // Until a Radar trip reaches Home the button keeps scanning.
-    final hasRadarOffer = _hasRideOffers || homeTrips > 0;
-    final totalTrips = hasRadarOffer ? math.max(radarTrips, homeTrips) : 0;
-    final orb = AnimatedBuilder(
-      animation: Listenable.merge([
-        _goOnlinePulseController,
-        _radarSweepController,
-        _radarMotionController,
-      ]),
-      builder: (context, child) {
-        return _buildRadarOrb(
-          title: totalTrips > 0
-              ? tr.tripsCount(totalTrips)
-              : hasRadarOffer
-              ? tr.tripFound
-              : tr.radar,
-          status: hasRadarOffer ? tr.orbNew : tr.orbLive,
-          subtitle: hasRadarOffer ? tr.tapForAll : tr.scanning,
-          active: true,
-          offer: hasRadarOffer,
-          pulse: _goOnlinePulseController.value,
-          sweep: _radarSweepController.value,
-          wedge: _radarWedge(found: hasRadarOffer),
-          statusPulse: hasRadarOffer ? _matchPulse : 0,
-          // The 1 s hold around it goes offline; its tap is there.
-          onTap: null,
-        );
-      },
-    );
-    return _sheetDownRadar(orb, offer: hasRadarOffer);
-  }
-
-  Widget _buildRadarOrb({
-    required String title,
-    required String status,
-    required String subtitle,
-    VoidCallback? onTap,
-    bool active = false,
-    bool loading = false,
-    bool offer = false,
-    double pulse = 0,
-    double sweep = 0,
-    double? wedge,
-    double statusPulse = 0,
-    bool blocked = false,
-  }) {
-    return MoveraRadarOrb(
-      title: title,
-      status: status,
-      subtitle: subtitle,
-      onTap: onTap,
-      active: active,
-      loading: loading,
-      offer: offer,
-      pulse: pulse,
-      sweep: sweep,
-      wedge: wedge,
-      statusPulse: statusPulse,
-      blocked: blocked,
     );
   }
 

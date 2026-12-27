@@ -29,7 +29,7 @@ import 'package:movera/presentation/driver/home/home.dart';
 import 'package:movera/presentation/driver/scheduled%20rides/scheduled_rides.dart';
 import 'package:movera/widgets/custom_google_map.dart';
 import 'package:movera/widgets/layout_viewport.dart';
-import 'package:movera/widgets/movera_radar_orb.dart';
+import 'package:movera/presentation/driver/home/components/home_go_button.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sliding_up_panel/sliding_up_panel.dart';
 
@@ -139,7 +139,7 @@ void main() {
     await frames(tester);
   }
 
-  Finder radar() => find.byType(MoveraRadarOrb).last;
+  Finder radar() => find.byType(HomeGoButton).last;
 
   // Owner 2026-12-25 (location-reminder.png): no box on the map any more;
   // the Home sheet opens with the reminder.
@@ -375,7 +375,7 @@ void main() {
       find.text('You were set offline – tap to go online again'),
       findsNothing,
     );
-    await tester.tap(find.byType(MoveraRadarOrb).last);
+    await tester.tap(find.byType(HomeGoButton).last);
     await frames(tester, 3);
     expect(home.session.isGoingOnline || home.session.isOnline, isTrue);
     expect(card, findsNothing);

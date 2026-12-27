@@ -83,7 +83,11 @@ void main() {
       findsNothing,
     );
     expect(find.textContaining('Destination mode until '), findsNothing);
-    expect(find.text('STARTING'), findsOneWidget);
+    // T18: going online shows the white charge ring (no word).
+    expect(
+      find.byKey(const ValueKey<String>('home-go-charge')),
+      findsOneWidget,
+    );
 
     final map = tester.widget<CustomGoogleMap>(
       find.byType(CustomGoogleMap).first,
@@ -109,7 +113,7 @@ void main() {
     );
 
     await tester.pump(const Duration(milliseconds: 1550));
-    expect(find.text('LIVE'), findsOneWidget);
+    expect(find.text('ON'), findsOneWidget);
     expectNoException(tester);
 
     // Once the online notices pass, the island shows the destination.
@@ -148,7 +152,7 @@ void main() {
       find.byKey(const ValueKey<String>('destination-mode-bar')),
       findsNothing,
     );
-    expect(find.text('LIVE'), findsOneWidget);
+    expect(find.text('ON'), findsOneWidget);
     expectNoException(tester);
   });
 
@@ -252,11 +256,11 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await pumpHome(tester, const Size(375, 812));
 
-    expect(find.text('OFF'), findsOneWidget);
-    await tester.tap(find.text('OFF'));
+    expect(find.text('Go'), findsOneWidget);
+    await tester.tap(find.text('Go'));
     await tester.pump(const Duration(milliseconds: 1550));
 
-    expect(find.text('LIVE'), findsOneWidget);
+    expect(find.text('ON'), findsOneWidget);
     // R13-6: going online never tints the Home sheet.
     expectSheetNotTinted(tester);
     expectNoException(tester);
@@ -264,18 +268,18 @@ void main() {
     await openPanel(tester);
     await tester.pump(const Duration(milliseconds: 400));
     // Same radar, now "Hold · OFF · Go offline" (owner 2026-11-28).
-    expect(find.text('Hold'), findsOneWidget);
-    expect(find.text('Tap'), findsNothing);
-    expect(find.text('Go offline'), findsOneWidget);
-    expect(find.text('LIVE'), findsNothing);
+    // T18 (owner 27 Dec): sheet up the button reads "OFF" + a stop hand.
+    expect(find.text('OFF'), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('home-go-hand')), findsOneWidget);
+    expect(find.text('ON'), findsNothing);
 
     // Owner 2026-11-28: a 1 s hold goes offline, no question, and the
     // open sheet comes down by itself (a tap does nothing).
     await holdRadarOff(tester);
     await advanceAnimation(tester, const Duration(milliseconds: 900));
     expect(find.text('Go offline?'), findsNothing);
-    expect(find.text('Tap to scan'), findsOneWidget);
-    expect(find.text('OFF'), findsOneWidget);
+    expect(find.text('Go'), findsOneWidget);
+    expect(find.text('Go'), findsOneWidget);
     // The sheet stays white.
     expectSheetNotTinted(tester);
     final panel = tester.widget<SlidingUpPanel>(find.byType(SlidingUpPanel));

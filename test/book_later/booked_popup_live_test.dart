@@ -33,7 +33,7 @@ import 'package:movera/presentation/driver/home/components/island_messages.dart'
 import 'package:movera/presentation/driver/home/home.dart';
 import 'package:movera/presentation/driver/scheduled%20rides/scheduled_rides.dart';
 import 'package:movera/widgets/layout_viewport.dart';
-import 'package:movera/widgets/movera_radar_orb.dart';
+import 'package:movera/presentation/driver/home/components/home_go_button.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../widget/home_top_harness.dart'
@@ -284,7 +284,7 @@ void main() {
     await topFrames(tester, 20);
     // As in the app: it opens offline, then goes online.
     if (online) {
-      await tester.tap(find.byType(MoveraRadarOrb).last);
+      await tester.tap(find.byType(HomeGoButton).last);
       await topFrames(tester, 5);
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 50)),

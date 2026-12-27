@@ -29,7 +29,7 @@ import 'package:movera/presentation/driver/home/components/island_messages.dart'
 import 'package:movera/presentation/driver/home/home.dart';
 import 'package:movera/presentation/driver/scheduled%20rides/scheduled_rides.dart';
 import 'package:movera/widgets/layout_viewport.dart';
-import 'package:movera/widgets/movera_radar_orb.dart';
+import 'package:movera/presentation/driver/home/components/home_go_button.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sliding_up_panel/sliding_up_panel.dart';
 
@@ -181,7 +181,7 @@ void main() {
         findsNothing,
       );
       // The usual radar, at its usual place.
-      final radar = find.byType(MoveraRadarOrb);
+      final radar = find.byType(HomeGoButton);
       expect(radar, findsOneWidget);
       expect(tester.getCenter(radar).dx, closeTo(195, 1));
       expect(find.text('Go online'), findsNothing);
@@ -212,13 +212,13 @@ void main() {
         reason: DriverOfflineReason.appRestart,
       );
       await frames(tester, 3);
-      await tester.tap(find.byType(MoveraRadarOrb));
+      await tester.tap(find.byType(HomeGoButton));
       await frames(tester, 3);
       expect(home.session.isGoingOnline || home.session.isOnline, isTrue);
       expect(card, findsNothing);
       // Back on the usual radar.
       await frames(tester, 10);
-      expect(find.byType(MoveraRadarOrb), findsOneWidget);
+      expect(find.byType(HomeGoButton), findsOneWidget);
       await frames(tester, 30);
       await leave(tester, null);
     });
@@ -337,7 +337,7 @@ void main() {
           ),
         ),
       );
-      await tester.tap(find.byType(MoveraRadarOrb).last);
+      await tester.tap(find.byType(HomeGoButton).last);
       await frames(tester, 40);
       expect(home.session.isOnline, isTrue);
       // The server's job: offline, version up, the bell notice.
@@ -353,7 +353,7 @@ void main() {
       // Again, from an older server: a set_offline notice but no reason.
       await okay(tester);
       await frames(tester, 3);
-      await tester.tap(find.byType(MoveraRadarOrb).last);
+      await tester.tap(find.byType(HomeGoButton).last);
       await frames(tester, 40);
       expect(home.session.isOnline, isTrue);
       status = 'offline';
@@ -515,7 +515,7 @@ void main() {
         'version': 3,
       };
       final live = (await pumpLive(tester, profile)).live;
-      await tester.tap(find.byType(MoveraRadarOrb).last);
+      await tester.tap(find.byType(HomeGoButton).last);
       await frames(tester, 40);
       profile
         ..['onlineStatus'] = 'offline'
@@ -565,7 +565,7 @@ void main() {
         'version': 3,
       };
       final home = await pumpLive(tester, profile);
-      await tester.tap(find.byType(MoveraRadarOrb).last);
+      await tester.tap(find.byType(HomeGoButton).last);
       await frames(tester, 40);
       // The feed's driverOffline: the app's own card.
       LiveDriverServices.missedOffersOffline(home.session)();
@@ -621,7 +621,7 @@ void main() {
     panel.close();
     await frames(tester, 20);
     expect(card.hitTestable(), findsNothing);
-    expect(find.byType(MoveraRadarOrb), findsOneWidget);
+    expect(find.byType(HomeGoButton), findsOneWidget);
     panel.open();
     await frames(tester, 20);
     expect(card.hitTestable(), findsOneWidget);

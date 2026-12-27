@@ -423,7 +423,8 @@ void main() {
     // Home is normal again.
     expect(find.byKey(_card), findsNothing);
     expect(_accept, findsNothing);
-    expect(find.byKey(const ValueKey<String>('radar-online')), findsOneWidget);
+    // T18: the blue button with its online light.
+    expect(find.byKey(const ValueKey<String>('home-go-light')), findsOneWidget);
     expect(find.byType(AcceptRide), findsNothing);
     await _end(tester);
   });

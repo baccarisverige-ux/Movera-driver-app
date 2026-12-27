@@ -125,9 +125,9 @@ void main() {
     finger = await tester.startGesture(Offset(80, sheet.top + 300));
     await up(tester, finger, 200);
     await home.shot(tester, 'pull-home-sheet');
-    // The ring stands above the Radar button, never behind it.
+    // The ring stands above the blue button (T18), never behind it.
     final orb = tester.getRect(
-      find.byKey(const ValueKey<String>('dock-radar-ring')),
+      find.byKey(const ValueKey<String>('home-go-button')),
     );
     final gate = tester.widget<PullUpEndGate>(
       find.ancestor(of: list, matching: find.byType(PullUpEndGate)).first,

@@ -220,39 +220,42 @@ void main() {
         true,
       );
       await _frames(tester, 1000);
-      expect(find.text('Tap for all'), findsOneWidget);
+      expect(find.text('ON'), findsOneWidget);
     }
 
     PanelController panel(WidgetTester tester) => tester
         .widget<SlidingUpPanel>(find.byType(SlidingUpPanel).first)
         .controller!;
 
-    testWidgets('the driver closes the sheet and taps "Tap for all" while it '
-        'still settles: the list opens, no crash', (tester) async {
-      await tripFound(tester);
-      panel(tester).open();
-      await _frames(tester, 1000);
-      expect(panel(tester).panelPosition, 1);
-      // System Back closes the raised sheet with the app's own spring.
-      await tester.binding.handlePopRoute();
-      var ms = 0;
-      do {
-        await tester.pump(const Duration(milliseconds: 8));
-        ms += 8;
-      } while (panel(tester).panelPosition > 0.035 && ms < 3000);
-      final position = panel(tester).panelPosition;
-      expect(position, inExclusiveRange(0, 0.04), reason: 'still settling');
+    testWidgets(
+      'the driver closes the sheet and taps "ON" (T18; was "Tap for all") while it '
+      'still settles: the list opens, no crash',
+      (tester) async {
+        await tripFound(tester);
+        panel(tester).open();
+        await _frames(tester, 1000);
+        expect(panel(tester).panelPosition, 1);
+        // System Back closes the raised sheet with the app's own spring.
+        await tester.binding.handlePopRoute();
+        var ms = 0;
+        do {
+          await tester.pump(const Duration(milliseconds: 8));
+          ms += 8;
+        } while (panel(tester).panelPosition > 0.035 && ms < 3000);
+        final position = panel(tester).panelPosition;
+        expect(position, inExclusiveRange(0, 0.04), reason: 'still settling');
 
-      final seen = _collect();
-      // A real touch: it must reach the button at this moment.
-      await tester.tap(find.text('Tap for all'));
-      await _frames(tester, 1600, 16);
-      seen.stop();
-      expect(find.byType(RideRequests), findsOneWidget);
-      final result = _short(seen.errors);
-      await tester.pumpWidget(const SizedBox());
-      expect(seen.errors, isEmpty, reason: 'position $position; $result');
-    });
+        final seen = _collect();
+        // A real touch: it must reach the button at this moment.
+        await tester.tap(find.text('ON'));
+        await _frames(tester, 1600, 16);
+        seen.stop();
+        expect(find.byType(RideRequests), findsOneWidget);
+        final result = _short(seen.errors);
+        await tester.pumpWidget(const SizedBox());
+        expect(seen.errors, isEmpty, reason: 'position $position; $result');
+      },
+    );
 
     testWidgets('back from the offers list opened that way: the sheet rests '
         'at a stop, and its spring still works', (tester) async {
@@ -267,7 +270,7 @@ void main() {
       } while (panel(tester).panelPosition > 0.035 && ms < 3000);
       expect(panel(tester).panelPosition, inExclusiveRange(0, 0.04));
       final seen = _collect();
-      await tester.tap(find.text('Tap for all'));
+      await tester.tap(find.text('ON'));
       await _frames(tester, 1600, 16);
       await tester.binding.handlePopRoute();
       await _frames(tester, 1600, 16);
@@ -294,7 +297,7 @@ void main() {
       await tester.binding.handlePopRoute();
       await _frames(tester, 3000, 16);
       final seen = _collect();
-      await tester.tap(find.text('Tap for all'));
+      await tester.tap(find.text('ON'));
       await _frames(tester, 1600, 16);
       seen.stop();
       expect(find.byType(RideRequests), findsOneWidget);

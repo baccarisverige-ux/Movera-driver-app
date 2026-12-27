@@ -372,7 +372,7 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(const MoveraApp());
     await tester.pump(const Duration(milliseconds: 120));
-    await tester.tap(find.text('OFF'));
+    await tester.tap(find.text('Go'));
     await tester.pump(const Duration(milliseconds: 1550));
     await tester.pump(const Duration(milliseconds: 2300));
     await tester.pump(DriverOfferRules.current.exclusiveAcceptTime);

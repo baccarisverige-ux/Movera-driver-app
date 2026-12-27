@@ -420,21 +420,25 @@ extension _HomeMapTopIsland on _DriverHomeState {
             ? const SizedBox.shrink()
             : DriverSheetNav.sheetEdge(
                 isOnline: _isOnline,
-                notchDepth: 58 * (1 - cover),
+                // T18: the bar is flat.
+                notchDepth: 0,
                 opacity: 1 - cover,
               );
       },
     ),
   );
 
-  /// The radar never moves: it sits in the dock, closed or open. With the
-  /// sheet open and Radar on, the same radar reads "Hold · OFF" and a
-  /// one-second hold goes offline.
+  /// The button never moves: it sits half over the flat bar, closed or
+  /// open (T18: "when the sheet goes up the button stays down").
   Widget _homeRadarLayer() {
     return Positioned(
       left: 0,
       right: 0,
-      bottom: MoveraSheetMetrics.collapsedHeight - 50,
+      // Its middle [HomeGoLook.belowBarTop] under the bar's top edge.
+      bottom:
+          MoveraSheetMetrics.collapsedHeight -
+          HomeGoLook.belowBarTop -
+          HomeGoLook.size / 2,
       // Under an offer's sheet nothing of it is read out.
       child: ExcludeSemantics(
         excluding:
@@ -444,53 +448,9 @@ extension _HomeMapTopIsland on _DriverHomeState {
           child: _radarDragToSheet(
             child: ValueListenableBuilder<double>(
               valueListenable: _panelSlidePosition,
-              builder: (context, position, _) {
-                final holdOff = _isOnline && position >= 0.5;
-                // A reservation request brings its own Match bar, an
-                // Exclusive offer its Accept bar, over this one.
-                // Offers on the deck: the radar takes the front trip.
-                final front =
-                    !holdOff && _isOnline && _outsideRadarOffer == null
-                    ? _HomeOfferRadar(this)._radarFrontOffer()
-                    : null;
-                final face = _isOnline
-                    ? (holdOff
-                          ? 'radar-hold-off'
-                          : front != null
-                          ? 'radar-accept'
-                          : 'radar-online')
-                    : _isGoingOnline
-                    ? 'radar-connecting'
-                    : 'radar-offline';
-                return AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 420),
-                  reverseDuration: const Duration(milliseconds: 280),
-                  switchInCurve: Curves.easeOutCubic,
-                  switchOutCurve: Curves.easeInCubic,
-                  transitionBuilder: (child, animation) => FadeTransition(
-                    opacity: animation,
-                    child: ScaleTransition(
-                      scale: Tween<double>(
-                        begin: 0.97,
-                        end: 1.0,
-                      ).animate(animation),
-                      child: child,
-                    ),
-                  ),
-                  child: KeyedSubtree(
-                    key: ValueKey<String>(face),
-                    child: _isOnline
-                        ? (holdOff
-                              ? _holdOffRadar()
-                              : front != null
-                              ? _radarLongPressOff(_acceptRadar(front))
-                              : _buildTripRadarButton())
-                        : _isGoingOnline
-                        ? _buildGoingOnlineButton()
-                        : _buildGoOnlineButton(),
-                  ),
-                );
-              },
+              // The same "sheet up" as before (the Hold · OFF radar).
+              builder: (context, position, _) =>
+                  _goButton(sheetUp: position >= 0.5),
             ),
           ),
         ),

@@ -185,8 +185,9 @@ void main() {
     await _elapse(tester, const Duration(milliseconds: 500));
     // R13-5: after Done the driver is back on Home, still online.
     expect(find.byType(DriverHome), findsOneWidget);
-    expect(find.text('LIVE'), findsOneWidget);
-    expect(find.text('OFF'), findsNothing);
+    // T18 (owner 27 Dec): the blue button reads "ON" (sheet down).
+    expect(find.text('ON'), findsOneWidget);
+    expect(find.text('Go'), findsNothing);
     expect(find.byType(AcceptRide), findsNothing);
     expect(tester.takeException(), isNull);
   });

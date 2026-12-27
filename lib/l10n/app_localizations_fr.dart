@@ -5126,6 +5126,18 @@ class AppLocalizationsFr extends AppLocalizations {
   String get orbStarting => 'DÉMARRAGE';
 
   @override
+  String get orbGo => 'Go';
+
+  @override
+  String get orbGoOn => 'ON';
+
+  @override
+  String get orbGoOff => 'OFF';
+
+  @override
+  String get quickHistory => 'Historique';
+
+  @override
   String get navArrived => 'ARRIVÉ';
 
   @override

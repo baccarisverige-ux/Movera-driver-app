@@ -15,22 +15,12 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await pumpHome(tester, const Size(375, 812));
 
-    await tester.tap(find.text('OFF'));
+    await tester.tap(find.text('Go'));
     await tester.pump(const Duration(milliseconds: 1550));
-    expect(find.text('LIVE'), findsOneWidget);
+    expect(find.text('ON'), findsOneWidget);
 
     await openPanel(tester);
-    final scheduledTooltips = find.byTooltip('Scheduled');
-    expect(scheduledTooltips, findsWidgets);
-    final scheduledTaps = find.descendant(
-      of: scheduledTooltips,
-      matching: find.byType(InkWell),
-    );
-    final scheduledAction = tester
-        .widgetList<InkWell>(scheduledTaps)
-        .firstWhere((widget) => widget.onTap != null);
-    scheduledAction.onTap!.call();
-    await advanceAnimation(tester, const Duration(milliseconds: 420));
+    await openQuickPage(tester, 'home-quick-scheduled');
 
     expect(find.byType(ScheduledRidesScreen), findsOneWidget);
     expectNoException(tester);
@@ -39,38 +29,41 @@ void main() {
     await advanceAnimation(tester, const Duration(milliseconds: 420));
 
     expect(find.byType(DriverHome), findsOneWidget);
-    // Still online: with the sheet open the radar reads "Hold · OFF"
-    // (owner 2026-11-28, replaces "Tap · OFF" of 2026-11-26).
-    expect(find.text('Hold'), findsOneWidget);
-    expect(find.text('Tap'), findsNothing);
-    expect(find.text('Go offline'), findsOneWidget);
+    // Still online, sheet open.
+    // T18 (owner 27 Dec): sheet up the button reads "OFF" + a stop hand.
+    expect(find.text('OFF'), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('home-go-hand')), findsOneWidget);
     expectNoException(tester);
   });
 
-  testWidgets('2026-11-28: a 1 s hold on the radar goes offline, no question', (
-    WidgetTester tester,
-  ) async {
+  // T18 (owner 27 Dec): no hold any more. Sheet down a hold does nothing;
+  // sheet up one tap on "OFF" goes offline, no question.
+  testWidgets('T18: sheet down a hold stays online; sheet up one tap goes '
+      'offline, no question', (WidgetTester tester) async {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await pumpHome(tester, const Size(375, 812));
-    await tester.tap(find.text('OFF'));
+    await tester.tap(find.text('Go'));
     await tester.pump(const Duration(milliseconds: 1550));
-    expect(find.text('LIVE'), findsOneWidget);
+    expect(find.text('ON'), findsOneWidget);
 
-    // The sheet is closed: the radar button at the bottom. Owner
-    // correction 2026-11-28: only the 1 s hold (ring) goes offline.
-    final radar = find.byKey(
-      const ValueKey<String>('home-radar-sheet-down-hold'),
+    final button = find.byKey(
+      const ValueKey<String>('trip-radar-touch-target'),
     );
-    final hold = await tester.startGesture(tester.getCenter(radar));
+    final hold = await tester.startGesture(tester.getCenter(button));
     for (var i = 0; i < 6; i++) {
       await tester.pump(const Duration(milliseconds: 250));
     }
     await hold.up();
     await advanceAnimation(tester, const Duration(milliseconds: 520));
+    expect(find.text('ON'), findsOneWidget);
+
+    await openPanel(tester);
+    await holdRadarOff(tester);
+    await advanceAnimation(tester, const Duration(milliseconds: 520));
     expect(find.text('Go offline?'), findsNothing);
-    expect(find.text('Tap to scan'), findsOneWidget);
-    // Offline, a long press on the radar asks nothing.
-    await tester.longPress(find.text('OFF'));
+    expect(find.text('Go'), findsOneWidget);
+    // Offline, a long press on the button asks nothing.
+    await tester.longPress(find.text('Go'));
     await advanceAnimation(tester, const Duration(milliseconds: 320));
     expect(find.text('Go offline?'), findsNothing);
     expectNoException(tester);
@@ -83,14 +76,14 @@ void main() {
   ) async {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await pumpHome(tester, const Size(375, 812));
-    await tester.tap(find.text('OFF'));
+    await tester.tap(find.text('Go'));
     await tester.pump(const Duration(milliseconds: 1550));
-    expect(find.text('LIVE'), findsOneWidget);
-    await tester.tap(find.text('LIVE'));
+    expect(find.text('ON'), findsOneWidget);
+    await tester.tap(find.text('ON'));
     await advanceAnimation(tester, const Duration(milliseconds: 520));
     expect(find.text('Go offline?'), findsNothing);
-    expect(find.text('Tap to scan'), findsNothing);
-    expect(find.text('LIVE'), findsOneWidget);
+    expect(find.text('Go'), findsNothing);
+    expect(find.text('ON'), findsOneWidget);
     expectNoException(tester);
   });
 
@@ -100,7 +93,7 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await pumpHome(tester, const Size(375, 812));
     await wakeIsland(tester);
-    await tester.tap(find.text('OFF'));
+    await tester.tap(find.text('Go'));
     await tester.pump(const Duration(milliseconds: 1550));
     for (
       var i = 0;
@@ -112,10 +105,11 @@ void main() {
     expect(find.text('Finding trips'), findsOneWidget);
     final island = find.byKey(const ValueKey<String>('last-trip-launcher'));
     await tester.longPress(island);
-    await advanceAnimation(tester, const Duration(milliseconds: 520));
+    // T18: the thin ring empties back (1.6 s), then "Go".
+    await advanceAnimation(tester, const Duration(milliseconds: 1700));
     expect(find.text('Go offline?'), findsNothing);
     expect(find.byType(DriverRideHistory), findsNothing);
-    expect(find.text('Tap to scan'), findsOneWidget);
+    expect(find.text('Go'), findsOneWidget);
     expectNoException(tester);
   });
 
@@ -125,20 +119,20 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await pumpHome(tester, const Size(375, 812));
 
-    await tester.tap(find.text('OFF'));
+    await tester.tap(find.text('Go'));
     await tester.pump(const Duration(milliseconds: 1550));
-    expect(find.text('LIVE'), findsOneWidget);
+    expect(find.text('ON'), findsOneWidget);
 
     await openPanel(tester);
     await holdRadarOff(tester);
 
-    expect(find.text('OFF'), findsOneWidget);
+    expect(find.text('Go'), findsOneWidget);
 
     // Advance beyond the first direct-offer timer. Nothing may appear offline.
     await tester.pump(const Duration(milliseconds: 4200));
     expect(find.text('79,60 kr'), findsNothing);
     expect(find.text('Kungsgatan 42'), findsNothing);
-    expect(find.text('OFF'), findsOneWidget);
+    expect(find.text('Go'), findsOneWidget);
     expectNoException(tester);
   });
 
@@ -148,7 +142,7 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await pumpHome(tester, const Size(375, 812));
 
-    await tester.tap(find.text('OFF'));
+    await tester.tap(find.text('Go'));
     await tester.pump(const Duration(milliseconds: 3800));
 
     expect(find.text('79,60 kr'), findsOneWidget);
@@ -176,7 +170,7 @@ void main() {
     expect(
       find.byWidgetPredicate(
         (w) =>
-            w.key == const ValueKey<String>('radar-online') ||
+            w.key == const ValueKey<String>('home-go-light') ||
             w.key == const ValueKey<String>('radar-accept'),
       ),
       findsWidgets,
@@ -219,9 +213,9 @@ void main() {
       await tap();
       await tap();
       expect(find.text('0,00 kr'), findsOneWidget);
-      await tester.tap(find.text('OFF'));
+      await tester.tap(find.text('Go'));
       await tester.pump(const Duration(milliseconds: 1550));
-      expect(find.text('LIVE'), findsOneWidget);
+      expect(find.text('ON'), findsOneWidget);
       // Let the screen finish its switch back to the hidden total.
       await tester.pump(const Duration(milliseconds: 500));
       expect(find.text('0,00 kr'), findsNothing);

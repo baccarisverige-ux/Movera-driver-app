@@ -226,6 +226,22 @@ extension _HomeMapPanels on _DriverHomeState {
     );
   }
 
+  /// Trips wait for him on Radar (cards, held ones, or the list).
+  bool get _radarTripsFound =>
+      _hasRideOffers ||
+      _pendingRadarHomeOffers.isNotEmpty ||
+      _radarHomeOffers.any(
+        (offer) =>
+            _homeRadarMatchStates[offer.id] !=
+            _HomeRadarMatchState.claimedElsewhere,
+      );
+
+  /// The trip list opens over Home with the sheet down.
+  Future<void> _openTripsFromSheet() async {
+    await _HomeMapSheet(this)._radarSheetDown();
+    if (mounted) _openRideOffers();
+  }
+
   /// Owner 2026-11-26 ("Pas de confirmation pour aller off"): the Radar
   /// takes the driver offline at once, no "Go offline?" question (its
   /// texts stay in l10n, Rule 21), with the offline sound. An open sheet
@@ -247,123 +263,6 @@ extension _HomeMapPanels on _DriverHomeState {
     }
     unawaited(OnlineSwitchSound.wentOffline());
     await _goOffline();
-  }
-
-  /// The radar button with the sheet closed: a long press goes offline;
-  /// a tap does what the face says (scanning: go offline, 2026-11-26).
-  Widget _radarLongPressOff(Widget radar) => GestureDetector(
-    key: const ValueKey<String>('home-radar-long-press'),
-    // One haptic only: going offline plays its own (OnlineSwitchSound,
-    // follow-up 2026-11-26: the hold gave two).
-    onLongPress: () => unawaited(_confirmGoOffline()),
-    child: radar,
-  );
-
-  /// Trips found for the Home radar, sheet up or down: the same test the
-  /// sheet-down face uses for "Trip found · Tap for all".
-  bool get _radarTripsFound =>
-      _hasRideOffers ||
-      _pendingRadarHomeOffers.isNotEmpty ||
-      _radarHomeOffers.any(
-        (offer) =>
-            _homeRadarMatchStates[offer.id] !=
-            _HomeRadarMatchState.claimedElsewhere,
-      );
-
-  /// Sheet up: the trip list opens over Home with the sheet down, as it
-  /// does from the sheet-down radar.
-  Future<void> _openTripsFromSheet() async {
-    await _HomeMapSheet(this)._radarSheetDown();
-    if (mounted) _openRideOffers();
-  }
-
-  /// The online radar with the sheet closed (owner correction,
-  /// session-2026-11-06 end, 2026-11-28): works like sheet up, only a
-  /// 1 s hold (ring) goes offline, no hint. Scanning: a short tap does
-  /// nothing. A trip found ("Tap for all", owner 2026-11-28): a tap
-  /// still opens the list. Texts stay as they are.
-  Widget _sheetDownRadar(Widget orb, {required bool offer}) {
-    return RadarHoldOff(
-      holdKey: ValueKey<String>(
-        offer ? 'home-radar-trip-found-hold' : 'home-radar-sheet-down-hold',
-      ),
-      tapGoes: false,
-      tapHint: false,
-      ownHaptics: false,
-      onTap: offer ? _openRideOffers : null,
-      onHoldStart: _offerPauseOn,
-      onHoldEnd: _offerPauseOff,
-      semanticsLabel: tr.tapToGoOffline,
-      onConfirmed: () => unawaited(_confirmGoOffline()),
-      child: orb,
-    );
-  }
-
-  /// The online radar with the sheet open: "Hold · OFF · Go offline",
-  /// like the trip radar. Only a 1 s hold (green ring) goes offline; a
-  /// short tap does nothing and shows no hint (owner 2026-11-28,
-  /// replaces the 2026-11-26 tap-goes rule). Semantics label unchanged.
-  Widget _holdOffRadar() {
-    return RadarHoldOff(
-      tapGoes: false,
-      tapHint: false,
-      ownHaptics: false,
-      // Same as sheet down (owner 2026-11-28): trips found, a tap opens
-      // the trip list; otherwise a tap does nothing.
-      onTap: _radarTripsFound ? () => unawaited(_openTripsFromSheet()) : null,
-      onHoldStart: _offerPauseOn,
-      onHoldEnd: _offerPauseOff,
-      semanticsLabel: tr.tapToGoOffline,
-      onConfirmed: () => unawaited(_confirmGoOffline()),
-      child: AnimatedBuilder(
-        animation: Listenable.merge([
-          _goOnlinePulseController,
-          _radarSweepController,
-        ]),
-        builder: (context, child) => _buildRadarOrb(
-          title: tr.hold,
-          status: tr.orbOff,
-          subtitle: tr.goOffline,
-          active: true,
-          offer:
-              _hasRideOffers ||
-              _radarHomeOffers.isNotEmpty ||
-              _pendingRadarHomeOffers.isNotEmpty,
-          pulse: _goOnlinePulseController.value,
-          sweep: _radarSweepController.value,
-        ),
-      ),
-    );
-  }
-
-  /// While offers show, the radar reads "Accept · MATCH" and tapping it
-  /// matches the deck's front trip, same as its Match button.
-  Widget _acceptRadar(_HomeDirectOffer front) {
-    final busy = _homeRadarMatchingOfferId != null;
-    return KeyedSubtree(
-      key: const ValueKey<String>('home-radar-accept'),
-      child: AnimatedBuilder(
-        animation: Listenable.merge([
-          _goOnlinePulseController,
-          _radarSweepController,
-          _radarMotionController,
-        ]),
-        builder: (context, child) => _buildRadarOrb(
-          title: busy ? tr.matching : tr.accept,
-          status: tr.orbMatch,
-          subtitle: busy ? tr.pleaseWait : tr.tapToAccept,
-          active: true,
-          offer: true,
-          pulse: _goOnlinePulseController.value,
-          sweep: _radarSweepController.value,
-          wedge: _radarWedge(found: true),
-          statusPulse: _matchPulse,
-          onTap: busy
-              ? null
-              : () => _HomeOfferRadar(this)._startHomeRadarMatch(front),
-        ),
-      ),
-    );
   }
 
   Widget _sheetRow({

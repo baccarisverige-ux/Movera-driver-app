@@ -6,6 +6,9 @@ part of 'home.dart';
 // Hold complete: [_DriverHomeState._goOffline] tells the server, which
 // withdraws them. Let go, cancelled or backgrounded before 1 s: nothing
 // goes to the server and every parked offer still open is shown.
+//
+// T18 (owner 27 Dec): one tap goes offline, no hold any more, so the pause
+// is never on and nothing is parked; the check stays where offers arrive.
 
 /// The pause lasts only while the finger is down (RadarHoldOff always
 /// ends it: release, cancel, background, dispose or its watchdog).
@@ -26,45 +29,5 @@ extension _HomeOfflineHold on _DriverHomeState {
   void _parkDuringHold(_HomeDirectOffer offer, {required bool outside}) {
     if (_offlineHold.parked.any((item) => item.offer.id == offer.id)) return;
     _offlineHold.parked.add((offer: offer, outside: outside));
-  }
-
-  void _offerPauseOn() => _offlineHold.active = true;
-
-  /// [completed]: the hold filled and [_confirmGoOffline] runs right
-  /// after. Offline then: the parked offers are dropped (the server
-  /// withdraws them). Still online (a claim in flight kept him online):
-  /// they are shown like after an early release.
-  void _offerPauseOff(bool completed) {
-    if (!_offlineHold.active) return;
-    _offlineHold.active = false;
-    if (completed) {
-      scheduleMicrotask(_replayParked);
-    } else {
-      _replayParked();
-    }
-  }
-
-  /// Each parked offer goes through the normal path, only while it is
-  /// still open (live: still listed by dispatch and before `expiresAt`).
-  void _replayParked() {
-    if (_offlineHold.active) return; // a new hold parks them again
-    final parked = List.of(_offlineHold.parked);
-    _offlineHold.parked.clear();
-    if (!mounted || !_isOnline) return;
-    final now = DateTime.now();
-    for (final item in parked) {
-      if (LiveDriverServices.active) {
-        final open = _latestDispatchOffers
-            .where((o) => o.id == item.offer.id)
-            .firstOrNull;
-        final until = open?.expiresAt;
-        if (open == null || (until != null && !until.isAfter(now))) continue;
-      }
-      if (item.outside) {
-        unawaited(_HomeOfferRadar(this)._showOutsideRadarOffer(item.offer));
-      } else {
-        _HomeOfferRadar(this)._showRadarHomeOffer(item.offer);
-      }
-    }
   }
 }

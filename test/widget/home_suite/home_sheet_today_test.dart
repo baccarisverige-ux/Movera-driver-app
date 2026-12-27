@@ -113,14 +113,16 @@ void main() {
     expect(panel.footer, isNotNull, reason: 'The dock is the sheet bottom');
     expect(panel.collapsed, isNull, reason: 'No second face to cross-fade');
     expect(find.byKey(const ValueKey<String>('home-map-dim')), findsNothing);
-    final wallet = tester.getCenter(find.byTooltip('Wallet'));
+    // T18: the flat bar's keypad.
+    final keypad = find.byKey(const ValueKey<String>('home-bar-quick-pages'));
+    final place = tester.getCenter(keypad);
 
     await openPanel(tester);
     expect(find.byKey(const ValueKey<String>('home-map-dim')), findsOneWidget);
     expect(
-      tester.getCenter(find.byTooltip('Wallet')),
-      wallet,
-      reason: 'Dock icons do not move with the sheet',
+      tester.getCenter(keypad),
+      place,
+      reason: 'Bar icons do not move with the sheet',
     );
     expectNoException(tester);
   });

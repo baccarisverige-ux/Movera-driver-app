@@ -331,7 +331,7 @@ Future<void> _pumpDeck(
     dispatch: dispatch,
     session: session,
   );
-  await tester.tap(find.text('OFF'));
+  await tester.tap(find.text('Go'));
   await _pumpFor(tester, const Duration(seconds: 24));
   expect(
     find.byKey(const ValueKey<String>('radar-offer-card-first')),
@@ -648,7 +648,7 @@ void main() {
   testWidgets('driver-72: back on Home, the Exclusive offer keeps its time '
       'left instead of starting over', (tester) async {
     await _pumpHome(tester, location: _NoGps());
-    await tester.tap(find.text('OFF'));
+    await tester.tap(find.text('Go'));
     await _until(tester, _exclusiveCard);
     await _pumpFor(tester, const Duration(seconds: 5));
     // Ride history (any route) covers Home and closes again.
@@ -671,7 +671,7 @@ void main() {
   testWidgets('driver-u115: an Exclusive offer under the open side menu '
       'does not count as missed', (tester) async {
     await _pumpHome(tester, location: _NoGps());
-    await tester.tap(find.text('OFF'));
+    await tester.tap(find.text('Go'));
     await _until(tester, _exclusiveCard);
     final home = tester.state<ScaffoldState>(
       find.byWidgetPredicate((w) => w is Scaffold && w.drawer != null),

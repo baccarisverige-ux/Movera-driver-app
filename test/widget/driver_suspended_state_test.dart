@@ -75,7 +75,8 @@ void main() {
       expect(session.status, DriverOnlineStatus.suspended);
       expect(session.isOnline, isFalse);
       expect(find.text('PAUSED'), findsOneWidget);
-      expect(find.text('Tap for details'), findsOneWidget);
+      // T18 (owner 27 Dec): no text under the button; it is read out.
+      expect(find.bySemanticsLabel('Tap for details'), findsOneWidget);
 
       await tester.tap(find.text('PAUSED'));
       await tester.pump(const Duration(milliseconds: 120));

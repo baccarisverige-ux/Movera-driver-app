@@ -21,7 +21,7 @@ import 'package:movera/core/session/driver_session_controller.dart';
 import 'package:movera/presentation/driver/home/components/island_messages.dart';
 import 'package:movera/presentation/driver/home/home.dart';
 import 'package:movera/widgets/layout_viewport.dart';
-import 'package:movera/widgets/movera_radar_orb.dart';
+import 'package:movera/presentation/driver/home/components/home_go_button.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../integration_test/headless_map_platform.dart';
@@ -146,7 +146,7 @@ void main() {
       expect(scroll, findsOneWidget);
       expect(find.byKey(const ValueKey('hold-being-checked')), findsOneWidget);
       final viewport = tester.getRect(scroll);
-      final orb = tester.getRect(find.byType(MoveraRadarOrb).last);
+      final orb = tester.getRect(find.byType(HomeGoButton));
       // Resting layout: the first line sits clear of the button, which
       // stands at the bottom since the new look (owner 2026-12-23).
       final headline = tester.getRect(

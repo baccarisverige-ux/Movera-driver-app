@@ -37,15 +37,19 @@ void main() {
     expectNoException(tester);
   });
 
-  testWidgets('go offline: the one second hold, sheet down', (tester) async {
+  // T18 (owner 27 Dec): sheet down the button never goes offline; the step
+  // puts the sheet up, then one tap on "OFF".
+  testWidgets('go offline from the sheet down: the step puts it up', (
+    tester,
+  ) async {
     await _home(tester);
     expect(await tapGoOnline(tester), isTrue);
-    await advanceAnimation(tester, const Duration(milliseconds: 1200));
-    expect(find.text('OFF'), findsNothing);
-    expect(byKey('radar-offline'), findsNothing);
+    await advanceAnimation(tester, const Duration(milliseconds: 1800));
+    expect(find.text('Go'), findsNothing);
+    expect(find.text('ON'), findsOneWidget);
     expect(await goOffline(tester), isTrue);
-    expect(byKey('radar-offline'), findsOneWidget);
-    expect(find.text('OFF'), findsWidgets);
+    expect(byKey('home-go-word'), findsOneWidget);
+    expect(find.text('Go'), findsWidgets);
     expectNoException(tester);
   });
 
@@ -54,9 +58,9 @@ void main() {
     expect(await tapGoOnline(tester), isTrue);
     await advanceAnimation(tester, const Duration(milliseconds: 1200));
     await openPanel(tester);
-    expect(byKey('home-radar-hold-off'), findsOneWidget);
+    expect(byKey('home-go-hand'), findsOneWidget);
     expect(await goOffline(tester), isTrue);
-    expect(byKey('radar-offline'), findsOneWidget);
+    expect(byKey('home-go-word'), findsOneWidget);
     expectNoException(tester);
   });
 
@@ -81,9 +85,9 @@ void main() {
     tester,
   ) async {
     await _home(tester);
-    for (final dock in [tr.inbox, tr.wallet]) {
-      expect(find.byTooltip(dock), findsWidgets, reason: dock);
-    }
+    // T18 (owner 27 Dec): the flat bar's two buttons.
+    expect(find.byTooltip(tr.ridePreferences), findsWidgets);
+    expect(byKey('home-bar-quick-pages'), findsOneWidget);
     final menu = find.byTooltip(tr.menu).hitTestable();
     expect(await homeMenuTappable(tester, menu), isTrue);
     await tester.tap(menu.first);

@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:movera/constants/appassets.dart';
 import 'package:movera/presentation/driver/home/components/driver_sheet_nav.dart';
+import 'package:movera/presentation/driver/home/components/home_bar_icons.dart';
 import 'package:movera/presentation/driver/home/components/home_island.dart';
 import 'package:movera/presentation/driver/home/components/radar_edge_dash.dart';
 
@@ -121,7 +122,8 @@ void main() {
                 as BoxDecoration;
         expect(look.color, const Color(0xFFFFFFFF));
         expect(look.gradient, isNull);
-        expect(look.border, isNull);
+        // T18 (owner 27 Dec): a thin light grey edge.
+        expect(look.border, Border.all(color: HomeIslandLook.edge, width: .5));
         expect(look.boxShadow, isNotEmpty);
         expect(
           find.descendant(
@@ -298,10 +300,12 @@ void main() {
         for (final w in tester.widgetList<ClipPath>(find.byType(ClipPath)))
           if (w.clipper case final RadarSheetClipper c) c,
       ];
-      expect(shapes(), hasLength(2), reason: 'the sheet and its dock');
+      // T18 (owner 27 Dec): the bar under the sheet is flat and white,
+      // no notch; only the sheet keeps the shape.
+      expect(shapes(), hasLength(1), reason: 'the sheet');
       for (final s in shapes()) {
         expect(s.cornerRadius, 0);
-        expect(s.notchDepth, 58);
+        expect(s.notchDepth, 0);
       }
       final line = tester.widget<RadarSheetOutline>(
         find.byType(RadarSheetOutline),
@@ -317,29 +321,41 @@ void main() {
       await close(tester);
     });
 
-    testWidgets('the four new icons, closed and open, at today\'s places', (
+    // T18 (owner 27 Dec): two icons on the flat bar; Route and Chat left
+    // it, the Wallet and Scheduled rides are in the keypad's window.
+    testWidgets('the two bar icons, closed and open, at their places', (
       tester,
     ) async {
       await _home(tester);
-      Finder icon(String asset) => find.byWidgetPredicate(
-        (w) =>
-            w is Image &&
-            w.image is AssetImage &&
-            (w.image as AssetImage).assetName == asset,
-      );
       for (final way in ['closed', 'open']) {
-        for (final (asset, x) in const [
-          (AppAssets.homeDockRoute, 42.0),
-          (AppAssets.homeDockCard, 106.0),
-          (AppAssets.homeDockChat, 296.0),
-          (AppAssets.homeDockCalendar, 360.0),
+        final bar = tester.getRect(
+          find.byKey(const ValueKey<String>('home-flat-bar')),
+        );
+        for (final (key, x) in [
+          ('home-bar-arrows-icon', bar.left + HomeBarLook.side),
+          ('home-bar-keypad-icon', bar.right - HomeBarLook.side),
         ]) {
-          expect(icon(asset), findsOneWidget, reason: '$asset $way');
-          final box = tester.getRect(icon(asset));
-          expect(box.width, closeTo(32.2, .05));
-          expect(box.height, closeTo(32.2, .05));
-          expect(box.center.dx, closeTo(x, .6), reason: asset);
-          expect(box.center.dy, closeTo(874 - 108 + 42.5, .6), reason: asset);
+          final box = tester.getRect(find.byKey(ValueKey<String>(key)));
+          expect(box.width, closeTo(HomeBarLook.icon, .05), reason: way);
+          expect(box.center.dx, closeTo(x, .6), reason: '$key $way');
+          expect(box.center.dy, closeTo(bar.top + 38, .6), reason: key);
+        }
+        for (final asset in const [
+          AppAssets.homeDockRoute,
+          AppAssets.homeDockCard,
+          AppAssets.homeDockChat,
+          AppAssets.homeDockCalendar,
+        ]) {
+          expect(
+            find.byWidgetPredicate(
+              (w) =>
+                  w is Image &&
+                  w.image is AssetImage &&
+                  (w.image as AssetImage).assetName == asset,
+            ),
+            findsNothing,
+            reason: '$asset $way',
+          );
         }
         await open(tester);
       }

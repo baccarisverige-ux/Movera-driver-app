@@ -3,6 +3,7 @@ import 'package:movera/widgets/single_route_entry.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:movera/constants/appassets.dart';
+import 'package:movera/presentation/driver/home/components/home_bar_icons.dart';
 import 'package:movera/presentation/driver/home/components/radar_edge_dash.dart';
 import 'package:movera/presentation/driver/deferred_screens.dart';
 import 'package:movera/presentation/driver/preferences/preferences.dart';
@@ -26,113 +27,52 @@ class DriverSheetNav {
     excludeFromSemantics: true,
   );
 
+  /// T18 (owner approved 27 Dec, APPROVED-driver-home.png): a flat white
+  /// bar, no curve. Left the two arrows (Ride preferences), right the
+  /// keypad (the quick pages); the blue button stands half over its middle
+  /// in its own layer. The route, card, chat and calendar icons left the
+  /// bar; their pages stay where they were.
   static Widget collapsedDock({
     required BuildContext context,
     required GlobalKey<ScaffoldState> scaffoldKey,
     required bool hasScheduledRideOffers,
     required AnimationController goOnlinePulseController,
     required VoidCallback onOpenScheduledRides,
-    double notchDepth = 58,
-    // Once the open sheet sits above the dock: a soft shadow over its edge
-    // and the white ring that joins the radar to it.
+    required VoidCallback onOpenQuickPages,
+    // Once the open sheet sits above the dock: a soft shadow over its edge.
     double openOpacity = 0,
   }) {
-    final safeBottom = MediaQuery.paddingOf(context).bottom;
     final open = openOpacity.clamp(0.0, 1.0);
 
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        ClipPath(
-          clipper: RadarSheetClipper(notchDepth: notchDepth),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              // A touch darker to its foot while closed.
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Colors.white,
-                  Color.lerp(const Color(0xFFF6F7FA), Colors.white, open)!,
-                ],
+        ColoredBox(
+          key: const ValueKey<String>('home-flat-bar'),
+          color: Colors.white,
+          child: Stack(
+            children: [
+              _barAction(
+                key: 'home-bar-preferences',
+                left: true,
+                tooltip: tr.ridePreferences,
+                onTap: () => _openRidePreferences(context),
+                child: const HomeArrowsIcon(),
               ),
-            ),
-            child: Stack(
-              children: [
-                Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    10,
-                    15,
-                    10,
-                    safeBottom > 0 ? safeBottom + 4 : 9,
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Row(
-                          children: [
-                            _dockAction(
-                              asset: AppAssets.homeDockRoute,
-                              tooltip: tr.ridePreferences,
-                              onTap: () => _openRidePreferences(context),
-                            ),
-                            _dockAction(
-                              asset: AppAssets.homeDockCard,
-                              tooltip: tr.wallet,
-                              onTap: () {
-                                pushSingle(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) => walletScreen(),
-                                  ),
-                                );
-                              },
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 126),
-                      Expanded(
-                        child: Row(
-                          children: [
-                            _dockAction(
-                              asset: AppAssets.homeDockChat,
-                              tooltip: tr.inbox,
-                              onTap: () {
-                                pushSingle(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) => supportScreen(),
-                                  ),
-                                );
-                              },
-                            ),
-                            AnimatedBuilder(
-                              animation: goOnlinePulseController,
-                              builder: (context, child) {
-                                return _dockAction(
-                                  customIcon: _ScheduledRideIcon(
-                                    pulse: goOnlinePulseController.value,
-                                    animateClock: hasScheduledRideOffers,
-                                  ),
-                                  tooltip: tr.scheduled,
-                                  onTap: onOpenScheduledRides,
-                                  pulse: goOnlinePulseController.value,
-                                  animateAlertIndicator: false,
-                                );
-                              },
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
+              _barAction(
+                key: 'home-bar-quick-pages',
+                left: false,
+                // The Menu's rows; read out, not a second "Menu" tooltip
+                // beside the top Menu button.
+                tooltip: tr.menu,
+                showTooltip: false,
+                onTap: onOpenQuickPages,
+                child: const HomeKeypadIcon(),
+              ),
+            ],
           ),
         ),
-        if (open > 0) ...[
+        if (open > 0)
           Positioned(
             left: 0,
             right: 0,
@@ -154,28 +94,39 @@ class DriverSheetNav {
               ),
             ),
           ),
-          Positioned(
-            left: 0,
-            right: 0,
-            // The radar's middle sits 2 pt over the dock's top edge.
-            top: -2 - radarRing / 2,
-            height: radarRing,
-            child: IgnorePointer(
-              child: Center(
-                child: Container(
-                  key: const ValueKey<String>('dock-radar-ring'),
-                  width: radarRing,
-                  height: radarRing,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: open),
-                    shape: BoxShape.circle,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
       ],
+    );
+  }
+
+  /// One of the bar's two icons: its middle [HomeBarLook.side] from the
+  /// screen's side and 38 pt under the bar's top edge; a 48 pt touch.
+  static Widget _barAction({
+    required String key,
+    required bool left,
+    required String tooltip,
+    bool showTooltip = true,
+    required VoidCallback onTap,
+    required Widget child,
+  }) {
+    const touch = 48.0;
+    final button = Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        key: ValueKey<String>(key),
+        onTap: onTap,
+        customBorder: const CircleBorder(),
+        child: Center(child: child),
+      ),
+    );
+    return Positioned(
+      left: left ? HomeBarLook.side - touch / 2 : null,
+      right: left ? null : HomeBarLook.side - touch / 2,
+      top: 38 - touch / 2,
+      width: touch,
+      height: touch,
+      child: showTooltip
+          ? Tooltip(message: tooltip, child: button)
+          : Semantics(button: true, label: tooltip, child: button),
     );
   }
 
@@ -273,76 +224,6 @@ class DriverSheetNav {
     pushSingle(
       context,
       MaterialPageRoute<void>(builder: (_) => const Preferences()),
-    );
-  }
-
-  static Widget _dockAction({
-    String? asset,
-    Widget? customIcon,
-    required String tooltip,
-    required VoidCallback onTap,
-    bool hasAlert = false,
-    double pulse = 0,
-    bool animateAlertIndicator = true,
-  }) {
-    return Expanded(
-      child: Tooltip(
-        message: tooltip,
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: BorderRadius.circular(18),
-            splashColor: const Color(0xFF19865C).withValues(alpha: 0.08),
-            highlightColor: const Color(0xFF19865C).withValues(alpha: 0.04),
-            child: Center(
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 260),
-                curve: Curves.easeOutCubic,
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  // Image logos (scheduled rides) sit directly on the sheet;
-                  // only line icons get the tinted alert tile.
-                  color: hasAlert && customIcon == null
-                      ? const Color(0xFFF0F8F4)
-                      : Colors.transparent,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    customIcon ?? _dockPicture(asset!),
-                    if (hasAlert)
-                      Positioned(
-                        top: 7,
-                        right: 7,
-                        child: Container(
-                          width: 7,
-                          height: 7,
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF2FBE7B),
-                            shape: BoxShape.circle,
-                            boxShadow: [
-                              BoxShadow(
-                                color: const Color(0xFF2FBE7B).withValues(
-                                  alpha: animateAlertIndicator
-                                      ? 0.28 + pulse * 0.35
-                                      : 0.28,
-                                ),
-                                blurRadius: animateAlertIndicator ? 6 : 4,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
     );
   }
 

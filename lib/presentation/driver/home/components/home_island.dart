@@ -45,6 +45,11 @@ abstract final class HomeIslandLook {
   static const Color green = Color(0xFF15803D);
   static const Color blue = Color(0xFF1D5FD6);
 
+  /// T18: the round buttons' and the island's thin edge, and the menu and
+  /// search icons' ink (the rider app's #35383F).
+  static const Color edge = Color(0xFFE4E6EB);
+  static const Color topIcons = Color(0xFF35383F);
+
   static const TextStyle words = TextStyle(
     color: ink,
     fontSize: 13.5 * _grown,
@@ -159,6 +164,10 @@ class HomeTopSurface extends StatelessWidget {
     decoration: const BoxDecoration(
       borderRadius: _radius,
       color: Color(0xFFFFFFFF),
+      // T18 (APPROVED-driver-home.png): a thin light grey edge.
+      border: Border.fromBorderSide(
+        BorderSide(color: HomeIslandLook.edge, width: .5),
+      ),
       boxShadow: [
         BoxShadow(
           color: Color(0x1F1E1E1E),
@@ -286,7 +295,8 @@ class HomeTopButton extends StatelessWidget {
   );
 }
 
-/// Three simple lines with round ends.
+/// T18 (APPROVED-driver-home.png): two thin lines with round ends, the
+/// lower one shorter (rider style).
 class HomeMenuIcon extends StatelessWidget {
   const HomeMenuIcon({super.key});
 
@@ -304,32 +314,48 @@ class _MenuPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final line = Paint()
-      ..color = HomeIslandLook.icons
-      ..strokeWidth = 2.1
+      ..color = HomeIslandLook.topIcons
+      ..strokeWidth = 1.6
       ..strokeCap = StrokeCap.round;
     // Drawn on 18 pt, scaled to the icon's size.
     canvas.scale(size.width / 18);
-    for (final y in const [4.4, 9.0, 13.6]) {
-      canvas.drawLine(Offset(2.6, y), Offset(15.4, y), line);
-    }
+    canvas.drawLine(const Offset(2.6, 6.6), const Offset(15.4, 6.6), line);
+    canvas.drawLine(const Offset(2.6, 11.4), const Offset(11.6, 11.4), line);
   }
 
   @override
   bool shouldRepaint(_MenuPainter oldDelegate) => false;
 }
 
-/// The owner's magnifier.
+/// T18 (APPROVED-driver-home.png): a thin magnifier, the menu's ink.
 class HomeSearchIcon extends StatelessWidget {
   const HomeSearchIcon({super.key});
 
   @override
-  Widget build(BuildContext context) => Image.asset(
-    AppAssets.homeSearch,
-    width: 18 * HomeIslandLook._grown,
-    height: 18 * HomeIslandLook._grown,
-    filterQuality: FilterQuality.medium,
-    excludeFromSemantics: true,
+  Widget build(BuildContext context) => const CustomPaint(
+    key: ValueKey<String>('home-search-icon'),
+    size: Size.square(18 * HomeIslandLook._grown),
+    painter: _SearchPainter(),
   );
+}
+
+class _SearchPainter extends CustomPainter {
+  const _SearchPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final line = Paint()
+      ..color = HomeIslandLook.topIcons
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.6
+      ..strokeCap = StrokeCap.round;
+    canvas.scale(size.width / 18);
+    canvas.drawCircle(const Offset(8.2, 8.2), 5.6, line);
+    canvas.drawLine(const Offset(12.4, 12.4), const Offset(15.6, 15.6), line);
+  }
+
+  @override
+  bool shouldRepaint(_SearchPainter oldDelegate) => false;
 }
 
 /// Changes the island's words with a short, soft fade. Every face is laid

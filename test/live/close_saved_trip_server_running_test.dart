@@ -29,7 +29,7 @@ import 'package:movera/presentation/driver/ride%20completed/ride_completed.dart'
 import 'package:movera/presentation/driver/home/components/island_messages.dart';
 import 'package:movera/presentation/driver/home/home.dart';
 import 'package:movera/widgets/layout_viewport.dart';
-import 'package:movera/widgets/movera_radar_orb.dart';
+import 'package:movera/presentation/driver/home/components/home_go_button.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sliding_up_panel/sliding_up_panel.dart';
 
@@ -264,7 +264,7 @@ void main() {
   }
 
   Future<void> tapOnline(WidgetTester tester) async {
-    await tester.tap(find.byType(MoveraRadarOrb).last);
+    await tester.tap(find.byType(HomeGoButton));
     await frames(tester, 5);
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 50)),

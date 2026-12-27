@@ -590,7 +590,7 @@ void main() {
         sessionController: DriverSessionController(),
       ),
     );
-    await tester.tap(find.text('OFF'));
+    await tester.tap(find.text('Go'));
     const second = ValueKey<String>('radar-offer-card-second');
     await _until(tester, find.byKey(second), const Duration(seconds: 24));
     await tester.tap(find.byKey(const ValueKey<String>('island-radar-offers')));
@@ -646,7 +646,7 @@ void main() {
         sessionController: DriverSessionController(),
       ),
     );
-    await tester.tap(find.text('OFF'));
+    await tester.tap(find.text('Go'));
     const card = ValueKey<String>('exclusive-offer-card-o1');
     await _until(tester, find.byKey(card), const Duration(seconds: 6));
     expect(
@@ -930,7 +930,7 @@ void main() {
         sessionController: DriverSessionController(),
       ),
     );
-    await tester.tap(find.text('OFF'));
+    await tester.tap(find.text('Go'));
     final match = find.byKey(const ValueKey<String>('radar-match-o1'));
     await _until(tester, match, const Duration(seconds: 24));
     expect(tester.widget<GestureDetector>(match).onTap, isNotNull);

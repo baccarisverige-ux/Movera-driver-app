@@ -677,7 +677,7 @@ void main() {
     expect(ScheduledRideStore.isOpen(demoReservationId), isTrue);
     expect(ScheduledRideStore.openRequests.value, 2);
     expect(find.byKey(_reserveRadar), findsNothing);
-    expect(find.text('LIVE'), findsOneWidget);
+    expect(find.text('ON'), findsOneWidget);
     expect(
       find.byKey(const ValueKey<String>('dock-contour-custom')),
       findsNothing,
@@ -766,8 +766,14 @@ void main() {
     expect(ScheduledRideStore.isOpen(demoReservationId), isFalse);
 
     // Cancel it from Scheduled rides → Accepted.
-    final scheduled = find.byTooltip('Scheduled');
-    await tester.tap(scheduled.first);
+    // T18: Scheduled rides is a tile of the bar's keypad window.
+    await tester.tap(
+      find.byKey(const ValueKey<String>('home-bar-quick-pages')),
+    );
+    await _frames(tester, const Duration(milliseconds: 400));
+    await tester.tap(
+      find.byKey(const ValueKey<String>('home-quick-scheduled')),
+    );
     await _frames(tester, const Duration(milliseconds: 800));
     await tester.tap(find.text('Accepted'));
     await _frames(tester, const Duration(milliseconds: 400));

@@ -26,7 +26,7 @@ void main() {
     final menu = find.byTooltip('Menu').hitTestable();
     expect(menu, findsOneWidget);
 
-    await tester.tap(find.text('OFF'));
+    await tester.tap(find.text('Go'));
     await tester.pump(const Duration(milliseconds: 2200));
     await advanceAnimation(tester, const Duration(milliseconds: 520));
     expect(find.text('Finding trips'), findsOneWidget);

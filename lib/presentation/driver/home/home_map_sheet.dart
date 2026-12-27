@@ -1164,7 +1164,7 @@ extension _HomeMapSheet on _DriverHomeState {
               hasScheduledRideOffers: _hasScheduledRideOffers,
               goOnlinePulseController: _goOnlinePulseController,
               onOpenScheduledRides: _openScheduledRides,
-              notchDepth: 58 * (1 - cover),
+              onOpenQuickPages: _openQuickPages,
               openOpacity: cover,
             );
           },
@@ -1419,9 +1419,8 @@ extension _HomeMapSheet on _DriverHomeState {
       valueListenable: _panelSlidePosition,
       child: content,
       builder: (context, position, child) => PhysicalShape(
-        clipper: RadarSheetClipper(
-          notchDepth: 58 * (1 - _notchCover(position)),
-        ),
+        // T18: flat, no hollow for the button.
+        clipper: const RadarSheetClipper(notchDepth: 0),
         color: Colors.white,
         // Closed, the dock over it has the edge's own soft shadow.
         elevation: 8 * _notchCover(position),

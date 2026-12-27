@@ -96,13 +96,8 @@ class _DriverSideMenuState extends State<DriverSideMenu> {
 
   /// G3-D1: a live build's count is the server's unread count, the same
   /// one Home shows; the demo counts its own list.
-  static String? _unreadBadge(DriverAccountSession? session) {
-    final unread = session != null
-        ? session.unreadNotifications.value
-        : DriverNotificationFeed.instance.unread;
-    if (unread == 0) return null;
-    return unread > 99 ? '99+' : '$unread';
-  }
+  static String? _unreadBadge(DriverAccountSession? session) =>
+      driverUnreadBadge(session);
 
   void _openNotifications(BuildContext context, DriverAccountSession? session) {
     if (session != null) {
@@ -503,4 +498,15 @@ class _DriverSideMenuState extends State<DriverSideMenu> {
       builder: (context, _) => row(),
     );
   }
+}
+
+/// G3-D1: the Menu's unread count, the server's on a live build, the
+/// demo's own list else; T18: the same on Home's quick pages tile. Null:
+/// no badge.
+String? driverUnreadBadge(DriverAccountSession? session) {
+  final unread = session != null
+      ? session.unreadNotifications.value
+      : DriverNotificationFeed.instance.unread;
+  if (unread == 0) return null;
+  return unread > 99 ? '99+' : '$unread';
 }

@@ -29,7 +29,7 @@ import 'package:movera/presentation/driver/home/components/island_messages.dart'
 import 'package:movera/presentation/driver/home/home.dart';
 import 'package:movera/presentation/driver/scheduled%20rides/scheduled_rides.dart';
 import 'package:movera/widgets/layout_viewport.dart';
-import 'package:movera/widgets/movera_radar_orb.dart';
+import 'package:movera/presentation/driver/home/components/home_go_button.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../integration_test/headless_map_platform.dart';
@@ -232,7 +232,7 @@ void main() {
     await frames(tester, 30);
     // As in the app: it opens offline, then he goes online.
     if (!online || server.started != null) return;
-    await tester.tap(find.byType(MoveraRadarOrb).last);
+    await tester.tap(find.byType(HomeGoButton));
     await frames(tester, 5);
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 50)),

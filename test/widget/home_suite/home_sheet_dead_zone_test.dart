@@ -5,7 +5,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:movera/presentation/driver/my%20wallet/wallet.dart';
-import 'package:movera/widgets/movera_radar_orb.dart';
 import 'package:sliding_up_panel/sliding_up_panel.dart';
 import '_helpers.dart';
 
@@ -54,12 +53,18 @@ void main() {
     addTearDown(() => t.binding.setSurfaceSize(null));
     await pumpHome(t, _size);
     final before = find.byType(Scaffold).evaluate().length;
-    for (final tip in ['Ride preferences', 'Wallet', 'Inbox', 'Scheduled']) {
-      final x = t.getCenter(find.byTooltip(tip).first).dx;
+    // T18 (owner 27 Dec): the flat bar's two icons.
+    for (final tip in ['home-bar-preferences', 'home-bar-quick-pages']) {
+      final x = t.getCenter(find.byKey(ValueKey<String>(tip))).dx;
       for (final fromBottom in [0.5, 4.0, 7.9]) {
         await t.tapAt(Offset(x, _size.height - fromBottom));
         await _settle(t);
         expect(find.byType(WalletScreen), findsNothing, reason: tip);
+        expect(
+          find.byKey(const ValueKey<String>('home-quick-pages')),
+          findsNothing,
+          reason: tip,
+        );
         expect(
           find.byType(Scaffold).evaluate().length,
           before,
@@ -69,8 +74,8 @@ void main() {
       }
     }
     // No dock button sits inside the dead strip.
-    for (final tip in ['Ride preferences', 'Wallet', 'Inbox', 'Scheduled']) {
-      final r = t.getRect(find.byTooltip(tip).first);
+    for (final tip in ['home-bar-preferences', 'home-bar-quick-pages']) {
+      final r = t.getRect(find.byKey(ValueKey<String>(tip)));
       expect(r.bottom, lessThanOrEqualTo(_size.height - 8), reason: tip);
     }
   });
@@ -120,7 +125,7 @@ void main() {
         addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
         await pumpHome(t, _size);
         final today = find.byKey(const ValueKey<String>('home-sheet-today'));
-        final orb = find.byKey(const ValueKey<String>('radar-offline'));
+        final orb = find.byKey(const ValueKey<String>('home-go-button'));
         expect(orb, findsOneWidget);
         void check(String at) {
           final shown = t
@@ -181,7 +186,9 @@ void main() {
     for (var i = 0; i <= 100; i++) {
       c.panelPosition = i / 100;
       await t.pump();
-      final orb = t.getRect(find.byType(MoveraRadarOrb));
+      final orb = t.getRect(
+        find.byKey(const ValueKey<String>('home-go-button')),
+      );
       if (shown() > 0) {
         first ??= i / 100;
         expect(

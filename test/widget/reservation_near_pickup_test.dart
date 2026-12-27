@@ -246,8 +246,13 @@ void main() {
         find.descendant(of: deck, matching: find.textContaining('Exclusive')),
         findsNothing,
       );
+      // T18 (owner 27 Dec): the button only reads "ON"; no Accept on it.
       expect(
         find.byKey(const ValueKey<String>('home-radar-accept')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(const ValueKey<String>('home-go-light')),
         findsOneWidget,
       );
 

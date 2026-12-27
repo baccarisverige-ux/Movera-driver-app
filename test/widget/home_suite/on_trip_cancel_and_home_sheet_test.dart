@@ -124,7 +124,7 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await pumpHome(tester, const Size(375, 812));
 
-    await tester.tap(find.text('OFF'));
+    await tester.tap(find.text('Go'));
     await tester.pump(const Duration(milliseconds: 3800));
 
     expect(find.text('Kungsgatan 42'), findsOneWidget);
@@ -152,7 +152,7 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await pumpHome(tester, const Size(375, 812));
 
-    await tester.tap(find.text('OFF'));
+    await tester.tap(find.text('Go'));
     await tester.pump(const Duration(milliseconds: 3800));
 
     expect(find.text('79,60 kr'), findsOneWidget);
@@ -166,7 +166,7 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await pumpHome(tester, const Size(375, 812));
 
-    await tester.tap(find.text('OFF'));
+    await tester.tap(find.text('Go'));
     await tester.pump(const Duration(milliseconds: 3800));
     await tester.pump(const Duration(milliseconds: 300));
 
@@ -230,7 +230,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pump();
     expect(find.text('Kungsgatan 42'), findsNothing);
-    expect(find.text('LIVE'), findsOneWidget);
+    expect(find.text('ON'), findsOneWidget);
     expectNoException(tester);
   });
 

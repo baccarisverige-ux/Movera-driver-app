@@ -7,6 +7,7 @@ import 'package:movera/presentation/driver/auth/sign_in.dart';
 import 'package:movera/presentation/driver/auth/widgets/auth_controls.dart';
 import 'package:movera/presentation/driver/home/components/island_waiting.dart';
 import 'package:movera/presentation/driver/home/home.dart';
+import 'package:sliding_up_panel/sliding_up_panel.dart';
 
 import 'check_log.dart';
 import 'type_text.dart';
@@ -300,60 +301,48 @@ Future<Finder> menuEntry(WidgetTester tester, String title) async {
   return entry;
 }
 
-/// The online radar's keys that go offline on a 1 s hold: Home's sheet up,
-/// sheet down, and sheet down with a trip found (home_map_panels.dart).
-const List<String> _holdOffKeys = <String>[
-  'home-radar-hold-off',
-  'home-radar-sheet-down-hold',
-  'home-radar-trip-found-hold',
-];
-
-/// Goes offline the app's way: a 1 s hold on the online radar, or, while it
-/// shows a trip to take, a long press on it. No question follows (owner
-/// 2026-11-26): true once the radar stands on its offline face.
+/// T18 (owner 27 Dec): goes offline the app's way: the Home sheet up, the
+/// blue button reads "OFF" with a small stop hand, and ONE tap. Sheet down
+/// the button never goes offline. No question follows: true once the
+/// button reads "Go" again (after its ring empties back).
 Future<bool> goOffline(WidgetTester tester) async {
-  final long = byKey('home-radar-long-press');
-  Finder? hold() {
-    for (final key in _holdOffKeys) {
-      final hit = byKey(key).hitTestable();
-      if (tester.any(hit)) return hit;
-    }
-    return null;
-  }
-
+  final button = byKey('trip-radar-touch-target');
+  final hand = byKey('home-go-hand');
   final ready = await pumpUntil(
     tester,
-    () => hold() != null || tester.any(long.hitTestable()),
+    () => tester.any(button.hitTestable()),
     timeout: const Duration(seconds: 20),
   );
   if (!ready) {
-    CheckLog.miss(
-      'no online radar tappable in 20 s (in tree: '
-      '${[
-        for (final k in [..._holdOffKeys, 'home-radar-long-press'])
-          if (shows(byKey(k))) k,
-      ]})',
-    );
+    CheckLog.miss('no Home button tappable in 20 s');
     return false;
   }
-  if (hold() case final radar?) {
-    CheckLog.say('STEP go offline: 1 s hold on the radar');
-    final gesture = await tester.startGesture(tester.getCenter(radar.first));
-    for (var i = 0; i < 8; i++) {
-      await tester.pump(const Duration(milliseconds: 250));
+  if (!shows(hand)) {
+    CheckLog.say('STEP go offline: the Home sheet up');
+    // As a finger pulling the sheet's top edge up (the panel's own open).
+    final panel = find.byType(SlidingUpPanel);
+    if (shows(panel)) {
+      tester.widget<SlidingUpPanel>(panel.first).controller?.open();
     }
-    await gesture.up();
-  } else {
-    CheckLog.say('STEP go offline: long press on home-radar-long-press');
-    await tester.longPress(long.hitTestable().first, warnIfMissed: false);
+    await pumpUntil(
+      tester,
+      () => shows(hand),
+      timeout: const Duration(seconds: 5),
+    );
   }
+  if (!shows(hand)) {
+    CheckLog.miss('the Home button did not read OFF with the sheet up');
+    return false;
+  }
+  CheckLog.say('STEP go offline: one tap on OFF');
+  if (!await tapHit(tester, button, 'the OFF button')) return false;
   final off = await pumpUntil(
     tester,
-    () => shows(byKey('radar-offline')),
+    () => shows(byKey('home-go-word')),
     timeout: const Duration(seconds: 30),
     dismiss: false,
   );
-  if (!off) CheckLog.miss('the radar did not come to its offline face');
+  if (!off) CheckLog.miss('the Home button did not come back to "Go"');
   return off;
 }
 

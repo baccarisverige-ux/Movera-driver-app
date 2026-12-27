@@ -98,7 +98,7 @@ void main() {
     await pumpHome(tester, const Size(375, 812));
     await wakeIsland(tester);
 
-    await tester.tap(find.text('OFF'));
+    await tester.tap(find.text('Go'));
     await advanceAnimation(tester, const Duration(milliseconds: 520));
     expect(find.text('Radar online'), findsOneWidget);
 
@@ -124,7 +124,7 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await pumpHome(tester, const Size(375, 812));
     await wakeIsland(tester);
-    await tester.tap(find.text('OFF'));
+    await tester.tap(find.text('Go'));
     await tester.pump(const Duration(milliseconds: 2200));
     await advanceAnimation(tester, const Duration(milliseconds: 520));
     expect(find.text('Finding trips'), findsOneWidget);
@@ -143,7 +143,7 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await pumpHome(tester, const Size(375, 812));
     await wakeIsland(tester);
-    await tester.tap(find.text('OFF'));
+    await tester.tap(find.text('Go'));
     await tester.pump(const Duration(milliseconds: 2200));
     await advanceAnimation(tester, const Duration(milliseconds: 520));
     expect(find.text('Finding trips'), findsOneWidget);
@@ -347,7 +347,7 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await pumpHome(tester, const Size(375, 812));
 
-    await tester.tap(find.text('OFF'));
+    await tester.tap(find.text('Go'));
     await tester.pump(const Duration(milliseconds: 3800));
 
     expect(find.text('Kungsgatan 42'), findsOneWidget);

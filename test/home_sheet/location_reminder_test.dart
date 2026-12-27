@@ -14,7 +14,7 @@ import 'package:movera/core/location/driver_location_service.dart';
 import 'package:movera/core/session/driver_session_controller.dart';
 import 'package:movera/presentation/driver/home/components/home_reason_card.dart';
 import 'package:movera/presentation/driver/home/components/home_sheet_look.dart';
-import 'package:movera/widgets/movera_radar_orb.dart';
+import 'package:movera/presentation/driver/home/components/home_go_button.dart';
 
 import '_home.dart';
 
@@ -133,7 +133,7 @@ void main() {
       await _away(tester, on);
       expect(_reminder, findsNothing);
       expect(phone.streams, greaterThan(0));
-      await tester.tap(find.byType(MoveraRadarOrb).last);
+      await tester.tap(find.byType(HomeGoButton).last);
       await frames(tester, 3);
       expect(session.isGoingOnline || session.isOnline, isTrue);
       expect(_reminder, findsNothing);
@@ -157,7 +157,7 @@ void main() {
     await frames(tester, 20);
     expect(_sheet(tester), lessThan(0.01));
     expect(find.byType(HomeReasonCard), findsNothing);
-    await tester.tap(find.byType(MoveraRadarOrb).last);
+    await tester.tap(find.byType(HomeGoButton).last);
     await frames(tester, 20);
     expect(_sheet(tester), greaterThan(0.99));
     expect(_reminder, findsOneWidget);

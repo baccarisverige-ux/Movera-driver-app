@@ -8740,6 +8740,30 @@ abstract class AppLocalizations {
   /// **'STARTING'**
   String get orbStarting;
 
+  /// No description provided for @orbGo.
+  ///
+  /// In en, this message translates to:
+  /// **'Go'**
+  String get orbGo;
+
+  /// No description provided for @orbGoOn.
+  ///
+  /// In en, this message translates to:
+  /// **'ON'**
+  String get orbGoOn;
+
+  /// No description provided for @orbGoOff.
+  ///
+  /// In en, this message translates to:
+  /// **'OFF'**
+  String get orbGoOff;
+
+  /// No description provided for @quickHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get quickHistory;
+
   /// No description provided for @navArrived.
   ///
   /// In en, this message translates to:

@@ -14,7 +14,6 @@ import 'package:movera/presentation/driver/home/components/island_messages.dart'
 import 'package:movera/presentation/driver/home/home.dart';
 import 'package:movera/presentation/driver/scheduled%20rides/scheduled_rides.dart';
 import 'package:movera/widgets/layout_viewport.dart';
-import 'package:movera/widgets/movera_radar_orb.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../integration_test/headless_map_platform.dart';
@@ -105,14 +104,13 @@ Future<void> _frames(WidgetTester tester, Duration total) async {
   }
 }
 
-/// The Home radar orb (not an Exclusive or reservation orb).
-MoveraRadarOrb _orb(WidgetTester tester) => tester
-    .widgetList<MoveraRadarOrb>(find.byType(MoveraRadarOrb))
-    .where(
-      (orb) =>
-          orb.touchKey == const ValueKey<String>('trip-radar-touch-target'),
-    )
-    .single;
+/// T18 (owner 27 Dec): the Home button only reads "ON" while online; it
+/// never shows "Trip found" or "NEW" (was the radar orb's offer face).
+void _expectPlainOn(WidgetTester tester) {
+  expect(find.text('ON'), findsOneWidget);
+  expect(find.text('Trip found'), findsNothing);
+  expect(find.text('NEW'), findsNothing);
+}
 
 const _card = ValueKey<String>('radar-offer-card-waiting');
 const _deck = ValueKey<String>('radar-home-deck');
@@ -157,7 +155,8 @@ Future<_Dispatch> _pumpPending(WidgetTester tester) async {
   RideCheckGate.set(true);
   await _frames(tester, const Duration(milliseconds: 1500));
   expect(find.byKey(_card), findsNothing, reason: 'held behind the check');
-  expect(_orb(tester).offer, isTrue, reason: 'one trip waits');
+  // The trip waits behind the check; the button stays plain "ON".
+  _expectPlainOn(tester);
   return dispatch;
 }
 
@@ -177,8 +176,7 @@ void main() {
     await _frames(tester, const Duration(milliseconds: 300));
     RideCheckGate.set(false);
     await _frames(tester, const Duration(seconds: 1));
-    final orb = _orb(tester);
-    expect(orb.offer, isFalse, reason: 'no trip waits: ${orb.title}');
+    _expectPlainOn(tester);
     expect(find.byKey(_deck), findsNothing);
     // The demo's second Exclusive offer comes 50 s after Radar went live
     // unless Home thinks Radar trips are waiting.
@@ -208,7 +206,7 @@ void main() {
     await _frames(tester, const Duration(seconds: 3));
     expect(find.byKey(_card), findsNothing);
     expect(find.byKey(_deck), findsNothing);
-    expect(_orb(tester).offer, isFalse, reason: 'dispatch has no trips');
+    _expectPlainOn(tester);
     await _frames(tester, const Duration(seconds: 25));
     expect(find.byKey(_card), findsNothing, reason: 'nor later');
     expect(find.byKey(_deck), findsNothing);

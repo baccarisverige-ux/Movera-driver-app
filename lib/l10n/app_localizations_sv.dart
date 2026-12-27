@@ -5034,6 +5034,18 @@ class AppLocalizationsSv extends AppLocalizations {
   String get orbStarting => 'STARTAR';
 
   @override
+  String get orbGo => 'Go';
+
+  @override
+  String get orbGoOn => 'PÅ';
+
+  @override
+  String get orbGoOff => 'AV';
+
+  @override
+  String get quickHistory => 'Historik';
+
+  @override
   String get navArrived => 'FRAMME';
 
   @override

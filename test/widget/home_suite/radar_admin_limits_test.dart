@@ -21,7 +21,6 @@ import 'package:movera/core/money/money.dart';
 import 'package:movera/core/ride/active_ride_repository.dart';
 import 'package:movera/core/session/driver_session_controller.dart';
 import 'package:movera/core/sound/radar_offer_sound.dart';
-import 'package:movera/presentation/driver/home/components/radar_hold_off.dart';
 import 'package:movera/presentation/driver/home/home.dart';
 import 'package:movera/presentation/driver/ride%20requests/ride_requests.dart';
 import 'package:movera/widgets/layout_viewport.dart';
@@ -223,8 +222,14 @@ void main() {
     }
   }
 
-  void tapRadar(WidgetTester tester) =>
-      tester.widget<RadarHoldOff>(find.byType(RadarHoldOff).last).onTap!.call();
+  // T18: the blue button; sheet down with trips waiting its tap opens the
+  // list, as the radar's did.
+  void tapRadar(WidgetTester tester) => tester
+      .widget<GestureDetector>(
+        find.byKey(const ValueKey<String>('trip-radar-touch-target')),
+      )
+      .onTap!
+      .call();
 
   testWidgets('one card in admin: one card over the map', (tester) async {
     adminSets({'popup': 1});

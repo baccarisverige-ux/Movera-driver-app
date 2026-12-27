@@ -29,7 +29,7 @@ import 'package:movera/core/routing/route_repository.dart';
 import 'package:movera/core/session/driver_session_controller.dart';
 import 'package:movera/presentation/driver/home/home.dart';
 import 'package:movera/widgets/custom_google_map.dart';
-import 'package:movera/widgets/movera_radar_orb.dart';
+import 'package:movera/presentation/driver/home/components/home_go_button.dart';
 import 'package:movera/widgets/offer_pill_sides.dart';
 import 'package:movera/widgets/offer_route_line.dart';
 import 'package:movera/widgets/offer_route_marks.dart';
@@ -294,7 +294,7 @@ void main() {
     );
     RouteMarkPins.debugFontFamily = 'Roboto';
     addTearDown(() => RouteMarkPins.debugFontFamily = null);
-    await tester.tap(find.byType(MoveraRadarOrb).last);
+    await tester.tap(find.byType(HomeGoButton));
     await live(tester, 24);
   }
 

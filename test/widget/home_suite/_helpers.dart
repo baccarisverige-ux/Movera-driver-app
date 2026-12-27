@@ -160,19 +160,16 @@ Future<void> closePanel(WidgetTester tester) async {
   await advanceAnimation(tester, const Duration(milliseconds: 520));
 }
 
-/// With the Home sheet open and Radar on, the radar reads "Hold · OFF";
-/// holding it one second asks "Go offline?" (Q19), and Go offline goes
-/// offline and closes the sheet.
+/// T18 (owner 27 Dec): with the Home sheet open and online, the blue
+/// button reads "OFF" with a stop hand; ONE tap goes offline (no hold, no
+/// question) and closes the sheet.
 Future<void> holdRadarOff(WidgetTester tester) async {
-  final radar = find.byKey(const ValueKey<String>('home-radar-hold-off'));
-  expect(radar, findsOneWidget);
-  final gesture = await tester.startGesture(tester.getCenter(radar));
-  for (var i = 0; i < 6; i++) {
-    await tester.pump(const Duration(milliseconds: 250));
-  }
-  await gesture.up();
-  // Owner 2026-11-26: no "Go offline?" question, offline at once.
-  await advanceAnimation(tester, const Duration(milliseconds: 520));
+  final button = find.byKey(const ValueKey<String>('trip-radar-touch-target'));
+  expect(button, findsOneWidget);
+  expect(find.byKey(const ValueKey<String>('home-go-hand')), findsOneWidget);
+  await tester.tap(button);
+  // The thin ring empties back (1.6 s), then "Go".
+  await advanceAnimation(tester, const Duration(milliseconds: 1700));
   expect(find.text('Go offline?'), findsNothing);
 }
 
@@ -231,6 +228,18 @@ Future<void> middleActiveRideSheet(WidgetTester tester) async {
   await advanceAnimation(tester, const Duration(milliseconds: 520));
   // The top cards then change with a short fade.
   await tester.pump(const Duration(milliseconds: 300));
+}
+
+/// T18 (owner 27 Dec): the bar's keypad opens the Menu's four rows in a
+/// small glass window; [key] is one tile (home-quick-wallet, -history,
+/// -notifications, -scheduled).
+Future<void> openQuickPage(WidgetTester tester, String key) async {
+  // A page that was just closed has finished leaving.
+  await advanceAnimation(tester, const Duration(milliseconds: 600));
+  await tester.tap(find.byKey(const ValueKey<String>('home-bar-quick-pages')));
+  await advanceAnimation(tester, const Duration(milliseconds: 420));
+  await tester.tap(find.byKey(ValueKey<String>(key)));
+  await advanceAnimation(tester, const Duration(milliseconds: 420));
 }
 
 void invokeTooltipAction(WidgetTester tester, String tooltip) {

@@ -8,7 +8,6 @@ import 'package:movera/presentation/driver/my%20wallet/wallet.dart';
 import 'package:movera/presentation/driver/ride%20history/ride_history.dart';
 import 'package:movera/presentation/driver/scheduled%20rides/scheduled_rides.dart';
 import 'package:movera/presentation/driver/safety%20toolkits/safety_toolkits.dart';
-import 'package:movera/presentation/driver/support/support_inbox.dart';
 import '_helpers.dart';
 
 void main() {
@@ -104,7 +103,7 @@ void main() {
       const place = 138 + 39.3 + 14.3 - (48 - 39.3) / 2;
       expect(safetyBottom(), closeTo(place, .05));
 
-      await tester.tap(find.text('OFF'));
+      await tester.tap(find.text('Go'));
       await tester.pump(const Duration(milliseconds: 3800));
 
       // The map's buttons are away while the offer is up (owner 24 Dec).
@@ -175,24 +174,17 @@ void main() {
     await pumpHome(tester, const Size(375, 812));
     await openPanel(tester);
 
-    invokeTooltipAction(tester, 'Wallet');
-    await advanceAnimation(tester, const Duration(milliseconds: 420));
+    // T18 (owner 27 Dec): Wallet and Scheduled rides are in the keypad's
+    // window; the Chat (Inbox) and Route icons left the bar.
+    await openQuickPage(tester, 'home-quick-wallet');
     expect(find.byType(WalletScreen), findsOneWidget);
     expectNoException(tester);
     Navigator.of(tester.element(find.byType(WalletScreen))).pop();
     await advanceAnimation(tester, const Duration(milliseconds: 420));
 
     expect(find.byType(DriverHome), findsOneWidget);
-    invokeTooltipAction(tester, 'Inbox');
-    await advanceAnimation(tester, const Duration(milliseconds: 420));
-    expect(find.byType(SupportInboxScreen), findsOneWidget);
-    expectNoException(tester);
-    Navigator.of(tester.element(find.byType(SupportInboxScreen))).pop();
-    await advanceAnimation(tester, const Duration(milliseconds: 420));
-
-    expect(find.byType(DriverHome), findsOneWidget);
-    invokeTooltipAction(tester, 'Scheduled');
-    await advanceAnimation(tester, const Duration(milliseconds: 420));
+    expect(find.byTooltip('Inbox'), findsNothing);
+    await openQuickPage(tester, 'home-quick-scheduled');
     expect(find.byType(ScheduledRidesScreen), findsOneWidget);
     expectNoException(tester);
     Navigator.of(tester.element(find.byType(ScheduledRidesScreen))).pop();
@@ -208,7 +200,7 @@ void main() {
       addTearDown(() => tester.binding.setSurfaceSize(null));
       await pumpHome(tester, const Size(375, 812));
 
-      await tester.tap(find.text('OFF'));
+      await tester.tap(find.text('Go'));
       await tester.pump(const Duration(milliseconds: 3800));
 
       expect(find.text('79,60 kr'), findsOneWidget);

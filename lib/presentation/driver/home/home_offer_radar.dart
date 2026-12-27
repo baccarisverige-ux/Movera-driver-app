@@ -1231,25 +1231,6 @@ extension _HomeOfferRadar on _DriverHomeState {
     return math.max(listed + _pendingRadarHomeOffers.length, _radarTripsOpen);
   }
 
-  /// The front card of the deck: the one the radar's Accept takes.
-  _HomeDirectOffer? _radarFrontOffer() {
-    bool open(_HomeDirectOffer offer) =>
-        _homeRadarStateFor(offer.id) == _HomeRadarMatchState.available &&
-        !_radarOfferExpired.contains(offer.id);
-    final chosen = _radarExpandedOfferId;
-    for (final offer in _radarHomeOffers) {
-      if (offer.id == chosen) {
-        return open(offer) ? offer : null;
-      }
-    }
-    for (final offer in _radarHomeOffers) {
-      if (open(offer)) {
-        return offer;
-      }
-    }
-    return null;
-  }
-
   /// The pickup pay [offer]'s card adds to its fare. [onRadar] when the
   /// card was a Radar card (it may have left the deck since).
   PickupPayQuote _pickupPayOf(_HomeDirectOffer offer, {bool? onRadar}) =>

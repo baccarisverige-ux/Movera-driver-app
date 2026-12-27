@@ -301,7 +301,7 @@ void main() {
         sessionController: DriverSessionController(),
       ),
     );
-    await tester.tap(find.text('OFF'));
+    await tester.tap(find.text('Go'));
     await _until(
       tester,
       find.byKey(const ValueKey<String>('radar-match-first')),

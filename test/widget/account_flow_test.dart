@@ -208,13 +208,18 @@ void main() {
       expect(session.availableForOffers, isTrue);
 
       await tester.pump(const Duration(minutes: 10));
-      await _frames(tester, const Duration(seconds: 1));
+      // T18: offline, the thin ring empties back (1.6 s), then the word.
+      await _frames(tester, const Duration(seconds: 2));
       final until = DrivingTimeClock.instance.restUntil!;
       final rest = 'Rest until ${clockLabel(until)}';
       expect(_said, contains(rest));
       expect(session.availableForOffers, isFalse);
       expect(find.text('REST'), findsOneWidget);
-      expect(find.text('Until ${clockLabel(until)}'), findsOneWidget);
+      // T18 (owner 27 Dec): no text under the button; it is read out.
+      expect(
+        find.bySemanticsLabel('Until ${clockLabel(until)}'),
+        findsOneWidget,
+      );
 
       // Going online waits for the rest.
       IslandMessages.reset();
@@ -227,7 +232,7 @@ void main() {
       await _frames(tester, const Duration(milliseconds: 300));
       expect(_said, contains('Rest over'));
       expect(find.text('REST'), findsNothing);
-      expect(find.text('OFF'), findsOneWidget);
+      expect(find.text('Go'), findsOneWidget);
       expect(
         DriverNotificationFeed.instance.items.first.kind,
         DriverNoticeKind.restOver,
@@ -280,7 +285,11 @@ void main() {
       );
       final session = await _pumpHome(tester, online: false);
       expect(find.text('HOLD'), findsOneWidget);
-      expect(find.text('Vehicle insurance has expired'), findsWidgets);
+      // T18 (owner 27 Dec): no text under the button; it is read out.
+      expect(
+        find.bySemanticsLabel('Vehicle insurance has expired'),
+        findsWidgets,
+      );
 
       IslandMessages.reset();
       _tapRadar(tester);

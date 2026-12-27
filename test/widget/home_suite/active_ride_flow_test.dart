@@ -178,7 +178,7 @@ void main() {
     });
 
     await pumpHome(tester, const Size(375, 812));
-    await tester.tap(find.text('OFF'));
+    await tester.tap(find.text('Go'));
     await tester.pump(const Duration(milliseconds: 3800));
 
     // The Exclusive sheet's bar is its Accept, once it has been up 0.4 s.
@@ -206,8 +206,8 @@ void main() {
 
     // R13-5: Done goes back to Home online, the radar scanning.
     expect(find.byType(DriverHome), findsOneWidget);
-    expect(find.text('LIVE'), findsOneWidget);
-    expect(find.text('OFF'), findsNothing);
+    expect(find.text('ON'), findsOneWidget);
+    expect(find.text('Go'), findsNothing);
     expect(find.text('Go offline'), findsNothing);
     await openPanel(tester);
     final lastWaybill = find.byKey(

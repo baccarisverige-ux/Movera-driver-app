@@ -201,11 +201,12 @@ void main() {
       '11 offers · radar',
     );
 
-    // The radar reads Accept while the deck shows.
+    // T18 (owner 27 Dec): the button only reads "ON"; no Accept on it.
     expect(
       find.byKey(const ValueKey<String>('home-radar-accept')),
-      findsOneWidget,
+      findsNothing,
     );
+    expect(find.byKey(const ValueKey<String>('home-go-light')), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
     dispatch.dispose();

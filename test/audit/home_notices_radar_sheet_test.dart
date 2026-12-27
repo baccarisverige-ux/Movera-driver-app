@@ -332,16 +332,16 @@ void main() {
     ) async {
       final home = await _pumpHome(tester);
       expect(home.session.availableForOffers, isTrue);
-      expect(find.text('Tap to scan'), findsNothing);
+      expect(find.text('Go'), findsNothing);
       // An incoming call banner: the app stays visible behind it.
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
       await _frames(tester, const Duration(seconds: 2));
       expect(
-        find.text('Tap to scan'),
+        find.text('Go'),
         findsNothing,
         reason: 'the driver is still online',
       );
-      expect(find.text('Scanning'), findsOneWidget);
+      expect(find.text('ON'), findsOneWidget);
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       await _frames(tester, const Duration(milliseconds: 300));
       await _end(tester);
@@ -378,16 +378,16 @@ void main() {
       await _frames(tester, const Duration(seconds: 1));
       expect(find.text('sheet'), findsOneWidget);
       expect(
-        find.text('Tap to scan'),
+        find.text('Go'),
         findsNothing,
         reason: 'Home is still visible and the driver online',
       );
-      expect(find.text('Scanning'), findsOneWidget);
+      expect(find.text('ON'), findsOneWidget);
       Navigator.of(context).pop();
       await _frames(tester, const Duration(seconds: 1));
       await _cover(tester);
       expect(
-        find.text('Tap to scan', skipOffstage: false),
+        find.text('Go', skipOffstage: false),
         findsOneWidget,
         reason: 'a full screen still pauses Home',
       );
@@ -462,13 +462,13 @@ void main() {
         true,
       );
       await _frames(tester, const Duration(seconds: 1));
-      expect(find.text('Tap for all'), findsOneWidget);
+      expect(find.text('ON'), findsOneWidget);
       // "b" leaves dispatch too: nothing is left to take.
       home.dispatch.publish(const []);
       await _frames(tester, const Duration(seconds: 3));
       expect(find.text('Trip found'), findsNothing);
-      expect(find.text('Tap for all'), findsNothing);
-      expect(find.text('Scanning'), findsOneWidget);
+      expect(find.text('ON'), findsOneWidget);
+      expect(find.text('ON'), findsOneWidget);
       expect(
         find.byKey(const ValueKey<String>('island-finding')),
         findsOneWidget,
@@ -477,10 +477,10 @@ void main() {
     });
   });
 
-  // Owner answer 2026-11-28: sheet down, the "Trip found · Tap for all"
-  // face keeps tap = open the list, but going offline is the same 1 s
-  // ring hold as sheet up (not the 0.5 s phone long press). Texts kept.
-  group('owner 2026-11-28: Tap for all face, 1 s hold to go offline', () {
+  // Owner answer 2026-11-28: sheet down with trips found, a tap opens the
+  // list. T18 (owner 27 Dec): the face reads "ON" (no "Tap for all") and
+  // the button goes offline only sheet up, with one tap.
+  group('owner 2026-11-28 / T18: trips found, the list and going offline', () {
     Future<_Home> tapForAll(WidgetTester tester) async {
       final home = await _pumpHome(tester);
       home.dispatch.publish([_trip('a')]);
@@ -500,14 +500,14 @@ void main() {
         true,
       );
       await _frames(tester, const Duration(seconds: 1));
-      expect(find.text('Tap for all'), findsOneWidget);
+      // T18 (owner 27 Dec): the button only reads "ON"; no "Tap for all".
+      expect(find.text('ON'), findsOneWidget);
+      expect(find.text('Tap for all'), findsNothing);
       return home;
     }
 
     Future<void> hold(WidgetTester tester, int ms) async {
-      final g = await tester.startGesture(
-        tester.getCenter(find.text('Tap for all')),
-      );
+      final g = await tester.startGesture(tester.getCenter(find.text('ON')));
       for (var t = 0; t < ms; t += 100) {
         await tester.pump(const Duration(milliseconds: 100));
       }
@@ -515,47 +515,23 @@ void main() {
       await _frames(tester, const Duration(seconds: 1));
     }
 
-    testWidgets('a 0.5 s hold stays online', (tester) async {
+    // T18 (owner 27 Dec + Boss 27 Dec): sheet down never goes offline; with
+    // trips waiting a tap still opens the list (the one way back to them),
+    // the face stays "ON".
+    testWidgets('a tap opens the list, stays online', (tester) async {
       await tapForAll(tester);
-      await hold(tester, 600);
-      expect(find.byType(RideRequests), findsNothing);
-      expect(find.text('Tap to scan'), findsNothing);
-      expect(find.text('Tap for all'), findsOneWidget);
-      await _end(tester);
-    });
-
-    testWidgets('a 1 s hold goes offline', (tester) async {
-      await tapForAll(tester);
-      await hold(tester, 1300);
-      expect(find.text('Tap to scan'), findsOneWidget);
-      expect(find.byType(RideRequests), findsNothing);
-      await _end(tester);
-    });
-
-    // Owner 2026-11-28: the tap cut-off is 0.5 s, same sheet up/down.
-    testWidgets('a release at 0.45 s is a tap: opens the list', (tester) async {
-      await tapForAll(tester);
-      final g = await tester.startGesture(
-        tester.getCenter(find.text('Tap for all')),
-      );
-      await tester.pump(const Duration(milliseconds: 450));
-      await g.up();
+      await tester.tap(find.text('ON'));
       await _frames(tester, const Duration(seconds: 1));
       expect(find.byType(RideRequests), findsOneWidget);
-      expect(find.text('Tap to scan'), findsNothing);
+      expect(find.text('Go'), findsNothing);
       await _end(tester);
     });
 
-    testWidgets('a release at 0.55 s is not a tap: nothing', (tester) async {
+    testWidgets('a 1.3 s hold never goes offline', (tester) async {
       await tapForAll(tester);
-      final g = await tester.startGesture(
-        tester.getCenter(find.text('Tap for all')),
-      );
-      await tester.pump(const Duration(milliseconds: 550));
-      await g.up();
-      await _frames(tester, const Duration(seconds: 1));
-      expect(find.byType(RideRequests), findsNothing);
-      expect(find.text('Tap to scan'), findsNothing);
+      await hold(tester, 1300);
+      expect(find.text('Go'), findsNothing);
+      expect(find.text('Go offline?'), findsNothing);
       await _end(tester);
     });
 
@@ -565,53 +541,40 @@ void main() {
           .controller!
           .open();
       await _frames(tester, const Duration(seconds: 1));
-      final radar = find.byKey(const ValueKey<String>('home-radar-hold-off'));
-      expect(radar, findsOneWidget);
-      // Sheet up keeps its texts: Hold · OFF.
-      expect(find.text('Hold'), findsOneWidget);
-      return radar;
+      // T18 (owner 27 Dec): sheet up the button reads "OFF" + a stop hand.
+      expect(find.text('OFF'), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey<String>('home-go-hand')),
+        findsOneWidget,
+      );
+      return find.byKey(const ValueKey<String>('trip-radar-touch-target'));
     }
 
-    testWidgets('sheet up, trips found: a tap opens the list', (tester) async {
+    testWidgets('sheet up, trips found: one tap goes offline', (tester) async {
       await tapForAll(tester);
-      final radar = await openSheet(tester);
-      await tester.tap(radar);
-      await _frames(tester, const Duration(seconds: 1));
-      expect(find.byType(RideRequests), findsOneWidget);
-      expect(find.text('Tap to scan'), findsNothing);
+      final button = await openSheet(tester);
+      await tester.tap(button);
+      // The thin ring empties back (1.6 s), then "Go".
+      await _frames(tester, const Duration(seconds: 2));
+      expect(find.text('Go offline?'), findsNothing);
+      expect(find.byType(RideRequests), findsNothing);
+      expect(find.text('Go'), findsOneWidget);
       await _end(tester);
     });
 
-    testWidgets('sheet up, trips found: 0.6 s stays, 1 s goes offline', (
-      tester,
-    ) async {
+    testWidgets('sheet up and down again, trips found: a tap opens the '
+        'list', (tester) async {
       await tapForAll(tester);
-      final radar = await openSheet(tester);
-      var g = await tester.startGesture(tester.getCenter(radar));
-      for (var i = 0; i < 6; i++) {
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-      await g.up();
+      await openSheet(tester);
+      tester
+          .widget<SlidingUpPanel>(find.byType(SlidingUpPanel).first)
+          .controller!
+          .close();
       await _frames(tester, const Duration(seconds: 1));
-      expect(find.byType(RideRequests), findsNothing);
-      expect(find.text('Tap to scan'), findsNothing);
-      g = await tester.startGesture(tester.getCenter(radar));
-      for (var i = 0; i < 13; i++) {
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-      await g.up();
-      await _frames(tester, const Duration(seconds: 1));
-      expect(find.text('Tap to scan'), findsOneWidget);
-      expect(find.byType(RideRequests), findsNothing);
-      await _end(tester);
-    });
-
-    testWidgets('a tap opens the list, stays online', (tester) async {
-      await tapForAll(tester);
-      await tester.tap(find.text('Tap for all'));
+      await tester.tap(find.text('ON'));
       await _frames(tester, const Duration(seconds: 1));
       expect(find.byType(RideRequests), findsOneWidget);
-      expect(find.text('Tap to scan'), findsNothing);
+      expect(find.text('Go'), findsNothing);
       await _end(tester);
     });
   });
