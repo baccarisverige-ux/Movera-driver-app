@@ -1211,6 +1211,12 @@ class LiveLocationReporter {
       _source = FixSource.fresh;
       return _wire(held);
     }
+    // A web place without a time of its own (114: "when it came"): the
+    // time it came, while that is fresh; never the time of sending.
+    if (at == null && _restamp && _pageVisible && _heldWithin(heldFresh)) {
+      _source = FixSource.fresh;
+      return _wire(held, measuredAt: _heldAt);
+    }
     // S1 (c), owner 26 Dec ("Yes, send the real time"): a held fix that is
     // not fresh is never stamped now. A visible web tab sends it again as a
     // phone does, with its real time and resentAt ([_lastOsFix] in

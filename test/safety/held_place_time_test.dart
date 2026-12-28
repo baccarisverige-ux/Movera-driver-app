@@ -98,14 +98,20 @@ void main() {
   Map<String, Object?> positionOf(String end) =>
       (bodyOf(end)['position']! as Map).cast();
 
-  /// The position [ago] old is held and has been sent again to the server.
+  /// The position [ago] old is held. S1 (c), owner 26 Dec ("Yes, send the
+  /// real time"): it goes to the server again with its own time as long as
+  /// the server takes it ([LiveLocationReporter.maxResendAge] without the
+  /// resent mark), and not at all when it is older; never stamped now.
   Future<DateTime> held(Duration ago) async {
     final at = DateTime.now().toUtc().subtract(ago);
     live.reporter.start();
     await pumpEventQueue();
     gps.stream.add(place(at));
     await pumpEventQueue();
-    expect(await live.reporter.sendNow(), isTrue);
+    expect(
+      await live.reporter.sendNow(),
+      ago <= LiveLocationReporter.maxResendAge,
+    );
     return at;
   }
 
@@ -199,13 +205,14 @@ void main() {
     expect(positionOf('/ride-check')['at'], at.toIso8601String());
   });
 
-  test('unchanged: the position stream of a still browser is stamped now, so '
-      'the driver stays online', () async {
-    final before = DateTime.now().toUtc();
-    await held(const Duration(minutes: 12));
+  // Before S1 (c) this case said "stamped now, so the driver stays online".
+  // Owner 26 Dec ("Yes, send the real time"): the place goes again with the
+  // time it was measured; the server counts the send, so he stays online.
+  test('the position stream of a still browser goes again with the time it '
+      'was measured, never stamped now', () async {
+    final at = await held(const Duration(minutes: 5));
     final fix = (bodyOf('/driver/location')['fixes']! as List).last as Map;
-    final at = DateTime.parse('${fix['measuredAt']}');
-    expect(at.isBefore(before), isFalse);
+    expect(fix['measuredAt'], at.toIso8601String());
     expect(fix.keys.toSet(), {
       'lat',
       'lng',
@@ -213,6 +220,13 @@ void main() {
       'heading',
       'measuredAt',
     });
+    // Older than the server takes: not sent again, and never with a new time.
+    final before = sent.length;
+    await held(const Duration(minutes: 12));
+    expect(
+      sent.skip(before).where((r) => r.url.path.endsWith('/driver/location')),
+      isEmpty,
+    );
   });
 
   // The newest place (LOC-4) and the really measured time, both at once.
