@@ -53,10 +53,9 @@ void main() {
   // Bank page: the copy was v0.18.332 (movera-contracts fd08b5f4, branch
   // claude/driver-bank-checked); the claim is unchanged.
   // T25, driver 115: the copy is the working number v0.18.336.1
-  // (movera-contracts f8493758, branch claude/a2-bank-texts) = contracts
-  // main 0.18.336 (dc18c570) plus only the bank text `driverBankDetails`
-  // and its two notices, word for word; the release session gives the real
-  // number. The rest of the bank branch comes with the bank release.
+  // (movera-contracts 731e49aa, branch claude/a2-bank-join) = contracts
+  // main 0.18.336 (dc18c570) joined with the whole driver bank (fc2ee2d5),
+  // the owner's order of 27 Dec; the release session gives the real number.
   test('the copy is contract v0.18.336.1', () {
     expect(
       File('contracts/contract.json').readAsStringSync(),
