@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:movera/core/airport/airport_queue.dart';
 import 'package:movera/core/live/live_driver_services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'request_budget_harness.dart';
 
@@ -38,10 +39,16 @@ const Map<DriverState, Map<String, double>> budgets = {
     'GET /api/v1/driver/surge-map': 1.0,
   },
   DriverState.toPickup: {
+    // Owner 2026-12-24: the driver's place is shared by itself from accept
+    // to pickup, one every 8 s, only where the zone allows sharing.
+    'PUT /api/v1/trips/{tripId}/live-location': 7.5,
     'POST /api/v1/driver/location': 6.0,
     'GET /api/v1/routes/driving/{coords}': 0.7,
   },
-  DriverState.atPickup: {'POST /api/v1/driver/location': 6.0},
+  DriverState.atPickup: {
+    'PUT /api/v1/trips/{tripId}/live-location': 7.5,
+    'POST /api/v1/driver/location': 6.0,
+  },
   DriverState.onTrip: {
     'POST /api/v1/driver/location': 6.0,
     'GET /api/v1/routes/driving/{coords}': 0.7,
@@ -68,6 +75,7 @@ const Map<DriverState, Map<String, double>> budgets = {
     'GET /api/v1/driver/offers/stream (SSE open)': 2.0,
   },
   DriverState.toPickupTripStreamDown: {
+    'PUT /api/v1/trips/{tripId}/live-location': 7.5,
     'POST /api/v1/driver/location': 6.0,
     'GET /api/v1/routes/driving/{coords}': 0.7,
     'GET /api/v1/trips/{tripId}': 6.0,
@@ -90,6 +98,8 @@ List<String> overBudget(StateMeasure m) {
 }
 
 void main() {
+  // The phone's store: the driver's "off" for a ride is kept there.
+  SharedPreferences.setMockInitialValues({});
   final measured = {for (final s in DriverState.values) s: measure(s)};
 
   test('prints the measured table (docs/request-budgets.md)', () {

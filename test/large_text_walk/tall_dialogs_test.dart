@@ -88,10 +88,14 @@ void main() {
           await t.tap(find.byKey(const ValueKey('open')));
           await t.pumpAndSettle();
           FlutterError.onError = previous;
-          expect(find.byType(AlertDialog), findsOneWidget, reason: language);
+          // The fleet's question is a sheet (approved picture wall1 no. 3).
+          final dialog = find.byType(
+            name == 'Leave the fleet' ? BottomSheet : AlertDialog,
+          );
+          expect(dialog, findsOneWidget, reason: language);
           expect(overflows, isEmpty);
           final buttons = find.descendant(
-            of: find.byType(AlertDialog),
+            of: dialog,
             matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
           );
           expect(buttons, findsWidgets, reason: language);

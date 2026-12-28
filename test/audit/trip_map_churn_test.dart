@@ -128,7 +128,8 @@ Future<_Run> _drive(WidgetTester tester, {required bool ticker}) async {
       ),
     ),
   );
-  for (var i = 0; i < 40; i++) {
+  // Until the sheet has opened by itself (1.5 + 0.55 s, decision 319).
+  for (var i = 0; i < 60; i++) {
     await tester.pump(const Duration(milliseconds: 50));
   }
   final run = _Run();

@@ -95,12 +95,16 @@ void main() {
     expect(calls, ['GET /api/v1/driver/emergency-contacts']);
   });
 
-  test('offline: the phone copy is shown', () async {
+  test('offline: ride types come from the phone copy; for contacts the page '
+      'is told, with the phone copy to show (W1-17)', () async {
     SettingsRepository.remote = null;
     await SettingsRepository().save('contacts', {
       'rows': [
         {'name': 'Paul', 'phone': '0612345678'},
       ],
+    });
+    await SettingsRepository().save(DriverCategoryChoice.section, {
+      'selected': [false],
     });
     SettingsRepository.remote = ServerSettingsSync(
       api: ApiClient(
@@ -109,7 +113,18 @@ void main() {
         tokens: MemoryTokenStore()..save(access: 'a1', refresh: 'r1'),
       ),
     );
-    final rows = (await SettingsRepository().read('contacts'))['rows'] as List;
-    expect(rows.single['name'], 'Paul');
+    await expectLater(
+      SettingsRepository().read('contacts'),
+      throwsA(
+        isA<SettingsNotFromServer>().having(
+          (e) => ((e.local['rows'] as List).single as Map)['name'],
+          'the phone copy',
+          'Paul',
+        ),
+      ),
+    );
+    expect(await SettingsRepository().read(DriverCategoryChoice.section), {
+      'selected': [false],
+    });
   });
 }

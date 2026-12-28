@@ -1,0 +1,10 @@
+{
+  "logsLeftToDrive": "de conduite restantes",
+  "logsCanDriveNow": "Vous pouvez conduire maintenant",
+  "logsDriven": "Temps conduit",
+  "logsDrivenWhat": "Vers les prises en charge et pendant les courses",
+  "logsLimit": "Limite de conduite",
+  "logsLimitWhen": "Sur 24 heures",
+  "logsRest": "Repos",
+  "logsRestWhat": "Hors ligne d'affilée, puis le compteur repart à zéro"
+}

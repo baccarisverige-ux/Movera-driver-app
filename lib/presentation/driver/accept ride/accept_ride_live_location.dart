@@ -1,23 +1,20 @@
 part of 'accept_ride.dart';
 
-/// Contract v0.18.144 (owner 2026-11-20): the driver's "Share my location"
-/// card on the way to the pickup (accept until the rider is on board).
+/// Contract v0.18.144 (owner 2026-11-20): "Anna is sharing her location (12 m
+/// from pickup)" and the driver's own "Share my location" switch, until the
+/// rider is on board. A quiet row under the drawn ones (decision 319).
 extension _AcceptRideLiveLocation on _AcceptRideState {
-  Widget _liveLocationCard() {
-    final api = LiveDriverServices.instance?.api;
-    if (api == null || _stage == ActiveRideStage.onTrip) {
+  Widget _riderLocationLine() {
+    final share = LiveDriverServices.instance?.share;
+    if (share == null || _stage == ActiveRideStage.onTrip) {
       return const SizedBox.shrink();
     }
     return DriverLiveLocationCard(
       key: ValueKey<String>('live-location-${widget.tripId}'),
-      api: api,
+      share: share,
       tripId: widget.tripId,
       riderName: _riderName,
       pickup: GeoPoint(_pickupPosition.latitude, _pickupPosition.longitude),
-      // Only a real, recent GPS fix the phone sent (never the screen's
-      // start point, which may be the pickup itself).
-      position: () =>
-          freshDriverPoint(LiveDriverServices.instance?.reporter.lastFix),
     );
   }
 }

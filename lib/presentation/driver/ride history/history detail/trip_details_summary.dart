@@ -67,12 +67,17 @@ class _TripDetailsSummaryBlockState extends State<TripDetailsSummaryBlock> {
     final s = _s;
     final category = _d.categoryText;
     final fee = s.moveraCommission;
-    final cancelled = s.passengerPaid == null && s.cancelFee != null;
+    // Without a fee too: nobody paid and he collected nothing, so no tip row
+    // and no "Paid by card".
+    final cancelled =
+        s.passengerPaid == null &&
+        (s.cancelFee != null || (_d.cancelledOrNoShow && !_d.endedEarly));
+    final cancelledFree = cancelled && s.cancelFee == null;
     return [
-      if (cancelled)
+      if (s.cancelFee case final cancelFee? when cancelled)
         _row(
           tr.tripDetailsCancelFee,
-          s.cancelFee!.formatted,
+          cancelFee.formatted,
           key: const ValueKey<String>('trip-details-cancel-fee'),
         ),
       if (s.passengerPaid case final paid?) ...[
@@ -117,7 +122,7 @@ class _TripDetailsSummaryBlockState extends State<TripDetailsSummaryBlock> {
           muted: s.tip == null,
         ),
       // Q5: the card note, the cash received and the balance with Movera.
-      if (_d.cardNoCollect)
+      if (_d.cardNoCollect && !cancelledFree)
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 6),
           child: Text(
@@ -172,11 +177,11 @@ class _TripDetailsSummaryBlockState extends State<TripDetailsSummaryBlock> {
   static Money _flip(Money owed) =>
       Money(minorUnits: -owed.minorUnits, currency: owed.currency);
 
-  static const _labelStyle = TextStyle(color: _ink, fontSize: 17);
+  static const _labelStyle = TextStyle(color: _ink, fontSize: 15.6);
   static const _totalStyle = TextStyle(
     color: _ink,
-    fontSize: 17,
-    fontWeight: FontWeight.w700,
+    fontSize: 15.6,
+    fontWeight: FontWeight.w600,
   );
 
   /// "Summary ……… total ˅". Job 35 (row L-DETAILS-LABEL-BREAKS): from text

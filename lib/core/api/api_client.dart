@@ -205,12 +205,14 @@ class ApiClient {
     String path, {
     Map<String, dynamic>? body,
     String? idempotencyKey,
+    bool requireSession = false,
   }) => _send(
     'PUT',
     path,
     body: body,
     idempotencyKey: idempotencyKey ?? _idempotencyKey(),
     authenticated: true,
+    requireSession: requireSession,
   );
 
   /// `DELETE path`.

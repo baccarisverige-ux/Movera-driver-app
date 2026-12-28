@@ -5,6 +5,7 @@ import 'package:movera/constants/appcolors.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/core/live/offline_after_trips.dart';
+import 'package:movera/widgets/movera_page.dart';
 
 /// Contract v0.18.37 §61 (go offline after trips): under the trip sheet's
 /// header, full width, "Going offline after this trip" with Undo while the
@@ -118,66 +119,35 @@ Future<void> _undo(
 class GoOfflineAfterTripRow extends StatelessWidget {
   const GoOfflineAfterTripRow({super.key});
 
-  static const _ink = Color(0xFF252E3A);
-  static const _line = Color(0xFFE6E8EA);
-
   @override
   Widget build(BuildContext context) {
     final live = LiveDriverServices.instance?.presence;
     if (live == null || !live.onTrip) return const SizedBox.shrink();
     return ValueListenableBuilder<bool>(
       valueListenable: OfflineAfterTrips.pending,
-      builder: (context, pending, _) => Container(
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: _line),
-        ),
-        child: InkWell(
-          key: const ValueKey('trip-settings-go-offline'),
-          borderRadius: BorderRadius.circular(18),
-          onTap: pending
-              ? null
-              : () => unawaited(_undo(context, live.goOffline)),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
-            child: Row(
-              children: [
-                Container(
-                  width: 34,
-                  height: 34,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF4F5F6),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: const Icon(
-                    Icons.power_settings_new_rounded,
-                    size: 18,
-                    color: _ink,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    pending ? tr.goingOfflineAfterTrip : tr.goOfflineAfterTrip,
-                    key: const ValueKey('trip-settings-go-offline-title'),
-                    style: const TextStyle(
-                      color: _ink,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-                if (pending)
-                  UndoButton(
+      // The new design (SPEC-BUILD rule 2: a state the picture does not
+      // show gets the same design): one row of the shared parts, as the
+      // rows of Trip settings; same words, keys, Undo and handlers.
+      builder: (context, pending, _) => MoveraBand(
+        children: [
+          MoveraRow(
+            key: const ValueKey('trip-settings-go-offline'),
+            icon: MoveraIcon.logOut,
+            title: pending ? tr.goingOfflineAfterTrip : tr.goOfflineAfterTrip,
+            titleKey: const ValueKey('trip-settings-go-offline-title'),
+            chevron: false,
+            trailing: pending
+                ? UndoButton(
                     key: const ValueKey('trip-settings-go-offline-undo'),
                     onPressed: () =>
                         unawaited(_undo(context, live.undoGoOffline)),
-                  ),
-              ],
-            ),
+                  )
+                : null,
+            onTap: pending
+                ? null
+                : () => unawaited(_undo(context, live.goOffline)),
           ),
-        ),
+        ],
       ),
     );
   }

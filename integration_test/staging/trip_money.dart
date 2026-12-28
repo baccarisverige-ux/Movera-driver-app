@@ -164,9 +164,9 @@ extension _TripMoney on TripRun {
     const title = 'to collect / you get = server, trip completed';
     final opened = await watch.run('collect', () async {
       await rideCheckGate();
-      // G18 (owner 2026-11-16): "Finish trip" first; tapped, it is
+      // G18 (owner 2026-11-16): "Finish trip" first; held, it is
       // "Collect cash".
-      if (!await tapTripControl(tester, 'active-ride-finish-trip') ||
+      if (!await holdTripControl(tester, 'active-ride-finish-trip') ||
           !await tapTripControl(tester, 'active-ride-collect-cash')) {
         return false;
       }
@@ -232,14 +232,11 @@ extension _TripMoney on TripRun {
   }
 
   /// Opens the current trip's waybill during the trip, as a driver can:
-  /// 1. the island's route cue (`island-route-cue` -> Route & options,
-  ///    accept_ride.dart onRoute) then `current-trip-waybill-option`;
-  /// 2. else the full sheet's trip card: `current-waybill-shortcut`, then
-  ///    `current-trip-more` -> `current-trip-waybill-option`.
+  /// the full sheet's trip card: `current-waybill-shortcut`, else
+  /// `current-trip-more` -> `current-trip-waybill-option`.
   /// Returns what it tried, for the FAIL line.
   Future<List<String>> _openWaybillDuring(Finder sheet) async {
     final tried = <String>[];
-    final cue = byKey('island-route-cue');
     final option = byKey('current-trip-waybill-option');
     Future<bool> pickOption(String via) async {
       final open = await pumpUntil(
@@ -259,19 +256,6 @@ extension _TripMoney on TripRun {
       () => shows(sheet),
       timeout: const Duration(seconds: 5),
     );
-    // The island's route face comes back 2 s after a touch.
-    await pumpUntil(
-      tester,
-      () => tester.any(cue.hitTestable()),
-      timeout: const Duration(seconds: 4),
-    );
-    tried.add('island-route-cue');
-    if (await tapHit(tester, cue, '"island-route-cue" (island route face)') &&
-        await pickOption('island-route-cue') &&
-        await opened()) {
-      return tried;
-    }
-    if (_tripOptionsOpen()) await systemBack(tester);
     tried.add('current-waybill-shortcut (full face)');
     if (await tapTripControl(
           tester,
@@ -294,8 +278,6 @@ extension _TripMoney on TripRun {
     }
     return tried;
   }
-
-  bool _tripOptionsOpen() => shows(byKey('trip-options-scroll'));
 
   /// The waybill: trip id, pickup, drop-off, driver name; after the trip
   /// all the money (owner 2026-11-12 ~16:05 UTC): the rider's fare,
@@ -416,10 +398,7 @@ extension _TripMoney on TripRun {
         () => shows(byKey('driver-side-menu')),
         timeout: const Duration(seconds: 5),
       );
-      final entry = find.descendant(
-        of: byKey('driver-side-menu'),
-        matching: find.text(tr.rideHistory),
-      );
+      final entry = await menuEntry(tester, tr.rideHistory);
       if (!shows(entry)) return;
       await tester.ensureVisible(entry.first);
       await tester.tap(entry.first, warnIfMissed: false);

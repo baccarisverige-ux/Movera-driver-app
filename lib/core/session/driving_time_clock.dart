@@ -32,8 +32,15 @@ class DrivingTimeClock extends ChangeNotifier {
   Duration get workLimit => _serverLimit ?? rule.work;
 
   /// Contract v0.18.13 `Driver.drivingTime.maxMinutes` once the server sent
-  /// it (0 = no limit is kept as the country rule).
+  /// it; 0 is [noLimit].
   Duration? _serverLimit;
+
+  /// Contract drivingLimits.enforced: the last server read said
+  /// `maxMinutes` 0 = no limit. The phone then never warns, stops the
+  /// driver or asks for a rest by its own count; [left] and [workLimit]
+  /// mean nothing and are not shown.
+  bool get noLimit => _noLimit;
+  bool _noLimit = false;
 
   /// BQ-V21 (decisions/driving-time-limits.md:4, owner "6 hours offline so
   /// reset all time"): `Driver.drivingTime.resetAfterOfflineHours`, the
@@ -152,6 +159,8 @@ class DrivingTimeClock extends ChangeNotifier {
     double? resetAfterOfflineHours,
   }) {
     _banked = Duration(minutes: drivenMinutes < 0 ? 0 : drivenMinutes);
+    final hadNoLimit = _noLimit;
+    _noLimit = maxMinutes == 0;
     if (maxMinutes != null && maxMinutes > 0) {
       _serverLimit = Duration(minutes: maxMinutes);
     }
@@ -164,12 +173,17 @@ class DrivingTimeClock extends ChangeNotifier {
       _since = _now();
     }
     _offSince = null;
+    // Home's limit timers follow a limit that was switched off or on.
+    if (_noLimit != hadNoLimit) {
+      notifyListeners();
+    }
   }
 
   /// Back to zero and offline.
   void reset() {
     _online = false;
     _driving = false;
+    _noLimit = false;
     _serverLimit = null;
     _serverRest = null;
     _serverReached = null;
@@ -209,15 +223,18 @@ class DrivingTimeClock extends ChangeNotifier {
       }
       return now.isBefore(server) ? server : null;
     }
-    if (!rule.on || !rule.blockAtLimit || worked < workLimit) {
+    if (noLimit || !rule.on || !rule.blockAtLimit || worked < workLimit) {
       return null;
     }
     final until = (_since == null ? _offSince ?? now : now).add(restLength);
     return now.isBefore(until) ? until : null;
   }
 
-  /// 0..1 of the work limit already used.
+  /// 0..1 of the work limit already used; 0 with [noLimit].
   double get usedFraction {
+    if (noLimit) {
+      return 0;
+    }
     final limit = workLimit.inSeconds;
     if (limit <= 0) {
       return 1;

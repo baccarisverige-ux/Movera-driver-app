@@ -53,12 +53,18 @@ void main() {
     addTearDown(() => t.binding.setSurfaceSize(null));
     await pumpHome(t, _size);
     final before = find.byType(Scaffold).evaluate().length;
-    for (final tip in ['Ride preferences', 'Wallet', 'Inbox', 'Scheduled']) {
-      final x = t.getCenter(find.byTooltip(tip).first).dx;
+    // T18 (owner 27 Dec): the flat bar's two icons.
+    for (final tip in ['home-bar-preferences', 'home-bar-quick-pages']) {
+      final x = t.getCenter(find.byKey(ValueKey<String>(tip))).dx;
       for (final fromBottom in [0.5, 4.0, 7.9]) {
         await t.tapAt(Offset(x, _size.height - fromBottom));
         await _settle(t);
         expect(find.byType(WalletScreen), findsNothing, reason: tip);
+        expect(
+          find.byKey(const ValueKey<String>('home-quick-pages')),
+          findsNothing,
+          reason: tip,
+        );
         expect(
           find.byType(Scaffold).evaluate().length,
           before,
@@ -68,8 +74,8 @@ void main() {
       }
     }
     // No dock button sits inside the dead strip.
-    for (final tip in ['Ride preferences', 'Wallet', 'Inbox', 'Scheduled']) {
-      final r = t.getRect(find.byTooltip(tip).first);
+    for (final tip in ['home-bar-preferences', 'home-bar-quick-pages']) {
+      final r = t.getRect(find.byKey(ValueKey<String>(tip)));
       expect(r.bottom, lessThanOrEqualTo(_size.height - 8), reason: tip);
     }
   });
@@ -119,7 +125,7 @@ void main() {
         addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
         await pumpHome(t, _size);
         final today = find.byKey(const ValueKey<String>('home-sheet-today'));
-        final orb = find.byKey(const ValueKey<String>('radar-offline'));
+        final orb = find.byKey(const ValueKey<String>('home-go-button'));
         expect(orb, findsOneWidget);
         void check(String at) {
           final shown = t
@@ -161,29 +167,45 @@ void main() {
     );
   }
 
-  testWidgets('normal text: "Idag" fade starts exactly where it did before', (
-    t,
-  ) async {
+  // Owner 2026-12-03: "Idag" only shows once it is fully above the radar
+  // orb, with a small gap (never half behind it), and comes in over a
+  // tenth of the sheet's way. The new head (P1) moves where that is, so
+  // the rule is measured on the screen instead of 222ebc1's numbers.
+  testWidgets('normal text: "Idag" shows only fully above the radar, then '
+      'fades in', (t) async {
     addTearDown(() => t.binding.setSurfaceSize(null));
     await pumpHome(t, _size);
     final today = find.byKey(const ValueKey<String>('home-sheet-today'));
     final c = t.widget<SlidingUpPanel>(find.byType(SlidingUpPanel)).controller!;
-    // Opacity of "Idag" at these sheet positions, measured on 222ebc1
-    // (before the text-size change): normal text must match exactly.
-    const before = [
-      (0.14858695652173914, 0.06128855963079938),
-      (0.18858695652173912, 0.4612885596307992),
-      (0.22858695652173913, 0.8612885596307992),
-    ];
-    for (final e in before) {
-      c.panelPosition = e.$1;
+    double shown() => t
+        .widget<Opacity>(
+          find.ancestor(of: today, matching: find.byType(Opacity)).first,
+        )
+        .opacity;
+    double? first;
+    for (var i = 0; i <= 100; i++) {
+      c.panelPosition = i / 100;
       await t.pump();
-      final shown = t
-          .widget<Opacity>(
-            find.ancestor(of: today, matching: find.byType(Opacity)).first,
-          )
-          .opacity;
-      expect(shown, closeTo(e.$2, 1e-12), reason: 'at ${e.$1}');
+      final orb = t.getRect(
+        find.byKey(const ValueKey<String>('home-go-button')),
+      );
+      if (shown() > 0) {
+        first ??= i / 100;
+        expect(
+          t.getRect(today).bottom,
+          lessThanOrEqualTo(orb.top - 4),
+          reason: 'at ${i / 100}',
+        );
+      }
     }
+    expect(first, isNotNull);
+    expect(first, greaterThan(0.02), reason: 'not shown at rest');
+    // Fully shown a tenth of the way later, and while open.
+    c.panelPosition = first! + 0.1;
+    await t.pump();
+    expect(shown(), 1);
+    c.panelPosition = 1;
+    await t.pump();
+    expect(shown(), 1);
   });
 }

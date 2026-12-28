@@ -19,6 +19,7 @@ import 'package:movera/core/location/driver_location_repository.dart';
 import 'package:movera/core/money/money.dart';
 import 'package:movera/core/payout/payout_account.dart';
 import 'package:movera/core/support/server_support_tickets.dart';
+import 'package:movera/core/support/support_trip.dart';
 import 'package:movera/presentation/driver/my%20bank/payout_account_card.dart';
 import 'package:movera/presentation/driver/pay_movera/pay_movera.dart';
 import 'package:movera/presentation/driver/ride%20history/history%20detail/trip_details_page.dart';
@@ -63,10 +64,10 @@ Future<void> _fourTaps(WidgetTester t, Finder button) async {
   }
 }
 
-/// The write sheets open (its Send button, one per sheet; the sheets
+/// The write pages open (its first choice, one per page; the pages
 /// below the top one stay in the tree).
 int _sheets(WidgetTester t) => find
-    .byKey(const ValueKey('live-ticket-send'), skipOffstage: false)
+    .byKey(const ValueKey('live-ticket-choice-other'), skipOffstage: false)
     .evaluate()
     .length;
 
@@ -94,7 +95,7 @@ void main() {
 
     // Closed, the next tap opens it again: the guard is free.
     Navigator.of(
-      t.element(find.byKey(const ValueKey('live-ticket-send'))),
+      t.element(find.byKey(const ValueKey('live-ticket-choice-other'))),
     ).pop();
     await t.pumpAndSettle();
     expect(_sheets(t), 0);
@@ -126,7 +127,8 @@ void main() {
             body: Center(
               child: TextButton(
                 key: const ValueKey('help'),
-                onPressed: () => openTripHelp(context, 'trp_1'),
+                onPressed: () =>
+                    openTripHelp(context, const SupportTrip(tripId: 'trp_1')),
                 child: const Text('Help'),
               ),
             ),
@@ -141,7 +143,7 @@ void main() {
     expect(asked.where((p) => p.endsWith('/support/topics')), hasLength(1));
 
     Navigator.of(
-      t.element(find.byKey(const ValueKey('live-ticket-send'))),
+      t.element(find.byKey(const ValueKey('live-ticket-choice-other'))),
     ).pop();
     await t.pumpAndSettle();
     await _fourTaps(t, find.byKey(const ValueKey('help')));

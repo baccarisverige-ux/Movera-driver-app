@@ -215,7 +215,12 @@ extension _TripExtras on TripRun {
           if (row is Map && row['number'] is String) row['number'] as String,
     ];
     await watch.run('sos-open', () async {
-      await tapTripControl(tester, 'active-ride-safety-button');
+      // The shield is on the map: the open sheet's shade covers it.
+      await tapTripControl(
+        tester,
+        'active-ride-safety-button',
+        face: 'compact',
+      );
       await pumpUntil(
         tester,
         () => shows(find.byType(SafetyToolKits)),

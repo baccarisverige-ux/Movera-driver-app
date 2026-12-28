@@ -2,6 +2,7 @@ import 'package:movera/core/l10n/driver_l10n.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:movera/presentation/driver/content/home_top_edge.dart';
 import 'package:movera/widgets/layout_viewport.dart';
 import 'package:pointer_interceptor/pointer_interceptor.dart';
 
@@ -24,6 +25,7 @@ Future<T?> showMoveraModalSheet<T>({
   // sheet keeps its usual size and only grows when its content needs it.
   double minHeightFactor = 0,
 }) {
+  final top = DriverPageTop.heightOf(context);
   return showGeneralDialog<T>(
     context: context,
     barrierDismissible: barrierDismissible,
@@ -80,7 +82,7 @@ Future<T?> showMoveraModalSheet<T>({
       );
     },
     transitionBuilder: (context, animation, secondaryAnimation, child) {
-      return child;
+      return DriverPageTop.keepFree(top, child);
     },
   );
 }

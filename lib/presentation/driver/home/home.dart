@@ -1,3 +1,4 @@
+import 'package:movera/core/pull_up_end.dart';
 import 'package:movera/core/app_update/min_app_version.dart';
 import 'package:movera/core/zones/zone_clock.dart';
 import 'package:movera/core/session/driver_composition_guard.dart';
@@ -12,6 +13,7 @@ import 'package:movera/core/ride/open_trip_screens.dart';
 import 'package:movera/core/contracts/trip_status.dart';
 import 'package:movera/core/contracts/trip_transitions.dart';
 import 'dart:async';
+
 import 'package:movera/core/navigation/driver_camera_controller.dart';
 import 'package:movera/core/navigation/map_preview_generation.dart';
 import 'package:movera/core/navigation/coalescing_map_route_refresh.dart';
@@ -26,7 +28,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:flutter/gestures.dart' show PointerDeviceKind, VelocityTracker;
+import 'package:flutter/gestures.dart'
+    show GestureBinding, PointerDeviceKind, VelocityTracker;
 import 'package:movera/core/navigation/route_camera_fit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
@@ -58,6 +61,7 @@ import 'package:movera/core/scheduled/scheduled_clock.dart';
 import 'package:movera/core/scheduled/scheduled_ride_rules.dart';
 import 'package:movera/core/scheduled/smart_gap.dart';
 import 'package:movera/core/geo/geo_point_maps.dart';
+import 'package:movera/core/routing/offer_routes.dart';
 import 'package:movera/core/routing/route_maps.dart';
 import 'package:movera/core/location/driver_location_repository.dart';
 import 'package:movera/core/location/driver_location_service.dart';
@@ -74,7 +78,8 @@ import 'package:movera/core/routing/route_repository.dart';
 import 'package:movera/core/session/driver_session_controller.dart';
 import 'package:movera/core/safety/ride_check_gate.dart';
 import 'package:movera/core/session/driving_time_clock.dart';
-import 'package:movera/presentation/driver/home/components/radar_hold_off.dart';
+import 'package:movera/presentation/driver/home/components/home_go_button.dart';
+import 'package:movera/presentation/driver/home/components/home_quick_pages.dart';
 import 'package:movera/presentation/driver/home/components/offer_feed_down.dart';
 import 'package:movera/presentation/driver/home/components/radar_offer_deck.dart';
 import 'package:movera/widgets/radar_offer_card.dart';
@@ -84,8 +89,6 @@ import 'package:movera/core/waybill/last_trip_restore.dart';
 import 'package:movera/core/waybill/waybill.dart';
 import 'package:movera/constants/appassets.dart';
 import 'package:movera/widgets/movera_line_icon.dart';
-import 'package:movera/widgets/map_control_button.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:movera/presentation/driver/accept%20ride/accept_ride.dart';
 import 'package:movera/presentation/driver/destination%20mode/destination_picker.dart';
 import 'package:movera/presentation/driver/destination%20mode/destination_confirm.dart';
@@ -96,6 +99,8 @@ import 'package:movera/widgets/movera_destination_marker.dart';
 import 'package:movera/presentation/driver/account/my_fleet_screen.dart';
 import 'package:movera/presentation/driver/auth/auth_navigation.dart';
 import 'package:movera/presentation/driver/documents/onboarding_refresh.dart';
+import 'package:movera/presentation/driver/home/components/home_sheet_look.dart';
+import 'package:movera/presentation/driver/home/components/home_update_reminder.dart';
 import 'package:movera/presentation/driver/home/components/important_reminders.dart';
 import 'package:movera/presentation/driver/home/components/home_reason_card.dart';
 import 'package:movera/presentation/driver/auth/widgets/slow_server_note.dart';
@@ -104,13 +109,18 @@ import 'package:battery_plus/battery_plus.dart';
 import 'package:geolocator/geolocator.dart'
     show LocationServiceDisabledException;
 import 'package:movera/presentation/driver/home/reminder_fix_page.dart';
-import 'package:movera/presentation/driver/home/notifications_bell.dart';
+import 'package:movera/presentation/driver/documents/virtual_session_sheet.dart';
+import 'package:movera/core/notifications/foreground_notices.dart';
+import 'package:movera/core/live/live_reservations.dart';
+import 'package:movera/core/scheduled/hidden_booked_popups.dart';
+import 'package:movera/core/scheduled/server_reservations.dart';
 import 'package:movera/presentation/driver/account/fleet_invitations.dart';
 import 'package:movera/core/account/account_error_message.dart';
 import 'package:movera/core/account/driver_account_session.dart';
 import 'package:movera/presentation/driver/home/components/destination_set_panel.dart';
 import 'package:movera/presentation/driver/home/components/digital_island.dart';
-import 'package:movera/presentation/driver/home/components/island_side_hit_slop.dart';
+import 'package:movera/presentation/driver/home/components/home_island.dart';
+import 'package:movera/presentation/driver/content/home_top_edge.dart';
 import 'package:movera/presentation/driver/home/components/home_island_notices.dart';
 import 'package:movera/presentation/driver/home/components/island_messages.dart';
 import 'package:movera/presentation/driver/home/components/island_waiting.dart';
@@ -130,6 +140,7 @@ import 'package:movera/presentation/driver/my%20queue%20position/components/in_a
 import 'package:movera/presentation/driver/airport_queue/airport_queue_card.dart';
 import 'package:movera/core/airport/airport_queue.dart';
 import 'package:movera/presentation/driver/deferred_screens.dart';
+import 'package:movera/widgets/movera_page_icons.dart';
 import 'package:movera/presentation/driver/ride%20requests/ride_requests.dart';
 import 'package:movera/presentation/driver/scheduled%20rides/scheduled_rides.dart';
 import 'package:movera/presentation/driver/home/booked_start_refusal.dart';
@@ -138,13 +149,12 @@ import 'package:movera/presentation/driver/side%20menu/side_menu.dart';
 import 'package:movera/presentation/driver/waybill/waybill_sheet.dart';
 import 'package:movera/widgets/navigation_transition.dart';
 import 'package:movera/widgets/responsive_size.dart';
-import 'package:movera/widgets/layout_viewport.dart';
 import 'package:movera/widgets/custom_google_map.dart';
 import 'package:movera/widgets/sheet_map_frame.dart';
-import 'package:movera/widgets/movera_radar_orb.dart';
 import 'package:movera/widgets/movera_sheet_metrics.dart';
 import 'package:movera/widgets/movera_vehicle_marker.dart';
 import 'package:movera/widgets/offer_route_line.dart';
+import 'package:movera/widgets/offer_pill_sides.dart';
 import 'package:movera/widgets/offer_route_marks.dart';
 import 'package:movera/widgets/route_mark_pins.dart';
 import 'package:movera/presentation/driver/sheets/movera_snap_sheet_controller.dart';
@@ -154,6 +164,7 @@ import 'package:pointer_interceptor/pointer_interceptor.dart';
 import 'package:movera/widgets/large_text.dart';
 
 part 'home_offer_radar.dart';
+part 'home_radar_sheet.dart';
 part 'home_offer_radar_claims.dart';
 part 'home_map_sheet.dart';
 part 'home_map_destination.dart';
@@ -161,6 +172,7 @@ part 'home_map_island.dart';
 part 'home_map_top_island.dart';
 part 'home_map_panels.dart';
 part 'home_reservation.dart';
+part 'home_reservation_live.dart';
 part 'home_scheduled.dart';
 part 'home_offer_rules.dart';
 part 'home_account.dart';
@@ -245,6 +257,9 @@ class _DriverHomeState extends State<DriverHome>
     _foreground =
         state == AppLifecycleState.resumed ||
         state == AppLifecycleState.inactive;
+    if (state != AppLifecycleState.resumed) {
+      _HomeMapPanels(this)._letGoOfSheet();
+    }
     if (state == AppLifecycleState.resumed) {
       _HomeRecovery(this)._rearmWallClockTimers();
       _HomeAccount(this)._refreshLiveBadgesOnResume();
@@ -270,17 +285,6 @@ class _DriverHomeState extends State<DriverHome>
   late final AnimationController _radarMotionController;
   final RadarOfferSound _offerSound = _HomeSoundNotice.newOfferSound();
   bool _offerSoundQueued = false;
-  double _radarWedge({required bool found}) =>
-      (_radarMotionController.value * (found ? 5 : 3)) % 1;
-  double get _matchPulse {
-    final t = (_radarMotionController.value * 4) % 1;
-    final x = t < 0.35
-        ? t / 0.35
-        : t < 0.7
-        ? 1 - (t - 0.35) / 0.35
-        : 0.0;
-    return 0.5 - 0.5 * math.cos(math.pi * x);
-  }
 
   Timer? _onlineTransitionTimer;
   final _HomeGateState _gate = _HomeGateState(); // home_online_gate.dart
@@ -396,10 +400,14 @@ class _DriverHomeState extends State<DriverHome>
   /// Dispatch's time on the radar (15 s by default).
   static Duration get _radarOfferPickWindow =>
       DriverOfferRules.current.radarTime;
-  static const int _maxHomeRadarOffers = 4;
+  final _HomeDriveMotion _motion = _HomeDriveMotion(); // §3.3 Radar limits
   double _sheetPointerVelocity = 0;
   double _sheetPointerTravel = 0;
   double _sheetPointerStartPos = 0;
+
+  /// The finger that drags the sheet (its dock, its list or the radar).
+  int? _sheetFinger;
+  bool _sheetFingerTaken = false;
   double _sheetPointerLastY = 0;
   VelocityTracker _sheetVelocity = VelocityTracker.withKind(
     PointerDeviceKind.touch,
@@ -665,8 +673,7 @@ class _DriverHomeState extends State<DriverHome>
           await _HomeLive(this)._savedTripUnlessOver(repo) ??
           (askServer ? await _HomeLive(this)._serverActiveTrip() : null);
     } on ActiveRideStorageUnavailable {
-      // driver-u112: blocked storage holds no trip to recover; going online
-      // stays possible, and Retry reads again.
+      // driver-u112: blocked storage holds no trip; Retry reads it again.
       _didAttemptActiveRideRestore = false;
       if (!mounted) {
         return;
@@ -739,14 +746,16 @@ class _DriverHomeState extends State<DriverHome>
     final page = pushSingle<void>(
       context,
       BottomToTopTransition(
-        AcceptRide.fromPersisted(
+        tripScreenFor(
           snapshot,
+          start: TripScreenStart.saved,
           waybillRepository: _waybills,
           sessionController: _driverSession,
           locationRepository: _driverLocationService,
           routeRepository: _roadRouteService,
           activeRideRepository: repo,
           dispatchRepository: _dispatch,
+          bookedStart: _scheduled.startedByTime == snapshot.tripId,
         ),
       ),
     );
@@ -797,7 +806,7 @@ class _DriverHomeState extends State<DriverHome>
       service: snapshot.category ?? 'Movera',
       riderName: snapshot.riderName ?? WaybillRecord.riderUnavailable,
       pickup: snapshot.pickupAddress ?? '',
-      dropoff: snapshot.dropoffAddress ?? '',
+      dropoff: snapshot.waybillDropoff,
       source: snapshot.matchedVia ?? WaybillRecord.moveraRadarSource,
       driverName:
           WaybillRecord.moveraDriverName, // driver-r5-38: as a live trip
@@ -839,16 +848,6 @@ class _DriverHomeState extends State<DriverHome>
     setState(() {});
   }
 
-  void _skipActivationDemo() {
-    setState(() {
-      isAccountActivated = true;
-      _activationHold = false;
-    });
-    if (_panelController.isAttached) {
-      unawaited(_snapSheet.springTo(0));
-    }
-  }
-
   bool hideMainPanel = false;
   Timer? _destinationOpenTimer;
 
@@ -858,7 +857,8 @@ class _DriverHomeState extends State<DriverHome>
     return Listener(
       behavior: HitTestBehavior.translucent,
       onPointerDown: (_) => _HomeSoundNotice(this)._homeTapped(),
-      child: LayoutViewport(
+      child: HomeEdgeFrame(
+        map: _mapOnScreen,
         // UI-03: Back closes the overlay on top before it leaves Home.
         child: _HomeBack(this)._backScope(
           Scaffold(
@@ -1018,32 +1018,14 @@ class _DriverHomeState extends State<DriverHome>
                           }
                           _HomeMapSheet(this)._setMapGesturesBlocked(false);
                         },
-                        // Account on hold keeps its red dock face.
-                        collapsed: _HomeMapTopIsland(this)._inactiveDock(),
-                        // The dock is the sheet's own bottom: it never moves or fades,
-                        // so the sheet keeps one shape from closed to open.
+                        // The dock is the sheet's own bottom: it never moves or fades.
                         footer: _HomeMapSheet(this)._homeDockFooter(),
 
                         panelBuilder: (ScrollController sc) =>
-                            PointerInterceptor(
-                              child: Listener(
-                                behavior: HitTestBehavior.opaque,
-                                onPointerDown: _HomeMapSheet(
-                                  this,
-                                )._onSheetPointerDown,
-                                onPointerMove: _HomeMapSheet(
-                                  this,
-                                )._onSheetPointerMove,
-                                onPointerUp: _HomeMapSheet(
-                                  this,
-                                )._onSheetPointerEnd,
-                                onPointerCancel: _HomeMapSheet(
-                                  this,
-                                )._onSheetPointerEnd,
-                                child: _activationHold && !isAccountActivated
-                                    ? _HomeMapSheet(this)._inactiveSheetFace()
-                                    : _HomeMapSheet(this).panelColumn(sc),
-                              ),
+                            _HomeMapPanels(this)._sheetPointer(
+                              _activationHold && !isAccountActivated
+                                  ? _HomeMapSheet(this)._inactiveSheetFace()
+                                  : _HomeMapSheet(this).panelColumn(sc),
                             ),
                         body: Stack(
                           fit: StackFit.expand,
@@ -1056,9 +1038,12 @@ class _DriverHomeState extends State<DriverHome>
                           ],
                         ),
                       ),
+                      _HomeMapTopIsland(this)._sheetEdgeLayer(),
                       _HomeMapPanels(this)._sheetDeadZoneLayer(),
                       _HomeOnlineGate(this)._reasonLayer(), // over radar
                       _HomeMapTopIsland(this)._homeRadarLayer(),
+                      // Radar trips: their sheet over the dock.
+                      _HomeRadarSheet(this)._radarSheetLayer(),
                       // A reservation request: its sheet over the dock, its orb on top.
                       _HomeReservation(this)._reservationLayer(),
                       // An Exclusive offer: the same sheet, its grey orb on top.
@@ -1093,7 +1078,7 @@ class _DriverHomeState extends State<DriverHome>
         if (!mounted || !_panelController.isAttached) {
           return;
         }
-        unawaited(_snapSheet.springTo(0.28));
+        unawaited(_snapSheet.springTo(_HomeMapSheet(this)._inactiveSheetStop));
       });
       return;
     }
@@ -1193,6 +1178,7 @@ class _DriverHomeState extends State<DriverHome>
   }
 
   void _openRideOffers() {
+    if (!_HomeOfferRadar(this)._radarListMayOpen()) return;
     if (_mainPanelPosition > 0.04 || isPanelOpen) return;
     _HomeMapPanels(this)._stopSheetForList();
     setState(() {
@@ -1216,122 +1202,118 @@ class _DriverHomeState extends State<DriverHome>
     );
   }
 
-  Widget _buildGoOnlineButton() {
+  /// T18 (owner approved 27 Dec): Home's blue button. ONE tap on "Go" goes
+  /// online (the same call as before; the face charges while it runs).
+  /// Online with the sheet down it says "ON" and a tap does nothing; with
+  /// the sheet up "OFF" and a stop hand, and ONE tap goes offline (no hold,
+  /// no ring). Today's other states keep their behaviour and their word.
+  /// One button the whole time: a thin ring fills (1.6 s) going online
+  /// and empties back (1.6 s) going offline; no glow, no flash.
+  Widget _goButton({required bool sheetUp}) {
     return AnimatedBuilder(
       animation: _goOnlinePulseController,
-      builder: (context, child) {
-        final suspended = _driverSession.isSuspended;
-        // Q25/Q26: resting after the driving limit, or an expired document.
-        final hold = suspended ? null : _HomeAccount(this)._onlineHold();
-        return _buildRadarOrb(
-          title: suspended ? tr.account : tr.radar,
-          status: suspended
-              ? tr.orbPaused
-              : hold?.status ?? (_activationHold ? tr.statusHold : tr.orbOff),
-          subtitle: suspended
+      builder: (context, _) {
+        final HomeGoFace face;
+        final VoidCallback? onTap;
+        final String label;
+        if (_isOnline) {
+          face = sheetUp
+              ? HomeGoStatus(tr.orbGoOff, hand: true)
+              : HomeGoStatus(tr.orbGoOn);
+          // A Match or Accept already sent is answered first, as before
+          // (_confirmGoOffline). Sheet down a tap does nothing, except
+          // with trips waiting: then it opens the Radar list as today,
+          // the one way back to them (Boss, 27 Dec); the face stays "ON".
+          onTap = sheetUp
+              ? () => unawaited(_confirmGoOffline())
+              : _HomeMapPanels(this)._radarTripsFound
+              ? () => unawaited(_HomeMapPanels(this)._openTripsFromSheet())
+              : null;
+          label = sheetUp ? tr.tapToGoOffline : tr.orbGoOn;
+        } else if (_isGoingOnline) {
+          face = const HomeGoCharge();
+          // As before: a tap while it starts stops looking.
+          onTap = _HomeOnlineGate(this)._stopLooking;
+          label = tr.connecting;
+        } else {
+          final suspended = _driverSession.isSuspended;
+          // Q25/Q26: resting after the driving limit, or an expired
+          // document. Their word stays; only plain offline says "Go".
+          final hold = suspended ? null : _HomeAccount(this)._onlineHold();
+          face = suspended
+              ? HomeGoStatus(tr.orbPaused)
+              : hold != null
+              ? HomeGoStatus(hold.status)
+              : _activationHold
+              ? HomeGoStatus(tr.statusHold)
+              : HomeGoWord(tr.orbGo);
+          onTap = _goOnline;
+          label = suspended
               ? tr.tapForDetails
               : hold?.subtitle ??
-                    (_activationHold ? tr.notActive : tr.tapToScan),
-          onTap: _goOnline,
-          blocked: (_activationHold || hold != null) && !suspended,
-          pulse: suspended ? 0 : _goOnlinePulseController.value,
+                    (_activationHold ? tr.notActive : tr.tapToScan);
+        }
+        return GestureDetector(
+          // The radar's old tap key: the same place to tap, so every flow
+          // that taps it (go online, the hold sheet) stays the same.
+          key: const ValueKey<String>('trip-radar-touch-target'),
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: HomeGoButton(
+            key: const ValueKey<String>('home-go'),
+            face: face,
+            light: _isOnline,
+            online: _driverSession.availableForOffers,
+            semanticsLabel: label,
+          ),
         );
       },
     );
   }
 
-  Widget _buildGoingOnlineButton() {
-    return AnimatedBuilder(
-      animation: Listenable.merge([
-        _goOnlinePulseController,
-        _radarSweepController,
-      ]),
-      builder: (context, child) {
-        return _buildRadarOrb(
-          title: tr.radar,
-          status: tr.orbStarting,
-          subtitle: tr.connecting,
-          active: true,
-          loading: true,
-          pulse: _goOnlinePulseController.value,
-          sweep: _radarSweepController.value,
-        );
-      },
-    );
-  }
-
-  Widget _buildTripRadarButton() {
-    // Every Radar trip open right now, the same trips the full Radar screen
-    // lists when the driver taps this button. Counted once per build, not
-    // on every animation frame (D-16).
-    final radarTrips = _HomeOfferRadar(this)._radarTripsOpen;
-    final openListed = _radarHomeOffers
-        .where(
-          (offer) =>
-              _homeRadarMatchStates[offer.id] !=
-              _HomeRadarMatchState.claimedElsewhere,
-        )
-        .length;
-    final homeTrips = openListed + _pendingRadarHomeOffers.length;
-    // Until a Radar trip reaches Home the button keeps scanning.
-    final hasRadarOffer = _hasRideOffers || homeTrips > 0;
-    final totalTrips = hasRadarOffer ? math.max(radarTrips, homeTrips) : 0;
-    final orb = AnimatedBuilder(
-      animation: Listenable.merge([
-        _goOnlinePulseController,
-        _radarSweepController,
-        _radarMotionController,
-      ]),
-      builder: (context, child) {
-        return _buildRadarOrb(
-          title: totalTrips > 0
-              ? tr.tripsCount(totalTrips)
-              : hasRadarOffer
-              ? tr.tripFound
-              : tr.radar,
-          status: hasRadarOffer ? tr.orbNew : tr.orbLive,
-          subtitle: hasRadarOffer ? tr.tapForAll : tr.scanning,
-          active: true,
-          offer: hasRadarOffer,
-          pulse: _goOnlinePulseController.value,
-          sweep: _radarSweepController.value,
-          wedge: _radarWedge(found: hasRadarOffer),
-          statusPulse: hasRadarOffer ? _matchPulse : 0,
-          // The 1 s hold around it goes offline; its tap is there.
-          onTap: null,
-        );
-      },
-    );
-    return _sheetDownRadar(orb, offer: hasRadarOffer);
-  }
-
-  Widget _buildRadarOrb({
-    required String title,
-    required String status,
-    required String subtitle,
-    VoidCallback? onTap,
-    bool active = false,
-    bool loading = false,
-    bool offer = false,
-    double pulse = 0,
-    double sweep = 0,
-    double? wedge,
-    double statusPulse = 0,
-    bool blocked = false,
-  }) {
-    return MoveraRadarOrb(
-      title: title,
-      status: status,
-      subtitle: subtitle,
-      onTap: onTap,
-      active: active,
-      loading: loading,
-      offer: offer,
-      pulse: pulse,
-      sweep: sweep,
-      wedge: wedge,
-      statusPulse: statusPulse,
-      blocked: blocked,
+  /// T18: the bar's right icon: the Menu's four rows in a small glass
+  /// window above it, the same pages and the same badge as the Menu.
+  void _openQuickPages() {
+    final session = accountSessionOf(context);
+    void open(Widget page) =>
+        pushSingle(context, MaterialPageRoute<void>(builder: (_) => page));
+    unawaited(
+      HomeQuickPages.show(
+        context,
+        barHeight: MoveraSheetMetrics.collapsedHeight,
+        pages: [
+          HomeQuickPage(
+            key: 'home-quick-wallet',
+            icon: MoveraIcon.wallet,
+            label: tr.wallet,
+            onOpen: () => open(walletScreen()),
+          ),
+          HomeQuickPage(
+            key: 'home-quick-history',
+            icon: MoveraIcon.history,
+            label: tr.quickHistory,
+            onOpen: () => open(rideHistoryScreen()),
+          ),
+          HomeQuickPage(
+            key: 'home-quick-notifications',
+            icon: MoveraIcon.bell,
+            label: tr.notifications,
+            badge: () => driverUnreadBadge(session),
+            badgeChanges: session?.unreadNotifications,
+            onOpen: () => open(
+              session != null
+                  ? notificationsScreen(account: session)
+                  : notificationsScreen(dispatchRepository: _dispatch),
+            ),
+          ),
+          HomeQuickPage(
+            key: 'home-quick-scheduled',
+            icon: MoveraIcon.calendar,
+            label: tr.scheduled,
+            onOpen: _openScheduledRides,
+          ),
+        ],
+      ),
     );
   }
 

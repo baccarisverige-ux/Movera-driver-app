@@ -11,6 +11,8 @@ import 'package:movera/presentation/driver/ride%20completed/ride_completed.dart'
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sliding_up_panel/sliding_up_panel.dart';
 
+import '../../integration_test/hold_ride_button.dart';
+
 Future<void> _frames(WidgetTester tester, [int count = 8]) async {
   for (var i = 0; i < count; i++) {
     await tester.pump(const Duration(milliseconds: 50));
@@ -31,7 +33,7 @@ Future<void> _slide(WidgetTester tester) async {
   }
   expect(action, findsOneWidget);
   await tester.ensureVisible(action);
-  await tester.drag(action, const Offset(320, 0));
+  await holdRideButton(tester, action);
   await tester.pump(const Duration(milliseconds: 240));
   for (var i = 0; i < 4; i++) {
     await tester.pump(const Duration(milliseconds: 16));
@@ -98,6 +100,7 @@ void main() {
     expect(onTrip?.paidWaitSeconds, 90);
     expect(onTrip?.acceptedAt, isNotNull);
 
+    await denyNextTripOffer(tester);
     await _slide(tester); // Complete.
     await tester.pump(const Duration(milliseconds: 220));
     final confirm = find.byKey(const ValueKey('finish-soon-finish'));
@@ -117,7 +120,10 @@ void main() {
     expect(last.fare, '118,39 kr');
     expect(last.waitingFee, '18,39 kr');
     // Owner decision 2026-10-27: one amount, the fee is in it, no line.
-    expect(find.text('118,39 kr'), findsWidgets);
+    // RIDE COMPLETED wdone7 (owner, approved 11:58 UTC 24 Dec): the screen
+    // shows Trip total only, so the driver's 118,39 kr is on the record
+    // (above), not on this screen.
+    expect(find.text('118,39 kr'), findsNothing);
     expect(
       find.byKey(const ValueKey('ride-completed-waiting-fee')),
       findsNothing,

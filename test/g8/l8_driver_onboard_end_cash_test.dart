@@ -27,6 +27,8 @@ import 'package:movera/presentation/driver/accept%20ride/accept_ride.dart';
 import 'package:movera/presentation/driver/ride%20completed/ride_completed.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../integration_test/trip_options_way.dart';
+
 /// Finder L8 (owner 2026-11-07, LIFECYCLE.md): the DRIVER ends the trip
 /// with the rider on board ("End trip early" + a reason). The server books
 /// the cash as collected (`cancelled_by_driver`, `payment_status: captured`,
@@ -180,7 +182,7 @@ void main() {
       ),
     );
     await frames(tester, 20);
-    await tester.tap(find.byTooltip(tr.tripRouteAndOptions).hitTestable());
+    await openTripOptions(tester);
     await frames(tester, 6);
     final cancel = find.byKey(
       const ValueKey<String>('active-ride-cancel-option'),
@@ -241,10 +243,14 @@ void main() {
       await frames(tester, 40);
       expect(find.byType(DriverRideCompleted), findsOneWidget);
       await tester.pump(const Duration(milliseconds: 1200));
-      final fare = tester.widget<Text>(
+      // RIDE COMPLETED wdone7 (owner, approved 11:58 UTC 24 Dec): the
+      // driver's share is no longer on this screen; the record keeps the
+      // server's 57 (checked with the journal below).
+      expect(
         find.byKey(const ValueKey<String>('ride-completed-fare')),
+        findsNothing,
       );
-      expect(fare.textSpan!.toPlainText(), contains('57'));
+      expect(InMemoryWaybillRepository.instance.last!.fare, contains('57'));
       final early = tester.widget<Text>(
         find.byKey(const ValueKey<String>('ride-completed-early')),
       );

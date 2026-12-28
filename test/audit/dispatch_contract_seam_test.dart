@@ -220,10 +220,19 @@ void main() {
         findsNothing,
       );
       // G4-E7 (owner "Remove short line explain"): an old server's
-      // reasonCode shows nothing; the pill keeps "Exclusive for you".
+      // reasonCode shows nothing; the label keeps "Exclusive for you".
       expect(
-        find.textContaining(RegExp(r'Exclusive for you · [0-8] s')),
-        findsWidgets,
+        find.descendant(of: card, matching: find.text('Exclusive for you')),
+        findsOneWidget,
+      );
+      // The server's own time, never the full 15 s.
+      expect(
+        tester
+            .widget<Text>(
+              find.byKey(const ValueKey<String>('exclusive-timer-text')),
+            )
+            .data,
+        matches(RegExp(r'^[0-8] s$')),
       );
       expect(find.textContaining("Rider's favourite"), findsNothing);
       tester.takeException();

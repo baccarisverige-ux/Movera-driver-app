@@ -5,6 +5,9 @@ class MapPreviewGeneration {
 
   int begin() => ++_generation;
 
+  /// The preview that is up now, for something that joins it later.
+  int get current => _generation;
+
   void cancel() => _generation++;
 
   bool owns(int token) => token == _generation;

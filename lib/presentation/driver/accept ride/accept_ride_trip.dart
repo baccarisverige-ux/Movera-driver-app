@@ -62,7 +62,8 @@ extension _AcceptRideTrip on _AcceptRideState {
       pickupKm: widget.pickupKm,
       bags: widget.bags,
       rideCheckFired: _rideCheckDetector.firedNames,
-      nextOffersStopped: _onTripRadarState == _OnTripRadarState.stopped,
+      nextOffersStopped:
+          _sheet.radarOff || _onTripRadarState == _OnTripRadarState.stopped,
       nextTripId: securedOffer?.id,
       riderName: _riderName,
       guestName: _guestName,
@@ -220,6 +221,7 @@ extension _AcceptRideTrip on _AcceptRideState {
             LiveDriverServices.active &&
             NextTripsSwitch.off.value)) {
       _onTripRadarState = _OnTripRadarState.stopped;
+      _sheet.radarOff = true;
     }
     final next = widget.restoredSnapshot?.next;
     if (next == null) {
@@ -283,10 +285,13 @@ extension _AcceptRideTrip on _AcceptRideState {
       dropoff: waybillRouteLabel(_dropoffAddress, _stopAddresses),
       source: widget.matchedVia,
       driverName: _driverName,
-      riderFare: widget.riderFare,
+      // The server's fare (what the rider pays) as soon as it is known.
+      riderFare:
+          _AcceptRideStateGetters(this)._serverMoney?.riderFare.formatted ??
+          widget.riderFare,
       vehicle: _vehicleLabel,
       licensePlate: _vehiclePlate,
-      passengerCapacity: 4,
+      passengerCapacity: _vehicleSeats,
       paidByCash: _AcceptRidePayment(this)._paidByCashNow,
       paymentMethod: _AcceptRidePayment(this)._paymentMethodNow,
     );
@@ -299,7 +304,11 @@ extension _AcceptRideTrip on _AcceptRideState {
   /// with the waiting fee.
   ({WaybillRecord paid, String? cash}) _settledPaid() {
     var paid = _paidWaybill();
-    var cash = _AcceptRidePayment(this)._paidByCashNow ? _cashToCollect : null;
+    // Without the server's final numbers: what he confirmed on the collect
+    // page, which the server took with the finish.
+    var cash = _AcceptRidePayment(this)._paidByCashNow
+        ? _confirmedCash?.formatted ?? _cashToCollect
+        : null;
     final money = _AcceptRideLive(this)._settledMoney();
     if (money != null) {
       paid = _withMoney(paid, money);
@@ -361,11 +370,10 @@ extension _AcceptRideTrip on _AcceptRideState {
       dropoff: offer.dropoff,
       source: WaybillRecord.exclusiveOfferSource,
       driverName: _driverName,
-      // The rider's fare, unless the save already holds the driver's pay.
-      riderFare: offer.driverEarnings == offer.fare ? null : offer.fare,
+      riderFare: offer.riderFare,
       vehicle: _vehicleLabel,
       licensePlate: _vehiclePlate,
-      passengerCapacity: 4,
+      passengerCapacity: _vehicleSeats,
     );
   }
 
@@ -517,10 +525,14 @@ extension _AcceptRideTrip on _AcceptRideState {
       _rebuild(() {
         if (pickupChanged) {
           _islandNotice = tr.pickupMovedIsland;
+          _islandNoticeNews = TripNews.pickupMoved;
           _islandNoticeKey++;
         }
         if (alert != null) {
           _waitingAlert = alert;
+          _waitingAlertNews = alert == tr.g6AlertNoShow
+              ? TripNews.noShow
+              : TripNews.paidWaiting;
           _waitingAlertKey++;
         }
       });
@@ -550,7 +562,18 @@ extension _AcceptRideTrip on _AcceptRideState {
     if (known != null && _meterWatch.needsStore(known)) {
       unawaited(MeterPriceStore.write(widget.tripId, known));
     }
-    if (changed == null || !mounted) return;
+    if (changed == null || !mounted) {
+      // The first price the server sends: the waybill's fare.
+      final fare = _AcceptRideStateGetters(this)._serverMoney?.riderFare;
+      final current = _waybills.current;
+      if (fare != null &&
+          current != null &&
+          current.tripId == widget.tripId &&
+          current.riderFare != fare.formatted) {
+        _waybills.beginCurrent(current.copyWith(riderFare: fare.formatted));
+      }
+      return;
+    }
     _meterNotice.show(context, changed.formatted);
     _priceOnWaybill(changed);
   }
@@ -576,6 +599,19 @@ extension _AcceptRideTrip on _AcceptRideState {
   /// reach the screen; the stream itself replays what it missed.
   Future<void> _followTick() => _AcceptRideLive(this)._followTickMoved();
 
+  /// This page's timers, waybill and session let go of a trip that is no
+  /// longer driven here (released, or a booked ride that starts later).
+  void _letTripGo() {
+    _waitTimer?.cancel();
+    _nextTripRadarDemoTimer?.cancel();
+    _nextTripRadarMatchTimer?.cancel();
+    _nextTripOfferExpiry?.cancel();
+    _pauseLiveUpdates();
+    _waybills.discardCurrent();
+    _waybills.clearNext();
+    widget.sessionController?.stayOnlineAfterTrip(widget.tripId);
+  }
+
   /// X5: the trip went back to dispatch without this driver. Navigation
   /// and offers stop, the island says so on Home, and the driver is back
   /// to the availability they had.
@@ -586,14 +622,7 @@ extension _AcceptRideTrip on _AcceptRideState {
     TripStatus status, {
     IslandMessage? notice,
   }) async {
-    _waitTimer?.cancel();
-    _nextTripRadarDemoTimer?.cancel();
-    _nextTripRadarMatchTimer?.cancel();
-    _nextTripOfferExpiry?.cancel();
-    _pauseLiveUpdates();
-    _waybills.discardCurrent();
-    _waybills.clearNext();
-    widget.sessionController?.stayOnlineAfterTrip(widget.tripId);
+    _letTripGo();
     final navigator = _navigatorAtTripRoute();
     if (navigator.canPop()) {
       IslandMessages.show(notice ?? HomeIslandNotices.tripRemoved);
@@ -644,13 +673,17 @@ extension _AcceptRideTrip on _AcceptRideState {
   /// tap asks for a fresh one (G7 live fix). No fix at all is not aged.
   bool get _arrivalFixAged =>
       _arrivalTarget != null &&
-      _lastLocation != null &&
-      _lastLocation?.isUsableAt(DateTime.now()) != true;
+      (_lastLocation ?? _arrivalFix) != null &&
+      _lastLocation?.isUsableAt(DateTime.now()) != true &&
+      !_AcceptRideLive(this)._wideFixNow;
 
   Future<void> _onArrivedTap() async {
     // G7 live fix 3: a held fix at the target counts at once; the tap no
     // longer waits for a one-shot read a still browser never answers.
-    final near = _nearArrivalTarget || _AcceptRideLive(this)._nearByHeldFix;
+    final near =
+        _nearArrivalTarget ||
+        _AcceptRideLive(this)._nearByHeldFix ||
+        _AcceptRideLive(this)._wideFixReachesTarget;
     if (!near && _arrivalFixAged) {
       // G7 live fix: a parked phone (a browser above all) may send no new
       // fix while it stands still, so the last one ages past its 30 s and
@@ -660,7 +693,9 @@ extension _AcceptRideTrip on _AcceptRideState {
       await _freshFixForArrival();
       if (!mounted) return;
     }
-    if (!near && !_nearArrivalTarget) {
+    if (!near &&
+        !_nearArrivalTarget &&
+        !_AcceptRideLive(this)._wideFixReachesTarget) {
       _blockedArrival();
       return;
     }
@@ -881,7 +916,7 @@ extension _AcceptRideTrip on _AcceptRideState {
   /// The map's padding over a sheet this tall.
   EdgeInsets _mapPadding(double sheetHeight) =>
       MapOverlayInsets.forActiveRide(
-        safeTop: MediaQuery.paddingOf(context).top,
+        safeTop: RideEdgeFrame.topOf(context),
         collapsedSheet: sheetHeight,
         // driver-77: browsing keeps the anchor; a flip moves the map.
       ).drivingInsets(
@@ -908,7 +943,7 @@ extension _AcceptRideTrip on _AcceptRideState {
       // The camera keeps its own padding; this only places Google's logo.
       return (
         padding: padding.copyWith(
-          top: MediaQuery.paddingOf(context).top,
+          top: RideEdgeFrame.topOf(context),
           bottom: bottom,
         ),
         lift: 0,
@@ -918,7 +953,7 @@ extension _AcceptRideTrip on _AcceptRideState {
       padding: padding.copyWith(
         top: whole(
           math.min(
-            math.max(padding.top, MediaQuery.paddingOf(context).top + 210),
+            math.max(padding.top, RideEdgeFrame.topOf(context) + 210),
             height - bottom - SheetMapRule.minRoom,
           ),
         ),
@@ -1166,7 +1201,10 @@ extension _AcceptRideTrip on _AcceptRideState {
         _rideCheckDetector.startTrip(_rideCheckNow);
         _demoDrive?.startTrip();
         await _rideLifecycle.persistNow();
-        _onTripRadarState = _OnTripRadarState.scanning;
+        // Turned off on the way to the pickup: it stays off.
+        _onTripRadarState = _sheet.radarOff
+            ? _OnTripRadarState.stopped
+            : _OnTripRadarState.scanning;
         _nextTripRadarOffer = null;
         if (mounted) {
           _rebuild(() {});
@@ -1351,6 +1389,8 @@ extension _AcceptRideTrip on _AcceptRideState {
       return;
     }
     _waybills.completeCurrent();
+    await _sheet.finished();
+    if (!mounted) return;
     // Fix job 5 (owner 2026-11-05): the next trip — a live one he accepted
     // during this trip, or a booked ride whose time to drive is near — opens
     // on screen after this one, with an information popup (OK only).
@@ -1360,23 +1400,26 @@ extension _AcceptRideTrip on _AcceptRideState {
     Future<Widget?>? nextRideLater;
     if (nextRide == null) {
       final screen = widget, waybills = _waybills;
-      nextRideLater = openNextTripAfter(screen.tripId).then<Widget?>(
-        (opened) => opened == null
-            ? null
-            : NextTripPopupHost(
-                next: opened.next,
-                child: AcceptRide.fromPersisted(
-                  opened.ride,
-                  locationRepository: screen.locationRepository,
-                  routeRepository: screen.routeRepository,
-                  waybillRepository: waybills,
-                  sessionController: screen.sessionController,
-                  activeRideRepository: screen.activeRideRepository,
-                  dispatchRepository: screen.dispatchRepository,
-                ),
-              ),
-        onError: (Object _) => null,
-      );
+      nextRideLater = openNextTripAfter(screen.tripId).then<Widget?>((opened) {
+        if (opened == null) return null;
+        final booked = opened.next.booked;
+        final ride = tripScreenFor(
+          opened.ride,
+          start: TripScreenStart.saved,
+          justAccepted: true,
+          // A booked ride has its own sheet, with Cancel ride.
+          bookedStart: booked,
+          locationRepository: screen.locationRepository,
+          routeRepository: screen.routeRepository,
+          waybillRepository: waybills,
+          sessionController: screen.sessionController,
+          activeRideRepository: screen.activeRideRepository,
+          dispatchRepository: screen.dispatchRepository,
+        );
+        return booked
+            ? ride
+            : NextTripPopupHost(next: opened.next, child: ride);
+      }, onError: (Object _) => null);
     }
     Navigator.of(context).pushReplacement(
       BottomToTopTransition(
@@ -1389,6 +1432,7 @@ extension _AcceptRideTrip on _AcceptRideState {
           nextRideLater: nextRideLater,
           paidByCash: _AcceptRidePayment(this)._paidByCashNow,
           paymentMethod: _AcceptRidePayment(this)._paymentMethodNow,
+          cashCollected: _settledPaid().cash,
           receiptNumber: _AcceptRideStateGetters(
             this,
           )._serverMoney?.finish?.receiptNumber,

@@ -8,15 +8,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:movera/presentation/driver/accept%20ride/trip_island.dart';
+import 'package:movera/presentation/driver/accept%20ride/navigation_instruction_banner.dart';
+import 'package:movera/presentation/driver/accept%20ride/ride_top.dart';
 import 'package:movera/core/island/trip_island_controller.dart';
 import 'package:movera/core/routing/route_instruction.dart';
 import 'package:movera/presentation/driver/accept%20ride/adaptive_trip_island.dart';
-import 'package:movera/presentation/driver/accept%20ride/island_icons.dart';
-import 'package:movera/presentation/driver/accept%20ride/island_morph.dart';
 import 'package:movera/presentation/driver/home/components/digital_island.dart';
 
-import 'island_side_targets.dart';
+import '../../integration_test/trip_options_way.dart';
 
 Widget surface({
   int? seconds,
@@ -82,6 +81,33 @@ Widget surface({
   ),
 );
 
+final _black = find.byKey(const ValueKey('ride-top-black'));
+final _grey = find.byKey(const ValueKey('ride-top-grey'));
+
+/// The small line above the title ("180 m").
+String? _above(WidgetTester tester) {
+  final line = find.byKey(const ValueKey('ride-top-above'));
+  return line.evaluate().isEmpty ? null : tester.widget<Text>(line).data;
+}
+
+/// Decision 318: no touch on the black does anything, wherever it falls.
+Future<void> _touchBlackEverywhere(WidgetTester tester) async {
+  final box = tester.getRect(_black);
+  for (final x in [.08, .3, .5, .7, .95]) {
+    for (final y in [.1, .5, .95]) {
+      final at = box.topLeft + Offset(box.width * x, box.height * y);
+      await tester.tapAt(at);
+      await tester.pump(const Duration(milliseconds: 60));
+      await tester.longPressAt(at);
+      await tester.pump(const Duration(milliseconds: 60));
+    }
+  }
+  await tester.pump(const Duration(milliseconds: 400));
+  expect(find.byKey(const ValueKey('trip-default-island')), findsNothing);
+  expect(find.byType(DigitalIslandShell), findsNothing);
+  expect(find.byType(BottomSheet), findsNothing);
+}
+
 void main() {
   _islandFeatures();
   testWidgets('Record rendered guidance and alternating waiting views', (
@@ -105,21 +131,9 @@ void main() {
     }
     Future<void> capture(String name) async {
       await tester.pump();
-      final size = tester.getSize(
-        find.byKey(const ValueKey('island-morph-shell')),
-      );
-      // Frames include mid-morph sizes: always between Home and the route
-      // island, never smaller than Home.
-      expect(
-        size.height,
-        greaterThanOrEqualTo(TripIslandGeometry.height - .01),
-      );
-      expect(
-        size.height,
-        lessThanOrEqualTo(AdaptiveTripIsland.routeHeight + .01),
-      );
-      expect(size.width, greaterThanOrEqualTo(TripIslandGeometry.width - .01));
-      expect(size.width, lessThanOrEqualTo(640 - 24));
+      // Every frame, also while the grey space opens: one height, the whole
+      // width.
+      expect(tester.getSize(_black), const Size(320, RideTop.blackHeight));
       final boundary = tester.renderObject<RenderRepaintBoundary>(
         find.byKey(const ValueKey('island-visual-proof')),
       );
@@ -243,75 +257,62 @@ void main() {
     await tester.pump(const Duration(seconds: 3));
     await tester.pump(const Duration(milliseconds: 800));
     await capture('11-arrival-destination');
-    await tester.tap(find.text('Arriving'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 800));
-    expect(find.byKey(const ValueKey('trip-default-island')), findsOneWidget);
-    await capture('00-default');
+    // Decision 318: the touch that showed the Home island does nothing.
+    await _touchBlackEverywhere(tester);
+    expect(find.text('Arriving soon'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });
-  testWidgets(
-    'Route instructions use the route island: distance large, no cut text',
-    (tester) async {
-      await tester.pumpWidget(
-        surface(
-          banner: const NavigationBanner(
-            primary: 'Turn right in 180 m',
-            distanceLabel: '180 m',
-            roadName: 'Sveavägen',
-            symbol: NavigationBannerSymbol.right,
-          ),
+  testWidgets('Route instructions stand in the black part, the distance once', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      surface(
+        banner: const NavigationBanner(
+          primary: 'Turn right in 180 m',
+          distanceLabel: '180 m',
+          roadName: 'Sveavägen',
+          symbol: NavigationBannerSymbol.right,
         ),
-      );
-      await tester.pump(const Duration(seconds: 1));
-      final shell = find.byKey(const ValueKey('island-morph-shell'));
-      expect(
-        tester.getSize(shell),
-        const Size(320 - 24, AdaptiveTripIsland.routeHeight),
-      );
-      // The distance is shown once, large; the instruction without it.
-      expect(find.text('Turn right'), findsOneWidget);
-      expect(find.text('Sveavägen'), findsOneWidget);
-      expect(find.byKey(const ValueKey('island-distance')), findsOneWidget);
-      expect(find.byKey(const ValueKey('island-route-strip')), findsOneWidget);
-      expect(tester.takeException(), isNull);
-      await tester.pumpWidget(const SizedBox());
-    },
-  );
-  testWidgets(
-    'No radar button on the route island; radar stays in the long-press tools',
-    (tester) async {
-      var radar = 0;
-      await tester.pumpWidget(
-        surface(radarVisible: true, radar: () => radar++),
-      );
-      await tester.pump(const Duration(seconds: 1));
-      expect(
-        find.byKey(const ValueKey('trip-guidance-island')),
-        findsOneWidget,
-      );
-      // driver-u190: a radar button would draw the tools' radar icon.
-      expect(find.byIcon(Icons.radar_rounded), findsNothing);
-      expect(find.byTooltip('Turn Exclusive offers on'), findsNothing);
-      await tester.longPress(find.byKey(const ValueKey('island-morph-shell')));
-      await tester.pumpAndSettle();
-      // While driving a rider only Exclusive offers come (Q18).
-      await tester.tap(find.text('Turn Exclusive offers on'));
-      await tester.pumpAndSettle();
-      expect(radar, 1);
-      await tester.pumpWidget(const SizedBox());
-      await tester.pump(const Duration(seconds: 3));
-    },
-  );
+      ),
+    );
+    await tester.pump(const Duration(seconds: 1));
+    expect(tester.getSize(_black), const Size(320, RideTop.blackHeight));
+    // The distance is shown once, above; the instruction without it.
+    expect(find.text('Turn right'), findsOneWidget);
+    expect(find.text('Sveavägen'), findsOneWidget);
+    expect(_above(tester), '180 m');
+    expect(_grey, findsNothing);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+  testWidgets('No radar button on the ride top; a long press opens nothing', (
+    tester,
+  ) async {
+    var radar = 0;
+    await tester.pumpWidget(surface(radarVisible: true, radar: () => radar++));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byKey(const ValueKey('trip-guidance-island')), findsOneWidget);
+    // driver-u190: a radar button would draw the tools' radar icon.
+    expect(find.byIcon(Icons.radar_rounded), findsNothing);
+    expect(find.byTooltip('Turn Exclusive offers on'), findsNothing);
+    await tester.longPress(_black);
+    await tester.pumpAndSettle();
+    expect(find.text('Turn Exclusive offers on'), findsNothing);
+    openIslandTools(tester);
+    await tester.pumpAndSettle();
+    // While driving a rider only Exclusive offers come (Q18).
+    await tester.tap(find.text('Turn Exclusive offers on'));
+    await tester.pumpAndSettle();
+    expect(radar, 1);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 3));
+  });
   testWidgets('Large number is the distance to the point, never the route', (
     tester,
   ) async {
-    String? number() {
-      final distance = find.byKey(const ValueKey('island-distance'));
-      if (distance.evaluate().isEmpty) return null;
-      return tester.widget<Text>(distance).textSpan!.toPlainText();
-    }
+    String? number() =>
+        RegExp(r'[\d.,]+ k?m$').firstMatch(_above(tester) ?? '')?.group(0);
 
     Future<void> show({
       required NavigationBanner banner,
@@ -337,9 +338,8 @@ void main() {
         symbol: NavigationBannerSymbol.arrive,
       ),
     );
-    expect(find.text('Arriving'), findsOneWidget);
-    expect(number(), '150m');
-    // At the pickup, waiting there, or no distance known: icon only.
+    expect(_above(tester), 'Arriving soon · 150 m');
+    // At the pickup, waiting there, or no distance known: no number.
     await show(
       arrival: 'Pickup',
       arrived: true,
@@ -374,65 +374,58 @@ void main() {
         symbol: NavigationBannerSymbol.exitLeft,
       ),
     );
-    expect(number(), '700m');
+    expect(number(), '700 m');
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });
-  testWidgets('Every island has one 0.5 px white contour', (tester) async {
-    List<Border> contours() => [
-      for (final box in tester.widgetList<DecoratedBox>(
-        find.descendant(
-          of: find.byKey(const ValueKey('island-morph-shell')),
-          matching: find.byType(DecoratedBox),
+  testWidgets('Pure black and one grey: straight, no border, no light line', (
+    tester,
+  ) async {
+    for (final (island, open) in [
+      (surface(), false),
+      (
+        surface(
+          banner: const NavigationBanner(
+            primary: 'Turn right',
+            distanceLabel: '',
+            status: 'Recalculating route…',
+          ),
         ),
-      ))
-        if ((box.decoration as BoxDecoration?)?.border case final Border b
-            when b.top.color.a > 0)
-          b,
-    ];
-    // Route panel, status pill and waiting pill: the morph draws it.
-    for (final island in [
-      surface(),
-      surface(
-        banner: const NavigationBanner(
-          primary: 'Turn right',
-          distanceLabel: '',
-          status: 'Recalculating route…',
-        ),
+        false,
       ),
-      surface(seconds: 125),
+      (surface(seconds: 125), true),
     ]) {
+      await tester.pumpWidget(const SizedBox());
       await tester.pumpWidget(island);
       await tester.pump(const Duration(seconds: 1));
-      final border = contours().single;
-      expect(border.top.width, IslandMorph.contourWidth);
-      expect(border.top.color, Colors.white);
-      expect(border.isUniform, isTrue);
+      expect(tester.getRect(_black), const Rect.fromLTWH(0, 0, 320, 97));
+      final decorations = [
+        for (final box in tester.widgetList<DecoratedBox>(
+          find.descendant(
+            of: find.byType(AdaptiveTripIsland),
+            matching: find.byType(DecoratedBox),
+          ),
+        ))
+          box.decoration as BoxDecoration,
+      ];
+      for (final d in decorations) {
+        expect(d.border, isNull);
+        expect(d.borderRadius, isNull);
+        expect(d.gradient, isNull);
+        expect(d.image, isNull);
+        for (final s in d.boxShadow ?? const <BoxShadow>[]) {
+          expect(s.color.withValues(alpha: 1), Colors.black);
+        }
+      }
+      expect(
+        [for (final d in decorations) ?d.color],
+        [if (open) const Color(0xFF3A3E45), const Color(0xFF000000)],
+      );
+      expect(_grey, open ? findsOneWidget : findsNothing);
+      if (open) {
+        expect(tester.getRect(_grey), const Rect.fromLTWH(0, 97, 320, 40));
+      }
     }
-    // The Home island inside: its own contour only, 0.5 px once scaled.
-    await tester.tap(find.byKey(const ValueKey('island-morph-shell')));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 900));
-    expect(find.byKey(const ValueKey('trip-default-island')), findsOneWidget);
-    final border = contours().single;
-    expect(border.top.color, Colors.white);
-    expect(
-      border.top.width * TripIslandGeometry.scale,
-      closeTo(IslandMorph.contourWidth, 1e-9),
-    );
-    expect(
-      tester
-          .widget<AnimatedContainer>(
-            find
-                .descendant(
-                  of: find.byType(DigitalIslandShell),
-                  matching: find.byType(AnimatedContainer),
-                )
-                .first,
-          )
-          .decoration,
-      isA<BoxDecoration>().having((d) => d.border, 'no second border', isNull),
-    );
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 3));
   });
@@ -451,96 +444,93 @@ void main() {
     );
     await tester.pumpWidget(surface(banner: right));
     await tester.pump(const Duration(seconds: 1));
-    final shell = find.byKey(const ValueKey('island-morph-shell'));
-    final size = tester.getSize(shell);
+    final size = tester.getSize(_black);
     await tester.pumpWidget(surface(banner: left));
     await tester.pump();
     // The new text is there at once; the old one is gone, not fading.
     expect(find.text('Turn left'), findsOneWidget);
     expect(find.text('Turn right'), findsNothing);
-    expect(tester.getSize(shell), size);
+    expect(tester.getSize(_black), size);
     for (final frame in [16, 100, 250]) {
       await tester.pump(Duration(milliseconds: frame));
-      expect(tester.getSize(shell), size);
+      expect(tester.getSize(_black), size);
       expect(find.text('Turn right'), findsNothing);
     }
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });
   for (final width in const [320.0, 390.0]) {
-    testWidgets('UI-12 trip island Menu and Search take touches in 48x48 at '
+    testWidgets('No Menu, Search or route touch is left on the black at '
         '$width wide, text 130 %', (tester) async {
-      var menus = 0;
-      var searches = 0;
+      var touched = 0;
       await tester.pumpWidget(
         surface(
           width: width,
           textScale: 1.3,
-          menu: () => menus++,
-          search: () => searches++,
+          menu: () => touched++,
+          search: () => touched++,
+          route: () => touched++,
+          radar: () => touched++,
+          radarVisible: true,
         ),
       );
-      // The route face it opens on overflows at 320 wide, text 130 %, on
-      // main too (a separate finding); this test is about the default face.
-      tester.takeException();
-      await tester.tap(find.byKey(const ValueKey('island-morph-shell')));
-      await tester.pump();
       await tester.pump(const Duration(milliseconds: 900));
-      expect(find.byKey(const ValueKey('trip-default-island')), findsOneWidget);
-      // The island paints exactly as on main.
-      expect(
-        tester.getSize(find.byKey(const ValueKey('island-morph-shell'))),
-        const Size(TripIslandGeometry.width, TripIslandGeometry.height),
-      );
-      final menu = find.descendant(
-        of: find.byTooltip('Menu'),
-        matching: find.byType(InkWell),
-      );
-      final search = find.byKey(const ValueKey<String>('trip-island-search'));
-      for (final visible in [tester.getRect(menu), tester.getRect(search)]) {
-        expect(visible.width, closeTo(54 * TripIslandGeometry.scale, .01));
-        expect(visible.height, closeTo(TripIslandGeometry.height, .01));
-      }
-      expectSideTargets(
-        tester,
-        menu: menu,
-        search: search,
-        middle: find.byKey(const ValueKey<String>('trip-island-middle')),
-        screenWidth: width,
-      );
-      // A real tap at the outer bottom corner of each box works.
-      final (menuBox, searchBox) = sideTargetBoxes(
-        tester.getRect(menu),
-        tester.getRect(search),
-      );
-      await tester.tapAt(menuBox.bottomLeft + const Offset(1, -1));
-      await tester.pump(const Duration(milliseconds: 100));
-      await tester.tapAt(searchBox.bottomRight + const Offset(-1, -1));
-      await tester.pump(const Duration(milliseconds: 100));
-      expect(menus, 1);
-      expect(searches, 1);
+      await _touchBlackEverywhere(tester);
+      expect(touched, 0);
+      expect(find.byTooltip('Menu'), findsNothing);
+      expect(find.byTooltip('Trip route and options'), findsNothing);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(seconds: 3));
     });
   }
 
-  testWidgets('Touch shows the Home island at exactly Home size', (
+  testWidgets('Nothing on the black is a button for a screen reader', (
     tester,
   ) async {
-    await tester.pumpWidget(surface());
-    await tester.tap(find.byKey(const ValueKey('island-morph-shell')));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 900));
-    expect(find.byKey(const ValueKey('trip-default-island')), findsOneWidget);
-    expect(
-      tester.getSize(find.byKey(const ValueKey('island-morph-shell'))),
-      const Size(TripIslandGeometry.width, TripIslandGeometry.height),
-    );
+    final semantics = tester.ensureSemantics();
+    for (final seconds in [null, 125]) {
+      await tester.pumpWidget(surface(seconds: seconds));
+      await tester.pump(const Duration(milliseconds: 900));
+      var read = 0, buttons = 0;
+      void visit(SemanticsNode node) {
+        final data = node.getSemanticsData();
+        final at = MatrixUtils.transformRect(
+          node.transform ?? Matrix4.identity(),
+          node.rect,
+        );
+        if (data.label.contains('Roundabout')) read++;
+        if (data.flagsCollection.isButton ||
+            data.hasAction(SemanticsAction.tap) ||
+            data.hasAction(SemanticsAction.longPress)) {
+          buttons++;
+          expect(data.label, 'Waiting time, 02:05');
+          expect(at.height, 40);
+        }
+        node.visitChildren((child) {
+          visit(child);
+          return true;
+        });
+      }
+
+      visit(
+        tester
+            .binding
+            .renderViews
+            .first
+            .owner!
+            .semanticsOwner!
+            .rootSemanticsNode!,
+      );
+      expect(read, 1);
+      // Only the waiting clock in the grey space.
+      expect(buttons, seconds == null ? 0 : 1);
+    }
+    semantics.dispose();
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 3));
   });
-  testWidgets('Trip island sits exactly where Home draws its island', (
+  testWidgets('The ride check pill keeps its place under the clock', (
     tester,
   ) async {
     late double top;
@@ -555,22 +545,15 @@ void main() {
         ),
       ),
     );
-    expect(top, 43, reason: 'Home: max(top padding - 4, 10).');
+    expect(top, 43);
   });
-  testWidgets('Normal islands stay compact at phone width', (tester) async {
+  testWidgets('One line of grey is 40 high, the black 97', (tester) async {
     await tester.pumpWidget(surface(width: 375));
-    final driving = tester.getSize(
-      find.byKey(const ValueKey('island-morph-shell')),
-    );
-    expect(driving, const Size(375 - 24, AdaptiveTripIsland.routeHeight));
+    expect(tester.getSize(_black), const Size(375, 97));
     await tester.pumpWidget(surface(width: 375, seconds: 155));
     await tester.pump(const Duration(seconds: 1));
-    final waiting = tester.getSize(
-      find.byKey(const ValueKey('island-morph-shell')),
-    );
-    expect(waiting.height, TripIslandGeometry.height);
-    expect(waiting.width, lessThanOrEqualTo(TripIslandGeometry.maximumWidth));
-    expect(waiting.width, closeTo(TripIslandGeometry.width, .001));
+    expect(tester.getSize(_black), const Size(375, 97));
+    expect(tester.getSize(_grey), const Size(375, 40));
     await tester.pumpWidget(const SizedBox());
   });
   testWidgets(
@@ -579,16 +562,12 @@ void main() {
       await tester.pumpWidget(
         surface(seconds: 9, waitingMessage: 'Waiting at stop 2'),
       );
-      final size = tester.getSize(
-        find.byKey(const ValueKey('island-morph-shell')),
-      );
+      await tester.pump(const Duration(milliseconds: 400));
+      final size = tester.getSize(_grey);
       await tester.pumpWidget(
         surface(seconds: 10, waitingMessage: 'Waiting at stop 2'),
       );
-      expect(
-        tester.getSize(find.byKey(const ValueKey('island-morph-shell'))),
-        size,
-      );
+      expect(tester.getSize(_grey), size);
       await tester.pump(const Duration(seconds: 8));
       await tester.pump(const Duration(seconds: 1));
       expect(find.text('Waiting at stop 2'), findsOneWidget);
@@ -611,51 +590,30 @@ void main() {
     );
     await tester.pump(const Duration(seconds: 8));
     await tester.pump(const Duration(seconds: 1));
-    expect(
-      tester.getSize(find.byKey(const ValueKey('island-morph-shell'))).width,
-      lessThanOrEqualTo(256),
-    );
+    expect(tester.getSize(_grey).width, 280);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });
-  testWidgets(
-    'Island presents one maneuver and relocated route; touch restores after idle',
-    (tester) async {
-      var route = 0;
-      await tester.pumpWidget(surface(route: () => route++));
-      expect(find.text('Roundabout, exit 3'), findsOneWidget);
-      // Swedish roundabout: counterclockwise, exit number on the icon.
-      final cue = tester
-          .widgetList<CustomPaint>(find.byType(CustomPaint))
-          .map((paint) => paint.painter)
-          .whereType<RoundaboutCuePainter>()
-          .single;
-      expect(cue.exitNumber, '3');
-      expect(find.text('Sveavägen 20'), findsNothing);
-      expect(find.text('To pickup'), findsNothing);
-      expect(find.text('Sveavägen'), findsOneWidget);
-      await tester.tap(find.byTooltip('Trip route and options'));
-      await tester.pump();
-      expect(
-        route,
-        1,
-        reason: 'Touching the island must not swallow its controls.',
-      );
-      await tester.pump(const Duration(milliseconds: 900));
-      expect(find.byKey(const ValueKey('trip-default-island')), findsOneWidget);
-      await tester.pump(const Duration(milliseconds: 900));
-      expect(find.byKey(const ValueKey('trip-default-island')), findsOneWidget);
-      await tester.pump(const Duration(milliseconds: 300));
-      await tester.pump(const Duration(milliseconds: 900));
-      expect(
-        find.byKey(const ValueKey('trip-guidance-island')),
-        findsOneWidget,
-      );
-      expect(find.byKey(const ValueKey('trip-default-island')), findsNothing);
-      expect(tester.takeException(), isNull);
-      await tester.pumpWidget(const SizedBox());
-    },
-  );
+  testWidgets('One maneuver is shown and a touch leaves it there', (
+    tester,
+  ) async {
+    var route = 0;
+    await tester.pumpWidget(surface(route: () => route++));
+    expect(find.text('Roundabout, exit 3'), findsOneWidget);
+    // Swedish roundabout: counterclockwise; exit 3 leaves to the left.
+    expect(
+      find.byKey(const ValueKey('ride-top-icon-roundabout_left')),
+      findsOneWidget,
+    );
+    expect(find.text('Sveavägen 20'), findsNothing);
+    expect(find.text('To pickup'), findsNothing);
+    expect(find.text('Sveavägen'), findsOneWidget);
+    await _touchBlackEverywhere(tester);
+    expect(route, 0);
+    expect(find.byKey(const ValueKey('trip-guidance-island')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
 
   testWidgets('Waiting alternates timer and rider name, then disposes timers', (
     tester,
@@ -696,6 +654,7 @@ Widget _trip(
   NavigationBanner banner, {
   String? arrival,
   bool arrived = false,
+  ArrivalPointKind? point,
   ValueNotifier<double>? sheet,
 }) => MaterialApp(
   home: Scaffold(
@@ -710,6 +669,7 @@ Widget _trip(
         eta: '1 min',
         arrival: arrival,
         arrived: arrived,
+        pointKind: point,
         progress: .9,
         waitingMessage: 'Waiting for Angelica',
         lastTripLabel: '120 kr',
@@ -728,11 +688,11 @@ Widget _trip(
 );
 
 void _islandFeatures() {
-  testWidgets('arriving icon pin colour follows the point', (tester) async {
-    for (final (label, word, pin) in [
-      ('Pickup', 'Arriving', ArrivingRoadPainter.pickup),
-      ('Stop 2', 'Stop 2', ArrivingRoadPainter.stop),
-      ('Destination', 'Arriving', ArrivingRoadPainter.dropOff),
+  testWidgets('arriving: a picture of its own for each point', (tester) async {
+    for (final (label, word, point, picture) in [
+      ('Pickup', '', ArrivalPointKind.pickup, 'pickup'),
+      ('Stop 2', ' · Stop 2', ArrivalPointKind.stop, 'stop'),
+      ('Destination', '', ArrivalPointKind.destination, 'dropoff'),
     ]) {
       await tester.pumpWidget(
         _trip(
@@ -742,14 +702,15 @@ void _islandFeatures() {
             symbol: NavigationBannerSymbol.arrive,
           ),
           arrival: label,
+          point: point,
         ),
       );
       await tester.pump(const Duration(seconds: 1));
-      final icon = tester.widget<CustomPaint>(
-        find.byKey(const ValueKey('island-arriving-icon')),
+      expect(
+        find.byKey(ValueKey('ride-top-icon-arrived_$picture')),
+        findsOneWidget,
       );
-      expect((icon.painter! as ArrivingRoadPainter).pin, pin);
-      expect(find.text(word), findsOneWidget);
+      expect(_above(tester), 'Arriving soon$word · 150 m');
       expect(find.text('Kungsgatan 42'), findsOneWidget);
     }
     await tester.pumpWidget(const SizedBox());
@@ -773,53 +734,79 @@ void _islandFeatures() {
     expect(find.byKey(const ValueKey('lane-2-use')), findsOneWidget);
     expect(find.byKey(const ValueKey('lane-3-use')), findsOneWidget);
     expect(find.byKey(const ValueKey('lane-0-other')), findsOneWidget);
-    expect(find.text('Use the 2 right lanes'), findsOneWidget);
-    // After ~6 s the strip goes back to the arrival time.
+    // The words are read out; the picture has only the arrows (318).
+    expect(find.bySemanticsLabel('Use the 2 right lanes'), findsOneWidget);
+    // After ~6 s the grey space closes.
     await tester.pump(TripStripController.laneTime);
-    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(_grey, findsNothing);
     expect(find.byKey(const ValueKey('lane-2-use')), findsNothing);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 10));
   });
 
-  testWidgets('strip tucks under the island when arriving or sheet is up', (
-    tester,
-  ) async {
+  testWidgets('a message opens and closes the grey space; it closes at once '
+      'when arriving or when the sheet is up', (tester) async {
     double height() =>
-        tester.getSize(find.byKey(const ValueKey('island-morph-shell'))).height;
-    const turn = NavigationBanner(
+        _grey.evaluate().isEmpty ? 0 : tester.getSize(_grey).height;
+    NavigationBanner turn({bool toll = false}) => NavigationBanner(
       primary: 'Turn right in 300 m',
       distanceLabel: '300 m',
       symbol: NavigationBannerSymbol.right,
+      toll: toll,
     );
+    Future<void> settle() async {
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+    }
+
     final sheet = ValueNotifier<double>(0);
-    await tester.pumpWidget(_trip(turn, sheet: sheet));
-    await tester.pump(const Duration(seconds: 1));
-    expect(height(), AdaptiveTripIsland.routeHeight);
+    await tester.pumpWidget(_trip(turn(), sheet: sheet));
+    await settle();
+    expect(height(), 0);
+    // A message: open, 4 s, closed again.
+    await tester.pumpWidget(_trip(turn(toll: true), sheet: sheet));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    final opening = tester.getRect(
+      find.ancestor(of: _grey, matching: find.byType(ClipRect)).first,
+    );
+    expect(opening.top, 97, reason: 'It comes out from under the black.');
+    expect(opening.height, inExclusiveRange(0, 40));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Toll ahead'), findsOneWidget);
+    expect(height(), 40);
+    expect(tester.getSize(_black).height, 97);
+    await tester.pump(const Duration(milliseconds: 3700));
+    await settle();
+    expect(height(), 0);
+    // The sheet up: the message goes.
+    await tester.pumpWidget(_trip(turn(), sheet: sheet));
+    await tester.pumpWidget(_trip(turn(toll: true), sheet: sheet));
+    await settle();
+    expect(height(), 40);
     sheet.value = .9;
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    const tucked =
-        AdaptiveTripIsland.routeHeight - AdaptiveTripIsland.stripHeight;
-    expect(height(), tucked);
+    await settle();
+    expect(height(), 0);
     sheet.value = 0;
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(height(), AdaptiveTripIsland.routeHeight);
-    // Arriving at the pickup: tucked.
+    await settle();
+    expect(height(), 0);
+    // Arriving at the pickup: no road message.
     await tester.pumpWidget(
       _trip(
         const NavigationBanner(
           primary: 'Pickup',
           distanceLabel: 'in 40 m',
           symbol: NavigationBannerSymbol.arrive,
+          toll: true,
         ),
         arrival: 'Pickup',
         sheet: sheet,
       ),
     );
-    await tester.pump(const Duration(seconds: 1));
-    expect(height(), closeTo(tucked, .01));
+    await settle();
+    expect(height(), 0);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 10));
   });

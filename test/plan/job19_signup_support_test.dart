@@ -207,10 +207,12 @@ void main() {
     await settle(tester);
     await tester.tap(find.byKey(const ValueKey('live-ticket-new')));
     await settle(tester);
-    await tester.enterText(
-      find.byKey(const ValueKey('live-ticket-subject')),
-      'Country',
-    );
+    // Movera asks first; the field comes after his choice.
+    await settle(tester);
+    await tester.tap(find.byKey(const ValueKey('live-ticket-choice-account')));
+    for (var i = 0; i < 4; i++) {
+      await settle(tester);
+    }
     await tester.enterText(
       find.byKey(const ValueKey('live-ticket-message')),
       'I chose the wrong country',
@@ -218,9 +220,21 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('live-ticket-send')));
     await settle(tester);
     expect(posted.single['text'], 'I chose the wrong country');
+    // The conversation he opened by sending, then Support, then here.
+    expect(find.byKey(const ValueKey('live-ticket-reply')), findsOneWidget);
     await tester.pageBack();
     await settle(tester);
-    expect(tester.widget<TextField>(first).controller!.text, 'Ana');
+    await tester.pageBack();
+    await settle(tester);
+    expect(
+      tester
+          .widget<TextField>(
+            find.descendant(of: first, matching: find.byType(TextField)),
+          )
+          .controller!
+          .text,
+      'Ana',
+    );
     await close(tester);
   });
 

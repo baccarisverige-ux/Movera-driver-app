@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:movera/presentation/driver/content/home_top_edge.dart';
 
 Duration _motionDuration(int milliseconds) =>
     WidgetsBinding
@@ -47,7 +48,7 @@ class BottomToTopTransition extends ModalRoute<void> {
     Animation<double> animation,
     Animation<double> secondaryAnimation,
   ) {
-    return page;
+    return DriverPageTop(child: page);
   }
 
   @override
@@ -114,7 +115,7 @@ class ActiveRideTransition extends ModalRoute<void> {
     Animation<double> animation,
     Animation<double> secondaryAnimation,
   ) {
-    return page;
+    return DriverPageTop(child: page);
   }
 
   @override
@@ -133,7 +134,8 @@ class TopToBottomTransition extends PageRouteBuilder {
 
   TopToBottomTransition(this.page)
     : super(
-        pageBuilder: (context, animation, anotherAnimation) => page,
+        pageBuilder: (context, animation, anotherAnimation) =>
+            DriverPageTop(child: page),
         transitionDuration: _motionDuration(280),
         reverseTransitionDuration: _motionDuration(200),
         transitionsBuilder: (context, animation, anotherAnimation, child) {
@@ -162,7 +164,8 @@ class SwitchTransition extends PageRouteBuilder {
 
   SwitchTransition(this.page)
     : super(
-        pageBuilder: (context, animation, anotherAnimation) => page,
+        pageBuilder: (context, animation, anotherAnimation) =>
+            DriverPageTop(child: page),
         transitionDuration: _motionDuration(280),
         reverseTransitionDuration: _motionDuration(200),
         transitionsBuilder: (context, animation, anotherAnimation, child) {
@@ -192,7 +195,8 @@ class LeftToRightTransition extends PageRouteBuilder {
 
   LeftToRightTransition(this.page)
     : super(
-        pageBuilder: (context, animation, anotherAnimation) => page,
+        pageBuilder: (context, animation, anotherAnimation) =>
+            DriverPageTop(child: page),
         transitionDuration: _motionDuration(280),
         reverseTransitionDuration: _motionDuration(200),
         transitionsBuilder: (context, animation, anotherAnimation, child) {
@@ -222,7 +226,8 @@ class RightToLeftTransition extends PageRouteBuilder {
 
   RightToLeftTransition(this.page)
     : super(
-        pageBuilder: (context, animation, anotherAnimation) => page,
+        pageBuilder: (context, animation, anotherAnimation) =>
+            DriverPageTop(child: page),
         transitionDuration: _motionDuration(280),
         reverseTransitionDuration: _motionDuration(200),
         transitionsBuilder: (context, animation, anotherAnimation, child) {

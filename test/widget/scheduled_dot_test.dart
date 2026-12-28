@@ -27,7 +27,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(const MaterialApp(home: ScheduledRidesScreen()));
-    expect(find.text('02'), findsOneWidget);
+    expect(find.bySemanticsLabel('2 new'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
     expect(ScheduledRideStore.openRequests.value, 2);
   });

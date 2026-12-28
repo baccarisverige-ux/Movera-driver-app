@@ -64,8 +64,9 @@ void main() {
     for (final text in ['First', 'We got it', 'I am here', 'Bye']) {
       expect(find.text(text), findsOneWidget);
     }
-    expect(find.text(tr.supportMovera), findsNWidgets(2));
-    expect(find.text(tr.supportAgentLine('Ada')), findsOneWidget);
+    // The top bar: her name, "Movera Support" under it.
+    expect(find.text(tr.supportMovera), findsOneWidget);
+    expect(find.text('Ada'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

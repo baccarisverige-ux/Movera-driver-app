@@ -142,7 +142,6 @@ void main() {
               pickup: 'Kungsgatan 42, Stockholm',
               dropoff: 'Hornstull, Stockholm',
             ),
-            onRoute: () {},
             onDismiss: () {},
             onMatch: () {},
           ),

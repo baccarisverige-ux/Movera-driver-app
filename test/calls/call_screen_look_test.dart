@@ -9,6 +9,7 @@ import 'package:movera/core/api/api_client.dart';
 import 'package:movera/core/auth/token_store.dart';
 import 'package:movera/core/calls/trip_call_session.dart';
 import 'package:movera/core/live/live_driver_services.dart';
+import 'package:movera/widgets/movera_page.dart';
 import 'package:movera/core/location/driver_location_repository.dart';
 import 'package:movera/core/waybill/waybill.dart';
 import 'package:movera/presentation/common/chat/call_screen.dart';
@@ -128,10 +129,16 @@ void main() {
     );
     await tester.pump();
     final call = find.byKey(const ValueKey<String>('ride-completed-call'));
-    final style = tester.widget<OutlinedButton>(call).style!;
+    // wdone7: Call rider is the shared grey MoveraButton (its FilledButton
+    // inside), in the pages' ink.
+    final style = tester
+        .widget<FilledButton>(
+          find.descendant(of: call, matching: find.byType(FilledButton)),
+        )
+        .style!;
     expect(
       style.foregroundColor!.resolve(<WidgetState>{}),
-      const Color(0xFF111111),
+      MoveraPageColors.ink,
       reason: 'app ink, not Material purple',
     );
     await tester.tap(call);

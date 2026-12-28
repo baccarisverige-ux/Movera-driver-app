@@ -1,13 +1,16 @@
-// Profile redesign (owner 2026-11-28, mockup v1 approved): a look change
-// only. White, black text, cards with a 1 px #ECECEC border, Solar Linear
-// icons, a green dot before "Aktiv", the "Not verified" e-mail line black.
-// No colour of the screen is orange or blue, and every row is still there
-// and opens its page.
+// Profile in the new design (approved picture wprof1, 2026-12-24; before:
+// the redesign of 2026-11-28). A look change only: a white page, black
+// words, thin icons, the active status green, the "Not verified" e-mail
+// line black, Log out red. No colour of the screen is orange or blue (but
+// the circle behind the initials), and every row is still there, in its
+// order, and opens its page.
 //
 // No real name or address: only example.test.
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -24,7 +27,8 @@ import 'package:movera/core/session/driver_runtime_config.dart';
 import 'package:movera/core/session/driver_runtime_scope.dart';
 import 'package:movera/core/session/driver_session_controller.dart';
 import 'package:movera/presentation/driver/profile/profile.dart';
-import 'package:movera/presentation/driver/profile/profile_solar_icons.dart';
+import 'package:movera/presentation/driver/profile/profile_look.dart';
+import 'package:movera/widgets/movera_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const _email = 'namn@example.test';
@@ -97,7 +101,11 @@ void main() {
     DriverLanguage.resetForTest();
   });
 
-  Future<void> pump(WidgetTester tester, DriverAccountSession account) async {
+  Future<void> pump(
+    WidgetTester tester,
+    DriverAccountSession account, {
+    ThemeData? theme,
+  }) async {
     await tester.binding.setSurfaceSize(const Size(393, 1400));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final controller = DriverSessionController();
@@ -106,6 +114,8 @@ void main() {
       ScreenUtilInit(
         designSize: const Size(375, 812),
         builder: (_, _) => MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: theme,
           home: DriverRuntimeScope(
             session: controller,
             homeBuilder: () => const SizedBox(),
@@ -123,6 +133,8 @@ void main() {
     final profile = find.byType(DriverProfile);
     final bad = <String>[];
     void check(String what, Color? color) {
+      // The circle behind the initials, as in the picture.
+      if (color == const Color(0xFF465F78)) return;
       if (_orangeOrBlue(color)) bad.add('$what $color');
     }
 
@@ -136,10 +148,10 @@ void main() {
       final w = e.widget;
       if (w is Text) check('Text "${w.data}"', w.style?.color);
       if (w is Icon) check('Icon', w.color);
-      if (w is ProfileSolarIcon) check('Solar ${w.icon}', w.color);
+      if (w is MoveraPageIcon) check('Icon ${w.icon}', w.color);
+      if (w is MoveraStrokeIcon) check('Stroke ${w.stroke}', w.color);
       if (w is Material) check('Material', w.color);
       if (w is Scaffold) check('Scaffold', w.backgroundColor);
-      if (w is CircleAvatar) check('Avatar', w.backgroundColor);
       if (w is Container && w.decoration is BoxDecoration) {
         final d = w.decoration! as BoxDecoration;
         check('Box', d.color);
@@ -161,26 +173,31 @@ void main() {
     );
   });
 
-  testWidgets('the "Not verified" line is black; the active dot is green', (
+  testWidgets('the "Not verified" line is black; Active is green', (
     tester,
   ) async {
     await pump(tester, _session('active'));
     final line = tester.widget<Text>(
       find.text(ptr.contactEmailNotVerified(_email)),
     );
-    expect(line.style?.color, Colors.black);
-    final dot = tester.widget<Container>(
-      find.byKey(const ValueKey('profile-header-dot')),
-    );
-    expect((dot.decoration! as BoxDecoration).color, const Color(0xFF2FBF5B));
+    expect(line.style?.color, MoveraPageColors.ink);
+    expect(line.style?.fontWeight, FontWeight.w500);
+    Color? status() => tester
+        .widget<Text>(find.byKey(const ValueKey('profile-header-status')))
+        .style
+        ?.color;
+    expect(status(), MoveraPageColors.green);
+    await tester.pumpWidget(const SizedBox());
+    await pump(tester, _session('suspended'));
+    expect(status(), isNot(MoveraPageColors.green));
   });
 
-  // Owner 2026-11-29: "Logga ut" stays red (#B84F3D) as before. Red (hue
-  // about 9) is outside the orange band of the colour scan above.
-  testWidgets('"Log out" stays red #B84F3D', (tester) async {
+  // Owner 2026-11-29: "Logga ut" stays red (wprof1: #D03A2B). Red (hue
+  // about 5) is outside the orange band of the colour scan above.
+  testWidgets('"Log out" stays red', (tester) async {
     await pump(tester, _session('active'));
     final text = tester.widget<Text>(find.text(tr.logOut));
-    expect(text.style?.color, const Color(0xFFB84F3D));
+    expect(text.style?.color, const Color(0xFFD03A2B));
     expect(_orangeOrBlue(text.style?.color), isFalse);
   });
 
@@ -193,7 +210,7 @@ void main() {
       tr.contactChangePhone,
       tr.acctEmail,
       tr.myFleet,
-      tr.analytics,
+      // T25: the Analytics row is hidden (its own test below).
       tr.myBank,
       tr.documents,
       tr.privacyPolicyTitle,
@@ -216,8 +233,51 @@ void main() {
         reason: '$title is tappable',
       );
     }
-    // Each row has its Solar icon on a 34 px square.
-    expect(find.byType(ProfileSolarIcon), findsWidgets);
+    // Each row has its thin icon and is 44 pt or more to touch.
+    expect(find.byType(ProfileRow), findsNWidgets(titles.length));
+    for (final row in find.byType(ProfileRow).evaluate()) {
+      expect(row.size!.height, greaterThanOrEqualTo(44));
+    }
+  });
+
+  // T25, owner 27 Dec 2026 ("I don't want that"): the Analytics page is not
+  // shown in the side menu. Hidden, not deleted: the page and its code stay
+  // (test/design/analytics_design_test.dart still draws it). The rows
+  // around it keep their places.
+  // Picture: --dart-define=PROFILE_SHOTS=dir --update-goldens.
+  testWidgets('Analytics is not shown in the side menu', (tester) async {
+    const shots = String.fromEnvironment('PROFILE_SHOTS');
+    if (shots.isNotEmpty) {
+      // Real letters in the picture only (the other tests keep the test font).
+      for (final (family, folder, weights) in const [
+        ('Urbanist', 'urbanist', ['500', '600', '800']),
+        ('Inter', 'inter', ['400', '500', '600']),
+      ]) {
+        final loader = FontLoader(family);
+        for (final w in weights) {
+          final file = File('assets/fonts/$folder/$family-$w.ttf');
+          loader.addFont(
+            Future.value(ByteData.sublistView(file.readAsBytesSync())),
+          );
+        }
+        await loader.load();
+      }
+    }
+    await pump(
+      tester,
+      _session('active'),
+      theme: shots.isEmpty ? null : ThemeData(fontFamily: 'Urbanist'),
+    );
+    if (shots.isNotEmpty) {
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('$shots/side-menu.png'),
+      );
+    }
+    expect(find.text(tr.analytics), findsNothing);
+    expect(DriverProfile.showAnalytics, isFalse);
+    expect(find.text(tr.myBank), findsOneWidget);
+    expect(find.text(tr.documents), findsOneWidget);
   });
 
   // Owner 2026-11-29: the avatar is the driver's real sign-up photo when he

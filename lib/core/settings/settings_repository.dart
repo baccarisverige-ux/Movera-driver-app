@@ -7,6 +7,13 @@ import 'package:movera/core/storage/local_quarantine.dart';
 import 'package:movera/core/settings/server_settings_sync.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+/// The server's list could not be read (W1-17): [local] is the phone's copy,
+/// to show but never to send.
+class SettingsNotFromServer implements Exception {
+  const SettingsNotFromServer(this.local);
+  final Map<String, dynamic> local;
+}
+
 /// Settings persistence: on the phone, and (BASE B13, contract v0.18.26 §47)
 /// on the server for the sections [remote] handles.
 ///
@@ -53,7 +60,9 @@ class SettingsRepository {
   }
 
   /// The section's values: the server's when [remote] covers it and answers
-  /// (the phone copy is then updated), else the phone copy.
+  /// (the phone copy is then updated), else the phone copy. Emergency
+  /// contacts throw [SettingsNotFromServer] instead: their page must know,
+  /// since a save replaces the server's whole list.
   Future<Map<String, dynamic>> read(String section) async {
     final local = await _readLocal(section);
     final server = remote;
@@ -69,8 +78,17 @@ class SettingsRepository {
       DriverLog.warn(
         'Settings $section from server failed: ${DriverLog.scrub(error)}',
       );
+      if (section == ServerSettingsSync.contactsSection) {
+        throw SettingsNotFromServer(local);
+      }
       return local;
     }
+  }
+
+  /// A save of [section] must [read] the server's list first.
+  bool mustReadFirst(String section) {
+    final server = remote;
+    return server is ServerSettingsSync && !server.mayReplace(section);
   }
 
   Future<Map<String, dynamic>> _readLocal(String section) => _enqueue(() async {

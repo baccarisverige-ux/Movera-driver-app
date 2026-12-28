@@ -73,8 +73,14 @@ Future<GlobalKey<NavigatorState>> _open(
   return navigator;
 }
 
+// wdone7: Done is the shared MoveraButton; its FilledButton is inside.
 VoidCallback _done(WidgetTester tester) => tester
-    .widget<FilledButton>(find.byKey(const ValueKey('ride-completed-done')))
+    .widget<FilledButton>(
+      find.descendant(
+        of: find.byKey(const ValueKey('ride-completed-done')),
+        matching: find.byType(FilledButton),
+      ),
+    )
     .onPressed!;
 
 void main() {
@@ -200,7 +206,16 @@ void main() {
     expect(find.byType(CircleAvatar), findsNothing);
     expect(find.text('Ride completed'), findsOneWidget);
     expect(find.text('Rate Demo rider'), findsOneWidget);
-    expect(find.text('Comfort · Demo'), findsOneWidget);
+    // wdone7: the category badge and where the ride came from stand side
+    // by side, no longer in one chip.
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('ride-completed-chip')),
+        matching: find.text('Comfort'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Demo'), findsOneWidget);
     expect(find.text('Open'), findsOneWidget);
     expect(find.text('…567890123'), findsOneWidget);
     expect(tester.takeException(), isNull);

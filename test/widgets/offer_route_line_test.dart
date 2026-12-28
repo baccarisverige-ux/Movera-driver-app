@@ -44,7 +44,14 @@ void main() {
       lessThan(0.03),
     );
     expect(end.color.g, lessThan(middle.color.g));
-    expect((end.color.g - DriverRouteStyle.at(0.37).g).abs(), lessThan(0.08));
+    // As bright at its ends as before (a fifth of the way), now from the
+    // near-black line.
+    final fifth = Color.lerp(
+      OfferRouteLine.ink,
+      DriverRouteStyle.lightAt(0.383),
+      0.19,
+    )!;
+    expect((end.color.g - fifth.g).abs(), lessThan(0.01));
     for (final line in lines) {
       expect(line.color, isNot(const Color(0xFFFFFFFF)));
       expect(line.color.a, 1.0);
@@ -60,31 +67,40 @@ void main() {
     }
   });
 
-  test('the line itself is the dark gradient, no outline, 5 / 7 px', () {
+  test('the line is near-black over a white edge, 6 / 8 px and 3 more', () {
     final lines = OfferRouteLine.polylines(const [
       LatLng(59.3, 18.0),
       LatLng(59.35, 18.001),
       LatLng(59.4, 18.0),
     ]);
-    expect(lines, hasLength(DriverRouteStyle.gradientSteps));
-    expect(lines.map(OfferRouteLine.isCore), everyElement(isTrue));
-    final core = lines.firstWhere(
-      (l) => l.polylineId.value == OfferRouteLine.coreId,
-    );
-    expect(core.color, DriverRouteStyle.gradientColors.first);
-    expect(core.width, 5);
+    expect(lines, hasLength(2));
+    final core = lines.singleWhere(OfferRouteLine.isCore);
+    final edge = lines.singleWhere(OfferRouteLine.isEdge);
+    expect(core.polylineId.value, OfferRouteLine.coreId);
+    expect(core.color, const Color(0xFF22262B));
+    expect(core.width, 6);
+    expect(edge.color, const Color(0xFFFFFFFF));
+    expect(edge.width, 9);
+    expect(edge.points, core.points);
+    expect(edge.zIndex, lessThan(core.zIndex));
     for (final line in lines) {
-      expect(line.color, isNot(const Color(0xFFFFFFFF)));
+      expect(line.startCap, Cap.roundCap);
+      expect(line.endCap, Cap.roundCap);
+      expect(line.jointType, JointType.round);
     }
-    // R15-8: 5 on every offer zoom, 7 only close up; the band follows.
+    // R15-8: 6 on every offer zoom, 8 only close up; band and edge follow.
     const route = [GeoPoint(59.30, 18.00), GeoPoint(59.40, 18.00)];
-    for (final (zoom, width) in [(10.0, 5), (12.0, 5), (14.0, 5), (16.0, 7)]) {
+    for (final (zoom, width) in [(10.0, 6), (12.0, 6), (14.0, 6), (16.0, 8)]) {
       final sized = OfferRouteLine.sized({
         ...lines,
         ...OfferRouteLine.flow(route, at(1000)),
       }, zoom);
       for (final line in sized) {
-        expect(line.width, width, reason: 'zoom $zoom ${line.polylineId}');
+        expect(
+          line.width,
+          OfferRouteLine.isEdge(line) ? width + 3 : width,
+          reason: 'zoom $zoom ${line.polylineId}',
+        );
       }
       expect(
         OfferRouteLine.flow(route, at(1000), zoom: zoom).first.width,

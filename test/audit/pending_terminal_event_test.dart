@@ -11,6 +11,8 @@ import 'package:movera/core/ride/active_ride_repository.dart';
 import 'package:movera/presentation/driver/accept%20ride/accept_ride.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../integration_test/hold_ride_button.dart';
+
 class _PendingSave extends MemoryActiveRideRepository {
   Completer<void>? hold;
 
@@ -81,7 +83,7 @@ void main() {
         const ValueKey<String>('active-ride-primary-action'),
       );
       await tester.ensureVisible(action);
-      await tester.drag(action, const Offset(320, 0));
+      await holdRideButton(tester, action);
       await tester.pump();
       realtime.emit(
         tripId: 'pending-trip',

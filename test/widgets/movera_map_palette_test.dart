@@ -73,6 +73,7 @@ void main() {
     // The route preview: no colours of its own, the app's route line and pins.
     expect(preview, isNot(contains('Color(0x')));
     expect(preview, contains('DriverRouteStyle.paintOn('));
+    expect(preview, contains('RidePins.paint('));
     expect(preview, contains('RouteMarkKind.pickup'));
     expect(preview, contains('RouteMarkKind.dropoff'));
   });

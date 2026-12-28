@@ -21,6 +21,7 @@ import 'package:movera/core/onboarding/driver_reminders.dart';
 import 'package:movera/presentation/driver/account/fleet_seller_details_screen.dart';
 import 'package:movera/presentation/driver/account/my_fleet_screen.dart';
 import 'package:movera/presentation/driver/account/start_company_screen.dart';
+import 'package:movera/widgets/movera_page.dart';
 
 /// Contract v0.18.226 P1b driver step (contract.json#sellerDetails; owner
 /// 2026-12-16: the seller of a ride is the driver's company). Step 2G (owner
@@ -151,6 +152,11 @@ void main() {
       for (final (key, arbKey) in sellerTextKeys) {
         expect(arb[arbKey], (sd[key] as Map)[lang], reason: '$lang $key');
       }
+      expect(
+        arb['sellerFromFleet'],
+        (sd['fromFleet'] as Map)[lang],
+        reason: '$lang fromFleet',
+      );
       for (final gone in [
         'sellerSave',
         'sellerSaved',
@@ -233,18 +239,31 @@ void main() {
         );
         expect(
           tester
-              .widget<Text>(find.byKey(const ValueKey('seller-address')))
-              .data,
+              .widget<MoveraFieldRow>(
+                find.byKey(const ValueKey('seller-address')),
+              )
+              .value,
           'Storgatan 1, 171 64 Solna',
         );
         expect(
           tester
-              .widget<Text>(find.byKey(const ValueKey('seller-vat-answer')))
-              .data,
-          tr.sellerYes,
+              .widget<MoveraSwitch>(
+                find.byKey(const ValueKey('seller-vat-answer')),
+              )
+              .value,
+          isTrue,
         );
         expect(find.text('SE556036079301'), findsOneWidget);
         expect(find.byKey(const ValueKey('seller-vat-from')), findsOneWidget);
+        // Shown, never changed by the owner.
+        expect(
+          tester
+              .widget<MoveraSwitch>(
+                find.byKey(const ValueKey('seller-vat-answer')),
+              )
+              .onChanged,
+          isNull,
+        );
         expect(find.text(tr.sellerAskMovera), findsOneWidget);
         expect(find.byType(TextField), findsNothing);
         expect(find.byType(ChoiceChip), findsNothing);
@@ -264,18 +283,53 @@ void main() {
           );
           expect(
             tester
-                .widget<Text>(find.byKey(const ValueKey('seller-address')))
-                .data,
+                .widget<MoveraFieldRow>(
+                  find.byKey(const ValueKey('seller-address')),
+                )
+                .value,
             '—',
           );
           expect(
             tester
-                .widget<Text>(find.byKey(const ValueKey('seller-vat-answer')))
-                .data,
+                .widget<MoveraFieldRow>(
+                  find.byKey(const ValueKey('seller-vat-answer')),
+                )
+                .value,
             '—',
           );
           expect(find.byKey(const ValueKey('seller-vat-number')), findsNothing);
           expect(find.byType(TextField), findsNothing);
+        }
+      });
+
+      // A 8: the member drives for the seller, he is not the seller.
+      testWidgets('the member reads the fromFleet sentence, the owner his '
+          'own', (tester) async {
+        final contract =
+            jsonDecode(File('contracts/contract.json').readAsStringSync())
+                as Map<String, dynamic>;
+        final texts = (contract['sellerDetails'] as Map)['texts'] as Map;
+        final lang = country == 'SE' ? 'sv' : 'fr';
+        final forMember = (texts['fromFleet'] as Map)[lang] as String;
+        final forOwner = (texts['whyNeeded'] as Map)[lang] as String;
+        for (final owner in [true, false]) {
+          await tester.pumpWidget(const SizedBox());
+          await _host(
+            tester,
+            FleetSellerDetailsScreen(
+              account: _Server(_fleet(), owner: owner).session(),
+            ),
+          );
+          expect(
+            find.text(forOwner),
+            owner ? findsOneWidget : findsNothing,
+            reason: 'owner: $owner',
+          );
+          expect(
+            find.text(forMember),
+            owner ? findsNothing : findsOneWidget,
+            reason: 'owner: $owner',
+          );
         }
       });
 

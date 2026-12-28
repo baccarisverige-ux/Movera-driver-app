@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:movera/core/api/api_client.dart';
 import 'package:movera/core/auth/token_store.dart';
+import 'package:movera/core/app_update/min_app_version.dart';
 import 'package:movera/core/content/driver_app_texts.dart';
 import 'package:movera/core/content/driver_content.dart';
 import 'package:movera/core/content/driver_content_store.dart';
@@ -422,6 +423,8 @@ void main() {
       return session;
     }
 
+    tearDown(MinAppVersion.reset);
+
     Future<DriverContentStore> storeWith(
       List<Map<String, Object?>> items,
     ) async {
@@ -433,46 +436,33 @@ void main() {
       return store;
     }
 
-    testWidgets('below min: "Uppdatera appen" with the store and SOS', (
+    // Owner 2026-12-25: a reminder in Home's sheet, by the same rule as the
+    // zone's minimum (home_sheet/update_reminder_test.dart).
+    testWidgets('below min: he must update, no page over the app', (
       tester,
     ) async {
       final store = await storeWith([
         _item('app-versions', versions: _versions('1.1.0', '1.1.0')),
       ]);
-      final opened = <Uri>[];
-      await pumpGate(tester, store, opened: opened);
-      expect(find.text('Uppdatera appen'), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('content-update-store')));
+      MinAppVersion.tripChecked.value = true;
+      final session = await pumpGate(tester, store);
+      // Not known yet whether he holds a booked ride: it waits.
+      expect(MinAppVersion.mustUpdate.value, isFalse);
+      expect(session.isOnline, isTrue);
+      MinAppVersion.bookedHeld.value = false;
       await tester.pump();
-      expect(opened.single.host, 'play.google.com');
-      expect(driverStoreUri(TargetPlatform.iOS).host, 'apps.apple.com');
-      // SOS stays reachable; with no trip it is "Call 112" (v0.18.5
-      // `safety.onlyDuringTrip`).
-      await tester.tap(find.byKey(const ValueKey('content-update-sos')));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('safety-call-112')), findsOneWidget);
+      expect(MinAppVersion.mustUpdate.value, isTrue);
+      expect(session.isOnline, isFalse);
+      expect(find.text('home').hitTestable(), findsOneWidget);
       expect(
         find.byKey(const ValueKey('content-update-required')),
         findsNothing,
       );
-      Navigator.of(
-        tester.element(find.byKey(const ValueKey('safety-call-112'))),
-      ).pop();
-      await tester.pumpAndSettle();
-      expect(
-        find.byKey(const ValueKey('content-update-required')),
-        findsOneWidget,
-      );
-    });
-
-    testWidgets('the store cannot open: the screen says so', (tester) async {
-      final store = await storeWith([
-        _item('app-versions', versions: _versions('1.1.0', '1.1.0')),
-      ]);
-      await pumpGate(tester, store);
-      await tester.tap(find.byKey(const ValueKey('content-update-store')));
+      expect(driverStoreUri(TargetPlatform.iOS).host, 'apps.apple.com');
+      expect(driverStoreUri(TargetPlatform.android).host, 'play.google.com');
+      MinAppVersion.bookedHeld.value = true;
       await tester.pump();
-      expect(find.text('Butiken kunde inte öppnas.'), findsOneWidget);
+      expect(MinAppVersion.mustUpdate.value, isFalse);
     });
 
     testWidgets('during a trip a small message; the block after it', (
@@ -484,16 +474,12 @@ void main() {
       final session = await pumpGate(tester, store, onTrip: true);
       expect(find.byKey(const ValueKey('content-update-trip')), findsOneWidget);
       expect(find.text('Uppdatera appen efter resan.'), findsOneWidget);
-      expect(
-        find.byKey(const ValueKey('content-update-required')),
-        findsNothing,
-      );
+      expect(MinAppVersion.mustUpdate.value, isFalse);
       session.endTrip();
+      MinAppVersion.tripChecked.value = true;
+      MinAppVersion.bookedHeld.value = false;
       await tester.pump();
-      expect(
-        find.byKey(const ValueKey('content-update-required')),
-        findsOneWidget,
-      );
+      expect(MinAppVersion.mustUpdate.value, isTrue);
     });
 
     testWidgets('below recommended: a message the driver can close', (

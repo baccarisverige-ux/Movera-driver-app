@@ -55,7 +55,7 @@ Widget _radar(PickupPayDisplay display) =>
     RadarOfferCard(offer: _offer(display), onMatch: () {});
 
 Widget _exclusive(PickupPayDisplay display) =>
-    ExclusiveRequestSheet(offer: _offer(display), secondsLeft: 12);
+    ExclusiveRequestSheet(offer: _offer(display), clock: OfferClock.still(12));
 
 void main() {
   for (final (name, card) in [

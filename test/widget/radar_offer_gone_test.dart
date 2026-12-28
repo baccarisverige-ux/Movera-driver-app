@@ -123,7 +123,7 @@ void main() {
       await tester.pump(DriverOfferRules.current.exclusiveAcceptTime);
       await tester.pump(const Duration(milliseconds: 900));
       final match = find.byKey(const ValueKey<String>('radar-match-nearby-1'));
-      expect(tester.widget<FilledButton>(match).onPressed, isNotNull);
+      expect(tester.widget<GestureDetector>(match).onTap, isNotNull);
 
       // Past Dispatch's time on the radar (15 s).
       await tester.pump(
@@ -131,7 +131,7 @@ void main() {
       );
       await tester.pump(const Duration(milliseconds: 100));
       expect(match, findsOneWidget);
-      expect(tester.widget<FilledButton>(match).onPressed, isNull);
+      expect(tester.widget<GestureDetector>(match).onTap, isNull);
       expect(
         find.byKey(const ValueKey<String>('radar-offer-card-nearby-1')),
         findsOneWidget,
@@ -201,11 +201,12 @@ void main() {
       '11 offers · radar',
     );
 
-    // The radar reads Accept while the deck shows.
+    // T18 (owner 27 Dec): the button only reads "ON"; no Accept on it.
     expect(
       find.byKey(const ValueKey<String>('home-radar-accept')),
-      findsOneWidget,
+      findsNothing,
     );
+    expect(find.byKey(const ValueKey<String>('home-go-light')), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
     dispatch.dispose();

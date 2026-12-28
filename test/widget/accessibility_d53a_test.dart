@@ -98,7 +98,7 @@ Widget _island({
   ),
 );
 
-/// The island's one button node (it reads the ETA among the rest).
+/// The black part's one node (it reads the ETA among the rest).
 SemanticsNode _islandNode(WidgetTester tester) =>
     tester.getSemantics(find.bySemanticsLabel(RegExp('2 min')).first);
 
@@ -139,10 +139,11 @@ void main() {
       const ValueKey<String>('active-ride-arrived-button'),
     );
     final style = tester.widget<FilledButton>(button).style!;
-    // 5F6B72 on EEEFF1 is about 5:1 (8E979B was 2.6:1).
+    // Decision 319: the button is blue in every distance, its words white.
+    expect(style.foregroundColor!.resolve(<WidgetState>{}), Colors.white);
     expect(
-      style.foregroundColor!.resolve(<WidgetState>{}),
-      const Color(0xFF5F6B72),
+      style.backgroundColor!.resolve(<WidgetState>{}),
+      const Color(0xFF058CFF),
     );
     expect(
       tester.getSemantics(button).hint,
@@ -172,9 +173,9 @@ void main() {
         ),
       );
       await _frames(tester, 40);
-      // The island is one button; the cue is the first thing it reads.
+      // The black part is one text; the cue is the first thing it reads.
       final label = _islandNode(tester).label;
-      expect(label.split('\n').first, 'Tournez légèrement à gauche');
+      expect(label.split(', ').first, 'Tournez légèrement à gauche');
       expect(label, isNot(contains('slightLeft')));
       await _unmount(tester);
       semantics.dispose();
@@ -200,7 +201,7 @@ void main() {
     });
   });
 
-  group('driver-u94: trip options open from a 48 px touch box', () {
+  group('driver-u94: trip options open from the trip card only', () {
     testWidgets('the trip card ••• is 48 x 48', (tester) async {
       const more = ValueKey<String>('more');
       await tester.pumpWidget(
@@ -220,7 +221,7 @@ void main() {
       expect(tester.getSize(find.byKey(more)), const Size(48, 48));
     });
 
-    testWidgets('the island info button takes touches around it', (
+    testWidgets('decision 318: no info button is left on the black part', (
       tester,
     ) async {
       var opened = 0;
@@ -232,18 +233,15 @@ void main() {
       );
       await _frames(tester, 40);
       expect(find.byKey(const ValueKey('trip-status-island')), findsOneWidget);
-      final info = tester.getRect(find.byIcon(Icons.info_outline_rounded));
-      final island = tester.getRect(
-        find.byKey(const ValueKey('trip-status-island')),
+      expect(find.byIcon(Icons.info_outline_rounded), findsNothing);
+      final black = tester.getRect(
+        find.byKey(const ValueKey('ride-top-black')),
       );
-      // 44 px down from the icon's top, 48 px across from its left edge:
-      // beside the 24 px slot and below the island both open the options.
-      await tester.tapAt(Offset(info.left + 46, info.center.dy));
-      await tester.pump(const Duration(milliseconds: 400));
-      expect(info.top + 44, greaterThan(island.bottom));
-      await tester.tapAt(Offset(info.center.dx, info.top + 44 - 0.5));
-      await tester.pump(const Duration(milliseconds: 400));
-      expect(opened, 2);
+      for (final x in [20.0, 60.0, 160.0, 300.0]) {
+        await tester.tapAt(Offset(x, black.center.dy));
+        await tester.pump(const Duration(milliseconds: 400));
+      }
+      expect(opened, 0);
       await _unmount(tester);
     });
   });
@@ -374,7 +372,7 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(const MoveraApp());
     await tester.pump(const Duration(milliseconds: 120));
-    await tester.tap(find.text('OFF'));
+    await tester.tap(find.text('Go'));
     await tester.pump(const Duration(milliseconds: 1550));
     await tester.pump(const Duration(milliseconds: 2300));
     await tester.pump(DriverOfferRules.current.exclusiveAcceptTime);

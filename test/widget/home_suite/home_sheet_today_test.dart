@@ -1,6 +1,7 @@
 // Split from test/widget_test.dart (step 54, Rule 25: no file over 1500 lines).
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:movera/core/session/driving_time_clock.dart';
 import 'package:movera/core/waybill/waybill.dart';
 import 'package:sliding_up_panel/sliding_up_panel.dart';
 import '_helpers.dart';
@@ -76,6 +77,33 @@ void main() {
     expectNoException(tester);
   });
 
+  testWidgets('With no driving limit the row and the sheet show only the '
+      'driven time', (WidgetTester tester) async {
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    DrivingTimeClock.instance.loadServer(
+      drivenMinutes: 725,
+      maxMinutes: 0,
+      reached: false,
+    );
+    await pumpHome(tester, const Size(375, 812));
+    await openPanel(tester);
+    expect(find.text('Driving time 12 h 05 min'), findsOneWidget);
+    expect(find.textContaining('left to drive'), findsNothing);
+
+    await tester.tap(
+      find.byKey(const ValueKey<String>('home-sheet-driving-time')),
+    );
+    await advanceAnimation(tester, const Duration(milliseconds: 420));
+    expect(find.text('Worked'), findsOneWidget);
+    expect(find.text('12 h 05 min'), findsOneWidget);
+    expect(find.text('Break'), findsOneWidget);
+    expect(find.text('Left before rest'), findsNothing);
+    expect(find.text('Work limit'), findsNothing);
+    expect(find.text('Rest after it'), findsNothing);
+    expect(find.textContaining('12 h you can go online'), findsNothing);
+    expectNoException(tester);
+  });
+
   testWidgets('Home sheet has one shape: the dock stays and the map dims', (
     WidgetTester tester,
   ) async {
@@ -85,14 +113,16 @@ void main() {
     expect(panel.footer, isNotNull, reason: 'The dock is the sheet bottom');
     expect(panel.collapsed, isNull, reason: 'No second face to cross-fade');
     expect(find.byKey(const ValueKey<String>('home-map-dim')), findsNothing);
-    final wallet = tester.getCenter(find.byTooltip('Wallet'));
+    // T18: the flat bar's keypad.
+    final keypad = find.byKey(const ValueKey<String>('home-bar-quick-pages'));
+    final place = tester.getCenter(keypad);
 
     await openPanel(tester);
     expect(find.byKey(const ValueKey<String>('home-map-dim')), findsOneWidget);
     expect(
-      tester.getCenter(find.byTooltip('Wallet')),
-      wallet,
-      reason: 'Dock icons do not move with the sheet',
+      tester.getCenter(keypad),
+      place,
+      reason: 'Bar icons do not move with the sheet',
     );
     expectNoException(tester);
   });
@@ -139,6 +169,7 @@ void main() {
       vehicle: 'Movera partner vehicle',
       licensePlate: 'MVR 418',
       passengerCapacity: 4,
+      riderFare: '310,00 kr',
     );
     addTearDown(() {
       WaybillStore.reset();
@@ -162,7 +193,16 @@ void main() {
       find.byKey(const ValueKey<String>('waybill-last-waybill-test')),
       findsOneWidget,
     );
-    expect(find.text('259,00 kr'), findsWidgets);
+    // Decision 319: what the rider pays, never the driver's own money.
+    final page = find.byKey(const ValueKey('waybill-last-waybill-test'));
+    expect(
+      find.descendant(of: page, matching: find.text('310,00 kr')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: page, matching: find.text('259,00 kr')),
+      findsNothing,
+    );
     expectNoException(tester);
   });
 
@@ -182,9 +222,10 @@ void main() {
     final safety = tester.getRect(
       find.byKey(const ValueKey<String>('home-safety-button')),
     );
-    expect(location.center.dy, closeTo(safety.center.dy, 16));
-    // Safety sits on the left, recenter on the right.
-    expect(location.left, greaterThan(safety.left));
+    // Safety stands right above recenter (owner 26 Dec).
+    expect(location.center.dx, closeTo(safety.center.dx, .1));
+    expect(location.top, greaterThanOrEqualTo(safety.bottom));
+    expect(location.top - safety.bottom, lessThan(16));
     expectNoException(tester);
   });
 

@@ -30,6 +30,8 @@ import 'package:movera/presentation/driver/ride%20completed/ride_completed.dart'
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sliding_up_panel/sliding_up_panel.dart';
 
+import '../../integration_test/hold_ride_button.dart';
+
 /// Live G8 2026-11-02 (3a): the DRIVER ends early; the server's
 /// realtime echo must not replace the finished screen.
 /// Based on: Owner, live test 2026-10-26, on a live cash trip finished 1.2 km in
@@ -273,7 +275,8 @@ void main() {
         .animatePanelToSnapPoint();
     await frames(tester, 16);
     // G18 (owner 2026-11-16): "Finish trip" first; tapped, it is "Collect cash".
-    await tester.tap(
+    await holdRideButton(
+      tester,
       find.byKey(const ValueKey<String>('active-ride-finish-trip')),
     );
     await frames(tester, 2);
@@ -328,10 +331,14 @@ void main() {
       );
       expect(early.data, contains(tr.g8EndedEarly));
       expect(early.data, contains(tr.g8DriverEnded));
-      final summary = tester.widget<Text>(
+      // RIDE COMPLETED wdone7 (owner, approved 11:58 UTC 24 Dec): Din
+      // andel is no longer on this screen (Trip total only); the server's
+      // driver total stays on the trip's record.
+      expect(
         find.byKey(const ValueKey<String>('ride-completed-fare')),
+        findsNothing,
       );
-      expect(summary.textSpan!.toPlainText(), contains('40'));
+      expect(InMemoryWaybillRepository.instance.last!.fare, contains('40'));
       expect(find.byType(RatingBar), findsOneWidget);
       // Live G8 a11y: every star is named.
       for (var star = 1; star <= 5; star++) {
@@ -424,10 +431,20 @@ void main() {
         findsNothing,
       );
       expect(text('ride-completed-total'), contains('139'));
-      expect(text('ride-completed-commission'), startsWith('−'));
-      expect(text('ride-completed-commission'), contains('32'));
-      expect(text('ride-completed-commission'), contains('22'));
-      expect(text('ride-completed-fare'), contains('106'));
+      // wdone7: Trip total only on the screen; the server's fee and the
+      // driver's total stay on the record exactly as the server sent them.
+      expect(
+        find.byKey(const ValueKey<String>('ride-completed-commission')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(const ValueKey<String>('ride-completed-fare')),
+        findsNothing,
+      );
+      final last = InMemoryWaybillRepository.instance.last!;
+      expect(last.commissionText, contains('32'));
+      expect(last.commissionText, contains('22'));
+      expect(last.fare, contains('106'));
       expect(find.textContaining('Earlier'), findsNothing);
       await close(tester);
     });

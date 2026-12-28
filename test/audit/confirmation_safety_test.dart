@@ -6,6 +6,8 @@ import 'package:movera/core/ride/active_ride_repository.dart';
 import 'package:movera/presentation/driver/accept%20ride/accept_ride.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../integration_test/hold_ride_button.dart';
+
 class _FailOnce extends MemoryActiveRideRepository {
   bool fail = false;
   @override
@@ -49,23 +51,24 @@ Future<void> _mount(WidgetTester tester, ActiveRideRepository repo) async {
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
-  testWidgets('pointer cancellation above threshold never starts the trip', (
-    tester,
-  ) async {
-    final repo = MemoryActiveRideRepository();
-    await _mount(tester, repo);
-    final action = find.byKey(
-      const ValueKey<String>('active-ride-primary-action'),
-    );
-    final gesture = await tester.startGesture(tester.getCenter(action));
-    await gesture.moveBy(const Offset(320, 0));
-    await tester.pump();
-    await gesture.cancel();
-    await tester.pump(const Duration(milliseconds: 300));
-    expect((await repo.read())!.stage, ActiveRideStage.waitingForRider);
-    expect(tester.takeException(), isNull);
-  });
-  testWidgets('rejected start can be retried with the same slide', (
+  testWidgets(
+    'a hold the phone cancels just before the end never starts the trip',
+    (tester) async {
+      final repo = MemoryActiveRideRepository();
+      await _mount(tester, repo);
+      final action = find.byKey(
+        const ValueKey<String>('active-ride-primary-action'),
+      );
+      final gesture = await tester.startGesture(tester.getCenter(action));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 1600));
+      await gesture.cancel();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect((await repo.read())!.stage, ActiveRideStage.waitingForRider);
+      expect(tester.takeException(), isNull);
+    },
+  );
+  testWidgets('rejected start can be retried with the same hold', (
     tester,
   ) async {
     final repo = _FailOnce();
@@ -76,7 +79,7 @@ void main() {
       const ValueKey<String>('active-ride-primary-action'),
     );
     await tester.ensureVisible(action);
-    await tester.drag(action, const Offset(320, 0));
+    await holdRideButton(tester, action);
     for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 30));
     }
@@ -86,7 +89,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pump();
     await tester.ensureVisible(action);
-    await tester.drag(action, const Offset(320, 0));
+    await holdRideButton(tester, action);
     for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 30));
     }

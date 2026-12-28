@@ -77,29 +77,11 @@ class _Moves extends HeadlessMapPlatform {
 void main() {
   group('tilt is proportional to zoom', () {
     double t(double z) => DriverCameraPolicy.tiltForZoom(z);
-    test('0 deg at zoom 12, linear to 67.5 deg at zoom 15.5', () {
-      expect(t(11), 0);
-      expect(t(DriverCameraPolicy.exploreZoom), 0); // Home opens flat.
-      expect(t(12), 0);
-      expect(t(13), closeTo(67.5 / 3.5, 1e-9));
-      expect(t(13.75), closeTo(33.75, 1e-9));
-      // Guidance standstill (zoom 15) is already near the horizon.
-      expect(t(15), closeTo(67.5 * 3 / 3.5, 1e-9));
-      expect(t(15), greaterThan(57));
-      expect(t(15.5), 67.5);
-      expect(t(16), 67.5);
-      expect(t(20), 67.5);
-      // Every small zoom step between 12 and 15.5 changes the tilt by the
-      // same amount (about 19 deg a level, steeper than the 17 deg of the
-      // old 12 to 16 line): no plateau from the SDK limit, no steep middle.
-      for (var z = 12.0; z < 15.49; z += .05) {
-        final step = t(z + .05) - t(z);
-        expect(step, closeTo(67.5 / 3.5 * .05, 1e-6), reason: 'at $z');
-        expect(
-          t(z),
-          lessThan(DriverCameraPolicy.sdkMaxTilt(z)),
-          reason: 'never clamped by the SDK at $z',
-        );
+    // Owner 2026-12-14: the driver map is flat at every zoom (was a tilt
+    // curve 0 deg at 12 to 67.5 deg at 15.5).
+    test('flat at every zoom (owner 2026-12-14)', () {
+      for (var z = 3.0; z <= 21; z += .05) {
+        expect(t(z), 0, reason: 'at $z');
       }
     });
 
@@ -153,7 +135,7 @@ void main() {
         immediate: true,
       );
       expect(cruise.zoom, 15);
-      expect(cruise.tilt, closeTo(67.5 * 3 / 3.5, 1e-9));
+      expect(cruise.tilt, 0); // Flat map (owner 2026-12-14).
       final arrival = DriverCameraPolicy().resolve(
         location: _fix(_east(_origin, 2000)),
         route: road,
@@ -161,7 +143,7 @@ void main() {
         immediate: true,
       );
       expect(arrival.zoom, closeTo(15.5, 1e-9));
-      expect(arrival.tilt, 60);
+      expect(arrival.tilt, 0);
     });
   });
 
@@ -180,7 +162,7 @@ void main() {
       camera.browseSettled(); // Maps idle while the fingers rest.
       expect(port.tilts, isEmpty);
       camera.touching = false;
-      expect(port.tilts.single, closeTo(67.5 * 2 / 3.5, 1e-9));
+      expect(port.tilts, isEmpty); // Already flat: nothing to ease.
     });
 
     test('the live tilt-with-zoom is off while waiting (flat map)', () {
@@ -188,11 +170,12 @@ void main() {
       addTearDown(camera.dispose);
       final port = _BindingPort();
       camera.attach(port);
-      expect(port.bindings.last, isTrue);
+      // Owner 2026-12-14: flat map, the live tilt-with-zoom is never on.
+      expect(port.bindings.last, isFalse);
       camera.update(location: _fix(_origin), navigating: true, waiting: true);
       expect(port.bindings.last, isFalse);
       camera.update(location: _fix(_east(_origin, 5)), navigating: true);
-      expect(port.bindings.last, isTrue);
+      expect(port.bindings.last, isFalse);
     });
 
     test('a new finger stops a tilt ease that is still running', () {
@@ -312,16 +295,13 @@ void main() {
       }
       camera.userGesture(); // The driver zoomed by hand to 14, flat ...
       port.onMove(const CameraPosition(target: LatLng(59, 18), zoom: 14));
-      camera.browseSettled(); // ... let go: the tilt eases toward 33.75.
-      // The ease runs on the wall clock: wait until it is under way.
-      for (
-        var i = 0;
-        i < 20000 && (platform.poses.last['tilt'] as double) < 1;
-        i++
-      ) {
+      camera.browseSettled(); // ... let go: the map stays flat (2026-12-14).
+      for (var i = 0; i < 60; i++) {
         await tester.pump(const Duration(milliseconds: 16));
       }
-      expect(platform.poses.last['tilt'], inExclusiveRange(1, 33.75));
+      for (final p in platform.poses) {
+        expect(p['tilt'] ?? 0, 0, reason: 'never tilted by a zoom');
+      }
       // A finger lands mid-ease and pinches the map to zoom 15.6 (the web
       // gesture layer moves the camera; Flutter sees the moves).
       camera.touching = true;

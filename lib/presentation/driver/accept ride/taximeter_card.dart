@@ -89,11 +89,13 @@ class _TaximeterCardState extends State<TaximeterCard> {
         compact ? 'taximeter-card-compact' : 'taximeter-card',
       ),
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      padding: compact
+          ? const EdgeInsets.fromLTRB(18, 14, 18, 14)
+          : const EdgeInsets.fromLTRB(14, 12, 14, 12),
       decoration: BoxDecoration(
-        color: const Color(0xFFF7F8F7),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: _line),
+        color: compact ? Colors.white : const Color(0xFFF7F8F7),
+        borderRadius: BorderRadius.circular(compact ? 16 : 14),
+        border: compact ? null : Border.all(color: _line),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

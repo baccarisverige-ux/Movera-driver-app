@@ -60,6 +60,7 @@
       }
     }
   },
+  "prefRideTypes": "Ride types",
   "prefChooseRideOptions": "Choose your ride options",
   "prefSelectRideTypes": "Select the ride types you'd like available for your trips",
   "prefMoveraSetsFromCar": "Movera sets these from your car. Switch off any you don’t want.",
@@ -227,6 +228,14 @@
   "walletLiveUnavailable": "Could not load your earnings. Try again later.",
   "walletPayoutPaid": "Paid",
   "walletPayoutPending": "Waiting",
+  "walletSeeMorePayouts": "See more payouts",
+  "@walletSeeMorePayouts": {
+    "description": "New design P4 (SPEC-BUILD 2026-12-24, picture wwal7): the Wallet button that opens the list of recent payouts the server already sent. DRAFT words, the owner reads them before the release."
+  },
+  "walletPayoutWeekTitle": "Payout",
+  "@walletPayoutWeekTitle": {
+    "description": "New design P4 (SPEC-BUILD 2026-12-24, picture wall2 10): the title of one week's payout page. DRAFT words, the owner reads them before the release."
+  },
   "walletPayoutDriverGets": "Driver gets",
   "@walletPayoutDriverGets": {
     "description": "BQ-M22 payout card line (contract v0.18.92 priceDisplay.payoutSummary.texts.driverGets)."
@@ -307,27 +316,6 @@
   },
   "@contactChangeTooMany": {
     "description": "429 change_too_many on phone/e-mail change."
-  },
-  "appVersionLine": "Version {version} ({build})",
-  "@appVersionLine": {
-    "description": "Owner 2026-11-11 (v0.18.66 §87, app only): bottom line of the Account screen, app version and build number, e.g. Version 1.0.0 (583).",
-    "placeholders": {
-      "version": {
-        "type": "String"
-      },
-      "build": {
-        "type": "String"
-      }
-    }
-  },
-  "appVersionOnly": "Version {version}",
-  "@appVersionOnly": {
-    "description": "Owner 2026-11-11 (v0.18.66 §87): the Account version line when the build has no build number.",
-    "placeholders": {
-      "version": {
-        "type": "String"
-      }
-    }
   },
   "contactVerifyEmail": "Verify e-mail",
   "@contactVerifyEmail": {

@@ -376,7 +376,7 @@ void main() {
       final event = DriverEvent.tryParse(_wire(startsAt: start.toUtc()))!;
       await _pumpSheet(tester, event, now: DateTime(2026, 11, 7, 12));
       expect(find.text('Concert at Friends Arena'), findsOneWidget);
-      expect(find.text('Starts 18:00'), findsOneWidget);
+      expect(find.text('Start at 18:00'), findsOneWidget);
       expect(find.text('Sat 7 Nov · 18:00–22:00'), findsOneWidget);
       expect(find.text('Friends Arena'), findsOneWidget);
       expect(

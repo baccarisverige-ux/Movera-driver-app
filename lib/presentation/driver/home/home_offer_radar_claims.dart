@@ -48,6 +48,11 @@ extension _HomeOfferRadarClaims on _DriverHomeState {
       _HomeReservation(this)._reservationClaimedOnRadar(offer.id, result);
     }
     switch (result.outcome) {
+      // W1-14: kept for later: Scheduled rides, never the trip page.
+      case ClaimOutcome.success when result.kept:
+        _rebuild(() => _homeRadarMatchingOfferId = null);
+        IslandMessages.show(saveKeptRide(result.offer).forRide(offer.id));
+        _dismissRadarHomeOffer(offer);
       case ClaimOutcome.success:
         _resolveHomeRadarMatchWon(offer);
       // J11 (v0.18.84): he owes Movera over the limit; the line says so,
@@ -165,6 +170,7 @@ extension _HomeOfferRadarClaims on _DriverHomeState {
           _showRadarHomeOffer(_homeOfferFromDispatch(offer));
         }
       }
+      _HomeOfferRoute(this)._offerRoadCame();
       // An admin direct assign on screen that left dispatch is gone.
       final up = _outsideRadarOffer;
       if (up != null &&
@@ -358,6 +364,10 @@ extension _HomeOfferRadarClaims on _DriverHomeState {
       return;
     }
     switch (result.outcome) {
+      // W1-14: kept for later: Scheduled rides, never the trip page.
+      case ClaimOutcome.success when result.kept:
+        IslandMessages.show(saveKeptRide(result.offer).forRide(offer.id));
+        if (up) _dismissOutsideRadarOffer();
       case ClaimOutcome.success:
         IslandMessages.show(HomeIslandNotices.matched.forRide(offer.id));
         // A reservation keeps the scheduled waiting rules.
@@ -403,7 +413,7 @@ extension _HomeOfferRadarClaims on _DriverHomeState {
           missed: true,
         );
     }
-    // Not won: a late scheduled ride held back by this Accept starts.
+    // No trip opens: a late scheduled ride held back by this Accept starts.
     _HomeScheduled(this)._afterClaimResolved();
   }
 
@@ -517,18 +527,18 @@ extension _HomeOfferRadarClaims on _DriverHomeState {
       _clearRadarRouteIfNoCards();
       return;
     }
-    if (id == _radarExpandedOfferId) {
+    if (id == _radarExpandedOfferId && _isDirectOfferRoutePreview) {
       return;
     }
     _rebuild(() => _radarExpandedOfferId = id);
-    // R15-10: Radar offers put nothing on the map (no line, no pins);
-    // a route the driver opened for another card goes away.
-    if (_outsideRadarOffer == null &&
-        _reservation.routeId == null &&
-        (_isDirectOfferRoutePreview ||
-            _directOfferRouteMarkers.isNotEmpty ||
-            _directOfferRoutePolylines.isNotEmpty)) {
-      _clearDirectOfferRoute();
+    // Owner 24 Dec (was R15-10: nothing on the map): the front trip's own
+    // route shows by itself, as for an Exclusive offer.
+    if (_outsideRadarOffer == null && _reservation.routeId == null) {
+      unawaited(
+        _HomeMapSheet(this)._previewDirectOfferRoute(
+          _radarHomeOffers.firstWhere((offer) => offer.id == id),
+        ),
+      );
     }
   }
 
@@ -548,6 +558,7 @@ extension _HomeOfferRadarClaims on _DriverHomeState {
     dropoff: offer.dropoff,
     bags: offer.bags,
     reservationTime: offer.reservation ? offer.pickupTime : offer.bookedTime,
+    bookedAt: offer.bookedAt,
     fareBoost: offer.fareBoost,
     stops: offer.stops.length,
     riderTrips: offer.riderTrips,

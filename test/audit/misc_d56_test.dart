@@ -24,6 +24,7 @@ import 'package:movera/presentation/driver/accept%20ride/adaptive_trip_island.da
 import 'package:movera/presentation/driver/home/components/island_messages.dart';
 import 'package:movera/presentation/driver/home/home.dart';
 import 'package:movera/presentation/driver/my%20wallet/wallet.dart';
+import 'package:movera/presentation/driver/my%20wallet/recent_payouts.dart';
 import 'package:movera/presentation/driver/ride%20completed/ride_completed.dart';
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
 import 'package:movera/widgets/custom_google_map.dart';
@@ -328,14 +329,12 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
     }
 
-    String shown() => tester
-        .widget<Text>(find.byKey(const ValueKey('island-distance')))
-        .textSpan!
-        .toPlainText();
+    String shown() =>
+        tester.widget<Text>(find.byKey(const ValueKey('ride-top-above'))).data!;
     await island(999.6);
-    expect(shown(), '1.0km'); // before: 1000m
+    expect(shown(), '1.0 km'); // before: 1000m
     await island(9960);
-    expect(shown(), '10km'); // before: 10.0km
+    expect(shown(), '10 km'); // before: 10.0km
     await tester.pumpWidget(const SizedBox());
   });
 
@@ -527,8 +526,11 @@ void main() {
     tester,
   ) async {
     await _pumpScreen(tester, const WalletScreen());
-    expect(find.text('Recent payouts'), findsOneWidget);
     expect(find.text('See all'), findsNothing); // before: opened My bank
+    // New design (wall2 9): Recent payouts is its own page.
+    await _pumpScreen(tester, const RecentPayoutsScreen(items: []));
+    expect(find.text('Recent payouts'), findsOneWidget);
+    expect(find.text('See all'), findsNothing);
   });
 
   testWidgets('driver-u153: dragging across the stars queues one notice', (

@@ -10,6 +10,7 @@ import 'package:movera/core/auth/phone_country_default.dart';
 import 'package:movera/core/auth/signed_out_notice.dart';
 import 'package:movera/core/content/driver_app_texts.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
+import 'package:movera/core/legal/driver_legal.dart';
 import 'package:movera/presentation/driver/auth/auth_navigation.dart';
 import 'package:movera/presentation/driver/auth/biometric/biometric_screens.dart';
 import 'package:movera/presentation/driver/auth/phone_verify.dart';
@@ -88,6 +89,9 @@ class _DriverSignInState extends State<DriverSignIn>
 
   /// The terms box must be ticked before Continue works.
   bool _agreed = false;
+
+  /// The terms that could be opened here when the box was ticked.
+  TermsTick? _ticked;
   bool _consentNudge = false;
 
   @override
@@ -147,6 +151,7 @@ class _DriverSignInState extends State<DriverSignIn>
 
   void _toggleAgreed() => setState(() {
     _agreed = !_agreed;
+    _ticked = _agreed ? DriverLegal.instance.tickable : null;
     if (_agreed) _consentNudge = false;
   });
 
@@ -200,6 +205,7 @@ class _DriverSignInState extends State<DriverSignIn>
       _phoneError = null;
     });
     try {
+      auth.termsTick = _ticked;
       final result = await auth.signInWithProvider(provider);
       if (!mounted || result == null) return;
       switch (result) {
@@ -243,6 +249,7 @@ class _DriverSignInState extends State<DriverSignIn>
       _waitlistSaved = false;
     });
     try {
+      auth.termsTick = _ticked;
       final challenge = await auth.requestCode(number);
       if (!mounted) return;
       _phoneFocus.unfocus();

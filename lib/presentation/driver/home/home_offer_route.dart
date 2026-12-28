@@ -29,6 +29,17 @@ class _OfferRouteFrame {
   /// first fit of a new offer (which takes the map over).
   RouteCameraFit? fitted;
 
+  /// The camera stands at [fitted]; false while it is on its way, or when
+  /// it was stopped there.
+  bool arrived = false;
+
+  /// Pickup, stops and drop-off of the trip on the map.
+  List<LatLng> via = const <LatLng>[];
+
+  /// The free side of each pill, and the ones its pin was painted with.
+  OfferPillSides sides = OfferPillPlaces.usual;
+  OfferPillSides painted = OfferPillPlaces.usual;
+
   /// R14-2: the road the line motion runs along, and its clock.
   List<GeoPoint> road = const <GeoPoint>[];
   Timer? line;
@@ -72,12 +83,20 @@ const double _logoWidth = 62;
 const double _logoInset = 5;
 const double _radarGap = 4;
 
-/// Web: the logo right of the round safety button, its legal text above the
-/// buttons until the sheet takes both along.
+/// Closed Home's logo (phone; Google's free space: 10 around, 5 under it):
+/// 19 pt lower than on the other maps (owner 24 Dec), and since the Safety
+/// button left its side, 16 pt from the left edge (owner 26 Dec).
+const double _logoLower = 19;
+
+/// The camera's own number (MapOverlayInsets.forHome) is 64.
+const double _logoMoreLeft = 64 - (HomeIslandLook.side - _logoInset);
+
+/// Web: the logo at the same place, its legal text above the buttons on the
+/// right until the sheet takes both along.
 const _webHomeLegal = WebMapLegal(
-  logoLeft: 16 + HomeMapButtonLayout.buttonSize + 10,
+  logoLeft: HomeIslandLook.side,
   textAbove: 36,
-  textFloor: HomeMapButtonLayout.bellBottom,
+  textFloor: HomeMapButtonLayout.reasonBottom,
 );
 
 extension _HomeOfferRoute on _DriverHomeState {
@@ -99,13 +118,55 @@ extension _HomeOfferRoute on _DriverHomeState {
     String pickupValue,
     String dropoffValue, {
     List<LatLng> stops = const <LatLng>[],
-  }) => OfferRouteMarks.markers(
-    pickup: pickup,
-    dropoff: dropoff,
-    pickupValue: pickupValue,
-    dropoffValue: dropoffValue,
-    stops: stops,
-  );
+  }) {
+    final sides = _offerRouteFrame.painted = _offerRouteFrame.sides;
+    return OfferRouteMarks.markers(
+      pickup: pickup,
+      dropoff: dropoff,
+      pickupValue: pickupValue,
+      dropoffValue: dropoffValue,
+      stops: stops,
+      pickupSide: sides.pickup,
+      dropoffSide: sides.dropoff,
+    );
+  }
+
+  /// The pins again with their pills on the sides that are free now.
+  Future<void> _turnPills() async {
+    final frame = _offerRouteFrame;
+    final sides = frame.sides;
+    final (pickup, dropoff) = (frame.pickupLabel, frame.dropoffLabel);
+    if (sides == frame.painted ||
+        _directOfferRouteMarkers.isEmpty ||
+        pickup == null ||
+        dropoff == null) {
+      return;
+    }
+    frame.painted = sides;
+    final generation = _mapPreviews.current;
+    final pins = {
+      for (final pin in await _routePins(
+        frame.via.first,
+        frame.via.last,
+        pickup,
+        dropoff,
+        stops: frame.via.sublist(1, frame.via.length - 1),
+      ))
+        pin.markerId: pin,
+    };
+    if (!mounted ||
+        !_mapPreviews.owns(generation) ||
+        frame.painted != sides ||
+        !_isDirectOfferRoutePreview) {
+      return;
+    }
+    _rebuild(() {
+      _directOfferRouteMarkers = {
+        for (final marker in _directOfferRouteMarkers)
+          pins[marker.markerId] ?? marker,
+      };
+    });
+  }
 
   /// The road pickup → each stop → drop-off, one leg per stop, so the
   /// line passes the stops' circles.
@@ -161,19 +222,18 @@ extension _HomeOfferRoute on _DriverHomeState {
   double? _offerCardObscured() {
     if (_reservation.routeId != null) {
       return _offerRouteFrame.reservationHeight ??
-          MediaQuery.sizeOf(context).height * 0.4 +
-              HomeReservationSheet.orbSize / 2;
+          HomeReservationSheet.usualHeight(context);
     }
     if (_outsideRadarOffer != null) {
       return _offerRouteFrame.exclusiveHeight ??
-          MediaQuery.sizeOf(context).height * 0.4 + HomeOfferSheet.orbSize / 2;
+          ExclusiveRequestSheet.usualHeight(context);
     }
     final deck = _offerRouteFrame.deckHeight;
     if (deck == null || _radarHomeOffers.isEmpty) {
       return null;
     }
-    // The deck sits above the map buttons (see the deck's slot).
-    return 138 + _homeMapButtonSize + 12 + deck;
+    // The front sheet and the edges behind it.
+    return deck + RadarOfferDeck.edgesOf(_radarHomeOffers.length);
   }
 
   EdgeInsets _homeMapPadding(BuildContext context) =>
@@ -182,7 +242,7 @@ extension _HomeOfferRoute on _DriverHomeState {
   /// Insets for the Home map; with an offer up the top clears the island.
   MapOverlayInsets _homeMapInsets(BuildContext context) =>
       MapOverlayInsets.forHome(
-        safeTop: MediaQuery.paddingOf(context).top,
+        safeTop: _homeTop,
         obscuredBottom: _HomeMapSheet(this)._homeMapObscuredBottom(context),
         hasTopBanner:
             _isDirectOfferRoutePreview ||
@@ -194,9 +254,31 @@ extension _HomeOfferRoute on _DriverHomeState {
   /// same change on top and bottom keeps the map's centre; the camera sums
   /// keep [_homeMapInsets]. An offer's card stands higher than the sheet.
   SheetMapPlace _homeMapPlace() {
-    final rest = _homeMapInsets(context).edgeInsets;
+    // On the phone, closed Home's logo rests lower and at the left edge
+    // ([_logoLower], [_logoMoreLeft]); the same change on both sides keeps
+    // the map's centre, and the camera sums keep [_homeMapInsets]. Only
+    // where it then still rests beside the radar (Google's free space comes
+    // first).
+    // The web page keeps its own numbers (_webHomeLegal).
+    final insets = _homeMapInsets(context).edgeInsets;
     final screen = MediaQuery.sizeOf(context);
     final pixel = MediaQuery.devicePixelRatioOf(context);
+    final web = SheetMapRule.onWebPage;
+    double over(double left) => _logoOverRadar(
+      screen.width,
+      web ? _webHomeLegal.logoLeft - _logoInset : left,
+      // Google's web logo, and the free space it asks for.
+      logoWidth: web ? 66 : _logoWidth,
+      gap: web ? 10 : _radarGap,
+    );
+    final logoMoved = !web && over(insets.left - _logoMoreLeft) == 0;
+    final rest = logoMoved
+        ? insets -
+              const EdgeInsets.symmetric(
+                horizontal: _logoMoreLeft,
+                vertical: _logoLower,
+              )
+        : insets;
     EdgeInsets above(double sheet) =>
         rest +
         EdgeInsets.symmetric(
@@ -206,16 +288,9 @@ extension _HomeOfferRoute on _DriverHomeState {
         );
     final low =
         MoveraSheetMetrics.collapsedHeight +
-        18 +
-        _logoOverRadar(
-          screen.width,
-          SheetMapRule.onWebPage
-              ? _webHomeLegal.logoLeft - _logoInset
-              : rest.left,
-          // Google's web logo, and the free space it asks for.
-          logoWidth: SheetMapRule.onWebPage ? 66 : _logoWidth,
-          gap: SheetMapRule.onWebPage ? 10 : _radarGap,
-        );
+        18 -
+        (logoMoved ? _logoLower : 0) +
+        over(rest.left);
     if (!SheetMapRule.logoFollowsSheet) return (padding: above(low), lift: 0);
     final way =
         _HomeMapSheet(this)._homeExpandedHeight(context) -
@@ -226,9 +301,7 @@ extension _HomeOfferRoute on _DriverHomeState {
     if (SheetMapRule.onWebPage) {
       // The page moves Google's elements on the map itself: no other lift.
       return (
-        padding: above(
-          low + rise - moved,
-        ).copyWith(top: MediaQuery.paddingOf(context).top + moved),
+        padding: above(low + rise - moved).copyWith(top: _homeTop + moved),
         lift: 0,
       );
     }
@@ -283,7 +356,7 @@ extension _HomeOfferRoute on _DriverHomeState {
 
   /// Everything of the route the camera must show: the road, the stops'
   /// circles and both pins with their bubbles.
-  List<RouteFitPoint> _offerFitPoints() {
+  List<RouteFitPoint> _offerFitPoints(OfferPillSides sides) {
     final frame = _offerRouteFrame;
     final points = frame.framing;
     RouteFitPoint pin(LatLng at, RouteMarkKind kind, String? label) {
@@ -291,8 +364,9 @@ extension _HomeOfferRoute on _DriverHomeState {
       if (label == null) {
         return RouteFitPoint(point, left: 17, right: 17, up: 17, down: 17);
       }
-      final size = OfferRouteMarks.pinSize(kind, label);
-      final anchor = OfferRouteMarks.pinAnchor(kind, label);
+      final side = kind == RouteMarkKind.pickup ? sides.pickup : sides.dropoff;
+      final size = OfferRouteMarks.pinSize(kind, label, side);
+      final anchor = OfferRouteMarks.pinAnchor(kind, label, side);
       return RouteFitPoint(
         point,
         left: size.width * anchor.dx,
@@ -324,34 +398,111 @@ extension _HomeOfferRoute on _DriverHomeState {
   /// never once the driver moved the map.
   Future<void> _fitOfferRoute() async {
     final frame = _offerRouteFrame;
-    if (!mounted || !_isDirectOfferRoutePreview || frame.framing.isEmpty) {
+    // Hidden, the camera does not move: [_resumeHomeUpdates] fits it then.
+    if (!mounted ||
+        !_liveVisible ||
+        !_isDirectOfferRoutePreview ||
+        frame.framing.isEmpty) {
       return;
     }
     final size = MediaQuery.sizeOf(context);
     final insets = _homeMapInsets(context);
-    final fit = fitRouteCamera(
-      points: _offerFitPoints(),
+    RouteCameraFit? fitOf(OfferPillSides sides) => fitRouteCamera(
+      points: _offerFitPoints(sides),
       free: _offerFreeArea(size, insets),
       // Web maps ignore padding: the target is the view's middle.
       targetAt: kIsWeb
           ? size.center(Offset.zero)
           : insets.edgeInsets.deflateRect(Offset.zero & size).center,
     );
+    if ((frame.pickupLabel, frame.dropoffLabel) case (
+      final pickup?,
+      final dropoff?,
+    ) when frame.via.length >= 2) {
+      final via = frame.via.map(GeoPointMaps.fromLatLng).toList();
+      frame.sides = OfferPillPlaces.choose(
+        now: frame.sides,
+        pickup: via.first,
+        dropoff: via.last,
+        pickupValue: pickup,
+        dropoffValue: dropoff,
+        road: frame.road,
+        stops: via.sublist(1, via.length - 1),
+        fitOf: fitOf,
+      );
+      unawaited(_turnPills());
+    }
+    final fit = fitOf(frame.sides);
     if (fit == null) {
       return;
     }
     final last = frame.fitted;
     if (last != null &&
-        (fit.closeTo(last) || _camera.mode == DriverCameraMode.browsing)) {
+        ((frame.arrived && fit.closeTo(last)) ||
+            _camera.mode == DriverCameraMode.browsing)) {
       return;
     }
-    frame.fitted = fit;
-    await _camera.previewFit(
+    frame
+      ..fitted = fit
+      ..arrived = false;
+    final arrived = await _camera.previewFit(
       fit,
       points: frame.framing.map(GeoPointMaps.fromLatLng).toList(),
       // The shortest inset until job 18 moved the left one.
       padding: math.min(36, insets.boundsPadding),
       takeOver: last == null,
+    );
+    // A newer fit answers for itself.
+    if (identical(frame.fitted, fit)) frame.arrived = arrived;
+  }
+
+  /// Draws [road] with its motion, and fits the map to it.
+  Future<void> _drawOfferRoad(List<LatLng> road) async {
+    final frame = _offerRouteFrame;
+    if (road.length >= 2) {
+      _rebuild(() {
+        _directOfferRoutePolylines = OfferRouteLine.polylines(road);
+      });
+      _startRouteLine(road);
+      final via = frame.via;
+      frame.framing = [
+        ...MapPreviewGeneration.framingPoints(via.first, via.last, road),
+        ...via.sublist(1, via.length - 1),
+      ];
+    }
+    await _fitOfferRoute();
+  }
+
+  /// The dispatch list changed. An offer on the map that came without its
+  /// road gets it when a newer one brings it; nothing is asked for.
+  void _offerRoadCame() {
+    final via = _offerRouteFrame.via;
+    if (!mounted ||
+        !_isDirectOfferRoutePreview ||
+        _directOfferRoutePolylines.isNotEmpty ||
+        via.length < 2) {
+      return;
+    }
+    for (var i = 1; i < via.length; i++) {
+      if (OfferRoutes.leg(
+            GeoPointMaps.fromLatLng(via[i - 1]),
+            GeoPointMaps.fromLatLng(via[i]),
+          ) ==
+          null) {
+        return;
+      }
+    }
+    final generation = _mapPreviews.current;
+    unawaited(
+      _offerRoad(via.first, via.sublist(1, via.length - 1), via.last).then((
+        road,
+      ) async {
+        if (mounted &&
+            _mapPreviews.owns(generation) &&
+            _isDirectOfferRoutePreview) {
+          await _drawOfferRoad(road);
+        }
+      }),
     );
   }
 

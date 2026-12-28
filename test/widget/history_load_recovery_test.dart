@@ -47,7 +47,12 @@ Future<GlobalKey<NavigatorState>> _open(
 }
 
 VoidCallback _retry(WidgetTester tester) => tester
-    .widget<TextButton>(find.byKey(const ValueKey('history-retry')))
+    .widget<TextButton>(
+      find.descendant(
+        of: find.byKey(const ValueKey('history-retry')),
+        matching: find.byType(TextButton),
+      ),
+    )
     .onPressed!;
 
 void _expectNoSummary() {

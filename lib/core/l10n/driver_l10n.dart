@@ -67,6 +67,10 @@ abstract final class DriverDates {
   static String dayMonthYear(DateTime at) =>
       DateFormat('d MMM y', _locale).format(at);
 
+  /// "20 October 2026" · "20 octobre 2026" · "20 oktober 2026".
+  static String dayMonthNameYear(DateTime at) =>
+      DateFormat('d MMMM y', _locale).format(at);
+
   /// "Mon" · "lun." · "mån" (job 4: a notice's day this week).
   static String weekdayShort(DateTime at) =>
       DateFormat('EEE', _locale).format(at);
@@ -81,6 +85,16 @@ abstract final class DriverDates {
 
   /// "Monday" · "lundi" · "måndag".
   static String weekday(DateTime at) => DateFormat('EEEE', _locale).format(at);
+
+  /// "Friday 25 December" · "Vendredi 25 décembre" · "Fredag 25 december",
+  /// with the year when it is not the one of [now] (support's chat).
+  static String wholeDay(DateTime at, DateTime now) {
+    final day = DateFormat(
+      at.year == now.year ? 'EEEE d MMMM' : 'EEEE d MMMM y',
+      _locale,
+    ).format(at);
+    return day[0].toUpperCase() + day.substring(1);
+  }
 
   /// "20/10/2026" in English (as before), "20/10/2026" in French and
   /// "2026-10-20" in Swedish.

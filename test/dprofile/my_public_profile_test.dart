@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:movera/core/live/live_public_profile.dart';
 import 'package:movera/presentation/driver/profile/my_public_profile.dart';
+import 'package:movera/widgets/movera_page.dart';
 
 /// v0.18.155 driver profile (owner 2026-11-20 "Now build all";
 /// contract.json#driverProfile.apps.driver): Min profil lets the driver
@@ -10,6 +13,10 @@ import 'package:movera/presentation/driver/profile/my_public_profile.dart';
 class _Fake implements PublicProfileApi {
   _Fake(this.state);
   OwnPublicProfile state;
+
+  /// Held: an answer that takes its time. [refuse]: it is not saved.
+  Completer<void>? held;
+  bool refuse = false;
   final saves = <Map<String, Object?>>[];
 
   @override
@@ -26,6 +33,9 @@ class _Fake implements PublicProfileApi {
       'showCity': showCity,
       'showYears': showYears,
     });
+    final answer = held;
+    if (answer != null) await answer.future;
+    if (refuse) throw StateError('not saved');
     state = OwnPublicProfile(
       languages: languages ?? state.languages,
       showCity: showCity ?? state.showCity,
@@ -78,16 +88,18 @@ OwnPublicProfile _start() => const OwnPublicProfile(
 );
 
 void main() {
-  // Design A (owner 2026-11-29): Solar icons in the tiles, no image files.
+  // The new design (wmyp1): bold Solar icons over the counts.
   testWidgets('compliments as Solar icon tiles, reviews with their status', (
     tester,
   ) async {
     final api = _Fake(_start());
     await tester.pumpWidget(MaterialApp(home: MyPublicProfileScreen(api: api)));
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('solar-star')), findsOneWidget);
+    Finder icon(MoveraIcon icon) =>
+        find.byWidgetPredicate((w) => w is MoveraPageIcon && w.icon == icon);
+    expect(icon(MoveraIcon.star), findsOneWidget);
     expect(find.text('42'), findsOneWidget);
-    expect(find.byKey(const ValueKey('solar-sparkle')), findsOneWidget);
+    expect(icon(MoveraIcon.stars), findsOneWidget);
     expect(
       find.byType(Image),
       findsNothing,
@@ -95,7 +107,7 @@ void main() {
     );
     await tester.scrollUntilVisible(find.text('“Trevlig.”'), 200);
     expect(find.text('Waiting for approval'), findsOneWidget);
-    expect(find.text('Anonymous · 2026-11'), findsOneWidget);
+    expect(find.text('Anonymous · November 2026'), findsOneWidget);
   });
 
   testWidgets(
@@ -124,9 +136,74 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('mpp-preview')), findsOneWidget);
       expect(find.textContaining('Stockholm'), findsNothing);
-      expect(find.textContaining('Svenska · العربية'), findsOneWidget);
+      expect(find.textContaining('Svenska, العربية'), findsOneWidget);
     },
   );
+
+  // Double check of build 101, no 4: a touch made while the one before it
+  // was being saved did nothing.
+  group('touches while it saves', () {
+    bool city(WidgetTester t) => t
+        .widget<MoveraSwitchRow>(
+          find.ancestor(
+            of: find.byKey(const ValueKey('mpp-show-city')),
+            matching: find.byType(MoveraSwitchRow),
+          ),
+        )
+        .value;
+    bool picked(WidgetTester t, String code) => t
+        .widget<MoveraChoiceChip>(find.byKey(ValueKey('mpp-lang-$code')))
+        .selected;
+
+    testWidgets('are shown at once and all saved, in one go', (tester) async {
+      final api = _Fake(_start())..held = Completer<void>();
+      await tester.pumpWidget(
+        MaterialApp(home: MyPublicProfileScreen(api: api)),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('mpp-lang-en')));
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('mpp-lang-ar')));
+      await tester.tap(find.byKey(const ValueKey('mpp-show-city')));
+      await tester.pump();
+      expect(picked(tester, 'en'), isTrue);
+      expect(picked(tester, 'ar'), isTrue);
+      expect(city(tester), isFalse);
+      expect(api.saves, hasLength(1), reason: 'one at a time');
+
+      api.held!.complete();
+      api.held = null;
+      await tester.pumpAndSettle();
+      expect(api.saves, hasLength(2));
+      expect(api.saves.last['languages'], ['sv', 'en', 'ar']);
+      expect(api.saves.last['showCity'], isFalse);
+      expect(api.saves.last['showYears'], isNull, reason: 'not touched');
+      expect(picked(tester, 'ar'), isTrue);
+      expect(city(tester), isFalse);
+    });
+
+    testWidgets('not saved: it says so and shows what the server has', (
+      tester,
+    ) async {
+      final api = _Fake(_start())
+        ..held = Completer<void>()
+        ..refuse = true;
+      await tester.pumpWidget(
+        MaterialApp(home: MyPublicProfileScreen(api: api)),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('mpp-lang-en')));
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('mpp-show-city')));
+      await tester.pump();
+      api.held!.complete();
+      api.held = null;
+      await tester.pumpAndSettle();
+      expect(find.byType(SnackBar), findsOneWidget);
+      expect(picked(tester, 'en'), isFalse);
+      expect(city(tester), isTrue);
+    });
+  });
 
   // Review round 1 (NO-GO e4d78ed8): View as rider shows the milestones and
   // the since month, no "0 Years" tile; at 6 languages the other chips are off.
@@ -136,13 +213,16 @@ void main() {
     await tester.pumpWidget(
       const MaterialApp(
         home: Scaffold(
-          body: DriverProfilePreviewSheet(
-            preview: PublicProfilePreview(
-              firstName: 'Ali',
-              sinceMonth: '2026-03',
-              years: 0,
-              tripCount: 1000,
-              milestones: ['trips_1000', 'top_rating'],
+          body: MoveraSheet(
+            title: 'My profile',
+            child: DriverProfilePreviewSheet(
+              preview: PublicProfilePreview(
+                firstName: 'Ali',
+                sinceMonth: '2026-03',
+                years: 0,
+                tripCount: 1000,
+                milestones: ['trips_1000', 'top_rating'],
+              ),
             ),
           ),
         ),
@@ -175,14 +255,14 @@ void main() {
     );
     await tester.pumpWidget(MaterialApp(home: MyPublicProfileScreen(api: api)));
     await tester.pumpAndSettle();
-    final de = tester.widget<FilterChip>(
+    final de = tester.widget<MoveraChoiceChip>(
       find.byKey(const ValueKey('mpp-lang-de')),
     );
-    expect(de.onSelected, isNull);
-    final sv = tester.widget<FilterChip>(
+    expect(de.onTap, isNull);
+    final sv = tester.widget<MoveraChoiceChip>(
       find.byKey(const ValueKey('mpp-lang-sv')),
     );
-    expect(sv.onSelected, isNotNull);
+    expect(sv.onTap, isNotNull);
     expect(
       find.text('You picked 6. Remove one to pick another.'),
       findsOneWidget,

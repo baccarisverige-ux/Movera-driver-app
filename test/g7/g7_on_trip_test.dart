@@ -201,7 +201,10 @@ void main() {
             .widget<Text>(find.byKey(const ValueKey('route-change-earnings')))
             .data!;
         expect(earnings, contains('200,00 kr'));
-        expect(earnings, contains('+48,00 kr'));
+        final difference = tester
+            .widget<Text>(find.byKey(const ValueKey('route-change-difference')))
+            .data!;
+        expect(difference, '+48,00 kr');
         final stops = tester
             .widget<Text>(find.byKey(const ValueKey('route-change-stops')))
             .data!;

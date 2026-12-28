@@ -138,7 +138,7 @@ void main() {
         'Documents': (() => const DriverDocuments(), () => tr.documents),
         'Scheduled rides': (
           () => const ScheduledRidesScreen(),
-          () => tr.schedPlanAhead,
+          () => tr.schedPreviewNotBinding,
         ),
         'Support': (
           () => const SupportInboxScreen(),

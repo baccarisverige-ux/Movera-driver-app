@@ -2,21 +2,18 @@ import 'package:movera/presentation/driver/deferred_screens.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:movera/constants/appassets.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/safety/emergency_dial.dart';
 import 'package:movera/core/safety/emergency_numbers.dart';
 import 'package:movera/core/session/driver_session_controller.dart';
 import 'package:movera/presentation/driver/auth/driver_sign_out.dart';
+import 'package:movera/presentation/driver/home/components/home_sheet_look.dart';
 import 'package:movera/presentation/driver/safety%20toolkits/safety_toolkits.dart';
 import 'package:movera/widgets/movera_modal_sheet.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:movera/widgets/large_text.dart';
 import 'package:movera/widgets/button_label.dart';
-
-const Color _ink = Color(0xFF202A31);
-const Color _muted = Color(0xFF667177);
-const Color _warning = Color(0xFF9A6414);
-const Color _warningSoft = Color(0xFFFFF3DE);
 
 /// G16 Q16-3: a paused account sees a short message with Contact support
 /// and Sign out. The sheet cannot be closed: no barrier tap, no back. It
@@ -88,79 +85,73 @@ class DriverSuspendedSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MoveraModalSheet(
-      color: const Color(0xFFF8FAF9),
-      radius: 30,
+      radius: 21,
       child: SafeArea(
         top: false,
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 24, 20, 18),
+          padding: const EdgeInsets.fromLTRB(15.6, 22, 15.6, 18),
           child: Column(
             key: const ValueKey<String>('driver-suspended-state'),
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // The look of the Home sheet's messages (owner 2026-12-24).
               Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    width: 50,
-                    height: 50,
-                    decoration: const BoxDecoration(
-                      color: _warningSoft,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.pause_circle_outline_rounded,
-                      color: _warning,
-                      size: 26,
-                    ),
-                  ),
-                  const SizedBox(width: 14),
+                  const HomeSheetIcon(AppAssets.homeBoldPause),
+                  const SizedBox(width: HomeSheetLook.gap),
                   Expanded(
-                    child: KeepWordsText(
-                      tr.accountAccessPaused,
-                      style: const TextStyle(
-                        color: _ink,
-                        fontSize: 22,
-                        height: 1.15,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: -0.4,
-                      ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        KeepWordsText(
+                          tr.accountAccessPaused,
+                          style: const TextStyle(
+                            color: HomeSheetLook.ink,
+                            fontSize: 19,
+                            height: 1.3,
+                            fontWeight: FontWeight.w500,
+                            letterSpacing: -0.33,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        KeepWordsText(
+                          tr.suspendedShortBody,
+                          style: const TextStyle(
+                            color: HomeSheetLook.text,
+                            fontSize: 13.7,
+                            height: 1.38,
+                            letterSpacing: 0,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
-              ),
-              const SizedBox(height: 16),
-              KeepWordsText(
-                tr.suspendedShortBody,
-                style: const TextStyle(
-                  color: _muted,
-                  fontSize: 15,
-                  height: 1.45,
-                  fontWeight: FontWeight.w500,
-                ),
               ),
               const SizedBox(height: 20),
               _EmergencyCall(dialNumber: dialNumber),
               const SizedBox(height: 12),
               HeightOrMore(
                 width: double.infinity,
-                height: 54,
+                height: 46,
                 child: FilledButton(
                   key: const ValueKey<String>('driver-suspended-support'),
                   onPressed: onContactSupport,
                   style: FilledButton.styleFrom(
                     elevation: 0,
-                    backgroundColor: _ink,
+                    backgroundColor: HomeSheetLook.blue,
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(17),
+                      borderRadius: BorderRadius.circular(23),
                     ),
                   ),
                   child: ButtonLabel(
                     tr.contactSupport,
                     style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w900,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
@@ -168,16 +159,18 @@ class DriverSuspendedSheet extends StatelessWidget {
               const SizedBox(height: 10),
               HeightOrMore(
                 width: double.infinity,
-                height: 50,
+                height: 46,
                 child: TextButton(
                   key: const ValueKey<String>('driver-suspended-sign-out'),
                   onPressed: onSignOut,
-                  style: TextButton.styleFrom(foregroundColor: _ink),
+                  style: TextButton.styleFrom(
+                    foregroundColor: HomeSheetLook.ink,
+                  ),
                   child: ButtonLabel(
                     tr.logOut,
                     style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w800,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),

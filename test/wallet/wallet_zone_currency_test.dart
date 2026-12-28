@@ -11,6 +11,7 @@ import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/core/location/driver_location_repository.dart';
 import 'package:movera/core/money/money.dart';
 import 'package:movera/presentation/driver/my%20wallet/wallet.dart';
+import 'package:movera/widgets/movera_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Owner 2026-11-10: the wallet opens on the tab of the driver's own zone
@@ -79,8 +80,13 @@ void main() {
     }
   }
 
-  ChoiceChip chip(WidgetTester tester, String c) =>
-      tester.widget<ChoiceChip>(find.byKey(ValueKey('wallet-currency-$c')));
+  MoveraChoiceChip chip(WidgetTester tester, String c) =>
+      tester.widget<MoveraChoiceChip>(
+        find.descendant(
+          of: find.byKey(ValueKey('wallet-currency-$c')),
+          matching: find.byType(MoveraChoiceChip),
+        ),
+      );
 
   String? askedCurrency() => asked
       .lastWhere((u) => u.path.endsWith('/driver/earnings'))
@@ -93,8 +99,10 @@ void main() {
     expect(askedCurrency(), 'TND');
     expect(chip(tester, 'TND').selected, isTrue);
     expect(chip(tester, 'SEK').selected, isFalse);
-    final chips = tester.widgetList<ChoiceChip>(find.byType(ChoiceChip));
-    expect(chips.first.key, const ValueKey('wallet-currency-TND'));
+    expect(
+      tester.widgetList<MoveraChoiceChip>(find.byType(MoveraChoiceChip)).first,
+      chip(tester, 'TND'),
+    );
   });
 
   testWidgets('a Stockholm driver opens on kr', (tester) async {
@@ -111,7 +119,7 @@ void main() {
     serve(['TND']);
     await open(tester);
     expect(askedCurrency(), 'TND');
-    expect(find.byType(ChoiceChip), findsNothing);
+    expect(find.byType(MoveraChoiceChip), findsNothing);
   });
 }
 

@@ -200,6 +200,8 @@ void main() {
       DriverOfferRules.current.exclusiveAcceptTime +
           const Duration(milliseconds: 5000),
     );
+    // The first 0.4 s after the sheet is up take no touch (owner 24 Dec).
+    await _frames(tester, const Duration(milliseconds: 900));
     await tester.tap(find.byKey(const ValueKey<String>('radar-match-far')));
     await tester.pump();
     dispatch.claims.single.complete(ClaimResult.success(offer));

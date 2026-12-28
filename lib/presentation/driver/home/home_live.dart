@@ -106,6 +106,14 @@ extension _HomeLive on _DriverHomeState {
     // Audit 2026-11-07 B2: a server slower than this phone still names a
     // trip that is over here (a newer projection is kept): not re-opened.
     if (_tripIsOver(found.ride.tripId)) return null;
+    // W1-4: this phone may have marked it as given back; the server says it
+    // is his, so it opens and can be saved again.
+    if (mounted) {
+      if (widget.activeRideRepository
+          case final ReopenableRideRepository repo) {
+        await repo.reopen(found.ride.tripId);
+      }
+    }
     return found.ride.stamped();
   }
 
@@ -151,10 +159,19 @@ extension _HomeLive on _DriverHomeState {
   /// Asks the server to go online while the switch animates; null in the
   /// demo.
   Future<String?>? _askServerOnline() {
-    final answer = LiveDriverServices.instance?.presence.goOnline();
-    if (answer == null) return null;
+    final presence = LiveDriverServices.instance?.presence;
+    if (presence == null) return null;
+    presence.position.onFound = () {
+      if (mounted && _isGoingOnline) _HomeOnlineGate(this)._serverWaitStarted();
+    };
+    final answer = presence.goOnline();
     _HomeOnlineGate(this)._serverWaitStarted();
-    return answer.whenComplete(() => _HomeOnlineGate(this)._serverWaitEnded());
+    late final Future<String?> mine;
+    mine = answer.whenComplete(() {
+      if (!identical(_gate.onlineAnswer, mine)) return;
+      _HomeOnlineGate(this)._serverWaitEnded();
+    });
+    return _gate.onlineAnswer = mine;
   }
 
   /// After the animation: true when Home may go online. A refusal (no car,
@@ -162,7 +179,9 @@ extension _HomeLive on _DriverHomeState {
   /// offline.
   Future<bool> _serverAgreed(Future<String?> answer) async {
     final refused = await answer;
-    if (!mounted || !_driverSession.isGoingOnline) {
+    if (!mounted ||
+        !_driverSession.isGoingOnline ||
+        !identical(_gate.onlineAnswer, answer)) {
       return false;
     }
     if (refused == null) {

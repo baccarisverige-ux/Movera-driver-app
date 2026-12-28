@@ -26,6 +26,9 @@ class _HomeAccountState {
   Timer? refreshTimer;
 
   VoidCallback? feedListener;
+
+  /// A push while the app is open: the unread count is read again.
+  VoidCallback? pushListener;
   VoidCallback? remindersListener;
   VoidCallback? categoriesListener;
 
@@ -54,6 +57,9 @@ class _HomeAccountState {
       timer.cancel();
     }
     arrivalTimers.clear();
+    if (pushListener case final listener?) {
+      ForegroundNotices.instance.pushes.removeListener(listener);
+    }
     if (feedListener case final listener?) {
       DriverNotificationFeed.instance.changes.removeListener(listener);
     }
@@ -76,6 +82,16 @@ final Set<int> _badgesRequested = <int>{};
 final Expando<DateTime> _badgesReadAt = Expando<DateTime>('badgesReadAt');
 
 extension _HomeAccount on _DriverHomeState {
+  void _skipActivationDemo() {
+    _rebuild(() {
+      isAccountActivated = true;
+      _activationHold = false;
+    });
+    if (_panelController.isAttached) {
+      unawaited(_snapSheet.springTo(0));
+    }
+  }
+
   DrivingTimeClock get _drivingClock => DrivingTimeClock.instance;
   DriverNotificationFeed get _feed => DriverNotificationFeed.instance;
 
@@ -86,6 +102,13 @@ extension _HomeAccount on _DriverHomeState {
     final account = _account..suspended = _driverSession.isSuspended;
     final onFeed = account.feedListener = _showNoticePopups;
     _feed.changes.addListener(onFeed);
+    // The bell on the map did this until it left the map (owner 2026-12-24):
+    // the side menu's count stays right.
+    final onPush = account.pushListener = () {
+      final session = mounted ? accountSessionOf(context) : null;
+      if (session != null) unawaited(session.refreshUnread());
+    };
+    ForegroundNotices.instance.pushes.addListener(onPush);
     final onReminders = account.remindersListener = _onRemindersChanged;
     DriverRemindersStore.instance.addListener(onReminders);
     final onCategories = account.categoriesListener = _HomeOfferRules(
@@ -153,6 +176,9 @@ extension _HomeAccount on _DriverHomeState {
       return;
     }
     if (clock.running) {
+      if (clock.noLimit) {
+        return;
+      }
       final left = clock.left;
       for (final minutes in rule.warnMinutesLeft) {
         final at = left - Duration(minutes: minutes);
@@ -224,6 +250,7 @@ extension _HomeAccount on _DriverHomeState {
 
   /// The words of the first red line, for the island and the orb.
   String? _blockingReminderText() {
+    if (MinAppVersion.mustUpdate.value) return tr.minVersionTitle;
     final first = DriverRemindersStore.instance.firstBlocking;
     if (first == null) {
       return null;
@@ -239,12 +266,24 @@ extension _HomeAccount on _DriverHomeState {
 
   /// R10 (owner 2026-10-30): the hold sheet's first line names the real
   /// first reason.
-  String _holdHeadline() => holdHeadline(
-    DriverRemindersStore.instance.list,
-    nameOf: (type) =>
-        OnboardingSettingsStore.instance.nameOf(type, tr.localeName),
-    owner: accountSessionOf(context)?.account?.fleet?.isOwner ?? false,
-  );
+  String _holdHeadline() {
+    // The approved picture (owner 2026-12-23): a document to send is said
+    // as such; its own row names it. Else the first red reminder (R10).
+    if (DriverRemindersStore.instance.items.any(
+      (item) =>
+          item.blocksOnline &&
+          item.renewalStatus != 'in_review' &&
+          item.fix?.target == ReminderFixTarget.document,
+    )) {
+      return tr.holdBeingChecked;
+    }
+    return holdHeadline(
+      DriverRemindersStore.instance.list,
+      nameOf: (type) =>
+          OnboardingSettingsStore.instance.nameOf(type, tr.localeName),
+      owner: accountSessionOf(context)?.account?.fleet?.isOwner ?? false,
+    );
+  }
 
   /// Opens the Home sheet on the reminders.
   void _showReminders() {
@@ -276,6 +315,14 @@ extension _HomeAccount on _DriverHomeState {
         id,
         accept: fix.target == ReminderFixTarget.acceptInvitation,
       );
+      return;
+    }
+    if (fix.target == ReminderFixTarget.infoSession) {
+      await showVirtualSession(
+        context,
+        status: reminder.status ?? 'waiting_for_movera',
+      );
+      if (mounted) _refreshLiveBadges();
       return;
     }
     // G30: the mapping lives in reminder_fix_page.dart (tested there).
@@ -311,19 +358,30 @@ extension _HomeAccount on _DriverHomeState {
     if (mounted) _refreshLiveBadges();
   }
 
-  /// The Home sheet box (live builds; nothing in the demo).
+  /// The Home sheet box (live builds; in the demo only the phone's own
+  /// and "You're offline").
   Widget _remindersBox() {
     final session = accountSessionOf(context);
-    if (session == null) {
+    final offline = _HomeOnlineGate(this)._offlineReminder();
+    final update = MinAppVersion.mustUpdate.value
+        ? const HomeUpdateReminder()
+        : null;
+    if (session == null &&
+        update == null &&
+        _gate.location == null &&
+        offline == null) {
       return const SizedBox.shrink();
     }
     return ImportantRemindersBox(
+      update: update,
+      phone: _gate.location,
+      offline: offline,
       store: DriverRemindersStore.instance,
-      owner: session.account?.fleet?.isOwner ?? false,
+      owner: session?.account?.fleet?.isOwner ?? false,
       // v0.18.159 (review M3): grey + "We review it after…" only here.
       ownerOfPendingFleet:
-          (session.account?.fleet?.isOwner ?? false) &&
-          session.account?.fleet?.status == 'pending',
+          (session?.account?.fleet?.isOwner ?? false) &&
+          session?.account?.fleet?.status == 'pending',
       active: isAccountActivated,
       onFix: (reminder) => unawaited(_fixReminder(reminder)),
       onAction: (reminder, action) => unawaited(_fixReminder(reminder, action)),
@@ -335,7 +393,7 @@ extension _HomeAccount on _DriverHomeState {
   /// True when the driver can't go online now; the island says why.
   bool _blocksGoingOnline() {
     final rest = _drivingClock.restUntil;
-    if (rest != null) {
+    if (rest != null && !MinAppVersion.mustUpdate.value) {
       IslandMessages.show(HomeIslandNotices.restUntil(clockLabel(rest)));
       return true;
     }
@@ -452,20 +510,6 @@ extension _HomeAccount on _DriverHomeState {
   }
 
   // Round 4b (live): the server's notifications and the invitation badge.
-
-  /// The bell on the map (job 4 step 6c): the important unread count from
-  /// `GET /notifications/unread-counts`.
-  Widget _buildNotificationsBell() {
-    final session = accountSessionOf(context);
-    if (session == null) {
-      return const SizedBox.shrink();
-    }
-    return NotificationsBell(
-      session: session,
-      size: _homeMapButtonSize,
-      onTap: () => _openServerNotifications(session),
-    );
-  }
 
   Future<void> _openServerNotifications(DriverAccountSession session) async {
     if (!mounted) {

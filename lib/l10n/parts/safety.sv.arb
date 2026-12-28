@@ -58,5 +58,8 @@
   "emergencyContactsSosSmsOn": "När du trycker på SOS under en resa får de ett sms med din position.",
   "emergencyContactsSosSmsOff": "Sms till nödkontakter vid SOS är inte på än. Ring dem från den här sidan.",
   "pinTypeCodeFirst": "Skriv resenärens kod först",
-  "pinRequiredChip": "PIN krävs"
+  "pinRequiredChip": "PIN krävs",
+  "safetyPinAreaAlways": "Det här området kräver alltid en PIN.",
+  "safetyPinWhenRiderAsks": "Bara när resenären ber om det",
+  "safetyToolkitGetHelp": "Få hjälp"
 }

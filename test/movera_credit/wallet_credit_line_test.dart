@@ -95,15 +95,29 @@ void main() {
       }
     }
 
-    String textOf(WidgetTester tester, String key) => tester
-        .widgetList<Text>(
-          find.descendant(
-            of: find.byKey(ValueKey<String>(key)),
+    // New design (wwal7): "Paid in your weekly payout." stands inside the
+    // promotion row; it has its own key and its own check.
+    String textOf(WidgetTester tester, String key) {
+      final paidOut = find
+          .descendant(
+            of: find.byKey(const ValueKey<String>('wallet-credit-paid-out')),
             matching: find.byType(Text),
-          ),
-        )
-        .map((t) => t.data ?? '')
-        .join(' ');
+            matchRoot: true,
+          )
+          .evaluate()
+          .map((e) => e.widget)
+          .toSet();
+      return tester
+          .widgetList<Text>(
+            find.descendant(
+              of: find.byKey(ValueKey<String>(key)),
+              matching: find.byType(Text),
+            ),
+          )
+          .where((t) => !paidOut.contains(t))
+          .map((t) => t.data ?? '')
+          .join(' ');
+    }
 
     testWidgets('wallet_credit_line: the week shows Movera promotion '
         '+50,00 kr, paid in the weekly payout', (tester) async {

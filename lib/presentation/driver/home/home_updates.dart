@@ -63,11 +63,15 @@ extension _HomeUpdates on _DriverHomeState {
     }
     _camera.resume();
     _syncSurgeMap();
+    unawaited(_HomeOnlineGate(this)._askPhoneAgain());
     unawaited(_HomeMapSheet(this)._startDriverLocation());
     _HomeMapSheet(this)._recheckDestinationLimit();
     _HomeOfferRadar(this)._scheduleVisibleOffers();
     _HomeOfferRadar(this)._resumeOfferTimers();
     _HomeOfferRules(this)._releaseHeldOffline();
+    // An offer that came while Home was hidden, or whose camera was stopped
+    // on its way, is fitted now.
+    unawaited(_HomeOfferRoute(this)._fitOfferRoute());
     _HomeOfferRoute(this)._resumeRouteLine();
     _HomeMapSheet(this)._showNextIslandMessage();
     _HomeRadarMotion(this)._syncRadarAnimation();

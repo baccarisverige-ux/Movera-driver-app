@@ -95,7 +95,7 @@ void main() {
     expect(find.text('77,00 kr'), findsWidgets);
     expect(tester.widget<IconButton>(next).onPressed, isNotNull);
 
-    await tester.tap(find.text('Rides').first);
+    await tester.tap(find.byKey(const ValueKey('history-view-all-rides')));
     await tester.pumpAndSettle();
     expect(find.textContaining('Pickup old'), findsWidgets);
     expect(find.textContaining('Pickup older'), findsNothing);
@@ -164,7 +164,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(totals.last.from.toUtc(), lastStart);
       expect(totals.last.to!.toUtc(), thisStart);
-      await tester.tap(find.text('Rides').first);
+      await tester.tap(find.byKey(const ValueKey('history-view-all-rides')));
       await tester.pumpAndSettle();
       expect(find.textContaining('Pickup late'), findsWidgets);
       expect(find.textContaining('Pickup first'), findsNothing);

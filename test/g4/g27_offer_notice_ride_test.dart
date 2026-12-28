@@ -173,8 +173,12 @@ void main() {
         .onMatch!
         .call();
     await _frames(tester, const Duration(milliseconds: 400));
-    // On the card and on the island.
-    expect(find.text('Matching…'), findsNWidgets(2));
+    // On the island; on the card's bar a circle turns.
+    expect(find.text('Matching…'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey<String>('offer-bar-turning')),
+      findsOneWidget,
+    );
 
     // Dispatch answers: the trip is no longer there.
     dispatch.claim.complete(const ClaimResult.unavailable());

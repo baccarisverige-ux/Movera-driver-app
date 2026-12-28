@@ -6,11 +6,11 @@ import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/core/live/live_earnings.dart';
 import 'package:movera/core/payments/payment_error_text.dart';
 import 'package:movera/core/payments/stripe_sheet.dart';
-import 'package:movera/presentation/driver/account/account_style.dart';
 import 'package:movera/widgets/owned_route_exit.dart';
 import 'package:movera/widgets/single_route_entry.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:movera/widgets/large_text.dart';
+import 'package:movera/widgets/movera_page.dart';
 
 /// Contract v0.18.139 `driverPayRequest.driver` (owner 2026-11-20 "ask
 /// driver monthly to pay how much due to Movera, so adding notification and
@@ -49,12 +49,6 @@ class PayMoveraScreen extends StatefulWidget {
 }
 
 class _PayMoveraScreenState extends State<PayMoveraScreen> {
-  static const Color _ink = Color(0xFF1F2933);
-  static const Color _muted = Color(0xFF667178);
-  static const Color _line = Color(0xFFECEEF0);
-  static const Color _tile = Color(0xFFF4F5F6);
-  static const Color _owe = Color(0xFFB4232C);
-
   late Future<PayMovera> _view = _load();
 
   Future<PayMovera> _load() {
@@ -174,245 +168,192 @@ class _PayMoveraScreenState extends State<PayMoveraScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AccountStyle.appBar(
-        context,
-        tr.payMoveraTitle,
-        onBack: () => maybePopOwned(context),
-      ),
-      body: SafeArea(
-        child: FutureBuilder<PayMovera>(
-          future: _view,
-          builder: (context, snap) {
-            if (snap.connectionState != ConnectionState.done) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            final view = snap.data;
-            if (snap.hasError || view == null) return _failed();
-            return _body(view);
-          },
-        ),
-      ),
-    );
-  }
-
-  Widget _failed() => Center(
-    child: Padding(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            tr.payMoveraUnavailable,
-            key: const ValueKey<String>('pay-movera-unavailable'),
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: _muted,
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
+  Widget build(BuildContext context) => MoveraPage(
+    title: tr.payMoveraTitle,
+    onBack: () => maybePopOwned(context),
+    // wall2 12 has its own room: 16 pt under the header, 12 pt between the
+    // hero and the copy rows.
+    body: FutureBuilder<PayMovera>(
+      future: _view,
+      builder: (context, snap) {
+        if (snap.connectionState != ConnectionState.done) {
+          return const Center(
+            child: SizedBox(
+              width: 22,
+              height: 22,
+              child: CircularProgressIndicator(strokeWidth: 2),
             ),
+          );
+        }
+        final view = snap.data;
+        // Everything built (the pay button too, at large text).
+        return SingleChildScrollView(
+          padding: EdgeInsets.only(
+            top: 16.3,
+            bottom: 24 + MediaQuery.paddingOf(context).bottom,
           ),
-          TextButton(
-            key: const ValueKey<String>('pay-movera-retry'),
-            onPressed: () => setState(() {
-              _view = _load();
-            }),
-            child: Text(tr.retry),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: snap.hasError || view == null ? _failed() : _body(view),
           ),
-        ],
-      ),
+        );
+      },
     ),
   );
 
-  Widget _body(PayMovera view) {
+  List<Widget> _failed() => [
+    MoveraNotice(
+      tr.payMoveraUnavailable,
+      center: true,
+      textKey: const ValueKey<String>('pay-movera-unavailable'),
+    ),
+    Center(
+      child: MoveraTextButton(
+        key: const ValueKey<String>('pay-movera-retry'),
+        label: tr.retry,
+        onTap: () => setState(() {
+          _view = _load();
+        }),
+      ),
+    ),
+  ];
+
+  List<Widget> _body(PayMovera view) {
     final owes = view.owedToMovera.minorUnits > 0;
     final card = view.canPayByCard;
     final link = !card && view.canPay ? view.payLink : null;
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(18, 8, 18, 30),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+    return [
+      MoveraBand(
         children: [
-          Container(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(28),
-              border: Border.all(color: _line),
-            ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16.3, 16.3, 16.3, 19.6),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  // "You owe Movera" / "Settled": the app's existing words.
+                KeepWordsText(
                   owes ? tr.cashYouOweMovera : tr.cashSettled,
-                  key: const ValueKey<String>('pay-movera-label'),
-                  style: const TextStyle(
-                    color: _muted,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
+                  textKey: const ValueKey<String>('pay-movera-label'),
+                  textAlign: TextAlign.center,
+                  style: MoveraPageText.style(
+                    15,
+                    line: 19.6,
+                    color: MoveraPageColors.second,
                   ),
                 ),
-                const SizedBox(height: 8),
                 FittedBox(
                   fit: BoxFit.scaleDown,
-                  alignment: AlignmentDirectional.centerStart,
                   child: Text(
                     view.owedToMovera.formatted,
                     key: const ValueKey<String>('pay-movera-amount'),
                     maxLines: 1,
-                    style: TextStyle(
-                      color: owes ? _owe : _ink,
-                      fontSize: 38,
-                      height: 1,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: -1.2,
+                    style: MoveraPageText.style(
+                      32.6,
+                      weight: FontWeight.w700,
+                      line: 40,
+                      spacing: -.7,
+                      color: owes ? MoveraPageColors.red : MoveraPageColors.ink,
                     ),
                   ),
                 ),
-                if (owes && link == null && !card) ...[
-                  const SizedBox(height: 8),
-                  Text(
+                if (owes && link == null && !card)
+                  KeepWordsText(
                     tr.settledInYourNextPayout2,
-                    key: const ValueKey<String>('pay-movera-settles'),
-                    style: const TextStyle(
-                      color: _muted,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    textKey: const ValueKey<String>('pay-movera-settles'),
+                    textAlign: TextAlign.center,
+                    style: MoveraPageText.second,
                   ),
-                ],
               ],
             ),
           ),
-          if (owes) ...[
-            const SizedBox(height: 14),
+        ],
+      ),
+      if (owes) ...[
+        const SizedBox(height: 16.3),
+        MoveraBand(
+          separator: MoveraSeparator.full,
+          children: [
             _copyRow(
               'amount',
               tr.payMoveraAmountToPay,
               view.owedToMovera.formatted,
             ),
-            const SizedBox(height: 8),
             _copyRow('reference', tr.payMoveraReference, view.reference),
           ],
-          if (card) ...[
-            const SizedBox(height: 18),
-            FilledButton(
-              key: const ValueKey<String>('pay-movera-card-button'),
-              style: FilledButton.styleFrom(
-                backgroundColor: _ink,
-                foregroundColor: Colors.white,
-                minimumSize: const Size.fromHeight(52),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
-              ),
-              // Review MUST 2: off while paying and until the server's owed
-              // drops below what the sheet paid.
-              onPressed:
-                  _busy ||
-                      (_awaitingBelow != null &&
-                          view.owedToMovera.minorUnits >= _awaitingBelow!)
-                  ? null
-                  : () => _payByCard(view),
-              child: Text(
-                tr.payMoveraPayByCard(view.owedToMovera.formatted),
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ),
-          ],
-          if (link != null) ...[
-            const SizedBox(height: 18),
-            Text(
-              tr.payMoveraHowTo,
-              key: const ValueKey<String>('pay-movera-how-to'),
-              style: const TextStyle(
-                color: _ink,
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(height: 12),
-            FilledButton(
-              key: const ValueKey<String>('pay-movera-button'),
-              style: FilledButton.styleFrom(
-                backgroundColor: _ink,
-                foregroundColor: Colors.white,
-                minimumSize: const Size.fromHeight(52),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
-              ),
-              onPressed: () => _pay(link),
-              child: Text(
-                tr.payMoveraTitle,
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ),
-            const SizedBox(height: 10),
-            Text(
-              tr.payMoveraConfirmNote,
-              key: const ValueKey<String>('pay-movera-confirm-note'),
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: _muted,
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  /// "Label / value …… Copy": the value can be selected and copied.
-  Widget _copyRow(String id, String label, String value) => Container(
-    padding: const EdgeInsets.fromLTRB(14, 10, 6, 10),
-    decoration: BoxDecoration(
-      color: _tile,
-      borderRadius: BorderRadius.circular(16),
-    ),
-    child: Row(
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              KeepWordsText(
-                label,
-                style: const TextStyle(
-                  color: _muted,
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: 3),
-              SelectableText(
-                value,
-                key: ValueKey<String>('pay-movera-$id'),
-                style: const TextStyle(
-                  color: _ink,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ],
-          ),
-        ),
-        TextButton(
-          key: ValueKey<String>('pay-movera-copy-$id'),
-          onPressed: () => _copy(value),
-          child: Text(tr.payMoveraCopy),
         ),
       ],
-    ),
-  );
+      if (card) ...[
+        const SizedBox(height: 15),
+        MoveraInset(
+          child: MoveraButton(
+            key: const ValueKey<String>('pay-movera-card-button'),
+            label: tr.payMoveraPayByCard(view.owedToMovera.formatted),
+            onTap:
+                _busy ||
+                    (_awaitingBelow != null &&
+                        view.owedToMovera.minorUnits >= _awaitingBelow!)
+                ? null
+                : () => _payByCard(view),
+          ),
+        ),
+      ],
+      if (link != null) ...[
+        const SizedBox(height: 15),
+        MoveraInset(
+          child: KeepWordsText(
+            tr.payMoveraHowTo,
+            textKey: const ValueKey<String>('pay-movera-how-to'),
+            style: MoveraPageText.style(13.7, line: 18.2),
+          ),
+        ),
+        const SizedBox(height: 12),
+        MoveraInset(
+          child: MoveraButton(
+            key: const ValueKey<String>('pay-movera-button'),
+            label: tr.payMoveraTitle,
+            onTap: () => _pay(link),
+          ),
+        ),
+        const SizedBox(height: 9.5),
+        MoveraNotice(
+          tr.payMoveraConfirmNote,
+          textKey: const ValueKey<String>('pay-movera-confirm-note'),
+        ),
+      ],
+    ];
+  }
+
+  /// "Amount to pay / 238,40 kr  Copy" (wall2 12): the value can be
+  /// selected, Copy puts it on the clipboard.
+  Widget _copyRow(String id, String label, String value) {
+    final words = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        KeepWordsText(label, style: MoveraPageText.second),
+        SelectableText(
+          value,
+          key: ValueKey<String>('pay-movera-$id'),
+          style: MoveraPageText.style(15, line: 19.6),
+        ),
+      ],
+    );
+    final copy = MoveraTextButton(
+      key: ValueKey<String>('pay-movera-copy-$id'),
+      label: tr.payMoveraCopy,
+      onTap: () => _copy(value),
+    );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(15.64, 9.8, 4, 9.8),
+      // From text 1.6 Copy stands under the value, so no word breaks.
+      child: isLargeText(context)
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [words, copy],
+            )
+          : Row(
+              children: [
+                Expanded(child: words),
+                copy,
+              ],
+            ),
+    );
+  }
 }

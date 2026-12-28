@@ -17,6 +17,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sliding_up_panel/sliding_up_panel.dart';
 
 import '../../integration_test/headless_map_platform.dart';
+import '../ride_sheet/ride_letters.dart';
 
 /// Safety (L-SHIELD-UNDER-OFFER, L-SHIELD-SHEET-UP, Fable 3, 2026-12-22): the
 /// shield with Call 112 can be seen and tapped in every frame while a rider
@@ -31,6 +32,7 @@ Future<void> _fonts() async {
     loader.addFont(Future.value(ByteData.sublistView(file.readAsBytesSync())));
   }
   await loader.load();
+  await loadRideLetters();
 }
 
 Future<void> _shot(WidgetTester t, String name) async {
@@ -78,8 +80,9 @@ bool _free(WidgetTester t, Finder f) {
 List<Finder> _shields(WidgetTester t) => [
   for (final key in const [
     'active-ride-safety-button',
-    'active-ride-safety-above-sheet',
     'active-ride-safety-above-offer',
+    // Decision 319: the open sheet's own safety button.
+    'ride-sheet-safety',
   ])
     if (_free(t, find.byKey(ValueKey<String>(key))))
       find.byKey(ValueKey<String>(key)),
@@ -165,14 +168,12 @@ void main() {
           Future<void> frame() async {
             await t.pump(const Duration(milliseconds: 16));
             seen.add(panel.panelPosition);
-            expect(
-              _shields(t),
-              isNotEmpty,
-              reason: 'sheet at ${panel.panelPosition}',
-            );
+            // Owner 2026-12-25: none floats over the open sheet.
+            expect(_key('active-ride-safety-above-sheet'), findsNothing);
           }
 
           await frame();
+          expect(_free(t, _key('active-ride-safety-button')), isTrue);
           final finger = await t.startGesture(Offset(90, size.height - 40));
           for (var i = 0; i < 45 && panel.panelPosition < 0.999; i++) {
             await finger.moveBy(const Offset(0, -14));
@@ -185,6 +186,10 @@ void main() {
           expect(seen.length, greaterThan(8), reason: 'it did move');
           await _shot(t, 'sheet-up-${stage.name}-$name');
           expect(panel.panelPosition, closeTo(1, 0.001));
+          // Its own is in the row; with a small phone or large text he scrolls
+          // to it.
+          await t.ensureVisible(_key('ride-sheet-safety'));
+          await t.pump(const Duration(milliseconds: 100));
           await t.tap(_shields(t).single);
           await t.pump();
           await t.pump(const Duration(milliseconds: 600));
@@ -194,7 +199,9 @@ void main() {
       }
 
       // A finger on its way to the shield when the offer comes: where the
-      // shield was, no button of the card may be.
+      // shield was, "Match next" may never be. The x may be there (the owner
+      // chose it at the top right, wnext1, 24 Dec), but a tap on it in the
+      // first half second must refuse nothing.
       for (final up in const [0, 1, 2]) {
         testWidgets('no offer button where the shield was, $name, sheet '
             '${const ['down', 'in the middle', 'fully up'][up]}', (t) async {
@@ -216,6 +223,14 @@ void main() {
             await finger.up();
           }
           final layer = _key('on-trip-radar-layer');
+          // The open sheet's own, scrolled to where it is out of sight.
+          if (up > 0) {
+            for (var i = 0; i < 20; i++) {
+              await t.pump(const Duration(milliseconds: 16));
+            }
+            await t.ensureVisible(_key('ride-sheet-safety'));
+            await t.pump();
+          }
           Rect? last;
           for (var i = 0; i < 400 && layer.evaluate().isEmpty; i++) {
             last = t.getRect(_shields(t).first);
@@ -226,16 +241,20 @@ void main() {
           final finger = last!.inflate(8);
           // From the first frame of the card until it has settled.
           for (var i = 0; i < 40; i++) {
-            for (final key in const [
-              'on-trip-radar-deny',
-              'on-trip-radar-match-next',
-            ]) {
-              final button = t.getRect(_key(key));
-              expect(
-                finger.overlaps(button),
-                isFalse,
-                reason: '$key $button, the shield was at $last',
-              );
+            final match = t.getRect(_key('on-trip-radar-match-next'));
+            expect(
+              finger.overlaps(match),
+              isFalse,
+              reason: 'match-next $match, the shield was at $last',
+            );
+            // The finger lands: right away, and again just inside the half
+            // second. The offer stays both times.
+            if (i == 0 || i == 28) {
+              await t.tapAt(last.center);
+              await t.tap(_key('on-trip-radar-deny'), warnIfMissed: false);
+              await t.pump();
+              expect(layer, findsOneWidget, reason: 'refused at frame $i');
+              expect(_key('on-trip-radar-deny'), findsOneWidget);
             }
             await t.pump(const Duration(milliseconds: 16));
           }
@@ -260,7 +279,8 @@ void main() {
         // The card's own buttons and the count-down stay whole.
         expect(_free(t, deny), isTrue);
         expect(_free(t, accept), isTrue);
-        final count = find.textContaining('Exclusive · ');
+        // Owner 24 Dec (wnext1): the ring with the seconds.
+        final count = find.byKey(const ValueKey('exclusive-timer-text'));
         final card = t.getRect(_key('on-trip-radar-offer-button'));
         final counted = t.getRect(count);
         expect(card.contains(counted.topLeft), isTrue);

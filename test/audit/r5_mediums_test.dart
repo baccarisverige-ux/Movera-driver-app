@@ -5,6 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter_platform_interface/google_maps_flutter_platform_interface.dart';
+import 'package:movera/widgets/movera_page.dart';
 import 'package:movera/core/admin/driver_home_admin_content.dart';
 import 'package:movera/core/admin/pickup_pay_config.dart';
 import 'package:movera/core/dispatch/api_dispatch_repository.dart';
@@ -350,9 +351,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Gamla vägen, Stockholm').first);
       await tester.pumpAndSettle();
-      await tester.tap(
-        find.widgetWithText(OutlinedButton, 'Cancel reservation'),
-      );
+      await tester.tap(find.widgetWithText(MoveraButton, 'Cancel reservation'));
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('Personal emergency'));
       await tester.tap(find.text('Personal emergency'));
@@ -364,7 +363,10 @@ void main() {
         find.byKey(const ValueKey<String>('scheduled-late-cancel')),
       );
       expect(warning.data, isNot(contains('pause')));
-      final confirm = find.widgetWithText(FilledButton, 'Cancel reservation');
+      final confirm = find.descendant(
+        of: find.byType(MoveraSheet),
+        matching: find.widgetWithText(MoveraButton, 'Cancel reservation'),
+      );
       await tester.ensureVisible(confirm);
       await tester.tap(confirm);
       await tester.pumpAndSettle();

@@ -35,7 +35,7 @@ void main() {
     (tester) async {
       final api = await open(tester, saved: const [sodermalm]);
       expect(find.text('Favoritområden'), findsOneWidget);
-      expect(find.text('FÖRSLAG'), findsOneWidget);
+      expect(find.text('Områden'), findsOneWidget);
       expect(find.byKey(const ValueKey('preferred-areas-save')), findsNothing);
       await tester.tap(find.byKey(const ValueKey('preferred-area-SE-K-0184')));
       await tester.pump();

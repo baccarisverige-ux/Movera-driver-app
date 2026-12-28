@@ -2,14 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:movera/core/api/api_error.dart';
 import 'package:movera/core/account/driver_account.dart';
 import 'package:movera/core/account/account_error_message.dart';
-import 'package:movera/presentation/driver/account/account_style.dart';
-import 'package:movera/presentation/driver/auth/widgets/auth_style.dart';
 import 'package:movera/presentation/driver/signup/signup_common.dart';
 import 'package:movera/presentation/driver/signup/signup_documents_screen.dart';
 import 'package:movera/presentation/driver/signup/signup_info_screen.dart';
 import 'package:movera/presentation/driver/signup/signup_profile_screen.dart';
 import 'package:movera/presentation/driver/signup/signup_texts.dart';
-import 'package:movera/presentation/driver/signup/solar_icons.dart';
+import 'package:movera/presentation/driver/signup/signup_look.dart';
+import 'package:movera/widgets/movera_page.dart';
 
 /// Contract v0.18.166 (`signupV2.checklist`): "Configurons votre compte" /
 /// "Nu skapar vi ditt konto". Progress over 3 items (Vos informations,
@@ -131,61 +130,20 @@ class _SignupChecklistScreenState extends State<SignupChecklistScreen> {
 
   Widget _row({
     required String key,
-    required Solar icon,
+    required MoveraIcon icon,
     required String title,
     String? subtitle,
     bool done = false,
-    bool dark = false,
     required VoidCallback onTap,
   }) {
-    return InkWell(
+    return MoveraRow(
       key: ValueKey('checklist-$key'),
+      icon: icon,
+      title: title,
+      subtitle: done ? null : subtitle,
+      trailing: done ? MoveraStatusText(st('added'), MoveraStatus.good) : null,
+      chevron: true,
       onTap: _busy ? null : onTap,
-      borderRadius: BorderRadius.circular(12),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        child: Row(
-          children: [
-            Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(
-                color: dark ? AccountStyle.ink : AccountStyle.field,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: SolarIcon(
-                icon,
-                size: 19,
-                color: dark ? Colors.white : null,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: AuthText.urbanist(
-                      size: 14.5,
-                      weight: FontWeight.w600,
-                    ),
-                  ),
-                  if (done) ...[
-                    const SizedBox(height: 4),
-                    SignupTag('✓ ${st('added')}', green: true),
-                  ] else if (subtitle != null)
-                    Text(
-                      subtitle,
-                      style: AccountStyle.hint().copyWith(fontSize: 12.5),
-                    ),
-                ],
-              ),
-            ),
-            const SolarIcon(Solar.forward, color: AccountStyle.muted),
-          ],
-        ),
-      ),
     );
   }
 
@@ -193,138 +151,160 @@ class _SignupChecklistScreenState extends State<SignupChecklistScreen> {
   Widget build(BuildContext context) {
     final country = data.country ?? 'FR';
     final sent = _documentsSent;
+    // Picture 21 (wall4, approved 24 Dec): no title in the header, the
+    // heading on the grey, the progress in its own band, the steps in one
+    // band, the button and "Continue later" under it. The count stays the
+    // three steps the server counts (contract signupV2.checklist).
     return PopScope(
       canPop: false,
-      child: SignupScaffold(
+      child: MoveraPage(
         key: const ValueKey('signup-checklist-screen'),
-        support: _busy ? SignupSupport.off : SignupSupport.on,
-        title: st('listTitle'),
-        body: st('listBody'),
-        topRight: ActionChip(
-          key: const ValueKey('signup-later'),
-          backgroundColor: AccountStyle.field,
-          side: BorderSide.none,
-          shape: const StadiumBorder(),
-          label: Text(
-            '${st('later')}  ✕',
-            style: AuthText.urbanist(size: 12.5, weight: FontWeight.w600),
+        title: '',
+        backButton: false,
+        closeButton: false,
+        // Picture 21's own room: the progress band right under the heading,
+        // a small gap before the steps (not the shared 34 pt).
+        body: ListView(
+          padding: EdgeInsets.only(
+            top: 20,
+            bottom: 28 + MediaQuery.paddingOf(context).bottom,
           ),
-          onPressed: _busy
-              ? null
-              : () async {
-                  await flow.draft.flush();
-                  if (context.mounted) flow.onHome(context);
-                },
-        ),
-        button: SignupButton(
-          key: const ValueKey('signup-send'),
-          label: st('sendSignup'),
-          busy: _busy,
-          onPressed: _send,
-        ),
-        children: [
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: AccountStyle.field,
-              borderRadius: BorderRadius.circular(14),
+          children: [
+            MoveraInset(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Semantics(
+                    header: true,
+                    child: Text(st('listTitle'), style: signupHeading),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(st('listBody'), style: MoveraPageText.notice),
+                ],
+              ),
             ),
-            child: Column(
+            const SizedBox(height: 13),
+            MoveraBand(
               children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        st('progress'),
-                        style: AuthText.urbanist(
-                          size: 13.5,
-                          weight: FontWeight.w600,
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(19, 13, 19, 16),
+                  child: Column(
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              st('progress'),
+                              style: MoveraPageText.style(
+                                15.64,
+                                weight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                          Text(
+                            '$_done/3',
+                            key: const ValueKey('signup-progress'),
+                            style: MoveraPageText.value,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(3),
+                        child: LinearProgressIndicator(
+                          value: _done / 3,
+                          minHeight: 4,
+                          color: MoveraPageColors.blue,
+                          backgroundColor: MoveraPageColors.track,
                         ),
                       ),
-                    ),
-                    Text(
-                      '$_done/3',
-                      key: const ValueKey('signup-progress'),
-                      style: AccountStyle.hint(),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(3),
-                  child: LinearProgressIndicator(
-                    value: _done / 3,
-                    minHeight: 5,
-                    color: AccountStyle.ink,
-                    backgroundColor: AccountStyle.line,
+                    ],
                   ),
                 ),
               ],
             ),
-          ),
-          const SizedBox(height: 14),
-          SignupCard(
-            title: st('personal'),
-            children: [
-              _row(
-                key: 'details',
-                icon: Solar.checklist,
-                title: st('infoTitle'),
-                done: data.detailsDone,
-                dark: data.detailsDone,
-                onTap: () => _open(SignupInfoScreen(flow: flow), 'signup-info'),
-              ),
-              _row(
-                key: 'photo',
-                icon: Solar.user,
-                title: st('profilePhoto'),
-                done: flow.profilePhotoDone,
-                dark: flow.profilePhotoDone,
-                onTap: () =>
-                    _open(SignupProfileScreen(flow: flow), 'signup-profile'),
-              ),
-              _row(
-                key: 'account-type',
-                icon: Solar.briefcase,
-                title: st('youAre'),
-                subtitle: st(country == 'SE' ? 'youAreHintSE' : 'youAreHintFR'),
-                done: data.accountTypeDone,
-                dark: data.accountTypeDone,
-                onTap: () => _open(
-                  SignupProfileScreen(flow: flow, openAccountType: true),
-                  'signup-profile',
+            const SizedBox(height: 8),
+            MoveraBand(
+              separator: MoveraSeparator.text,
+              children: [
+                _row(
+                  key: 'details',
+                  icon: MoveraIcon.user,
+                  title: st('infoTitle'),
+                  done: data.detailsDone,
+                  onTap: () =>
+                      _open(SignupInfoScreen(flow: flow), 'signup-info'),
                 ),
-              ),
-            ],
-          ),
-          SignupCard(
-            title: st('documents'),
-            tag: st('optional'),
-            children: [
-              _row(
-                key: 'documents',
-                icon: Solar.document,
-                title: st('sendDocuments'),
-                subtitle: sent > 0
-                    ? st('documentsSent', [sent])
-                    : st('sendDocumentsHint'),
-                onTap: () => _open(
-                  SignupDocumentsScreen(flow: flow),
-                  'signup-documents',
+                _row(
+                  key: 'photo',
+                  icon: MoveraIcon.camera,
+                  title: st('profilePhoto'),
+                  done: flow.profilePhotoDone,
+                  onTap: () =>
+                      _open(SignupProfileScreen(flow: flow), 'signup-profile'),
                 ),
-              ),
-            ],
-          ),
-          if (_error != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Text(
-                _error!,
-                key: const ValueKey('signup-send-error'),
-                style: AuthText.urbanist(size: 13.5, color: AccountStyle.error),
-              ),
+                _row(
+                  key: 'account-type',
+                  icon: MoveraIcon.buildings2,
+                  title: st('youAre'),
+                  subtitle: st(
+                    country == 'SE' ? 'youAreHintSE' : 'youAreHintFR',
+                  ),
+                  done: data.accountTypeDone,
+                  onTap: () => _open(
+                    SignupProfileScreen(flow: flow, openAccountType: true),
+                    'signup-profile',
+                  ),
+                ),
+                _row(
+                  key: 'documents',
+                  icon: MoveraIcon.documentText,
+                  title: st('sendDocuments'),
+                  subtitle: sent > 0
+                      ? st('documentsSent', [sent])
+                      : st('sendDocumentsHint'),
+                  onTap: () => _open(
+                    SignupDocumentsScreen(flow: flow),
+                    'signup-documents',
+                  ),
+                ),
+              ],
             ),
-        ],
+            if (_error != null) ...[
+              const SizedBox(height: 12),
+              MoveraInset(
+                child: Text(
+                  _error!,
+                  key: const ValueKey('signup-send-error'),
+                  style: MoveraPageText.style(
+                    13.7,
+                    color: MoveraPageColors.red,
+                  ),
+                ),
+              ),
+            ],
+            const SizedBox(height: 12),
+            MoveraButtons([
+              MoveraButton(
+                key: const ValueKey('signup-send'),
+                label: st('sendSignup'),
+                busy: _busy,
+                onTap: _send,
+              ),
+            ]),
+            MoveraTextButton(
+              key: const ValueKey('signup-later'),
+              label: st('later'),
+              onTap: _busy
+                  ? null
+                  : () async {
+                      await flow.draft.flush();
+                      if (context.mounted) flow.onHome(context);
+                    },
+            ),
+            SignupSupportLink(off: _busy),
+          ],
+        ),
       ),
     );
   }

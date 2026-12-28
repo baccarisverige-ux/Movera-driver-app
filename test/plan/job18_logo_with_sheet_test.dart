@@ -204,14 +204,21 @@ void main() {
       ),
     );
     final low = _sheetTop(t);
-    final slide = _Slide(t, 18);
+    // Closed, the logo rests 19 pt lower than before (owner 24 Dec: 18 over
+    // the sheet -> -1; top 63 -> 44) and 16 pt from the left edge (owner
+    // 26 Dec: the padded map's left 64 -> 11, right 100 -> 47).
+    final slide = _Slide(t, -1);
     final moves = map.cameraMoves;
     final centre = paddedMap(t).center.dy;
-    expect(low - paddedMap(t).bottom, closeTo(18, 0.5), reason: 'at rest');
+    expect(low - paddedMap(t).bottom, closeTo(-1, 0.5), reason: 'at rest');
+    expect(paddedMap(t).left, closeTo(11, 0.5), reason: 'left edge');
+    expect(390 - paddedMap(t).right, closeTo(47, 0.5), reason: 'centre kept');
+    // Google's free space: 5 under the logo to the sheet's drawn edge.
+    expect(logo(t).bottom, lessThanOrEqualTo(low), reason: 'over the sheet');
     // The car on main, before job 18: (36 + 390 - 72) / 2 across, and the
     // middle between 63 and 718 down.
     expect(paddedMap(t).center, const Offset(177, 390.5));
-    // Our round button stands left, beside the logo, never on it.
+    // Our round button stands on the right, never on the logo.
     final button = t.getRect(
       find.byKey(const ValueKey<String>('home-safety-button')),
     );
@@ -239,6 +246,8 @@ void main() {
     await show(
       t,
       AcceptRide(
+        // The sheet stays down (it opens by itself after an accept).
+        justAccepted: false,
         locationRepository: _Gps(),
         activeRideRepository: MemoryActiveRideRepository(),
       ),
@@ -321,6 +330,8 @@ void main() {
     await show(
       t,
       AcceptRide(
+        // The sheet stays down (it opens by itself after an accept).
+        justAccepted: false,
         locationRepository: _Gps(drive.stream),
         activeRideRepository: MemoryActiveRideRepository(),
       ),
@@ -393,6 +404,8 @@ void main() {
       await show(
         t,
         AcceptRide(
+          // The sheet stays down (it opens by itself after an accept).
+          justAccepted: false,
           locationRepository: _Gps(),
           activeRideRepository: MemoryActiveRideRepository(),
         ),

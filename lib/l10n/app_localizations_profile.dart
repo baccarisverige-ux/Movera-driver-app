@@ -361,6 +361,12 @@ abstract class ProfileLocalizations {
   /// **'Could not delete the account. Try again.'**
   String get acctDeleteFailed;
 
+  /// Shown when he logs out of the live app (words: Rules plan/REMINDERS.md, 2026-12-24).
+  ///
+  /// In en, this message translates to:
+  /// **'You go back to the sign-in screen. Your trips and earnings stay saved in your account.'**
+  String get profLogOutLive;
+
   /// Moved from AppLocalizations (fleet #679 web budget, text unchanged): read only by the deferred Profile screens.
   ///
   /// In en, this message translates to:

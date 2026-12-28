@@ -32,7 +32,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(addresses.searches, isEmpty, reason: '2 characters: areas only');
       expect(api.searches.last, 'Sö');
-      expect(find.text('OMRÅDEN'), findsOneWidget);
+      expect(find.text('Områden'), findsOneWidget);
       for (final text in ['K', 'Kl', 'Klo', 'Kloc', 'Klock']) {
         await tester.enterText(field, text);
         await tester.pump(const Duration(milliseconds: 100));
@@ -40,7 +40,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       await tester.pumpAndSettle();
       expect(addresses.searches, ['Klock']);
-      expect(find.text('ADRESSER'), findsOneWidget);
+      expect(find.text('Adresser'), findsOneWidget);
       expect(find.text('Klockarvägen 37'), findsOneWidget);
       expect(addresses.resolves, isEmpty, reason: 'geocode only after a tap');
     },
@@ -62,16 +62,16 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pumpAndSettle();
-    expect(find.text('OMRÅDEN'), findsNothing);
+    expect(find.text('Områden'), findsNothing);
     await tester.enterText(
       find.byKey(const ValueKey('preferred-areas-search')),
       'Sol',
     );
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pumpAndSettle();
-    final areasY = tester.getTopLeft(find.text('OMRÅDEN')).dy;
+    final areasY = tester.getTopLeft(find.text('Områden')).dy;
     expect(find.text('Solna'), findsOneWidget);
-    expect(find.text('ADRESSER'), findsNothing);
+    expect(find.text('Adresser'), findsNothing);
     expect(areasY, greaterThan(0));
   });
 }

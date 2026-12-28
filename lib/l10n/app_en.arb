@@ -60,6 +60,7 @@
       }
     }
   },
+  "prefRideTypes": "Ride types",
   "prefChooseRideOptions": "Choose your ride options",
   "prefSelectRideTypes": "Select the ride types you'd like available for your trips",
   "prefMoveraSetsFromCar": "Movera sets these from your car. Switch off any you don’t want.",
@@ -227,6 +228,14 @@
   "walletLiveUnavailable": "Could not load your earnings. Try again later.",
   "walletPayoutPaid": "Paid",
   "walletPayoutPending": "Waiting",
+  "walletSeeMorePayouts": "See more payouts",
+  "@walletSeeMorePayouts": {
+    "description": "New design P4 (SPEC-BUILD 2026-12-24, picture wwal7): the Wallet button that opens the list of recent payouts the server already sent. DRAFT words, the owner reads them before the release."
+  },
+  "walletPayoutWeekTitle": "Payout",
+  "@walletPayoutWeekTitle": {
+    "description": "New design P4 (SPEC-BUILD 2026-12-24, picture wall2 10): the title of one week's payout page. DRAFT words, the owner reads them before the release."
+  },
   "walletPayoutDriverGets": "Driver gets",
   "@walletPayoutDriverGets": {
     "description": "BQ-M22 payout card line (contract v0.18.92 priceDisplay.payoutSummary.texts.driverGets)."
@@ -308,27 +317,6 @@
   "@contactChangeTooMany": {
     "description": "429 change_too_many on phone/e-mail change."
   },
-  "appVersionLine": "Version {version} ({build})",
-  "@appVersionLine": {
-    "description": "Owner 2026-11-11 (v0.18.66 §87, app only): bottom line of the Account screen, app version and build number, e.g. Version 1.0.0 (583).",
-    "placeholders": {
-      "version": {
-        "type": "String"
-      },
-      "build": {
-        "type": "String"
-      }
-    }
-  },
-  "appVersionOnly": "Version {version}",
-  "@appVersionOnly": {
-    "description": "Owner 2026-11-11 (v0.18.66 §87): the Account version line when the build has no build number.",
-    "placeholders": {
-      "version": {
-        "type": "String"
-      }
-    }
-  },
   "contactVerifyEmail": "Verify e-mail",
   "@contactVerifyEmail": {
     "description": "G30 (contract v0.18.76 emailVerified, owner 2026-11-12): title and button of the check of the current address; the Home line's button."
@@ -396,6 +384,10 @@
   "minVersionBody": "This version of the app is too old. Install the latest version from the store to keep using Movera.",
   "@minVersionBody": {
     "description": "v0.18.154 P16c (contract.json#appUpdate.texts.body): the one-line body under the title."
+  },
+  "minVersionTooOld": "This version of the app is too old",
+  "@minVersionTooOld": {
+    "description": "Owner 2026-12-25 (must-update-in-sheet-2.png): under the title in the Home sheet; the first half of minVersionBody."
   },
   "minVersionUpdate": "Update",
   "@minVersionUpdate": {
@@ -909,16 +901,24 @@
   "@campaignProgressTrips": {
     "description": "BQ-V44 texts.progressTrips: the server's progress.done and progress.target, plain numbers.",
     "placeholders": {
-      "done": {"type": "String"},
-      "target": {"type": "String"}
+      "done": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
     }
   },
   "campaignProgressHours": "{done} of {target} online",
   "@campaignProgressHours": {
     "description": "BQ-V44 texts.progressHours: done and target are the server's minutes, each written with campaignDuration, e.g. 4 h 20 min of 10 h online.",
     "placeholders": {
-      "done": {"type": "String"},
-      "target": {"type": "String"}
+      "done": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
     }
   },
   "campaignEarned": "Earned – added to your next payout",
@@ -929,14 +929,18 @@
   "@campaignStartsOn": {
     "description": "BQ-V44 texts.startsOn: a scheduled campaign; date is the local start date, e.g. 1 Dec.",
     "placeholders": {
-      "date": {"type": "String"}
+      "date": {
+        "type": "String"
+      }
     }
   },
   "campaignEndsOn": "Ends {date}",
   "@campaignEndsOn": {
     "description": "BQ-V44 texts.endsOn: an active or paused campaign; date is the local end date, e.g. 30 Nov.",
     "placeholders": {
-      "date": {"type": "String"}
+      "date": {
+        "type": "String"
+      }
     }
   },
   "campaignPaused": "Paused",
@@ -955,15 +959,21 @@
   "@campaignDuration": {
     "description": "BQ-V44 texts.duration: minutes from the server as hours and minutes, e.g. 4 h 20 min.",
     "placeholders": {
-      "h": {"type": "int"},
-      "m": {"type": "int"}
+      "h": {
+        "type": "int"
+      },
+      "m": {
+        "type": "int"
+      }
     }
   },
   "campaignDurationWholeHours": "{h} h",
   "@campaignDurationWholeHours": {
     "description": "BQ-V44 texts.durationWholeHours: whole hours (no minutes left), e.g. 10 h.",
     "placeholders": {
-      "h": {"type": "int"}
+      "h": {
+        "type": "int"
+      }
     }
   },
   "campaignsCouldNotLoad": "Campaigns could not be loaded.",
@@ -973,6 +983,46 @@
   "earningsBonusIncluded": "Bonuses (included)",
   "@earningsBonusIncluded": {
     "description": "BQ-V44 (contract EarningsPeriod.bonus): the trip bonuses and campaign bonuses of the period, already inside the total above (net); never added to it again."
+  },
+  "campaignBonusTrips": "Bonus {amount} for {target} trips",
+  "@campaignBonusTrips": {
+    "description": "Title of a trips campaign on the Campaigns page (wcam7), e.g. 'Bonus 80 kr for 8 trips'; amount is the server's Money.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "campaignBonusHours": "Bonus {amount} for {target} online",
+  "@campaignBonusHours": {
+    "description": "Title of an online-hours campaign (wcam7), e.g. 'Bonus 60 kr for 3 h online'.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "campaignNew": "New",
+  "@campaignNew": {
+    "description": "Small blue label next to the date of a campaign the driver has not seen yet (wcam7)."
+  },
+  "campaignsActive": "Active",
+  "@campaignsActive": {
+    "description": "Section label above the running and paused campaigns (wcam7)."
+  },
+  "campaignsUpcoming": "Upcoming",
+  "@campaignsUpcoming": {
+    "description": "Section label above the campaigns that have not started (wcam7)."
+  },
+  "campaignsEndedSection": "Ended",
+  "@campaignsEndedSection": {
+    "description": "Section label above the campaigns that have ended."
   },
   "cancelNextTripQuestion": "Cancel the next trip?",
   "cancelThisTripQuestion": "Cancel this trip?",
@@ -1241,6 +1291,18 @@
   "driverEndedEarlyCollect": "You ended the trip early",
   "@driverEndedEarlyCollect": {
     "description": "Finder L8 (owner 2026-11-07): subtitle of the cash sheet when the driver ended the trip with the rider on board (End trip early)."
+  },
+  "csDriverReasonLabel": "Reason",
+  "@csDriverReasonLabel": {
+    "description": "The pop-up after a cancel reason: the small word over the reason."
+  },
+  "csDriverChangeReason": "Change",
+  "@csDriverChangeReason": {
+    "description": "The pop-up after a cancel reason: back to the reasons."
+  },
+  "csDriverEndEarly": "End early",
+  "@csDriverEndEarly": {
+    "description": "The pop-up after a reason with the rider in the car: the red button."
   },
   "csDriverWhySub": "Choose the reason that fits best.",
   "@csDriverWhySub": {
@@ -1535,6 +1597,91 @@
   "@bookedPayInCar": {
     "description": "The driver's booked ride, before the server's amount. Verbatim contract.json#finish.paymentMethods.texts.cash."
   },
+  "bankWaitingForYou": "Waiting for you",
+  "@bankWaitingForYou": {
+    "description": "My bank, over the total while the bank is not approved. French: the approved picture; en/sv PROPOSED: shown to the owner before release."
+  },
+  "bankTotalWhenApproved": "You get this total when your bank is approved.",
+  "@bankTotalWhenApproved": {
+    "description": "My bank, under the total while the bank is not approved. French: the approved picture; en/sv PROPOSED: shown to the owner before release."
+  },
+  "bankAllWeeksIncluded": "All your waiting weeks are included.",
+  "@bankAllWeeksIncluded": {
+    "description": "My bank, under the total when the bank is approved. French: the approved picture; en/sv PROPOSED: shown to the owner before release."
+  },
+  "bankRowAdd": "Add",
+  "@bankRowAdd": {
+    "description": "My bank, the button when there is no bank. French: the approved picture; en/sv PROPOSED: shown to the owner before release."
+  },
+  "bankRowChange": "Change",
+  "@bankRowChange": {
+    "description": "My bank, the button when there is a bank. French: the approved picture; en/sv PROPOSED: shown to the owner before release."
+  },
+  "bankPayouts": "Payouts",
+  "@bankPayouts": {
+    "description": "My bank, the title over the waiting weeks. French: the approved picture; en/sv PROPOSED: shown to the owner before release."
+  },
+  "bankWeekNeedsBank": "Waiting for bank details",
+  "@bankWeekNeedsBank": {
+    "description": "My bank, under a waiting week without a bank. French: the approved picture; en/sv PROPOSED: shown to the owner before release."
+  },
+  "bankWeekInReview": "Waiting for review",
+  "@bankWeekInReview": {
+    "description": "My bank, under a waiting week while the bank is checked. French: the approved picture; en/sv PROPOSED: shown to the owner before release."
+  },
+  "bankWeekPayoutOn": "Payout on {date}",
+  "@bankWeekPayoutOn": {
+    "description": "My bank, under a waiting week when the bank is approved. French: the approved picture; en/sv PROPOSED: shown to the owner before release.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bankErrSignInAgain": "Sign in again first, then save your bank account",
+  "@bankErrSignInAgain": {
+    "description": "403 reauth_required on the bank form (the same rule as contactReauthRequired). PROPOSED: shown to the owner before release."
+  },
+  "bankErrRecentContactChange": "You changed your phone number or e-mail recently. For your safety, wait a few days before you save a bank account.",
+  "@bankErrRecentContactChange": {
+    "description": "409 recent_contact_change on the bank form. PROPOSED: shown to the owner before release."
+  },
+  "bankErrIbanCountry": "The bank account must be in Sweden or France.",
+  "@bankErrIbanCountry": {
+    "description": "IBAN of another country on the bank form. PROPOSED: shown to the owner before release."
+  },
+  "bankErrNotSaved": "Could not save your bank account. Try again.",
+  "@bankErrNotSaved": {
+    "description": "Any other failed save of the bank form. PROPOSED: shown to the owner before release."
+  },
+  "bankErrHolderOwn": "The account holder's name must be your own name, {first} {last}. Check the name and try again.",
+  "@bankErrHolderOwn": {
+    "description": "contract.json#driverBankDetails.refusalTexts.own, word for word. PROPOSED: shown to the owner before release.",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "bankErrHolderCompany": "The account holder's name must be the company owner's name, {first} {last}. Check the name and try again.",
+  "@bankErrHolderCompany": {
+    "description": "contract.json#driverBankDetails.refusalTexts.company, word for word. PROPOSED: shown to the owner before release.",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "bankFleetConnected": "You are connected to your fleet's bank.",
+  "@bankFleetConnected": {
+    "description": "The owner's words, 26 Dec 2026: a company's driver (not its owner) taps the bank on My bank, or the server refuses his save (company_driver_no_bank)."
+  },
   "chatHeaderLine": "Problem? Use Support or SOS",
   "@chatHeaderLine": {
     "description": "v0.18.56 §78 G9 part 2 chat (owner Q79–Q85, 2026-11-10)."
@@ -1669,6 +1816,38 @@
   "cleaningFeeReport": "Report a dirty car",
   "@cleaningFeeReport": {
     "description": "Trip details: opens the cleaning fee page; shown only when the server says the zone has it."
+  },
+  "logsLeftToDrive": "left to drive",
+  "@logsLeftToDrive": {
+    "description": "Under the big time left on the Driving logs page (wlog3), e.g. '6 h 40 min' / 'left to drive'."
+  },
+  "logsCanDriveNow": "You can drive now",
+  "@logsCanDriveNow": {
+    "description": "Driving logs page, under the car, while the driver has not reached the limit."
+  },
+  "logsDriven": "Driven",
+  "@logsDriven": {
+    "description": "Driving logs row title: the time driven since the last full rest."
+  },
+  "logsDrivenWhat": "To pickups and on trips",
+  "@logsDrivenWhat": {
+    "description": "Driving logs row, second line of Driven: only driving to pickups and on trips counts."
+  },
+  "logsLimit": "Driving limit",
+  "@logsLimit": {
+    "description": "Driving logs row title: the most driving time allowed."
+  },
+  "logsLimitWhen": "In 24 hours",
+  "@logsLimitWhen": {
+    "description": "Driving logs row, second line of Driving limit (the server counts at most the last 24 hours)."
+  },
+  "logsRest": "Rest",
+  "@logsRest": {
+    "description": "Driving logs row title: the offline time that starts the count again."
+  },
+  "logsRestWhat": "Offline in a row, then it starts again",
+  "@logsRestWhat": {
+    "description": "Driving logs row, second line of Rest."
   },
   "fleetJoinTitle": "Join your fleet",
   "fleetJoinBody": "Your fleet owner shares the Movera code with you. Enter it with the owner’s name and e-mail as registered with Movera.",
@@ -2429,6 +2608,19 @@
       }
     }
   },
+  "eventStartAt": "Start at {time}",
+  "@eventStartAt": {
+    "description": "Owner 2026-12-25 (pair-10-event-6.png): the badge of an event that starts today; another day keeps eventStarts.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "eventDriveThere": "Drive there",
+  "@eventDriveThere": {
+    "description": "Owner 2026-12-25 (pair-10-event-6.png): opens the way to the event in the driver's map app."
+  },
   "eventPickupNote": "Pickup",
   "@eventPickupNote": {
     "description": "Contract v0.18.6 dispatchTools.events.texts.pickupNote (G4-F6)."
@@ -2609,6 +2801,10 @@
         "type": "String"
       }
     }
+  },
+  "g7RouteNewEarnings": "New earnings",
+  "@g7RouteNewEarnings": {
+    "description": "The words of g7RouteEarnings over the sum alone."
   },
   "g7RouteAccept": "Accept",
   "@g7RouteAccept": {
@@ -3784,6 +3980,71 @@
       }
     }
   },
+  "homeRowCarPhotos": "Car photos",
+  "@homeRowCarPhotos": {
+    "description": "Home sheet row: the car photos"
+  },
+  "homeRowNotVerified": "Not verified",
+  "@homeRowNotVerified": {
+    "description": "Home sheet row: the e-mail"
+  },
+  "homeRowEmailForApproval": "It is needed for approval.",
+  "@homeRowEmailForApproval": {
+    "description": "Home sheet row: why the e-mail must be verified"
+  },
+  "homeRowNotApproved": "Not approved",
+  "@homeRowNotApproved": {
+    "description": "Home sheet row: Movera rejected the document"
+  },
+  "homeRowMoveraChecks": "Movera is checking it",
+  "@homeRowMoveraChecks": {
+    "description": "Home sheet row: the document is in review"
+  },
+  "homeRowExpires": "Expires {when}",
+  "@homeRowExpires": {
+    "description": "Home sheet row; when: \"in 12 days\", \"tomorrow\"",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "homeRowNoFleet": "You are not in a fleet",
+  "@homeRowNoFleet": {
+    "description": "Home sheet row: the driver is in no fleet"
+  },
+  "homeRowInvited": "Invited you",
+  "@homeRowInvited": {
+    "description": "Home sheet row under the name of the fleet"
+  },
+  "homeRowDebt": "Debt to Movera",
+  "@homeRowDebt": {
+    "description": "Home sheet row: what the driver owes"
+  },
+  "homeRowOwes": "{owed} (limit {limit})",
+  "@homeRowOwes": {
+    "description": "Home sheet row: what he owes and the limit, both from the server",
+    "placeholders": {
+      "owed": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "homeRowOwesDetail": "You get no cash trips until you pay Movera.",
+  "@homeRowOwesDetail": {
+    "description": "Home sheet row, under the debt"
+  },
+  "homeRowToDo": "Needs action",
+  "@homeRowToDo": {
+    "description": "Home sheet row: a new kind of reminder"
+  },
+  "homeRowChoose": "Choose",
+  "@homeRowChoose": {
+    "description": "Home sheet row: button that opens the car list"
+  },
   "liveShareSwitch": "Share my location",
   "@liveShareSwitch": {
     "description": "Share my location switch on the trip sheet (v0.18.144, owner OK pending)."
@@ -4189,6 +4450,10 @@
   "orbLive": "LIVE",
   "orbPaused": "PAUSED",
   "orbStarting": "STARTING",
+  "orbGo": "Go",
+  "orbGoOn": "ON",
+  "orbGoOff": "OFF",
+  "quickHistory": "History",
   "navArrived": "ARRIVED",
   "navNear": "NEAR",
   "navNow": "NOW",
@@ -4496,6 +4761,20 @@
   "destSearchTryAgain": "Check your connection and try again.",
   "destSearchStart": "Search for an address",
   "destSearchStartBody": "Type a street, a place or a city. Your last 5 destinations show here.",
+  "offerMatched": "Matched",
+  "@offerMatched": {"description": "On the Match bar, once the trip is won."},
+  "offerNotAvailable": "Not available",
+  "@offerNotAvailable": {"description": "On the Match bar of an offer that is gone."},
+  "radarOffersCount": "{count, plural, =1{1 offer} other{{count} offers}}",
+  "@radarOffersCount": {"description": "How many offers the Radar list shows.", "placeholders": {"count": {"type": "int"}}},
+  "islandRadarListDriving": "Radar list locked while driving",
+  "@islandRadarListDriving": {
+    "description": "Island notice: the full-screen Radar list is locked while the car drives (Dispatch › Modes, offers.radarApp.fullLockWhileDriving)."
+  },
+  "islandRadarListOff": "Radar list is off",
+  "@islandRadarListOff": {
+    "description": "Island notice: admin switched the full-screen Radar list off (offers.radarApp.fullOn)."
+  },
   "paidInAppCollectNothing": "Paid in the app – collect nothing",
   "@paidInAppCollectNothing": {
     "description": "Collect sheet, trip island and ride lines on a ride paid with Klarna, Revolut Pay or Link (the server says paymentMethod card + appPaymentMethod; contract v0.18.229 appPaymentMethods.driverTexts, word for word)."
@@ -4747,6 +5026,8 @@
     }
   },
   "schedReservationCancelled": "Reservation cancelled",
+  "schedToAirport": "To airport",
+  "schedFromAirport": "From airport",
   "schedPlanAhead": "Plan ahead and choose your next trip",
   "schedRequestsTab": "Requests",
   "schedAcceptedTab": "Accepted",
@@ -5200,6 +5481,175 @@
   "@remPhotoInside": {
     "description": "vehicle_photo_inside, inside remCarPhotosMissing."
   },
+  "schedPickupWas": "The pickup time was {time}.",
+  "@schedPickupWas": {"description": "(W1-10) A booked ride whose pickup time has passed: the line under \"Start now towards the pickup\".", "placeholders": {"time": {"type": "String"}}},
+  "rcDateLabel": "Date",
+  "@rcDateLabel": {
+    "description": "Ride completed (wdone7, order 12:39 UTC 24 Dec): the row title of the day the trip ended (server trip details endedAt)."
+  },
+  "rcEndedAtLabel": "Ended at",
+  "@rcEndedAtLabel": {
+    "description": "Ride completed (wdone7): the row title of the time the trip ended (server trip details endedAt)."
+  },
+  "rcMinutesLabel": "Minutes",
+  "@rcMinutesLabel": {
+    "description": "Ride completed (wdone7): the row title of the trip's minutes (server trip details durationSeconds)."
+  },
+  "rcDistanceLabel": "Distance",
+  "@rcDistanceLabel": {
+    "description": "Ride completed (wdone7): the row title of the trip's distance (server trip details distanceMeters)."
+  },
+  "rideSheetTo": "To {address}",
+  "@rideSheetTo": {
+    "description": "The ride sheet: where the driver drives",
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "rideSheetStops": "{count, plural, =0{No stops} one{1 stop} other{{count} stops}}",
+  "@rideSheetStops": {
+    "description": "The ride sheet: stops left on the way",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rideSheetContact": "Contact {name}",
+  "@rideSheetContact": {
+    "description": "The ride sheet: over the call and message buttons",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rideSheetCancel": "Cancel",
+  "@rideSheetCancel": {
+    "description": "The ride sheet: the red button before the rider is in the car"
+  },
+  "rideSheetEndEarly": "End early",
+  "@rideSheetEndEarly": {
+    "description": "The ride sheet: the red button with the rider in the car"
+  },
+  "rideSheetArrived": "Arrived",
+  "@rideSheetArrived": {
+    "description": "The ride sheet: at the drop-off, under the time"
+  },
+  "rideSheetLower": "Lower the trip sheet",
+  "@rideSheetLower": {
+    "description": "Screen reader: a touch on the dark map"
+  },
+  "rideHoldStart": "Hold to start trip",
+  "@rideHoldStart": {
+    "description": "After a short touch on Start trip"
+  },
+  "rideHoldFinish": "Hold to finish trip",
+  "@rideHoldFinish": {
+    "description": "After a short touch on Finish trip"
+  },
+  "rideHoldDriveOn": "Hold to drive on",
+  "@rideHoldDriveOn": {
+    "description": "After a short touch on the button that leaves a stop"
+  },
+  "rideHoldKeep": "Keep holding",
+  "@rideHoldKeep": {
+    "description": "While the driver holds the button"
+  },
+  "rideHoldStarted": "Trip started",
+  "@rideHoldStarted": {
+    "description": "The held button, once the trip has started"
+  },
+  "rideHoldFinished": "Trip finished",
+  "@rideHoldFinished": {
+    "description": "The held button, once the trip is finished"
+  },
+  "rideRadarOff": "Radar is off",
+  "@rideRadarOff": {
+    "description": "The ride sheet: the driver turned the radar off"
+  },
+  "rideRadarOffNote": "No offers during this trip",
+  "@rideRadarOffNote": {
+    "description": "Under \"Radar is off\""
+  },
+  "rideRadarOn": "Radar is on",
+  "@rideRadarOn": {
+    "description": "The ride sheet: the driver turned the radar on"
+  },
+  "rideRadarOnNote": "You get offers for the next trip",
+  "@rideRadarOnNote": {
+    "description": "Under \"Radar is on\""
+  },
+  "rideRadarButton": "Offers for the next trip",
+  "@rideRadarButton": {
+    "description": "Screen reader: the radar button of the ride sheet, a switch"
+  },
+  "rideMessage": "Message",
+  "@rideMessage": {
+    "description": "The ride sheet: over the message card"
+  },
+  "rideMessageHere": "Tell {name} you are here",
+  "@rideMessageHere": {
+    "description": "The message card after the arrival at the pickup",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rideMessageTo": "Write to {name}",
+  "@rideMessageTo": {
+    "description": "The message card, when there is no text that says that the driver is here",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rideMessageOneTouch": "One touch sends it",
+  "@rideMessageOneTouch": {
+    "description": "Under the title of the message card"
+  },
+  "rideMessageWrite": "Write",
+  "@rideMessageWrite": {
+    "description": "The message card: opens the chat"
+  },
+  "rideMessageSentTo": "Sent to {name}",
+  "@rideMessageSentTo": {
+    "description": "The message card after an answer",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rideMessageNow": "{name} · now",
+  "@rideMessageNow": {
+    "description": "The message card: who wrote just now",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rideMessageMinutes": "{name} · {minutes} min",
+  "@rideMessageMinutes": {
+    "description": "The message card: who wrote, and how many minutes ago",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "rideSheetPaidInApp": "Paid in the app",
+  "@rideSheetPaidInApp": {
+    "description": "Screen reader: the payment picture beside the distance"
+  },
   "safetyToolkit": "Safety toolkit",
   "safetyAlertKeptOnPhoneDemo": "Demo: alert kept on this phone only. No one at Movera was notified.",
   "safetyAlertNotSentLive": "Not sent: Movera cannot receive ride-check alerts yet. In danger, call 112.",
@@ -5319,6 +5769,18 @@
   "@pinRequiredChip": {
     "description": "Contract v0.18.175 (owner FINAL PIN UX 2026-11-29): tappable chip with a lock on the waiting sheet when the trip needs the rider's PIN. WAITS FOR OWNER OK."
   },
+  "safetyPinAreaAlways": "This area always asks for a PIN.",
+  "@safetyPinAreaAlways": {
+    "description": "Safety preferences, PIN row, the zone asks for a PIN on every ride. Same words as contract.json#pinPerZone.texts.riderAreaNote (rider app pinAreaAlways)."
+  },
+  "safetyPinWhenRiderAsks": "Only when the rider asks for it",
+  "@safetyPinWhenRiderAsks": {
+    "description": "Safety preferences, PIN row, the zone does not ask for a PIN; a rider can (pinPerZone). PROPOSED: shown to the owner before release."
+  },
+  "safetyToolkitGetHelp": "Get help",
+  "@safetyToolkitGetHelp": {
+    "description": "The Safety row on the ride while trip sharing is not built. Same words as the rider app's rideCardGetHelp. PROPOSED: shown to the owner before release."
+  },
   "sellerTitle": "Company details",
   "@sellerTitle": {
     "description": "v0.18.226 P1b (contract.json#sellerDetails.texts.title): the fleet owner's Company details screen."
@@ -5326,6 +5788,10 @@
   "sellerWhyNeeded": "Your company is the seller of the rides. These details are used on the rider's invoice.",
   "@sellerWhyNeeded": {
     "description": "v0.18.226 P1b (contract.json#sellerDetails.texts.whyNeeded): the fleet owner's Company details screen."
+  },
+  "sellerFromFleet": "Your rides are sold by your fleet. These details come from your fleet.",
+  "@sellerFromFleet": {
+    "description": "A 8 (contract.json#sellerDetails.texts.fromFleet): the Company details screen of a member of the fleet."
   },
   "sellerAddress": "Company address",
   "@sellerAddress": {
@@ -5529,13 +5995,15 @@
   },
   "supportTicketMovera": "Movera support",
   "supportSendFailed": "Could not send. Try again.",
-  "supportSendToMovera": "Send to Movera",
-  "supportSentToMovera": "Sent to Movera. The answer shows here.",
-  "supportTripHelpSent": "Sent to Movera. You will find the answer in Support.",
-  "@supportTripHelpSent": {
-    "description": "Job 19: after help with one trip was sent from Trip details."
-  },
   "supportWriteToMovera": "Write to Movera",
+  "supportChatTitle": "Chat with Movera Support",
+  "@supportChatTitle": {
+    "description": "Driver new design (wmenu5, Q101): the support card's title in the main menu and on Support."
+  },
+  "supportStartChat": "Start chat",
+  "@supportStartChat": {
+    "description": "Driver new design (wmenu5, Q101): the support card's link in the main menu; it opens Support as before."
+  },
   "supportNoTicketsYet": "No messages to Movera yet.",
   "contentUpdateTitle": "Update the app",
   "contentUpdateBody": "This version of Movera Driver can no longer be used. Update it to keep driving.",
@@ -5674,7 +6142,7 @@
   "supportReplyHint": "Write a message",
   "supportReplySend": "Send",
   "supportTicketClosedNote": "This conversation is solved. Open a new ticket if you need more help.",
-  "supportTicketClosedWhere": "This conversation is solved. For more help, tap \"{button}\" on the Support page.",
+  "supportTicketClosedWhere": "This conversation is closed. For more help, tap \"{button}\" on the Support page.",
   "@supportTicketClosedWhere": {
     "description": "Job 14 (L-SUPPORT-RATING-DRIVER): end of a solved ticket; names the real button (supportWriteToMovera) instead of a \"new ticket\" button that does not exist.",
     "placeholders": {
@@ -5708,6 +6176,48 @@
   "@noticeRefundTakenBody": {
     "description": "Job A7: bell body fallback for driver_refund_taken."
   },
+  "tripPickerTitle": "Choose trip",
+  "@tripPickerTitle": {"description": "(Q103, ANSWERS 03:30) Driver new design P2, support trip picker (wtrip5, calendar wtrip3). the page title."},
+  "tripPickerChoose": "Choose",
+  "@tripPickerChoose": {"description": "(Q103, ANSWERS 03:30) Driver new design P2, support trip picker (wtrip5, calendar wtrip3). the button on each trip row."},
+  "tripPickerOneDay": "One day",
+  "@tripPickerOneDay": {"description": "(Q103, ANSWERS 03:30) Driver new design P2, support trip picker (wtrip5, calendar wtrip3). calendar mode."},
+  "tripPickerSeveralDays": "Several days",
+  "@tripPickerSeveralDays": {"description": "(Q103, ANSWERS 03:30) Driver new design P2, support trip picker (wtrip5, calendar wtrip3). calendar mode."},
+  "tripPickerWholeWeek": "Whole week",
+  "@tripPickerWholeWeek": {"description": "(Q103, ANSWERS 03:30) Driver new design P2, support trip picker (wtrip5, calendar wtrip3). calendar mode."},
+  "tripPickerShow": "Show {count, plural, =1{1 trip} other{{count} trips}}",
+  "@tripPickerShow": {"description": "(Q103, ANSWERS 03:30) Driver new design P2, support trip picker (wtrip5, calendar wtrip3). the calendar's button.", "placeholders": {"count": {"type": "int"}}},
+  "tripPickerRange": "{range} · {count, plural, =1{1 trip} other{{count} trips}}",
+  "@tripPickerRange": {"description": "(Q103, ANSWERS 03:30) Driver new design P2, support trip picker (wtrip5, calendar wtrip3). the chosen days and how many trips they hold.", "placeholders": {"range": {"type": "String"}, "count": {"type": "int"}}},
+  "tripPickerFinished": "Finished",
+  "@tripPickerFinished": {"description": "(driver-support-2) Trip picker filter: only trips that were completed."},
+  "tripPickerCancelled": "Cancelled",
+  "@tripPickerCancelled": {"description": "(driver-support-2) Trip picker filter: only trips that were cancelled."},
+  "tripPickerNone": "No trips here.",
+  "@tripPickerNone": {"description": "(driver-support-2) Trip picker: no trip for the chosen days and filter."},
+  "notifYouWrote": "You: {text}",
+  "@notifYouWrote": {"description": "(driver-support-2) wnot2: Notifications, a support conversation whose last words are the driver's own.", "placeholders": {"text": {"type": "String"}}},
+  "notifSupportWrote": "Movera Support: {text}",
+  "@notifSupportWrote": {"description": "(driver-support-2) wnot2: Notifications, a support conversation whose last words are support's.", "placeholders": {"text": {"type": "String"}}},
+  "supportWriteWithoutTrip": "Write without a trip",
+  "@supportWriteWithoutTrip": {"description": "(driver-support-2) Choose trip, topic Safety: the quiet line under the list (a trip that is going on is not in it)."},
+  "supportTripNotYours": "This trip is no longer yours. Your message goes to Movera without it. Try again.",
+  "@supportTripNotYours": {"description": "(driver-support-2) Support, 404 trip_not_found and the message could not be sent without the trip either."},
+  "supportWelcome": "Hi, welcome to Movera support.\nWhat is it about?",
+  "@supportWelcome": {"description": "Owner 2026-12-25 (driver-support-3.mp4). Write to Movera: Movera's first bubble; the choices stand under it. The rider app's words."},
+  "supportTellUs": "Thank you. Tell us what happened and we will help you.",
+  "@supportTellUs": {"description": "Owner 2026-12-25 (driver-support-3.mp4). Write to Movera: Movera's bubble after his choice. The rider app's words."},
+  "supportYes": "Yes",
+  "@supportYes": {"description": "PROPOSAL, waits for the owner (support AI, contract 0.18.323): the answer under a question of the AI chat; contract words.yes."},
+  "supportNo": "No",
+  "@supportNo": {"description": "PROPOSAL, waits for the owner (support AI, contract 0.18.323): the answer under a question of the AI chat; contract words.no."},
+  "supportAiName": "Movera AI assistant",
+  "@supportAiName": {"description": "PROPOSAL, waits for the owner (support AI, contract 0.18.323): the AI's name before its first message; contract words.name, the same in every language."},
+  "supportAiAgent": "AI support agent",
+  "@supportAiAgent": {"description": "PROPOSAL, waits for the owner (support AI, contract 0.18.323): under the AI's name in the top bar."},
+  "supportAiWriting": "is writing…",
+  "@supportAiWriting": {"description": "PROPOSAL, waits for the owner (support AI, contract 0.18.323): under the AI's name in the top bar while it writes."},
   "taximeterFixed": "Taximeter: {fare} (fixed price)",
   "@taximeterFixed": {
     "description": "Contract v0.18.209 moveraCredit.taximeter (owner 2026-12-11, full fare as a fixed price): the full fare keyed in the taximeter as a fixed price (the server's taximeter.fixedPrice). Verbatim contract moveraCredit.taximeter.texts.taximeterFixed.",
@@ -6691,10 +7201,18 @@
   "@nextTripAfterThis": {"description": "Fix job 5 (owner 2026-11-05): next trip card / popup after Complete.", "placeholders": {"rider": {"type": "String"}}},
   "nextTripPopupTitle": "Your next trip",
   "@nextTripPopupTitle": {"description": "Fix job 5 (owner 2026-11-05): next trip card / popup after Complete."},
-  "nextTripPopupLive": "{rider} is waiting at {pickup}. Drive there now.",
-  "@nextTripPopupLive": {"description": "Fix job 5 (owner 2026-11-05): next trip card / popup after Complete.", "placeholders": {"rider": {"type": "String"}, "pickup": {"type": "String"}}},
-  "nextTripPopupBooked": "Booked ride at {time} · {pickup}. Drive to the pickup now.",
-  "@nextTripPopupBooked": {"description": "Fix job 5 (owner 2026-11-05): next trip card / popup after Complete.", "placeholders": {"time": {"type": "String"}, "pickup": {"type": "String"}}},
+  "nextTripStartWaiting": "{rider} is waiting",
+  "@nextTripStartWaiting": {"description": "Owner 2026-12-25: the start sheet over a ride (booked-ride-APPROVED.mp4, normal-ride-13.mp4).", "placeholders": {"rider": {"type": "String"}}},
+  "nextTripStartDrive": "{pickup}. Drive there now.",
+  "@nextTripStartDrive": {"description": "Owner 2026-12-25: the start sheet over a ride (booked-ride-APPROVED.mp4, normal-ride-13.mp4).", "placeholders": {"pickup": {"type": "String"}}},
+  "bookedStartSmall": "Your booked ride · {time}",
+  "@bookedStartSmall": {"description": "Owner 2026-12-25: the start sheet over a ride (booked-ride-APPROVED.mp4, normal-ride-13.mp4).", "placeholders": {"time": {"type": "String"}}},
+  "bookedStartTitle": "Time to drive to pickup",
+  "@bookedStartTitle": {"description": "Owner 2026-12-25: the start sheet over a ride (booked-ride-APPROVED.mp4, normal-ride-13.mp4)."},
+  "bookedStartCancel": "Cancel ride",
+  "@bookedStartCancel": {"description": "Owner 2026-12-25: the start sheet over a ride (booked-ride-APPROVED.mp4, normal-ride-13.mp4)."},
+  "bookedStartLateReason": "I can't make it on time",
+  "@bookedStartLateReason": {"description": "Owner 2026-12-25: a reason on the start sheet of a booked ride (booked-ride-APPROVED.mp4)."},
   "waitingBeforePickup": "Before the pickup time",
   "@waitingBeforePickup": {"description": "contract.json#bookedRide0_18_51.texts.beforePickup: label of the waiting timer while it counts down to a booked ride's pickup time."},
   "arrivedFarWarning": "You are {m} from the destination – the trip ends early",
@@ -6884,6 +7402,14 @@
   "docNewInReviewGoOnlineWhenApproved": "Your new document is in review. You can go online when Movera approves it.",
   "docUploadNewGoOnlineWhenApproved": "Upload a new one. You can go online when Movera approves it.",
   "docTermsAndConditions": "Terms and Conditions",
+  "docVirtualSession": "Virtual session",
+  "@docVirtualSession": {
+    "description": "Owner 2026-12-25 (virtual-session-waiting.png): the short name of the virtual information session."
+  },
+  "docWaitingForApproval": "Waiting for approval",
+  "@docWaitingForApproval": {
+    "description": "Owner 2026-12-25 (virtual-session-waiting.png): the virtual session until Movera approves it."
+  },
   "docVirtualInfoSession": "Virtual information session",
   "docDriversLicenseLower": "Driver’s license",
   "docProfilePhoto": "Profile photo",
@@ -7256,6 +7782,10 @@
         "type": "String"
       }
     }
+  },
+  "waybillTrip": "Trip",
+  "@waybillTrip": {
+    "description": "The waybill: the head over the trip number, time, places and fare."
   },
   "yearStatementTitle": "Year statement",
   "@yearStatementTitle": {

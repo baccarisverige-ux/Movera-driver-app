@@ -10,7 +10,16 @@ import 'package:movera/core/live/live_driver_services.dart';
 /// the server holds nears its limit (the server would drop the driver from
 /// dispatch). Nothing otherwise. A tap asks for a new position at once.
 class StalePositionBanner extends StatelessWidget {
-  const StalePositionBanner({super.key, this.warning, this.onTap});
+  const StalePositionBanner({
+    super.key,
+    this.warning,
+    this.onTap,
+    this.underStatusBar = false,
+  });
+
+  /// On Home nothing stands above the banner: its own colour then goes up
+  /// behind the time, the signal and the battery.
+  final bool underStatusBar;
 
   /// Tests pass their own; the app uses [StalePositionWarning.instance].
   final StalePositionWarning? warning;
@@ -42,28 +51,37 @@ class StalePositionBanner extends StatelessWidget {
           child: InkWell(
             key: const ValueKey('stale-position-banner'),
             onTap: onTap ?? _refresh,
-            child: Container(
-              width: double.infinity,
-              constraints: const BoxConstraints(minHeight: 44),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              decoration: const BoxDecoration(
-                border: Border(bottom: BorderSide(color: border)),
-              ),
-              child: Row(
-                children: [
-                  const Icon(Icons.gps_off_rounded, size: 18, color: ink),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      tr.staleFixBanner,
-                      style: const TextStyle(
-                        color: ink,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
+            child: SafeArea(
+              top: underStatusBar,
+              bottom: false,
+              left: false,
+              right: false,
+              child: Container(
+                width: double.infinity,
+                constraints: const BoxConstraints(minHeight: 44),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
+                decoration: const BoxDecoration(
+                  border: Border(bottom: BorderSide(color: border)),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.gps_off_rounded, size: 18, color: ink),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        tr.staleFixBanner,
+                        style: const TextStyle(
+                          color: ink,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

@@ -3,7 +3,10 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:movera/constants/appassets.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/support/server_support_tickets.dart';
+import 'package:movera/presentation/driver/support/support_chat_parts.dart';
+import 'package:movera/presentation/driver/support/support_look.dart';
 import 'package:movera/widgets/movera_dialog_theme.dart';
+import 'package:movera/widgets/movera_page.dart';
 
 /// The end of a finished conversation (contract v0.18.231
 /// `supportDesk.feedback`, owner 2026-12-22): 1 to 5 stars, an optional
@@ -34,90 +37,111 @@ class SupportRatingPanel extends StatelessWidget {
   final VoidCallback? onNewTicket;
   final String? error;
 
-  static OutlineInputBorder _box(Color color) => OutlineInputBorder(
-    borderRadius: BorderRadius.circular(14),
-    borderSide: BorderSide(color: color),
-  );
-
   @override
   Widget build(BuildContext context) {
     final given = ticket.feedbackStars;
     // Movera black and green, never the default purple.
     return MoveraDialogTheme(
-      child: Column(
-        key: const ValueKey<String>('live-ticket-closed'),
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // The automatic "finished" message already says it.
-          if (!ticket.messages.any((m) => m.auto == 'finished'))
-            // Job 14: the note names the button that exists ("Write to
-            // Movera" on the Support page), in its own words.
-            Text(tr.supportTicketClosedWhere(tr.supportWriteToMovera)),
-          const Divider(height: 32),
-          if (ticket.feedback != null) ...[
-            if (given != null) SupportStars(stars: given),
-            Text(
-              given == null ? tr.supportCommentThanks : tr.supportRatingThanks,
-              key: const ValueKey<String>('live-ticket-comment-done'),
-              textAlign: TextAlign.center,
-            ),
-          ] else ...[
-            Text(
-              tr.supportRatingTitle,
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
-            ),
-            const SizedBox(height: 8),
-            SupportStars(stars: stars, onChanged: onStars),
-            const SizedBox(height: 8),
-            TextField(
-              key: const ValueKey<String>('live-ticket-comment'),
-              controller: comment,
-              maxLength: 2000,
-              minLines: 1,
-              maxLines: 4,
-              decoration: InputDecoration(
-                hintText: tr.supportCommentHint,
-                counterText: '',
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 14,
-                ),
-                enabledBorder: _box(const Color(0xFFC3C8CD)),
-                focusedBorder: _box(MoveraDialogTheme.ink),
-              ),
-            ),
-            if (error case final error?)
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Text(error, style: const TextStyle(color: Colors.red)),
-              ),
-            const SizedBox(height: 12),
-            // Job 14: off until there is a star or a text (a send with
-            // neither did nothing).
-            ValueListenableBuilder<TextEditingValue>(
-              valueListenable: comment,
-              builder: (context, value, _) => FilledButton(
-                key: const ValueKey<String>('live-ticket-comment-send'),
-                onPressed: stars > 0 || value.text.trim().isNotEmpty
-                    ? onSend
-                    : null,
-                child: Text(tr.supportReplySend),
-              ),
-            ),
-          ],
-          if (onNewTicket case final onNewTicket?) ...[
-            const SizedBox(height: 8),
-            TextButton(
-              key: const ValueKey<String>('live-ticket-new-again'),
-              onPressed: onNewTicket,
-              child: Text(tr.supportNewTicket),
-            ),
-          ],
-        ],
+      child: DecoratedBox(
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          boxShadow: SupportLook.footShadow,
+        ),
+        child: SafeArea(
+          top: false,
+          minimum: const EdgeInsets.only(bottom: 12),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 17.3, 16, 0),
+            child: _panel(given),
+          ),
+        ),
       ),
     );
   }
+
+  Widget _panel(int? given) => Column(
+    key: const ValueKey<String>('live-ticket-closed'),
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      // The automatic "finished" message already says it.
+      if (!ticket.messages.any((m) => m.auto == 'finished'))
+        // Job 14: the note names the button that exists ("Write to
+        // Movera" on the Support page), in its own words.
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12.7),
+          child: Text(
+            tr.supportTicketClosedWhere(tr.supportWriteToMovera),
+            textAlign: TextAlign.center,
+            style: SupportLook.text(13, line: 18, color: SupportLook.meta),
+          ),
+        ),
+      if (ticket.feedback != null) ...[
+        if (given != null) SupportStars(stars: given),
+        Text(
+          given == null ? tr.supportCommentThanks : tr.supportRatingThanks,
+          key: const ValueKey<String>('live-ticket-comment-done'),
+          textAlign: TextAlign.center,
+          style: SupportLook.text(14.5),
+        ),
+      ] else ...[
+        Text(
+          tr.supportRatingTitle,
+          textAlign: TextAlign.center,
+          style: SupportLook.text(17.3, weight: FontWeight.w700, spacing: -.3),
+        ),
+        const SizedBox(height: 8),
+        SupportStars(stars: stars, onChanged: onStars),
+        const SizedBox(height: 8),
+        TextField(
+          key: const ValueKey<String>('live-ticket-comment'),
+          controller: comment,
+          maxLength: 2000,
+          minLines: 1,
+          maxLines: 4,
+          style: SupportLook.text(15, spacing: -.13),
+          decoration: supportFieldLook(tr.supportCommentHint, height: 42.7),
+        ),
+        if (error case final error?)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(error, style: const TextStyle(color: Colors.red)),
+          ),
+        const SizedBox(height: 12),
+        // Job 14: off until there is a star or a text (a send with
+        // neither did nothing).
+        ValueListenableBuilder<TextEditingValue>(
+          valueListenable: comment,
+          builder: (context, value, _) => FilledButton(
+            key: const ValueKey<String>('live-ticket-comment-send'),
+            onPressed: stars > 0 || value.text.trim().isNotEmpty
+                ? onSend
+                : null,
+            style: FilledButton.styleFrom(
+              minimumSize: const Size(0, 44),
+              shape: const StadiumBorder(),
+              backgroundColor: SupportLook.send,
+              foregroundColor: SupportLook.blue,
+              disabledBackgroundColor: const Color(0xFFE4E9F0),
+              disabledForegroundColor: const Color(0xFF98A1AE),
+              textStyle: SupportLook.text(15, weight: FontWeight.w500),
+            ),
+            child: Text(tr.supportReplySend),
+          ),
+        ),
+      ],
+      if (onNewTicket case final onNewTicket?) ...[
+        const SizedBox(height: 8),
+        TextButton(
+          key: const ValueKey<String>('live-ticket-new-again'),
+          onPressed: onNewTicket,
+          child: Text(
+            tr.supportNewTicket,
+            style: const TextStyle(fontFamily: MoveraPageText.family),
+          ),
+        ),
+      ],
+    ],
+  );
 }
 
 /// Five stars as on the trip rating; read-only without [onChanged].
@@ -128,7 +152,7 @@ class SupportStars extends StatelessWidget {
   final ValueChanged<int>? onChanged;
 
   static const Color _on = Color(0xFFF2A12E);
-  static const Color _off = Color(0xFFC3C8CD);
+  static const Color _off = Color(0xFFA9B4C2);
 
   @override
   Widget build(BuildContext context) => Row(

@@ -3,20 +3,22 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:movera/widgets/driver_route_style.dart';
-import 'package:movera/constants/appassets.dart';
 import 'package:movera/core/geo/driver_distance.dart';
 import 'package:movera/core/geo/geo_point_maps.dart';
 import 'package:movera/core/routing/route_repository.dart';
 import 'package:movera/core/scheduled/scheduled_clock.dart';
+import 'package:movera/presentation/driver/accept%20ride/bottom_ask_sheet.dart';
+import 'package:movera/presentation/driver/accept%20ride/cancel_sheets.dart';
+import 'package:movera/presentation/driver/accept%20ride/ride_sheet_style.dart';
+import 'package:movera/presentation/driver/destination%20mode/destination_icons.dart';
 import 'package:movera/presentation/driver/destination%20mode/destination_picker.dart';
 import 'package:movera/widgets/custom_google_map.dart';
 import 'package:movera/widgets/movera_destination_marker.dart';
 import 'package:pointer_interceptor/pointer_interceptor.dart';
 import 'package:movera/widgets/large_text.dart';
-import 'package:movera/widgets/button_label.dart';
+import 'package:movera/widgets/movera_page_style.dart';
 
 /// "38.1 km · 34 min" (confirm sheet); "38,1 km" in French and Swedish.
 String destinationDistanceTimeLabel(double meters, double seconds) =>
@@ -30,8 +32,9 @@ int _minutes(double seconds) => math.max(1, (seconds / 60).round());
 
 /// Choose-destination step: a black arc draws from the car (the driver's
 /// real position, [DestinationConfirmScreen.origin]) to the destination over
-/// a faint straight line, the place chip stands on the blue pin, and one
-/// option card ends in tr.destConfirm. Arc, car, pin and chip are map
+/// a faint straight line, the place chip stands on the blue pin, and the
+/// sheet (owner 2026-12-25, pair-1-destination-confirm.png) ends in
+/// tr.destConfirm. Arc, car, pin and chip are map
 /// objects, so they stay on their places when the map is dragged. Pops the
 /// destination with its distance and time, or null on close.
 class DestinationConfirmScreen extends StatefulWidget {
@@ -54,8 +57,6 @@ class DestinationConfirmScreen extends StatefulWidget {
 }
 
 class _DestinationConfirmScreenState extends State<DestinationConfirmScreen> {
-  static const Color _ink = Color(0xFF111315);
-  static const Color _muted = Color(0xFF5D646C);
   static const double _sheetOverlap = 300;
 
   /// Job 18: the sheet is taller than [_sheetOverlap], more so with large
@@ -232,7 +233,6 @@ class _DestinationConfirmScreenState extends State<DestinationConfirmScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) => _measureSheet());
     final now = (widget.now ?? DateTime.now)();
     final arrive = clockLabel(now.add(Duration(seconds: _seconds.round())));
-    final top = MediaQuery.paddingOf(context).top;
     return Scaffold(
       backgroundColor: Colors.white,
       body: Stack(
@@ -265,35 +265,6 @@ class _DestinationConfirmScreenState extends State<DestinationConfirmScreen> {
               onMapCreated: _onMapCreated,
             ),
           ),
-          Positioned(
-            left: 16,
-            top: top + 12,
-            child: PointerInterceptor(
-              child: Material(
-                color: Colors.white,
-                shape: const CircleBorder(),
-                elevation: 3,
-                shadowColor: Colors.black26,
-                // driver-u108: the × has a name for screen readers.
-                child: Tooltip(
-                  message: tr.close,
-                  child: InkWell(
-                    key: const ValueKey<String>('destination-confirm-close'),
-                    customBorder: const CircleBorder(),
-                    onTap: () => Navigator.of(context).maybePop(),
-                    child: Padding(
-                      padding: const EdgeInsets.all(13),
-                      child: SvgPicture.asset(
-                        AppAssets.solarClose,
-                        width: 22,
-                        height: 22,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
           Align(
             alignment: Alignment.bottomCenter,
             child: PointerInterceptor(child: _sheet(arrive)),
@@ -303,139 +274,78 @@ class _DestinationConfirmScreenState extends State<DestinationConfirmScreen> {
     );
   }
 
-  Widget _sheet(String arrive) {
-    final bottom = MediaQuery.paddingOf(context).bottom;
-    return Container(
-      key: _sheetKey,
-      width: double.infinity,
-      // Large text on a small phone: the sheet stops below the close button
-      // and scrolls to its own.
-      constraints: BoxConstraints(
-        maxHeight:
-            MediaQuery.sizeOf(context).height -
-            MediaQuery.paddingOf(context).top -
-            72,
-      ),
-      padding: EdgeInsets.fromLTRB(20, 22, 20, 16 + bottom),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-        boxShadow: [BoxShadow(color: Color(0x2211181C), blurRadius: 16)],
-      ),
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
+  Widget _sheet(String arrive) => BottomAskSheet(
+    key: _sheetKey,
+    sheetKey: const ValueKey<String>('destination-confirm-sheet'),
+    title: _place,
+    titleKey: const ValueKey<String>('destination-confirm-title'),
+    // Empty until the road route answered; the line keeps its place.
+    // Too long for one line, it breaks between the two parts.
+    under: _seconds > 0
+        ? [
+            destinationDistanceTimeLabel(_meters, _seconds),
+            tr.destArriveBy(arrive),
+          ].map((part) => part.replaceAll(' ', '\u00A0')).join(' · ')
+        : '',
+    underKey: const ValueKey<String>('destination-confirm-summary'),
+    closeKey: const ValueKey<String>('destination-confirm-close'),
+    onClose: () => Navigator.of(context).maybePop(),
+    bodyHeight: 220,
+    // Large text on a small phone: some map stays in sight.
+    maxHeight:
+        MediaQuery.sizeOf(context).height -
+        MediaQuery.paddingOf(context).top -
+        72,
+    rows: [
+      Padding(
+        key: const ValueKey<String>('destination-confirm-option'),
+        padding: const EdgeInsets.symmetric(
+          horizontal: BottomAskSheet.inside,
+          vertical: 14,
+        ),
+        child: Row(
           children: [
-            Text(
-              _place,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: _ink,
-                fontSize: 24,
-                fontWeight: FontWeight.w900,
-                letterSpacing: -0.4,
-              ),
+            SizedBox(
+              width: 22.7,
+              child: Center(child: DestinationIcon.way.draw(19.2)),
             ),
-            const SizedBox(height: 3),
-            Text(
-              _seconds > 0
-                  ? destinationDistanceTimeLabel(_meters, _seconds)
-                  : '',
-              key: const ValueKey<String>('destination-confirm-summary'),
-              style: const TextStyle(
-                color: _muted,
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-            const SizedBox(height: 16),
-            Container(
-              key: const ValueKey<String>('destination-confirm-option'),
-              width: double.infinity,
-              padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: _ink, width: 2),
-              ),
+            const SizedBox(width: 12.2),
+            Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.only(top: 2),
-                        child: SvgPicture.asset(
-                          AppAssets.solarClockCircle,
-                          width: 20,
-                          height: 20,
-                          colorFilter: const ColorFilter.mode(
-                            _ink,
-                            BlendMode.srcIn,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: KeepWordsText(
-                          tr.destFastestRoute,
-                          style: TextStyle(
-                            color: _ink,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w800,
-                            height: 1.2,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    tr.destOnlyTripsYourWay(_place),
-                    style: const TextStyle(
-                      color: _muted,
-                      fontSize: 13,
-                      height: 1.4,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    _seconds > 0 ? tr.destArriveBy(arrive) : '',
-                    key: const ValueKey<String>('destination-confirm-arrive'),
-                    style: const TextStyle(
-                      color: _ink,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
+                  KeepWordsText(tr.destFastestRoute, style: _name),
+                  const SizedBox(height: 2.6),
+                  KeepWordsText(tr.destOnlyTripsYourWay(_place), style: _words),
                 ],
-              ),
-            ),
-            const SizedBox(height: 14),
-            HeightOrMore(
-              width: double.infinity,
-              height: 54,
-              child: FilledButton(
-                key: const ValueKey<String>('destination-confirm'),
-                onPressed: _confirm,
-                style: FilledButton.styleFrom(
-                  backgroundColor: _ink,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                ),
-                child: ButtonLabel(
-                  tr.destConfirm,
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
-                ),
               ),
             ),
           ],
         ),
       ),
-    );
-  }
+    ],
+    buttons: SizedBox(
+      width: double.infinity,
+      child: RideQuestionPill(
+        key: const ValueKey<String>('destination-confirm'),
+        label: tr.destConfirm,
+        color: RideSheet.blue,
+        fontSize: 15.3,
+        weight: FontWeight.w700,
+        onTap: _confirm,
+      ),
+    ),
+  );
+
+  static final _name = MoveraPageText.style(
+    15.3,
+    weight: FontWeight.w500,
+    line: 19.2,
+    spacing: -.09,
+  );
+  static final _words = MoveraPageText.style(
+    12.2,
+    color: BottomAskSheet.quiet,
+    line: 16.6,
+  );
 }

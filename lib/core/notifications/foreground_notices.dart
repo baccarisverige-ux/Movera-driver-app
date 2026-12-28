@@ -17,9 +17,15 @@ class ForegroundNotices {
   /// Ticks once per push received in the foreground.
   ValueListenable<int> get pushes => _pushes;
 
+  /// Set by the app root in a live build: a push about booked rides came
+  /// (`reservation_popup`: one now has its pop-up on Home), so the list is
+  /// read again.
+  void Function()? onBookedRides;
+
   /// A push came while the app is open; [data] is its data payload.
   void received(Map<String, dynamic> data) {
     _pushes.value++;
+    if ('${data['kind']}'.startsWith('reservation_')) onBookedRides?.call();
     final important = data['important'];
     // L-REHOLD-SILENT (owner decision 122): the driver also hears that a
     // booked ride is now paid in the car while the app is open.

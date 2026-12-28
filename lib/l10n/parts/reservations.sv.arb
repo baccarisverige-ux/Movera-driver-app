@@ -10,6 +10,8 @@
   "schedNoneYet": "Inga schemalagda resor än. Bokningar från Movera visas här.",
   "schedAcceptedPickupAt": "Accepterad · upphämtning {time}",
   "schedReservationCancelled": "Bokningen är avbokad",
+  "schedToAirport": "Till flygplatsen",
+  "schedFromAirport": "Från flygplatsen",
   "schedPlanAhead": "Planera i förväg och välj din nästa resa",
   "schedRequestsTab": "Förfrågningar",
   "schedAcceptedTab": "Accepterade",
@@ -122,5 +124,6 @@
   "remPhotoFront": "framifrån med registreringsskylt",
   "remPhotoBack": "bakifrån med registreringsskylt",
   "remPhotoSide": "från sidan",
-  "remPhotoInside": "inifrån"
+  "remPhotoInside": "inifrån",
+  "schedPickupWas": "Upphämtningen var kl. {time}."
 }

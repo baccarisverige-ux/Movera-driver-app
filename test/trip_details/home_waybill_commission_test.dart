@@ -114,10 +114,20 @@ Future<String> _rideCompletedCommission(
     ),
   );
   await tester.pump();
-  final text = tester.widget<Text>(
+  // RIDE COMPLETED wdone7 (owner, approved 11:58 UTC 24 Dec): only Trip
+  // total on the screen, no fee row and no fee amount; the fee the server
+  // sent stays on the record (history, waybill data) as it came.
+  expect(
     find.byKey(const ValueKey<String>('ride-completed-commission')),
+    findsNothing,
   );
-  return text.data ?? '';
+  expect(find.text("Movera's fee"), findsNothing);
+  final kept = repo.last!.commissionText!;
+  final amount = kept.replaceAll(RegExp(r'^[\u2212+-]'), '');
+  for (final shown in [amount, '\u2212$amount', '+$amount']) {
+    expect(find.text(shown), findsNothing, reason: shown);
+  }
+  return kept;
 }
 
 void main() {
@@ -136,33 +146,38 @@ void main() {
     },
   );
 
-  testWidgets('home sheet: Movera\'s fee shows −20,00 kr (the real '
-      'commission as a minus) on a bonus trip', (tester) async {
+  // Decision 319 (owner 2026-12-23): the waybill has no fee row; its fare
+  // is what the rider pays.
+  testWidgets('home waybill: no Movera fee on a bonus trip', (tester) async {
     await _sheet(tester, _record(LiveTripMoney.tryParse(_bonusProjection())!));
-    expect(_row(tester, "Movera's fee"), '\u221220,00 kr');
+    expect(find.text("Movera's fee"), findsNothing);
+    expect(find.textContaining('20,00 kr'), findsNothing);
+    expect(_row(tester, 'Fare'), '100,00 kr');
   });
 
-  testWidgets('home sheet, old server: today\'s moveraKeepsNow print', (
+  testWidgets('home waybill, old server: no moveraKeepsNow either', (
     tester,
   ) async {
     await _sheet(
       tester,
       _record(LiveTripMoney.tryParse(_bonusProjection(newServer: false))!),
     );
-    expect(_row(tester, "Movera's fee"), '\u221220,00 kr');
+    expect(find.text("Movera's fee"), findsNothing);
+    expect(_row(tester, 'Fare'), '100,00 kr');
   });
 
-  testWidgets('Ride completed follows: −20,00 kr (today +20,00 kr)', (
-    tester,
-  ) async {
+  testWidgets('Ride completed shows no fee; the record keeps the real 20,00 kr '
+      '(today +20,00 kr)', (tester) async {
     final shown = await _rideCompletedCommission(
       tester,
       _record(LiveTripMoney.tryParse(_bonusProjection())!),
     );
-    expect(shown, '\u221220,00 kr');
+    expect(shown, '20,00 kr');
   });
 
-  testWidgets('Ride completed: a 0,00 commission has no sign', (tester) async {
+  testWidgets('Ride completed shows no fee; a 0,00 commission has no sign', (
+    tester,
+  ) async {
     final projection = _bonusProjection()..['moveraCommission'] = _m(0);
     final shown = await _rideCompletedCommission(
       tester,
@@ -260,9 +275,10 @@ void main() {
     });
   });
 
-  testWidgets('home sheet: a 0,00 commission has no sign', (tester) async {
+  testWidgets('home waybill: no row for a 0,00 commission', (tester) async {
     final projection = _bonusProjection()..['moveraCommission'] = _m(0);
     await _sheet(tester, _record(LiveTripMoney.tryParse(projection)!));
-    expect(_row(tester, "Movera's fee"), '0,00 kr');
+    expect(find.text("Movera's fee"), findsNothing);
+    expect(find.text('0,00 kr'), findsNothing);
   });
 }

@@ -128,7 +128,7 @@ Finder _inSheet(String text) => find.descendant(
 
 /// The collapsed trip bar (the face the waiting driver sees first).
 Finder _inDock(String text) => find.descendant(
-  of: find.byKey(const ValueKey<String>('active-ride-compact-dock')),
+  of: find.byKey(const ValueKey<String>('active-ride-panel')),
   matching: find.textContaining(text),
 );
 

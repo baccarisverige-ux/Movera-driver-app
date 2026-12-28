@@ -19,6 +19,10 @@ import 'package:movera/core/session/driver_runtime_config.dart';
 
 import 'headless_map_platform.dart';
 
+import 'trip_options_way.dart';
+
+import 'hold_ride_button.dart';
+
 /// Fresh fixes in central Stockholm. Never touches the host location stack,
 /// so the test does not depend on D-Bus/GeoClue on Linux runners.
 class _ScriptedLocation implements DriverLocationRepository {
@@ -94,7 +98,7 @@ Future<void> _slide(WidgetTester tester) async {
   }
   expect(action, findsOneWidget);
   await tester.ensureVisible(action);
-  await tester.drag(action, const Offset(320, 0));
+  await holdRideButton(tester, action);
   await _elapse(tester, const Duration(milliseconds: 300));
 }
 
@@ -170,6 +174,9 @@ void main() {
 
     await _tapArrived(tester);
     await _slide(tester);
+    // The demo's next-trip offer lies over the ride: Finish trip comes back
+    // once it is answered.
+    await denyNextTripOffer(tester);
     await _slide(tester);
     await _confirmShortTripIfAsked(tester);
     expect(find.byType(DriverRideCompleted), findsOneWidget);
@@ -178,8 +185,9 @@ void main() {
     await _elapse(tester, const Duration(milliseconds: 500));
     // R13-5: after Done the driver is back on Home, still online.
     expect(find.byType(DriverHome), findsOneWidget);
-    expect(find.text('LIVE'), findsOneWidget);
-    expect(find.text('OFF'), findsNothing);
+    // T18 (owner 27 Dec): the blue button reads "ON" (sheet down).
+    expect(find.text('ON'), findsOneWidget);
+    expect(find.text('Go'), findsNothing);
     expect(find.byType(AcceptRide), findsNothing);
     expect(tester.takeException(), isNull);
   });
@@ -217,14 +225,18 @@ void main() {
 
     await _tapArrived(tester);
     await _slide(tester);
+    // The demo's next-trip offer lies over the ride when it comes; on a slow
+    // machine that is before the check below. It is answered first.
+    await denyNextTripOffer(tester);
     expect(
       find.byKey(const ValueKey<String>('active-ride-panel-onTrip')),
       findsOneWidget,
     );
 
-    // The island keeps trip options reachable even while Radar covers the sheet.
+    // The trip card's options; an on-trip offer over the sheet is answered
+    // first (decision 318: no touch on the top any more).
     await _elapse(tester, const Duration(milliseconds: 700));
-    await tester.tap(find.byTooltip('Trip route and options').hitTestable());
+    await openTripOptions(tester);
     await _elapse(tester, const Duration(milliseconds: 250));
     await tester.tap(
       find.byKey(const ValueKey<String>('active-ride-cancel-option')),

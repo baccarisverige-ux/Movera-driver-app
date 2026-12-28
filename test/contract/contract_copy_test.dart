@@ -50,10 +50,16 @@ void main() {
   // the cleaning fee's own payout lines). Before: v0.18.262 (ANSWERS 18:28),
   // (movera-contracts d5fa63a4); the app still claims 0.18.252
   // (g30/claim_gate_test.dart says why). Before: v0.18.254 (L-DRIVER-CARD-PAYS).
-  test('the copy is contract v0.18.336', () {
+  // Bank page: the copy was v0.18.332 (movera-contracts fd08b5f4, branch
+  // claude/driver-bank-checked); the claim is unchanged.
+  // T25, driver 115: the copy is the working number v0.18.339
+  // (movera-contracts 0d989e9c, branch claude/a2-bank-join) = contracts
+  // main 0.18.336 (dc18c570) joined with the whole driver bank (fc2ee2d5),
+  // the owner's order of 27 Dec; the release session gives the real number.
+  test('the copy is contract v0.18.339', () {
     expect(
       File('contracts/contract.json').readAsStringSync(),
-      contains('"version": "0.18.336"'),
+      contains('"version": "0.18.339"'),
     );
   });
 

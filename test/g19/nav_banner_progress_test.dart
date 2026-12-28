@@ -14,6 +14,7 @@ import 'package:movera/core/ride/active_ride_repository.dart';
 import 'package:movera/core/routing/route_repository.dart';
 import 'package:movera/core/session/driver_runtime_config.dart';
 import 'package:movera/presentation/driver/accept%20ride/accept_ride.dart';
+import 'package:movera/presentation/driver/accept%20ride/adaptive_trip_island.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../integration_test/headless_map_platform.dart';
@@ -70,16 +71,12 @@ Future<void> _frames(WidgetTester tester, [int count = 20]) async {
   }
 }
 
+/// The leg's percent as the trip screen has it. (Decision 318: the black
+/// part writes no percent any more; the value is the same.)
 int? _percent(WidgetTester tester) {
-  final strip = find.byKey(const ValueKey('strip-eta'));
-  if (strip.evaluate().isEmpty) return null;
-  for (final w in tester.widgetList<Text>(
-    find.descendant(of: strip, matching: find.byType(Text)),
-  )) {
-    final m = RegExp(r'^(\d+)%$').firstMatch(w.data ?? '');
-    if (m != null) return int.parse(m.group(1)!);
-  }
-  return null;
+  final top = find.byType(AdaptiveTripIsland);
+  if (top.evaluate().isEmpty) return null;
+  return (tester.widget<AdaptiveTripIsland>(top).progress * 100).round();
 }
 
 void main() {

@@ -129,6 +129,9 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get prefRideTypes => 'Types de course';
+
+  @override
   String get prefChooseRideOptions => 'Choisissez vos options de course';
 
   @override
@@ -504,6 +507,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get walletPayoutPending => 'En attente';
 
   @override
+  String get walletSeeMorePayouts => 'Voir plus de versements';
+
+  @override
+  String get walletPayoutWeekTitle => 'Versement';
+
+  @override
   String get walletPayoutDriverGets => 'Le chauffeur reçoit';
 
   @override
@@ -568,16 +577,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Trop de modifications — réessayez dans une heure';
 
   @override
-  String appVersionLine(String version, String build) {
-    return 'Version $version ($build)';
-  }
-
-  @override
-  String appVersionOnly(String version) {
-    return 'Version $version';
-  }
-
-  @override
   String get contactVerifyEmail => 'Vérifier l’e-mail';
 
   @override
@@ -630,6 +629,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get minVersionBody =>
       'Cette version de l\'application est trop ancienne. Installez la dernière version depuis le store pour continuer à utiliser Movera.';
+
+  @override
+  String get minVersionTooOld =>
+      'Cette version de l\'application est trop ancienne';
 
   @override
   String get minVersionUpdate => 'Mettre à jour';
@@ -1185,6 +1188,28 @@ class AppLocalizationsFr extends AppLocalizations {
   String get earningsBonusIncluded => 'Bonus (inclus)';
 
   @override
+  String campaignBonusTrips(String amount, String target) {
+    return 'Bonus de $amount pour $target courses';
+  }
+
+  @override
+  String campaignBonusHours(String amount, String target) {
+    return 'Bonus de $amount pour $target en ligne';
+  }
+
+  @override
+  String get campaignNew => 'Nouveau';
+
+  @override
+  String get campaignsActive => 'En cours';
+
+  @override
+  String get campaignsUpcoming => 'À venir';
+
+  @override
+  String get campaignsEndedSection => 'Terminées';
+
+  @override
   String get cancelNextTripQuestion => 'Annuler la prochaine course ?';
 
   @override
@@ -1479,6 +1504,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get driverEndedEarlyCollect => 'Vous avez terminé la course plus tôt';
 
   @override
+  String get csDriverReasonLabel => 'Motif';
+
+  @override
+  String get csDriverChangeReason => 'Modifier';
+
+  @override
+  String get csDriverEndEarly => 'Terminer plus tôt';
+
+  @override
   String get csDriverWhySub => 'Choisissez le motif qui convient le mieux.';
 
   @override
@@ -1694,6 +1728,67 @@ class AppLocalizationsFr extends AppLocalizations {
   String get bookedPayInCar => 'Payer à bord';
 
   @override
+  String get bankWaitingForYou => 'En attente pour vous';
+
+  @override
+  String get bankTotalWhenApproved =>
+      'Vous recevrez ce total quand votre banque sera approuvée.';
+
+  @override
+  String get bankAllWeeksIncluded =>
+      'Toutes vos semaines en attente sont incluses.';
+
+  @override
+  String get bankRowAdd => 'Ajouter';
+
+  @override
+  String get bankRowChange => 'Changer';
+
+  @override
+  String get bankPayouts => 'Versements';
+
+  @override
+  String get bankWeekNeedsBank => 'En attente des coordonnées bancaires';
+
+  @override
+  String get bankWeekInReview => 'En attente de vérification';
+
+  @override
+  String bankWeekPayoutOn(String date) {
+    return 'Versement le $date';
+  }
+
+  @override
+  String get bankErrSignInAgain =>
+      'Reconnectez-vous d\'abord, puis enregistrez votre compte bancaire';
+
+  @override
+  String get bankErrRecentContactChange =>
+      'Vous avez récemment changé de numéro ou d\'e-mail. Pour votre sécurité, attendez quelques jours avant d\'enregistrer un compte bancaire.';
+
+  @override
+  String get bankErrIbanCountry =>
+      'Le compte bancaire doit être en Suède ou en France.';
+
+  @override
+  String get bankErrNotSaved =>
+      'Impossible d\'enregistrer votre compte bancaire. Réessayez.';
+
+  @override
+  String bankErrHolderOwn(String first, String last) {
+    return 'Le nom du titulaire du compte doit être le vôtre, $first $last. Vérifiez le nom et réessayez.';
+  }
+
+  @override
+  String bankErrHolderCompany(String first, String last) {
+    return 'Le nom du titulaire du compte doit être celui du propriétaire de l’entreprise, $first $last. Vérifiez le nom et réessayez.';
+  }
+
+  @override
+  String get bankFleetConnected =>
+      'Vous êtes connecté à la banque de votre flotte.';
+
+  @override
   String get chatHeaderLine => 'Un problème ? Utilisez Support ou SOS';
 
   @override
@@ -1785,6 +1880,32 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get cleaningFeeReport => 'Signaler une voiture sale';
+
+  @override
+  String get logsLeftToDrive => 'de conduite restantes';
+
+  @override
+  String get logsCanDriveNow => 'Vous pouvez conduire maintenant';
+
+  @override
+  String get logsDriven => 'Temps conduit';
+
+  @override
+  String get logsDrivenWhat =>
+      'Vers les prises en charge et pendant les courses';
+
+  @override
+  String get logsLimit => 'Limite de conduite';
+
+  @override
+  String get logsLimitWhen => 'Sur 24 heures';
+
+  @override
+  String get logsRest => 'Repos';
+
+  @override
+  String get logsRestWhat =>
+      'Hors ligne d\'affilée, puis le compteur repart à zéro';
 
   @override
   String get fleetJoinTitle => 'Rejoindre votre flotte';
@@ -2202,7 +2323,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get hideReservationRequest => 'Masquer cette demande de réservation';
 
   @override
-  String get findingTrips => 'Recherche de courses en cours…';
+  String get findingTrips => 'Recherche en cours';
 
   @override
   String get inbox => 'Messages';
@@ -3018,6 +3139,14 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String eventStartAt(String time) {
+    return 'Commence à $time';
+  }
+
+  @override
+  String get eventDriveThere => 'Y aller';
+
+  @override
   String get eventPickupNote => 'Lieu de prise en charge';
 
   @override
@@ -3128,6 +3257,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String g7RouteEarnings(String earnings, String difference) {
     return 'Nouveau gain $earnings ($difference)';
   }
+
+  @override
+  String get g7RouteNewEarnings => 'Nouveau gain';
 
   @override
   String get g7RouteAccept => 'Accepter';
@@ -4661,6 +4793,50 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get homeRowCarPhotos => 'Photos de la voiture';
+
+  @override
+  String get homeRowNotVerified => 'Non vérifié';
+
+  @override
+  String get homeRowEmailForApproval => 'C’est nécessaire pour l’approbation.';
+
+  @override
+  String get homeRowNotApproved => 'Refusé';
+
+  @override
+  String get homeRowMoveraChecks => 'Movera le vérifie';
+
+  @override
+  String homeRowExpires(String when) {
+    return 'Expire $when';
+  }
+
+  @override
+  String get homeRowNoFleet => 'Vous n’êtes dans aucune flotte';
+
+  @override
+  String get homeRowInvited => 'Vous a invité';
+
+  @override
+  String get homeRowDebt => 'Dette envers Movera';
+
+  @override
+  String homeRowOwes(String owed, String limit) {
+    return '$owed (limite $limit)';
+  }
+
+  @override
+  String get homeRowOwesDetail =>
+      'Vous ne recevez plus de courses payées à bord tant que vous n’avez pas payé Movera.';
+
+  @override
+  String get homeRowToDo => 'À régler';
+
+  @override
+  String get homeRowChoose => 'Choisir';
+
+  @override
   String get liveShareSwitch => 'Partager ma position';
 
   @override
@@ -4948,6 +5124,18 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get orbStarting => 'DÉMARRAGE';
+
+  @override
+  String get orbGo => 'Go';
+
+  @override
+  String get orbGoOn => 'ON';
+
+  @override
+  String get orbGoOff => 'OFF';
+
+  @override
+  String get quickHistory => 'Historique';
 
   @override
   String get navArrived => 'ARRIVÉ';
@@ -5352,6 +5540,30 @@ class AppLocalizationsFr extends AppLocalizations {
       'Saisissez une rue, un lieu ou une ville. Vos 5 dernières destinations s’affichent ici.';
 
   @override
+  String get offerMatched => 'Attribuée';
+
+  @override
+  String get offerNotAvailable => 'Non disponible';
+
+  @override
+  String radarOffersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count offres',
+      one: '1 offre',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get islandRadarListDriving =>
+      'Liste radar verrouillée pendant la conduite';
+
+  @override
+  String get islandRadarListOff => 'Liste radar désactivée';
+
+  @override
   String get paidInAppCollectNothing => 'Payé dans l\'app – rien à encaisser';
 
   @override
@@ -5557,6 +5769,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get schedReservationCancelled => 'Réservation annulée';
+
+  @override
+  String get schedToAirport => 'Vers l’aéroport';
+
+  @override
+  String get schedFromAirport => 'Depuis l’aéroport';
 
   @override
   String get schedPlanAhead => 'Anticipez et choisissez votre prochaine course';
@@ -6022,6 +6240,127 @@ class AppLocalizationsFr extends AppLocalizations {
   String get remPhotoInside => 'intérieur';
 
   @override
+  String schedPickupWas(String time) {
+    return 'La prise en charge était prévue à $time.';
+  }
+
+  @override
+  String get rcDateLabel => 'Date';
+
+  @override
+  String get rcEndedAtLabel => 'Terminée à';
+
+  @override
+  String get rcMinutesLabel => 'Minutes';
+
+  @override
+  String get rcDistanceLabel => 'Distance';
+
+  @override
+  String rideSheetTo(String address) {
+    return 'Vers $address';
+  }
+
+  @override
+  String rideSheetStops(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count arrêts',
+      one: '1 arrêt',
+      zero: 'Aucun arrêt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String rideSheetContact(String name) {
+    return 'Contacter $name';
+  }
+
+  @override
+  String get rideSheetCancel => 'Annuler';
+
+  @override
+  String get rideSheetEndEarly => 'Arrêter';
+
+  @override
+  String get rideSheetArrived => 'Arrivé';
+
+  @override
+  String get rideSheetLower => 'Abaisser la course';
+
+  @override
+  String get rideHoldStart => 'Maintenez pour démarrer';
+
+  @override
+  String get rideHoldFinish => 'Maintenez pour terminer';
+
+  @override
+  String get rideHoldDriveOn => 'Maintenez pour repartir';
+
+  @override
+  String get rideHoldKeep => 'Continuez à maintenir';
+
+  @override
+  String get rideHoldStarted => 'Course démarrée';
+
+  @override
+  String get rideHoldFinished => 'Course terminée';
+
+  @override
+  String get rideRadarOff => 'Radar désactivé';
+
+  @override
+  String get rideRadarOffNote => 'Aucune offre pendant cette course';
+
+  @override
+  String get rideRadarOn => 'Radar activé';
+
+  @override
+  String get rideRadarOnNote => 'Vous recevez des offres pour la suite';
+
+  @override
+  String get rideRadarButton => 'Offres pour la course suivante';
+
+  @override
+  String get rideMessage => 'Message';
+
+  @override
+  String rideMessageHere(String name) {
+    return 'Dites à $name que vous êtes là';
+  }
+
+  @override
+  String rideMessageTo(String name) {
+    return 'Écrire à $name';
+  }
+
+  @override
+  String get rideMessageOneTouch => 'Un appui suffit';
+
+  @override
+  String get rideMessageWrite => 'Écrire';
+
+  @override
+  String rideMessageSentTo(String name) {
+    return 'Envoyé à $name';
+  }
+
+  @override
+  String rideMessageNow(String name) {
+    return '$name · maintenant';
+  }
+
+  @override
+  String rideMessageMinutes(String name, int minutes) {
+    return '$name · $minutes min';
+  }
+
+  @override
+  String get rideSheetPaidInApp => 'Payé dans l’appli';
+
+  @override
   String get safetyToolkit => 'Outils de sécurité';
 
   @override
@@ -6239,11 +6578,24 @@ class AppLocalizationsFr extends AppLocalizations {
   String get pinRequiredChip => 'Code PIN requis';
 
   @override
+  String get safetyPinAreaAlways => 'Cette zone demande toujours un PIN.';
+
+  @override
+  String get safetyPinWhenRiderAsks => 'Seulement si le passager le demande';
+
+  @override
+  String get safetyToolkitGetHelp => 'Obtenir de l’aide';
+
+  @override
   String get sellerTitle => 'Informations de l\'entreprise';
 
   @override
   String get sellerWhyNeeded =>
       'Votre entreprise est le vendeur des courses. Ces informations figurent sur la facture du client.';
+
+  @override
+  String get sellerFromFleet =>
+      'Vos courses sont vendues par votre flotte. Ces informations viennent de la flotte.';
 
   @override
   String get sellerAddress => 'Adresse de l\'entreprise';
@@ -6520,18 +6872,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get supportSendFailed => 'Envoi impossible. Réessayez.';
 
   @override
-  String get supportSendToMovera => 'Envoyer à Movera';
-
-  @override
-  String get supportSentToMovera =>
-      'Envoyé à Movera. La réponse s\'affiche ici.';
-
-  @override
-  String get supportTripHelpSent =>
-      'Envoyé à Movera. Vous trouverez la réponse dans Assistance.';
-
-  @override
   String get supportWriteToMovera => 'Écrire à Movera';
+
+  @override
+  String get supportChatTitle => 'Discuter avec le support Movera';
+
+  @override
+  String get supportStartChat => 'Démarrer le chat';
 
   @override
   String get supportNoTicketsYet => 'Aucun message à Movera pour l\'instant.';
@@ -6830,7 +7177,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String supportTicketClosedWhere(String button) {
-    return 'Ce ticket est résolu. Pour plus d\'aide, touchez « $button » sur la page Assistance.';
+    return 'Cette conversation est fermée. Pour plus d\'aide, touchez « $button » sur la page Assistance.';
   }
 
   @override
@@ -6863,6 +7210,92 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get noticeRefundTakenBody =>
       'Une somme a été retenue sur votre prochain versement car le passager a été remboursé pour une course.';
+
+  @override
+  String get tripPickerTitle => 'Choisir une course';
+
+  @override
+  String get tripPickerChoose => 'Choisir';
+
+  @override
+  String get tripPickerOneDay => 'Un jour';
+
+  @override
+  String get tripPickerSeveralDays => 'Plusieurs jours';
+
+  @override
+  String get tripPickerWholeWeek => 'Semaine entière';
+
+  @override
+  String tripPickerShow(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count courses',
+      one: '$count course',
+    );
+    return 'Afficher $_temp0';
+  }
+
+  @override
+  String tripPickerRange(String range, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count courses',
+      one: '$count course',
+    );
+    return '$range · $_temp0';
+  }
+
+  @override
+  String get tripPickerFinished => 'Terminées';
+
+  @override
+  String get tripPickerCancelled => 'Annulées';
+
+  @override
+  String get tripPickerNone => 'Aucune course ici.';
+
+  @override
+  String notifYouWrote(String text) {
+    return 'Vous : $text';
+  }
+
+  @override
+  String notifSupportWrote(String text) {
+    return 'Support Movera : $text';
+  }
+
+  @override
+  String get supportWriteWithoutTrip => 'Écrire sans course';
+
+  @override
+  String get supportTripNotYours =>
+      'Cette course n’est plus la vôtre. Votre message part sans elle. Réessayez.';
+
+  @override
+  String get supportWelcome =>
+      'Bonjour, bienvenue au support Movera.\nDe quoi s’agit-il ?';
+
+  @override
+  String get supportTellUs =>
+      'Merci. Dites-nous ce qui s’est passé et nous vous aiderons.';
+
+  @override
+  String get supportYes => 'Oui';
+
+  @override
+  String get supportNo => 'Non';
+
+  @override
+  String get supportAiName => 'Movera AI assistant';
+
+  @override
+  String get supportAiAgent => 'Agent d’assistance IA';
+
+  @override
+  String get supportAiWriting => 'écrit…';
 
   @override
   String taximeterFixed(String fare) {
@@ -8144,14 +8577,29 @@ class AppLocalizationsFr extends AppLocalizations {
   String get nextTripPopupTitle => 'Votre prochaine course';
 
   @override
-  String nextTripPopupLive(String rider, String pickup) {
-    return '$rider vous attend à $pickup. Allez-y maintenant.';
+  String nextTripStartWaiting(String rider) {
+    return '$rider vous attend';
   }
 
   @override
-  String nextTripPopupBooked(String time, String pickup) {
-    return 'Course programmée à $time · $pickup. Allez à la prise en charge maintenant.';
+  String nextTripStartDrive(String pickup) {
+    return '$pickup. Allez-y maintenant.';
   }
+
+  @override
+  String bookedStartSmall(String time) {
+    return 'Votre course programmée · $time';
+  }
+
+  @override
+  String get bookedStartTitle =>
+      'C\'est l\'heure d\'aller à la prise en charge';
+
+  @override
+  String get bookedStartCancel => 'Annuler la course';
+
+  @override
+  String get bookedStartLateReason => 'Je ne peux plus être là à l’heure';
 
   @override
   String get waitingBeforePickup => 'Avant l’heure de prise en charge';
@@ -8332,6 +8780,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get docTermsAndConditions => 'Conditions générales';
+
+  @override
+  String get docVirtualSession => 'Session en ligne';
+
+  @override
+  String get docWaitingForApproval => 'En attente d’approbation';
 
   @override
   String get docVirtualInfoSession => 'Session d’information en ligne';
@@ -8830,6 +9284,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String payoutSentLater(String amount) {
     return 'Envoyé plus tard : $amount';
   }
+
+  @override
+  String get waybillTrip => 'Course';
 
   @override
   String get yearStatementTitle => 'Relevé annuel';

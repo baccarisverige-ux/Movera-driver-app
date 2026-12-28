@@ -3,16 +3,17 @@ import 'dart:math' as math;
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:movera/constants/appassets.dart';
 import 'package:movera/core/content/driver_app_texts.dart';
 import 'package:movera/core/earnings/cash_balance.dart';
 import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/core/live/taximeter_split.dart';
 import 'package:movera/core/live/trip_finish.dart';
 import 'package:movera/core/money/money.dart';
-import 'package:movera/presentation/driver/accept%20ride/shield_over_sheet.dart';
+import 'package:movera/presentation/driver/accept%20ride/cancel_sheets.dart';
+import 'package:movera/presentation/driver/accept%20ride/ride_sheet_style.dart';
 import 'package:movera/presentation/driver/accept%20ride/taximeter_card.dart';
+import 'package:movera/widgets/even_text.dart';
+import 'package:movera/widgets/large_text.dart';
 import 'package:movera/widgets/owned_route_exit.dart';
 import 'package:movera/core/payments/paid_in_app.dart';
 
@@ -66,21 +67,11 @@ Future<bool> showCashCollectSheet(
     taximeterRekey: taximeterRekey,
     paidByCard: paidByCard,
   );
-  final navigator = Navigator.of(context);
-  final words = MaterialLocalizations.of(context);
-  // As showModalBottomSheet, with the shield over it: an ended ride's sheet
-  // cannot be closed, and Call 112 must stay within reach.
-  final route = ShieldBottomSheetRoute<bool>(
-    sheetHeight: CashCollectSheet.heightFactor,
-    capturedThemes: InheritedTheme.capture(
-      from: context,
-      to: navigator.context,
-    ),
+  final done = await showModalBottomSheet<bool>(
+    context: context,
     isScrollControlled: true,
-    barrierLabel: words.scrimLabel,
-    barrierOnTapHint: words.scrimOnTapHint(words.bottomSheetLabel),
     backgroundColor: Colors.transparent,
-    modalBarrierColor: Colors.black.withValues(alpha: 0.32),
+    barrierColor: cancelBarrier,
     builder: (_) => paidByCardNow == null
         ? sheet(paidByCard)
         : ValueListenableBuilder<bool>(
@@ -90,7 +81,7 @@ Future<bool> showCashCollectSheet(
     isDismissible: !ended,
     enableDrag: !ended,
   );
-  return await navigator.push(route) == true;
+  return done == true;
 }
 
 class CashCollectSheet extends StatelessWidget {
@@ -245,13 +236,12 @@ class CashCollectSheet extends StatelessWidget {
   /// small phones or large text never squeeze the buttons).
   static const double heightFactor = 0.76;
 
-  // Owner-approved premium design 2026-11-27: near-black ink and neutral
-  // greys only (no blue, no yellow).
-  static const Color _ink = Color(0xFF12201C);
-  static const Color _muted = Color(0xFF6B7470);
-  static const Color _line = Color(0xFFE6E8E7);
-  static const Color _noteInk = Color(0xFF3E4844);
-  static const Color _greyInk = Color(0xFF6B7470);
+  // Owner-approved look of 2026-12-24 (wcash1.png), as the cancel pop-ups.
+  static const Color _ink = RideSheet.ink;
+  static const Color _muted = RideSheet.quiet;
+  static const Color _line = Color(0xFFE8EAEE);
+  static const Color _noteInk = Color(0xFF33363D);
+  static const Color _greyInk = Color(0xFF6F737B);
   static const Color _owe = Color(0xFFB4232C);
   static const Color _due = Color(0xFF1E7A46);
 
@@ -281,201 +271,153 @@ class CashCollectSheet extends StatelessWidget {
     return _AmountFirstWhereHidden(
       always: held || !showCase,
       builder: (context, step, caseKey, viewKey) {
-        // Step 1: the amount first; step 2: also without its icon.
-        final amountFirst = held || step >= 1;
-        final noIcon = held || step >= 2;
-        return ConstrainedBox(
-          constraints: BoxConstraints(maxHeight: maxHeight),
-          child: Material(
-            key: const ValueKey<String>('cash-collect-sheet'),
-            color: Colors.white,
-            shape: const RoundedRectangleBorder(
-              borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: SafeArea(
-              top: false,
-              minimum: const EdgeInsets.only(bottom: 16),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Flexible(
-                    child: KeyedSubtree(
-                      key: viewKey,
-                      child: SingleChildScrollView(
-                        key: const ValueKey<String>('cash-collect-scroll'),
-                        padding: const EdgeInsets.fromLTRB(22, 10, 22, 16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Center(
-                              child: Container(
-                                width: 36,
-                                height: 4,
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFFDADDDB),
-                                  borderRadius: BorderRadius.circular(2),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 18),
-                            if (amountFirst && showCase) ...[
-                              KeyedSubtree(
-                                key: caseKey,
-                                child: _cashCase(
-                                  amount,
-                                  held: held,
-                                  noIcon: noIcon,
-                                ),
-                              ),
-                              const SizedBox(height: 16),
-                            ],
-                            // cardPayments.methodLocked: a card / Apple Pay /
-                            // Google Pay ride is never paid in the car, so no
-                            // taximeter split ("collect from the rider") on it.
-                            if (taximeter != null && !paidByCard) ...[
-                              TaximeterCard(
-                                split: taximeter!,
-                                rekeyTo: taximeterRekey,
-                                compact: true,
-                                tripId: tripId,
-                              ),
-                              const SizedBox(height: 14),
-                            ],
-                            _wholeWordsText(
-                              paidByCard
-                                  ? collectNothingText(PaidInApp.of(tripId))
-                                  : driverText(DriverTexts.tripCollectCash),
-                              key: const ValueKey<String>('cash-collect-title'),
-                              style: const TextStyle(
-                                color: _ink,
-                                fontSize: 24,
-                                height: 1.15,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: -0.4,
-                              ),
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              paidByCard
-                                  ? collectNothingSubText(PaidInApp.of(tripId))
-                                  : moveraCredit != null && !_ended
-                                  ? tr.creditCollectLine(
-                                      amount,
-                                      moveraCredit!.formatted,
-                                    )
-                                  : riderEnded
-                                  ? tr.g8RiderEndedCollect(amount)
-                                  : driverEnded
-                                  ? tr.driverEndedEarlyCollect
-                                  : first.isEmpty
-                                  ? tr.takeCashBeforeYouFinish
-                                  : tr.takeCashFromFirstBeforeYou(first),
-                              key: const ValueKey<String>(
-                                'cash-collect-subtitle',
-                              ),
-                              style: const TextStyle(
-                                color: _muted,
-                                fontSize: 14,
-                                height: 1.45,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                            const SizedBox(height: 16),
-                            if (earlyEndNote != null || recalculated) ...[
-                              _recalculatedNotice(),
-                              const SizedBox(height: 14),
-                            ],
-                            if (showCase && !amountFirst)
-                              KeyedSubtree(
-                                key: caseKey,
-                                child: _cashCase(amount),
-                              ),
-                            if (offline) ...[
-                              const SizedBox(height: 12),
-                              _offlineChip(),
-                            ],
-                            if (moveraCredit != null && !paidByCard) ...[
-                              const SizedBox(height: 14),
-                              _creditCard(amount, moveraCredit!),
-                            ],
-                            // Live: the share and the cash always; the line
-                            // with Movera only with the server's number.
-                            if (showEarnings &&
-                                (balance != null ||
-                                    (_live ?? LiveDriverServices.active))) ...[
-                              const SizedBox(height: 14),
-                              _balanceCard(balance),
-                            ],
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                  // The buttons stay pinned under the scrolling content.
-                  _heldAt(
-                    held,
-                    Container(
-                      padding: const EdgeInsets.fromLTRB(22, 12, 22, 0),
-                      decoration: const BoxDecoration(
-                        border: Border(top: BorderSide(color: _line)),
-                      ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          ConstrainedBox(
-                            constraints: const BoxConstraints(minHeight: 54),
-                            child: FilledButton(
-                              key: const ValueKey<String>('cash-complete-ride'),
-                              onPressed: () => popOwned(context, true),
-                              style: FilledButton.styleFrom(
-                                elevation: 0,
-                                backgroundColor: _ink,
-                                foregroundColor: Colors.white,
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 16,
-                                  vertical: 12,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(14),
-                                ),
-                              ),
-                              child: Text(
-                                _finishLabel,
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          if (!_ended)
-                            TextButton(
-                              key: const ValueKey<String>('cash-not-yet'),
-                              onPressed: () => popOwned(context, false),
-                              child: Text(
-                                tr.notYet,
-                                style: const TextStyle(
-                                  color: _ink,
-                                  fontSize: 14.5,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+        // Step 1: the amount over the taximeter and the notes; step 2: over
+        // the title too; step 3: also without its icon.
+        final at = held ? 3 : step;
+        final beforeTitle = showCase && at >= 2;
+        Widget cashCase() => KeyedSubtree(
+          key: caseKey,
+          child: _cashCase(context, amount, held: held, noIcon: at >= 3),
+        );
+        const gap = SizedBox(height: 14);
+        return RideQuestionSheet(
+          sheetKey: const ValueKey<String>('cash-collect-sheet'),
+          scrollKey: const ValueKey<String>('cash-collect-scroll'),
+          viewKey: viewKey,
+          maxHeight: maxHeight,
+          corner: 16,
+          head: Padding(
+            padding: EdgeInsets.fromLTRB(20, 12, 20, beforeTitle ? 12 : 30),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const RideQuestionGrip(54, 4, Color(0xFFD0D2D8)),
+                if (!beforeTitle) ...[const SizedBox(height: 28), _title()],
+              ],
             ),
           ),
+          body: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 22, 20, 28),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (beforeTitle) ...[
+                  cashCase(),
+                  const SizedBox(height: 22),
+                  _title(),
+                  gap,
+                ] else if (showCase && at == 1) ...[
+                  cashCase(),
+                  gap,
+                ],
+                // cardPayments.methodLocked: a card / Apple Pay /
+                // Google Pay ride is never paid in the car, so no
+                // taximeter split ("collect from the rider") on it.
+                if (taximeter != null && !paidByCard) ...[
+                  TaximeterCard(
+                    split: taximeter!,
+                    rekeyTo: taximeterRekey,
+                    compact: true,
+                    tripId: tripId,
+                  ),
+                  gap,
+                ],
+                if (earlyEndNote != null || recalculated) ...[
+                  _recalculatedNotice(),
+                  gap,
+                ],
+                if (showCase && at == 0) cashCase(),
+                if (showCase && !beforeTitle)
+                  SizedBox(height: at == 0 ? 22 : 8),
+                EvenText(
+                  _sentence(amount, first),
+                  textKey: const ValueKey<String>('cash-collect-subtitle'),
+                  even: true,
+                  align: TextAlign.center,
+                  style: const TextStyle(
+                    color: _noteInk,
+                    fontSize: 15.5,
+                    height: 21 / 15.5,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                if (offline) ...[gap, _offlineChip()],
+                if (moveraCredit != null && !paidByCard) ...[
+                  const SizedBox(height: 18),
+                  _creditCard(amount, moveraCredit!),
+                ],
+                // Live: the share and the cash always; the line
+                // with Movera only with the server's number.
+                if (showEarnings &&
+                    (balance != null ||
+                        (_live ?? LiveDriverServices.active))) ...[
+                  gap,
+                  _balanceCard(balance),
+                ],
+              ],
+            ),
+          ),
+          // The buttons stay pinned under the scrolling content.
+          buttons: _heldAt(held, _buttons(context)),
         );
       },
+    );
+  }
+
+  Widget _title() => _wholeWordsText(
+    paidByCard
+        ? collectNothingText(PaidInApp.of(tripId))
+        : driverText(DriverTexts.tripCollectCash),
+    key: const ValueKey<String>('cash-collect-title'),
+    textAlign: TextAlign.center,
+    style: const TextStyle(
+      color: _ink,
+      fontSize: 25,
+      height: 30 / 25,
+      fontWeight: FontWeight.w600,
+      letterSpacing: -0.4,
+    ),
+  );
+
+  String _sentence(String amount, String first) => paidByCard
+      ? collectNothingSubText(PaidInApp.of(tripId))
+      : moveraCredit != null && !_ended
+      ? tr.creditCollectLine(amount, moveraCredit!.formatted)
+      : riderEnded
+      ? tr.g8RiderEndedCollect(amount)
+      : driverEnded
+      ? tr.driverEndedEarlyCollect
+      : first.isEmpty
+      ? tr.takeCashBeforeYouFinish
+      : tr.takeCashFromFirstBeforeYou(first);
+
+  Widget _buttons(BuildContext context) {
+    final finish = RideQuestionPill(
+      key: const ValueKey<String>('cash-complete-ride'),
+      label: _finishLabel,
+      color: RideSheet.blue,
+      fontSize: 16.5,
+      onTap: () => popOwned(context, true),
+    );
+    if (_ended) return finish;
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: RideQuestionPill(
+              key: const ValueKey<String>('cash-not-yet'),
+              label: tr.notYet,
+              color: RideSheet.grey,
+              ink: _ink,
+              fontSize: 16.5,
+              onTap: () => popOwned(context, false),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(flex: 2, child: finish),
+        ],
+      ),
     );
   }
 
@@ -509,12 +451,8 @@ class CashCollectSheet extends StatelessWidget {
     );
     return Container(
       key: const ValueKey<String>('cash-price-recalculated'),
-      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: _line),
-      ),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+      decoration: _card(line: true),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -568,92 +506,103 @@ class CashCollectSheet extends StatelessWidget {
     );
   }
 
-  /// The "case": the cash to take, big and clear.
-  Widget _cashCase(String amount, {bool held = false, bool noIcon = false}) {
+  /// A white card of the grey middle.
+  static BoxDecoration _card({bool line = false}) => BoxDecoration(
+    color: Colors.white,
+    borderRadius: BorderRadius.circular(16),
+    border: line ? Border.all(color: _line) : null,
+    boxShadow: const [
+      BoxShadow(color: Color(0x0D141E32), blurRadius: 8, offset: Offset(0, 2)),
+    ],
+  );
+
+  /// The cash to take, big and clear: beside its icon, with large text
+  /// under it.
+  Widget _cashCase(
+    BuildContext context,
+    String amount, {
+    bool held = false,
+    bool noIcon = false,
+  }) {
+    final narrow = MediaQuery.sizeOf(context).width < 360;
+    final under = isLargeText(context);
+    final circle = narrow || under ? 52.0 : 70.0;
+    final icon = Container(
+      key: const ValueKey<String>('cash-collect-icon'),
+      width: circle,
+      height: circle,
+      alignment: Alignment.center,
+      decoration: const BoxDecoration(
+        color: RideSheet.grey,
+        shape: BoxShape.circle,
+      ),
+      child: Image.asset(
+        RideSheet.cash,
+        width: circle * 44 / 70,
+        filterQuality: FilterQuality.medium,
+        gaplessPlayback: true,
+        excludeFromSemantics: true,
+      ),
+    );
+    final words = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          '${tr.collect} ${tr.inCash}',
+          style: const TextStyle(
+            color: _greyInk,
+            fontSize: 16,
+            height: 19.5 / 16,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            amount,
+            key: const ValueKey<String>('cash-collect-amount'),
+            style: const TextStyle(
+              color: _ink,
+              fontSize: 40,
+              height: 47 / 40,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -.8,
+            ),
+          ),
+        ),
+      ],
+    );
     return _heldAt(
       held,
       Semantics(
         label: tr.collectAmountInCash(amount),
         container: true,
         excludeSemantics: true,
-        // R10-3: a light grey tray pressed into the sheet: inner shadow at
-        // the top/left, soft light at the bottom, no outer drop shadow.
-        child: CustomPaint(
+        child: Container(
           key: const ValueKey<String>('cash-collect-case'),
-          foregroundPainter: const _InsetTrayPainter(radius: 20),
-          child: Container(
-            padding: const EdgeInsets.fromLTRB(16, 18, 16, 18),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(20),
-              gradient: const LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [Color(0xFFECEEEF), Color(0xFFF1F2F3)],
-              ),
-            ),
-            child: Column(
-              children: [
-                if (!noIcon) ...[
-                  Container(
-                    width: 44,
-                    height: 44,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(14),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.08),
-                          blurRadius: 6,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    child: SvgPicture.asset(
-                      AppAssets.solarWadOfMoney,
-                      width: 24,
-                      height: 24,
-                      colorFilter: const ColorFilter.mode(
-                        _ink,
-                        BlendMode.srcIn,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                ],
-                Text(
-                  tr.collect,
-                  style: TextStyle(
-                    color: _greyInk,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    amount,
-                    key: const ValueKey<String>('cash-collect-amount'),
-                    style: const TextStyle(
-                      color: _ink,
-                      fontSize: 46,
-                      height: 1.1,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -1.5,
-                    ),
-                  ),
-                ),
-                Text(
-                  tr.inCash,
-                  style: TextStyle(
-                    color: _greyInk,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ],
-            ),
+          constraints: BoxConstraints(minHeight: noIcon ? 0 : 122),
+          alignment: AlignmentDirectional.centerStart,
+          padding: EdgeInsets.symmetric(
+            horizontal: narrow ? 14 : 18,
+            vertical: under || noIcon ? 14 : 26,
           ),
+          decoration: _card(),
+          child: noIcon
+              ? words
+              : under
+              ? Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [icon, const SizedBox(height: 8), words],
+                )
+              : Row(
+                  children: [
+                    icon,
+                    SizedBox(width: narrow ? 12 : 18),
+                    Expanded(child: words),
+                  ],
+                ),
         ),
       ),
     );
@@ -661,12 +610,12 @@ class CashCollectSheet extends StatelessWidget {
 
   /// v0.18.209: "Offline · amount fixed at trip start".
   Widget _offlineChip() => Align(
-    alignment: Alignment.centerLeft,
+    alignment: Alignment.center,
     child: Container(
       key: const ValueKey<String>('cash-collect-offline'),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
       decoration: BoxDecoration(
-        color: const Color(0xFFF1F2F3),
+        color: Colors.white,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Row(
@@ -746,7 +695,7 @@ class CashCollectSheet extends StatelessWidget {
         ),
       ),
     );
-    return Column(
+    final lines = Column(
       key: const ValueKey<String>('cash-collect-credit'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -780,6 +729,13 @@ class CashCollectSheet extends StatelessWidget {
         ),
       ],
     );
+    return DecoratedBox(
+      decoration: _card(),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(18, 7, 18, 16),
+        child: lines,
+      ),
+    );
   }
 
   /// The driver's earnings, the cash, and what is owed by or to Movera
@@ -795,11 +751,7 @@ class CashCollectSheet extends StatelessWidget {
     return Container(
       key: const ValueKey<String>('cash-collect-balance'),
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: _line),
-      ),
+      decoration: _card(),
       child: Column(
         children: [
           _row(tr.g8YourShare, _short(fare), strong: true),
@@ -875,66 +827,6 @@ class CashCollectSheet extends StatelessWidget {
   }
 }
 
-/// R10-3: Flutter has no inset BoxShadow, so the tray's inner shadow is
-/// painted over its fill: blurred ink rings offset down/right (soft shadow
-/// on the top/left edge) and a white ring offset up/left (highlight on the
-/// bottom/right edge), all clipped to the tray; no outer shadow.
-class _InsetTrayPainter extends CustomPainter {
-  const _InsetTrayPainter({required this.radius});
-
-  final double radius;
-
-  /// The top-left inner shadow: the sheet's ink at 9 % (no blue).
-  static const Color shadowColor = Color(0x1712201C);
-
-  void _ring(Canvas canvas, RRect tray, Offset offset, Paint paint) {
-    final ring = Path()
-      ..fillType = PathFillType.evenOdd
-      ..addRect(tray.outerRect.inflate(24))
-      ..addRRect(tray.shift(offset));
-    canvas.drawPath(ring, paint);
-  }
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final tray = RRect.fromRectAndRadius(
-      Offset.zero & size,
-      Radius.circular(radius),
-    );
-    canvas.save();
-    canvas.clipRRect(tray);
-    _ring(
-      canvas,
-      tray,
-      const Offset(3, 3),
-      Paint()
-        ..color = shadowColor
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3.5),
-    );
-    _ring(
-      canvas,
-      tray,
-      const Offset(1, 1),
-      Paint()
-        ..color = const Color(0xFF12201C).withValues(alpha: 0.06)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1),
-    );
-    _ring(
-      canvas,
-      tray,
-      const Offset(-3, -3),
-      Paint()
-        ..color = Colors.white.withValues(alpha: 0.95)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3.5),
-    );
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(_InsetTrayPainter oldDelegate) =>
-      oldDelegate.radius != radius;
-}
-
 /// Contract v0.18.209 `moveraCredit.cashDue`: true when the server's own
 /// numbers say cashDue + moveraCredit + wallet part = total exactly, in one
 /// currency. A check of what is shown, never a way to make an amount.
@@ -990,8 +882,8 @@ Widget _wholeWordsText(
 
 /// Job 7 "fit": lays the sheet out as before and measures whether the whole
 /// amount box is inside the scroll's visible part. Only where it is not,
-/// the sheet is built again with the amount first (step 1), and where that
-/// is still not enough, also without the box's icon (step 2).
+/// the sheet is built again with the amount higher (steps 1 and 2), and where
+/// that is still not enough, also without the box's icon (step 3).
 class _AmountFirstWhereHidden extends StatefulWidget {
   const _AmountFirstWhereHidden({required this.always, required this.builder});
 
@@ -1016,7 +908,7 @@ class _AmountFirstWhereHiddenState extends State<_AmountFirstWhereHidden> {
   int _step = 0;
 
   void _measure(Duration _) {
-    if (!mounted || _step >= 2 || widget.always) return;
+    if (!mounted || _step >= 3 || widget.always) return;
     final box = _case.currentContext?.findRenderObject();
     final view = _view.currentContext?.findRenderObject();
     if (box is! RenderBox || view is! RenderBox) return;
@@ -1033,7 +925,7 @@ class _AmountFirstWhereHiddenState extends State<_AmountFirstWhereHidden> {
 
   @override
   Widget build(BuildContext context) {
-    if (_step < 2 && !widget.always) {
+    if (_step < 3 && !widget.always) {
       WidgetsBinding.instance.addPostFrameCallback(_measure);
     }
     return widget.builder(context, _step, _case, _view);

@@ -20,5 +20,5 @@ abstract final class SafetyAudioOption {
 
   /// The Safety toolkit row's subtitle: it names audio only while offered.
   static String get toolkitSubtitle =>
-      enabled ? tr.shareTripRecordAudioGetHelp : tr.shareTripGetHelp;
+      enabled ? tr.shareTripRecordAudioGetHelp : tr.safetyToolkitGetHelp;
 }

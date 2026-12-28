@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:movera/core/history/driver_trip_details.dart';
+
 import 'package:movera/core/api/api_client.dart';
 import 'package:movera/core/api/api_error.dart';
 import 'package:movera/core/live/live_driver_services.dart';
@@ -12,7 +14,18 @@ class ServerTicketMessage {
     this.adminName,
     this.supportName,
     this.auto,
+    this.at,
   });
+
+  factory ServerTicketMessage.fromJson(Map<dynamic, dynamic> item) =>
+      ServerTicketMessage(
+        fromSupport: item['from'] == 'support',
+        text: item['text']?.toString() ?? '',
+        adminName: item['adminName']?.toString(),
+        supportName: item['supportName']?.toString(),
+        auto: item['auto']?.toString(),
+        at: _time(item['at']),
+      );
 
   final bool fromSupport;
   final String text;
@@ -25,7 +38,37 @@ class ServerTicketMessage {
   /// v0.18.231: an automatic message (`person_wrote`, `support_took`,
   /// `support_silent`, `person_silent`, `finished`); null: a person wrote it.
   final String? auto;
+
+  /// v0.18.305 (`supportDesk.joinedLine`): "Anna has joined the
+  /// conversation", a line in the chat and not a message. Known by its mark,
+  /// never by the words; another unknown mark is an ordinary message.
+  bool get joined => fromSupport && auto == 'support_joined';
+
+  /// v0.18.323 (`supportDesk.aiFirst`): the AI wrote it. Its [supportName]
+  /// is the AI's name, never a person's.
+  bool get byAi => fromSupport && auto == 'ai';
+
+  /// The AI's words and the server's line that a person takes over.
+  bool get ofAiPart => byAi || (fromSupport && auto == 'ai_handed');
+
+  /// The bubbles of the message. The server puts its own lines (the
+  /// emergency number, its question) into the AI's message, each after an
+  /// empty line; every other message is one bubble.
+  List<String> get parts {
+    if (!byAi) return [text];
+    final parts = [
+      for (final part in text.split(RegExp(r'\n\s*\n')))
+        if (part.trim().isNotEmpty) part.trim(),
+    ];
+    return parts.isEmpty ? [text] : parts;
+  }
+
+  /// When it was written; null when the server does not say.
+  final DateTime? at;
 }
+
+DateTime? _time(Object? value) =>
+    value is String ? DateTime.tryParse(value)?.toLocal() : null;
 
 /// v0.18.15 (contract.json#supportDesk, owner QO-4): the same seven topics in
 /// both apps; the server says which are on for the driver's country.
@@ -73,9 +116,17 @@ class ServerTicket {
     this.feedbackStars,
     this.origin = 'person',
     this.unread = false,
+    this.tripId,
+    this.lastMessage,
+    this.lastMessageAt,
+    this.aiState,
   });
 
   final String id;
+
+  /// SC-2: the trip the ticket is about (POST tripId, given back by the
+  /// server); the sent chat shows its ride card. Null: no trip.
+  final String? tripId;
 
   /// Contract v0.18.202 `SupportTicket.origin`: `movera` = a message from
   /// Movera (a ticket Movera opened), `person` = opened by the driver (the
@@ -102,6 +153,50 @@ class ServerTicket {
   /// one ticket ([ServerSupportTickets.one]) marks it read on the server.
   final bool unread;
 
+  /// v0.18.268 (`supportDesk.lastWords`): the newest message, in the list
+  /// too; null from an older server.
+  final ServerTicketMessage? lastMessage;
+
+  /// When that message was written (`lastMessageAt`, every server).
+  final DateTime? lastMessageAt;
+
+  /// v0.18.323 (`supportDesk.aiFirst.state`): who has the conversation.
+  /// Null (a person, or the AI does not work), `handed`, `solved` and every
+  /// word this app does not know: an ordinary chat.
+  final String? aiState;
+
+  /// The AI has it: it writes, waits for him or asks him.
+  bool get aiHas => aiWrites || aiState == 'talking' || aiQuestion != null;
+  bool get aiWrites => aiState == 'thinking';
+
+  /// The server's open question, by the name of its answer in
+  /// [ServerSupportTickets.answer]: `solved` ("Is your problem solved?") or
+  /// `person` ("Do you want to talk to an agent?").
+  String? get aiQuestion => switch (aiState) {
+    'asked' => 'solved',
+    'offered' => 'person',
+    _ => null,
+  };
+
+  /// The AI has it, or it ended with the AI.
+  bool get aiOnly => aiHas || aiState == 'solved';
+
+  /// The same ticket once he has opened it.
+  ServerTicket asRead() => ServerTicket(
+    id: id,
+    subject: subject,
+    category: category,
+    status: status,
+    messages: messages,
+    feedback: feedback,
+    feedbackStars: feedbackStars,
+    origin: origin,
+    tripId: tripId,
+    lastMessage: lastMessage,
+    lastMessageAt: lastMessageAt,
+    aiState: aiState,
+  );
+
   static ServerTicket fromJson(Map<String, dynamic> json) => ServerTicket(
     id: json['ticketId']?.toString() ?? '',
     subject: json['subject']?.toString() ?? '',
@@ -110,18 +205,21 @@ class ServerTicket {
     feedback: (json['feedback'] as Map?)?['text']?.toString(),
     feedbackStars: ((json['feedback'] as Map?)?['stars'] as num?)?.toInt(),
     unread: json['unread'] == true,
+    tripId: switch (json['tripId']) {
+      final String id when id.isNotEmpty => id,
+      _ => null,
+    },
     origin: json['origin'] == 'movera' ? 'movera' : 'person',
     messages: [
       for (final item in (json['messages'] as List? ?? const []))
-        if (item is Map)
-          ServerTicketMessage(
-            fromSupport: item['from'] == 'support',
-            text: item['text']?.toString() ?? '',
-            adminName: item['adminName']?.toString(),
-            supportName: item['supportName']?.toString(),
-            auto: item['auto']?.toString(),
-          ),
+        if (item is Map) ServerTicketMessage.fromJson(item),
     ],
+    lastMessage: switch (json['lastMessage']) {
+      final Map<dynamic, dynamic> last => ServerTicketMessage.fromJson(last),
+      _ => null,
+    },
+    lastMessageAt: _time(json['lastMessageAt']),
+    aiState: json['aiState']?.toString(),
   );
 }
 
@@ -179,6 +277,22 @@ class ServerSupportTickets {
     ];
   }
 
+  /// The ride card's facts (whelp1): the same `GET /driver/trips/{id}/
+  /// details` that Trip details reads (no new server call). Null when it
+  /// cannot be read (offline, not found, an older server): the card then
+  /// shows the trip number alone.
+  Future<DriverTripDetails?> rideFacts(String tripId) async {
+    try {
+      return DriverTripDetails.tryParse(
+        await _api.get(
+          '/api/v1/driver/trips/${Uri.encodeComponent(tripId)}/details',
+        ),
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
   Future<ServerTicket> one(String ticketId) async => ServerTicket.fromJson(
     await _api.get('/api/v1/support/tickets/${Uri.encodeComponent(ticketId)}'),
   );
@@ -194,6 +308,22 @@ class ServerSupportTickets {
       '/api/v1/support/tickets/${Uri.encodeComponent(ticketId)}/messages',
       body: {'text': text.trim()},
       idempotencyKey: idempotencyKey ?? 'ticket-msg-${ApiClient.randomKey()}',
+    ),
+  );
+
+  /// v0.18.323: Yes or No to the server's open question
+  /// ([ServerTicket.aiQuestion]); 409 `ticket_not_asked` when it is not open
+  /// any more. His choice comes back as his own message.
+  Future<ServerTicket> answer(
+    String ticketId,
+    String question, {
+    required bool yes,
+    required String idempotencyKey,
+  }) async => ServerTicket.fromJson(
+    await _api.post(
+      '/api/v1/support/tickets/${Uri.encodeComponent(ticketId)}/solved',
+      body: {question: yes},
+      idempotencyKey: idempotencyKey,
     ),
   );
 
@@ -215,18 +345,33 @@ class ServerSupportTickets {
   /// v0.18.15: the topics that are on (contract order); all seven when the
   /// server is older (404). Job 19: null when the list could not be read; the
   /// app then does not offer topics that may be off.
-  Future<List<String>?> topics() async {
+  Future<List<String>?> topics() async => (await start()).topics;
+
+  /// The same read for the page he writes on, with `supportAi` of v0.18.323
+  /// (`supportDesk.aiFirst.beforeWriting`). [ai]: the AI's name when it
+  /// answers first if he writes now; null in every other case, and nothing
+  /// says which. Only a hint: after his first message [ServerTicket.aiState]
+  /// decides.
+  Future<({List<String>? topics, String? ai})> start() async {
     try {
       final answer = await _api.get('/api/v1/support/topics');
       final on = [
         for (final item in (answer['topics'] as List? ?? const []))
           if (supportTopics.contains(item)) item.toString(),
       ];
-      return on.isEmpty ? supportTopics : on;
+      return (
+        topics: on.isEmpty ? supportTopics : on,
+        ai: switch (answer['supportAi']) {
+          {'answersFirst': true, 'name': final String name}
+              when name.trim().isNotEmpty =>
+            name.trim(),
+          _ => null,
+        },
+      );
     } on ApiError catch (error) {
-      return error.statusCode == 404 ? supportTopics : null;
+      return (topics: error.statusCode == 404 ? supportTopics : null, ai: null);
     } catch (_) {
-      return null;
+      return (topics: null, ai: null);
     }
   }
 }

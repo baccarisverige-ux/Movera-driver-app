@@ -125,12 +125,12 @@ class CustomGoogleMap extends StatefulWidget {
     this.zoomControlsEnabled = false,
     this.mapToolbarEnabled = false,
     this.compassEnabled = false,
-    this.buildingsEnabled = true,
+    this.buildingsEnabled = false,
     this.indoorViewEnabled = false,
     this.scrollGesturesEnabled = true,
     this.zoomGesturesEnabled = true,
     this.rotateGesturesEnabled = true,
-    this.tiltGesturesEnabled = true,
+    this.tiltGesturesEnabled = false,
     this.mapType = MapType.normal,
     this.onMapCreated,
     this.onTap,
@@ -167,8 +167,7 @@ class _CustomGoogleMapState extends State<CustomGoogleMap> {
   bool get _cameraGesturesEnabled =>
       widget.scrollGesturesEnabled ||
       widget.zoomGesturesEnabled ||
-      widget.rotateGesturesEnabled ||
-      widget.tiltGesturesEnabled;
+      widget.rotateGesturesEnabled;
 
   void _reportGesture() {
     if (!_cameraGesturesEnabled || _gestureReported) {
@@ -403,8 +402,12 @@ class _CustomGoogleMapState extends State<CustomGoogleMap> {
     if (!mounted || _livePushQueued) return;
     _livePushQueued = true;
     SchedulerBinding.instance.addPostFrameCallback((_) {
-      _livePushQueued = false;
-      _pushLiveMarker();
+      // After the messages of this frame's build (they leave in a microtask),
+      // or a change could reach the phone before its marker does.
+      scheduleMicrotask(() {
+        _livePushQueued = false;
+        _pushLiveMarker();
+      });
     });
     SchedulerBinding.instance.scheduleFrame();
   }
@@ -418,12 +421,16 @@ class _CustomGoogleMapState extends State<CustomGoogleMap> {
     }
     final next = _liveNow;
     final updates = MarkerUpdates.from(_liveShown, next);
-    _liveShown = next;
-    if (updates.markersToAdd.isEmpty &&
-        updates.markersToChange.isEmpty &&
-        updates.markerIdsToRemove.isEmpty) {
+    // Only [GoogleMap] itself adds and removes: it keeps its own list, and
+    // the phone draws an id added twice as two markers, the first one never
+    // to be removed. What is sent here only changes markers it knows.
+    if (updates.markersToAdd.isNotEmpty ||
+        updates.markerIdsToRemove.isNotEmpty) {
+      setState(() {});
       return;
     }
+    _liveShown = next;
+    if (updates.markersToChange.isEmpty) return;
     unawaited(
       GoogleMapsFlutterPlatform.instance.updateMarkers(
         updates,
@@ -677,7 +684,8 @@ class _CustomGoogleMapState extends State<CustomGoogleMap> {
               scrollGesturesEnabled: widget.scrollGesturesEnabled,
               zoomGesturesEnabled: widget.zoomGesturesEnabled,
               rotateGesturesEnabled: widget.rotateGesturesEnabled,
-              tiltGesturesEnabled: widget.tiltGesturesEnabled,
+              // Owner 2026-12-14: flat map, never a tilt gesture.
+              tiltGesturesEnabled: false,
               mapType: widget.mapType,
               // Live: only [_onLivePadding] changes it, never a rebuild too.
               padding: _bornPadding ?? widget.padding,

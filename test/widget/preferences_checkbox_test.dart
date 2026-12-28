@@ -4,13 +4,14 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:movera/core/content/driver_app_texts.dart';
 import 'package:movera/core/settings/settings_repository.dart';
 import 'package:movera/presentation/driver/preferences/preferences.dart';
+import 'package:movera/widgets/movera_page.dart';
 
-/// Owner 2026-11-25: a small box top-right of every ride-type card.
+/// The switch of every ride-type row (approved picture wpre4; it took the
+/// place of the small box of 2026-11-25, with the same keys).
 /// Set MOVERA_SHOTS to a folder to also write the screen as PNGs.
 const _shots = String.fromEnvironment('MOVERA_SHOTS');
 
@@ -73,7 +74,7 @@ Future<void> _open(
   await tester.pumpAndSettle();
 }
 
-/// No box may touch its card's icon or texts.
+/// No switch may touch its row's texts.
 int _expectNoOverlap(WidgetTester tester, String reason) {
   final boxes = _boxes.hitTestable().evaluate().toList();
   for (final box in boxes) {
@@ -92,10 +93,10 @@ int _expectNoOverlap(WidgetTester tester, String reason) {
         final r = tester.getRect(find.byWidget(e.widget));
         Rect ink = r;
         if (e.widget is Text) {
-          // Only the painted text width counts (the line is centred).
+          // Only the painted text width counts.
           final p = e.renderObject! as RenderParagraph;
           final w = p.textSize.width;
-          ink = Rect.fromCenter(center: r.center, width: w, height: r.height);
+          ink = Rect.fromLTWH(r.left, r.top, w, r.height);
         }
         expect(
           ink.overlaps(boxRect),
@@ -104,17 +105,13 @@ int _expectNoOverlap(WidgetTester tester, String reason) {
         );
       }
     }
-    // The icon and the title stay centred in the card (look unchanged).
-    for (final type in [SvgPicture, Text]) {
-      final c = tester.getRect(
-        find.descendant(of: card, matching: find.byType(type)).first,
-      );
-      expect(
-        (c.center.dx - cardRect.center.dx).abs(),
-        lessThan(1.5),
-        reason: '$reason: $type not centred',
-      );
-    }
+    // The switch stands at the row's right edge, in its middle (wpre4).
+    expect(cardRect.right - boxRect.right, closeTo(14.64, .1), reason: reason);
+    expect(
+      (boxRect.center.dy - cardRect.center.dy).abs(),
+      lessThan(1.5),
+      reason: reason,
+    );
   }
   return boxes.length;
 }
@@ -215,29 +212,17 @@ void main() {
     expect(find.text('${total - 2} av $total aktiva'), findsOneWidget);
     await _shot(tester, 'ride-types-sv-two-off');
 
-    // Semantics: checked follows the state.
+    // Semantics: toggled follows the state.
     final handle = tester.ensureSemantics();
-    final pet = tester.getSemantics(
-      find
-          .ancestor(
-            of: find.text('Movera Pet'),
-            matching: find.byType(Semantics),
-          )
-          .first,
-    );
-    expect(pet.flagsCollection.isChecked, ui.CheckedState.isFalse);
+    ui.Tristate pet() => tester
+        .getSemantics(find.bySemanticsLabel('Movera Pet'))
+        .flagsCollection
+        .isToggled;
+    expect(pet(), ui.Tristate.isTrue);
     await tester.tap(find.text('Movera Pet'));
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
-    final petOn = tester.getSemantics(
-      find
-          .ancestor(
-            of: find.text('Movera Pet'),
-            matching: find.byType(Semantics),
-          )
-          .first,
-    );
-    expect(petOn.flagsCollection.isChecked, ui.CheckedState.isTrue);
+    expect(pet(), ui.Tristate.isFalse);
     handle.dispose();
   });
 
@@ -247,7 +232,6 @@ void main() {
     ) async {
       DriverAppTexts.language = 'sv';
       await _open(tester, size: size);
-      expect(find.byType(ListView), findsNothing);
       expect(_boxes.hitTestable(), findsNWidgets(_boxes.evaluate().length));
       // Owner 2026-11-25: no Save button, each tap saves.
       expect(find.text('Spara inställningar'), findsNothing);
@@ -262,39 +246,30 @@ void main() {
     });
   }
 
-  testWidgets('box: white with black frame; black check only when on', (
-    tester,
-  ) async {
+  testWidgets('switch: blue with the knob right when on, grey and left when '
+      'off', (tester) async {
     await _open(tester);
-    const ink = Color(0xFF12201C);
-    void expectBox(String key, {required bool check}) {
-      final box = tester.widget<AnimatedContainer>(
-        find.byKey(ValueKey<String>(key)).first,
+    void expectSwitch(String key, {required bool on}) {
+      final found = find.byKey(ValueKey<String>(key)).first;
+      expect(tester.widget<MoveraSwitch>(found).value, on);
+      final track = tester.widget<AnimatedContainer>(
+        find.descendant(of: found, matching: find.byType(AnimatedContainer)),
       );
-      final deco = box.decoration! as BoxDecoration;
-      expect(deco.color, Colors.white);
-      expect((deco.border! as Border).top.color, ink);
-      final icon = tester.widget<Icon>(
-        find.descendant(
-          of: find.byKey(ValueKey<String>(key)).first,
-          matching: find.byType(Icon),
-        ),
+      expect(
+        (track.decoration! as BoxDecoration).color,
+        on ? MoveraPageColors.blue : MoveraPageColors.switchOff,
       );
-      expect(icon.color, ink);
-      final opacity = tester.widget<AnimatedOpacity>(
-        find.descendant(
-          of: find.byKey(ValueKey<String>(key)).first,
-          matching: find.byType(AnimatedOpacity),
-        ),
+      expect(
+        track.alignment,
+        on ? Alignment.centerRight : Alignment.centerLeft,
       );
-      expect(opacity.opacity, check ? 1 : 0);
     }
 
-    expectBox('ride-type-box-on', check: true);
+    expectSwitch('ride-type-box-on', on: true);
     await tester.tap(find.byKey(const ValueKey('ride-type-box-on')).first);
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
-    expectBox('ride-type-box-off', check: false);
+    expectSwitch('ride-type-box-off', on: false);
   });
 
   for (final lang in const ['sv', 'fr']) {

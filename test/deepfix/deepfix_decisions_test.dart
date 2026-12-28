@@ -748,12 +748,13 @@ void main() {
       await tester.pump();
     });
 
-    testWidgets('during a trip: SOS, Share trip and Ride check', (
+    testWidgets('during a trip: SOS and Ride check, no Share trip', (
       tester,
     ) async {
       await pump(tester, duringTrip: true);
       expect(find.byKey(const ValueKey('safety-sos')), findsOneWidget);
-      expect(find.text(tr.safetyShareTrip), findsOneWidget);
+      // Owner 2026-12-25: not built yet, so not shown.
+      expect(find.text(tr.safetyShareTrip), findsNothing);
       expect(find.byKey(const ValueKey('ride-check-info')), findsOneWidget);
       expect(find.textContaining('preview'), findsNothing);
     });
@@ -824,7 +825,7 @@ void main() {
       );
     });
 
-    testWidgets('D5.5: the owner sees "Invitation sent to +46 70…", never '
+    testWidgets('D5.5: the owner sees "+46 70… Waiting for answer", never '
         'the name, until the driver accepts', (tester) async {
       final invitation = FleetInvitation.fromJson({
         'invitationId': 'i1',
@@ -846,7 +847,8 @@ void main() {
           ),
         ),
       );
-      expect(find.textContaining('Invitation sent to +46'), findsOneWidget);
+      expect(find.textContaining('+46 70'), findsOneWidget);
+      expect(find.textContaining('Waiting for answer'), findsOneWidget);
       expect(find.textContaining('Old Server Name'), findsNothing);
     });
 
@@ -884,7 +886,10 @@ void main() {
 
   group('G3 after a reload Go online sends a fresh position', () {
     test(
-      'a browser answer stamped before the reload goes out stamped now',
+      // S1 (c), owner 26 Dec ("Yes, send the real time"): its own stamp;
+      // the server judges its age.
+      'a browser answer stamped before the reload goes out with its own '
+      'stamp, never the time of sending',
       () async {
         final now = DateTime.utc(2026, 10, 30, 20);
         final reporter = LiveLocationReporter(
@@ -899,7 +904,7 @@ void main() {
           restampHeldFix: true,
         );
         final fix = await reporter.freshFix();
-        expect(fix?['measuredAt'], '2026-10-30T20:00:00.000Z');
+        expect(fix?['measuredAt'], '2026-10-30T19:53:00.000Z');
       },
     );
 
@@ -924,7 +929,19 @@ void main() {
         dispatch: _FakeDispatch(),
         reporter: reporter,
       );
-      expect(await presence.goOnline(), tr.locationRequired);
+      // Owner 2026-12-25: a slow position is not "location is off"; it looks
+      // for one until the driver stops it.
+      String? told = 'looking';
+      unawaited(presence.goOnline().then((t) => told = t));
+      await pumpEventQueue();
+      expect(told, 'looking');
+      expect(
+        requests.where((r) => r.url.path.endsWith('/driver/availability')),
+        isEmpty,
+      );
+      await presence.goOffline();
+      await pumpEventQueue();
+      expect(told, isNull);
       expect(
         requests.where((r) => r.url.path.endsWith('/driver/availability')),
         isEmpty,

@@ -20,6 +20,8 @@ import 'package:movera/core/ride/active_ride_repository.dart';
 import 'package:movera/core/routing/route_repository.dart';
 import 'package:movera/core/session/driver_runtime_config.dart';
 import 'package:movera/presentation/driver/accept%20ride/accept_ride.dart';
+import 'package:movera/widgets/movera_vehicle_marker.dart';
+import 'package:movera/widgets/route_mark_pins.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../integration_test/headless_map_platform.dart';
@@ -42,10 +44,19 @@ const _grey = 0xFFC3C7CE;
 class _DrawnMap extends HeadlessMapPlatform {
   final changed = ValueNotifier<int>(0);
   final markers = <String, Marker>{};
+
+  /// As the phone's map does it (google_maps_flutter, iPhone and Android): a
+  /// marker added under an id that is there already is a second one, and
+  /// nothing can take the first one off the map again.
+  final left = <Marker>[];
+
+  /// The markers of the map's last build (not those sent on their own).
+  Set<String> built = {};
+  Set<String> firstBuilt = {};
   final lines = <String, Polyline>{};
   final images = <BitmapDescriptor, (ui.Image, double)>{};
   int markerCalls = 0, markerBytes = 0, builds = 0;
-  bool _seeded = false;
+  int? _seeded;
 
   @override
   Widget buildView(
@@ -62,8 +73,13 @@ class _DrawnMap extends HeadlessMapPlatform {
     Map<String, dynamic> mapOptions = const <String, dynamic>{},
   }) {
     builds++;
-    if (!_seeded) {
-      _seeded = true;
+    built = {for (final m in markers) m.markerId.value};
+    if (_seeded != creationId) {
+      // A new map starts with what it is made with.
+      _seeded = creationId;
+      this.markers.clear();
+      left.clear();
+      firstBuilt = {for (final m in markers) m.markerId.value};
       for (final m in markers) {
         this.markers[m.markerId.value] = m;
       }
@@ -87,7 +103,15 @@ class _DrawnMap extends HeadlessMapPlatform {
       return;
     }
     markerCalls++;
-    for (final m in {...u.markersToAdd, ...u.markersToChange}) {
+    for (final m in u.markersToAdd) {
+      if (markers[m.markerId.value] case final before?) left.add(before);
+    }
+    for (final m in {
+      ...u.markersToAdd,
+      // An unknown id is not drawn.
+      for (final m in u.markersToChange)
+        if (markers.containsKey(m.markerId.value)) m,
+    }) {
       markers[m.markerId.value] = m;
       if (m.icon case final BytesMapBitmap icon) {
         markerBytes += icon.byteData.length;
@@ -112,7 +136,7 @@ class _DrawnMap extends HeadlessMapPlatform {
 
   /// The pictures of every marker on the map now (needs runAsync).
   Future<void> decode() async {
-    for (final m in markers.values) {
+    for (final m in [...left, ...markers.values]) {
       final icon = m.icon;
       if (icon is! BytesMapBitmap || images.containsKey(icon)) continue;
       final codec = await ui.instantiateImageCodec(icon.byteData);
@@ -167,7 +191,7 @@ class _Ground extends CustomPainter {
           ..strokeCap = StrokeCap.round,
       );
     }
-    final sorted = map.markers.values.toList()
+    final sorted = [...map.left, ...map.markers.values]
       ..sort((a, b) => a.zIndexInt.compareTo(b.zIndexInt));
     for (final m in sorted) {
       final shown = map.images[m.icon];
@@ -307,6 +331,8 @@ void main() {
             child: RepaintBoundary(key: shotKey, child: child),
           ),
           home: AcceptRide(
+            // The sheet stays down (it opens by itself after an accept).
+            justAccepted: false,
             tripId: _trip,
             riderName: 'Sara',
             pickupAddress: 'Skeppsbron 10',
@@ -320,6 +346,8 @@ void main() {
         ),
       ),
     );
+    // The screen is built and quiet before any picture is painted.
+    await frames(tester, 300);
     await settle(tester);
   }
 
@@ -380,6 +408,86 @@ void main() {
     expect(await pinColour(tester), _grey);
     expect(map.markers, isNot(contains('pickup')), reason: 'one mark, not two');
   }
+
+  // These two stand first: the pin's pictures are painted once, here, later
+  // than the car's, so the pin comes on its own and not with a build.
+  for (final (name, shared, rebuilt) in [
+    ('nothing built since it came', true, false),
+    ('built again since it came', false, true),
+  ]) {
+    testWidgets('the rider gets in: no pin and no wave left on the map '
+        '($name)', (tester) async {
+      final realtime = MemoryDriverRealtime();
+      addTearDown(realtime.dispose);
+      await tester.runAsync(() async {
+        await MoveraVehicleMarker.createIcon();
+        await MoveraVehicleMarker.createHaloIcon();
+        for (final kind in RouteMarkKind.values) {
+          await RouteMarkPins.pin(kind);
+        }
+      });
+      // The rider's place is known before the trip screen opens.
+      LiveLocationHub.rememberPlace(
+        _trip,
+        GeoPoint(_rider.latitude, _rider.longitude),
+      );
+      if (shared) _frame(sharing: true);
+      await openTrip(tester, realtime: realtime);
+      expect(map.markers['rider-live']?.position, _rider);
+      expect(map.firstBuilt, isNot(contains('rider-live')), reason: 'later');
+      if (rebuilt) {
+        tester.view.physicalSize = const Size(390, 840) * 2;
+        await frames(tester, 300);
+        expect(map.built, contains('rider-live'));
+        expect(map.left, isEmpty, reason: 'one pin, not two');
+      }
+      realtime.emit(
+        tripId: _trip,
+        kind: DriverRealtimeKind.tripProjection,
+        status: TripStatus.inTrip,
+      );
+      await settle(tester);
+      expect(map.markers, contains('dropoff'), reason: 'on the trip');
+      await shot(tester, '4-rider-in-${rebuilt ? 'built-again' : 'not-built'}');
+      expect(map.markers, isNot(contains('rider-live')));
+      expect(map.markers, isNot(contains('rider-wave')));
+      expect(map.left, isEmpty);
+      await close(tester);
+    });
+  }
+
+  testWidgets('another app and back: one pin and one wave, and none once the '
+      'rider is in', (tester) async {
+    final realtime = MemoryDriverRealtime();
+    addTearDown(realtime.dispose);
+    _frame(sharing: true);
+    await openTrip(tester, realtime: realtime);
+    await expectBlue(tester);
+    final binding = tester.binding;
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    // The map is built again with no wave.
+    tester.view.physicalSize = const Size(390, 840) * 2;
+    await frames(tester, 500);
+    expect(map.markers, isNot(contains('rider-wave')));
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await frames(tester, 500);
+    expect(map.markers, contains('rider-wave'));
+    tester.view.physicalSize = const Size(390, 844) * 2;
+    await frames(tester, 500);
+    expect(map.left, isEmpty, reason: 'one wave, not two');
+    realtime.emit(
+      tripId: _trip,
+      kind: DriverRealtimeKind.tripProjection,
+      status: TripStatus.inTrip,
+    );
+    await settle(tester);
+    expect(map.markers, isNot(contains('rider-live')));
+    expect(map.markers, isNot(contains('rider-wave')));
+    expect(map.left, isEmpty);
+    await close(tester);
+  });
 
   testWidgets('never shared: grey at the pickup point, in place of the '
       'green pickup pin', (tester) async {
@@ -475,6 +583,25 @@ void main() {
     }
     expect(seen.toSet().length, greaterThan(10));
     expect(await pinColour(tester), _blue);
+    await close(tester);
+  });
+
+  testWidgets('the trip screen is built again after sharing stopped: grey '
+      'still at the last known place, not at the pickup', (tester) async {
+    await openTrip(tester);
+    _frame(sharing: true);
+    await settle(tester);
+    await expectBlue(tester);
+    _frame(sharing: false);
+    await frames(tester, 200);
+    await expectGreyAt(tester, _rider);
+    // A new trip screen for the same ride (the old one is gone, the ride is
+    // still on): the rider's last place is still known.
+    await tester.pumpWidget(const SizedBox.shrink());
+    await frames(tester, 200);
+    map.markers.clear();
+    await openTrip(tester);
+    await expectGreyAt(tester, _rider);
     await close(tester);
   });
 

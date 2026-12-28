@@ -25,8 +25,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Future<void> tapThrough(WidgetTester tester, String label) async {
-    final item = find.text(label).first;
+  Future<void> tapFinder(WidgetTester tester, Finder item) async {
     await tester.ensureVisible(item);
     await tester.pumpAndSettle();
     await tester.tap(item);
@@ -36,13 +35,30 @@ void main() {
     }
   }
 
-  for (final (label, screen) in [
-    ('Support', 'SupportScreen'),
-    ('Settings', 'Settings'),
+  Future<void> tapThrough(WidgetTester tester, String label) =>
+      tapFinder(tester, find.text(label).first);
+
+  // New design (wmenu5): Support is the card at the top; Settings is on the
+  // menu's second page, one swipe to the left.
+  for (final (label, screen, secondPage, item) in [
+    (
+      'Support',
+      'SupportScreen',
+      false,
+      find.byKey(const ValueKey('menu-support-card')),
+    ),
+    ('Settings', 'Settings', true, find.text('Settings')),
   ]) {
     testWidgets('side menu "$label" opens $screen', (tester) async {
       await show(tester, const Scaffold(body: DriverSideMenu()));
-      await tapThrough(tester, label);
+      if (secondPage) {
+        await tester.drag(
+          find.byKey(const ValueKey('menu-pages')),
+          const Offset(-300, 0),
+        );
+        await tester.pumpAndSettle();
+      }
+      await tapFinder(tester, item.first);
       expect(screenNamed(screen), findsOneWidget);
       expect(
         find.byKey(const ValueKey('deferred-screen-loading')),

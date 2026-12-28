@@ -49,6 +49,8 @@ dependencies:
   # D-08: the trip car moves on the map without a map rebuild.
   google_maps_flutter_platform_interface: 2.14.0
   geolocator: ^14.0.2
+  # The phone's running clock (lib/core/location/run_clock_io.dart).
+  ffi: ^2.1.4
   shared_preferences: ^2.5.3
   # v0.18.187 (contract.json#diagnosticTrace): the trace hashes ids (sha-256);
   # also test/contract/contract_copy_test.dart.
@@ -117,7 +119,18 @@ flutter:
   assets:
     - assets/flags/
     - assets/icons/
+    - assets/icons/offers/
+    - assets/icons/ride_sheet/
+    - assets/icons/ride_start/
+    - assets/icons/ride_top/
+    # The page icons (lib/widgets/movera_page_icons.dart): files, not Dart
+    # strings, so they add nothing to main.dart.js.
+    - assets/icons/solar/bold/
+    - assets/icons/solar/linear/
     - assets/images/
+    - assets/images/cars/
+    # P3: car brand logos, simple-icons 9.21.0 (CC0 1.0), only our catalogue's makes.
+    - assets/brands/
     - assets/sounds/
 
   # DSEG7 Classic (SIL OFL 1.1) — see assets/fonts/DSEG-LICENSE.txt
@@ -136,6 +149,18 @@ flutter:
           weight: 600
         - asset: assets/fonts/urbanist/Urbanist-800.ttf
           weight: 800
+    # The driver pages (lib/widgets/movera_page.dart); Latin letters only.
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/inter/Inter-400.ttf
+          weight: 400
+        - asset: assets/fonts/inter/Inter-500.ttf
+          weight: 500
+        - asset: assets/fonts/inter/Inter-600.ttf
+          weight: 600
+        # The ride sheet, its cancel screens and the waybill (decision 319).
+        - asset: assets/fonts/inter/Inter-700.ttf
+          weight: 700
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

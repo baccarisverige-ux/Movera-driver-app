@@ -15,8 +15,13 @@ import 'package:movera/core/content/driver_app_texts.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/notifications/foreground_notices.dart';
 import 'package:movera/core/support/server_support_tickets.dart';
+import 'package:movera/presentation/driver/support/support_look.dart';
 import 'package:movera/presentation/driver/support/live_support_inbox.dart';
 import 'package:movera/widgets/movera_dialog_theme.dart';
+import 'package:movera/presentation/driver/support/support_chat_card.dart';
+import 'package:movera/widgets/movera_page.dart';
+
+import '../support/support_chat_fixture.dart' show chooseTopic;
 
 /// Contract v0.18.231 (`contract.json#supportDesk`, job 19): the unread mark,
 /// the automatic messages and the stars of a finished conversation. With
@@ -209,9 +214,8 @@ void main() {
   });
 
   testWidgets('automatic messages are from "Movera Support"; the one of a '
-      'staff member has the first name, also on a ticket Movera opened', (
-    tester,
-  ) async {
+      'staff member puts the first name in the top bar, also on a ticket '
+      'Movera opened', (tester) async {
     for (final origin in ['person', 'movera']) {
       desk = _Desk()..ticket['origin'] = origin;
       desk
@@ -220,12 +224,8 @@ void main() {
         ..says('Still working on it.', auto: 'support_silent');
       await tester.pumpWidget(const SizedBox());
       await openTicket(tester);
-      expect(find.text(tr.supportMovera), findsNWidgets(2), reason: origin);
-      expect(
-        find.text(tr.supportAgentLine('Ada')),
-        findsOneWidget,
-        reason: origin,
-      );
+      expect(find.text(tr.supportMovera), findsOneWidget, reason: origin);
+      expect(find.text('Ada'), findsOneWidget, reason: origin);
     }
   });
 
@@ -321,7 +321,7 @@ void main() {
     });
   });
 
-  testWidgets('the comment is a rounded box (approved picture)', (
+  testWidgets('the comment is a light grey pill (chat-normal-1-5)', (
     tester,
   ) async {
     desk.finish();
@@ -336,33 +336,36 @@ void main() {
       expect(border, isA<OutlineInputBorder>());
       expect(
         (border! as OutlineInputBorder).borderRadius,
-        BorderRadius.circular(14),
+        BorderRadius.circular(21.35),
       );
     }
   });
 
-  testWidgets('the top bar and "Write to Movera" are white and black, never '
-      'the default purple', (tester) async {
-    desk.finish();
-    await openInbox(tester);
-    Color? bar() => tester
-        .widget<Material>(
-          find
-              .descendant(
-                of: find.byType(AppBar).last,
-                matching: find.byType(Material),
-              )
-              .first,
-        )
-        .color;
-    expect(bar(), Colors.white);
-    final button = tester.widget<FloatingActionButton>(_key('live-ticket-new'));
-    expect(button.backgroundColor, MoveraDialogTheme.ink);
-    expect(button.foregroundColor, Colors.white);
-    await tester.tap(_key('live-ticket-T-1'));
-    await tester.pumpAndSettle();
-    expect(bar(), Colors.white);
-  });
+  testWidgets(
+    'the page and its "Write to Movera" card are white and grey, never '
+    'the default purple',
+    (tester) async {
+      desk.finish();
+      await openInbox(tester);
+      Color? fill(Finder of) => tester
+          .widget<Material>(
+            find.descendant(of: of, matching: find.byType(Material)).first,
+          )
+          .color;
+      // New design (wsup1): a white page with its own header, and the grey
+      // support card in place of the black button; never the default purple.
+      final page = tester.widget<MoveraPage>(_key('live-support-inbox'));
+      expect(page.white, isTrue);
+      expect(fill(_key('live-ticket-new')), SupportChatCard.background);
+      await tester.tap(_key('live-ticket-T-1'));
+      await tester.pumpAndSettle();
+      // The conversation (wsup2) is the shared white page too.
+      expect(
+        tester.widget<MoveraPage>(find.byType(MoveraPage).last).white,
+        isTrue,
+      );
+    },
+  );
 
   testWidgets('a finished chat ends with Send, no "New ticket" (approved '
       'picture); the list has Write to Movera', (tester) async {
@@ -384,15 +387,16 @@ void main() {
     expect(_key('live-ticket-new'), findsOneWidget);
   });
 
-  test('a finished ticket is "Solved", as in the rider app', () {
+  test('a finished ticket is "Closed", solved or closed', () {
     addTearDown(() => DriverAppTexts.language = 'en');
     for (final (code, word) in const [
-      ('en', 'Solved'),
-      ('sv', 'Löst'),
-      ('fr', 'Résolu'),
+      ('en', 'Closed'),
+      ('sv', 'Stängt'),
+      ('fr', 'Fermé'),
     ]) {
       DriverAppTexts.language = code;
       expect(liveTicketStatus('resolved'), word);
+      expect(liveTicketStatus('closed'), word);
     }
   });
 
@@ -408,6 +412,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text(tr.supportNewTicket));
     await tester.pumpAndSettle();
+    await chooseTopic(tester, 'other');
     expect(_key('live-ticket-send'), findsOneWidget);
   });
 
@@ -426,34 +431,42 @@ void main() {
         .color;
     desk.says('We look at it.', name: 'Ada');
     await openInbox(tester);
-    final card = find.byType(Card);
-    expect(fill(card), Colors.white);
+    // New design (wsup1): the ticket is a row on the white page.
+    expect(tester.widget<MoveraPage>(_key('live-support-inbox')).white, isTrue);
+    expect(fill(_key('live-ticket-new')), SupportChatCard.background);
 
     await tester.tap(_key('live-ticket-new'));
     await tester.pumpAndSettle();
-    final form = find.byType(BottomSheet);
-    expect(fill(form), Colors.white);
-    expect(fill(_key('live-ticket-send')), MoveraDialogTheme.ink);
-    final scheme = Theme.of(
-      tester.element(_key('live-ticket-subject')),
-    ).colorScheme;
-    expect(purple, isNot(contains(scheme.primary)));
-    await tester.tap(_key('live-ticket-category'));
-    await tester.pumpAndSettle();
+    await chooseTopic(tester, 'other');
+    // driver-support-2: a white page with the round button.
+    expect(find.byType(BottomSheet), findsNothing);
     expect(
       tester
-          .widget<DropdownButton<String>>(find.byType(DropdownButton<String>))
-          .dropdownColor,
-      Colors.white,
+          .widget<MoveraPage>(
+            find.ancestor(
+              of: _key('live-ticket-send'),
+              matching: find.byType(MoveraPage),
+            ),
+          )
+          .white,
+      isTrue,
     );
-    await tester.tapAt(const Offset(5, 5));
-    await tester.pumpAndSettle();
-    await tester.tapAt(const Offset(5, 5));
+    // driver-support-3: grey until he has written something.
+    expect(fill(_key('live-ticket-send')), SupportLook.sendOff);
+    await tester.enterText(_key('live-ticket-message'), 'x');
+    await tester.pump();
+    expect(fill(_key('live-ticket-send')), SupportLook.send);
+    final scheme = Theme.of(
+      tester.element(_key('live-ticket-message')),
+    ).colorScheme;
+    expect(purple, isNot(contains(scheme.primary)));
+    await tester.pageBack();
     await tester.pumpAndSettle();
 
     await tester.tap(_key('live-ticket-T-1'));
     await tester.pumpAndSettle();
-    expect(fill(_key('live-ticket-reply-send')), MoveraDialogTheme.ink);
+    // The same round button in the conversation.
+    expect(fill(_key('live-ticket-reply-send')), SupportLook.sendOff);
     expect(
       Theme.of(tester.element(_key('live-ticket-reply'))).colorScheme.primary,
       MoveraDialogTheme.ink,

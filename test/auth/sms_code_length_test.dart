@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:movera/widgets/movera_page.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:movera/core/api/api_client.dart';
@@ -11,7 +12,6 @@ import 'package:movera/core/auth/otp_challenge.dart';
 import 'package:movera/core/auth/token_store.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/presentation/driver/auth/phone_verify.dart';
-import 'package:movera/presentation/driver/auth/widgets/auth_controls.dart';
 import 'package:pinput/pinput.dart';
 
 /// Contract v0.18.133 `smsSignIn.codeLength` (owner 2026-11-19 "6 digits
@@ -112,8 +112,8 @@ Pinput _pinput(WidgetTester tester) =>
 
 bool _verifyEnabled(WidgetTester tester) =>
     tester
-        .widget<AuthPrimaryButton>(find.byKey(const ValueKey('auth-verify')))
-        .onPressed !=
+        .widget<MoveraButton>(find.byKey(const ValueKey('auth-verify')))
+        .onTap !=
     null;
 
 void main() {

@@ -100,7 +100,7 @@ Future<void> _mount(WidgetTester tester, _Dispatch dispatch) async {
     ),
   );
   await _frames(tester);
-  await tester.tap(find.text('OFF'));
+  await tester.tap(find.text('Go'));
   await tester.pump(const Duration(milliseconds: 1550));
   await tester.pump(const Duration(milliseconds: 2300));
   await tester.pump(const Duration(seconds: 15));
@@ -221,7 +221,7 @@ void main() {
     final secondButton = find.byKey(
       const ValueKey<String>('radar-match-second'),
     );
-    expect(tester.widget<FilledButton>(secondButton).onPressed, isNull);
+    expect(tester.widget<GestureDetector>(secondButton).onTap, isNull);
     // The dispatch removal of our own claimed offer must not cancel opening.
     dispatch.updates.add([_offer('second')]);
     await _frames(tester, 30);

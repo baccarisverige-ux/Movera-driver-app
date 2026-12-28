@@ -10,7 +10,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:movera/constants/appassets.dart';
 import 'package:movera/core/account/driver_account.dart';
 import 'package:movera/core/account/driver_account_repository.dart';
 import 'package:movera/core/account/driver_account_session.dart';
@@ -19,6 +18,7 @@ import 'package:movera/core/auth/token_store.dart';
 import 'package:movera/core/content/driver_app_texts.dart';
 import 'package:movera/core/ride/open_trip_screens.dart';
 import 'package:movera/presentation/driver/notifications/notice_tile.dart';
+import 'package:movera/widgets/movera_page.dart';
 import 'package:movera/presentation/driver/notifications/server_notifications_screen.dart';
 import 'package:movera/presentation/driver/scheduled%20rides/scheduled_rides.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -59,7 +59,7 @@ void main() {
   test('it is not a warning: the money mark, the server\'s words', () {
     expect(ServerNotification.fromJson(_json()).isTripWarning, isFalse);
     final tile = _tile(_json());
-    expect(tile.mark, const NoticeMark.icon(AppAssets.solarWadOfMoney));
+    expect(tile.mark, const NoticeMark.icon(MoveraIcon.banknote));
     expect(tile.title, 'The rider pays in the car');
     expect(tile.body, 'Take 249,00 kr at the end of the ride.');
   });
@@ -81,7 +81,7 @@ void main() {
       );
       expect(
         _tile(json).mark,
-        const NoticeMark.icon(AppAssets.solarDangerTriangle),
+        const NoticeMark.icon(MoveraIcon.dangerTriangle),
       );
     }
   });

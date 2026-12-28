@@ -70,11 +70,13 @@ class MoveraSnapSheetController {
   }
 
   /// [noOvershoot] keeps a fast release's speed but never lets it carry
-  /// the sheet past [target] and back (no bounce at a stop).
+  /// the sheet past [target] and back (no bounce at a stop). [spring]: a
+  /// softer one than the app's own.
   Future<void> springTo(
     double target, {
     double velocityPxPerSec = 0,
     bool noOvershoot = false,
+    SpringDescription? spring,
   }) async {
     stopSpring();
     if (!_panelReady) {
@@ -112,7 +114,7 @@ class MoveraSnapSheetController {
     // An unbounded spring's value is the panel position: its speed is too.
     _positionVelocity = () => controller.velocity;
     final simulation = SpringSimulation(
-      MoveraSheetMetrics.spring,
+      spring ?? MoveraSheetMetrics.spring,
       start,
       target,
       velocity,
@@ -149,6 +151,7 @@ class MoveraSnapSheetController {
   Future<void> easeTo(
     double target, {
     Duration duration = const Duration(milliseconds: 550),
+    Curve curve = Curves.easeOutCubic,
   }) async {
     stopSpring();
     if (!_panelReady) {
@@ -168,7 +171,7 @@ class MoveraSnapSheetController {
     final path = Tween<double>(
       begin: start,
       end: target,
-    ).chain(CurveTween(curve: Curves.easeOutCubic));
+    ).chain(CurveTween(curve: curve));
     // Follow-up 2026-11-26: this controller runs 0..1 over [duration], so
     // the panel's speed is the path's slope times the controller's speed.
     _positionVelocity = () {

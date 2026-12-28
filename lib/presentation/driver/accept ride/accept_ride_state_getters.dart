@@ -204,9 +204,6 @@ extension _AcceptRideStateGetters on _AcceptRideState {
     }
   }
 
-  /// Second line: where. Location problems show on the island.
-  String get _tripBarAddress => _nextStopAddress;
-
   /// Share of the way to the next point already driven; null while
   /// waiting or before a road route exists.
   double? get _legFraction {
@@ -387,23 +384,6 @@ extension _AcceptRideStateGetters on _AcceptRideState {
             ? DriverTexts.tripArriveAtStop
             : DriverTexts.tripComplete,
     });
-  }
-
-  String get _slideConfirmedLabel {
-    if (_paidStopWait) {
-      return _stopCursor + 1 < _stopAddresses.length
-          ? tr.nextStop
-          : tr.toDropOff;
-    }
-    return switch (_stage) {
-      ActiveRideStage.headingToPickup => tr.waiting,
-      // Contract v0.18.175 (audits/impact/driver-pin-entry-2026-11-28.md):
-      // the slide no longer claims "Resan har startat" while the server is
-      // still asked (a PIN pop-up, a refusal); it keeps its own words, and
-      // the sheet changes to the trip once it really started.
-      ActiveRideStage.waitingForRider => _slideLabel,
-      ActiveRideStage.onTrip => tr.tripCompleted,
-    };
   }
 
   String get _onwardAddress {

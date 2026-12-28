@@ -7,6 +7,7 @@ import 'package:http/testing.dart';
 import 'package:movera/core/api/api_client.dart';
 import 'package:movera/core/api/api_error.dart';
 import 'package:movera/core/auth/token_store.dart';
+import 'package:movera/core/content/driver_app_texts.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/live/api_driver_realtime.dart';
 import 'package:movera/core/live/live_trip_chat.dart';
@@ -368,6 +369,28 @@ void main() {
         expect(requests, hasLength(1));
       },
     );
+
+    // Small job (owner 2026-12-23, 18:55 item 5): the refusal that closes
+    // the chat says why (the trip is over), not "could not send, try
+    // again", in every language.
+    for (final language in const ['en', 'sv', 'fr']) {
+      test('$language: the 409 chat_closed refusal reads "The chat is '
+          'closed after the trip"', () async {
+        DriverAppTexts.language = language;
+        addTearDown(() => DriverAppTexts.language = 'en');
+        answers.add(
+          (_) => json(409, {
+            'code': 'invalid_transition',
+            'message': 'Closed.',
+            'reason': 'chat_closed',
+          }),
+        );
+        final outcome = await chat.send('t1', 'Hej');
+        expect(outcome.ok, isFalse);
+        expect(outcome.message, tr.chatClosedAfterTrip);
+        expect(outcome.message, isNot(tr.chatSendFailed));
+      });
+    }
 
     test('a terminal projection closes the chat', () {
       final commands = LiveTripCommands(api: api(), onEnded: chat.markClosed);

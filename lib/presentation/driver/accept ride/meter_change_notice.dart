@@ -1,6 +1,9 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:movera/presentation/driver/accept%20ride/ride_top.dart';
+import 'package:movera/presentation/driver/content/home_top_edge.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 
 /// Owner 2026-11-21 14:40 ("Don't make philosophy"): when the trip price
@@ -28,11 +31,17 @@ class MeterChangeNotice {
     if (_entry != null) return;
     final overlay = Overlay.maybeOf(context, rootOverlay: true);
     if (overlay == null) return;
+    final strip = DriverPageTop.heightOf(context);
     final entry = OverlayEntry(
       builder: (overlayContext) => Positioned(
         left: 16,
         right: 16,
-        top: MediaQuery.paddingOf(overlayContext).top + 12,
+        // Under the ride's black part and its grey space, never on them.
+        top:
+            math.max(strip, MediaQuery.paddingOf(overlayContext).top) +
+            RideTop.blackHeight +
+            RideTop.greyHeight +
+            12,
         child: IgnorePointer(
           child: Material(
             key: const ValueKey('meter-change-notice'),

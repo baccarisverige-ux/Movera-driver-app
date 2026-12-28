@@ -1,7 +1,8 @@
 import 'dart:async';
 
-import 'package:movera/presentation/common/chat/call_screen.dart';
+import 'package:movera/presentation/common/chat/trip_call.dart';
 import 'package:movera/core/safety/driver_sos.dart';
+import 'package:movera/core/safety/kept_ride_checks.dart';
 import 'package:movera/core/safety/sos_not_sent_notice.dart';
 import 'package:movera/core/session/driver_composition_guard.dart';
 import 'package:movera/core/session/driver_route_observer.dart';
@@ -17,7 +18,7 @@ import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform, kIsWeb, kReleaseMode;
 import 'package:flutter/material.dart';
 import 'package:movera/presentation/driver/content/driver_content_gate.dart';
-import 'package:movera/presentation/driver/content/driver_online_strip.dart';
+import 'package:movera/presentation/driver/content/home_top_edge.dart';
 import 'package:movera/presentation/driver/content/stale_position_banner.dart';
 import 'package:movera/core/l10n/driver_framework_texts.dart';
 import 'package:http/http.dart' as http;
@@ -47,6 +48,7 @@ import 'package:movera/core/dispatch/dispatch_repository.dart';
 import 'package:movera/core/live/driver_app_resume.dart';
 import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/core/live/reservations_refresh.dart';
+import 'package:movera/core/notifications/foreground_notices.dart';
 import 'package:movera/core/location/driver_location_repository.dart';
 import 'package:movera/core/location/driver_location_service.dart';
 import 'package:movera/core/location/driver_start_warmup.dart';
@@ -333,6 +335,8 @@ class _MoveraAppState extends State<MoveraApp> {
       // Audit 2026-11-20 item 1: an SOS not confirmed before the app
       // stopped is sent again now.
       unawaited(DriverSos(api: live.api).retryPending());
+      // The same for Ride check reports Movera has not confirmed.
+      unawaited(KeptRideChecks(api: live.api).retryPending());
       // Owner 2026-11-20 "Show 'SOS not sent'": a dialog until OK, also
       // after a lock, the background or a restart.
       SosNotSentNotice.instance.attach(() => _navigatorKey.currentContext);
@@ -343,7 +347,7 @@ class _MoveraAppState extends State<MoveraApp> {
       live.calls.onIncoming = (session) {
         final context = _navigatorKey.currentContext;
         if (context != null && context.mounted) {
-          unawaited(TripCallScreen.open(context, session));
+          unawaited(openIncomingCall(context, session));
         }
       };
       // BASE B13 (contract v0.18.26 §47): Ride preferences and Emergency
@@ -387,6 +391,7 @@ class _MoveraAppState extends State<MoveraApp> {
         read: () => ScheduledRideStore.syncFromServer(live.reservations),
       );
       live.onReservationsStale = reservationsRefresh.request;
+      ForegroundNotices.instance.onBookedRides = reservationsRefresh.request;
       live.afterSignedIn = () {
         // No demo or earlier driver's rides survive a sign-in.
         ScheduledRideStore.clearRides();
@@ -418,7 +423,7 @@ class _MoveraAppState extends State<MoveraApp> {
     _safetyAlerts = liveServices != null
         ? LiveSafetyAlertRepository(
             api: _api,
-            fix: () => liveServices.reporter.lastFix,
+            fix: () => DriverSos.lastPlaceOf(liveServices),
           )
         : DemoSafetyAlertRepository();
     _rideCheck = RideCheckServices(
@@ -501,6 +506,7 @@ class _MoveraAppState extends State<MoveraApp> {
     // A refused session (401): a kept SOS is told as not sent and dropped,
     // so it never goes with whoever signs in next.
     unawaited(DriverSos.signedOut());
+    unawaited(KeptRideChecks.signedOut());
     // Checker blocker 1 / HIGH 2: no terms screen over Sign in.
     unawaited(DriverLegal.instance.signedOut());
     final navigator = _navigatorKey.currentState;
@@ -559,38 +565,44 @@ class _MoveraAppState extends State<MoveraApp> {
                     // without viewport-fit=cover the page's insets are 0.
                     child: SafeAreaFromPage(
                       child: LayoutViewport(
-                        child: Column(
-                          children: [
-                            // A live build (round 4) has an account: no demo
-                            // banner, only the status-bar inset it would take.
-                            if (PreviewMode.current.active)
-                              const PreviewBanner()
-                            else if (DriverRuntimeConfig.current.authRequired)
-                              // Owner 2026-11-27: black, white icons, and
-                              // "Du är online" under the clock while online.
-                              DriverOnlineStrip(
+                        // A live build (round 4) has an account: no demo
+                        // banner. Owner 2026-11-27: a black strip with white
+                        // icons, and "Du är online" under the clock while
+                        // online. Owner 2026-12-23: not on Home.
+                        child:
+                            DriverRuntimeConfig.current.authRequired &&
+                                !PreviewMode.current.active
+                            ? DriverTopFrame(
                                 session: _session,
                                 navigatorKey: _navigatorKey,
-                                sosOpen: DriverOnlineStrip.sosScreenOpen,
+                                child: child ?? const SizedBox.shrink(),
                               )
-                            else
-                              const DemoModeBanner(),
-                            // Stale standing fix: "Your position is old".
-                            if (DriverRuntimeConfig.current.authRequired)
-                              const StalePositionBanner(),
-                            // The banner took the status-bar inset: the
-                            // screens below must not pad for it again.
-                            Expanded(
-                              child: Builder(
-                                builder: (viewport) => MediaQuery.removePadding(
-                                  context: viewport,
-                                  removeTop: true,
-                                  child: child ?? const SizedBox.shrink(),
-                                ),
+                            : Column(
+                                children: [
+                                  if (PreviewMode.current.active)
+                                    const PreviewBanner()
+                                  else
+                                    const DemoModeBanner(),
+                                  // Stale standing fix: "Your position is
+                                  // old".
+                                  if (DriverRuntimeConfig.current.authRequired)
+                                    const StalePositionBanner(),
+                                  // The banner took the status-bar inset: the
+                                  // screens below must not pad for it again.
+                                  Expanded(
+                                    child: Builder(
+                                      builder: (viewport) =>
+                                          MediaQuery.removePadding(
+                                            context: viewport,
+                                            removeTop: true,
+                                            child:
+                                                child ??
+                                                const SizedBox.shrink(),
+                                          ),
+                                    ),
+                                  ),
+                                ],
                               ),
-                            ),
-                          ],
-                        ),
                       ),
                     ),
                   ),

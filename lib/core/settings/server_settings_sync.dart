@@ -1,5 +1,6 @@
 import 'package:movera/core/api/api_client.dart';
 import 'package:movera/core/contracts/category_catalog.dart';
+import 'package:movera/core/storage/local_write_session.dart';
 import 'package:movera/core/vehicle/ride_categories.dart';
 
 /// BASE B13 (contract v0.18.26 §47, `contract.json#phoneDataToServer`; owner
@@ -40,6 +41,15 @@ class ServerSettingsSync implements RemoteSettings {
   static const _preferences = '/api/v1/driver/preferences';
   static const _contacts = '/api/v1/driver/emergency-contacts';
 
+  /// The local session in which the server's contacts were last read.
+  int? _contactsReadIn;
+
+  /// W1-17: a contacts save replaces the server's whole list, so it goes out
+  /// only once that list was read in this session.
+  bool mayReplace(String section) =>
+      section != contactsSection ||
+      _contactsReadIn == LocalWriteSession.generation;
+
   @override
   bool handles(String section) =>
       section == categoriesSection || section == contactsSection;
@@ -51,7 +61,9 @@ class ServerSettingsSync implements RemoteSettings {
   ) async {
     if (_signedIn != null && !await _signedIn()) return local;
     final path = section == categoriesSection ? _preferences : _contacts;
+    final session = LocalWriteSession.generation;
     final answer = await _api.get(path);
+    if (section == contactsSection) _contactsReadIn = session;
     if (answer['updatedAt'] == null) {
       // Never saved on the server: the phone's choice goes up once.
       if (local.isNotEmpty) await save(section, local);
@@ -64,6 +76,9 @@ class ServerSettingsSync implements RemoteSettings {
 
   @override
   Future<void> save(String section, Map<String, dynamic> values) async {
+    if (!mayReplace(section)) {
+      throw StateError('The server list was not read in this session');
+    }
     if (section == categoriesSection) {
       await _api.put(
         _preferences,

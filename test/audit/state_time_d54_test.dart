@@ -22,6 +22,8 @@ import 'package:shared_preferences_platform_interface/shared_preferences_platfor
 import 'package:movera/core/scheduled/scheduled_clock.dart';
 import 'package:movera/core/scheduled/scheduled_ride_rules.dart';
 
+import '../../integration_test/trip_options_way.dart';
+
 // Wave 5 D5.4 (parts a + b): state and time. Time cases also run under
 // TZ=Europe/Stockholm and TZ=America/New_York.
 
@@ -200,7 +202,7 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       // The fault stays on the island (S03); a tap does not reveal the menu.
       expect(find.text('Location updating…'), findsOneWidget);
-      await tester.longPress(find.byKey(const ValueKey('island-morph-shell')));
+      openIslandTools(tester);
       await tester.pumpAndSettle();
       await tester.tap(find.text('Menu'));
       await tester.pumpAndSettle();

@@ -153,13 +153,15 @@
   },
   "supportTicketMovera": "Movera support",
   "supportSendFailed": "Could not send. Try again.",
-  "supportSendToMovera": "Send to Movera",
-  "supportSentToMovera": "Sent to Movera. The answer shows here.",
-  "supportTripHelpSent": "Sent to Movera. You will find the answer in Support.",
-  "@supportTripHelpSent": {
-    "description": "Job 19: after help with one trip was sent from Trip details."
-  },
   "supportWriteToMovera": "Write to Movera",
+  "supportChatTitle": "Chat with Movera Support",
+  "@supportChatTitle": {
+    "description": "Driver new design (wmenu5, Q101): the support card's title in the main menu and on Support."
+  },
+  "supportStartChat": "Start chat",
+  "@supportStartChat": {
+    "description": "Driver new design (wmenu5, Q101): the support card's link in the main menu; it opens Support as before."
+  },
   "supportNoTicketsYet": "No messages to Movera yet.",
   "contentUpdateTitle": "Update the app",
   "contentUpdateBody": "This version of Movera Driver can no longer be used. Update it to keep driving.",
@@ -298,7 +300,7 @@
   "supportReplyHint": "Write a message",
   "supportReplySend": "Send",
   "supportTicketClosedNote": "This conversation is solved. Open a new ticket if you need more help.",
-  "supportTicketClosedWhere": "This conversation is solved. For more help, tap \"{button}\" on the Support page.",
+  "supportTicketClosedWhere": "This conversation is closed. For more help, tap \"{button}\" on the Support page.",
   "@supportTicketClosedWhere": {
     "description": "Job 14 (L-SUPPORT-RATING-DRIVER): end of a solved ticket; names the real button (supportWriteToMovera) instead of a \"new ticket\" button that does not exist.",
     "placeholders": {
@@ -331,5 +333,47 @@
   "noticeRefundTakenBody": "Money was taken from your next payout because the rider got money back for a trip.",
   "@noticeRefundTakenBody": {
     "description": "Job A7: bell body fallback for driver_refund_taken."
-  }
+  },
+  "tripPickerTitle": "Choose trip",
+  "@tripPickerTitle": {"description": "(Q103, ANSWERS 03:30) Driver new design P2, support trip picker (wtrip5, calendar wtrip3). the page title."},
+  "tripPickerChoose": "Choose",
+  "@tripPickerChoose": {"description": "(Q103, ANSWERS 03:30) Driver new design P2, support trip picker (wtrip5, calendar wtrip3). the button on each trip row."},
+  "tripPickerOneDay": "One day",
+  "@tripPickerOneDay": {"description": "(Q103, ANSWERS 03:30) Driver new design P2, support trip picker (wtrip5, calendar wtrip3). calendar mode."},
+  "tripPickerSeveralDays": "Several days",
+  "@tripPickerSeveralDays": {"description": "(Q103, ANSWERS 03:30) Driver new design P2, support trip picker (wtrip5, calendar wtrip3). calendar mode."},
+  "tripPickerWholeWeek": "Whole week",
+  "@tripPickerWholeWeek": {"description": "(Q103, ANSWERS 03:30) Driver new design P2, support trip picker (wtrip5, calendar wtrip3). calendar mode."},
+  "tripPickerShow": "Show {count, plural, =1{1 trip} other{{count} trips}}",
+  "@tripPickerShow": {"description": "(Q103, ANSWERS 03:30) Driver new design P2, support trip picker (wtrip5, calendar wtrip3). the calendar's button.", "placeholders": {"count": {"type": "int"}}},
+  "tripPickerRange": "{range} · {count, plural, =1{1 trip} other{{count} trips}}",
+  "@tripPickerRange": {"description": "(Q103, ANSWERS 03:30) Driver new design P2, support trip picker (wtrip5, calendar wtrip3). the chosen days and how many trips they hold.", "placeholders": {"range": {"type": "String"}, "count": {"type": "int"}}},
+  "tripPickerFinished": "Finished",
+  "@tripPickerFinished": {"description": "(driver-support-2) Trip picker filter: only trips that were completed."},
+  "tripPickerCancelled": "Cancelled",
+  "@tripPickerCancelled": {"description": "(driver-support-2) Trip picker filter: only trips that were cancelled."},
+  "tripPickerNone": "No trips here.",
+  "@tripPickerNone": {"description": "(driver-support-2) Trip picker: no trip for the chosen days and filter."},
+  "notifYouWrote": "You: {text}",
+  "@notifYouWrote": {"description": "(driver-support-2) wnot2: Notifications, a support conversation whose last words are the driver's own.", "placeholders": {"text": {"type": "String"}}},
+  "notifSupportWrote": "Movera Support: {text}",
+  "@notifSupportWrote": {"description": "(driver-support-2) wnot2: Notifications, a support conversation whose last words are support's.", "placeholders": {"text": {"type": "String"}}},
+  "supportWriteWithoutTrip": "Write without a trip",
+  "@supportWriteWithoutTrip": {"description": "(driver-support-2) Choose trip, topic Safety: the quiet line under the list (a trip that is going on is not in it)."},
+  "supportTripNotYours": "This trip is no longer yours. Your message goes to Movera without it. Try again.",
+  "@supportTripNotYours": {"description": "(driver-support-2) Support, 404 trip_not_found and the message could not be sent without the trip either."},
+  "supportWelcome": "Hi, welcome to Movera support.\nWhat is it about?",
+  "@supportWelcome": {"description": "Owner 2026-12-25 (driver-support-3.mp4). Write to Movera: Movera's first bubble; the choices stand under it. The rider app's words."},
+  "supportTellUs": "Thank you. Tell us what happened and we will help you.",
+  "@supportTellUs": {"description": "Owner 2026-12-25 (driver-support-3.mp4). Write to Movera: Movera's bubble after his choice. The rider app's words."},
+  "supportYes": "Yes",
+  "@supportYes": {"description": "PROPOSAL, waits for the owner (support AI, contract 0.18.323): the answer under a question of the AI chat; contract words.yes."},
+  "supportNo": "No",
+  "@supportNo": {"description": "PROPOSAL, waits for the owner (support AI, contract 0.18.323): the answer under a question of the AI chat; contract words.no."},
+  "supportAiName": "Movera AI assistant",
+  "@supportAiName": {"description": "PROPOSAL, waits for the owner (support AI, contract 0.18.323): the AI's name before its first message; contract words.name, the same in every language."},
+  "supportAiAgent": "AI support agent",
+  "@supportAiAgent": {"description": "PROPOSAL, waits for the owner (support AI, contract 0.18.323): under the AI's name in the top bar."},
+  "supportAiWriting": "is writing…",
+  "@supportAiWriting": {"description": "PROPOSAL, waits for the owner (support AI, contract 0.18.323): under the AI's name in the top bar while it writes."}
 }

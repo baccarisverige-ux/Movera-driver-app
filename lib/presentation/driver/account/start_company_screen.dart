@@ -5,9 +5,9 @@ import 'package:movera/core/account/driver_account.dart';
 import 'package:movera/core/account/driver_account_session.dart';
 import 'package:movera/core/account/org_number.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
-import 'package:movera/presentation/driver/account/account_style.dart';
+import 'package:movera/presentation/driver/account/account_look.dart';
 import 'package:movera/presentation/driver/account/fleet_actions.dart';
-import 'package:movera/presentation/driver/auth/widgets/auth_style.dart';
+import 'package:movera/widgets/movera_page.dart';
 import 'package:movera/widgets/owned_route_exit.dart';
 import 'package:movera/widgets/keep_above_keyboard.dart';
 
@@ -105,107 +105,70 @@ class _StartCompanyScreenState extends State<StartCompanyScreen> {
             !OrgNumber.isValid(_orgNumber.text, _country)
         ? (_country == 'FR' ? tr.acctOrgNumberFrRule : tr.acctOrgNumberSeRule)
         : null;
-    return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AccountStyle.appBar(
-        context,
-        tr.startCompanyTitle,
-        onBack: _busy ? null : () => maybePopOwned(context),
-      ),
-      body: SafeArea(
-        child: ListenableBuilder(
-          listenable: Listenable.merge([_name, _orgNumber, _address]),
-          builder: (context, _) => SingleChildScrollView(
-            key: const ValueKey('start-company'),
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+    return MoveraPage(
+      title: tr.startCompanyTitle,
+      // Nothing leaves the page while it is sent.
+      backButton: !_busy,
+      closeButton: !_busy,
+      body: ListenableBuilder(
+        listenable: Listenable.merge([_name, _orgNumber, _address]),
+        builder: (context, _) => FormPageBody(
+          key: const ValueKey('start-company'),
+          children: [
+            MoveraNotice(tr.startCompanyIntro),
+            MoveraBand(
+              separator: MoveraSeparator.full,
               children: [
-                Text(tr.startCompanyIntro, style: AccountStyle.body()),
-                if (fleet != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 10),
-                    child: Text(
-                      tr.startCompanyLeavesFleet(fleet.name),
-                      style: AccountStyle.hint(),
-                    ),
-                  ),
-                const SizedBox(height: 20),
-                _field(
-                  'start-company-name',
-                  tr.acctCompanyName,
-                  _name,
-                  capitalization: TextCapitalization.words,
+                MoveraField(
+                  key: const ValueKey('start-company-name'),
+                  label: tr.acctCompanyName,
+                  controller: _name,
+                  enabled: !_busy,
+                  textCapitalization: TextCapitalization.words,
                 ),
-                _field(
-                  'start-company-org',
-                  _country == 'FR' ? tr.acctOrgNumberFr : tr.acctOrgNumberSe,
-                  _orgNumber,
-                  hint: OrgNumber.hintFor(_country),
-                  error: orgError,
-                  keyboard: TextInputType.number,
-                  formatters: [
+                MoveraField(
+                  key: const ValueKey('start-company-org'),
+                  label: _country == 'FR'
+                      ? tr.acctOrgNumberFr
+                      : tr.acctOrgNumberSe,
+                  controller: _orgNumber,
+                  enabled: !_busy,
+                  hintText: OrgNumber.hintFor(_country),
+                  errorText: orgError,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [
                     FilteringTextInputFormatter.allow(RegExp(r'[0-9 \-]')),
                     LengthLimitingTextInputFormatter(
                       OrgNumber.maxLengthFor(_country),
                     ),
                   ],
                 ),
-                _field(
-                  'start-company-address',
-                  tr.acctCompanyAddress,
-                  _address,
-                  hint: tr.acctCompanyAddressHint,
-                  capitalization: TextCapitalization.sentences,
-                ),
-                if (_error != null) AccountErrorLine(_error!),
-                const SizedBox(height: 16),
-                KeepAboveKeyboard(
-                  child: AccountButton(
-                    key: const ValueKey('start-company-send'),
-                    label: tr.startCompanySend,
-                    busy: _busy,
-                    onPressed: _complete ? _send : null,
-                  ),
+                MoveraField(
+                  key: const ValueKey('start-company-address'),
+                  label: tr.acctCompanyAddress,
+                  controller: _address,
+                  enabled: !_busy,
+                  hintText: tr.acctCompanyAddressHint,
+                  textCapitalization: TextCapitalization.sentences,
                 ),
               ],
             ),
-          ),
+            if (fleet != null)
+              MoveraNotice(tr.startCompanyLeavesFleet(fleet.name)),
+            if (_error != null) ErrorNotice(_error!),
+            MoveraButtons([
+              KeepAboveKeyboard(
+                child: MoveraButton(
+                  key: const ValueKey('start-company-send'),
+                  label: tr.startCompanySend,
+                  busy: _busy,
+                  onTap: _complete ? _send : null,
+                ),
+              ),
+            ]),
+          ],
         ),
       ),
     );
   }
-
-  Widget _field(
-    String key,
-    String label,
-    TextEditingController controller, {
-    String? hint,
-    String? error,
-    TextInputType? keyboard,
-    TextCapitalization capitalization = TextCapitalization.none,
-    List<TextInputFormatter>? formatters,
-  }) => Padding(
-    padding: const EdgeInsets.only(bottom: 16),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(bottom: 6),
-          child: Text(label, style: AccountStyle.label()),
-        ),
-        TextField(
-          key: ValueKey(key),
-          controller: controller,
-          enabled: !_busy,
-          keyboardType: keyboard,
-          textCapitalization: capitalization,
-          inputFormatters: formatters,
-          style: AuthText.urbanist(size: 15),
-          cursorColor: AccountStyle.ink,
-          decoration: AccountStyle.decoration(hint: hint, error: error),
-        ),
-      ],
-    ),
-  );
 }

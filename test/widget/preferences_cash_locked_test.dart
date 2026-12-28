@@ -9,6 +9,7 @@ import 'package:movera/core/content/driver_app_texts.dart';
 import 'package:movera/core/dispatch/offer_rules.dart';
 import 'package:movera/core/settings/settings_repository.dart';
 import 'package:movera/presentation/driver/preferences/preferences.dart';
+import 'package:movera/widgets/movera_page.dart';
 
 /// Contract 0.18.185 (job 0.18.180, owner "Write nothing only keep it on
 /// cant turn it off"): pay in car (Kontantresor) is always on; Ride
@@ -21,6 +22,10 @@ class _Settings extends SettingsRepository {
   Future<void> save(String section, Map<String, dynamic> values) async =>
       saves.add(section);
 }
+
+final _lock = find.byWidgetPredicate(
+  (w) => w is MoveraPageIcon && w.icon == MoveraIcon.lockKeyhole,
+);
 
 const _row = ValueKey<String>('preferences-cash-locked');
 
@@ -108,10 +113,7 @@ void main() {
           .map((t) => t.data)
           .toList();
       expect(texts, [title], reason: 'no new text (owner "Write nothing")');
-      expect(
-        find.descendant(of: row, matching: find.byIcon(Icons.lock_rounded)),
-        findsOneWidget,
-      );
+      expect(find.descendant(of: row, matching: _lock), findsOneWidget);
       if (lang == 'sv') expect(_count(tester), (_n, _n), reason: 'all on');
     });
   }

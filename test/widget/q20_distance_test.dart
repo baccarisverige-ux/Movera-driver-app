@@ -56,20 +56,24 @@ void main() {
 
   testWidgets('the Radar card: pickup in metres, trip in km', (tester) async {
     await _pump(tester, RadarOfferCard(offer: _offer(), onMatch: () {}));
-    expect(find.text('650 m away'), findsOneWidget);
-    expect(find.text('9 min trip · 4.2 km'), findsOneWidget);
+    expect(find.text('2 min · 650 m'), findsOneWidget);
+    expect(find.text('9 min · 4.2 km'), findsOneWidget);
     expect(find.textContaining('0.7 km'), findsNothing);
   });
 
-  testWidgets('an admin text with {km} alone keeps the number', (tester) async {
+  testWidgets("the admin's own words for the stops show, the km as a number", (
+    tester,
+  ) async {
     DriverAppTexts.overrides = const DriverAppTextOverrides({
-      'en': {'offer.kmAway': 'Pickup {km}'},
+      'en': {'offer.pickup': 'Collect', 'offer.dropoff': 'Leave'},
     });
     addTearDown(DriverAppTexts.reset);
     await _pump(
       tester,
       RadarOfferCard(offer: _offer(pickupKm: 2.3), onMatch: () {}),
     );
-    expect(find.text('Pickup 2.3'), findsOneWidget);
+    expect(find.text('Collect'), findsOneWidget);
+    expect(find.text('Leave'), findsOneWidget);
+    expect(find.text('2 min · 2.3 km'), findsOneWidget);
   });
 }

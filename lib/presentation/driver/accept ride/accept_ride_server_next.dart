@@ -126,7 +126,11 @@ class _ServerNextOffers {
   /// next trips back on with it) shows it ON again. No new text.
   void _onOfflinePlan() {
     final s = _s;
-    if (!s.mounted || s._stage != ActiveRideStage.onTrip) return;
+    if (!s.mounted) return;
+    if (LiveDriverServices.instance?.presence.onTrip == true) {
+      s._rebuild(() => s._sheet.radarOff = OfflineAfterTrips.pending.value);
+    }
+    if (s._stage != ActiveRideStage.onTrip) return;
     if (OfflineAfterTrips.pending.value) {
       if (s._onTripRadarOn) _AcceptRideTripNext(s)._stopOnTripRadar();
       return;
@@ -149,10 +153,11 @@ class _ServerNextOffers {
     if (presence == null) return;
     final failed = await presence.setNextTrips(on: on);
     final s = _s;
-    if (failed == null || !s.mounted || s._stage != ActiveRideStage.onTrip) {
-      return;
-    }
-    if (on) {
+    if (failed == null || !s.mounted) return;
+    s._sheet.refused(on: on);
+    if (s._stage != ActiveRideStage.onTrip) {
+      // On the way to the pickup only the button goes back.
+    } else if (on) {
       _AcceptRideTripNext(s)._stopOnTripRadar();
     } else if (s._onTripRadarState == _OnTripRadarState.stopped) {
       s._rebuild(() => s._onTripRadarState = _OnTripRadarState.off);

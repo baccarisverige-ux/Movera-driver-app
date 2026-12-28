@@ -251,11 +251,12 @@ div.fire('touchend');
 map.moveCamera({tilt: 0});
 div.fire('touchstart', [touch(100,100),touch(200,100)]);
 div.fire('touchmove', [touch(100,50),touch(200,50)]);
-assert.equal(map.getTilt(), 15, 'Two-finger up tilts');
+// Owner 2026-12-14 and 2026-12-24: the driver's map stays flat.
+assert.equal(map.getTilt(), 0, 'Two-finger up keeps the map flat');
 div.fire('touchmove', [touch(100,-300),touch(200,-300)]);
-assert.equal(map.getTilt(), 67.5, 'Tilt clamps to 67.5');
+assert.equal(map.getTilt(), 0, 'A long two-finger drag up keeps it flat');
 div.fire('touchmove', [touch(100,400),touch(200,400)]);
-assert.equal(map.getTilt(), 0, 'Two-finger down flattens');
+assert.equal(map.getTilt(), 0, 'Two-finger down keeps it flat');
 div.fire('touchend');
 const beforeTap = map.getZoom();
 div.fire('touchstart', [touch(100,100),touch(200,100)]);
@@ -443,8 +444,9 @@ assert.equal(map.camera.center.y, 224, '75% screen anchor above overlays');
 // Owner 2026-10-31 (Rules plan/driver-pin/SPEC.md): the own vehicle is a
 // native marker (Maps places it on every frame: no overlay that lags the
 // map under a pinch; no size that steps with the zoom) drawn as Symbols:
-// the teal face on the car's marker, the white outline, the mint-grey
-// wall (tilted map only) and the shadow on native markers under it, and a
+// (the owner's own arrow, in the look of 2026-12-26) the light blue face on
+// the car's marker with its three lighter steps to the tip on it, the white
+// edge, the thin grey side and the shadow on native markers under it, and a
 // grey halo circle (60 pt) (lib MoveraVehicleMarker; keep in step).
 assert.equal(api.vehicleRotation(90, 90), 0, 'Heading-up: the arrow points up');
 assert.equal(api.vehicleRotation(90, 30), 60, 'Map turned 30: the arrow turns back by 30');
@@ -461,12 +463,18 @@ const box = path => { const p = points(path);
 {
   const flat = api.arrowLayers(0, 0);
   const b = box(flat.outline);
-  assert.ok(Math.abs(b.w - 18) < 1 && Math.abs(b.h - 21) < 1, `Flat arrow about 18 x 21 pt (${b.w} x ${b.h})`);
+  assert.ok(Math.abs(b.w - 50 / 3) < .6 && Math.abs(b.h - 20) < .8, `Flat arrow about 17 x 20 pt (${b.w} x ${b.h})`);
   assert.ok(Math.abs(b.top + b.bottom) < 1, 'Centred on the position');
-  assert.equal(flat.wallBottom, null, 'Seen from above: no thickness');
+  const shifted = (path, dx, dy) => points(path).map(p => [p[0] + dx, p[1] + dy]);
+  const same = (a, b2) => a.length === b2.length && a.every((p, i) =>
+    Math.abs(p[0] - b2[i][0]) < .011 && Math.abs(p[1] - b2[i][1]) < .011);
+  assert.ok(same(points(flat.side), shifted(flat.outline, 0, .9)), 'One thin side at its back');
   // Turned 90 degrees on screen: it points right, the box turns with it.
   const right = box(api.arrowLayers(90, 0).outline);
-  assert.ok(Math.abs(right.w - 21) < 1 && Math.abs(right.h - 18) < 1, 'Turned 90: 21 x 18');
+  assert.ok(Math.abs(right.w - 20) < .8 && Math.abs(right.h - 50 / 3) < .6, 'Turned 90: 20 x 17');
+  // Phones turn the flat picture as a whole, its side too: so here.
+  assert.ok(same(points(api.arrowLayers(90, 0).side), shifted(api.arrowLayers(90, 0).outline, -.9, 0)),
+    'Seen from above the side turns with the arrow');
   const tip = points(api.arrowLayers(90, 0).outline).reduce((a, q) => q[0] > a[0] ? q : a);
   assert.ok(Math.abs(tip[1]) < 1, 'Its tip is on the right, on the axis');
   // Owner: one size at every zoom and tilt. Tilted, the arrow lies in
@@ -481,12 +489,11 @@ const box = path => { const p = points(path);
       `Same long side at rotation ${rotation}, tilt ${tilt}`);
   }
   const tilted = api.arrowLayers(90, 67.5);
-  const t = box(tilted.outline), wall = box(tilted.wallBottom);
+  const t = box(tilted.outline);
   assert.ok(t.w < flatLong + .1, `Tilted, across: no growth (${t.w})`);
   const up = box(api.arrowLayers(0, 67.5).outline);
-  assert.ok(up.h < 14, 'Pointing up a tilted map: foreshortened');
-  assert.ok(wall.bottom - t.bottom > 3 && wall.bottom - t.bottom < 4.5, 'A 3-4 pt thickness under it');
-  assert.ok(tilted.wallTop, 'Two-tone wall');
+  assert.ok(up.h < 15 * .8, 'Pointing up a tilted map: foreshortened');
+  assert.ok(same(points(tilted.side), shifted(tilted.outline, 0, .9)), 'Tilted: the side straight under it');
 }
 {
   const {url, radiusPx} = api.haloIcon();
@@ -508,9 +515,8 @@ assert.equal(arrow().url, undefined, 'Not the raster icon (a raster icon cannot 
 assert.equal(arrow().path, api.arrowLayers(90, 0).face, 'North-up: the face turned to the compass heading');
 assert.equal(arrow().scale, 1, 'Drawn in points, whatever the zoom');
 assert.deepEqual([arrow().anchor.x, arrow().anchor.y], [0, 0], 'Centred on the position');
-assert.equal(arrow().fillColor, '#00A8C0', 'Teal face');
-assert.equal(arrow().strokeColor, '#0090A8', 'Darker teal inner edge');
-assert.equal(arrow().strokeWeight, 1);
+assert.equal(arrow().fillColor, '#50B4F3', 'Light blue face');
+assert.equal(arrow().strokeWeight, 0, 'No darker line round it');
 assert.equal(marker.options.title, undefined, 'No tooltip on the car');
 assert.equal(marker.options.clickable, false, 'No info window on the car');
 map.moveCamera({heading:90});
@@ -536,28 +542,40 @@ for (const zoom of [5, 11.7, 15, 18, 21]) {
 // The layers: native markers under the face, following the car.
 const parts = api.vehicleParts(7);
 const layer = name => parts.under[name];
-assert.equal(MarkerMock.all.length - markersBefore, 8, 'The face, six layers and the halo under it');
-assert.equal(layer('outline').getIcon().fillColor, '#F0FAFA', 'White outline');
+assert.equal(MarkerMock.all.length - markersBefore, 10, 'The face, five layers and the halo under it, three steps on it');
+assert.equal(layer('outline').getIcon().fillColor, '#FFFFFF', 'White outline');
 assert.equal(layer('outline').getIcon().path, api.arrowLayers(0, 0).outline);
-assert.equal(layer('shadowInner').getIcon().fillColor, '#000000', 'Dark shadow');
+assert.equal(layer('shadowInner').getIcon().fillColor, '#1E2636', 'Dark shadow');
 assert.ok(['shadowInner', 'shadowMid', 'shadowOuter'].reduce((sum, name) =>
   sum + layer(name).getIcon().fillOpacity, 0) <= .25, 'Soft: at most 25 %, fading out');
-assert.equal(layer('wallBottom').getVisible(), false, 'Seen from above: no wall');
+assert.equal(layer('side').getVisible(), true, 'Seen from above: its thin side');
 map.moveCamera({tilt: 67.5});
-assert.equal(layer('wallBottom').getVisible(), true, 'Tilted: the wall shows on that frame');
-assert.equal(layer('wallBottom').getIcon().fillColor, '#B0CCCC');
-assert.equal(layer('wallTop').getIcon().fillColor, '#C8E0E0');
+assert.equal(layer('side').getIcon().path, api.arrowLayers(0, 68).side, 'Tilted: the side on that frame');
+assert.equal(layer('side').getIcon().fillColor, '#BEC6D1');
 assert.equal(arrow().path, api.arrowLayers(0, 68).face, 'Tilting redraws the face in perspective (whole degrees)');
 const at68 = arrow();
 map.moveCamera({tilt: 67.8});
 assert.equal(arrow(), at68, 'A fraction of a degree of tilt is not a new icon');
 map.moveCamera({tilt: 0});
-for (const name of ['shadowOuter', 'shadowMid', 'shadowInner', 'wallBottom', 'wallTop', 'outline']) {
+for (const name of ['shadowOuter', 'shadowMid', 'shadowInner', 'side', 'outline']) {
   const m = layer(name);
   assert.equal(m.getMap(), map, `${name} on the car's map`);
   assert.deepEqual(m.getPosition(), {x:1,y:2}, `${name} under the car`);
   assert.equal(m.getZIndex(), 11, `${name} under the face`);
   assert.equal(m.options.clickable, false);
+}
+// The face gets lighter to the tip: three smaller pieces on it, in order.
+{
+  let reach = Infinity;
+  for (const [name, color] of [['faceLow', '#57B8F4'], ['faceMid', '#61BEF7'], ['faceTip', '#6AC4F9']]) {
+    const m = layer(name), b = box(m.getIcon().path);
+    assert.equal(m.getIcon().fillColor, color);
+    assert.equal(m.getZIndex(), 12, `${name} on the face`);
+    assert.equal(m.getMap(), map); assert.equal(m.options.clickable, false);
+    assert.deepEqual(m.getPosition(), {x:1,y:2});
+    assert.ok(b.bottom < reach && b.h > 3, `${name} ends nearer the tip`);
+    reach = b.bottom;
+  }
 }
 // The halo: one screen-facing native marker under the arrow (a 60 pt
 // circle on screen at every zoom and tilt), not clickable, no circle on
@@ -584,7 +602,7 @@ assert.deepEqual(layer('outline').getPosition(), {x:3,y:4}, 'A Flutter marker up
 assert.deepEqual(halo.getPosition(), {x:3,y:4}, 'and the halo');
 assert.equal(halo.getZIndex(), 0, 'The halo stays under the trip pins when the car moves up');
 assert.equal(layer('outline').getZIndex(), 19);
-assert.equal(arrow().fillColor, '#00A8C0', 'The update keeps the Symbol arrow, not the raster');
+assert.equal(arrow().fillColor, '#50B4F3', 'The update keeps the Symbol arrow, not the raster');
 assert.equal(marker.options.title, undefined);
 marker.setVisible(false);
 assert.equal(layer('outline').getVisible(), false, 'Hidden car: hidden layers');
@@ -611,7 +629,7 @@ assert.equal(halo.getMap(), null, 'The halo leaves with the car');
 {
   const late = new maps.Marker({title:'Driver camera vehicle', position:{x:1,y:2}, visible:true});
   late.setMap(map);
-  assert.equal(late.getIcon().fillColor, '#00A8C0', 'Default icon: the Symbol arrow already');
+  assert.equal(late.getIcon().fillColor, '#50B4F3', 'Default icon: the Symbol arrow already');
   late.setOptions({icon:{url:'vehicle.png',scaledSize:{width:64,height:64}}});
   api.vehicle(7, 90);
   assert.equal(late.getIcon().path, api.arrowLayers(90, 0).face, 'Late raster ignored; the arrow turns with the heading');
@@ -650,20 +668,22 @@ div.fire('touchend', [], {target: mapSurface});
 remove(); const count = gestures; div.fire('pointerdown', [], mouse(100,100));
 div.fire('pointermove', [], mouse(120,100));
 assert.equal(gestures,count,'Disposed Flutter listener released');
-// Tilt follows zoom live: every pinch frame on a vector map moves zoom and
-// tilt together in one camera move (lib DriverCameraPolicy.tiltForZoom:
-// 0 deg at zoom 12, linear to 67.5 deg at zoom 15.5, under the SDK limit).
+// The map is flat at every zoom (owner 2026-12-14 and 2026-12-24): every
+// pinch frame on a vector map moves the zoom and leaves the tilt at 0. The
+// curve the tilt followed before is kept but off (lib
+// DriverCameraPolicy.tiltForZoom: 0 deg at zoom 12, linear to 67.5 deg at
+// zoom 15.5, under the SDK limit).
 {
   const sdkMax = z => z <= 10 ? 30 : z <= 14 ? 30 + (z - 10) / 4 * 15 :
     z < 15.5 ? 45 + (z - 14) / 1.5 * 22.5 : 67.5;
-  const curve = z => Math.min(67.5 * Math.min(1, Math.max(0, (z - 12) / 3.5)), sdkMax(z));
+  const keptCurve = z => Math.min(67.5 * Math.min(1, Math.max(0, (z - 12) / 3.5)), sdkMax(z));
   // The line stays under the SDK limit (no clamp) and is at full tilt
   // from zoom 15.5, guidance standstill (15) already near 58 deg.
-  for (let z = 12.05; z < 15.5; z += .05) assert.ok(curve(z) < sdkMax(z), `no SDK clamp at ${z}`);
-  assert.equal(curve(15.5), 67.5);
-  assert.ok(Math.abs(curve(15) - 67.5 * 3 / 3.5) < 1e-9);
+  for (let z = 12.05; z < 15.5; z += .05) assert.ok(keptCurve(z) < sdkMax(z), `no SDK clamp at ${z}`);
+  assert.equal(keptCurve(15.5), 67.5);
+  assert.ok(Math.abs(keptCurve(15) - 67.5 * 3 / 3.5) < 1e-9);
   // The locate view (zoom 15) gets a strong tilt from the same curve.
-  assert.ok(curve(15) > 55 && curve(15) < sdkMax(15), 'Locate view: strong tilt under the SDK limit');
+  assert.ok(keptCurve(15) > 55 && keptCurve(15) < sdkMax(15), 'Locate view: strong tilt under the SDK limit');
   const liveDiv = new Element('plugins.flutter.io/google_maps_9');
   context.document.querySelector = () => ({content: 'configured-vector-style'});
   const live = new maps.Map(liveDiv, {});
@@ -685,55 +705,49 @@ assert.equal(gestures,count,'Disposed Flutter listener released');
   pinch(960, 60, 60); // and back out
   for (let i = 0; i < trace.length; i++) {
     const [zoom, tilt] = trace[i];
-    assert.ok(Math.abs(tilt - curve(zoom)) < 1e-9,
-      `Pinch frame ${i}: tilt ${tilt} follows zoom ${zoom} live`);
+    assert.equal(tilt, 0, `Pinch frame ${i}: flat at zoom ${zoom}`);
     if (i && i !== zoomIn) {
-      const [z0, t0] = trace[i - 1];
-      assert.ok(Math.sign(zoom - z0) === Math.sign(tilt - t0) ||
-        (zoom <= 12 && tilt === 0) || (zoom >= 15.5 && z0 >= 15.5 && tilt === 67.5) ||
-        tilt === t0 && Math.abs(zoom - z0) < 1e-9,
-        `Pinch frame ${i}: tilt moves with the zoom`);
+      const [z0] = trace[i - 1];
+      assert.ok(i < zoomIn ? zoom >= z0 : zoom <= z0,
+        `Pinch frame ${i}: the zoom goes the fingers' way`);
     }
   }
-  assert.ok(trace[zoomIn - 1][0] > 15.5 && trace[zoomIn - 1][1] > 59,
-    'Pinching in raises the horizon');
+  assert.ok(trace[zoomIn - 1][0] > 15.5 && trace[zoomIn - 1][1] === 0,
+    'Pinching in zooms and stays flat');
   assert.ok(trace[trace.length - 1][0] < 12 && trace[trace.length - 1][1] === 0,
-    'Pinching out flattens');
-  // A tilt set by hand is kept as an offset while zooming.
+    'Pinching out stays flat');
+  // A tilt left on the map (from before) goes with the first pinch.
   live.moveCamera({zoom: 14, tilt: 40});
   clock += 400;
   liveDiv.fire('touchstart', [touch(150, 400), touch(250, 400)]);
   liveDiv.fire('touchmove', [touch(140, 400), touch(260, 400)]);
   liveDiv.fire('touchend');
-  assert.ok(Math.abs(live.getTilt() - (40 + curve(live.getZoom()) - curve(14))) < 1e-9,
-    'A hand-set tilt rides along with the zoom');
+  assert.ok(live.getZoom() > 14 && live.getTilt() === 0, 'A pinch flattens a tilted map');
   // Pinch while tilted, slowly, with both fingers drifting up the screen
   // (a real thumb + finger pinch): every frame zooms by the span ratio and
-  // the tilt rides with the zoom. The hand-tilt mode cannot take it over.
+  // the map is flat. The drift is never taken for a tilt.
   live.moveCamera({zoom: 14, tilt: 60});
   clock += 400;
   let span = 200, mid = 500;
   liveDiv.fire('touchstart', [touch(200 - span / 2, mid), touch(200 + span / 2, mid)]);
   for (let i = 0; i < 40; i++) {
-    const zoom0 = live.getZoom(), tilt0 = live.getTilt();
+    const zoom0 = live.getZoom();
     const next = span * 1.012, nextMid = mid - 3;
     liveDiv.fire('touchmove', [touch(200 - next / 2, nextMid), touch(200 + next / 2, nextMid)]);
     assert.ok(Math.abs(live.getZoom() - (zoom0 + Math.log2(next / span))) < 1e-9,
       `Slow tilted pinch frame ${i} zooms by the finger spread`);
-    assert.ok(Math.abs(live.getTilt() -
-      Math.min(Math.max(tilt0 + curve(live.getZoom()) - curve(zoom0), 0), sdkMax(live.getZoom()))) < 1e-9,
-      `Slow tilted pinch frame ${i}: tilt follows the zoom, not the drift`);
+    assert.equal(live.getTilt(), 0, `Slow tilted pinch frame ${i}: flat, whatever the drift`);
     span = next; mid = nextMid;
   }
   liveDiv.fire('touchend');
   assert.ok(live.getZoom() > 14.6, 'A slow pinch while tilted zooms');
-  // A deliberate two-finger drag (no pinch) still tilts by hand.
+  // A deliberate two-finger drag (no pinch) does not tilt either.
   live.moveCamera({zoom: 15, tilt: 50});
   clock += 400;
   liveDiv.fire('touchstart', [touch(150, 500), touch(250, 500)]);
   liveDiv.fire('touchmove', [touch(150, 480), touch(250, 480)]);
   liveDiv.fire('touchend');
-  assert.equal(live.getTilt(), 56, 'Two-finger drag up tilts by hand');
+  assert.equal(live.getTilt(), 0, 'Two-finger drag up never tilts');
   assert.equal(live.getZoom(), 15, 'and keeps the zoom');
   // Waiting at a stop: the map stays flat while the driver zooms.
   api.tiltFollowsZoom(9, false);
@@ -744,7 +758,7 @@ assert.equal(gestures,count,'Disposed Flutter listener released');
   liveDiv.fire('touchend');
   assert.ok(live.getZoom() > 14.3 && live.getTilt() === 0, 'Waiting map zooms flat');
   api.tiltFollowsZoom(9, true);
-  // Wheel / trackpad zoom glides with the tilt bound to the zoom.
+  // Wheel / trackpad zoom glides, flat too.
   let wheelGestures = 0;
   const removeWheel = api.listen(9, () => wheelGestures++);
   live.moveCamera({zoom: 12, tilt: 0});
@@ -752,14 +766,12 @@ assert.equal(gestures,count,'Disposed Flutter listener released');
   assert.equal(wheel.defaultPrevented, true, 'Vector wheel zoom is ours');
   assert.equal(wheel.propagationStopped, true);
   assert.equal(wheelGestures, 1, 'Wheel releases follow');
-  let lastZoom = live.getZoom(), lastTilt = live.getTilt(), glideFrames = 0;
+  let lastZoom = live.getZoom(), glideFrames = 0;
   while (frames.length && glideFrames < 200) {
     frames.shift()(); glideFrames++;
-    assert.ok(live.getZoom() >= lastZoom && live.getTilt() >= lastTilt,
-      'Wheel glide zooms in and tilts up together');
-    assert.ok(Math.abs(live.getTilt() - curve(live.getZoom())) < 1e-9,
-      'Wheel glide frame keeps tilt on the zoom curve');
-    lastZoom = live.getZoom(); lastTilt = live.getTilt();
+    assert.ok(live.getZoom() >= lastZoom, 'Wheel glide zooms in');
+    assert.equal(live.getTilt(), 0, 'Wheel glide frame stays flat');
+    lastZoom = live.getZoom();
   }
   assert.ok(glideFrames > 3, 'Wheel zoom glides over several frames');
   assert.ok(Math.abs(live.getZoom() - 13) < 1e-9, 'Wheel reaches its goal (at most 1 level per event)');
@@ -814,7 +826,7 @@ queueMicrotask(() => {
         queueMicrotask(() => {
           api.configure(8, 100, 400, .75);
           assert.ok(panned && panned.y > 0, 'A raised sheet glides the followed car up');
-          console.log('PASS: vector palette, tap-safe release, gesture lock, drag, pan, pinch/twist, tilt, live tilt-with-zoom, wheel glide, taps, anchor, look-ahead, sheet glide, native position arrow with halo and locate view');
+          console.log('PASS: vector palette, tap-safe release, gesture lock, drag, pan, pinch/twist, flat at every zoom, wheel glide, taps, anchor, look-ahead, sheet glide, native position arrow with halo and locate view');
         });
       });
     });

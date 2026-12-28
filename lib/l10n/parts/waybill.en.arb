@@ -1,0 +1,6 @@
+{
+  "waybillTrip": "Trip",
+  "@waybillTrip": {
+    "description": "The waybill: the head over the trip number, time, places and fare."
+  }
+}

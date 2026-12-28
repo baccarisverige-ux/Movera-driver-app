@@ -19,7 +19,6 @@ import 'package:movera/l10n/app_localizations.dart';
 import 'package:movera/presentation/driver/destination%20mode/destination_confirm.dart';
 import 'package:movera/presentation/driver/destination%20mode/destination_picker.dart';
 import 'package:movera/presentation/driver/home/components/reservation_route_map.dart';
-import 'package:movera/presentation/driver/promotions/campaign_area_map.dart';
 import 'package:movera/presentation/driver/ride%20history/history%20detail/history_detail.dart';
 import 'package:movera/presentation/driver/ride%20history/history%20detail/trip_details_page.dart';
 import 'package:movera/presentation/driver/scheduled%20rides/scheduled_rides.dart';
@@ -265,14 +264,9 @@ void main() {
         ),
         text: text,
       );
-      final sheet = find
-          .ancestor(
-            of: find.byKey(const ValueKey<String>('destination-confirm')),
-            matching: find.byWidgetPredicate(
-              (w) => w is Container && w.decoration is BoxDecoration,
-            ),
-          )
-          .last;
+      final sheet = find.byKey(
+        const ValueKey<String>('destination-confirm-sheet'),
+      );
       await _free(t, 'destination x$text', sheet);
       await t.pumpWidget(const SizedBox());
     });
@@ -364,28 +358,6 @@ void main() {
       'past ride',
       find.byKey(const ValueKey<String>('history-route-source')),
     );
-    await t.pumpWidget(const SizedBox());
-  });
-
-  testWidgets('Campaign area: the logo is on the small map', (t) async {
-    await show(
-      t,
-      const Scaffold(
-        body: Center(
-          child: Padding(
-            padding: EdgeInsets.all(16),
-            child: CampaignAreaMap(
-              area: [
-                GeoPoint(59.3, 18.0),
-                GeoPoint(59.35, 18.0),
-                GeoPoint(59.35, 18.1),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-    await _free(t, 'campaign', null);
     await t.pumpWidget(const SizedBox());
   });
 }

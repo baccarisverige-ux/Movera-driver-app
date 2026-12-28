@@ -8,6 +8,7 @@ import 'package:movera/core/auth/signed_out_notice.dart';
 import 'package:movera/core/legal/driver_legal.dart';
 import 'package:movera/core/routing/offer_routes.dart';
 import 'package:movera/core/safety/driver_sos.dart';
+import 'package:movera/core/safety/kept_ride_checks.dart';
 
 /// The sign-in flow's state between its three steps, over [AuthRepository].
 ///
@@ -38,6 +39,16 @@ class AuthController {
   /// Round 4b: the Apple / Google identity being linked (its names and
   /// e-mail prefill the details step); null for a phone sign-in.
   ProviderLink? providerLink;
+
+  /// The terms box as ticked on the sign-in page for the sign-in under way;
+  /// recorded when it succeeds ([DriverLegal.signedInWith]).
+  TermsTick? termsTick;
+
+  Future<void> _recordTick() {
+    final tick = termsTick;
+    termsTick = null;
+    return DriverLegal.instance.signedInWith(tick);
+  }
 
   /// The phone the session was opened with (shown read-only on the
   /// details step); null when the session came from an earlier launch.
@@ -71,6 +82,7 @@ class AuthController {
     lastChallenge = null;
     signInResult = result;
     signedInPhone = challenge.phone;
+    await _recordTick();
     await onSignedIn?.call();
     return result;
   }
@@ -94,6 +106,7 @@ class AuthController {
         providerLink = null;
         signInResult = result;
         signedInPhone = null;
+        await _recordTick();
         await onSignedIn?.call();
       case ProviderPhoneRequired(:final link):
         providerLink = link;
@@ -136,6 +149,9 @@ class AuthController {
       lastChallenge = null;
       providerLink = null;
       signedInPhone = null;
+      // The scan shows no terms box.
+      termsTick = null;
+      await _recordTick();
       await onSignedIn?.call();
     }
     return result;
@@ -177,6 +193,8 @@ class AuthController {
     // driver is told it was not sent.
     // Not awaited: sign-out never waits for the phone storage.
     unawaited(DriverSos.signedOut().catchError((Object _) {}));
+    // Kept Ride check reports are this driver's too.
+    unawaited(KeptRideChecks.signedOut().catchError((Object _) {}));
     // Contract v0.18.5 `auth.signedOut.ownSignOut`: no message after the
     // driver's own Sign out.
     SignedOutNotice.clear();

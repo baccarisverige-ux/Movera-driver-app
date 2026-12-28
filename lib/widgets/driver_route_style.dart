@@ -191,8 +191,14 @@ abstract final class DriverRouteStyle {
 
   /// Draws [path] in the route-line look on a drawn (non-Google) map
   /// picture: a line [width] wide that runs from [pickupColor] at the
-  /// path's start to [destinationColor] at its end, no outline.
-  static void paintOn(Canvas canvas, Path path, {double width = 4}) {
+  /// path's start to [destinationColor] at its end, no outline. [color]: one
+  /// colour for the whole line instead (a booked ride's blue).
+  static void paintOn(
+    Canvas canvas,
+    Path path, {
+    double width = 4,
+    Color? color,
+  }) {
     final metrics = path.computeMetrics().toList();
     Offset start = path.getBounds().centerLeft;
     Offset end = path.getBounds().centerRight;
@@ -209,7 +215,7 @@ abstract final class DriverRouteStyle {
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round
         ..shader = LinearGradient(
-          colors: const [pickupColor, destinationColor],
+          colors: [color ?? pickupColor, color ?? destinationColor],
         ).createShader(Rect.fromPoints(start, end)),
     );
   }

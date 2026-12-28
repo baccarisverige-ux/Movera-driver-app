@@ -14,7 +14,6 @@ import 'package:movera/core/routing/offer_routes.dart';
 import 'package:movera/core/scheduled/server_reservations.dart';
 import 'package:movera/presentation/driver/home/components/reservation_route_map.dart';
 import 'package:movera/presentation/driver/scheduled%20rides/scheduled_rides.dart';
-import 'package:movera/widgets/booked_route_marks.dart';
 import 'package:movera/widgets/custom_google_map.dart';
 
 import '../../integration_test/headless_map_platform.dart';
@@ -183,7 +182,7 @@ void main() {
         find.byType(ReservationRouteMap),
       );
       expect(map.route, isEmpty);
-      expect(map.markerIcon, isNotNull, reason: 'black and white pins');
+      expect(map.markerIcon, isNotNull, reason: 'the page\'s own pins');
       expect(_asked.where((p) => p.contains('/routes/')), isEmpty);
       await tester.pumpWidget(const SizedBox());
     },
@@ -204,12 +203,13 @@ void main() {
       final page = tester.widget<ReservationRouteMapPage>(
         find.byType(ReservationRouteMapPage),
       );
-      expect(page.bookedMarks, isTrue);
+      expect(page.request.pickupTime, isNotEmpty);
       final details = find.byKey(const ValueKey('reservation-route-details'));
       expect(
         find.descendant(
           of: details,
-          matching: find.byType(BookedRouteMarkIcon),
+          // Owner 2026-12-25: the trip sheet's green and red pins.
+          matching: find.byType(Image),
         ),
         findsNWidgets(2),
       );
@@ -222,23 +222,15 @@ void main() {
     },
   );
 
-  test('address marks are black and white (no green ring, no red pin)', () {
+  test('address marks are the green dot and the red square (wsch3, wsd1)', () {
     const dir = 'lib/presentation/driver/scheduled rides';
     for (final f in [
       'scheduled_rides_cards.dart',
       'scheduled_rides_details.dart',
     ]) {
       final src = File('$dir/$f').readAsStringSync();
-      expect(
-        src.contains('BookedRouteMarkIcon(RouteMarkKind.pickup)'),
-        isTrue,
-        reason: f,
-      );
-      expect(
-        src.contains('BookedRouteMarkIcon(RouteMarkKind.dropoff)'),
-        isTrue,
-        reason: f,
-      );
+      expect(src.contains('RideRail('), isTrue, reason: f);
+      expect(src.contains('BookedRouteMarkIcon('), isFalse, reason: f);
       expect(src.contains('AppAssets.solarMapPoint'), isFalse, reason: f);
       expect(src.contains('_RoutePreviewPainter('), isFalse, reason: f);
     }

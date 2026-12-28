@@ -33,6 +33,8 @@ import 'package:sliding_up_panel/sliding_up_panel.dart';
 import '../../integration_test/headless_map_platform.dart';
 import '../audit/phase5/live_fixture.dart';
 
+import '../../integration_test/trip_options_way.dart';
+
 /// Driver group 5 on the trip screen (contract v0.18.7 `pickupWaiting`,
 /// Rules decisions/driver-g5.md): the rider's first name and rating chip
 /// (Q1), the terms from the trip (EUR in Paris), the server's ETA (Q4),
@@ -219,7 +221,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('4.9'), findsWidgets);
-      expect(find.text('Camille'), findsWidgets);
+      expect(find.text('Contact Camille'), findsOneWidget);
 
       // The ETA tick every 30 s on a location event.
       realtime.emit(
@@ -353,7 +355,7 @@ void main() {
     );
     await _frames(tester);
     await _middle(tester);
-    expect(find.text('Rider'), findsWidgets);
+    expect(find.text('Contact Rider'), findsOneWidget);
     expect(
       find.byKey(const ValueKey<String>('active-ride-rider-rating')),
       findsNothing,
@@ -369,7 +371,7 @@ void main() {
       projection: _projection(version: 3),
     );
     await _frames(tester);
-    expect(find.text('Camille'), findsWidgets);
+    expect(find.text('Contact Camille'), findsOneWidget);
     expect(
       find.byKey(const ValueKey<String>('active-ride-rider-rating')),
       findsNothing,
@@ -628,7 +630,7 @@ void main() {
       find.byKey(const ValueKey<String>('waiting-time-sheet')),
       findsOneWidget,
     );
-    // Q5 + Q2 on the waiting sheet: the server's running cost and the rule.
+    // Q5 on the waiting sheet: the server's running cost.
     expect(find.text('Waiting charged so far: 1,10 €'), findsOneWidget);
     final sheetList = find.descendant(
       of: find.byKey(const ValueKey<String>('waiting-time-sheet')),
@@ -637,14 +639,16 @@ void main() {
     final rule = find.byKey(
       const ValueKey<String>('waiting-cancel-after-arrived'),
     );
-    await tester.scrollUntilVisible(rule, 120, scrollable: sheetList.first);
-    expect(rule, findsOneWidget);
+    // The rule is not said on this page any more (owner 2026-12-24,
+    // wwait9b.png); what it does stays.
+    expect(rule, findsNothing);
     expect(
       find.text(
         'Cancelling after the driver has arrived and the free waiting is '
         'over counts as a no-show',
+        skipOffstage: false,
       ),
-      findsOneWidget,
+      findsNothing,
     );
     final noShow = find.byKey(const ValueKey('waiting-no-show-cancel'));
     await tester.scrollUntilVisible(noShow, 120, scrollable: sheetList.first);
@@ -743,7 +747,7 @@ void main() {
     addTearDown(realtime.dispose);
     await _pumpTrip(tester, realtime: realtime);
     tester.takeException();
-    await tester.tap(find.byTooltip('Trip route and options').hitTestable());
+    await openTripOptions(tester);
     await tester.pump(const Duration(milliseconds: 260));
     final cancel = find.byKey(
       const ValueKey<String>('active-ride-cancel-option'),
@@ -1047,11 +1051,7 @@ void main() {
       },
     );
     final realtime = live.realtime();
-    addTearDown(() async {
-      LiveDriverServices.instance = null;
-      realtime.dispose();
-      await live.dispose();
-    });
+    addTearDown(() => LiveDriverServices.instance = null);
     final maps = GoogleMapsFlutterPlatform.instance;
     GoogleMapsFlutterPlatform.instance = HeadlessMapPlatform();
     addTearDown(() => GoogleMapsFlutterPlatform.instance = maps);
@@ -1091,6 +1091,11 @@ void main() {
       contains('3449'),
     );
     await tester.pumpWidget(const SizedBox.shrink());
+    // The driver's place is shared for the ride, not for its page: the next
+    // try (the server answered 503) ends with the session, so the session
+    // closes here, before the check for timers left behind.
+    realtime.dispose();
+    await live.dispose();
     await tester.pump(const Duration(seconds: 1));
   });
 }

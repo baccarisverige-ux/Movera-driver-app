@@ -60,6 +60,7 @@ void main() {
       dispatch: _Dispatch(),
       reporter: reporter,
       locationBlock: locationBlock,
+      resumeLooksFor: const Duration(milliseconds: 100),
     );
     DriverSetOfflineNotice.instance.clear();
   }
@@ -153,7 +154,12 @@ void main() {
     'a normal Go online refused (no resume offered) sends nothing extra',
     () async {
       start(resumeOnline: false, noFix: true);
-      await presence.goOnline();
+      // Owner 2026-12-25: no position yet is looked for until he stops it.
+      final answer = presence.goOnline();
+      await pumpEventQueue();
+      expect(posts(), isEmpty);
+      await presence.goOffline();
+      await answer;
       await pumpEventQueue();
       expect(posts(), isEmpty);
     },
@@ -181,6 +187,8 @@ class _Loc implements DriverLocationRepository {
 }
 
 class _Dispatch implements ApiDispatchRepository {
+  @override
+  Future<void> disconnect() async {}
   @override
   dynamic noSuchMethod(Invocation i) => null;
 }

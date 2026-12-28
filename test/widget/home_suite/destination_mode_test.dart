@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:movera/presentation/driver/destination%20mode/destination_picker.dart';
 import 'package:movera/presentation/driver/home/home.dart';
 import 'package:movera/presentation/driver/ride%20requests/ride_requests.dart';
+import 'package:movera/presentation/driver/home/components/home_island.dart';
 import 'package:movera/widgets/custom_google_map.dart';
 import 'package:pointer_interceptor/pointer_interceptor.dart';
 import 'package:sliding_up_panel/sliding_up_panel.dart';
@@ -33,7 +34,16 @@ void main() {
       find.byKey(const ValueKey<String>('destination-search')),
       findsOneWidget,
     );
-    expect(find.byType(CustomGoogleMap), findsNothing);
+    // The picker has no map of its own; Home's stands behind the sheet since
+    // 2026-12-25, dimmed and out of reach.
+    expect(
+      find.descendant(
+        of: find.byType(DriverDestinationPicker),
+        matching: find.byType(CustomGoogleMap),
+      ),
+      findsNothing,
+    );
+    expect(find.byType(CustomGoogleMap).hitTestable(), findsNothing);
     expect(
       find.byKey(const ValueKey<String>('destination-result-solna')),
       findsOneWidget,
@@ -73,7 +83,11 @@ void main() {
       findsNothing,
     );
     expect(find.textContaining('Destination mode until '), findsNothing);
-    expect(find.text('STARTING'), findsOneWidget);
+    // T18: going online shows the white charge ring (no word).
+    expect(
+      find.byKey(const ValueKey<String>('home-go-charge')),
+      findsOneWidget,
+    );
 
     final map = tester.widget<CustomGoogleMap>(
       find.byType(CustomGoogleMap).first,
@@ -99,7 +113,7 @@ void main() {
     );
 
     await tester.pump(const Duration(milliseconds: 1550));
-    expect(find.text('LIVE'), findsOneWidget);
+    expect(find.text('ON'), findsOneWidget);
     expectNoException(tester);
 
     // Once the online notices pass, the island shows the destination.
@@ -138,7 +152,7 @@ void main() {
       find.byKey(const ValueKey<String>('destination-mode-bar')),
       findsNothing,
     );
-    expect(find.text('LIVE'), findsOneWidget);
+    expect(find.text('ON'), findsOneWidget);
     expectNoException(tester);
   });
 
@@ -159,11 +173,23 @@ void main() {
     );
     expect(interceptor, findsOneWidget);
 
-    // One black island, centred, leaving both map corners free.
-    final islandRect = tester.getRect(interceptor);
-    expect(islandRect.width, lessThanOrEqualTo(250));
-    expect(islandRect.height, lessThan(70));
-    expect(islandRect.center.dx, closeTo(375 / 2, 2));
+    // Only its own 48 x 48 at the right edge; the map takes the touches
+    // between the island and the button.
+    final button = tester.getRect(interceptor);
+    expect(button.width, closeTo(48, .001));
+    expect(button.height, closeTo(48, .001));
+    // 39.3 pt button 16 from the edge, its 48 pt touch area around it.
+    expect(button.right, closeTo(375 - 16 + (48 - 39.3) / 2, .01));
+    final island = tester.getRect(find.byType(HomeIslandShell));
+    expect(island.width, lessThanOrEqualTo(250));
+    expect(island.center.dx, closeTo(375 / 2, 2));
+    final gap = tester.hitTestOnBinding(
+      Offset((island.right + button.left) / 2, button.center.dy),
+    );
+    for (final widget in [interceptor, find.byType(HomeIslandShell)]) {
+      final box = tester.renderObject(widget);
+      expect(gap.path.any((entry) => entry.target == box), isFalse);
+    }
     expectNoException(tester);
   });
 
@@ -230,11 +256,11 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await pumpHome(tester, const Size(375, 812));
 
-    expect(find.text('OFF'), findsOneWidget);
-    await tester.tap(find.text('OFF'));
+    expect(find.text('Go'), findsOneWidget);
+    await tester.tap(find.text('Go'));
     await tester.pump(const Duration(milliseconds: 1550));
 
-    expect(find.text('LIVE'), findsOneWidget);
+    expect(find.text('ON'), findsOneWidget);
     // R13-6: going online never tints the Home sheet.
     expectSheetNotTinted(tester);
     expectNoException(tester);
@@ -242,18 +268,18 @@ void main() {
     await openPanel(tester);
     await tester.pump(const Duration(milliseconds: 400));
     // Same radar, now "Hold · OFF · Go offline" (owner 2026-11-28).
-    expect(find.text('Hold'), findsOneWidget);
-    expect(find.text('Tap'), findsNothing);
-    expect(find.text('Go offline'), findsOneWidget);
-    expect(find.text('LIVE'), findsNothing);
+    // T18 (owner 27 Dec): sheet up the button reads "OFF" + a stop hand.
+    expect(find.text('OFF'), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('home-go-hand')), findsOneWidget);
+    expect(find.text('ON'), findsNothing);
 
     // Owner 2026-11-28: a 1 s hold goes offline, no question, and the
     // open sheet comes down by itself (a tap does nothing).
     await holdRadarOff(tester);
     await advanceAnimation(tester, const Duration(milliseconds: 900));
     expect(find.text('Go offline?'), findsNothing);
-    expect(find.text('Tap to scan'), findsOneWidget);
-    expect(find.text('OFF'), findsOneWidget);
+    expect(find.text('Go'), findsOneWidget);
+    expect(find.text('Go'), findsOneWidget);
     // The sheet stays white.
     expectSheetNotTinted(tester);
     final panel = tester.widget<SlidingUpPanel>(find.byType(SlidingUpPanel));

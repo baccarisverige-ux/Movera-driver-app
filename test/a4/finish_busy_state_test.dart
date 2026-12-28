@@ -22,6 +22,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sliding_up_panel/sliding_up_panel.dart';
 
 import '../large_text_walk/whole_labels.dart';
+import '../../integration_test/hold_ride_button.dart';
 
 /// Finder A4 (2026-11-07): while a live trip step waits for the server
 /// (Arrived, Collect cash's price, the cash Complete) the button looked
@@ -225,7 +226,8 @@ void main() {
     profileGate = Completer<void>();
     await open(tester, ActiveRideStage.onTrip);
     // G18 (owner 2026-11-16): "Finish trip" first; tapped, it is "Collect cash".
-    await tester.tap(
+    await holdRideButton(
+      tester,
       find.byKey(const ValueKey<String>('active-ride-finish-trip')),
     );
     await frames(tester, 2);
@@ -269,13 +271,25 @@ void main() {
     // The next-trip look-up (GET /driver/profile) has not answered yet.
     // v0.18.113 BQ-S13: the summary also reads the trip once for its
     // callOpenUntil (Call rider window), so that read may come after it.
+    // Order 12:39 UTC 24 Dec (wdone7): it also reads the trip's details
+    // once (Date, Ended at, Minutes, Distance). Nothing else.
     final afterComplete = requests.sublist(
       requests.lastIndexOf('POST /api/v1/trips/live-trip/complete') + 1,
     );
     expect(afterComplete, contains('GET /api/v1/driver/profile'));
+    const summaryReads = {
+      'GET /api/v1/trips/live-trip',
+      'GET /api/v1/driver/trips/live-trip/details',
+    };
     expect(
-      afterComplete.where((r) => r != 'GET /api/v1/trips/live-trip'),
+      afterComplete.where((r) => !summaryReads.contains(r)),
       everyElement('GET /api/v1/driver/profile'),
+    );
+    expect(
+      afterComplete
+          .where((r) => r == 'GET /api/v1/driver/trips/live-trip/details')
+          .length,
+      lessThanOrEqualTo(1),
     );
     expect(profileGate!.isCompleted, isFalse);
     expect(find.byType(DriverRideCompleted), findsOneWidget);
@@ -295,7 +309,7 @@ void main() {
       await expectWholeLabels(tester, finish);
       await frames(tester, 10);
       await tester.ensureVisible(finish);
-      await tester.tap(finish);
+      await holdRideButton(tester, finish);
       await frames(tester, 2);
       await expectWholeLabels(
         tester,

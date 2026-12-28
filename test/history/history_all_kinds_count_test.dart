@@ -45,13 +45,11 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    final card = find.ancestor(
-      of: find.text('Rides'),
-      matching: find.byWidgetPredicate(
-        (w) => w.runtimeType.toString() == '_MetricCard',
-      ),
+    // The new design (whis1): "Online …  •  7 rides" under the card.
+    expect(
+      find.textContaining('•  7 rides', findRichText: true),
+      findsOneWidget,
     );
-    expect(find.descendant(of: card, matching: find.text('7')), findsOneWidget);
     expect(find.text('View all 7 rides'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('history-view-all-rides')));
     await tester.pumpAndSettle();
@@ -99,21 +97,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  String rides(WidgetTester tester) {
-    final card = find.ancestor(
-      of: find.text('Rides'),
-      matching: find.byWidgetPredicate(
-        (w) => w.runtimeType.toString() == '_MetricCard',
-      ),
-    );
-    return tester
-        .widgetList<Text>(
-          find.descendant(of: card, matching: find.byType(Text)),
-        )
-        .map((t) => t.data)
-        .where((d) => d != 'Rides')
-        .single!;
-  }
+  String rides(WidgetTester tester) => _ridesOfLine(tester);
 
   testWidgets('server rideCounts: Rides and View all N use the server sum', (
     tester,
@@ -182,4 +166,13 @@ void main() {
       );
     },
   );
+}
+
+/// The new design (whis1): "Online …  •  N rides" under the card; the
+/// number of rides of that line.
+String _ridesOfLine(WidgetTester tester) {
+  final line = tester
+      .widget<Text>(find.byKey(const ValueKey('history-online-line')))
+      .data!;
+  return RegExp(r'•\s+(\S+)\s').firstMatch(line)!.group(1)!;
 }

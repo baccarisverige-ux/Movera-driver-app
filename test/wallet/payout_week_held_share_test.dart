@@ -185,7 +185,7 @@ void main() {
       final title = paid ? 'Paid out' : 'To be paid';
       final gets = const Money(minorUnits: 38000, currency: 'SEK').formatted;
       final card = find.byKey(
-        const ValueKey<String>('wallet-week-2026-12-07T00:00:00.000Z'),
+        const ValueKey<String>('wallet-week-row-2026-12-07T00:00:00.000Z'),
       );
       expect(
         textOf(
@@ -195,7 +195,15 @@ void main() {
             matching: find.byKey(const ValueKey<String>('wallet-week-payout')),
           ),
         ),
-        '$title $gets',
+        gets,
+      );
+      // New design (wwal7): the row's status word beside the amount.
+      expect(
+        find.descendant(
+          of: card,
+          matching: find.text(paid ? 'Paid' : 'Waiting'),
+        ),
+        findsOneWidget,
       );
       await tester.ensureVisible(card);
       await tester.tap(card);

@@ -113,7 +113,7 @@ enum DriverOfflineReason {
 /// Decision 3 + G3-R1: the driver was set offline without asking (the app
 /// restarted while he was online, the server's job after
 /// `autoOffline.noFixMinutes` without a position, missed offers, the
-/// server for another reason). Home shows the "You're offline" card with
+/// server for another reason). Home's sheet reminds "You're offline" with
 /// [reason] until he goes online, taps OK, or 2 minutes pass.
 class DriverSetOfflineNotice extends ValueNotifier<bool> {
   DriverSetOfflineNotice() : super(false);
@@ -139,6 +139,10 @@ class DriverSetOfflineNotice extends ValueNotifier<bool> {
   /// [DriverOfflineReason.vehicleBlocked]: the admin's note.
   String? get note => _note;
 
+  /// The Home sheet opened by itself for this time (owner 2026-12-25: once
+  /// per time he was set offline, also for a new Home).
+  bool opened = false;
+
   void show({
     DriverOfflineReason reason = DriverOfflineReason.movera,
     int? count,
@@ -148,6 +152,7 @@ class DriverSetOfflineNotice extends ValueNotifier<bool> {
     _count = count;
     _note = note;
     _shownAt = DateTime.now();
+    opened = false;
     if (value) {
       notifyListeners();
     } else {

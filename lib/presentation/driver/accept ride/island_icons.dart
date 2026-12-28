@@ -3,7 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:movera/core/routing/route_instruction.dart';
-import 'package:movera/presentation/driver/accept%20ride/navigation_instruction_banner.dart';
+import 'package:movera/presentation/driver/accept%20ride/ride_top.dart';
 
 /// Roundabout for right-hand traffic (Sweden): enter from the bottom, drive
 /// counterclockwise, leave at the exit's direction, exit number on a badge.
@@ -261,38 +261,28 @@ class RoadShieldChip extends StatelessWidget {
   );
 }
 
-/// Lane tiles, left to right: lanes to use are a white arrow on green,
-/// the others grey on dark. Arrows are the island's own cue shapes.
+/// Lane arrows, left to right: the lanes to use are bright, the others dim.
 class LaneGuidanceRow extends StatelessWidget {
   const LaneGuidanceRow({super.key, required this.lanes, this.modifier = ''});
 
   final List<RouteLane> lanes;
   final String modifier;
 
-  static const use = Color(0xFF2E9E5B);
-  static const other = Color(0xFF2A3038);
-
   @override
   Widget build(BuildContext context) => Row(
     mainAxisSize: MainAxisSize.min,
+    // Lanes keep their real order in every language.
+    textDirection: TextDirection.ltr,
     children: [
       for (var i = 0; i < lanes.length; i++)
-        Container(
+        Padding(
           key: ValueKey('lane-$i-${lanes[i].valid ? 'use' : 'other'}'),
-          width: 24,
-          height: 22,
-          margin: const EdgeInsets.symmetric(horizontal: 2),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: lanes[i].valid ? use : other,
-            borderRadius: BorderRadius.circular(6),
-          ),
-          child: CustomPaint(
-            size: const Size(15, 15),
-            painter: NavigationCuePainter(
-              symbol: lanes[i].symbolFor(modifier),
-              icon: Icons.navigation_rounded,
-              color: lanes[i].valid ? Colors.white : const Color(0xFF7C8590),
+          padding: EdgeInsets.only(left: i == 0 ? 0 : 14),
+          child: Opacity(
+            opacity: lanes[i].valid ? 1 : .35,
+            child: RideTopIcons.image(
+              RideTopIcons.maneuver(lanes[i].symbolFor(modifier))!,
+              20,
             ),
           ),
         ),

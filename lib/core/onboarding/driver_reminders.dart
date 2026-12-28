@@ -46,7 +46,7 @@ enum ReminderFixTarget {
   /// The document's upload guide.
   document,
 
-  /// "How to book your info session" (content slot driver-info-session).
+  /// The virtual session's state (virtual_session_sheet.dart).
   infoSession,
 
   /// My fleet › cars (the owner adds or finishes a car).
@@ -481,7 +481,7 @@ ReminderWords reminderWords(
       ReminderWords(
         tr.remDocumentExpiring(
           document,
-          _daysLabel(reminder.daysLeft ?? 0),
+          reminderDaysLabel(reminder.daysLeft ?? 0),
           plural,
         ),
         detail: tr.remRenewalInReview,
@@ -498,7 +498,7 @@ ReminderWords reminderWords(
     'document_expiring' => ReminderWords(
       tr.remDocumentExpiring(
         document,
-        _daysLabel(reminder.daysLeft ?? 0),
+        reminderDaysLabel(reminder.daysLeft ?? 0),
         plural,
       ),
       detail: reminder.renewalStatus == 'rejected'
@@ -519,14 +519,13 @@ ReminderWords reminderWords(
     ),
     'info_session_waiting' => ReminderWords(
       document,
-      detail: tr.swDocumentStatusWaitingForMovera,
-      action: tr.infoHowToBookShort,
+      detail: tr.docWaitingForApproval,
     ),
     // v0.18.240: only to an app that claims it, where the identity check is
     // on: a person at Movera looks at his scan; nothing for him to do.
     'info_session_checking' => ReminderWords(
       document,
-      detail: tr.swDocumentStatusWaitingForMovera,
+      detail: tr.docWaitingForApproval,
     ),
     'admin_check_waiting' => ReminderWords(
       document,
@@ -597,7 +596,7 @@ String _rejectedRenewal(String? note) =>
     note == null ? tr.remRenewalRejected : '${tr.remRenewalRejected}: $note';
 
 /// "in 12 days", "tomorrow", "today".
-String _daysLabel(int days) => switch (days) {
+String reminderDaysLabel(int days) => switch (days) {
   <= 0 => tr.todayLower,
   1 => tr.tomorrowLower,
   _ => tr.inDaysCount(days),

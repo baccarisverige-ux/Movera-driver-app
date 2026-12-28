@@ -25,7 +25,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../integration_test/headless_map_platform.dart';
 
 /// PROOF offline-no-offers (owner 2026-11-28, decisions/session-2026-11-06.md
-/// end): live build, Home sheet up, the #712 1 s radar hold.
+/// end): live build. T18 (owner 27 Dec): no hold any more; sheet up ONE tap
+/// on "OFF" goes offline, sheet down the button never goes offline. The
+/// offer parking during the old 1 s hold went with it.
 void main() {
   late List<http.Request> seen;
   late FutureOr<http.Response> Function(http.Request) availability;
@@ -154,7 +156,8 @@ void main() {
     await frames(tester, const Duration(seconds: 2));
   }
 
-  final radar = find.byKey(const ValueKey<String>('home-radar-hold-off'));
+  final radar = find.byKey(const ValueKey<String>('trip-radar-touch-target'));
+  final hand = find.byKey(const ValueKey<String>('home-go-hand'));
   final card = find.byKey(
     const ValueKey<String>('exclusive-offer-card-srv-offer-1'),
   );
@@ -177,7 +180,7 @@ void main() {
     final panel = tester.widget<SlidingUpPanel>(find.byType(SlidingUpPanel));
     panel.controller!.open();
     await frames(tester, const Duration(milliseconds: 600));
-    expect(radar, findsOneWidget);
+    expect(hand, findsOneWidget, reason: 'sheet up, online: OFF + hand');
   }
 
   Future<void> offerArrives() async {
@@ -197,66 +200,19 @@ void main() {
   });
 
   testWidgets(
-    '(c) an offer that arrives during the 1 s hold is not shown; the hold completes: offline, never shown',
+    '(c) sheet up, one tap on OFF: offline at once; an offer after it is never shown',
     (tester) async {
       online200();
       openOffers = [];
       await goOnline(tester);
       await openSheet(tester);
-      final g = await tester.startGesture(tester.getCenter(radar));
+      await tester.tap(radar);
       await frames(tester, const Duration(milliseconds: 300));
+      expect(offCalls(), hasLength(1), reason: 'one tap: offline');
       await offerArrives();
-      await frames(
-        tester,
-        const Duration(milliseconds: 600),
-      ); // still holding (0.9 s)
-      final sheetStill = radar.evaluate().length;
-      final cardDuring = card.evaluate().length;
-      await frames(tester, const Duration(milliseconds: 400)); // hold completes
-      await g.up();
       await frames(tester, const Duration(seconds: 3));
-      // ignore: avoid_print
-      print(
-        'PROOF(c) sheetStillUp=$sheetStill cardDuringHold=$cardDuring cardAfter=${card.evaluate().length} offCalls=${offCalls().length}',
-      );
-      expect(
-        sheetStill,
-        1,
-        reason:
-            'the sheet (and the hold) must not be pulled away under the finger',
-      );
-      expect(
-        cardDuring,
-        0,
-        reason: 'owner: from the hold start no new offer is shown',
-      );
-      expect(offCalls(), hasLength(1), reason: 'hold complete: offline');
-      expect(
-        card,
-        findsNothing,
-        reason: 'hold complete: the parked offer is never shown',
-      );
-      await leave(tester);
-    },
-  );
-
-  testWidgets(
-    '(c2) offer during a partial 0.9 s hold: sheet and hold stay; released: the offer shows, no server call',
-    (tester) async {
-      online200();
-      openOffers = [];
-      await goOnline(tester);
-      await openSheet(tester);
-      final g = await tester.startGesture(tester.getCenter(radar));
-      await frames(tester, const Duration(milliseconds: 300));
-      await offerArrives();
-      await frames(tester, const Duration(milliseconds: 600));
-      expect(radar, findsOneWidget);
-      expect(card, findsNothing);
-      await g.up();
-      await frames(tester, const Duration(seconds: 3));
-      expect(card, findsOneWidget);
-      expect(offCalls(), isEmpty);
+      expect(card, findsNothing, reason: 'offline: no offer');
+      expect(offCalls(), hasLength(1));
       await leave(tester);
     },
   );
@@ -271,15 +227,9 @@ void main() {
       final answer = Completer<http.Response>();
       availability = (r) =>
           answer.future; // the offline request stays in flight
-      final g = await tester.startGesture(tester.getCenter(radar));
-      // The ring starts after the 100 ms tap-down delay and fills in 1 s.
-      await frames(
-        tester,
-        const Duration(milliseconds: 1300),
-      ); // hold completes
-      await g.up();
+      await tester.tap(radar);
       await frames(tester, const Duration(milliseconds: 300));
-      expect(offCalls(), hasLength(1), reason: 'the hold sent offline');
+      expect(offCalls(), hasLength(1), reason: 'the tap sent offline');
       await offerArrives(); // the server still sends one before it answers
       await frames(tester, const Duration(seconds: 3));
       expect(card, findsNothing, reason: 'in flight: no offer');
@@ -294,96 +244,7 @@ void main() {
   );
 
   testWidgets(
-    'MUST-1 release at 0.5 s with an offer arriving during it: the still-open offer shows, no server call',
-    (tester) async {
-      online200();
-      openOffers = [];
-      await goOnline(tester);
-      await openSheet(tester);
-      final g = await tester.startGesture(tester.getCenter(radar));
-      await frames(tester, const Duration(milliseconds: 200));
-      await offerArrives();
-      await frames(tester, const Duration(milliseconds: 300));
-      expect(card, findsNothing, reason: 'parked while the finger is down');
-      await g.up();
-      await frames(tester, const Duration(seconds: 3));
-      expect(card, findsOneWidget);
-      expect(offCalls(), isEmpty);
-      await leave(tester);
-    },
-  );
-
-  testWidgets('MUST-2 release, then a new offer 2 s later arrives normally', (
-    tester,
-  ) async {
-    online200();
-    openOffers = [];
-    await goOnline(tester);
-    await openSheet(tester);
-    final g = await tester.startGesture(tester.getCenter(radar));
-    await frames(tester, const Duration(milliseconds: 500));
-    await g.up();
-    await frames(tester, const Duration(seconds: 2));
-    await offerArrives();
-    await frames(tester, const Duration(seconds: 3));
-    expect(card, findsOneWidget);
-    expect(offCalls(), isEmpty);
-    await leave(tester);
-  });
-
-  testWidgets('MUST-3 ten quick taps, then an offer arrives normally', (
-    tester,
-  ) async {
-    online200();
-    openOffers = [];
-    await goOnline(tester);
-    await openSheet(tester);
-    for (var i = 0; i < 10; i++) {
-      await tester.tap(radar);
-      await tester.pump(const Duration(milliseconds: 80));
-    }
-    await offerArrives();
-    await frames(tester, const Duration(seconds: 3));
-    expect(card, findsOneWidget);
-    expect(offCalls(), isEmpty);
-    await leave(tester);
-  });
-
-  testWidgets(
-    'MUST-4 app to background mid-hold, then back: online, the offer shows',
-    (tester) async {
-      online200();
-      openOffers = [];
-      await goOnline(tester);
-      await openSheet(tester);
-      final g = await tester.startGesture(tester.getCenter(radar));
-      await frames(tester, const Duration(milliseconds: 400));
-      for (final s in [
-        AppLifecycleState.inactive,
-        AppLifecycleState.hidden,
-        AppLifecycleState.paused,
-      ]) {
-        tester.binding.handleAppLifecycleStateChanged(s);
-      }
-      await g.cancel();
-      await frames(tester, const Duration(milliseconds: 1200));
-      for (final s in [
-        AppLifecycleState.hidden,
-        AppLifecycleState.inactive,
-        AppLifecycleState.resumed,
-      ]) {
-        tester.binding.handleAppLifecycleStateChanged(s);
-      }
-      await offerArrives();
-      await frames(tester, const Duration(seconds: 3));
-      expect(card, findsOneWidget);
-      expect(offCalls(), isEmpty);
-      await leave(tester);
-    },
-  );
-
-  testWidgets(
-    'MUST-5 a hold cancelled by the finger moving off the button: online, the offer shows',
+    'sheet up, a press that slides off the button: online, the offer shows',
     (tester) async {
       online200();
       openOffers = [];
@@ -394,7 +255,6 @@ void main() {
       await g.moveBy(const Offset(0, 200));
       await frames(tester, const Duration(milliseconds: 300));
       await offerArrives();
-      await frames(tester, const Duration(milliseconds: 900));
       await g.up();
       await frames(tester, const Duration(seconds: 3));
       expect(card, findsOneWidget);
@@ -403,71 +263,46 @@ void main() {
     },
   );
 
-  testWidgets(
-    'NEW-8 offer during a partial hold that EXPIRES before release: not shown after release',
-    (tester) async {
-      online200();
-      openOffers = [];
-      await goOnline(tester);
-      await openSheet(tester);
-      final g = await tester.startGesture(tester.getCenter(radar));
-      await frames(tester, const Duration(milliseconds: 200));
-      openOffers = [
-        _exclusiveOffer(expiresIn: const Duration(milliseconds: 600)),
-      ];
-      live.dispatch.refreshOffers();
-      await frames(tester, const Duration(milliseconds: 200));
-      // Real time passes: the server's expiresAt is now behind us.
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 800)),
-      );
-      await frames(tester, const Duration(milliseconds: 100));
-      await g.up();
-      await frames(tester, const Duration(seconds: 3));
-      expect(card, findsNothing);
-      expect(offCalls(), isEmpty);
-      await leave(tester);
-    },
-  );
+  testWidgets('app to background and back: online, the offer shows', (
+    tester,
+  ) async {
+    online200();
+    openOffers = [];
+    await goOnline(tester);
+    for (final s in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(s);
+    }
+    await frames(tester, const Duration(milliseconds: 1200));
+    for (final s in [
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(s);
+    }
+    await offerArrives();
+    await frames(tester, const Duration(seconds: 3));
+    expect(card, findsOneWidget);
+    expect(offCalls(), isEmpty);
+    await leave(tester);
+  });
 
   testWidgets(
-    'NEW-8b offer withdrawn by the server during a partial hold: not shown after release',
+    'SHEET DOWN ten quick taps: online, no server call, the offer shows',
     (tester) async {
       online200();
       openOffers = [];
       await goOnline(tester);
-      await openSheet(tester);
-      final g = await tester.startGesture(tester.getCenter(radar));
-      await frames(tester, const Duration(milliseconds: 200));
-      await offerArrives();
-      await frames(tester, const Duration(milliseconds: 200));
-      openOffers = [];
-      live.dispatch.refreshOffers();
-      await frames(tester, const Duration(milliseconds: 200));
-      await g.up();
-      await frames(tester, const Duration(seconds: 3));
-      expect(card, findsNothing);
-      expect(offCalls(), isEmpty);
-      await leave(tester);
-    },
-  );
-
-  testWidgets(
-    'NEW-9 ten partial 0.5 s holds in a row, offer during the last: shows after release',
-    (tester) async {
-      online200();
-      openOffers = [];
-      await goOnline(tester);
-      await openSheet(tester);
+      expect(hand, findsNothing);
       for (var i = 0; i < 10; i++) {
-        final g = await tester.startGesture(tester.getCenter(radar));
-        await frames(tester, const Duration(milliseconds: 200));
-        if (i == 9) await offerArrives();
-        await frames(tester, const Duration(milliseconds: 300));
-        if (i == 9) expect(card, findsNothing);
-        await g.up();
-        await frames(tester, const Duration(milliseconds: 300));
+        await tester.tap(radar);
+        await tester.pump(const Duration(milliseconds: 80));
       }
+      await offerArrives();
       await frames(tester, const Duration(seconds: 3));
       expect(card, findsOneWidget);
       expect(offCalls(), isEmpty);
@@ -475,42 +310,16 @@ void main() {
     },
   );
 
-  final downRadar = find.byKey(
-    const ValueKey<String>('home-radar-sheet-down-hold'),
-  );
-
   testWidgets(
-    'SHEET DOWN (c) offer during the 1 s hold not shown; hold completes: offline, never shown',
+    'SHEET DOWN a 1.5 s hold: online, no server call, an offer during it shows',
     (tester) async {
       online200();
       openOffers = [];
       await goOnline(tester);
-      expect(downRadar, findsOneWidget);
-      final g = await tester.startGesture(tester.getCenter(downRadar));
+      final g = await tester.startGesture(tester.getCenter(radar));
       await frames(tester, const Duration(milliseconds: 300));
       await offerArrives();
-      await frames(tester, const Duration(milliseconds: 600));
-      expect(card, findsNothing);
-      await frames(tester, const Duration(milliseconds: 400));
-      await g.up();
-      await frames(tester, const Duration(seconds: 3));
-      expect(offCalls(), hasLength(1));
-      expect(card, findsNothing);
-      await leave(tester);
-    },
-  );
-
-  testWidgets(
-    'SHEET DOWN MUST-1 release at 0.5 s, offer during it: shows, no server call',
-    (tester) async {
-      online200();
-      openOffers = [];
-      await goOnline(tester);
-      final g = await tester.startGesture(tester.getCenter(downRadar));
-      await frames(tester, const Duration(milliseconds: 200));
-      await offerArrives();
-      await frames(tester, const Duration(milliseconds: 300));
-      expect(card, findsNothing);
+      await frames(tester, const Duration(milliseconds: 1200));
       await g.up();
       await frames(tester, const Duration(seconds: 3));
       expect(card, findsOneWidget);

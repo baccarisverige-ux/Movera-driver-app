@@ -273,6 +273,8 @@ void main() {
         tester,
       ) async {
         final dispatch = await _pumpHome(tester);
+        // The first 0.4 s after the sheet is up take no touch (owner 24 Dec).
+        await _frames(tester, const Duration(milliseconds: 900));
         await tester.tap(
           find.byKey(const ValueKey<String>('radar-match-toward')),
         );

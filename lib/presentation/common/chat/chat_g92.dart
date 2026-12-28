@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:movera/core/content/driver_app_texts.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/live/trip_chat_options.dart';
-import 'package:movera/widgets/responsive_size.dart';
+import 'package:movera/presentation/common/chat/components/chat_look.dart';
+import 'package:movera/widgets/large_text.dart';
+import 'package:movera/widgets/movera_page.dart';
 
 /// Contract v0.18.56 §78 (G9 part 2, owner Q79–Q85): the chat's extra
 /// pieces, kept out of chat.dart (Rule 25).
@@ -22,19 +24,23 @@ class ChatHeaderLine extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     key: const ValueKey<String>('chat-header-line'),
     width: double.infinity,
-    color: const Color(0xFFF1F3F5),
-    padding: EdgeInsets.symmetric(horizontal: screenHorizPadding, vertical: 8),
+    color: MoveraPageColors.body,
+    padding: const EdgeInsets.fromLTRB(15.6, 9.6, 15.6, 8),
     child: Row(
       children: [
-        const Icon(Icons.shield_outlined, size: 16, color: Color(0xFF5C656C)),
+        const Icon(
+          Icons.shield_outlined,
+          size: 16,
+          color: MoveraPageColors.label,
+        ),
         const SizedBox(width: 6),
         Expanded(
-          child: Text(
+          child: KeepWordsText(
             textOf(options),
-            style: const TextStyle(
-              color: Color(0xFF5C656C),
-              fontSize: 12.5,
-              fontWeight: FontWeight.w500,
+            style: MoveraPageText.style(
+              12.7,
+              weight: FontWeight.w500,
+              color: MoveraPageColors.label,
             ),
           ),
         ),
@@ -71,30 +77,46 @@ class QuickReplyChips extends StatelessWidget {
           children: [
             for (final reply in replies)
               Padding(
-                padding: const EdgeInsets.only(right: 8),
-                child: ActionChip(
-                  key: ValueKey<String>('chat-quick-reply-${reply.id}'),
-                  label: Text(reply.textIn(DriverAppTexts.language)),
-                  onPressed: () => onTap(reply),
-                  backgroundColor: dark
-                      ? const Color(0xFF2E3942)
-                      : const Color(0xFFF1F3F5),
-                  labelStyle: TextStyle(
-                    color: dark ? Colors.white : const Color(0xFF202A30),
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
-                  ),
-                  side: BorderSide.none,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                ),
+                padding: EdgeInsets.only(right: dark ? 8 : 6.5),
+                child: dark ? _onDark(reply) : _onWhite(reply),
               ),
           ],
         ),
       ),
     );
   }
+
+  /// wmsg1: white with a thin line, 31.3 high in a touch area of 48.
+  Widget _onWhite(QuickReply reply) => OutlinedButton(
+    key: ValueKey<String>('chat-quick-reply-${reply.id}'),
+    onPressed: () => onTap(reply),
+    style: OutlinedButton.styleFrom(
+      backgroundColor: Colors.white,
+      foregroundColor: MoveraPageColors.ink,
+      minimumSize: const Size(44, 31.3),
+      padding: const EdgeInsets.symmetric(horizontal: 13.4, vertical: 4),
+      tapTargetSize: MaterialTapTargetSize.padded,
+      visualDensity: VisualDensity.standard,
+      side: const BorderSide(color: Color(0xFFDADDE4)),
+      shape: const StadiumBorder(),
+      textStyle: MoveraPageText.style(13.7, weight: FontWeight.w500),
+    ),
+    child: Text(reply.textIn(DriverAppTexts.language)),
+  );
+
+  Widget _onDark(QuickReply reply) => ActionChip(
+    key: ValueKey<String>('chat-quick-reply-${reply.id}'),
+    label: Text(reply.textIn(DriverAppTexts.language)),
+    onPressed: () => onTap(reply),
+    backgroundColor: const Color(0xFF2E3942),
+    labelStyle: const TextStyle(
+      color: Colors.white,
+      fontSize: 13,
+      fontWeight: FontWeight.w500,
+    ),
+    side: BorderSide.none,
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+  );
 }
 
 /// Under a message from the other side: "Translate to (language)", or,
@@ -118,15 +140,16 @@ class ChatTranslateLink extends StatelessWidget {
     ),
     onTap: busy ? null : onTap,
     child: Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: chatLineRoom,
       child: Text(
         showingTranslation
             ? tr.chatSeeOriginal
             : tr.chatTranslateTo(tr.chatOwnLanguageName),
-        style: TextStyle(
-          color: busy ? const Color(0xFF9AA3A9) : const Color(0xFF1E6FD9),
-          fontSize: 12.5,
-          fontWeight: FontWeight.w600,
+        style: MoveraPageText.style(
+          12.05,
+          weight: FontWeight.w500,
+          color: busy ? MoveraPageColors.off : MoveraPageColors.blueText,
+          line: 14.6,
         ),
       ),
     ),
@@ -166,11 +189,11 @@ class ChatLengthCounter extends StatelessWidget {
           child: Text(
             '$length/$maxLength',
             key: const ValueKey<String>('chat-length-counter'),
-            style: TextStyle(
+            style: MoveraPageText.style(
+              12.05,
               color: length >= maxLength
-                  ? const Color(0xFFB3261E)
-                  : const Color(0xFF5C656C),
-              fontSize: 12,
+                  ? MoveraPageColors.red
+                  : MoveraPageColors.label,
             ),
           ),
         ),

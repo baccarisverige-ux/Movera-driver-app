@@ -80,4 +80,79 @@ void main() {
     );
     expect(find.textContaining('12:30'), findsOneWidget);
   });
+
+  // Contract drivingLimits.enforced: maxHoursPerDay 0 = no limit; the server
+  // then sends maxMinutes 0 and reached false.
+  group('the server said no limit (maxMinutes 0)', () {
+    late DateTime now;
+    late DrivingTimeClock clock;
+    setUp(() {
+      now = DateTime(2026, 12, 25, 9);
+      clock = DrivingTimeClock(now: () => now);
+    });
+
+    test('driving past 12 h is not at a limit', () {
+      clock
+        ..loadServer(drivenMinutes: 715, maxMinutes: 0, reached: false)
+        ..sync(online: true)
+        ..syncDriving(true);
+      now = now.add(const Duration(minutes: 10));
+      expect(clock.worked, const Duration(minutes: 725));
+      expect(clock.restUntil, isNull);
+      expect(clock.usedFraction, 0);
+      // Offline after it: still no rest from the phone's own count.
+      clock.sync(online: false);
+      expect(clock.restUntil, isNull);
+    });
+
+    test('a later limit of 12 h counts again', () {
+      clock
+        ..loadServer(drivenMinutes: 715, maxMinutes: 0, reached: false)
+        ..sync(online: true)
+        ..syncDriving(true)
+        ..loadServer(drivenMinutes: 715, maxMinutes: 720, reached: false);
+      expect(clock.left, const Duration(minutes: 5));
+      expect(clock.restUntil, isNull);
+      now = now.add(const Duration(minutes: 10));
+      expect(clock.left, Duration.zero);
+      expect(clock.usedFraction, 1);
+      expect(clock.restUntil, now.add(const Duration(hours: 6)));
+    });
+
+    test('an older server without maxMinutes and a reset keep 12 h', () {
+      clock
+        ..loadServer(drivenMinutes: 715, maxMinutes: 0, reached: false)
+        ..loadServer(drivenMinutes: 715);
+      expect(clock.workLimit, const Duration(hours: 12));
+      expect(clock.usedFraction, closeTo(715 / 720, 0.001));
+      clock
+        ..loadServer(drivenMinutes: 715, maxMinutes: 0, reached: false)
+        ..reset()
+        ..load(worked: const Duration(hours: 13));
+      expect(clock.restUntil, isNotNull);
+    });
+
+    test('a missing maxMinutes is not read as no limit', () {
+      final time = DriverDrivingTime.fromJson(<String, dynamic>{
+        'drivenMinutes': 715,
+        'reached': false,
+      });
+      expect(time.maxMinutes, isNull);
+    });
+
+    testWidgets('the row shows the driven time and no time left', (
+      tester,
+    ) async {
+      clock.loadServer(drivenMinutes: 715, maxMinutes: 0, reached: false);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: DrivingTimeRow(clock: clock, running: false, onTap: () {}),
+          ),
+        ),
+      );
+      expect(find.text('Driving time 11 h 55 min'), findsOneWidget);
+      expect(find.textContaining('left to drive'), findsNothing);
+    });
+  });
 }

@@ -76,54 +76,55 @@ void main() {
     expect(alerts, <String>['sound:${OnlineSwitchSound.online}']);
   });
 
-  testWidgets('Home: sheet up, 1 s hold → offline, sheet down, sounds', (
+  testWidgets('Home: sheet up, one tap on OFF → offline, sheet down, sounds', (
     tester,
   ) async {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await pumpHome(tester, const Size(375, 812));
-    await tester.tap(find.text('OFF'));
+    await tester.tap(find.text('Go'));
     await tester.pump(const Duration(milliseconds: 1550));
     await tester.pump();
-    expect(find.text('LIVE'), findsOneWidget);
+    await advanceAnimation(tester, const Duration(milliseconds: 520));
+    expect(find.text('ON'), findsOneWidget);
     expect(alerts, contains('sound:${OnlineSwitchSound.online}'));
 
     await openPanel(tester);
     await tester.pump(const Duration(milliseconds: 400));
     final panel = tester.widget<SlidingUpPanel>(find.byType(SlidingUpPanel));
     expect(panel.controller!.panelPosition, greaterThan(0.5));
-    // Sheet up the radar reads "Hold · OFF" and only a 1 s hold goes
-    // offline (owner 2026-11-28, replaces the 2026-11-26 tap rule).
-    expect(find.text('Hold'), findsOneWidget);
-    expect(find.text('Tap'), findsNothing);
+    // T18 (owner 27 Dec): sheet up the button reads "OFF" with a stop
+    // hand and ONE tap goes offline (no hold any more).
+    expect(find.text('Hold'), findsNothing);
     await holdRadarOff(tester);
     await advanceAnimation(tester, const Duration(milliseconds: 900));
     expect(find.text('Go offline?'), findsNothing);
-    expect(find.text('Tap to scan'), findsOneWidget);
+    expect(find.text('Go'), findsOneWidget);
     expect(alerts.last, 'sound:${OnlineSwitchSound.offline}');
     expect(panel.controller!.panelPosition, closeTo(0, 0.02));
     expectNoException(tester);
   });
 
-  // Owner correction 2026-11-28: sheet down, a 1 s hold (not a tap).
-  testWidgets('Home: sheet down, 1 s hold → offline, the sheet stays down', (
-    tester,
-  ) async {
+  // T18 (owner 27 Dec): sheet down never goes offline, not even a hold.
+  testWidgets('Home: sheet down, a tap or a hold stays online', (tester) async {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await pumpHome(tester, const Size(375, 812));
-    await tester.tap(find.text('OFF'));
+    await tester.tap(find.text('Go'));
     await tester.pump(const Duration(milliseconds: 1550));
+    await advanceAnimation(tester, const Duration(milliseconds: 520));
     final panel = tester.widget<SlidingUpPanel>(find.byType(SlidingUpPanel));
     expect(panel.controller!.panelPosition, closeTo(0, 0.02));
-    final hold = await tester.startGesture(tester.getCenter(find.text('LIVE')));
+    final sounds = alerts.length;
+    await tester.tap(find.text('ON'));
+    final hold = await tester.startGesture(tester.getCenter(find.text('ON')));
     for (var i = 0; i < 6; i++) {
       await tester.pump(const Duration(milliseconds: 250));
     }
     await hold.up();
     await advanceAnimation(tester, const Duration(milliseconds: 520));
     expect(find.text('Go offline?'), findsNothing);
-    expect(find.text('Tap to scan'), findsOneWidget);
+    expect(find.text('ON'), findsOneWidget);
     expect(panel.controller!.panelPosition, closeTo(0, 0.02));
-    expect(alerts.last, 'sound:${OnlineSwitchSound.offline}');
+    expect(alerts.length, sounds);
     expectNoException(tester);
   });
 
@@ -136,11 +137,12 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     final panel = tester.widget<SlidingUpPanel>(find.byType(SlidingUpPanel));
     expect(panel.controller!.panelPosition, greaterThan(0.5));
-    await tester.tap(find.text('OFF'));
+    await tester.tap(find.text('Go'));
     for (var i = 0; i < 20; i++) {
       await tester.pump(const Duration(milliseconds: 80));
     }
-    expect(find.text('LIVE'), findsOneWidget);
+    await advanceAnimation(tester, const Duration(milliseconds: 520));
+    expect(find.text('ON'), findsOneWidget);
     expect(panel.controller!.panelPosition, closeTo(0, 0.02));
     expectNoException(tester);
   });
@@ -150,22 +152,15 @@ void main() {
   ) async {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await pumpHome(tester, const Size(375, 812));
-    await tester.tap(find.text('OFF'));
+    await tester.tap(find.text('Go'));
     await tester.pump(const Duration(milliseconds: 1550));
     await openPanel(tester);
     await tester.pump(const Duration(milliseconds: 400));
     final panel = tester.widget<SlidingUpPanel>(find.byType(SlidingUpPanel));
-    // Owner 2026-11-28: a 1 s hold (not a tap) goes offline. The press
-    // registers after the 100 ms tap timeout, then the ring fills 1 s.
-    final hold = await tester.startGesture(
-      tester.getCenter(
-        find.byKey(const ValueKey<String>('home-radar-hold-off')),
-      ),
+    // T18 (owner 27 Dec): one tap on "OFF" goes offline.
+    await tester.tap(
+      find.byKey(const ValueKey<String>('trip-radar-touch-target')),
     );
-    for (var i = 0; i < 6; i++) {
-      await tester.pump(const Duration(milliseconds: 250));
-    }
-    await hold.up();
     for (var i = 0; i < 40 && panel.controller!.panelPosition >= 1.0; i++) {
       await tester.pump(const Duration(milliseconds: 16));
     }

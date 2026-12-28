@@ -1,0 +1,67 @@
+{
+  "homeRowCarPhotos": "Car photos",
+  "@homeRowCarPhotos": {
+    "description": "Home sheet row: the car photos"
+  },
+  "homeRowNotVerified": "Not verified",
+  "@homeRowNotVerified": {
+    "description": "Home sheet row: the e-mail"
+  },
+  "homeRowEmailForApproval": "It is needed for approval.",
+  "@homeRowEmailForApproval": {
+    "description": "Home sheet row: why the e-mail must be verified"
+  },
+  "homeRowNotApproved": "Not approved",
+  "@homeRowNotApproved": {
+    "description": "Home sheet row: Movera rejected the document"
+  },
+  "homeRowMoveraChecks": "Movera is checking it",
+  "@homeRowMoveraChecks": {
+    "description": "Home sheet row: the document is in review"
+  },
+  "homeRowExpires": "Expires {when}",
+  "@homeRowExpires": {
+    "description": "Home sheet row; when: \"in 12 days\", \"tomorrow\"",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "homeRowNoFleet": "You are not in a fleet",
+  "@homeRowNoFleet": {
+    "description": "Home sheet row: the driver is in no fleet"
+  },
+  "homeRowInvited": "Invited you",
+  "@homeRowInvited": {
+    "description": "Home sheet row under the name of the fleet"
+  },
+  "homeRowDebt": "Debt to Movera",
+  "@homeRowDebt": {
+    "description": "Home sheet row: what the driver owes"
+  },
+  "homeRowOwes": "{owed} (limit {limit})",
+  "@homeRowOwes": {
+    "description": "Home sheet row: what he owes and the limit, both from the server",
+    "placeholders": {
+      "owed": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "homeRowOwesDetail": "You get no cash trips until you pay Movera.",
+  "@homeRowOwesDetail": {
+    "description": "Home sheet row, under the debt"
+  },
+  "homeRowToDo": "Needs action",
+  "@homeRowToDo": {
+    "description": "Home sheet row: a new kind of reminder"
+  },
+  "homeRowChoose": "Choose",
+  "@homeRowChoose": {
+    "description": "Home sheet row: button that opens the car list"
+  }
+}

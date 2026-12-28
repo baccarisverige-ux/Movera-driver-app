@@ -15,6 +15,8 @@ import 'package:movera/presentation/driver/ride completed/ride_completed.dart';
 import 'package:movera/presentation/driver/support/live_support_inbox.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 
+import '../support/support_chat_fixture.dart' show chooseTopic;
+
 /// Contract v0.9.0 §16 (owner, part 3): the driver rates the rider with
 /// stars, tags from the fixed list and an optional comment; help requests
 /// are support tickets on the server, and Movera's answer shows here.
@@ -217,13 +219,10 @@ void main() {
     expect(find.text(liveTicketStatus('x')), findsNothing);
     await tester.tap(find.byKey(const ValueKey('live-ticket-new')));
     await tester.pumpAndSettle();
+    await chooseTopic(tester, 'other');
     await tester.tap(find.byKey(const ValueKey('live-ticket-send')));
     await tester.pumpAndSettle();
     expect(seen.where((r) => r.method == 'POST'), isEmpty);
-    await tester.enterText(
-      find.byKey(const ValueKey('live-ticket-subject')),
-      'Utbetalning',
-    );
     await tester.enterText(
       find.byKey(const ValueKey('live-ticket-message')),
       'Var är veckan?',
@@ -232,8 +231,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       jsonDecode(seen.firstWhere((r) => r.method == 'POST').body)['category'],
-      'ride_dispute',
+      'other',
     );
+    // The conversation is open at once; back leads to Support.
+    expect(find.byKey(const ValueKey('live-ticket-reply')), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('live-ticket-tkt_1')), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('live-ticket-tkt_1')));
     await tester.pumpAndSettle();
@@ -269,28 +272,31 @@ void main() {
       expect(supportTopics, hasLength(7));
     });
 
-    test('the agent line: first name · Movera Support, never an e-mail', () {
-      expect(
-        supportSenderLine(
-          const ServerTicketMessage(
-            fromSupport: true,
-            text: 'x',
-            supportName: 'Ada',
+    test(
+      'who answered: the first name, else Movera Support, never an e-mail',
+      () {
+        expect(
+          supportSenderName(
+            const ServerTicketMessage(
+              fromSupport: true,
+              text: 'x',
+              supportName: 'Ada',
+            ),
           ),
-        ),
-        tr.supportAgentLine('Ada'),
-      );
-      expect(
-        supportSenderLine(
-          const ServerTicketMessage(
-            fromSupport: true,
-            text: 'x',
-            adminName: 'ada@movera.se',
+          'Ada',
+        );
+        expect(
+          supportSenderName(
+            const ServerTicketMessage(
+              fromSupport: true,
+              text: 'x',
+              adminName: 'ada@movera.se',
+            ),
           ),
-        ),
-        tr.supportMovera,
-      );
-    });
+          tr.supportMovera,
+        );
+      },
+    );
 
     testWidgets('the driver answers in the ticket; a closed one has no box', (
       tester,
@@ -318,8 +324,10 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('live-ticket-tkt_1')));
       await tester.pumpAndSettle();
-      expect(find.text(tr.supportAgentLine('Ada')), findsNothing);
+      expect(find.textContaining('Ada'), findsNothing);
+      final time = DriverDates.time(DateTime.utc(2026, 10, 27, 9).toLocal());
       expect(find.text(tr.supportMovera), findsOneWidget);
+      expect(find.text(time), findsWidgets);
       await tester.enterText(
         find.byKey(const ValueKey('live-ticket-reply')),
         'Tack, den kom.',
@@ -329,7 +337,6 @@ void main() {
       final post = seen.lastWhere((r) => r.method == 'POST');
       expect(post.url.path, '/api/v1/support/tickets/tkt_1/messages');
       expect(jsonDecode(post.body), {'text': 'Tack, den kom.'});
-      expect(find.text(liveTicketStatus('open')), findsOneWidget);
       status = 'closed';
       await tester.pageBack();
       await tester.pumpAndSettle();
@@ -401,6 +408,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('live-ticket-new')));
       await tester.pumpAndSettle();
+      await chooseTopic(tester, 'other');
       expect(find.byKey(const ValueKey('live-ticket-send')), findsOneWidget);
     },
   );

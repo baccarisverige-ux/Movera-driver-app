@@ -86,7 +86,10 @@ void main() {
     final pickup =
         markers.firstWhere((m) => m.markerId.value == 'radar_pickup').icon
             as AssetMapBitmap;
-    expect(pickup.width, RouteMarkPins.labelledSize('Pickup', '3 min').width);
+    expect(
+      pickup.width,
+      OfferRouteMarks.pinSize(RouteMarkKind.pickup, '3 min').width,
+    );
   });
 
   test('off web (no URL factory) the icon stays bytes', () {

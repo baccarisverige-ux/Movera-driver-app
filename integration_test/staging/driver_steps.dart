@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/presentation/driver/account/driver_details_screen.dart';
 import 'package:movera/presentation/driver/auth/phone_verify.dart';
 import 'package:movera/presentation/driver/auth/sign_in.dart';
 import 'package:movera/presentation/driver/auth/widgets/auth_controls.dart';
 import 'package:movera/presentation/driver/home/components/island_waiting.dart';
 import 'package:movera/presentation/driver/home/home.dart';
+import 'package:sliding_up_panel/sliding_up_panel.dart';
 
 import 'check_log.dart';
 import 'type_text.dart';
@@ -250,53 +252,98 @@ Future<bool> tapHit(WidgetTester tester, Finder finder, String what) async {
   return true;
 }
 
-/// Goes offline the app's way, then confirms "Go offline?". With the Home
-/// sheet open the online radar is a 1 s hold (`home-radar-hold-off`);
-/// with the sheet closed it is a long press on `home-radar-long-press`
-/// (home_map_panels.dart). Both open the same `go-offline-yes` dialog.
+/// Waits until [finder] can be tapped and lies still (a sheet that is still
+/// rising carries its button along). False: not in [timeout].
+Future<bool> atRest(
+  WidgetTester tester,
+  Finder finder, {
+  Duration timeout = const Duration(seconds: 5),
+}) {
+  Rect? last;
+  return pumpUntil(tester, () {
+    final hit = finder.hitTestable();
+    final now = tester.any(hit) ? tester.getRect(hit.first) : null;
+    final still = now != null && now == last;
+    last = now;
+    return still;
+  }, timeout: timeout);
+}
+
+/// The row [title] of the open side menu. The menu has two pages side by
+/// side, and a list builds only the rows near the screen: page and list are
+/// pulled until the row is there. The profile's row carries the driver's
+/// name, so [title] tr.profile is found by its key. Finds nothing when the
+/// menu has no such row.
+Future<Finder> menuEntry(WidgetTester tester, String title) async {
+  final drawer = byKey('driver-side-menu');
+  final entry = find.descendant(
+    of: drawer,
+    matching: title == tr.profile
+        ? byKey('menu-profile-header')
+        : find.text(title),
+  );
+  final pages = byKey('menu-pages');
+  // The page that is open, then the second, then the first.
+  for (final pull in const [0.0, -300.0, 300.0]) {
+    if (pull != 0 && shows(pages)) {
+      await tester.fling(pages, Offset(pull, 0), 1200, warnIfMissed: false);
+      for (var i = 0; i < 12; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+    }
+    final list = find.descendant(of: drawer, matching: find.byType(ListView));
+    for (var i = 0; i < 6 && !shows(entry) && shows(list); i++) {
+      await tester.drag(list.first, const Offset(0, -240), warnIfMissed: false);
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+    if (shows(entry)) break;
+  }
+  return entry;
+}
+
+/// T18 (owner 27 Dec): goes offline the app's way: the Home sheet up, the
+/// blue button reads "OFF" with a small stop hand, and ONE tap. Sheet down
+/// the button never goes offline. No question follows: true once the
+/// button reads "Go" again (after its ring empties back).
 Future<bool> goOffline(WidgetTester tester) async {
-  final hold = byKey('home-radar-hold-off');
-  final long = byKey('home-radar-long-press');
+  final button = byKey('trip-radar-touch-target');
+  final hand = byKey('home-go-hand');
   final ready = await pumpUntil(
     tester,
-    () => tester.any(hold.hitTestable()) || tester.any(long.hitTestable()),
+    () => tester.any(button.hitTestable()),
     timeout: const Duration(seconds: 20),
   );
   if (!ready) {
-    CheckLog.miss(
-      'neither "home-radar-hold-off" nor "home-radar-long-press" tappable '
-      'in 20 s (in tree: ${shows(hold)}/${shows(long)})',
-    );
+    CheckLog.miss('no Home button tappable in 20 s');
     return false;
   }
-  if (tester.any(hold.hitTestable())) {
-    CheckLog.say('STEP go offline: 1 s hold on home-radar-hold-off');
-    final gesture = await tester.startGesture(
-      tester.getCenter(hold.hitTestable().first),
-    );
-    for (var i = 0; i < 8; i++) {
-      await tester.pump(const Duration(milliseconds: 250));
+  if (!shows(hand)) {
+    CheckLog.say('STEP go offline: the Home sheet up');
+    // As a finger pulling the sheet's top edge up (the panel's own open).
+    final panel = find.byType(SlidingUpPanel);
+    if (shows(panel)) {
+      tester.widget<SlidingUpPanel>(panel.first).controller?.open();
     }
-    await gesture.up();
-  } else {
-    CheckLog.say('STEP go offline: long press on home-radar-long-press');
-    await tester.longPress(long.hitTestable().first, warnIfMissed: false);
+    await pumpUntil(
+      tester,
+      () => shows(hand),
+      timeout: const Duration(seconds: 5),
+    );
   }
-  final asked = await pumpUntil(
+  if (!shows(hand)) {
+    CheckLog.miss('the Home button did not read OFF with the sheet up');
+    return false;
+  }
+  CheckLog.say('STEP go offline: one tap on OFF');
+  if (!await tapHit(tester, button, 'the OFF button')) return false;
+  final off = await pumpUntil(
     tester,
-    () => shows(byKey('go-offline-yes')),
-    timeout: const Duration(seconds: 5),
+    () => shows(byKey('home-go-word')),
+    timeout: const Duration(seconds: 30),
     dismiss: false,
   );
-  if (!asked) {
-    CheckLog.miss('"go-offline-yes" (go-offline-confirm dialog) did not open');
-    return false;
-  }
-  if (!await tapHit(tester, byKey('go-offline-yes'), '"go-offline-yes"')) {
-    return false;
-  }
-  await tester.pump(const Duration(milliseconds: 500));
-  return true;
+  if (!off) CheckLog.miss('the Home button did not come back to "Go"');
+  return off;
 }
 
 /// Android Back, as the system button sends it.

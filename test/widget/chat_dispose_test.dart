@@ -35,7 +35,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextFormField), 'On my way');
       await tester.pump();
-      await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+      await tester.tap(find.byTooltip('Back'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
       expect(tester.takeException(), isNull);

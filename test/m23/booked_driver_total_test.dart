@@ -116,7 +116,7 @@ void main() {
     final fare = tester.widget<Text>(
       find.byKey(const ValueKey<String>('reservation-fare')),
     );
-    expect(fare.textSpan!.toPlainText(), '224,50 kr');
+    expect(fare.data, '224,50 kr');
     expect(find.textContaining('189,50', findRichText: true), findsNothing);
   });
 

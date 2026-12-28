@@ -5,6 +5,7 @@ import 'package:movera/core/logging/driver_log.dart';
 import 'package:movera/core/money/money.dart';
 import 'package:movera/core/live/payout_breakdown.dart';
 import 'package:movera/core/payments/stripe_keys.dart';
+import 'package:movera/core/payout/bank_details.dart';
 import 'package:movera/core/payout/payout_account.dart';
 
 /// `GET /driver/earnings?period=day` (contract `EarningsReport`): today's
@@ -76,12 +77,39 @@ class LiveEarnings {
       (await payoutPage(limit: limit)).items;
 
   /// `GET /driver/payouts` with the page's next payout moment (contract
-  /// v0.18.94 `DriverPayoutPage`, job A5). Throws when the server could
-  /// not answer.
-  Future<DriverPayoutPage> payoutPage({int limit = 10}) async =>
-      DriverPayoutPage.of(
-        await _api.get('/api/v1/driver/payouts?limit=$limit'),
-      );
+  /// v0.18.94 `DriverPayoutPage`, job A5). [cursor]: the
+  /// [DriverPayoutPage.nextCursor] of the page before, for the older one.
+  /// Throws when the server could not answer.
+  Future<DriverPayoutPage> payoutPage({int limit = 10, String? cursor}) async {
+    final older = cursor == null
+        ? ''
+        : '&cursor=${Uri.encodeQueryComponent(cursor)}';
+    return DriverPayoutPage.of(
+      await _api.get('/api/v1/driver/payouts?limit=$limit$older'),
+    );
+  }
+
+  /// Every waiting week of `GET /driver/payouts`, newest first, from all its
+  /// pages, and the next payout moment. Throws when one page failed: a part
+  /// is never shown as the whole.
+  Future<DriverPayoutPage> waitingPayouts() async {
+    final read = <String>{};
+    // A week can hold two payouts: a company's and his own.
+    final weeks = <(DateTime, String, String?), DriverPayout>{};
+    var page = await payoutPage(limit: 50);
+    final next = page.nextPayoutLocal;
+    while (true) {
+      for (final p in page.items) {
+        if (!p.paid) {
+          weeks[(p.periodStart.toUtc(), p.amount.currency, p.companyId)] ??= p;
+        }
+      }
+      final cursor = page.nextCursor;
+      if (cursor == null || !read.add(cursor)) break;
+      page = await payoutPage(limit: 50, cursor: cursor);
+    }
+    return DriverPayoutPage(items: [...weeks.values], nextPayoutLocal: next);
+  }
 
   /// `GET /driver/payouts/week?periodStart=` (DRIVER-WALLET-PAYOUT-DETAILS):
   /// one week of his payouts with its lines. Null when the server has no
@@ -135,6 +163,32 @@ class LiveEarnings {
     null,
   );
 
+  /// `GET /driver/bank-details` (contract `driverBankDetails`): the bank he
+  /// typed, masked. Only asked in a zone whose mode is `typed`.
+  Future<DriverBankDetails> bankDetails() async => lastBankDetails.value =
+      DriverBankDetails.of(await _api.get('/api/v1/driver/bank-details'));
+
+  /// The last answer about his typed bank, for the Wallet under My bank;
+  /// null from a save until its answer.
+  final ValueNotifier<DriverBankDetails?> lastBankDetails = ValueNotifier(null);
+
+  /// `PUT /driver/bank-details`: the first add and every change. The same
+  /// [idempotencyKey] again when the answer of a save was lost. What the bank
+  /// is after it says the server's answer, never this phone.
+  Future<void> saveBankDetails(
+    BankDetailsInput input, {
+    required String idempotencyKey,
+  }) async {
+    lastBankDetails.value = null;
+    lastBankDetails.value = DriverBankDetails.of(
+      await _api.put(
+        '/api/v1/driver/bank-details',
+        body: input.toJson(),
+        idempotencyKey: idempotencyKey,
+      ),
+    );
+  }
+
   /// `POST /driver/payout-account/onboarding-link` (v0.18.223): the Stripe
   /// Connect Express link where he adds his bank.
   Future<PayoutOnboardingLink> payoutOnboardingLink() async =>
@@ -182,10 +236,15 @@ class LiveEarnings {
 /// job A5 / BQ-M13, owner decisions/driver-g10.md:6): the payouts and when
 /// the next one is made.
 class DriverPayoutPage {
-  const DriverPayoutPage({required this.items, this.nextPayoutLocal});
+  const DriverPayoutPage({
+    required this.items,
+    this.nextPayoutLocal,
+    this.nextCursor,
+  });
 
   factory DriverPayoutPage.of(Map<String, dynamic> page) {
     final items = page['items'];
+    final next = page['nextCursor'];
     return DriverPayoutPage(
       items: [
         if (items is List)
@@ -194,10 +253,14 @@ class DriverPayoutPage {
               ?DriverPayout.tryParse(Map<String, dynamic>.from(item)),
       ],
       nextPayoutLocal: _wallClock(page['nextPayoutLocal']),
+      nextCursor: next is String && next.isNotEmpty ? next : null,
     );
   }
 
   final List<DriverPayout> items;
+
+  /// Where the older page starts; null when there is none.
+  final String? nextCursor;
 
   /// The next payout as wall-clock time in the payout zone
   /// (`nextPayoutLocal`, "2026-11-16T08:00"), held as a UTC [DateTime]
@@ -229,9 +292,14 @@ class DriverPayout {
     this.adjustments = const [],
     this.paidAt,
     this.payoutDueLocal,
+    this.companyId,
   });
 
   final Money amount;
+
+  /// Contract `companyPay.payee`: the company this payout is paid to; null
+  /// when it is his own (also from an older server, which says nothing).
+  final String? companyId;
 
   /// DRIVER-WALLET-PAYOUT-DETAILS (owner 2026-12-14): the week's lines
   /// (rides, tips, other, cash, debt, Movera's part), null from an older
@@ -318,6 +386,11 @@ class DriverPayout {
             ? DateTime.tryParse(json['paidAt'] as String)
             : null,
         payoutDueLocal: DriverPayoutPage._wallClock(json['payoutDueLocal']),
+        companyId: switch (json['payee']) {
+          {'kind': 'company', 'fleetId': final String id} => id,
+          {'kind': 'company'} => '',
+          _ => null,
+        },
       );
     } on FormatException {
       return null;
@@ -626,6 +699,7 @@ class EarningsTotals {
     this.tipsAndFees,
     this.bonus,
     this.rideCount,
+    this.online,
     this.currencies = const [],
   });
 
@@ -681,6 +755,10 @@ class EarningsTotals {
       tipsAndFees: tipsAndFees,
       bonus: bonus,
       rideCount: rides,
+      online: switch (report['onlineSeconds']) {
+        final int seconds when seconds >= 0 => Duration(seconds: seconds),
+        _ => null,
+      },
       currencies: [
         if (listed is List)
           for (final c in listed)
@@ -710,6 +788,11 @@ class EarningsTotals {
   /// by the server from trips; null from a server before v0.18.146 (the
   /// app then shows [tripCount]).
   final int? rideCount;
+
+  /// Contract `driverOnlineTime`: how long he was online in the whole asked
+  /// time, as the server counted it; null when it does not know (the time
+  /// began before it counted, or an older server).
+  final Duration? online;
   final Money cashCollected;
 
   /// The driver's tips and his shares of cancel / no-show fees over the

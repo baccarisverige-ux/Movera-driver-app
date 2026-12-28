@@ -7,7 +7,6 @@ import 'package:movera/core/session/driver_session_controller.dart';
 import 'package:movera/presentation/driver/home/components/island_messages.dart';
 import 'package:movera/presentation/driver/home/home.dart';
 import 'package:movera/widgets/layout_viewport.dart';
-import 'package:movera/widgets/movera_radar_orb.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -54,9 +53,14 @@ void main() {
       const ValueKey<String>('radar-offer-card-nearby-1'),
     );
     expect(card, findsOneWidget);
-    // The radar's orange contour (R8-5).
-    final box = tester.widget<Container>(card).decoration! as BoxDecoration;
-    expect((box.border! as Border).top.color, MoveraRadarOrb.offerAccent);
+    // The white sheet on the screen's edge (owner 24 Dec; was a card with
+    // the radar's orange contour, R8-5).
+    expect(tester.widget<Material>(card).color, Colors.white);
+    // Its first 0.4 s take no touch.
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 420));
+    await tester.pump();
+    expect(tester.getRect(card).bottom, 812);
 
     // The front card's × is the one on top.
     final close = find.byKey(const ValueKey<String>('radar-offer-close'));

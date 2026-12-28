@@ -48,6 +48,9 @@ import 'package:movera/core/safety/ride_check_l10n.dart';
 import 'package:movera/core/live/live_driver_services.dart';
 import '../audit/phase5/live_fixture.dart';
 
+import '../../integration_test/trip_options_way.dart';
+import '../../integration_test/hold_ride_button.dart';
+
 /// The default demo drop-off of [AcceptRide].
 const _dropoff = GeoPoint(59.3326, 18.0649);
 
@@ -216,6 +219,8 @@ Future<void> _denyOnTripOffer(WidgetTester tester) async {
   await tester.pump(const Duration(milliseconds: 2400));
   final deny = find.byKey(const ValueKey<String>('on-trip-radar-deny'));
   if (deny.evaluate().isNotEmpty) {
+    // Owner 24 Dec: a tap in the offer's first half second denies nothing.
+    await tester.pump(const Duration(milliseconds: 600));
     await tester.tap(deny);
     await _frames(tester);
   }
@@ -317,9 +322,7 @@ void main() {
             rideCheck: kit.services,
           ),
         );
-        await tester.longPress(
-          find.byKey(const ValueKey('island-morph-shell')),
-        );
+        openIslandTools(tester);
         await _frames(tester);
         final demo = find.byKey(ValueKey('ride-check-demo-${trigger.name}'));
         await tester.ensureVisible(demo);
@@ -433,7 +436,7 @@ void main() {
           const ValueKey<String>('active-ride-primary-action'),
         );
         await tester.ensureVisible(action);
-        await tester.drag(action, const Offset(320, 0));
+        await holdRideButton(tester, action);
         await _frames(tester, 30);
 
         expect(find.byType(DriverRideCompleted), findsNothing);
@@ -492,7 +495,7 @@ void main() {
         const ValueKey<String>('active-ride-primary-action'),
       );
       await tester.ensureVisible(action);
-      await tester.drag(action, const Offset(320, 0));
+      await holdRideButton(tester, action);
       await _frames(tester, 40);
       expect(_cardFinder, findsNothing);
       expect(find.byType(DriverRideCompleted), findsOneWidget);
@@ -541,7 +544,7 @@ void main() {
           const ValueKey<String>('active-ride-primary-action'),
         );
         await tester.ensureVisible(action);
-        await tester.drag(action, const Offset(320, 0));
+        await holdRideButton(tester, action);
         await _frames(tester, 30);
       }
 
@@ -628,9 +631,7 @@ void main() {
           ),
         );
         final offer = find.byKey(const ValueKey<String>('on-trip-radar-deny'));
-        await tester.longPress(
-          find.byKey(const ValueKey('island-morph-shell')),
-        );
+        openIslandTools(tester);
         await _frames(tester);
         await tester.tap(
           find.byKey(const ValueKey('ride-check-demo-longStop')),
@@ -1251,7 +1252,7 @@ void main() {
         rideCheck: kit.services,
       ),
     );
-    await tester.longPress(find.byKey(const ValueKey('island-morph-shell')));
+    openIslandTools(tester);
     await _frames(tester);
     expect(find.text('Ride check demo'), findsOneWidget);
     for (final trigger in RideCheckTrigger.values) {

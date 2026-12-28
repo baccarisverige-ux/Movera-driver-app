@@ -9,6 +9,7 @@ import 'package:movera/core/account/driver_account_repository.dart';
 import 'package:movera/core/account/driver_account_session.dart';
 import 'package:movera/core/api/api_client.dart';
 import 'package:movera/core/auth/token_store.dart';
+import 'package:movera/core/support/server_support_tickets.dart';
 
 /// Job 4 (contract v0.18.202): a mocked movera-server for the driver's
 /// notifications (the server is not deployed yet). It filters by group /
@@ -99,6 +100,9 @@ class FakeNoticeServer {
         'nextCursor': end < matching.length ? '$end' : null,
       });
     }
+    if (key == 'GET /api/v1/support/tickets' && tickets != null) {
+      return json(200, {'items': tickets, 'nextCursor': null});
+    }
     if (request.method == 'POST' &&
         request.url.path.startsWith('/api/v1/notifications/') &&
         request.url.path.endsWith('/read')) {
@@ -110,14 +114,40 @@ class FakeNoticeServer {
     return json(503, {'code': 'unavailable', 'message': 'down'});
   }
 
-  DriverAccountSession session() {
-    final api = ApiClient(
-      client: MockClient(_answer),
-      baseUri: Uri.parse('https://api.test.movera.se'),
-      tokens: MemoryTokenStore()..save(access: 'a', refresh: 'r'),
-    );
-    return DriverAccountSession(repository: DriverAccountRepository(api));
-  }
+  ApiClient _api() => ApiClient(
+    client: MockClient(_answer),
+    baseUri: Uri.parse('https://api.test.movera.se'),
+    tokens: MemoryTokenStore()..save(access: 'a', refresh: 'r'),
+  );
+
+  DriverAccountSession session() =>
+      DriverAccountSession(repository: DriverAccountRepository(_api()));
+
+  /// The driver's support tickets on this server ([tickets]).
+  ServerSupportTickets support() => ServerSupportTickets(api: _api());
+
+  /// `GET /support/tickets`; null: it cannot be read.
+  List<Map<String, Object?>>? tickets = [];
+
+  static Map<String, Object?> ticket(
+    String id, {
+    String subject = 'Wrong drop-off address',
+    String category = 'ride_dispute',
+    String status = 'open',
+    String origin = 'person',
+    bool unread = false,
+    required DateTime at,
+    Map<String, Object?>? last,
+  }) => {
+    'ticketId': id,
+    'subject': subject,
+    'category': category,
+    'status': status,
+    'origin': origin,
+    'unread': unread,
+    'lastMessageAt': at.toUtc().toIso8601String(),
+    'lastMessage': ?last,
+  };
 }
 
 /// Opens [screen] over a plain first page (Back returns there).

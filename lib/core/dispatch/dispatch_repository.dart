@@ -68,6 +68,7 @@ class RideOffer {
     this.paymentMethod,
     this.reservationTime,
     this.bookedTime,
+    this.bookedAt,
     this.riderName = '',
     this.riderTrips = 0,
     this.stops = const <ReservationStop>[],
@@ -83,6 +84,8 @@ class RideOffer {
     this.version = 1,
     this.kind,
     this.expiresAt,
+    this.tripFare,
+    this.fareIsEarnings = false,
   });
 
   /// A reservation as a Radar trip. The driver's distance to the pickup is
@@ -131,6 +134,7 @@ class RideOffer {
       followsDestination: false,
       payment: cash ? 'Cash' : 'Card',
       reservationTime: reservation.pickupTime,
+      bookedAt: reservation.scheduledAt,
       riderName: reservation.riderName,
       riderTrips: reservation.riderTrips,
       stops: reservation.stops,
@@ -166,6 +170,11 @@ class RideOffer {
       // BQ-F1b: the started trip's own pickup pay line (server).
       pickupPay: started?.pickupPay,
       driverTotal: total,
+      tripFare: switch (started?.riderFare) {
+        final fare? => Money.parseLabel(fare, currency: reservation.currency),
+        null => null,
+      },
+      fareIsEarnings: reservation.fare == reservation.earnings,
     );
   }
 
@@ -207,6 +216,21 @@ class RideOffer {
 
   /// Display form of [fare], e.g. `111,02 kr`.
   String get fareLabel => fare.formatted;
+
+  /// A booked ride the server started: that trip's own `fare`.
+  final Money? tripFare;
+
+  /// A booked ride's row of the server holds only the driver's earnings:
+  /// [fare] is that number, not the rider's.
+  final bool fareIsEarnings;
+
+  /// What the rider pays, for the waybill: the trip's own fare, else [fare]
+  /// without Movera's [driverBonus], which is inside it and never the
+  /// rider's (contract `adminDispatch.driverBonus`). Null when only the
+  /// driver's earnings are known: they are never shown as the fare.
+  String? get riderFareLabel =>
+      tripFare?.formatted ??
+      (fareIsEarnings ? null : riderCashOf(fare, driverBonus).formatted);
 
   /// The driver's own money for this trip, after Movera's commission
   /// (owner decision 2026-10-26, "price must be after commission that
@@ -309,6 +333,10 @@ class RideOffer {
   /// (`Offer.reservation`): its pickup time, for the "Booked ride" badge.
   /// It changes no flow; [isReservation] still decides that.
   final String? bookedTime;
+
+  /// The whole pickup time of a booked ride (`Offer.scheduledAt`), for when
+  /// that is ("In 28 min"); null when it is not known.
+  final DateTime? bookedAt;
 
   /// The time on the "Booked ride" badge, whatever way the ride came.
   String? get badgeTime => reservationTime ?? bookedTime;
@@ -424,10 +452,20 @@ class ClaimResult {
     this.offer,
     this.afterCheck = false,
     this.clash = false,
+    this.kept = false,
   }) : owesMovera = null;
 
-  const ClaimResult.success(RideOffer offer, {bool afterCheck = false})
-    : this._(ClaimOutcome.success, offer: offer, afterCheck: afterCheck);
+  /// [kept]: see [ClaimResult.kept].
+  const ClaimResult.success(
+    RideOffer offer, {
+    bool afterCheck = false,
+    bool kept = false,
+  }) : this._(
+         ClaimOutcome.success,
+         offer: offer,
+         afterCheck: afterCheck,
+         kept: kept,
+       );
 
   const ClaimResult.alreadyClaimed({bool afterCheck = false})
     : this._(ClaimOutcome.alreadyClaimed, afterCheck: afterCheck);
@@ -444,7 +482,8 @@ class ClaimResult {
     this.afterCheck = false,
   }) : outcome = ClaimOutcome.unavailable,
        offer = null,
-       clash = false;
+       clash = false,
+       kept = false;
   const ClaimResult.networkError() : this._(ClaimOutcome.networkError);
 
   /// L-CLASH-WORDS: `409 reservation_clash`, a booked ride of his too close
@@ -455,6 +494,10 @@ class ClaimResult {
 
   final ClaimOutcome outcome;
   final RideOffer? offer;
+
+  /// Contract v0.18.286: won, and the server keeps this booked ride for
+  /// later (`keptForLater`). It is in Scheduled rides; no trip opens now.
+  final bool kept;
 
   /// Set when the server refused the Accept because he owes Movera; its
   /// [OwesMoveraRefusal.text] is what the driver reads.

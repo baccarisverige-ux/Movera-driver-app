@@ -434,20 +434,21 @@ void main() {
         find.descendant(of: card, matching: find.text('Booked ride · 09:30')),
         findsOneWidget,
       );
-      // The admin's time to accept runs on the radar's hairline ring.
+      // The admin's time to accept runs in the sheet's own label.
       expect(
-        find.descendant(of: _exclusiveRadar, matching: find.text('MATCH')),
+        find.descendant(of: _exclusiveRadar, matching: find.text('Accept')),
         findsOneWidget,
       );
       expect(
         find.descendant(
-          of: _exclusiveRadar,
-          matching: find.byKey(const ValueKey<String>('radar-exclusive-ring')),
+          of: card,
+          matching: find.byKey(const ValueKey<String>('exclusive-timer-ring')),
         ),
         findsOneWidget,
       );
       expect(_said, contains('Assigned by Movera'));
 
+      await _frames(tester, const Duration(milliseconds: 900));
       await tester.tap(_exclusiveRadar);
       await _frames(tester, const Duration(milliseconds: 1000));
       expect(dispatch.claims, [demoAssignedReservationId]);
@@ -490,6 +491,8 @@ void main() {
         find.descendant(of: card, matching: find.text('Kungsgatan 42')),
         findsOneWidget,
       );
+      // The first 0.4 s after the sheet is up take no touch (owner 24 Dec).
+      await _frames(tester, const Duration(milliseconds: 900));
       await tester.tap(_exclusiveRadar);
       await _frames(tester, const Duration(milliseconds: 800));
       final trip = _trip0(tester);

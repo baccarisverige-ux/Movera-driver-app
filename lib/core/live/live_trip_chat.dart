@@ -641,9 +641,11 @@ class LiveTripChat {
 
   LiveTripOutcome _notSent(TripChatThread thread, String key, Object error) {
     // 409 invalid_transition, reason chat_closed: the trip has ended.
+    // It says why (the trip is over), as the next tap does: trying again
+    // would not help.
     if (error is ApiError && error.reason == 'chat_closed') {
       thread._forget();
-      return LiveTripOutcome.failed(liveChatErrorMessage(error), error: error);
+      return LiveTripOutcome.failed(tr.chatClosedAfterTrip, error: error);
     }
     final copy = thread._find(key);
     if (copy != null) thread._put(copy._with(TripChatSendState.failed));

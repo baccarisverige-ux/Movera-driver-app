@@ -1,10 +1,11 @@
 import 'package:movera/core/l10n/driver_l10n.dart';
+
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:movera/core/island/island_waiting_signals.dart';
-import 'package:movera/presentation/driver/home/components/digital_island.dart';
+import 'package:movera/constants/appassets.dart';
+import 'package:movera/presentation/driver/home/components/home_island.dart';
 
 /// What the Home island says while the driver is online and waiting for a
 /// trip (R13-1): "Finding trips" with three dots, and every few seconds a
@@ -132,29 +133,30 @@ class IslandWaitingController extends ChangeNotifier {
   }
 }
 
-/// Colour of a waiting face's dot.
-Color islandTipColor(IslandTipLook look) => switch (look) {
-  IslandTipLook.boost => const Color(0xFFFF8A3D),
-  IslandTipLook.demand => const Color(0xFFFFB020),
-  IslandTipLook.info => const Color(0xFF4C97FF),
-  IslandTipLook.promotion => const Color(0xFFB38CFF),
-  IslandTipLook.good => const Color(0xFF2BD47D),
+/// The owner's icon of a waiting message: green check for good news, the
+/// blue information icon for the rest.
+String islandTipPicture(IslandTipLook look) => switch (look) {
+  IslandTipLook.good => AppAssets.islandGood,
+  IslandTipLook.boost ||
+  IslandTipLook.demand ||
+  IslandTipLook.info ||
+  IslandTipLook.promotion => AppAssets.islandInfo,
 };
 
-/// A waiting face: a breathing dot and a few words, and for "Finding
-/// trips" three dots lighting up one after another.
+/// A waiting face: a waiting message with its icon, or "Finding trips"
+/// with a breathing dot and three dots lighting up one after another.
 class DigitalWaitingFace extends StatefulWidget {
   const DigitalWaitingFace({
     super.key,
     required String title,
-    required this.color,
-    this.dots = false,
-  }) : _title = title;
+    required String this.picture,
+  }) : _title = title,
+       dots = false;
 
   /// "Finding trips".
   const DigitalWaitingFace.finding({super.key})
     : _title = null,
-      color = const Color(0xFF2BD47D),
+      picture = null,
       dots = true;
 
   static String get findingTitle => tr.findingTrips;
@@ -163,36 +165,28 @@ class DigitalWaitingFace extends StatefulWidget {
 
   /// The words; "Finding trips" in the driver's language for [finding].
   String get title => _title ?? findingTitle;
-  final Color color;
+
+  /// Null: the breathing dot.
+  final String? picture;
   final bool dots;
 
-  static const double _lamp = 24;
-  static const double _gap = 9;
-  static const double _dot = 5;
-  static const double _dotGap = 6;
+  static const double _dot = 4;
+  static const double _dotGap = 4.5;
   static const double _dotsWidth = 3 * _dot + 3 * _dotGap;
 
-  /// Width the face needs: lamp, gap, words and dots, balanced so the words
-  /// stay centred.
+  /// Width the face needs: icon, gap, words and dots.
   static double widthFor(
     BuildContext context,
     String title, {
     bool dots = false,
-  }) {
-    final painter = TextPainter(
-      text: TextSpan(
-        text: title,
-        style:
-            (Theme.of(context).textTheme.bodyMedium ??
-                    DefaultTextStyle.of(context).style)
-                .merge(messageStyle),
-      ),
-      textDirection: TextDirection.ltr,
-      textScaler: MediaQuery.textScalerOf(context),
-      maxLines: 1,
-    )..layout();
-    return _lamp + _gap + painter.width + (dots ? _dotsWidth : 0) + 6;
-  }
+  }) =>
+      HomeIslandLook.icon +
+      HomeIslandLook.gap +
+      HomeIslandLook.widthOf(
+        context,
+        TextSpan(text: title, style: HomeIslandLook.words),
+      ) +
+      (dots ? _dotsWidth : 0);
 
   @override
   State<DigitalWaitingFace> createState() => _DigitalWaitingFaceState();
@@ -255,36 +249,23 @@ class _DigitalWaitingFaceState extends State<DigitalWaitingFace>
     animation: Listenable.merge([_breath, _blink]),
     builder: (context, _) {
       final t = _still ? 0.5 : _breath.value;
-      final color = widget.color;
+      const color = HomeIslandLook.green;
       return Opacity(
         key: const ValueKey<String>('island-finding-lamp'),
         opacity: 1 - 0.65 * Curves.easeInOut.transform(_blink.value),
-        child: SizedBox(
-          width: DigitalWaitingFace._lamp,
-          height: DigitalWaitingFace._lamp,
-          child: Center(
-            child: Container(
-              width: 18,
-              height: 18,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: color.withValues(alpha: 0.16 + 0.08 * t),
-              ),
-              child: Container(
-                width: 9,
-                height: 9,
-                decoration: BoxDecoration(
-                  color: color,
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: color.withValues(alpha: 0.35 + 0.35 * t),
-                      blurRadius: 5 + 6 * t,
-                    ),
-                  ],
-                ),
-              ),
+        child: Container(
+          width: HomeIslandLook.icon,
+          height: HomeIslandLook.icon,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: color.withValues(alpha: 0.12 + 0.08 * t),
+          ),
+          child: const SizedBox(
+            width: 9,
+            height: 9,
+            child: DecoratedBox(
+              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
             ),
           ),
         ),
@@ -318,11 +299,8 @@ class _DigitalWaitingFaceState extends State<DigitalWaitingFace>
                 width: DigitalWaitingFace._dot,
                 height: DigitalWaitingFace._dot,
                 decoration: const BoxDecoration(
-                  color: Colors.white,
+                  color: HomeIslandLook.ink,
                   shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(color: Color(0x66FFFFFF), blurRadius: 4),
-                  ],
                 ),
               ),
             ),
@@ -333,46 +311,21 @@ class _DigitalWaitingFaceState extends State<DigitalWaitingFace>
 
   @override
   Widget build(BuildContext context) {
-    final face = Center(
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _lamp(),
-          const SizedBox(width: DigitalWaitingFace._gap),
-          Flexible(
-            child: Text(
-              widget.title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: messageStyle,
-            ),
-          ),
-          if (widget.dots) _dotsRow(),
-        ],
-      ),
-    );
+    final picture = widget.picture;
     return Semantics(
       liveRegion: true,
       label: widget.dots ? '${widget.title}…' : widget.title,
       excludeSemantics: true,
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final least =
-              DigitalWaitingFace._lamp +
-              DigitalWaitingFace._gap +
-              (widget.dots ? DigitalWaitingFace._dotsWidth : 0) +
-              24;
-          if (constraints.maxWidth >= least) {
-            return face;
-          }
-          return ClipRect(
-            child: OverflowBox(
-              minWidth: 0,
-              maxWidth: math.max(least, constraints.maxWidth),
-              child: face,
-            ),
-          );
-        },
+      child: HomeIslandLook.fit(
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (picture == null) _lamp() else HomeIslandPicture(picture),
+            const SizedBox(width: HomeIslandLook.gap),
+            Text(widget.title, maxLines: 1, style: HomeIslandLook.words),
+            if (widget.dots) _dotsRow(),
+          ],
+        ),
       ),
     );
   }

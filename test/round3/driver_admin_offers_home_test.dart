@@ -541,12 +541,14 @@ void main() {
       await _frames(tester, const Duration(milliseconds: 300));
       const exclusive = ValueKey<String>('exclusive-offer-card-same-1');
       expect(find.byKey(exclusive), findsOneWidget, reason: 'at once');
-      // On top: nothing covers it, it takes the tap.
-      expect(find.byKey(exclusive).hitTestable(), findsOneWidget);
       // The Radar cards stepped aside (kept, off screen).
       for (final k in cardsBefore) {
         expect(find.byKey(k).hitTestable(), findsNothing);
       }
+      // On top: nothing covers it, it takes the tap once the first 0.4 s
+      // are over (owner 24 Dec).
+      await _frames(tester, const Duration(milliseconds: 900));
+      expect(find.byKey(exclusive).hitTestable(), findsOneWidget);
 
       await dispatch.declineOffer('same-1');
       await _frames(tester, const Duration(seconds: 3));
@@ -663,6 +665,7 @@ void main() {
       final dispatch = await _online(tester, [card]);
       await _until(tester, find.byKey(cardKey));
       dispatch.hold = Completer<void>();
+      await _frames(tester, const Duration(milliseconds: 900));
       await tester.tap(find.byKey(const ValueKey('radar-match-auto-card')));
       await _frames(tester, const Duration(milliseconds: 300));
       expect(dispatch.claims, ['auto-card']);
@@ -685,6 +688,7 @@ void main() {
     testWidgets('Match claims it through dispatch', (tester) async {
       final dispatch = await _online(tester, [DemoAdminOffers.radarGroup]);
       await _until(tester, find.byKey(_groupCard));
+      await _frames(tester, const Duration(milliseconds: 900));
       await tester.tap(find.byKey(const ValueKey('radar-match-admin-group-1')));
       await _frames(tester, const Duration(milliseconds: 400));
       expect(dispatch.claims, ['admin-group-1']);
@@ -711,7 +715,7 @@ void main() {
     ) async {
       final dispatch = await _online(tester, [DemoAdminOffers.radarGroup]);
       await _until(tester, find.byKey(_groupCard));
-      await _frames(tester, const Duration(milliseconds: 600));
+      await _frames(tester, const Duration(milliseconds: 900));
       final before = ExclusiveAnswers.instance.missedInRow;
       await tester.tap(find.byKey(const ValueKey('radar-offer-close')).first);
       await _frames(tester, const Duration(milliseconds: 900));
@@ -738,6 +742,7 @@ void main() {
         if (match == null) {
           await _accept(tester);
         } else {
+          await _frames(tester, const Duration(milliseconds: 900));
           await tester.tap(find.byKey(ValueKey('$match${offer.id}')));
           await _frames(tester, const Duration(milliseconds: 900));
         }

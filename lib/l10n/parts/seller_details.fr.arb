@@ -1,6 +1,7 @@
 {
   "sellerTitle": "Informations de l'entreprise",
   "sellerWhyNeeded": "Votre entreprise est le vendeur des courses. Ces informations figurent sur la facture du client.",
+  "sellerFromFleet": "Vos courses sont vendues par votre flotte. Ces informations viennent de la flotte.",
   "sellerAddress": "Adresse de l'entreprise",
   "sellerVatRegistered": "L'entreprise est-elle assujettie à la TVA ?",
   "sellerYes": "Oui",

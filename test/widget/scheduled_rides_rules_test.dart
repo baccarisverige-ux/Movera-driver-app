@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:movera/widgets/movera_page.dart';
 import 'package:movera/core/admin/driver_home_admin_content.dart';
 import 'package:movera/core/scheduled/scheduled_clock.dart';
 import 'package:movera/core/scheduled/scheduled_ride_rules.dart';
@@ -31,7 +32,7 @@ Future<void> _toConfirmation(
   WidgetTester tester, {
   String reason = 'Personal emergency',
 }) async {
-  await tester.tap(find.widgetWithText(OutlinedButton, 'Cancel reservation'));
+  await tester.tap(find.widgetWithText(MoveraButton, 'Cancel reservation'));
   await tester.pumpAndSettle();
   await tester.ensureVisible(find.text(reason));
   await tester.tap(find.text(reason));
@@ -42,11 +43,19 @@ Future<void> _toConfirmation(
 }
 
 Future<void> _confirmCancel(WidgetTester tester) async {
-  final confirm = find.widgetWithText(FilledButton, 'Cancel reservation');
+  final confirm = find.descendant(
+    of: find.byType(MoveraSheet),
+    matching: find.widgetWithText(MoveraButton, 'Cancel reservation'),
+  );
   await tester.ensureVisible(confirm);
   await tester.tap(confirm);
   await tester.pumpAndSettle();
 }
+
+/// After [expectWholeLabels]: the open page in the test's language again, as
+/// the app root redraws it.
+void _inEnglishAgain(WidgetTester tester) =>
+    tester.binding.buildOwner!.reassemble(tester.binding.rootElement!);
 
 const _clashNote = ValueKey<String>('scheduled-clash-note');
 const _blockNotice = ValueKey<String>('scheduled-block-notice');
@@ -117,9 +126,7 @@ void main() {
         find.textContaining('Free cancel until tomorrow 07:15.'),
         findsOneWidget,
       );
-      await tester.tap(
-        find.widgetWithText(OutlinedButton, 'Cancel reservation'),
-      );
+      await tester.tap(find.widgetWithText(MoveraButton, 'Cancel reservation'));
       await tester.pumpAndSettle();
       final rules = find.byKey(
         const ValueKey<String>('scheduled-cancel-rules'),
@@ -162,7 +169,7 @@ void main() {
     await tester.tap(find.text('Accepted'));
     await tester.pumpAndSettle();
     await _openRide(tester, 'Gamla vägen, Stockholm');
-    await tester.tap(find.widgetWithText(OutlinedButton, 'Cancel reservation'));
+    await tester.tap(find.widgetWithText(MoveraButton, 'Cancel reservation'));
     await tester.pumpAndSettle();
     expect(find.text('Late cancel: under 1 h to pickup'), findsOneWidget);
     expect(
@@ -195,9 +202,7 @@ void main() {
       await tester.tap(find.text('Accepted'));
       await tester.pumpAndSettle();
       await _openRide(tester, 'Gamla vägen, Stockholm');
-      await tester.tap(
-        find.widgetWithText(OutlinedButton, 'Cancel reservation'),
-      );
+      await tester.tap(find.widgetWithText(MoveraButton, 'Cancel reservation'));
       await tester.pumpAndSettle();
       expect(
         find.textContaining('count'),
@@ -363,7 +368,7 @@ void main() {
     await tester.tap(find.text('Accepted'));
     await tester.pumpAndSettle();
     expect(find.text('Kungsholmstorg, Stockholm'), findsOneWidget);
-    expect(find.text('Assigned by Movera'), findsOneWidget);
+    expect(find.textContaining(' · Assigned by Movera'), findsOneWidget);
     expect(ScheduledRideStore.upcoming.first, same(demoAssignedReservation));
   });
 
@@ -376,17 +381,17 @@ void main() {
       await tester.pumpAndSettle();
       await _openRide(tester, 'Södermalm, Stockholm');
       await expectWholeLabels(tester, find.bySubtype<ButtonStyleButton>());
+      _inEnglishAgain(tester);
       await tester.pumpAndSettle();
       await tester.ensureVisible(
-        find.widgetWithText(OutlinedButton, 'Cancel reservation'),
+        find.widgetWithText(MoveraButton, 'Cancel reservation'),
       );
-      await tester.tap(
-        find.widgetWithText(OutlinedButton, 'Cancel reservation'),
-      );
+      await tester.tap(find.widgetWithText(MoveraButton, 'Cancel reservation'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Personal emergency'));
       await tester.pumpAndSettle();
       await expectWholeLabels(tester, find.bySubtype<FilledButton>());
+      _inEnglishAgain(tester);
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('Continue'));
       await tester.tap(find.text('Continue'));

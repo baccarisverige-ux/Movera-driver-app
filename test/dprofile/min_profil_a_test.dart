@@ -5,12 +5,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:movera/core/live/live_public_profile.dart';
 import 'package:movera/presentation/driver/profile/my_public_profile.dart';
+import 'package:movera/widgets/movera_page.dart';
 
-/// "Min profil" design A (owner 2026-11-29 chose "A"; mockups in Rules
-/// plan/screens-2026-11-29/driver-min-profil/mockup/): black chips with a
-/// check, the "{n} of 6" counter, black switches and button, Solar
-/// compliment tiles; the preview shows the driver's real photo, no
-/// gradient, no gold ring and a black verified badge.
+/// "My profile" in the new design (approved pictures wmyp1 and wall2 no. 8,
+/// 2026-12-24; before: design A of 2026-11-29): blue chips, the "{n} of 6"
+/// counter, blue switches and button; the preview shows the driver's real
+/// photo, no gradient, no gold ring and a black verified badge.
 class _Fake implements PublicProfileApi {
   _Fake(this.state);
   OwnPublicProfile state;
@@ -56,7 +56,10 @@ final _png = Uint8List.fromList(
 
 Widget _sheet({Uint8List? photo}) => MaterialApp(
   home: Scaffold(
-    body: DriverProfilePreviewSheet(preview: _preview, photo: photo),
+    body: MoveraSheet(
+      title: 'My profile',
+      child: DriverProfilePreviewSheet(preview: _preview, photo: photo),
+    ),
   ),
 );
 
@@ -93,8 +96,8 @@ void main() {
     expect(find.byKey(const ValueKey('solar-verified')), findsOneWidget);
     expect(find.byIcon(Icons.verified_rounded), findsNothing);
     expect(find.byKey(const ValueKey('mpp-stats-card')), findsOneWidget);
-    expect(find.byKey(const ValueKey('solar-globe')), findsOneWidget);
-    expect(find.byKey(const ValueKey('solar-pin')), findsOneWidget);
+    expect(find.text('Svenska, English, العربية'), findsOneWidget);
+    expect(find.text('Stockholm län'), findsOneWidget);
     expect(
       find.byKey(const ValueKey('mpp-compliment-good_music')),
       findsOneWidget,
@@ -103,55 +106,53 @@ void main() {
     expect(find.text('Movera driver since November 2026'), findsOneWidget);
   });
 
-  testWidgets('chips: selected black with check, the counter "3 of 6"', (
-    tester,
-  ) async {
+  testWidgets('chips: selected blue, the counter "3 of 6"', (tester) async {
     await tester.pumpWidget(
       MaterialApp(home: MyPublicProfileScreen(api: _Fake(_own))),
     );
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('mpp-lang-count')), findsOneWidget);
     expect(find.text('3 of 6'), findsOneWidget);
-    final on = tester.widget<FilterChip>(
-      find.byKey(const ValueKey('mpp-lang-sv')),
-    );
-    expect(on.selectedColor, const Color(0xFF111111));
-    expect(on.showCheckmark, isFalse);
+    bool chosen(String code) => tester
+        .widget<MoveraChoiceChip>(find.byKey(ValueKey('mpp-lang-$code')))
+        .selected;
+    expect(chosen('sv'), isTrue);
+    expect(chosen('de'), isFalse);
+    Color? ground(String code) => tester
+        .widget<FilledButton>(
+          find.descendant(
+            of: find.byKey(ValueKey('mpp-lang-$code')),
+            matching: find.byType(FilledButton),
+          ),
+        )
+        .style!
+        .backgroundColor!
+        .resolve({});
+    expect(ground('sv'), MoveraPageColors.blue);
+    expect(ground('de'), MoveraPageColors.body);
+    // 44 pt to touch.
     expect(
-      find.descendant(
-        of: find.byKey(const ValueKey('mpp-lang-sv')),
-        matching: find.byKey(const ValueKey('solar-check')),
-      ),
-      findsOneWidget,
-    );
-    final off = tester.widget<FilterChip>(
-      find.byKey(const ValueKey('mpp-lang-de')),
-    );
-    expect(off.backgroundColor, Colors.white);
-    expect(
-      (off.side!).color,
-      const Color(0xFFDADADA),
-      reason: 'thin grey border',
-    );
-    expect(
-      find.descendant(
-        of: find.byKey(const ValueKey('mpp-lang-de')),
-        matching: find.byKey(const ValueKey('solar-check')),
-      ),
-      findsNothing,
+      tester.getSize(find.byKey(const ValueKey('mpp-lang-de'))).height,
+      44,
     );
     expect(
       find.byKey(const ValueKey('mpp-compliment-tile-good_music')),
       findsOneWidget,
     );
-    expect(find.byKey(const ValueKey('solar-music')), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (w) => w is MoveraPageIcon && w.icon == MoveraIcon.musicNote,
+      ),
+      findsOneWidget,
+    );
     await tester.scrollUntilVisible(
       find.byKey(const ValueKey('mpp-view-as-rider')),
       200,
     );
-    final button = tester.widget<FilledButton>(
+    final button = tester.widget<MoveraButton>(
       find.byKey(const ValueKey('mpp-view-as-rider')),
     );
-    expect(button.style!.backgroundColor!.resolve({}), const Color(0xFF111111));
+    expect(button.kind, MoveraButtonKind.blue);
+    expect(button.onTap, isNotNull);
   });
 }

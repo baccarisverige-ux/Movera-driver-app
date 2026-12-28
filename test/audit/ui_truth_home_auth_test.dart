@@ -126,7 +126,7 @@ void main() {
     expect(find.text('Vehicle data unavailable'), findsNothing);
     await tester.pumpAndSettle();
     expect(find.text('Vehicle data unavailable'), findsNothing);
-    expect(find.text('Mercedes-Benz E 220'), findsOneWidget);
+    expect(find.text('Mercedes-Benz E 220 · MVR 418'), findsOneWidget);
   });
 
   testWidgets('driver-u112: blocked storage does not report a saved trip and '

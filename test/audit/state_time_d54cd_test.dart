@@ -40,6 +40,9 @@ import 'package:sliding_up_panel/sliding_up_panel.dart';
 
 import '../../integration_test/headless_map_platform.dart';
 
+import '../../integration_test/trip_options_way.dart';
+import '../../integration_test/hold_ride_button.dart';
+
 /// GPS the test feeds by hand, standing near the default drop-off.
 class _Loc implements DriverLocationRepository {
   final updates = StreamController<DriverLocation>.broadcast();
@@ -126,7 +129,7 @@ Future<void> _slide(WidgetTester tester) async {
     await _settle(tester, 18);
   }
   await tester.ensureVisible(action);
-  await tester.drag(action, const Offset(320, 0));
+  await holdRideButton(tester, action);
   await _settle(tester, 6);
 }
 
@@ -328,7 +331,7 @@ Future<void> _pumpDeck(
     dispatch: dispatch,
     session: session,
   );
-  await tester.tap(find.text('OFF'));
+  await tester.tap(find.text('Go'));
   await _pumpFor(tester, const Duration(seconds: 24));
   expect(
     find.byKey(const ValueKey<String>('radar-offer-card-first')),
@@ -394,6 +397,7 @@ void main() {
   ) async {
     await _pumpTrip(tester, stage: ActiveRideStage.waitingForRider);
     await _slide(tester); // Start the trip.
+    await denyNextTripOffer(tester);
     await _slide(tester); // Complete.
     final confirm = find.byKey(const ValueKey('finish-soon-finish'));
     if (confirm.evaluate().isNotEmpty) await tester.tap(confirm);
@@ -432,7 +436,7 @@ void main() {
     await tester.tap(find.byKey(_matchNext));
     await _pumpFor(tester, const Duration(seconds: 2));
     expect(WaybillStore.next, isNotNull);
-    await tester.tap(find.byTooltip('Trip route and options').hitTestable());
+    await openTripOptions(tester);
     await _settle(tester, 6);
     await tester.tap(
       find.byKey(const ValueKey<String>('active-ride-cancel-option')),
@@ -602,7 +606,7 @@ void main() {
     dispatch.claims.single.complete(const ClaimResult.networkError());
     await _settle(tester);
     final match = find.byKey(const ValueKey<String>('radar-match-first'));
-    expect(tester.widget<FilledButton>(match).onPressed, isNull);
+    expect(tester.widget<GestureDetector>(match).onTap, isNull);
     await _unmount(tester);
   });
 
@@ -644,7 +648,7 @@ void main() {
   testWidgets('driver-72: back on Home, the Exclusive offer keeps its time '
       'left instead of starting over', (tester) async {
     await _pumpHome(tester, location: _NoGps());
-    await tester.tap(find.text('OFF'));
+    await tester.tap(find.text('Go'));
     await _until(tester, _exclusiveCard);
     await _pumpFor(tester, const Duration(seconds: 5));
     // Ride history (any route) covers Home and closes again.
@@ -667,7 +671,7 @@ void main() {
   testWidgets('driver-u115: an Exclusive offer under the open side menu '
       'does not count as missed', (tester) async {
     await _pumpHome(tester, location: _NoGps());
-    await tester.tap(find.text('OFF'));
+    await tester.tap(find.text('Go'));
     await _until(tester, _exclusiveCard);
     final home = tester.state<ScaffoldState>(
       find.byWidgetPredicate((w) => w is Scaffold && w.drawer != null),

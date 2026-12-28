@@ -11,5 +11,11 @@
   "campaignDuration": "{h} h {m} min",
   "campaignDurationWholeHours": "{h} h",
   "campaignsCouldNotLoad": "Impossible de charger les campagnes.",
-  "earningsBonusIncluded": "Bonus (inclus)"
+  "earningsBonusIncluded": "Bonus (inclus)",
+  "campaignBonusTrips": "Bonus de {amount} pour {target} courses",
+  "campaignBonusHours": "Bonus de {amount} pour {target} en ligne",
+  "campaignNew": "Nouveau",
+  "campaignsActive": "En cours",
+  "campaignsUpcoming": "À venir",
+  "campaignsEndedSection": "Terminées"
 }

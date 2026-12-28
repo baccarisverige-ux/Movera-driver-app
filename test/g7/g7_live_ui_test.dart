@@ -121,7 +121,7 @@ void main() {
       await _middle(tester);
       expect(
         _background(tester),
-        const Color(0xFF111614),
+        const Color(0xFF058CFF),
         reason: 'an aged fix alone must not look disabled',
       );
       final arrive = find.byKey(
@@ -144,8 +144,8 @@ void main() {
         findsNothing,
       );
       expect(find.textContaining(tr.moveWithin100MOfPickup(100)), findsWidgets);
-      // A fresh fix far away: now it looks disabled.
-      expect(_background(tester), const Color(0xFFEEEFF1));
+      // Decision 319: the button stays blue; far away its tap says why.
+      expect(_background(tester), const Color(0xFF058CFF));
       await tester.pumpWidget(const SizedBox.shrink());
       await _frames(tester, 2);
       await gps.updates.close();

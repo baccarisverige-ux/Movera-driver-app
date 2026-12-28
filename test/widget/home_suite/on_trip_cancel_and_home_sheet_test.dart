@@ -3,13 +3,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:movera/core/history/prefs_trip_history_repository.dart';
 import 'package:movera/core/ride/active_ride_repository.dart';
-import 'package:movera/presentation/driver/home/components/digital_island.dart';
 import 'package:movera/presentation/driver/home/components/island_messages.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:movera/presentation/driver/accept%20ride/accept_ride.dart';
-import 'package:movera/widgets/movera_radar_orb.dart';
+import 'package:movera/widgets/offer_sheet_parts.dart';
 import 'package:sliding_up_panel/sliding_up_panel.dart';
 import '_helpers.dart';
+
+import '../../../integration_test/trip_options_way.dart';
 
 void main() {
   registerCommonSetUp();
@@ -47,9 +48,9 @@ void main() {
       findsOneWidget,
     );
 
-    // The relocated island action remains available while the radar offer is visible.
+    // The trip card's options (decision 318: no touch on the top any more).
     await advanceAnimation(tester, const Duration(milliseconds: 700));
-    await tester.tap(find.byTooltip('Trip route and options').hitTestable());
+    await openTripOptions(tester);
     await tester.pump(const Duration(milliseconds: 220));
 
     expect(find.text('End trip early'), findsOneWidget);
@@ -91,6 +92,15 @@ void main() {
     await tester.tap(find.text('Keep trip'));
     await tester.pump(const Duration(milliseconds: 220));
 
+    // The options opened from the full sheet: put it down again.
+    await refuseTripOffer(tester);
+    tester
+        .widgetList<SlidingUpPanel>(find.byType(SlidingUpPanel))
+        .last
+        .controller!
+        .close();
+    await advanceAnimation(tester, const Duration(milliseconds: 700));
+
     expect(
       find.byKey(const ValueKey<String>('active-ride-panel-onTrip')),
       findsOneWidget,
@@ -114,24 +124,21 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await pumpHome(tester, const Size(375, 812));
 
-    await tester.tap(find.text('OFF'));
+    await tester.tap(find.text('Go'));
     await tester.pump(const Duration(milliseconds: 3800));
 
     expect(find.text('Kungsgatan 42'), findsOneWidget);
-    // The time left runs on the radar's hairline blue ring; the orb
-    // itself reads MATCH (R11-8).
+    // The time left runs on the ring in the sheet's label; the blue bar
+    // reads Accept (owner 24 Dec).
     final radar = find.byKey(const ValueKey<String>('home-radar-exclusive'));
     expect(
-      find.descendant(of: radar, matching: find.text('MATCH')),
+      find.descendant(of: radar, matching: find.text('Accept')),
       findsOneWidget,
     );
-    final ring = find.descendant(
-      of: radar,
-      matching: find.byKey(const ValueKey<String>('radar-exclusive-ring')),
-    );
+    final ring = find.byKey(const ValueKey<String>('exclusive-timer-ring'));
     expect(ring, findsOneWidget);
     double left() =>
-        (tester.widget<CustomPaint>(ring).painter! as ExclusiveTimeRingPainter)
+        (tester.widget<CustomPaint>(ring).painter! as OfferRingPainter)
             .timeLeft;
     final before = left();
     await tester.pump(const Duration(seconds: 2));
@@ -145,7 +152,7 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await pumpHome(tester, const Size(375, 812));
 
-    await tester.tap(find.text('OFF'));
+    await tester.tap(find.text('Go'));
     await tester.pump(const Duration(milliseconds: 3800));
 
     expect(find.text('79,60 kr'), findsOneWidget);
@@ -159,18 +166,22 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await pumpHome(tester, const Size(375, 812));
 
-    await tester.tap(find.text('OFF'));
+    await tester.tap(find.text('Go'));
     await tester.pump(const Duration(milliseconds: 3800));
     await tester.pump(const Duration(milliseconds: 300));
 
-    // The sheet: Comfort chip, the grey countdown pill, the down arrow;
+    // The sheet: Comfort badge, the label with the time left, the ×;
     // card payment, so no Cash chip, and not a reservation.
     final card = find.byKey(
       const ValueKey<String>('exclusive-offer-card-home-direct-close'),
     );
     expect(card, findsOneWidget);
     Finder inCard(Finder finder) => find.descendant(of: card, matching: finder);
-    expect(inCard(find.textContaining('Exclusive for you · ')), findsOneWidget);
+    expect(inCard(find.text('Exclusive for you')), findsOneWidget);
+    expect(
+      inCard(find.byKey(const ValueKey<String>('exclusive-timer'))),
+      findsOneWidget,
+    );
     expect(inCard(find.text('Comfort')), findsOneWidget);
     expect(inCard(find.text('Cash')), findsNothing);
     expect(inCard(find.textContaining('Reservation')), findsNothing);
@@ -179,32 +190,37 @@ void main() {
       findsOneWidget,
     );
 
-    // The island says it too: info blue, with a bolt instead of the "i".
+    // The island says it too, as in wexc-final (walk 2026-12-24 point 4):
+    // its own face, the blue filled tick and "Exclusive · Pickup N min";
+    // no "Exclusive ride" message stands in front of it any more.
     expect(
       IslandMessages.posted.map((m) => m.title),
-      contains('Exclusive ride'),
+      isNot(contains('Exclusive ride')),
     );
-    final face = find.byType(DigitalMessageFace);
+    for (
+      var i = 0;
+      i < 30 &&
+          find
+              .byKey(const ValueKey<String>('island-exclusive-face'))
+              .evaluate()
+              .isEmpty;
+      i++
+    ) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
     expect(
-      find.descendant(of: face, matching: find.text('Exclusive ride')),
+      find.byKey(const ValueKey<String>('island-exclusive-face')),
       findsOneWidget,
-    );
-    expect(
-      find.descendant(of: face, matching: find.byIcon(Icons.bolt_rounded)),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(
-        of: face,
-        matching: find.byIcon(Icons.info_outline_rounded),
-      ),
-      findsNothing,
     );
     expectNoException(tester);
 
     // The down arrow skips it: the sheet slides down, then Home is
     // normal again.
     await tester.pump(const Duration(milliseconds: 500));
+    // Up for 0.4 s first: before that the sheet takes no touch.
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
     await tester.tap(
       find.byKey(const ValueKey<String>('direct-offer-dismiss')),
     );
@@ -214,7 +230,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pump();
     expect(find.text('Kungsgatan 42'), findsNothing);
-    expect(find.text('LIVE'), findsOneWidget);
+    expect(find.text('ON'), findsOneWidget);
     expectNoException(tester);
   });
 
@@ -268,6 +284,8 @@ void main() {
       await tester.pumpWidget(
         const MaterialApp(
           home: AcceptRide(
+            // Its opening by itself is ride_sheet_moves_test's.
+            justAccepted: false,
             pickupAddress: 'Kungsgatan 44, Stockholm',
             dropoffAddress: 'Fittjavägen, Botkyrka',
             stopAddresses: <String>[
@@ -294,16 +312,15 @@ void main() {
         find.byKey(const ValueKey<String>('active-ride-compact-dock')),
         findsOneWidget,
       );
-      // The flat bar names the next step and where it is.
+      // The small sheet (decision 319) says when, and who.
       expect(
         find.descendant(
           of: find.byKey(const ValueKey<String>('active-ride-compact-dock')),
-          matching: find.text('Kungsgatan 44, Stockholm'),
+          matching: find.text('Angelica'),
         ),
         findsOneWidget,
       );
-      // The flat bar keeps only the arrived pill; the slide action is on
-      // the middle sheet.
+      // The step's button is on the open sheet.
       expect(
         find.byKey(const ValueKey<String>('active-ride-primary-action')),
         findsNothing,
@@ -345,7 +362,7 @@ void main() {
         closeTo(0, .01),
       );
       // Tapping the bar lifts it to the middle sheet with the action.
-      await tester.tap(find.byKey(const ValueKey('trip-bar-details')));
+      await tester.tap(find.byKey(const ValueKey('ride-sheet-head')));
       await advanceAnimation(tester, const Duration(milliseconds: 520));
       expect(
         find.byKey(const ValueKey('active-ride-arrived-button')),

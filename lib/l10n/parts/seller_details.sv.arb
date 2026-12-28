@@ -1,6 +1,7 @@
 {
   "sellerTitle": "Företagsuppgifter",
   "sellerWhyNeeded": "Ditt företag är säljaren av resorna. Uppgifterna används på kundens faktura.",
+  "sellerFromFleet": "Dina resor säljs av ditt åkeri. Uppgifterna kommer från åkeriet.",
   "sellerAddress": "Företagets adress",
   "sellerVatRegistered": "Är företaget momsregistrerat?",
   "sellerYes": "Ja",

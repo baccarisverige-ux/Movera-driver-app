@@ -252,6 +252,10 @@ class DriverAppConfig {
     );
     // G3-D2: admin's `features.performance` (on when not sent).
     DriverPerformanceConfig.featureOn = feature('performance', fallback: true);
+    // Admin's three switches; one that is not sent follows it.
+    DriverPerformanceConfig.ratingOn = features['showRating'];
+    DriverPerformanceConfig.acceptanceOn = features['showAcceptance'];
+    DriverPerformanceConfig.cancellationOn = features['showCancellation'];
   }
 
   /// The ids of [categories], or the seed ids when the document has none.

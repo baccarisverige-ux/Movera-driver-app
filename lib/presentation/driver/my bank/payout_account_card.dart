@@ -6,6 +6,8 @@ import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/core/payments/payment_error_text.dart';
 import 'package:movera/core/payout/payout_account.dart';
 import 'package:movera/presentation/driver/my%20bank/payout_bank_hold_line.dart';
+import 'package:movera/widgets/large_text.dart';
+import 'package:movera/widgets/movera_page.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// Contract v0.18.223 `cardPayments.driverApp` (owner 2026-12-14 "When
@@ -47,9 +49,6 @@ class PayoutAccountCard extends StatefulWidget {
 }
 
 class _PayoutAccountCardState extends State<PayoutAccountCard> {
-  static const Color _ink = Color(0xFF252E3A);
-  static const Color _muted = Color(0xFF7D898F);
-
   late Future<DriverPayoutAccount> _view = _load();
   bool _busy = false;
 
@@ -82,21 +81,68 @@ class _PayoutAccountCardState extends State<PayoutAccountCard> {
   /// The server answered 409 `payout_goes_to_company`.
   bool _fleetRefused = false;
 
-  Widget _fleetText() => Text(
+  Widget _fleetText() => _sentence(
     tr.payErrPayoutGoesToFleet,
     key: const ValueKey<String>('payout-goes-to-fleet'),
-    style: const TextStyle(color: _ink, fontSize: 16, height: 1.4),
   );
 
-  Widget _title(String text, {Key? key}) => Text(
-    text,
+  /// A sentence inside the band (wban1).
+  static Widget _sentence(String text, {Key? key, bool grey = false}) =>
+      Padding(
+        padding: const EdgeInsets.fromLTRB(15.64, 11.7, 15.64, 11.7),
+        child: KeepWordsText(
+          text,
+          textKey: key,
+          style: MoveraPageText.style(
+            grey ? 14.3 : 15.6,
+            line: grey ? 20.5 : 20.2,
+            color: grey ? MoveraPageColors.second : MoveraPageColors.ink,
+          ),
+        ),
+      );
+
+  /// The band's first row: its icon and the bold title (wban1).
+  static Widget _titleRow(String text, Widget icon, {Key? key}) => Padding(
     key: key,
-    style: const TextStyle(
-      color: _ink,
-      fontSize: 18,
-      fontWeight: FontWeight.w800,
+    padding: const EdgeInsets.fromLTRB(15.64, 15.6, 15.64, 15.6),
+    child: Row(
+      children: [
+        SizedBox(width: 27.4, child: icon),
+        const SizedBox(width: 15.6),
+        Expanded(
+          child: Semantics(
+            header: true,
+            child: KeepWordsText(
+              text,
+              style: MoveraPageText.style(
+                16.9,
+                weight: FontWeight.w600,
+                line: 22.8,
+                spacing: -.2,
+              ),
+            ),
+          ),
+        ),
+      ],
     ),
   );
+
+  /// "Waiting for you: {amount}" as the label and the amount beside it
+  /// (wban1), the same words; whole when the value is not at the end.
+  static Widget _split(
+    String Function(String) words,
+    String value, {
+    Key? key,
+  }) {
+    const mark = '\u{E000}';
+    final whole = words(mark);
+    final at = whole.indexOf(mark);
+    if (at < 0 || whole.substring(at + mark.length).trim().isNotEmpty) {
+      return MoveraValueRow(key: key, label: words(value));
+    }
+    final label = whole.substring(0, at).replaceFirst(RegExp(r'[\s:]+$'), '');
+    return MoveraValueRow(key: key, label: label, value: value);
+  }
 
   bool _cashOnly(DriverPayoutAccount account) =>
       _countryRefused ||
@@ -171,15 +217,20 @@ class _PayoutAccountCardState extends State<PayoutAccountCard> {
         if (snap.connectionState != ConnectionState.done) {
           return const Padding(
             padding: EdgeInsets.all(16),
-            child: Center(child: CircularProgressIndicator()),
+            child: Center(
+              child: SizedBox(
+                width: 22,
+                height: 22,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+            ),
           );
         }
         final account = snap.data;
         if (snap.hasError || account == null) {
-          return Text(
+          return MoveraNotice(
             tr.payoutLoadFailed,
-            key: const ValueKey<String>('payout-load-failed'),
-            style: const TextStyle(color: _muted, height: 1.4),
+            textKey: const ValueKey<String>('payout-load-failed'),
           );
         }
         // The profile already on the phone: his payouts go to his fleet.
@@ -187,87 +238,117 @@ class _PayoutAccountCardState extends State<PayoutAccountCard> {
         // bank from him (row L-FLEET-ADD-BANK).
         final toFleet = payoutToFleetText(context);
         final pause = account.pause;
-        final fleetLines = [
+        final fleetLines = <Widget>[
           if (toFleet != null) ...[
-            _title(toFleet, key: const ValueKey<String>('payout-to-fleet')),
-            const SizedBox(height: 8),
+            _titleRow(
+              toFleet,
+              const MoveraPageIcon(MoveraIcon.card),
+              key: const ValueKey<String>('payout-to-fleet'),
+            ),
             _fleetText(),
           ],
-          if (pause != null) ...[
-            if (toFleet != null) const SizedBox(height: 12),
-            PayoutPauseLine(pause: pause),
-          ],
+          if (pause != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(15.64, 9.8, 15.64, 11.7),
+              child: PayoutPauseLine(pause: pause),
+            ),
         ];
         if (!account.needsBank) {
           final next = account.nextPayoutAt;
-          return Column(
+          return MoveraBand(
             key: const ValueKey<String>('payout-active'),
-            crossAxisAlignment: CrossAxisAlignment.start,
+            separator: MoveraSeparator.text,
             children: [
               if (fleetLines.isEmpty)
-                _title(tr.payoutActiveTitle)
+                _titleRow(
+                  tr.payoutActiveTitle,
+                  const MoveraPageIcon(
+                    MoveraIcon.checkCircle,
+                    color: MoveraPageColors.green,
+                  ),
+                )
               else
                 ...fleetLines,
               // v0.18.226 (payoutHold.bankChange): a bank change pause runs.
-              if (account.bankHold != null && pause == null) ...[
-                const SizedBox(height: 8),
-                PayoutBankHoldLine(hold: account.bankHold!),
-              ] else if (next != null && fleetLines.isEmpty) ...[
-                const SizedBox(height: 8),
-                Text(
-                  tr.payoutNextPayout(DriverDates.dayMonthYear(next.toLocal())),
-                  style: const TextStyle(color: _muted, height: 1.4),
+              if (account.bankHold != null && pause == null)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(15.64, 9.8, 15.64, 11.7),
+                  child: PayoutBankHoldLine(hold: account.bankHold!),
+                )
+              else if (next != null && fleetLines.isEmpty)
+                _split(
+                  tr.payoutNextPayout,
+                  DriverDates.dayMonthYear(next.toLocal()),
                 ),
-              ],
             ],
           );
         }
         if (_cashOnly(account)) {
-          return Text(
-            tr.payErrPayoutCountryNotSupported,
-            key: const ValueKey<String>('payout-country-not-supported'),
-            style: const TextStyle(color: _ink, fontSize: 16, height: 1.4),
-          );
-        }
-        if (_fleetRefused) return _fleetText();
-        return Column(
-          key: const ValueKey<String>('payout-add-bank'),
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (fleetLines.isNotEmpty)
-              ...fleetLines
-            else ...[
-              _title(tr.payoutAddBankTitle),
-              if (account.heldBalance.minorUnits > 0) ...[
-                const SizedBox(height: 8),
-                Text(
-                  tr.payoutHeldBalance(account.heldBalance.formatted),
-                  key: const ValueKey<String>('payout-held'),
-                  style: const TextStyle(
-                    color: _ink,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ],
-              const SizedBox(height: 8),
-              Text(
-                tr.payoutAddBankBody,
-                style: const TextStyle(color: _muted, height: 1.4),
+          return MoveraBand(
+            children: [
+              _sentence(
+                tr.payErrPayoutCountryNotSupported,
+                key: const ValueKey<String>('payout-country-not-supported'),
               ),
             ],
-            if (toFleet == null) ...[
-              const SizedBox(height: 16),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  key: const ValueKey<String>('payout-add-bank-button'),
-                  onPressed: _busy ? null : _addBank,
-                  child: Text(
-                    account.status == PayoutAccountStatus.pending
-                        ? tr.payoutFinishBankButton
-                        : tr.payoutAddBankButton,
+          );
+        }
+        if (_fleetRefused) return MoveraBand(children: [_fleetText()]);
+        return Column(
+          key: const ValueKey<String>('payout-add-bank'),
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            MoveraBand(
+              separator: MoveraSeparator.text,
+              children: [
+                if (fleetLines.isNotEmpty)
+                  ...fleetLines
+                else ...[
+                  _titleRow(
+                    tr.payoutAddBankTitle,
+                    const MoveraPageIcon(MoveraIcon.card),
                   ),
+                  Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (account.heldBalance.minorUnits > 0)
+                        _split(
+                          tr.payoutHeldBalance,
+                          account.heldBalance.formatted,
+                          key: const ValueKey<String>('payout-held'),
+                        ),
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(
+                          15.64,
+                          account.heldBalance.minorUnits > 0 ? 0 : 11.7,
+                          15.64,
+                          17,
+                        ),
+                        child: KeepWordsText(
+                          tr.payoutAddBankBody,
+                          style: MoveraPageText.style(
+                            14.3,
+                            line: 20.5,
+                            color: MoveraPageColors.second,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ],
+            ),
+            if (toFleet == null) ...[
+              const SizedBox(height: 18.6),
+              MoveraInset(
+                child: MoveraButton(
+                  key: const ValueKey<String>('payout-add-bank-button'),
+                  label: account.status == PayoutAccountStatus.pending
+                      ? tr.payoutFinishBankButton
+                      : tr.payoutAddBankButton,
+                  onTap: _busy ? null : _addBank,
                 ),
               ),
             ],

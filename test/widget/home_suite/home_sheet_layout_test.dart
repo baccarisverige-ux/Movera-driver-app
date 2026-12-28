@@ -4,10 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:movera/presentation/driver/preferences/preferences.dart';
 import 'package:movera/presentation/driver/home/home.dart';
 import 'package:movera/presentation/driver/home/components/driver_sheet_nav.dart';
-import 'package:movera/presentation/driver/my%20wallet/wallet.dart';
 import 'package:movera/presentation/driver/ride%20history/ride_history.dart';
 import 'package:movera/presentation/driver/scheduled%20rides/scheduled_rides.dart';
-import 'package:movera/presentation/driver/support/support_inbox.dart';
 import 'package:sliding_up_panel/sliding_up_panel.dart';
 import '_helpers.dart';
 
@@ -96,7 +94,7 @@ void main() {
   );
 
   testWidgets(
-    'Driver menu is full-height, closes on scrim, and Back returns to menu',
+    'Driver menu is a full page, closes with its X, and Back returns to menu',
     (WidgetTester tester) async {
       addTearDown(() => tester.binding.setSurfaceSize(null));
       await pumpHome(tester, const Size(320, 700));
@@ -114,11 +112,15 @@ void main() {
         tester.getSize(drawer).height,
         tester.getSize(find.byType(DriverHome)).height,
       );
-      expect(find.byTooltip('Close menu'), findsNothing);
+      // New design (wmenu5): the menu is a whole white page, so there is no
+      // map left to tap; its X closes it.
+      expect(
+        tester.getSize(drawer).width,
+        tester.getSize(find.byType(DriverHome)).width,
+      );
       expectNoException(tester);
 
-      // The uncovered map/scrim area closes the menu; no X button is required.
-      await tester.tapAt(const Offset(316, 350));
+      await tester.tap(find.byKey(const ValueKey('movera-page-close')));
       await advanceAnimation(tester, const Duration(milliseconds: 420));
       expect(scaffoldState.isDrawerOpen, isFalse);
       expectNoException(tester);
@@ -153,7 +155,7 @@ void main() {
     );
     addTearDown(pulseController.dispose);
 
-    var scheduledTapped = false;
+    var quickPagesTapped = false;
 
     await tester.pumpWidget(
       MaterialApp(
@@ -168,13 +170,10 @@ void main() {
                 child: DriverSheetNav.collapsedDock(
                   context: context,
                   scaffoldKey: scaffoldKey,
-                  isOnline: false,
-                  hasRideOffers: false,
                   hasScheduledRideOffers: true,
                   goOnlinePulseController: pulseController,
-                  onOpenScheduledRides: () {
-                    scheduledTapped = true;
-                  },
+                  onOpenScheduledRides: () {},
+                  onOpenQuickPages: () => quickPagesTapped = true,
                 ),
               ),
             ),
@@ -184,29 +183,18 @@ void main() {
     );
     await tester.pump();
 
-    final wallet = find.byTooltip('Wallet');
-    expect(wallet, findsOneWidget);
-    await tester.tap(wallet);
-    await tester.pumpAndSettle();
-    expect(find.byType(WalletScreen), findsOneWidget);
-    expectNoException(tester);
-    Navigator.of(tester.element(find.byType(WalletScreen))).pop();
-    await tester.pumpAndSettle();
-
-    final inbox = find.byTooltip('Inbox');
-    expect(inbox, findsOneWidget);
-    await tester.tap(inbox);
-    await tester.pumpAndSettle();
-    expect(find.byType(SupportInboxScreen), findsOneWidget);
-    expectNoException(tester);
-    Navigator.of(tester.element(find.byType(SupportInboxScreen))).pop();
-    await tester.pumpAndSettle();
-
-    final scheduled = find.byTooltip('Scheduled');
-    expect(scheduled, findsOneWidget);
-    await tester.tap(scheduled);
+    // T18 (owner 27 Dec): two icons on the flat bar. Wallet, History,
+    // Notifications and Scheduled rides open from the keypad's window;
+    // the Route and Chat icons left the bar.
+    for (final tip in ['Wallet', 'Inbox', 'Scheduled']) {
+      expect(find.byTooltip(tip), findsNothing, reason: tip);
+    }
+    await tester.tap(
+      find.byKey(const ValueKey<String>('home-bar-quick-pages')),
+    );
     await tester.pump();
-    expect(scheduledTapped, isTrue);
+    expect(quickPagesTapped, isTrue);
+    expect(find.bySemanticsLabel('Menu'), findsOneWidget);
     expectNoException(tester);
 
     final preferences = find.byTooltip('Ride preferences');

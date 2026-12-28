@@ -120,7 +120,10 @@ void main() {
           .controller!
           .open();
       await _settle(tester, 20);
-      await tester.tap(find.byKey(const ValueKey('next-trip-more')));
+      final more = find.byKey(const ValueKey('next-trip-more'));
+      await tester.ensureVisible(more);
+      await tester.pump();
+      await tester.tap(more);
       await _settle(tester, 4);
       await tester.tap(find.byKey(const ValueKey('next-trip-cancel-option')));
       await _settle(tester, 4);

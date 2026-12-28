@@ -19,12 +19,14 @@ class TripSheetMotion {
     required void Function(double velocityPxPerSec, double start) onRelease,
     required bool Function() canDrag,
     required RenderObject? Function() scrollArea,
+    void Function(double pixels)? onOver,
   }) : _scrollArea = scrollArea {
     drag = SheetDragDriver(
       sheet: sheet,
       onRelease: onRelease,
       canDrag: canDrag,
       scrollOwns: _scrollOwns,
+      onOver: onOver,
     );
     face = ValueNotifier<TripSheetFace>(faceAt(position.value));
     position.addListener(_onPosition);
@@ -82,7 +84,11 @@ class TripSheetMotion {
   /// The face shown before the current one.
   TripSheetFace previousFace = TripSheetFace.compact;
 
+  /// The sheet is as high as it goes: its content may scroll.
+  final ValueNotifier<bool> atTop = ValueNotifier<bool>(false);
+
   void _onPosition() {
+    atTop.value = position.value > .996;
     final next = faceAt(position.value);
     if (next == face.value) {
       return;
@@ -117,9 +123,6 @@ class TripSheetMotion {
       return false;
     }
     final scroll = fullScroll.position;
-    if (scroll.maxScrollExtent <= 0) {
-      return false;
-    }
     final area = _scrollArea();
     if (area is! RenderBox || !area.attached) {
       return false;
@@ -128,36 +131,16 @@ class TripSheetMotion {
     if (!(origin & area.size).contains(down)) {
       return false;
     }
+    // Also with all of it on the screen: pushed up at its end it answers
+    // with the spring (PullUpEnd), and the open sheet stays where it is.
     return scroll.pixels > 0 || (dy < 0 && sheet.position > 0.996);
   }
 
   void dispose() {
     position.removeListener(_onPosition);
     face.dispose();
+    atTop.dispose();
     fullScroll.dispose();
-  }
-}
-
-/// Bounces at the bottom like before, but never pulls down past the top:
-/// a pull down there moves the sheet instead.
-class TopClampedBouncingScrollPhysics extends BouncingScrollPhysics {
-  const TopClampedBouncingScrollPhysics({super.parent});
-
-  @override
-  TopClampedBouncingScrollPhysics applyTo(ScrollPhysics? ancestor) =>
-      TopClampedBouncingScrollPhysics(parent: buildParent(ancestor));
-
-  @override
-  double applyBoundaryConditions(ScrollMetrics position, double value) {
-    if (value < position.pixels &&
-        position.pixels <= position.minScrollExtent) {
-      return value - position.pixels;
-    }
-    if (value < position.minScrollExtent &&
-        position.minScrollExtent < position.pixels) {
-      return value - position.minScrollExtent;
-    }
-    return 0;
   }
 }
 

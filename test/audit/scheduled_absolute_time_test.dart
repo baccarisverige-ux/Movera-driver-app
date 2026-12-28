@@ -80,7 +80,7 @@ void main() {
       expect(ScheduledRideStore.isLateCancel(ride), isTrue);
     });
 
-    testWidgets('Scheduled rides lists it as "Today, 08:15"', (tester) async {
+    testWidgets('Scheduled rides lists it as "08:15", "Today"', (tester) async {
       clockAt(23);
       DemoReservations.reset();
       ScheduledRideStore.reset();
@@ -89,8 +89,9 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       await tester.tap(find.text('Accepted').first);
       await tester.pump(const Duration(milliseconds: 600));
-      expect(find.text('Tomorrow, 08:15'), findsNothing);
-      expect(find.text('Today, 08:15'), findsWidgets);
+      expect(find.text('Tomorrow'), findsNothing);
+      expect(find.text('Today'), findsWidgets);
+      expect(find.text('08:15'), findsWidgets);
       await tester.pumpWidget(const SizedBox());
     });
   });

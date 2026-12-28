@@ -62,6 +62,10 @@
   "orbLive": "LIVE",
   "orbPaused": "PAUS",
   "orbStarting": "STARTAR",
+  "orbGo": "Go",
+  "orbGoOn": "PÅ",
+  "orbGoOff": "AV",
+  "quickHistory": "Historik",
   "navArrived": "FRAMME",
   "navNear": "NÄRA",
   "navNow": "NU",
@@ -168,5 +172,10 @@
   "destSearchUnavailable": "Adressökningen fungerar inte just nu",
   "destSearchTryAgain": "Kontrollera anslutningen och försök igen.",
   "destSearchStart": "Sök efter en adress",
-  "destSearchStartBody": "Skriv en gata, en plats eller en stad. Dina 5 senaste destinationer visas här."
+  "destSearchStartBody": "Skriv en gata, en plats eller en stad. Dina 5 senaste destinationer visas här.",
+  "offerMatched": "Matchad",
+  "offerNotAvailable": "Inte tillgänglig",
+  "radarOffersCount": "{count, plural, =1{1 erbjudande} other{{count} erbjudanden}}",
+  "islandRadarListDriving": "Radarlistan är låst under körning",
+  "islandRadarListOff": "Radarlistan är avstängd"
 }

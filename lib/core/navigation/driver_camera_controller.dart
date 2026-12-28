@@ -193,8 +193,13 @@ class DriverCameraPolicy {
   /// stays under [sdkMaxTilt] everywhere (no clamp, no plateau); the min is
   /// a guard. web/driver_map_camera.js applies the same curve live while
   /// the driver pinches; keep both in step.
+  /// Owner 2026-12-14: the driver map stays flat (tilt 0) everywhere: no
+  /// 3D tilt from zoom, navigation or gestures; only two-finger rotation.
+  /// The old tilt curve below is kept, but not applied while this is false.
+  static const bool tiltEnabled = false;
+
   static double tiltForZoom(double zoom) {
-    if (!zoom.isFinite) return 0;
+    if (!tiltEnabled || !zoom.isFinite) return 0;
     final t = ((zoom - flatZoom) / (fullTiltZoom - flatZoom)).clamp(0.0, 1.0);
     return math.min(maxTilt * t, sdkMaxTilt(zoom));
   }
@@ -353,7 +358,7 @@ class DriverCameraPolicy {
     }
     // Waiting is flat; guidance and the free map tilt with their zoom.
     var tilt = waiting ? 0.0 : tiltForZoom(zoom);
-    tilt += (arrivalTilt - tilt) * arrival;
+    if (tiltEnabled) tilt += (arrivalTilt - tilt) * arrival;
     tilt = math.min(tilt, sdkMaxTilt(zoom));
     return _previous = DriverCameraPose(
       vehiclePoint!,
@@ -570,7 +575,9 @@ class DriverCameraController {
   void _bindTilt() {
     final port = _port;
     if (port is DriverCameraTiltBinding) {
-      (port as DriverCameraTiltBinding).bindTiltToZoom(!_waiting);
+      (port as DriverCameraTiltBinding).bindTiltToZoom(
+        DriverCameraPolicy.tiltEnabled && !_waiting,
+      );
     }
   }
 
@@ -699,7 +706,9 @@ class DriverCameraController {
   /// takes the map even from a driver who moved it; later fits of the
   /// same offer leave a moved map alone. A port that cannot frame falls
   /// back to fitting [points] with [padding].
-  Future<void> previewFit(
+  /// True once the camera stands there; false when it never went or was
+  /// stopped on its way (the app hidden, the driver's hand, another move).
+  Future<bool> previewFit(
     RouteCameraFit fit, {
     required List<GeoPoint> points,
     double padding = 80,
@@ -713,18 +722,20 @@ class DriverCameraController {
       if (takeOver && mode == DriverCameraMode.browsing) {
         _mode = DriverCameraMode.overview;
       }
-      return preview(points, padding: padding);
+      await preview(points, padding: padding);
+      return true;
     }
     if (_disposed ||
         _suspended ||
         (!takeOver && mode == DriverCameraMode.browsing)) {
-      return;
+      return false;
     }
     _invalidate();
     _mode = DriverCameraMode.overview;
     final epoch = _epoch;
     try {
       await framing.frame(fit.target, fit.zoom);
+      return !_disposed && epoch == _epoch;
     } catch (_) {
       if (!_disposed &&
           !_suspended &&
@@ -734,6 +745,7 @@ class DriverCameraController {
         _mode = DriverCameraMode.following;
         _request(immediate: true);
       }
+      return false;
     }
   }
 

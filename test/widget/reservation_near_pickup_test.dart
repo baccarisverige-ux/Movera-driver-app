@@ -167,6 +167,15 @@ const _radarBadge = ValueKey<String>(
 );
 
 void main() {
+  // These cases look at a deck of up to 4 Radar cards: admin sets that in
+  // Dispatch › Modes (`offers.radarApp.popup`, contract §3.3; default 2).
+  setUp(
+    () => DriverOfferRules.current = const DriverOfferRules(
+      radarApp: RadarAppLimits(popup: 4),
+    ),
+  );
+  tearDown(() => DriverOfferRules.current = const DriverOfferRules());
+
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     IslandMessages.reset();
@@ -237,8 +246,13 @@ void main() {
         find.descendant(of: deck, matching: find.textContaining('Exclusive')),
         findsNothing,
       );
+      // T18 (owner 27 Dec): the button only reads "ON"; no Accept on it.
       expect(
         find.byKey(const ValueKey<String>('home-radar-accept')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(const ValueKey<String>('home-go-light')),
         findsOneWidget,
       );
 

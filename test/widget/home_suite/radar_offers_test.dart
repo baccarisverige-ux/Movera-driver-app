@@ -8,9 +8,19 @@ import 'package:movera/presentation/driver/home/components/radar_edge_dash.dart'
 import 'package:movera/presentation/driver/ride%20requests/ride_requests.dart';
 import 'package:movera/widgets/movera_radar_orb.dart';
 import 'package:movera/core/sound/radar_offer_sound.dart';
+import 'package:movera/presentation/driver/home/components/home_go_button.dart';
 import '_helpers.dart';
 
 void main() {
+  // These cases look at a deck of up to 4 Radar cards: admin sets that in
+  // Dispatch › Modes (`offers.radarApp.popup`, contract §3.3; default 2).
+  setUp(
+    () => DriverOfferRules.current = const DriverOfferRules(
+      radarApp: RadarAppLimits(popup: 4),
+    ),
+  );
+  tearDown(() => DriverOfferRules.current = const DriverOfferRules());
+
   registerCommonSetUp();
 
   testWidgets('Full radar orb responds near its outer edge', (
@@ -23,15 +33,22 @@ void main() {
       const ValueKey<String>('trip-radar-touch-target'),
     );
     expect(target, findsOneWidget);
-    expect(tester.getSize(target), const Size(104, 104));
+    // T18 (owner 27 Dec): the blue button is the touch target.
+    expect(tester.getSize(target), const Size.square(HomeGoLook.size));
 
     final rect = tester.getRect(target);
     await tester.tapAt(Offset(rect.right - 4, rect.center.dy));
     await tester.pump();
 
-    expect(find.text('STARTING'), findsOneWidget);
+    // T18: the white charge ring while it starts (no word).
+    expect(
+      find.byKey(const ValueKey<String>('home-go-charge')),
+      findsOneWidget,
+    );
     await tester.pump(const Duration(milliseconds: 1550));
-    expect(find.text('LIVE'), findsOneWidget);
+    // The thin ring ends its 1.6 s turn, then "ON".
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('ON'), findsOneWidget);
     expectNoException(tester);
   });
 
@@ -48,11 +65,21 @@ void main() {
       addTearDown(() => OfferVibration.debugVibrate = null);
       await pumpHome(tester, const Size(375, 812));
 
-      await tester.tap(find.text('OFF'));
+      await tester.tap(find.text('Go'));
       await tester.pump(const Duration(milliseconds: 1550));
-      expect(find.text('LIVE'), findsOneWidget);
-      // R15-4: scanning, the soft sweep turns once every 3.3 s.
-      expect(await wedgeTurnsPerSecond(tester), closeTo(0.3, 0.01));
+      expect(find.text('ON'), findsOneWidget);
+      // T18 (owner 27 Dec): online, the soft light turns once in 3.6 s.
+      double light() =>
+          (tester
+                      .widget<CustomPaint>(
+                        find.byKey(const ValueKey<String>('home-go-light')),
+                      )
+                      .painter!
+                  as HomeGoLightPainter)
+              .turn;
+      final start = light();
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(((light() - start) % 1) * 5, closeTo(1 / 3.6, 0.01));
 
       // Exclusive Radar offer uses its own exclusive surface.
       await tester.pump(const Duration(milliseconds: 2300));
@@ -90,22 +117,26 @@ void main() {
       );
       expect(card, findsOneWidget);
       expect(find.text('Kungsgatan 42'), findsNothing);
-      // While Radar offers show, the radar reads Accept for the front card.
+      // T18 (owner 27 Dec): the button only reads "ON" while online; no
+      // MATCH on it. The card keeps its own accept.
       expect(
         find.byKey(const ValueKey<String>('home-radar-accept')),
+        findsNothing,
+      );
+      expect(
+        find.descendant(
+          of: find.byType(HomeGoButton),
+          matching: find.text('MATCH'),
+        ),
+        findsNothing,
+      );
+      expect(
+        find.descendant(
+          of: find.byType(HomeGoButton),
+          matching: find.text('ON'),
+        ),
         findsOneWidget,
       );
-      expect(find.text('MATCH'), findsOneWidget);
-      // R15-3/4: a black MATCH, and the sweep turns once every 2 s.
-      final accept = find.byKey(const ValueKey<String>('home-radar-accept'));
-      final match = tester.widget<Text>(
-        find.descendant(
-          of: accept,
-          matching: find.byKey(const ValueKey<String>('radar-status-found')),
-        ),
-      );
-      expect(match.style!.color!.withValues(alpha: 1), MoveraRadarOrb.offerInk);
-      expect(await wedgeTurnsPerSecond(tester, accept), closeTo(0.5, 0.01));
       // G4-E6: Radar offers stay quiet (until v0.18.6 they rang, R15-5).
       // The Exclusive offer's sound stopped when it left.
       expect(sound.calls, ['start', 'stop']);
@@ -151,7 +182,7 @@ void main() {
     Finder card(String id) =>
         find.byKey(ValueKey<String>('radar-offer-card-$id'));
 
-    await tester.tap(find.text('OFF'));
+    await tester.tap(find.text('Go'));
     await tester.pump(const Duration(milliseconds: 1550));
 
     // Outside offer first, still isolated from Radar.
@@ -204,7 +235,7 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await pumpHome(tester, const Size(375, 812));
 
-    await tester.tap(find.text('OFF'));
+    await tester.tap(find.text('Go'));
     await tester.pump(const Duration(milliseconds: 1550));
     await tester.pump(const Duration(milliseconds: 2300));
     // The Exclusive offer's time to accept (Dispatch, 15 s).
@@ -250,7 +281,7 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await pumpHome(tester, const Size(375, 812));
 
-    await tester.tap(find.text('OFF'));
+    await tester.tap(find.text('Go'));
     await tester.pump(const Duration(milliseconds: 1550));
     await tester.pump(const Duration(milliseconds: 2300));
 
@@ -289,20 +320,28 @@ void main() {
       DriverOfferRules.current.exclusiveAcceptTime +
           const Duration(milliseconds: 4500),
     );
-    // Its card fades out: Match and × are off.
+    // It says "Not available", then leaves: Match and × are off.
     final card = find.byKey(const ValueKey<String>('nearby-3'));
     expect(card, findsOneWidget);
     expect(
       tester
-          .widget<FilledButton>(
+          .widget<GestureDetector>(
             find.byKey(const ValueKey<String>('radar-match-nearby-3')),
           )
-          .onPressed,
+          .onTap,
       isNull,
     );
     expect(
-      find.byKey(const ValueKey<String>('radar-offer-dismiss-nearby-3')),
-      findsNothing,
+      tester
+          .widget<GestureDetector>(
+            find.byKey(const ValueKey<String>('radar-offer-dismiss-nearby-3')),
+          )
+          .onTap,
+      isNull,
+    );
+    expect(
+      find.descendant(of: card, matching: find.text('Not available')),
+      findsOneWidget,
     );
     expectNoException(tester);
 
@@ -328,7 +367,10 @@ void main() {
 
     expect(find.text('Matching trip'), findsOneWidget);
     expect(
-      find.descendant(of: card, matching: find.text('Matching…')),
+      find.descendant(
+        of: card,
+        matching: find.byKey(const ValueKey<String>('offer-bar-turning')),
+      ),
       findsOneWidget,
     );
     expectNoException(tester);
@@ -336,7 +378,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 1500));
     // A short banner says why; the card fades out of the list.
     expect(find.text('Taken by another driver'), findsOneWidget);
-    expect(tester.widget<FilledButton>(match).onPressed, isNull);
+    expect(tester.widget<GestureDetector>(match).onTap, isNull);
     expect(find.byType(AcceptRide), findsNothing);
     expectNoException(tester);
   });
@@ -349,19 +391,17 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: RideRequests()));
     await tester.pump(const Duration(milliseconds: 120));
 
-    // Header: back, small live dot, "Live" and the OFFERS count.
+    // Header: back, small live dot, "Live" and the number of offers.
     expect(find.text('Live'), findsOneWidget);
     expect(
       find.byKey(const ValueKey<String>('radar-live-dot')),
       findsOneWidget,
     );
     expect(
-      find.descendant(
-        of: find.byKey(const ValueKey<String>('radar-live-count')),
-        matching: find.text('OFFERS'),
-      ),
+      find.byKey(const ValueKey<String>('radar-live-count')),
       findsOneWidget,
     );
+    expect(find.textContaining(RegExp(r'^\d+ offers?$')), findsOneWidget);
     final ids = ['nearby-1', 'nearby-2', 'nearby-3']
         .where(
           (id) => find
@@ -374,14 +414,18 @@ void main() {
     // Same card as Home: pickup distance, trip length, Match and ×.
     for (final id in ids) {
       final card = find.byKey(ValueKey<String>('radar-offer-card-$id'));
-      expect(
-        find.descendant(of: card, matching: find.textContaining('km away')),
-        findsOneWidget,
-      );
-      expect(
-        find.descendant(of: card, matching: find.textContaining('min trip')),
-        findsOneWidget,
-      );
+      for (final stop in ['pickup', 'dropoff']) {
+        final trailing = find.descendant(
+          of: card,
+          matching: find.byKey(
+            ValueKey<String>('radar-offer-$stop-$id-trailing'),
+          ),
+        );
+        expect(
+          tester.widget<Text>(trailing).data,
+          matches(RegExp(r'^\d+ min · [\d.]+ k?m$')),
+        );
+      }
       expect(find.byKey(ValueKey<String>('radar-match-$id')), findsOneWidget);
       expect(
         find.byKey(ValueKey<String>('radar-offer-dismiss-$id')),

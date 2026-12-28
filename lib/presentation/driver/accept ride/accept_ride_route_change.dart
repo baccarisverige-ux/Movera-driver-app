@@ -75,6 +75,7 @@ extension _AcceptRideRouteChange on _AcceptRideState {
     if (!mounted) return;
     _rebuild(() {
       _islandNotice = line;
+      _islandNoticeNews = routeChangeNews(change);
       _islandNoticeKey++;
     });
   }
@@ -346,27 +347,22 @@ extension _AcceptRideRouteChange on _AcceptRideState {
   Widget _buildRouteChangeLayer(BuildContext context) {
     final change = _pendingRouteChange;
     if (change == null) return const SizedBox.shrink();
-    // Order M23 (L-SHIELD-OTHER-SCREENS): the question can wait long for an
-    // answer and lies on the trip's own shield, so the shield stands over
-    // it, at the top, never under the status bar. The sheet does not move.
     return Positioned.fill(
-      child: ShieldOverSheet(
-        sheetHeight: 1,
-        child: Stack(children: [_routeChangeSheet(context, change)]),
-      ),
+      child: Stack(children: [_routeChangeSheet(context, change)]),
     );
   }
 
   Widget _routeChangeSheet(BuildContext context, TripRouteChange change) {
     return Positioned(
       key: const ValueKey<String>('route-change-layer'),
-      left: 12,
-      right: 12,
-      bottom: MediaQuery.paddingOf(context).bottom + 12,
+      left: 0,
+      right: 0,
+      bottom: 0,
       child: _AcceptRidePanel(this)._mapOverlay(
         child: RouteChangeSheet(
           key: ValueKey<String>('route-change-${change.changeId}'),
           change: change,
+          maxHeight: _AcceptRideCancelConfirm(this)._cancelSheetHeight,
           maxStops: OnTripConfig.current.maxStops,
           canRefuse: OnTripConfig.current.driverCanRefuse,
           driverTotal: _routeChangeDriverTotal(change),

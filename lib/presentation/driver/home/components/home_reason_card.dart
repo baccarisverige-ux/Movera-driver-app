@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:movera/presentation/driver/home/components/home_island.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 
 // Owner 2026-10-31: "You were set offline" grew into its own card in the
@@ -111,23 +112,26 @@ class HomeReasonCard extends StatelessWidget {
 
 enum HomeReasonTone { problem, warning, info }
 
-/// Where Home's floating map buttons sit, from the bottom of the screen
-/// (driver group 3 live test 2026-10-30: the location card covered the
-/// bell). The safety and recenter buttons are on the lowest row, the bell
-/// one row above the safety button, and the reason card above the bell.
+/// Where Home's two round map buttons stand, from the bottom of the screen:
+/// the position button, Safety right above it, and the reason card above
+/// them both.
 abstract final class HomeMapButtonLayout {
-  static const double buttonSize = 48;
+  /// As the island and the two buttons at the top (painted; the touch area
+  /// is [HomeIslandLook.touch]).
+  static const double buttonSize = HomeIslandLook.height;
 
-  /// The safety and recenter buttons' bottom edge.
-  static const double buttonsBottom = 138;
+  /// The position button's painted bottom edge.
+  static const double positionBottom = 138;
 
+  /// The Safety button stands right above it (owner 26 Dec).
+  static const double between = 14.3;
+  static const double safetyBottom = positionBottom + buttonSize + between;
+  static const double safetyTop = safetyBottom + buttonSize;
+
+  /// What stands higher on the map keeps this far from it.
   static const double gap = 12;
 
-  /// The bell, above the safety button.
-  static const double bellBottom = buttonsBottom + buttonSize + gap;
-  static const double bellTop = bellBottom + buttonSize;
-
-  /// The reason card's bottom edge: above the bell, so it never covers it
-  /// (nor the radar and the buttons below).
-  static const double reasonBottom = bellTop + gap;
+  /// The reason card's bottom edge: above the Safety button, so it never
+  /// covers it (nor the radar and the position button below).
+  static const double reasonBottom = safetyTop + gap;
 }

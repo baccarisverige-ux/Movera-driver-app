@@ -3,9 +3,9 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:movera/presentation/driver/content/home_top_edge.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/ride/pickup_pin.dart';
-import 'package:movera/presentation/driver/accept%20ride/shield_over_sheet.dart';
 import 'package:movera/widgets/large_text.dart';
 
 /// Contract v0.18.8 (owner G6 decision 2) and v0.18.175 (owner FINAL PIN UX
@@ -23,6 +23,7 @@ Future<bool> showPickupPinSheet(
   PickupPinOutcome? first,
 }) async {
   final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+  final top = DriverPageTop.heightOf(context);
   final done = await showGeneralDialog<bool>(
     context: context,
     barrierDismissible: true,
@@ -39,10 +40,9 @@ Future<bool> showPickupPinSheet(
         curve: Curves.easeOutCubic,
         reverseCurve: Curves.easeInCubic,
       );
-      return ShieldOverSheet(
-        sheetHeight: PickupPinSheet.heightFactor,
-        atStart: true,
-        child: SlideTransition(
+      return DriverPageTop.keepFree(
+        top,
+        SlideTransition(
           position: Tween(
             begin: const Offset(0, 1),
             end: Offset.zero,
@@ -97,12 +97,14 @@ class PickupPinSheet extends StatelessWidget {
               top: false,
               child: Padding(
                 padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(20, 8, 12, 20),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Row(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // Stays while the rest scrolls (large text over the
+                    // keyboard): one tap leads back to the ride.
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 8, 12, 0),
+                      child: Row(
                         children: [
                           const Spacer(),
                           Container(
@@ -124,8 +126,10 @@ class PickupPinSheet extends StatelessWidget {
                           ),
                         ],
                       ),
-                      Padding(
-                        padding: const EdgeInsets.only(right: 8),
+                    ),
+                    Expanded(
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
                         child: PickupPinField(
                           submit: submit,
                           first: first,
@@ -133,8 +137,8 @@ class PickupPinSheet extends StatelessWidget {
                           onDone: () => _done(context),
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
             ),

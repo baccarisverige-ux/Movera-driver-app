@@ -13,7 +13,9 @@ extension _AcceptRideTripDrive on _AcceptRideState {
       );
       return;
     }
-    if (!_arrivalDemo && !_hasLiveLocation) {
+    if (!_arrivalDemo &&
+        !_hasLiveLocation &&
+        !_AcceptRideLive(this)._wideFixNow) {
       // driver-u24: location is on but only approximate; say so.
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -142,6 +144,7 @@ extension _AcceptRideTripDrive on _AcceptRideState {
       return;
     }
     final shown = _fixView;
+    _AcceptRideLive(this)._keepForArrival(location);
     if (!location.isDisplayableAt(DateTime.now())) {
       // Keep the previous car position and route; do not draw a stale fix.
       _navigation.keepLastKnown();
@@ -176,6 +179,7 @@ extension _AcceptRideTripDrive on _AcceptRideState {
       _camera.vehicleCourse,
     );
     _syncRouteLines();
+    _sheet.look();
 
     final lastSnap = _lastSnapshotAt;
     if (lastSnap == null ||

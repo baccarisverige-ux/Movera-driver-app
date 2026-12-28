@@ -215,12 +215,17 @@ void main() {
       );
       waybills.completeCurrent();
       await _pump(tester, DriverRideCompleted(waybillRepository: waybills));
-      final commission = tester.widget<Text>(
+      // RIDE COMPLETED wdone7 (owner, approved 11:58 UTC 24 Dec): only Trip
+      // total; no fee row and no 'Your share' here. The earlier fee keeps
+      // its own line and note. The server's commission (not the debt)
+      // stays on the record.
+      expect(
         find.byKey(const ValueKey('ride-completed-commission')),
+        findsNothing,
       );
       expect(
-        commission.data,
-        '−${Money(minorUnits: 1795, currency: 'SEK').formatted}',
+        waybills.last!.commission,
+        Money(minorUnits: 1795, currency: 'SEK').formatted,
       );
       expect(find.byKey(const ValueKey('ride-completed-debt')), findsOneWidget);
       // Fix job 0 (owner A2-2, contract 0.18.29): the line is explained in words.
@@ -234,10 +239,10 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.text('Your share'), findsOneWidget);
+      expect(find.text('Your share'), findsNothing);
       expect(
         find.byKey(const ValueKey('ride-completed-line-pickup_pay')),
-        findsOneWidget,
+        findsNothing,
       );
       expect(
         find.byKey(const ValueKey('ride-completed-early')),
@@ -263,14 +268,18 @@ void main() {
       );
       waybills.completeCurrent();
       await _pump(tester, DriverRideCompleted(waybillRepository: waybills));
-      final commission = tester.widget<Text>(
-        find.byKey(const ValueKey('ride-completed-commission')),
-      );
+      // wdone7: no fee row and no tip amount row here; today's tip note
+      // stays. The tip stays the driver's on the record, outside the fee.
       expect(
-        commission.data,
-        '−${Money(minorUnits: 2000, currency: 'SEK').formatted}',
+        find.byKey(const ValueKey('ride-completed-commission')),
+        findsNothing,
       );
-      expect(find.byKey(const ValueKey('ride-completed-tip')), findsOneWidget);
+      expect(find.byKey(const ValueKey('ride-completed-tip')), findsNothing);
+      expect(
+        waybills.last!.commission,
+        Money(minorUnits: 2000, currency: 'SEK').formatted,
+      );
+      expect(waybills.last!.tip!.amount.minorUnits, 2000);
       expect(
         find.text('The rider gives you a 20,00 kr tip in cash.'),
         findsOneWidget,

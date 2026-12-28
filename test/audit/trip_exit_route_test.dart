@@ -10,6 +10,8 @@ import 'package:movera/presentation/driver/accept%20ride/accept_ride.dart';
 import 'package:movera/presentation/driver/home/components/island_messages.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../integration_test/trip_options_way.dart';
+
 // Audit 2026-10-21, D1: a trip exit must leave the trip screen itself, even
 // when chat or another page is open on top of it (driver-40), and a driver
 // cancel must free the session so Home takes offers again (driver-j2-7).
@@ -166,7 +168,7 @@ void main() {
       expect(session.activeTripId, 'exit-trip');
       expect(session.availableForOffers, isFalse);
 
-      await tester.tap(find.byTooltip('Trip route and options').hitTestable());
+      await openTripOptions(tester);
       await _settle(tester, 6);
       await tester.tap(
         find.byKey(const ValueKey<String>('active-ride-cancel-option')),

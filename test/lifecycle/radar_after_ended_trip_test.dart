@@ -35,7 +35,7 @@ import 'package:movera/presentation/driver/home/components/island_messages.dart'
 import 'package:movera/presentation/driver/home/home.dart';
 import 'package:movera/presentation/driver/scheduled%20rides/scheduled_rides.dart';
 import 'package:movera/widgets/layout_viewport.dart';
-import 'package:movera/widgets/movera_radar_orb.dart';
+import 'package:movera/presentation/driver/home/components/home_go_button.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../integration_test/headless_map_platform.dart';
@@ -188,9 +188,19 @@ class _Phone {
   /// Frames in which the words said "online" over a button that was OFF.
   int lies = 0;
 
-  MoveraRadarOrb? get orb {
-    final found = find.byType(MoveraRadarOrb).evaluate();
-    return found.isEmpty ? null : found.first.widget as MoveraRadarOrb;
+  /// T18: Home's blue button (was the radar orb).
+  HomeGoButton? get orb {
+    final found = find.byType(HomeGoButton).evaluate();
+    return found.isEmpty ? null : found.first.widget as HomeGoButton;
+  }
+
+  /// The turn of the soft light around the button, online.
+  double? get light {
+    final paint = find.byKey(const ValueKey<String>('home-go-light'));
+    if (paint.evaluate().isEmpty) return null;
+    return (tester.widget<CustomPaint>(paint.first).painter!
+            as HomeGoLightPainter)
+        .turn;
   }
 
   Future<void> run(int tenths) async {
@@ -198,10 +208,13 @@ class _Phone {
       await tester.pump(const Duration(milliseconds: 100));
       final words = find.text('Radar online').evaluate().isNotEmpty;
       // The button cross-fades: the one that comes in counts.
-      final buttons = tester.widgetList<MoveraRadarOrb>(
-        find.byType(MoveraRadarOrb),
+      final buttons = tester.widgetList<HomeGoButton>(
+        find.byType(HomeGoButton),
       );
-      final off = buttons.isNotEmpty && !buttons.any((b) => b.active);
+      // T18: the charge ring (going online) is not "OFF".
+      final off =
+          buttons.isNotEmpty &&
+          !buttons.any((b) => b.light || b.face is HomeGoCharge);
       if (words && off) lies++;
     }
   }
@@ -275,12 +288,12 @@ class _Phone {
     expect(session.status, DriverOnlineStatus.online);
     expect(server.driver, 'online');
     expect(server.asked, isNot(contains('offline')));
-    expect(orb!.active, isTrue);
-    expect(orb!.status, 'LIVE');
+    expect(orb!.light, isTrue);
+    expect(orb!.face, isA<HomeGoStatus>().having((f) => f.word, 'word', 'ON'));
     expect(lies, 0, reason: '"Radar online" over a button that is OFF');
-    final sweep = orb!.wedge;
+    final sweep = light;
     await run(3);
-    expect(orb!.wedge, isNot(sweep), reason: 'the sweep stands still');
+    expect(light, isNot(sweep), reason: 'the light stands still');
     rang.clear();
     live.dispatch.ingest({
       'sequence': 1,
@@ -294,7 +307,7 @@ class _Phone {
   void expectOffline() {
     expect(session.status, DriverOnlineStatus.offline);
     expect(server.driver, 'offline');
-    expect(orb!.active, isFalse);
+    expect(orb!.light, isFalse);
     expect(lies, 0, reason: '"Radar online" over a button that is OFF');
   }
 

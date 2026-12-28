@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/notifications/notice_groups.dart';
+import 'package:movera/widgets/movera_page.dart';
 
 /// Job 4 step 5c: one chip of the notifications screen. Alla (no group)
 /// asks for every row but the messages (`excludeGroup=messages`); the
@@ -38,9 +39,8 @@ enum NoticeTab {
 /// The chips in their fixed order.
 const List<NoticeTab> noticeTabs = NoticeTab.values;
 
-/// The tab row (owner-approved mockup 2026-12-04): text tabs, the
-/// selected one bold ink with a short green underline, the others grey;
-/// Meddelanden carries its red unread count (none at zero). Scrolls
+/// The chips of the approved picture wnot1: white pills, the selected one
+/// black; Meddelanden carries its red unread count (none at zero). Scrolls
 /// sideways when it does not fit (320 pt, large text).
 class NoticeChips extends StatelessWidget {
   const NoticeChips({
@@ -54,98 +54,81 @@ class NoticeChips extends StatelessWidget {
   final ValueChanged<NoticeTab> onSelect;
   final NoticeUnreadCounts? counts;
 
-  static const Color _ink = Color(0xFF111214);
-  static const Color _grey = Color(0xFF8A9096);
-  static const Color _green = Color(0xFF147A50);
-
   int _badge(NoticeTab tab) =>
       tab == NoticeTab.messages ? (counts?.of(NoticeGroup.messages) ?? 0) : 0;
 
   @override
-  Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      key: const ValueKey('notifications-chips'),
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.fromLTRB(24, 4, 24, 8),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          for (final tab in noticeTabs)
-            Padding(
-              padding: const EdgeInsets.only(right: 18),
-              child: _tab(tab),
-            ),
+  Widget build(BuildContext context) => SingleChildScrollView(
+    key: const ValueKey('notifications-chips'),
+    scrollDirection: Axis.horizontal,
+    // 11.7 pt above the pill; it is touched 6 pt above and below too.
+    padding: const EdgeInsets.fromLTRB(15.64, 5.7, 15.64, 0),
+    child: Row(
+      children: [
+        for (final (i, tab) in noticeTabs.indexed) ...[
+          if (i > 0) const SizedBox(width: 5.2),
+          _chip(tab),
         ],
-      ),
-    );
-  }
+      ],
+    ),
+  );
 
-  Widget _tab(NoticeTab tab) {
+  Widget _chip(NoticeTab tab) {
     final on = tab == selected;
     final badge = _badge(tab);
     return Semantics(
       selected: on,
       button: true,
-      child: InkWell(
+      child: GestureDetector(
         key: ValueKey<String>('notifications-chip-${tab.name}'),
+        behavior: HitTestBehavior.opaque,
         onTap: () => onSelect(tab),
-        child: Padding(
-          padding: const EdgeInsets.only(top: 10, bottom: 4),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+        child: Container(
+          margin: const EdgeInsets.symmetric(vertical: 6.05),
+          constraints: const BoxConstraints(minHeight: 31.9),
+          padding: const EdgeInsets.symmetric(horizontal: 11.1, vertical: 4),
+          decoration: BoxDecoration(
+            color: on ? MoveraPageColors.ink : Colors.white,
+            borderRadius: BorderRadius.circular(40),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    tab.label,
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: on ? FontWeight.w800 : FontWeight.w500,
-                      color: on ? _ink : _grey,
-                    ),
+              Text(
+                tab.label,
+                style: MoveraPageText.style(
+                  13.7,
+                  weight: on ? FontWeight.w600 : FontWeight.w500,
+                  color: on ? Colors.white : MoveraPageColors.ink,
+                ),
+              ),
+              if (badge > 0) ...[
+                const SizedBox(width: 4.6),
+                Container(
+                  key: ValueKey<String>('notifications-chip-badge-${tab.name}'),
+                  constraints: const BoxConstraints(
+                    minWidth: 16.3,
+                    minHeight: 16.3,
                   ),
-                  if (badge > 0)
-                    Transform.translate(
-                      offset: const Offset(2, -9),
-                      child: Container(
-                        key: ValueKey<String>(
-                          'notifications-chip-badge-${tab.name}',
-                        ),
-                        constraints: const BoxConstraints(
-                          minWidth: 17,
-                          minHeight: 17,
-                        ),
-                        padding: const EdgeInsets.symmetric(horizontal: 4),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFD03A2B),
-                          borderRadius: BorderRadius.circular(17),
-                        ),
-                        alignment: Alignment.center,
-                        child: Text(
-                          badge > 99 ? '99+' : '$badge',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.w800,
-                            height: 1,
-                          ),
-                        ),
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFE8493F),
+                    borderRadius: BorderRadius.circular(17),
+                  ),
+                  child: Center(
+                    widthFactor: 1,
+                    heightFactor: 1,
+                    child: Text(
+                      badge > 99 ? '99+' : '$badge',
+                      style: MoveraPageText.style(
+                        10.4,
+                        weight: FontWeight.w700,
+                        color: Colors.white,
                       ),
                     ),
-                ],
-              ),
-              const SizedBox(height: 6),
-              if (on)
-                Container(
-                  key: const ValueKey('notifications-tab-underline'),
-                  height: 2.5,
-                  width: 22,
-                  decoration: const BoxDecoration(color: _green),
-                )
-              else
-                const SizedBox(height: 2.5),
+                  ),
+                ),
+              ],
             ],
           ),
         ),

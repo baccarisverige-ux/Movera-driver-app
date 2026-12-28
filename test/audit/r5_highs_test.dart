@@ -243,6 +243,12 @@ void main() {
         )
         .openDrawer();
     await _frames(tester, 10);
+    // New design (wmenu5): Promotions is on the menu's second page.
+    await tester.drag(
+      find.byKey(const ValueKey<String>('menu-pages')),
+      const Offset(-300, 0),
+    );
+    await _frames(tester, 20);
     await tester.tap(find.text('Promotions'));
     await _frames(tester, 10);
     // By name: through a deferred import the Type is not always the same.
@@ -295,12 +301,14 @@ void main() {
         sessionController: DriverSessionController(),
       ),
     );
-    await tester.tap(find.text('OFF'));
+    await tester.tap(find.text('Go'));
     await _until(
       tester,
       find.byKey(const ValueKey<String>('radar-match-first')),
       const Duration(seconds: 24),
     );
+    // The first 0.4 s after the sheet is up take no touch (owner 24 Dec).
+    await _frames(tester, 20);
     await tester.tap(find.byKey(const ValueKey<String>('radar-match-first')));
     await tester.pump();
     // The driver opens a sheet (Safety) while dispatch decides.

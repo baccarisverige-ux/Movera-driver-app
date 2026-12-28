@@ -69,24 +69,17 @@ void main() {
     await done;
   });
 
-  test('the Home radar and island long presses play one haptic (going '
-      'offline has its own); the tap radar adds none of its own', () {
-    final panels = File(
-      'lib/presentation/driver/home/home_map_panels.dart',
+  test('the Home button and island long presses play one haptic (going '
+      'offline has its own); the button adds none of its own', () {
+    // T18 (owner 27 Dec): the blue button (was the radar's hold).
+    final home = File(
+      'lib/presentation/driver/home/home.dart',
     ).readAsStringSync();
-    final longPress = panels.substring(
-      panels.indexOf('Widget _radarLongPressOff('),
-      panels.indexOf('Widget _holdOffRadar()'),
+    final button = home.substring(
+      home.indexOf('Widget _goButton('),
+      home.indexOf('void _openQuickPages()'),
     );
-    expect(longPress, isNot(contains('HapticFeedback')));
-    final holdOff = panels.substring(
-      panels.indexOf('Widget _holdOffRadar()'),
-      panels.indexOf(
-        'child: AnimatedBuilder(',
-        panels.indexOf('Widget _holdOffRadar()'),
-      ),
-    );
-    expect(holdOff, contains('ownHaptics: false'));
+    expect(button, isNot(contains('HapticFeedback')));
     final island = File(
       'lib/presentation/driver/home/home_map_top_island.dart',
     ).readAsStringSync();

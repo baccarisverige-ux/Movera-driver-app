@@ -3,23 +3,20 @@ part of 'home.dart';
 // Split from home_map_sheet.dart (rule 25, job 9): the top island and the
 // map dim / radar layer / inactive dock builders. Same code, no change.
 extension _HomeMapTopIsland on _DriverHomeState {
-  /// White island at the top of Home: menu, today's earnings and
-  /// destination search. The earnings are hidden until tapped; a second
-  /// tap grows the island into the full Today details.
-  /// Black island drawn like a small live screen: the blue arrow opens
-  /// Destination, the middle cycles through the money faces, the menu
-  /// sits on the right.
+  /// The top of Home (owner 2026-12-23): a round menu button on the left, a
+  /// round destination search button on the right, both always in place,
+  /// and the nearly white island alone in the middle. The earnings are
+  /// hidden until tapped; messages grow the island up to the buttons.
   Widget _buildTopIsland(double viewportWidth) {
-    const height = DigitalIslandParts.height;
-    // At launch the island is small (menu and arrow), then grows; a
-    // message widens it and moves the menu and arrow aside.
+    // At launch the island is small, then grows; a message widens it.
     // R10-7: with no message passing, a hold keeps its reason on the
-    // island, red, with the menu and search still beside it.
+    // island.
     final hold = _islandMessage == null && _islandWake >= 2
         ? _HomeAccount(this)._islandHold()
         : null;
     final message = _islandMessage ?? hold;
-    final maxWidth = viewportWidth - 32;
+    final maxWidth = HomeIslandLook.widest(viewportWidth);
+    final rest = math.min(HomeIslandLook.width, maxWidth);
     // A reservation request up: calendar and "Today 06:35 · Reservation".
     final reservation =
         message == null && _HomeReservation(this)._reservationOnDock
@@ -83,317 +80,243 @@ extension _HomeMapTopIsland on _DriverHomeState {
         !radar &&
         !destination;
     final waitingTitle = waitingTip?.title ?? DigitalWaitingFace.findingTitle;
-    // A message sizes the island to its words (never taller): the normal
-    // size for short words, a little longer for longer ones. 14 + 14 for the
-    // tucked sides, 2 for the border and some air on both ends.
-    final width = feedDown != null
-        ? (DigitalMessageFace.widthFor(context, feedDown.title) +
-                  54 +
-                  54 +
-                  2 +
-                  8)
-              .clamp(math.min(244.0, maxWidth), maxWidth)
-              .toDouble()
-        : hold != null
-        ? (DigitalMessageFace.widthFor(context, hold.title, tappable: true) +
-                  54 +
-                  54 +
-                  2 +
-                  8)
-              .clamp(math.min(244.0, maxWidth), maxWidth)
-              .toDouble()
-        : message != null
-        ? (DigitalMessageFace.widthFor(context, message.title) +
-                  14 +
-                  14 +
-                  2 +
-                  36)
-              .clamp(
-                math.min(244.0, maxWidth),
-                math.min(244.0 * 1.15, maxWidth),
-              )
-              .toDouble()
-        : reservation != null
-        ? (DigitalReservationFace.widthFor(context, reservation) +
-                  14 +
-                  14 +
-                  2 +
-                  36)
-              .clamp(math.min(200.0, maxWidth), maxWidth)
-              .toDouble()
-        : exclusive != null
-        ? (DigitalExclusiveFace.widthFor(context, exclusive) + 14 + 14 + 2 + 36)
-              .clamp(math.min(200.0, maxWidth), maxWidth)
-              .toDouble()
-        : radar
-        ? (DigitalRadarOffersFace.widthFor(context, radarOffers) +
-                  54 +
-                  54 +
-                  2 +
-                  28)
-              .clamp(math.min(200.0, maxWidth), maxWidth)
-              .toDouble()
-        : waiting
-        ? (DigitalWaitingFace.widthFor(
-                    context,
-                    waitingTitle,
-                    dots: waitingTip == null,
-                  ) +
-                  14 +
-                  14 +
-                  2 +
-                  36)
-              .clamp(math.min(200.0, maxWidth), maxWidth)
-              .toDouble()
-        : destination
-        ? (DigitalDestinationFace.widthFor(
-                    context,
-                    _destinationShortLabel,
-                    _destinationEta,
-                  ) +
-                  54 +
-                  14 +
-                  2 +
-                  28)
-              .clamp(math.min(200.0, maxWidth), maxWidth)
-              .toDouble()
-        : _islandWake >= 1
-        ? math.min(maxWidth, 244.0)
-        : 112.0;
-    final tucked =
-        _islandMessage != null ||
-        reservation != null ||
-        exclusive != null ||
-        waiting;
-    Widget side(Widget button, {bool tuck = false}) => AnimatedContainer(
-      duration: const Duration(milliseconds: 320),
-      curve: Curves.easeOutCubic,
-      width: tucked || tuck ? 14 : 54,
-      child: ClipRect(
-        child: OverflowBox(
-          minWidth: 54,
-          maxWidth: 54,
-          child: IgnorePointer(
-            ignoring: tucked || tuck,
-            child: AnimatedOpacity(
-              duration: const Duration(milliseconds: 200),
-              opacity: tucked || tuck ? 0 : 1,
-              child: button,
+    // The island is as wide as its words need, never taller, and never
+    // reaches the two buttons.
+    double around(double words, {bool messageFace = false}) =>
+        (words + 2 * HomeIslandLook.ends + 4)
+            .clamp(
+              messageFace
+                  ? math.min(HomeIslandLook.messageWidth, maxWidth)
+                  : rest,
+              maxWidth,
+            )
+            .toDouble();
+    final double width;
+    if (feedDown != null) {
+      width = around(
+        HomeMessageFace.widthFor(context, feedDown.title),
+        messageFace: true,
+      );
+    } else if (message != null) {
+      width = around(
+        HomeMessageFace.widthFor(
+          context,
+          message.title,
+          tappable: hold != null,
+        ),
+        messageFace: true,
+      );
+    } else if (reservation != null) {
+      width = around(DigitalReservationFace.widthFor(context, reservation));
+    } else if (exclusive != null) {
+      width = around(DigitalExclusiveFace.widthFor(context, exclusive));
+    } else if (radar) {
+      width = around(DigitalRadarOffersFace.widthFor(context, radarOffers));
+    } else if (waiting) {
+      width = around(
+        DigitalWaitingFace.widthFor(
+          context,
+          waitingTitle,
+          dots: waitingTip == null,
+        ),
+      );
+    } else if (destination) {
+      width = around(
+        DigitalDestinationFace.widthFor(
+          context,
+          _destinationShortLabel,
+          _destinationEta,
+        ),
+      );
+    } else {
+      width = _islandWake >= 1 ? rest : 72;
+    }
+    const buttonInset = HomeIslandLook.side - HomeIslandLook.slop;
+    return SizedBox(
+      width: viewportWidth,
+      height:
+          HomeIslandLook.above + HomeIslandLook.height + HomeIslandLook.slop,
+      child: Stack(
+        alignment: Alignment.topCenter,
+        children: [
+          PointerInterceptor(
+            child: Listener(
+              // Any touch on the island: normal behaviour at once (R13-1).
+              onPointerDown: (_) => _islandWaiting.touch(),
+              child: HomeIslandShell(
+                width: width,
+                // T21 (owner 27 Dec): the blue ring shows EVERY time an
+                // offer waits, Exclusive and Radar, also while a message
+                // (or anything else) is on the island, from the moment it
+                // arrives until it leaves; only the face waits for the
+                // message, never the ring.
+                exclusive: _HomeExclusive(this)._exclusiveLive,
+                // Radar offers put a ring around it, also those waiting
+                // off screen behind an Exclusive offer.
+                offers:
+                    _isOnline &&
+                    (_hasRideOffers ||
+                        _radarHomeOffers.isNotEmpty ||
+                        _pendingRadarHomeOffers.isNotEmpty),
+                touch: (island) => ExcludeSemantics(
+                  excluding:
+                      message == null &&
+                      reservation == null &&
+                      exclusive == null &&
+                      feedDown == null &&
+                      !radar &&
+                      !waiting &&
+                      !destination &&
+                      _islandWake < 2,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onHorizontalDragEnd: (details) {
+                      if (_islandFace == _IslandFace.history &&
+                          (details.primaryVelocity ?? 0).abs() > 80) {
+                        _openRideHistoryFromIsland();
+                      }
+                    },
+                    child: InkWell(
+                      key: const ValueKey<String>('last-trip-launcher'),
+                      splashFactory: NoSplash.splashFactory,
+                      highlightColor: Colors.transparent,
+                      onTap: hold != null
+                          ? hold.onTap
+                          : message != null
+                          ? () => _onIslandMessageTap(message)
+                          : reservation != null ||
+                                exclusive != null ||
+                                feedDown != null
+                          ? null
+                          : radar
+                          ? _openRideOffers
+                          : destination
+                          ? _openDestinationDetails
+                          : _onIslandEarningsTap,
+                      // Online, the island is the top of the Radar: holding
+                      // it asks "Go offline?" (Q19), unless an offer is up.
+                      // Offline, holding it goes straight to Ride history.
+                      onLongPress: reservation != null || exclusive != null
+                          ? null
+                          : _isOnline
+                          // One haptic: going offline plays its own
+                          // (follow-up 2026-11-26).
+                          ? () => unawaited(_confirmGoOffline())
+                          : message != null || destination
+                          ? null
+                          : () {
+                              HapticFeedback.mediumImpact();
+                              _openRideHistoryFromIsland();
+                            },
+                      child: island,
+                    ),
+                  ),
+                ),
+                child: HomeFaceSwitcher(
+                  width: width,
+                  child: hold != null
+                      ? _islandMessageView(hold, width: width, hold: true)
+                      : message != null
+                      ? _islandMessageView(message, width: width)
+                      : feedDown != null
+                      ? _islandFeedDownView(feedDown, width)
+                      : reservation != null
+                      ? DigitalReservationFace(
+                          key: const ValueKey<String>(
+                            'island-reservation-face',
+                          ),
+                          when: reservation,
+                        )
+                      : exclusive != null
+                      ? DigitalExclusiveFace(
+                          key: const ValueKey<String>('island-exclusive-face'),
+                          pickupMinutes: exclusive,
+                        )
+                      : radar
+                      ? DigitalRadarOffersFace(
+                          key: const ValueKey<String>(
+                            'island-radar-offers-face',
+                          ),
+                          count: radarOffers,
+                        )
+                      : waiting
+                      ? (waitingTip == null
+                            ? const DigitalWaitingFace.finding(
+                                key: ValueKey<String>('island-finding'),
+                              )
+                            : DigitalWaitingFace(
+                                key: ValueKey<String>(
+                                  'island-tip-${waitingTip.id}',
+                                ),
+                                title: waitingTip.title,
+                                picture: islandTipPicture(waitingTip.look),
+                              ))
+                      : destination
+                      ? DigitalDestinationFace(
+                          key: const ValueKey<String>(
+                            'island-destination-face',
+                          ),
+                          place: _destinationShortLabel,
+                          eta: _destinationEta,
+                        )
+                      : _islandWake >= 2
+                      ? _islandFaceView()
+                      : const SizedBox(key: ValueKey<String>('island-asleep')),
+                ),
+              ),
             ),
           ),
-        ),
-      ),
-    );
-    return PointerInterceptor(
-      child: Listener(
-        // Any touch on the island: normal behaviour at once (R13-1).
-        onPointerDown: (_) => _islandWaiting.touch(),
-        // UI-12: menu and search take touches in a 48 x 48 box; the
-        // island paints exactly as before.
-        child: IslandSideHitSlop(
-          target: IslandSideHitSlop.minTarget / _islandScale,
-          growth: const EdgeInsets.fromLTRB(
-            _islandSideSlopX,
-            0,
-            _islandSideSlopX,
-            _islandSideSlopBottom,
-          ),
-          child: DigitalIslandShell(
-            width: width,
-            height: height,
-            // Online, the driver is on the road: no light passing over it.
-            calm: _isOnline,
-            // Every size change, out and back, glides with a soft spring.
-            duration: const Duration(milliseconds: 680),
-            curve: Curves.easeOutCubic,
-            // Radar offers ring it green, like the radar.
-            offers:
-                _isOnline && (_hasRideOffers || _radarHomeOffers.isNotEmpty),
-            child: Row(
-              children: [
-                side(
-                  Builder(
-                    builder: (context) => Tooltip(
-                      message: tr.menu,
-                      child: IslandSideButton(
-                        outward: AxisDirection.left,
-                        child: InkWell(
-                          onTap: () => Scaffold.of(context).openDrawer(),
-                          child: SizedBox(
-                            width: 54,
-                            height: height,
-                            child: DigitalIslandParts.menuIcon(),
-                          ),
-                        ),
-                      ),
+          if (_HomeRadarSheet(this)._mapButtonsShown) ...[
+            Positioned(
+              left: buttonInset,
+              bottom: 0,
+              child: PointerInterceptor(
+                child: Builder(
+                  builder: (context) => Tooltip(
+                    message: tr.menu,
+                    child: HomeTopButton(
+                      onTap: () => Scaffold.of(context).openDrawer(),
+                      child: const HomeMenuIcon(),
                     ),
                   ),
                 ),
-                Expanded(
-                  // Asleep, the middle is a few pixels wide and shows
-                  // nothing: no unlabelled target for a screen reader (UI-12).
-                  child: ExcludeSemantics(
-                    excluding:
-                        message == null &&
-                        reservation == null &&
-                        exclusive == null &&
-                        feedDown == null &&
-                        !radar &&
-                        !waiting &&
-                        !destination &&
-                        _islandWake < 2,
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onHorizontalDragEnd: (details) {
-                        if (_islandFace == _IslandFace.history &&
-                            (details.primaryVelocity ?? 0).abs() > 80) {
-                          _openRideHistoryFromIsland();
-                        }
-                      },
-                      child: InkWell(
-                        key: const ValueKey<String>('last-trip-launcher'),
-                        onTap: hold != null
-                            ? hold.onTap
-                            : message != null
-                            ? () => _onIslandMessageTap(message)
-                            : reservation != null ||
-                                  exclusive != null ||
-                                  feedDown != null
-                            ? null
-                            : radar
-                            ? _openRideOffers
-                            : destination
-                            ? _openDestinationDetails
-                            : _onIslandEarningsTap,
-                        // Online, the island is the top of the Radar: holding
-                        // it asks "Go offline?" (Q19), unless an offer is up.
-                        // Offline, holding it goes straight to Ride history.
-                        onLongPress: reservation != null || exclusive != null
-                            ? null
-                            : _isOnline
-                            // One haptic: going offline plays its own
-                            // (follow-up 2026-11-26).
-                            ? () => unawaited(_confirmGoOffline())
-                            : message != null || destination
-                            ? null
-                            : () {
-                                HapticFeedback.mediumImpact();
-                                _openRideHistoryFromIsland();
-                              },
-                        child: SizedBox(
-                          height: height,
-                          child: DigitalFaceSwitcher(
-                            child: hold != null
-                                ? _islandMessageView(hold, hold: true)
-                                : message != null
-                                ? _islandMessageView(
-                                    message,
-                                    textRoom: DigitalMessageFace.textRoomIn(
-                                      width,
-                                    ),
-                                  )
-                                : feedDown != null
-                                ? _islandFeedDownView(feedDown)
-                                : reservation != null
-                                ? DigitalReservationFace(
-                                    key: const ValueKey<String>(
-                                      'island-reservation-face',
-                                    ),
-                                    when: reservation,
-                                  )
-                                : exclusive != null
-                                ? DigitalExclusiveFace(
-                                    key: const ValueKey<String>(
-                                      'island-exclusive-face',
-                                    ),
-                                    pickupMinutes: exclusive,
-                                  )
-                                : radar
-                                ? DigitalRadarOffersFace(
-                                    key: const ValueKey<String>(
-                                      'island-radar-offers-face',
-                                    ),
-                                    count: radarOffers,
-                                  )
-                                : waiting
-                                ? (waitingTip == null
-                                      ? const DigitalWaitingFace.finding(
-                                          key: ValueKey<String>(
-                                            'island-finding',
-                                          ),
-                                        )
-                                      : DigitalWaitingFace(
-                                          key: ValueKey<String>(
-                                            'island-tip-${waitingTip.id}',
-                                          ),
-                                          title: waitingTip.title,
-                                          color: islandTipColor(
-                                            waitingTip.look,
-                                          ),
-                                        ))
-                                : destination
-                                ? DigitalDestinationFace(
-                                    key: const ValueKey<String>(
-                                      'island-destination-face',
-                                    ),
-                                    place: _destinationShortLabel,
-                                    eta: _destinationEta,
-                                  )
-                                : _islandWake >= 2
-                                ? _islandFaceView()
-                                : const SizedBox(
-                                    key: ValueKey<String>('island-asleep'),
-                                  ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                side(
-                  Tooltip(
-                    message: tr.searchDestination,
-                    child: IslandSideButton(
-                      outward: AxisDirection.right,
-                      child: InkWell(
-                        key: const ValueKey<String>('destination-mode-open'),
-                        // Decision 4: greyed while a Match or Accept is with
-                        // dispatch; the mode cannot change until it is answered.
-                        onTap: _HomeOfferRules(this)._claimInFlight
-                            ? null
-                            : _openDestinationModePicker,
-                        child: Opacity(
-                          opacity: _HomeOfferRules(this)._claimInFlight
-                              ? 0.4
-                              : 1,
-                          child: const SizedBox(
-                            width: 54,
-                            height: height,
-                            child: DigitalIslandParts.searchIcon,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  tuck: destination,
-                ),
-              ],
+              ),
             ),
-          ),
-        ),
+            Positioned(
+              right: buttonInset,
+              bottom: 0,
+              child: PointerInterceptor(
+                child: Tooltip(
+                  message: tr.searchDestination,
+                  child: HomeTopButton(
+                    tapKey: const ValueKey<String>('destination-mode-open'),
+                    // Decision 4: greyed while a Match or Accept is with
+                    // dispatch; the mode cannot change until it is answered.
+                    onTap: _HomeOfferRules(this)._claimInFlight
+                        ? null
+                        : _openDestinationModePicker,
+                    child: Opacity(
+                      opacity: _HomeOfferRules(this)._claimInFlight ? 0.4 : 1,
+                      child: const HomeSearchIcon(),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }
 
   /// D4: "No connection" while the offer feed stays down; one face for
   /// the whole outage (no replay of the switch on every build).
-  Widget _islandFeedDownView(IslandMessage line) {
-    final (color, toneIcon) = DigitalIslandParts.toneLook(line.tone);
-    return DigitalMessageFace(
+  Widget _islandFeedDownView(IslandMessage line, double width) {
+    return HomeMessageFace(
       key: const ValueKey<String>('island-offer-feed-down'),
       title: line.title,
-      color: color,
-      icon: toneIcon,
+      picture: HomeIslandLook.pictureOf(line),
+      islandWidth: width,
     );
   }
 
@@ -435,113 +358,110 @@ extension _HomeMapTopIsland on _DriverHomeState {
     );
   }
 
-  /// The radar never moves: it sits in the dock, closed or open. With the
-  /// sheet open and Radar on, the same radar reads "Hold · OFF" and a
-  /// one-second hold goes offline.
-  Widget _homeRadarLayer() {
-    // Owner 2026-10-31: set offline, the "You're offline" card takes the
-    // place of the radar and the dock's icons.
-    if (_HomeOnlineGate(this)._offlineCardShown) {
-      return _HomeOnlineGate(this)._offlineCardLayer();
-    }
-    return _homeRadarLayerPlain();
+  /// The driver's own arrow, the same as his pin, with the live GPS dot.
+  Widget _positionButton() {
+    return PointerInterceptor(
+      child: Stack(
+        children: [
+          Tooltip(
+            message: tr.recenter,
+            child: HomeTopButton(
+              key: const ValueKey<String>('driver-location-zoom'),
+              onTap: _HomeMapSheet(this)._zoomToDriverLocation,
+              child: const PositionArrowIcon(),
+            ),
+          ),
+          Positioned(
+            right: 6.2,
+            top: 6.2,
+            child: IgnorePointer(
+              child: Container(
+                width: 7.8,
+                height: 7.8,
+                decoration: BoxDecoration(
+                  color: _hasLiveDriverLocation && !_place.old
+                      ? const Color(0xFF2F8F55)
+                      : const Color(0xFFAAB2B6),
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.white, width: 1.3),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
-  /// The radar as always (also under the slid sheet while the card shows).
-  Widget _homeRadarLayerPlain() {
-    if (_homeSheetInactive) {
-      // Account on hold: the radar rides the red sheet's notch.
-      return ValueListenableBuilder<double>(
-        valueListenable: _panelSlidePosition,
-        builder: (context, position, child) => Positioned(
-          left: 0,
-          right: 0,
-          bottom:
-              MoveraSheetMetrics.collapsedHeight -
-              50 +
-              (_homeExpandedHeight(context) -
-                      MoveraSheetMetrics.collapsedHeight) *
-                  position,
-          child: child!,
-        ),
-        child: Center(child: _radarDragToSheet(child: _buildGoOnlineButton())),
-      );
-    }
-    return Positioned(
-      left: 0,
-      right: 0,
-      bottom: MoveraSheetMetrics.collapsedHeight - 50,
-      child: Center(
-        child: _radarDragToSheet(
-          child: ValueListenableBuilder<double>(
-            valueListenable: _panelSlidePosition,
-            builder: (context, position, _) {
-              final holdOff = _isOnline && position >= 0.5;
-              // A reservation request or an Exclusive offer brings its
-              // own Accept orb on its sheet, over this one. Offers on the deck: the radar takes
-              // the front trip.
-              final front = !holdOff && _isOnline && _outsideRadarOffer == null
-                  ? _HomeOfferRadar(this)._radarFrontOffer()
-                  : null;
-              final face = _isOnline
-                  ? (holdOff
-                        ? 'radar-hold-off'
-                        : front != null
-                        ? 'radar-accept'
-                        : 'radar-online')
-                  : _isGoingOnline
-                  ? 'radar-connecting'
-                  : 'radar-offline';
-              return AnimatedSwitcher(
-                duration: const Duration(milliseconds: 420),
-                reverseDuration: const Duration(milliseconds: 280),
-                switchInCurve: Curves.easeOutCubic,
-                switchOutCurve: Curves.easeInCubic,
-                transitionBuilder: (child, animation) => FadeTransition(
-                  opacity: animation,
-                  child: ScaleTransition(
-                    scale: Tween<double>(
-                      begin: 0.97,
-                      end: 1.0,
-                    ).animate(animation),
-                    child: child,
-                  ),
-                ),
-                child: KeyedSubtree(
-                  key: ValueKey<String>(face),
-                  child: _isOnline
-                      ? (holdOff
-                            ? _holdOffRadar()
-                            : front != null
-                            ? _radarLongPressOff(_acceptRadar(front))
-                            : _buildTripRadarButton())
-                      : _isGoingOnline
-                      ? _buildGoingOnlineButton()
-                      : _buildGoOnlineButton(),
-                ),
-              );
-            },
+  /// Safety, right above the position button (owner 26 Dec): nothing on
+  /// Home stands over it.
+  Widget _safetyButton() {
+    return PointerInterceptor(
+      child: Tooltip(
+        message: tr.safetyToolkit,
+        child: HomeTopButton(
+          key: const ValueKey<String>('home-safety-button'),
+          onTap: () => showSafetyToolKitSheet(context),
+          child: Image.asset(
+            AppAssets.safetyKitShield,
+            width: 16.3,
+            height: 19.5,
+            filterQuality: FilterQuality.medium,
+            excludeFromSemantics: true,
           ),
         ),
       ),
     );
   }
 
-  /// Account on hold: the red dock, faded out as the red sheet opens.
-  Widget? _inactiveDock() {
-    if (!_homeSheetInactive) {
-      return null;
-    }
-    return _sheetPointer(
-      DriverSheetNav.collapsedDock(
-        context: context,
-        scaffoldKey: _scaffoldKey,
-        isOnline: _isOnline,
-        hasRideOffers: _hasRideOffers || _radarHomeOffers.isNotEmpty,
-        hasScheduledRideOffers: _hasScheduledRideOffers,
-        goOnlinePulseController: _goOnlinePulseController,
-        onOpenScheduledRides: _openScheduledRides,
-        inactive: true,
+  /// The closed sheet's edge towards the map; gone once the sheet rises.
+  Widget _sheetEdgeLayer() => Positioned(
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: MoveraSheetMetrics.collapsedHeight,
+    child: ValueListenableBuilder<double>(
+      valueListenable: _panelSlidePosition,
+      builder: (context, position, _) {
+        final cover = _HomeMapSheet._notchCover(position);
+        return cover >= 1
+            ? const SizedBox.shrink()
+            : DriverSheetNav.sheetEdge(
+                isOnline: _isOnline,
+                // T18: the bar is flat.
+                notchDepth: 0,
+                opacity: 1 - cover,
+              );
+      },
+    ),
+  );
+
+  /// The button never moves: it sits half over the flat bar, closed or
+  /// open (T18: "when the sheet goes up the button stays down").
+  Widget _homeRadarLayer() {
+    return Positioned(
+      left: 0,
+      right: 0,
+      // Its middle [HomeGoLook.belowBarTop] under the bar's top edge.
+      bottom:
+          MoveraSheetMetrics.collapsedHeight -
+          HomeGoLook.belowBarTop -
+          HomeGoLook.size / 2,
+      // Under an offer's sheet nothing of it is read out.
+      child: ExcludeSemantics(
+        excluding:
+            !_HomeRadarSheet(this)._mapButtonsShown ||
+            _HomeReservation(this)._reservationOnDock,
+        child: Center(
+          child: _radarDragToSheet(
+            child: ValueListenableBuilder<double>(
+              valueListenable: _panelSlidePosition,
+              // The same "sheet up" as before (the Hold · OFF radar).
+              builder: (context, position, _) =>
+                  _goButton(sheetUp: position >= 0.5),
+            ),
+          ),
+        ),
       ),
     );
   }

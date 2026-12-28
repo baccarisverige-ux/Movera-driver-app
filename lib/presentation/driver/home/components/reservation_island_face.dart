@@ -4,18 +4,10 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:movera/constants/appassets.dart';
 import 'package:movera/core/admin/driver_home_admin_content.dart';
 import 'package:movera/core/scheduled/reservation_when.dart';
+import 'package:movera/presentation/driver/home/components/home_island.dart';
 
-const TextStyle _whenStyle = TextStyle(
-  color: Colors.white,
-  fontSize: 15,
-  fontWeight: FontWeight.w700,
-  letterSpacing: -0.1,
-);
-const TextStyle _kindStyle = TextStyle(
-  color: Color(0xFF9FB0BD),
-  fontSize: 14,
-  fontWeight: FontWeight.w600,
-);
+const TextStyle _whenStyle = HomeIslandLook.words;
+const TextStyle _kindStyle = HomeIslandLook.quiet;
 
 /// A reservation request up on Home, on the island: a small calendar,
 /// when it is ("Today 13:45", "In 2 h · 15:45") and a grey
@@ -28,8 +20,8 @@ class DigitalReservationFace extends StatelessWidget {
   final String when;
 
   static String get kind => tr.reservation;
-  static const double _icon = 18;
-  static const double _gap = 8;
+  static const double _icon = HomeIslandLook.icon;
+  static const double _gap = HomeIslandLook.gap;
 
   /// "In 2 h · 15:45", "Today 13:45", "Saturday 14:33": the same words
   /// as the sheet's when-button, with the time added when it is soon.
@@ -45,18 +37,14 @@ class DigitalReservationFace extends StatelessWidget {
 
   /// Width the face needs: icon, gap and words.
   static double widthFor(BuildContext context, String when) {
-    final painter = TextPainter(
-      text: _span(when),
-      textDirection: TextDirection.ltr,
-      textScaler: MediaQuery.textScalerOf(context),
-      maxLines: 1,
-    )..layout();
-    return _icon + _gap + painter.width + 4;
+    return HomeIslandLook.icon +
+        HomeIslandLook.gap +
+        HomeIslandLook.widthOf(context, _span(when));
   }
 
   @override
   Widget build(BuildContext context) => _IslandOfferFace(
-    icon: AppAssets.solarCalendar,
+    svg: AppAssets.solarCalendar,
     iconKey: const ValueKey<String>('island-reservation-icon'),
     textKey: const ValueKey<String>('island-reservation'),
     span: _span(when),
@@ -64,7 +52,7 @@ class DigitalReservationFace extends StatelessWidget {
 }
 
 /// The Exclusive offer up on Home, on the island: a check circle, a bold
-/// white "Exclusive" and a grey "· Pickup 4 min", like the reservation.
+/// "Exclusive" and a grey "· Pickup 4 min", like the reservation.
 class DigitalExclusiveFace extends StatelessWidget {
   const DigitalExclusiveFace({super.key, required this.pickupMinutes});
 
@@ -72,30 +60,26 @@ class DigitalExclusiveFace extends StatelessWidget {
 
   static String get title => tr.exclusive;
 
+  /// wexc-final.png: one line in the island's dark words (no grey half).
   static TextSpan _span(int minutes) => TextSpan(
-    children: [
-      TextSpan(text: title, style: _whenStyle),
-      TextSpan(text: tr.pickupMinutesMin(minutes), style: _kindStyle),
-    ],
+    text: '$title${tr.pickupMinutesMin(minutes)}',
+    style: _whenStyle,
   );
+
+  /// The filled tick's blue (woffer27.cjs island: #058CFF).
+  static const Color tick = Color(0xFF058CFF);
 
   /// Width the face needs: icon, gap and words.
   static double widthFor(BuildContext context, int pickupMinutes) {
-    final painter = TextPainter(
-      text: _span(pickupMinutes),
-      textDirection: TextDirection.ltr,
-      textScaler: MediaQuery.textScalerOf(context),
-      maxLines: 1,
-    )..layout();
-    return DigitalReservationFace._icon +
-        DigitalReservationFace._gap +
-        painter.width +
-        4;
+    return HomeIslandLook.icon +
+        HomeIslandLook.gap +
+        HomeIslandLook.widthOf(context, _span(pickupMinutes));
   }
 
   @override
   Widget build(BuildContext context) => _IslandOfferFace(
-    icon: AppAssets.solarCheckCircle,
+    svg: AppAssets.solarCheckCircleBold,
+    iconColor: tick,
     iconKey: const ValueKey<String>('island-exclusive-icon'),
     textKey: const ValueKey<String>('island-exclusive'),
     span: _span(pickupMinutes),
@@ -103,7 +87,7 @@ class DigitalExclusiveFace extends StatelessWidget {
 }
 
 /// Radar offers open on Home, on the island (owner N1, live test
-/// 2026-10-26): a small target icon, a bold white "1 offer" and a grey
+/// 2026-10-26): the owner's information icon, a bold "1 offer" and a grey
 /// "· radar". The whole middle opens the full-screen radar; the menu and
 /// the destination search beside it keep their own jobs. It stays while
 /// offers remain, also after the radar is closed, and goes on its own
@@ -117,77 +101,63 @@ class DigitalRadarOffersFace extends StatelessWidget {
   /// The words, in the driver's language ("1 offer · radar").
   static String title(int count) => tr.islandRadarOffers(count);
 
-  static TextSpan _span(int count) {
-    final text = title(count);
-    final split = text.indexOf(' · ');
-    if (split < 0) return TextSpan(text: text, style: _whenStyle);
-    return TextSpan(
-      children: [
-        TextSpan(text: text.substring(0, split), style: _whenStyle),
-        TextSpan(text: text.substring(split), style: _kindStyle),
-      ],
-    );
-  }
+  /// wrad12.png: one line in the island's dark words (no grey half).
+  static TextSpan _span(int count) =>
+      TextSpan(text: title(count), style: _whenStyle);
+
+  /// The radar sign's grey (wradar12.cjs island: #8E939C).
+  static const Color sign = Color(0xFF8E939C);
 
   /// Width the face needs: icon, gap and words.
   static double widthFor(BuildContext context, int count) {
-    final painter = TextPainter(
-      text: _span(count),
-      textDirection: TextDirection.ltr,
-      textScaler: MediaQuery.textScalerOf(context),
-      maxLines: 1,
-    )..layout();
-    return DigitalReservationFace._icon +
-        DigitalReservationFace._gap +
-        painter.width +
-        4;
+    return HomeIslandLook.icon +
+        HomeIslandLook.gap +
+        HomeIslandLook.widthOf(context, _span(count));
   }
 
   @override
   Widget build(BuildContext context) => _IslandOfferFace(
-    icon: AppAssets.solarGps,
+    svg: AppAssets.solarRadar2Bold,
+    iconColor: sign,
     iconKey: const ValueKey<String>('island-radar-offers-icon'),
     textKey: const ValueKey<String>('island-radar-offers'),
     span: _span(count),
   );
 }
 
-/// A white Solar icon, then one line of words.
+/// An icon, then one line of words; smaller when the island is too narrow.
 class _IslandOfferFace extends StatelessWidget {
   const _IslandOfferFace({
-    required this.icon,
+    required this.svg,
+    this.iconColor = HomeIslandLook.icons,
     required this.iconKey,
     required this.textKey,
     required this.span,
   });
 
-  final String icon;
+  final String svg;
+
+  /// The svg's colour; the island's icon grey unless a face says otherwise.
+  final Color iconColor;
   final Key iconKey;
   final Key textKey;
   final TextSpan span;
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Row(
+    return HomeIslandLook.fit(
+      Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           SvgPicture.asset(
-            icon,
+            svg,
             key: iconKey,
             width: DigitalReservationFace._icon,
             height: DigitalReservationFace._icon,
-            colorFilter: const ColorFilter.mode(Colors.white, BlendMode.srcIn),
+            colorFilter: ColorFilter.mode(iconColor, BlendMode.srcIn),
           ),
           const SizedBox(width: DigitalReservationFace._gap),
-          Flexible(
-            child: Text.rich(
-              span,
-              key: textKey,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
+          Text.rich(span, key: textKey, maxLines: 1),
         ],
       ),
     );

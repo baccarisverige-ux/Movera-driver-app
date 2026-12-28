@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import '../menu/menu_pages.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_maps_flutter_platform_interface/google_maps_flutter_platform_interface.dart';
 import 'package:http/http.dart' as http;
@@ -176,15 +177,17 @@ void main() {
 
       expect(find.text('Campaigns'), findsOneWidget);
       expect(find.text('City rush'), findsOneWidget);
-      expect(find.text('150,00 kr'), findsOneWidget);
-      expect(find.text('500,00 kr'), findsOneWidget);
-      expect(find.text('80,00 kr'), findsOneWidget);
+      // wcam7: the server's amount and target in the title.
+      expect(find.text('Bonus 150,00 kr for 10 trips'), findsOneWidget);
+      expect(find.text('Bonus 500,00 kr for 10 h online'), findsOneWidget);
+      expect(find.text('Bonus 80,00 kr for 10 trips'), findsOneWidget);
+      expect(find.text('Active'), findsOneWidget);
       expect(find.text('3 of 10 trips'), findsOneWidget);
       expect(find.text('4 h 20 min of 10 h online'), findsOneWidget);
       expect(find.text('Earned – added to your next payout'), findsOneWidget);
       expect(find.text('Ends 30 Nov'), findsWidgets);
-      // NEW on the one card the server marks isNew.
-      expect(find.text('NEW'), findsOneWidget);
+      // New on the one card the server marks isNew (wcam7: "New").
+      expect(find.text('New'), findsOneWidget);
       // R5 / G3-D6: the invented demo campaigns never show on live.
       expect(find.text('PEAK80'), findsNothing);
       expect(find.textContaining('+80 kr'), findsNothing);
@@ -224,7 +227,7 @@ void main() {
       installLive();
       await openScreen(tester);
       expect(find.text('0 of 5 trips'), findsOneWidget);
-      expect(find.text('NEW'), findsNothing);
+      expect(find.text('New'), findsNothing);
       expect(opened(), isEmpty);
     });
 
@@ -242,7 +245,7 @@ void main() {
         find.text('Intjänad – läggs till nästa utbetalning'),
         findsOneWidget,
       );
-      expect(find.text('NY'), findsOneWidget);
+      expect(find.text('Ny'), findsOneWidget);
     });
 
     testWidgets('scheduled, paused and ended states', (tester) async {
@@ -348,93 +351,72 @@ void main() {
       await openScreen(tester);
       expect(find.text('Campagnes'), findsOneWidget);
       expect(find.text('FR Tunis'), findsOneWidget);
-      expect(find.text('20.000 DT'), findsOneWidget);
-      expect(find.text('1 250.500 DT'), findsOneWidget);
+      expect(
+        find.text('Bonus de 20.000 DT pour 20 h en ligne'),
+        findsOneWidget,
+      );
+      expect(find.text('Bonus de 1 250.500 DT pour 7 courses'), findsOneWidget);
       expect(find.text('2 h 5 min sur 20 h en ligne'), findsOneWidget);
-      expect(find.text('7 sur 7 courses'), findsOneWidget);
+      // wcam7: an earned campaign shows "Earned" in place of its count.
+      expect(find.text('7 sur 7 courses'), findsNothing);
       expect(
         find.text('Gagnée – ajoutée au prochain versement'),
         findsOneWidget,
       );
-      expect(find.text('NOUVEAU'), findsOneWidget);
+      expect(find.text('Nouveau'), findsOneWidget);
       expect(jsonDecode(opened().single.body), {
         'bonusIds': ['t1'],
       });
     });
   });
 
-  group('the campaign area on a small map (plan §8)', () {
-    testWidgets(
-      'a card with the server area shows it; one without shows none',
-      (tester) async {
-        final withArea = bonus(
-          id: 'a1',
-          en: 'Inner city',
-          done: 1,
-          target: 5,
-          amount: money(10000, 'SEK'),
-        );
-        final noArea =
-            bonus(
-                id: 'a2',
-                en: 'No outline',
-                done: 1,
-                target: 5,
-                amount: money(10000, 'SEK'),
-              )
-              ..remove('polygon')
-              ..remove('bounds');
-        final badArea =
-            bonus(
-                id: 'a3',
-                en: 'Two points',
-                done: 1,
-                target: 5,
-                amount: money(10000, 'SEK'),
-              )
-              ..['polygon'] = [
-                [59.3, 18.0],
-                [59.4, 18.0],
-              ];
-        routes['GET /api/v1/driver/bonuses'] = (_) => json(200, {
-          'items': [withArea, noArea, badArea],
-        });
-        installLive();
-        await openScreen(tester);
+  // Owner 24 Dec 00:15 (wcam7): "Remove even that map": text and the thin
+  // line only, also for a campaign with its own area.
+  group('the campaign area: no map', () {
+    testWidgets('a card is the same with the server area and without', (
+      tester,
+    ) async {
+      final withArea = bonus(
+        id: 'a1',
+        en: 'Inner city',
+        done: 1,
+        target: 5,
+        amount: money(10000, 'SEK'),
+      );
+      final noArea =
+          bonus(
+              id: 'a2',
+              en: 'No outline',
+              done: 1,
+              target: 5,
+              amount: money(10000, 'SEK'),
+            )
+            ..remove('polygon')
+            ..remove('bounds');
+      final badArea =
+          bonus(
+              id: 'a3',
+              en: 'Two points',
+              done: 1,
+              target: 5,
+              amount: money(10000, 'SEK'),
+            )
+            ..['polygon'] = [
+              [59.3, 18.0],
+              [59.4, 18.0],
+            ];
+      routes['GET /api/v1/driver/bonuses'] = (_) => json(200, {
+        'items': [withArea, noArea, badArea],
+      });
+      installLive();
+      await openScreen(tester);
 
-        expect(tester.takeException(), isNull);
-        expect(find.text('No outline'), findsOneWidget);
-        expect(find.text('Two points'), findsOneWidget);
-        expect(
-          find.byKey(const ValueKey<String>('campaign-map-a1')),
-          findsOneWidget,
-        );
-        expect(
-          find.byKey(const ValueKey<String>('campaign-map-a2')),
-          findsNothing,
-        );
-        expect(
-          find.byKey(const ValueKey<String>('campaign-map-a3')),
-          findsNothing,
-        );
-        final map = tester.widget<CustomGoogleMap>(
-          find.byType(CustomGoogleMap),
-        );
-        final area = map.polygons!.single;
-        expect(
-          [
-            for (final p in area.points) [p.latitude, p.longitude],
-          ],
-          [
-            [59.30, 18.00],
-            [59.40, 18.00],
-            [59.40, 18.10],
-          ],
-        );
-        expect(map.scrollGesturesEnabled, isFalse);
-        expect(map.zoomGesturesEnabled, isFalse);
-      },
-    );
+      expect(tester.takeException(), isNull);
+      expect(find.text('No outline'), findsOneWidget);
+      expect(find.text('Two points'), findsOneWidget);
+      expect(find.text('Inner city'), findsOneWidget);
+      expect(find.byType(CustomGoogleMap), findsNothing);
+    });
 
     testWidgets('the demo shows no map', (tester) async {
       await openScreen(tester);
@@ -492,7 +474,9 @@ void main() {
         return http.Response('', 204);
       };
       installLive();
+      // New design: Campaigns is on the menu's second page.
       await pumpMenu(tester);
+      await showMenuSecondPage(tester);
       expect(find.text('Campaigns'), findsOneWidget);
       expect(find.text('NEW'), findsOneWidget);
       await tester.tap(find.text('Campaigns'));
@@ -501,6 +485,7 @@ void main() {
       await tester.pageBack();
       await tester.pumpAndSettle();
       await pumpMenu(tester);
+      await showMenuSecondPage(tester);
       expect(find.text('NEW'), findsNothing);
     });
 

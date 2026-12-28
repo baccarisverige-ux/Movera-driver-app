@@ -170,13 +170,12 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text(_contractLine('en')), findsOneWidget);
-      final dot = tester.widget<Container>(
+      // The new Home (whome7): the level is a line under the name in the
+      // level's colour, where the old row had a coloured dot.
+      final level = tester.widget<Text>(
         find.byKey(const ValueKey('home-reminder-0-dueSoon')),
       );
-      expect(
-        (dot.decoration! as BoxDecoration).color,
-        ImportantRemindersBox.orange,
-      );
+      expect(level.style!.color, ImportantRemindersBox.orange);
       await tester.tap(find.byKey(const ValueKey('home-reminder-0')));
       await tester.pumpAndSettle();
       expect(fixes, 0);

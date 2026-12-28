@@ -25,10 +25,9 @@ void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
   final screens = <String, (Widget, VoidCallback Function(WidgetTester))>{
     'wallet': (
+      // New design (wwal7): the shared page header's back button.
       const WalletScreen(),
-      (tester) => tester
-          .widget<InkWell>(find.byKey(const ValueKey<String>('wallet-back')))
-          .onTap!,
+      (tester) => _icon(tester, 'Back'),
     ),
     'acceptance': (const AcceptanceRate(), (tester) => _icon(tester, 'Back')),
     'cancellation': (

@@ -18,7 +18,9 @@ void main() {
     SharedPreferences.setMockInitialValues({key: damaged});
     await tester.pumpWidget(const MaterialApp(home: DriverVehicles()));
     await tester.pumpAndSettle();
-    final add = find.widgetWithIcon(IconButton, Icons.add_rounded);
+    final add = find.byWidgetPredicate(
+      (w) => w is IconButton && w.tooltip == 'Add vehicle',
+    );
     expect(tester.widget<IconButton>(add).onPressed, isNull);
     expect(
       find.text('Could not load local vehicle drafts — Retry'),

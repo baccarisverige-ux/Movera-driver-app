@@ -1,0 +1,14 @@
+{
+  "csDriverReasonLabel": "Reason",
+  "@csDriverReasonLabel": {
+    "description": "The pop-up after a cancel reason: the small word over the reason."
+  },
+  "csDriverChangeReason": "Change",
+  "@csDriverChangeReason": {
+    "description": "The pop-up after a cancel reason: back to the reasons."
+  },
+  "csDriverEndEarly": "End early",
+  "@csDriverEndEarly": {
+    "description": "The pop-up after a reason with the rider in the car: the red button."
+  }
+}

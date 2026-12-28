@@ -6,6 +6,7 @@ import 'package:movera/core/api/api_client.dart';
 import 'package:movera/core/api/api_error.dart';
 import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/core/live/live_trip_commands.dart' show LiveFix;
+import 'package:movera/core/live/online_position.dart' show measuredFixOf;
 import 'package:movera/core/logging/driver_log.dart';
 import 'package:movera/core/safety/pending_sos.dart';
 import 'package:movera/core/safety/sos_contacts_sms.dart';
@@ -72,7 +73,8 @@ class DriverSos {
   ];
 
   /// The wait before a kept SOS without a known trip looks up the driver's
-  /// trip again.
+  /// trip again, once Movera answered that there is none (or refused the
+  /// lookup). A lookup that got no answer waits [backgroundDelays].
   static const refusedDelay = Duration(minutes: 5);
 
   /// A kept SOS older than this (from its `at`) is not sent any more: a
@@ -94,6 +96,10 @@ class DriverSos {
 
   /// One background retry loop per app run.
   static Future<void>? _retrying;
+
+  /// The [_generation] [_retrying] was started in: after a sign-out a new
+  /// SOS never joins the ending loop of before (as the rider app).
+  static int _retryingGeneration = -1;
 
   /// The phone storage writes of the SOS, in order; the send never waits
   /// for them (the POST goes out at once).
@@ -139,7 +145,8 @@ class DriverSos {
     return {
       'lat': lat,
       'lng': lng,
-      if (accuracy is num && accuracy >= 0) 'accuracyM': accuracy,
+      // 0: the phone did not say how wide it is.
+      if (accuracy is num && accuracy > 0) 'accuracyM': accuracy,
       'at': at is String ? at : DateTime.now().toUtc().toIso8601String(),
     };
   }
@@ -248,7 +255,7 @@ class DriverSos {
             toldByNotice: true,
           );
         }
-        if (!_keepTrying(error)) {
+        if (!keepTrying(error)) {
           _store(() => _pending.clear(key));
           DriverLog.warn('sos not sent: ${error.code}', name: 'safety');
           return failed;
@@ -282,12 +289,26 @@ class DriverSos {
   /// `at` unchanged), with growing waits, until Movera confirms it, refuses
   /// it, or it is [maxAge] old (contract v0.18.148 sosPressTime). Called
   /// after a failed press and on app start; a second call while one runs
-  /// joins it.
-  Future<void> retryPending() =>
-      _retrying ??= _retryLoop().whenComplete(() => _retrying = null);
+  /// joins it, unless that one is from before a sign-out.
+  Future<void> retryPending() {
+    final running = _retrying;
+    if (running != null && _retryingGeneration == _generation) return running;
+    late final Future<void> loop;
+    loop = _retryLoop().whenComplete(() {
+      if (identical(_retrying, loop)) _retrying = null;
+    });
+    _retrying = loop;
+    _retryingGeneration = _generation;
+    return loop;
+  }
 
   Future<void> _retryLoop() async {
     final generation = _generation;
+    Future<void> shortWait(int attempt) {
+      final last = backgroundDelays.length - 1;
+      return _sleep(backgroundDelays[attempt < last ? attempt : last]);
+    }
+
     for (var attempt = 0; ; attempt++) {
       await _writes;
       // Signed out meanwhile: the SOS of before is gone, the loop stops.
@@ -316,10 +337,16 @@ class DriverSos {
         }
         try {
           id = _idOf((await _api.get(profilePath))['activeTripId']);
+        } on ApiError catch (error) {
+          // A profile read that fails never drops the SOS. Refused (403): as
+          // no trip. No answer, or a server or sign-in trouble: soon again.
+          if (keepTrying(error)) {
+            await shortWait(attempt);
+            continue;
+          }
         } catch (_) {
-          // A profile read that fails (network, 401, 403, 5xx) never drops
-          // the SOS: tried again after the wait.
-          id = null;
+          await shortWait(attempt);
+          continue;
         }
         if (id == null) {
           await _sleep(refusedDelay);
@@ -353,15 +380,14 @@ class DriverSos {
         // 404, 403, 400) is final: dropped and told to the driver.
         if (error.statusCode == 409 ||
             error.statusCode == 404 ||
-            !_keepTrying(error)) {
+            !keepTrying(error)) {
           await _giveUp(sos, 'kept sos refused: ${error.code}');
           return;
         }
       } catch (_) {
         // Network or storage trouble: try again after the wait.
       }
-      final last = backgroundDelays.length - 1;
-      await _sleep(backgroundDelays[attempt < last ? attempt : last]);
+      await shortWait(attempt);
     }
   }
 
@@ -405,7 +431,7 @@ class DriverSos {
       id is String && id.trim().isNotEmpty ? id : null;
 
   /// Not given up on: a network or server trouble, or a sign-in to renew.
-  static bool _keepTrying(ApiError error) =>
+  static bool keepTrying(ApiError error) =>
       _retryable(error) || error.statusCode == 401 || error.statusCode == 408;
 
   Future<String?> _activeTripId() async {
@@ -424,8 +450,14 @@ class DriverSos {
       error.code == 'unavailable' ||
       (error.statusCode != null && error.statusCode! >= 500);
 
-  /// The SOS from the app: the live build sends it with the last fix the
-  /// app reported (or a fresh one); the demo, which has no server, answers
+  /// The position an SOS and a Ride Check report carry: the newest one the
+  /// phone or the browser gave, with the time it was really measured (a
+  /// browser sends a held position again stamped now, up to 30 minutes later).
+  static LiveFix? lastPlaceOf(LiveDriverServices live) =>
+      live.reporter.newestMeasuredFix;
+
+  /// The SOS from the app: the live build sends it with [lastPlaceOf] (or a
+  /// fresh position); the demo, which has no server, answers
   /// sent so it shows what drivers see.
   static Future<DriverSosOutcome> fromApp() async =>
       (await fromAppWithReceipt()).outcome;
@@ -436,10 +468,12 @@ class DriverSos {
     final live = LiveDriverServices.instance;
     if (live == null) return const DriverSosResult(DriverSosOutcome.sent);
     final fix =
-        live.reporter.lastFix ??
-        await live.reporter.freshFix().timeout(
-          const Duration(seconds: 3),
-          onTimeout: () => null,
+        lastPlaceOf(live) ??
+        measuredFixOf(
+          await live.reporter.freshFix().timeout(
+            const Duration(seconds: 3),
+            onTimeout: () => null,
+          ),
         );
     return DriverSos(api: live.api).sendWithReceipt(fix: fix);
   }

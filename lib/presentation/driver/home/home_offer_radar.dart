@@ -32,6 +32,9 @@ class _HomeDirectOffer {
   /// never sees it (owner decision 2026-10-26): the card shows and the
   /// trip keeps [driverPay]; a cash trip collects [riderCash].
   final String fare;
+
+  /// What the rider pays, for the waybill ([RideOffer.riderFareLabel]).
+  final String? riderFare;
   final String rating;
   final int pickupMinutes;
   final double pickupKm;
@@ -58,6 +61,9 @@ class _HomeDirectOffer {
 
   /// A booked ride sent as a normal offer: its time, for the badge only.
   final String? bookedTime;
+
+  /// Its whole pickup time, for "In 28 min".
+  final DateTime? bookedAt;
   final bool driverSigned = false;
 
   /// The rider, for the trip screen.
@@ -141,6 +147,7 @@ class _HomeDirectOffer {
     required this.category,
     this.reason = '',
     required this.fare,
+    this.riderFare,
     required this.rating,
     required this.pickupMinutes,
     required this.pickupKm,
@@ -171,6 +178,7 @@ class _HomeDirectOffer {
     this.serverPickupPay,
     this.serverDriverTotal,
     this.bookedTime,
+    this.bookedAt,
   });
 
   /// A dispatch offer on Home. A reservation keeps its pickup time for
@@ -187,6 +195,7 @@ class _HomeDirectOffer {
     category: offer.category,
     reason: reason,
     fare: offer.fareLabel,
+    riderFare: offer.riderFareLabel,
     rating: offer.rating,
     pickupMinutes: offer.pickupMinutes,
     pickupKm: offer.pickupKm,
@@ -204,6 +213,7 @@ class _HomeDirectOffer {
     reservation: offer.isReservation,
     pickupTime: offer.reservationTime,
     bookedTime: offer.bookedTime,
+    bookedAt: offer.bookedAt,
     riderName: offer.riderName,
     riderTrips: offer.riderTrips,
     stops: offer.stops,
@@ -220,7 +230,91 @@ class _HomeDirectOffer {
   );
 }
 
+/// W1-12: Exclusive offers this phone answered No by itself, once each.
+final _unfitDeclinedOf = Expando<Set<String>>('unfitDeclined');
+
+/// Stopped or driving, with the timer that ends a stop the GPS went quiet
+/// in (§3.3 Radar limits).
+class _HomeDriveMotion extends DriverMotion {
+  Timer? settle;
+
+  void stopTimer() {
+    settle?.cancel();
+    settle = null;
+  }
+
+  @override
+  void reset() {
+    stopTimer();
+    super.reset();
+  }
+}
+
 extension _HomeOfferRadar on _DriverHomeState {
+  Set<String> get _unfitDeclined => _unfitDeclinedOf[this] ??= <String>{};
+
+  /// Radar trips waiting for a card, shown or held, at most this many.
+  static const int _homeRadarQueue = 4;
+
+  /// Dispatch › Modes: Radar cards over the map now (`offers.radarApp`,
+  /// contract §3.3), stopped or driving.
+  int get _maxHomeRadarOffers =>
+      DriverOfferRules.current.radarApp.cardLimit(moving: _motion.moving);
+
+  /// Whether the full-screen Radar list may open now (off, or locked while
+  /// driving, in Dispatch › Modes).
+  bool get _radarListAllowed =>
+      DriverOfferRules.current.radarApp.listOpen(moving: _motion.moving);
+
+  /// The driver taps for the full list. Off or locked while driving in
+  /// Dispatch › Modes: it stays closed and the island says why.
+  bool _radarListMayOpen() {
+    if (_radarListAllowed) return true;
+    IslandMessages.show(
+      HomeIslandNotices.radarListClosed(
+        driving: DriverOfferRules.current.radarApp.fullOn,
+      ),
+    );
+    return false;
+  }
+
+  /// One GPS fix: stopped or driving now. A phone standing still may send
+  /// no more fixes, so a stop that began settles on a timer too: the list
+  /// never stays locked in a parked car.
+  void _feedMotion(DriverLocation location) {
+    if (!mounted || !_isOnline) {
+      _motion.reset();
+      return;
+    }
+    final changed = _motion.update(
+      speedMps: location.speedMetersPerSecond,
+      at: location.measuredAt ?? DateTime.now(),
+    );
+    if (!_motion.stopping) {
+      _motion.stopTimer();
+    } else {
+      _motion.settle ??= Timer(_motion.hysteresis, () {
+        _motion.settle = null;
+        if (mounted && _isOnline && _motion.settleStop()) _onMotionChanged();
+      });
+    }
+    // An open list that may not be open (it waited for its own Match, or
+    // admin switched it off) closes on the next fix.
+    if (changed || (showRideRequests && !_radarListAllowed)) {
+      _onMotionChanged();
+    }
+  }
+
+  /// Stopped ↔ driving changed the limits: close a locked list and move
+  /// cards over the new limit back to held (or held ones onto the deck).
+  void _onMotionChanged() {
+    // A Match being sent from the list is answered first (as Back does).
+    if (showRideRequests && !_radarListAllowed && !_radarListClaiming.value) {
+      _rebuild(() => showRideRequests = false);
+    }
+    _refreshRadarHomeOffers();
+  }
+
   void _maybeShowSoonReservation() {
     if (!_soonReservationReady ||
         !mounted ||
@@ -300,6 +394,7 @@ extension _HomeOfferRadar on _DriverHomeState {
     _HomeDirectOffer offer, {
     int held = 0,
   }) async {
+    if (_declineUnfitExclusive(offer)) return;
     // Job 0.18.176: the radar hold is down: parked, not shown (and the
     // sheet is not closed under the finger, H-3 below).
     if (_offlineHoldActive) {
@@ -335,7 +430,7 @@ extension _HomeOfferRadar on _DriverHomeState {
     // the side menu, which would cover it (driver-u115).
     if (mounted &&
         (RideCheckGate.open ||
-            _HomeReservation(this)._reservationUp ||
+            _HomeReservationLive(this)._reservationHoldsOffers ||
             (_scaffoldKey.currentState?.isDrawerOpen ?? false))) {
       _directOfferTimer?.cancel();
       _directOfferTimer = Timer(
@@ -377,6 +472,7 @@ extension _HomeOfferRadar on _DriverHomeState {
     }
 
     if (cardsStepAside) _setRadarCardsAside();
+    _HomeReservationLive(this)._bookedPopupStepsAside();
     _outsideOfferTimeoutTimer?.cancel();
     _rebuild(() {
       _outsideRadarOffer = offer;
@@ -387,15 +483,18 @@ extension _HomeOfferRadar on _DriverHomeState {
     // The sheet rises over the dock; its orb's ring starts full. The
     // route comes onto the map once the sheet has settled.
     _HomeExclusive(this)._raiseExclusive(offer, lifetime);
-    // The island says it too while the card arrives.
-    IslandMessages.show(
-      (offer.assigned
-              ? HomeIslandNotices.assignedRide
-              : offer.reservation
-              ? HomeIslandNotices.exclusiveReservation
-              : HomeIslandNotices.exclusiveRide)
-          .forRide(offer.id),
-    );
+    // The island says it too while the card arrives. A plain Exclusive
+    // needs no message: its own face says "Exclusive · Pickup N min" with
+    // the blue tick (wexc-final; walk 2026-12-24 point 4), and a message
+    // would stand in front of it.
+    if (offer.assigned || offer.reservation) {
+      IslandMessages.show(
+        (offer.assigned
+                ? HomeIslandNotices.assignedRide
+                : HomeIslandNotices.exclusiveReservation)
+            .forRide(offer.id),
+      );
+    }
     // And it is in Notifications (Q31, N1).
     final feed = DriverNotificationFeed.instance;
     feed.add(
@@ -410,6 +509,28 @@ extension _HomeOfferRadar on _DriverHomeState {
       // Ran out without Accept: it counts as missed (Q16).
       _dismissOutsideRadarOffer(missed: true);
     });
+  }
+
+  /// W1-12: true when dispatch's Exclusive [offer] is not shown because it
+  /// does not fit his next booked ride. The server hears No at once, once
+  /// per offer, so the rider's search goes on; the driver reads nothing. A
+  /// Radar trip has no such answer: it is only not shown.
+  ///
+  /// A booked ride an admin gives him can be for hours later, and the check
+  /// reads every offer as a trip now: it is not shown, as before, but the
+  /// phone gives no No for him.
+  bool _declineUnfitExclusive(_HomeDirectOffer offer) {
+    if (!mounted ||
+        !_isOnline ||
+        !offer.claimedViaDispatch ||
+        (offer.adminAssigned && offer.bookedAt != null) ||
+        _HomeScheduled(this)._fitsSchedule(offer)) {
+      return false;
+    }
+    if (_unfitDeclined.add(offer.id)) {
+      unawaited(_dispatch.declineOffer(offer.id));
+    }
+    return true;
   }
 
   /// Job 3 / L4: the Radar cards on Home wait off screen (first in the
@@ -497,7 +618,7 @@ extension _HomeOfferRadar on _DriverHomeState {
         _radarHomeOffers.any((item) => item.id == offer.id) ||
         _pendingRadarHomeOffers.any((item) => item.id == offer.id) ||
         _radarHomeOffers.length + _pendingRadarHomeOffers.length >=
-            _DriverHomeState._maxHomeRadarOffers) {
+            math.max(_homeRadarQueue, _maxHomeRadarOffers)) {
       return;
     }
 
@@ -505,7 +626,7 @@ extension _HomeOfferRadar on _DriverHomeState {
 
     if (RideCheckGate.open ||
         _outsideRadarOffer != null ||
-        _HomeReservation(this)._reservationUp) {
+        _HomeReservationLive(this)._reservationHoldsOffers) {
       _rebuild(() {
         _hasRideOffers = true;
         _pendingRadarHomeOffers.add(offer);
@@ -515,7 +636,7 @@ extension _HomeOfferRadar on _DriverHomeState {
 
     // New trips join the back of the deck, so the front card the driver
     // reads never changes under them.
-    if (_radarHomeOffers.length < _DriverHomeState._maxHomeRadarOffers) {
+    if (_radarHomeOffers.length < _maxHomeRadarOffers) {
       _activateRadarHomeOffer(offer);
       return;
     }
@@ -529,11 +650,12 @@ extension _HomeOfferRadar on _DriverHomeState {
   void _activateRadarHomeOffer(_HomeDirectOffer offer) {
     if (!mounted ||
         !_isOnline ||
-        _radarHomeOffers.length >= _DriverHomeState._maxHomeRadarOffers ||
+        _radarHomeOffers.length >= _maxHomeRadarOffers ||
         _radarHomeOffers.any((item) => item.id == offer.id)) {
       return;
     }
 
+    _HomeReservationLive(this)._bookedPopupStepsAside();
     _rebuild(() {
       _hasRideOffers = true;
       _radarHomeOffers.add(offer);
@@ -551,8 +673,11 @@ extension _HomeOfferRadar on _DriverHomeState {
         !_isOnline ||
         RideCheckGate.open ||
         _outsideRadarOffer != null ||
-        _HomeReservation(this)._reservationUp ||
-        _pendingRadarHomeOffers.isEmpty) {
+        _HomeReservationLive(this)._reservationHoldsOffers ||
+        (_pendingRadarHomeOffers.isEmpty &&
+            _radarHomeOffers.length <= _maxHomeRadarOffers) ||
+        // Cards are off in admin and none is up: nothing to change.
+        (_radarHomeOffers.isEmpty && _maxHomeRadarOffers == 0)) {
       return;
     }
 
@@ -561,16 +686,17 @@ extension _HomeOfferRadar on _DriverHomeState {
       ..._pendingRadarHomeOffers,
     ];
 
-    final seen = <String>{};
-    final next = <_HomeDirectOffer>[];
-    for (final offer in refreshed) {
-      if (seen.add(offer.id)) {
-        next.add(offer);
-      }
-      if (next.length >= _DriverHomeState._maxHomeRadarOffers) {
-        break;
-      }
-    }
+    // Over the card limit (§3.3): held until a slot frees, never lost.
+    final (shown: next, held: held) = splitRadarDeck(
+      refreshed,
+      limit: _maxHomeRadarOffers,
+      id: (offer) => offer.id,
+      gone: (offer) => _radarOfferExpired.contains(offer.id),
+      // A card whose Match is out, or that says "Taken", stays up.
+      keep: (offer) =>
+          _radarHomeOffers.contains(offer) &&
+          _homeRadarStateFor(offer.id) != _HomeRadarMatchState.available,
+    );
 
     // Trips whose pick window ran out leave on refresh.
     next.removeWhere((offer) => _radarOfferExpired.contains(offer.id));
@@ -582,12 +708,16 @@ extension _HomeOfferRadar on _DriverHomeState {
       _startRadarPickWindow(offer);
     }
 
+    if (next.isNotEmpty) _HomeReservationLive(this)._bookedPopupStepsAside();
     _rebuild(() {
       _radarHomeOffers
         ..clear()
         ..addAll(next);
-      _pendingRadarHomeOffers.clear();
-      _hasRideOffers = _radarHomeOffers.isNotEmpty;
+      _pendingRadarHomeOffers
+        ..clear()
+        ..addAll(held);
+      _hasRideOffers =
+          _radarHomeOffers.isNotEmpty || _pendingRadarHomeOffers.isNotEmpty;
     });
 
     _dispatch.refreshOffers();
@@ -637,7 +767,7 @@ extension _HomeOfferRadar on _DriverHomeState {
         !_isOnline ||
         RideCheckGate.open ||
         _outsideRadarOffer != null ||
-        _HomeReservation(this)._reservationUp) {
+        _HomeReservationLive(this)._reservationHoldsOffers) {
       return;
     }
     // Q16: an admin direct assign that waited behind them comes first.
@@ -698,6 +828,12 @@ extension _HomeOfferRadar on _DriverHomeState {
 
     if (_radarHomeOffers.isEmpty && _pendingRadarHomeOffers.isNotEmpty) {
       _releasePendingRadarOffers();
+    } else if (_pendingRadarHomeOffers.isNotEmpty &&
+        !RideCheckGate.open &&
+        _outsideRadarOffer == null &&
+        !_HomeReservationLive(this)._reservationHoldsOffers) {
+      // A slot is free (§3.3): the next held trip joins the back.
+      _activateRadarHomeOffer(_pendingRadarHomeOffers.first);
     }
     // R13-3: the last card left (×, taken elsewhere, gone from dispatch):
     // its route and pins go too, and the map follows the car again.
@@ -884,6 +1020,7 @@ extension _HomeOfferRadar on _DriverHomeState {
     // D-04: a pause (preserveClaim) keeps each pick window's deadline and
     // the trips whose window already ran out: resume must not revive them.
     if (!preserveClaim) {
+      _motion.reset(); // offline, going online or closed
       _radarOfferExpired.clear();
       _radarOfferDeadlines.clear();
     }
@@ -954,6 +1091,7 @@ extension _HomeOfferRadar on _DriverHomeState {
     String? scheduledRideId,
     Money? acceptedPickupPay,
     String? tripId,
+    bool bookedStart = false,
   }) {
     _cancelAllOfferTimers();
     // G27: the offer's notices still waiting are over once its trip opens.
@@ -1001,54 +1139,65 @@ extension _HomeOfferRadar on _DriverHomeState {
     pushSingle(
       context,
       ActiveRideTransition(
-        AcceptRide(
-          // X9: the offer and the trip keep their own ids. Until a backend
-          // sends the trip id, the demo makes one per accepted occurrence.
-          // A sample scheduled ride has no dispatch id.
+        // T21 / D-1: the one road. The trip goes into one saved-ride
+        // record first, then opens the same way as every other road.
+        tripScreenFor(
+          PersistedActiveRide(
+            // X9: the offer and the trip keep their own ids. Until a
+            // backend sends the trip id, the demo makes one per accepted
+            // occurrence. A sample scheduled ride has no dispatch id.
+            tripId:
+                tripId ??
+                offer.tripId ??
+                tripOccurrenceId(offer.id.isEmpty ? 'scheduled' : offer.id),
+            stage: ActiveRideStage.headingToPickup,
+            riderName: offer.riderName.isEmpty ? tr.rider : offer.riderName,
+            // driver-u133: no usable rating stays unknown ("New").
+            riderRating: double.tryParse(offer.rating),
+            riderTrips: offer.riderTrips,
+            fare: terms.fare,
+            paidByCash: offer.cash,
+            paymentMethod: offer.paymentMethod,
+            cashToCollect: terms.cashToCollect,
+            driverBonus: terms.driverBonus,
+            pickupPay: terms.pickupPay,
+            riderFare: offer.riderFare,
+            category: offer.category,
+            matchedVia: matchedVia,
+            pickupAddress: offer.pickup,
+            pickupArea: offer.pickup.split(',').last.trim(),
+            dropoffAddress: offer.dropoff,
+            stopAddresses: [for (final stop in offer.stops) stop.address],
+            stopPoints: [for (final stop in offer.stops) stop.point],
+            pickupLat: offer.pickupPosition.latitude,
+            pickupLng: offer.pickupPosition.longitude,
+            dropoffLat: offer.dropoffPosition.latitude,
+            dropoffLng: offer.dropoffPosition.longitude,
+            pickupKm: offer.pickupKm,
+            bags: offer.bags,
+            destinationModeActive: _destinationModeActive,
+            destinationAddress: _destinationAddress,
+            destinationPoint: _destinationPosition == null
+                ? null
+                : GeoPointMaps.fromLatLng(_destinationPosition!),
+            scheduledPickupAt: scheduledPickupAt,
+            scheduledRideId: scheduledRideId,
+            bookedTime:
+                offer.bookedTime ??
+                (offer.reservation ? offer.pickupTime : null) ??
+                (scheduledPickupAt == null
+                    ? null
+                    : zoneClock(scheduledPickupAt)),
+          ),
+          start: TripScreenStart.accepted,
           offerId: offer.id.isEmpty ? null : offer.id,
-          tripId:
-              tripId ??
-              offer.tripId ??
-              tripOccurrenceId(offer.id.isEmpty ? 'scheduled' : offer.id),
           dispatchRepository: _dispatch,
-          riderName: offer.riderName.isEmpty ? tr.rider : offer.riderName,
-          // driver-u133: no usable rating stays unknown ("New").
-          riderRating: double.tryParse(offer.rating),
-          riderTrips: offer.riderTrips,
-          fare: terms.fare,
-          paidByCash: offer.cash,
-          paymentMethod: offer.paymentMethod,
-          cashToCollect: terms.cashToCollect,
-          driverBonus: terms.driverBonus,
-          pickupPay: terms.pickupPay,
-          riderFare: offer.fare,
-          category: offer.category,
-          matchedVia: matchedVia,
           waybillRepository: _waybills,
           sessionController: _driverSession,
           locationRepository: _driverLocationService,
           routeRepository: _roadRouteService,
           activeRideRepository: widget.activeRideRepository,
-          pickupAddress: offer.pickup,
-          pickupArea: offer.pickup.split(',').last.trim(),
-          dropoffAddress: offer.dropoff,
-          stopAddresses: [for (final stop in offer.stops) stop.address],
-          stopPositions: [
-            for (final stop in offer.stops) stop.point.toLatLng(),
-          ],
-          pickupPosition: offer.pickupPosition,
-          dropoffPosition: offer.dropoffPosition,
-          pickupKm: offer.pickupKm,
-          bags: offer.bags,
-          destinationModeActive: _destinationModeActive,
-          destinationAddress: _destinationAddress,
-          destinationPosition: _destinationPosition,
-          scheduledPickupAt: scheduledPickupAt,
-          scheduledRideId: scheduledRideId,
-          bookedTime:
-              offer.bookedTime ??
-              (offer.reservation ? offer.pickupTime : null) ??
-              (scheduledPickupAt == null ? null : zoneClock(scheduledPickupAt)),
+          bookedStart: bookedStart,
         ),
       ),
     );
@@ -1092,25 +1241,6 @@ extension _HomeOfferRadar on _DriverHomeState {
     return math.max(listed + _pendingRadarHomeOffers.length, _radarTripsOpen);
   }
 
-  /// The front card of the deck: the one the radar's Accept takes.
-  _HomeDirectOffer? _radarFrontOffer() {
-    bool open(_HomeDirectOffer offer) =>
-        _homeRadarStateFor(offer.id) == _HomeRadarMatchState.available &&
-        !_radarOfferExpired.contains(offer.id);
-    final chosen = _radarExpandedOfferId;
-    for (final offer in _radarHomeOffers) {
-      if (offer.id == chosen) {
-        return open(offer) ? offer : null;
-      }
-    }
-    for (final offer in _radarHomeOffers) {
-      if (open(offer)) {
-        return offer;
-      }
-    }
-    return null;
-  }
-
   /// The pickup pay [offer]'s card adds to its fare. [onRadar] when the
   /// card was a Radar card (it may have left the deck since).
   PickupPayQuote _pickupPayOf(_HomeDirectOffer offer, {bool? onRadar}) =>
@@ -1129,7 +1259,8 @@ extension _HomeOfferRadar on _DriverHomeState {
         currency: offer.driverBonus?.currency,
       );
 
-  /// Radar offers on Home: a deck of cards above the radar. The total
+  /// Radar offers on Home: a deck of sheets on the
+  /// phone's bottom edge. The total
   /// count and the way to the full-screen list are on the island's
   /// middle (owner N1, live test 2026-10-26), not above the deck.
   Widget _buildRadarOffersTray() {
@@ -1146,6 +1277,7 @@ extension _HomeOfferRadar on _DriverHomeState {
         key: const ValueKey<String>('radar-home-deck'),
         ids: [for (final offer in offers) offer.id],
         taken: taken,
+        locked: blocked != null,
         onFrontChanged: _onRadarDeckFront,
         cardFor: (id) {
           final offer = offers.firstWhere((item) => item.id == id);
@@ -1153,7 +1285,9 @@ extension _HomeOfferRadar on _DriverHomeState {
           return RadarOfferCard(
             offer: _radarOfferView(offer),
             state: state == _HomeRadarMatchState.resolving
-                ? RadarOfferCardState.matching
+                ? _claimedHomeOffer?.id == id
+                      ? RadarOfferCardState.matched
+                      : RadarOfferCardState.matching
                 : state == _HomeRadarMatchState.claimedElsewhere
                 ? RadarOfferCardState.taken
                 : _radarOfferExpired.contains(id)
@@ -1162,28 +1296,37 @@ extension _HomeOfferRadar on _DriverHomeState {
             onMatch: blocked != null && blocked != id
                 ? null
                 : () => _startHomeRadarMatch(offer),
-            onRoute: () => _previewDirectOfferRoute(offer),
-            // The radar's orange, and a small × that removes the offer;
-            // none while its Match is being sent.
-            contour: MoveraRadarOrb.offerAccent,
-            onClose: blocked == id ? null : () => _closeRadarHomeOffer(offer),
+            breathes: id == _radarExpandedOfferId,
+            handle: id == _radarExpandedOfferId,
+            closeKey: const ValueKey<String>('radar-offer-close'),
+            // The × removes the offer; no touch while a Match is asked.
+            onDismiss: blocked != null
+                ? null
+                : () => _closeRadarHomeOffer(offer),
           );
         },
       ),
     );
   }
 
-  /// The Exclusive offer's content on its Home sheet (the same sheet as
-  /// a reservation request). The grey orb on its top edge accepts; the
-  /// down arrow skips it.
+  /// The Exclusive offer's sheet on Home: its bar accepts, its × skips.
   Widget _buildOutsideRadarOfferCard(
     _HomeDirectOffer offer, {
-    required int secondsLeft,
+    required OfferClock clock,
   }) {
+    final claiming = _HomeExclusive(this)._exclusiveClaiming;
     final reservation = offer.reservation && !offer.driverSigned;
     return ExclusiveRequestSheet(
       offer: _radarOfferView(offer),
-      secondsLeft: secondsLeft,
+      clock: clock,
+      // G4 decision 4: the first tap locks Accept and says "Accepting…"
+      // until the server's answer (or its check).
+      claiming: claiming,
+      onAccept: claiming || !_HomeExclusive(this)._exclusiveLive
+          ? null
+          : _acceptOutsideRadarOffer,
+      // The × skips the offer, like a time out (Q16).
+      onSkip: claiming ? null : _declineOutsideRadarOffer,
       reservation: reservation || offer.bookedTime != null,
       reservationTime: reservation ? offer.pickupTime : offer.bookedTime,
       // On the way to the destination (Q2), or trips toward the next

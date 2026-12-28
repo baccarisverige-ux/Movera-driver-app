@@ -10,7 +10,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:movera/core/content/driver_app_texts.dart';
 import 'package:movera/core/money/money.dart';
-import 'package:movera/presentation/driver/home/components/digital_island.dart';
+import 'package:movera/presentation/driver/home/components/home_island.dart';
 import 'package:movera/presentation/driver/home/components/home_island_notices.dart';
 import 'package:movera/presentation/driver/home/components/island_messages.dart';
 
@@ -72,7 +72,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 100));
       }
 
-      final face = find.byType(DigitalMessageFace);
+      final face = find.byType(HomeMessageFace);
       final line = find.descendant(of: face, matching: find.text(words));
       expect(line, findsOneWidget);
       final paragraph = tester.renderObject<RenderParagraph>(
@@ -84,7 +84,9 @@ void main() {
         reason: 'the island cuts "$words" off with "…"',
       );
       // The words stay inside the island and the island inside the phone.
-      final island = tester.getRect(find.byType(DigitalIslandShell));
+      final island = tester.getRect(
+        find.byKey(const ValueKey<String>('home-island')),
+      );
       final text = tester.getRect(line);
       expect(island.left, greaterThanOrEqualTo(0));
       expect(island.right, lessThanOrEqualTo(320));
@@ -108,12 +110,12 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     }
     final line = find.descendant(
-      of: find.byType(DigitalMessageFace),
+      of: find.byType(HomeMessageFace),
       matching: find.text('Rider cancelled'),
     );
     final text = tester.widget<Text>(line);
     expect(text.maxLines, 1);
-    expect(text.style?.fontSize, messageStyle.fontSize);
+    expect(text.style?.fontSize, HomeIslandLook.words.fontSize);
     expectNoException(tester);
   });
 }

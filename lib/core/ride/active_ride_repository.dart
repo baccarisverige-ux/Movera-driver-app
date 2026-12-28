@@ -6,6 +6,7 @@ import 'package:movera/core/logging/driver_log.dart';
 import 'package:movera/core/ride/guest_name.dart';
 import 'package:movera/core/money/money.dart';
 import 'package:movera/core/waybill/waybill.dart';
+import 'package:movera/core/waybill/waybill_route.dart';
 
 enum ActiveRideStage { headingToPickup, waitingForRider, onTrip }
 
@@ -288,6 +289,10 @@ class PersistedActiveRide {
   final String? pickupArea;
   final String? dropoffAddress;
   final List<String> stopAddresses;
+
+  /// The stops, then the drop-off, for the trip's waybill.
+  String get waybillDropoff =>
+      waybillRouteLabel(dropoffAddress ?? '', stopAddresses);
   final List<GeoPoint> stopPoints;
   final double? pickupLat;
   final double? pickupLng;
@@ -706,6 +711,14 @@ abstract interface class TerminalRideRepository {
 
 bool validCoordinate(Object? value, {required bool latitude}) =>
     value is num && value.isFinite && value.abs() <= (latitude ? 90 : 180);
+
+/// A trip the server gives this driver (again) after it was over here.
+abstract interface class ReopenableRideRepository {
+  /// Takes the mark of [tripId] away when it went back to dispatch or was
+  /// only closed on this phone ("Close trip"). A trip that ended, or that the
+  /// driver cancelled himself (with a reason), stays over.
+  Future<void> reopen(String tripId);
+}
 
 /// A journal may replace only its own trip or replay its already-installed next trip.
 abstract interface class RideHandoffRepository {

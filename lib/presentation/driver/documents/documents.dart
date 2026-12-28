@@ -6,7 +6,8 @@ import 'package:movera/widgets/owned_route_exit.dart';
 import 'package:movera/widgets/single_route_entry.dart';
 import 'package:flutter/material.dart';
 import 'package:movera/core/account/driver_account_rules.dart';
-import 'package:movera/presentation/driver/documents/info_session_screen.dart';
+import 'package:movera/core/onboarding/onboarding_settings.dart';
+import 'package:movera/presentation/driver/documents/virtual_session_sheet.dart';
 import 'package:movera/presentation/driver/documents/upload_guide_screen.dart';
 import 'package:movera/widgets/navigation_transition.dart';
 import 'package:movera/widgets/large_text.dart';
@@ -24,7 +25,7 @@ class DriverDocuments extends StatelessWidget {
   // Nothing is uploaded or checked yet, so every document is still needed.
   static List<_Doc> get _driver => [
     _Doc('terms', tr.docTermsAndConditions),
-    _Doc('info_session', tr.docVirtualInfoSession),
+    _Doc('info_session', tr.docVirtualSession),
     _Doc('driving_license', tr.docDriversLicenseLower),
     _Doc('profile_photo', tr.docProfilePhoto),
     _Doc(
@@ -233,22 +234,20 @@ class DriverDocuments extends StatelessWidget {
         for (var i = 0; i < items.length; i++) ...[
           InkWell(
             // Owner item 4: the document's upload guide (the demo has
-            // no upload); the info session's "How to book" (item 8).
+            // no upload); the virtual session says its state.
             onTap: items[i].type == 'terms'
                 ? null
+                : items[i].type == OnboardingSettings.virtualSession
+                ? () => showVirtualSession(context)
                 : () => pushSingle(
                     context,
                     RightToLeftTransition(
-                      items[i].type == InfoSessionScreen.type
-                          ? const InfoSessionScreen(
-                              status: 'waiting_for_movera',
-                            )
-                          : UploadGuideScreen(
-                              type: items[i].type,
-                              ownerId: '',
-                              isCar: false,
-                              country: DriverAccountRules.current.country,
-                            ),
+                      UploadGuideScreen(
+                        type: items[i].type,
+                        ownerId: '',
+                        isCar: false,
+                        country: DriverAccountRules.current.country,
+                      ),
                     ),
                   ),
             child: Padding(

@@ -224,7 +224,7 @@ class StagingSession {
       log.fail(
         'OFFLINE',
         'Go offline is taken',
-        'hold+confirm=$held profile=$status onlineStatus=$now; '
+        'hold=$held profile=$status onlineStatus=$now; '
             'offline through the API: $api',
       );
     }

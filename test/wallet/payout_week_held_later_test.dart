@@ -177,7 +177,7 @@ void main() {
       };
       final shown = Money(minorUnits: gets, currency: 'SEK').formatted;
       final card = find.byKey(
-        const ValueKey<String>('wallet-week-2026-12-07T00:00:00.000Z'),
+        const ValueKey<String>('wallet-week-row-2026-12-07T00:00:00.000Z'),
       );
       final cardText = textOf(
         tester,
@@ -186,8 +186,15 @@ void main() {
           matching: find.byKey(const ValueKey<String>('wallet-week-payout')),
         ),
       );
-      expect(cardText, endsWith(' $shown'));
-      if (title != null) expect(cardText, '$title $shown');
+      // New design (wwal7): the row shows the amount and its status word.
+      expect(cardText, shown);
+      expect(
+        find.descendant(
+          of: card,
+          matching: find.byKey(const ValueKey<String>('wallet-week-status')),
+        ),
+        findsOneWidget,
+      );
       await tester.ensureVisible(card);
       await tester.tap(card);
       await settle(tester);
@@ -195,7 +202,9 @@ void main() {
         tester,
         find.byKey(const ValueKey<String>('wallet-week-total')),
       );
-      expect(total, cardText);
+      // The same amount as the row; the week page keeps its title.
+      expect(total, endsWith(' $cardText'));
+      if (title != null) expect(total, '$title $shown');
       final amount = const Money(minorUnits: 4000, currency: 'SEK').formatted;
       expect(
         textOf(tester, find.byKey(const ValueKey<String>('wallet-week-held'))),
@@ -219,7 +228,7 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: WalletScreen()));
     await settle(tester);
     final card = find.byKey(
-      const ValueKey<String>('wallet-week-2026-12-07T00:00:00.000Z'),
+      const ValueKey<String>('wallet-week-row-2026-12-07T00:00:00.000Z'),
     );
     await tester.ensureVisible(card);
     await tester.tap(card);

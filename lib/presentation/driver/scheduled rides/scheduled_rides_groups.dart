@@ -42,15 +42,8 @@ class _RideGroupHeader extends StatelessWidget {
     };
     return Padding(
       key: ValueKey<String>('scheduled-group-${mark.name}'),
-      padding: const EdgeInsets.fromLTRB(2, 0, 2, 8),
-      child: Text(
-        text,
-        style: const TextStyle(
-          color: Color(0xFF6F7B82),
-          fontSize: 13,
-          fontWeight: FontWeight.w700,
-        ),
-      ),
+      padding: const EdgeInsets.fromLTRB(2.6, 0, 2.6, 6),
+      child: KeepWordsText(text, style: MoveraPageText.section),
     );
   }
 }

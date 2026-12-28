@@ -187,3 +187,79 @@ class _BookedMarkPainter extends CustomPainter {
   bool shouldRepaint(covariant _BookedMarkPainter old) =>
       old.kind != kind || old.size != size;
 }
+
+/// The trip sheet's pins on a booked ride's big map (owner 2026-12-25,
+/// pair-11-booked-route-map.png): green pickup, red drop-off, both two
+/// colours with a hole; a stop is a white dot in a grey ring.
+abstract final class BookedMapPins {
+  static const Size pinSize = Size(37, 42);
+  static const double _ring = 22;
+
+  /// The pin's tip, or the ring's middle, stands on the place.
+  static Offset anchorOf(RouteMarkKind kind) =>
+      kind == RouteMarkKind.stop ? const Offset(.5, .5) : const Offset(.5, .96);
+
+  static void paint(Canvas canvas, Size size, RouteMarkKind kind) {
+    if (kind == RouteMarkKind.stop) {
+      final c = size.center(Offset.zero);
+      canvas
+        ..drawCircle(c, 9.4, Paint()..color = const Color(0xFF8E929C))
+        ..drawCircle(c, 5.5, Paint()..color = Colors.white);
+      return;
+    }
+    final (deep, light) = kind == RouteMarkKind.pickup
+        ? (const Color(0xFF2BB35F), const Color(0xFF93DBAD))
+        : (const Color(0xFFE5372C), const Color(0xFFF6A9A3));
+    // The picture's own 24 x 26 field.
+    canvas
+      ..save()
+      ..scale(size.width / 24, size.height / 26);
+    final drop = Path()
+      ..fillType = PathFillType.evenOdd
+      ..moveTo(12, 25)
+      ..cubicTo(17, 19.7, 20.5, 15.4, 20.5, 10.7)
+      ..arcToPoint(
+        const Offset(3.5, 10.7),
+        radius: const Radius.circular(8.5),
+        clockwise: false,
+      )
+      ..cubicTo(3.5, 15.4, 7, 19.7, 12, 25)
+      ..close()
+      ..addOval(Rect.fromCircle(center: const Offset(12, 10.5), radius: 3.5));
+    final edge = Path()
+      ..moveTo(12, 25)
+      ..cubicTo(17, 19.7, 20.5, 15.4, 20.5, 10.7)
+      ..cubicTo(20.5, 9.8, 20.4, 9, 20.1, 8.2)
+      ..cubicTo(19, 14, 15, 17, 7.8, 20)
+      ..cubicTo(9, 21.7, 10.4, 23.3, 12, 25)
+      ..close();
+    canvas
+      ..drawCircle(const Offset(12, 10.5), 3.6, Paint()..color = Colors.white)
+      ..drawPath(drop, Paint()..color = deep)
+      ..drawPath(edge, Paint()..color = light)
+      ..restore();
+  }
+
+  static final Map<RouteMarkKind, BitmapDescriptor> _pins = {};
+
+  /// The mark of [kind] for the map (painted once).
+  static Future<BitmapDescriptor> marker(RouteMarkKind kind) async {
+    if (_pins[kind] case final kept?) return kept;
+    const ratio = 3.0;
+    final size = kind == RouteMarkKind.stop
+        ? const Size.square(_ring)
+        : pinSize;
+    final recorder = ui.PictureRecorder();
+    paint(Canvas(recorder)..scale(ratio), size, kind);
+    final image = await recorder.endRecording().toImage(
+      (size.width * ratio).ceil(),
+      (size.height * ratio).ceil(),
+    );
+    final data = await image.toByteData(format: ui.ImageByteFormat.png);
+    if (data == null) return BitmapDescriptor.defaultMarker;
+    return _pins[kind] = RouteMarkPins.bitmapOf(
+      data.buffer.asUint8List(),
+      size,
+    );
+  }
+}

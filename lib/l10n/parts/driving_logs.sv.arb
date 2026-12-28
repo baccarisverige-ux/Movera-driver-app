@@ -1,0 +1,10 @@
+{
+  "logsLeftToDrive": "kvar att köra",
+  "logsCanDriveNow": "Du kan köra nu",
+  "logsDriven": "Kört",
+  "logsDrivenWhat": "Till upphämtningar och under resor",
+  "logsLimit": "Körgräns",
+  "logsLimitWhen": "Under 24 timmar",
+  "logsRest": "Vila",
+  "logsRestWhat": "Offline i sträck, sedan börjar den om"
+}

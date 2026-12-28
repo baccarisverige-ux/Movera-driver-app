@@ -15,44 +15,46 @@ extension _HomeMapIsland on _DriverHomeState {
   Widget _islandFaceView() {
     switch (_islandFace) {
       case _IslandFace.hidden:
-        return DigitalIslandParts.hiddenFace(label: _waybills.last?.fare);
+        return DigitalIslandParts.hiddenFace(
+          label: _waybills.last?.fare,
+          light: true,
+        );
       case _IslandFace.lastTrip:
         if (_lastTripSettling) {
           return DigitalUpdatingFace(
             key: const ValueKey<String>('island-updating'),
             unit: DigitalIslandParts.unitOf(_waybills.last?.fare),
+            light: true,
           );
         }
         return DigitalIslandParts.amountFace(
           'island-last-trip',
           tr.lastTrip,
           _lastTripFareLabel,
+          light: true,
         );
       case _IslandFace.today:
-        return DigitalIslandParts.todayFace();
+        return DigitalIslandParts.todayFace(light: true);
       case _IslandFace.history:
-        return DigitalIslandParts.historyFace();
+        return DigitalIslandParts.historyFace(light: true);
     }
   }
 
   Widget _islandMessageView(
     IslandMessage message, {
+    required double width,
     bool hold = false,
-    double? textRoom,
   }) {
-    final (color, toneIcon) = DigitalIslandParts.toneLook(message.tone);
-    return DigitalMessageFace(
+    return HomeMessageFace(
       key: ValueKey<String>(
         hold
             ? 'island-hold-${message.title}'
             : 'island-message-$_islandMessageSeq',
       ),
       title: message.title,
-      color: color,
-      icon: message.icon ?? toneIcon,
-      pulse: message.live,
+      picture: HomeIslandLook.pictureOf(message),
+      islandWidth: width,
       tappable: hold,
-      textRoom: textRoom,
     );
   }
 
@@ -64,8 +66,10 @@ extension _HomeMapIsland on _DriverHomeState {
       !_driverSession.availableForOffers &&
       !_driverSession.isGoingOnline;
 
-  /// The session changed under the words on the island.
+  /// The session changed under the words on the island, or under "You're
+  /// offline" in the sheet: online again, from any button, ends that one.
   void _dropUntrueOnlineWords() {
+    if (_driverSession.isOnline) DriverSetOfflineNotice.instance.clear();
     final shown = _islandMessage;
     if (shown == null || !_onlineWordsUntrue(shown)) return;
     _endIslandMessage();

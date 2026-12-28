@@ -23,6 +23,7 @@ import 'package:movera/presentation/driver/accept%20ride/accept_ride.dart';
 import 'package:sliding_up_panel/sliding_up_panel.dart';
 
 import '../s6/s6_harness.dart';
+import '../../integration_test/hold_ride_button.dart';
 
 String _ago(Duration d) => DateTime.now().toUtc().subtract(d).toIso8601String();
 
@@ -287,7 +288,7 @@ class _H extends Harness {
   Future<void> slideNow() async {
     final action = key('active-ride-primary-action');
     await tester.ensureVisible(action);
-    await tester.drag(action, const Offset(600, 0), warnIfMissed: false);
+    await holdRideButton(tester, action);
   }
 
   Future<void> slide() async {
@@ -309,7 +310,7 @@ class _H extends Harness {
   }
 
   Future<void> noShow() async {
-    await tap('island-waiting-timer');
+    await tap('active-ride-wait-phase');
     await tap('waiting-no-show-cancel');
     await tap('confirm-trip-cancellation');
     await frames(const Duration(seconds: 2));
@@ -438,7 +439,7 @@ void main() {
       },
     });
     expect(alert(), isFalse);
-    await h.tap('island-waiting-timer');
+    await h.tap('active-ride-wait-phase');
     await h.tap('waiting-no-show-cancel');
     await tester.tap(h.key('confirm-trip-cancellation'));
     final shown = await h.times(alert, const Duration(seconds: 20));
@@ -633,7 +634,7 @@ void main() {
         const {},
         only: {...h.server.away(), ...fare, 'status': status},
       );
-      await h.tap('island-waiting-timer');
+      await h.tap('active-ride-wait-phase');
       await h.tap('waiting-no-show-cancel');
       await tester.tap(h.key('confirm-trip-cancellation'));
       expect(await h.times(price, const Duration(seconds: 4)), 0);

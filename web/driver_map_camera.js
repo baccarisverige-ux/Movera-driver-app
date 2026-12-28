@@ -84,7 +84,9 @@
   const sdkMaxTilt = zoom => zoom <= 10 ? 30 : zoom <= 14 ?
     30 + (zoom - 10) / 4 * 15 : zoom < 15.5 ?
     45 + (zoom - 14) / 1.5 * (MAX_TILT - 45) : MAX_TILT;
-  const tiltForZoom = zoom => Number.isFinite(zoom) ?
+  // Owner 2026-12-14: the driver map stays flat; the curve is kept but off.
+  const TILT_ENABLED = false;
+  const tiltForZoom = zoom => TILT_ENABLED && Number.isFinite(zoom) ?
     Math.min(MAX_TILT * clamp((zoom - FLAT_ZOOM) /
       (FULL_TILT_ZOOM - FLAT_ZOOM), 0, 1), sdkMaxTilt(zoom)) : 0;
   // A zoom step carries the tilt along the curve in the same camera move,
@@ -96,22 +98,29 @@
     return next < 1e-9 ? 0 : next;
   };
   // The own position arrow (lib MoveraVehicleMarker; keep the numbers in
-  // step; owner 2026-10-31, Rules plan/driver-pin/SPEC.md): a teal rounded
-  // navigation arrowhead with a notch at its back, a darker teal inner
-  // edge, a thin white outline and a soft shadow, about 18 x 21 pt seen
-  // from above, the same size at every zoom. On a tilted map it lies on
-  // the road in perspective with a pale mint-grey thickness. It is the
-  // plugin's own native marker (Maps places it on every frame, so it never
-  // lags a pinch) drawn as Symbols, which Maps paints at once (no image to
-  // load, so no blink as it turns): the face on the car's marker, the
-  // outline, wall and shadow on native markers under it. Their paths are
-  // worked out here for the heading less the map heading and the tilt.
-  const ARROW_RAW = [[0, -12], [8.9, 10], [0, 7.4], [-8.9, 10]];
+  // step; the owner's own arrow of 2026-12-24 in the look of 2026-12-26):
+  // a light blue rounded navigation arrowhead with a notch at its back, a
+  // white edge, one thin light grey side under it and a soft shadow, about
+  // 17 x 20 pt seen from above, the same size at every zoom. On a tilted
+  // map it lies on the road in perspective. It is the plugin's own native
+  // marker (Maps places it on every frame, so it never lags a pinch) drawn
+  // as Symbols, which Maps paints at once (no image to load, so no blink as
+  // it turns): the face on the car's marker, the white edge, side and
+  // shadow on native markers under it. Their paths are worked out here for
+  // the heading less the map heading and the tilt.
+  const ARROW_SIZE = .72;
+  const ARROW_RAW = [[0, -12.93], [10.73, 12.16], [0, 7.5], [-10.73, 12.16]]
+    .map(([x, y]) => [x * ARROW_SIZE, y * ARROW_SIZE]);
   const ARROW_CONVEX = [true, true, false, true];
-  const ARROW_CORNER = 1.8, ARROW_NOTCH = 2.5, ARROW_OUTLINE = 1.5, ARROW_EDGE = 1;
-  const ARROW_FLAT_TILT = 1, ARROW_THICKNESS = 3.8;
-  const ARROW = {fill: '#00A8C0', edge: '#0090A8', outline: '#F0FAFA',
-    wallTop: '#C8E0E0', wallBottom: '#B0CCCC', shadow: '#000000'};
+  const ARROW_CORNER = 1.21 * ARROW_SIZE, ARROW_NOTCH = 4.1 * ARROW_SIZE, ARROW_OUTLINE = 1.7;
+  const ARROW_FLAT_TILT = 1, ARROW_SIDE = .9, ARROW_SHADOW_DROP = 1.1;
+  // The face runs from #70C8FA at the tip to #4EB2F2 at the back. A Symbol
+  // has one colour, so it is drawn in four steps: the whole face, then three
+  // lighter pieces of it, each nearer the tip (up to `to`, points). The
+  // side (#CDD4DE to #B2BBC8 on the phones) has the colour between.
+  const FACE_STEPS = {faceLow: {to: 4, color: '#57B8F4'},
+    faceMid: {to: 0, color: '#61BEF7'}, faceTip: {to: -4, color: '#6AC4F9'}};
+  const ARROW = {fill: '#50B4F3', outline: '#FFFFFF', side: '#BEC6D1', shadow: '#1E2636'};
   // Owner 2026-10-31 ("same in all zoom steps"): the halo is 60 pt on
   // screen at every zoom, and the arrow keeps one size at every zoom and tilt.
   const HALO = {color: '#7797A8', opacity: .35, radiusPx: 60};
@@ -163,11 +172,11 @@
     outlineCache.set(offset, out);
     return out;
   };
-  const arrowProject = (p, rotation, tilt, height, s = 1) => {
+  const arrowProject = (p, rotation, tilt, s = 1) => {
     const r = rotation * Math.PI / 180, t = clamp(tilt, 0, 89) * Math.PI / 180;
     const x = p[0] * s, y = p[1] * s;
     const sy = x * Math.sin(r) + y * Math.cos(r);
-    return [x * Math.cos(r) - y * Math.sin(r), sy * Math.cos(t) - height * Math.sin(t)];
+    return [x * Math.cos(r) - y * Math.sin(r), sy * Math.cos(t)];
   };
   const diameter = pts => {
     let most = 0;
@@ -182,48 +191,40 @@
   const footprintScale = (rotation, tilt) => {
     if (tilt < ARROW_FLAT_TILT) return 1;
     longSide ??= diameter(arrowOutline(ARROW_OUTLINE));
-    const seen = diameter(arrowOutline(ARROW_OUTLINE).map(p => arrowProject(p, rotation, tilt, 0)));
+    const seen = diameter(arrowOutline(ARROW_OUTLINE).map(p => arrowProject(p, rotation, tilt)));
     return seen > 0 ? longSide / seen : 1;
   };
+  // The part of [pts] nearer the tip than [y].
+  const upTo = (pts, y) => pts.flatMap((p, i) => {
+    const q = pts[(i + 1) % pts.length], out = p[1] <= y ? [p] : [];
+    if ((p[1] <= y) !== (q[1] <= y)) {
+      out.push([p[0] + (q[0] - p[0]) * (y - p[1]) / (q[1] - p[1]), y]);
+    }
+    return out;
+  });
   const svgPath = pts => 'M' + pts.map(p => p[0].toFixed(2) + ' ' + p[1].toFixed(2)).join('L') + 'Z';
   // The arrow's layers (Symbol paths around the anchor) for its rotation on
   // screen and the map's tilt, bottom to top.
   const arrowLayers = (rotation, tilt) => {
-    const tilted = tilt >= ARROW_FLAT_TILT;
-    const h = tilted ? ARROW_THICKNESS : 0, scale = footprintScale(rotation, tilt);
-    const at = (offset, height, dy = 0) => arrowOutline(offset).map(p => {
-      const q = arrowProject(p, rotation, tilt, height, scale); return [q[0], q[1] + dy];
+    const scale = footprintScale(rotation, tilt);
+    // Straight down on a tilted map; seen from above the arrow's own back
+    // (the phones' map turns the whole flat picture).
+    const down = tilt >= ARROW_FLAT_TILT ? [0, 1] : arrowProject([0, 1], rotation, 0);
+    const at = (offset, drop = 0) => arrowOutline(offset).map(p => {
+      const q = arrowProject(p, rotation, tilt, scale);
+      return [q[0] + down[0] * drop, q[1] + down[1] * drop];
     });
-    const rim = at(ARROW_OUTLINE, h);
-    let wall = null;
-    if (tilted) {
-      const road = at(ARROW_OUTLINE, 0), turn = Math.sign(area2(road));
-      const parts = [svgPath(road)];
-      road.forEach((_, i) => {
-        const j = (i + 1) % road.length;
-        const quad = [rim[i], rim[j], road[j], road[i]];
-        parts.push(svgPath(Math.sign(area2(quad)) === turn ? quad : quad.reverse()));
-      });
-      wall = parts.join('');
-      // The wall's lighter upper half (#C8E0E0 over #B0CCCC).
-      const mid = at(ARROW_OUTLINE, h / 2), upper = [svgPath(mid)];
-      mid.forEach((_, i) => {
-        const j = (i + 1) % mid.length;
-        const quad = [rim[i], rim[j], mid[j], mid[i]];
-        upper.push(svgPath(Math.sign(area2(quad)) === turn ? quad : quad.reverse()));
-      });
-      wall = {bottom: wall, top: upper.join('')};
-    }
-    const dy = tilted ? 1 : 0;
     return {
       // A soft shadow in three steps (a Symbol cannot blur).
-      shadowOuter: svgPath(at(ARROW_OUTLINE + 3, 0, dy)),
-      shadowMid: svgPath(at(ARROW_OUTLINE + 1.8, 0, dy)),
-      shadowInner: svgPath(at(ARROW_OUTLINE + .7, 0, dy)),
-      wallBottom: wall?.bottom ?? null,
-      wallTop: wall?.top ?? null,
-      outline: svgPath(rim),
-      face: svgPath(at(-ARROW_EDGE / 2, h)),
+      shadowOuter: svgPath(at(ARROW_OUTLINE + 2.6, ARROW_SHADOW_DROP)),
+      shadowMid: svgPath(at(ARROW_OUTLINE + 1.3, ARROW_SHADOW_DROP)),
+      shadowInner: svgPath(at(ARROW_OUTLINE + .2, ARROW_SHADOW_DROP)),
+      side: svgPath(at(ARROW_OUTLINE, ARROW_SIDE)),
+      outline: svgPath(at(ARROW_OUTLINE)),
+      face: svgPath(at(0)),
+      ...Object.fromEntries(Object.entries(FACE_STEPS).map(([name, {to}]) =>
+        [name, svgPath(upTo(arrowOutline(0), to)
+          .map(p => arrowProject(p, rotation, tilt, scale)))])),
     };
   };
   const symbol = (path, fillColor, fillOpacity, extra = {}) => ({path, fillColor, fillOpacity,
@@ -232,10 +233,8 @@
   // heading, to a hundredth of a degree.
   const vehicleRotation = (heading, mapHeading) =>
     Math.round((((heading - mapHeading) % 360) + 360) % 360 * 100) / 100;
-  // The face (the car's own marker): teal with the darker inner edge as
-  // its 1 pt stroke.
-  const faceSymbol = layers => symbol(layers.face, ARROW.fill, 1,
-    {strokeColor: ARROW.edge, strokeOpacity: 1, strokeWeight: ARROW_EDGE});
+  // The face: the car's own marker.
+  const faceSymbol = layers => symbol(layers.face, ARROW.fill, 1);
   // The arrow's layers by "rotation/tilt" (whole degrees), the most
   // recently used kept.
   const layerCache = new Map();
@@ -564,10 +563,10 @@
         zoomAt(zoomDelta, previous.x, previous.y,
           supports3D() ? {
             heading: ((map.getHeading() || 0) - twist + 360) % 360,
-            ...(tilting ? {tilt: clamp((map.getTilt() || 0) - vertical * .3, 0, 67.5)} : {})
+            ...(tilting && TILT_ENABLED ? {tilt: clamp((map.getTilt() || 0) - vertical * .3, 0, 67.5)} : {tilt: 0})
           } : {},
-          tilting ? 0 : next.x - previous.x,
-          tilting ? 0 : next.y - previous.y);
+          tilting && TILT_ENABLED ? 0 : next.x - previous.x,
+          tilting && TILT_ENABLED ? 0 : next.y - previous.y);
       } else pan(state, next.x - previous.x, next.y - previous.y);
       previous = next;
     }, {capture: true, passive: false});
@@ -869,10 +868,14 @@
     const ownVehicles = new WeakSet();
     // The plugin's own-vehicle marker (the face) with its layers under it
     // and its halo. Returns the car's handle for driverMapCamera.vehicle().
-    const LAYERS = ['shadowOuter', 'shadowMid', 'shadowInner', 'wallBottom', 'wallTop', 'outline'];
-    const LAYER_STYLE = {shadowOuter: [ARROW.shadow, .04], shadowMid: [ARROW.shadow, .06],
-      shadowInner: [ARROW.shadow, .1],
-      wallBottom: [ARROW.wallBottom, 1], wallTop: [ARROW.wallTop, 1], outline: [ARROW.outline, 1]};
+    const LAYERS = ['shadowOuter', 'shadowMid', 'shadowInner', 'side', 'outline',
+      ...Object.keys(FACE_STEPS)];
+    // The lighter pieces of the face lie on it, the rest under it.
+    const layerZ = (name, zIndex) => (zIndex ?? 0) - (name in FACE_STEPS ? 0 : 1);
+    const LAYER_STYLE = {shadowOuter: [ARROW.shadow, .05], shadowMid: [ARROW.shadow, .07],
+      shadowInner: [ARROW.shadow, .12],
+      side: [ARROW.side, 1], outline: [ARROW.outline, 1],
+      ...Object.fromEntries(Object.entries(FACE_STEPS).map(([name, {color}]) => [name, [color, 1]]))};
     const ownVehicle = (marker, zIndex) => {
       // Made bottom first (the halo, then the layers): at one z-index, Maps
       // paints the later one on top.
@@ -884,7 +887,7 @@
         clickable: false, zIndex: 0, position: marker.getPosition(),
       });
       const under = Object.fromEntries(LAYERS.map(name => [name, new NativeMarker({
-        clickable: false, zIndex: (zIndex ?? 0) - 1, position: marker.getPosition(),
+        clickable: false, zIndex: layerZ(name, zIndex), position: marker.getPosition(),
       })]));
       let heading = 0, state = null, listeners = [], drawn = '';
       const draw = () => {
@@ -952,7 +955,7 @@
       marker.addListener('opacity_changed', fade);
       marker.addListener('zindex_changed', () => {
         // The halo stays at 0, under the trip pins.
-        for (const name of LAYERS) under[name].setZIndex((marker.getZIndex() ?? 0) - 1);
+        for (const name of LAYERS) under[name].setZIndex(layerZ(name, marker.getZIndex()));
       });
       marker.addListener('map_changed', attach);
       attach();

@@ -21,6 +21,7 @@ class PrefsActiveRideRepository
     implements
         ActiveRideRepository,
         TerminalRideRepository,
+        ReopenableRideRepository,
         RideHandoffRepository,
         UnreadableRideRecovery {
   PrefsActiveRideRepository({
@@ -248,6 +249,37 @@ class PrefsActiveRideRepository
       throw StateError('Terminal marker could not be saved');
     }
   });
+
+  @override
+  Future<void> reopen(String tripId) => _enqueue(() async {
+    final prefs = await _load();
+    LocalWriteSession.check(_generation);
+    final ids = prefs.getStringList(terminalKey) ?? <String>[];
+    final kept = [
+      for (final item in ids)
+        if (_terminalTripId(item) != tripId || !_mayReopen(item)) item,
+    ];
+    if (kept.length == ids.length) return;
+    if (!await prefs.setStringList(terminalKey, kept)) {
+      throw StateError('Terminal marker could not be removed');
+    }
+  });
+
+  /// The mark of a trip that went back to dispatch, or that "Close trip"
+  /// ended on this phone alone (in any stage): neither is the driver's own
+  /// cancel, which always carries its reason.
+  static bool _mayReopen(String marker) {
+    final parts = marker.split('|');
+    if (parts.length < 4) return false;
+    final status = TripStatusWire.tryParse(_unescapeField(parts[1]));
+    if (status == null) return false;
+    if (parts[2].isNotEmpty) {
+      return status.isReleasedToDispatch &&
+          _unescapeField(parts[3]) != 'driver';
+    }
+    return status.isReleasedToDispatch ||
+        status == TripStatus.cancelledByDriver;
+  }
 
   static List<String> _pruneTerminalMarkers(
     List<String> markers, {

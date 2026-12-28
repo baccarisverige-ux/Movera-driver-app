@@ -1,10 +1,13 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:movera/widgets/large_text.dart';
+import 'package:movera/widgets/movera_page.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/vehicle/car_catalogue.dart';
 import 'package:movera/presentation/driver/auth/widgets/auth_style.dart';
 
-/// v0.18.178 black and white look of the whole "Lägg till bil" screen
+/// v0.18.178, now only the demo's Add vehicle: the black and white look
 /// (owner 2026-11-28): white ground, black text, thin light-grey borders,
 /// black selected chip, full-width black button (light grey while off).
 abstract final class CarFormStyle {
@@ -167,6 +170,7 @@ class CarNameField extends StatefulWidget {
     required this.options,
     this.enabled = true,
     this.hint,
+    this.label,
     this.attribution,
     this.capitalization = TextCapitalization.words,
   });
@@ -178,6 +182,10 @@ class CarNameField extends StatefulWidget {
   final List<CarOption>? options;
   final bool enabled;
   final String? hint;
+
+  /// The label in the field: the row of the new design (Add car, wadd1).
+  /// Null: the old field with a border (the demo's Add vehicle).
+  final String? label;
   final String? attribution;
   final TextCapitalization capitalization;
 
@@ -209,15 +217,20 @@ class _CarNameFieldState extends State<CarNameField> {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (_) => CarPickerSheet(
-        kind: widget.kind,
-        options: options,
-        query: query,
-        attribution: widget.attribution,
+      backgroundColor: Colors.transparent,
+      barrierColor: moveraSheetBarrier,
+      elevation: 0,
+      builder: (_) => MoveraSheet(
+        title: widget.kind == CarPickKind.make
+            ? tr.carPickMake
+            : tr.carPickModel,
+        closeKey: const ValueKey('car-picker-close'),
+        child: CarPickerSheet(
+          kind: widget.kind,
+          options: options,
+          query: query,
+          attribution: widget.attribution,
+        ),
       ),
     );
     if (!mounted) return;
@@ -241,8 +254,49 @@ class _CarNameFieldState extends State<CarNameField> {
     query.dispose();
   }
 
+  /// The label and the value on a band; a tap opens the sheet.
+  Widget _row(String label) {
+    if (widget.options != null && !_typing) {
+      return MoveraFieldRow(
+        key: ValueKey(widget.fieldKey),
+        label: label,
+        value: widget.controller.text.trim(),
+        onTap: widget.enabled ? _open : null,
+        trailing: const MoveraStrokeIcon.chevron(),
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        MoveraField(
+          key: ValueKey(widget.fieldKey),
+          label: label,
+          controller: widget.controller,
+          focusNode: _focus,
+          enabled: widget.enabled,
+          textCapitalization: widget.capitalization,
+          hintText: widget.hint,
+          onChanged: (_) => widget.id.value = null,
+        ),
+        if (widget.options != null)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(start: 3.6, bottom: 4),
+            child: MoveraTextButton(
+              key: ValueKey('${widget.fieldKey}-back-to-list'),
+              label: tr.carBackToList,
+              onTap: () {
+                setState(() => _typing = false);
+                _open();
+              },
+            ),
+          ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (widget.label case final label?) return _row(label);
     if (widget.options == null || _typing) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -301,7 +355,7 @@ class _CarNameFieldState extends State<CarNameField> {
   }
 }
 
-/// The bottom sheet "Välj märke" / "Välj modell": search, the list, and
+/// In the bottom sheet "Välj märke" / "Välj modell": search, the list, and
 /// ALWAYS the bottom row "Annat – skriv själv" (empty search) or
 /// 'Använd ”{query}”' (with text). [query] tells the field what was typed
 /// when the sheet is closed without a pick.
@@ -325,10 +379,21 @@ class CarPickerSheet extends StatefulWidget {
 
 class _CarPickerSheetState extends State<CarPickerSheet> {
   final _search = TextEditingController();
+  final _focus = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    // The keyboard is up at once, as before.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _focus.requestFocus();
+    });
+  }
 
   @override
   void dispose() {
     _search.dispose();
+    _focus.dispose();
     super.dispose();
   }
 
@@ -337,62 +402,26 @@ class _CarPickerSheetState extends State<CarPickerSheet> {
     final make = widget.kind == CarPickKind.make;
     final q = _search.text.trim();
     final shown = filterCars(widget.options, q);
-    final height = MediaQuery.sizeOf(context).height * 0.86;
+    // As high as before: 86 % of the screen with the sheet's title and the
+    // keyboard; the list scrolls under the search field.
+    final media = MediaQuery.of(context);
+    final height = math.max(
+      160.0,
+      media.size.height * .86 - 67.8 - media.viewInsets.bottom,
+    );
     return SizedBox(
       height: height,
-      child: Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.viewInsetsOf(context).bottom,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 10, 8, 0),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      make ? tr.carPickMake : tr.carPickModel,
-                      style: AuthText.urbanist(
-                        size: 18,
-                        weight: FontWeight.w700,
-                        color: CarFormStyle.ink,
-                      ),
-                    ),
-                  ),
-                  IconButton(
-                    key: const ValueKey('car-picker-close'),
-                    tooltip: MaterialLocalizations.of(
-                      context,
-                    ).closeButtonTooltip,
-                    onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(
-                      Icons.close_rounded,
-                      color: CarFormStyle.ink,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 6, 20, 8),
-              child: TextField(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          MoveraBand(
+            children: [
+              MoveraField(
                 key: const ValueKey('car-picker-search'),
+                label: make ? tr.carSearchMake : tr.carSearchModel,
                 controller: _search,
-                autofocus: true,
+                focusNode: _focus,
                 textInputAction: TextInputAction.done,
-                style: CarFormStyle.text(),
-                cursorColor: CarFormStyle.ink,
-                decoration:
-                    CarFormStyle.decoration(
-                      hint: make ? tr.carSearchMake : tr.carSearchModel,
-                    ).copyWith(
-                      prefixIcon: const Icon(
-                        Icons.search_rounded,
-                        color: CarFormStyle.hint,
-                      ),
-                    ),
                 onChanged: (v) {
                   widget.query.value = v;
                   setState(() {});
@@ -400,124 +429,69 @@ class _CarPickerSheetState extends State<CarPickerSheet> {
                 // Klar: the same as closing (the close rule decides).
                 onSubmitted: (_) => Navigator.of(context).pop(),
               ),
-            ),
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-                children: [
-                  if (shown.isNotEmpty)
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(0, 6, 0, 4),
-                      child: Text(
-                        make ? tr.carMakesHeader : tr.carModelsHeader,
-                        style: AuthText.urbanist(
-                          size: 12,
-                          weight: FontWeight.w700,
-                          color: CarFormStyle.hint,
-                          letterSpacing: 0.6,
+            ],
+          ),
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.only(bottom: 16),
+              children: [
+                const SizedBox(height: 14.3),
+                if (shown.isNotEmpty) ...[
+                  MoveraSection(make ? tr.carMakesHeader : tr.carModelsHeader),
+                  const SizedBox(height: 6.5),
+                  MoveraBand(
+                    separator: MoveraSeparator.text,
+                    children: [
+                      for (final o in shown)
+                        MoveraRow(
+                          key: ValueKey('car-option-${o.id}'),
+                          title: o.name,
+                          chevron: false,
+                          onTap: () => Navigator.of(context).pop(_Picked(o)),
                         ),
-                      ),
-                    ),
-                  for (final o in shown)
-                    InkWell(
-                      key: ValueKey('car-option-${o.id}'),
-                      onTap: () => Navigator.of(context).pop(_Picked(o)),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        decoration: const BoxDecoration(
-                          border: Border(
-                            bottom: BorderSide(color: CarFormStyle.border),
-                          ),
-                        ),
-                        child: Text(o.name, style: CarFormStyle.text()),
-                      ),
-                    ),
-                  if (q.isNotEmpty && shown.isEmpty)
-                    Padding(
-                      key: const ValueKey('car-no-match'),
-                      padding: const EdgeInsets.fromLTRB(0, 8, 0, 4),
-                      child: Text(
-                        make ? tr.carNoMakeMatch(q) : tr.carNoModelMatch(q),
-                        style: CarFormStyle.text(),
-                      ),
-                    ),
-                  const SizedBox(height: 12),
-                  _OtherRow(
-                    title: q.isEmpty ? tr.carOtherTypeIt : tr.carUseTyped(q),
-                    help: q.isNotEmpty
-                        ? tr.carSavedAsTyped
-                        : (make ? tr.carOtherMakeHelp : tr.carOtherModelHelp),
-                    onTap: () => Navigator.of(
-                      context,
-                    ).pop(q.isEmpty ? const _OtherEmpty() : _Typed(q)),
+                    ],
                   ),
-                  if (widget.attribution != null &&
-                      widget.attribution!.isNotEmpty) ...[
-                    const SizedBox(height: 18),
-                    Text(
-                      widget.attribution!,
-                      key: const ValueKey('car-attribution'),
-                      style: AuthText.urbanist(
-                        size: 11,
-                        color: CarFormStyle.hint,
-                      ),
+                ],
+                if (q.isNotEmpty && shown.isEmpty)
+                  MoveraNotice(
+                    key: const ValueKey('car-no-match'),
+                    make ? tr.carNoMakeMatch(q) : tr.carNoModelMatch(q),
+                  ),
+                const SizedBox(height: 14.3),
+                MoveraBand(
+                  children: [
+                    MoveraRow(
+                      key: const ValueKey('car-other'),
+                      title: q.isEmpty ? tr.carOtherTypeIt : tr.carUseTyped(q),
+                      subtitle: q.isNotEmpty
+                          ? tr.carSavedAsTyped
+                          : (make ? tr.carOtherMakeHelp : tr.carOtherModelHelp),
+                      tone: MoveraTone.blue,
+                      chevron: false,
+                      onTap: () => Navigator.of(
+                        context,
+                      ).pop(q.isEmpty ? const _OtherEmpty() : _Typed(q)),
                     ),
                   ],
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _OtherRow extends StatelessWidget {
-  const _OtherRow({
-    required this.title,
-    required this.help,
-    required this.onTap,
-  });
-
-  final String title;
-  final String help;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => InkWell(
-    key: const ValueKey('car-other'),
-    onTap: onTap,
-    borderRadius: BorderRadius.circular(12),
-    child: Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: CarFormStyle.ink),
-      ),
-      child: Row(
-        children: [
-          const Icon(Icons.edit_outlined, color: CarFormStyle.ink, size: 20),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: AuthText.urbanist(
-                    size: 15,
-                    weight: FontWeight.w700,
-                    color: CarFormStyle.ink,
-                  ),
                 ),
-                const SizedBox(height: 2),
-                Text(help, style: CarFormStyle.hintText()),
+                if (widget.attribution?.isNotEmpty ?? false) ...[
+                  const SizedBox(height: 14.3),
+                  MoveraInset(
+                    child: KeepWordsText(
+                      widget.attribution!,
+                      textKey: const ValueKey('car-attribution'),
+                      style: MoveraPageText.style(
+                        11,
+                        color: MoveraPageColors.second,
+                      ),
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
         ],
       ),
-    ),
-  );
+    );
+  }
 }

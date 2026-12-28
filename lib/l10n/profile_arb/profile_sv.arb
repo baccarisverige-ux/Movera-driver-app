@@ -42,6 +42,7 @@
   "acctDeleteConfirm": "Radera konto",
   "acctDeleteOpenTrip": "Avsluta eller avbryt din resa först och radera sedan kontot.",
   "acctDeleteFailed": "Kontot kunde inte raderas. Försök igen.",
+  "profLogOutLive": "Du kommer tillbaka till inloggningen. Dina resor och intäkter finns kvar på ditt konto.",
   "profLogOutClears": "Förhandsdata på enheten rensas, även resehistorik, kontakter och utkast. Du kommer tillbaka till inloggningen offline.",
   "profCouldNotClear": "Det gick inte att rensa lokal data. Du är fortfarande inloggad. Försök igen.",
   "profLiveNoNameYet": "Dina uppgifter är inte skickade än",

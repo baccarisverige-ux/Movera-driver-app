@@ -7,7 +7,7 @@ import 'package:movera/presentation/driver/home/components/island_messages.dart'
 import 'package:movera/presentation/driver/home/home.dart';
 import 'package:movera/presentation/driver/scheduled%20rides/scheduled_rides.dart';
 import 'package:movera/widgets/layout_viewport.dart';
-import 'package:movera/widgets/movera_radar_orb.dart';
+import 'package:movera/presentation/driver/home/components/home_go_button.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../integration_test/headless_map_platform.dart';
@@ -18,10 +18,14 @@ import '../../integration_test/headless_map_platform.dart';
 
 const _touch = ValueKey<String>('trip-radar-touch-target');
 
-MoveraRadarOrb _orb(WidgetTester tester) => tester
-    .widgetList<MoveraRadarOrb>(find.byType(MoveraRadarOrb))
-    .where((orb) => orb.touchKey == _touch)
-    .single;
+/// T18 (owner 27 Dec): Home's blue button; online a soft light turns
+/// around its edge. Its turn (0 when there is no light, offline).
+double _light(WidgetTester tester) {
+  final paint = find.byKey(const ValueKey<String>('home-go-light'));
+  if (paint.evaluate().isEmpty) return 0;
+  return (tester.widget<CustomPaint>(paint).painter! as HomeGoLightPainter)
+      .turn;
+}
 
 Future<DriverSessionController> _pumpHome(
   WidgetTester tester, {
@@ -75,11 +79,11 @@ void main() {
         for (var i = 0; i < 60; i++) {
           await tester.pump(const Duration(milliseconds: 100));
         }
-        final before = _orb(tester).pulse;
+        final before = _light(tester);
         await tester.pump(const Duration(milliseconds: 700));
         await tester.pump(const Duration(milliseconds: 700));
-        expect(_orb(tester).pulse, before, reason: 'no pulse offline');
-        expect(_orb(tester).pulse, 0);
+        expect(_light(tester), before, reason: 'no pulse offline');
+        expect(_light(tester), 0);
         expect(
           tester.binding.transientCallbackCount,
           0,
@@ -103,9 +107,9 @@ void main() {
     }
     expect(session.availableForOffers, isTrue);
     expect(tester.binding.transientCallbackCount, greaterThan(0));
-    final before = _orb(tester).pulse;
+    final before = _light(tester);
     await tester.pump(const Duration(milliseconds: 700));
-    expect(_orb(tester).pulse, isNot(before));
+    expect(_light(tester), isNot(before));
     expect(tester.binding.hasScheduledFrame, isTrue);
 
     // Back offline: the orb stops again.
@@ -116,7 +120,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     }
     expect(session.availableForOffers, isFalse);
-    expect(_orb(tester).pulse, 0);
+    expect(_light(tester), 0);
     expect(tester.binding.transientCallbackCount, 0);
     expect(tester.binding.hasScheduledFrame, isFalse);
     await tester.pumpWidget(const SizedBox());

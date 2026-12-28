@@ -298,6 +298,12 @@ abstract class AppLocalizations {
   /// **'{active} of {total} active'**
   String prefActiveOfTotal(int active, int total);
 
+  /// No description provided for @prefRideTypes.
+  ///
+  /// In en, this message translates to:
+  /// **'Ride types'**
+  String get prefRideTypes;
+
   /// No description provided for @prefChooseRideOptions.
   ///
   /// In en, this message translates to:
@@ -952,6 +958,18 @@ abstract class AppLocalizations {
   /// **'Waiting'**
   String get walletPayoutPending;
 
+  /// New design P4 (SPEC-BUILD 2026-12-24, picture wwal7): the Wallet button that opens the list of recent payouts the server already sent. DRAFT words, the owner reads them before the release.
+  ///
+  /// In en, this message translates to:
+  /// **'See more payouts'**
+  String get walletSeeMorePayouts;
+
+  /// New design P4 (SPEC-BUILD 2026-12-24, picture wall2 10): the title of one week's payout page. DRAFT words, the owner reads them before the release.
+  ///
+  /// In en, this message translates to:
+  /// **'Payout'**
+  String get walletPayoutWeekTitle;
+
   /// BQ-M22 payout card line (contract v0.18.92 priceDisplay.payoutSummary.texts.driverGets).
   ///
   /// In en, this message translates to:
@@ -1066,18 +1084,6 @@ abstract class AppLocalizations {
   /// **'Too many changes — try again in an hour'**
   String get contactChangeTooMany;
 
-  /// Owner 2026-11-11 (v0.18.66 §87, app only): bottom line of the Account screen, app version and build number, e.g. Version 1.0.0 (583).
-  ///
-  /// In en, this message translates to:
-  /// **'Version {version} ({build})'**
-  String appVersionLine(String version, String build);
-
-  /// Owner 2026-11-11 (v0.18.66 §87): the Account version line when the build has no build number.
-  ///
-  /// In en, this message translates to:
-  /// **'Version {version}'**
-  String appVersionOnly(String version);
-
   /// G30 (contract v0.18.76 emailVerified, owner 2026-11-12): title and button of the check of the current address; the Home line's button.
   ///
   /// In en, this message translates to:
@@ -1161,6 +1167,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This version of the app is too old. Install the latest version from the store to keep using Movera.'**
   String get minVersionBody;
+
+  /// Owner 2026-12-25 (must-update-in-sheet-2.png): under the title in the Home sheet; the first half of minVersionBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This version of the app is too old'**
+  String get minVersionTooOld;
 
   /// v0.18.154 P16c (contract.json#appUpdate.texts.button): opens the store.
   ///
@@ -2056,6 +2068,42 @@ abstract class AppLocalizations {
   /// **'Bonuses (included)'**
   String get earningsBonusIncluded;
 
+  /// Title of a trips campaign on the Campaigns page (wcam7), e.g. 'Bonus 80 kr for 8 trips'; amount is the server's Money.
+  ///
+  /// In en, this message translates to:
+  /// **'Bonus {amount} for {target} trips'**
+  String campaignBonusTrips(String amount, String target);
+
+  /// Title of an online-hours campaign (wcam7), e.g. 'Bonus 60 kr for 3 h online'.
+  ///
+  /// In en, this message translates to:
+  /// **'Bonus {amount} for {target} online'**
+  String campaignBonusHours(String amount, String target);
+
+  /// Small blue label next to the date of a campaign the driver has not seen yet (wcam7).
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get campaignNew;
+
+  /// Section label above the running and paused campaigns (wcam7).
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get campaignsActive;
+
+  /// Section label above the campaigns that have not started (wcam7).
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get campaignsUpcoming;
+
+  /// Section label above the campaigns that have ended.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended'**
+  String get campaignsEndedSection;
+
   /// No description provided for @cancelNextTripQuestion.
   ///
   /// In en, this message translates to:
@@ -2542,6 +2590,24 @@ abstract class AppLocalizations {
   /// **'You ended the trip early'**
   String get driverEndedEarlyCollect;
 
+  /// The pop-up after a cancel reason: the small word over the reason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get csDriverReasonLabel;
+
+  /// The pop-up after a cancel reason: back to the reasons.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get csDriverChangeReason;
+
+  /// The pop-up after a reason with the rider in the car: the red button.
+  ///
+  /// In en, this message translates to:
+  /// **'End early'**
+  String get csDriverEndEarly;
+
   /// v0.18.186 contract.json#upgradeWhileSearching.texts.driverWhySub (cancel screens, owner 2026-11-29 mockup-v1).
   ///
   /// In en, this message translates to:
@@ -2884,6 +2950,102 @@ abstract class AppLocalizations {
   /// **'Pay in car'**
   String get bookedPayInCar;
 
+  /// My bank, over the total while the bank is not approved. French: the approved picture; en/sv PROPOSED: shown to the owner before release.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for you'**
+  String get bankWaitingForYou;
+
+  /// My bank, under the total while the bank is not approved. French: the approved picture; en/sv PROPOSED: shown to the owner before release.
+  ///
+  /// In en, this message translates to:
+  /// **'You get this total when your bank is approved.'**
+  String get bankTotalWhenApproved;
+
+  /// My bank, under the total when the bank is approved. French: the approved picture; en/sv PROPOSED: shown to the owner before release.
+  ///
+  /// In en, this message translates to:
+  /// **'All your waiting weeks are included.'**
+  String get bankAllWeeksIncluded;
+
+  /// My bank, the button when there is no bank. French: the approved picture; en/sv PROPOSED: shown to the owner before release.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get bankRowAdd;
+
+  /// My bank, the button when there is a bank. French: the approved picture; en/sv PROPOSED: shown to the owner before release.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get bankRowChange;
+
+  /// My bank, the title over the waiting weeks. French: the approved picture; en/sv PROPOSED: shown to the owner before release.
+  ///
+  /// In en, this message translates to:
+  /// **'Payouts'**
+  String get bankPayouts;
+
+  /// My bank, under a waiting week without a bank. French: the approved picture; en/sv PROPOSED: shown to the owner before release.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for bank details'**
+  String get bankWeekNeedsBank;
+
+  /// My bank, under a waiting week while the bank is checked. French: the approved picture; en/sv PROPOSED: shown to the owner before release.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for review'**
+  String get bankWeekInReview;
+
+  /// My bank, under a waiting week when the bank is approved. French: the approved picture; en/sv PROPOSED: shown to the owner before release.
+  ///
+  /// In en, this message translates to:
+  /// **'Payout on {date}'**
+  String bankWeekPayoutOn(String date);
+
+  /// 403 reauth_required on the bank form (the same rule as contactReauthRequired). PROPOSED: shown to the owner before release.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again first, then save your bank account'**
+  String get bankErrSignInAgain;
+
+  /// 409 recent_contact_change on the bank form. PROPOSED: shown to the owner before release.
+  ///
+  /// In en, this message translates to:
+  /// **'You changed your phone number or e-mail recently. For your safety, wait a few days before you save a bank account.'**
+  String get bankErrRecentContactChange;
+
+  /// IBAN of another country on the bank form. PROPOSED: shown to the owner before release.
+  ///
+  /// In en, this message translates to:
+  /// **'The bank account must be in Sweden or France.'**
+  String get bankErrIbanCountry;
+
+  /// Any other failed save of the bank form. PROPOSED: shown to the owner before release.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save your bank account. Try again.'**
+  String get bankErrNotSaved;
+
+  /// contract.json#driverBankDetails.refusalTexts.own, word for word. PROPOSED: shown to the owner before release.
+  ///
+  /// In en, this message translates to:
+  /// **'The account holder\'s name must be your own name, {first} {last}. Check the name and try again.'**
+  String bankErrHolderOwn(String first, String last);
+
+  /// contract.json#driverBankDetails.refusalTexts.company, word for word. PROPOSED: shown to the owner before release.
+  ///
+  /// In en, this message translates to:
+  /// **'The account holder\'s name must be the company owner\'s name, {first} {last}. Check the name and try again.'**
+  String bankErrHolderCompany(String first, String last);
+
+  /// The owner's words, 26 Dec 2026: a company's driver (not its owner) taps the bank on My bank, or the server refuses his save (company_driver_no_bank).
+  ///
+  /// In en, this message translates to:
+  /// **'You are connected to your fleet\'s bank.'**
+  String get bankFleetConnected;
+
   /// v0.18.56 §78 G9 part 2 chat (owner Q79–Q85, 2026-11-10).
   ///
   /// In en, this message translates to:
@@ -3051,6 +3213,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Report a dirty car'**
   String get cleaningFeeReport;
+
+  /// Under the big time left on the Driving logs page (wlog3), e.g. '6 h 40 min' / 'left to drive'.
+  ///
+  /// In en, this message translates to:
+  /// **'left to drive'**
+  String get logsLeftToDrive;
+
+  /// Driving logs page, under the car, while the driver has not reached the limit.
+  ///
+  /// In en, this message translates to:
+  /// **'You can drive now'**
+  String get logsCanDriveNow;
+
+  /// Driving logs row title: the time driven since the last full rest.
+  ///
+  /// In en, this message translates to:
+  /// **'Driven'**
+  String get logsDriven;
+
+  /// Driving logs row, second line of Driven: only driving to pickups and on trips counts.
+  ///
+  /// In en, this message translates to:
+  /// **'To pickups and on trips'**
+  String get logsDrivenWhat;
+
+  /// Driving logs row title: the most driving time allowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Driving limit'**
+  String get logsLimit;
+
+  /// Driving logs row, second line of Driving limit (the server counts at most the last 24 hours).
+  ///
+  /// In en, this message translates to:
+  /// **'In 24 hours'**
+  String get logsLimitWhen;
+
+  /// Driving logs row title: the offline time that starts the count again.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest'**
+  String get logsRest;
+
+  /// Driving logs row, second line of Rest.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline in a row, then it starts again'**
+  String get logsRestWhat;
 
   /// No description provided for @fleetJoinTitle.
   ///
@@ -5106,6 +5316,18 @@ abstract class AppLocalizations {
   /// **'Starts {time}'**
   String eventStarts(String time);
 
+  /// Owner 2026-12-25 (pair-10-event-6.png): the badge of an event that starts today; another day keeps eventStarts.
+  ///
+  /// In en, this message translates to:
+  /// **'Start at {time}'**
+  String eventStartAt(String time);
+
+  /// Owner 2026-12-25 (pair-10-event-6.png): opens the way to the event in the driver's map app.
+  ///
+  /// In en, this message translates to:
+  /// **'Drive there'**
+  String get eventDriveThere;
+
   /// Contract v0.18.6 dispatchTools.events.texts.pickupNote (G4-F6).
   ///
   /// In en, this message translates to:
@@ -5273,6 +5495,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'New earnings {earnings} ({difference})'**
   String g7RouteEarnings(String earnings, String difference);
+
+  /// The words of g7RouteEarnings over the sum alone.
+  ///
+  /// In en, this message translates to:
+  /// **'New earnings'**
+  String get g7RouteNewEarnings;
 
   /// Driver G7 (contract 0.18.9 onTrip).
   ///
@@ -7960,6 +8188,84 @@ abstract class AppLocalizations {
   /// **'{guest}, guest of {name}'**
   String guestSpokenLabel(String guest, String name);
 
+  /// Home sheet row: the car photos
+  ///
+  /// In en, this message translates to:
+  /// **'Car photos'**
+  String get homeRowCarPhotos;
+
+  /// Home sheet row: the e-mail
+  ///
+  /// In en, this message translates to:
+  /// **'Not verified'**
+  String get homeRowNotVerified;
+
+  /// Home sheet row: why the e-mail must be verified
+  ///
+  /// In en, this message translates to:
+  /// **'It is needed for approval.'**
+  String get homeRowEmailForApproval;
+
+  /// Home sheet row: Movera rejected the document
+  ///
+  /// In en, this message translates to:
+  /// **'Not approved'**
+  String get homeRowNotApproved;
+
+  /// Home sheet row: the document is in review
+  ///
+  /// In en, this message translates to:
+  /// **'Movera is checking it'**
+  String get homeRowMoveraChecks;
+
+  /// Home sheet row; when: "in 12 days", "tomorrow"
+  ///
+  /// In en, this message translates to:
+  /// **'Expires {when}'**
+  String homeRowExpires(String when);
+
+  /// Home sheet row: the driver is in no fleet
+  ///
+  /// In en, this message translates to:
+  /// **'You are not in a fleet'**
+  String get homeRowNoFleet;
+
+  /// Home sheet row under the name of the fleet
+  ///
+  /// In en, this message translates to:
+  /// **'Invited you'**
+  String get homeRowInvited;
+
+  /// Home sheet row: what the driver owes
+  ///
+  /// In en, this message translates to:
+  /// **'Debt to Movera'**
+  String get homeRowDebt;
+
+  /// Home sheet row: what he owes and the limit, both from the server
+  ///
+  /// In en, this message translates to:
+  /// **'{owed} (limit {limit})'**
+  String homeRowOwes(String owed, String limit);
+
+  /// Home sheet row, under the debt
+  ///
+  /// In en, this message translates to:
+  /// **'You get no cash trips until you pay Movera.'**
+  String get homeRowOwesDetail;
+
+  /// Home sheet row: a new kind of reminder
+  ///
+  /// In en, this message translates to:
+  /// **'Needs action'**
+  String get homeRowToDo;
+
+  /// Home sheet row: button that opens the car list
+  ///
+  /// In en, this message translates to:
+  /// **'Choose'**
+  String get homeRowChoose;
+
   /// Share my location switch on the trip sheet (v0.18.144, owner OK pending).
   ///
   /// In en, this message translates to:
@@ -8433,6 +8739,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'STARTING'**
   String get orbStarting;
+
+  /// No description provided for @orbGo.
+  ///
+  /// In en, this message translates to:
+  /// **'Go'**
+  String get orbGo;
+
+  /// No description provided for @orbGoOn.
+  ///
+  /// In en, this message translates to:
+  /// **'ON'**
+  String get orbGoOn;
+
+  /// No description provided for @orbGoOff.
+  ///
+  /// In en, this message translates to:
+  /// **'OFF'**
+  String get orbGoOff;
+
+  /// No description provided for @quickHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get quickHistory;
 
   /// No description provided for @navArrived.
   ///
@@ -9076,6 +9406,36 @@ abstract class AppLocalizations {
   /// **'Type a street, a place or a city. Your last 5 destinations show here.'**
   String get destSearchStartBody;
 
+  /// On the Match bar, once the trip is won.
+  ///
+  /// In en, this message translates to:
+  /// **'Matched'**
+  String get offerMatched;
+
+  /// On the Match bar of an offer that is gone.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available'**
+  String get offerNotAvailable;
+
+  /// How many offers the Radar list shows.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 offer} other{{count} offers}}'**
+  String radarOffersCount(int count);
+
+  /// Island notice: the full-screen Radar list is locked while the car drives (Dispatch › Modes, offers.radarApp.fullLockWhileDriving).
+  ///
+  /// In en, this message translates to:
+  /// **'Radar list locked while driving'**
+  String get islandRadarListDriving;
+
+  /// Island notice: admin switched the full-screen Radar list off (offers.radarApp.fullOn).
+  ///
+  /// In en, this message translates to:
+  /// **'Radar list is off'**
+  String get islandRadarListOff;
+
   /// Collect sheet, trip island and ride lines on a ride paid with Klarna, Revolut Pay or Link (the server says paymentMethod card + appPaymentMethod; contract v0.18.229 appPaymentMethods.driverTexts, word for word).
   ///
   /// In en, this message translates to:
@@ -9399,6 +9759,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reservation cancelled'**
   String get schedReservationCancelled;
+
+  /// No description provided for @schedToAirport.
+  ///
+  /// In en, this message translates to:
+  /// **'To airport'**
+  String get schedToAirport;
+
+  /// No description provided for @schedFromAirport.
+  ///
+  /// In en, this message translates to:
+  /// **'From airport'**
+  String get schedFromAirport;
 
   /// No description provided for @schedPlanAhead.
   ///
@@ -10078,6 +10450,198 @@ abstract class AppLocalizations {
   /// **'inside'**
   String get remPhotoInside;
 
+  /// (W1-10) A booked ride whose pickup time has passed: the line under "Start now towards the pickup".
+  ///
+  /// In en, this message translates to:
+  /// **'The pickup time was {time}.'**
+  String schedPickupWas(String time);
+
+  /// Ride completed (wdone7, order 12:39 UTC 24 Dec): the row title of the day the trip ended (server trip details endedAt).
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get rcDateLabel;
+
+  /// Ride completed (wdone7): the row title of the time the trip ended (server trip details endedAt).
+  ///
+  /// In en, this message translates to:
+  /// **'Ended at'**
+  String get rcEndedAtLabel;
+
+  /// Ride completed (wdone7): the row title of the trip's minutes (server trip details durationSeconds).
+  ///
+  /// In en, this message translates to:
+  /// **'Minutes'**
+  String get rcMinutesLabel;
+
+  /// Ride completed (wdone7): the row title of the trip's distance (server trip details distanceMeters).
+  ///
+  /// In en, this message translates to:
+  /// **'Distance'**
+  String get rcDistanceLabel;
+
+  /// The ride sheet: where the driver drives
+  ///
+  /// In en, this message translates to:
+  /// **'To {address}'**
+  String rideSheetTo(String address);
+
+  /// The ride sheet: stops left on the way
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No stops} one{1 stop} other{{count} stops}}'**
+  String rideSheetStops(int count);
+
+  /// The ride sheet: over the call and message buttons
+  ///
+  /// In en, this message translates to:
+  /// **'Contact {name}'**
+  String rideSheetContact(String name);
+
+  /// The ride sheet: the red button before the rider is in the car
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get rideSheetCancel;
+
+  /// The ride sheet: the red button with the rider in the car
+  ///
+  /// In en, this message translates to:
+  /// **'End early'**
+  String get rideSheetEndEarly;
+
+  /// The ride sheet: at the drop-off, under the time
+  ///
+  /// In en, this message translates to:
+  /// **'Arrived'**
+  String get rideSheetArrived;
+
+  /// Screen reader: a touch on the dark map
+  ///
+  /// In en, this message translates to:
+  /// **'Lower the trip sheet'**
+  String get rideSheetLower;
+
+  /// After a short touch on Start trip
+  ///
+  /// In en, this message translates to:
+  /// **'Hold to start trip'**
+  String get rideHoldStart;
+
+  /// After a short touch on Finish trip
+  ///
+  /// In en, this message translates to:
+  /// **'Hold to finish trip'**
+  String get rideHoldFinish;
+
+  /// After a short touch on the button that leaves a stop
+  ///
+  /// In en, this message translates to:
+  /// **'Hold to drive on'**
+  String get rideHoldDriveOn;
+
+  /// While the driver holds the button
+  ///
+  /// In en, this message translates to:
+  /// **'Keep holding'**
+  String get rideHoldKeep;
+
+  /// The held button, once the trip has started
+  ///
+  /// In en, this message translates to:
+  /// **'Trip started'**
+  String get rideHoldStarted;
+
+  /// The held button, once the trip is finished
+  ///
+  /// In en, this message translates to:
+  /// **'Trip finished'**
+  String get rideHoldFinished;
+
+  /// The ride sheet: the driver turned the radar off
+  ///
+  /// In en, this message translates to:
+  /// **'Radar is off'**
+  String get rideRadarOff;
+
+  /// Under "Radar is off"
+  ///
+  /// In en, this message translates to:
+  /// **'No offers during this trip'**
+  String get rideRadarOffNote;
+
+  /// The ride sheet: the driver turned the radar on
+  ///
+  /// In en, this message translates to:
+  /// **'Radar is on'**
+  String get rideRadarOn;
+
+  /// Under "Radar is on"
+  ///
+  /// In en, this message translates to:
+  /// **'You get offers for the next trip'**
+  String get rideRadarOnNote;
+
+  /// Screen reader: the radar button of the ride sheet, a switch
+  ///
+  /// In en, this message translates to:
+  /// **'Offers for the next trip'**
+  String get rideRadarButton;
+
+  /// The ride sheet: over the message card
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get rideMessage;
+
+  /// The message card after the arrival at the pickup
+  ///
+  /// In en, this message translates to:
+  /// **'Tell {name} you are here'**
+  String rideMessageHere(String name);
+
+  /// The message card, when there is no text that says that the driver is here
+  ///
+  /// In en, this message translates to:
+  /// **'Write to {name}'**
+  String rideMessageTo(String name);
+
+  /// Under the title of the message card
+  ///
+  /// In en, this message translates to:
+  /// **'One touch sends it'**
+  String get rideMessageOneTouch;
+
+  /// The message card: opens the chat
+  ///
+  /// In en, this message translates to:
+  /// **'Write'**
+  String get rideMessageWrite;
+
+  /// The message card after an answer
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to {name}'**
+  String rideMessageSentTo(String name);
+
+  /// The message card: who wrote just now
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · now'**
+  String rideMessageNow(String name);
+
+  /// The message card: who wrote, and how many minutes ago
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · {minutes} min'**
+  String rideMessageMinutes(String name, int minutes);
+
+  /// Screen reader: the payment picture beside the distance
+  ///
+  /// In en, this message translates to:
+  /// **'Paid in the app'**
+  String get rideSheetPaidInApp;
+
   /// No description provided for @safetyToolkit.
   ///
   /// In en, this message translates to:
@@ -10438,6 +11002,24 @@ abstract class AppLocalizations {
   /// **'PIN required'**
   String get pinRequiredChip;
 
+  /// Safety preferences, PIN row, the zone asks for a PIN on every ride. Same words as contract.json#pinPerZone.texts.riderAreaNote (rider app pinAreaAlways).
+  ///
+  /// In en, this message translates to:
+  /// **'This area always asks for a PIN.'**
+  String get safetyPinAreaAlways;
+
+  /// Safety preferences, PIN row, the zone does not ask for a PIN; a rider can (pinPerZone). PROPOSED: shown to the owner before release.
+  ///
+  /// In en, this message translates to:
+  /// **'Only when the rider asks for it'**
+  String get safetyPinWhenRiderAsks;
+
+  /// The Safety row on the ride while trip sharing is not built. Same words as the rider app's rideCardGetHelp. PROPOSED: shown to the owner before release.
+  ///
+  /// In en, this message translates to:
+  /// **'Get help'**
+  String get safetyToolkitGetHelp;
+
   /// v0.18.226 P1b (contract.json#sellerDetails.texts.title): the fleet owner's Company details screen.
   ///
   /// In en, this message translates to:
@@ -10449,6 +11031,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your company is the seller of the rides. These details are used on the rider\'s invoice.'**
   String get sellerWhyNeeded;
+
+  /// A 8 (contract.json#sellerDetails.texts.fromFleet): the Company details screen of a member of the fleet.
+  ///
+  /// In en, this message translates to:
+  /// **'Your rides are sold by your fleet. These details come from your fleet.'**
+  String get sellerFromFleet;
 
   /// v0.18.226 P1b (contract.json#sellerDetails.texts.address): the fleet owner's Company details screen.
   ///
@@ -10893,29 +11481,23 @@ abstract class AppLocalizations {
   /// **'Could not send. Try again.'**
   String get supportSendFailed;
 
-  /// No description provided for @supportSendToMovera.
-  ///
-  /// In en, this message translates to:
-  /// **'Send to Movera'**
-  String get supportSendToMovera;
-
-  /// No description provided for @supportSentToMovera.
-  ///
-  /// In en, this message translates to:
-  /// **'Sent to Movera. The answer shows here.'**
-  String get supportSentToMovera;
-
-  /// Job 19: after help with one trip was sent from Trip details.
-  ///
-  /// In en, this message translates to:
-  /// **'Sent to Movera. You will find the answer in Support.'**
-  String get supportTripHelpSent;
-
   /// No description provided for @supportWriteToMovera.
   ///
   /// In en, this message translates to:
   /// **'Write to Movera'**
   String get supportWriteToMovera;
+
+  /// Driver new design (wmenu5, Q101): the support card's title in the main menu and on Support.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat with Movera Support'**
+  String get supportChatTitle;
+
+  /// Driver new design (wmenu5, Q101): the support card's link in the main menu; it opens Support as before.
+  ///
+  /// In en, this message translates to:
+  /// **'Start chat'**
+  String get supportStartChat;
 
   /// No description provided for @supportNoTicketsYet.
   ///
@@ -11424,7 +12006,7 @@ abstract class AppLocalizations {
   /// Job 14 (L-SUPPORT-RATING-DRIVER): end of a solved ticket; names the real button (supportWriteToMovera) instead of a "new ticket" button that does not exist.
   ///
   /// In en, this message translates to:
-  /// **'This conversation is solved. For more help, tap \"{button}\" on the Support page.'**
+  /// **'This conversation is closed. For more help, tap \"{button}\" on the Support page.'**
   String supportTicketClosedWhere(String button);
 
   /// No description provided for @supportReplyFailed.
@@ -11486,6 +12068,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Money was taken from your next payout because the rider got money back for a trip.'**
   String get noticeRefundTakenBody;
+
+  /// (Q103, ANSWERS 03:30) Driver new design P2, support trip picker (wtrip5, calendar wtrip3). the page title.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose trip'**
+  String get tripPickerTitle;
+
+  /// (Q103, ANSWERS 03:30) Driver new design P2, support trip picker (wtrip5, calendar wtrip3). the button on each trip row.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose'**
+  String get tripPickerChoose;
+
+  /// (Q103, ANSWERS 03:30) Driver new design P2, support trip picker (wtrip5, calendar wtrip3). calendar mode.
+  ///
+  /// In en, this message translates to:
+  /// **'One day'**
+  String get tripPickerOneDay;
+
+  /// (Q103, ANSWERS 03:30) Driver new design P2, support trip picker (wtrip5, calendar wtrip3). calendar mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Several days'**
+  String get tripPickerSeveralDays;
+
+  /// (Q103, ANSWERS 03:30) Driver new design P2, support trip picker (wtrip5, calendar wtrip3). calendar mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole week'**
+  String get tripPickerWholeWeek;
+
+  /// (Q103, ANSWERS 03:30) Driver new design P2, support trip picker (wtrip5, calendar wtrip3). the calendar's button.
+  ///
+  /// In en, this message translates to:
+  /// **'Show {count, plural, =1{1 trip} other{{count} trips}}'**
+  String tripPickerShow(int count);
+
+  /// (Q103, ANSWERS 03:30) Driver new design P2, support trip picker (wtrip5, calendar wtrip3). the chosen days and how many trips they hold.
+  ///
+  /// In en, this message translates to:
+  /// **'{range} · {count, plural, =1{1 trip} other{{count} trips}}'**
+  String tripPickerRange(String range, int count);
+
+  /// (driver-support-2) Trip picker filter: only trips that were completed.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished'**
+  String get tripPickerFinished;
+
+  /// (driver-support-2) Trip picker filter: only trips that were cancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get tripPickerCancelled;
+
+  /// (driver-support-2) Trip picker: no trip for the chosen days and filter.
+  ///
+  /// In en, this message translates to:
+  /// **'No trips here.'**
+  String get tripPickerNone;
+
+  /// (driver-support-2) wnot2: Notifications, a support conversation whose last words are the driver's own.
+  ///
+  /// In en, this message translates to:
+  /// **'You: {text}'**
+  String notifYouWrote(String text);
+
+  /// (driver-support-2) wnot2: Notifications, a support conversation whose last words are support's.
+  ///
+  /// In en, this message translates to:
+  /// **'Movera Support: {text}'**
+  String notifSupportWrote(String text);
+
+  /// (driver-support-2) Choose trip, topic Safety: the quiet line under the list (a trip that is going on is not in it).
+  ///
+  /// In en, this message translates to:
+  /// **'Write without a trip'**
+  String get supportWriteWithoutTrip;
+
+  /// (driver-support-2) Support, 404 trip_not_found and the message could not be sent without the trip either.
+  ///
+  /// In en, this message translates to:
+  /// **'This trip is no longer yours. Your message goes to Movera without it. Try again.'**
+  String get supportTripNotYours;
+
+  /// Owner 2026-12-25 (driver-support-3.mp4). Write to Movera: Movera's first bubble; the choices stand under it. The rider app's words.
+  ///
+  /// In en, this message translates to:
+  /// **'Hi, welcome to Movera support.\nWhat is it about?'**
+  String get supportWelcome;
+
+  /// Owner 2026-12-25 (driver-support-3.mp4). Write to Movera: Movera's bubble after his choice. The rider app's words.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you. Tell us what happened and we will help you.'**
+  String get supportTellUs;
+
+  /// PROPOSAL, waits for the owner (support AI, contract 0.18.323): the answer under a question of the AI chat; contract words.yes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get supportYes;
+
+  /// PROPOSAL, waits for the owner (support AI, contract 0.18.323): the answer under a question of the AI chat; contract words.no.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get supportNo;
+
+  /// PROPOSAL, waits for the owner (support AI, contract 0.18.323): the AI's name before its first message; contract words.name, the same in every language.
+  ///
+  /// In en, this message translates to:
+  /// **'Movera AI assistant'**
+  String get supportAiName;
+
+  /// PROPOSAL, waits for the owner (support AI, contract 0.18.323): under the AI's name in the top bar.
+  ///
+  /// In en, this message translates to:
+  /// **'AI support agent'**
+  String get supportAiAgent;
+
+  /// PROPOSAL, waits for the owner (support AI, contract 0.18.323): under the AI's name in the top bar while it writes.
+  ///
+  /// In en, this message translates to:
+  /// **'is writing…'**
+  String get supportAiWriting;
 
   /// Contract v0.18.209 moveraCredit.taximeter (owner 2026-12-11, full fare as a fixed price): the full fare keyed in the taximeter as a fixed price (the server's taximeter.fixedPrice). Verbatim contract moveraCredit.taximeter.texts.taximeterFixed.
   ///
@@ -13639,17 +14347,41 @@ abstract class AppLocalizations {
   /// **'Your next trip'**
   String get nextTripPopupTitle;
 
-  /// Fix job 5 (owner 2026-11-05): next trip card / popup after Complete.
+  /// Owner 2026-12-25: the start sheet over a ride (booked-ride-APPROVED.mp4, normal-ride-13.mp4).
   ///
   /// In en, this message translates to:
-  /// **'{rider} is waiting at {pickup}. Drive there now.'**
-  String nextTripPopupLive(String rider, String pickup);
+  /// **'{rider} is waiting'**
+  String nextTripStartWaiting(String rider);
 
-  /// Fix job 5 (owner 2026-11-05): next trip card / popup after Complete.
+  /// Owner 2026-12-25: the start sheet over a ride (booked-ride-APPROVED.mp4, normal-ride-13.mp4).
   ///
   /// In en, this message translates to:
-  /// **'Booked ride at {time} · {pickup}. Drive to the pickup now.'**
-  String nextTripPopupBooked(String time, String pickup);
+  /// **'{pickup}. Drive there now.'**
+  String nextTripStartDrive(String pickup);
+
+  /// Owner 2026-12-25: the start sheet over a ride (booked-ride-APPROVED.mp4, normal-ride-13.mp4).
+  ///
+  /// In en, this message translates to:
+  /// **'Your booked ride · {time}'**
+  String bookedStartSmall(String time);
+
+  /// Owner 2026-12-25: the start sheet over a ride (booked-ride-APPROVED.mp4, normal-ride-13.mp4).
+  ///
+  /// In en, this message translates to:
+  /// **'Time to drive to pickup'**
+  String get bookedStartTitle;
+
+  /// Owner 2026-12-25: the start sheet over a ride (booked-ride-APPROVED.mp4, normal-ride-13.mp4).
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel ride'**
+  String get bookedStartCancel;
+
+  /// Owner 2026-12-25: a reason on the start sheet of a booked ride (booked-ride-APPROVED.mp4).
+  ///
+  /// In en, this message translates to:
+  /// **'I can\'t make it on time'**
+  String get bookedStartLateReason;
 
   /// contract.json#bookedRide0_18_51.texts.beforePickup: label of the waiting timer while it counts down to a booked ride's pickup time.
   ///
@@ -13938,6 +14670,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Terms and Conditions'**
   String get docTermsAndConditions;
+
+  /// Owner 2026-12-25 (virtual-session-waiting.png): the short name of the virtual information session.
+  ///
+  /// In en, this message translates to:
+  /// **'Virtual session'**
+  String get docVirtualSession;
+
+  /// Owner 2026-12-25 (virtual-session-waiting.png): the virtual session until Movera approves it.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for approval'**
+  String get docWaitingForApproval;
 
   /// No description provided for @docVirtualInfoSession.
   ///
@@ -14772,6 +15516,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sent later: {amount}'**
   String payoutSentLater(String amount);
+
+  /// The waybill: the head over the trip number, time, places and fare.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip'**
+  String get waybillTrip;
 
   /// v0.18.153 P29 contract.json#driverIncomeYear (DAC7): Earnings › Year statement.
   ///

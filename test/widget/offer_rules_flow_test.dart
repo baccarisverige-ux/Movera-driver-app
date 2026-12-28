@@ -23,6 +23,9 @@ import 'package:sliding_up_panel/sliding_up_panel.dart';
 
 import '../../integration_test/headless_map_platform.dart';
 
+import '../../integration_test/trip_options_way.dart';
+import '../../integration_test/hold_ride_button.dart';
+
 // Round 3 (D2) flows: missed Exclusive offers take the driver offline
 // (Q16), a hidden Live trip comes back (Q17), only Exclusive offers while
 // driving a rider (Q18), cancel reasons that don't count (Q21), and cash
@@ -180,6 +183,8 @@ void main() {
       final session = await _pumpHome(tester, _Dispatch());
       await _frames(tester, const Duration(milliseconds: 2600));
       expect(find.byKey(_closeOffer), findsOneWidget);
+      // The first 0.4 s after the sheet is up take no touch (owner 24 Dec).
+      await _frames(tester, const Duration(milliseconds: 900));
       await tester.tap(
         find.byKey(const ValueKey<String>('direct-offer-dismiss')),
       );
@@ -245,7 +250,9 @@ void main() {
       ExclusiveAnswers.instance.missed();
       await _pumpHome(tester, _Dispatch());
       await _frames(tester, const Duration(milliseconds: 2600));
-      // The blue radar is the Accept.
+      // The blue bar is the Accept.
+      // The first 0.4 s after the sheet is up take no touch (owner 24 Dec).
+      await _frames(tester, const Duration(milliseconds: 900));
       await tester.tap(
         find.byKey(const ValueKey<String>('home-radar-exclusive')),
       );
@@ -401,7 +408,7 @@ void main() {
         const ValueKey<String>('active-ride-primary-action'),
       );
       await tester.ensureVisible(action);
-      await tester.drag(action, const Offset(320, 0));
+      await holdRideButton(tester, action);
       await settle(tester);
     }
 
@@ -434,7 +441,8 @@ void main() {
       expect(
         find.descendant(
           of: card,
-          matching: find.textContaining('Exclusive · '),
+          // Owner 24 Dec (wnext1): the ring with the seconds.
+          matching: find.byKey(const ValueKey('exclusive-timer-text')),
         ),
         findsOneWidget,
       );
@@ -494,7 +502,7 @@ void main() {
     testWidgets('L-c: no reason says "Doesn\'t count"', (tester) async {
       await pumpTrip(tester, const AcceptRide());
       await tester.pump(const Duration(milliseconds: 700));
-      await tester.tap(find.byTooltip('Trip route and options').hitTestable());
+      await openTripOptions(tester);
       await tester.pump(const Duration(milliseconds: 260));
       await tester.tap(
         find.byKey(const ValueKey<String>('active-ride-cancel-option')),
@@ -524,6 +532,8 @@ void main() {
         ),
       );
       await startTrip(tester);
+      await denyNextTripOffer(tester);
+      await middle(tester);
       // G18 (owner 2026-11-16): "Finish trip" first, black; tapped, it is
       // "Collect cash".
       final finish = find.byKey(
@@ -538,7 +548,7 @@ void main() {
         findsNothing,
       );
       await tester.ensureVisible(finish);
-      await tester.tap(finish);
+      await holdRideButton(tester, finish);
       await tester.pump();
       final collect = find.byKey(
         const ValueKey<String>('active-ride-collect-cash'),

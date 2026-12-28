@@ -18,7 +18,6 @@ import 'package:movera/core/navigation/driver_camera_controller.dart';
 import 'package:movera/core/routing/route_repository.dart';
 import 'package:movera/widgets/custom_google_map.dart';
 import 'package:movera/presentation/driver/accept%20ride/adaptive_trip_island.dart';
-import 'package:movera/presentation/driver/accept%20ride/trip_island.dart';
 
 /// No GPS: the trip screen runs on the simulated arrival.
 class _NoGps implements DriverLocationRepository {
@@ -155,17 +154,15 @@ void main() {
   });
   tearDown(() => DriverRuntimeConfig.current = previous);
 
-  testWidgets('driver-u88: a long status island stops at the documented '
-      'maximum width', (tester) async {
+  testWidgets('driver-u88: a long status stands whole in the black part, '
+      'which keeps its height', (tester) async {
     await tester.pumpWidget(_island(status: 'Mise à jour de la position…'));
     await tester.pump(const Duration(seconds: 1));
-    final shell = tester.getSize(
-      find.byKey(const ValueKey('island-morph-shell')),
-    );
-    expect(
-      shell.width,
-      lessThanOrEqualTo(TripIslandGeometry.maximumWidth + .001),
-    );
+    final black = tester.getRect(find.byKey(const ValueKey('ride-top-black')));
+    expect(black.height, 97);
+    final words = find.text('Mise à jour de la position…');
+    expect(black.contains(tester.getTopLeft(words)), isTrue);
+    expect(black.contains(tester.getBottomRight(words)), isTrue);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });

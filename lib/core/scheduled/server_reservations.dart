@@ -36,7 +36,11 @@ class ServerReservation {
     this.guestName,
     this.inPreferredArea = false,
     this.routePolyline,
+    this.stops = 0,
   });
+
+  /// `DriverReservation.stops`: how many stops there are, never where.
+  final int stops;
 
   /// v0.18.179 (contract.json#reservationRouteLine): the trip's stored
   /// Google route; null when the server has none (or is older).
@@ -193,6 +197,7 @@ class ServerReservation {
               (json['routePolyline'] as String).isNotEmpty
           ? json['routePolyline'] as String
           : null,
+      stops: json['stops'] is num ? (json['stops'] as num).toInt() : 0,
     );
   }
 
@@ -201,7 +206,10 @@ class ServerReservation {
 
   /// The Scheduled rides list's card for this ride. [dayWord] names the
   /// pickup day ("Today", "Tomorrow", or the date) in the app language.
+  /// [onHome]: for the pop-up on Home, which also says cash and the number
+  /// of stops.
   ReservationRequestPreview toPreview({
+    bool onHome = false,
     required String Function(DateTime at) dayWord,
     required String Function(String time) pickupLabel,
   }) {
@@ -229,6 +237,9 @@ class ServerReservation {
       // Fable round 4: the server's road time to leave (SmartGap.leaveAt).
       leaveAt: leaveAt?.toLocal(),
       driveSeconds: driveSeconds,
+      paidByCash: onHome && paysInCar,
+      cashToCollect: onHome ? payInCarAmount?.formatted : null,
+      stopCount: onHome ? stops : 0,
     );
   }
 }

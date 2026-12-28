@@ -35,7 +35,7 @@ enum FixSource {
   final String wire;
 }
 
-/// Build flags of the stale-fix work. Both are off by default.
+/// Build flags for the places the app sends. All are off by default.
 abstract final class FixFreshnessFlags {
   /// The contract field that marks a re-sent fix on `GeoFix` (contract
   /// v0.18.218): RFC 3339 UTC, the phone clock when the last fix is sent
@@ -50,6 +50,18 @@ abstract final class FixFreshnessFlags {
   /// [resentFixField] (the send time). Off until contract v0.18.218 lands
   /// (an unknown key could be refused by a strict server).
   static const markResent = bool.fromEnvironment('MOVERA_MARK_RESENT_FIX');
+
+  /// `--dart-define=MOVERA_SEND_PLACE_AGE=true`: contract v0.18.270
+  /// (`contract.json#sendAge`) and v0.18.310 (`#arriveWide`). Every place
+  /// carries its age, an unknown width goes as 0, and a rough Arrived tap
+  /// goes to the server. Off until the server that reads them is live: then
+  /// there is no age, an unknown width goes as 100 and a rough tap stays on
+  /// the phone, as in build 103.
+  static bool get sendAge => debugSendAge ?? _sendAge;
+  static const _sendAge = bool.fromEnvironment('MOVERA_SEND_PLACE_AGE');
+
+  @visibleForTesting
+  static bool? debugSendAge;
 
   /// `--dart-define=MOVERA_ANDROID_GPS_STREAM=true`: the online position
   /// stream on Android reads the GPS provider (LocationManager) instead of

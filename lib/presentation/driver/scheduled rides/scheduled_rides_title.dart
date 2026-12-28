@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/widgets/large_text.dart';
-import 'package:movera/widgets/led_count_badge.dart';
+import 'package:movera/widgets/movera_page.dart';
 
 /// The line above the list of Booked rides: "Available today" (or
 /// "Upcoming") and, on Requests, the count badge. Below text 1.6 exactly the
@@ -19,15 +19,11 @@ Widget scheduledListTitle(
       : allToday
       ? tr.schedAvailableToday
       : tr.schedAvailable;
-  const style = TextStyle(
-    color: Color(0xFF6F7B82),
-    fontSize: 13,
-    fontWeight: FontWeight.w700,
-  );
-  final badge = requests == null ? null : LedCountBadge(count: requests);
+  final style = MoveraPageText.section;
+  final badge = requests == null ? null : _NewPill(count: requests);
   if (!isLargeText(context)) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(2, 2, 2, 0),
+      padding: const EdgeInsets.symmetric(horizontal: 2.6),
       child: Row(
         children: [
           Expanded(child: Text(title, style: style)),
@@ -38,16 +34,13 @@ Widget scheduledListTitle(
     );
   }
   return Padding(
-    padding: const EdgeInsets.fromLTRB(2, 2, 2, 0),
+    padding: const EdgeInsets.symmetric(horizontal: 2.6),
     child: LabelBesideOrUnder(
       label: title,
       labelStyle: style,
       besideWidth: badge == null
           ? 8
-          : 8 +
-                27 +
-                textWidth(context, '00', null) +
-                textWidth(context, badge.label, const TextStyle(fontSize: 9.5)),
+          : 8 + 15.6 + textWidth(context, tr.orbNew, _NewPill.style),
       under: Align(
         alignment: AlignmentDirectional.centerStart,
         child: badge ?? const SizedBox.shrink(),
@@ -59,6 +52,35 @@ Widget scheduledListTitle(
           ?badge,
         ],
       ),
+    ),
+  );
+}
+
+/// The blue "NEW"; a screen reader also hears how many.
+class _NewPill extends StatelessWidget {
+  const _NewPill({required this.count});
+
+  final int count;
+
+  static final style = MoveraPageText.style(
+    11.1,
+    weight: FontWeight.w700,
+    color: Colors.white,
+    line: 18.2,
+  );
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    container: true,
+    label: '$count ${tr.orbNew.toLowerCase()}',
+    excludeSemantics: true,
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7.8),
+      decoration: BoxDecoration(
+        color: MoveraPageColors.blue,
+        borderRadius: BorderRadius.circular(9.1),
+      ),
+      child: Text(tr.orbNew, style: style),
     ),
   );
 }

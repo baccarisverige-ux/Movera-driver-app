@@ -1,12 +1,10 @@
 import 'package:movera/core/content/driver_app_texts.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/legal/driver_legal.dart';
+import 'package:movera/presentation/driver/account/account_look.dart';
+import 'package:movera/widgets/movera_page.dart';
 import 'package:movera/widgets/owned_route_exit.dart';
 import 'package:flutter/material.dart';
-import 'package:movera/constants/appcolors.dart';
-import 'package:movera/constants/appfontweight.dart';
-import 'package:movera/widgets/custom_text_widget.dart';
-import 'package:movera/widgets/responsive_size.dart';
 
 /// Which legal document a page shows.
 enum LegalKind { terms, privacy }
@@ -61,33 +59,9 @@ class _LegalDocumentScreenState extends State<LegalDocumentScreen> {
             ? texts.terms
             : texts.privacy;
         final title = doc?.titleIn(language) ?? _fallbackTitle();
-        return Scaffold(
-          backgroundColor: Colors.white,
-          appBar: AppBar(
-            automaticallyImplyLeading: false,
-            backgroundColor: AppColor.white,
-            surfaceTintColor: Colors.transparent,
-            elevation: 0,
-            leading: IconButton(
-              tooltip: tr.back,
-              onPressed: () => popOwned(context),
-              icon: Icon(
-                Icons.arrow_back_ios_rounded,
-                color: AppColor.title,
-                size: ResSize.h * 18,
-              ),
-            ),
-            centerTitle: true,
-            title: Semantics(
-              header: true,
-              child: TextWidget(
-                text: title,
-                color: AppColor.title,
-                fontSize: 16,
-                fontWeight: fwMedium,
-              ),
-            ),
-          ),
+        return MoveraPage(
+          title: title,
+          onBack: () => popOwned(context),
           body: _body(doc, language),
         );
       },
@@ -96,76 +70,85 @@ class _LegalDocumentScreenState extends State<LegalDocumentScreen> {
 
   Widget _body(LegalDocument? doc, String language) {
     if (doc != null) {
-      return ListView(
+      return _text(
+        doc.paragraphsIn(language),
         key: ValueKey('legal-${widget.kind.name}'),
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
-        children: [
-          for (final paragraph in doc.paragraphsIn(language))
-            Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: Text(paragraph, style: _style),
-            ),
-          ..._mapDataSources(),
-        ],
       );
     }
     if (!_legal.live) {
       // The demo build has no server: its built-in short text.
-      return ListView(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
-        children: [
-          Text(
-            widget.kind == LegalKind.terms
-                ? tr.legalTermsBody
-                : tr.legalPrivacyBody,
-            style: _style,
-          ),
-          ..._mapDataSources(),
-        ],
-      );
+      return _text([
+        widget.kind == LegalKind.terms
+            ? tr.legalTermsBody
+            : tr.legalPrivacyBody,
+      ]);
     }
-    if (_legal.failed) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                tr.legalCouldNotLoad,
-                key: const ValueKey('legal-failed'),
-                textAlign: TextAlign.center,
-                style: _style,
-              ),
-              const SizedBox(height: 12),
-              OutlinedButton(onPressed: _legal.refresh, child: Text(tr.retry)),
-            ],
+    return ListView(
+      padding: EdgeInsets.zero,
+      children: moveraSpaced([
+        if (_legal.failed) ...[
+          MoveraNotice(
+            tr.legalCouldNotLoad,
+            textKey: const ValueKey('legal-failed'),
           ),
-        ),
-      );
-    }
-    return const Center(child: CircularProgressIndicator());
+          MoveraButtons([
+            MoveraButton.white(label: tr.retry, onTap: _legal.refresh),
+          ]),
+        ] else
+          const MoveraLoadingLine(),
+      ]),
+    );
   }
 
-  /// v0.18.172 (`contract.json#preferredAreas.attribution`): who made the
-  /// area outlines of preferred areas (SCB CC0, IGN Licence Ouverte 2.0),
-  /// at the end of the terms.
-  List<Widget> _mapDataSources() => widget.kind != LegalKind.terms
-      ? const []
-      : [
-          const SizedBox(height: 8),
-          Text(
-            tr.legalMapDataSources,
-            key: const ValueKey('legal-map-data-sources'),
-            style: _style.copyWith(fontWeight: FontWeight.w600),
+  /// The document in one white band, and under the terms who made the area
+  /// outlines of preferred areas (v0.18.172,
+  /// `contract.json#preferredAreas.attribution`: SCB CC0, IGN Licence
+  /// Ouverte 2.0) in a second one.
+  Widget _text(List<String> paragraphs, {Key? key}) {
+    Widget band(List<Widget> words) => MoveraBand(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(15.64, 13, 15.64, 13.6),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: words,
           ),
-          const SizedBox(height: 4),
-          Text(tr.legalMapDataSourcesBody, style: _style),
-        ];
-
-  static const _style = TextStyle(
-    color: Color(0xFF3F4A50),
-    fontSize: 14,
-    height: 1.45,
-  );
+        ),
+      ],
+    );
+    return ListView(
+      key: key,
+      padding: EdgeInsets.only(
+        top: 22.8,
+        bottom: 28 + MediaQuery.paddingOf(context).bottom,
+      ),
+      children: [
+        band([
+          for (final (i, paragraph) in paragraphs.indexed)
+            Padding(
+              padding: EdgeInsets.only(top: i == 0 ? 0 : 10.8),
+              child: Text(paragraph, style: bandSentence),
+            ),
+        ]),
+        if (widget.kind == LegalKind.terms) ...[
+          const SizedBox(height: 15.3),
+          band([
+            Semantics(
+              header: true,
+              child: Text(
+                tr.legalMapDataSources,
+                key: const ValueKey('legal-map-data-sources'),
+                style: MoveraPageText.heading.copyWith(
+                  fontSize: 16,
+                  height: 22 / 16,
+                ),
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(tr.legalMapDataSourcesBody, style: bandSentence),
+          ]),
+        ],
+      ],
+    );
+  }
 }

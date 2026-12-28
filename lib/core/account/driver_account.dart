@@ -5,6 +5,7 @@ library;
 import 'package:movera/core/admin/driver_home_admin_content.dart';
 import 'package:movera/core/notifications/notice_groups.dart';
 import 'package:movera/core/money/money.dart';
+import 'package:movera/core/payout/bank_details.dart';
 
 String? _text(Object? value) =>
     value is String && value.isNotEmpty ? value : null;
@@ -154,7 +155,7 @@ class FleetSummary {
 class DriverDrivingTime {
   const DriverDrivingTime({
     required this.drivenMinutes,
-    required this.maxMinutes,
+    this.maxMinutes,
     this.reached = false,
     this.canDriveAt,
     this.resetAfterOfflineHours,
@@ -163,7 +164,9 @@ class DriverDrivingTime {
   factory DriverDrivingTime.fromJson(Map<String, dynamic> json) =>
       DriverDrivingTime(
         drivenMinutes: _whole(json['drivenMinutes']),
-        maxMinutes: _whole(json['maxMinutes']),
+        maxMinutes: json['maxMinutes'] is num
+            ? _whole(json['maxMinutes'])
+            : null,
         reached: json['reached'] == true,
         canDriveAt: _time(json['canDriveAt']),
         resetAfterOfflineHours: json['resetAfterOfflineHours'] is num
@@ -172,7 +175,9 @@ class DriverDrivingTime {
       );
 
   final int drivenMinutes;
-  final int maxMinutes;
+
+  /// 0 = no limit; null when the server did not send it.
+  final int? maxMinutes;
   final bool reached;
   final DateTime? canDriveAt;
 
@@ -196,7 +201,10 @@ class DriverAccount {
     this.country,
     this.cityId,
     this.language,
+    this.appLanguage,
+    this.knowsAppLanguage = false,
     this.zoneIds = const [],
+    this.categoryIds = const [],
     this.vehicleId,
     this.fleet,
     this.payoutTo,
@@ -231,7 +239,10 @@ class DriverAccount {
       country: _text(json['country']),
       cityId: _text(json['cityId']),
       language: _text(json['language']),
+      appLanguage: _text(json['appLanguage']),
+      knowsAppLanguage: json.containsKey('appLanguage'),
       zoneIds: _strings(json['zoneIds']),
+      categoryIds: _strings(json['categoryIds']),
       vehicleId: _text(json['vehicleId']),
       fleet: fleet is Map ? FleetSummary.fromJson(_map(fleet)) : null,
       payoutTo: _text(json['payoutTo']),
@@ -289,7 +300,17 @@ class DriverAccount {
   final String? country;
   final String? cityId;
   final String? language;
+
+  /// `Driver.appLanguage` (contract `noticeLanguage.appLanguage`): the
+  /// language the server was last told the app shows; null: never told.
+  final String? appLanguage;
+
+  /// False: a server from before that field. It is told nothing.
+  final bool knowsAppLanguage;
   final List<String> zoneIds;
+
+  /// The ride categories the admin gave him with his car.
+  final List<String> categoryIds;
   final String? vehicleId;
   final FleetSummary? fleet;
 
@@ -820,6 +841,13 @@ class ServerNotification {
   /// (which opens the bell list on the notice), opens the Pay Movera screen.
   bool get opensPayMovera =>
       kind == 'driver_pay_movera' || deepLink == 'movera-driver://pay-movera';
+
+  /// Contract `driverBankDetails`: his bank was approved or refused; a tap
+  /// opens My bank, which says the state (never why).
+  bool get opensMyBank =>
+      kind == BankDetailsWire.approvedNotice ||
+      kind == BankDetailsWire.refusedNotice ||
+      deepLink == BankDetailsWire.link;
 
   /// Contract v0.18.3 `reviewNotices` (R6): the document of a
   /// `document_approved` / `document_rejected` notice, from its deep link
