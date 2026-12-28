@@ -44,6 +44,8 @@ void main() {
     }
   });
 
+  // 2026-12-26: the copy is v0.18.336 (movera-contracts dc18c570), the same in
+  // all five repositories; the claim stays 0.18.252. Before:
   // Release session 21:50: the copy is v0.18.263 (movera-contracts c55c4811,
   // the cleaning fee's own payout lines). Before: v0.18.262 (ANSWERS 18:28),
   // (movera-contracts d5fa63a4); the app still claims 0.18.252
