@@ -53,7 +53,7 @@ void main() {
   // Bank page: the copy was v0.18.332 (movera-contracts fd08b5f4, branch
   // claude/driver-bank-checked); the claim is unchanged.
   // T25, driver 115: the copy is the working number v0.18.336.1
-  // (movera-contracts 731e49aa, branch claude/a2-bank-join) = contracts
+  // (movera-contracts 09e5f3e2, branch claude/a2-bank-join) = contracts
   // main 0.18.336 (dc18c570) joined with the whole driver bank (fc2ee2d5),
   // the owner's order of 27 Dec; the release session gives the real number.
   test('the copy is contract v0.18.336.1', () {
