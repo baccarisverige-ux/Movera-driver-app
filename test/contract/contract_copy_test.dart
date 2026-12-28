@@ -58,10 +58,12 @@ void main() {
   // the owner's order of 27 Dec; the release session gives the real number.
   // Train A (2026 jobs 4 and 3): the copy is v0.18.341 (movera-contracts
   // 34584209); copy only, the claim is unchanged.
-  test('the copy is contract v0.18.341', () {
+  // Job 13 (2026): the copy is v0.18.342 (movera-contracts b4a553b2, on top
+  // of 0.18.341); copy only, the driver reads nothing new from it.
+  test('the copy is contract v0.18.342', () {
     expect(
       File('contracts/contract.json').readAsStringSync(),
-      contains('"version": "0.18.341"'),
+      contains('"version": "0.18.342"'),
     );
   });
 
