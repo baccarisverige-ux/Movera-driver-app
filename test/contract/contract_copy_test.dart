@@ -56,10 +56,12 @@ void main() {
   // (movera-contracts 0d989e9c, branch claude/a2-bank-join) = contracts
   // main 0.18.336 (dc18c570) joined with the whole driver bank (fc2ee2d5),
   // the owner's order of 27 Dec; the release session gives the real number.
-  test('the copy is contract v0.18.339', () {
+  // Train A (2026 jobs 4 and 3): the copy is v0.18.341 (movera-contracts
+  // 34584209); copy only, the claim is unchanged.
+  test('the copy is contract v0.18.341', () {
     expect(
       File('contracts/contract.json').readAsStringSync(),
-      contains('"version": "0.18.339"'),
+      contains('"version": "0.18.341"'),
     );
   });
 
