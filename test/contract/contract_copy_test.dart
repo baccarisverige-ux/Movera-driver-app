@@ -50,13 +50,15 @@ void main() {
   // (g30/claim_gate_test.dart says why). Before: v0.18.254 (L-DRIVER-CARD-PAYS).
   // Bank page: the copy was v0.18.332 (movera-contracts fd08b5f4, branch
   // claude/driver-bank-checked); the claim is unchanged.
-  // T25, driver 115: the copy is v0.18.336 (movera-contracts dc18c570,
-  // contracts main), the same as driver main; the bank text of 0.18.332 is
-  // not on contracts main yet and comes back with its own release.
-  test('the copy is contract v0.18.336', () {
+  // T25, driver 115: the copy is the working number v0.18.336.1
+  // (movera-contracts f8493758, branch claude/a2-bank-texts) = contracts
+  // main 0.18.336 (dc18c570) plus only the bank text `driverBankDetails`
+  // and its two notices, word for word; the release session gives the real
+  // number. The rest of the bank branch comes with the bank release.
+  test('the copy is contract v0.18.336.1', () {
     expect(
       File('contracts/contract.json').readAsStringSync(),
-      contains('"version": "0.18.336"'),
+      contains('"version": "0.18.336.1"'),
     );
   });
 
