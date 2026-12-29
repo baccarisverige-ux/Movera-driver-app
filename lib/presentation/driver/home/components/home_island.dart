@@ -148,9 +148,12 @@ class HomeIslandPicture extends StatelessWidget {
 
 /// The white surface of the island and of Home's round buttons.
 class HomeTopSurface extends StatelessWidget {
-  const HomeTopSurface({super.key, required this.child, this.ring});
+  const HomeTopSurface({super.key, required this.child, this.ring, this.fill});
 
   final Widget child;
+
+  /// New Year designs 11, 12 and 18: a reversed red or green island.
+  final Color? fill;
 
   /// A 2 px ring while Radar offers are up.
   final Color? ring;
@@ -161,14 +164,14 @@ class HomeTopSurface extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
-    decoration: const BoxDecoration(
+    decoration: BoxDecoration(
       borderRadius: _radius,
-      color: Color(0xFFFFFFFF),
+      color: fill ?? const Color(0xFFFFFFFF),
       // T18 (APPROVED-driver-home.png): a thin light grey edge.
-      border: Border.fromBorderSide(
+      border: const Border.fromBorderSide(
         BorderSide(color: HomeIslandLook.edge, width: .5),
       ),
-      boxShadow: [
+      boxShadow: const [
         BoxShadow(
           color: Color(0x1F1E1E1E),
           offset: Offset(0, 0.6),
@@ -223,7 +226,11 @@ class HomeIslandShell extends StatelessWidget {
     this.exclusive = false,
     required this.touch,
     required this.child,
+    this.fill,
   });
+
+  /// New Year designs 11, 12 and 18: the island red or green.
+  final Color? fill;
 
   final double width;
 
@@ -253,6 +260,7 @@ class HomeIslandShell extends StatelessWidget {
           child: HomeTopSurface(
             key: const ValueKey<String>('home-island'),
             ring: offers || exclusive ? offerRing : null,
+            fill: fill,
             child: SizedBox.expand(child: child),
           ),
         ),

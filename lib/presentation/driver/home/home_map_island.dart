@@ -12,12 +12,24 @@ extension _HomeMapIsland on _DriverHomeState {
       !_HomeExclusive(this)._exclusiveLive &&
       !_HomeReservation(this)._reservationOnDock;
 
-  Widget _islandFaceView() {
+  /// New Year design 1 (owner 29 Dec 2026): last trip hidden, last trip
+  /// shown, today; the eye button says whether the money shows.
+  Widget _islandFaceView(double width) {
     switch (_islandFace) {
       case _IslandFace.hidden:
-        return DigitalIslandParts.hiddenFace(
-          label: _waybills.last?.fare,
-          light: true,
+        return ValueListenableBuilder<String?>(
+          key: const ValueKey<String>('island-hidden'),
+          valueListenable: Money.zoneCurrencyChanges,
+          builder: (context, _, _) => ValueListenableBuilder<String?>(
+            valueListenable: TodayEarnings.label,
+            builder: (context, _, _) => IslandMoneyFace(
+              label: tr.lastTrip,
+              value: '',
+              unit: DigitalIslandParts.unitOf(_waybills.last?.fare),
+              islandWidth: width,
+              hidden: true,
+            ),
+          ),
         );
       case _IslandFace.lastTrip:
         if (_lastTripSettling) {
@@ -27,16 +39,25 @@ extension _HomeMapIsland on _DriverHomeState {
             light: true,
           );
         }
-        return DigitalIslandParts.amountFace(
-          'island-last-trip',
-          tr.lastTrip,
-          _lastTripFareLabel,
-          light: true,
+        return IslandMoneyFace(
+          key: const ValueKey<String>('island-last-trip'),
+          label: tr.lastTrip,
+          value: _lastTripFareLabel,
+          unit: DigitalIslandParts.unitOf(_waybills.last?.fare),
+          islandWidth: width,
         );
       case _IslandFace.today:
-        return DigitalIslandParts.todayFace(light: true);
-      case _IslandFace.history:
-        return DigitalIslandParts.historyFace(light: true);
+        return ValueListenableBuilder<String?>(
+          key: const ValueKey<String>('island-today'),
+          valueListenable: TodayEarnings.label,
+          builder: (context, total, _) => IslandMoneyFace(
+            key: const ValueKey<String>('island-today-amount'),
+            label: tr.todayCaps,
+            value: total ?? TodayEarnings.unknown,
+            unit: DigitalIslandParts.unitOf(total),
+            islandWidth: width,
+          ),
+        );
     }
   }
 
@@ -45,16 +66,15 @@ extension _HomeMapIsland on _DriverHomeState {
     required double width,
     bool hold = false,
   }) {
-    return HomeMessageFace(
+    // New Year designs 1 to 18: the icon 19 and the words 13.5 semi-bold,
+    // the island fitted to them (a hold's tap still opens what fixes it).
+    return IslandNoticeFace(
       key: ValueKey<String>(
         hold
             ? 'island-hold-${message.title}'
             : 'island-message-$_islandMessageSeq',
       ),
-      title: message.title,
-      picture: HomeIslandLook.pictureOf(message),
-      islandWidth: width,
-      tappable: hold,
+      message: message,
     );
   }
 
@@ -101,7 +121,8 @@ extension _HomeMapIsland on _DriverHomeState {
     message.onTap?.call();
   }
 
-  /// Hidden total → last trip → today's total → Ride history → hidden.
+  /// Hidden total → last trip → today's total → hidden (New Year design 1:
+  /// Ride history left the island; holding it offline still opens it).
   /// Left untouched for 5 s, the island goes back to the hidden total.
   void _onIslandEarningsTap() {
     // The touch only closed "Finding trips" or a waiting message.

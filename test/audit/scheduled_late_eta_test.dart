@@ -436,7 +436,7 @@ void main() {
         final late = record.lateMinutes;
         expect(
           _saidTitles,
-          contains('Given to another driver: $late min late'),
+          contains('Reassigned · $late min late'),
         );
         expect(
           ScheduledRideStore.backupNote.value,

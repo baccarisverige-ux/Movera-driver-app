@@ -8533,7 +8533,7 @@ abstract class AppLocalizations {
   /// Admin text key island.leaveNow (Content › Driver app texts).
   ///
   /// In en, this message translates to:
-  /// **'Leave now for {time} pickup'**
+  /// **'Leave for {time}'**
   String islandLeaveNow(Object time);
 
   /// Admin text key island.headToPickup (Content › Driver app texts).
@@ -8551,7 +8551,7 @@ abstract class AppLocalizations {
   /// Admin text key island.lateReassigned (Content › Driver app texts). The ETA showed the driver would reach the scheduled pickup too late, so the ride went to another driver.
   ///
   /// In en, this message translates to:
-  /// **'Given to another driver: {minutes} min late'**
+  /// **'Reassigned · {minutes} min late'**
   String islandLateReassigned(Object minutes);
 
   /// Admin text key island.cashOn (Content › Driver app texts).

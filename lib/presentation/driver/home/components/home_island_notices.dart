@@ -10,18 +10,36 @@ import 'package:movera/presentation/driver/home/components/island_messages.dart'
 class HomeIslandNotices {
   const HomeIslandNotices._();
 
+  /// Design 7: the green line under "Radar online" (the icon's green).
+  static const int onlineLine = 0xFF17A25B;
+
+  /// Design 8: "Radar offline", its info icon and its line in red.
+  static const int offlineRed = 0xFFEF4444;
+
+  /// Design 13: the blue line under "New reservation" (the icon's blue).
+  static const int reservationLine = 0xFF2A69ED;
+
+  /// Design 4: "Taken by another driver" as today, only narrower.
+  static const double takenWidth = 238;
+
+  /// Designs 11, 12 and 17: as wide as today.
+  static const double keptWidth = 250;
+
   static IslandMessage get online => IslandMessage(
     title: driverText(DriverTexts.islandOnline),
     tone: IslandTone.success,
     priority: IslandPriority.low,
     live: true,
     group: 'online',
+    underline: onlineLine,
   );
 
   static IslandMessage get offline => IslandMessage(
     title: driverText(DriverTexts.islandOffline),
     priority: IslandPriority.low,
     group: 'online',
+    underline: offlineRed,
+    iconColor: offlineRed,
   );
 
   /// §3.3: the full-screen Radar list cannot open now.
@@ -36,6 +54,7 @@ class HomeIslandNotices {
     title: driverText(DriverTexts.islandRiderCancelled),
     tone: IslandTone.alert,
     priority: IslandPriority.high,
+    look: IslandLook.riderCancelled,
   );
 
   /// X5: admin reassigned the trip or released the reservation.
@@ -60,19 +79,34 @@ class HomeIslandNotices {
     Money? fee, {
     bool onTrip = false,
     String? feeKind,
-  }) => IslandMessage(
-    title:
-        driverText(
-          onTrip
-              ? DriverTexts.islandRiderEndedTrip
-              : DriverTexts.islandRiderCancelled,
-        ) +
-        (fee == null && feeKind != null
-            ? ' · ${feeKind == 'no_show' ? tr.feeKindNoShowShort : tr.feeKindCancelShort}'
-            : feeSuffix(fee)),
-    tone: IslandTone.alert,
-    priority: IslandPriority.high,
-  );
+  }) {
+    final words = driverText(
+      onTrip
+          ? DriverTexts.islandRiderEndedTrip
+          : DriverTexts.islandRiderCancelled,
+    );
+    // Design 1 (owner 29 Dec 2026): "Rider cancelled" with the owner's red
+    // icon and the driver's fee in green under it, "+4,50 €".
+    if (!onTrip && fee != null && fee.minorUnits > 0) {
+      return IslandMessage(
+        title: words,
+        tone: IslandTone.alert,
+        priority: IslandPriority.high,
+        look: IslandLook.riderCancelled,
+        detail: '+${fee.formattedShort}',
+      );
+    }
+    return IslandMessage(
+      title:
+          words +
+          (fee == null && feeKind != null
+              ? ' · ${feeKind == 'no_show' ? tr.feeKindNoShowShort : tr.feeKindCancelShort}'
+              : feeSuffix(fee)),
+      tone: IslandTone.alert,
+      priority: IslandPriority.high,
+      look: onTrip ? IslandLook.fitted : IslandLook.riderCancelled,
+    );
+  }
 
   /// R15-7: an accepted reservation, "14:00 cancelled · +105 kr".
   static IslandMessage reservationCancelled(String time, Money? fee) =>
@@ -106,6 +140,7 @@ class HomeIslandNotices {
     title: driverText(DriverTexts.islandMatching),
     priority: IslandPriority.low,
     group: 'radar-match',
+    look: IslandLook.accepting,
   );
 
   static IslandMessage get matched => IslandMessage(
@@ -113,12 +148,15 @@ class HomeIslandNotices {
     tone: IslandTone.success,
     priority: IslandPriority.low,
     group: 'radar-match',
+    look: IslandLook.accepted,
   );
 
   static IslandMessage get takenByOther => IslandMessage(
     title: driverText(DriverTexts.islandTakenByOther),
     tone: IslandTone.warning,
     group: 'radar-match',
+    look: IslandLook.kept,
+    width: takenWidth,
   );
 
   static IslandMessage get tripUnavailable => IslandMessage(
@@ -132,6 +170,7 @@ class HomeIslandNotices {
     title: tr.offerAccepting,
     priority: IslandPriority.low,
     group: 'radar-match',
+    look: IslandLook.accepting,
   );
 
   /// G4 decisions 4 and 5 (contract v0.18.6 `driverOffers.acceptCheck`):
@@ -167,19 +206,39 @@ class HomeIslandNotices {
 
   /// R10-7: why going online waits, kept on the island (red) until it is
   /// fixed. A tap opens what fixes it.
-  static IslandMessage _hold(String title, VoidCallback onTap) => IslandMessage(
+  static IslandMessage _hold(
+    String title,
+    VoidCallback onTap, {
+    IslandLook look = IslandLook.fitted,
+    double? width,
+    bool semiBold = false,
+  }) => IslandMessage(
     title: title,
     tone: IslandTone.alert,
     priority: IslandPriority.high,
     onTap: onTap,
     group: 'hold',
+    look: look,
+    width: width,
+    semiBold: semiBold,
   );
 
-  static IslandMessage holdSuspended(VoidCallback onTap) =>
-      _hold(driverText(DriverTexts.islandAccountOnHold), onTap);
+  /// Design 11: red island, white words a little thinner, 250 wide.
+  static IslandMessage holdSuspended(VoidCallback onTap) => _hold(
+    driverText(DriverTexts.islandAccountOnHold),
+    onTap,
+    look: IslandLook.reversedRed,
+    width: keptWidth,
+    semiBold: true,
+  );
 
-  static IslandMessage holdNotActive(VoidCallback onTap) =>
-      _hold(driverText(DriverTexts.islandAccountNotActive), onTap);
+  /// Design 12: red island, white bold words, 250 wide.
+  static IslandMessage holdNotActive(VoidCallback onTap) => _hold(
+    driverText(DriverTexts.islandAccountNotActive),
+    onTap,
+    look: IslandLook.reversedRed,
+    width: keptWidth,
+  );
 
   static IslandMessage holdRest(String time, VoidCallback onTap) =>
       _hold(driverText(DriverTexts.islandRestUntil, {'time': time}), onTap);
@@ -210,6 +269,7 @@ class HomeIslandNotices {
   static IslandMessage get newReservation => IslandMessage(
     title: driverText(DriverTexts.islandNewReservation),
     group: 'reservation',
+    underline: reservationLine,
   );
 
   /// An Exclusive offer arrives on Home: info blue, with a bolt.
@@ -238,6 +298,8 @@ class HomeIslandNotices {
     title: driverText(DriverTexts.islandReservationAcceptedAt, {'time': time}),
     tone: IslandTone.success,
     group: 'reservation',
+    look: IslandLook.kept,
+    width: keptWidth,
   );
 
   /// The driver tapped Accept on the radar; the server picks one driver.
@@ -245,6 +307,7 @@ class HomeIslandNotices {
     title: driverText(DriverTexts.islandMatching),
     priority: IslandPriority.low,
     group: 'reservation',
+    look: IslandLook.accepting,
   );
 
   /// This driver's claim lost (R25): another driver was first, or was
@@ -310,6 +373,7 @@ class HomeIslandNotices {
         tone: IslandTone.success,
         priority: IslandPriority.high,
         group: 'scheduled',
+        look: IslandLook.reversedGreen,
       );
 
   /// "Leave now" passed and the driver is not on the way.
@@ -335,6 +399,7 @@ class HomeIslandNotices {
     tone: IslandTone.alert,
     priority: IslandPriority.high,
     group: 'scheduled',
+    look: IslandLook.reversedRed,
   );
 
   /// Q23: the driver's Cash switch in the Home sheet.
@@ -385,6 +450,7 @@ class HomeIslandNotices {
     tone: IslandTone.alert,
     priority: IslandPriority.high,
     group: 'documents',
+    look: IslandLook.reversedRed,
   );
 
   /// Q26: the new document is with Movera; going online waits for it.

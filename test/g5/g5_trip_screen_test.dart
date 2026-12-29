@@ -699,7 +699,9 @@ void main() {
       await _frames(tester, 30);
       expect(find.byType(AcceptRide), findsNothing);
       final message = IslandMessages.take();
-      expect(message?.title, 'Rider cancelled · +4,92 €');
+      // New Year design 4: the words, and the share on a line under them.
+      expect(message?.title, 'Rider cancelled');
+      expect(message?.detail, '+4,92 €');
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump(const Duration(seconds: 1));
     },

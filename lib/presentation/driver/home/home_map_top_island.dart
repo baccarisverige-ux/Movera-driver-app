@@ -91,21 +91,15 @@ extension _HomeMapTopIsland on _DriverHomeState {
               maxWidth,
             )
             .toDouble();
+    // New Year designs 2 to 18 (owner 29 Dec 2026): a message's island is
+    // fitted to its words (or as wide as its design says).
+    double fitted(double islandWidth) =>
+        math.min(islandWidth, maxWidth).toDouble();
     final double width;
     if (feedDown != null) {
-      width = around(
-        HomeMessageFace.widthFor(context, feedDown.title),
-        messageFace: true,
-      );
+      width = fitted(NoticeLook.widthFor(context, feedDown));
     } else if (message != null) {
-      width = around(
-        HomeMessageFace.widthFor(
-          context,
-          message.title,
-          tappable: hold != null,
-        ),
-        messageFace: true,
-      );
+      width = fitted(NoticeLook.widthFor(context, message));
     } else if (reservation != null) {
       width = around(DigitalReservationFace.widthFor(context, reservation));
     } else if (exclusive != null) {
@@ -113,7 +107,8 @@ extension _HomeMapTopIsland on _DriverHomeState {
     } else if (radar) {
       width = around(DigitalRadarOffersFace.widthFor(context, radarOffers));
     } else if (waiting) {
-      width = around(
+      // Design 6: "Finding trips" text-fit and 12 % longer; a tip fitted.
+      width = fitted(
         DigitalWaitingFace.widthFor(
           context,
           waitingTitle,
@@ -129,7 +124,8 @@ extension _HomeMapTopIsland on _DriverHomeState {
         ),
       );
     } else {
-      width = _islandWake >= 1 ? rest : 72;
+      // Design 1: the money island (island-approved-4-white-fr.png).
+      width = _islandWake >= 1 ? fitted(IslandMoneyFace.width) : 72;
     }
     const buttonInset = HomeIslandLook.side - HomeIslandLook.slop;
     return SizedBox(
@@ -145,6 +141,10 @@ extension _HomeMapTopIsland on _DriverHomeState {
               onPointerDown: (_) => _islandWaiting.touch(),
               child: HomeIslandShell(
                 width: width,
+                // Designs 11, 12 and 18: a reversed red or green island.
+                fill: feedDown == null && message != null
+                    ? NoticeLook.fillOf(message)
+                    : null,
                 // T21 (owner 27 Dec): the blue ring shows EVERY time an
                 // offer waits, Exclusive and Radar, also while a message
                 // (or anything else) is on the island, from the moment it
@@ -170,12 +170,6 @@ extension _HomeMapTopIsland on _DriverHomeState {
                       _islandWake < 2,
                   child: GestureDetector(
                     behavior: HitTestBehavior.opaque,
-                    onHorizontalDragEnd: (details) {
-                      if (_islandFace == _IslandFace.history &&
-                          (details.primaryVelocity ?? 0).abs() > 80) {
-                        _openRideHistoryFromIsland();
-                      }
-                    },
                     child: InkWell(
                       key: const ValueKey<String>('last-trip-launcher'),
                       splashFactory: NoSplash.splashFactory,
@@ -260,7 +254,7 @@ extension _HomeMapTopIsland on _DriverHomeState {
                           eta: _destinationEta,
                         )
                       : _islandWake >= 2
-                      ? _islandFaceView()
+                      ? _islandFaceView(width)
                       : const SizedBox(key: ValueKey<String>('island-asleep')),
                 ),
               ),
@@ -312,11 +306,9 @@ extension _HomeMapTopIsland on _DriverHomeState {
   /// D4: "No connection" while the offer feed stays down; one face for
   /// the whole outage (no replay of the switch on every build).
   Widget _islandFeedDownView(IslandMessage line, double width) {
-    return HomeMessageFace(
+    return IslandNoticeFace(
       key: const ValueKey<String>('island-offer-feed-down'),
-      title: line.title,
-      picture: HomeIslandLook.pictureOf(line),
-      islandWidth: width,
+      message: line,
     );
   }
 

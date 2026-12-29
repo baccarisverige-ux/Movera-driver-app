@@ -40,6 +40,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sliding_up_panel/sliding_up_panel.dart';
 
 import '../../integration_test/headless_map_platform.dart';
+import '../harness/island_money_finder.dart';
 
 // Wave 3 (D3.2, part a): Home's island notices, Radar, map sheet.
 // - driver-u110 / driver-u126: a notice posted while a screen covers
@@ -1003,12 +1004,12 @@ void main() {
       tester.widget<InkWell>(launcher).onTap!.call();
       await _frames(tester, const Duration(milliseconds: 600));
       expect(find.text('LAST TRIP'), findsOneWidget);
-      expect(find.text('126 kr'), findsNothing, reason: 'no sample figure');
+      expect(moneyShown('126 kr'), findsNothing, reason: 'no sample figure');
       tester.widget<InkWell>(launcher).onTap!.call();
       await _frames(tester, const Duration(milliseconds: 600));
       expect(find.text('TODAY'), findsOneWidget);
-      expect(find.text('183.25 kr'), findsNothing);
-      expect(find.text('261,00 kr'), findsOneWidget);
+      expect(moneyShown('183.25 kr'), findsNothing);
+      expect(moneyShown('261,00 kr'), findsOneWidget);
       await _end(tester);
     });
 
@@ -1032,8 +1033,8 @@ void main() {
       await tester.tap(middle);
       await _frames(tester, const Duration(milliseconds: 600));
       expect(find.text('TODAY'), findsOneWidget);
-      expect(find.text('183.25 kr'), findsNothing);
-      expect(find.text('261,00 kr'), findsOneWidget);
+      expect(moneyShown('183.25 kr'), findsNothing);
+      expect(moneyShown('261,00 kr'), findsOneWidget);
       await _end(tester);
     });
   });
@@ -1094,9 +1095,17 @@ void main() {
     }
 
     Future<void> closeIsland(WidgetTester tester) async {
-      // Left alone, the island goes back to its hidden face.
+      // Left alone, the island goes back to its hidden face (New Year
+      // design 1: that face is labelled LAST TRIP too, with dots).
       await _frames(tester, const Duration(seconds: 6));
-      expect(find.text('LAST TRIP'), findsNothing);
+      expect(
+        find.byKey(const ValueKey<String>('island-last-trip')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(const ValueKey<String>('island-hidden')),
+        findsOneWidget,
+      );
     }
 
     testWidgets('60,00 kr + a 30,00 kr tip shows 90,00 kr', (tester) async {
@@ -1104,8 +1113,8 @@ void main() {
       await _pumpHome(tester, online: false);
       await _frames(tester, const Duration(seconds: 3));
       await openLastTrip(tester);
-      expect(find.text('90,00 kr'), findsOneWidget);
-      expect(find.text('60,00 kr'), findsNothing);
+      expect(moneyShown('90,00 kr'), findsOneWidget);
+      expect(moneyShown('60,00 kr'), findsNothing);
       await _end(tester);
     });
 
@@ -1117,13 +1126,13 @@ void main() {
       await _pumpHome(tester, online: false);
       await _frames(tester, const Duration(seconds: 3));
       await openLastTrip(tester);
-      expect(find.text('60,00 kr'), findsOneWidget, reason: 'no tip yet');
+      expect(moneyShown('60,00 kr'), findsOneWidget, reason: 'no tip yet');
       await closeIsland(tester);
       // The rider tips 30 kr after the trip.
       tipped = true;
       await openLastTrip(tester);
-      expect(find.text('90,00 kr'), findsOneWidget);
-      expect(find.text('60,00 kr'), findsNothing);
+      expect(moneyShown('90,00 kr'), findsOneWidget);
+      expect(moneyShown('60,00 kr'), findsNothing);
       await _end(tester);
     });
 
@@ -1135,11 +1144,11 @@ void main() {
       await _pumpHome(tester, online: false);
       await _frames(tester, const Duration(seconds: 3));
       await openLastTrip(tester);
-      expect(find.text('60,00 kr'), findsOneWidget);
+      expect(moneyShown('60,00 kr'), findsOneWidget);
       answer.complete(projection(tipped: true));
       await _frames(tester, const Duration(milliseconds: 300));
       expect(find.text('LAST TRIP'), findsOneWidget);
-      expect(find.text('90,00 kr'), findsOneWidget);
+      expect(moneyShown('90,00 kr'), findsOneWidget);
       await _end(tester);
     });
 
@@ -1167,7 +1176,7 @@ void main() {
       expect(reads, 2, reason: 'back on top: one read');
       expect(waybills.last!.fare, '90,00 kr', reason: 'no tap needed');
       await openLastTrip(tester);
-      expect(find.text('90,00 kr'), findsOneWidget);
+      expect(moneyShown('90,00 kr'), findsOneWidget);
       await closeIsland(tester);
       await _cover(tester);
       navigator.pop();
@@ -1237,7 +1246,7 @@ void main() {
       // Opening the face still reads it.
       await openLastTrip(tester);
       expect(reads, 1);
-      expect(find.text('90,00 kr'), findsOneWidget);
+      expect(moneyShown('90,00 kr'), findsOneWidget);
       await _end(tester);
     });
 
@@ -1250,7 +1259,7 @@ void main() {
       await _pumpHome(tester, online: false);
       await _frames(tester, const Duration(seconds: 3));
       await openLastTrip(tester);
-      expect(find.text('90,00 kr'), findsOneWidget);
+      expect(moneyShown('90,00 kr'), findsOneWidget);
       await _end(tester);
 
       final rows = await history.list();
@@ -1277,9 +1286,9 @@ void main() {
         200,
         scrollable: find.byType(Scrollable).last,
       );
-      expect(find.text('60,00 kr'), findsOneWidget);
-      expect(find.text('30,00 kr'), findsOneWidget);
-      expect(find.text('90,00 kr'), findsNothing);
+      expect(moneyShown('60,00 kr'), findsOneWidget);
+      expect(moneyShown('30,00 kr'), findsOneWidget);
+      expect(moneyShown('90,00 kr'), findsNothing);
       await _end(tester);
     });
 
@@ -1288,7 +1297,7 @@ void main() {
       await _pumpHome(tester, online: false);
       await _frames(tester, const Duration(seconds: 3));
       await openLastTrip(tester);
-      expect(find.text('60,00 kr'), findsOneWidget);
+      expect(moneyShown('60,00 kr'), findsOneWidget);
       await _end(tester);
     });
   });

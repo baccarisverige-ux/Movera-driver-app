@@ -223,7 +223,7 @@ class DriverTexts {
   );
   static const islandLeaveNow = DriverTextKey(
     'island.leaveNow',
-    'Leave now for {time} pickup',
+    'Leave for {time}',
     DriverTextArea.island,
   );
   static const islandHeadToPickup = DriverTextKey(
@@ -240,7 +240,7 @@ class DriverTexts {
   /// Late ETA: the driver would reach the scheduled pickup too late.
   static const islandLateReassigned = DriverTextKey(
     'island.lateReassigned',
-    'Given to another driver: {minutes} min late',
+    'Reassigned · {minutes} min late',
     DriverTextArea.island,
   );
   static const islandCashOn = DriverTextKey(

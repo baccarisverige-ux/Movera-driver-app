@@ -3,11 +3,13 @@ import 'package:movera/core/session/driver_runtime_config.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:movera/core/waybill/waybill.dart';
+import 'package:movera/presentation/driver/home/components/digital_island.dart';
 import 'package:movera/presentation/driver/home/components/home_island.dart';
 import 'package:movera/presentation/driver/home/components/island_messages.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:movera/presentation/driver/ride%20history/ride_history.dart';
 import 'package:sliding_up_panel/sliding_up_panel.dart';
+import '../../harness/island_money_finder.dart';
 import '_helpers.dart';
 
 void main() {
@@ -25,7 +27,7 @@ void main() {
     );
     // Launch: a small island and the two buttons, no money display yet.
     expect(tester.getSize(island).width, lessThan(100));
-    expect(find.text('•••• kr'), findsNothing);
+    expect(islandMoney('•••• kr'), findsNothing);
     expect(
       find.byKey(const ValueKey<String>('destination-mode-open')),
       findsOneWidget,
@@ -33,8 +35,8 @@ void main() {
     expect(find.byTooltip('Menu'), findsOneWidget);
 
     await wakeIsland(tester);
-    expect(tester.getSize(island).width, closeTo(155 * 1.12, 1));
-    expect(find.text('•••• kr'), findsOneWidget);
+    expect(tester.getSize(island).width, closeTo(IslandMoneyFace.width, 1));
+    expect(islandMoney('•••• kr'), findsOneWidget);
     expectNoException(tester);
   });
 
@@ -75,7 +77,7 @@ void main() {
     final island = find.byKey(const ValueKey<String>('last-trip-launcher'));
     expect(find.text('UPDATING'), findsOneWidget);
     expect(
-      find.descendant(of: island, matching: find.text('156,80 kr')),
+      find.descendant(of: island, matching: islandMoney('156,80 kr')),
       findsNothing,
     );
 
@@ -85,7 +87,7 @@ void main() {
     expect(find.text('UPDATING'), findsNothing);
     expect(find.text('LAST TRIP'), findsOneWidget);
     expect(
-      find.descendant(of: island, matching: find.text('156,80 kr')),
+      find.descendant(of: island, matching: islandMoney('156,80 kr')),
       findsOneWidget,
     );
     expectNoException(tester);
@@ -133,7 +135,7 @@ void main() {
     await advanceAnimation(tester, const Duration(milliseconds: 520));
     expect(find.text('Finding trips'), findsNothing);
     // The tap only closed it: the money display is on its hidden total.
-    expect(find.text('•••• kr'), findsOneWidget);
+    expect(islandMoney('•••• kr'), findsOneWidget);
     expectNoException(tester);
   });
 
@@ -169,17 +171,26 @@ void main() {
       matching: find.byType(HomeIslandShell),
     );
     final normal = tester.getSize(island);
-    expect(normal.width, closeTo(155 * 1.12, 1));
+    expect(normal.width, closeTo(IslandMoneyFace.width, 1));
     // 39.3 high, 12 % wider (owner 26 Dec).
     final painted = find.byKey(const ValueKey<String>('home-island'));
-    expect(tester.getSize(painted).width, closeTo(155 * 1.12, .01));
+    expect(tester.getSize(painted).width, closeTo(IslandMoneyFace.width, .01));
     expect(tester.getSize(painted).height, closeTo(39.3, .01));
 
     IslandMessages.show(const IslandMessage(title: 'Matched'));
     await advanceAnimation(tester, const Duration(milliseconds: 900));
     final short = tester.getSize(island);
-    // Short words: the size of a message.
-    expect(short.width, closeTo(250, 1));
+    // New Year: short words fit their text (icon + gap + words + ends, +12 %).
+    expect(
+      short.width,
+      closeTo(
+        NoticeLook.widthFor(
+          tester.element(island),
+          const IslandMessage(title: 'Matched'),
+        ),
+        1,
+      ),
+    );
 
     IslandMessages.reset();
     await tester.pump(const Duration(seconds: 4));
@@ -200,8 +211,8 @@ void main() {
     // And it goes back to the normal island afterwards.
     await tester.pump(const Duration(seconds: 3));
     await advanceAnimation(tester, const Duration(milliseconds: 900));
-    expect(tester.getSize(island).width, closeTo(155 * 1.12, 1));
-    expect(find.text('•••• kr'), findsOneWidget);
+    expect(tester.getSize(island).width, closeTo(IslandMoneyFace.width, 1));
+    expect(islandMoney('•••• kr'), findsOneWidget);
     expectNoException(tester);
   });
 
@@ -224,12 +235,12 @@ void main() {
     await tester.pump(const Duration(seconds: 4));
     await tap();
     await tester.pump(const Duration(seconds: 4));
-    expect(find.text('0,00 kr'), findsOneWidget);
+    expect(islandMoney('0,00 kr'), findsOneWidget);
     // Then 5 s without a touch brings back the hidden total.
     await tester.pump(const Duration(seconds: 1));
     await tester.pump(const Duration(milliseconds: 520));
-    expect(find.text('•••• kr'), findsOneWidget);
-    expect(find.text('0,00 kr'), findsNothing);
+    expect(islandMoney('•••• kr'), findsOneWidget);
+    expect(islandMoney('0,00 kr'), findsNothing);
     expectNoException(tester);
   });
 
@@ -309,37 +320,52 @@ void main() {
     await wakeIsland(tester);
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('Tap to see earnings'), findsNothing);
-    expect(find.text('•••• kr'), findsOneWidget);
+    expect(islandMoney('•••• kr'), findsOneWidget);
     expectNoException(tester);
   });
 
-  testWidgets('Sliding the island on Ride history opens Movera history', (
-    WidgetTester tester,
-  ) async {
-    addTearDown(() => tester.binding.setSurfaceSize(null));
-    await pumpHome(tester, const Size(375, 812));
-    await wakeIsland(tester);
+  testWidgets(
+    'New Year: taps cycle hidden, last trip, today; no history face',
+    (WidgetTester tester) async {
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await pumpHome(tester, const Size(375, 812));
+      await wakeIsland(tester);
 
-    final launcher = find.byKey(const ValueKey<String>('last-trip-launcher'));
-    for (var i = 0; i < 3; i++) {
-      tester.widget<InkWell>(launcher).onTap!.call();
-      await advanceAnimation(tester, const Duration(milliseconds: 520));
-    }
-    expect(find.text('Ride history'), findsOneWidget);
+      final launcher = find.byKey(const ValueKey<String>('last-trip-launcher'));
+      Future<void> tap() async {
+        tester.widget<InkWell>(launcher).onTap!.call();
+        await advanceAnimation(tester, const Duration(milliseconds: 520));
+      }
 
-    await tester.fling(launcher, const Offset(120, 0), 800);
-    await advanceAnimation(tester, const Duration(milliseconds: 420));
-    // LT-4: Ride history now loads on open (one more frame here).
-    await tester.pump(const Duration(milliseconds: 100));
+      expect(
+        find.byKey(const ValueKey<String>('island-hidden')),
+        findsOneWidget,
+      );
+      await tap();
+      expect(
+        find.byKey(const ValueKey<String>('island-last-trip')),
+        findsOneWidget,
+      );
+      await tap();
+      expect(
+        find.byKey(const ValueKey<String>('island-today')),
+        findsOneWidget,
+      );
+      // Design 1 has three faces: the next tap is the hidden total again.
+      await tap();
+      expect(
+        find.byKey(const ValueKey<String>('island-hidden')),
+        findsOneWidget,
+      );
+      expect(find.text('Ride history'), findsNothing);
 
-    expect(find.byType(DriverRideHistory), findsOneWidget);
-    expect(find.text('Earnings & history'), findsOneWidget);
-    expect(
-      find.byKey(const ValueKey<String>('history-overview')),
-      findsOneWidget,
-    );
-    expectNoException(tester);
-  });
+      // A sideways slide no longer opens anything.
+      await tester.fling(launcher, const Offset(120, 0), 800);
+      await advanceAnimation(tester, const Duration(milliseconds: 420));
+      expect(find.byType(DriverRideHistory), findsNothing);
+      expectNoException(tester);
+    },
+  );
 
   testWidgets('Exclusive sheet rises over the dock, its grey orb on top', (
     WidgetTester tester,

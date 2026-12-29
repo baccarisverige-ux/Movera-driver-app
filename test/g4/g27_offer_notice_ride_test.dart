@@ -173,8 +173,10 @@ void main() {
         .onMatch!
         .call();
     await _frames(tester, const Duration(milliseconds: 400));
-    // On the island; on the card's bar a circle turns.
-    expect(find.text('Matching…'), findsOneWidget);
+    // On the island (New Year: the words, then jumping dots drawn after
+    // them); on the card's bar a circle turns.
+    expect(find.text('Matching'), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('island-dots')), findsOneWidget);
     expect(
       find.byKey(const ValueKey<String>('offer-bar-turning')),
       findsOneWidget,
