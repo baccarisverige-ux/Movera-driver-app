@@ -178,7 +178,7 @@ void main() {
       await frames(tester, 6);
     }
 
-    testWidgets('four tiles in a glass window just above the keypad', (
+    testWidgets('four tiles in a glass window above the bar', (
       tester,
     ) async {
       await pumpHome(tester, language: 'en');
@@ -205,10 +205,12 @@ void main() {
         ),
         findsOneWidget,
       );
+      // DESIGN 28 (29 Dec): the window now sits in the middle of the
+      // screen (ny_quick_pages_folder_test.dart), above the bar.
       final window = tester.getRect(_key('home-quick-pages'));
       final bar = tester.getRect(_key('home-flat-bar'));
-      expect(bar.top - window.bottom, closeTo(8, 1));
-      expect(bar.right - window.right, closeTo(15, 1));
+      expect(window.bottom, lessThan(bar.top));
+      expect(window.center.dx, closeTo(bar.center.dx, 1));
       await shot(tester, 't18-06-quick-pages');
       await close(tester);
     });
