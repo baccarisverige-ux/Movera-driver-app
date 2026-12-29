@@ -1271,8 +1271,9 @@ class _DriverHomeState extends State<DriverHome>
     );
   }
 
-  /// T18: the bar's right icon: the Menu's four rows in a small glass
-  /// window above it, the same pages and the same badge as the Menu.
+  /// T18 / DESIGN 28: the bar's right icon: the Menu's four rows in a glass
+  /// pop-up in the middle of the screen, the same pages and the same badge
+  /// as the Menu.
   void _openQuickPages() {
     final session = accountSessionOf(context);
     void open(Widget page) =>
@@ -1280,7 +1281,6 @@ class _DriverHomeState extends State<DriverHome>
     unawaited(
       HomeQuickPages.show(
         context,
-        barHeight: MoveraSheetMetrics.collapsedHeight,
         pages: [
           HomeQuickPage(
             key: 'home-quick-wallet',

@@ -178,9 +178,7 @@ void main() {
       await frames(tester, 6);
     }
 
-    testWidgets('four tiles in a glass window above the bar', (
-      tester,
-    ) async {
+    testWidgets('four tiles in a glass window above the bar', (tester) async {
       await pumpHome(tester, language: 'en');
       final account = accountSessionOf(
         tester.element(find.byType(DriverHome)),

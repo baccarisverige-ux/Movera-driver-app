@@ -27,23 +27,36 @@ class HomeQuickPage {
   final Listenable? badgeChanges;
 }
 
-/// T18 (owner approved, APPROVED-driver-quick-pages.png): the bar's right
-/// icon opens a small see-through glass window right above it with the
-/// Menu's four rows as white rounded tiles. A tap outside closes it.
-/// Sizes are the approved picture's px / 3.069.
+/// DESIGN 28 (owner approved 29 Dec 2026, quick-pages-folder-grey-fr.png):
+/// the bar's right button opens a glass pop-up in the middle of the screen,
+/// like an iPhone folder: half the screen wide, square, big round corners,
+/// clear glass with a soft soap-bubble shine on its edge. Inside, the
+/// Menu's four rows as light grey tiles, 2 by 2, black icons, black names.
+/// The background is not darkened and not blurred; a touch anywhere closes
+/// the whole pop-up. Sizes are the approved picture's, as parts of the
+/// pop-up's width.
 abstract final class HomeQuickPages {
-  static const double width = 143;
-  static const double fromRight = 15;
+  /// The pop-up's width as a part of the screen's width.
+  static const double widthShare = .5;
 
-  /// Over the bar's top edge.
-  static const double aboveBar = 8;
-  static const double tile = 37.6;
-  static const double cell = 69;
+  static const double radiusShare = .11;
+  static const double tileShare = .252;
+
+  /// Tile centres, left to right.
+  static const List<double> columns = [.282, .718];
+
+  /// Tile tops, top to bottom.
+  static const List<double> rows = [.136, .554];
+
+  /// From a tile's top to the middle of its name.
+  static const double labelBelowTile = .316;
+  static const double labelShare = .45;
+  static const double fontShare = .052;
+  static const double iconShare = .1;
 
   static Future<void> show(
     BuildContext context, {
     required List<HomeQuickPage> pages,
-    required double barHeight,
   }) {
     return showGeneralDialog<void>(
       context: context,
@@ -53,36 +66,36 @@ abstract final class HomeQuickPages {
       transitionDuration: MediaQuery.disableAnimationsOf(context)
           ? Duration.zero
           : const Duration(milliseconds: 180),
-      pageBuilder: (dialogContext, _, _) => Stack(
-        children: [
-          Positioned(
-            right: fromRight,
-            bottom: barHeight + aboveBar,
-            child: HomeQuickPagesWindow(
-              pages: [
-                for (final page in pages)
-                  HomeQuickPage(
-                    key: page.key,
-                    icon: page.icon,
-                    label: page.label,
-                    badge: page.badge,
-                    badgeChanges: page.badgeChanges,
-                    // The window goes first, then the page opens.
-                    onOpen: () {
-                      Navigator.of(dialogContext).pop();
-                      page.onOpen();
-                    },
-                  ),
-              ],
-            ),
+      pageBuilder: (dialogContext, _, _) {
+        void close() => Navigator.of(dialogContext).pop();
+        return Center(
+          child: HomeQuickPagesWindow(
+            width: MediaQuery.sizeOf(dialogContext).width * widthShare,
+            onClose: close,
+            pages: [
+              for (final page in pages)
+                HomeQuickPage(
+                  key: page.key,
+                  icon: page.icon,
+                  label: page.label,
+                  badge: page.badge,
+                  badgeChanges: page.badgeChanges,
+                  // The pop-up goes first, then the page opens.
+                  onOpen: () {
+                    close();
+                    page.onOpen();
+                  },
+                ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
       transitionBuilder: (_, animation, _, child) => FadeTransition(
         opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
         child: ScaleTransition(
-          alignment: Alignment.bottomRight,
-          scale: Tween<double>(begin: .96, end: 1).animate(animation),
+          scale: Tween<double>(begin: .92, end: 1).animate(
+            CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
+          ),
           child: child,
         ),
       ),
@@ -91,49 +104,92 @@ abstract final class HomeQuickPages {
 }
 
 class HomeQuickPagesWindow extends StatelessWidget {
-  const HomeQuickPagesWindow({super.key, required this.pages});
+  const HomeQuickPagesWindow({
+    super.key,
+    required this.pages,
+    required this.width,
+    required this.onClose,
+  });
 
   final List<HomeQuickPage> pages;
+  final double width;
 
-  static const _radius = BorderRadius.all(Radius.circular(21));
+  /// A touch on the glass, outside the tiles.
+  final VoidCallback onClose;
 
   @override
   Widget build(BuildContext context) {
-    // One label size for all tiles: a word wider than its tile (fr
-    // "Programmées") makes every label a little smaller.
-    final shrink = pages
-        .map((page) => _Label.shrinkFor(context, page.label))
-        .fold(1.0, (a, b) => a < b ? a : b);
-    Widget row(Iterable<HomeQuickPage> two) => Row(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [for (final page in two) _Tile(page, shrink: shrink)],
+    final w = width;
+    final radius = BorderRadius.all(
+      Radius.circular(w * HomeQuickPages.radiusShare),
     );
+    final style = _Label.styleFor(w);
+    final room = w * HomeQuickPages.labelShare;
+    // One name size for all tiles: a word wider than its room makes every
+    // name a little smaller.
+    final shrink = pages
+        .map((page) => _Label.shrinkFor(context, page.label, style, room))
+        .fold(1.0, (a, b) => a < b ? a : b);
+    final tile = w * HomeQuickPages.tileShare;
     return Material(
       type: MaterialType.transparency,
-      child: ClipRRect(
-        borderRadius: _radius,
-        child: BackdropFilter(
-          filter: ui.ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-          child: DecoratedBox(
-            key: const ValueKey<String>('home-quick-pages'),
-            decoration: BoxDecoration(
-              borderRadius: _radius,
-              color: Colors.white.withValues(alpha: .38),
-              border: Border.all(
-                color: Colors.white.withValues(alpha: .7),
-                width: .7,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onClose,
+        child: ClipRRect(
+          borderRadius: radius,
+          child: BackdropFilter(
+            // Only behind the glass: the screen around stays sharp.
+            filter: ui.ImageFilter.blur(sigmaX: 3, sigmaY: 3),
+            child: DecoratedBox(
+              key: const ValueKey<String>('home-quick-pages'),
+              decoration: BoxDecoration(
+                borderRadius: radius,
+                color: Colors.white.withValues(alpha: .16),
               ),
-            ),
-            child: SizedBox(
-              width: HomeQuickPages.width,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(2.5, 16.5, 2.5, 8),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
+              child: SizedBox.square(
+                dimension: w,
+                child: Stack(
                   children: [
-                    for (var i = 0; i < pages.length; i += 2)
-                      row(pages.skip(i).take(2)),
+                    for (final (i, page) in pages.take(4).indexed) ...[
+                      Positioned(
+                        left: w * HomeQuickPages.columns[i % 2] - tile / 2,
+                        top: w * HomeQuickPages.rows[i ~/ 2],
+                        child: _Tile(
+                          page,
+                          size: tile,
+                          iconSize: w * HomeQuickPages.iconShare,
+                        ),
+                      ),
+                      Positioned(
+                        left: w * HomeQuickPages.columns[i % 2] - room / 2,
+                        top:
+                            w *
+                            (HomeQuickPages.rows[i ~/ 2] +
+                                HomeQuickPages.labelBelowTile),
+                        child: FractionalTranslation(
+                          translation: const Offset(0, -.5),
+                          child: IgnorePointer(
+                            child: _Label(
+                              page.label,
+                              style: style,
+                              room: room,
+                              shrink: shrink,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                    Positioned.fill(
+                      child: IgnorePointer(
+                        child: CustomPaint(
+                          key: const ValueKey<String>('home-quick-pages-shine'),
+                          painter: HomeQuickPagesShine(
+                            radius: w * HomeQuickPages.radiusShare,
+                          ),
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -145,11 +201,79 @@ class HomeQuickPagesWindow extends StatelessWidget {
   }
 }
 
+/// The soap-bubble shine on the glass edge: a thin soft rainbow line, a
+/// white rim inside it and a small light at the top left.
+class HomeQuickPagesShine extends CustomPainter {
+  const HomeQuickPagesShine({required this.radius});
+
+  final double radius;
+
+  /// Soft bubble colours, round the edge.
+  static const List<Color> rainbow = [
+    Color(0x99F7B8D6), // pink
+    Color(0x99FAD3A8), // peach
+    Color(0x99F3EDAA), // yellow
+    Color(0x99B5EBCB), // mint
+    Color(0x99A9DDF3), // sky
+    Color(0x99C7B9F2), // lilac
+    Color(0x99F7B8D6), // pink again: the circle closes
+  ];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final edge = RRect.fromRectAndRadius(
+      rect.deflate(.9),
+      Radius.circular(radius - .9),
+    );
+    canvas.drawRRect(
+      edge,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.8
+        ..shader = const SweepGradient(
+          colors: rainbow,
+          transform: GradientRotation(-.6),
+        ).createShader(rect),
+    );
+    canvas.drawRRect(
+      edge.deflate(1.4),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = .8
+        ..color = Colors.white.withValues(alpha: .7),
+    );
+    // The small light at the top left corner.
+    final light = Rect.fromCircle(
+      center: Offset(radius, radius),
+      radius: radius - 2.6,
+    );
+    canvas.drawArc(
+      light,
+      3.5,
+      .9,
+      false,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.4
+        ..strokeCap = StrokeCap.round
+        ..color = Colors.white.withValues(alpha: .9),
+    );
+  }
+
+  @override
+  bool shouldRepaint(HomeQuickPagesShine old) => old.radius != radius;
+}
+
 class _Tile extends StatelessWidget {
-  const _Tile(this.page, {required this.shrink});
+  const _Tile(this.page, {required this.size, required this.iconSize});
 
   final HomeQuickPage page;
-  final double shrink;
+  final double size;
+  final double iconSize;
+
+  /// The sheet's light grey.
+  static const grey = Color(0xFFF1F2F6);
 
   @override
   Widget build(BuildContext context) {
@@ -158,20 +282,20 @@ class _Tile extends StatelessWidget {
       clipBehavior: Clip.none,
       children: [
         DecoratedBox(
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.all(Radius.circular(10)),
-            boxShadow: [
-              BoxShadow(
-                color: Color(0x14142033),
-                offset: Offset(0, 1.5),
-                blurRadius: 4,
-              ),
-            ],
+          key: ValueKey<String>('${page.key}-tile'),
+          decoration: BoxDecoration(
+            color: grey,
+            borderRadius: BorderRadius.all(Radius.circular(size * .22)),
           ),
           child: SizedBox.square(
-            dimension: HomeQuickPages.tile,
-            child: Center(child: MoveraPageIcon.thin(page.icon, size: 16)),
+            dimension: size,
+            child: Center(
+              child: MoveraPageIcon.thin(
+                page.icon,
+                size: iconSize,
+                color: Colors.black,
+              ),
+            ),
           ),
         ),
         if (count != null)
@@ -208,44 +332,35 @@ class _Tile extends StatelessWidget {
         key: ValueKey<String>(page.key),
         behavior: HitTestBehavior.opaque,
         onTap: page.onOpen,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints.tightFor(
-            width: HomeQuickPages.cell,
-          ).copyWith(minHeight: HomeQuickPages.cell),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              switch ((badge, page.badgeChanges)) {
-                (null, _) => tile(null),
-                (final badge?, null) => tile(badge()),
-                (final badge?, final changes?) => ListenableBuilder(
-                  listenable: changes,
-                  builder: (_, _) => tile(badge()),
-                ),
-              },
-              const SizedBox(height: 6),
-              // A long label (fr "Historique des courses") takes a second
-              // line; no word is broken.
-              _Label(page.label, shrink: shrink),
-            ],
+        child: switch ((badge, page.badgeChanges)) {
+          (null, _) => tile(null),
+          (final badge?, null) => tile(badge()),
+          (final badge?, final changes?) => ListenableBuilder(
+            listenable: changes,
+            builder: (_, _) => tile(badge()),
           ),
-        ),
+        },
       ),
     );
   }
 }
 
 class _Label extends StatelessWidget {
-  const _Label(this.text, {required this.shrink});
+  const _Label(
+    this.text, {
+    required this.style,
+    required this.room,
+    required this.shrink,
+  });
 
   final String text;
+  final TextStyle style;
+  final double room;
   final double shrink;
 
-  static const _room = HomeQuickPages.cell - 4;
-
-  static const _style = TextStyle(
-    color: Color(0xFF1B1C20),
-    fontSize: 10.5,
+  static TextStyle styleFor(double width) => TextStyle(
+    color: Colors.black,
+    fontSize: width * HomeQuickPages.fontShare,
     fontWeight: FontWeight.w500,
     height: 1.2,
   );
@@ -253,31 +368,36 @@ class _Label extends StatelessWidget {
   static TextScaler _scaler(BuildContext context) =>
       MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3);
 
-  /// 1, or less when one word of [text] is wider than the tile.
-  static double shrinkFor(BuildContext context, String text) {
+  /// 1, or less when one word of [text] is wider than [room].
+  static double shrinkFor(
+    BuildContext context,
+    String text,
+    TextStyle style,
+    double room,
+  ) {
     var widest = 0.0;
     for (final word in text.split(' ')) {
       final painter = TextPainter(
-        text: TextSpan(text: word, style: _style),
+        text: TextSpan(text: word, style: style),
         textDirection: Directionality.of(context),
         textScaler: _scaler(context),
       )..layout();
       if (painter.width > widest) widest = painter.width;
       painter.dispose();
     }
-    return widest > _room ? _room / widest : 1.0;
+    return widest > room ? room / widest : 1.0;
   }
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    width: _room,
+    width: room,
     child: Text(
       text,
       maxLines: 2,
       overflow: TextOverflow.ellipsis,
       textAlign: TextAlign.center,
       textScaler: _scaler(context),
-      style: _style.copyWith(fontSize: _style.fontSize! * shrink),
+      style: style.copyWith(fontSize: style.fontSize! * shrink),
     ),
   );
 }

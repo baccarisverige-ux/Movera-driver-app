@@ -56,9 +56,7 @@ void main() {
     await close(tester);
   });
 
-  testWidgets('the background is not darkened and not blurred', (
-    tester,
-  ) async {
+  testWidgets('the background is not darkened and not blurred', (tester) async {
     await pumpHome(tester, language: 'fr');
     await _open(tester);
     for (final barrier in tester.widgetList<ModalBarrier>(
@@ -176,9 +174,7 @@ void main() {
   test('the shine is a soft rainbow', () {
     final colors = HomeQuickPagesShine.rainbow;
     expect(colors.length, greaterThanOrEqualTo(5));
-    final hues = {
-      for (final c in colors) HSVColor.fromColor(c).hue ~/ 40,
-    };
+    final hues = {for (final c in colors) HSVColor.fromColor(c).hue ~/ 40};
     expect(hues.length, greaterThanOrEqualTo(4));
     for (final c in colors) {
       expect(c.a, lessThan(.8), reason: 'soft');
