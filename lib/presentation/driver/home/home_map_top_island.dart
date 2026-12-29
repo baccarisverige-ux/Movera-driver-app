@@ -429,7 +429,9 @@ extension _HomeMapTopIsland on _DriverHomeState {
   );
 
   /// The button never moves: it sits half over the flat bar, closed or
-  /// open (T18: "when the sheet goes up the button stays down").
+  /// open (T18: "when the sheet goes up the button stays down"). Only after
+  /// the red button went offline (New Year design 25) the blue "Go" comes
+  /// down on top of the sheet and stops in its place.
   Widget _homeRadarLayer() {
     return Positioned(
       left: 0,
@@ -449,8 +451,10 @@ extension _HomeMapTopIsland on _DriverHomeState {
             child: ValueListenableBuilder<double>(
               valueListenable: _panelSlidePosition,
               // The same "sheet up" as before (the Hold · OFF radar).
-              builder: (context, position, _) =>
-                  _goButton(sheetUp: position >= 0.5),
+              builder: (context, position, _) => Transform.translate(
+                offset: Offset(0, -_HomeGoSwitch(this)._goRideLift(position)),
+                child: _goButton(sheetUp: position >= 0.5 && !_goRiding),
+              ),
             ),
           ),
         ),

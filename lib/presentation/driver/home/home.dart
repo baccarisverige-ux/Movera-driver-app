@@ -189,6 +189,7 @@ part 'home_updates.dart';
 part 'home_online_gate.dart';
 part 'home_offline_hold.dart';
 part 'home_accept_net.dart';
+part 'home_go_switch.dart';
 
 class DriverHome extends StatefulWidget {
   const DriverHome({
@@ -1097,8 +1098,11 @@ class _DriverHomeState extends State<DriverHome>
     _expandedDirectOfferTimer?.cancel();
     _radarOfferTwoTimer?.cancel();
     _radarOfferThreeTimer?.cancel();
+    // New Year design 25: the slow low thump at the tap.
+    unawaited(OnlineSwitchSound.tapped());
 
     setState(() {
+      _HomeGoSwitch(this)._goSwitchReset();
       _driverSession.beginGoingOnline();
       _hasRideOffers = false;
       _islandFace = _IslandFace.hidden;
@@ -1128,14 +1132,18 @@ class _DriverHomeState extends State<DriverHome>
         setState(() {
           _driverSession.completeGoingOnline();
         });
-        unawaited(OnlineSwitchSound.wentOnline()); // owner 2026-11-26
+        // Owner 2026-11-26; New Year design 27: the online sound starts
+        // the moment "ON" shows up (HomeGoButton.onOnShown).
         _HomeOfferRadar(this)._scheduleVisibleOffers();
       },
     );
   }
 
-  Future<void> _goOffline({bool notice = true}) async {
+  /// [sheetDown] false: the red button's going-offline look brings the
+  /// sheet down when it ends (home_go_switch.dart).
+  Future<void> _goOffline({bool notice = true, bool sheetDown = true}) async {
     final radarListOpen = showRideRequests; // driver-u118: it closes too.
+    _HomeGoSwitch(this)._goOnlineSoundCancel();
     _destinationOpenTimer?.cancel();
     if (notice) {
       IslandMessages.show(HomeIslandNotices.offline);
@@ -1173,7 +1181,7 @@ class _DriverHomeState extends State<DriverHome>
     DestinationModeSession.instance.ended();
     _HomeMapSheet(this)._clearDemoDestinationTrips();
     _HomeOfferRadar(this)._clearDirectOfferRoute();
-    if (!radarListOpen) {
+    if (!radarListOpen && sheetDown) {
       await _HomeMapSheet(this)._radarSheetDown();
     } // Its sheet is not mounted.
   }
@@ -1226,11 +1234,16 @@ class _DriverHomeState extends State<DriverHome>
           // with trips waiting: then it opens the Radar list as today,
           // the one way back to them (Boss, 27 Dec); the face stays "ON".
           onTap = sheetUp
-              ? () => unawaited(_confirmGoOffline())
+              ? () => unawaited(_confirmGoOffline(redButton: true))
               : _HomeMapPanels(this)._radarTripsFound
               ? () => unawaited(_HomeMapPanels(this)._openTripsFromSheet())
               : null;
           label = sheetUp ? tr.tapToGoOffline : tr.orbGoOn;
+        } else if (_HomeGoSwitch(this)._goStopping) {
+          // New Year designs 22 + 25: the red button goes offline.
+          face = const HomeGoStopping();
+          onTap = null;
+          label = tr.fleetOffline;
         } else if (_isGoingOnline) {
           face = const HomeGoCharge();
           // As before: a tap while it starts stops looking.
@@ -1266,6 +1279,9 @@ class _DriverHomeState extends State<DriverHome>
             light: _isOnline,
             online: _driverSession.availableForOffers,
             semanticsLabel: label,
+            onOnShown: _HomeGoSwitch(this)._goOnShown,
+            onStopVanishing: _HomeGoSwitch(this)._goStopVanishing,
+            onStopped: () => unawaited(_HomeGoSwitch(this)._goStopped()),
           ),
         );
       },
@@ -1349,6 +1365,7 @@ class _DriverHomeState extends State<DriverHome>
     _goOnlinePulseController.dispose();
     _surgeMap?.dispose();
     _onlineTransitionTimer?.cancel();
+    _HomeGoSwitch(this)._disposeGoSwitch();
     _islandIdleTimer?.cancel();
     _islandWakeTimer?.cancel();
     _lastTripSettleTimer?.cancel();

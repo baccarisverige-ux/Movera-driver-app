@@ -160,6 +160,22 @@ Future<void> closePanel(WidgetTester tester) async {
   await advanceAnimation(tester, const Duration(milliseconds: 520));
 }
 
+/// New Year designs 19 + 22 (owner 29 Dec): the Go button's going-online
+/// look (Go out, the light once around: 2.4 s, then "ON" comes down) or
+/// going-offline look (2.46 s, then the sheet comes down) plays to its end.
+Future<void> settleGoButton(WidgetTester tester) async {
+  for (var i = 0; i < 32; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
+/// New Year design 19: pumps only until "ON" shows up (at most 3.2 s).
+Future<void> untilGoButtonOn(WidgetTester tester) async {
+  for (var i = 0; i < 32 && find.text('ON').evaluate().isEmpty; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
 /// T18 (owner 27 Dec): with the Home sheet open and online, the blue
 /// button reads "OFF" with a stop hand; ONE tap goes offline (no hold, no
 /// question) and closes the sheet.
@@ -168,8 +184,11 @@ Future<void> holdRadarOff(WidgetTester tester) async {
   expect(button, findsOneWidget);
   expect(find.byKey(const ValueKey<String>('home-go-hand')), findsOneWidget);
   await tester.tap(button);
-  // The thin ring empties back (1.6 s), then "Go".
-  await advanceAnimation(tester, const Duration(milliseconds: 1700));
+  // New Year designs 22 + 25: "OFF" fades, the loading circle turns, the
+  // red button disappears (2.46 s), then the sheet slides down with "Go".
+  for (var i = 0; i < 34; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
   expect(find.text('Go offline?'), findsNothing);
 }
 

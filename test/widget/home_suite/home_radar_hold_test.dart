@@ -41,8 +41,9 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await goOnlineAndOpen(tester);
     await tester.tap(button);
-    // The thin ring empties back (1.6 s), then "Go".
-    await advanceAnimation(tester, const Duration(milliseconds: 1700));
+    // New Year designs 22 + 25: OFF fades, loading, the red button goes,
+    // then the sheet comes down with "Go".
+    await settleGoButton(tester);
     expect(find.text('Go offline?'), findsNothing);
     expect(hint, findsNothing);
     expect(find.text('Go'), findsOneWidget);

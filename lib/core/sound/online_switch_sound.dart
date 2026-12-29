@@ -18,9 +18,20 @@ import 'package:movera/core/logging/trace_log.dart';
 /// sound (Pixabay content licence); offline is the same, lower pitch. Quiet while the
 /// phone is on silent (or very low) and while the driver's Sound & voice
 /// "General volume" is at 0; the haptic follows his Vibration setting.
+///
+/// New Year designs 25 + 27 (owner approved 29 Dec 2026): a slow low
+/// "thump" at the tap ([tap], the first part of the approved
+/// plan/sounds/radar-current-click2/3-low-thump-slow.wav), then today's
+/// sound, cleaned (the approved plan/sounds/radar-current-click/ version:
+/// [online], [offline]), the moment "ON" shows up / the red button starts
+/// to disappear (the Go button says when). The files of 27 Nov stay
+/// (`radar_on_clean.mp3`, `radar_off_clean.mp3`, unused, Rule 21).
 abstract final class OnlineSwitchSound {
-  static const String online = 'sounds/radar_on_clean.mp3';
-  static const String offline = 'sounds/radar_off_clean.mp3';
+  static const String online = 'sounds/radar_on_clean2.mp3';
+  static const String offline = 'sounds/radar_off_clean2.mp3';
+
+  /// Design 25: the slow low thump at the tap on the Go / red button.
+  static const String tap = 'sounds/radar_tap_thump.mp3';
 
   /// Tests see what plays here instead of the device (`sound:<asset>`,
   /// `haptic`).
@@ -38,15 +49,19 @@ abstract final class OnlineSwitchSound {
   /// audio); same quiet rules as the radar sounds.
   static const String rideStart = 'sounds/ride_start_a.mp3';
 
+  /// Design 25: at the tap that starts going online or offline. No haptic
+  /// of its own: the light haptic stays with the online / offline sound,
+  /// as today.
+  static Future<void> tapped() => _play(tap, haptic: false);
   static Future<void> wentOnline() => _play(online);
   static Future<void> rideStarted() => _play(rideStart);
   static Future<void> wentOffline() => _play(offline);
 
-  static Future<void> _play(String asset) async {
+  static Future<void> _play(String asset, {bool haptic = true}) async {
     // v0.18.193 (contract.json#diagnosticTrace): every play request, with
     // its caller, before any quiet rule (the radar_on detector reads it).
     TraceLog.instance.sound('play', asset, caller: 'OnlineSwitchSound');
-    if (OfferAlertSettings.vibrate.value) {
+    if (haptic && OfferAlertSettings.vibrate.value) {
       _do('haptic', () => unawaited(HapticFeedback.lightImpact()));
     }
     try {

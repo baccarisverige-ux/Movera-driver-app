@@ -72,7 +72,7 @@ void main() {
     expect(find.text('Go'), findsOneWidget);
     await tester.tap(find.text('Go'));
     await tester.pump(const Duration(milliseconds: 1550));
-    await advanceAnimation(tester, const Duration(milliseconds: 520));
+    await settleGoButton(tester);
     // Online again; the sheet came down as today, so it reads "ON".
     expect(find.text('ON'), findsOneWidget);
     expectNoException(tester);
