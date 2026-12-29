@@ -4,6 +4,7 @@ import 'package:movera/core/l10n/driver_l10n.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:movera/presentation/driver/home/components/home_quick_pages.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:movera/constants/appassets.dart';
 import 'package:movera/widgets/offer_badges.dart';
@@ -212,6 +213,8 @@ class _HomeOfferSheetState extends State<HomeOfferSheet>
     // Walk 2026-12-24, point 8: a toast (a trip cancelled, a no-show) never
     // lies on the offer's Accept bar.
     ScaffoldMessenger.maybeOf(context)?.clearSnackBars();
+    // DESIGN 28: and the quick pages pop-up closes.
+    HomeQuickPages.closeOpen();
     _holdTouches();
     if (_reduceMotion) {
       _rise.value = 1;
