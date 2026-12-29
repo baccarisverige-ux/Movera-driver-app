@@ -16,7 +16,8 @@ class _FakePlayer implements RadarSoundPlayer {
 
 void main() {
   d17();
-  test('R15-5: loops while offers show, stops on tap or none, '
+  ny23();
+  test('R15-5: loops while offers show, stops on accept / reject or none, '
       'a new offer starts it again', () {
     final player = _FakePlayer();
     final sound = RadarOfferSound(player: player);
@@ -26,7 +27,7 @@ void main() {
     sound.sync(['a']); // the same offer: no restart
     expect(player.calls, ['start']);
 
-    // A tap anywhere (or Match): quiet, and the same offers stay quiet.
+    // Accept or reject (or Match): quiet, and the same offers stay quiet.
     sound.silence();
     sound.sync(['a']);
     expect(sound.playing, isFalse);
@@ -43,6 +44,69 @@ void main() {
     // The same offer coming back later counts as new.
     sound.sync(['a']);
     expect(sound.playing, isTrue);
+  });
+}
+
+/// New Year design 23 (owner 29 Dec 2026): the offer sound keeps playing
+/// and never stops by itself; it stops only on accept or reject, or when
+/// the offer is gone (taken by another, cancelled, expired).
+void ny23() {
+  test('NY-23: a tap on the screen no longer stops the sound', () async {
+    final player = _FakePlayer();
+    final sound = RadarOfferSound(player: player);
+    sound.sync(['a']);
+    sound.tap();
+    sound.tap();
+    await pumpEventQueue();
+    expect(sound.playing, isTrue);
+    expect(player.calls, ['start']);
+    sound.sync(['a']);
+    expect(player.calls, ['start']);
+  });
+
+  test('NY-23: hidden for a while (another page, phone locked), the same '
+      'offer rings again when Home shows it; one vibration only', () {
+    final player = _FakePlayer();
+    var buzz = 0;
+    final sound = RadarOfferSound(player: player, onNewOffer: () => buzz++);
+    sound.sync(['a']);
+    sound.pause();
+    expect(sound.playing, isFalse);
+    sound.sync(['a']);
+    expect(sound.playing, isTrue);
+    expect(player.calls, ['start', 'stop', 'start']);
+    expect(buzz, 1);
+  });
+
+  test('NY-23: accept or reject stops it for good, even after a pause', () {
+    final player = _FakePlayer();
+    final sound = RadarOfferSound(player: player);
+    sound.sync(['a']);
+    sound.silence();
+    sound.pause();
+    sound.sync(['a']);
+    expect(sound.playing, isFalse);
+    expect(player.calls, ['start', 'stop']);
+  });
+
+  test('NY-23: a paused offer that is gone stays quiet; a new one rings', () {
+    final player = _FakePlayer();
+    final sound = RadarOfferSound(player: player);
+    sound.sync(['a']);
+    sound.pause();
+    sound.sync(const []);
+    expect(sound.playing, isFalse);
+    sound.sync(['b']);
+    expect(sound.playing, isTrue);
+  });
+
+  test('NY-23: the offer gone (taken, cancelled, expired) stops it', () {
+    final player = _FakePlayer();
+    final sound = RadarOfferSound(player: player);
+    sound.sync(['a']);
+    sound.sync(const []);
+    expect(sound.playing, isFalse);
+    expect(player.calls, ['start', 'stop']);
   });
 }
 
