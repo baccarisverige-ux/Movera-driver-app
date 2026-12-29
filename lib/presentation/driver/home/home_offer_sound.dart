@@ -6,8 +6,10 @@ part of 'home.dart';
 // offer on Home. Radar offers and reservations stay quiet (until v0.18.6
 // the sound rang for Radar offers, R15-5).
 extension _HomeOfferSound on _DriverHomeState {
-  /// After each Home frame: the offer that rings now, if any. Home hidden,
-  /// offline, a reservation request up, or the Accept sent keep it quiet.
+  /// After each Home frame: the offer that rings now, if any. The Accept
+  /// sent, or the reject, stop it (New Year design 23: only these, or the
+  /// offer gone). Home hidden, offline, a reservation request up, or an
+  /// offer that does not ring keep it quiet for now ([RadarOfferSound.pause]).
   void _syncOfferSound() {
     // G4 decision 2: the "Sound is off" checks follow Home too.
     _HomeSoundNotice(this)._syncSoundNotice();
@@ -21,19 +23,21 @@ extension _HomeOfferSound on _DriverHomeState {
         return;
       }
       final up = _outsideRadarOffer;
+      if (up == null) {
+        // No offer left: quiet, and a next one rings again.
+        _offerSound.sync(const <String>[]);
+        return;
+      }
+      if (_exclusive.leaving || _HomeExclusive(this)._exclusiveClaiming) {
+        // NY-23: accepted or rejected (or the offer is going): quiet.
+        _offerSound.silence();
+        return;
+      }
       if (!_liveVisible ||
           !_isOnline ||
-          up == null ||
-          _exclusive.leaving ||
-          _HomeExclusive(this)._exclusiveClaiming ||
           _HomeReservation(this)._reservationUp ||
           !_ringsOnHome(up)) {
-        if (up == null) {
-          // No offer left: quiet, and a next one rings again.
-          _offerSound.sync(const <String>[]);
-        } else {
-          _offerSound.silence();
-        }
+        _offerSound.pause();
         return;
       }
       _offerSound.sync([up.id]);
@@ -77,8 +81,8 @@ extension _HomeSoundNotice on _DriverHomeState {
   static RadarOfferSound newOfferSound() =>
       RadarOfferSound(onNewOffer: OfferVibration.forNewOffer);
 
-  /// Any tap on Home stops the offer sound (R15-5, G4-E6) and, on the web,
-  /// allows sound (decision 2).
+  /// A tap on Home allows sound on the web (decision 2). NY-23: it no
+  /// longer stops the offer sound (was R15-5, G4-E6).
   void _homeTapped() {
     _offerSound.tap();
     _soundNoticeTapped();

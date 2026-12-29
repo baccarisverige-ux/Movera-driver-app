@@ -34,9 +34,13 @@ abstract class RadarSoundPlayer {
 /// (`home_offer_sound.dart`).
 ///
 /// It starts when an offer the driver has not heard yet shows, and stops
-/// when no offers are left, when the driver accepts, or on any tap on the
-/// screen ([silence]). A new offer after that starts it again; each new
-/// offer also calls [onNewOffer] (the vibration).
+/// when no offers are left, or when the driver accepts or rejects
+/// ([silence]). New Year design 23 (owner 29 Dec 2026): it never stops by
+/// itself; a tap on the screen no longer stops it. While Home is hidden
+/// (another page, another app, phone locked) it pauses ([pause]) and the
+/// same offer rings again when Home shows it. A new offer after that
+/// starts it again; each new offer also calls [onNewOffer] (the vibration),
+/// once.
 class RadarOfferSound {
   RadarOfferSound({RadarSoundPlayer? player, this.onNewOffer})
     : _ownsPlayer = player == null && debugPlayer == null,
@@ -61,34 +65,52 @@ class RadarOfferSound {
 
   /// Called once for each offer heard for the first time.
   final void Function()? onNewOffer;
+
+  /// Offers already vibrated for.
   final Set<String> _heard = <String>{};
+
+  /// NY-23: offers the driver accepted or rejected (or Match): quiet.
+  final Set<String> _done = <String>{};
+
+  /// The offers of the last [sync].
+  Set<String> _current = <String>{};
   bool _playing = false;
 
   bool get playing => _playing;
 
-  /// [ids]: the offers that ring on Home now (empty: none, or covered).
+  /// [ids]: the offers that ring on Home now (empty: none left).
   void sync(Iterable<String> ids) {
     final now = ids.toSet();
+    _current = now;
     _heard.retainAll(now);
+    _done.retainAll(now);
     if (now.isEmpty) {
       _set(false);
       return;
     }
-    if (!now.every(_heard.contains)) {
-      _heard.addAll(now);
-      _set(true);
+    final fresh = !now.every(_heard.contains);
+    _heard.addAll(now);
+    _set(!now.every(_done.contains));
+    if (fresh) {
       onNewOffer?.call();
     }
   }
 
-  /// Match, or a tap anywhere: quiet until a new offer comes.
-  void silence() => _set(false);
+  /// Accept or reject (or Match): quiet until a new offer comes.
+  void silence() {
+    _done.addAll(_current);
+    _set(false);
+  }
+
+  /// NY-23: Home hidden for a while (another page, another app, phone
+  /// locked): quiet now, and the same offer rings again on [sync].
+  void pause() => _set(false);
 
   bool _primed = false;
 
-  /// A tap on Home: quiet, and (once) unlock sound for later offers.
+  /// A tap on Home: (once) unlock sound for later offers. NY-23: it no
+  /// longer stops the sound.
   void tap() {
-    silence();
     if (!_primed) {
       _primed = true;
       // driver-u49: a refused prime (no user activation yet) is tried
@@ -100,6 +122,8 @@ class RadarOfferSound {
   void dispose() {
     _set(false);
     _heard.clear();
+    _done.clear();
+    _current = <String>{};
     if (_ownsPlayer) {
       unawaited(_player.dispose().catchError((Object _) {}));
     }

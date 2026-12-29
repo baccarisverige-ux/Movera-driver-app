@@ -579,6 +579,55 @@ void main() {
       expect(buzz, hasLength(1));
       await _closeHome(tester);
     });
+    // New Year design 23 (owner 29 Dec 2026): the sound never stops by
+    // itself; only accept or reject (or the offer gone) stops it.
+    testWidgets('NY-23 Home: a tap on the map does not stop the offer sound; '
+        'away and back it rings again; reject stops it', (tester) async {
+      final player = _Sound();
+      RadarOfferSound.debugPlayer = player;
+      final dispatch = _Dispatch([
+        OfferWire.parse(_wire(id: 'x1', kind: 'exclusive')),
+      ]);
+      await _online(tester, dispatch);
+      final card = find.byKey(
+        const ValueKey<String>('exclusive-offer-card-x1'),
+      );
+      await _until(tester, card, const Duration(seconds: 5));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(player.calls, ['start']);
+
+      // A tap on the map (anywhere but Accept / reject).
+      await tester.tapAt(const Offset(40, 300));
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.tapAt(const Offset(300, 200));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(player.calls, ['start'], reason: 'the sound keeps playing');
+
+      // Another app, then back: the same offer rings again.
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      await tester.pump(const Duration(milliseconds: 100));
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(card, findsOneWidget);
+      expect(player.calls.last, 'start', reason: 'still ringing on Home');
+      // Reject (the ×): it stops. Called as _online calls the radar's tap.
+      tester
+          .widget<GestureDetector>(
+            find.byKey(const ValueKey<String>('direct-offer-dismiss')),
+          )
+          .onTap!
+          .call();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(player.calls.last, 'stop');
+      await tester.pump(const Duration(milliseconds: 900));
+      expect(player.calls.last, 'stop');
+      await _closeHome(tester);
+    });
     // Radar offers on Home making no sound: test/widget/home_suite/radar_offers_test.dart
     // 'Exclusive Radar stays separate …' (G4-E6 lines).
   });
