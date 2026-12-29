@@ -60,12 +60,12 @@ abstract final class HomeGoLook {
 
   /// Design 29 (on-green-ai11-fr.png): "ON" flat solid green #22C55E with
   /// a thin clean white outline (1.5 outside the letters), sharp, no
-  /// shadow. About 90 % of design 19's 17 and very slightly above the
-  /// middle (9 px on the 1206 px screenshot = 3 pt). Design 20's green
-  /// dot is removed.
+  /// shadow. 14, so the word is 60 px wide on the 1206 px screenshot as
+  /// in the design, and very slightly above the middle (9 px = 3 pt).
+  /// Design 20's green dot is removed.
   static const Color onGreen = Color(0xFF22C55E);
   static const double onOutline = 1.5;
-  static const double onGreenFont = 15.3;
+  static const double onGreenFont = 14;
   static const double onLift = 3;
 
   /// Design 26 (sheet-open-red-opt6-light6-fr.png): red #D42020, dark red

@@ -131,7 +131,7 @@ void main() {
   });
 
   testWidgets('design 19 + 29: same button, "Go" 18.5 a bit higher, "ON" '
-      '15.3 three points higher', (tester) async {
+      '14 three points higher', (tester) async {
     final session = await pumpHome(tester, language: 'fr');
     expect(_disc(tester), HomeGoLook.blue);
     expect(_ring(tester).width, HomeGoLook.ringStroke);
@@ -151,7 +151,7 @@ void main() {
     await frames(tester, 40);
     final on = tester.widget<Text>(_key('home-go-status'));
     expect(on.data, 'ON');
-    expect(on.style!.fontSize, 15.3);
+    expect(on.style!.fontSize, 14);
     expect(
       tester.getRect(_key('home-go-status')).center.dy - middle,
       closeTo(-3, 0.3),
