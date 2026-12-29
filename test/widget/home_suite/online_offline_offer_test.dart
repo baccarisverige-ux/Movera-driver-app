@@ -5,6 +5,7 @@ import 'package:movera/presentation/driver/home/home.dart';
 import 'package:movera/presentation/driver/ride%20history/ride_history.dart';
 import 'package:movera/presentation/driver/scheduled%20rides/scheduled_rides.dart';
 import '_helpers.dart';
+import '../../harness/island_money_finder.dart';
 
 void main() {
   registerCommonSetUp();
@@ -130,7 +131,7 @@ void main() {
 
     // Advance beyond the first direct-offer timer. Nothing may appear offline.
     await tester.pump(const Duration(milliseconds: 4200));
-    expect(find.text('79,60 kr'), findsNothing);
+    expect(moneyShown('79,60 kr'), findsNothing);
     expect(find.text('Kungsgatan 42'), findsNothing);
     expect(find.text('Go'), findsOneWidget);
     expectNoException(tester);
@@ -145,7 +146,7 @@ void main() {
     await tester.tap(find.text('Go'));
     await tester.pump(const Duration(milliseconds: 3800));
 
-    expect(find.text('79,60 kr'), findsOneWidget);
+    expect(moneyShown('79,60 kr'), findsOneWidget);
     // The Exclusive offer's Accept bar is up.
     expect(
       find.byKey(const ValueKey<String>('home-radar-exclusive')),
@@ -155,11 +156,11 @@ void main() {
     // Advance in small frames so the async route-preview continuation can
     // install and then fire the 15 s timeout timer.
     for (var i = 0; i < 40; i++) {
-      if (find.text('79,60 kr').evaluate().isEmpty) break;
+      if (moneyShown('79,60 kr').evaluate().isEmpty) break;
       await tester.pump(const Duration(milliseconds: 500));
     }
 
-    expect(find.text('79,60 kr'), findsNothing);
+    expect(moneyShown('79,60 kr'), findsNothing);
     expect(find.text('Kungsgatan 42'), findsNothing);
     // The radar is itself again, or the demo's Radar trips follow at once
     // and it stands ready behind their sheet.
@@ -192,33 +193,32 @@ void main() {
         await advanceAnimation(tester, const Duration(milliseconds: 520));
       }
 
-      // Hidden → last trip → today → Ride history → hidden. No trip yet:
+      // Hidden → last trip → today → hidden (New Year design 1: no Ride
+      // history face any more). No trip yet:
       // no last fare and 0,00 kr today (driver-u125: sample figures before).
-      expect(find.text('•••• kr'), findsOneWidget);
+      expect(moneyShown('•••• kr'), findsOneWidget);
       await tap();
       expect(find.text('LAST TRIP'), findsOneWidget);
       expect(find.text('—'), findsOneWidget);
       await tap();
       expect(find.text('TODAY'), findsOneWidget);
-      expect(find.text('0,00 kr'), findsOneWidget);
+      expect(moneyShown('0,00 kr'), findsOneWidget);
       await tap();
-      expect(find.text('Ride history'), findsOneWidget);
-      expect(find.text('SLIDE TO OPEN'), findsOneWidget);
-      await tap();
-      expect(find.text('•••• kr'), findsOneWidget);
-      expect(find.text('0,00 kr'), findsNothing);
+      expect(find.text('Ride history'), findsNothing);
+      expect(moneyShown('•••• kr'), findsOneWidget);
+      expect(moneyShown('0,00 kr'), findsNothing);
       expectNoException(tester);
 
       // Going online hides the money again.
       await tap();
       await tap();
-      expect(find.text('0,00 kr'), findsOneWidget);
+      expect(moneyShown('0,00 kr'), findsOneWidget);
       await tester.tap(find.text('Go'));
       await tester.pump(const Duration(milliseconds: 1550));
       expect(find.text('ON'), findsOneWidget);
       // Let the screen finish its switch back to the hidden total.
       await tester.pump(const Duration(milliseconds: 500));
-      expect(find.text('0,00 kr'), findsNothing);
+      expect(moneyShown('0,00 kr'), findsNothing);
       expectNoException(tester);
     },
   );

@@ -4289,7 +4289,7 @@
       }
     }
   },
-  "islandLeaveNow": "Leave now for {time} pickup",
+  "islandLeaveNow": "Leave for {time}",
   "@islandLeaveNow": {
     "description": "Admin text key island.leaveNow (Content › Driver app texts).",
     "placeholders": {
@@ -4311,7 +4311,7 @@
   "@islandGivenToBackup": {
     "description": "Admin text key island.givenToBackup (Content › Driver app texts)."
   },
-  "islandLateReassigned": "Given to another driver: {minutes} min late",
+  "islandLateReassigned": "Reassigned · {minutes} min late",
   "@islandLateReassigned": {
     "description": "Admin text key island.lateReassigned (Content › Driver app texts). The ETA showed the driver would reach the scheduled pickup too late, so the ride went to another driver.",
     "placeholders": {

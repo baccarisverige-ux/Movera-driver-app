@@ -4,7 +4,8 @@ part of 'home.dart';
 // Timers and fields stay on the state. Geometry and map controls are unchanged.
 
 /// Faces of the top island's screen, in tap order.
-enum _IslandFace { hidden, lastTrip, today, history }
+// New Year design 1 (owner 29 Dec 2026): the history view left the island.
+enum _IslandFace { hidden, lastTrip, today }
 
 const Duration _islandIdleTimeout = Duration(seconds: 5);
 

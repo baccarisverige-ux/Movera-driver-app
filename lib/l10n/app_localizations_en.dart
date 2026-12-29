@@ -4908,7 +4908,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String islandLeaveNow(Object time) {
-    return 'Leave now for $time pickup';
+    return 'Leave for $time';
   }
 
   @override
@@ -4921,7 +4921,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String islandLateReassigned(Object minutes) {
-    return 'Given to another driver: $minutes min late';
+    return 'Reassigned · $minutes min late';
   }
 
   @override

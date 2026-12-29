@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:movera/core/live/fix_freshness.dart';
 import 'package:movera/core/money/money.dart';
 import 'package:movera/presentation/driver/content/driver_online_strip.dart';
+import 'package:movera/presentation/driver/home/components/digital_island.dart';
 import 'package:movera/presentation/driver/home/components/home_island.dart';
 import 'package:movera/presentation/driver/home/components/home_island_notices.dart';
 import 'package:movera/presentation/driver/home/components/island_messages.dart';
@@ -70,13 +71,14 @@ IslandMessage _longest() {
 void main() {
   setUpAll(() => WidgetController.hitTestWarningShouldBeFatal = true);
 
-  // Owner 26 Dec: 39.3 high (was 35), the island 12 % wider (was 155).
-  testWidgets('sizes: 39.3 high buttons 16 from the sides, island 173.6', (
+  // Owner 26 Dec: 39.3 high (was 35). New Year design 1 (owner 29 Dec
+  // 2026, island-approved-4-white-fr.png): the money island 152 wide.
+  testWidgets('sizes: 39.3 high buttons 16 from the sides, island 152', (
     tester,
   ) async {
     await pumpTop(tester);
     final island = tester.getRect(find.byKey(_island));
-    expect(island.width, closeTo(155 * 1.12, .01));
+    expect(island.width, closeTo(IslandMoneyFace.width, .01));
     expect(island.height, closeTo(_high, .01));
     expect(island.center.dx, 201);
     expect(island.top, 76);
@@ -108,7 +110,7 @@ void main() {
           expect(island.height, closeTo(_high, .01));
           // Whole, inside the island.
           final words = find.descendant(
-            of: find.byType(HomeMessageFace),
+            of: find.byType(IslandNoticeFace),
             matching: find.text(message.title),
           );
           final paragraph = tester.renderObject<RenderParagraph>(

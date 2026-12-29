@@ -118,6 +118,7 @@ import 'package:movera/presentation/driver/account/fleet_invitations.dart';
 import 'package:movera/core/account/account_error_message.dart';
 import 'package:movera/core/account/driver_account_session.dart';
 import 'package:movera/presentation/driver/home/components/destination_set_panel.dart';
+import 'package:movera/core/history/today_earnings.dart';
 import 'package:movera/presentation/driver/home/components/digital_island.dart';
 import 'package:movera/presentation/driver/home/components/home_island.dart';
 import 'package:movera/presentation/driver/content/home_top_edge.dart';

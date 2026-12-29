@@ -83,7 +83,8 @@ void main() {
       );
       final island = tester.getRect(_key('home-island'));
       expect(island.center.dx, closeTo(201, .05));
-      expect(island.width, closeTo(155 * 1.12, .05), reason: '12 % wider');
+      // New Year design 1 (owner 29 Dec 2026): the money island, 152 wide.
+      expect(island.width, closeTo(152, .05));
       expect(island.height, closeTo(39.3, .05));
       expect(HomeIslandLook.words.fontSize, closeTo(13.5 * 1.1 * 1.12, .01));
 

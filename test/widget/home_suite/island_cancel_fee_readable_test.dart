@@ -2,6 +2,9 @@
 // cancel the driver's island said "Resenären avbokade · +35,…": the fee was
 // cut off. The whole line must be readable on a 320 pt wide phone in
 // English, Swedish and French. No text is changed.
+//
+// New Year design 4 (owner 29 Dec 2026): the words on one line and the fee
+// under them, in green; both must stay whole and inside the island.
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -10,7 +13,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:movera/core/content/driver_app_texts.dart';
 import 'package:movera/core/money/money.dart';
-import 'package:movera/presentation/driver/home/components/home_island.dart';
+import 'package:movera/presentation/driver/home/components/digital_island.dart';
 import 'package:movera/presentation/driver/home/components/home_island_notices.dart';
 import 'package:movera/presentation/driver/home/components/island_messages.dart';
 
@@ -45,13 +48,13 @@ Future<void> _loadPhoneFont(WidgetTester tester) async {
 void main() {
   registerCommonSetUp();
 
-  const cases = <(String, String, String)>[
-    ('en', 'SEK', 'Rider cancelled · +35,00 kr'),
-    ('sv', 'SEK', 'Resenären avbokade · +35,00 kr'),
-    ('fr', 'EUR', 'Le passager a annulé · +35,00 €'),
+  const cases = <(String, String, String, String)>[
+    ('en', 'SEK', 'Rider cancelled', '+35,00 kr'),
+    ('sv', 'SEK', 'Resenären avbokade', '+35,00 kr'),
+    ('fr', 'EUR', 'Le passager a annulé', '+35,00 €'),
   ];
 
-  for (final (language, currency, words) in cases) {
+  for (final (language, currency, words, fee) in cases) {
     testWidgets('late cancel on a 320 pt phone ($language): the island shows '
         'the whole line with the fee, nothing cut off', (tester) async {
       addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -64,15 +67,17 @@ void main() {
       final notice = HomeIslandNotices.riderCancelledWithFee(
         Money(minorUnits: 3500, currency: currency),
       );
-      // The words themselves stay as they are.
+      // The words themselves stay as they are; the fee goes under them.
       expect(notice.title, words);
+      expect(notice.detail, fee);
+      expect(notice.look, IslandLook.riderCancelled);
       IslandMessages.show(notice);
       // The island resizes (680 ms) and writes the words in (640 ms).
       for (var i = 0; i < 12; i++) {
         await tester.pump(const Duration(milliseconds: 100));
       }
 
-      final face = find.byType(HomeMessageFace);
+      final face = find.byType(IslandNoticeFace);
       final line = find.descendant(of: face, matching: find.text(words));
       expect(line, findsOneWidget);
       final paragraph = tester.renderObject<RenderParagraph>(
@@ -83,17 +88,28 @@ void main() {
         isFalse,
         reason: 'the island cuts "$words" off with "…"',
       );
-      // The words stay inside the island and the island inside the phone.
+      final money = find.descendant(
+        of: face,
+        matching: find.byKey(const ValueKey<String>('island-cancel-fee')),
+      );
+      expect(tester.widget<IslandMoney>(money).label, fee);
+      // The words and the fee stay inside the island, the island inside
+      // the phone, and nothing is shrunk below a readable size.
       final island = tester.getRect(
         find.byKey(const ValueKey<String>('home-island')),
       );
-      final text = tester.getRect(line);
       expect(island.left, greaterThanOrEqualTo(0));
       expect(island.right, lessThanOrEqualTo(320));
-      expect(text.left, greaterThanOrEqualTo(island.left));
-      expect(text.right, lessThanOrEqualTo(island.right));
-      expect(text.top, greaterThanOrEqualTo(island.top));
-      expect(text.bottom, lessThanOrEqualTo(island.bottom));
+      for (final part in [tester.getRect(line), tester.getRect(money)]) {
+        expect(part.left, greaterThanOrEqualTo(island.left));
+        expect(part.right, lessThanOrEqualTo(island.right));
+        expect(part.top, greaterThanOrEqualTo(island.top));
+        expect(part.bottom, lessThanOrEqualTo(island.bottom));
+      }
+      expect(
+        tester.getSize(line).height,
+        greaterThanOrEqualTo(NoticeLook.cancelledWords.fontSize! * .95),
+      );
       expectNoException(tester);
     });
   }
@@ -110,12 +126,12 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     }
     final line = find.descendant(
-      of: find.byType(HomeMessageFace),
+      of: find.byType(IslandNoticeFace),
       matching: find.text('Rider cancelled'),
     );
     final text = tester.widget<Text>(line);
     expect(text.maxLines, 1);
-    expect(text.style?.fontSize, HomeIslandLook.words.fontSize);
+    expect(text.style?.fontSize, NoticeLook.words.fontSize);
     expectNoException(tester);
   });
 }
