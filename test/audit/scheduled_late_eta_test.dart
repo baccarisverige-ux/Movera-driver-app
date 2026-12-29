@@ -434,10 +434,7 @@ void main() {
         expect(record.reassignTo, LateEtaReassignTo.exclusive);
         expect(record.lateMinutes, greaterThan(60));
         final late = record.lateMinutes;
-        expect(
-          _saidTitles,
-          contains('Reassigned · $late min late'),
-        );
+        expect(_saidTitles, contains('Reassigned · $late min late'));
         expect(
           ScheduledRideStore.backupNote.value,
           'Ride given to another driver — you would reach the 07:40 pickup '

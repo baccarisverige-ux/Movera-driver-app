@@ -51,7 +51,7 @@ abstract final class HomeQuickPages {
   /// From a tile's top to the middle of its name.
   static const double labelBelowTile = .316;
   static const double labelShare = .45;
-  static const double fontShare = .052;
+  static const double fontShare = .064;
   static const double iconShare = .1;
 
   /// The pop-up on screen now, or null.
