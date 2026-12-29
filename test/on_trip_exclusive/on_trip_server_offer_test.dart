@@ -17,6 +17,7 @@ import 'package:movera/core/realtime/driver_realtime.dart';
 import 'package:movera/core/ride/active_ride_repository.dart';
 import 'package:movera/core/ride/next_trip.dart';
 import 'package:movera/core/session/driver_session_controller.dart';
+import 'package:movera/core/sound/radar_offer_sound.dart';
 import 'package:movera/core/waybill/waybill.dart';
 import 'package:movera/presentation/driver/accept%20ride/accept_ride.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -334,6 +335,157 @@ void main() {
     expect(posts().where((p) => p.contains('off-2')), isEmpty);
     await close(tester);
   });
+
+  // Owner 2026-12-29 ("Yeah, make a sound like a normal like ride"; Fable
+  // offers report MEDIUM 2): the on-trip Exclusive offer rings and vibrates
+  // exactly like an Exclusive offer on Home (the same RadarOfferSound and
+  // OfferVibration.forNewOffer), with New Year design 23: it rings until
+  // Accept or No (or the offer is gone); a tap elsewhere does not stop it.
+  // Design 24: in the background the server's push rings (offerPush.ts,
+  // kind exclusive = sound "offer"); the trip screen pauses its own sound
+  // and rings again when it is back.
+  group('on-trip Exclusive offer: the normal ride offer sound', () {
+    late _Sound player;
+    late List<List<int>> buzz;
+    setUp(() {
+      player = _Sound();
+      RadarOfferSound.debugPlayer = player;
+      buzz = [];
+      OfferVibration.debugVibrate = buzz.add;
+      OfferAlertSettings.vibrate.value = true;
+    });
+    tearDown(() {
+      RadarOfferSound.debugPlayer = null;
+      OfferVibration.debugVibrate = null;
+      OfferAlertSettings.reset();
+    });
+
+    testWidgets('it rings and vibrates once when the card shows; a tap '
+        'elsewhere does not stop it; Accept stops it', (tester) async {
+      DriverAppTexts.language = 'en';
+      addTearDown(() => DriverAppTexts.reset());
+      await openTrip(tester);
+      expect(player.calls, isEmpty, reason: 'no offer, no sound');
+      feed(offer());
+      await frames(tester);
+      expect(card, findsOneWidget);
+      expect(player.calls, ['start']);
+      expect(buzz, hasLength(1));
+      await tester.tapAt(const Offset(200, 120));
+      await frames(tester);
+      expect(player.calls, ['start'], reason: 'NY-23: it keeps ringing');
+      await tester.tap(accept);
+      await tester.pump();
+      expect(player.calls, ['start', 'stop']);
+      await frames(tester, 20);
+      expect(player.calls, ['start', 'stop']);
+      expect(buzz, hasLength(1));
+      await close(tester);
+    });
+
+    testWidgets('No stops it; the next offer rings again; run out, it stops', (
+      tester,
+    ) async {
+      DriverAppTexts.language = 'en';
+      addTearDown(() => DriverAppTexts.reset());
+      await openTrip(tester);
+      feed(offer());
+      await frames(tester);
+      expect(player.calls, ['start']);
+      await tester.tap(deny);
+      await frames(tester);
+      expect(player.calls, ['start', 'stop']);
+      feed(offer(id: 'off-3', trip: 'trip-3', expiresIn: 8));
+      await frames(tester);
+      expect(player.calls, ['start', 'stop', 'start']);
+      expect(buzz, hasLength(2));
+      clock = t0.add(const Duration(seconds: 9));
+      await tester.pump(const Duration(seconds: 9));
+      await frames(tester);
+      expect(card, findsNothing);
+      expect(player.calls.last, 'stop');
+      await close(tester);
+    });
+
+    testWidgets('withdrawn by the server: it stops', (tester) async {
+      DriverAppTexts.language = 'en';
+      addTearDown(() => DriverAppTexts.reset());
+      await openTrip(tester);
+      feed(offer());
+      await frames(tester);
+      expect(player.calls, ['start']);
+      feed({
+        ...offer(),
+        'status': 'claimed_elsewhere',
+      }, kind: 'offer_withdrawn');
+      await frames(tester);
+      expect(card, findsNothing);
+      expect(player.calls, ['start', 'stop']);
+      await close(tester);
+    });
+
+    testWidgets('another app: quiet (the push rings there); back, the same '
+        'offer rings again, without a second vibration', (tester) async {
+      DriverAppTexts.language = 'en';
+      addTearDown(() => DriverAppTexts.reset());
+      await openTrip(tester);
+      feed(offer(expiresIn: 60));
+      await frames(tester);
+      expect(player.calls, ['start']);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      await tester.pump();
+      expect(player.calls, ['start', 'stop']);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await frames(tester);
+      expect(card, findsOneWidget);
+      expect(player.calls, ['start', 'stop', 'start']);
+      expect(buzz, hasLength(1));
+      await close(tester);
+    });
+
+    testWidgets('the driver\'s Vibrate setting off: the sound, no vibration', (
+      tester,
+    ) async {
+      OfferAlertSettings.vibrate.value = false;
+      DriverAppTexts.language = 'en';
+      addTearDown(() => DriverAppTexts.reset());
+      await openTrip(tester);
+      feed(offer());
+      await frames(tester);
+      expect(player.calls, ['start']);
+      expect(buzz, isEmpty);
+      await close(tester);
+    });
+
+    testWidgets('the trip screen closes with the card up: the sound stops', (
+      tester,
+    ) async {
+      DriverAppTexts.language = 'en';
+      addTearDown(() => DriverAppTexts.reset());
+      await openTrip(tester);
+      feed(offer());
+      await frames(tester);
+      expect(player.calls, ['start']);
+      await close(tester);
+      expect(player.calls.last, 'stop');
+    });
+  });
+}
+
+class _Sound implements RadarSoundPlayer {
+  final calls = <String>[];
+  @override
+  Future<void> startLoop() async => calls.add('start');
+  @override
+  Future<void> stop() async => calls.add('stop');
+  @override
+  Future<void> prime() async {}
+  @override
+  Future<void> dispose() async {}
 }
 
 class _NoGps implements DriverLocationRepository {
