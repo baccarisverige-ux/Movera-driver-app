@@ -595,7 +595,11 @@ class _HomeGoButtonState extends State<HomeGoButton>
                 builder: (context, _) => CustomPaint(
                   key: const ValueKey<String>('home-go-light'),
                   size: const Size.square(HomeGoLook.size),
-                  painter: HomeGoLightPainter(turn: _turn.value),
+                  // Design 30: the button's own colour, red or blue.
+                  painter: HomeGoLightPainter(
+                    turn: _turn.value,
+                    color: red ? HomeGoLook.stopRed : HomeGoLook.blue,
+                  ),
                 ),
               ),
             ),
@@ -709,11 +713,19 @@ class _HomeGoButtonState extends State<HomeGoButton>
 
 /// The light around the edge: a thin soft arc that fades behind its lead,
 /// today's radar sweep made lighter.
+///
+/// New Year design 30 (owner approved 29 Dec 2026, radar-red-blue.mp4):
+/// today's animation exactly (size, speed, opacity, timing); only its
+/// colour follows the button: the red of the STOP button with the sheet
+/// up (design 26), the button's blue with the sheet down.
 class HomeGoLightPainter extends CustomPainter {
-  const HomeGoLightPainter({required this.turn});
+  const HomeGoLightPainter({required this.turn, required this.color});
 
   /// The lead, as a fraction of a turn from twelve o'clock.
   final double turn;
+
+  /// The button's colour: [HomeGoLook.stopRed] or [HomeGoLook.blue].
+  final Color color;
 
   static const double tail = math.pi * 0.55;
   static const double stroke = 3.2;
@@ -735,17 +747,15 @@ class HomeGoLightPainter extends CustomPainter {
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.2)
       ..shader = SweepGradient(
         endAngle: tail,
-        colors: [
-          const Color(0xFF8DB2F2).withValues(alpha: 0),
-          const Color(0xFF8DB2F2).withValues(alpha: 0.85),
-        ],
+        colors: [color.withValues(alpha: 0), color.withValues(alpha: 0.85)],
       ).createShader(rect);
     canvas.drawArc(rect, 0, tail, false, paint);
     canvas.restore();
   }
 
   @override
-  bool shouldRepaint(HomeGoLightPainter old) => old.turn != turn;
+  bool shouldRepaint(HomeGoLightPainter old) =>
+      old.turn != turn || old.color != color;
 }
 
 /// Design 19 update: the soft white light going once around the button's
