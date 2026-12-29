@@ -31,12 +31,16 @@ void main() {
     OfferAlertSettings.reset();
   });
 
+  // New Year design 25 (owner 29 Dec 2026): today's sounds, cleaned again
+  // (plan/sounds/radar-current-click/); the files of 27 Nov stay.
   test('owner 2026-11-27: the cleaned sounds play, the old files stay', () {
-    expect(OnlineSwitchSound.online, 'sounds/radar_on_clean.mp3');
-    expect(OnlineSwitchSound.offline, 'sounds/radar_off_clean.mp3');
+    expect(OnlineSwitchSound.online, 'sounds/radar_on_clean2.mp3');
+    expect(OnlineSwitchSound.offline, 'sounds/radar_off_clean2.mp3');
     for (final f in <String>[
       'assets/${OnlineSwitchSound.online}',
       'assets/${OnlineSwitchSound.offline}',
+      'assets/sounds/radar_on_clean.mp3',
+      'assets/sounds/radar_off_clean.mp3',
       'assets/sounds/radar_on.mp3',
       'assets/sounds/radar_off.mp3',
     ]) {
@@ -85,7 +89,11 @@ void main() {
     await tester.pump(const Duration(milliseconds: 1550));
     await tester.pump();
     await advanceAnimation(tester, const Duration(milliseconds: 520));
+    // New Year designs 19 + 27: "ON" after the light's one turn, with
+    // its sound; the thump came at the tap.
+    await untilGoButtonOn(tester);
     expect(find.text('ON'), findsOneWidget);
+    expect(alerts.first, 'sound:${OnlineSwitchSound.tap}');
     expect(alerts, contains('sound:${OnlineSwitchSound.online}'));
 
     await openPanel(tester);
@@ -142,6 +150,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 80));
     }
     await advanceAnimation(tester, const Duration(milliseconds: 520));
+    await settleGoButton(tester);
     expect(find.text('ON'), findsOneWidget);
     expect(panel.controller!.panelPosition, closeTo(0, 0.02));
     expectNoException(tester);
@@ -161,7 +170,8 @@ void main() {
     await tester.tap(
       find.byKey(const ValueKey<String>('trip-radar-touch-target')),
     );
-    for (var i = 0; i < 40 && panel.controller!.panelPosition >= 1.0; i++) {
+    // New Year design 25: the sheet waits until the red button is gone.
+    for (var i = 0; i < 220 && panel.controller!.panelPosition >= 1.0; i++) {
       await tester.pump(const Duration(milliseconds: 16));
     }
     var last = panel.controller!.panelPosition;

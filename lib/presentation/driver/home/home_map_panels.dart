@@ -246,7 +246,9 @@ extension _HomeMapPanels on _DriverHomeState {
   /// takes the driver offline at once, no "Go offline?" question (its
   /// texts stay in l10n, Rule 21), with the offline sound. An open sheet
   /// comes down by itself ([_goOffline] closes it).
-  Future<void> _confirmGoOffline() async {
+  /// [redButton]: the tap on Home's red button (New Year designs 22, 25
+  /// and 27, home_go_switch.dart).
+  Future<void> _confirmGoOffline({bool redButton = false}) async {
     if (!mounted || !_isOnline || ModalRoute.of(context)?.isCurrent != true) {
       return;
     }
@@ -259,6 +261,10 @@ extension _HomeMapPanels on _DriverHomeState {
           _HomeOfferRules(this)._claimInFlightId,
         ),
       );
+      return;
+    }
+    if (redButton) {
+      await _HomeGoSwitch(this)._goOfflineFromRedButton();
       return;
     }
     unawaited(OnlineSwitchSound.wentOffline());

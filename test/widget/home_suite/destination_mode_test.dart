@@ -113,6 +113,7 @@ void main() {
     );
 
     await tester.pump(const Duration(milliseconds: 1550));
+    await untilGoButtonOn(tester);
     expect(find.text('ON'), findsOneWidget);
     expectNoException(tester);
 

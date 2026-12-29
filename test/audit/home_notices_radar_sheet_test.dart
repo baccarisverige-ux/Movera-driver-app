@@ -237,7 +237,9 @@ Future<_Home> _pumpHome(
         )
         .onTap!
         .call();
-    await _frames(tester, const Duration(milliseconds: 1500));
+    // New Year design 19: online after 1.4 s; "ON" once the light went
+    // once around (2.4 s).
+    await _frames(tester, const Duration(milliseconds: 2700));
   }
   return (dispatch: dispatch, session: session);
 }
@@ -554,8 +556,9 @@ void main() {
       await tapForAll(tester);
       final button = await openSheet(tester);
       await tester.tap(button);
-      // The thin ring empties back (1.6 s), then "Go".
-      await _frames(tester, const Duration(seconds: 2));
+      // New Year designs 22 + 25: OFF fades, loading, the red button goes
+      // (2.46 s), then the sheet comes down with "Go".
+      await _frames(tester, const Duration(milliseconds: 3500));
       expect(find.text('Go offline?'), findsNothing);
       expect(find.byType(RideRequests), findsNothing);
       expect(find.text('Go'), findsOneWidget);
