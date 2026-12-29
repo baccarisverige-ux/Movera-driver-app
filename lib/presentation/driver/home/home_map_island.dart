@@ -28,6 +28,7 @@ extension _HomeMapIsland on _DriverHomeState {
               unit: DigitalIslandParts.unitOf(_waybills.last?.fare),
               islandWidth: width,
               hidden: true,
+              onEye: _onIslandEyeTap,
             ),
           ),
         );
@@ -45,6 +46,7 @@ extension _HomeMapIsland on _DriverHomeState {
           value: _lastTripFareLabel,
           unit: DigitalIslandParts.unitOf(_waybills.last?.fare),
           islandWidth: width,
+          onEye: _onIslandEyeTap,
         );
       case _IslandFace.today:
         return ValueListenableBuilder<String?>(
@@ -56,6 +58,7 @@ extension _HomeMapIsland on _DriverHomeState {
             value: total ?? TodayEarnings.unknown,
             unit: DigitalIslandParts.unitOf(total),
             islandWidth: width,
+            onEye: _onIslandEyeTap,
           ),
         );
     }
@@ -150,6 +153,24 @@ extension _HomeMapIsland on _DriverHomeState {
       unawaited(DigitalIslandParts.refreshToday());
     }
     if (_islandFace == _IslandFace.lastTrip) {
+      _refreshLastTripTip();
+    }
+    _restartIslandIdle();
+  }
+
+  /// ny-eye-fix (owner, TestFlight 118): the eye shows the money (the last
+  /// trip, the island's first shown face) and, tapped again, hides it. The
+  /// island's own tap keeps the cycle above.
+  void _onIslandEyeTap() {
+    if (_islandWaiting.takeSwallowedTap()) {
+      return;
+    }
+    HapticFeedback.selectionClick();
+    final show = _islandFace == _IslandFace.hidden;
+    _rebuild(() {
+      _islandFace = show ? _IslandFace.lastTrip : _IslandFace.hidden;
+    });
+    if (show) {
       _refreshLastTripTip();
     }
     _restartIslandIdle();

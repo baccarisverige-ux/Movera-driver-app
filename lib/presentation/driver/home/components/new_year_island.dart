@@ -788,9 +788,14 @@ class IslandMoneyFace extends StatelessWidget {
     required this.unit,
     required this.islandWidth,
     this.hidden = false,
+    this.onEye,
   });
 
   final String label;
+
+  /// ny-eye-fix (owner, TestFlight 118): the eye's own tap: shows the
+  /// money while hidden, hides it while shown. Null: the eye only paints.
+  final VoidCallback? onEye;
 
   /// The amount ("100,06 €"); ignored while [hidden].
   final String value;
@@ -807,6 +812,10 @@ class IslandMoneyFace extends StatelessWidget {
   static const double eyeEnd = 5.5;
   static const Color eyeFill = Color(0xFFF3F4F6);
   static const Color eyeInk = Color(0xFF5A5C64);
+
+  /// The eye's touch area: the island's full height and this wide from its
+  /// right end, so a finger on the eye never lands on the island's cycle.
+  static const double eyeTouch = 44;
   static const double labelTop = 8;
   static const double amountTop = 16;
   static const TextStyle labelStyle = TextStyle(
@@ -954,6 +963,20 @@ class IslandMoneyFace extends StatelessWidget {
                 ),
               ),
             ),
+            // Above the eye, invisible: it takes the eye's taps before the
+            // island's InkWell (the eye alone was only paint).
+            if (onEye != null)
+              Positioned(
+                right: 0,
+                top: 0,
+                bottom: 0,
+                width: eyeTouch,
+                child: GestureDetector(
+                  key: const ValueKey<String>('island-eye-touch'),
+                  behavior: HitTestBehavior.opaque,
+                  onTap: onEye,
+                ),
+              ),
           ],
         ),
       ),
