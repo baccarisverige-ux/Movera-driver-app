@@ -615,9 +615,13 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
       expect(card, findsOneWidget);
       expect(player.calls.last, 'start', reason: 'still ringing on Home');
-
-      // Reject: it stops.
-      await tester.tap(find.byKey(const ValueKey('direct-offer-dismiss')));
+      // Reject (the ×): it stops. Called as _online calls the radar's tap.
+      tester
+          .widget<GestureDetector>(
+            find.byKey(const ValueKey<String>('direct-offer-dismiss')),
+          )
+          .onTap!
+          .call();
       await tester.pump(const Duration(milliseconds: 100));
       expect(player.calls.last, 'stop');
       await tester.pump(const Duration(milliseconds: 900));
