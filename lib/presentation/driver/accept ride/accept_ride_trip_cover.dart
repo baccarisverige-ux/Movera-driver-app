@@ -62,6 +62,7 @@ extension _AcceptRideTripCover on _AcceptRideState {
     _tripCovered = true;
     _nextTripRadarDemoTimer?.cancel();
     _nextTripOfferExpiry?.cancel();
+    _AcceptRideOfferSound(this)._syncOfferSoundNow();
   }
 
   void _uncoverTripMoved() {
@@ -73,6 +74,7 @@ extension _AcceptRideTripCover on _AcceptRideState {
     if (!_liveUpdatesPaused) {
       _resumeOnTripOffer();
     }
+    _AcceptRideOfferSound(this)._syncOfferSoundNow();
   }
 
   /// driver-r5-33: the side menu covers the trip like a route (as
@@ -91,6 +93,7 @@ extension _AcceptRideTripCover on _AcceptRideState {
     } else if (!_liveUpdatesPaused) {
       _resumeOnTripOffer();
     }
+    _AcceptRideOfferSound(this)._syncOfferSoundNow();
   }
 
   /// driver-u59: no camera moves on the hidden map. Only a full screen
