@@ -54,11 +54,27 @@ abstract final class HomeQuickPages {
   static const double fontShare = .052;
   static const double iconShare = .1;
 
+  /// The pop-up on screen now, or null.
+  static ModalRoute<Object?>? _open;
+
+  /// DESIGN 28 (owner 29 Dec 2026): a trip offer that comes up closes the
+  /// pop-up. Nothing happens when it is not open.
+  static void closeOpen() {
+    final route = _open;
+    if (route == null || !route.isActive) return;
+    if (route.isCurrent) {
+      route.navigator?.pop();
+    } else {
+      route.navigator?.removeRoute(route);
+    }
+  }
+
   static Future<void> show(
     BuildContext context, {
     required List<HomeQuickPage> pages,
   }) {
-    return showGeneralDialog<void>(
+    late final Future<void> shown;
+    shown = showGeneralDialog<void>(
       context: context,
       barrierDismissible: true,
       barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
@@ -67,6 +83,7 @@ abstract final class HomeQuickPages {
           ? Duration.zero
           : const Duration(milliseconds: 180),
       pageBuilder: (dialogContext, _, _) {
+        _open = ModalRoute.of(dialogContext);
         void close() => Navigator.of(dialogContext).pop();
         return Center(
           child: HomeQuickPagesWindow(
@@ -100,6 +117,10 @@ abstract final class HomeQuickPages {
         ),
       ),
     );
+    return shown.whenComplete(() {
+      // A pop-up opened again in the meantime stays known.
+      if (_open?.isActive != true) _open = null;
+    });
   }
 }
 
