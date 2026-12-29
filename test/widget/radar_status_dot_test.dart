@@ -243,6 +243,29 @@ void main() {
     expect(beat(), still);
   });
 
+  testWidgets('design 29: the "Finding trips" radar icon is green #22C55E, '
+      'drawn as before', (tester) async {
+    const green = Color(0xFF22C55E);
+    await _pump(tester, const DigitalWaitingFace.finding(), reduceMotion: true);
+    final lamp = find.byKey(const ValueKey<String>('island-finding-lamp'));
+    final r = tester.getSize(lamp).shortestSide / 2;
+    // Still (reduce motion, beat 0): the soft circle at the edge, fully
+    // faded in at 0.32; the disc, the white ring, the dot.
+    expect(
+      tester.renderObject(lamp),
+      paints
+        ..circle(
+          radius: r,
+          style: PaintingStyle.stroke,
+          strokeWidth: 1,
+          color: green.withValues(alpha: 0.32),
+        )
+        ..circle(radius: r, color: green)
+        ..circle(radius: r * 0.645, color: Colors.white)
+        ..circle(radius: r * 0.496, color: green),
+    );
+  });
+
   testWidgets('reduce motion: no blink', (tester) async {
     await _pump(tester, _orb(_State.on), reduceMotion: true);
     await tester.pump(const Duration(milliseconds: 600));

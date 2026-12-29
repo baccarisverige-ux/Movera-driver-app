@@ -1228,7 +1228,7 @@ class _DriverHomeState extends State<DriverHome>
         if (_isOnline) {
           face = sheetUp
               ? HomeGoStatus(tr.orbGoOff, hand: true)
-              : HomeGoStatus(tr.orbGoOn);
+              : HomeGoStatus(tr.orbGoOn, on: true);
           // A Match or Accept already sent is answered first, as before
           // (_confirmGoOffline). Sheet down a tap does nothing, except
           // with trips waiting: then it opens the Radar list as today,

@@ -1,6 +1,7 @@
-// New Year designs 19, 20, 21, 22, 25, 26, 27 (owner approved 29 Dec 2026,
+// New Year designs 19, 21, 22, 25, 26, 27, 29 (owner approved 29 Dec 2026,
 // Rules repo plan/NEW-YEAR-DESIGN.md): Home's Go button going online and
-// offline, the green dot, the red button, and their sounds. The radar's
+// offline, the green "ON" (design 29 removes design 20's green dot), the
+// red button, and their sounds. The radar's
 // own light while online stays as today (owner's RULE).
 //
 // Pictures: HOME_SHEET_SHOTS=<dir> flutter test test/home_sheet/ny_go_button_test.dart
@@ -129,9 +130,8 @@ void main() {
     });
   });
 
-  testWidgets('design 19: same button, "Go" 18.5 and "ON" 17, a bit higher', (
-    tester,
-  ) async {
+  testWidgets('design 19 + 29: same button, "Go" 18.5 a bit higher, "ON" '
+      '15.3 three points higher', (tester) async {
     final session = await pumpHome(tester, language: 'fr');
     expect(_disc(tester), HomeGoLook.blue);
     expect(_ring(tester).width, HomeGoLook.ringStroke);
@@ -151,10 +151,10 @@ void main() {
     await frames(tester, 40);
     final on = tester.widget<Text>(_key('home-go-status'));
     expect(on.data, 'ON');
-    expect(on.style!.fontSize, 17);
+    expect(on.style!.fontSize, 15.3);
     expect(
       tester.getRect(_key('home-go-status')).center.dy - middle,
-      closeTo(-1, 0.3),
+      closeTo(-3, 0.3),
     );
     expect(_disc(tester), HomeGoLook.blue);
     await close(tester);
@@ -237,49 +237,74 @@ void main() {
     final on = _key('home-go-status');
     expect(_opacityOf(tester, on), inExclusiveRange(0, 1));
     final coming = tester.getRect(on).center.dy - middle;
-    expect(coming, lessThan(-1.2));
+    expect(coming, lessThan(-3.2));
     await shot(tester, 'ny19-04-on-comes-down');
     await frames(tester, 8);
     expect(_opacityOf(tester, on), 1);
-    expect(tester.getRect(on).center.dy - middle, closeTo(-1, 0.3));
+    expect(tester.getRect(on).center.dy - middle, closeTo(-3, 0.3));
     await shot(tester, 'ny19-05-on');
     await close(tester);
   });
 
-  testWidgets('design 20: blue ON, sheet down: today\'s green dot over the '
-      'white circle line; the radar light unchanged', (tester) async {
+  testWidgets('design 29: blue ON, sheet down: no green dot; "ON" flat '
+      'green #22C55E with a thin white outline; button and radar light '
+      'unchanged', (tester) async {
     final session = await pumpHome(tester, language: 'fr');
     session
       ..beginGoingOnline()
       ..completeGoingOnline();
     await frames(tester, 40);
-    final dot = _key('home-go-dot');
-    expect(dot, findsOneWidget);
-    final status = tester.widget<RadarStatusDot>(dot);
-    expect(status.online, isTrue);
-    expect(status.offer, isFalse);
-    final core = find.descendant(
-      of: dot,
-      matching: find.byKey(RadarStatusDot.dotKey),
+    // Design 20's green dot is gone.
+    expect(_key('home-go-dot'), findsNothing);
+    expect(find.byType(RadarStatusDot), findsNothing);
+    // The letters: flat solid green, no shadow, no gradient.
+    final on = tester.widget<Text>(_key('home-go-status'));
+    expect(on.data, 'ON');
+    expect(on.style!.color, const Color(0xFF22C55E));
+    expect(on.style!.foreground, isNull);
+    expect(on.style!.shadows, isNull);
+    // The outline: the same word under it, a white stroke 1.5 outside the
+    // letters (3 wide, half of it under the fill), same size and place.
+    final outline = _key('home-go-status-outline');
+    final edge = tester.widget<RichText>(outline).text as TextSpan;
+    expect(edge.text, 'ON');
+    expect(edge.style!.fontSize, on.style!.fontSize);
+    expect(edge.style!.fontWeight, on.style!.fontWeight);
+    expect(edge.style!.shadows, isNull);
+    // One "ON" to find, tap and read: the outline is only paint.
+    expect(find.text('ON'), findsOneWidget);
+    expect(
+      find.ancestor(of: outline, matching: find.byType(ExcludeSemantics)),
+      findsWidgets,
     );
-    final face = tester.widget<Container>(core).decoration! as BoxDecoration;
-    expect(face.color, const Color(0xFF2FBF5B));
-    expect((face.border! as Border).top.color, Colors.white);
-    expect(RadarStatusDot.period, const Duration(milliseconds: 1200));
-    final button = _button(tester);
-    final at = tester.getRect(core);
-    expect(at.center.dx, closeTo(button.center.dx, 0.5));
-    expect(at.center.dy - button.top, closeTo(HomeGoLook.dotMiddle, 0.3));
-    // Slightly higher than the white circle line, not on it.
-    final ringTop = button.top + (HomeGoLook.size - HomeGoLook.ringSize) / 2;
-    expect(at.bottom, lessThan(ringTop));
+    final paint = edge.style!.foreground!;
+    expect(paint.style, PaintingStyle.stroke);
+    expect(paint.strokeWidth, 3);
+    expect(paint.color, Colors.white);
+    expect(paint.shader, isNull);
+    expect(paint.maskFilter, isNull);
+    expect(tester.getRect(outline), tester.getRect(_key('home-go-status')));
+    // Drawn under the fill.
+    final stack = tester.widget<Stack>(
+      find.ancestor(of: outline, matching: find.byType(Stack)).first,
+    );
+    final keys = stack.children.map((w) => w.key).toList();
+    expect(
+      keys.indexOf(const ValueKey<String>('home-go-status-outline')),
+      lessThan(keys.indexOf(const ValueKey<String>('home-go-status'))),
+    );
+    // The button is not changed.
+    expect(_disc(tester), HomeGoLook.blue);
+    expect(_ring(tester).width, HomeGoLook.ringStroke);
+    expect(_ring(tester).color, HomeGoLook.ring);
+    expect(_button(tester).width, closeTo(HomeGoLook.size, 0.5));
     // RULE: the radar's light while online is today's.
     expect(_key('home-go-light'), findsOneWidget);
     expect(
       tester.widget<CustomPaint>(_key('home-go-light')).painter,
       isA<HomeGoLightPainter>(),
     );
-    await shot(tester, 'ny20-01-on-green-dot');
+    await shot(tester, 'ny29-01-on-green');
     await close(tester);
   });
 

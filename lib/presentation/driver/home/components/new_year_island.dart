@@ -37,8 +37,12 @@ abstract final class NoticeLook {
   static const Color red = Color(0xFFFF5A4E);
   static const Color green = Color(0xFF17A25B);
 
-  /// Design 6: the radar in the Go button blue.
+  /// Design 6: the radar in the Go button blue. Design 29 (owner
+  /// 2026-12-29) makes the "Recherche en cours" radar [radarGreen].
   static const Color goBlue = Color(0xFF3470DB);
+
+  /// Design 29: the island radar in the green #22C55E of the "ON" text.
+  static const Color radarGreen = Color(0xFF22C55E);
 
   /// Designs 2 and 6: three dots on the words' bottom line, a little to the
   /// right of the last letter, a little space between them.
@@ -644,7 +648,8 @@ class _RadarIconPainter extends CustomPainter {
     final t = pulse.value;
     final c = size.center(Offset.zero);
     final r = size.shortestSide / 2;
-    const blue = NoticeLook.goBlue;
+    // Design 29: green, the animation exactly as before.
+    const green = NoticeLook.radarGreen;
     // The soft circle: from the edge, 30 % larger, fading out.
     final wave = Curves.easeOut.transform(t);
     canvas.drawCircle(
@@ -653,14 +658,14 @@ class _RadarIconPainter extends CustomPainter {
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1
-        ..color = blue.withValues(alpha: 0.32 * (1 - wave)),
+        ..color = green.withValues(alpha: 0.32 * (1 - wave)),
     );
-    // The icon (icon-searching-radar-blue-approved.png): a blue disc, a
-    // white ring, a blue dot that breathes very slightly.
-    canvas.drawCircle(c, r, Paint()..color = blue);
+    // The icon (icon-searching-radar-blue-approved.png, design 29 green):
+    // a green disc, a white ring, a green dot that breathes very slightly.
+    canvas.drawCircle(c, r, Paint()..color = green);
     canvas.drawCircle(c, r * 0.645, Paint()..color = Colors.white);
     final breath = 1 + 0.04 * math.sin(t * 2 * math.pi);
-    canvas.drawCircle(c, r * 0.496 * breath, Paint()..color = blue);
+    canvas.drawCircle(c, r * 0.496 * breath, Paint()..color = green);
   }
 
   @override
