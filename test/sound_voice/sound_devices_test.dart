@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:movera/core/chat/chat_speech_io.dart';
 import 'package:movera/core/sound/flash_alert.dart';
+import 'package:movera/core/sound/flash_alert_torch.dart' as phone;
+import 'package:movera/core/sound/flash_alert_torch_web.dart' as web;
 import 'package:movera/core/sound/low_battery_watch.dart';
 import 'package:movera/core/sound/sound_settings.dart';
 import 'package:movera/core/sound/trip_voice.dart';
@@ -113,7 +115,8 @@ void main() {
     final calls = answer('com.svprdga.torchlight/main', (call) {
       return call.method == 'torch_available' ? true : null;
     });
-    final torch = TorchLightDevice();
+    expect(phone.phoneTorch(), isA<phone.TorchLightDevice>());
+    final torch = phone.TorchLightDevice();
     expect(await torch.available(), isTrue);
     await torch.on();
     await torch.off();
@@ -122,6 +125,13 @@ void main() {
       'enable_torch',
       'disable_torch',
     ]);
+  });
+
+  test('the web build has no torch: the screen blink only', () async {
+    final torch = web.phoneTorch();
+    expect(await torch.available(), isFalse);
+    await torch.on();
+    await torch.off();
   });
 
   testWidgets('a torch that will not go off is tried again at the end', (

@@ -1,30 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:movera/core/sound/flash_alert_torch.dart'
+    if (dart.library.js_interop) 'package:movera/core/sound/flash_alert_torch_web.dart';
 import 'package:movera/core/sound/sound_settings.dart';
-import 'package:torch_light/torch_light.dart';
+import 'package:movera/core/sound/torch_device.dart';
 
-/// The phone light (torch), behind [FlashAlert]. Tests put a fake in
-/// [FlashAlert.torch].
-abstract class TorchDevice {
-  Future<bool> available();
-  Future<void> on();
-  Future<void> off();
-}
-
-/// torch_light (Apache-2.0): Android's camera torch, iOS' AVCaptureDevice
-/// torch. Any error (no torch, camera busy, the web) is thrown and then
-/// ignored by [FlashAlert].
-class TorchLightDevice implements TorchDevice {
-  @override
-  Future<bool> available() => TorchLight.isTorchAvailable();
-
-  @override
-  Future<void> on() => TorchLight.enableTorch();
-
-  @override
-  Future<void> off() => TorchLight.disableTorch();
-}
+export 'package:movera/core/sound/torch_device.dart';
 
 /// SOUND-VOICE plan 5.7, owner Q8 (FINAL ~16:00 UTC 30 Dec,
 /// flash-approved.gif): with Accessibility › Flash for requests on, a new
@@ -41,7 +23,7 @@ abstract final class FlashAlert {
   /// True while the screen is white (the overlay in main.dart).
   static final ValueNotifier<bool> lit = ValueNotifier<bool>(false);
 
-  static TorchDevice torch = TorchLightDevice();
+  static TorchDevice torch = phoneTorch();
 
   /// Tests see the blinks here (`flash`).
   @visibleForTesting
@@ -102,7 +84,7 @@ abstract final class FlashAlert {
   static void debugReset() {
     lit.value = false;
     _running = false;
-    torch = TorchLightDevice();
+    torch = phoneTorch();
     debugAlert = null;
   }
 }
