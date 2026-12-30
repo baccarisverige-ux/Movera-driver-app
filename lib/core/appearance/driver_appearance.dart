@@ -206,6 +206,10 @@ abstract final class DriverAppearance {
     });
   }
 
+  /// The dark-mode flag is off: the phone's start screen follows the phone,
+  /// as in every build before dark mode (no saved look is left for it).
+  static void bootOff() => forgetBootGround();
+
   /// Where the look is remembered for the web loading page. Tests replace
   /// it.
   @visibleForTesting
