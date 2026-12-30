@@ -11272,6 +11272,18 @@ abstract class AppLocalizations {
   /// **'At the roundabout, take exit {exit}'**
   String soundSayRoundaboutExit(String exit);
 
+  /// Sound & voice offer sound picker (owner GO ~19:30 UTC 2026-12-30, mockups 6 + 7): the row in the Volume band and the title of the list of 11 sounds. fr / sv approved by the owner.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer sound'**
+  String get soundOfferSound;
+
+  /// Owner GO ~19:30 UTC 2026-12-30: what a screen reader says for a sound's play button in the offer sound list; name = the sound (Movera, Sonar…, the same in every language).
+  ///
+  /// In en, this message translates to:
+  /// **'Play {name}'**
+  String soundPlayOfferSound(String name);
+
   /// Banner under the online strip when the driver's last sent position nears the server's limit and the driver would soon be dropped from dispatch (stale standing fix, 2026-12-11).
   ///
   /// In en, this message translates to:

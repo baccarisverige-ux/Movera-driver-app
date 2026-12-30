@@ -27,5 +27,7 @@
   "soundSayMeters": "{meters} mètres",
   "soundSayKilometers": "{km} kilomètres",
   "soundSayMessageIntro": "Message du passager :",
-  "soundSayRoundaboutExit": "Au rond-point, prenez la sortie {exit}"
+  "soundSayRoundaboutExit": "Au rond-point, prenez la sortie {exit}",
+  "soundOfferSound": "Son des offres",
+  "soundPlayOfferSound": "Écouter {name}"
 }

@@ -97,6 +97,7 @@ void main() {
           expect(repo.writes.last, {
             'generalVolume': .6,
             'alwaysPlayRequests': false,
+            'offerSound': 'movera',
             'tripVoice': true,
             'voiceNavigation': false,
             'navigationLower': false,

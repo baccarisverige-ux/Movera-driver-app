@@ -44,7 +44,11 @@ void main() {
     expect(main, contains('"$channel"'));
     expect(main, contains('R.raw.$soundFile'));
     expect(main, contains('NotificationManager.IMPORTANCE_HIGH'));
-    expect(main, contains('loud.setSound(sound, audio)'));
+    // SOUND-VOICE offer sound picker (owner GO 30 Dec): every loud
+    // channel is made by one helper that puts its sound on it; Movera's is
+    // still "movera_offers" with R.raw.movera_offer.
+    expect(main, contains('channel.setSound(Uri.parse('));
+    expect(main, contains('loud("$channel", title, R.raw.$soundFile)'));
   });
 
   test('NY-24 iOS: the offer push sound is in the app', () {

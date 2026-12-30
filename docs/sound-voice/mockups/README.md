@@ -33,3 +33,12 @@ Nothing here is in the app yet: no logic is built until the owner says OK.
 Voice rows keep the speaker icon (owner: keep, no play icon).
 
 rejected/: earlier mockup 5 versions, kept (Rule 21): Home's warning card, then the amber strip over the page.
+
+## Offer sound picker (owner GO ~19:30 UTC 30 Dec: "Correct, build it")
+
+- `6-offer-sound-row-fr.png`, `7-offer-sounds-fr.png`: the approved mockups; built in
+  `lib/presentation/driver/settings/sound & voice/offer_sound_list.dart`.
+- The 11 sounds come from Rules f448663b, `plan/reports/sound-voice-2026-12-30/offer-sounds-final/`.
+- Movera was made louder (+22.3 dB, same sound). The quieter files it replaced are kept in
+  `../rejected/offer-sound-before-louder/` (Rule 21): `radar_offer.mp3` (also Android's
+  `res/raw/movera_offer.mp3`, the same bytes) and the iOS `movera_offer.caf`.

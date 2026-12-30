@@ -38,22 +38,31 @@ class MainActivity : FlutterFragmentActivity() {
     // offer sound, vibration, high importance) and Radar offers on
     // "movera_offers_quiet" (no sound, no vibration). Android keeps a
     // channel once made; making it again only renames it.
+    // SOUND-VOICE offer sound picker (owner GO ~19:30 UTC 30 Dec): one loud
+    // channel per sound the driver can pick, "movera_offers_<id>" with
+    // res/raw/movera_offer_<id> (lib/core/sound/offer_sounds.dart); Movera
+    // stays "movera_offers". A channel's sound cannot change once made, so
+    // each sound has its own.
     private fun createOfferChannels() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val manager = getSystemService(NotificationManager::class.java) ?: return
-        val sound = Uri.parse("android.resource://" + packageName + "/" + R.raw.movera_offer)
         val audio = AudioAttributes.Builder()
             .setUsage(AudioAttributes.USAGE_NOTIFICATION)
             .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
             .build()
-        val loud = NotificationChannel(
-            "movera_offers",
-            getString(R.string.offer_channel),
-            NotificationManager.IMPORTANCE_HIGH,
-        )
-        loud.setSound(sound, audio)
-        loud.enableVibration(true)
-        loud.vibrationPattern = longArrayOf(0, 300, 150, 300)
+        fun loud(id: String, name: String, raw: Int): NotificationChannel {
+            val channel = NotificationChannel(id, name, NotificationManager.IMPORTANCE_HIGH)
+            channel.setSound(Uri.parse("android.resource://" + packageName + "/" + raw), audio)
+            channel.enableVibration(true)
+            channel.vibrationPattern = longArrayOf(0, 300, 150, 300)
+            return channel
+        }
+        val title = getString(R.string.offer_channel)
+        val channels = mutableListOf(loud("movera_offers", title, R.raw.movera_offer))
+        for ((id, raw) in OFFER_SOUNDS) {
+            val name = id.replaceFirstChar { it.uppercase() }
+            channels.add(loud("movera_offers_" + id, "$title · $name", raw))
+        }
         val quiet = NotificationChannel(
             "movera_offers_quiet",
             getString(R.string.offer_quiet_channel),
@@ -61,7 +70,8 @@ class MainActivity : FlutterFragmentActivity() {
         )
         quiet.setSound(null, null)
         quiet.enableVibration(false)
-        manager.createNotificationChannels(listOf(loud, quiet))
+        channels.add(quiet)
+        manager.createNotificationChannels(channels)
     }
 
     // D14-7: Android 13+ needs POST_NOTIFICATIONS for the "Movera is online"
@@ -187,6 +197,21 @@ class MainActivity : FlutterFragmentActivity() {
         const val ASK = 7914
         const val STALE_FIX_ID = 7915
         const val STALE_FIX_CHANNEL = "movera_position"
+
+        // The 10 picked-sound channels (Movera is "movera_offers"), in the
+        // order of OfferSounds.ids.
+        val OFFER_SOUNDS = listOf(
+            "sonar" to R.raw.movera_offer_sonar,
+            "echo" to R.raw.movera_offer_echo,
+            "hop" to R.raw.movera_offer_hop,
+            "twin" to R.raw.movera_offer_twin,
+            "ladder" to R.raw.movera_offer_ladder,
+            "blip" to R.raw.movera_offer_blip,
+            "signal" to R.raw.movera_offer_signal,
+            "glide" to R.raw.movera_offer_glide,
+            "knock" to R.raw.movera_offer_knock,
+            "wave" to R.raw.movera_offer_wave,
+        )
     }
 }
 

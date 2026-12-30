@@ -4,10 +4,14 @@ import 'dart:async';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/settings/settings_repository.dart';
 import 'package:flutter/material.dart';
+import 'package:movera/core/sound/offer_sounds.dart';
 import 'package:movera/core/sound/radar_offer_sound.dart';
 import 'package:movera/core/sound/sound_settings.dart';
 import 'package:movera/core/sound/trip_voice.dart';
+import 'package:movera/presentation/driver/settings/sound%20&%20voice/offer_sound_list.dart';
 import 'package:movera/widgets/movera_page.dart';
+import 'package:movera/widgets/navigation_transition.dart';
+import 'package:movera/widgets/single_route_entry.dart';
 
 /// Sound & voice (owner-approved mockup 1, 30 Dec 2026; plan section 5.8):
 /// every row works. Each value is the driver's own choice once he changed
@@ -23,6 +27,7 @@ class SoundAndVoice extends StatefulWidget {
 class _SoundAndVoiceState extends State<SoundAndVoice> {
   double generalVolume = SoundSettings.volume.value;
   bool alwaysPlayRequests = SoundSettings.alwaysPlayRequests.value;
+  String offerSound = SoundSettings.offerSound.value;
   bool tripVoice = SoundSettings.tripVoice.value;
   bool voiceNavigation = SoundSettings.navigationVoice.value;
   bool navigationLower = SoundSettings.navigationLower.value;
@@ -50,6 +55,7 @@ class _SoundAndVoiceState extends State<SoundAndVoice> {
   void _show() {
     generalVolume = SoundSettings.volume.value;
     alwaysPlayRequests = SoundSettings.alwaysPlayRequests.value;
+    offerSound = SoundSettings.offerSound.value;
     tripVoice = SoundSettings.tripVoice.value;
     voiceNavigation = SoundSettings.navigationVoice.value;
     navigationLower = SoundSettings.navigationLower.value;
@@ -116,6 +122,21 @@ class _SoundAndVoiceState extends State<SoundAndVoice> {
     _persistSettings();
   }
 
+  void _openOfferSounds() => pushSingle(
+    context,
+    RightToLeftTransition(
+      OfferSoundList(
+        chosen: offerSound,
+        onChoose: (id) {
+          // Saved from the list page: Sound & voice is not on top there.
+          _saved = SoundSettings.choose('sound', 'offerSound', id);
+          if (mounted) setState(_show);
+          _persistSettings();
+        },
+      ),
+    ),
+  );
+
   Future<void> _retrySave() async {
     if (!_canEdit || _retryingSave) return;
     setState(() => _retryingSave = true);
@@ -180,6 +201,15 @@ class _SoundAndVoiceState extends State<SoundAndVoice> {
                       : (value) => _choose('generalVolume', value),
                 ),
               ),
+            ),
+            // Owner GO ~19:30 UTC 30 Dec (mockup 6): the new-offer sound,
+            // one of 11; the list opens on a tap.
+            MoveraRow(
+              key: const ValueKey('sound-offer-sound-row'),
+              icon: MoveraIcon.musicNote,
+              title: tr.soundOfferSound,
+              value: OfferSounds.name(offerSound),
+              onTap: _canEdit ? _openOfferSounds : null,
             ),
             MoveraSwitchRow(
               icon: MoveraIcon.bell,

@@ -27,5 +27,7 @@
   "soundSayMeters": "{meters} meter",
   "soundSayKilometers": "{km} kilometer",
   "soundSayMessageIntro": "Meddelande från resenären:",
-  "soundSayRoundaboutExit": "Ta avfart {exit} i rondellen"
+  "soundSayRoundaboutExit": "Ta avfart {exit} i rondellen",
+  "soundOfferSound": "Ljud för erbjudanden",
+  "soundPlayOfferSound": "Spela {name}"
 }

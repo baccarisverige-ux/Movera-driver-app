@@ -5974,6 +5974,19 @@
       }
     }
   },
+  "soundOfferSound": "Offer sound",
+  "@soundOfferSound": {
+    "description": "Sound & voice offer sound picker (owner GO ~19:30 UTC 2026-12-30, mockups 6 + 7): the row in the Volume band and the title of the list of 11 sounds. fr / sv approved by the owner."
+  },
+  "soundPlayOfferSound": "Play {name}",
+  "@soundPlayOfferSound": {
+    "description": "Owner GO ~19:30 UTC 2026-12-30: what a screen reader says for a sound's play button in the offer sound list; name = the sound (Movera, Sonar…, the same in every language).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "staleFixBanner": "Your position is old — open Movera",
   "@staleFixBanner": {
     "description": "Banner under the online strip when the driver's last sent position nears the server's limit and the driver would soon be dropped from dispatch (stale standing fix, 2026-12-11)."

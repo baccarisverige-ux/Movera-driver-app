@@ -1860,6 +1860,8 @@
   "soundSayKilometers": "{km} kilometer",
   "soundSayMessageIntro": "Meddelande från resenären:",
   "soundSayRoundaboutExit": "Ta avfart {exit} i rondellen",
+  "soundOfferSound": "Ljud för erbjudanden",
+  "soundPlayOfferSound": "Spela {name}",
   "staleFixBanner": "Din position är gammal — öppna Movera",
   "staleFixTitle": "Din position är gammal",
   "staleFixBody": "Öppna Movera så att du fortsätter få resor.",

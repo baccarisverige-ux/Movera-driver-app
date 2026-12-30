@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
 import 'package:movera/core/sound/app_tones.dart';
+import 'package:movera/core/sound/offer_sounds.dart';
 import 'package:movera/core/sound/sound_settings.dart';
 import 'package:movera/core/session/driver_runtime_config.dart';
 import 'package:movera/core/logging/trace_log.dart';
@@ -81,6 +82,23 @@ class RadarOfferSound {
     if (!DriverRuntimeConfig.current.radarSound) return;
     try {
       await (_test ??= AudioRadarSound()).playOnce();
+    } catch (_) {
+      // No audio: nothing to hear.
+    }
+  }
+
+  /// Tests see the picker's play button here instead of the device.
+  @visibleForTesting
+  static void Function(String id)? debugSample;
+
+  /// Sound & voice › Offer sound: the play button of [id], once, as an
+  /// offer plays it (volume, always play); a second tap starts it again.
+  static Future<void> playSample(String id) async {
+    final debug = debugSample;
+    if (debug != null) return debug(id);
+    if (!DriverRuntimeConfig.current.radarSound) return;
+    try {
+      await (_test ??= AudioRadarSound()).playOnce(id: id);
     } catch (_) {
       // No audio: nothing to hear.
     }
@@ -176,7 +194,9 @@ class _SilentSound implements RadarSoundPlayer {
   Future<void> dispose() async {}
 }
 
-/// The owner's radar sound (assets/sounds/radar_offer.mp3), looped.
+/// The driver's offer sound (owner GO ~19:30 UTC 30 Dec: one of 11,
+/// [SoundSettings.offerSound]; start Movera, assets/sounds/radar_offer.mp3),
+/// looped.
 ///
 /// D-17: each call waits for the one before it, so the silent [prime]
 /// (volume 0, play, stop, volume 1) never mixes with [startLoop], and
@@ -204,7 +224,13 @@ class AudioRadarSound implements RadarSoundPlayer {
     return next;
   }
 
-  static final Source _sound = AssetSource('sounds/radar_offer.mp3');
+  /// The chosen sound's file, read at each play (a new pick is heard at
+  /// the next offer).
+  static Source _source([String? id]) =>
+      AssetSource(OfferSounds.asset(id ?? SoundSettings.offerSound.value));
+
+  /// The file a loop plays now (tests, the trace).
+  static String get file => OfferSounds.asset(SoundSettings.offerSound.value);
 
   /// SOUND-VOICE 5.4 "Always play trip requests" (owner Q6): the offer
   /// sound plays on silent while the app is open: iOS `playback` (the
@@ -239,32 +265,28 @@ class AudioRadarSound implements RadarSoundPlayer {
 
   @override
   Future<void> startLoop() => _then((audio) async {
-    TraceLog.instance.sound(
-      'loop',
-      'radar_offer.mp3',
-      caller: 'AudioRadarSound',
-    );
+    TraceLog.instance.sound('loop', file, caller: 'AudioRadarSound');
     await audio.setReleaseMode(ReleaseMode.loop);
     // SOUND-VOICE 5.3: at the driver's General volume.
     await audio.play(
-      _sound,
+      _source(),
       volume: SoundSettings.volume.value,
       ctx: _context(),
     );
   });
 
   /// Sound & voice › Test alerts: the offer sound once, as an offer plays
-  /// it (volume, always play).
-  Future<void> playOnce() => _then((audio) async {
+  /// it (volume, always play); [id] = a sound of the picker instead.
+  Future<void> playOnce({String? id}) => _then((audio) async {
     TraceLog.instance.sound(
       'play',
-      'radar_offer.mp3',
+      OfferSounds.asset(id ?? SoundSettings.offerSound.value),
       caller: 'AudioRadarSound.test',
     );
     await audio.stop();
     await audio.setReleaseMode(ReleaseMode.stop);
     await audio.play(
-      _sound,
+      _source(id),
       volume: SoundSettings.volume.value,
       ctx: _context(),
     );
@@ -275,14 +297,10 @@ class AudioRadarSound implements RadarSoundPlayer {
 
   @override
   Future<void> prime() => _then((audio) async {
-    TraceLog.instance.sound(
-      'prime',
-      'radar_offer.mp3',
-      caller: 'AudioRadarSound',
-    );
+    TraceLog.instance.sound('prime', file, caller: 'AudioRadarSound');
     await audio.setVolume(0);
     try {
-      await audio.play(_sound);
+      await audio.play(_source());
       await audio.stop();
     } finally {
       // driver-u49: a refused play must not leave the player muted.

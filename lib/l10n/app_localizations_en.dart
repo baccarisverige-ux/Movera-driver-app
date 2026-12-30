@@ -6620,6 +6620,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get soundOfferSound => 'Offer sound';
+
+  @override
+  String soundPlayOfferSound(String name) {
+    return 'Play $name';
+  }
+
+  @override
   String get staleFixBanner => 'Your position is old — open Movera';
 
   @override

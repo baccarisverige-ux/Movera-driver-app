@@ -6624,6 +6624,14 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String get soundOfferSound => 'Ljud för erbjudanden';
+
+  @override
+  String soundPlayOfferSound(String name) {
+    return 'Spela $name';
+  }
+
+  @override
   String get staleFixBanner => 'Din position är gammal — öppna Movera';
 
   @override

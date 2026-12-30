@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:movera/core/settings/settings_repository.dart';
 import 'package:movera/core/sound/offer_alert.dart';
+import 'package:movera/core/sound/offer_sounds.dart';
 
 /// Contract v0.18.346 `CountryRules.driverSound`, served in
 /// `GET /driver/config` (`DriverAppConfig.driverSound`): the start values
@@ -23,6 +24,7 @@ class DriverSoundDefaults {
     this.batteryWarnFirst = 25,
     this.batteryWarnSecond = 15,
     this.batteryWarnCritical = 5,
+    this.offerSoundStart = OfferSounds.movera,
   });
 
   /// `configDefaults.driverSound` (plan 4a; owner Q7: navigation off).
@@ -52,6 +54,11 @@ class DriverSoundDefaults {
   /// warning, at 5 % and below (`driverSound.batteryWarnCritical`,
   /// contract 1-20; read when served and below the second, else 5).
   final int batteryWarnCritical;
+
+  /// Owner GO ~19:30 UTC 30 Dec: the new-offer sound before the driver
+  /// picks one (`driverSound.offerSoundStart`, one of [OfferSounds.ids];
+  /// anything else is Movera).
+  final String offerSoundStart;
 
   /// Defensive: anything not a map is [standard]; each key on its own.
   factory DriverSoundDefaults.fromJson(Object? raw) {
@@ -96,6 +103,9 @@ class DriverSoundDefaults {
       batteryWarnFirst: first,
       batteryWarnSecond: second,
       batteryWarnCritical: critical,
+      offerSoundStart: OfferSounds.isKnown(raw['offerSoundStart'])
+          ? raw['offerSoundStart'] as String
+          : s.offerSoundStart,
     );
   }
 }
@@ -130,6 +140,13 @@ abstract final class SoundSettings {
     true,
   );
   static final ValueNotifier<bool> tripVoice = ValueNotifier<bool>(true);
+
+  /// The new-offer sound (an [OfferSounds.ids] id): the driver's pick,
+  /// saved on the phone (DriverPreferences.offerSoundId once the contract
+  /// has it), else `driverSound.offerSoundStart`.
+  static final ValueNotifier<String> offerSound = ValueNotifier<String>(
+    OfferSounds.movera,
+  );
   static final ValueNotifier<bool> navigationVoice = ValueNotifier<bool>(false);
   static final ValueNotifier<bool> navigationLower = ValueNotifier<bool>(false);
   static final ValueNotifier<bool> tripEvents = ValueNotifier<bool>(true);
@@ -174,6 +191,7 @@ abstract final class SoundSettings {
       ? {
           'generalVolume': volume.value,
           'alwaysPlayRequests': alwaysPlayRequests.value,
+          'offerSound': offerSound.value,
           'tripVoice': tripVoice.value,
           'voiceNavigation': navigationVoice.value,
           'navigationLower': navigationLower.value,
@@ -260,6 +278,11 @@ abstract final class SoundSettings {
       'alwaysPlayRequests',
       d.alwaysPlayRequests,
     );
+    final chosen = _sound['offerSound'];
+    offerSound.value =
+        sound.contains('offerSound') && OfferSounds.isKnown(chosen)
+        ? chosen as String
+        : d.offerSoundStart;
     tripVoice.value = pick(_sound, sound, 'tripVoice', d.tripVoice);
     navigationVoice.value = pick(
       _sound,
