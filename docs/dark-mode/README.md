@@ -170,7 +170,7 @@ Every dark value is a **PROPOSAL**. Light is today's colour exactly (checked tok
 
 **Proposal for the owner: the ink buttons.** Today the main buttons are near-black (252E3A / 111614) with white words. In dark they turn light (F1F2F7) with dark words, so they still stand out on the dark ground. This is the same choice for the dialogs, content screens, cleaning fee, Home's update / trip problem / destination sheets and the min-version Update button. It is why those screens keep a little more light (up to 7.5 %, named in the test).
 
-**The web start.** The app remembers the look it shows (in this browser only) and `web/index.html` paints its loading page in that look before the first frame, so no white page flashes at night. The light boot page is unchanged. **Not changed:** the phone's own start screen (Android `launch_background.xml`, iOS LaunchScreen) stays white. It is drawn before the app runs, so it cannot know the app's mode. Ask the owner whether it should follow the phone's own dark setting.
+**The web start.** The app remembers the look it shows (in this browser only) and `web/index.html` paints its loading page in that look before the first frame, so no white page flashes at night. The light boot page is unchanged. The phone's own start screen: see point 4 below.
 
 **Light texts below 4.5:1 today.** They are kept, as the rule says, and each is named in the test with its ratio and reason. Two rules hold for the whole kit: the kit grey 777C86 on white is 4.19:1, and white on the brand blue 058CFF is 3.39:1. The rest:
 
@@ -201,11 +201,12 @@ Every dark value is a **PROPOSAL**. Light is today's colour exactly (checked tok
 | Demo trip page | labels | 2.52–3.72 | the old demo page's greys (909090, A3A3A3, 7C868D, 7D898F) |
 | Profile | Active | 3.63 | the card's status green 2F8F55 on F1F2F7 |
 
-**Asked of the Fable:**
+**Decided by the owner (30 Dec, pictures in `decide/`):**
 
-1. **G2's seam in the Radar list.** Between listed offers G2's `OfferSheet` draws a thin line in the token `text` (dark ink by day, light by night). In dark it is a light seam: 2.5 % of the Ride requests screen with two offers (allowed at 3 % in the test). Keep it, or move it to a line colour (G2's file)?
-2. **The ink buttons** (above): light with dark words in dark, as the dialogs?
-3. **The tokens' copy.** The class file went over the 1,500-line rule, so the per-token copy moved to `MoveraTokensCopy.copyWithColors({...})` in the values part (`movera_tokens_values.dart`). `copyWith()` with no arguments still works; a copy with colours now calls `copyWithColors`. Only tests used it.
+1. **The line between listed offers in Ride requests: dark.** G2's `OfferSheet` now draws it in the new token `offerListLine`: light = today's ink 1B1C20, dark = the line colour 303A3F (no light seam).
+2. **The main buttons: light with dark words in dark** (as above), kept.
+3. **The tokens' copy** (technical, fine): the per-token copy is `MoveraTokensCopy.copyWithColors({...})` in the values part (`movera_tokens_values.dart`), because the class file was over the 1,500-line rule. `copyWith()` with no arguments still works.
+4. **The phone's start screen follows the phone's own dark setting.** Android: `values/colors.xml` white, `values-night/colors.xml` 111518 (`movera_launch_ground`), read by both `launch_background.xml` files; in night mode the window behind the first frame is the same ground. iOS: `LaunchScreen.storyboard` reads the named colour `LaunchBackground` (white, dark look 111518). It cannot know the app's own Auto / Light / Dark choice: it is drawn before the app runs. Checked by `test/dark_mode/start_screen_test.dart`; not tried on a phone here (no Android or iOS build in this container).
 
 **Not shown in the app, so not changed:** the destination set panel (nothing opens it), the old side menu `DriverSideMenuV1` (never built), `TripChatCard`, `RateRuleNote`, the hearing dialog (behind `NotBuiltOptions.hearing`, off; its colours were still moved to tokens).
 

@@ -867,6 +867,10 @@ void _webShell() {
 
 /// DARK: how much of a screen may stay light, and why (default 2 %).
 const _lightAllowed = <String, double>{
+  // The two brand blue Match bars (named exception) and the white route
+  // dashes of the cards: 2.0 % of the screen. The seam between offers is
+  // dark now (offerListLine, owner 30 Dec).
+  'g7-ride-requests': .025,
   // The ink buttons turn light with dark words in dark (PROPOSAL, as the
   // dialogs): Update now, Try again, Turn off destination. The update
   // sheet's heavy words fall back to the test font's blocks.
@@ -879,9 +883,6 @@ const _lightAllowed = <String, double>{
   // as the dialogs' main button): one wide button, about 6 %.
   'g7-min-version': .07,
   'g7-update-required': .07,
-  // G2's seam under each listed offer (OfferSheet, token text: dark ink in
-  // light, light in dark), 2.5 % with two offers; asked of the Fable.
-  'g7-ride-requests': .03,
   // The kit's switches keep their white knob in both modes (as on every
   // kit page since G1): two switches, 2.1 % of the screen.
   'g7-my-profile': .025,

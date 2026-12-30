@@ -216,6 +216,7 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
     required this.doneEarly,
     required this.doneStarOff,
     required this.radarNew,
+    required this.offerListLine,
     required this.feeInk,
     required this.feeMuted,
     required this.feeFaint,
@@ -889,6 +890,9 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
 
   /// G7: Radar New words and icon (dark: lifted to 4.5:1).
   final Color radarNew;
+
+  /// The line between listed offers (Ride requests). Light: today, the text ink. Dark: the line colour 303A3F, not a light seam (owner 30 Dec).
+  final Color offerListLine;
 
   /// G7: Cleaning fee words.
   final Color feeInk;

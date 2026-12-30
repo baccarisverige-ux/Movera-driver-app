@@ -95,8 +95,10 @@ class OfferSheet extends StatelessWidget {
                       ),
                     bar,
                     if (listed)
+                      // Dark mode (owner 30 Dec): the line colour between
+                      // listed offers, not the text colour (no light seam).
                       ColoredBox(
-                        color: MoveraTokens.of(context).text,
+                        color: MoveraTokens.of(context).offerListLine,
                         child: SizedBox(height: 7 / 3),
                       ),
                   ],

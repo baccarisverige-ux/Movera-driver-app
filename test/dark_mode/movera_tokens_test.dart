@@ -305,6 +305,7 @@ void main() {
     expect(l.todayBorder, const Color(0xFFE7E9EA));
     expect(l.mapWait, const Color(0xFFE6EAED));
     expect(l.stopSquare, const Color(0xFF8E929C));
+    expect(l.offerListLine, const Color(0xFF1B1C20));
   });
 
   test('the light theme is the old theme plus the light tokens', () {
@@ -552,5 +553,10 @@ void main() {
     expect(l.lerp(null, 1), same(l));
     expect(l.copyWithColors(text: d.text).text, d.text);
     expect(l.copyWith().surface, l.surface);
+  });
+
+  test('the line between listed offers is 303A3F in dark (owner 30 Dec)', () {
+    expect(MoveraTokens.dark.offerListLine, const Color(0xFF303A3F));
+    expect(MoveraTokens.light.offerListLine, const Color(0xFF1B1C20));
   });
 }
