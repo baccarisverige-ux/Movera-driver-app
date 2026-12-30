@@ -205,6 +205,9 @@ const _moveraLight = MoveraTokens(
   destLine: Color(0xFFECEEF2),
   destChevron: Color(0xFFB4B9C2),
   destGround: Color(0xFFEFF0F5),
+  queueBlue: Color(0xFF0088FF),
+  btnDisabledFill: Color(0xFFE4E7E9),
+  btnDisabledText: Color(0xFF8A9297),
   nextBlue: Color(0xFF3B5BDB),
 );
 
@@ -409,5 +412,8 @@ const _moveraDark = MoveraTokens(
   destLine: Color(0xFF303A3F),
   destChevron: Color(0xFF8E939C),
   destGround: Color(0xFF111518),
+  queueBlue: Color(0xFF40A6FF),
+  btnDisabledFill: Color(0xFF303A3F),
+  btnDisabledText: Color(0xFFB4B8C0),
   nextBlue: Color(0xFF8BA0EA),
 );

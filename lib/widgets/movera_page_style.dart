@@ -311,6 +311,9 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
     required this.destLine,
     required this.destChevron,
     required this.destGround,
+    required this.queueBlue,
+    required this.btnDisabledFill,
+    required this.btnDisabledText,
     required this.nextBlue,
   });
 
@@ -911,6 +914,15 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
   /// G7: the Destination sheet page ground (RideSheet.grey today).
   final Color destGround;
 
+  /// G7: the blue words of In airport queue (dark: lifted to 4.5:1).
+  final Color queueBlue;
+
+  /// G7: CustomButton disabled ground.
+  final Color btnDisabledFill;
+
+  /// G7: CustomButton disabled words.
+  final Color btnDisabledText;
+
   /// The next-trip card's icon. Dark: PROPOSAL (hue lifted to 4.5:1).
   final Color nextBlue;
 
@@ -1124,6 +1136,9 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
     Color? destLine,
     Color? destChevron,
     Color? destGround,
+    Color? queueBlue,
+    Color? btnDisabledFill,
+    Color? btnDisabledText,
     Color? nextBlue,
   }) {
     return MoveraTokens(
@@ -1326,6 +1341,9 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
       destLine: destLine ?? this.destLine,
       destChevron: destChevron ?? this.destChevron,
       destGround: destGround ?? this.destGround,
+      queueBlue: queueBlue ?? this.queueBlue,
+      btnDisabledFill: btnDisabledFill ?? this.btnDisabledFill,
+      btnDisabledText: btnDisabledText ?? this.btnDisabledText,
       nextBlue: nextBlue ?? this.nextBlue,
     );
   }

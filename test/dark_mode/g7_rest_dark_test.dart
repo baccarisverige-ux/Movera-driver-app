@@ -16,6 +16,9 @@ import 'package:movera/presentation/driver/auth/biometric/biometric_screens_io.d
 import 'package:movera/core/session/driver_runtime_config.dart';
 import 'package:movera/core/session/driver_runtime_scope.dart';
 import 'package:movera/core/session/driver_session_controller.dart';
+import 'package:movera/presentation/driver/airport_queue/airport_queue_card.dart';
+import 'package:movera/presentation/driver/my%20queue%20position/components/in_airport_queue.dart';
+import 'package:movera/presentation/driver/my%20queue%20position/my_queue_pos.dart';
 import 'package:movera/presentation/driver/destination%20mode/destination_picker.dart';
 import 'package:movera/presentation/driver/notifications/server_notifications_screen.dart';
 import 'package:movera/presentation/driver/profile/delete_account.dart';
@@ -402,6 +405,28 @@ void main() {
     );
   });
 
+  for (final (name, page) in [
+    ('g7-airport-queue-card', () => const AirportQueueCard(poll: false)),
+    ('g7-in-airport-queue', () => const InAirportQueue()),
+    ('g7-my-queue-position', () => const MyQueuePosition()),
+  ]) {
+    testWidgets('airport queue: $name', (t) async {
+      await t.runAsync(poppinsFromInter);
+      await expectBothModes(
+        t,
+        name,
+        () => ScreenUtilInit(
+          designSize: const Size(375, 812),
+          builder: (_, _) => Scaffold(
+            body: SafeArea(
+              child: Align(alignment: Alignment.topCenter, child: page()),
+            ),
+          ),
+        ),
+      );
+    });
+  }
+
   testWidgets('Emergency contacts', (t) async {
     SosContactsSmsConfig.current = const SosContactsSmsConfig(
       on: true,
@@ -470,7 +495,25 @@ const _lightAllowed = <String, double>{
 /// decides. 'picture: text' -> (ratio today, colours).
 const _destQuiet = "Destination's grey #737984 on white (approved picture)";
 
+const _oldGrey = "the old palette's subtitle grey #909090 on white";
+
 const _lightToday = <String, (double, String)>{
+  'g7-my-queue-position: About 15–30 min wait': (3.19, _oldGrey),
+  'g7-my-queue-position: Category': (3.19, _oldGrey),
+  'g7-my-queue-position: Ranks': (3.19, _oldGrey),
+  'g7-my-queue-position: Queue unavailable — preview': (
+    2.55,
+    'CustomButton disabled grey #8A9297 on #E4E7E9 (a button that cannot be '
+        'pressed)',
+  ),
+  'g7-in-airport-queue: Sample: 10 drivers ahead': (
+    3.19,
+    "the old palette's subtitle grey #909090 on white",
+  ),
+  'g7-in-airport-queue: view sample details': (
+    3.52,
+    'the queue link blue #0088FF on white',
+  ),
   'g7-destination: Choose one address': (4.38, _destQuiet),
   'g7-destination: 111 57 Stockholm': (4.38, _destQuiet),
   'g7-destination: Results': (3.85, "the picture's grey #737984 on #EFF0F5"),

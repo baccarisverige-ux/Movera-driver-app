@@ -1,7 +1,7 @@
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/movera_page_style.dart';
 import 'package:movera/constants/appassets.dart';
-import 'package:movera/constants/appcolors.dart';
 import 'package:movera/constants/appfontweight.dart';
 import 'package:movera/presentation/driver/my%20queue%20position/my_queue_pos.dart';
 import 'package:movera/widgets/custom_text_widget.dart';
@@ -26,7 +26,7 @@ class InAirportQueue extends StatelessWidget {
             ),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(8),
-              color: AppColor.white,
+              color: MoveraTokens.of(context).surfaceRaised,
               boxShadow: [
                 BoxShadow(
                   // ignore: deprecated_member_use
@@ -53,21 +53,21 @@ class InAirportQueue extends StatelessWidget {
                             text: tr.queueAirportPreview,
                             fontSize: 16,
                             fontWeight: fwSemiBold,
-                            color: AppColor.title,
+                            color: MoveraTokens.of(context).legacyTitle,
                           ),
                           4.height,
                           TextWidget(
                             text: tr.queueSample10Ahead,
                             fontSize: 12,
                             fontWeight: fwMedium,
-                            color: AppColor.subtitle,
+                            color: MoveraTokens.of(context).legacySubtitle,
                           ),
                           4.height,
                           TextWidget(
                             text: tr.queueViewSampleDetails,
                             fontSize: 12,
                             fontWeight: fwMedium,
-                            color: Color(0xff0088FF),
+                            color: MoveraTokens.of(context).queueBlue,
                           ),
                         ],
                       ),
@@ -77,7 +77,10 @@ class InAirportQueue extends StatelessWidget {
                       width: ResSize.w * 24,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        border: Border.all(color: AppColor.title, width: 2),
+                        border: Border.all(
+                          color: MoveraTokens.of(context).legacyTitle,
+                          width: 2,
+                        ),
                       ),
                       child: Center(
                         child: Icon(Icons.close_rounded, size: ResSize.h * 20),
