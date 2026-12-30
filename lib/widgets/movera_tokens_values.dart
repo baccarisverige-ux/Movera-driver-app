@@ -283,7 +283,8 @@ const _moveraLight = MoveraTokens(
   stopSquare: Color(0xFF8E929C),
   nextBlue: Color(0xFF3B5BDB),
   flashBlink: Color(0x59FFFFFF),
-  onWarning: Color(0xFF000000),
+  batteryBanner: Color(0xFFFE6E00),
+  batteryBannerInk: Color(0xFF000000),
 );
 
 /// [MoveraTokens.dark].
@@ -551,7 +552,8 @@ const _moveraDark = MoveraTokens(
   stopSquare: Color(0xFF8E939C),
   nextBlue: Color(0xFF8BA0EA),
   flashBlink: Color(0x59FFFFFF),
-  onWarning: Color(0xFF000000),
+  batteryBanner: Color(0xFFE06200),
+  batteryBannerInk: Color(0xFF000000),
 );
 
 /// [MoveraTokens.copyWith] with the tokens to change (kept here, in the
@@ -821,7 +823,8 @@ extension MoveraTokensCopy on MoveraTokens {
     Color? stopSquare,
     Color? nextBlue,
     Color? flashBlink,
-    Color? onWarning,
+    Color? batteryBanner,
+    Color? batteryBannerInk,
   }) {
     return MoveraTokens(
       surface: surface ?? this.surface,
@@ -1087,7 +1090,8 @@ extension MoveraTokensCopy on MoveraTokens {
       stopSquare: stopSquare ?? this.stopSquare,
       nextBlue: nextBlue ?? this.nextBlue,
       flashBlink: flashBlink ?? this.flashBlink,
-      onWarning: onWarning ?? this.onWarning,
+      batteryBanner: batteryBanner ?? this.batteryBanner,
+      batteryBannerInk: batteryBannerInk ?? this.batteryBannerInk,
     );
   }
 }

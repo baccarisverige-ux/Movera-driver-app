@@ -22,10 +22,11 @@ import '../dark_mode/painted_map_platform.dart';
 import '../design/design_pages_harness.dart';
 import 'sound_voice_mockups.dart';
 
-/// SOUND-VOICE step 0, mockup 5: the low battery strip over the REAL Home
-/// (MoveraApp, the map painted by the dark mode G3 stand-in: no Google
-/// tiles in a test). Light and dark: the strip is the warning token, its
-/// words the onWarning token, and they read (4.5:1). With SOUND_SHOTS set
+/// SOUND-VOICE step 0, mockup 5: the orange low battery banner above the
+/// REAL Home (MoveraApp, the map painted by the dark mode G3 stand-in: no
+/// Google tiles in a test), the page starting below it. Light and dark:
+/// the banner is the batteryBanner token; black words (batteryBannerInk)
+/// read 4.5:1, white words do not (both pictured for the owner). With SOUND_SHOTS set
 /// to a folder it writes light | dark in one picture (never in CI).
 void main() {
   final shots = Platform.environment['SOUND_SHOTS'];
@@ -56,8 +57,9 @@ void main() {
   Future<GlobalKey> pumpHomeWithStrip(
     WidgetTester t,
     ThemeMode mode,
-    int percent,
-  ) async {
+    int percent, {
+    bool whiteWords = false,
+  }) async {
     IslandMessages.reset();
     ScheduledRideStore.reset();
     DriverStartPosition.clearMemory();
@@ -88,16 +90,23 @@ void main() {
           ),
           child: Directionality(
             textDirection: TextDirection.ltr,
-            child: Stack(
+            // The pages start below the banner (owner's picture).
+            child: Column(
               children: [
-                const MoveraApp(),
-                Positioned(
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  child: Theme(
-                    data: theme,
-                    child: LowBatteryStrip(percent: percent),
+                Theme(
+                  data: theme,
+                  child: LowBatteryStrip(
+                    percent: percent,
+                    whiteWords: whiteWords,
+                  ),
+                ),
+                Expanded(
+                  child: Builder(
+                    builder: (context) => MediaQuery.removePadding(
+                      context: context,
+                      removeTop: true,
+                      child: const MoveraApp(),
+                    ),
                   ),
                 ),
               ],
@@ -152,40 +161,57 @@ void main() {
   }
 
   for (final lang in const ['fr', 'sv', 'en']) {
-    testWidgets('5 the low battery strip over Home, light and dark ($lang)', (
-      t,
-    ) async {
-      DriverAppTexts.language = lang;
-      final pictures = <ui.Image>[];
-      for (final mode in const [ThemeMode.light, ThemeMode.dark]) {
-        final key = await pumpHomeWithStrip(t, mode, 25);
-        final strip = find.byKey(const ValueKey('battery-strip'));
-        expect(strip, findsOneWidget);
-        // Full width, from the top edge.
-        final box = t.getRect(strip);
-        expect(box.left, 0);
-        expect(box.top, 0);
-        expect(box.width, phone.width);
-        final k =
-            (mode == ThemeMode.dark ? moveraDarkTheme() : moveraLightTheme())
-                .extension<MoveraTokens>()!;
-        expect(t.widget<Material>(strip).color, k.warning);
-        final words = tr.soundBatteryBanner(25);
-        expect(find.text(words), findsOneWidget);
-        final issues = await contrastIssuesOnScreen(t, key, mode: mode);
-        final onStrip = [
-          for (final i in issues)
-            if (i.text == words) i,
-        ];
-        expect(onStrip, isEmpty, reason: onStrip.join('\n'));
-        if (shots != null) pictures.add(await grab(t, key));
-        await t.pumpWidget(const SizedBox());
-        await t.pump(const Duration(seconds: 1));
-      }
-      if (shots != null) {
-        await sideBySide(t, '5-battery-$lang', pictures[0], pictures[1]);
-      }
-    });
+    for (final white in const [false, true]) {
+      final words = white ? 'white' : 'black';
+      testWidgets('5 the orange battery banner over Home, $words words, '
+          'light and dark ($lang)', (t) async {
+        DriverAppTexts.language = lang;
+        final pictures = <ui.Image>[];
+        for (final mode in const [ThemeMode.light, ThemeMode.dark]) {
+          final key = await pumpHomeWithStrip(t, mode, 25, whiteWords: white);
+          final strip = find.byKey(const ValueKey('battery-strip'));
+          expect(strip, findsOneWidget);
+          // Full width, from the top edge; the page starts below it.
+          final box = t.getRect(strip);
+          expect(box.left, 0);
+          expect(box.top, 0);
+          expect(box.width, phone.width);
+          expect(
+            t.getTopLeft(find.byType(MoveraApp)).dy,
+            closeTo(box.bottom, .01),
+          );
+          final k =
+              (mode == ThemeMode.dark ? moveraDarkTheme() : moveraLightTheme())
+                  .extension<MoveraTokens>()!;
+          expect(t.widget<Material>(strip).color, k.batteryBanner);
+          final text = tr.soundBatteryBanner(25);
+          expect(find.text(text), findsOneWidget);
+          final issues = await contrastIssuesOnScreen(t, key, mode: mode);
+          final onStrip = [
+            for (final i in issues)
+              if (i.text == text) i,
+          ];
+          if (white) {
+            // White on the orange: under 4.5:1, shown for the owner only.
+            expect(onStrip, hasLength(1));
+            expect(onStrip.single.ratio, lessThan(4.5));
+          } else {
+            expect(onStrip, isEmpty, reason: onStrip.join('\n'));
+          }
+          if (shots != null) pictures.add(await grab(t, key));
+          await t.pumpWidget(const SizedBox());
+          await t.pump(const Duration(seconds: 1));
+        }
+        if (shots != null) {
+          await sideBySide(
+            t,
+            '5-battery-$words-$lang',
+            pictures[0],
+            pictures[1],
+          );
+        }
+      });
+    }
   }
 
   test('the 15 % words', () {

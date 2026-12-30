@@ -317,46 +317,50 @@ class FlashMomentMockup extends StatelessWidget {
   }
 }
 
-/// Screen 5: the low battery strip (owner ~16:25 UTC: "it's an iPhone
-/// banner"). Full width at the very top, from the phone's top edge: the
-/// status bar sits on its colour; no card, no side margin. It lies over
-/// every page (in the app: above the pages, not part of Home). First at
+/// Screen 5: the low battery banner (owner FINAL ~16:35 UTC, his picture
+/// battery-banner-owner-ai.png). An ORANGE band, full width from the
+/// phone's top edge, the status bar inside it; no card, no side margin.
+/// Above every page, which starts BELOW it (the pages move down). First at
 /// 25 %, again at 15 %; the X closes it until the next level. The same on
-/// iPhone and Android. Ground [MoveraTokens.warning], words and icons
-/// [MoveraTokens.onWarning]. MoveraIcon has no battery: the phone icon
-/// ([MoveraIcon.smartphone]) stands in; the owner chooses the icon.
+/// iPhone and Android. Ground [MoveraTokens.batteryBanner]; words and icon
+/// [MoveraTokens.batteryBannerInk] (black) or, with [whiteWords], white
+/// ([MoveraTokens.onBrand], under 4.5:1: shown for the owner to choose).
+/// Icon: [MoveraIcon.batteryLow] (Solar battery-low, the app's icon set).
 class LowBatteryStrip extends StatelessWidget {
-  const LowBatteryStrip({super.key, required this.percent, this.onClose});
+  const LowBatteryStrip({
+    super.key,
+    required this.percent,
+    this.onClose,
+    this.whiteWords = false,
+  });
 
   final int percent;
   final VoidCallback? onClose;
+  final bool whiteWords;
 
   @override
   Widget build(BuildContext context) {
     final k = MoveraTokens.of(context);
     final top = MediaQuery.paddingOf(context).top;
+    final ink = whiteWords ? k.onBrand : k.batteryBannerInk;
     return Semantics(
       liveRegion: true,
       container: true,
       child: Material(
         key: const ValueKey('battery-strip'),
-        color: k.warning,
+        color: k.batteryBanner,
         child: Padding(
           padding: EdgeInsets.fromLTRB(16, top + 8, 4, 8),
           child: Row(
             children: [
-              MoveraPageIcon(
-                MoveraIcon.smartphone,
-                size: 26,
-                color: k.onWarning,
-              ),
+              MoveraPageIcon.thin(MoveraIcon.batteryLow, size: 28, color: ink),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
                   tr.soundBatteryBanner(percent),
                   maxLines: 2,
                   style: MoveraPageText.row.copyWith(
-                    color: k.onWarning,
+                    color: ink,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -375,7 +379,7 @@ class LowBatteryStrip extends StatelessWidget {
                       child: MoveraStrokeIcon(
                         MoveraStroke.close,
                         size: 20,
-                        color: k.onWarning,
+                        color: ink,
                       ),
                     ),
                   ),

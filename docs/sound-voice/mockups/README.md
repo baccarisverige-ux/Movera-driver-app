@@ -17,15 +17,18 @@ Each picture: light | dark side by side, phone width. `-fr` for the owner; `-sv`
 4. `4-flash-*`: a new request with the blink at its brightest: the owner's approved soft white,
    token `MoveraTokens.flashBlink` (white at 35 %, the same in light and dark; 3 blinks of
    180 ms on / 180 ms off, plus the torch; Rules flash-approved.gif).
-5. `5-battery-*`: the low battery strip (owner: "an iPhone banner"), full width from the phone's top
-   edge (the status bar sits on it), over every page, here over the real Home (MoveraApp; the map is
-   the dark mode G3 painted stand-in, no Google tiles in a test). Ground `MoveraTokens.warning`, words
-   and icons `MoveraTokens.onWarning` (black, 5.2:1 light, 6.1:1 dark). First at 25 %, again at 15 %
-   (same words with 15), X closes it until the next level. Made by
-   test/sound_voice/battery_strip_mockup_test.dart.
+5. `5-battery-black-*`, `5-battery-white-*`: the ORANGE low battery banner (owner's final picture,
+   Rules battery-banner-owner-ai.png): full width from the phone's top edge, the status bar inside it,
+   the page starting BELOW it; drawn above the real Home (MoveraApp; the map is the dark mode G3
+   painted stand-in, no Google tiles in a test). Token `MoveraTokens.batteryBanner` (light #FE6E00 =
+   the owner's orange, dark #E06200 a little softer: PROPOSAL). Icon `MoveraIcon.batteryLow` (Solar
+   battery-low, same set and version as the other icons). Words: black (`batteryBannerInk`, 7.4:1
+   light, 5.9:1 dark) or white as in his picture (2.8:1 light, 3.6:1 dark, under 4.5:1): the owner
+   picks. First at 25 %, again at 15 % (same words with 15); X closes it until the next level. The
+   row of dark/white boxes under the banner is Home's own top line in a font the tests do not load
+   (it is in the dark mode G3 pictures too). Made by test/sound_voice/battery_strip_mockup_test.dart.
 
 Nothing here is in the app yet: no logic is built until the owner says OK.
-MoveraIcon has no "play" icon (the speaker icon stands in on the voice list) and no "battery"
-icon (the phone icon `MoveraIcon.smartphone` stands in on the strip; the owner chooses).
+Voice rows keep the speaker icon (owner: keep, no play icon).
 
-rejected/: the first mockup 5 (Home's warning card), kept (Rule 21); the owner asked for the top strip instead.
+rejected/: earlier mockup 5 versions, kept (Rule 21): Home's warning card, then the amber strip over the page.

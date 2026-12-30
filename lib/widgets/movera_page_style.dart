@@ -272,7 +272,8 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
     required this.stopSquare,
     required this.nextBlue,
     required this.flashBlink,
-    required this.onWarning,
+    required this.batteryBanner,
+    required this.batteryBannerInk,
   });
 
   /// The page ground (behind bands and cards).
@@ -1066,10 +1067,15 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
   /// about 35 %, so the screen stays visible. The same in both modes.
   final Color flashBlink;
 
-  /// Words and icons on a [warning] ground (the low battery strip at the
-  /// top, owner 2026-12-30): black, 5.2:1 on the light amber and 6.1:1 on
-  /// the dark one. The same in both modes.
-  final Color onWarning;
+  /// The orange low battery banner at the top (owner 2026-12-30, his
+  /// picture battery-banner-owner-ai.png): the owner's orange by day, a
+  /// little softer at night (PROPOSAL).
+  final Color batteryBanner;
+
+  /// Black words and icon on [batteryBanner] (7.4:1 light, 5.9:1 dark), the
+  /// same in both modes. White words ([onBrand]) read only 2.8:1 / 3.6:1
+  /// there: the owner chooses (both shown in the mockup).
+  final Color batteryBannerInk;
 
   static const light = _moveraLight;
 

@@ -20,6 +20,7 @@ enum MoveraIcon {
   bank('bank', bold: false, thin: true),
   banknote('banknote'),
   banknote2('banknote-2'),
+  batteryLow('battery-low', thin: true),
   bell('bell', thin: true),
   billCheck('bill-check'),
   billList('bill-list'),
