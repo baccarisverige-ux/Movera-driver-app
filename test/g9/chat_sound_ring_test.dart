@@ -78,7 +78,8 @@ void main() {
     );
     await pumpEventQueue();
     expect(tones.log, isEmpty);
-    expect(speech.said, ['sv-SE:Hej']);
+    // Owner V2 b (30 Dec): the intro first, then the message.
+    expect(speech.said, ['sv-SE:Meddelande från resenären: Hej']);
   });
 
   test('a speech engine that fails stays quiet', () {

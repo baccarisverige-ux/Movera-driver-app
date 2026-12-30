@@ -36,5 +36,8 @@
   "soundSayGpsLost": "GPS-signalen är borta.",
   "soundSaySoundOff": "Telefonens ljud är av eller mycket lågt. Du kan missa förfrågningar.",
   "soundSayBattery": "Batteri {percent} procent. Ladda telefonen.",
-  "soundNoManVoiceHint": "Telefonen har ingen mansröst för det här språket. Lägg till en: Inställningar › Hjälpmedel › Uppläst innehåll › Röster (iPhone), eller Inställningar › Text till tal (Android)."
+  "soundNoManVoiceHint": "Telefonen har ingen mansröst för det här språket. Lägg till en: Inställningar › Hjälpmedel › Uppläst innehåll › Röster (iPhone), eller Inställningar › Text till tal (Android).",
+  "soundSayMeters": "{meters} meter",
+  "soundSayKilometers": "{km} kilometer",
+  "soundSayMessageIntro": "Meddelande från resenären:"
 }

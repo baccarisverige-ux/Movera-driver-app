@@ -6759,6 +6759,19 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ce téléphone n’a pas de voix d’homme pour cette langue. Pour en ajouter une : Réglages › Accessibilité › Contenu énoncé › Voix (iPhone), ou Réglages › Synthèse vocale (Android).';
 
   @override
+  String soundSayMeters(String meters) {
+    return '$meters mètres';
+  }
+
+  @override
+  String soundSayKilometers(String km) {
+    return '$km kilomètres';
+  }
+
+  @override
+  String get soundSayMessageIntro => 'Message du passager :';
+
+  @override
   String get staleFixBanner => 'Votre position est ancienne — ouvrez Movera';
 
   @override

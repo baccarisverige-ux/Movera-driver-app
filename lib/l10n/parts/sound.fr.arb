@@ -36,5 +36,8 @@
   "soundSayGpsLost": "Signal GPS perdu.",
   "soundSaySoundOff": "Le son du téléphone est coupé ou très bas. Vous pourriez manquer des demandes.",
   "soundSayBattery": "Batterie {percent} pour cent. Branchez le téléphone.",
-  "soundNoManVoiceHint": "Ce téléphone n’a pas de voix d’homme pour cette langue. Pour en ajouter une : Réglages › Accessibilité › Contenu énoncé › Voix (iPhone), ou Réglages › Synthèse vocale (Android)."
+  "soundNoManVoiceHint": "Ce téléphone n’a pas de voix d’homme pour cette langue. Pour en ajouter une : Réglages › Accessibilité › Contenu énoncé › Voix (iPhone), ou Réglages › Synthèse vocale (Android).",
+  "soundSayMeters": "{meters} mètres",
+  "soundSayKilometers": "{km} kilomètres",
+  "soundSayMessageIntro": "Message du passager :"
 }

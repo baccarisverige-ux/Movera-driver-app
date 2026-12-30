@@ -11326,6 +11326,24 @@ abstract class AppLocalizations {
   /// **'This phone has no man\'s voice for this language. To add one: Settings › Accessibility › Spoken Content › Voices (iPhone), or Settings › Text-to-speech (Android).'**
   String get soundNoManVoiceHint;
 
+  /// Sound & voice job (owner V2 a ~19:15 UTC 2026-12-30): the distance as the trip voice SAYS it, the unit in full (the screen keeps "m"), e.g. "Turn right in 600 metres". fr approved by the owner; sv PROPOSAL.
+  ///
+  /// In en, this message translates to:
+  /// **'{meters} metres'**
+  String soundSayMeters(String meters);
+
+  /// Sound & voice job (owner V2 a): a distance in kilometres as the trip voice says it (the screen keeps "km"). fr approved pattern; sv PROPOSAL.
+  ///
+  /// In en, this message translates to:
+  /// **'{km} kilometres'**
+  String soundSayKilometers(String km);
+
+  /// Sound & voice job (owner V2 b ~19:15 UTC 2026-12-30): said before a rider message is read aloud, then the message. fr approved by the owner; sv PROPOSAL.
+  ///
+  /// In en, this message translates to:
+  /// **'Message from the rider:'**
+  String get soundSayMessageIntro;
+
   /// Banner under the online strip when the driver's last sent position nears the server's limit and the driver would soon be dropped from dispatch (stale standing fix, 2026-12-11).
   ///
   /// In en, this message translates to:

@@ -6643,6 +6643,19 @@ class AppLocalizationsEn extends AppLocalizations {
       'This phone has no man\'s voice for this language. To add one: Settings › Accessibility › Spoken Content › Voices (iPhone), or Settings › Text-to-speech (Android).';
 
   @override
+  String soundSayMeters(String meters) {
+    return '$meters metres';
+  }
+
+  @override
+  String soundSayKilometers(String km) {
+    return '$km kilometres';
+  }
+
+  @override
+  String get soundSayMessageIntro => 'Message from the rider:';
+
+  @override
   String get staleFixBanner => 'Your position is old — open Movera';
 
   @override

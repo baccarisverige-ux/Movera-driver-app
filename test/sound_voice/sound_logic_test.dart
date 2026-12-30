@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:movera/core/chat/chat_message_alert.dart';
 import 'package:movera/core/chat/chat_speech_io.dart';
 import 'package:movera/core/content/driver_app_texts.dart';
 import 'package:movera/core/geo/geo_point.dart';
@@ -444,8 +445,10 @@ void main() {
         distanceToManeuverMeters: toTurn,
         offRoute: false,
       );
+      // As the controller builds it for a turn (livePrimary and the cue).
       const banner = NavigationBanner(
-        primary: 'In 300 m, turn right',
+        primary: 'Turn right in 300 m',
+        instruction: 'Turn right',
         distanceLabel: '300 m',
       );
       final voice = NavigationVoice();
@@ -465,12 +468,15 @@ void main() {
       go(p(1, turn, 601, 4700));
       expect(said, isEmpty, reason: 'not before 600 m');
       go(p(1, turn, 600, 4600));
-      expect(said, ['nav:In 300 m, turn right'], reason: 'the 600 m call');
+      expect(said, [
+        'nav:Turn right in 600 metres',
+      ], reason: 'the 600 m call, the unit in full (owner V2 a)');
       go(p(1, turn, 450, 4500));
       go(p(1, turn, 101, 4300));
       expect(said, hasLength(1), reason: 'nothing between the two calls');
       go(p(1, turn, 100, 4300));
       expect(said, hasLength(2), reason: 'the 100 m call');
+      expect(said.last, 'nav:Turn right in 100 metres');
       go(p(1, turn, 60, 4260));
       go(p(1, turn, 5, 4205));
       expect(said, hasLength(2), reason: 'each call once per turn');
@@ -500,6 +506,112 @@ void main() {
       expect(said.last, 'event:arrived');
       go(p(2, arrive, 5, 5));
       expect(said.where((s) => s == 'event:arrived'), hasLength(1));
+    });
+  });
+
+  group('the spoken words (owner V2, ~19:15 UTC 30 Dec)', () {
+    const at = GeoPoint(59.33, 18.06);
+    const turn = RouteInstruction(
+      type: RouteManeuverType.turn,
+      modifier: 'right',
+      text: 'Turn right',
+      distanceMeters: 600,
+      maneuverLocation: at,
+    );
+    const arrive = RouteInstruction(
+      type: RouteManeuverType.arrive,
+      modifier: '',
+      text: 'Arrive',
+      distanceMeters: 600,
+      maneuverLocation: at,
+    );
+    String say(String primary, String? cue, RouteInstruction next, double m) =>
+        NavigationVoice.spokenWords(
+          NavigationBanner(
+            primary: primary,
+            instruction: cue,
+            distanceLabel: '',
+          ),
+          next,
+          m,
+        );
+
+    for (final (lang, turn600, turn100, pickup600, now) in const [
+      (
+        'fr',
+        'Tournez à droite dans 600 mètres',
+        'Tournez à droite dans 100 mètres',
+        'Lieu de prise en charge dans 600 mètres',
+        'Prise en charge juste devant',
+      ),
+      (
+        'sv',
+        'Sväng höger om 600 meter',
+        'Sväng höger om 100 meter',
+        'Upphämtning om 600 meter',
+        null,
+      ),
+      (
+        'en',
+        'Turn right in 600 metres',
+        'Turn right in 100 metres',
+        'Pickup in 600 metres',
+        null,
+      ),
+    ]) {
+      test('$lang: the unit in full, the last step with its distance', () {
+        DriverAppTexts.language = lang;
+        final right = tr.navTurnRight;
+        // a) the unit in full in speech; the screen keeps "m".
+        expect(say(tr.navActionIn(right, '597 m'), right, turn, 597), turn600);
+        expect(say(tr.navActionIn(right, '98 m'), right, turn, 98), turn100);
+        // c) the last step at 600 m: the point and its distance.
+        if (lang == 'fr') {
+          expect(say(tr.pickup, null, arrive, 600), pickup600);
+          expect(
+            say(tr.dropOff, null, arrive, 600),
+            'Destination dans 600 mètres',
+          );
+          // Under 25 m: the banner's own words.
+          expect(say(tr.navPickupAhead, null, arrive, 10), now);
+          expect(say(tr.navDropOffAhead, null, arrive, 10), tr.navDropOffAhead);
+        }
+        expect(
+          say(tr.pickup, null, arrive, 600),
+          tr.navActionIn(tr.pickup, tr.soundSayMeters('600')),
+        );
+        // A roundabout has no distance on its banner: as it is.
+        final round = tr.navRoundaboutTakeExit('2');
+        expect(say(round, round, turn, 300), round);
+        // From 1 km: kilometres in full.
+        expect(
+          NavigationVoice.spokenDistance(1240),
+          tr.soundSayKilometers(lang == 'en' ? '1.2' : '1,2'),
+        );
+        expect(NavigationVoice.spokenDistance(42), tr.soundSayMeters('40'));
+      });
+    }
+
+    test('b) a rider message is read after "Message du passager :"', () async {
+      DriverAppTexts.language = 'fr';
+      await ChatMessageAlert.forMessage(
+        'Je suis devant',
+        sound: false,
+        readAloudDefault: true,
+      );
+      await pumpEventQueue();
+      expect(engine.said.single.text, 'Message du passager : Je suis devant');
+      DriverAppTexts.language = 'sv';
+      await ChatMessageAlert.forMessage(
+        'Jag står utanför',
+        sound: false,
+        readAloudDefault: true,
+      );
+      await pumpEventQueue();
+      expect(
+        engine.said.last.text,
+        'Meddelande från resenären: Jag står utanför',
+      );
     });
   });
 

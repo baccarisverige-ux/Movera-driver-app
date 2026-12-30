@@ -355,7 +355,8 @@ void main() {
       readAloudDefault: true,
       repository: repo,
     );
-    expect(done, ['vibrate', 'speak:Hi']);
+    // Owner V2 b (30 Dec): the intro first, then the message.
+    expect(done, ['vibrate', 'speak:Message from the rider: Hi']);
     done.clear();
     await repo.save('sound', {'readRiderMessages': false});
     await ChatMessageAlert.forMessage(

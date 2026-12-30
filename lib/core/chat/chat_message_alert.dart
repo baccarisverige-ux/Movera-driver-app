@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:movera/core/content/driver_app_texts.dart';
+import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/settings/settings_repository.dart';
 import 'package:movera/core/sound/app_tones.dart';
 import 'package:movera/core/sound/flash_alert.dart';
@@ -46,7 +47,8 @@ abstract final class ChatMessageAlert {
     // Accessibility › Flash for requests is on.
     if (SoundSettings.flash.value) _do('flash', FlashAlert.blink);
     if (await readAloud(readAloudDefault, repository: repository)) {
-      final spoken = await text;
+      // Owner V2 b (~19:15 UTC 30 Dec): "Message du passager :" first.
+      final spoken = '${tr.soundSayMessageIntro} ${await text}';
       _do('speak:$spoken', () => deviceSpeak(spoken, DriverAppTexts.language));
     }
   }

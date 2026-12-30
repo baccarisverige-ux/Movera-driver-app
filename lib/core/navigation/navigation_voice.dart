@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+
+import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/navigation/route_progress.dart';
 import 'package:movera/core/ride/active_ride_repository.dart';
 import 'package:movera/core/routing/route_instruction.dart';
@@ -23,6 +26,42 @@ class NavigationVoice {
 
   /// Seconds left that count as "1 minute to destination".
   static const double oneMinuteSeconds = 60;
+
+  /// What the voice says for [banner] (owner V2 ~19:15 UTC 30 Dec): the
+  /// banner's words with the distance said in full ("Turn right in 600
+  /// metres"; the screen keeps "m"), the last step too ("Pickup point in
+  /// 600 metres"). At the point ("now", "just ahead") and at a roundabout
+  /// (no distance on the banner) the banner's own words.
+  static String spokenWords(
+    NavigationBanner banner,
+    RouteInstruction next,
+    double meters,
+  ) {
+    if (meters < RouteInstructionCopy.nowMeters) return banner.primary;
+    final String action;
+    if (next.isArrival) {
+      action = banner.primary;
+    } else {
+      final cue = banner.instruction;
+      // A roundabout's banner has no distance: its words as they are.
+      if (cue == null || cue == banner.primary) return banner.primary;
+      action = cue;
+    }
+    return tr.navActionIn(action, spokenDistance(meters));
+  }
+
+  /// [meters] as the voice says it: to 50 m from 100 m (597 m is "600
+  /// metres"), to 10 m below, kilometres from 1 km.
+  static String spokenDistance(double meters) {
+    if (meters >= 1000) {
+      return tr.soundSayKilometers(
+        RouteInstructionCopy.distanceValue(meters).$1,
+      );
+    }
+    final step = meters >= 100 ? 50 : 10;
+    final rounded = math.max(step, (meters / step).round() * step);
+    return tr.soundSayMeters('$rounded');
+  }
 
   ActiveRideStage? _stage;
   int? _turn;
@@ -69,12 +108,13 @@ class NavigationVoice {
         call = true;
       }
     }
-    if (call) {
+    if (call && next != null) {
+      final words = spokenWords(banner, next, meters);
       final road = banner.roadName;
       TripAnnouncer.navigation(
-        road == null || road.isEmpty || banner.primary.contains(road)
-            ? banner.primary
-            : '${banner.primary}, $road',
+        road == null || road.isEmpty || words.contains(road)
+            ? words
+            : '$words, $road',
       );
     }
     final end = next == null

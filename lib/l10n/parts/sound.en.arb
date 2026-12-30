@@ -165,5 +165,27 @@
   "soundNoManVoiceHint": "This phone has no man's voice for this language. To add one: Settings › Accessibility › Spoken Content › Voices (iPhone), or Settings › Text-to-speech (Android).",
   "@soundNoManVoiceHint": {
     "description": "Sound & voice job (owner V1 ~19:00 UTC 2026-12-30): under the Trip voice switch when the phone has no man's voice for the app language; the voice is then the phone's own, deeper. fr/sv: PROPOSAL for the owner's word check."
+  },
+  "soundSayMeters": "{meters} metres",
+  "@soundSayMeters": {
+    "description": "Sound & voice job (owner V2 a ~19:15 UTC 2026-12-30): the distance as the trip voice SAYS it, the unit in full (the screen keeps \"m\"), e.g. \"Turn right in 600 metres\". fr approved by the owner; sv PROPOSAL.",
+    "placeholders": {
+      "meters": {
+        "type": "String"
+      }
+    }
+  },
+  "soundSayKilometers": "{km} kilometres",
+  "@soundSayKilometers": {
+    "description": "Sound & voice job (owner V2 a): a distance in kilometres as the trip voice says it (the screen keeps \"km\"). fr approved pattern; sv PROPOSAL.",
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "soundSayMessageIntro": "Message from the rider:",
+  "@soundSayMessageIntro": {
+    "description": "Sound & voice job (owner V2 b ~19:15 UTC 2026-12-30): said before a rider message is read aloud, then the message. fr approved by the owner; sv PROPOSAL."
   }
 }
