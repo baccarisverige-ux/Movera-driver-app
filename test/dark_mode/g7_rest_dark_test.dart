@@ -19,6 +19,11 @@ import 'package:movera/core/session/driver_session_controller.dart';
 import 'package:movera/presentation/driver/airport_queue/airport_queue_card.dart';
 import 'package:movera/presentation/driver/my%20queue%20position/components/in_airport_queue.dart';
 import 'package:movera/presentation/driver/my%20queue%20position/my_queue_pos.dart';
+import 'package:movera/core/history/driver_trip_details.dart';
+import 'package:movera/core/waybill/waybill.dart';
+import 'package:movera/presentation/driver/ride%20completed/ride_completed.dart';
+import 'package:movera/core/live/live_earnings.dart';
+import 'package:movera/presentation/driver/pay_movera/pay_movera.dart';
 import 'package:movera/presentation/driver/destination%20mode/destination_picker.dart';
 import 'package:movera/presentation/driver/notifications/server_notifications_screen.dart';
 import 'package:movera/presentation/driver/profile/delete_account.dart';
@@ -427,6 +432,70 @@ void main() {
     });
   }
 
+  testWidgets('Ride completed (cash, ended early by the rider)', (t) async {
+    final record = WaybillRecord(
+      tripId: 'trip-dark',
+      statusLabel: WaybillRecord.completed,
+      issuedAt: DateTime(2026, 12, 24, 8, 34),
+      fare: '195,20 kr',
+      service: 'Comfort',
+      riderName: 'Anna',
+      pickup: 'Klockarvägen 37, Södertälje',
+      dropoff: 'Centralvägen 4, Salem',
+      source: WaybillRecord.assignedByMoveraSource,
+      driverName: 'Ali',
+      vehicle: 'Volvo XC60',
+      licensePlate: 'ABC 123',
+      passengerCapacity: 4,
+      riderFare: '244,00 kr',
+      paidByCash: true,
+      paymentMethod: 'cash',
+      commission: '48,80 kr',
+      moveraKeepsNow: '48,80 kr',
+    );
+    await expectBothModes(t, 'g7-ride-completed', () {
+      InMemoryWaybillRepository.instance
+        ..reset()
+        ..beginCurrent(record)
+        ..completeCurrent()
+        ..updateLast(record);
+      final session = DriverSessionController(initialOnline: true);
+      addTearDown(session.dispose);
+      session.beginTrip(record.tripId);
+      return DriverRideCompleted(
+        tripId: record.tripId,
+        sessionController: session,
+        waybillRepository: InMemoryWaybillRepository.instance,
+        paidByCash: true,
+        paymentMethod: 'cash',
+        receiptNumber: 'SE-2026-1042',
+        cashCollected: '194,00 kr',
+        onHelp: (_, _) async {},
+        loadDetails: (_) async => const TripDetailsUseLegacy(),
+      );
+    });
+  });
+
+  testWidgets('Pay Movera (owed, link)', (t) async {
+    await expectBothModes(
+      t,
+      'g7-pay-movera',
+      () => ScreenUtilInit(
+        designSize: const Size(375, 812),
+        builder: (_, _) => PayMoveraScreen(
+          load: () async => PayMovera.of({
+            'enabled': true,
+            'owedToMovera': {'amountMinor': 2384, 'currency': 'SEK'},
+            'reference': 'drv_01ALI-202611',
+            'payLink': 'https://pay.sumup.com/b2c/MOVERA1',
+            'minAmount': {'amountMinor': 0, 'currency': 'SEK'},
+          }),
+          openLink: (_) async => true,
+        ),
+      ),
+    );
+  });
+
   testWidgets('Emergency contacts', (t) async {
     SosContactsSmsConfig.current = const SosContactsSmsConfig(
       on: true,
@@ -498,6 +567,14 @@ const _destQuiet = "Destination's grey #737984 on white (approved picture)";
 const _oldGrey = "the old palette's subtitle grey #909090 on white";
 
 const _lightToday = <String, (double, String)>{
+  'g7-ride-completed: Anna · 08:34': (
+    4.26,
+    'Ride completed grey #6F737B on the grey page',
+  ),
+  'g7-ride-completed: Comfort': (
+    1.0,
+    'white on the dark grey chip: the check reads the white band around it',
+  ),
   'g7-my-queue-position: About 15–30 min wait': (3.19, _oldGrey),
   'g7-my-queue-position: Category': (3.19, _oldGrey),
   'g7-my-queue-position: Ranks': (3.19, _oldGrey),
@@ -615,6 +692,18 @@ const _darkExceptions = <String, String>{
 };
 
 bool _allowed(String name, ContrastIssue i) {
+  // The same two kit-wide rules as g7_screens_dark_test.dart.
+  if (i.mode == ThemeMode.light &&
+      i.ink == const Color(0xFF777C86) &&
+      i.under == const Color(0xFFFFFFFF) &&
+      i.ratio >= 4.18) {
+    return true;
+  }
+  if (i.ink == const Color(0xFFFFFFFF) &&
+      i.under == const Color(0xFF058CFF) &&
+      i.ratio >= 3.38) {
+    return true;
+  }
   final key = '$name: ${i.text}';
   if (i.mode == ThemeMode.dark) return _darkExceptions.containsKey(key);
   final today = _lightToday[key];

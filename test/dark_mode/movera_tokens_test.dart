@@ -250,6 +250,10 @@ void main() {
     expect(l.queueBlue, const Color(0xFF0088FF));
     expect(l.btnDisabledFill, const Color(0xFFE4E7E9));
     expect(l.btnDisabledText, const Color(0xFF8A9297));
+    expect(l.doneGrey, const Color(0xFF6F737B));
+    expect(l.doneGreen, const Color(0xFF2E9E5B));
+    expect(l.doneEarly, const Color(0xFF7A5200));
+    expect(l.doneStarOff, const Color(0xFFAAB0BB));
   });
 
   test('the light theme is the old theme plus the light tokens', () {
@@ -307,6 +311,9 @@ void main() {
       'dialogMuted': d.dialogMuted,
       'bioRowInk': d.bioRowInk,
       'mapWords': d.mapWords,
+      'doneEarly': d.doneEarly,
+      'doneGreen': d.doneGreen,
+      'doneGrey': d.doneGrey,
       'btnDisabledText': d.btnDisabledText,
       'queueBlue': d.queueBlue,
       'destHint': d.destHint,

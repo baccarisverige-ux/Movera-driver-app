@@ -277,7 +277,10 @@ class _DriverRideCompletedState extends State<DriverRideCompleted> {
       title: tr.rideCompleted,
       backButton: false,
       closeButton: false,
-      bottom: MoveraBottomBar(color: Colors.white, child: _buttons(record)),
+      bottom: MoveraBottomBar(
+        color: MoveraTokens.of(context).surfaceRaised,
+        child: _buttons(record),
+      ),
       // The rows give their value at most half of the screen's width; the
       // page tells them its own width (the same on a phone, narrower on a
       // test surface or a window), so a long value ("Movera partner
@@ -329,7 +332,7 @@ class _DriverRideCompletedState extends State<DriverRideCompleted> {
                 style: MoveraPageText.style(
                   14.5,
                   weight: FontWeight.w500,
-                  color: _grey,
+                  color: MoveraTokens.of(context).doneGrey,
                 ),
               ),
               if (guest != null)
@@ -353,7 +356,7 @@ class _DriverRideCompletedState extends State<DriverRideCompleted> {
                   style: MoveraPageText.style(
                     13.5,
                     weight: FontWeight.w700,
-                    color: const Color(0xFF7A5200),
+                    color: MoveraTokens.of(context).doneEarly,
                   ),
                 ),
               ],
@@ -434,9 +437,6 @@ class _DriverRideCompletedState extends State<DriverRideCompleted> {
   );
 
   static const double _gap = 22;
-  static const Color _grey = Color(0xFF6F737B);
-  static const Color _green = Color(0xFF2E9E5B);
-  static const Color _starOff = Color(0xFFAAB0BB);
   static const Color _starOn = Color(0xFFF2A12E);
 
   /// Date, Ended at, Minutes and Distance, from the server's trip details
@@ -527,7 +527,7 @@ class _DriverRideCompletedState extends State<DriverRideCompleted> {
                     style: MoveraPageText.style(
                       14,
                       weight: FontWeight.w700,
-                      color: _green,
+                      color: MoveraTokens.of(context).doneGreen,
                     ),
                   )
                 : null,
@@ -604,7 +604,7 @@ class _DriverRideCompletedState extends State<DriverRideCompleted> {
               style: MoveraPageText.style(
                 15,
                 weight: FontWeight.w500,
-                color: _grey,
+                color: MoveraTokens.of(context).doneGrey,
               ),
             ),
             FittedBox(
@@ -614,6 +614,7 @@ class _DriverRideCompletedState extends State<DriverRideCompleted> {
                 key: const ValueKey<String>('ride-completed-total'),
                 style: MoveraPageText.style(
                   44,
+                  color: MoveraTokens.of(context).text,
                   weight: FontWeight.w700,
                   line: 52,
                 ).copyWith(letterSpacing: -1.1),
@@ -623,7 +624,11 @@ class _DriverRideCompletedState extends State<DriverRideCompleted> {
             KeepWordsText(
               tr.completed,
               textAlign: TextAlign.center,
-              style: MoveraPageText.style(26, weight: FontWeight.w700),
+              style: MoveraPageText.style(
+                26,
+                color: MoveraTokens.of(context).text,
+                weight: FontWeight.w700,
+              ),
             ),
           const SizedBox(height: 4),
           MoveraInset(child: _chip(record)),
@@ -644,7 +649,10 @@ class _DriverRideCompletedState extends State<DriverRideCompleted> {
                 tipInfo.text,
                 textKey: const ValueKey<String>('ride-completed-tip-note'),
                 textAlign: TextAlign.center,
-                style: MoveraPageText.style(13.5, color: _grey),
+                style: MoveraPageText.style(
+                  13.5,
+                  color: MoveraTokens.of(context).doneGrey,
+                ),
               ),
             ),
           ],
@@ -689,7 +697,7 @@ class _DriverRideCompletedState extends State<DriverRideCompleted> {
             style: MoveraPageText.style(
               14.5,
               weight: FontWeight.w500,
-              color: _grey,
+              color: MoveraTokens.of(context).doneGrey,
             ),
           ),
       ],
@@ -712,7 +720,11 @@ class _DriverRideCompletedState extends State<DriverRideCompleted> {
           KeepWordsText(
             tr.rateRider(rider),
             textAlign: TextAlign.center,
-            style: MoveraPageText.style(16, weight: FontWeight.w600),
+            style: MoveraPageText.style(
+              16,
+              color: MoveraTokens.of(context).text,
+              weight: FontWeight.w600,
+            ),
           ),
           const SizedBox(height: 7),
           // Q37/Q38: optional, whole stars 1–5; Done without a rating skips.
@@ -737,7 +749,10 @@ class _DriverRideCompletedState extends State<DriverRideCompleted> {
                   label: tr.g8StarLabel(index + 1),
                   child: index < _rating.round()
                       ? _starIcon(AppAssets.offerStar, _starOn)
-                      : _starIcon(AppAssets.solarStar, _starOff),
+                      : _starIcon(
+                          AppAssets.solarStar,
+                          MoveraTokens.of(context).doneStarOff,
+                        ),
                 ),
                 onRatingUpdate: (rating) {
                   setState(() {
@@ -769,7 +784,10 @@ class _DriverRideCompletedState extends State<DriverRideCompleted> {
               contentPadding: EdgeInsets.zero,
               title: Text(
                 tr.dontMatchRiderAgain,
-                style: MoveraPageText.style(14),
+                style: MoveraPageText.style(
+                  14,
+                  color: MoveraTokens.of(context).text,
+                ),
               ),
               onChanged: (value) => setState(() => _dontMatch = value ?? false),
             ),
@@ -900,7 +918,12 @@ class _DriverRideCompletedState extends State<DriverRideCompleted> {
   /// The width Call rider needs for its icon and its words on one line.
   double _callWidth(BuildContext context) {
     final painter = TextPainter(
-      text: TextSpan(text: tr.callRider, style: MoveraPageText.button),
+      text: TextSpan(
+        text: tr.callRider,
+        style: MoveraPageText.button.copyWith(
+          color: MoveraTokens.of(context).text,
+        ),
+      ),
       textDirection: Directionality.of(context),
       textScaler: MediaQuery.textScalerOf(context),
       maxLines: 1,
@@ -959,9 +982,17 @@ class _FitRow extends StatelessWidget {
 
     final words = title.split(RegExp(r'\s+'));
     final longest = words
-        .map((w) => measure(w, MoveraPageText.row))
+        .map(
+          (w) => measure(
+            w,
+            MoveraPageText.row.copyWith(color: MoveraTokens.of(context).text),
+          ),
+        )
         .fold<double>(0, (a, b) => a > b ? a : b);
-    final shown = measure(value, MoveraPageText.value);
+    final shown = measure(
+      value,
+      MoveraPageText.value.copyWith(color: MoveraTokens.of(context).textSecond),
+    );
     final valueRoom = shown + 12 + 2.6 > width * .5 ? width * .5 : shown;
     final room = width - _sides - valueRoom - (onTap == null ? 0 : _chevron);
     if (longest <= room) {
@@ -976,7 +1007,9 @@ class _FitRow extends StatelessWidget {
         child: KeepWordsText(
           value,
           textKey: const ValueKey<String>('ride-completed-value-under'),
-          style: MoveraPageText.value,
+          style: MoveraPageText.value.copyWith(
+            color: MoveraTokens.of(context).textSecond,
+          ),
         ),
       ),
     );

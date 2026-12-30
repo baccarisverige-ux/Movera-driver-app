@@ -28,7 +28,7 @@
   "lib/presentation/driver/preferences": 1,
   "lib/presentation/driver/profile": 10,
   "lib/presentation/driver/promotions": 2,
-  "lib/presentation/driver/ride completed": 8,
+  "lib/presentation/driver/ride completed": 3,
   "lib/presentation/driver/ride history": 1,
   "lib/presentation/driver/ride history/history detail": 3,
   "lib/presentation/driver/ride requests": 10,

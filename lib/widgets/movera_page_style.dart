@@ -314,6 +314,10 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
     required this.queueBlue,
     required this.btnDisabledFill,
     required this.btnDisabledText,
+    required this.doneGrey,
+    required this.doneGreen,
+    required this.doneEarly,
+    required this.doneStarOff,
     required this.nextBlue,
   });
 
@@ -923,6 +927,18 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
   /// G7: CustomButton disabled words.
   final Color btnDisabledText;
 
+  /// G7: Ride completed grey words.
+  final Color doneGrey;
+
+  /// G7: Ride completed green (dark: lifted to 4.5:1).
+  final Color doneGreen;
+
+  /// G7: Ride completed ended-early words (dark: lifted to 4.5:1).
+  final Color doneEarly;
+
+  /// G7: Ride completed empty stars (icon).
+  final Color doneStarOff;
+
   /// The next-trip card's icon. Dark: PROPOSAL (hue lifted to 4.5:1).
   final Color nextBlue;
 
@@ -1139,6 +1155,10 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
     Color? queueBlue,
     Color? btnDisabledFill,
     Color? btnDisabledText,
+    Color? doneGrey,
+    Color? doneGreen,
+    Color? doneEarly,
+    Color? doneStarOff,
     Color? nextBlue,
   }) {
     return MoveraTokens(
@@ -1344,6 +1364,10 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
       queueBlue: queueBlue ?? this.queueBlue,
       btnDisabledFill: btnDisabledFill ?? this.btnDisabledFill,
       btnDisabledText: btnDisabledText ?? this.btnDisabledText,
+      doneGrey: doneGrey ?? this.doneGrey,
+      doneGreen: doneGreen ?? this.doneGreen,
+      doneEarly: doneEarly ?? this.doneEarly,
+      doneStarOff: doneStarOff ?? this.doneStarOff,
       nextBlue: nextBlue ?? this.nextBlue,
     );
   }
