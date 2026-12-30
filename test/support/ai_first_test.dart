@@ -23,7 +23,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../design/design_pages_harness.dart';
 import 'support_chat_fixture.dart';
 
-const _ai = 'Orbit'; // owner 2026-12-29, choice a (contract 0.18.345 aiFirst.words.name)
+const _ai =
+    'Orbit'; // owner 2026-12-29, choice a (contract 0.18.345 aiFirst.words.name)
 final _now = DateTime(2026, 12, 25, 21);
 
 const _words = {

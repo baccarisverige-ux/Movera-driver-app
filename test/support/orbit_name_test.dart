@@ -15,8 +15,9 @@ void main() {
     });
   }
   test('the app word is the contract copy\'s name', () {
-    final c = jsonDecode(File('contracts/contract.json').readAsStringSync())
-        as Map<String, dynamic>;
+    final c =
+        jsonDecode(File('contracts/contract.json').readAsStringSync())
+            as Map<String, dynamic>;
     final words = ((c['supportDesk'] as Map)['aiFirst'] as Map)['words'] as Map;
     expect(words['name'], 'Orbit');
   });
