@@ -165,3 +165,22 @@ The colours of these screens are in `lib/widgets/movera_auth_colours.dart` (`Aut
 - "Added" and "Approved" #2F8F55, 4.05:1; "In review" #B0700B, 4.06:1; "Waiting for Movera" #B8740F on #F6EEE2, 3.29:1; the blue links #0A73E0 on #F1F2F7, 4.14:1.
 - Buttons that cannot be used: Continue #A6A7A9, 2.11:1; Verify and Add car, white on #8ECBFF, 1.73:1; Material's disabled Continue and Remove vehicle.
 - Chevrons #B4BBB8 (1.96:1), #B4B8C0 (1.99:1) and a radio not chosen #C7CFC9 (1.59:1) are decoration.
+
+## G6b (My fleet and the company)
+
+Each picture has a `-light.png` and a `-dark.png`. They come from `test/dark_mode/g6b_fleet_screens_test.dart`.
+
+| Picture | Screen |
+|---|---|
+| `g6b-my-fleet`, `g6b-my-fleet-member` | My fleet: the owner (company, code, invitations, drivers, cars); a member |
+| `g6b-company-details` | The company details (shown, never changed) |
+| `g6b-start-company`, `g6b-join-fleet` | Start my own company; join a fleet |
+| `g6b-yes-no-sheet` | The yes/no sheet (here: Log out) |
+
+These screens read `AccountStyle.of(context)`, `FleetWords.smallIn(context)` and `MoveraTokens`. `PlusIcon` and `RowWord` take the page's ink and blue when given no colour. Light is today exactly; dark is a **PROPOSAL**.
+
+**The same in both modes on purpose:** the invitation count badge, white on red #D03A2B.
+
+**Asked:** the small car-colour dot (shared `lib/widgets/color_picker.dart`) is hard to see for a black car on the dark page.
+
+**Light texts that read below 4.5:1 today** (named in the test): page grey #777C86 on white, 4.19:1 (labels, "Offline · Active", hints); "Approved" #2F8F55, 4.05:1; "Ask to join" and "Send to Movera" while they cannot be used, white on #8ECBFF, 1.73:1.

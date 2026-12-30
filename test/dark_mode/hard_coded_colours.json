@@ -5,7 +5,7 @@
   "lib/core/vehicle": 11,
   "lib/presentation/common/chat/components": 1,
   "lib/presentation/driver/accept ride": 345,
-  "lib/presentation/driver/account": 25,
+  "lib/presentation/driver/account": 21,
   "lib/presentation/driver/add vehicle": 1,
   "lib/presentation/driver/airport_queue": 1,
   "lib/presentation/driver/auth": 2,

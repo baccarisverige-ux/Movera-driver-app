@@ -19,7 +19,12 @@ class CountedSection extends MoveraSection {
   /// this account's answer.
   final String? countLabel;
 
-  Widget get _count => KeepWordsText(count, style: MoveraPageText.section);
+  Widget _count(BuildContext context) => KeepWordsText(
+    count,
+    style: MoveraPageText.section.copyWith(
+      color: MoveraTokens.of(context).label,
+    ),
+  );
 
   @override
   Widget build(BuildContext context) => MoveraInset(
@@ -29,17 +34,22 @@ class CountedSection extends MoveraSection {
       children: [
         Semantics(
           header: true,
-          child: KeepWordsText(text, style: MoveraPageText.section),
+          child: KeepWordsText(
+            text,
+            style: MoveraPageText.section.copyWith(
+              color: MoveraTokens.of(context).label,
+            ),
+          ),
         ),
         if (countLabel == null)
-          _count
+          _count(context)
         else
           Semantics(
             key: const ValueKey('invitation-badge'),
             container: true,
             excludeSemantics: true,
             label: countLabel,
-            child: _count,
+            child: _count(context),
           ),
       ],
     ),
@@ -61,7 +71,9 @@ class ErrorNotice extends MoveraNotice {
       child: KeepWordsText(
         text,
         textKey: textKey,
-        style: MoveraPageText.notice.copyWith(color: MoveraPageColors.red),
+        style: MoveraPageText.notice.copyWith(
+          color: MoveraTokens.of(context).danger,
+        ),
       ),
     ),
   );
@@ -133,7 +145,11 @@ class CloseChips extends StatelessWidget {
         ],
       );
     }
-    final style = MoveraPageText.style(14, weight: FontWeight.w500);
+    final style = MoveraPageText.style(
+      14,
+      weight: FontWeight.w500,
+      color: MoveraTokens.of(context).text,
+    );
     return LayoutBuilder(
       builder: (context, box) => Wrap(
         spacing: 6.5,
@@ -166,13 +182,16 @@ class CloseChips extends StatelessWidget {
 
 /// The plus in the header of Vehicles (wveh3).
 class PlusIcon extends StatelessWidget {
-  const PlusIcon({super.key, this.color = MoveraPageColors.ink});
+  const PlusIcon({super.key, this.color});
 
-  final Color color;
+  /// The page's ink when null (it follows the mode).
+  final Color? color;
 
   @override
-  Widget build(BuildContext context) =>
-      CustomPaint(size: const Size.square(24.8), painter: _Plus(color));
+  Widget build(BuildContext context) => CustomPaint(
+    size: const Size.square(24.8),
+    painter: _Plus(color ?? MoveraTokens.of(context).text),
+  );
 }
 
 class _Plus extends CustomPainter {
@@ -236,6 +255,7 @@ class LeadWords extends StatelessWidget {
               19.55,
               weight: FontWeight.w600,
               line: 26,
+              color: MoveraTokens.of(context).text,
             ),
           ),
         ),
@@ -245,6 +265,7 @@ class LeadWords extends StatelessWidget {
           style: MoveraPageText.notice.copyWith(
             fontSize: 14.34,
             height: 20.2 / 14.34,
+            color: MoveraTokens.of(context).notice,
           ),
         ),
       ],
@@ -372,19 +393,21 @@ class RowWord extends StatelessWidget {
     super.key,
     required this.label,
     required this.onTap,
-    this.color = MoveraPageColors.blueText,
+    this.color,
   });
 
   final String label;
   final VoidCallback? onTap;
-  final Color color;
+
+  /// The page's blue words when null (it follows the mode).
+  final Color? color;
 
   @override
   Widget build(BuildContext context) => TextButton(
     onPressed: onTap,
     style: TextButton.styleFrom(
-      foregroundColor: color,
-      disabledForegroundColor: MoveraPageColors.off,
+      foregroundColor: color ?? MoveraTokens.of(context).brandText,
+      disabledForegroundColor: MoveraTokens.of(context).textMuted,
       minimumSize: const Size(44, 44),
       padding: EdgeInsets.zero,
       alignment: AlignmentDirectional.centerEnd,
@@ -432,9 +455,9 @@ Future<bool> askInSheet(
 
       // One white sheet behind both parts: no seam between them.
       return DecoratedBox(
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20.9)),
+        decoration: BoxDecoration(
+          color: MoveraTokens.of(sheet).surfaceRaised,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(20.9)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -453,6 +476,7 @@ Future<bool> askInSheet(
                       style: MoveraPageText.notice.copyWith(
                         fontSize: 14.7,
                         height: 21 / 14.7,
+                        color: MoveraTokens.of(sheet).notice,
                       ),
                     ),
                   ),
@@ -460,7 +484,7 @@ Future<bool> askInSheet(
               ),
             ),
             Material(
-              color: Colors.white,
+              color: MoveraTokens.of(sheet).surfaceRaised,
               child: SafeArea(
                 top: false,
                 child: Padding(

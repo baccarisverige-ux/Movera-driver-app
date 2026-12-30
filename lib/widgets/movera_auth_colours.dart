@@ -104,6 +104,7 @@ class AuthPalette {
     required this.sheetInk,
     required this.sheetPill,
     required this.fleetGrey,
+    required this.dotOff,
   });
 
   /// The cool pale page.
@@ -372,6 +373,9 @@ class AuthPalette {
   /// A fleet car row's grey words (plate, colour, seats, categories).
   final Color fleetGrey;
 
+  /// A driver offline (My fleet's dot).
+  final Color dotOff;
+
   static const light = AuthPalette._(
     ground: Color(0xFFEEF1E8),
     card: Color(0xFFFFFFFF),
@@ -462,6 +466,7 @@ class AuthPalette {
     sheetInk: Color(0xFF1B1D21),
     sheetPill: Color(0xFFEFF0F5),
     fleetGrey: Color(0xFF666A73),
+    dotOff: Color(0xFFB9BDC6),
   );
 
   /// PROPOSAL: see the class comment.
@@ -555,6 +560,7 @@ class AuthPalette {
     sheetInk: Color(0xFFF1F2F7),
     sheetPill: Color(0xFF303A3F),
     fleetGrey: Color(0xFFB4B8C0),
+    dotOff: Color(0xFF8E939C),
   );
 
   /// The set of the theme around [context].

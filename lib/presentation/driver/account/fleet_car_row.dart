@@ -67,7 +67,7 @@ class FleetCarRow extends StatelessWidget {
         ? vehicle.vehicleId == active
         : vehicle.driverId == myDriverId;
     final takenByOther = vehicle.driverId != null && !mine;
-    final (statusLabel, _) = FleetCarCard.statusOf(vehicle.status);
+    final (statusLabel, _) = FleetCarCard.statusOf(context, vehicle.status);
     // Page audit round 2: an empty or unknown category id adds nothing, so the line never ends with " · ".
     final types = [
       for (final id in vehicle.categoryIds)
