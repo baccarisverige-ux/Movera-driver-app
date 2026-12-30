@@ -7164,7 +7164,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get supportNo => 'No';
 
   @override
-  String get supportAiName => 'Movera AI assistant';
+  String get supportAiName => 'Orbit';
 
   @override
   String get supportAiAgent => 'AI support agent';

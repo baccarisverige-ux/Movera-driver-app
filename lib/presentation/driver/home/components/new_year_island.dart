@@ -39,8 +39,12 @@ abstract final class NoticeLook {
   static const Color red = Color(0xFFFF5A4E);
   static const Color green = Color(0xFF17A25B);
 
-  /// Design 6: the radar in the Go button blue.
+  /// Design 6: the radar in the Go button blue. Design 29 (owner
+  /// 2026-12-29) makes the "Recherche en cours" radar [radarGreen].
   static const Color goBlue = Color(0xFF3470DB);
+
+  /// Design 29: the island radar in the green #22C55E of the "ON" text.
+  static const Color radarGreen = Color(0xFF22C55E);
 
   /// Designs 2 and 6: three dots on the words' bottom line, a little to the
   /// right of the last letter, a little space between them.
@@ -658,7 +662,8 @@ class _RadarIconPainter extends CustomPainter {
     final t = pulse.value;
     final c = size.center(Offset.zero);
     final r = size.shortestSide / 2;
-    const blue = NoticeLook.goBlue;
+    // Design 29: green, the animation exactly as before.
+    const green = NoticeLook.radarGreen;
     // The soft circle: from the edge, 30 % larger, fading out.
     final wave = Curves.easeOut.transform(t);
     canvas.drawCircle(
@@ -667,14 +672,14 @@ class _RadarIconPainter extends CustomPainter {
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1
-        ..color = blue.withValues(alpha: 0.32 * (1 - wave)),
+        ..color = green.withValues(alpha: 0.32 * (1 - wave)),
     );
-    // The icon (icon-searching-radar-blue-approved.png): a blue disc, a
-    // white ring, a blue dot that breathes very slightly.
-    canvas.drawCircle(c, r, Paint()..color = blue);
+    // The icon (icon-searching-radar-blue-approved.png, design 29 green):
+    // a green disc, a white ring, a green dot that breathes very slightly.
+    canvas.drawCircle(c, r, Paint()..color = green);
     canvas.drawCircle(c, r * 0.645, Paint()..color = Colors.white);
     final breath = 1 + 0.04 * math.sin(t * 2 * math.pi);
-    canvas.drawCircle(c, r * 0.496 * breath, Paint()..color = blue);
+    canvas.drawCircle(c, r * 0.496 * breath, Paint()..color = green);
   }
 
   @override
@@ -797,9 +802,14 @@ class IslandMoneyFace extends StatelessWidget {
     required this.unit,
     required this.islandWidth,
     this.hidden = false,
+    this.onEye,
   });
 
   final String label;
+
+  /// ny-eye-fix (owner, TestFlight 118): the eye's own tap: shows the
+  /// money while hidden, hides it while shown. Null: the eye only paints.
+  final VoidCallback? onEye;
 
   /// The amount ("100,06 €"); ignored while [hidden].
   final String value;
@@ -816,6 +826,10 @@ class IslandMoneyFace extends StatelessWidget {
   static const double eyeEnd = 5.5;
   static const Color eyeFill = Color(0xFFF3F4F6);
   static const Color eyeInk = Color(0xFF5A5C64);
+
+  /// The eye's touch area: the island's full height and this wide from its
+  /// right end, so a finger on the eye never lands on the island's cycle.
+  static const double eyeTouch = 44;
   static const double labelTop = 8;
   static const double amountTop = 16;
   static const TextStyle labelStyle = TextStyle(
@@ -997,6 +1011,20 @@ class IslandMoneyFace extends StatelessWidget {
                 ),
               ),
             ),
+            // Above the eye, invisible: it takes the eye's taps before the
+            // island's InkWell (the eye alone was only paint).
+            if (onEye != null)
+              Positioned(
+                right: 0,
+                top: 0,
+                bottom: 0,
+                width: eyeTouch,
+                child: GestureDetector(
+                  key: const ValueKey<String>('island-eye-touch'),
+                  behavior: HitTestBehavior.opaque,
+                  onTap: onEye,
+                ),
+              ),
           ],
         ),
       ),
