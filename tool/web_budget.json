@@ -6,22 +6,22 @@
     "demo": {
       "description": "flutter build web --release (verify job; the GitHub Pages demo)",
       "measured_on": "2026-12-30",
-      "note": "Raised on purpose 2026-12-30 for dark mode, owner's decision of 2026-12-30 \"Raise the limit\". Only the gzip limit: new budget_gzip = hard_gzip = the measured gzip of the final dark mode code (1772481). Old: measured_raw 6066307, measured_gzip 1725099 (2026-11-10), budget_gzip 1760256, hard_gzip 1760000. New measurement: measured_raw 6022254, measured_gzip 1772481. The raw limits and the live variant are not changed (not crossed).",
-      "measured_raw": 6022254,
-      "measured_gzip": 1772481,
+      "note": "Raised on purpose 2026-12-30 for SOUND-VOICE (trip voice, sound settings, battery banner, flash), Fable's order of 30 Dec on Q8: the sound screens already load on first open (Settings is deferred) and torch_light was taken out of the web build; the rest runs from the start. Only the gzip limit: new budget_gzip = hard_gzip = measured gzip 1780889 + 1024. Old: measured_raw 6022254, measured_gzip 1772481, budget_gzip 1772481, hard_gzip 1772481 (dark mode, 2026-12-30). New measurement: measured_raw 6052791, measured_gzip 1780889. The raw limits are not changed (not crossed).",
+      "measured_raw": 6052791,
+      "measured_gzip": 1780889,
       "budget_raw": 6188032,
-      "budget_gzip": 1772481,
+      "budget_gzip": 1781913,
       "hard_raw": 6200000,
-      "hard_gzip": 1772481
+      "hard_gzip": 1781913
     },
     "live": {
       "description": "flutter build web --release --wasm --dart-define=MOVERA_AUTH_REQUIRED=true ... (live-web job and the deploy workflow). About 94 KB raw / 25 KB gzip bigger than the demo: the define keeps the live-only code (session gate, live home, live accept-ride, live services in main.dart) that dart2js tree-shakes out of the demo; --wasm and the other defines do not change main.dart.js.",
-      "measured_on": "2026-11-22",
-      "note": "Raised on purpose 2026-11-22 (same rule: measured + 2 %, rounded up to the next KiB). Reason: launch build: 15 launch sets merged (wallet, Stripe sheet, change ride, live location, income file, min version). Old (measured 2026-11-10): measured_raw 6160823, measured_gzip 1749781, budget_raw 6284288, budget_gzip 1784832. New: measured_raw 6296686, measured_gzip 1792954, budget_raw 6423552, budget_gzip 1828864. The demo variant is not raised (881 bytes of gzip left at its hard limit).",
-      "measured_raw": 6296686,
-      "measured_gzip": 1792954,
+      "measured_on": "2026-12-30",
+      "note": "Raised on purpose 2026-12-30 for SOUND-VOICE, the same change as the demo: new budget_gzip = measured gzip 1836630 + 1024. Old (2026-11-22): measured_raw 6296686, measured_gzip 1792954, budget_raw 6423552, budget_gzip 1828864. New measurement: measured_raw 6259129, measured_gzip 1836630. budget_raw not changed (not crossed).",
+      "measured_raw": 6259129,
+      "measured_gzip": 1836630,
       "budget_raw": 6423552,
-      "budget_gzip": 1828864
+      "budget_gzip": 1837654
     }
   }
 }
