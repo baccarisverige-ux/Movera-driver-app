@@ -212,6 +212,14 @@ abstract final class DriverAppearance {
   /// as in every build before dark mode (no saved look is left for it).
   static void bootOff() => boot_ground.forgetBootGround();
 
+  /// TestFlight 124 (phones): the moment and the place Auto reads, the same
+  /// as [refresh] and [themeModeFor] (for the saved next switch moments).
+  static DateTime autoNow() => clock();
+  static GeoPoint autoWhere(DateTime now) {
+    final where = position();
+    return where != null && where.isValid ? where : timeZonePoint(now);
+  }
+
   /// The boot trace (phones): main() starts, and is about to call runApp.
   static void markBootStart() => boot_ground.markBootStart();
   static void traceBootDone() => boot_ground.traceBootDone();

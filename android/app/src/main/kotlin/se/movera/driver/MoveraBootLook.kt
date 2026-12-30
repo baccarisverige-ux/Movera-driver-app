@@ -18,8 +18,24 @@ object MoveraBootLook {
     const val SWITCH1 = "flutter.movera.bootLookSwitch1"
     const val SWITCH2 = "flutter.movera.bootLookSwitch2"
 
-    /** The look at [nowMs] by the phone's clock (red: not yet, the saved one). */
-    fun lookAt(saved: String?, first: String?, second: String?, nowMs: Long): String? = saved
+    private const val HOUR = 3_600_000L
+
+    /**
+     * The look at [nowMs] by the phone's clock (owner: "the color of the mode in that
+     * moment"): before [first] the saved look, from [first] until [second] the other one,
+     * from [second] on the saved look again. Missing or unreadable moments, moments not in
+     * order, or [first] more than 36 h ago: the saved look (an honest fallback). Nothing
+     * saved: null (the phone's setting). The same rule as AppDelegate.swift.
+     */
+    fun lookAt(saved: String?, first: String?, second: String?, nowMs: Long): String? {
+        if (!isDark(saved) && !isLight(saved)) return null
+        val from = first?.toLongOrNull() ?: return saved
+        val until = second?.toLongOrNull() ?: return saved
+        if (until <= from || nowMs - from > 36 * HOUR || nowMs < from || nowMs >= until) {
+            return saved
+        }
+        return if (isDark(saved)) "light" else "dark"
+    }
 
     /** Only the word `dark` turns the start dark. */
     fun isDark(saved: String?): Boolean = saved == "dark"

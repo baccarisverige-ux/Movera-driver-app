@@ -226,7 +226,7 @@ void main() {
     final launch = ios.indexOf('didFinishLaunchingWithOptions');
     expect(
       ios.indexOf('MoveraCrashCatcher.install()', launch),
-      lessThan(ios.indexOf('flutter.$key', launch)),
+      lessThan(ios.indexOf('AppDelegate.bootLookNow(', launch)),
     );
     final look = File(
       'android/app/src/main/kotlin/se/movera/driver/MoveraBootLook.kt',

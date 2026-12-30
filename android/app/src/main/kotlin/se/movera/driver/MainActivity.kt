@@ -34,7 +34,7 @@ class MainActivity : FlutterFragmentActivity() {
         // window behind Flutter's first frame in the look the app showed last, dark or light,
         // whatever the phone's setting (MoveraBootLook). Nothing saved: the phone's, as before.
         MoveraBootLook.windowGround(
-            savedBootLook(),
+            bootLookNow(),
             R.color.movera_launch_dark,
             R.color.movera_launch_light,
         )?.let { window.setBackgroundDrawableResource(it) }
@@ -42,7 +42,7 @@ class MainActivity : FlutterFragmentActivity() {
     }
 
     // TestFlight 124: Android 13+ shows the NEXT launch's splash in the look the app
-    // showed last, dark or light (the system remembers it; 0 = nothing saved: the default,
+    // showed last (fixed in advance, so not the look of the next start's moment), dark or light (the system remembers it; 0 = nothing saved: the default,
     // the phone's setting).
     // Set when the app goes to the background, after Flutter saved the look.
     override fun onStop() {
@@ -61,6 +61,17 @@ class MainActivity : FlutterFragmentActivity() {
     private fun savedBootLook(): String? =
         getSharedPreferences(MoveraBootLook.FILE, Context.MODE_PRIVATE)
             .getString(MoveraBootLook.KEY, null)
+
+    // The look of this moment by the phone's clock (Auto: the saved next sunset / sunrise).
+    private fun bootLookNow(): String? {
+        val prefs = getSharedPreferences(MoveraBootLook.FILE, Context.MODE_PRIVATE)
+        return MoveraBootLook.lookAt(
+            prefs.getString(MoveraBootLook.KEY, null),
+            prefs.getString(MoveraBootLook.SWITCH1, null),
+            prefs.getString(MoveraBootLook.SWITCH2, null),
+            System.currentTimeMillis(),
+        )
+    }
 
     // BQ-V43 (G4 decision 1 + E6, contract driverOffers.push.native): the
     // server sends Exclusive and hand-sent offers on "movera_offers" (Movera

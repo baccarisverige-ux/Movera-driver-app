@@ -625,9 +625,24 @@ drawn before any app code runs.
   first picture can still show the phone's colour for a short moment, then
   the app's colour until the app appears; how long that moment lasts only a
   phone can measure."
-- The saved look is the look the app showed LAST: after a sunset or
-  sunrise while the app was closed, the first start shows the old look in
-  the part we control, then turns at the first frame.
+- **The look of that moment, not the last one shown.** With Auto, the app
+  also saves the next two moments it will turn (the next sunset and
+  sunrise at the known position, epoch ms; the very moments its own rule
+  turns, to the second; keys `movera.bootLookSwitch1` / `2`). A Light or
+  Dark pick saves none and takes old ones away; they are saved again with
+  every look and on resume, and removed with the flag off. At the start,
+  iOS (`AppDelegate.bootLookNow`) and Android (`MoveraBootLook.lookAt`,
+  JVM-tested with a table) pick by the phone's clock only (no position, no
+  network): before the first moment the saved look, from the first until
+  the second the other one, from the second on the saved look again.
+- Honest fallback: when the moments are missing, unreadable, not in order,
+  or the first is more than 36 h old (the app closed for over a day and a
+  half), the start uses the last look shown, then turns at the first frame.
+  A position change while the app was closed is not seen.
+- Android 13+: the next launch's splash is fixed in advance when the app
+  goes to the background, so it stays the LAST look shown; the window
+  behind the first frame follows the moment. iOS: the clock decision is
+  proven only on a phone.
 
 **The question pictures** (kept as the record, Rule 21): `pictures/start/
 start-A.png` (follows the phone), `start-B.png` (always dark),

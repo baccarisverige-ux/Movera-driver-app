@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:movera/core/appearance/driver_appearance.dart';
+import 'package:movera/core/appearance/sun_times.dart';
+import 'package:movera/core/geo/geo_point.dart';
 import 'package:movera/core/logging/trace_log.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -26,14 +28,65 @@ void rememberBootGround(String look) {
   // look away), the start screen follows the phone.
   if (!DriverAppearance.isOn) return;
   final word = look == 'dark' ? 'dark' : 'light';
-  unawaited(_write(word));
+  final moments = DriverAppearance.mode.value == AppearanceMode.auto
+      ? _nextSwitchesNow()
+      : const <int>[];
+  unawaited(_write(word, moments));
 }
 
-Future<void> _write(String word) async {
+List<int> _nextSwitchesNow() {
+  final now = DriverAppearance.autoNow();
+  return nextSwitches(now, DriverAppearance.autoWhere(now));
+}
+
+/// The next two moments (epoch ms) Auto turns the look at [where] after
+/// [now], by the app's own rule ([SunTimes.isDark]), to the second; fewer
+/// when the sun does not cross within 48 h (polar night, midnight sun).
+List<int> nextSwitches(DateTime now, GeoPoint where) {
+  bool darkAt(int ms) => SunTimes.isDark(
+    DateTime.fromMillisecondsSinceEpoch(ms, isUtc: true),
+    where,
+  );
+  const step = 10 * 60 * 1000;
+  final start = now.millisecondsSinceEpoch;
+  final moments = <int>[];
+  var dark = darkAt(start);
+  for (var at = start; moments.length < 2 && at < start + 48 * 3600000;) {
+    final next = at + step;
+    if (darkAt(next) != dark) {
+      var before = at;
+      var after = next;
+      while (after - before > 1000) {
+        final middle = (before + after) ~/ 2;
+        if (darkAt(middle) == dark) {
+          before = middle;
+        } else {
+          after = middle;
+        }
+      }
+      moments.add(after);
+      dark = !dark;
+    }
+    at = next;
+  }
+  return moments;
+}
+
+Future<void> _write(String word, List<int> moments) async {
   try {
     final store = await SharedPreferences.getInstance();
     if (store.getString(bootLookKey) != word) {
       await store.setString(bootLookKey, word);
+    }
+    if (moments.length == 2) {
+      for (final (key, ms) in [
+        (bootSwitch1Key, moments[0]),
+        (bootSwitch2Key, moments[1]),
+      ]) {
+        if (store.getString(key) != '$ms') await store.setString(key, '$ms');
+      }
+    } else {
+      await _removeSwitches(store);
     }
   } catch (_) {
     // No storage: the start screen follows the phone, as before.
@@ -50,8 +103,15 @@ Future<void> _forget() async {
   try {
     final store = await SharedPreferences.getInstance();
     if (store.containsKey(bootLookKey)) await store.remove(bootLookKey);
+    await _removeSwitches(store);
   } catch (_) {
     // Nothing to take away.
+  }
+}
+
+Future<void> _removeSwitches(SharedPreferences store) async {
+  for (final key in [bootSwitch1Key, bootSwitch2Key]) {
+    if (store.containsKey(key)) await store.remove(key);
   }
 }
 
