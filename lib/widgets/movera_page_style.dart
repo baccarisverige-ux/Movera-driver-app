@@ -299,6 +299,11 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
     required this.legacyDivider,
     required this.legacyDone,
     required this.legacyDoneFill,
+    required this.promoGrey,
+    required this.promoChipBlue,
+    required this.promoChipBlueText,
+    required this.promoChipGrey,
+    required this.promoTrack,
     required this.nextBlue,
   });
 
@@ -863,6 +868,21 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
   /// G7: the demo trip page Completed chip.
   final Color legacyDoneFill;
 
+  /// G7: the grey words of Campaigns.
+  final Color promoGrey;
+
+  /// G7: the blue New chip ground in Campaigns.
+  final Color promoChipBlue;
+
+  /// G7: the New chip words (dark: hue lifted to 4.5:1).
+  final Color promoChipBlueText;
+
+  /// G7: the grey chip ground in Campaigns.
+  final Color promoChipGrey;
+
+  /// G7: the empty part of a campaign progress bar.
+  final Color promoTrack;
+
   /// The next-trip card's icon. Dark: PROPOSAL (hue lifted to 4.5:1).
   final Color nextBlue;
 
@@ -1064,6 +1084,11 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
     Color? legacyDivider,
     Color? legacyDone,
     Color? legacyDoneFill,
+    Color? promoGrey,
+    Color? promoChipBlue,
+    Color? promoChipBlueText,
+    Color? promoChipGrey,
+    Color? promoTrack,
     Color? nextBlue,
   }) {
     return MoveraTokens(
@@ -1254,6 +1279,11 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
       legacyDivider: legacyDivider ?? this.legacyDivider,
       legacyDone: legacyDone ?? this.legacyDone,
       legacyDoneFill: legacyDoneFill ?? this.legacyDoneFill,
+      promoGrey: promoGrey ?? this.promoGrey,
+      promoChipBlue: promoChipBlue ?? this.promoChipBlue,
+      promoChipBlueText: promoChipBlueText ?? this.promoChipBlueText,
+      promoChipGrey: promoChipGrey ?? this.promoChipGrey,
+      promoTrack: promoTrack ?? this.promoTrack,
       nextBlue: nextBlue ?? this.nextBlue,
     );
   }

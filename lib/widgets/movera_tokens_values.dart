@@ -193,6 +193,11 @@ const _moveraLight = MoveraTokens(
   legacyDivider: Color(0xFFF9F9F9),
   legacyDone: Color(0xFF05663F),
   legacyDoneFill: Color(0xFFE6F4EC),
+  promoGrey: Color(0xFF7A8090),
+  promoChipBlue: Color(0xFFDCEBFF),
+  promoChipBlueText: Color(0xFF0A66D6),
+  promoChipGrey: Color(0xFFEEF0F4),
+  promoTrack: Color(0xFFE8EAF0),
   nextBlue: Color(0xFF3B5BDB),
 );
 
@@ -385,5 +390,10 @@ const _moveraDark = MoveraTokens(
   legacyDivider: Color(0xFF111518),
   legacyDone: Color(0xFF09B972),
   legacyDoneFill: Color(0xFF303A3F),
+  promoGrey: Color(0xFFB4B8C0),
+  promoChipBlue: Color(0xFF303A3F),
+  promoChipBlueText: Color(0xFF60A5F8),
+  promoChipGrey: Color(0xFF303A3F),
+  promoTrack: Color(0xFF303A3F),
   nextBlue: Color(0xFF8BA0EA),
 );

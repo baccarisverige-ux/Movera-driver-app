@@ -235,6 +235,11 @@ void main() {
     expect(l.legacyDivider, const Color(0xFFF9F9F9));
     expect(l.legacyDone, const Color(0xFF05663F));
     expect(l.legacyDoneFill, const Color(0xFFE6F4EC));
+    expect(l.promoGrey, const Color(0xFF7A8090));
+    expect(l.promoChipBlue, const Color(0xFFDCEBFF));
+    expect(l.promoChipBlueText, const Color(0xFF0A66D6));
+    expect(l.promoChipGrey, const Color(0xFFEEF0F4));
+    expect(l.promoTrack, const Color(0xFFE8EAF0));
   });
 
   test('the light theme is the old theme plus the light tokens', () {
@@ -292,6 +297,8 @@ void main() {
       'dialogMuted': d.dialogMuted,
       'bioRowInk': d.bioRowInk,
       'mapWords': d.mapWords,
+      'promoChipBlueText': d.promoChipBlueText,
+      'promoGrey': d.promoGrey,
       'legacyDone': d.legacyDone,
       'legacyNote': d.legacyNote,
       'legacyLabel': d.legacyLabel,

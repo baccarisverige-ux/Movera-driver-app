@@ -6,6 +6,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../design/design_pages_harness.dart';
+import '../design/campaigns_design_test.dart' as campaigns;
 import '../design/ride_history_design_test.dart' as history;
 import '../design/scheduled_rides_design_test.dart' as scheduled;
 import '../design/trip_details_design_test.dart' as trip;
@@ -88,6 +89,7 @@ void main() {
   runBoth('Scheduled rides', scheduled.main);
   runBoth('Ride history', history.main);
   runBoth('Trip details', trip.main);
+  runBoth('Promotions', campaigns.main);
 }
 
 /// DARK: how much of a screen may stay light (default 2 %), with why.
@@ -142,6 +144,18 @@ const Map<String, (double, String)> _lightToday = {
     _kit,
   ),
   'g7-wall3-13-built-trip: Your earnings': (4.19, _kit),
+  'g7-wcam7-built: Active': (3.53, 'Campaigns grey #7A8090 on the grey page'),
+  'g7-wcam7-built: Upcoming': (3.53, 'Campaigns grey #7A8090 on the grey page'),
+  'g7-wcam7-built: Ends *': (3.95, _promoGrey),
+  'g7-wcam7-built: Starts *': (3.95, _promoGrey),
+  'g7-wcam7-built: Evening hours': (3.95, _promoGrey),
+  'g7-wcam7-built: Evenings': (3.95, _promoGrey),
+  'g7-wcam7-built: Weekday peak': (3.95, _promoGrey),
+  'g7-wcam7-built: Weekend rides': (3.95, _promoGrey),
+  'g7-wcam7-built: Earned – added to your next payout': (
+    4.05,
+    'kit green #2F8F55 on white',
+  ),
   'g7-wall3-14-built-other-earnings: Settled in your next payout.': (
     4.19,
     _kit,
@@ -176,5 +190,7 @@ bool _allowed(String name, ContrastIssue i) {
   final today = find(_lightToday);
   return today != null && i.ratio >= today.$1 - .01;
 }
+
+const _promoGrey = 'Campaigns grey #7A8090 on white';
 
 const _kit = 'kit textSecond #777C86 on white, as everywhere in the kit';

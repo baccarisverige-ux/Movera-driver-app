@@ -51,7 +51,6 @@ String campaignDuration(int minutes) {
 }
 
 class _LiveCampaignsState extends State<LiveCampaigns> {
-  static const Color _grey = Color(0xFF7A8090);
   static const Color _earnedBar = Color(0xFF2FA45C);
 
   late Future<List<DriverBonus>> _load;
@@ -142,7 +141,11 @@ class _LiveCampaignsState extends State<LiveCampaigns> {
       header: true,
       child: KeepWordsText(
         text,
-        style: MoveraPageText.style(14, weight: FontWeight.w600, color: _grey),
+        style: MoveraPageText.style(
+          14,
+          weight: FontWeight.w600,
+          color: MoveraTokens.of(context).promoGrey,
+        ),
       ),
     ),
   );
@@ -186,7 +189,9 @@ class _LiveCampaignsState extends State<LiveCampaigns> {
   Widget _chip(String text, {required bool blue}) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 5.9),
     decoration: BoxDecoration(
-      color: blue ? const Color(0xFFDCEBFF) : const Color(0xFFEEF0F4),
+      color: blue
+          ? MoveraTokens.of(context).promoChipBlue
+          : MoveraTokens.of(context).promoChipGrey,
       borderRadius: BorderRadius.circular(4.6),
     ),
     child: KeepWordsText(
@@ -195,7 +200,9 @@ class _LiveCampaignsState extends State<LiveCampaigns> {
         11.7,
         weight: FontWeight.w600,
         line: 17.6,
-        color: blue ? const Color(0xFF0A66D6) : MoveraPageColors.label,
+        color: blue
+            ? MoveraTokens.of(context).promoChipBlueText
+            : MoveraTokens.of(context).label,
       ),
     ),
   );
@@ -208,7 +215,7 @@ class _LiveCampaignsState extends State<LiveCampaigns> {
       padding: const EdgeInsets.only(bottom: 7.8),
       child: ColoredBox(
         key: ValueKey<String>('campaign-${bonus.bonusId}'),
-        color: Colors.white,
+        color: MoveraTokens.of(context).surfaceRaised,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(19.5, 13.7, 19.5, 11.7),
           child: MergeSemantics(
@@ -229,7 +236,7 @@ class _LiveCampaignsState extends State<LiveCampaigns> {
                           style: MoveraPageText.style(
                             13.7,
                             line: 18.9,
-                            color: _grey,
+                            color: MoveraTokens.of(context).promoGrey,
                           ),
                         ),
                       if (bonus.state == BonusState.paused)
@@ -243,6 +250,7 @@ class _LiveCampaignsState extends State<LiveCampaigns> {
                     _title(bonus),
                     style: MoveraPageText.style(
                       17.3,
+                      color: MoveraTokens.of(context).text,
                       weight: FontWeight.w600,
                       line: 21.5,
                       spacing: -.42,
@@ -251,7 +259,11 @@ class _LiveCampaignsState extends State<LiveCampaigns> {
                 ),
                 KeepWordsText(
                   bonus.nameIn(DriverAppTexts.language),
-                  style: MoveraPageText.style(13.4, line: 17.6, color: _grey),
+                  style: MoveraPageText.style(
+                    13.4,
+                    line: 17.6,
+                    color: MoveraTokens.of(context).promoGrey,
+                  ),
                 ),
                 const SizedBox(height: 11),
                 ClipRRect(
@@ -259,8 +271,10 @@ class _LiveCampaignsState extends State<LiveCampaigns> {
                   child: LinearProgressIndicator(
                     value: share,
                     minHeight: 5.2,
-                    backgroundColor: const Color(0xFFE8EAF0),
-                    color: bonus.earned ? _earnedBar : MoveraPageColors.blue,
+                    backgroundColor: MoveraTokens.of(context).promoTrack,
+                    color: bonus.earned
+                        ? _earnedBar
+                        : MoveraTokens.of(context).brand,
                   ),
                 ),
                 const SizedBox(height: 5.2),
@@ -273,8 +287,8 @@ class _LiveCampaignsState extends State<LiveCampaigns> {
                     weight: FontWeight.w500,
                     line: 18.2,
                     color: bonus.earned
-                        ? MoveraPageColors.green
-                        : MoveraPageColors.ink,
+                        ? MoveraTokens.of(context).success
+                        : MoveraTokens.of(context).text,
                   ),
                 ),
               ],
