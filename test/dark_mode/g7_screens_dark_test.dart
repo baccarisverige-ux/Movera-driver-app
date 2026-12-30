@@ -5,8 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../design/design_pages_harness.dart';
 import '../design/campaigns_design_test.dart' as campaigns;
+import '../design/design_pages_harness.dart';
 import '../design/driving_logs_design_test.dart' as logs;
 import '../design/favourite_areas_design_test.dart' as areas;
 import '../design/ride_history_design_test.dart' as history;

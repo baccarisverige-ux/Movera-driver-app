@@ -1,21 +1,24 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
-
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:movera/core/account/driver_account.dart';
 import 'package:movera/core/account/driver_account_repository.dart';
 import 'package:movera/core/account/driver_account_session.dart';
+import 'package:movera/core/admin/driver_home_admin_content.dart';
 import 'package:movera/core/api/api_client.dart';
 import 'package:movera/core/auth/token_store.dart';
 import 'package:movera/core/destination/destination_search.dart';
+import 'package:movera/core/dispatch/dispatch_repository.dart';
 import 'package:movera/core/geo/geo_point.dart';
 import 'package:movera/core/legal/driver_legal.dart';
 import 'package:movera/core/live/live_public_profile.dart';
+import 'package:movera/core/money/money.dart';
 import 'package:movera/core/settings/settings_repository.dart';
 
 import '../notifications/notice_fake_server.dart';
@@ -359,4 +362,53 @@ class DestinationFake implements DestinationSearch {
 
   @override
   Future<DestinationPlace?> resolve(DestinationPlace place) async => place;
+}
+
+/// Two nearby offers for the Radar list (dark-mode page test).
+class RadarFake implements DispatchRepository {
+  static RideOffer _offer(String id, double km) => RideOffer(
+    id: id,
+    category: 'Comfort',
+    fare: const Money(minorUnits: 10000, currency: 'SEK'),
+    rating: '4.9',
+    pickupMinutes: 2,
+    pickupKm: km,
+    tripMinutes: 10,
+    tripKm: 5,
+    pickup: 'Pickup $id, Stockholm',
+    dropoff: 'Dropoff, Stockholm',
+    pickupPosition: const GeoPoint(59.3279, 18.0615),
+    dropoffPosition: const GeoPoint(59.3326, 18.0649),
+    isNearby: true,
+    followsDestination: true,
+  );
+
+  @override
+  Future<bool> declineOffer(String offerId, {String? reasonCode}) async =>
+      false;
+
+  @override
+  Stream<OfferWithdrawal> watchWithdrawals() => const Stream.empty();
+
+  @override
+  Stream<List<RideOffer>> watchNearbyOffers({
+    bool destinationModeActive = false,
+  }) => Stream.value([_offer('a', 1), _offer('b', 2)]);
+
+  @override
+  Stream<List<RideOffer>> watchNextTripOffers() => const Stream.empty();
+
+  @override
+  void refreshOffers() {}
+
+  @override
+  void releaseReservation(String reservationId) {}
+
+  @override
+  Stream<ReservationRequestPreview> watchAssignments() =>
+      const Stream<ReservationRequestPreview>.empty();
+
+  @override
+  Future<ClaimResult> claimOffer(String offerId) =>
+      Completer<ClaimResult>().future;
 }

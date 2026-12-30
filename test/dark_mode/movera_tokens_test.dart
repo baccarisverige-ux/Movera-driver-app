@@ -2,12 +2,12 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:movera/widgets/movera_dialog_theme.dart';
-import 'package:movera/widgets/driver_route_style.dart';
+import 'package:movera/constants/appcolors.dart';
 import 'package:movera/presentation/driver/home/components/digital_island.dart';
 import 'package:movera/presentation/driver/home/components/home_island.dart';
-import 'package:movera/constants/appcolors.dart';
+import 'package:movera/widgets/driver_route_style.dart';
 import 'package:movera/widgets/movera_app_theme.dart';
+import 'package:movera/widgets/movera_dialog_theme.dart';
 import 'package:movera/widgets/movera_page_style.dart';
 
 import 'contrast_harness.dart';
@@ -254,6 +254,7 @@ void main() {
     expect(l.doneGreen, const Color(0xFF2E9E5B));
     expect(l.doneEarly, const Color(0xFF7A5200));
     expect(l.doneStarOff, const Color(0xFFAAB0BB));
+    expect(l.radarNew, const Color(0xFF0A6BD2));
   });
 
   test('the light theme is the old theme plus the light tokens', () {
@@ -311,6 +312,7 @@ void main() {
       'dialogMuted': d.dialogMuted,
       'bioRowInk': d.bioRowInk,
       'mapWords': d.mapWords,
+      'radarNew': d.radarNew,
       'doneEarly': d.doneEarly,
       'doneGreen': d.doneGreen,
       'doneGrey': d.doneGrey,

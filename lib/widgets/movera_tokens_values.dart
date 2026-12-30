@@ -212,6 +212,7 @@ const _moveraLight = MoveraTokens(
   doneGreen: Color(0xFF2E9E5B),
   doneEarly: Color(0xFF7A5200),
   doneStarOff: Color(0xFFAAB0BB),
+  radarNew: Color(0xFF0A6BD2),
   nextBlue: Color(0xFF3B5BDB),
 );
 
@@ -423,5 +424,6 @@ const _moveraDark = MoveraTokens(
   doneGreen: Color(0xFF35B86A),
   doneEarly: Color(0xFFDB9300),
   doneStarOff: Color(0xFF8E939C),
+  radarNew: Color(0xFF58A5F7),
   nextBlue: Color(0xFF8BA0EA),
 );

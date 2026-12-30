@@ -318,6 +318,7 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
     required this.doneGreen,
     required this.doneEarly,
     required this.doneStarOff,
+    required this.radarNew,
     required this.nextBlue,
   });
 
@@ -939,6 +940,9 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
   /// G7: Ride completed empty stars (icon).
   final Color doneStarOff;
 
+  /// G7: Radar New words and icon (dark: lifted to 4.5:1).
+  final Color radarNew;
+
   /// The next-trip card's icon. Dark: PROPOSAL (hue lifted to 4.5:1).
   final Color nextBlue;
 
@@ -1159,6 +1163,7 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
     Color? doneGreen,
     Color? doneEarly,
     Color? doneStarOff,
+    Color? radarNew,
     Color? nextBlue,
   }) {
     return MoveraTokens(
@@ -1368,6 +1373,7 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
       doneGreen: doneGreen ?? this.doneGreen,
       doneEarly: doneEarly ?? this.doneEarly,
       doneStarOff: doneStarOff ?? this.doneStarOff,
+      radarNew: radarNew ?? this.radarNew,
       nextBlue: nextBlue ?? this.nextBlue,
     );
   }

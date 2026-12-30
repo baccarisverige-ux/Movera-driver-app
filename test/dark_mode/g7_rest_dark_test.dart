@@ -7,29 +7,30 @@ import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_maps_flutter_platform_interface/google_maps_flutter_platform_interface.dart';
-import 'package:movera/core/history/trip_history.dart';
-import 'package:movera/core/safety/ride_check.dart';
-import 'package:movera/presentation/driver/ride%20history/history%20detail/history_detail_legacy.dart';
 import 'package:movera/core/appearance/driver_appearance.dart';
+import 'package:movera/core/history/driver_trip_details.dart';
+import 'package:movera/core/history/trip_history.dart';
+import 'package:movera/core/live/live_earnings.dart';
+import 'package:movera/core/safety/ride_check.dart';
 import 'package:movera/core/safety/sos_contacts_sms.dart';
-import 'package:movera/presentation/driver/auth/biometric/biometric_screens_io.dart';
 import 'package:movera/core/session/driver_runtime_config.dart';
 import 'package:movera/core/session/driver_runtime_scope.dart';
 import 'package:movera/core/session/driver_session_controller.dart';
+import 'package:movera/core/waybill/waybill.dart';
 import 'package:movera/presentation/driver/airport_queue/airport_queue_card.dart';
+import 'package:movera/presentation/driver/auth/biometric/biometric_screens_io.dart';
+import 'package:movera/presentation/driver/destination%20mode/destination_picker.dart';
 import 'package:movera/presentation/driver/my%20queue%20position/components/in_airport_queue.dart';
 import 'package:movera/presentation/driver/my%20queue%20position/my_queue_pos.dart';
-import 'package:movera/core/history/driver_trip_details.dart';
-import 'package:movera/core/waybill/waybill.dart';
-import 'package:movera/presentation/driver/ride%20completed/ride_completed.dart';
-import 'package:movera/core/live/live_earnings.dart';
-import 'package:movera/presentation/driver/pay_movera/pay_movera.dart';
-import 'package:movera/presentation/driver/destination%20mode/destination_picker.dart';
 import 'package:movera/presentation/driver/notifications/server_notifications_screen.dart';
+import 'package:movera/presentation/driver/pay_movera/pay_movera.dart';
 import 'package:movera/presentation/driver/profile/delete_account.dart';
 import 'package:movera/presentation/driver/profile/legal_document.dart';
 import 'package:movera/presentation/driver/profile/my_public_profile.dart';
 import 'package:movera/presentation/driver/profile/profile.dart';
+import 'package:movera/presentation/driver/ride%20completed/ride_completed.dart';
+import 'package:movera/presentation/driver/ride%20history/history%20detail/history_detail_legacy.dart';
+import 'package:movera/presentation/driver/ride%20requests/ride_requests.dart';
 import 'package:movera/presentation/driver/settings/accessibility/accessibility.dart';
 import 'package:movera/presentation/driver/settings/emergency_contacts.dart';
 import 'package:movera/presentation/driver/settings/settings.dart';
@@ -496,6 +497,26 @@ void main() {
     );
   });
 
+  testWidgets('Ride requests (the Radar list with two offers)', (t) async {
+    SharedPreferences.setMockInitialValues({});
+    final maps = GoogleMapsFlutterPlatform.instance;
+    GoogleMapsFlutterPlatform.instance = HeadlessMapPlatform();
+    addTearDown(() => GoogleMapsFlutterPlatform.instance = maps);
+    await expectBothModes(
+      t,
+      'g7-ride-requests',
+      () => ScreenUtilInit(
+        designSize: const Size(375, 812),
+        builder: (_, _) => RideRequests(
+          dispatchRepository: RadarFake(),
+          destinationModeActive: true,
+          destinationAddress: 'Sergels torg 1',
+          towardPickupTime: '14:30',
+        ),
+      ),
+    );
+  });
+
   testWidgets('Emergency contacts', (t) async {
     SosContactsSmsConfig.current = const SosContactsSmsConfig(
       on: true,
@@ -552,6 +573,9 @@ void _webShell() {
 
 /// DARK: how much of a screen may stay light, and why (default 2 %).
 const _lightAllowed = <String, double>{
+  // G2's seam under each listed offer (OfferSheet, token text: dark ink in
+  // light, light in dark), 2.5 % with two offers; asked of the Fable.
+  'g7-ride-requests': .03,
   // The kit's switches keep their white knob in both modes (as on every
   // kit page since G1): two switches, 2.1 % of the screen.
   'g7-my-profile': .025,
@@ -567,6 +591,10 @@ const _destQuiet = "Destination's grey #737984 on white (approved picture)";
 const _oldGrey = "the old palette's subtitle grey #909090 on white";
 
 const _lightToday = <String, (double, String)>{
+  'g7-ride-requests: Comfort': (
+    1.0,
+    'white on the dark grey tag: the check reads the white card around it',
+  ),
   'g7-ride-completed: Anna · 08:34': (
     4.26,
     'Ride completed grey #6F737B on the grey page',
@@ -702,6 +730,14 @@ bool _allowed(String name, ContrastIssue i) {
   if (i.ink == const Color(0xFFFFFFFF) &&
       i.under == const Color(0xFF058CFF) &&
       i.ratio >= 3.38) {
+    return true;
+  }
+  // The Radar's Match bar 0099FF: G2's named brand-blue exception
+  // (g2_offer_dark_test.dart, _brandBlue), 3.00:1 in both modes.
+  if (i.text == 'Match' &&
+      i.ink == const Color(0xFFFFFFFF) &&
+      i.under == const Color(0xFF0099FF) &&
+      i.ratio >= 2.99) {
     return true;
   }
   final key = '$name: ${i.text}';
