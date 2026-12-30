@@ -25,6 +25,8 @@ const paletteHomes = <String>{
   'lib/widgets/movera_page_style.dart',
   // G7: the same token file's values (a part, for the file size rule).
   'lib/widgets/movera_tokens_values.dart',
+  // G7: its page colours, page text and safety reds (a part, same rule).
+  'lib/widgets/movera_page_text.dart',
 };
 
 const baselinePath = 'test/dark_mode/hard_coded_colours.json';

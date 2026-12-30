@@ -11,6 +11,7 @@ import 'package:movera/core/cleaning_fee/cleaning_claim.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/presentation/driver/cleaning%20fee/cleaning_fee_page.dart';
+import 'package:movera/widgets/movera_page_style.dart';
 
 /// The live service, or null without a live server (demo, tests).
 CleaningClaimService? liveCleaningClaims() {
@@ -98,10 +99,16 @@ class _CleaningFeeLinkState extends State<CleaningFeeLink> {
             Expanded(
               child: Text(
                 tr.cleaningFeeReport,
-                style: const TextStyle(color: Color(0xFF1F2933), fontSize: 17),
+                style: TextStyle(
+                  color: MoveraTokens.of(context).feeLink,
+                  fontSize: 17,
+                ),
               ),
             ),
-            const Icon(Icons.chevron_right_rounded, color: Color(0xFF7C868D)),
+            Icon(
+              Icons.chevron_right_rounded,
+              color: MoveraTokens.of(context).feeLinkChevron,
+            ),
           ],
         ),
       ),

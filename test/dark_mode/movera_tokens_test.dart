@@ -255,6 +255,21 @@ void main() {
     expect(l.doneEarly, const Color(0xFF7A5200));
     expect(l.doneStarOff, const Color(0xFFAAB0BB));
     expect(l.radarNew, const Color(0xFF0A6BD2));
+    expect(l.feeInk, const Color(0xFF0B0B0C));
+    expect(l.feeMuted, const Color(0xFF6B6B70));
+    expect(l.feeFaint, const Color(0xFF8A8A90));
+    expect(l.feeScale, const Color(0xFF9A9AA0));
+    expect(l.feeTile, const Color(0xFFF4F4F6));
+    expect(l.feeTrack, const Color(0xFFECECEF));
+    expect(l.feeStepLine, const Color(0xFFDADADF));
+    expect(l.feeDone, const Color(0xFF1E8E5A));
+    expect(l.feePage, const Color(0xFFFFFFFF));
+    expect(l.feeAddPhoto, const Color(0xFF3A3A3D));
+    expect(l.feeOnInk, const Color(0xFFFFFFFF));
+    expect(l.feeOff, const Color(0xFFD9D9DE));
+    expect(l.feeOffText, const Color(0xFFFFFFFF));
+    expect(l.feeLink, const Color(0xFF1F2933));
+    expect(l.feeLinkChevron, const Color(0xFF7C868D));
   });
 
   test('the light theme is the old theme plus the light tokens', () {
@@ -312,6 +327,10 @@ void main() {
       'dialogMuted': d.dialogMuted,
       'bioRowInk': d.bioRowInk,
       'mapWords': d.mapWords,
+      'feeLink': d.feeLink,
+      'feeAddPhoto': d.feeAddPhoto,
+      'feeMuted': d.feeMuted,
+      'feeInk': d.feeInk,
       'radarNew': d.radarNew,
       'doneEarly': d.doneEarly,
       'doneGreen': d.doneGreen,

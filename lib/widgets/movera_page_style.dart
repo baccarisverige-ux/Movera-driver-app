@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+part 'movera_page_text.dart';
 part 'movera_tokens_values.dart';
 
 /// The colours of the driver pages (see movera_page.dart).
@@ -35,66 +36,6 @@ abstract final class MoveraPageColors {
   static const greyButtonIcon = Color(0xFF46586F);
   static const switchOff = Color(0xFFC9CCD3);
   static const track = Color(0xFFDFE2E8);
-}
-
-/// The text styles of the driver pages: Inter, sizes from the approved
-/// pictures (px / 3.069).
-abstract final class MoveraPageText {
-  static const family = 'Inter';
-
-  static TextStyle style(
-    double size, {
-    FontWeight weight = FontWeight.w400,
-    Color color = MoveraPageColors.ink,
-    double? line,
-    double spacing = 0,
-  }) => TextStyle(
-    fontFamily: family,
-    fontSize: size,
-    fontWeight: weight,
-    color: color,
-    height: line == null ? null : line / size,
-    letterSpacing: spacing,
-  );
-
-  /// The title of a page and of a bottom sheet.
-  static final title = style(
-    18.9,
-    weight: FontWeight.w500,
-    line: 26,
-    spacing: -.33,
-  );
-  static final row = style(
-    15.64,
-    weight: FontWeight.w500,
-    line: 20.2,
-    spacing: -.2,
-  );
-  static final second = style(
-    13.03,
-    color: MoveraPageColors.second,
-    line: 16.94,
-  );
-  static final value = style(14, color: MoveraPageColors.second);
-
-  /// A few plain sentences inside a band, beside an icon (wpl1).
-  static final sentence = style(14.34, line: 20.85);
-  static final section = style(
-    14,
-    weight: FontWeight.w500,
-    color: MoveraPageColors.label,
-    line: 17,
-  );
-  static final notice = style(14, color: MoveraPageColors.notice, line: 19.7);
-  static final button = style(16.3, weight: FontWeight.w600);
-
-  /// A bigger heading inside a band ("Add bank to get paid").
-  static final heading = style(
-    17.6,
-    weight: FontWeight.w600,
-    line: 22.8,
-    spacing: -.23,
-  );
 }
 
 /// Dark mode S1 (owner 2026-12-30): the driver app's colours by MEANING,
@@ -319,6 +260,21 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
     required this.doneEarly,
     required this.doneStarOff,
     required this.radarNew,
+    required this.feeInk,
+    required this.feeMuted,
+    required this.feeFaint,
+    required this.feeScale,
+    required this.feeTile,
+    required this.feeTrack,
+    required this.feeStepLine,
+    required this.feeDone,
+    required this.feePage,
+    required this.feeAddPhoto,
+    required this.feeOnInk,
+    required this.feeOff,
+    required this.feeOffText,
+    required this.feeLink,
+    required this.feeLinkChevron,
     required this.nextBlue,
   });
 
@@ -943,6 +899,52 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
   /// G7: Radar New words and icon (dark: lifted to 4.5:1).
   final Color radarNew;
 
+  /// G7: Cleaning fee words.
+  final Color feeInk;
+
+  /// G7: Cleaning fee grey words.
+  final Color feeMuted;
+
+  /// G7: Cleaning fee faint words.
+  final Color feeFaint;
+
+  /// G7: Cleaning fee slider scale.
+  final Color feeScale;
+
+  /// G7: Cleaning fee tiles.
+  final Color feeTile;
+
+  /// G7: Cleaning fee slider track.
+  final Color feeTrack;
+
+  /// G7: Cleaning fee step line.
+  final Color feeStepLine;
+
+  /// G7: Cleaning fee done step circle with its white tick: the same in both
+  /// modes.
+  final Color feeDone;
+
+  /// G7: Cleaning fee page ground.
+  final Color feePage;
+
+  /// G7: Cleaning fee Add photo words.
+  final Color feeAddPhoto;
+
+  /// G7: Cleaning fee Send words on the ink button (dark: the button turns light with dark words, as the dialogs).
+  final Color feeOnInk;
+
+  /// G7: Cleaning fee Send button that cannot be pressed.
+  final Color feeOff;
+
+  /// G7: Cleaning fee Send words that cannot be pressed.
+  final Color feeOffText;
+
+  /// G7: Report a cleaning fee row words (trip details).
+  final Color feeLink;
+
+  /// G7: Report a cleaning fee row chevron.
+  final Color feeLinkChevron;
+
   /// The next-trip card's icon. Dark: PROPOSAL (hue lifted to 4.5:1).
   final Color nextBlue;
 
@@ -1164,6 +1166,21 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
     Color? doneEarly,
     Color? doneStarOff,
     Color? radarNew,
+    Color? feeInk,
+    Color? feeMuted,
+    Color? feeFaint,
+    Color? feeScale,
+    Color? feeTile,
+    Color? feeTrack,
+    Color? feeStepLine,
+    Color? feeDone,
+    Color? feePage,
+    Color? feeAddPhoto,
+    Color? feeOnInk,
+    Color? feeOff,
+    Color? feeOffText,
+    Color? feeLink,
+    Color? feeLinkChevron,
     Color? nextBlue,
   }) {
     return MoveraTokens(
@@ -1374,6 +1391,21 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
       doneEarly: doneEarly ?? this.doneEarly,
       doneStarOff: doneStarOff ?? this.doneStarOff,
       radarNew: radarNew ?? this.radarNew,
+      feeInk: feeInk ?? this.feeInk,
+      feeMuted: feeMuted ?? this.feeMuted,
+      feeFaint: feeFaint ?? this.feeFaint,
+      feeScale: feeScale ?? this.feeScale,
+      feeTile: feeTile ?? this.feeTile,
+      feeTrack: feeTrack ?? this.feeTrack,
+      feeStepLine: feeStepLine ?? this.feeStepLine,
+      feeDone: feeDone ?? this.feeDone,
+      feePage: feePage ?? this.feePage,
+      feeAddPhoto: feeAddPhoto ?? this.feeAddPhoto,
+      feeOnInk: feeOnInk ?? this.feeOnInk,
+      feeOff: feeOff ?? this.feeOff,
+      feeOffText: feeOffText ?? this.feeOffText,
+      feeLink: feeLink ?? this.feeLink,
+      feeLinkChevron: feeLinkChevron ?? this.feeLinkChevron,
       nextBlue: nextBlue ?? this.nextBlue,
     );
   }
@@ -1384,25 +1416,6 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
   @override
   MoveraTokens lerp(ThemeExtension<MoveraTokens>? other, double t) =>
       other is MoveraTokens && t >= .5 ? other : this;
-}
-
-/// Dark mode S1: the safety colours, FIXED. The dark theme never changes
-/// them (plan: SOS, Call 112, Ride Check keep the same red and size in both
-/// modes). Each is today's exact value from the code; test/dark_mode/
-/// movera_tokens_test.dart checks they still match it.
-abstract final class MoveraSafetyColors {
-  /// The red "Call 112" button (MoveraButton.red, movera_page_controls.dart)
-  /// and every red page button: MoveraPageColors.redButton.
-  static const call112 = MoveraPageColors.redButton;
-
-  /// The white text on [call112].
-  static const onCall112 = Color(0xFFFFFFFF);
-
-  /// The "Send SOS" button of the safety sheet (safety_toolkits.dart _red).
-  static const sos = Color(0xFFCB424B);
-
-  /// Ride Check's red (ride_check_card.dart RideCheckStyle.red).
-  static const rideCheck = Color(0xFFE5372A);
 }
 
 /// Dark mode G1: the status bar follows the mode. Dark icons over a light

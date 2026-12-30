@@ -8,6 +8,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_maps_flutter_platform_interface/google_maps_flutter_platform_interface.dart';
 import 'package:movera/core/appearance/driver_appearance.dart';
+import 'package:movera/core/cleaning_fee/cleaning_claim.dart';
 import 'package:movera/core/history/driver_trip_details.dart';
 import 'package:movera/core/history/trip_history.dart';
 import 'package:movera/core/live/live_earnings.dart';
@@ -19,6 +20,7 @@ import 'package:movera/core/session/driver_session_controller.dart';
 import 'package:movera/core/waybill/waybill.dart';
 import 'package:movera/presentation/driver/airport_queue/airport_queue_card.dart';
 import 'package:movera/presentation/driver/auth/biometric/biometric_screens_io.dart';
+import 'package:movera/presentation/driver/cleaning%20fee/cleaning_fee_page.dart';
 import 'package:movera/presentation/driver/destination%20mode/destination_picker.dart';
 import 'package:movera/presentation/driver/my%20queue%20position/components/in_airport_queue.dart';
 import 'package:movera/presentation/driver/my%20queue%20position/my_queue_pos.dart';
@@ -36,6 +38,7 @@ import 'package:movera/presentation/driver/settings/emergency_contacts.dart';
 import 'package:movera/presentation/driver/settings/settings.dart';
 import 'package:movera/presentation/driver/settings/sound%20&%20voice/sound_voice.dart';
 import 'package:movera/presentation/driver/settings/trip_settings.dart';
+import 'package:movera/presentation/driver/waybill/waybill_sheet.dart';
 import 'package:movera/widgets/custom_google_map.dart';
 import 'package:movera/widgets/movera_app_theme.dart';
 import 'package:movera/widgets/movera_dialog_theme.dart';
@@ -73,6 +76,18 @@ void main() {
       );
     }
     await roboto.load();
+    // The cleaning fee page writes in Urbanist (an app font).
+    final urbanist = FontLoader('Urbanist');
+    for (final w in ['500', '600', '800']) {
+      urbanist.addFont(
+        Future.value(
+          ByteData.sublistView(
+            File('assets/fonts/urbanist/Urbanist-$w.ttf').readAsBytesSync(),
+          ),
+        ),
+      );
+    }
+    await urbanist.load();
   });
   setUp(() => SharedPreferences.setMockInitialValues({}));
   _webShell();
@@ -381,6 +396,59 @@ void main() {
     );
   });
 
+  testWidgets('the waybill stays the white paper in dark (list only)', (
+    t,
+  ) async {
+    final record = WaybillRecord(
+      tripId: 'trip-paper',
+      statusLabel: WaybillRecord.completed,
+      issuedAt: DateTime(2026, 12, 24, 8, 34),
+      fare: '195,20 kr',
+      service: 'Comfort',
+      riderName: 'Anna',
+      pickup: 'Klockarvägen 37, Södertälje',
+      dropoff: 'Centralvägen 4, Salem',
+      source: WaybillRecord.assignedByMoveraSource,
+      driverName: 'Ali',
+      vehicle: 'Volvo XC60',
+      licensePlate: 'ABC 123',
+      passengerCapacity: 4,
+    );
+    await pump(
+      t,
+      Scaffold(
+        body: Builder(
+          builder: (context) => TextButton(
+            onPressed: () => showMoveraWaybillSheet(context, record),
+            child: const Text('open'),
+          ),
+        ),
+      ),
+      ThemeMode.dark,
+    );
+    await t.tap(find.text('open'));
+    await settle(t);
+    final paper = t.widget<Material>(
+      find.byKey(const ValueKey<String>('waybill-trip-paper')),
+    );
+    expect(paper.color, Colors.white);
+  });
+
+  testWidgets('Cleaning fee: the form', (t) async {
+    final now = DateTime(2026, 12, 23, 14, 20);
+    await expectBothModes(
+      t,
+      'g7-cleaning-fee',
+      () => CleaningFeePage(
+        tripId: 'trip-1',
+        rideEndedAt: DateTime(2026, 12, 23, 13, 52),
+        riderFirstName: 'Anna',
+        service: FakeCleaningClaimService(now: () => now),
+        now: () => now,
+      ),
+    );
+  });
+
   testWidgets('Destination mode: the picker with places', (t) async {
     await expectBothModes(
       t,
@@ -591,6 +659,19 @@ const _destQuiet = "Destination's grey #737984 on white (approved picture)";
 const _oldGrey = "the old palette's subtitle grey #909090 on white";
 
 const _lightToday = <String, (double, String)>{
+  'g7-cleaning-fee: 0': (2.80, "the slider scale's grey #9A9AA0 on white"),
+  'g7-cleaning-fee: 2 000,00 kr': (
+    2.80,
+    "the slider scale's grey #9A9AA0 on white",
+  ),
+  'g7-cleaning-fee: Send': (
+    1.41,
+    'white on the grey #D9D9DE of a Send that cannot be pressed yet',
+  ),
+  'g7-cleaning-fee: Today 13:52 · Ride with Anna': (
+    3.43,
+    'the faint grey #8A8A90 on white',
+  ),
   'g7-ride-requests: Comfort': (
     1.0,
     'white on the dark grey tag: the check reads the white card around it',
