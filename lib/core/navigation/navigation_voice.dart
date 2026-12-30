@@ -44,7 +44,16 @@ class NavigationVoice {
     } else {
       final cue = banner.instruction;
       // A roundabout's banner has no distance: its words as they are.
-      if (cue == null || cue == banner.primary) return banner.primary;
+      if (cue == null || cue == banner.primary) {
+        // The roundabout line as spoken (owner ~19:25 UTC 30 Dec: en "At
+        // the roundabout"); the screen keeps its own words.
+        final exit = banner.exitNumber ?? next.exitNumber ?? '';
+        if (exit.isNotEmpty &&
+            banner.primary == tr.navRoundaboutTakeExit(exit)) {
+          return tr.soundSayRoundaboutExit(exit);
+        }
+        return banner.primary;
+      }
       action = cue;
     }
     return tr.navActionIn(action, spokenDistance(meters));

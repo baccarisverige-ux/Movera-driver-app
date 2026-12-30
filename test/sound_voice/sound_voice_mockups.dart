@@ -15,40 +15,9 @@ import 'offer_sound_mockups.dart';
 /// (sound_voice.dart, accessibility.dart, a voice list page) are built
 /// from this.
 
-/// The 10 trip voices (owner Q3, 2026-12-30), in this order; `clear` is the
-/// start voice.
-const soundVoiceIds = [
-  'clear',
-  'calm',
-  'warm',
-  'fast',
-  'soft',
-  'deep',
-  'bright',
-  'slow',
-  'low',
-  'strong',
-];
-
-String soundVoiceName(String id) => switch (id) {
-  'clear' => tr.voiceClear,
-  'calm' => tr.voiceCalm,
-  'warm' => tr.voiceWarm,
-  'fast' => tr.voiceFast,
-  'soft' => tr.voiceSoft,
-  'deep' => tr.voiceDeep,
-  'bright' => tr.voiceBright,
-  'slow' => tr.voiceSlow,
-  'low' => tr.voiceLow,
-  'strong' => tr.voiceStrong,
-  _ => id,
-};
-
 /// Screen 1: Sound & voice with every row (start values of the plan, 4a).
 class SoundVoiceMockup extends StatelessWidget {
-  const SoundVoiceMockup({super.key, this.voiceId = 'clear'});
-
-  final String voiceId;
+  const SoundVoiceMockup({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -79,11 +48,13 @@ class SoundVoiceMockup extends StatelessWidget {
         MoveraSection(tr.voice),
         MoveraBand(
           children: [
-            MoveraRow(
+            // Since ~19:05 UTC 30 Dec: one man voice, on/off only (the
+            // 10-voice row and list are in rejected/).
+            MoveraSwitchRow(
               icon: MoveraIcon.userSpeak,
               title: tr.soundVoiceRowTitle,
-              value: soundVoiceName(voiceId),
-              onTap: () {},
+              value: true,
+              onChanged: nothing,
             ),
             MoveraSwitchRow(
               icon: MoveraIcon.routing2,
@@ -175,72 +146,6 @@ class _VolumeWithMark extends StatelessWidget {
           },
         ),
       ],
-    );
-  }
-}
-
-/// Screen 2: the 10 voices; the chosen one has the tick, each has a play
-/// button. MoveraIcon has no "play" drawing yet: the speaker icon stands
-/// in its place (told to the Fable; none drawn here).
-class VoiceListMockup extends StatelessWidget {
-  const VoiceListMockup({super.key, this.selected = 'clear'});
-
-  final String selected;
-
-  @override
-  Widget build(BuildContext context) {
-    return MoveraPage(
-      title: tr.soundChooseVoice,
-      children: [
-        MoveraBand(
-          children: [
-            for (final id in soundVoiceIds)
-              MoveraRow(
-                key: ValueKey('voice-$id'),
-                title: soundVoiceName(id),
-                leading: _PlayButton(voice: soundVoiceName(id)),
-                selected: id == selected,
-                onTap: () {},
-                chevron: false,
-                trailing: SizedBox(
-                  width: 20.9,
-                  child: id == selected ? MoveraStrokeIcon.check() : null,
-                ),
-              ),
-          ],
-        ),
-        MoveraNotice(tr.soundVoicesNote, center: true),
-      ],
-    );
-  }
-}
-
-class _PlayButton extends StatelessWidget {
-  const _PlayButton({required this.voice});
-
-  final String voice;
-
-  @override
-  Widget build(BuildContext context) {
-    final k = MoveraTokens.of(context);
-    return Semantics(
-      button: true,
-      label: tr.soundPlayVoice(voice),
-      child: InkResponse(
-        onTap: () {},
-        radius: 24,
-        child: Container(
-          width: 36,
-          height: 36,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(color: k.brand, shape: BoxShape.circle),
-          child: MoveraPageIcon(
-            MoveraIcon.volumeLoud,
-            size: 20,
-            color: k.onBrand,
-          ),
-        ),
-      ),
     );
   }
 }

@@ -35,66 +35,9 @@
   "@soundDeviceIssuesSubtitle": {
     "description": "Sound & voice job, step 0 mockup (owner 2026-12-30): subtitle of Announce device issues (owner Q5: the 4). fr/sv: PROPOSAL for the owner's word check."
   },
-  "soundChooseVoice": "Choose a voice",
-  "@soundChooseVoice": {
-    "description": "Sound & voice job, step 0 mockup (owner 2026-12-30): title of the page with the 10 voices. fr/sv: PROPOSAL for the owner's word check."
-  },
-  "soundVoicesNote": "Made from your phone's own voice. Free.",
-  "@soundVoicesNote": {
-    "description": "Sound & voice job, step 0 mockup (owner 2026-12-30): note under the 10 voices (owner Q2). fr/sv: PROPOSAL for the owner's word check."
-  },
-  "soundPlayVoice": "Play {voice}",
-  "@soundPlayVoice": {
-    "description": "Sound & voice job, step 0 mockup (owner 2026-12-30): screen reader name of the play button of one voice. fr/sv: PROPOSAL for the owner's word check.",
-    "placeholders": {
-      "voice": {
-        "type": "String"
-      }
-    }
-  },
   "soundFlashSubtitle": "The screen blinks white and the phone light flashes when a request arrives.",
   "@soundFlashSubtitle": {
     "description": "Sound & voice job, step 0 mockup (owner 2026-12-30): subtitle of Flash for requests (owner Q8 final: soft white blink + torch). fr/sv: PROPOSAL for the owner's word check."
-  },
-  "voiceClear": "Clear",
-  "@voiceClear": {
-    "description": "Sound & voice job, step 0 mockup (owner 2026-12-30): voice name (id clear, the start voice). fr/sv: PROPOSAL for the owner's word check."
-  },
-  "voiceCalm": "Calm",
-  "@voiceCalm": {
-    "description": "Sound & voice job, step 0 mockup (owner 2026-12-30): voice name (id calm). fr/sv: PROPOSAL for the owner's word check."
-  },
-  "voiceWarm": "Warm",
-  "@voiceWarm": {
-    "description": "Sound & voice job, step 0 mockup (owner 2026-12-30): voice name (id warm). fr/sv: PROPOSAL for the owner's word check."
-  },
-  "voiceFast": "Fast",
-  "@voiceFast": {
-    "description": "Sound & voice job, step 0 mockup (owner 2026-12-30): voice name (id fast). fr/sv: PROPOSAL for the owner's word check."
-  },
-  "voiceSoft": "Soft",
-  "@voiceSoft": {
-    "description": "Sound & voice job, step 0 mockup (owner 2026-12-30): voice name (id soft). fr/sv: PROPOSAL for the owner's word check."
-  },
-  "voiceDeep": "Deep",
-  "@voiceDeep": {
-    "description": "Sound & voice job, step 0 mockup (owner 2026-12-30): voice name (id deep). fr/sv: PROPOSAL for the owner's word check."
-  },
-  "voiceBright": "Bright",
-  "@voiceBright": {
-    "description": "Sound & voice job, step 0 mockup (owner 2026-12-30): voice name (id bright). fr/sv: PROPOSAL for the owner's word check."
-  },
-  "voiceSlow": "Slow",
-  "@voiceSlow": {
-    "description": "Sound & voice job, step 0 mockup (owner 2026-12-30): voice name (id slow). fr/sv: PROPOSAL for the owner's word check."
-  },
-  "voiceLow": "Low",
-  "@voiceLow": {
-    "description": "Sound & voice job, step 0 mockup (owner 2026-12-30): voice name (id low). fr/sv: PROPOSAL for the owner's word check."
-  },
-  "voiceStrong": "Strong",
-  "@voiceStrong": {
-    "description": "Sound & voice job, step 0 mockup (owner 2026-12-30): voice name (id strong). fr/sv: PROPOSAL for the owner's word check."
   },
   "soundBatteryBanner": "Battery {percent}%, charge your phone",
   "@soundBatteryBanner": {
@@ -187,5 +130,14 @@
   "soundSayMessageIntro": "Message from the rider:",
   "@soundSayMessageIntro": {
     "description": "Sound & voice job (owner V2 b ~19:15 UTC 2026-12-30): said before a rider message is read aloud, then the message. fr approved by the owner; sv PROPOSAL."
+  },
+  "soundSayRoundaboutExit": "At the roundabout, take exit {exit}",
+  "@soundSayRoundaboutExit": {
+    "description": "Sound & voice job (owner ~19:25 UTC 2026-12-30): the roundabout line as the trip voice SAYS it; en gets \"the\" (the screen banner keeps navRoundaboutTakeExit). fr and sv = the banner's words; sv approved by the owner.",
+    "placeholders": {
+      "exit": {
+        "type": "String"
+      }
+    }
   }
 }

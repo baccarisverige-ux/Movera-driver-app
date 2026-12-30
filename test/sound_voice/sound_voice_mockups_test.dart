@@ -162,35 +162,11 @@ void main() {
         t,
       ) async {
         await readsInBothModes(t, () => const SoundVoiceMockup(), tall);
-        expect(find.byType(MoveraSwitch), findsNWidgets(6));
+        // The Trip voice row is a switch now (one man voice, on/off).
+        expect(find.byType(MoveraSwitch), findsNWidgets(7));
         final slider = t.widget<Slider>(find.byType(Slider));
         expect(slider.value, .7);
-        final voice = t.widget<MoveraRow>(
-          find.ancestor(
-            of: find.text(soundVoiceName('clear')),
-            matching: find.byType(MoveraRow),
-          ),
-        );
-        expect(voice.onTap, isNotNull);
         await picture(t, '1-sound-voice-$lang', SoundVoiceMockup.new, tall);
-      });
-
-      testWidgets('2 the 10 voices, Clear chosen, both modes', (t) async {
-        await readsInBothModes(t, () => const VoiceListMockup(), phone);
-        for (final id in soundVoiceIds) {
-          expect(find.byKey(ValueKey('voice-$id')), findsOneWidget);
-        }
-        expect(soundVoiceIds.map(soundVoiceName).toSet(), hasLength(10));
-        // One tick: on Clear only.
-        expect(
-          find.byWidgetPredicate(
-            (w) => w is MoveraStrokeIcon && w.stroke == MoveraStroke.check,
-          ),
-          findsOneWidget,
-        );
-        // Rejected (owner ~19:05 UTC 30 Dec: one man voice, on/off only):
-        // the picture is kept in rejected/ (Rule 21).
-        await picture(t, 'rejected/2-voices-$lang', VoiceListMockup.new, phone);
       });
 
       testWidgets('3 Accessibility: flash and vibration, no Hearing', (

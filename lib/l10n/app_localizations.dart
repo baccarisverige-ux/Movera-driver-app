@@ -11152,89 +11152,11 @@ abstract class AppLocalizations {
   /// **'No internet, no GPS, sound off, low battery.'**
   String get soundDeviceIssuesSubtitle;
 
-  /// Sound & voice job, step 0 mockup (owner 2026-12-30): title of the page with the 10 voices. fr/sv: PROPOSAL for the owner's word check.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose a voice'**
-  String get soundChooseVoice;
-
-  /// Sound & voice job, step 0 mockup (owner 2026-12-30): note under the 10 voices (owner Q2). fr/sv: PROPOSAL for the owner's word check.
-  ///
-  /// In en, this message translates to:
-  /// **'Made from your phone\'s own voice. Free.'**
-  String get soundVoicesNote;
-
-  /// Sound & voice job, step 0 mockup (owner 2026-12-30): screen reader name of the play button of one voice. fr/sv: PROPOSAL for the owner's word check.
-  ///
-  /// In en, this message translates to:
-  /// **'Play {voice}'**
-  String soundPlayVoice(String voice);
-
   /// Sound & voice job, step 0 mockup (owner 2026-12-30): subtitle of Flash for requests (owner Q8 final: soft white blink + torch). fr/sv: PROPOSAL for the owner's word check.
   ///
   /// In en, this message translates to:
   /// **'The screen blinks white and the phone light flashes when a request arrives.'**
   String get soundFlashSubtitle;
-
-  /// Sound & voice job, step 0 mockup (owner 2026-12-30): voice name (id clear, the start voice). fr/sv: PROPOSAL for the owner's word check.
-  ///
-  /// In en, this message translates to:
-  /// **'Clear'**
-  String get voiceClear;
-
-  /// Sound & voice job, step 0 mockup (owner 2026-12-30): voice name (id calm). fr/sv: PROPOSAL for the owner's word check.
-  ///
-  /// In en, this message translates to:
-  /// **'Calm'**
-  String get voiceCalm;
-
-  /// Sound & voice job, step 0 mockup (owner 2026-12-30): voice name (id warm). fr/sv: PROPOSAL for the owner's word check.
-  ///
-  /// In en, this message translates to:
-  /// **'Warm'**
-  String get voiceWarm;
-
-  /// Sound & voice job, step 0 mockup (owner 2026-12-30): voice name (id fast). fr/sv: PROPOSAL for the owner's word check.
-  ///
-  /// In en, this message translates to:
-  /// **'Fast'**
-  String get voiceFast;
-
-  /// Sound & voice job, step 0 mockup (owner 2026-12-30): voice name (id soft). fr/sv: PROPOSAL for the owner's word check.
-  ///
-  /// In en, this message translates to:
-  /// **'Soft'**
-  String get voiceSoft;
-
-  /// Sound & voice job, step 0 mockup (owner 2026-12-30): voice name (id deep). fr/sv: PROPOSAL for the owner's word check.
-  ///
-  /// In en, this message translates to:
-  /// **'Deep'**
-  String get voiceDeep;
-
-  /// Sound & voice job, step 0 mockup (owner 2026-12-30): voice name (id bright). fr/sv: PROPOSAL for the owner's word check.
-  ///
-  /// In en, this message translates to:
-  /// **'Bright'**
-  String get voiceBright;
-
-  /// Sound & voice job, step 0 mockup (owner 2026-12-30): voice name (id slow). fr/sv: PROPOSAL for the owner's word check.
-  ///
-  /// In en, this message translates to:
-  /// **'Slow'**
-  String get voiceSlow;
-
-  /// Sound & voice job, step 0 mockup (owner 2026-12-30): voice name (id low). fr/sv: PROPOSAL for the owner's word check.
-  ///
-  /// In en, this message translates to:
-  /// **'Low'**
-  String get voiceLow;
-
-  /// Sound & voice job, step 0 mockup (owner 2026-12-30): voice name (id strong). fr/sv: PROPOSAL for the owner's word check.
-  ///
-  /// In en, this message translates to:
-  /// **'Strong'**
-  String get voiceStrong;
 
   /// Sound & voice job, step 0 mockup (owner 2026-12-30 ~16:05): the low battery banner at the top of Home, first at 25 %, again at 15 %. fr/sv: PROPOSAL for the owner's word check.
   ///
@@ -11343,6 +11265,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Message from the rider:'**
   String get soundSayMessageIntro;
+
+  /// Sound & voice job (owner ~19:25 UTC 2026-12-30): the roundabout line as the trip voice SAYS it; en gets "the" (the screen banner keeps navRoundaboutTakeExit). fr and sv = the banner's words; sv approved by the owner.
+  ///
+  /// In en, this message translates to:
+  /// **'At the roundabout, take exit {exit}'**
+  String soundSayRoundaboutExit(String exit);
 
   /// Banner under the online strip when the driver's last sent position nears the server's limit and the driver would soon be dropped from dispatch (stale standing fix, 2026-12-11).
   ///

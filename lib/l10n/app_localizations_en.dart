@@ -6547,49 +6547,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'No internet, no GPS, sound off, low battery.';
 
   @override
-  String get soundChooseVoice => 'Choose a voice';
-
-  @override
-  String get soundVoicesNote => 'Made from your phone\'s own voice. Free.';
-
-  @override
-  String soundPlayVoice(String voice) {
-    return 'Play $voice';
-  }
-
-  @override
   String get soundFlashSubtitle =>
       'The screen blinks white and the phone light flashes when a request arrives.';
-
-  @override
-  String get voiceClear => 'Clear';
-
-  @override
-  String get voiceCalm => 'Calm';
-
-  @override
-  String get voiceWarm => 'Warm';
-
-  @override
-  String get voiceFast => 'Fast';
-
-  @override
-  String get voiceSoft => 'Soft';
-
-  @override
-  String get voiceDeep => 'Deep';
-
-  @override
-  String get voiceBright => 'Bright';
-
-  @override
-  String get voiceSlow => 'Slow';
-
-  @override
-  String get voiceLow => 'Low';
-
-  @override
-  String get voiceStrong => 'Strong';
 
   @override
   String soundBatteryBanner(int percent) {
@@ -6654,6 +6613,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get soundSayMessageIntro => 'Message from the rider:';
+
+  @override
+  String soundSayRoundaboutExit(String exit) {
+    return 'At the roundabout, take exit $exit';
+  }
 
   @override
   String get staleFixBanner => 'Your position is old — open Movera';

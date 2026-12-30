@@ -8,20 +8,7 @@
   "soundTripEventsSubtitle": "Nouvelle demande, annulation, départ, arrivée et plus.",
   "soundDeviceIssues": "Annoncer les problèmes du téléphone",
   "soundDeviceIssuesSubtitle": "Pas d'internet, pas de GPS, son coupé, batterie faible.",
-  "soundChooseVoice": "Choisir une voix",
-  "soundVoicesNote": "Faite avec la voix de votre téléphone. Gratuit.",
-  "soundPlayVoice": "Écouter {voice}",
   "soundFlashSubtitle": "L'écran clignote en blanc et la lampe du téléphone aussi, à chaque demande.",
-  "voiceClear": "Claire",
-  "voiceCalm": "Calme",
-  "voiceWarm": "Chaleureuse",
-  "voiceFast": "Rapide",
-  "voiceSoft": "Douce",
-  "voiceDeep": "Grave",
-  "voiceBright": "Vive",
-  "voiceSlow": "Lente",
-  "voiceLow": "Basse",
-  "voiceStrong": "Forte",
   "soundBatteryBanner": "Batterie {percent} %, branchez le téléphone",
   "soundSaySample": "Bonjour, voici votre voix Movera pour les trajets.",
   "soundSayNewRequest": "Nouvelle demande de trajet.",
@@ -39,5 +26,6 @@
   "soundNoManVoiceHint": "Ce téléphone n’a pas de voix d’homme pour cette langue. Pour en ajouter une : Réglages › Accessibilité › Contenu énoncé › Voix (iPhone), ou Réglages › Synthèse vocale (Android).",
   "soundSayMeters": "{meters} mètres",
   "soundSayKilometers": "{km} kilomètres",
-  "soundSayMessageIntro": "Message du passager :"
+  "soundSayMessageIntro": "Message du passager :",
+  "soundSayRoundaboutExit": "Au rond-point, prenez la sortie {exit}"
 }

@@ -580,9 +580,27 @@ void main() {
           say(tr.pickup, null, arrive, 600),
           tr.navActionIn(tr.pickup, tr.soundSayMeters('600')),
         );
-        // A roundabout has no distance on its banner: as it is.
+        // A roundabout has no distance on its banner; en says "At the
+        // roundabout" (owner ~19:25 UTC 30 Dec), the screen keeps its words.
         final round = tr.navRoundaboutTakeExit('2');
-        expect(say(round, round, turn, 300), round);
+        expect(
+          NavigationVoice.spokenWords(
+            NavigationBanner(
+              primary: round,
+              instruction: round,
+              distanceLabel: '',
+              exitNumber: '2',
+            ),
+            turn,
+            300,
+          ),
+          {
+            'fr': 'Au rond-point, prenez la sortie 2',
+            'sv': 'Ta avfart 2 i rondellen',
+            'en': 'At the roundabout, take exit 2',
+          }[lang],
+        );
+        if (lang == 'en') expect(round, 'At roundabout, take exit 2');
         // From 1 km: kilometres in full.
         expect(
           NavigationVoice.spokenDistance(1240),

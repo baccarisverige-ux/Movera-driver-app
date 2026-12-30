@@ -8,20 +8,7 @@
   "soundTripEventsSubtitle": "Ny förfrågan, avbokning, start, framme och mer.",
   "soundDeviceIssues": "Läs upp problem med telefonen",
   "soundDeviceIssuesSubtitle": "Inget internet, ingen GPS, ljud av, låg batterinivå.",
-  "soundChooseVoice": "Välj en röst",
-  "soundVoicesNote": "Gjord av telefonens egen röst. Gratis.",
-  "soundPlayVoice": "Spela {voice}",
   "soundFlashSubtitle": "Skärmen blinkar vitt och telefonens lampa blinkar vid en förfrågan.",
-  "voiceClear": "Klar",
-  "voiceCalm": "Lugn",
-  "voiceWarm": "Varm",
-  "voiceFast": "Snabb",
-  "voiceSoft": "Mjuk",
-  "voiceDeep": "Djup",
-  "voiceBright": "Ljus",
-  "voiceSlow": "Långsam",
-  "voiceLow": "Låg",
-  "voiceStrong": "Stark",
   "soundBatteryBanner": "Batteri {percent} %, ladda telefonen",
   "soundSaySample": "Hej, det här är din Movera-röst för resor.",
   "soundSayNewRequest": "Ny resförfrågan.",
@@ -39,5 +26,6 @@
   "soundNoManVoiceHint": "Telefonen har ingen mansröst för det här språket. Lägg till en: Inställningar › Hjälpmedel › Uppläst innehåll › Röster (iPhone), eller Inställningar › Text till tal (Android).",
   "soundSayMeters": "{meters} meter",
   "soundSayKilometers": "{km} kilometer",
-  "soundSayMessageIntro": "Meddelande från resenären:"
+  "soundSayMessageIntro": "Meddelande från resenären:",
+  "soundSayRoundaboutExit": "Ta avfart {exit} i rondellen"
 }

@@ -6551,49 +6551,8 @@ class AppLocalizationsSv extends AppLocalizations {
       'Inget internet, ingen GPS, ljud av, låg batterinivå.';
 
   @override
-  String get soundChooseVoice => 'Välj en röst';
-
-  @override
-  String get soundVoicesNote => 'Gjord av telefonens egen röst. Gratis.';
-
-  @override
-  String soundPlayVoice(String voice) {
-    return 'Spela $voice';
-  }
-
-  @override
   String get soundFlashSubtitle =>
       'Skärmen blinkar vitt och telefonens lampa blinkar vid en förfrågan.';
-
-  @override
-  String get voiceClear => 'Klar';
-
-  @override
-  String get voiceCalm => 'Lugn';
-
-  @override
-  String get voiceWarm => 'Varm';
-
-  @override
-  String get voiceFast => 'Snabb';
-
-  @override
-  String get voiceSoft => 'Mjuk';
-
-  @override
-  String get voiceDeep => 'Djup';
-
-  @override
-  String get voiceBright => 'Ljus';
-
-  @override
-  String get voiceSlow => 'Långsam';
-
-  @override
-  String get voiceLow => 'Låg';
-
-  @override
-  String get voiceStrong => 'Stark';
 
   @override
   String soundBatteryBanner(int percent) {
@@ -6658,6 +6617,11 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get soundSayMessageIntro => 'Meddelande från resenären:';
+
+  @override
+  String soundSayRoundaboutExit(String exit) {
+    return 'Ta avfart $exit i rondellen';
+  }
 
   @override
   String get staleFixBanner => 'Din position är gammal — öppna Movera';
