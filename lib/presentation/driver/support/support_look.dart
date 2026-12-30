@@ -124,7 +124,7 @@ class SupportFace extends StatelessWidget {
                 style: SupportLook.text(
                   size * .42,
                   weight: FontWeight.w700,
-                  color: SupportColours.of(context).blue,
+                  color: SupportColours.of(context).faceLetter,
                 ),
               ),
       ),

@@ -32,6 +32,7 @@ class SupportColours {
     required this.choiceLine,
     required this.cardText,
     required this.blue,
+    required this.faceLetter,
     required this.dot,
     required this.field,
     required this.hint,
@@ -88,6 +89,9 @@ class SupportColours {
     required this.chipLine,
     required this.chatBar,
     required this.chatBarInk,
+    required this.chatTile,
+    required this.chatTheirs,
+    required this.chatTheirsInk,
     required this.onBrand,
     required this.pickerLine,
     required this.pickerTile,
@@ -124,6 +128,10 @@ class SupportColours {
 
   /// Blue words and the person's letter.
   final Color blue;
+
+  /// The support person's initial on [mine] (dark: the blue lightened to
+  /// 4.5:1 on that tint).
+  final Color faceLetter;
 
   /// The unread dot; "Movera AI writes".
   final Color dot;
@@ -293,11 +301,21 @@ class SupportColours {
   /// Its line.
   final Color chipLine;
 
-  /// The older chat app bar.
+  /// The white bar under the trip chat (field and Send).
   final Color chatBar;
 
-  /// Its words and back arrow.
+  /// The words and back arrow of the older chat app bar (unused today).
   final Color chatBarInk;
+
+  /// A grey box on the white chat page: the call notice line, the header
+  /// line, the message field.
+  final Color chatTile;
+
+  /// The other side's message bubble (see the class comment on bubbles).
+  final Color chatTheirs;
+
+  /// Its words.
+  final Color chatTheirsInk;
 
   /// White on the brand blue (his bubble, the send button): fixed, as the
   /// blue page buttons.
@@ -330,6 +348,7 @@ class SupportColours {
     choiceLine: Color(0xFFE1E5EB),
     cardText: Color(0xFF3E4550),
     blue: Color(0xFF0573E0),
+    faceLetter: Color(0xFF0573E0),
     dot: Color(0xFF048BFF),
     field: Color(0xFFF1F4F8),
     hint: Color(0xFF8A93A0),
@@ -386,6 +405,9 @@ class SupportColours {
     chipLine: Color(0xFFDADDE4),
     chatBar: Color(0xFFFFFFFF),
     chatBarInk: Color(0xFF333333),
+    chatTile: Color(0xFFF1F2F7),
+    chatTheirs: Color(0xFFF1F2F7),
+    chatTheirsInk: Color(0xFF1B1C20),
     onBrand: Color(0xFFFFFFFF),
     pickerLine: Color(0xFFE9EBEF),
     pickerTile: Color(0xFFEEF0F4),
@@ -405,9 +427,10 @@ class SupportColours {
     choiceLine: Color(0xFF303A3F),
     cardText: Color(0xFFB4B8C0),
     blue: Color(0xFF058CFF),
+    faceLetter: Color(0xFF30A0FF),
     dot: Color(0xFF058CFF),
     field: Color(0xFF303A3F),
-    hint: Color(0xFF8E939C),
+    hint: Color(0xFFB4B8C0),
     send: Color(0xFF18354E),
     sendOff: Color(0xFF303A3F),
     sendOffInk: Color(0xFF8E939C),
@@ -419,7 +442,7 @@ class SupportColours {
     moveraMarkGround: Color(0xFF203734),
     error: Color(0xFFDC665D),
     rateOffGround: Color(0xFF303A3F),
-    rateOffInk: Color(0xFF8E939C),
+    rateOffInk: Color(0xFFB4B8C0),
     starOn: Color(0xFFF2A12E),
     starOff: Color(0xFF5B5F68),
     localSheet: Color(0xFF1C242C),
@@ -453,7 +476,8 @@ class SupportColours {
     callDisabled: Color(0xFF303A3F),
     callPage: Color(0xFF111518),
     callTop: Color(0xFF18354E),
-    callFace: Color(0xFF1C242C),
+    // The person picture has its own white ground: it stays light.
+    callFace: Color(0xFFFFFFFF),
     chatToast: Color(0xFF252E3A),
     onChatToast: Color(0xFFFFFFFF),
     chipOnDark: Color(0xFF2E3942),
@@ -461,6 +485,9 @@ class SupportColours {
     chipLine: Color(0xFF303A3F),
     chatBar: Color(0xFF1C242C),
     chatBarInk: Color(0xFFF1F2F7),
+    chatTile: Color(0xFF303A3F),
+    chatTheirs: Color(0xFF303A3F),
+    chatTheirsInk: Color(0xFFF1F2F7),
     onBrand: Color(0xFFFFFFFF),
     pickerLine: Color(0xFF303A3F),
     pickerTile: Color(0xFF303A3F),

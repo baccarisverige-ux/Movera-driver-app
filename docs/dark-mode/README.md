@@ -81,3 +81,38 @@ The money screens' own colours are in `lib/widgets/movera_money_colours.dart` (`
 - Year statement's chevron glyph #B4B8C0, 1.99:1 (a decoration).
 
 Left for the last sweep: `WalletOldNextPayoutCard` (no screen uses it; its six colours stay).
+
+## G5 (support, trip chat, in-app call)
+
+Each picture has a `-light.png` and a `-dark.png`. They come from `test/dark_mode/g5_support_screens_test.dart`. Run it with `DARK_SHOTS=<folder>` to make them again; CI does not make them.
+
+| Picture | Screen |
+|---|---|
+| `g5-support` | Support: the menu card, one open ticket, the topics |
+| `g5-support-chat` | A support conversation |
+| `g5-support-safety` | The safety topic |
+| `g5-support-trip-picker`, `g5-support-days` | Choosing the trip: the list, and the days shown |
+| `g5-trip-picker-calendar` | The trip picker's calendar, several days chosen |
+| `g5-support-write`, `g5-support-sent`, `g5-support-solved` | Writing to Movera, sent, and solved with the rating |
+| `g5-support-local` | Support on the phone only (demo) |
+| `g5-chat`, `g5-chat-notice` | The trip chat with the rider, and its notice line |
+| `g5-call-calling`, `g5-call-incoming`, `g5-call-muted`, `g5-call-failed` | The in-app call: calling, the rider calls, in call (muted), failed |
+
+The colours of these screens are in `lib/widgets/movera_support_colours.dart` (`SupportColours`). Light is today's colour exactly. Every dark value is a **PROPOSAL** (the Fable's rules): for the owner, keep it or change it?
+
+**The same in both modes on purpose:**
+
+- The call's End / Decline red #E8493F and Answer green #2E7D32, with white marks.
+- The call person picture keeps its own white ground (the picture has dark lines).
+- The light menu support card at the top of Support (as G1 left it) and the drawn support robot.
+- The blue buttons and own trip chat bubbles (white on #058CFF, 3.39:1, as today).
+- The dark call notice #252E3A and the quick replies on dark #2E3942, with white words.
+- Support on the phone (demo): the dark top card #202A30 and the green #2FBE7B mark.
+- Photos people send are pictures and stay as they are.
+
+**Light texts that read below 4.5:1 today.** They are kept, as the rule says, and named in the test:
+
+- Page grey #777C86 on white, 4.19:1 (chat times, "Automatic", the weekday letters); "Send message…" #777C86 on #F1F2F7, 3.75:1.
+- Support field hints #8A93A0 on #F1F4F8, 2.82:1; "Movera Support" #737984, 4.38:1; "Closed" #6E7683 on #F4F5F8, 4.20:1; the initial #0573E0 on #E6F3FF, 4.11:1.
+- Buttons that cannot be used: the rating "Send" 2.14:1, days to come in the calendar 1.87:1, a failed call's Mute / End / Speaker 2.60:1 (marks 2.20:1).
+- White on the blue button or bubble, 3.39:1; the demo's white mark on green #2FBE7B, 2.39:1 (asked).

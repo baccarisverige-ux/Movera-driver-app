@@ -486,6 +486,7 @@ class TripPickerRow extends StatelessWidget {
           style: MoveraPageText.style(
             15.64,
             weight: FontWeight.w500,
+            color: MoveraTokens.of(context).text,
             line: 20.2,
             spacing: -.23,
           ),
@@ -508,7 +509,11 @@ class TripPickerRow extends StatelessWidget {
       ),
       child: KeepWordsText(
         tr.tripPickerChoose,
-        style: MoveraPageText.style(14.3, weight: FontWeight.w600),
+        style: MoveraPageText.style(
+          14.3,
+          weight: FontWeight.w600,
+          color: MoveraTokens.of(context).text,
+        ),
       ),
     );
     final car = Container(
@@ -748,7 +753,11 @@ class _TripPickerCalendarState extends State<TripPickerCalendar> {
                 child: KeepWordsText(
                   DriverDates.monthNameYear(_month),
                   textAlign: TextAlign.center,
-                  style: MoveraPageText.style(16.3, weight: FontWeight.w600),
+                  style: MoveraPageText.style(
+                    16.3,
+                    weight: FontWeight.w600,
+                    color: MoveraTokens.of(context).text,
+                  ),
                 ),
               ),
               IconButton(
