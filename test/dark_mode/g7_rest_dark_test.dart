@@ -794,6 +794,23 @@ void main() {
     );
   });
 
+  testWidgets('Emergency contacts: the add sheet', (t) async {
+    SosContactsSmsConfig.current = const SosContactsSmsConfig(
+      on: true,
+      connected: true,
+    );
+    addTearDown(() => SosContactsSmsConfig.current = null);
+    await expectBothModes(
+      t,
+      'g7-contact-sheet',
+      () => EmergencyContactsScreen(repository: TwoContacts()),
+      open: (t) async {
+        await t.tap(find.text('Add trusted contact').first);
+        await t.pump(const Duration(milliseconds: 600));
+      },
+    );
+  });
+
   testWidgets('Emergency contacts', (t) async {
     SosContactsSmsConfig.current = const SosContactsSmsConfig(
       on: true,
