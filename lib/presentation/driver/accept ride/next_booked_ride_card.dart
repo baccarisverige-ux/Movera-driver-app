@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/movera_page_style.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/core/live/live_trip_commands.dart';
@@ -176,9 +177,6 @@ class _NextTripCardState extends State<NextTripCard> {
     }
   }
 
-  static const _ink = Color(0xFF303A3F);
-  static const _muted = Color(0xFF7D898F);
-
   @override
   Widget build(BuildContext context) {
     final next = _next;
@@ -195,15 +193,15 @@ class _NextTripCardState extends State<NextTripCard> {
         key: const ValueKey<String>('next-trip-card'),
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: const Color(0xFFF3F6FF),
+          color: MoveraTokens.of(context).nextGround,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFFD6E0FF)),
+          border: Border.all(color: MoveraTokens.of(context).nextLine),
         ),
         child: Row(
           children: [
             Icon(
               next.booked ? Icons.event_available : Icons.directions_car,
-              color: const Color(0xFF3B5BDB),
+              color: MoveraTokens.of(context).nextBlue,
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -212,8 +210,8 @@ class _NextTripCardState extends State<NextTripCard> {
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(
-                      color: _ink,
+                    style: TextStyle(
+                      color: MoveraTokens.of(context).nextInk,
                       fontSize: 15,
                       fontWeight: FontWeight.w800,
                     ),
@@ -224,13 +222,19 @@ class _NextTripCardState extends State<NextTripCard> {
                       next.pickupAddress,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: _ink, fontSize: 13),
+                      style: TextStyle(
+                        color: MoveraTokens.of(context).nextInk,
+                        fontSize: 13,
+                      ),
                     ),
                   ],
                   const SizedBox(height: 2),
                   Text(
                     tr.nextBookedRideHint,
-                    style: const TextStyle(color: _muted, fontSize: 12),
+                    style: TextStyle(
+                      color: MoveraTokens.of(context).waitMuted,
+                      fontSize: 12,
+                    ),
                   ),
                   // L4: a queued live trip can be cancelled (a booked ride
                   // keeps its own cancel under Booked rides).
@@ -243,7 +247,7 @@ class _NextTripCardState extends State<NextTripCard> {
                             ? null
                             : () => unawaited(_cancelQueued(next)),
                         style: TextButton.styleFrom(
-                          foregroundColor: const Color(0xFF9E2B33),
+                          foregroundColor: MoveraTokens.of(context).waitRed,
                           padding: EdgeInsets.zero,
                         ),
                         child: Text(tr.cancelNextTrip),

@@ -3,30 +3,38 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
+import 'package:movera/widgets/movera_page_style.dart';
 import 'package:movera/widgets/offer_badges.dart';
 
 /// Colours of the offer sheets, as in the approved pictures (24 Dec).
 abstract final class OfferLook {
+  // Dark mode G2: the offer sheets draw ink, text, quiet, pale, gone,
+  // goneText and ringTrack from MoveraTokens (text, offerText, offerQuiet,
+  // offerPale, offerGone, offerQuiet, offerRingTrack); these consts are
+  // their light values, for pages not yet on the tokens. The answer bar's
+  // blues and green, the ring and the dark tag are the same in both modes.
   static const ink = Color(0xFF1B1C20);
   static const text = Color(0xFF55585F);
 
   /// A touch darker than drawn (#73777F reads 4.4:1 on white, under 4.5).
   static const quiet = Color(0xFF6F737B);
-  static const dark = Color(0xFF54575D);
   static const pale = Color(0xFFF6F7FA);
+  static const gone = Color(0xFFF2F3F8);
+  static const goneText = Color(0xFF6F737B);
+  static const ringTrack = Color(0xFFD9DEE7);
+
+  /// The dark tag's ground (white words on it, both modes); quiet words
+  /// are MoveraTokens.offerDark.
+  static const dark = Color(0xFF54575D);
   static const accept = Color(0xFF0099FF);
   static const acceptLight = Color(0xFF55BCFF);
 
   /// [accept] at 45 % over white.
   static const waits = Color(0xFF8CD1FF);
   static const won = Color(0xFF2FAF5C);
-  static const gone = Color(0xFFF2F3F8);
-
-  /// "Not available" on [gone]: big and bold.
-  static const goneText = Color(0xFF6F737B);
   static const ring = Color(0xFF058CFF);
-  static const ringTrack = Color(0xFFD9DEE7);
 
+  /// Measures only; [labelOf] draws it in the mode's colour.
   static const label = TextStyle(
     color: dark,
     fontSize: 43 / 3,
@@ -34,6 +42,10 @@ abstract final class OfferLook {
     fontWeight: FontWeight.w700,
     letterSpacing: -.2,
   );
+
+  /// [label] in the mode's quiet tag colour.
+  static TextStyle labelOf(BuildContext context) =>
+      label.copyWith(color: MoveraTokens.of(context).offerDark);
 }
 
 /// The time an Exclusive offer has left: [share] 1 → 0 and the seconds,
@@ -63,9 +75,9 @@ class OfferHandle extends StatelessWidget {
   const OfferHandle({super.key});
 
   @override
-  Widget build(BuildContext context) => const DecoratedBox(
+  Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
-      color: Color(0xFFCBCDD3),
+      color: MoveraTokens.of(context).offerHandle,
       borderRadius: BorderRadius.all(Radius.circular(3)),
     ),
     child: SizedBox(width: 30, height: 13 / 3),
@@ -111,13 +123,15 @@ class OfferCloseButton extends StatelessWidget {
             margin: EdgeInsets.only(top: down - 32 / 3),
             width: 64 / 3,
             height: 64 / 3,
-            decoration: const BoxDecoration(
-              color: Color(0xFFF1F2F7),
+            decoration: BoxDecoration(
+              color: MoveraTokens.of(context).offerClose,
               shape: BoxShape.circle,
             ),
             child: CustomPaint(
               painter: _CrossPainter(
-                onTap == null ? const Color(0xFFB4B8BF) : OfferLook.quiet,
+                onTap == null
+                    ? MoveraTokens.of(context).offerCloseOff
+                    : MoveraTokens.of(context).offerQuiet,
               ),
             ),
           ),
@@ -177,12 +191,12 @@ class OfferTag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = _dark ? Colors.white : OfferLook.dark;
+    final color = _dark ? Colors.white : MoveraTokens.of(context).offerDark;
     return Container(
       constraints: const BoxConstraints(minHeight: 64 / 3),
       padding: const EdgeInsets.symmetric(horizontal: 16 / 3, vertical: 1.5),
       decoration: BoxDecoration(
-        color: _dark ? OfferLook.dark : OfferLook.pale,
+        color: _dark ? OfferLook.dark : MoveraTokens.of(context).offerPale,
         borderRadius: BorderRadius.circular(8),
       ),
       child: Row(
@@ -243,8 +257,8 @@ class OfferFact extends StatelessWidget {
         child: Text(
           text,
           key: textKey,
-          style: const TextStyle(
-            color: OfferLook.quiet,
+          style: TextStyle(
+            color: MoveraTokens.of(context).offerQuiet,
             fontSize: 43 / 3,
             height: 1.24,
             letterSpacing: -.2,
@@ -267,7 +281,7 @@ class OfferLabel extends StatelessWidget {
     constraints: const BoxConstraints(minHeight: 24),
     padding: const EdgeInsets.fromLTRB(5, 2, 7, 2),
     decoration: BoxDecoration(
-      color: OfferLook.pale,
+      color: MoveraTokens.of(context).offerPale,
       borderRadius: BorderRadius.circular(8),
     ),
     child: Row(
@@ -295,13 +309,16 @@ class OfferTimer extends StatelessWidget {
       icon: CustomPaint(
         key: const ValueKey<String>('exclusive-timer-ring'),
         size: const Size.square(44 / 3),
-        painter: OfferRingPainter(clock.share),
+        painter: OfferRingPainter(
+          clock.share,
+          track: MoveraTokens.of(context).offerRingTrack,
+        ),
       ),
       child: Text(
         clock.label,
         key: const ValueKey<String>('exclusive-timer-text'),
         maxLines: 1,
-        style: OfferLook.label.copyWith(
+        style: OfferLook.labelOf(context).copyWith(
           // The label keeps its width while it counts.
           fontFeatures: const [FontFeature.tabularFigures()],
         ),
@@ -311,10 +328,13 @@ class OfferTimer extends StatelessWidget {
 }
 
 class OfferRingPainter extends CustomPainter {
-  const OfferRingPainter(this.timeLeft);
+  const OfferRingPainter(this.timeLeft, {required this.track});
 
   /// 1 full, 0 empty.
   final double timeLeft;
+
+  /// The empty ring (the mode's MoveraTokens.offerRingTrack).
+  final Color track;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -326,13 +346,7 @@ class OfferRingPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2
       ..strokeCap = StrokeCap.round;
-    canvas.drawArc(
-      box,
-      0,
-      2 * math.pi,
-      false,
-      line..color = OfferLook.ringTrack,
-    );
+    canvas.drawArc(box, 0, 2 * math.pi, false, line..color = track);
     final left = timeLeft.clamp(0.0, 1.0);
     if (left <= 0) return;
     canvas.drawArc(
@@ -346,7 +360,7 @@ class OfferRingPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(OfferRingPainter oldDelegate) =>
-      oldDelegate.timeLeft != timeLeft;
+      oldDelegate.timeLeft != timeLeft || oldDelegate.track != track;
 }
 
 /// Where the driver's answer stands, on the bar.
@@ -487,7 +501,7 @@ class _OfferActionBarState extends State<OfferActionBar>
 
   Color get _colour => switch (widget.answer) {
     OfferAnswer.won => OfferLook.won,
-    OfferAnswer.gone => OfferLook.gone,
+    OfferAnswer.gone => MoveraTokens.of(context).offerGone,
     OfferAnswer.ready when widget.waits => OfferLook.waits,
     _ => OfferLook.accept,
   };
@@ -521,7 +535,10 @@ class _OfferActionBarState extends State<OfferActionBar>
         _word(_says),
       ],
     ),
-    OfferAnswer.gone => _word(_says, color: OfferLook.goneText),
+    OfferAnswer.gone => _word(
+      _says,
+      color: MoveraTokens.of(context).offerQuiet,
+    ),
     _ => _word(_says),
   };
 

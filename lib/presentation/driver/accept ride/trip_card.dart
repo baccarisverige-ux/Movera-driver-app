@@ -1,5 +1,6 @@
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/movera_page_style.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:movera/constants/appassets.dart';
 import 'package:movera/widgets/button_label.dart';
@@ -58,17 +59,17 @@ class TripCard extends StatelessWidget {
   final VoidCallback? onWaybill;
   final Key? waybillKey;
 
-  /// #F1F2F4 made 27% lighter, for both cards.
-  static const Color fill = Color(0xFFF5F6F7);
+  /// The light value of MoveraTokens.tripInk, kept for callers that
+  /// still name it. The drop-off mark passes it: [TripCardPoint] reads it
+  /// as "the mode's ink".
   static const Color ink = Color(0xFF15191E);
-  static const Color muted = Color(0xFF8A9298);
   static const Color pickupGreen = Color(0xFF5FB87D);
   static const Color stopGrey = Color(0xFFB4BBC1);
 
   @override
   Widget build(BuildContext context) {
-    const footerStyle = TextStyle(
-      color: muted,
+    final footerStyle = TextStyle(
+      color: MoveraTokens.of(context).tripMuted,
       fontSize: 13,
       fontWeight: FontWeight.w500,
     );
@@ -81,14 +82,17 @@ class TripCard extends StatelessWidget {
               AppAssets.solarDocumentText,
               width: 17,
               height: 17,
-              colorFilter: const ColorFilter.mode(ink, BlendMode.srcIn),
+              colorFilter: ColorFilter.mode(
+                MoveraTokens.of(context).tripInk,
+                BlendMode.srcIn,
+              ),
             ),
             label: ButtonLabel(
               tr.waybill,
               style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700),
             ),
             style: TextButton.styleFrom(
-              foregroundColor: ink,
+              foregroundColor: MoveraTokens.of(context).tripInk,
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
             ),
           );
@@ -98,7 +102,7 @@ class TripCard extends StatelessWidget {
       // its extra room, so the dots and title stay where they were.
       padding: const EdgeInsets.fromLTRB(16, 4, 2, 6),
       decoration: BoxDecoration(
-        color: fill,
+        color: MoveraTokens.of(context).tripFill,
         borderRadius: BorderRadius.circular(18),
       ),
       child: Column(
@@ -111,8 +115,8 @@ class TripCard extends StatelessWidget {
                   title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: ink,
+                  style: TextStyle(
+                    color: MoveraTokens.of(context).tripInk,
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
                   ),
@@ -120,8 +124,8 @@ class TripCard extends StatelessWidget {
               ),
               Text(
                 fare,
-                style: const TextStyle(
-                  color: ink,
+                style: TextStyle(
+                  color: MoveraTokens.of(context).tripInk,
                   fontSize: 15,
                   fontWeight: FontWeight.w800,
                 ),
@@ -143,8 +147,8 @@ class TripCard extends StatelessWidget {
                           AppAssets.solarMenuDots,
                           width: 20,
                           height: 20,
-                          colorFilter: const ColorFilter.mode(
-                            ink,
+                          colorFilter: ColorFilter.mode(
+                            MoveraTokens.of(context).tripInk,
                             BlendMode.srcIn,
                           ),
                         ),
@@ -203,7 +207,9 @@ class _PointRow extends StatelessWidget {
             height: 9,
             margin: const EdgeInsets.only(top: 4),
             decoration: BoxDecoration(
-              color: point.color,
+              color: point.color == TripCard.ink
+                  ? MoveraTokens.of(context).tripInk
+                  : point.color,
               shape: point.square ? BoxShape.rectangle : BoxShape.circle,
               borderRadius: point.square ? BorderRadius.circular(1.5) : null,
             ),
@@ -215,8 +221,8 @@ class _PointRow extends StatelessWidget {
               children: [
                 KeepWordsText(
                   point.label,
-                  style: const TextStyle(
-                    color: TripCard.muted,
+                  style: TextStyle(
+                    color: MoveraTokens.of(context).tripMuted,
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
                   ),
@@ -226,8 +232,8 @@ class _PointRow extends StatelessWidget {
                   point.address,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: TripCard.ink,
+                  style: TextStyle(
+                    color: MoveraTokens.of(context).tripInk,
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
                   ),
@@ -259,7 +265,7 @@ class TripRoundButton extends StatelessWidget {
     return Tooltip(
       message: tooltip,
       child: Material(
-        color: const Color(0xFFF1F2F4),
+        color: MoveraTokens.of(context).tripRound,
         shape: const CircleBorder(),
         child: InkWell(
           onTap: onTap,
@@ -271,8 +277,8 @@ class TripRoundButton extends StatelessWidget {
                 asset,
                 width: 22,
                 height: 22,
-                colorFilter: const ColorFilter.mode(
-                  TripCard.ink,
+                colorFilter: ColorFilter.mode(
+                  MoveraTokens.of(context).tripInk,
                   BlendMode.srcIn,
                 ),
               ),

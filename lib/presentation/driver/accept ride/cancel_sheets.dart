@@ -12,8 +12,6 @@ import 'package:movera/widgets/movera_page_style.dart';
 // cancel-popups-4.png): the driver's cancel reasons and the pop-up after a
 // reason. Only the look: what each button does comes from the ride.
 
-const _ink = Color(0xFF1B1D21);
-const _ground = Color(0xFFEFF0F5);
 const _blue = Color(0xFF058CFF);
 const _red = Color(0xFFFF4848);
 
@@ -89,13 +87,16 @@ class RideQuestionSheet extends StatelessWidget {
       constraints: BoxConstraints(maxHeight: maxHeight),
       child: Material(
         key: sheetKey,
-        color: Colors.white,
+        color: MoveraTokens.of(context).surfaceRaised,
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(corner)),
         ),
         child: DefaultTextStyle.merge(
-          style: const TextStyle(color: _ink, letterSpacing: 0),
+          style: TextStyle(
+            color: MoveraTokens.of(context).rideInk,
+            letterSpacing: 0,
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -103,7 +104,7 @@ class RideQuestionSheet extends StatelessWidget {
               Flexible(
                 child: ColoredBox(
                   key: viewKey,
-                  color: _ground,
+                  color: MoveraTokens.of(context).greyButton,
                   child: SingleChildScrollView(
                     key: scrollKey,
                     physics: const ClampingScrollPhysics(),
@@ -111,7 +112,10 @@ class RideQuestionSheet extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        ColoredBox(color: Colors.white, child: head),
+                        ColoredBox(
+                          color: MoveraTokens.of(context).surfaceRaised,
+                          child: head,
+                        ),
                         body,
                       ],
                     ),
@@ -146,7 +150,7 @@ class RideQuestionSheet extends StatelessWidget {
                     ),
                   ),
                   ColoredBox(
-                    color: Colors.white,
+                    color: MoveraTokens.of(context).surfaceRaised,
                     child: Padding(
                       padding: EdgeInsets.fromLTRB(
                         16,
@@ -270,7 +274,7 @@ class CancelReasonsSheet extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const RideQuestionGrip(40, 5, Color(0xFFC9CCD3)),
+          RideQuestionGrip(40, 5, MoveraTokens.of(context).cancelGrip),
           const SizedBox(height: 11),
           Semantics(
             header: true,
@@ -290,8 +294,8 @@ class CancelReasonsSheet extends StatelessWidget {
           EvenText(
             _noStop(subtitle),
             align: TextAlign.center,
-            style: const TextStyle(
-              color: Color(0xFF5D636B),
+            style: TextStyle(
+              color: MoveraTokens.of(context).cancelText,
               fontSize: 15,
               height: 21 / 15,
               fontWeight: FontWeight.w500,
@@ -303,11 +307,11 @@ class CancelReasonsSheet extends StatelessWidget {
     body: Padding(
       padding: const EdgeInsets.all(16),
       child: Material(
-        color: Colors.white,
+        color: MoveraTokens.of(context).surfaceRaised,
         clipBehavior: Clip.antiAlias,
         borderRadius: BorderRadius.circular(16),
         textStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
-          color: _ink,
+          color: MoveraTokens.of(context).rideInk,
           letterSpacing: 0,
           fontFamily: MoveraPageText.family,
         ),
@@ -360,12 +364,12 @@ class _ReasonRow extends StatelessWidget {
         child: Stack(
           children: [
             if (!first)
-              const PositionedDirectional(
+              PositionedDirectional(
                 start: 64,
                 end: 0,
                 top: 0,
                 height: 1,
-                child: ColoredBox(color: Color(0xFFE9EBEF)),
+                child: ColoredBox(color: MoveraTokens.of(context).cancelLine),
               ),
             ConstrainedBox(
               constraints: BoxConstraints(minHeight: height),
@@ -399,8 +403,8 @@ class _ReasonRow extends StatelessWidget {
                           if (reason.detail.isNotEmpty)
                             EvenText(
                               reason.detail,
-                              style: const TextStyle(
-                                color: Color(0xFF6A7079),
+                              style: TextStyle(
+                                color: MoveraTokens.of(context).rideQuiet,
                                 fontSize: 12.8,
                                 height: 17 / 12.8,
                                 fontWeight: FontWeight.w500,
@@ -412,9 +416,11 @@ class _ReasonRow extends StatelessWidget {
                     const SizedBox(width: 12),
                     Transform.flip(
                       flipX: Directionality.of(context) == TextDirection.rtl,
-                      child: const CustomPaint(
+                      child: CustomPaint(
                         size: Size(8, 14),
-                        painter: _ChevronPainter(),
+                        painter: _ChevronPainter(
+                          MoveraTokens.of(context).cancelMark,
+                        ),
                       ),
                     ),
                   ],
@@ -436,13 +442,13 @@ class _NotCounted extends StatelessWidget {
     key: const ValueKey<String>('cancel-reason-not-counted'),
     padding: const EdgeInsets.symmetric(horizontal: 8),
     decoration: BoxDecoration(
-      color: const Color(0xFFD9F2E1),
+      color: MoveraTokens.of(context).cancelGreenSoft,
       borderRadius: BorderRadius.circular(9),
     ),
     child: Text(
       tr.doesnTCount,
-      style: const TextStyle(
-        color: Color(0xFF1F8A4C),
+      style: TextStyle(
+        color: MoveraTokens.of(context).cancelGreen,
         fontSize: 12,
         height: 19 / 12,
         fontWeight: FontWeight.w600,
@@ -452,10 +458,12 @@ class _NotCounted extends StatelessWidget {
 }
 
 class _ChevronPainter extends CustomPainter {
-  const _ChevronPainter();
+  const _ChevronPainter(this.colour);
+
+  final Color colour;
 
   @override
-  bool shouldRepaint(_ChevronPainter old) => false;
+  bool shouldRepaint(_ChevronPainter old) => old.colour != colour;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -466,7 +474,7 @@ class _ChevronPainter extends CustomPainter {
         ..lineTo(7.5, 8)
         ..lineTo(1.5, 14.5),
       Paint()
-        ..color = const Color(0xFFB4B9C1)
+        ..color = colour
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2.2
         ..strokeCap = StrokeCap.round
@@ -516,7 +524,7 @@ class CancelConfirmSheet extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const RideQuestionGrip(54, 4, Color(0xFFD3D5D9)),
+          RideQuestionGrip(54, 4, MoveraTokens.of(context).cancelGripSmall),
           const SizedBox(height: 22),
           Semantics(
             header: true,
@@ -542,7 +550,7 @@ class CancelConfirmSheet extends StatelessWidget {
         children: [
           DecoratedBox(
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: MoveraTokens.of(context).surfaceRaised,
               borderRadius: BorderRadius.circular(16),
               boxShadow: const [
                 BoxShadow(
@@ -564,8 +572,8 @@ class CancelConfirmSheet extends StatelessWidget {
               note,
               even: true,
               align: TextAlign.center,
-              style: const TextStyle(
-                color: Color(0xFF2A2D32),
+              style: TextStyle(
+                color: MoveraTokens.of(context).cancelInk,
                 fontSize: 15.2,
                 height: 21 / 15.2,
                 fontWeight: FontWeight.w500,
@@ -646,8 +654,8 @@ class CancelConfirmSheet extends StatelessWidget {
                 children: [
                   Text(
                     tr.csDriverReasonLabel,
-                    style: const TextStyle(
-                      color: Color(0xFF80868E),
+                    style: TextStyle(
+                      color: MoveraTokens.of(context).cancelLabel,
                       fontSize: 14.5,
                       height: 21 / 14.5,
                       fontWeight: FontWeight.w500,
@@ -689,7 +697,7 @@ class CancelConfirmSheet extends StatelessWidget {
         child: Text(
           amount,
           style: TextStyle(
-            color: mine ? const Color(0xFF2FB35C) : null,
+            color: mine ? MoveraTokens.of(context).cancelMine : null,
             fontSize: 20,
             height: 24 / 20,
             fontWeight: FontWeight.w600,
@@ -726,9 +734,13 @@ class CancelConfirmSheet extends StatelessWidget {
       children: [
         if (noShowFee case final fee?) line(tr.csDriverNoShowFee, fee),
         if (noShowFee != null && youGet != null)
-          const Padding(
+          Padding(
             padding: EdgeInsetsDirectional.only(start: 18),
-            child: Divider(height: 1, thickness: 1, color: Color(0xFFE8EAEE)),
+            child: Divider(
+              height: 1,
+              thickness: 1,
+              color: MoveraTokens.of(context).cancelDivider,
+            ),
           ),
         if (youGet case final share?) line(tr.rcYouGet, share, mine: true),
       ],

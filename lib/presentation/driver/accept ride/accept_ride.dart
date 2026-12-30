@@ -2,6 +2,7 @@ import 'package:movera/core/movera_scroll_behavior.dart';
 import 'package:movera/core/pull_up_end.dart';
 import 'package:movera/presentation/common/chat/calls_on_gate.dart';
 import 'package:movera/widgets/radar_offer_card.dart';
+import 'package:movera/widgets/movera_page_style.dart';
 import 'package:movera/core/payments/card_method.dart';
 import 'package:movera/core/contracts/server_clock.dart';
 import 'package:movera/core/contracts/zone_settings.dart';
@@ -461,10 +462,9 @@ class _AcceptRideState extends State<AcceptRide>
     with TickerProviderStateMixin, WidgetsBindingObserver, RouteAware {
   bool _sawOpenTrip = false; // G9 live: trip seen open here.
   final DriverRealtimeSequenceGate _realtimeGate = DriverRealtimeSequenceGate();
+
+  /// The dark buttons' ground, the same in both modes (white words).
   static const Color _ink = Color(0xFF252E3A);
-  static const Color _canvas = Color(0xFFF4F6F7);
-  static const Color _muted = Color(0xFF7D898F);
-  static const Color _line = Color(0xFFE5E9EB);
   static const double _nextTripRadarRadiusMeters = 30000;
 
   /// Q21: the reasons come from the admin's list for this country and
@@ -1056,7 +1056,7 @@ class _AcceptRideState extends State<AcceptRide>
             ),
           ),
           drawerEnableOpenDragGesture: false,
-          backgroundColor: _canvas,
+          backgroundColor: MoveraTokens.of(context).rideCanvas,
           body: LayoutBuilder(
             builder: (context, constraints) {
               final viewport = constraints.maxHeight;

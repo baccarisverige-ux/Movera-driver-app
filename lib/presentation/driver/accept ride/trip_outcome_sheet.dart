@@ -1,13 +1,11 @@
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/widgets/owned_route_exit.dart';
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/movera_page_style.dart';
 import 'package:movera/core/contracts/trip_status.dart';
 import 'package:movera/widgets/movera_modal_sheet.dart';
 import 'package:movera/widgets/large_text.dart';
 import 'package:movera/widgets/button_label.dart';
-
-const Color _ink = Color(0xFF202A31);
-const Color _muted = Color(0xFF6D797F);
 
 /// Driver-facing copy for an authoritative terminal outcome.
 ///
@@ -93,7 +91,7 @@ class TripOutcomeSheet extends StatelessWidget {
     // text needs it. The text scrolls when even that is not enough, so the
     // only exit of this non-dismissible sheet stays on screen (UI-01).
     return Material(
-      color: const Color(0xFFF8FAF9),
+      color: MoveraTokens.of(context).goneGround,
       clipBehavior: Clip.antiAlias,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
@@ -118,8 +116,8 @@ class TripOutcomeSheet extends StatelessWidget {
                         header: true,
                         child: KeepWordsText(
                           copy.title,
-                          style: const TextStyle(
-                            color: _ink,
+                          style: TextStyle(
+                            color: MoveraTokens.of(context).goneInk,
                             fontSize: 22,
                             fontWeight: FontWeight.w800,
                           ),
@@ -130,8 +128,8 @@ class TripOutcomeSheet extends StatelessWidget {
                         hasNext
                             ? tr.bodyYourNextTripStartsNow(copy.body)
                             : copy.body,
-                        style: const TextStyle(
-                          color: _muted,
+                        style: TextStyle(
+                          color: MoveraTokens.of(context).goneMuted,
                           fontSize: 15,
                           height: 1.4,
                         ),
@@ -148,7 +146,7 @@ class TripOutcomeSheet extends StatelessWidget {
                   key: const ValueKey<String>('trip-outcome-acknowledge'),
                   onPressed: onAcknowledge,
                   style: FilledButton.styleFrom(
-                    backgroundColor: _ink,
+                    backgroundColor: MoveraTokens.of(context).goneInk,
                     // The same pill; it keeps its corners when it grows.
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(27),

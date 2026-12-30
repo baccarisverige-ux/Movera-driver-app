@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/movera_page_style.dart';
 import 'package:movera/core/content/driver_app_texts.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/live/trip_chat_options.dart';
@@ -78,8 +79,8 @@ class RideMessageCard extends StatelessWidget {
       small,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      style: const TextStyle(
-        color: RideSheet.quiet,
+      style: TextStyle(
+        color: MoveraTokens.of(context).rideQuiet,
         fontSize: 13,
         fontWeight: FontWeight.w500,
         height: 18 / 13,
@@ -92,7 +93,7 @@ class RideMessageCard extends StatelessWidget {
       maxLines: 2,
       overflow: TextOverflow.ellipsis,
       style: TextStyle(
-        color: RideSheet.ink,
+        color: MoveraTokens.of(context).rideInk,
         fontSize: suggestions ? 16 : 17,
         fontWeight: FontWeight.w600,
         height: suggestions ? 21 / 16 : 23 / 17,
@@ -115,7 +116,10 @@ class RideMessageCard extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Padding(padding: const EdgeInsets.only(top: 2), child: _mark()),
+                Padding(
+                  padding: const EdgeInsets.only(top: 2),
+                  child: _mark(context),
+                ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Semantics(
@@ -141,10 +145,10 @@ class RideMessageCard extends StatelessWidget {
                     tooltip: tr.close,
                     size: 32,
                     onTap: onClose,
-                    child: const Icon(
+                    child: Icon(
                       Icons.close_rounded,
                       size: 18,
-                      color: Color(0xFF5B6470),
+                      color: MoveraTokens.of(context).rideMessageIcon,
                     ),
                   ),
                 ),
@@ -157,9 +161,9 @@ class RideMessageCard extends StatelessWidget {
     );
   }
 
-  Widget _mark() => switch (kind) {
+  Widget _mark(BuildContext context) => switch (kind) {
     RideMessageKind.suggestions => _circle(
-      RideSheet.grey,
+      MoveraTokens.of(context).greyButton,
       RideSheet.picture(RideSheet.message, 19),
     ),
     RideMessageKind.sent => _circle(
@@ -190,7 +194,10 @@ class RideMessageCard extends StatelessWidget {
             decoration: BoxDecoration(
               color: RideSheet.blue,
               shape: BoxShape.circle,
-              border: Border.all(color: Colors.white, width: 2),
+              border: Border.all(
+                color: MoveraTokens.of(context).surfaceRaised,
+                width: 2,
+              ),
             ),
           ),
         ),

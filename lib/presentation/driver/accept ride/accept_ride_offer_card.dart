@@ -136,8 +136,8 @@ extension _AcceptRideOfferCard on _AcceptRideState {
                 offer.shownFare,
                 key: const ValueKey<String>('on-trip-offer-price'),
                 maxLines: 1,
-                style: const TextStyle(
-                  color: OfferLook.ink,
+                style: TextStyle(
+                  color: MoveraTokens.of(context).text,
                   fontSize: 92 / 3,
                   height: 117 / 92,
                   fontWeight: FontWeight.w700,
@@ -232,7 +232,7 @@ extension _AcceptRideOfferCard on _AcceptRideState {
         child: KeepWordsText(
           tr.afterThisDropOff,
           maxLines: 2,
-          style: OfferLook.label,
+          style: OfferLook.labelOf(context),
         ),
       ),
     ),
@@ -245,7 +245,7 @@ extension _AcceptRideOfferCard on _AcceptRideState {
           height: 46 / 3,
           excludeFromSemantics: true,
         ),
-        child: Text(tr.onYourWay, style: OfferLook.label),
+        child: Text(tr.onYourWay, style: OfferLook.labelOf(context)),
       ),
   ];
 
@@ -263,7 +263,7 @@ extension _AcceptRideOfferCard on _AcceptRideState {
       child: Text(
         OfferBadge.exclusive().label,
         maxLines: 1,
-        style: OfferLook.label,
+        style: OfferLook.labelOf(context),
       ),
     );
     final timer = Semantics(

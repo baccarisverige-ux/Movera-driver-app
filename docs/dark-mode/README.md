@@ -44,3 +44,37 @@ Every dark value is a **PROPOSAL** (the Fable's rule). Light is today's colour e
 - Page grey: #777C86 on white.
 - Reason card's warning orange: #E08A00 on white, 2.7:1.
 - Island label: #8F9197 on white.
+
+## G2 (offer cards, the live ride's sheets, waiting, cancel)
+
+| Picture | What it shows |
+|---|---|
+| `g2-offer-radar-dark.png` / `-light.png` | **The Radar offer card**, a real offer: driver's price 114,30 kr, the trip, Match. |
+| `g2-offer-exclusive-dark.png` / `-light.png` | The Exclusive offer with its countdown ("12 s") and Accept. |
+| `g2-waiting-400-dark.png` / `-light.png` | The waiting sheet past the free minutes (no-show can be applied). |
+| `g2-cancel-reasons-dark.png` / `-light.png` | "Why do you cancel?" with a "Doesn't count" reason. |
+| `g2-cancel-confirm-dark.png` / `-light.png` | "Cancel this ride?" for a no-show (fee and the driver's part). |
+| `g2-cash-dark.png` / `-light.png` | Collect cash. |
+| `g2-rider-cancelled-dark.png` / `-light.png` | Rider cancelled. |
+| `g2-ride-start-dark.png` / `-light.png` | The ride start sheet. |
+
+The pictures come from `test/dark_mode/g2_offer_dark_test.dart` (`DARK_SHOTS=<folder>`; CI does not make them). The test reads every text in both modes. Every dark value is a **PROPOSAL**; light is today's colour exactly (checked token by token in `movera_tokens_test.dart`).
+
+**The same in both modes on purpose:**
+
+- White words on the brand blue buttons (Match, Accept, Close, Keep trip, OK, Finish ride): the Fable's named exception. Accept's lighter running part (41B4FF) is 2.28:1.
+- **Asked:** white words on the ride sheet's red Cancel button (FF4848, not an SOS red), 3.35:1. It is not in the named exceptions. It is kept as today until it is answered.
+- The navigation banner: black (050505) with white words, and the waiting clock on it (`WaitingClock(onDark: true)` keeps today's colours).
+- The Ride Check card (glass, red E5372A), the SOS and Call 112 reds: not touched.
+- The offer badges, the dark category tag (54575D with white words, 7.25:1), the answer bar's blues and green, the route marks on the map.
+- The ride sheet's coloured round buttons (blue, red, slate, teal, green) and their white icons.
+- The dark buttons with white words: the live ride's 252E3A buttons, Rider cancelled's "Return to requests" 202A31, the meter notice 303A3F, the trip top reveal (black).
+- The island icons and the ride top (decided with the night map in G3).
+- Pictures with a light ground stay light: the ride start's picture tile (F4F5F9 to E6E9F0), the cancel reasons' drawn icons (white face on EFF0F5).
+
+**Light texts that read below 4.5:1 today.** They are kept, as the rule says, and named in the test with their ratio:
+
+- Waiting sheet grey #7D898F on white: 3.59:1 (labels, notes, amounts). Waiting "Now" blue #0079E6: 4.31:1.
+- Cancel reasons "Doesn't count" green #1F8A4C: 4.38:1. Confirm sheet "You get" green #2FB35C: 2.72:1.
+- Rider cancelled grey #6D797F on #F8FAF9: 4.27:1.
+- Ride start grey #737984: 4.38:1.

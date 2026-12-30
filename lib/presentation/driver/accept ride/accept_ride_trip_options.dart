@@ -16,8 +16,8 @@ extension _AcceptRideTripOptions on _AcceptRideState {
             maxHeight: MediaQuery.sizeOf(sheetContext).height * 0.72,
           ),
           padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
-          decoration: const BoxDecoration(
-            color: Color(0xFFF7F9F8),
+          decoration: BoxDecoration(
+            color: MoveraTokens.of(context).optionsGround,
             borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
           ),
           child: SafeArea(
@@ -36,8 +36,8 @@ extension _AcceptRideTripOptions on _AcceptRideState {
                   const SizedBox(height: 12),
                   Text(
                     _riderName,
-                    style: const TextStyle(
-                      color: _AcceptRideState._ink,
+                    style: TextStyle(
+                      color: MoveraTokens.of(context).rideSlate,
                       fontSize: 20,
                       fontWeight: FontWeight.w900,
                     ),
@@ -61,8 +61,8 @@ extension _AcceptRideTripOptions on _AcceptRideState {
                       (_, true) => tr.riderRidesOnly(widget.riderTrips),
                       _ => '',
                     },
-                    style: const TextStyle(
-                      color: _AcceptRideState._muted,
+                    style: TextStyle(
+                      color: MoveraTokens.of(context).waitMuted,
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                     ),
@@ -72,14 +72,16 @@ extension _AcceptRideTripOptions on _AcceptRideState {
                     width: double.infinity,
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: MoveraTokens.of(context).surfaceRaised,
                       borderRadius: BorderRadius.circular(18),
-                      border: Border.all(color: _AcceptRideState._line),
+                      border: Border.all(
+                        color: MoveraTokens.of(context).rideCardLine,
+                      ),
                     ),
                     child: Text(
                       tr.riderDetailsFromBookingWillAppear,
                       style: TextStyle(
-                        color: _AcceptRideState._muted,
+                        color: MoveraTokens.of(context).waitMuted,
                         fontSize: 11,
                         height: 1.4,
                       ),

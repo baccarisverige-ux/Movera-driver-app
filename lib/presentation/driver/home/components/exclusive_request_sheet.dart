@@ -85,7 +85,7 @@ class ExclusiveRequestSheet extends StatelessWidget {
         bookedTime: reservationTime,
         onYourWay: onYourWay,
       ),
-      foot: _foot(),
+      foot: _foot(context),
       bar: OfferActionBar(
         key: const ValueKey<String>('home-radar-exclusive'),
         touchKey: const ValueKey<String>('exclusive-radar-touch-target'),
@@ -104,7 +104,7 @@ class ExclusiveRequestSheet extends StatelessWidget {
   }
 
   /// "Exclusive for you" and the time left, over the Accept bar.
-  Widget _foot() => Padding(
+  Widget _foot(BuildContext context) => Padding(
     padding: const EdgeInsets.fromLTRB(49 / 3, 4, 62 / 3, 22),
     child: Row(
       children: [
@@ -123,7 +123,7 @@ class ExclusiveRequestSheet extends StatelessWidget {
                 lead,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: OfferLook.label,
+                style: OfferLook.labelOf(context),
               ),
             ),
           ),

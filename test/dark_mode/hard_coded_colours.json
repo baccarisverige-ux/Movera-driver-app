@@ -5,7 +5,7 @@
   "lib/core/vehicle": 11,
   "lib/presentation/common/chat": 23,
   "lib/presentation/common/chat/components": 6,
-  "lib/presentation/driver/accept ride": 345,
+  "lib/presentation/driver/accept ride": 201,
   "lib/presentation/driver/account": 54,
   "lib/presentation/driver/add vehicle": 25,
   "lib/presentation/driver/airport_queue": 1,
@@ -19,7 +19,7 @@
   "lib/presentation/driver/driving logs": 2,
   "lib/presentation/driver/earning stats": 4,
   "lib/presentation/driver/home": 29,
-  "lib/presentation/driver/home/components": 166,
+  "lib/presentation/driver/home/components": 154,
   "lib/presentation/driver/my bank": 8,
   "lib/presentation/driver/my bank/add new account": 12,
   "lib/presentation/driver/my queue position": 1,
@@ -43,5 +43,5 @@
   "lib/presentation/driver/support": 86,
   "lib/presentation/driver/waybill": 11,
   "lib/styles": 13,
-  "lib/widgets": 211
+  "lib/widgets": 207
 }
