@@ -1,5 +1,7 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_tts/flutter_tts.dart';
 import 'package:movera/core/chat/chat_speech_io.dart';
 import 'package:movera/core/sound/flash_alert.dart';
 import 'package:movera/core/sound/low_battery_watch.dart';
@@ -73,6 +75,32 @@ void main() {
     expect(calls.last.method, 'stop');
     await tts.speak('Bonjour', 'fr-FR');
     expect(calls.last.method, 'speak');
+  });
+
+  test('iOS: the voice lowers other audio while it speaks, then gives it '
+      'back', () async {
+    final calls = answer('flutter_tts', (_) => 1);
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    try {
+      await FlutterTtsEngine().speak('Hej', 'sv-SE');
+      await pumpEventQueue();
+    } finally {
+      debugDefaultTargetPlatformOverride = null;
+    }
+    final said = {for (final c in calls) c.method: c.arguments};
+    expect(said['setSharedInstance'], isTrue);
+    expect(said['autoStopSharedSession'], isTrue, reason: 'given back');
+    expect(FlutterTtsEngine.iosOptions, [
+      IosTextToSpeechAudioCategoryOptions.duckOthers,
+      IosTextToSpeechAudioCategoryOptions.mixWithOthers,
+    ]);
+  });
+
+  test('Android: no iOS audio calls', () async {
+    final calls = answer('flutter_tts', (_) => 1);
+    await FlutterTtsEngine().speak('Hej', 'sv-SE');
+    await pumpEventQueue();
+    expect(calls.map((c) => c.method), isNot(contains('setSharedInstance')));
   });
 
   test('a phone voice that says nothing about its voices: none', () async {

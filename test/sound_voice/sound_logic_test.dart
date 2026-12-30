@@ -131,16 +131,16 @@ void main() {
       expect(SoundSettings.defaults.batteryWarnFirst, 30);
       expect(SoundSettings.defaults.batteryWarnSecond, 20);
       expect(SoundSettings.defaults.batteryWarnCritical, 3);
-      for (final bad in <Object?>[20, 25, 0, -1, 51, 'five', null]) {
+      for (final bad in <Object?>[20, 21, 25, 0, -1, 51, 'five', null]) {
         SoundSettings.acceptConfig({
           'batteryWarnFirst': 30,
           'batteryWarnSecond': 20,
           'batteryWarnCritical': bad,
         });
         final d = SoundSettings.defaults;
-        if (bad is int && bad >= 20 && bad <= 50) {
-          // Not below the second: all three start values. (Out of
-          // range is just its own start value, 5.)
+        if (bad == 20) {
+          // Not below the second: all three start values. Out of the
+          // contract's range (1-20) is just its own start value, 5.
           expect([d.batteryWarnFirst, d.batteryWarnSecond], [25, 15]);
         } else {
           expect([d.batteryWarnFirst, d.batteryWarnSecond], [30, 20]);

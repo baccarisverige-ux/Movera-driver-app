@@ -16,6 +16,15 @@ abstract class SpeechEngine {
 class FlutterTtsEngine implements SpeechEngine, VoiceEngine {
   FlutterTts? _tts;
 
+  /// iOS (plan 5, Fable 30 Dec on Q6): while the voice speaks, other audio
+  /// (music, the map app) goes lower and keeps playing; after it, the
+  /// shared session stops and tells the others (autoStopSharedSession), so
+  /// they come back to full volume.
+  static const iosOptions = [
+    IosTextToSpeechAudioCategoryOptions.duckOthers,
+    IosTextToSpeechAudioCategoryOptions.mixWithOthers,
+  ];
+
   FlutterTts _ready() {
     final made = _tts;
     if (made != null) return made;
@@ -26,6 +35,19 @@ class FlutterTtsEngine implements SpeechEngine, VoiceEngine {
         () => tts.awaitSpeakCompletion(true),
       ).catchError((Object _) {}),
     );
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) {
+      unawaited(
+        Future<void>.sync(() async {
+          await tts.setSharedInstance(true);
+          await tts.autoStopSharedSession(true);
+          await tts.setIosAudioCategory(
+            IosTextToSpeechAudioCategory.playback,
+            iosOptions,
+            IosTextToSpeechAudioMode.voicePrompt,
+          );
+        }).catchError((Object _) {}),
+      );
+    }
     return tts;
   }
 

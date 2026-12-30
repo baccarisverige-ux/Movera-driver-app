@@ -56,14 +56,14 @@ class DriverSoundDefaults {
   final double volume;
 
   /// Plan 4a (owner ~16:05 UTC): the low battery banner, first at 25 %,
-  /// again at 15 %. Not in contract v0.18.346 yet: read when served (5-50,
-  /// the second below the first), else these.
+  /// again at 15 %. Contract 0.18.346 (contracts #301): each 5-50, read
+  /// when served, the second below the first, else these.
   final int batteryWarnFirst;
   final int batteryWarnSecond;
 
   /// Owner addition 30 Dec (Rules decisions line 32): the RED last
-  /// warning, at 5 % and below (`driverSound.batteryWarnCritical`; read
-  /// when served, 1-50 and below the second, else 5).
+  /// warning, at 5 % and below (`driverSound.batteryWarnCritical`,
+  /// contract 1-20; read when served and below the second, else 5).
   final int batteryWarnCritical;
 
   /// Defensive: anything not a map is [standard]; each key on its own.
@@ -80,11 +80,13 @@ class DriverSoundDefaults {
     var first = raw['batteryWarnFirst'];
     var second = raw['batteryWarnSecond'];
     var critical = raw['batteryWarnCritical'];
-    int? level(Object? v, [int lowest = 5]) =>
-        v is num && v.isFinite && v >= lowest && v <= 50 ? v.round() : null;
+    int? level(Object? v, [int lowest = 5, int highest = 50]) =>
+        v is num && v.isFinite && v >= lowest && v <= highest
+        ? v.round()
+        : null;
     first = level(first) ?? s.batteryWarnFirst;
     second = level(second) ?? s.batteryWarnSecond;
-    critical = level(critical, 1) ?? s.batteryWarnCritical;
+    critical = level(critical, 1, 20) ?? s.batteryWarnCritical;
     // The three must go down (first > second > critical), else all three
     // start values.
     if ((second as int) >= (first as int) || (critical as int) >= second) {
