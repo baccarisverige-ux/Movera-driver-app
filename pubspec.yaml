@@ -88,6 +88,9 @@ dependencies:
   flutter_stripe: 11.5.0
   cunning_document_scanner: ^3.1.0
   image: ^4.5.4
+  # SOUND-VOICE plan 5.7 (owner Q8): the phone light blinks with Flash for
+  # requests. torch_light, Apache-2.0, free and open source.
+  torch_light: ^2.0.0
 
 dev_dependencies:
   integration_test:

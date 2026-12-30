@@ -538,6 +538,11 @@ extension _AcceptRideTrip on _AcceptRideState {
       });
     }
     if (pickupChanged) _afterPickupMoved();
+    // SOUND-VOICE 5.6: "Waiting time has started" with the paid waiting
+    // alert.
+    if (alert != null && alert != tr.g6AlertNoShow) {
+      TripAnnouncer.event(TripEvent.waitingStarted, once: widget.tripId);
+    }
   }
 
   /// Owner 2026-11-21 14:40: the price last shown for this trip before a

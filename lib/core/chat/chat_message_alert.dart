@@ -4,7 +4,9 @@ import 'package:flutter/foundation.dart';
 import 'package:movera/core/content/driver_app_texts.dart';
 import 'package:movera/core/settings/settings_repository.dart';
 import 'package:movera/core/sound/app_tones.dart';
+import 'package:movera/core/sound/flash_alert.dart';
 import 'package:movera/core/sound/offer_alert.dart';
+import 'package:movera/core/sound/sound_settings.dart';
 
 import 'package:movera/core/chat/chat_speech_io.dart'
     if (dart.library.js_interop) 'package:movera/core/chat/chat_speech_web.dart';
@@ -40,6 +42,9 @@ abstract final class ChatMessageAlert {
     if (OfferAlertSettings.vibrate.value) {
       _do('vibrate', () => deviceVibrate(vibratePattern));
     }
+    // SOUND-VOICE 5.7 (owner Q8): the white blink and the torch, while
+    // Accessibility › Flash for requests is on.
+    if (SoundSettings.flash.value) _do('flash', FlashAlert.blink);
     if (await readAloud(readAloudDefault, repository: repository)) {
       final spoken = await text;
       _do('speak:$spoken', () => deviceSpeak(spoken, DriverAppTexts.language));

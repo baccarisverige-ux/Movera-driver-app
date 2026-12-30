@@ -22,5 +22,18 @@
   "voiceSlow": "Långsam",
   "voiceLow": "Låg",
   "voiceStrong": "Stark",
-  "soundBatteryBanner": "Batteri {percent} %, ladda telefonen"
+  "soundBatteryBanner": "Batteri {percent} %, ladda telefonen",
+  "soundSaySample": "Hej, det här är din Movera-röst för resor.",
+  "soundSayNewRequest": "Ny resförfrågan.",
+  "soundSayRiderCancelled": "Resenären avbokade resan.",
+  "soundSayRiderOnTheWay": "Resenären är på väg.",
+  "soundSayWaitingStarted": "Väntetiden har börjat.",
+  "soundSayTripStarted": "Resan har börjat.",
+  "soundSayOneMinute": "En minut kvar till målet.",
+  "soundSayArrived": "Du är framme.",
+  "soundSayRouteChanged": "Resenären ändrade rutten.",
+  "soundSayNoInternet": "Ingen internetanslutning.",
+  "soundSayGpsLost": "GPS-signalen är borta.",
+  "soundSaySoundOff": "Telefonens ljud är av eller mycket lågt. Du kan missa förfrågningar.",
+  "soundSayBattery": "Batteri {percent} procent. Ladda telefonen."
 }

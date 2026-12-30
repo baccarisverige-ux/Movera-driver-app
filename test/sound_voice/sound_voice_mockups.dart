@@ -323,8 +323,9 @@ class FlashMomentMockup extends StatelessWidget {
 /// Above every page, which starts BELOW it (the pages move down). First at
 /// 25 %, again at 15 %; the X closes it until the next level. The same on
 /// iPhone and Android. Ground [MoveraTokens.batteryBanner]; words and icon
-/// [MoveraTokens.batteryBannerInk] (black) or, with [whiteWords], white
-/// ([MoveraTokens.onBrand], under 4.5:1: shown for the owner to choose).
+/// white with [whiteWords] ([MoveraTokens.batteryBannerInk]: owner 30 Dec
+/// chose white), else the black of the picture he did not choose (kept as
+/// the record of what was shown). The app's banner: LowBatteryBanner.
 /// Icon: [MoveraIcon.batteryLow] (Solar battery-low, the app's icon set).
 class LowBatteryStrip extends StatelessWidget {
   const LowBatteryStrip({
@@ -342,7 +343,7 @@ class LowBatteryStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     final k = MoveraTokens.of(context);
     final top = MediaQuery.paddingOf(context).top;
-    final ink = whiteWords ? k.onBrand : k.batteryBannerInk;
+    final ink = whiteWords ? k.batteryBannerInk : Colors.black;
     return Semantics(
       liveRegion: true,
       container: true,

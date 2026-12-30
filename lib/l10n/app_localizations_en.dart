@@ -6597,6 +6597,48 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get soundSaySample => 'Hello, this is your Movera trip voice.';
+
+  @override
+  String get soundSayNewRequest => 'New trip request.';
+
+  @override
+  String get soundSayRiderCancelled => 'The rider cancelled the trip.';
+
+  @override
+  String get soundSayRiderOnTheWay => 'The rider is on the way.';
+
+  @override
+  String get soundSayWaitingStarted => 'Waiting time has started.';
+
+  @override
+  String get soundSayTripStarted => 'Trip started.';
+
+  @override
+  String get soundSayOneMinute => 'One minute to the destination.';
+
+  @override
+  String get soundSayArrived => 'You have arrived.';
+
+  @override
+  String get soundSayRouteChanged => 'The rider changed the route.';
+
+  @override
+  String get soundSayNoInternet => 'No internet connection.';
+
+  @override
+  String get soundSayGpsLost => 'GPS signal lost.';
+
+  @override
+  String get soundSaySoundOff =>
+      'The phone sound is off or very low. You may miss requests.';
+
+  @override
+  String soundSayBattery(int percent) {
+    return 'Battery $percent percent. Charge your phone.';
+  }
+
+  @override
   String get staleFixBanner => 'Your position is old — open Movera';
 
   @override

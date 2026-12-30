@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:movera/core/sound/trip_voice.dart';
 import 'package:movera/core/calls/call_connect_rules.dart';
 import 'package:movera/core/calls/call_engine.dart';
 
@@ -58,7 +59,9 @@ class TripCallSession extends ChangeNotifier {
        outgoingCall = true,
        _connectTimeout = connectTimeout ?? defaultConnectTimeout,
        _isTablet = isTablet ?? CallConnectRules.isTabletScreen,
-       _state = TripCallState.calling;
+       _state = TripCallState.calling {
+    CallPresence.update(this, true);
+  }
 
   TripCallSession.incoming({
     required CallApi api,
@@ -77,7 +80,9 @@ class TripCallSession extends ChangeNotifier {
        _connectTimeout =
            call.connectTimeout ?? connectTimeout ?? defaultConnectTimeout,
        _isTablet = isTablet ?? CallConnectRules.isTabletScreen,
-       _state = TripCallState.ringing;
+       _state = TripCallState.ringing {
+    CallPresence.update(this, true);
+  }
 
   final CallApi _api;
   final CallEngine _engine;
@@ -139,6 +144,20 @@ class TripCallSession extends ChangeNotifier {
   bool get speaker => _speaker;
   bool get over =>
       _state == TripCallState.ended || _state == TripCallState.failed;
+
+  /// SOUND-VOICE 5.1: no trip voice while a call rings or is on; every
+  /// state change passes here.
+  @override
+  void notifyListeners() {
+    CallPresence.update(this, !over);
+    super.notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    CallPresence.update(this, false);
+    super.dispose();
+  }
 
   void _set(TripCallState next) {
     if (over) return;

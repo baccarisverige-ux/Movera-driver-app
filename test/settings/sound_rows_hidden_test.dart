@@ -7,8 +7,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../design/design_pages_harness.dart';
 
-/// Sound & voice: the two switches and the two buttons that do nothing yet
-/// are not on the page; what was stored for them stays.
+/// Sound & voice: the two switches and the two buttons that did nothing
+/// were hidden (not built = not shown); SOUND-VOICE built them, so every
+/// row is shown now. What was stored before stays.
 void main() {
   setUpAll(loadDesignFonts);
   setUp(() => SharedPreferences.setMockInitialValues({}));
@@ -16,20 +17,20 @@ void main() {
   Future<void> saved(Map<String, dynamic> values) =>
       SettingsRepository().save('sound', values);
 
-  testWidgets('does not show the rows that did nothing', (t) async {
+  testWidgets('shows the rows that work now', (t) async {
     await pumpDesignPage(t, const SoundAndVoice());
     await t.pump(const Duration(milliseconds: 400));
     expect(find.text(tr.generalVolume), findsOneWidget);
     expect(find.text(tr.readRiderMessages), findsOneWidget);
-    for (final gone in [
+    for (final shown in [
       tr.voiceNavigation,
       tr.spokenTurnsWhileYouDrive,
       tr.alwaysPlayTripRequests,
-      tr.playsEvenWhenPhoneIsSilent,
       tr.testAlerts,
       tr.testVoice,
     ]) {
-      expect(find.text(gone), findsNothing, reason: gone);
+      await t.scrollUntilVisible(find.text(shown), 200);
+      expect(find.text(shown), findsOneWidget, reason: shown);
     }
   });
 
@@ -42,13 +43,20 @@ void main() {
     });
     await pumpDesignPage(t, const SoundAndVoice());
     await t.pump(const Duration(milliseconds: 400));
-    await t.tap(find.byType(MoveraSwitch).last);
+    final rider = find.ancestor(
+      of: find.text(tr.readRiderMessages),
+      matching: find.byType(MoveraSwitchRow),
+    );
+    await t.tap(
+      find.descendant(of: rider, matching: find.byType(MoveraSwitch)),
+    );
     await t.pump(const Duration(milliseconds: 400));
-    expect(await SettingsRepository().read('sound'), {
-      'generalVolume': .8,
-      'alwaysPlayRequests': false,
-      'voiceNavigation': false,
-      'readRiderMessages': true,
-    });
+    final stored = await SettingsRepository().read('sound');
+    expect(stored, containsPair('generalVolume', .8));
+    expect(stored, containsPair('alwaysPlayRequests', false));
+    expect(stored, containsPair('voiceNavigation', false));
+    expect(stored, containsPair('readRiderMessages', true));
+    // His own choices: the volume (not the old start) and this switch.
+    expect(stored['own'], ['generalVolume', 'readRiderMessages']);
   });
 }

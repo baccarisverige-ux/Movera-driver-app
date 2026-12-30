@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
 import 'package:movera/core/logging/trace_log.dart';
+import 'package:movera/core/sound/sound_settings.dart';
 
 /// The app's own short sounds (made for Movera, no outside files):
 /// `assets/sounds/chat_message.wav` for a new chat message (§78
@@ -195,7 +196,8 @@ class AudioTonePlayer implements TonePlayer {
     TraceLog.instance.sound('play', asset, caller: 'AppTones');
     await a.stop();
     await a.setReleaseMode(ReleaseMode.stop);
-    await a.play(AssetSource(asset));
+    // SOUND-VOICE 5.3: every Movera sound at the General volume.
+    await a.play(AssetSource(asset), volume: SoundSettings.volume.value);
   });
 
   @override
@@ -203,7 +205,7 @@ class AudioTonePlayer implements TonePlayer {
     _asset = asset;
     TraceLog.instance.sound('loop', asset, caller: 'AppTones');
     await a.setReleaseMode(ReleaseMode.loop);
-    await a.play(AssetSource(asset));
+    await a.play(AssetSource(asset), volume: SoundSettings.volume.value);
   });
 
   @override

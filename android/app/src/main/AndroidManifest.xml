@@ -20,6 +20,11 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <!-- v0.18.38 §62 (fix job 8): in-app calls (WebRTC audio, speaker switch). -->
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <!-- SOUND-VOICE plan 5.7 (owner Q8): the phone light blinks with Flash for
+         requests (torch_light, CameraManager.setTorchMode: no camera access,
+         no question to the driver). A phone without a light still installs. -->
+    <uses-permission android:name="android.permission.FLASHLIGHT" />
+    <uses-feature android:name="android.hardware.camera.flash" android:required="false" />
 
     <application
         android:label="Movera Driver"

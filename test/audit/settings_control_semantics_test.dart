@@ -72,7 +72,8 @@ void main() {
           find.bySemanticsLabel('General volume'),
         );
         expect(node.getSemanticsData().label, 'General volume');
-        expect(node.getSemanticsData().value, '35%');
+        // SOUND-VOICE (owner Q9): the start is 70 %.
+        expect(node.getSemanticsData().value, '70%');
         tester.binding.performSemanticsAction(
           SemanticsActionEvent(
             viewId: tester.view.viewId,
@@ -82,7 +83,7 @@ void main() {
         );
         await tester.pumpAndSettle();
         final value = tester.widget<Slider>(find.byType(Slider)).value;
-        expect(value, greaterThan(.35));
+        expect(value, greaterThan(.7));
         expect(
           (await SettingsRepository().read('sound'))['generalVolume'],
           value,

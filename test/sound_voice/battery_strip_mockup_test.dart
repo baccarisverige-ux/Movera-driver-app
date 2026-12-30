@@ -25,8 +25,9 @@ import 'sound_voice_mockups.dart';
 /// SOUND-VOICE step 0, mockup 5: the orange low battery banner above the
 /// REAL Home (MoveraApp, the map painted by the dark mode G3 stand-in: no
 /// Google tiles in a test), the page starting below it. Light and dark:
-/// the banner is the batteryBanner token; black words (batteryBannerInk)
-/// read 4.5:1, white words do not (both pictured for the owner). With SOUND_SHOTS set
+/// the banner is the batteryBanner token, the same orange in both modes;
+/// black words read 4.5:1, white words do not; owner 30 Dec chose white
+/// (batteryBannerInk), his exception to 4.5:1. With SOUND_SHOTS set
 /// to a folder it writes light | dark in one picture (never in CI).
 void main() {
   final shots = Platform.environment['SOUND_SHOTS'];
@@ -184,6 +185,8 @@ void main() {
               (mode == ThemeMode.dark ? moveraDarkTheme() : moveraLightTheme())
                   .extension<MoveraTokens>()!;
           expect(t.widget<Material>(strip).color, k.batteryBanner);
+          // Owner 30 Dec: the same orange #FE6E00 at night.
+          expect(k.batteryBanner, const Color(0xFFFE6E00));
           final text = tr.soundBatteryBanner(25);
           expect(find.text(text), findsOneWidget);
           final issues = await contrastIssuesOnScreen(t, key, mode: mode);
@@ -192,7 +195,8 @@ void main() {
               if (i.text == text) i,
           ];
           if (white) {
-            // White on the orange: under 4.5:1, shown for the owner only.
+            // White on the orange: under 4.5:1; owner 30 Dec chose white.
+            expect(k.batteryBannerInk, const Color(0xFFFFFFFF));
             expect(onStrip, hasLength(1));
             expect(onStrip.single.ratio, lessThan(4.5));
           } else {

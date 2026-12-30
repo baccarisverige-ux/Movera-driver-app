@@ -1,0 +1,549 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:movera/core/chat/chat_speech_io.dart';
+import 'package:movera/core/content/driver_app_texts.dart';
+import 'package:movera/core/geo/geo_point.dart';
+import 'package:movera/core/l10n/driver_l10n.dart';
+import 'package:movera/core/navigation/navigation_voice.dart';
+import 'package:movera/core/navigation/route_progress.dart';
+import 'package:movera/core/ride/active_ride_repository.dart';
+import 'package:movera/core/routing/route_instruction.dart';
+import 'package:movera/core/routing/route_repository.dart';
+import 'package:movera/core/settings/settings_repository.dart';
+import 'package:movera/core/sound/app_tones.dart';
+import 'package:movera/core/sound/low_battery_watch.dart';
+import 'package:movera/core/sound/radar_offer_sound.dart';
+import 'package:movera/core/sound/sound_settings.dart';
+import 'package:movera/core/sound/trip_voice.dart';
+import 'package:movera/core/sound/voice_engine.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'sound_fakes.dart';
+
+/// Records what the offer sound's player is asked to play.
+class _Audio implements AudioPlayer {
+  final List<(double?, AudioContext?)> plays = [];
+  @override
+  Future<void> play(
+    Source source, {
+    double? volume,
+    double? balance,
+    AudioContext? ctx,
+    Duration? position,
+    PlayerMode? mode,
+  }) async => plays.add((volume, ctx));
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => Future<void>.value();
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  late FakeVoiceEngine engine;
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    SoundSettings.debugReset();
+    TripVoice.debugReset();
+    TripAnnouncer.debugReset();
+    CallPresence.debugReset();
+    FlashAlert.debugReset();
+    engine = FakeVoiceEngine();
+    TripVoice.debugEngine = engine;
+    DriverAppTexts.language = 'en';
+  });
+  tearDown(() {
+    SoundSettings.debugReset();
+    TripVoice.debugReset();
+    TripAnnouncer.debugReset();
+    CallPresence.debugReset();
+    FlashAlert.debugReset();
+    DriverAppTexts.language = 'en';
+  });
+
+  group('start values (contract v0.18.346 driverSound)', () {
+    test('an older server (no driverSound) gives the plan 4a values', () {
+      SoundSettings.acceptConfig(null);
+      final d = SoundSettings.defaults;
+      expect(d.voiceId, 'clear');
+      expect(d.tripEvents, isTrue);
+      expect(d.deviceIssues, isTrue);
+      expect(d.navigationVoice, isFalse);
+      expect(d.navigationLower, isFalse);
+      expect(d.alwaysPlayRequests, isTrue);
+      expect(d.flash, isFalse);
+      expect(d.torch, isTrue);
+      expect(d.vibrate, isTrue);
+      expect(d.volume, .7);
+      expect(d.batteryWarnFirst, 25);
+      expect(d.batteryWarnSecond, 15);
+      expect(SoundSettings.volume.value, .7);
+      expect(SoundSettings.navigationVoice.value, isFalse);
+    });
+
+    test('the contract copy\'s configDefaults.driverSound reads as the '
+        'same values', () {
+      final file = File('contracts/contract.json');
+      final doc = jsonDecode(file.readAsStringSync()) as Map<String, dynamic>;
+      final served = (doc['configDefaults'] as Map?)?['driverSound'];
+      // The copy on main has none until 0.18.346 is merged: the same
+      // values then (an older server).
+      final d = DriverSoundDefaults.fromJson(served);
+      expect(d.voiceId, DriverSoundDefaults.standard.voiceId);
+      expect(d.volume, DriverSoundDefaults.standard.volume);
+      expect(d.navigationVoice, DriverSoundDefaults.standard.navigationVoice);
+    });
+
+    test('a served value is used; a bad key is its start value', () {
+      SoundSettings.acceptConfig({
+        'voiceId': 'deep',
+        'tripEvents': false,
+        'navigationVoice': true,
+        'flash': 'yes',
+        'volume': 1.5,
+        'batteryWarnFirst': 30,
+        'batteryWarnSecond': 40,
+      });
+      expect(SoundSettings.voiceId.value, 'deep');
+      expect(SoundSettings.tripEvents.value, isFalse);
+      expect(SoundSettings.navigationVoice.value, isTrue);
+      expect(SoundSettings.flash.value, isFalse);
+      expect(SoundSettings.volume.value, .7);
+      // The second level must be below the first: both start values.
+      expect(SoundSettings.defaults.batteryWarnFirst, 25);
+      expect(SoundSettings.defaults.batteryWarnSecond, 15);
+      SoundSettings.acceptConfig({'voiceId': 'nobody'});
+      expect(SoundSettings.voiceId.value, 'clear');
+    });
+
+    test('the driver\'s own choice always wins over the start value', () async {
+      final repo = SettingsRepository();
+      SoundSettings.acceptConfig({'volume': .4, 'tripEvents': true});
+      await repo.save(
+        'sound',
+        Map<String, dynamic>.of(
+          SoundSettings.choose('sound', 'tripEvents', false),
+        ),
+      );
+      SoundSettings.reset();
+      await SoundSettings.restore(repository: repo);
+      SoundSettings.acceptConfig({'volume': .4, 'tripEvents': true});
+      expect(SoundSettings.tripEvents.value, isFalse);
+      // Not changed by him: the start value.
+      expect(SoundSettings.volume.value, .4);
+    });
+
+    test('sections the old screens saved whole: only what differs from the '
+        'old start counts; hidden rows never did', () async {
+      final repo = SettingsRepository();
+      await repo.save('sound', {
+        'generalVolume': .35,
+        'alwaysPlayRequests': true,
+        'voiceNavigation': true,
+        'readRiderMessages': false,
+      });
+      await repo.save('accessibility', {'flash': false, 'vibration': true});
+      await SoundSettings.restore(repository: repo);
+      expect(SoundSettings.volume.value, .7, reason: 'never dragged');
+      expect(SoundSettings.navigationVoice.value, isFalse, reason: 'hidden');
+      expect(SoundSettings.readRiderMessagesOwn, isFalse);
+      await repo.save('sound', {'generalVolume': .9});
+      await repo.save('accessibility', {'flash': true, 'vibration': false});
+      await SoundSettings.restore(repository: repo);
+      expect(SoundSettings.volume.value, .9);
+      expect(SoundSettings.flash.value, isTrue);
+      expect(OfferAlertSettings.vibrate.value, isFalse);
+    });
+  });
+
+  group('the trip voice', () {
+    test('10 Movera voices, each a different voice, pitch and speed', () {
+      expect(TripVoicePreset.all.map((p) => p.id), tripVoiceIds);
+      final phone = [
+        for (var i = 0; i < 6; i++)
+          PhoneVoice(name: 'sv voice $i', locale: 'sv-SE'),
+        const PhoneVoice(name: 'en voice', locale: 'en-GB'),
+      ];
+      final made = {
+        for (final p in TripVoicePreset.all)
+          (p.pick(phone, 'sv-SE'), p.pitch, p.rate),
+      };
+      expect(made, hasLength(10));
+      for (final (voice, _, _) in made) {
+        expect(voice!.locale, 'sv-SE', reason: 'the app language only');
+      }
+      // A phone without a voice for the language: its default voice.
+      expect(TripVoicePreset.byId('calm').pick(phone, 'fr-FR'), isNull);
+      // A short list wraps round.
+      expect(
+        TripVoicePreset.byId('strong').pick(phone.take(2).toList(), 'sv-SE'),
+        phone[1],
+      );
+    });
+
+    test('the chosen voice at the volume; navigation 30 % lower only with '
+        'the switch on', () async {
+      SoundSettings.acceptConfig({'volume': .8, 'voiceId': 'slow'});
+      TripVoice.speak('Hej', kind: VoiceKind.message, language: 'sv');
+      TripVoice.speak('Sväng', kind: VoiceKind.navigation, language: 'sv');
+      await pumpEventQueue();
+      expect(engine.said.map((l) => l.text), ['Hej', 'Sväng']);
+      final slow = TripVoicePreset.byId('slow');
+      expect(engine.said.first.locale, 'sv-SE');
+      expect(engine.said.first.rate, slow.rate);
+      expect(engine.said.first.pitch, slow.pitch);
+      expect(engine.said.first.volume, .8);
+      expect(engine.said.last.volume, .8);
+      SoundSettings.acceptConfig({'volume': .8, 'navigationLower': true});
+      expect(TripVoice.volumeFor(VoiceKind.navigation), closeTo(.56, 1e-9));
+      expect(TripVoice.volumeFor(VoiceKind.event), .8);
+    });
+
+    test('one at a time; a new turn replaces one not yet said; a sample '
+        'replaces all', () async {
+      final hold = Completer<void>();
+      engine.hold = hold.future;
+      TripVoice.speak('first', kind: VoiceKind.event);
+      await pumpEventQueue();
+      TripVoice.speak('turn 1', kind: VoiceKind.navigation);
+      TripVoice.speak('event', kind: VoiceKind.event);
+      TripVoice.speak('turn 2', kind: VoiceKind.navigation);
+      expect(engine.said.map((l) => l.text), ['first']);
+      engine.hold = null;
+      hold.complete();
+      await pumpEventQueue();
+      expect(engine.said.map((l) => l.text), ['first', 'event', 'turn 2']);
+      final stops = engine.stops;
+      TripVoice.speak('sample', kind: VoiceKind.test, voiceId: 'deep');
+      await pumpEventQueue();
+      expect(engine.stops, stops + 1);
+      expect(engine.said.last.text, 'sample');
+      expect(engine.said.last.pitch, TripVoicePreset.byId('deep').pitch);
+    });
+
+    test('never during a call', () async {
+      final call = Object();
+      CallPresence.update(call, true);
+      expect(TripVoice.speak('Hej', kind: VoiceKind.message), isFalse);
+      await pumpEventQueue();
+      expect(engine.said, isEmpty);
+      CallPresence.update(call, false);
+      expect(TripVoice.speak('Hej', kind: VoiceKind.message), isTrue);
+      await pumpEventQueue();
+      expect(engine.said, hasLength(1));
+    });
+
+    test('a call that starts stops the voice and drops what waits', () async {
+      final hold = Completer<void>();
+      engine.hold = hold.future;
+      TripVoice.speak('a', kind: VoiceKind.event);
+      TripVoice.speak('b', kind: VoiceKind.event);
+      await pumpEventQueue();
+      CallPresence.update(Object(), true);
+      expect(engine.stops, 1);
+      hold.complete();
+      await pumpEventQueue();
+      expect(engine.said.map((l) => l.text), ['a']);
+    });
+
+    test(
+      'rider messages go through it (Read rider messages keeps working)',
+      () async {
+        SoundSettings.acceptConfig({'volume': .5, 'voiceId': 'warm'});
+        expect(deviceSpeak('Bonjour', 'fr'), isTrue);
+        await pumpEventQueue();
+        expect(engine.said.single.text, 'Bonjour');
+        expect(engine.said.single.locale, 'fr-FR');
+        expect(engine.said.single.volume, .5);
+        expect(engine.said.single.pitch, TripVoicePreset.byId('warm').pitch);
+      },
+    );
+  });
+
+  group('trip events, device issues, navigation', () {
+    late List<String> said;
+    setUp(() {
+      said = [];
+      TripAnnouncer.debugSaid = said.add;
+    });
+
+    test('the 8 trip events only with Announce trip events on', () {
+      for (final e in TripEvent.values) {
+        expect(TripAnnouncer.event(e), isTrue);
+      }
+      expect(said, [for (final e in TripEvent.values) 'event:${e.name}']);
+      said.clear();
+      SoundSettings.choose('sound', 'tripEvents', false);
+      expect(TripAnnouncer.event(TripEvent.arrived), isFalse);
+      expect(said, isEmpty);
+    });
+
+    test('once per trip when the server repeats it', () {
+      expect(TripAnnouncer.event(TripEvent.riderCancelled, once: 't1'), isTrue);
+      expect(
+        TripAnnouncer.event(TripEvent.riderCancelled, once: 't1'),
+        isFalse,
+      );
+      expect(TripAnnouncer.event(TripEvent.riderCancelled, once: 't2'), isTrue);
+    });
+
+    test('the 4 device issues only with Announce device issues on, the same '
+        'one not again within a minute', () {
+      var now = DateTime(2026, 12, 30, 18);
+      TripAnnouncer.debugClock = () => now;
+      for (final i in DeviceIssue.values) {
+        expect(TripAnnouncer.device(i, percent: 25), isTrue);
+      }
+      expect(TripAnnouncer.device(DeviceIssue.gpsLost), isFalse);
+      now = now.add(const Duration(seconds: 61));
+      expect(TripAnnouncer.device(DeviceIssue.gpsLost), isTrue);
+      SoundSettings.choose('sound', 'deviceIssues', false);
+      now = now.add(const Duration(minutes: 5));
+      expect(TripAnnouncer.device(DeviceIssue.noInternet), isFalse);
+    });
+
+    test('the words in the app language', () {
+      TripAnnouncer.debugSaid = null;
+      for (final lang in const ['sv', 'fr', 'en']) {
+        DriverAppTexts.language = lang;
+        expect(tr.soundSayBattery(15), contains('15'));
+        expect(tr.soundSayNewRequest, isNotEmpty);
+      }
+    });
+
+    test('navigation: each turn once, under 500 m, only with Voice '
+        'navigation on; 1 minute left; arrived', () {
+      const at = GeoPoint(59.33, 18.06);
+      const turn = RouteInstruction(
+        type: RouteManeuverType.turn,
+        modifier: 'right',
+        text: 'Turn right',
+        distanceMeters: 300,
+        maneuverLocation: at,
+      );
+      const arrive = RouteInstruction(
+        type: RouteManeuverType.arrive,
+        modifier: '',
+        text: 'Arrive',
+        distanceMeters: 0,
+        maneuverLocation: at,
+      );
+      const route = RoadRoute(
+        points: [at, at],
+        distanceMeters: 6000,
+        durationSeconds: 600,
+      );
+      RouteProgress p(
+        int i,
+        RouteInstruction? next,
+        double toTurn,
+        double left,
+      ) => RouteProgress(
+        closestIndex: 0,
+        distanceFromRouteMeters: 0,
+        remainingMeters: left,
+        instructionIndex: i,
+        nextInstruction: next,
+        distanceToManeuverMeters: toTurn,
+        offRoute: false,
+      );
+      const banner = NavigationBanner(
+        primary: 'In 300 m, turn right',
+        distanceLabel: '300 m',
+      );
+      final voice = NavigationVoice();
+      void go(RouteProgress progress) => voice.update(
+        stage: ActiveRideStage.onTrip,
+        progress: progress,
+        banner: banner,
+        route: route,
+      );
+      go(p(1, turn, 900, 5000));
+      expect(said, isEmpty, reason: 'off by default (owner Q7)');
+      SoundSettings.choose('sound', 'voiceNavigation', true);
+      go(p(1, turn, 900, 5000));
+      expect(said, isEmpty, reason: 'still far');
+      go(p(1, turn, 450, 4500));
+      go(p(1, turn, 200, 4300));
+      expect(said, ['nav:In 300 m, turn right']);
+      go(p(2, arrive, 400, 400));
+      expect(said.last, 'event:oneMinute');
+      go(p(2, arrive, 300, 300));
+      expect(said.where((s) => s == 'event:oneMinute'), hasLength(1));
+      go(p(2, arrive, 10, 10));
+      expect(said.last, 'event:arrived');
+      go(p(2, arrive, 5, 5));
+      expect(said.where((s) => s == 'event:arrived'), hasLength(1));
+    });
+  });
+
+  group('flash and torch', () {
+    test('off: nothing blinks', () {
+      expect(FlashAlert.blink(), isFalse);
+      expect(FlashAlert.lit.value, isFalse);
+    });
+
+    testWidgets('3 blinks, 180 ms on / 180 ms off, the torch with each', (
+      t,
+    ) async {
+      final torch = FakeTorch();
+      FlashAlert.torch = torch;
+      SoundSettings.choose('accessibility', 'flash', true);
+      final seen = <bool>[];
+      void note() => seen.add(FlashAlert.lit.value);
+      FlashAlert.lit.addListener(note);
+      addTearDown(() => FlashAlert.lit.removeListener(note));
+      expect(FlashAlert.blink(), isTrue);
+      expect(FlashAlert.blink(), isFalse, reason: 'the same blink');
+      await t.pump();
+      expect(FlashAlert.lit.value, isTrue);
+      await t.pump(const Duration(milliseconds: 179));
+      expect(FlashAlert.lit.value, isTrue);
+      await t.pump(const Duration(milliseconds: 2));
+      expect(FlashAlert.lit.value, isFalse);
+      for (var i = 0; i < 20; i++) {
+        await t.pump(const Duration(milliseconds: 100));
+      }
+      expect(seen, [true, false, true, false, true, false]);
+      expect(torch.log, ['on', 'off', 'on', 'off', 'on', 'off']);
+      expect(FlashAlert.blink(), isTrue, reason: 'the next request');
+      for (var i = 0; i < 20; i++) {
+        await t.pump(const Duration(milliseconds: 100));
+      }
+    });
+
+    for (final busy in [false, true]) {
+      testWidgets('no torch, or the camera busy ($busy): the screen still '
+          'blinks, no error', (t) async {
+        final torch = busy ? FakeTorch(busy: true) : FakeTorch(has: false);
+        FlashAlert.torch = torch;
+        SoundSettings.choose('accessibility', 'flash', true);
+        var blinks = 0;
+        void count() {
+          if (FlashAlert.lit.value) blinks++;
+        }
+
+        FlashAlert.lit.addListener(count);
+        addTearDown(() => FlashAlert.lit.removeListener(count));
+        FlashAlert.blink();
+        for (var i = 0; i < 20; i++) {
+          await t.pump(const Duration(milliseconds: 100));
+        }
+        expect(blinks, 3);
+        expect(torch.log.where((l) => l == 'on'), isEmpty);
+      });
+    }
+  });
+
+  group('low battery', () {
+    late FakeBattery battery;
+    late LowBatteryWatch watch;
+    late List<String> said;
+    setUp(() {
+      battery = FakeBattery();
+      watch = LowBatteryWatch(reader: battery);
+      said = [];
+      TripAnnouncer.debugSaid = said.add;
+    });
+
+    test('25 % then 15 %, X until the next level, said once each', () async {
+      await watch.check();
+      expect(watch.banner, isNull);
+      battery.percent = 25;
+      await watch.check();
+      expect(watch.banner, 25);
+      expect(said, ['device:battery']);
+      watch.close();
+      expect(watch.banner, isNull);
+      battery.percent = 20;
+      await watch.check();
+      expect(watch.banner, isNull, reason: 'closed until the next level');
+      battery.percent = 15;
+      await watch.check();
+      expect(watch.banner, 15);
+      expect(said, ['device:battery', 'device:battery']);
+      battery.percent = 12;
+      await watch.check();
+      expect(watch.banner, 12);
+      expect(said, hasLength(2));
+    });
+
+    test('not while charging; all again once above the first level', () async {
+      battery
+        ..percent = 20
+        ..plugged = true;
+      await watch.check();
+      expect(watch.banner, isNull);
+      expect(said, isEmpty);
+      battery.plugged = false;
+      await watch.check();
+      expect(watch.banner, 20);
+      watch.close();
+      battery.percent = 40;
+      await watch.check();
+      battery.percent = 24;
+      await watch.check();
+      expect(watch.banner, 24);
+      expect(said, hasLength(2));
+    });
+
+    test('the banner shows with the voice off', () async {
+      SoundSettings.choose('sound', 'deviceIssues', false);
+      TripAnnouncer.debugSaid = null;
+      battery.percent = 10;
+      await watch.check();
+      expect(watch.banner, 10);
+      await pumpEventQueue();
+      expect(engine.said, isEmpty);
+    });
+  });
+
+  group('volume and Always play on the sounds', () {
+    test('the offer sound plays at the volume, with the alarm context while '
+        'Always play is on; off = today\'s (then the default once)', () async {
+      final audio = _Audio();
+      final player = AudioRadarSound(create: () => audio);
+      SoundSettings.acceptConfig({'volume': .6});
+      await player.startLoop();
+      expect(audio.plays.last.$1, .6);
+      expect(audio.plays.last.$2, same(AudioRadarSound.alwaysContext));
+      expect(
+        AudioRadarSound.alwaysContext.android.usageType,
+        AndroidUsageType.alarm,
+      );
+      expect(
+        AudioRadarSound.alwaysContext.iOS.category,
+        AVAudioSessionCategory.playback,
+      );
+      SoundSettings.choose('sound', 'alwaysPlayRequests', false);
+      await player.startLoop();
+      expect(audio.plays.last.$2, isNotNull, reason: 'back to the default');
+      expect(audio.plays.last.$2, isNot(same(AudioRadarSound.alwaysContext)));
+      await player.playOnce();
+      expect(audio.plays.last.$2, isNull, reason: 'today\'s sound');
+      await player.dispose();
+    });
+
+    test('the app tones play at the volume', () async {
+      final audio = _Audio();
+      final tones = AudioTonePlayer(create: () => audio);
+      SoundSettings.choose('sound', 'generalVolume', .3);
+      await tones.playOnce(AppTones.chatMessage);
+      await tones.loop(AppTones.callRing);
+      expect(audio.plays.map((p) => p.$1), [.3, .3]);
+      await tones.dispose();
+    });
+
+    test('Test alerts plays the offer sound once', () async {
+      var played = 0;
+      RadarOfferSound.debugTest = () => played++;
+      addTearDown(() => RadarOfferSound.debugTest = null);
+      await RadarOfferSound.playTest();
+      expect(played, 1);
+    });
+  });
+}

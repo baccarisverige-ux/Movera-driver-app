@@ -1068,13 +1068,14 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
   final Color flashBlink;
 
   /// The orange low battery banner at the top (owner 2026-12-30, his
-  /// picture battery-banner-owner-ai.png): the owner's orange by day, a
-  /// little softer at night (PROPOSAL).
+  /// picture battery-banner-owner-ai.png): the owner's orange #FE6E00, the
+  /// same in both modes (owner 30 Dec: the same orange at night).
   final Color batteryBanner;
 
-  /// Black words and icon on [batteryBanner] (7.4:1 light, 5.9:1 dark), the
-  /// same in both modes. White words ([onBrand]) read only 2.8:1 / 3.6:1
-  /// there: the owner chooses (both shown in the mockup).
+  /// White words and icon on [batteryBanner], the same in both modes:
+  /// owner 30 Dec chose white. White reads 2.8:1 there, below the 4.5:1
+  /// rule: the owner's own exception (black, 7.4:1, was shown and not
+  /// chosen).
   final Color batteryBannerInk;
 
   static const light = _moveraLight;

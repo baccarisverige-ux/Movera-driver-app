@@ -6712,6 +6712,49 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get soundSaySample =>
+      'Bonjour, voici votre voix Movera pour les trajets.';
+
+  @override
+  String get soundSayNewRequest => 'Nouvelle demande de trajet.';
+
+  @override
+  String get soundSayRiderCancelled => 'Le passager a annulé le trajet.';
+
+  @override
+  String get soundSayRiderOnTheWay => 'Le passager arrive.';
+
+  @override
+  String get soundSayWaitingStarted => 'Le temps d’attente a commencé.';
+
+  @override
+  String get soundSayTripStarted => 'Trajet commencé.';
+
+  @override
+  String get soundSayOneMinute => 'Destination dans une minute.';
+
+  @override
+  String get soundSayArrived => 'Vous êtes arrivé.';
+
+  @override
+  String get soundSayRouteChanged => 'Le passager a modifié l’itinéraire.';
+
+  @override
+  String get soundSayNoInternet => 'Pas de connexion internet.';
+
+  @override
+  String get soundSayGpsLost => 'Signal GPS perdu.';
+
+  @override
+  String get soundSaySoundOff =>
+      'Le son du téléphone est coupé ou très bas. Vous pourriez manquer des demandes.';
+
+  @override
+  String soundSayBattery(int percent) {
+    return 'Batterie $percent pour cent. Branchez le téléphone.';
+  }
+
+  @override
   String get staleFixBanner => 'Votre position est ancienne — ouvrez Movera';
 
   @override

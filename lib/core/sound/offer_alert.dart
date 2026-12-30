@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:movera/core/dispatch/dispatch_repository.dart';
 import 'package:movera/core/settings/settings_repository.dart';
 import 'package:movera/core/sound/phone_sound.dart';
+import 'package:movera/core/sound/sound_settings.dart';
 
 import 'package:movera/core/sound/device_sound_io.dart'
     if (dart.library.js_interop) 'package:movera/core/sound/device_sound_web.dart';
@@ -31,20 +32,15 @@ abstract final class OfferAlertSettings {
   /// Owner 2026-10-31: on for every driver until he turns it off.
   static final ValueNotifier<bool> vibrate = ValueNotifier<bool>(true);
 
-  /// Reads the saved setting (on when there is none).
-  static Future<void> restore({SettingsRepository? repository}) async {
-    try {
-      final data = await (repository ?? SettingsRepository()).read(
-        'accessibility',
-      );
-      vibrate.value = data['vibration'] != false;
-    } catch (_) {
-      // Unreadable settings: keep what is known.
-    }
-  }
+  /// Reads the saved setting (the start value, on, when there is none).
+  /// SOUND-VOICE: with every other sound and flash choice
+  /// ([SoundSettings.restore]); the start value comes from the config
+  /// (`driverSound.vibrate`).
+  static Future<void> restore({SettingsRepository? repository}) =>
+      SoundSettings.restore(repository: repository);
 
-  /// Sign-out: the next driver starts with the default (on).
-  static void reset() => vibrate.value = true;
+  /// Sign-out: the next driver starts with the start values (on).
+  static void reset() => SoundSettings.reset();
 }
 
 /// One vibration for an offer that rings, only with the setting on.

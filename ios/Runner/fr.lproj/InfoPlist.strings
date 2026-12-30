@@ -1,2 +1,4 @@
 /* Fable review 2026-12-02: the Face ID permission text in the app's languages. */
 "NSFaceIDUsageDescription" = "Movera Driver utilise Face ID pour vous connecter sans code SMS. Votre visage ne quitte jamais votre téléphone.";
+/* SOUND-VOICE plan 5.7 (owner Q8, 2026-12-30): the camera text, also for the phone light of Flash for requests. */
+"NSCameraUsageDescription" = "Movera Driver utilise l’appareil photo pour les photos du véhicule et des documents que vous choisissez de joindre, et la lampe du téléphone pour clignoter à l’arrivée d’une demande de trajet (Flash pour les demandes).";

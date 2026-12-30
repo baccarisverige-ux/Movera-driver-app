@@ -68,6 +68,8 @@ extension _AcceptRideTripOutcome on _AcceptRideState {
         : event.status!;
     try {
       if (status == TripStatus.cancelledByRider) {
+        // SOUND-VOICE 5.6: "The rider cancelled the trip."
+        TripAnnouncer.event(TripEvent.riderCancelled, once: widget.tripId);
         // Q6 (contract v0.18.7): what the driver gets is
         // `cancellation.driverShare`. `cancelFee` is the RIDER's fee: it is
         // never shown as the driver's money (checker round 1); only "no

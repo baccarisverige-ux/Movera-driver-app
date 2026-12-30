@@ -284,7 +284,7 @@ const _moveraLight = MoveraTokens(
   nextBlue: Color(0xFF3B5BDB),
   flashBlink: Color(0x59FFFFFF),
   batteryBanner: Color(0xFFFE6E00),
-  batteryBannerInk: Color(0xFF000000),
+  batteryBannerInk: Color(0xFFFFFFFF),
 );
 
 /// [MoveraTokens.dark].
@@ -552,8 +552,8 @@ const _moveraDark = MoveraTokens(
   stopSquare: Color(0xFF8E939C),
   nextBlue: Color(0xFF8BA0EA),
   flashBlink: Color(0x59FFFFFF),
-  batteryBanner: Color(0xFFE06200),
-  batteryBannerInk: Color(0xFF000000),
+  batteryBanner: Color(0xFFFE6E00),
+  batteryBannerInk: Color(0xFFFFFFFF),
 );
 
 /// [MoveraTokens.copyWith] with the tokens to change (kept here, in the

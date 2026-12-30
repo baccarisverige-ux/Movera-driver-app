@@ -5939,6 +5939,63 @@
       }
     }
   },
+  "soundSaySample": "Hello, this is your Movera trip voice.",
+  "@soundSaySample": {
+    "description": "Sound & voice job, logic (plan 5.6, owner Q4/Q5 2026-12-30): what the trip voice says: the sample of Test voice and of each voice's play button. fr/sv: PROPOSAL for the owner's word check."
+  },
+  "soundSayNewRequest": "New trip request.",
+  "@soundSayNewRequest": {
+    "description": "Sound & voice job, logic (plan 5.6, owner Q4/Q5 2026-12-30): what the trip voice says: trip event: a new request that rings. fr/sv: PROPOSAL for the owner's word check."
+  },
+  "soundSayRiderCancelled": "The rider cancelled the trip.",
+  "@soundSayRiderCancelled": {
+    "description": "Sound & voice job, logic (plan 5.6, owner Q4/Q5 2026-12-30): what the trip voice says: trip event: rider cancelled. fr/sv: PROPOSAL for the owner's word check."
+  },
+  "soundSayRiderOnTheWay": "The rider is on the way.",
+  "@soundSayRiderOnTheWay": {
+    "description": "Sound & voice job, logic (plan 5.6, owner Q4/Q5 2026-12-30): what the trip voice says: trip event: rider on the way. fr/sv: PROPOSAL for the owner's word check."
+  },
+  "soundSayWaitingStarted": "Waiting time has started.",
+  "@soundSayWaitingStarted": {
+    "description": "Sound & voice job, logic (plan 5.6, owner Q4/Q5 2026-12-30): what the trip voice says: trip event: waiting time started. fr/sv: PROPOSAL for the owner's word check."
+  },
+  "soundSayTripStarted": "Trip started.",
+  "@soundSayTripStarted": {
+    "description": "Sound & voice job, logic (plan 5.6, owner Q4/Q5 2026-12-30): what the trip voice says: trip event: trip started. fr/sv: PROPOSAL for the owner's word check."
+  },
+  "soundSayOneMinute": "One minute to the destination.",
+  "@soundSayOneMinute": {
+    "description": "Sound & voice job, logic (plan 5.6, owner Q4/Q5 2026-12-30): what the trip voice says: trip event: 1 minute to destination. fr/sv: PROPOSAL for the owner's word check."
+  },
+  "soundSayArrived": "You have arrived.",
+  "@soundSayArrived": {
+    "description": "Sound & voice job, logic (plan 5.6, owner Q4/Q5 2026-12-30): what the trip voice says: trip event: arrived. fr/sv: PROPOSAL for the owner's word check."
+  },
+  "soundSayRouteChanged": "The rider changed the route.",
+  "@soundSayRouteChanged": {
+    "description": "Sound & voice job, logic (plan 5.6, owner Q4/Q5 2026-12-30): what the trip voice says: trip event: route changed by the rider. fr/sv: PROPOSAL for the owner's word check."
+  },
+  "soundSayNoInternet": "No internet connection.",
+  "@soundSayNoInternet": {
+    "description": "Sound & voice job, logic (plan 5.6, owner Q4/Q5 2026-12-30): what the trip voice says: device issue: no internet. fr/sv: PROPOSAL for the owner's word check."
+  },
+  "soundSayGpsLost": "GPS signal lost.",
+  "@soundSayGpsLost": {
+    "description": "Sound & voice job, logic (plan 5.6, owner Q4/Q5 2026-12-30): what the trip voice says: device issue: GPS lost. fr/sv: PROPOSAL for the owner's word check."
+  },
+  "soundSaySoundOff": "The phone sound is off or very low. You may miss requests.",
+  "@soundSaySoundOff": {
+    "description": "Sound & voice job, logic (plan 5.6, owner Q4/Q5 2026-12-30): what the trip voice says: device issue: phone sound off or very low. fr/sv: PROPOSAL for the owner's word check."
+  },
+  "soundSayBattery": "Battery {percent} percent. Charge your phone.",
+  "@soundSayBattery": {
+    "description": "Sound & voice job, logic (plan 5.6, owner Q4/Q5 2026-12-30): what the trip voice says: device issue: low battery, at 25 % then 15 %. fr/sv: PROPOSAL for the owner's word check.",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "staleFixBanner": "Your position is old — open Movera",
   "@staleFixBanner": {
     "description": "Banner under the online strip when the driver's last sent position nears the server's limit and the driver would soon be dropped from dispatch (stale standing fix, 2026-12-11)."

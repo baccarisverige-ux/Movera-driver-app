@@ -1,0 +1,287 @@
+import 'package:flutter/foundation.dart';
+import 'package:movera/core/settings/settings_repository.dart';
+import 'package:movera/core/sound/offer_alert.dart';
+
+/// The 10 trip voices (owner Q3, 2026-12-30; contract v0.18.346
+/// `driverSound.settings.voiceIds`), in this order; `clear` is the start
+/// voice.
+const List<String> tripVoiceIds = <String>[
+  'clear',
+  'calm',
+  'warm',
+  'fast',
+  'soft',
+  'deep',
+  'bright',
+  'slow',
+  'low',
+  'strong',
+];
+
+/// Contract v0.18.346 `CountryRules.driverSound`, served in
+/// `GET /driver/config` (`DriverAppConfig.driverSound`): the start values
+/// of Sound & voice and Accessibility for the driver's country. An older
+/// server sends none: [standard] (`configDefaults.driverSound`). Every key
+/// is read on its own; a missing or bad key is its start value.
+@immutable
+class DriverSoundDefaults {
+  const DriverSoundDefaults({
+    this.voiceId = 'clear',
+    this.tripEvents = true,
+    this.deviceIssues = true,
+    this.navigationVoice = false,
+    this.navigationLower = false,
+    this.alwaysPlayRequests = true,
+    this.flash = false,
+    this.torch = true,
+    this.vibrate = true,
+    this.volume = 0.7,
+    this.batteryWarnFirst = 25,
+    this.batteryWarnSecond = 15,
+  });
+
+  /// `configDefaults.driverSound` (plan 4a; owner Q7: navigation off).
+  static const DriverSoundDefaults standard = DriverSoundDefaults();
+
+  final String voiceId;
+  final bool tripEvents;
+  final bool deviceIssues;
+  final bool navigationVoice;
+  final bool navigationLower;
+  final bool alwaysPlayRequests;
+  final bool flash;
+  final bool torch;
+  final bool vibrate;
+  final double volume;
+
+  /// Plan 4a (owner ~16:05 UTC): the low battery banner, first at 25 %,
+  /// again at 15 %. Not in contract v0.18.346 yet: read when served (5-50,
+  /// the second below the first), else these.
+  final int batteryWarnFirst;
+  final int batteryWarnSecond;
+
+  /// Defensive: anything not a map is [standard]; each key on its own.
+  factory DriverSoundDefaults.fromJson(Object? raw) {
+    if (raw is! Map) return standard;
+    const s = standard;
+    bool flag(String key, bool start) {
+      final value = raw[key];
+      return value is bool ? value : start;
+    }
+
+    final id = raw['voiceId'];
+    final volume = raw['volume'];
+    var first = raw['batteryWarnFirst'];
+    var second = raw['batteryWarnSecond'];
+    int? level(Object? v) =>
+        v is num && v.isFinite && v >= 5 && v <= 50 ? v.round() : null;
+    first = level(first) ?? s.batteryWarnFirst;
+    second = level(second) ?? s.batteryWarnSecond;
+    if ((second as int) >= (first as int)) {
+      first = s.batteryWarnFirst;
+      second = s.batteryWarnSecond;
+    }
+    return DriverSoundDefaults(
+      voiceId: id is String && tripVoiceIds.contains(id) ? id : s.voiceId,
+      tripEvents: flag('tripEvents', s.tripEvents),
+      deviceIssues: flag('deviceIssues', s.deviceIssues),
+      navigationVoice: flag('navigationVoice', s.navigationVoice),
+      navigationLower: flag('navigationLower', s.navigationLower),
+      alwaysPlayRequests: flag('alwaysPlayRequests', s.alwaysPlayRequests),
+      flash: flag('flash', s.flash),
+      torch: flag('torch', s.torch),
+      vibrate: flag('vibrate', s.vibrate),
+      volume: volume is num && volume.isFinite && volume >= 0 && volume <= 1
+          ? volume.toDouble()
+          : s.volume,
+      batteryWarnFirst: first,
+      batteryWarnSecond: second,
+    );
+  }
+}
+
+/// SOUND-VOICE-ACCESSIBILITY (plan section 5): the one place that knows
+/// the driver's sound, voice and flash choices, read by every sound, the
+/// trip voice, the flash and the battery banner.
+///
+/// Each value is the driver's own saved choice when he made one, else the
+/// country's start value (contract v0.18.346 `driverChoiceWins`). A choice
+/// counts only once the driver changed that switch: the saved sections list
+/// them under [ownKey]. Sections saved before (no list) were written whole
+/// by the old screens, hidden rows included, so only a value that differs
+/// from the old screen's start value counts there (asked to the owner:
+/// the report's question 1); "Read rider messages" counts as before.
+abstract final class SoundSettings {
+  /// The saved list of the keys the driver chose himself.
+  static const String ownKey = 'own';
+
+  /// The old Sound & voice screen's start volume (before 0.18.346).
+  static const double oldStartVolume = 0.35;
+
+  static DriverSoundDefaults _defaults = DriverSoundDefaults.standard;
+  static Map<String, Object?> _sound = const {};
+  static Map<String, Object?> _access = const {};
+
+  /// The start values in use (from the config, else the standard ones).
+  static DriverSoundDefaults get defaults => _defaults;
+
+  static final ValueNotifier<double> volume = ValueNotifier<double>(.7);
+  static final ValueNotifier<bool> alwaysPlayRequests = ValueNotifier<bool>(
+    true,
+  );
+  static final ValueNotifier<String> voiceId = ValueNotifier<String>('clear');
+  static final ValueNotifier<bool> navigationVoice = ValueNotifier<bool>(false);
+  static final ValueNotifier<bool> navigationLower = ValueNotifier<bool>(false);
+  static final ValueNotifier<bool> tripEvents = ValueNotifier<bool>(true);
+  static final ValueNotifier<bool> deviceIssues = ValueNotifier<bool>(true);
+  static final ValueNotifier<bool> flash = ValueNotifier<bool>(false);
+
+  /// Read rider messages: null = the trip's chat start value
+  /// (`chat.readAloudDefault`, ChatMessageAlert).
+  static bool? get readRiderMessagesOwn {
+    final v = _sound['readRiderMessages'];
+    return v is bool ? v : null;
+  }
+
+  /// The torch blinks with the flash (start value only, no switch).
+  static bool get torch => _defaults.torch;
+
+  /// Contract v0.18.346: the config document's `driverSound` (null or bad
+  /// = the standard start values). Called with every config in use.
+  static void acceptConfig(Object? raw) {
+    _defaults = DriverSoundDefaults.fromJson(raw);
+    _apply();
+  }
+
+  /// Reads the driver's saved sections (once at start and after sign-in).
+  static Future<void> restore({SettingsRepository? repository}) async {
+    final repo = repository ?? SettingsRepository();
+    try {
+      _sound = Map<String, Object?>.of(await repo.read('sound'));
+    } catch (_) {
+      // Unreadable: keep what is known.
+    }
+    try {
+      _access = Map<String, Object?>.of(await repo.read('accessibility'));
+    } catch (_) {
+      // Unreadable: keep what is known.
+    }
+    _apply();
+  }
+
+  /// The values of [section] as the screens show them: own or start.
+  static Map<String, Object?> shown(String section) => section == 'sound'
+      ? {
+          'generalVolume': volume.value,
+          'alwaysPlayRequests': alwaysPlayRequests.value,
+          'voiceId': voiceId.value,
+          'voiceNavigation': navigationVoice.value,
+          'navigationLower': navigationLower.value,
+          'tripEvents': tripEvents.value,
+          'deviceIssues': deviceIssues.value,
+        }
+      : {'flash': flash.value, 'vibration': OfferAlertSettings.vibrate.value};
+
+  /// Takes [values] of [section] from a screen that read them itself (its
+  /// own repository), so everything plays by what it shows.
+  static void takeSaved(String section, Map<String, Object?> values) {
+    if (section == 'sound') {
+      _sound = Map<String, Object?>.of(values);
+    } else {
+      _access = Map<String, Object?>.of(values);
+    }
+    _apply();
+  }
+
+  /// The driver changed [key] of [section] to [value]: in use at once;
+  /// the section to save (the old keys kept, [ownKey] updated).
+  static Map<String, Object?> choose(String section, String key, Object value) {
+    final old = section == 'sound' ? _sound : _access;
+    final own = _ownOf(section, old)..add(key);
+    final next = <String, Object?>{
+      ...shown(section),
+      ...old,
+      key: value,
+      ownKey: own.toList()..sort(),
+    };
+    takeSaved(section, next);
+    return next;
+  }
+
+  /// Sign-out: the next driver starts from the start values.
+  static void reset() {
+    _sound = const {};
+    _access = const {};
+    _apply();
+  }
+
+  @visibleForTesting
+  static void debugReset() {
+    _defaults = DriverSoundDefaults.standard;
+    reset();
+  }
+
+  /// The keys of [section] that hold the driver's own choice.
+  static Set<String> _ownOf(String section, Map<String, Object?> saved) {
+    final list = saved[ownKey];
+    if (list is List) return {for (final k in list) k.toString()};
+    // Saved by the old screens (whole section, hidden rows too).
+    final own = <String>{};
+    if (section == 'sound') {
+      final v = saved['generalVolume'];
+      if (v is num && v != oldStartVolume) own.add('generalVolume');
+      if (saved['readRiderMessages'] is bool) own.add('readRiderMessages');
+    } else {
+      if (saved['flash'] == true) own.add('flash');
+      if (saved['vibration'] == false) own.add('vibration');
+    }
+    return own;
+  }
+
+  static void _apply() {
+    final d = _defaults;
+    final sound = _ownOf('sound', _sound);
+    final access = _ownOf('accessibility', _access);
+    T pick<T>(
+      Map<String, Object?> saved,
+      Set<String> own,
+      String key,
+      T start,
+    ) {
+      final v = saved[key];
+      return own.contains(key) && v is T ? v : start;
+    }
+
+    final v = pick<num>(_sound, sound, 'generalVolume', d.volume);
+    volume.value = v.toDouble().clamp(0.0, 1.0);
+    alwaysPlayRequests.value = pick(
+      _sound,
+      sound,
+      'alwaysPlayRequests',
+      d.alwaysPlayRequests,
+    );
+    final id = pick(_sound, sound, 'voiceId', d.voiceId);
+    voiceId.value = tripVoiceIds.contains(id) ? id : d.voiceId;
+    navigationVoice.value = pick(
+      _sound,
+      sound,
+      'voiceNavigation',
+      d.navigationVoice,
+    );
+    navigationLower.value = pick(
+      _sound,
+      sound,
+      'navigationLower',
+      d.navigationLower,
+    );
+    tripEvents.value = pick(_sound, sound, 'tripEvents', d.tripEvents);
+    deviceIssues.value = pick(_sound, sound, 'deviceIssues', d.deviceIssues);
+    flash.value = pick(_access, access, 'flash', d.flash);
+    OfferAlertSettings.vibrate.value = pick(
+      _access,
+      access,
+      'vibration',
+      d.vibrate,
+    );
+  }
+}

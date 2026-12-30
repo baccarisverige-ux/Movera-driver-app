@@ -22,5 +22,18 @@
   "voiceSlow": "Lente",
   "voiceLow": "Basse",
   "voiceStrong": "Forte",
-  "soundBatteryBanner": "Batterie {percent} %, branchez le téléphone"
+  "soundBatteryBanner": "Batterie {percent} %, branchez le téléphone",
+  "soundSaySample": "Bonjour, voici votre voix Movera pour les trajets.",
+  "soundSayNewRequest": "Nouvelle demande de trajet.",
+  "soundSayRiderCancelled": "Le passager a annulé le trajet.",
+  "soundSayRiderOnTheWay": "Le passager arrive.",
+  "soundSayWaitingStarted": "Le temps d’attente a commencé.",
+  "soundSayTripStarted": "Trajet commencé.",
+  "soundSayOneMinute": "Destination dans une minute.",
+  "soundSayArrived": "Vous êtes arrivé.",
+  "soundSayRouteChanged": "Le passager a modifié l’itinéraire.",
+  "soundSayNoInternet": "Pas de connexion internet.",
+  "soundSayGpsLost": "Signal GPS perdu.",
+  "soundSaySoundOff": "Le son du téléphone est coupé ou très bas. Vous pourriez manquer des demandes.",
+  "soundSayBattery": "Batterie {percent} pour cent. Branchez le téléphone."
 }

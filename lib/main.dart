@@ -87,6 +87,7 @@ import 'package:movera/core/push/push_platform.dart';
 import 'package:movera/core/push/push_registrar.dart';
 import 'package:movera/core/push/offer_push.dart';
 import 'package:movera/core/sound/offer_alert.dart';
+import 'package:movera/presentation/driver/sound/driver_alert_frame.dart';
 import 'package:movera/core/phone/phone_checks.dart';
 import 'package:movera/presentation/driver/deferred_screens.dart';
 import 'package:movera/presentation/driver/push/push_explanation.dart';
@@ -591,37 +592,42 @@ class _MoveraAppState extends State<MoveraApp> {
                   // banner. Owner 2026-11-27: a black strip with white
                   // icons, and "Du är online" under the clock while
                   // online. Owner 2026-12-23: not on Home.
-                  child:
-                      DriverRuntimeConfig.current.authRequired &&
-                          !PreviewMode.current.active
-                      ? DriverTopFrame(
-                          session: _session,
-                          navigatorKey: _navigatorKey,
-                          child: child ?? const SizedBox.shrink(),
-                        )
-                      : Column(
-                          children: [
-                            if (PreviewMode.current.active)
-                              const PreviewBanner()
-                            else
-                              const DemoModeBanner(),
-                            // Stale standing fix: "Your position is
-                            // old".
-                            if (DriverRuntimeConfig.current.authRequired)
-                              const StalePositionBanner(),
-                            // The banner took the status-bar inset: the
-                            // screens below must not pad for it again.
-                            Expanded(
-                              child: Builder(
-                                builder: (viewport) => MediaQuery.removePadding(
-                                  context: viewport,
-                                  removeTop: true,
-                                  child: child ?? const SizedBox.shrink(),
+                  // SOUND-VOICE: the low battery banner on top (the
+                  // pages below it) and the flash over everything.
+                  child: DriverAlertFrame(
+                    child:
+                        DriverRuntimeConfig.current.authRequired &&
+                            !PreviewMode.current.active
+                        ? DriverTopFrame(
+                            session: _session,
+                            navigatorKey: _navigatorKey,
+                            child: child ?? const SizedBox.shrink(),
+                          )
+                        : Column(
+                            children: [
+                              if (PreviewMode.current.active)
+                                const PreviewBanner()
+                              else
+                                const DemoModeBanner(),
+                              // Stale standing fix: "Your position is
+                              // old".
+                              if (DriverRuntimeConfig.current.authRequired)
+                                const StalePositionBanner(),
+                              // The banner took the status-bar inset: the
+                              // screens below must not pad for it again.
+                              Expanded(
+                                child: Builder(
+                                  builder: (viewport) =>
+                                      MediaQuery.removePadding(
+                                        context: viewport,
+                                        removeTop: true,
+                                        child: child ?? const SizedBox.shrink(),
+                                      ),
                                 ),
                               ),
-                            ),
-                          ],
-                        ),
+                            ],
+                          ),
+                  ),
                 ),
               ),
             ),

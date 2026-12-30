@@ -11242,6 +11242,84 @@ abstract class AppLocalizations {
   /// **'Battery {percent}%, charge your phone'**
   String soundBatteryBanner(int percent);
 
+  /// Sound & voice job, logic (plan 5.6, owner Q4/Q5 2026-12-30): what the trip voice says: the sample of Test voice and of each voice's play button. fr/sv: PROPOSAL for the owner's word check.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello, this is your Movera trip voice.'**
+  String get soundSaySample;
+
+  /// Sound & voice job, logic (plan 5.6, owner Q4/Q5 2026-12-30): what the trip voice says: trip event: a new request that rings. fr/sv: PROPOSAL for the owner's word check.
+  ///
+  /// In en, this message translates to:
+  /// **'New trip request.'**
+  String get soundSayNewRequest;
+
+  /// Sound & voice job, logic (plan 5.6, owner Q4/Q5 2026-12-30): what the trip voice says: trip event: rider cancelled. fr/sv: PROPOSAL for the owner's word check.
+  ///
+  /// In en, this message translates to:
+  /// **'The rider cancelled the trip.'**
+  String get soundSayRiderCancelled;
+
+  /// Sound & voice job, logic (plan 5.6, owner Q4/Q5 2026-12-30): what the trip voice says: trip event: rider on the way. fr/sv: PROPOSAL for the owner's word check.
+  ///
+  /// In en, this message translates to:
+  /// **'The rider is on the way.'**
+  String get soundSayRiderOnTheWay;
+
+  /// Sound & voice job, logic (plan 5.6, owner Q4/Q5 2026-12-30): what the trip voice says: trip event: waiting time started. fr/sv: PROPOSAL for the owner's word check.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting time has started.'**
+  String get soundSayWaitingStarted;
+
+  /// Sound & voice job, logic (plan 5.6, owner Q4/Q5 2026-12-30): what the trip voice says: trip event: trip started. fr/sv: PROPOSAL for the owner's word check.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip started.'**
+  String get soundSayTripStarted;
+
+  /// Sound & voice job, logic (plan 5.6, owner Q4/Q5 2026-12-30): what the trip voice says: trip event: 1 minute to destination. fr/sv: PROPOSAL for the owner's word check.
+  ///
+  /// In en, this message translates to:
+  /// **'One minute to the destination.'**
+  String get soundSayOneMinute;
+
+  /// Sound & voice job, logic (plan 5.6, owner Q4/Q5 2026-12-30): what the trip voice says: trip event: arrived. fr/sv: PROPOSAL for the owner's word check.
+  ///
+  /// In en, this message translates to:
+  /// **'You have arrived.'**
+  String get soundSayArrived;
+
+  /// Sound & voice job, logic (plan 5.6, owner Q4/Q5 2026-12-30): what the trip voice says: trip event: route changed by the rider. fr/sv: PROPOSAL for the owner's word check.
+  ///
+  /// In en, this message translates to:
+  /// **'The rider changed the route.'**
+  String get soundSayRouteChanged;
+
+  /// Sound & voice job, logic (plan 5.6, owner Q4/Q5 2026-12-30): what the trip voice says: device issue: no internet. fr/sv: PROPOSAL for the owner's word check.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection.'**
+  String get soundSayNoInternet;
+
+  /// Sound & voice job, logic (plan 5.6, owner Q4/Q5 2026-12-30): what the trip voice says: device issue: GPS lost. fr/sv: PROPOSAL for the owner's word check.
+  ///
+  /// In en, this message translates to:
+  /// **'GPS signal lost.'**
+  String get soundSayGpsLost;
+
+  /// Sound & voice job, logic (plan 5.6, owner Q4/Q5 2026-12-30): what the trip voice says: device issue: phone sound off or very low. fr/sv: PROPOSAL for the owner's word check.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone sound is off or very low. You may miss requests.'**
+  String get soundSaySoundOff;
+
+  /// Sound & voice job, logic (plan 5.6, owner Q4/Q5 2026-12-30): what the trip voice says: device issue: low battery, at 25 % then 15 %. fr/sv: PROPOSAL for the owner's word check.
+  ///
+  /// In en, this message translates to:
+  /// **'Battery {percent} percent. Charge your phone.'**
+  String soundSayBattery(int percent);
+
   /// Banner under the online strip when the driver's last sent position nears the server's limit and the driver would soon be dropped from dispatch (stale standing fix, 2026-12-11).
   ///
   /// In en, this message translates to:

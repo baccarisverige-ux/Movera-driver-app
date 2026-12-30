@@ -42,6 +42,10 @@ const Map<String, double> _lightAllowed = {
   // point 2): "Draft local ticket", "Check details".
   'SupportInbox': .04,
   'AddNewAccount': .055,
+  // SOUND-VOICE (mockup 1 approved 30 Dec): every row built: six kit
+  // switches with their white knob, the slider knob and the white titles,
+  // 2.8 % (the Preferences page has the same six knobs).
+  'SoundAndVoice': .03,
 };
 
 void main() {

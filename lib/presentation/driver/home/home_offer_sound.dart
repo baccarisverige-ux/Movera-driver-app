@@ -77,9 +77,16 @@ extension _HomeSoundNotice on _DriverHomeState {
   }
 
   /// G4-E6: the offer sound, and one vibration per new ringing offer while
-  /// the driver's Vibrate setting is on.
-  static RadarOfferSound newOfferSound() =>
-      RadarOfferSound(onNewOffer: OfferVibration.forNewOffer);
+  /// the driver's Vibrate setting is on. SOUND-VOICE 5.6/5.7: also "New
+  /// trip request" (Announce trip events) and the flash (Flash for
+  /// requests), each only while its setting is on.
+  static RadarOfferSound newOfferSound() => RadarOfferSound(
+    onNewOffer: () {
+      OfferVibration.forNewOffer();
+      TripAnnouncer.event(TripEvent.newRequest);
+      FlashAlert.blink();
+    },
+  );
 
   /// A tap on Home allows sound on the web (decision 2). NY-23: it no
   /// longer stops the offer sound (was R15-5, G4-E6).
@@ -115,6 +122,8 @@ extension _HomeSoundNotice on _DriverHomeState {
     final sound = await PhoneSoundCheck.read();
     if (!mounted) return;
     final off = sound == PhoneSound.off && _isOnline && _liveVisible;
+    // SOUND-VOICE 5.6: "The phone sound is off or very low", once it goes.
+    if (off && !_soundNotice.off) TripAnnouncer.device(DeviceIssue.soundOff);
     if (off != _soundNotice.off) {
       _rebuild(() => _soundNotice.off = off);
     }

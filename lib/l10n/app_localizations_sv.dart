@@ -6601,6 +6601,48 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String get soundSaySample => 'Hej, det här är din Movera-röst för resor.';
+
+  @override
+  String get soundSayNewRequest => 'Ny resförfrågan.';
+
+  @override
+  String get soundSayRiderCancelled => 'Resenären avbokade resan.';
+
+  @override
+  String get soundSayRiderOnTheWay => 'Resenären är på väg.';
+
+  @override
+  String get soundSayWaitingStarted => 'Väntetiden har börjat.';
+
+  @override
+  String get soundSayTripStarted => 'Resan har börjat.';
+
+  @override
+  String get soundSayOneMinute => 'En minut kvar till målet.';
+
+  @override
+  String get soundSayArrived => 'Du är framme.';
+
+  @override
+  String get soundSayRouteChanged => 'Resenären ändrade rutten.';
+
+  @override
+  String get soundSayNoInternet => 'Ingen internetanslutning.';
+
+  @override
+  String get soundSayGpsLost => 'GPS-signalen är borta.';
+
+  @override
+  String get soundSaySoundOff =>
+      'Telefonens ljud är av eller mycket lågt. Du kan missa förfrågningar.';
+
+  @override
+  String soundSayBattery(int percent) {
+    return 'Batteri $percent procent. Ladda telefonen.';
+  }
+
+  @override
   String get staleFixBanner => 'Din position är gammal — öppna Movera';
 
   @override

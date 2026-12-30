@@ -3,13 +3,16 @@ import 'dart:async';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
 import 'package:movera/core/sound/app_tones.dart';
+import 'package:movera/core/sound/sound_settings.dart';
 import 'package:movera/core/session/driver_runtime_config.dart';
 import 'package:movera/core/logging/trace_log.dart';
 
-// Home reads the offer alert (G4-E6) and the phone's sound (decision 2)
-// through this file.
+// Home reads the offer alert (G4-E6), the phone's sound (decision 2) and
+// SOUND-VOICE's flash and spoken alerts through this file.
+export 'package:movera/core/sound/flash_alert.dart';
 export 'package:movera/core/sound/offer_alert.dart';
 export 'package:movera/core/sound/phone_sound.dart';
+export 'package:movera/core/sound/trip_announcer.dart';
 
 /// Plays the radar sound again and again while it runs.
 abstract class RadarSoundPlayer {
@@ -62,6 +65,26 @@ class RadarOfferSound {
 
   final RadarSoundPlayer _player;
   final bool _ownsPlayer;
+
+  /// Tests see the Test alerts sound here instead of the device.
+  @visibleForTesting
+  static void Function()? debugTest;
+
+  static AudioRadarSound? _test;
+
+  /// Sound & voice › Test alerts (plan 5.8): the offer sound once, at the
+  /// volume and with "Always play" as an offer has it. Quiet on machines
+  /// without sound (integration tests).
+  static Future<void> playTest() async {
+    final debug = debugTest;
+    if (debug != null) return debug();
+    if (!DriverRuntimeConfig.current.radarSound) return;
+    try {
+      await (_test ??= AudioRadarSound()).playOnce();
+    } catch (_) {
+      // No audio: nothing to hear.
+    }
+  }
 
   /// Called once for each offer heard for the first time.
   final void Function()? onNewOffer;
@@ -183,6 +206,37 @@ class AudioRadarSound implements RadarSoundPlayer {
 
   static final Source _sound = AssetSource('sounds/radar_offer.mp3');
 
+  /// SOUND-VOICE 5.4 "Always play trip requests" (owner Q6): the offer
+  /// sound plays on silent while the app is open: iOS `playback` (the
+  /// silent switch is not followed), Android the alarm stream (plays with
+  /// the ringer off). Off = today's sound (no context of its own).
+  static final AudioContext alwaysContext = AudioContext(
+    iOS: AudioContextIOS(category: AVAudioSessionCategory.playback),
+    android: const AudioContextAndroid(
+      contentType: AndroidContentType.sonification,
+      usageType: AndroidUsageType.alarm,
+      audioFocus: AndroidAudioFocus.gainTransientMayDuck,
+    ),
+  );
+
+  /// The alarm context was put on this player (turned back when off).
+  bool _always = false;
+
+  /// The context the next play takes: [alwaysContext] while the setting
+  /// is on; the default once after it was on; else none (today's).
+  AudioContext? _context() {
+    final on = SoundSettings.alwaysPlayRequests.value;
+    if (on) {
+      _always = true;
+      return alwaysContext;
+    }
+    if (_always) {
+      _always = false;
+      return AudioContext();
+    }
+    return null;
+  }
+
   @override
   Future<void> startLoop() => _then((audio) async {
     TraceLog.instance.sound(
@@ -191,7 +245,29 @@ class AudioRadarSound implements RadarSoundPlayer {
       caller: 'AudioRadarSound',
     );
     await audio.setReleaseMode(ReleaseMode.loop);
-    await audio.play(_sound);
+    // SOUND-VOICE 5.3: at the driver's General volume.
+    await audio.play(
+      _sound,
+      volume: SoundSettings.volume.value,
+      ctx: _context(),
+    );
+  });
+
+  /// Sound & voice › Test alerts: the offer sound once, as an offer plays
+  /// it (volume, always play).
+  Future<void> playOnce() => _then((audio) async {
+    TraceLog.instance.sound(
+      'play',
+      'radar_offer.mp3',
+      caller: 'AudioRadarSound.test',
+    );
+    await audio.stop();
+    await audio.setReleaseMode(ReleaseMode.stop);
+    await audio.play(
+      _sound,
+      volume: SoundSettings.volume.value,
+      ctx: _context(),
+    );
   });
 
   @override

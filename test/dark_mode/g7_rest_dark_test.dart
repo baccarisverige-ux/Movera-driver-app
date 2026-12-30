@@ -885,6 +885,10 @@ void _webShell() {
 
 /// DARK: how much of a screen may stay light, and why (default 2 %).
 const _lightAllowed = <String, double>{
+  // SOUND-VOICE (mockup 1 approved 30 Dec): every row built: six kit
+  // switches with their white knob, the slider knob and the white titles,
+  // 2.8 % (the Preferences page has the same six knobs).
+  'g7-sound': .03,
   // The two brand blue Match bars (named exception) and the white route
   // dashes of the cards: 2.0 % of the screen. The seam between offers is
   // dark now (offerListLine, owner 30 Dec).

@@ -7,6 +7,7 @@ import 'package:movera/core/contracts/trip_transitions.dart';
 import 'package:movera/core/logging/restart_watch.dart';
 import 'package:movera/core/ride/active_ride_repository.dart';
 import 'package:movera/core/session/driving_time_clock.dart';
+import 'package:movera/core/sound/trip_announcer.dart';
 
 export 'package:movera/core/ride/active_ride_repository.dart'
     show ActiveRideStage;
@@ -116,7 +117,7 @@ class ActiveRideController extends ChangeNotifier {
 
     return _write(
       () => _repository.save(_snapshot(next)),
-      commit: () => _stage = next,
+      commit: () => _enter(next),
       target: next,
     );
   }
@@ -168,9 +169,18 @@ class ActiveRideController extends ChangeNotifier {
       }
       return _write(
         () => _repository.save(_snapshot(next)),
-        commit: () => _stage = next,
+        commit: () => _enter(next),
       );
     }
+  }
+
+  /// The stage changed (the driver's slide or the server's): SOUND-VOICE
+  /// 5.6 says "Trip started" once the rider is on board.
+  void _enter(ActiveRideStage next) {
+    final started =
+        next == ActiveRideStage.onTrip && _stage != ActiveRideStage.onTrip;
+    _stage = next;
+    if (started) TripAnnouncer.event(TripEvent.tripStarted);
   }
 
   /// Test seam (live G8 fix 1): the next [complete] is refused, as when a
