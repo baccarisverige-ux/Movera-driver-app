@@ -344,7 +344,7 @@ void main() {
       }
     });
 
-    test('navigation: each turn once, under 500 m, only with Voice '
+    test('navigation: each turn once, at 100 m, only with Voice '
         'navigation on; 1 minute left; arrived', () {
       const at = GeoPoint(59.33, 18.06);
       const turn = RouteInstruction(
@@ -396,9 +396,18 @@ void main() {
       SoundSettings.choose('sound', 'voiceNavigation', true);
       go(p(1, turn, 900, 5000));
       expect(said, isEmpty, reason: 'still far');
+      // Owner ~18:10 UTC 30 Dec: "Only 100 m before the turn".
       go(p(1, turn, 450, 4500));
-      go(p(1, turn, 200, 4300));
+      go(p(1, turn, 101, 4300));
+      expect(said, isEmpty, reason: 'not before 100 m');
+      go(p(1, turn, 100, 4300));
       expect(said, ['nav:In 300 m, turn right']);
+      go(p(1, turn, 60, 4260));
+      go(p(1, turn, 5, 4205));
+      expect(said, hasLength(1), reason: 'once per turn');
+      // A turn first seen already closer than 100 m is said at once.
+      go(p(3, turn, 40, 4100));
+      expect(said, hasLength(2));
       go(p(2, arrive, 400, 400));
       expect(said.last, 'event:oneMinute');
       go(p(2, arrive, 300, 300));

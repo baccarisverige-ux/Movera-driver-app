@@ -13,8 +13,9 @@ import 'package:movera/core/sound/trip_announcer.dart';
 ///
 /// Nothing while waiting at the pickup or off the route.
 class NavigationVoice {
-  /// A turn is said once it is this close (the first line under it).
-  static const double announceMeters = 500;
+  /// A turn is said once, when it is this close (the first line under
+  /// it). Owner ~18:10 UTC 30 Dec: "Only 100 m before the turn".
+  static const double announceMeters = 100;
 
   /// Seconds left that count as "1 minute to destination".
   static const double oneMinuteSeconds = 60;
