@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/presentation/driver/home/components/exclusive_request_sheet.dart';
-import 'package:movera/presentation/driver/home/components/home_reason_card.dart';
 import 'package:movera/widgets/movera_page.dart';
 import 'package:movera/widgets/radar_offer_card.dart';
 
@@ -318,32 +317,71 @@ class FlashMomentMockup extends StatelessWidget {
   }
 }
 
-/// Screen 5: the low battery banner at the top of Home (owner ~16:05 UTC):
-/// first at 25 %, again at 15 %; the X closes it until the next level. It
-/// is Home's own warning card ([HomeReasonCard], warning tone, X), so it
-/// looks like the app's other Home notices. The map is left out (its
-/// waiting ground stands in).
-class BatteryBannerMockup extends StatelessWidget {
-  const BatteryBannerMockup({super.key, this.percent = 25});
+/// Screen 5: the low battery strip (owner ~16:25 UTC: "it's an iPhone
+/// banner"). Full width at the very top, from the phone's top edge: the
+/// status bar sits on its colour; no card, no side margin. It lies over
+/// every page (in the app: above the pages, not part of Home). First at
+/// 25 %, again at 15 %; the X closes it until the next level. The same on
+/// iPhone and Android. Ground [MoveraTokens.warning], words and icons
+/// [MoveraTokens.onWarning]. MoveraIcon has no battery: the phone icon
+/// ([MoveraIcon.smartphone]) stands in; the owner chooses the icon.
+class LowBatteryStrip extends StatelessWidget {
+  const LowBatteryStrip({super.key, required this.percent, this.onClose});
 
   final int percent;
+  final VoidCallback? onClose;
 
   @override
   Widget build(BuildContext context) {
     final k = MoveraTokens.of(context);
-    return Scaffold(
-      backgroundColor: k.mapWait,
-      body: SafeArea(
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-            child: HomeReasonCard(
-              key: const ValueKey('battery-banner'),
-              text: tr.soundBatteryBanner(percent),
-              tone: HomeReasonTone.warning,
-              onClose: () {},
-            ),
+    final top = MediaQuery.paddingOf(context).top;
+    return Semantics(
+      liveRegion: true,
+      container: true,
+      child: Material(
+        key: const ValueKey('battery-strip'),
+        color: k.warning,
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(16, top + 8, 4, 8),
+          child: Row(
+            children: [
+              MoveraPageIcon(
+                MoveraIcon.smartphone,
+                size: 26,
+                color: k.onWarning,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  tr.soundBatteryBanner(percent),
+                  maxLines: 2,
+                  style: MoveraPageText.row.copyWith(
+                    color: k.onWarning,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              // Above the app's pages, so no tooltip (it needs their
+              // overlay): the X says "Close" to a screen reader.
+              Semantics(
+                button: true,
+                label: tr.close,
+                child: InkResponse(
+                  onTap: onClose ?? () {},
+                  radius: 24,
+                  child: SizedBox.square(
+                    dimension: 48,
+                    child: Center(
+                      child: MoveraStrokeIcon(
+                        MoveraStroke.close,
+                        size: 20,
+                        color: k.onWarning,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),

@@ -6,6 +6,8 @@ by the widget test test/sound_voice/sound_voice_mockups_test.dart:
 
     SOUND_SHOTS=docs/sound-voice/mockups flutter test test/sound_voice
 
+(mockup 5: test/sound_voice/battery_strip_mockup_test.dart, same command).
+
 Each picture: light | dark side by side, phone width. `-fr` for the owner; `-sv`, `-en` for the word check.
 
 1. `1-sound-voice-*`: Sound & voice, every row with its start value (volume 70 % with the Recommended mark,
@@ -15,10 +17,15 @@ Each picture: light | dark side by side, phone width. `-fr` for the owner; `-sv`
 4. `4-flash-*`: a new request with the blink at its brightest: the owner's approved soft white,
    token `MoveraTokens.flashBlink` (white at 35 %, the same in light and dark; 3 blinks of
    180 ms on / 180 ms off, plus the torch; Rules flash-approved.gif).
-5. `5-battery-25-*`, `5-battery-15-*`: the low battery banner at the top of Home (first at 25 %,
-   again at 15 %, X closes it until the next level). It is Home's own warning card
-   (`HomeReasonCard`, warning tone); the map is left out.
+5. `5-battery-*`: the low battery strip (owner: "an iPhone banner"), full width from the phone's top
+   edge (the status bar sits on it), over every page, here over the real Home (MoveraApp; the map is
+   the dark mode G3 painted stand-in, no Google tiles in a test). Ground `MoveraTokens.warning`, words
+   and icons `MoveraTokens.onWarning` (black, 5.2:1 light, 6.1:1 dark). First at 25 %, again at 15 %
+   (same words with 15), X closes it until the next level. Made by
+   test/sound_voice/battery_strip_mockup_test.dart.
 
 Nothing here is in the app yet: no logic is built until the owner says OK.
 MoveraIcon has no "play" icon (the speaker icon stands in on the voice list) and no "battery"
-icon (the banner keeps the warning card's own info icon).
+icon (the phone icon `MoveraIcon.smartphone` stands in on the strip; the owner chooses).
+
+rejected/: the first mockup 5 (Home's warning card), kept (Rule 21); the owner asked for the top strip instead.

@@ -272,6 +272,7 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
     required this.stopSquare,
     required this.nextBlue,
     required this.flashBlink,
+    required this.onWarning,
   });
 
   /// The page ground (behind bands and cards).
@@ -1064,6 +1065,11 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
   /// blink over the whole screen when Flash for requests is on: white at
   /// about 35 %, so the screen stays visible. The same in both modes.
   final Color flashBlink;
+
+  /// Words and icons on a [warning] ground (the low battery strip at the
+  /// top, owner 2026-12-30): black, 5.2:1 on the light amber and 6.1:1 on
+  /// the dark one. The same in both modes.
+  final Color onWarning;
 
   static const light = _moveraLight;
 
