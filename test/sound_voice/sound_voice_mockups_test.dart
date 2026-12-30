@@ -140,14 +140,17 @@ void main() {
     // Light as it is TODAY: the row's grey second line (textSecond,
     // 4.19:1 on white) is every settings page's, already before this job
     // (the dark mode tests name it too); the owner decides. Dark: all read.
-    final todayGrey = light.extension<MoveraTokens>()!.textSecond;
+    // Also Home's warning card's amber icon (reasonWarning, 2.69:1 on
+    // white), as it is today on every Home warning (g1 test names it).
+    final lk = light.extension<MoveraTokens>()!;
+    final today = {lk.textSecond, lk.reasonWarning};
     final issues = [
       for (final mode in const [ThemeMode.light, ThemeMode.dark])
         ...await issuesIn(t, screen(), mode, size),
     ];
     final unexpected = [
       for (final i in issues)
-        if (i.mode == ThemeMode.dark || i.ink != todayGrey) i,
+        if (i.mode == ThemeMode.dark || !today.contains(i.ink)) i,
     ];
     expect(unexpected, isEmpty, reason: unexpected.join('\n'));
   }
@@ -202,8 +205,8 @@ void main() {
         );
       });
 
-      testWidgets('4 the flash: a soft token white over the offer, softer '
-          'at night', (t) async {
+      testWidgets('4 the flash: the flashBlink token over the offer, the '
+          'same soft white in both modes', (t) async {
         for (final mode in const [ThemeMode.light, ThemeMode.dark]) {
           t.view.physicalSize = phone;
           t.view.devicePixelRatio = 1;
@@ -215,17 +218,11 @@ void main() {
           final box = t.widget<ColoredBox>(
             find.byKey(const ValueKey('flash-overlay')),
           );
-          final k = mode == ThemeMode.light
-              ? light.extension<MoveraTokens>()!
-              : dark.extension<MoveraTokens>()!;
-          expect(
-            box.color.withValues(alpha: 1),
-            k.onBrand.withValues(alpha: 1),
-          );
-          expect(
-            box.color.a,
-            closeTo(mode == ThemeMode.light ? .35 : .22, .01),
-          );
+          final k = (mode == ThemeMode.light ? light : dark)
+              .extension<MoveraTokens>()!;
+          expect(box.color, k.flashBlink);
+          expect(box.color.a, closeTo(.35, .01));
+          expect(box.color.withValues(alpha: 1), k.onBrand);
         }
         await picture(
           t,
@@ -233,6 +230,26 @@ void main() {
           () => const FlashMomentMockup(offer: _offer),
           phone,
         );
+      });
+
+      testWidgets('5 the low battery banner, 25 % and 15 %, both modes', (
+        t,
+      ) async {
+        for (final percent in const [25, 15]) {
+          await readsInBothModes(
+            t,
+            () => BatteryBannerMockup(percent: percent),
+            phone,
+          );
+          expect(find.byKey(const ValueKey('battery-banner')), findsOneWidget);
+          expect(find.textContaining('$percent'), findsOneWidget);
+          await picture(
+            t,
+            '5-battery-$percent-$lang',
+            () => BatteryBannerMockup(percent: percent),
+            phone,
+          );
+        }
       });
     });
   }

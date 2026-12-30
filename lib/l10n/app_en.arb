@@ -5886,9 +5886,9 @@
       }
     }
   },
-  "soundFlashSubtitle": "The screen and the phone light flash when a request arrives.",
+  "soundFlashSubtitle": "The screen blinks white and the phone light flashes when a request arrives.",
   "@soundFlashSubtitle": {
-    "description": "Sound & voice job, step 0 mockup (owner 2026-12-30): subtitle of Flash for requests (owner Q8: screen and torch). fr/sv: PROPOSAL for the owner's word check."
+    "description": "Sound & voice job, step 0 mockup (owner 2026-12-30): subtitle of Flash for requests (owner Q8 final: soft white blink + torch). fr/sv: PROPOSAL for the owner's word check."
   },
   "voiceClear": "Clear",
   "@voiceClear": {
@@ -5929,6 +5929,15 @@
   "voiceStrong": "Strong",
   "@voiceStrong": {
     "description": "Sound & voice job, step 0 mockup (owner 2026-12-30): voice name (id strong). fr/sv: PROPOSAL for the owner's word check."
+  },
+  "soundBatteryBanner": "Battery {percent}%, charge your phone",
+  "@soundBatteryBanner": {
+    "description": "Sound & voice job, step 0 mockup (owner 2026-12-30 ~16:05): the low battery banner at the top of Home, first at 25 %, again at 15 %. fr/sv: PROPOSAL for the owner's word check.",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
   },
   "staleFixBanner": "Your position is old — open Movera",
   "@staleFixBanner": {

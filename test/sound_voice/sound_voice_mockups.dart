@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/presentation/driver/home/components/exclusive_request_sheet.dart';
+import 'package:movera/presentation/driver/home/components/home_reason_card.dart';
 import 'package:movera/widgets/movera_page.dart';
 import 'package:movera/widgets/radar_offer_card.dart';
 
@@ -259,7 +260,8 @@ class AccessibilityMockup extends StatelessWidget {
               icon: MoveraIcon.bolt,
               title: tr.flashForRequests,
               subtitle: tr.soundFlashSubtitle,
-              value: true,
+              // Start off (owner Q8): the driver turns it on.
+              value: false,
               onChanged: nothing,
             ),
             MoveraSwitchRow(
@@ -278,22 +280,18 @@ class AccessibilityMockup extends StatelessWidget {
 }
 
 /// Screen 4: the flash moment. A new request that rings, the offer sheet,
-/// and the soft white blink over the whole screen (owner's final choice
-/// 2026-12-30 ~16:00 UTC, flash-approved.gif: white about 35 %, 3 blinks
-/// of 180 ms; softer at night). Colour = the token white ([onBrand]), not a
-/// fixed colour; the build adds its own `flash` token.
+/// and the soft white blink over the whole screen at its brightest (owner's
+/// final choice 2026-12-30 ~16:00 UTC, flash-approved.gif: white about
+/// 35 %, 3 blinks of 180 ms on / 180 ms off, plus the torch). Colour = the
+/// [MoveraTokens.flashBlink] token, the same in both modes.
 class FlashMomentMockup extends StatelessWidget {
   const FlashMomentMockup({super.key, required this.offer});
 
   final RadarOfferView offer;
 
-  /// How strong the blink is at its brightest.
-  static double strength(Brightness b) => b == Brightness.dark ? .22 : .35;
-
   @override
   Widget build(BuildContext context) {
     final k = MoveraTokens.of(context);
-    final alpha = strength(Theme.of(context).brightness);
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -312,10 +310,43 @@ class FlashMomentMockup extends StatelessWidget {
         IgnorePointer(
           child: ColoredBox(
             key: const ValueKey('flash-overlay'),
-            color: k.onBrand.withValues(alpha: alpha),
+            color: k.flashBlink,
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Screen 5: the low battery banner at the top of Home (owner ~16:05 UTC):
+/// first at 25 %, again at 15 %; the X closes it until the next level. It
+/// is Home's own warning card ([HomeReasonCard], warning tone, X), so it
+/// looks like the app's other Home notices. The map is left out (its
+/// waiting ground stands in).
+class BatteryBannerMockup extends StatelessWidget {
+  const BatteryBannerMockup({super.key, this.percent = 25});
+
+  final int percent;
+
+  @override
+  Widget build(BuildContext context) {
+    final k = MoveraTokens.of(context);
+    return Scaffold(
+      backgroundColor: k.mapWait,
+      body: SafeArea(
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+            child: HomeReasonCard(
+              key: const ValueKey('battery-banner'),
+              text: tr.soundBatteryBanner(percent),
+              tone: HomeReasonTone.warning,
+              onClose: () {},
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

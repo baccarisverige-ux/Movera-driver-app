@@ -6674,7 +6674,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get soundFlashSubtitle =>
-      'L\'écran et la lampe du téléphone clignotent à chaque demande.';
+      'L\'écran clignote en blanc et la lampe du téléphone aussi, à chaque demande.';
 
   @override
   String get voiceClear => 'Claire';
@@ -6705,6 +6705,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get voiceStrong => 'Forte';
+
+  @override
+  String soundBatteryBanner(int percent) {
+    return 'Batterie $percent %, branchez le téléphone';
+  }
 
   @override
   String get staleFixBanner => 'Votre position est ancienne — ouvrez Movera';

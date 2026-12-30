@@ -6559,7 +6559,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get soundFlashSubtitle =>
-      'The screen and the phone light flash when a request arrives.';
+      'The screen blinks white and the phone light flashes when a request arrives.';
 
   @override
   String get voiceClear => 'Clear';
@@ -6590,6 +6590,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get voiceStrong => 'Strong';
+
+  @override
+  String soundBatteryBanner(int percent) {
+    return 'Battery $percent%, charge your phone';
+  }
 
   @override
   String get staleFixBanner => 'Your position is old — open Movera';

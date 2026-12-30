@@ -6563,7 +6563,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get soundFlashSubtitle =>
-      'Skärmen och telefonens lampa blinkar vid en förfrågan.';
+      'Skärmen blinkar vitt och telefonens lampa blinkar vid en förfrågan.';
 
   @override
   String get voiceClear => 'Klar';
@@ -6594,6 +6594,11 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get voiceStrong => 'Stark';
+
+  @override
+  String soundBatteryBanner(int percent) {
+    return 'Batteri $percent %, ladda telefonen';
+  }
 
   @override
   String get staleFixBanner => 'Din position är gammal — öppna Movera';

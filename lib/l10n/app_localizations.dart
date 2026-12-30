@@ -11170,10 +11170,10 @@ abstract class AppLocalizations {
   /// **'Play {voice}'**
   String soundPlayVoice(String voice);
 
-  /// Sound & voice job, step 0 mockup (owner 2026-12-30): subtitle of Flash for requests (owner Q8: screen and torch). fr/sv: PROPOSAL for the owner's word check.
+  /// Sound & voice job, step 0 mockup (owner 2026-12-30): subtitle of Flash for requests (owner Q8 final: soft white blink + torch). fr/sv: PROPOSAL for the owner's word check.
   ///
   /// In en, this message translates to:
-  /// **'The screen and the phone light flash when a request arrives.'**
+  /// **'The screen blinks white and the phone light flashes when a request arrives.'**
   String get soundFlashSubtitle;
 
   /// Sound & voice job, step 0 mockup (owner 2026-12-30): voice name (id clear, the start voice). fr/sv: PROPOSAL for the owner's word check.
@@ -11235,6 +11235,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Strong'**
   String get voiceStrong;
+
+  /// Sound & voice job, step 0 mockup (owner 2026-12-30 ~16:05): the low battery banner at the top of Home, first at 25 %, again at 15 %. fr/sv: PROPOSAL for the owner's word check.
+  ///
+  /// In en, this message translates to:
+  /// **'Battery {percent}%, charge your phone'**
+  String soundBatteryBanner(int percent);
 
   /// Banner under the online strip when the driver's last sent position nears the server's limit and the driver would soon be dropped from dispatch (stale standing fix, 2026-12-11).
   ///

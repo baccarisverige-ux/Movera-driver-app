@@ -282,6 +282,7 @@ const _moveraLight = MoveraTokens(
   mapWait: Color(0xFFE6EAED),
   stopSquare: Color(0xFF8E929C),
   nextBlue: Color(0xFF3B5BDB),
+  flashBlink: Color(0x59FFFFFF),
 );
 
 /// [MoveraTokens.dark].
@@ -548,6 +549,7 @@ const _moveraDark = MoveraTokens(
   mapWait: Color(0xFF1C242C),
   stopSquare: Color(0xFF8E939C),
   nextBlue: Color(0xFF8BA0EA),
+  flashBlink: Color(0x59FFFFFF),
 );
 
 /// [MoveraTokens.copyWith] with the tokens to change (kept here, in the
@@ -816,6 +818,7 @@ extension MoveraTokensCopy on MoveraTokens {
     Color? mapWait,
     Color? stopSquare,
     Color? nextBlue,
+    Color? flashBlink,
   }) {
     return MoveraTokens(
       surface: surface ?? this.surface,
@@ -1080,6 +1083,7 @@ extension MoveraTokensCopy on MoveraTokens {
       mapWait: mapWait ?? this.mapWait,
       stopSquare: stopSquare ?? this.stopSquare,
       nextBlue: nextBlue ?? this.nextBlue,
+      flashBlink: flashBlink ?? this.flashBlink,
     );
   }
 }

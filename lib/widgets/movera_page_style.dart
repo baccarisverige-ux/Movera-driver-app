@@ -271,6 +271,7 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
     required this.mapWait,
     required this.stopSquare,
     required this.nextBlue,
+    required this.flashBlink,
   });
 
   /// The page ground (behind bands and cards).
@@ -1058,6 +1059,11 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
 
   /// The next-trip card's icon. Dark: PROPOSAL (hue lifted to 4.5:1).
   final Color nextBlue;
+
+  /// Sound & voice (owner 2026-12-30, flash-approved.gif): the soft white
+  /// blink over the whole screen when Flash for requests is on: white at
+  /// about 35 %, so the screen stays visible. The same in both modes.
+  final Color flashBlink;
 
   static const light = _moveraLight;
 
