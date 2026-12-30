@@ -5,12 +5,14 @@
   "variants": {
     "demo": {
       "description": "flutter build web --release (verify job; the GitHub Pages demo)",
-      "measured_raw": 6066307,
-      "measured_gzip": 1725099,
+      "measured_raw": 6025183,
+      "measured_gzip": 1773731,
       "budget_raw": 6188032,
-      "budget_gzip": 1760256,
+      "budget_gzip": 1773731,
       "hard_raw": 6200000,
-      "hard_gzip": 1760000
+      "hard_gzip": 1773731,
+      "measured_on": "2026-12-30",
+      "note": "Raised on purpose 2026-12-30, owner: \"Raise the limit\" (dark mode for the driver app, branch claude/driver-dark-mode at b2c5540, with driver main 5da613e). The demo gzip limit = the measured gzip, 1,773,731 bytes (gzip -9). Main's old numbers: measured 6,066,307 raw / 1,725,099 gzip (2026-11-10), budget_gzip 1,760,256, hard_gzip 1,760,000. Raw limits unchanged (budget 6,188,032, hard 6,200,000; measured raw 6,025,183). Live unchanged (6,189,766 raw / 1,819,061 gzip, within)."
     },
     "live": {
       "description": "flutter build web --release --wasm --dart-define=MOVERA_AUTH_REQUIRED=true ... (live-web job and the deploy workflow). About 94 KB raw / 25 KB gzip bigger than the demo: the define keeps the live-only code (session gate, live home, live accept-ride, live services in main.dart) that dart2js tree-shakes out of the demo; --wasm and the other defines do not change main.dart.js.",
