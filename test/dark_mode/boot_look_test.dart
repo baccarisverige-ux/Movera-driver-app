@@ -124,10 +124,13 @@ void main() {
     expect(e.f['ms'] as int, greaterThanOrEqualTo(5));
   });
 
-  test('the phones read the same key, and only the word dark turns them', () {
+  test('the phones read the same key; dark and light both turn them', () {
     final ios = File('ios/Runner/AppDelegate.swift').readAsStringSync();
     expect(ios, contains('"flutter.$key"'));
-    expect(ios, contains('overrideUserInterfaceStyle = .dark'));
+    // Owner (TestFlight 124): "Start With the color of the mode in that
+    // moment": both ways, the saved look whatever the phone's setting.
+    expect(ios, contains('"dark" ? .dark : .light'));
+    expect(ios, contains('saved == "dark" || saved == "light"'));
     // Given back after Flutter's first frame (dialogs, keyboard: the phone).
     expect(ios, contains('setFlutterViewDidRenderCallback'));
     expect(ios, contains('overrideUserInterfaceStyle = .unspecified'));
@@ -142,5 +145,23 @@ void main() {
     ).readAsStringSync();
     expect(look, contains('"flutter.$key"'));
     expect(look, contains('"FlutterSharedPreferences"'));
+    // Android both ways: fixed light and dark grounds and splash themes
+    // (never the values-night colour).
+    final activity = File(
+      'android/app/src/main/kotlin/se/movera/driver/MainActivity.kt',
+    ).readAsStringSync();
+    expect(activity, contains('R.color.movera_launch_light'));
+    expect(activity, contains('R.style.LaunchThemeLight'));
+    final colours = File(
+      'android/app/src/main/res/values/colors.xml',
+    ).readAsStringSync();
+    expect(colours, contains('<color name="movera_launch_light">#FFFFFFFF'));
+    expect(
+      File(
+        'android/app/src/main/res/values-night/colors.xml',
+      ).readAsStringSync(),
+      isNot(contains('movera_launch_light')),
+      reason: 'the light start colour is fixed, not the night one',
+    );
   });
 }

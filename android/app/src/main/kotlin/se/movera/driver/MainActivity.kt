@@ -46,7 +46,7 @@ class MainActivity : FlutterFragmentActivity() {
         super.onStop()
         if (Build.VERSION.SDK_INT >= 33) {
             splashScreen.setSplashScreenTheme(
-                MoveraBootLook.splashTheme(savedBootLook(), R.style.LaunchThemeDark),
+                MoveraBootLook.splashTheme(savedBootLook(), R.style.LaunchThemeDark, 0),
             )
         }
     }

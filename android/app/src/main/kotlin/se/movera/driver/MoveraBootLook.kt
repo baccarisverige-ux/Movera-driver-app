@@ -16,6 +16,12 @@ object MoveraBootLook {
     /** Only the word `dark` turns the start dark. */
     fun isDark(saved: String?): Boolean = saved == "dark"
 
+    /** Only the word `light` turns the start light (red: not yet). */
+    fun isLight(saved: String?): Boolean = false
+
     /** The splash theme for the next launch: [dark], or 0 (the default, Resources.ID_NULL). */
-    fun splashTheme(saved: String?, dark: Int): Int = if (isDark(saved)) dark else 0
+    fun splashTheme(saved: String?, dark: Int, light: Int): Int = if (isDark(saved)) dark else 0
+
+    /** The window ground behind the first frame: [dark], or null (the theme's, the phone's). */
+    fun windowGround(saved: String?, dark: Int, light: Int): Int? = if (isDark(saved)) dark else null
 }
