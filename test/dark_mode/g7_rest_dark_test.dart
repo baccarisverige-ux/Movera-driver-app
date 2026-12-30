@@ -14,8 +14,8 @@ import 'package:movera/core/history/driver_trip_details.dart';
 import 'package:movera/core/history/trip_history.dart';
 import 'package:movera/core/live/fix_freshness.dart';
 import 'package:movera/core/live/live_earnings.dart';
+import 'package:movera/core/safety/driver_sos.dart';
 import 'package:movera/core/safety/ride_check.dart';
-import 'package:movera/core/safety/sos_contacts_sms.dart';
 import 'package:movera/core/session/driver_runtime_config.dart';
 import 'package:movera/core/session/driver_runtime_scope.dart';
 import 'package:movera/core/session/driver_session_controller.dart';
@@ -40,6 +40,7 @@ import 'package:movera/presentation/driver/profile/profile.dart';
 import 'package:movera/presentation/driver/ride%20completed/ride_completed.dart';
 import 'package:movera/presentation/driver/ride%20history/history%20detail/history_detail_legacy.dart';
 import 'package:movera/presentation/driver/ride%20requests/ride_requests.dart';
+import 'package:movera/presentation/driver/safety%20toolkits/safety_toolkits.dart';
 import 'package:movera/presentation/driver/settings/accessibility/accessibility.dart';
 import 'package:movera/presentation/driver/settings/emergency_contacts.dart';
 import 'package:movera/presentation/driver/settings/settings.dart';
@@ -517,6 +518,45 @@ void main() {
     });
   }
 
+  testWidgets('Safety toolkit: during a trip, SOS sent', (t) async {
+    await expectBothModes(
+      t,
+      'g7-safety-toolkit',
+      () => Align(
+        alignment: Alignment.bottomCenter,
+        child: SafetyToolKits(
+          duringTrip: true,
+          web: false,
+          dialNumber: (_) async => true,
+          launchEmergencyDial: () async => true,
+          sendSosResult: () async =>
+              const DriverSosResult(DriverSosOutcome.sent),
+        ),
+      ),
+      open: (t) async {
+        await t.tap(find.byKey(const ValueKey('safety-sos')));
+        await t.pump(const Duration(milliseconds: 400));
+        await t.tap(find.byKey(const ValueKey('safety-sos-send')));
+        await t.pump(const Duration(milliseconds: 400));
+      },
+    );
+  });
+
+  testWidgets('Safety toolkit: the SOS question', (t) async {
+    await expectBothModes(
+      t,
+      'g7-safety-sos-question',
+      () => Align(
+        alignment: Alignment.bottomCenter,
+        child: SafetyToolKits(duringTrip: true, web: false),
+      ),
+      open: (t) async {
+        await t.tap(find.byKey(const ValueKey('safety-sos')));
+        await t.pump(const Duration(milliseconds: 400));
+      },
+    );
+  });
+
   testWidgets('Destination mode: the picker with places', (t) async {
     await expectBothModes(
       t,
@@ -730,7 +770,17 @@ const _destQuiet = "Destination's grey #737984 on white (approved picture)";
 
 const _oldGrey = "the old palette's subtitle grey #909090 on white";
 
+const _slateGrey = "the safety sheet's grey #7D898F on white";
+
 const _lightToday = <String, (double, String)>{
+  'g7-safety-toolkit: SOS': (4.28, 'white on the Ride Check red E5372A'),
+  'g7-safety-toolkit: Calls 112 and alerts Movera': (
+    3.82,
+    'white 92 % on the Ride Check red E5372A',
+  ),
+  'g7-safety-toolkit: On': (4.03, 'green #19865C on its pale pill #E7F4EE'),
+  'g7-safety-toolkit: *': (3.59, _slateGrey),
+  'g7-safety-sos-question: *': (3.59, _slateGrey),
   'g7-trip-status-banner: Your Match was won': (
     3.52,
     "the banner's grey #7D898F on #FCFDFC",
@@ -877,6 +927,12 @@ const _darkExceptions = <String, String>{
   // Rule: the SOS red is fixed, the same in both modes (CB424B, 3.86:1 on
   // the dark ground).
   'g7-min-version: SOS': 'SOS red fixed in both modes',
+  // The SOS row in the Ride Check red E5372A with white words: fixed, the
+  // same in both modes (the rule).
+  'g7-safety-toolkit: SOS': 'Ride Check red fixed in both modes',
+  'g7-safety-toolkit: Calls 112 and alerts Movera':
+      'Ride Check red fixed in both modes',
+
   'g7-update-required: SOS': 'SOS red fixed in both modes',
 };
 
@@ -903,6 +959,16 @@ bool _allowed(String name, ContrastIssue i) {
   }
   final key = '$name: ${i.text}';
   if (i.mode == ThemeMode.dark) return _darkExceptions.containsKey(key);
-  final today = _lightToday[key];
+  // A key with * stands for any words on that page (long sentences).
+  final today =
+      _lightToday[key] ??
+      [
+        for (final e in _lightToday.entries)
+          if (e.key.contains('*') &&
+              RegExp(
+                '^${e.key.split('*').map(RegExp.escape).join('.*')}\$',
+              ).hasMatch(key))
+            e.value,
+      ].firstOrNull;
   return today != null && i.ratio >= today.$1 - .01;
 }

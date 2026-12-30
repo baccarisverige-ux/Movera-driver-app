@@ -281,8 +281,16 @@ void main() {
     expect(l.staleGround, const Color(0xFFFFF4D6));
     expect(l.staleInk, const Color(0xFF3D2E00));
     expect(l.bannerGround, const Color(0xFFFCFDFC));
-    expect(l.bannerInk, const Color(0xFF252E3A));
-    expect(l.bannerMuted, const Color(0xFF7D898F));
+    expect(l.slateInk, const Color(0xFF252E3A));
+    expect(l.slateMuted, const Color(0xFF7D898F));
+    expect(l.safeOkTint, const Color(0xFFE7F4EE));
+    expect(l.safeBadTint, const Color(0xFFFCEEEE));
+    expect(l.safeOkText, const Color(0xFF496158));
+    expect(l.safeBadText, const Color(0xFF7A2E2A));
+    expect(l.safeBadIcon, const Color(0xFFB3261E));
+    expect(l.safeRowIcon, const Color(0xFF4D5A61));
+    expect(l.safeChevron, const Color(0xFF98A3A8));
+    expect(l.safeHandle, const Color(0xFFD6DDE0));
   });
 
   test('the light theme is the old theme plus the light tokens', () {
@@ -340,8 +348,10 @@ void main() {
       'dialogMuted': d.dialogMuted,
       'bioRowInk': d.bioRowInk,
       'mapWords': d.mapWords,
-      'bannerMuted': d.bannerMuted,
-      'bannerInk': d.bannerInk,
+      'safeBadText': d.safeBadText,
+      'safeOkText': d.safeOkText,
+      'slateMuted': d.slateMuted,
+      'slateInk': d.slateInk,
       'staleInk': d.staleInk,
       'termsMuted': d.termsMuted,
       'contentRed': d.contentRed,
@@ -453,7 +463,7 @@ void main() {
     );
     expect(
       read('lib/presentation/driver/safety toolkits/safety_toolkits.dart'),
-      contains('_red = Color(0xFFCB424B)'),
+      contains('_red = MoveraSafetyColors.sos'),
     );
     expect(MoveraSafetyColors.sos, const Color(0xFFCB424B));
     expect(

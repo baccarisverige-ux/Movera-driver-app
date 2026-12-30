@@ -23,8 +23,8 @@ class TripStatusBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final k = MoveraTokens.of(context);
-    final ink = k.bannerInk;
-    final muted = k.bannerMuted;
+    final ink = k.slateInk;
+    final muted = k.slateMuted;
     final pad = MediaQuery.paddingOf(context);
 
     return Material(

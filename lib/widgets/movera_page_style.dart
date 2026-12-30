@@ -4,19 +4,8 @@ import 'package:flutter/services.dart';
 part 'movera_page_text.dart';
 part 'movera_tokens_values.dart';
 
-/// Dark mode S1 (owner 2026-12-30): the driver app's colours by MEANING,
-/// light and dark, as a ThemeExtension. LIGHT = today's colours exactly
-/// (MoveraPageColors in movera_page_text.dart), so nothing looks different
-/// in light.
-///
-/// Every DARK value is a PROPOSAL (Fable 2026-12-30, built from colours the
-/// app already uses on its dark parts; the four coloured texts are today's
-/// hue made lighter only as far as 4.5:1 on [surfaceRaised] needs). The
-/// owner sees the pictures and says "keep it or change it?".
-///
-/// The names are plain so the rider app can reuse them. Read them with
-/// `MoveraTokens.of(context)`. The safety colours are NOT here: they are
-/// [MoveraSafetyColors], the same in both modes.
+/// Dark mode S1: the app's colours by MEANING, light and dark (the rules:
+/// movera_tokens_values.dart). Read them with `MoveraTokens.of(context)`.
 @immutable
 class MoveraTokens extends ThemeExtension<MoveraTokens> {
   const MoveraTokens({
@@ -253,8 +242,16 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
     required this.staleGround,
     required this.staleInk,
     required this.bannerGround,
-    required this.bannerInk,
-    required this.bannerMuted,
+    required this.slateInk,
+    required this.slateMuted,
+    required this.safeOkTint,
+    required this.safeBadTint,
+    required this.safeOkText,
+    required this.safeBadText,
+    required this.safeBadIcon,
+    required this.safeRowIcon,
+    required this.safeChevron,
+    required this.safeHandle,
     required this.nextBlue,
   });
 
@@ -900,8 +897,7 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
   /// G7: Cleaning fee step line.
   final Color feeStepLine;
 
-  /// G7: Cleaning fee done step circle with its white tick: the same in both
-  /// modes.
+  /// G7: Cleaning fee done circle (white tick): the same in both modes.
   final Color feeDone;
 
   /// G7: Cleaning fee page ground.
@@ -958,11 +954,35 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
   /// G7: trip status banner ground.
   final Color bannerGround;
 
-  /// G7: trip status banner title.
-  final Color bannerInk;
+  /// G7: slate words (trip status banner title, safety toolkit).
+  final Color slateInk;
 
-  /// G7: trip status banner subtitle.
-  final Color bannerMuted;
+  /// G7: slate grey words on the same sheets.
+  final Color slateMuted;
+
+  /// G7: safety toolkit status and On pill, it worked (tint).
+  final Color safeOkTint;
+
+  /// G7: safety toolkit status, it failed (tint).
+  final Color safeBadTint;
+
+  /// G7: safety toolkit status words, it worked (dark: lifted to 4.5:1).
+  final Color safeOkText;
+
+  /// G7: safety toolkit status words, it failed (dark: lifted to 4.5:1).
+  final Color safeBadText;
+
+  /// G7: safety toolkit status icon, it failed (dark: lifted).
+  final Color safeBadIcon;
+
+  /// G7: safety toolkit row icons.
+  final Color safeRowIcon;
+
+  /// G7: safety toolkit row chevrons.
+  final Color safeChevron;
+
+  /// G7: safety toolkit sheet handle.
+  final Color safeHandle;
 
   /// The next-trip card's icon. Dark: PROPOSAL (hue lifted to 4.5:1).
   final Color nextBlue;
@@ -1211,8 +1231,16 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
     Color? staleGround,
     Color? staleInk,
     Color? bannerGround,
-    Color? bannerInk,
-    Color? bannerMuted,
+    Color? slateInk,
+    Color? slateMuted,
+    Color? safeOkTint,
+    Color? safeBadTint,
+    Color? safeOkText,
+    Color? safeBadText,
+    Color? safeBadIcon,
+    Color? safeRowIcon,
+    Color? safeChevron,
+    Color? safeHandle,
     Color? nextBlue,
   }) {
     return MoveraTokens(
@@ -1449,15 +1477,21 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
       staleGround: staleGround ?? this.staleGround,
       staleInk: staleInk ?? this.staleInk,
       bannerGround: bannerGround ?? this.bannerGround,
-      bannerInk: bannerInk ?? this.bannerInk,
-      bannerMuted: bannerMuted ?? this.bannerMuted,
+      slateInk: slateInk ?? this.slateInk,
+      slateMuted: slateMuted ?? this.slateMuted,
+      safeOkTint: safeOkTint ?? this.safeOkTint,
+      safeBadTint: safeBadTint ?? this.safeBadTint,
+      safeOkText: safeOkText ?? this.safeOkText,
+      safeBadText: safeBadText ?? this.safeBadText,
+      safeBadIcon: safeBadIcon ?? this.safeBadIcon,
+      safeRowIcon: safeRowIcon ?? this.safeRowIcon,
+      safeChevron: safeChevron ?? this.safeChevron,
+      safeHandle: safeHandle ?? this.safeHandle,
       nextBlue: nextBlue ?? this.nextBlue,
     );
   }
 
-  /// A mode change snaps at the middle of the theme's change instead of
-  /// fading every token (Fable 30 Dec: web size; new code, nothing a driver
-  /// has seen before).
+  /// A mode change snaps at the middle (Fable 30 Dec: web size).
   @override
   MoveraTokens lerp(ThemeExtension<MoveraTokens>? other, double t) =>
       other is MoveraTokens && t >= .5 ? other : this;

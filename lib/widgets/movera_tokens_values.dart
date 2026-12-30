@@ -1,5 +1,19 @@
 part of 'movera_page_style.dart';
 
+// Dark mode S1 (owner 2026-12-30): the driver app's colours by MEANING,
+// light and dark, as a ThemeExtension. LIGHT = today's colours exactly
+// (MoveraPageColors in movera_page_text.dart), so nothing looks different
+// in light.
+//
+// Every DARK value is a PROPOSAL (Fable 2026-12-30, built from colours the
+// app already uses on its dark parts; the four coloured texts are today's
+// hue made lighter only as far as 4.5:1 on [surfaceRaised] needs). The
+// owner sees the pictures and says "keep it or change it?".
+//
+// The names are plain so the rider app can reuse them. Read them with
+// `MoveraTokens.of(context)`. The safety colours are NOT here: they are
+// [MoveraSafetyColors], the same in both modes.
+
 // Dark mode: the values of [MoveraTokens.light] and [MoveraTokens.dark]
 // (the token file, in two parts for the file size rule). LIGHT = today's
 // colours exactly; every DARK value is a PROPOSAL.
@@ -239,8 +253,16 @@ const _moveraLight = MoveraTokens(
   staleGround: Color(0xFFFFF4D6),
   staleInk: Color(0xFF3D2E00),
   bannerGround: Color(0xFFFCFDFC),
-  bannerInk: Color(0xFF252E3A),
-  bannerMuted: Color(0xFF7D898F),
+  slateInk: Color(0xFF252E3A),
+  slateMuted: Color(0xFF7D898F),
+  safeOkTint: Color(0xFFE7F4EE),
+  safeBadTint: Color(0xFFFCEEEE),
+  safeOkText: Color(0xFF496158),
+  safeBadText: Color(0xFF7A2E2A),
+  safeBadIcon: Color(0xFFB3261E),
+  safeRowIcon: Color(0xFF4D5A61),
+  safeChevron: Color(0xFF98A3A8),
+  safeHandle: Color(0xFFD6DDE0),
   nextBlue: Color(0xFF3B5BDB),
 );
 
@@ -479,7 +501,15 @@ const _moveraDark = MoveraTokens(
   staleGround: Color(0xFF1C242C),
   staleInk: Color(0xFFCC9A00),
   bannerGround: Color(0xFF1C242C),
-  bannerInk: Color(0xFFF1F2F7),
-  bannerMuted: Color(0xFF8E939C),
+  slateInk: Color(0xFFF1F2F7),
+  slateMuted: Color(0xFF8E939C),
+  safeOkTint: Color(0xFF303A3F),
+  safeBadTint: Color(0xFF303A3F),
+  safeOkText: Color(0xFF8CA89D),
+  safeBadText: Color(0xFFD78E8A),
+  safeBadIcon: Color(0xFFEA8680),
+  safeRowIcon: Color(0xFFB4B8C0),
+  safeChevron: Color(0xFF8E939C),
+  safeHandle: Color(0xFF54575E),
   nextBlue: Color(0xFF8BA0EA),
 );
