@@ -499,3 +499,9 @@ These are the colours the guard (`test/dark_mode/hard_coded_colours_test.dart`) 
   first Flutter frame. The tests prove the first Flutter frame is dark;
   on a phone set to light at night the start screen itself is still white
   before that frame (the native screen cannot know the sun).
+
+## When this branch meets main (colour guard)
+
+- Apply `join-with-main.patch` (git apply) in the commit that merges main into the dark-mode work, not before. Main's `new_year_island.dart:45` `NoticeLook.radarGreen = Color(0xFF22C55E)` (train D, #855) is a fixed colour (the island stays light in both modes).
+- It raises `lib/presentation/driver/home/components` from 121 to 122 (total 840 → 841) and regenerates hard-coded-colours.md (fixed 502 → 503, all 703 → 704).
+- Proven on a local trial merge with origin/main of 30 Dec: the guard is green with the patch. If main changes before the join, recount instead of applying blindly.
