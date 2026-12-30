@@ -82,4 +82,27 @@ void main() {
     );
     expect(issues, isEmpty);
   });
+
+  testWidgets('tightly stacked lines are judged on their own ground', (
+    t,
+  ) async {
+    final issues = await contrastIssuesIn(
+      t,
+      (_) => const ColoredBox(
+        color: Color(0xFF1C242C),
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text('One', style: TextStyle(color: Color(0xFFF1F2F7))),
+              Text('Two', style: TextStyle(color: Color(0xFFB4B8C0))),
+              Text('Three', style: TextStyle(color: Color(0xFF058CFF))),
+            ],
+          ),
+        ),
+      ),
+      mode: ThemeMode.dark,
+    );
+    expect(issues, isEmpty, reason: issues.join('\n'));
+  });
 }

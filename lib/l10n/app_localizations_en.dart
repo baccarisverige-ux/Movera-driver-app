@@ -627,6 +627,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get minVersionUpdate => 'Update';
 
   @override
+  String get appearanceAuto => 'Auto';
+
+  @override
+  String get appearanceLight => 'Light';
+
+  @override
+  String get appearanceDark => 'Dark';
+
+  @override
   String get phoneVibratesWhenRequestArrives =>
       'The phone vibrates when a request arrives.';
 

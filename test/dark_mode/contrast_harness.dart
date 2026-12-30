@@ -144,17 +144,30 @@ Future<List<ContrastIssue>> contrastIssuesIn(
     return out;
   });
   final issues = <ContrastIssue>[];
-  for (final paragraph in _paragraphs(boundary)) {
+  final paragraphs = [
+    for (final p in _paragraphs(boundary))
+      if (p.hasSize && !p.size.isEmpty) p,
+  ];
+  // Every text's box: a ring pixel inside another text is not background.
+  final boxes = [
+    for (final p in paragraphs)
+      MatrixUtils.transformRect(
+        p.getTransformTo(boundary),
+        Offset.zero & p.size,
+      ),
+  ];
+  for (var i = 0; i < paragraphs.length; i++) {
+    final paragraph = paragraphs[i];
     final text = paragraph.text.toPlainText().trim();
     if (text.isEmpty || skip.contains(text)) continue;
-    if (!paragraph.hasSize || paragraph.size.isEmpty) continue;
     final ink = _inkOf(paragraph.text);
     if (ink == null || ink.a == 0) continue;
-    final box = MatrixUtils.transformRect(
-      paragraph.getTransformTo(boundary),
-      Offset.zero & paragraph.size,
-    );
-    final under = picture!.ringColour(box);
+    final box = boxes[i];
+    final others = [
+      for (var j = 0; j < boxes.length; j++)
+        if (j != i) boxes[j],
+    ];
+    final under = picture!.ringColour(box, others);
     if (under == null) continue;
     final ratio = contrastRatio(over(ink, under), under);
     if (ratio < minimum) {
@@ -207,12 +220,15 @@ class _Pixels {
     );
   }
 
-  /// The most common pixel in a ring 1 to 3 px around [box], or null when
-  /// the ring is off the picture.
-  Color? ringColour(Rect box) {
+  /// The most common pixel in a ring 1 to 3 px around [box], leaving out
+  /// pixels inside [others] (the other texts), or null when nothing of the
+  /// ring is left.
+  Color? ringColour(Rect box, [List<Rect> others = const []]) {
     final counts = <int, int>{};
     void add(int x, int y) {
       if (x < 0 || y < 0 || x >= width || y >= height) return;
+      final centre = Offset(x + .5, y + .5);
+      if (others.any((o) => o.contains(centre))) return;
       final c = _at(x, y).toARGB32();
       counts[c] = (counts[c] ?? 0) + 1;
     }

@@ -20,7 +20,10 @@ import 'package:flutter_test/flutter_test.dart';
 ///
 /// [paletteHomes] lists the files where colours are meant to live (the
 /// light and dark tokens, step 1). They are not counted.
-const paletteHomes = <String>{};
+const paletteHomes = <String>{
+  // Dark mode S1: the tokens, light and dark (MoveraTokens).
+  'lib/widgets/movera_page_style.dart',
+};
 
 const baselinePath = 'test/dark_mode/hard_coded_colours.json';
 

@@ -625,6 +625,15 @@ class AppLocalizationsSv extends AppLocalizations {
   String get minVersionUpdate => 'Uppdatera';
 
   @override
+  String get appearanceAuto => 'Auto';
+
+  @override
+  String get appearanceLight => 'Ljust';
+
+  @override
+  String get appearanceDark => 'Mörkt';
+
+  @override
   String get phoneVibratesWhenRequestArrives =>
       'Telefonen vibrerar när en förfrågan kommer.';
 

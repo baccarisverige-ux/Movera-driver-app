@@ -638,6 +638,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get minVersionUpdate => 'Mettre à jour';
 
   @override
+  String get appearanceAuto => 'Auto';
+
+  @override
+  String get appearanceLight => 'Clair';
+
+  @override
+  String get appearanceDark => 'Sombre';
+
+  @override
   String get phoneVibratesWhenRequestArrives =>
       'Le téléphone vibre à l’arrivée d’une demande.';
 

@@ -1180,6 +1180,24 @@ abstract class AppLocalizations {
   /// **'Update'**
   String get minVersionUpdate;
 
+  /// Dark mode S1 (owner 2026-12-30): the picker choice for light by day and dark from sunset to sunrise; also the Dark mode row's value. English words are the owner's; fr and sv are a PROPOSAL (Fable 2026-12-30) for the owner.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto'**
+  String get appearanceAuto;
+
+  /// Dark mode S1: the picker choice for always light; also the row's value. fr/sv: PROPOSAL.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get appearanceLight;
+
+  /// Dark mode S1: the picker choice for always dark; also the row's value. fr/sv: PROPOSAL.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get appearanceDark;
+
   /// No description provided for @phoneVibratesWhenRequestArrives.
   ///
   /// In en, this message translates to:

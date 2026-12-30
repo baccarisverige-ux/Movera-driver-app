@@ -25,7 +25,9 @@ import 'package:http/http.dart' as http;
 import 'package:movera/core/account/driver_account_repository.dart';
 import 'package:movera/core/account/driver_account_session.dart';
 import 'package:movera/core/admin/driver_home_admin_content.dart';
-import 'package:movera/widgets/movera_dialog_theme.dart';
+import 'package:movera/widgets/movera_app_theme.dart';
+import 'package:movera/core/appearance/driver_appearance.dart';
+import 'package:movera/core/location/driver_start_position.dart';
 import 'package:movera/core/api/api_client.dart';
 import 'package:movera/core/auth/auth_controller.dart';
 import 'package:movera/core/auth/auth_repository.dart';
@@ -40,7 +42,6 @@ import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/l10n/driver_language.dart';
 import 'package:movera/widgets/demo_mode_banner.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:movera/constants/appcolors.dart';
 import 'package:movera/core/admin/driver_home_config_repository.dart';
 import 'package:movera/core/dispatch/demo_dispatch_repository.dart';
 import 'package:movera/core/dispatch/destination_mode_session.dart';
@@ -135,6 +136,19 @@ Future<void> main() async {
     await DriverLanguage.restore().timeout(const Duration(seconds: 2));
   } catch (_) {
     // The phone's language stays.
+  }
+  // Dark mode S1: Auto reads the sun at the position the app already has
+  // (nothing new saved, no permission asked). With the build flag off
+  // (every release until the owner's yes) this does nothing: always light.
+  if (DriverAppearance.isOn) {
+    DriverAppearance.position = () =>
+        LiveDriverServices.instance?.reporter.lastKnownPoint ??
+        DriverStartPosition.cached;
+    try {
+      await DriverAppearance.start().timeout(const Duration(seconds: 2));
+    } catch (_) {
+      // Auto stays.
+    }
   }
   runApp(const MoveraApp());
   // Owner 2026-11-03 (LT-2): index.html shows the Movera loading screen while
@@ -522,97 +536,99 @@ class _MoveraAppState extends State<MoveraApp> {
         minTextAdapt: true,
         splitScreenMode: true,
         useInheritedMediaQuery: true,
-        builder: (_, __) {
-          return MaterialApp(
-            navigatorKey: _navigatorKey,
-            navigatorObservers: [driverRouteObserver],
-            title: 'Movera Driver',
-            debugShowCheckedModeBanner: false,
-            // Owner 2026-11-24: nothing bounces past its edge on iOS.
-            scrollBehavior: const MoveraScrollBehavior(),
-            locale: Locale(DriverLanguage.current.value),
-            supportedLocales: AppLocalizations.supportedLocales,
-            localizationsDelegates: const [
-              AppLocalizations.delegate,
-              // en, fr and sv only: the web build carries no other language.
-              ...driverFrameworkTexts,
-            ],
-            // G3-D7: dialogs in Movera black/green, never default purple.
-            theme: ThemeData.light(useMaterial3: true)
-                .copyWith(scaffoldBackgroundColor: AppColor.bg)
-                .copyWith(
-                  dialogTheme: moveraDialogThemeData(
-                    ThemeData.light(useMaterial3: true),
-                  ).dialogTheme,
-                ),
-            builder: (context, child) {
-              return RideCheckScope(
-                services: _rideCheck,
-                child: DriverRuntimeScope(
-                  session: _session,
-                  homeBuilder: _home,
-                  logout: _logout,
-                  auth: _auth,
-                  signInBuilder: _signIn,
-                  account: DriverRuntimeConfig.current.authRequired
-                      ? _account
-                      : null,
-                  child: DriverContentGate(
-                    session: _session,
-                    navigatorKey: _navigatorKey,
-                    // Owner 2026-10-31 "Go back to before": the layout
-                    // before "Map under the strip". SafeAreaFromPage stays:
-                    // without viewport-fit=cover the page's insets are 0.
-                    child: SafeAreaFromPage(
-                      child: LayoutViewport(
-                        // A live build (round 4) has an account: no demo
-                        // banner. Owner 2026-11-27: a black strip with white
-                        // icons, and "Du är online" under the clock while
-                        // online. Owner 2026-12-23: not on Home.
-                        child:
-                            DriverRuntimeConfig.current.authRequired &&
-                                !PreviewMode.current.active
-                            ? DriverTopFrame(
-                                session: _session,
-                                navigatorKey: _navigatorKey,
-                                child: child ?? const SizedBox.shrink(),
-                              )
-                            : Column(
-                                children: [
-                                  if (PreviewMode.current.active)
-                                    const PreviewBanner()
-                                  else
-                                    const DemoModeBanner(),
-                                  // Stale standing fix: "Your position is
-                                  // old".
-                                  if (DriverRuntimeConfig.current.authRequired)
-                                    const StalePositionBanner(),
-                                  // The banner took the status-bar inset: the
-                                  // screens below must not pad for it again.
-                                  Expanded(
-                                    child: Builder(
-                                      builder: (viewport) =>
-                                          MediaQuery.removePadding(
-                                            context: viewport,
-                                            removeTop: true,
-                                            child:
-                                                child ??
-                                                const SizedBox.shrink(),
-                                          ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                      ),
-                    ),
-                  ),
-                ),
-              );
-            },
-            home: _root(),
-          );
-        },
+        // Dark mode S1: with the build flag off (every release until the
+        // owner's yes) the app is always light and none of this is built.
+        builder: (_, __) => DriverAppearance.isOn
+            ? ValueListenableBuilder<ThemeMode>(
+                valueListenable: DriverAppearance.themeMode,
+                builder: (_, themeMode, __) => _app(themeMode),
+              )
+            : _app(ThemeMode.light),
       ),
+    );
+  }
+
+  Widget _app(ThemeMode themeMode) {
+    return MaterialApp(
+      navigatorKey: _navigatorKey,
+      navigatorObservers: [driverRouteObserver],
+      title: 'Movera Driver',
+      debugShowCheckedModeBanner: false,
+      // Owner 2026-11-24: nothing bounces past its edge on iOS.
+      scrollBehavior: const MoveraScrollBehavior(),
+      locale: Locale(DriverLanguage.current.value),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        // en, fr and sv only: the web build carries no other language.
+        ...driverFrameworkTexts,
+      ],
+      // G3-D7: dialogs in Movera black/green, never default purple
+      // (moveraLightTheme keeps that exactly). Dark mode S1: the dark
+      // theme, used only with the build flag on.
+      theme: moveraLightTheme(),
+      darkTheme: DriverAppearance.isOn ? moveraDarkTheme() : null,
+      themeMode: themeMode,
+      builder: (context, child) {
+        return RideCheckScope(
+          services: _rideCheck,
+          child: DriverRuntimeScope(
+            session: _session,
+            homeBuilder: _home,
+            logout: _logout,
+            auth: _auth,
+            signInBuilder: _signIn,
+            account: DriverRuntimeConfig.current.authRequired ? _account : null,
+            child: DriverContentGate(
+              session: _session,
+              navigatorKey: _navigatorKey,
+              // Owner 2026-10-31 "Go back to before": the layout
+              // before "Map under the strip". SafeAreaFromPage stays:
+              // without viewport-fit=cover the page's insets are 0.
+              child: SafeAreaFromPage(
+                child: LayoutViewport(
+                  // A live build (round 4) has an account: no demo
+                  // banner. Owner 2026-11-27: a black strip with white
+                  // icons, and "Du är online" under the clock while
+                  // online. Owner 2026-12-23: not on Home.
+                  child:
+                      DriverRuntimeConfig.current.authRequired &&
+                          !PreviewMode.current.active
+                      ? DriverTopFrame(
+                          session: _session,
+                          navigatorKey: _navigatorKey,
+                          child: child ?? const SizedBox.shrink(),
+                        )
+                      : Column(
+                          children: [
+                            if (PreviewMode.current.active)
+                              const PreviewBanner()
+                            else
+                              const DemoModeBanner(),
+                            // Stale standing fix: "Your position is
+                            // old".
+                            if (DriverRuntimeConfig.current.authRequired)
+                              const StalePositionBanner(),
+                            // The banner took the status-bar inset: the
+                            // screens below must not pad for it again.
+                            Expanded(
+                              child: Builder(
+                                builder: (viewport) => MediaQuery.removePadding(
+                                  context: viewport,
+                                  removeTop: true,
+                                  child: child ?? const SizedBox.shrink(),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+      home: _root(),
     );
   }
 
