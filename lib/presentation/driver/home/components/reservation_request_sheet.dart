@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/movera_page_style.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:movera/constants/appassets.dart';
 import 'package:movera/core/admin/driver_home_admin_content.dart';
@@ -277,7 +278,7 @@ class ReservationRequestSheet extends StatelessWidget {
           ),
           child: Material(
             key: const ValueKey<String>('reservation-popup'),
-            color: Colors.white,
+            color: MoveraTokens.of(context).surfaceRaised,
             borderRadius: _corner,
             clipBehavior: Clip.antiAlias,
             child: Column(
@@ -328,8 +329,8 @@ class ReservationRequestSheet extends StatelessWidget {
                   driverText(DriverTexts.islandNewReservation),
                   key: const ValueKey<String>('reservation-title'),
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: OfferLook.ink,
+                  style: TextStyle(
+                    color: MoveraTokens.of(context).text,
                     fontSize: 20,
                     height: 76 / 60,
                     fontWeight: FontWeight.w600,
@@ -368,7 +369,7 @@ class ReservationRequestSheet extends StatelessWidget {
             RideBadge(
               categoryNameText(request.category),
               key: const ValueKey<String>('reservation-category'),
-              color: OfferLook.text,
+              color: MoveraTokens.of(context).offerText,
               small: true,
             ),
           ],
@@ -420,8 +421,8 @@ class ReservationRequestSheet extends StatelessWidget {
     );
   }
 
-  static const TextStyle _priceStyle = TextStyle(
-    color: OfferLook.ink,
+  static TextStyle _priceStyle(BuildContext context) => TextStyle(
+    color: MoveraTokens.of(context).text,
     fontSize: 100 / 3,
     height: 1.2,
     fontWeight: FontWeight.w700,
@@ -453,7 +454,7 @@ class ReservationRequestSheet extends StatelessWidget {
 
       // The badge's sides, icon and the space after it: 28.
       final words = math.max(
-        wide(_fare(), _priceStyle),
+        wide(_fare(), _priceStyle(context)),
         boost == null
             ? 0
             : wide(OfferBadge.boost(boost).label, OfferLook.label) + 28,
@@ -473,7 +474,7 @@ class ReservationRequestSheet extends StatelessWidget {
               _fare(),
               key: const ValueKey<String>('reservation-fare'),
               maxLines: 1,
-              style: _priceStyle,
+              style: _priceStyle(context),
             ),
           ),
           // Admin raised the fare (Q13); the price has it.
@@ -533,13 +534,15 @@ class _CloseCircle extends StatelessWidget {
           child: Container(
             width: 32,
             height: 32,
-            decoration: const BoxDecoration(
-              color: Color(0xFFF1F2F7),
+            decoration: BoxDecoration(
+              color: MoveraTokens.of(context).offerClose,
               shape: BoxShape.circle,
             ),
             child: CustomPaint(
               painter: _CrossPainter(
-                onTap == null ? const Color(0xFFB4B8BF) : OfferLook.quiet,
+                onTap == null
+                    ? MoveraTokens.of(context).offerCloseOff
+                    : MoveraTokens.of(context).offerQuiet,
               ),
             ),
           ),
@@ -595,21 +598,21 @@ class _BookedStops extends StatelessWidget {
 
   static String _key(String part) => 'reservation-$part';
 
-  static const _label = TextStyle(
-    color: OfferLook.quiet,
+  static TextStyle _label(BuildContext context) => TextStyle(
+    color: MoveraTokens.of(context).offerQuiet,
     fontSize: 14,
     height: 20 / 14,
     letterSpacing: -.2,
   );
-  static const _place = TextStyle(
-    color: OfferLook.ink,
+  static TextStyle _place(BuildContext context) => TextStyle(
+    color: MoveraTokens.of(context).text,
     fontSize: 44 / 3,
     height: 60 / 44,
     fontWeight: FontWeight.w600,
     letterSpacing: -.2,
   );
-  static const _value = TextStyle(
-    color: OfferLook.text,
+  static TextStyle _value(BuildContext context) => TextStyle(
+    color: MoveraTokens.of(context).offerText,
     fontSize: 14,
     height: 20 / 14,
     letterSpacing: -.2,
@@ -636,10 +639,12 @@ class _BookedStops extends StatelessWidget {
       builder: (context, box) {
         const space = 12.0;
         final labels = [pickup.label, dropoff.label];
-        final whole = labels.map((l) => wide(l, _label)).reduce(math.max);
+        final whole = labels
+            .map((l) => wide(l, _label(context)))
+            .reduce(math.max);
         final word = labels
             .expand((l) => l.split(' '))
-            .map((w) => wide(w, _label))
+            .map((w) => wide(w, _label(context)))
             .reduce(math.max);
         // A long label takes two lines, never a cut word.
         final column = math.max(
@@ -650,19 +655,22 @@ class _BookedStops extends StatelessWidget {
           final room =
               box.maxWidth -
               column -
-              (s.trailing == null ? 0 : wide(s.trailing, _value) + space);
-          return room < math.min(wide(s.place, _place) + 1, scaler.scale(96));
+              (s.trailing == null
+                  ? 0
+                  : wide(s.trailing, _value(context)) + space);
+          return room <
+              math.min(wide(s.place, _place(context)) + 1, scaler.scale(96));
         }
 
         final own = tight(pickup) || tight(dropoff);
         Widget line(OfferStopLine stop, String key) {
-          final label = Text(stop.label, style: _label);
+          final label = Text(stop.label, style: _label(context));
           final place = Text(
             stop.place,
             key: ValueKey<String>('$key-place'),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: _place,
+            style: _place(context),
           );
           final value = stop.trailing == null
               ? null
@@ -670,7 +678,7 @@ class _BookedStops extends StatelessWidget {
                   stop.trailing!,
                   key: ValueKey<String>('$key-trailing'),
                   semanticsLabel: stop.spoken,
-                  style: _value,
+                  style: _value(context),
                 );
           return MergeSemantics(
             key: ValueKey<String>(key),
@@ -719,8 +727,8 @@ class _BookedStops extends StatelessWidget {
                 child: Text(
                   stops,
                   key: ValueKey<String>(_key('stops')),
-                  style: _place.copyWith(
-                    color: OfferLook.quiet,
+                  style: _place(context).copyWith(
+                    color: MoveraTokens.of(context).offerQuiet,
                     fontWeight: FontWeight.w400,
                   ),
                 ),

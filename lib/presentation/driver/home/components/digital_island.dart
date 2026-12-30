@@ -5,6 +5,7 @@ import 'package:movera/core/l10n/driver_l10n.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/movera_page_style.dart';
 import 'package:movera/core/history/today_earnings.dart';
 import 'package:movera/presentation/driver/home/components/home_island.dart';
 import 'package:movera/presentation/driver/home/components/island_messages.dart';
@@ -427,7 +428,9 @@ class _DigitalUpdatingFaceState extends State<DigitalUpdatingFace>
       children: [
         Text(
           tr.updating,
-          style: light ? HomeIslandLook.label : DigitalIslandParts._label,
+          style: light
+              ? HomeIslandLook.labelOf(context)
+              : DigitalIslandParts._label,
         ),
         SizedBox(height: light ? 1 : 4),
         AnimatedBuilder(
@@ -440,7 +443,7 @@ class _DigitalUpdatingFaceState extends State<DigitalUpdatingFace>
               Text(
                 widget.unit ?? Money.zoneSymbol,
                 style: light
-                    ? HomeIslandLook.amount
+                    ? HomeIslandLook.amountOf(context)
                     : const TextStyle(
                         color: Colors.white,
                         fontSize: 17,
@@ -469,7 +472,11 @@ class _DigitalUpdatingFaceState extends State<DigitalUpdatingFace>
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           color: widget.light
-              ? Color.lerp(HomeIslandLook.grey, HomeIslandLook.blue, lift)
+              ? Color.lerp(
+                  HomeIslandLook.greyOf(context),
+                  HomeIslandLook.blueOf(context),
+                  lift,
+                )
               : Color.lerp(
                   const Color(0xFF7F8A90),
                   const Color(0xFF7FB6FF),
@@ -902,7 +909,7 @@ class DigitalIslandParts {
                 Text(
                   shown.isEmpty ? '••••' : '•••• $shown',
                   style: light
-                      ? HomeIslandLook.hidden
+                      ? HomeIslandLook.hiddenOf(context)
                       : const TextStyle(
                           color: Colors.white,
                           fontSize: 17,
@@ -930,11 +937,14 @@ class DigitalIslandParts {
   }) {
     // The light face (Home) shrinks as a whole by itself.
     if (light) {
-      return _labelled(
-        key,
-        label,
-        Text(value, maxLines: 1, style: HomeIslandLook.amount),
-        light: true,
+      return Builder(
+        builder: (context) => _labelled(
+          context,
+          key,
+          label,
+          Text(value, maxLines: 1, style: HomeIslandLook.amountOf(context)),
+          light: true,
+        ),
       );
     }
     return FittedBox(
@@ -968,36 +978,41 @@ class DigitalIslandParts {
   }
 
   /// "SLIDE TO OPEN / Ride history".
-  static Widget historyFace({bool light = false}) => _labelled(
-    'island-history',
-    tr.slideToOpen,
-    Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          tr.rideHistory,
-          style: light
-              ? HomeIslandLook.amount
-              : const TextStyle(
-                  color: Colors.white,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                  shadows: DigitalIslandShell.glow,
-                ),
+  static Widget historyFace(BuildContext context, {bool light = false}) =>
+      _labelled(
+        context,
+        'island-history',
+        tr.slideToOpen,
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              tr.rideHistory,
+              style: light
+                  ? HomeIslandLook.amountOf(context)
+                  : const TextStyle(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      shadows: DigitalIslandShell.glow,
+                    ),
+            ),
+            const SizedBox(width: 4),
+            Icon(
+              Icons.keyboard_double_arrow_right_rounded,
+              size: light ? 14 : 18,
+              color: light
+                  ? HomeIslandLook.blueOf(context)
+                  : const Color(0xFF3B8BFF),
+            ),
+          ],
         ),
-        const SizedBox(width: 4),
-        Icon(
-          Icons.keyboard_double_arrow_right_rounded,
-          size: light ? 14 : 18,
-          color: light ? HomeIslandLook.blue : const Color(0xFF3B8BFF),
-        ),
-      ],
-    ),
-    light: light,
-  );
+        light: light,
+      );
 
   /// Two lines: a small label, and what it is about.
   static Widget _labelled(
+    context,
     String key,
     String label,
     Widget value, {
@@ -1009,7 +1024,7 @@ class DigitalIslandParts {
         Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(label, style: HomeIslandLook.label),
+            Text(label, style: HomeIslandLook.labelOf(context)),
             value,
           ],
         ),

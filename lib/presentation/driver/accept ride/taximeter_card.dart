@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/movera_page_style.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/live/taximeter_split.dart';
 import 'package:movera/core/money/money.dart';
@@ -47,18 +48,13 @@ class _TaximeterCardState extends State<TaximeterCard> {
   TaximeterSplit get split => widget.split;
   bool get compact => widget.compact;
 
-  static const Color _ink = Color(0xFF12201C);
-  static const Color _muted = Color(0xFF6B7470);
-  static const Color _line = Color(0xFFE6E8E7);
-  static const Color _warn = Color(0xFF8A5A00);
-
   Widget _row(String key, String text, {bool strong = false}) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 2),
     child: Text(
       text,
       key: ValueKey<String>(key),
       style: TextStyle(
-        color: _ink,
+        color: MoveraTokens.of(context).meterInk,
         fontSize: strong ? 15.5 : 14.5,
         height: 1.3,
         fontWeight: strong ? FontWeight.w800 : FontWeight.w600,
@@ -66,13 +62,13 @@ class _TaximeterCardState extends State<TaximeterCard> {
     ),
   );
 
-  Widget _note(String key, String text, {Color color = _muted}) => Padding(
+  Widget _note(String key, String text, {Color? color}) => Padding(
     padding: const EdgeInsets.only(top: 6),
     child: Text(
       text,
       key: ValueKey<String>(key),
       style: TextStyle(
-        color: color,
+        color: color ?? MoveraTokens.of(context).meterMuted,
         fontSize: 12.5,
         height: 1.35,
         fontWeight: FontWeight.w600,
@@ -93,9 +89,13 @@ class _TaximeterCardState extends State<TaximeterCard> {
           ? const EdgeInsets.fromLTRB(18, 14, 18, 14)
           : const EdgeInsets.fromLTRB(14, 12, 14, 12),
       decoration: BoxDecoration(
-        color: compact ? Colors.white : const Color(0xFFF7F8F7),
+        color: compact
+            ? MoveraTokens.of(context).surfaceRaised
+            : MoveraTokens.of(context).meterGround,
         borderRadius: BorderRadius.circular(compact ? 16 : 14),
-        border: compact ? null : Border.all(color: _line),
+        border: compact
+            ? null
+            : Border.all(color: MoveraTokens.of(context).meterLine),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -107,8 +107,8 @@ class _TaximeterCardState extends State<TaximeterCard> {
               child: Text(
                 tr.taximeterRekey(rekey.formatted),
                 key: const ValueKey<String>('taximeter-rekey'),
-                style: const TextStyle(
-                  color: _warn,
+                style: TextStyle(
+                  color: MoveraTokens.of(context).meterWarn,
                   fontSize: 14,
                   height: 1.3,
                   fontWeight: FontWeight.w800,

@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:movera/core/appearance/boot_ground_stub.dart'
+    if (dart.library.js_interop) 'package:movera/core/appearance/boot_ground_web.dart';
 import 'package:movera/core/appearance/sun_times.dart';
 import 'package:movera/core/geo/geo_point.dart';
 import 'package:movera/core/settings/settings_repository.dart';
@@ -82,7 +84,18 @@ abstract final class DriverAppearance {
       now: now ?? DateTime.now(),
       position: position ?? DriverAppearance.position(),
     );
+    // G7: the web loading page starts in this look next time.
+    bootGround(switch (themeMode.value) {
+      ThemeMode.dark => 'dark',
+      ThemeMode.light => 'light',
+      ThemeMode.system => 'system',
+    });
   }
+
+  /// Where the look is remembered for the web loading page. Tests replace
+  /// it.
+  @visibleForTesting
+  static void Function(String look) bootGround = rememberBootGround;
 
   static Timer? _ticker;
 
@@ -132,5 +145,6 @@ abstract final class DriverAppearance {
     themeMode.value = ThemeMode.light;
     position = () => null;
     enabledForTest = null;
+    bootGround = rememberBootGround;
   }
 }

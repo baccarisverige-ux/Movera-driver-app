@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/movera_page_style.dart';
 import 'package:movera/core/pull_up_end.dart';
 import 'package:movera/constants/appassets.dart';
 import 'package:movera/core/content/driver_app_texts.dart';
@@ -63,7 +64,7 @@ class OfferSheet extends StatelessWidget {
     final face = PullUpEndGate(
       child: Material(
         key: cardKey,
-        color: Colors.white,
+        color: MoveraTokens.of(context).surfaceRaised,
         borderRadius: listed ? null : _corner,
         clipBehavior: listed ? Clip.none : Clip.antiAlias,
         child: LayoutBuilder(
@@ -94,8 +95,8 @@ class OfferSheet extends StatelessWidget {
                       ),
                     bar,
                     if (listed)
-                      const ColoredBox(
-                        color: OfferLook.ink,
+                      ColoredBox(
+                        color: MoveraTokens.of(context).text,
                         child: SizedBox(height: 7 / 3),
                       ),
                   ],
@@ -251,7 +252,7 @@ class OfferSheetDetails extends StatelessWidget {
           // Large text on the smallest phones: the price is big already.
           MediaQuery.withClampedTextScaling(
             maxScaleFactor: OfferSheet.shortScreen(context) ? 1.3 : 2,
-            child: _headLine(),
+            child: _headLine(context),
           ),
           if (_moreBadges) const SizedBox(height: 6),
           OfferStops(
@@ -306,7 +307,7 @@ class OfferSheetDetails extends StatelessWidget {
   }
 
   /// The price with the category, and any other badge after it.
-  Widget _headLine() => Wrap(
+  Widget _headLine(BuildContext context) => Wrap(
     spacing: 8,
     runSpacing: 6,
     crossAxisAlignment: WrapCrossAlignment.center,
@@ -320,8 +321,8 @@ class OfferSheetDetails extends StatelessWidget {
             offer.shownFare(show),
             key: ValueKey<String>(keyOf('fare')),
             maxLines: 1,
-            style: const TextStyle(
-              color: OfferLook.ink,
+            style: TextStyle(
+              color: MoveraTokens.of(context).text,
               fontSize: 92 / 3,
               height: 117 / 92,
               fontWeight: FontWeight.w700,
@@ -403,21 +404,21 @@ class OfferStops extends StatelessWidget {
   static const double _gap = 14 / 3;
   static const double _sides = 10;
 
-  static const _label = TextStyle(
-    color: OfferLook.text,
+  static TextStyle _label(BuildContext context) => TextStyle(
+    color: MoveraTokens.of(context).offerText,
     fontSize: 15,
     height: 20 / 15,
     letterSpacing: -.21,
   );
-  static const _place = TextStyle(
-    color: OfferLook.ink,
+  static TextStyle _place(BuildContext context) => TextStyle(
+    color: MoveraTokens.of(context).text,
     fontSize: 47 / 3,
     height: 60 / 47,
     fontWeight: FontWeight.w600,
     letterSpacing: -.22,
   );
-  static const _value = TextStyle(
-    color: OfferLook.text,
+  static TextStyle _value(BuildContext context) => TextStyle(
+    color: MoveraTokens.of(context).offerText,
     fontSize: 43 / 3,
     height: 60 / 43,
     letterSpacing: -.2,
@@ -445,21 +446,27 @@ class OfferStops extends StatelessWidget {
         bool tight(OfferStopLine s) {
           final room =
               box.maxWidth -
-              wide(s.label, _label) -
+              wide(s.label, _label(context)) -
               _gap -
-              (s.trailing == null ? 0 : wide(s.trailing, _value) + _sides);
-          return room < math.min(wide(s.place, _place) + 1, scaler.scale(96));
+              (s.trailing == null
+                  ? 0
+                  : wide(s.trailing, _value(context)) + _sides);
+          return room <
+              math.min(wide(s.place, _place(context)) + 1, scaler.scale(96));
         }
 
         final two = tight(pickup) || tight(dropoff);
         bool shared(OfferStopLine s) =>
-            (wide(s.label, _label) + _sides + wide(s.trailing, _value)) *
+            (wide(s.label, _label(context)) +
+                    _sides +
+                    wide(s.trailing, _value(context))) *
                 _least <=
             box.maxWidth;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _line(
+              context,
               pickup,
               keyOf('pickup'),
               box.maxWidth,
@@ -472,11 +479,12 @@ class OfferStops extends StatelessWidget {
                 child: Text(
                   stops,
                   key: ValueKey<String>(keyOf('stops')),
-                  style: _value,
+                  style: _value(context),
                 ),
               ),
             SizedBox(height: two ? 6 : 1.5),
             _line(
+              context,
               dropoff,
               keyOf('dropoff'),
               box.maxWidth,
@@ -494,6 +502,7 @@ class OfferStops extends StatelessWidget {
   static const double _least = .72;
 
   Widget _line(
+    BuildContext context,
     OfferStopLine stop,
     String key,
     double width, {
@@ -505,7 +514,7 @@ class OfferStops extends StatelessWidget {
       key: ValueKey<String>('$key-place'),
       maxLines: two ? 2 : 1,
       overflow: TextOverflow.ellipsis,
-      style: _place,
+      style: _place(context),
     );
     final value = stop.trailing == null
         ? null
@@ -514,9 +523,9 @@ class OfferStops extends StatelessWidget {
             key: ValueKey<String>('$key-trailing'),
             semanticsLabel: stop.spoken,
             maxLines: 1,
-            style: _value,
+            style: _value(context),
           );
-    final label = Text(stop.label, style: _label);
+    final label = Text(stop.label, style: _label(context));
     return MergeSemantics(
       child: Column(
         key: ValueKey<String>(key),

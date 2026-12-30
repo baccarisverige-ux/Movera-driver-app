@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/movera_page_style.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/presentation/driver/accept%20ride/ride_sheet_head.dart';
@@ -83,7 +84,7 @@ class _RidePushCardState extends State<RidePushCard>
         );
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: MoveraTokens.of(context).surfaceRaised,
         borderRadius: BorderRadius.circular(widget.corner),
       ),
       child: ClipRRect(
@@ -135,10 +136,10 @@ class RideContactButtons extends StatelessWidget {
           const Spacer(flex: 35),
           safety,
           const Spacer(flex: 25),
-          const SizedBox(
+          SizedBox(
             width: 1,
             height: 52,
-            child: ColoredBox(color: Color(0xFFDFE0E5)),
+            child: ColoredBox(color: MoveraTokens.of(context).rideDivider),
           ),
           const Spacer(flex: 26),
           radar,
@@ -307,8 +308,8 @@ class RideRadarNotice extends StatelessWidget {
           child: Stack(
             children: [
               DecoratedBox(
-                decoration: const BoxDecoration(
-                  color: RideSheet.grey,
+                decoration: BoxDecoration(
+                  color: MoveraTokens.of(context).greyButton,
                   shape: BoxShape.circle,
                 ),
                 child: Center(child: RideRadarBeam(on: on, height: 27)),
@@ -333,8 +334,8 @@ class RideRadarNotice extends StatelessWidget {
                 children: [
                   Text(
                     on ? tr.rideRadarOn : tr.rideRadarOff,
-                    style: const TextStyle(
-                      color: RideSheet.ink,
+                    style: TextStyle(
+                      color: MoveraTokens.of(context).rideInk,
                       fontSize: 16.5,
                       fontWeight: FontWeight.w600,
                       height: 22 / 16.5,
@@ -343,8 +344,8 @@ class RideRadarNotice extends StatelessWidget {
                   ),
                   Text(
                     on ? tr.rideRadarOnNote : tr.rideRadarOffNote,
-                    style: const TextStyle(
-                      color: RideSheet.quiet,
+                    style: TextStyle(
+                      color: MoveraTokens.of(context).rideQuiet,
                       fontSize: 13.5,
                       fontWeight: FontWeight.w500,
                       height: 19 / 13.5,
@@ -387,7 +388,7 @@ class RidePill extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     button: true,
     child: Material(
-      color: strong ? RideSheet.blue : RideSheet.paleBlue,
+      color: strong ? RideSheet.blue : MoveraTokens.of(context).ridePale,
       shape: const StadiumBorder(),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -403,7 +404,9 @@ class RidePill extends StatelessWidget {
                 text,
                 maxLines: 1,
                 style: TextStyle(
-                  color: strong ? Colors.white : RideSheet.paleBlueText,
+                  color: strong
+                      ? Colors.white
+                      : MoveraTokens.of(context).rideBlueText,
                   fontSize: 14.5,
                   fontWeight: FontWeight.w600,
                   letterSpacing: 0,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:movera/widgets/movera_page_style.dart';
 
 /// The thin line icons of the event sheet's card, on a 24 x 24 field.
 enum EventIcon {
@@ -21,13 +22,20 @@ enum EventIcon {
   const EventIcon(this.path);
   final String path;
 
-  Widget draw() => SvgPicture.string(
-    '<svg viewBox="0 0 24 24" fill="none" stroke="#1B1C20" '
-    'stroke-width="1.7" stroke-linecap="round" '
-    'stroke-linejoin="round">$path</svg>',
-    width: 20.1,
-    height: 20.1,
-    excludeFromSemantics: true,
+  // Dark mode G7: drawn in the mode's text colour (light = #1B1C20).
+  Widget draw() => Builder(
+    builder: (context) => SvgPicture.string(
+      '<svg viewBox="0 0 24 24" fill="none" stroke="#1B1C20" '
+      'stroke-width="1.7" stroke-linecap="round" '
+      'stroke-linejoin="round">$path</svg>',
+      width: 20.1,
+      height: 20.1,
+      excludeFromSemantics: true,
+      colorFilter: ColorFilter.mode(
+        MoveraTokens.of(context).text,
+        BlendMode.srcIn,
+      ),
+    ),
   );
 }
 

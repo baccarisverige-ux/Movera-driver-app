@@ -102,7 +102,7 @@ class _TripIslandState extends State<TripIsland> {
       widget.lastTripLabel,
     ),
     _Face.today => DigitalIslandParts.todayFace(),
-    _Face.history => DigitalIslandParts.historyFace(),
+    _Face.history => DigitalIslandParts.historyFace(context),
   };
 
   @override

@@ -77,6 +77,49 @@ final String moveraCloseRoads = [
 /// The in-app style zoomed right in ([MoveraMapStyleBand.close]).
 final String moveraMapStyleClose = _style(moveraParkNear, moveraCloseRoads);
 
+/// Dark mode G3: the night map, the same map with only its style changed
+/// (no new map call, no Map ID change). Every colour is a PROPOSAL from the
+/// app's own darks: land #1C242C (MoveraTokens.dark.surfaceRaised), man-made
+/// #252E3A, roads #303A3F and main roads #54575E (the dark lines), labels
+/// #B4B8C0 on a #111518 halo (dark textSecond on the dark surface); water,
+/// parks and the pink grounds keep today's hue, made dark; the city names
+/// #8AA5B3 and the park names #1FBB59 are today's hues lifted to 4.5:1 on
+/// the land. The same classes are shown and hidden as by day.
+String _night(String park, [String roads = '']) =>
+    '['
+    '{"elementType":"geometry","stylers":[{"color":"#1C242C"}]},'
+    '{"elementType":"labels.text.fill","stylers":[{"color":"#B4B8C0"}]},'
+    '{"elementType":"labels.text.stroke","stylers":[{"color":"#111518"}]},'
+    '{"featureType":"administrative","elementType":"geometry","stylers":[{"visibility":"off"}]},'
+    '{"featureType":"administrative.locality","elementType":"labels.text.fill","stylers":[{"color":"#8AA5B3"}]},'
+    '{"featureType":"administrative.neighborhood","stylers":[{"visibility":"off"}]},'
+    '{"featureType":"landscape.man_made","elementType":"geometry","stylers":[{"color":"#252E3A"}]},'
+    '{"featureType":"poi","stylers":[{"visibility":"off"}]},'
+    '{"featureType":"poi.business","elementType":"geometry","stylers":[{"visibility":"on"},{"color":"#382E2E"}]},'
+    '{"featureType":"poi.medical","elementType":"geometry","stylers":[{"visibility":"on"},{"color":"#382E2E"}]},'
+    '{"featureType":"poi.park","elementType":"geometry","stylers":[{"visibility":"on"},{"color":"$park"}]},'
+    '{"featureType":"poi.park","elementType":"labels.text","stylers":[{"visibility":"on"}]},'
+    '{"featureType":"poi.park","elementType":"labels.text.fill","stylers":[{"color":"#1FBB59"}]},'
+    '{"featureType":"road","elementType":"geometry","stylers":[{"color":"#303A3F"}]},'
+    '{"featureType":"road.arterial","elementType":"geometry","stylers":[{"color":"#54575E"}]},'
+    '{"featureType":"road.highway","elementType":"geometry","stylers":[{"color":"#54575E"}]},'
+    '$roads'
+    '{"featureType":"transit","stylers":[{"visibility":"off"}]},'
+    '{"featureType":"water","elementType":"geometry","stylers":[{"color":"#1F495C"}]}'
+    ']';
+
+/// The night parks: today's two greens, made dark (PROPOSAL).
+const String moveraNightParkFar = '#1E2F22';
+const String moveraNightParkNear = '#223F28';
+
+/// The night styles, band by band.
+final String moveraNightStyleFar = _night(moveraNightParkFar);
+final String moveraNightStyleNear = _night(moveraNightParkNear);
+final String moveraNightStyleClose = _night(
+  moveraNightParkNear,
+  moveraCloseRoads,
+);
+
 /// The near style: what a map without a reported zoom starts with.
 final String moveraMapStyle = moveraMapStyleNear;
 
@@ -116,6 +159,15 @@ enum MoveraMapStyleBand {
     }
     return MoveraMapStyleBand.far;
   }
+
+  /// The style of this band, by night (dark mode) or by day.
+  String styleFor({required bool night}) => !night
+      ? style
+      : switch (this) {
+          MoveraMapStyleBand.far => moveraNightStyleFar,
+          MoveraMapStyleBand.near => moveraNightStyleNear,
+          MoveraMapStyleBand.close => moveraNightStyleClose,
+        };
 
   String get style => switch (this) {
     MoveraMapStyleBand.far => moveraMapStyleFar,

@@ -483,14 +483,14 @@ class _ServerNotificationsScreenState extends State<ServerNotificationsScreen>
         rows.isEmpty &&
         (_tab == NoticeTab.all || _tab == NoticeTab.messages);
     if ((!list.loaded && list.loading || waits) && list.error == null) {
-      return const Center(
-        child: CircularProgressIndicator(color: MoveraPageColors.blue),
+      return Center(
+        child: CircularProgressIndicator(color: MoveraTokens.of(context).brand),
       );
     }
     if (rows.isEmpty) {
       final error = list.error;
       return RefreshIndicator(
-        color: MoveraPageColors.blue,
+        color: MoveraTokens.of(context).brand,
         onRefresh: _reload,
         child: ListView(
           key: key,
@@ -512,7 +512,9 @@ class _ServerNotificationsScreenState extends State<ServerNotificationsScreen>
                     : 'notifications-empty',
               ),
               textAlign: TextAlign.center,
-              style: MoveraPageText.notice,
+              style: MoveraPageText.notice.copyWith(
+                color: MoveraTokens.of(context).notice,
+              ),
             ),
             if (error != null) ...[
               const SizedBox(height: 16),
@@ -542,7 +544,7 @@ class _ServerNotificationsScreenState extends State<ServerNotificationsScreen>
       if (list.pageFailed || list.loadingMore) list,
     ];
     return RefreshIndicator(
-      color: MoveraPageColors.blue,
+      color: MoveraTokens.of(context).brand,
       onRefresh: _reload,
       child: NotificationListener<ScrollNotification>(
         onNotification: (n) {
@@ -585,7 +587,9 @@ class _ServerNotificationsScreenState extends State<ServerNotificationsScreen>
       child: KeepWordsText(
         line,
         textKey: const ValueKey('account-error'),
-        style: MoveraPageText.notice.copyWith(color: MoveraPageColors.red),
+        style: MoveraPageText.notice.copyWith(
+          color: MoveraTokens.of(context).danger,
+        ),
       ),
     ),
   );
@@ -602,17 +606,21 @@ class _ServerNotificationsScreenState extends State<ServerNotificationsScreen>
               ? 'notifications-section-new'
               : 'notifications-section-earlier',
         ),
-        style: MoveraPageText.section,
+        style: MoveraPageText.section.copyWith(
+          color: MoveraTokens.of(context).label,
+        ),
       ),
     ),
   );
 
   Widget _pageTail(_TabList list) {
     if (!list.pageFailed) {
-      return const Padding(
+      return Padding(
         padding: EdgeInsets.all(16),
         child: Center(
-          child: CircularProgressIndicator(color: MoveraPageColors.blue),
+          child: CircularProgressIndicator(
+            color: MoveraTokens.of(context).brand,
+          ),
         ),
       );
     }
@@ -626,7 +634,9 @@ class _ServerNotificationsScreenState extends State<ServerNotificationsScreen>
             Expanded(
               child: KeepWordsText(
                 tr.notifPageFailed,
-                style: MoveraPageText.notice,
+                style: MoveraPageText.notice.copyWith(
+                  color: MoveraTokens.of(context).notice,
+                ),
               ),
             ),
             Text(
@@ -634,7 +644,7 @@ class _ServerNotificationsScreenState extends State<ServerNotificationsScreen>
               style: MoveraPageText.style(
                 14.3,
                 weight: FontWeight.w500,
-                color: MoveraPageColors.blueText,
+                color: MoveraTokens.of(context).brandText,
               ),
             ),
           ],

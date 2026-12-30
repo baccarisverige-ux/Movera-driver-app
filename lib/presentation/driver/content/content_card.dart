@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/movera_page_style.dart';
 import 'package:movera/constants/appassets.dart';
 import 'package:movera/presentation/driver/home/components/home_sheet_look.dart';
 import 'package:movera/core/content/driver_content.dart';
@@ -25,9 +26,9 @@ class DriverContentCard extends StatelessWidget {
       key: ValueKey<String>('content-card-${item.slot}'),
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: MoveraTokens.of(context).contentCard,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFE5E9EB)),
+        border: Border.all(color: MoveraTokens.of(context).contentLine),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -42,8 +43,8 @@ class DriverContentCard extends StatelessWidget {
                 if (item.title.isNotEmpty)
                   Text(
                     item.title,
-                    style: const TextStyle(
-                      color: Color(0xFF111614),
+                    style: TextStyle(
+                      color: MoveraTokens.of(context).contentInk,
                       fontSize: 15.5,
                       fontWeight: FontWeight.w700,
                     ),
@@ -51,8 +52,8 @@ class DriverContentCard extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   item.textIn(DriverAppTexts.language),
-                  style: const TextStyle(
-                    color: Color(0xFF5D6A70),
+                  style: TextStyle(
+                    color: MoveraTokens.of(context).contentMuted,
                     fontSize: 13.5,
                     height: 1.4,
                   ),

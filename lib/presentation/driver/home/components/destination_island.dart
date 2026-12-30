@@ -1,3 +1,4 @@
+import 'package:movera/widgets/movera_page_style.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 
 import 'dart:async';
@@ -10,8 +11,8 @@ import 'package:movera/presentation/driver/home/components/home_island.dart';
 import 'package:movera/widgets/large_text.dart';
 import 'package:movera/widgets/button_label.dart';
 
-const TextStyle _placeStyle = HomeIslandLook.words;
-const TextStyle _etaStyle = HomeIslandLook.quiet;
+TextStyle _placeStyle(BuildContext context) => HomeIslandLook.wordsOf(context);
+TextStyle _etaStyle(BuildContext context) => HomeIslandLook.quietOf(context);
 
 /// Destination mode on the island: map pin, "Centralplan 15 · 35 min".
 class DigitalDestinationFace extends StatelessWidget {
@@ -37,8 +38,9 @@ class DigitalDestinationFace extends StatelessWidget {
           context,
           TextSpan(
             children: [
-              TextSpan(text: place, style: _placeStyle),
-              if (eta != null) TextSpan(text: ' · $eta', style: _etaStyle),
+              TextSpan(text: place, style: _placeStyle(context)),
+              if (eta != null)
+                TextSpan(text: ' · $eta', style: _etaStyle(context)),
             ],
           ),
         );
@@ -54,8 +56,8 @@ class DigitalDestinationFace extends StatelessWidget {
             AppAssets.solarMapPoint,
             width: _icon,
             height: _icon,
-            colorFilter: const ColorFilter.mode(
-              HomeIslandLook.icons,
+            colorFilter: ColorFilter.mode(
+              HomeIslandLook.iconsOf(context),
               BlendMode.srcIn,
             ),
           ),
@@ -64,8 +66,9 @@ class DigitalDestinationFace extends StatelessWidget {
             child: Text.rich(
               TextSpan(
                 children: [
-                  TextSpan(text: place, style: _placeStyle),
-                  if (eta != null) TextSpan(text: ' · $eta', style: _etaStyle),
+                  TextSpan(text: place, style: _placeStyle(context)),
+                  if (eta != null)
+                    TextSpan(text: ' · $eta', style: _etaStyle(context)),
                 ],
               ),
               key: const ValueKey<String>('island-destination'),
@@ -90,11 +93,12 @@ Future<void> showDestinationDetailsSheet(
   required VoidCallback onShowRoute,
   required VoidCallback? onTurnOff,
 }) {
-  const ink = Color(0xFF111315);
-  const muted = Color(0xFF5D646C);
+  final k = MoveraTokens.of(context);
+  final ink = k.islandInk;
+  final muted = k.offerSub;
   return showModalBottomSheet<void>(
     context: context,
-    backgroundColor: Colors.white,
+    backgroundColor: k.surfaceRaised,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
     ),
@@ -117,17 +121,14 @@ Future<void> showDestinationDetailsSheet(
                       height: 42,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF1F3F5),
+                        color: k.islandTile,
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: SvgPicture.asset(
                         AppAssets.solarMapPoint,
                         width: 22,
                         height: 22,
-                        colorFilter: const ColorFilter.mode(
-                          ink,
-                          BlendMode.srcIn,
-                        ),
+                        colorFilter: ColorFilter.mode(ink, BlendMode.srcIn),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -139,7 +140,7 @@ Future<void> showDestinationDetailsSheet(
                             place,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: ink,
                               fontSize: 19,
                               fontWeight: FontWeight.w800,
@@ -150,7 +151,7 @@ Future<void> showDestinationDetailsSheet(
                             address,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(color: muted, fontSize: 13),
+                            style: TextStyle(color: muted, fontSize: 13),
                           ),
                         ],
                       ),
@@ -164,7 +165,7 @@ Future<void> showDestinationDetailsSheet(
                       if (summary != null) summary,
                       if (until != null) tr.destinationModeUntilUntil(until),
                     ].join(' · '),
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: ink,
                       fontSize: 13.5,
                       fontWeight: FontWeight.w600,
@@ -183,7 +184,7 @@ Future<void> showDestinationDetailsSheet(
                     },
                     style: OutlinedButton.styleFrom(
                       foregroundColor: ink,
-                      side: const BorderSide(color: Color(0xFFDADEE1)),
+                      side: BorderSide(color: k.islandBorder),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
                       ),
@@ -212,7 +213,7 @@ Future<void> showDestinationDetailsSheet(
                           },
                     style: FilledButton.styleFrom(
                       backgroundColor: ink,
-                      foregroundColor: Colors.white,
+                      foregroundColor: k.contentOnInk,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
                       ),

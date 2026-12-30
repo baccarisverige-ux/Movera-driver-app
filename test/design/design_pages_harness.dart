@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/movera_app_theme.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -36,6 +37,14 @@ Future<void> loadDesignFonts() async {
       .load();
 }
 
+/// Dark mode G7: test/dark_mode runs these design tests again in
+/// [ThemeMode.dark] (and light) and checks every [designShot] moment with
+/// [designShotCheck]. Light and unchecked otherwise: the design tests are
+/// unchanged.
+ThemeMode? designThemeMode;
+Future<void> Function(WidgetTester t, GlobalKey key, String name)?
+designShotCheck;
+
 /// Pumps [page] as on the approved picture's phone (status bar 59 pt).
 Future<GlobalKey> pumpDesignPage(WidgetTester t, Widget page) async {
   t.view.physicalSize = const Size(393, 852);
@@ -47,6 +56,9 @@ Future<GlobalKey> pumpDesignPage(WidgetTester t, Widget page) async {
       key: key,
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
+        theme: designThemeMode == null ? null : moveraLightTheme(),
+        darkTheme: designThemeMode == null ? null : moveraDarkTheme(),
+        themeMode: designThemeMode ?? ThemeMode.system,
         // Above the navigator, so sheets see the phone's edges too.
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context).copyWith(
@@ -66,6 +78,7 @@ Future<GlobalKey> pumpDesignPage(WidgetTester t, Widget page) async {
 
 /// Writes the picture of what [key] shows, at the approved pictures' 1206 px.
 Future<void> designShot(WidgetTester t, GlobalKey key, String name) async {
+  await designShotCheck?.call(t, key, name);
   final dir = designShots;
   if (dir == null) return;
   final render =

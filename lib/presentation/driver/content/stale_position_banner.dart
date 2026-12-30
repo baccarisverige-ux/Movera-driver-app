@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/movera_page_style.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/live/fix_freshness.dart';
 import 'package:movera/core/live/live_driver_services.dart';
@@ -27,9 +28,7 @@ class StalePositionBanner extends StatelessWidget {
   /// Default: a fresh send from the live reporter.
   final VoidCallback? onTap;
 
-  static const amber = Color(0xFFFFF4D6);
   static const border = Color(0xFFE9C46A);
-  static const ink = Color(0xFF3D2E00);
 
   void _refresh() {
     final reporter = LiveDriverServices.instance?.reporter;
@@ -47,7 +46,7 @@ class StalePositionBanner extends StatelessWidget {
         liveRegion: true,
         button: true,
         child: Material(
-          color: amber,
+          color: MoveraTokens.of(context).staleGround,
           child: InkWell(
             key: const ValueKey('stale-position-banner'),
             onTap: onTap ?? _refresh,
@@ -68,13 +67,17 @@ class StalePositionBanner extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.gps_off_rounded, size: 18, color: ink),
+                    Icon(
+                      Icons.gps_off_rounded,
+                      size: 18,
+                      color: MoveraTokens.of(context).staleInk,
+                    ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
                         tr.staleFixBanner,
-                        style: const TextStyle(
-                          color: ink,
+                        style: TextStyle(
+                          color: MoveraTokens.of(context).staleInk,
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
                         ),

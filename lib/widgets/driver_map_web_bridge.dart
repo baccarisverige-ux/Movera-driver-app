@@ -50,6 +50,23 @@ bool get ready {
       adapter.callMethod<JSBoolean>('ready'.toJS).toDart;
 }
 
+/// Dark mode G3: the page's cloud Map ID (`movera-google-map-id`), or null
+/// when the tag still holds its placeholder. With one, the cloud style
+/// draws the map (web/driver_map_camera.js drops the app's style).
+String? get cloudMapId {
+  try {
+    final document = globalContext['document'] as JSObject?;
+    final tag = document?.callMethod<JSObject?>(
+      'querySelector'.toJS,
+      'meta[name="movera-google-map-id"]'.toJS,
+    );
+    final id = (tag?['content'] as JSString?)?.toDart.trim() ?? '';
+    return id.isEmpty || id == 'DRIVER_GOOGLE_MAP_ID' ? null : id;
+  } catch (_) {
+    return null;
+  }
+}
+
 @JS('driverMapCamera.anchor')
 external void _anchor(JSNumber mapId);
 @JS('driverMapCamera.claim')

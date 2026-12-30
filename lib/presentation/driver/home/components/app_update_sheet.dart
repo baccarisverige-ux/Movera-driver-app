@@ -1,3 +1,4 @@
+import 'package:movera/widgets/movera_page_style.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'dart:math' as math;
 
@@ -105,8 +106,8 @@ class _AppUpdateSheetState extends State<AppUpdateSheet> {
       canPop: !update.mandatory,
       child: Container(
         padding: const EdgeInsets.fromLTRB(18, 12, 18, 18),
-        decoration: const BoxDecoration(
-          color: Color(0xFFF9FBFA),
+        decoration: BoxDecoration(
+          color: MoveraTokens.of(context).contentGround,
           borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
         ),
         child: // Large text on a small phone: the sheet scrolls to its buttons.
@@ -118,7 +119,7 @@ class _AppUpdateSheetState extends State<AppUpdateSheet> {
                 width: 42,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFD7DEDB),
+                  color: MoveraTokens.of(context).updHandle,
                   borderRadius: BorderRadius.circular(99),
                 ),
               ),
@@ -127,12 +128,12 @@ class _AppUpdateSheetState extends State<AppUpdateSheet> {
                 width: 54,
                 height: 54,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFE6F5EE),
+                  color: MoveraTokens.of(context).updTint,
                   borderRadius: BorderRadius.circular(18),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.system_update_alt_rounded,
-                  color: Color(0xFF19865C),
+                  color: MoveraTokens.of(context).dialogGreen,
                   size: 27,
                 ),
               ),
@@ -140,8 +141,8 @@ class _AppUpdateSheetState extends State<AppUpdateSheet> {
               Text(
                 update.title,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: Color(0xFF252E3A),
+                style: TextStyle(
+                  color: MoveraTokens.of(context).slateInk,
                   fontSize: 20,
                   fontWeight: FontWeight.w900,
                   letterSpacing: -0.35,
@@ -151,8 +152,8 @@ class _AppUpdateSheetState extends State<AppUpdateSheet> {
               Text(
                 update.message,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: Color(0xFF7D898F),
+                style: TextStyle(
+                  color: MoveraTokens.of(context).slateMuted,
                   fontSize: 11.5,
                   height: 1.45,
                   fontWeight: FontWeight.w600,
@@ -161,8 +162,8 @@ class _AppUpdateSheetState extends State<AppUpdateSheet> {
               const SizedBox(height: 8),
               Text(
                 tr.versionLatestVersion(update.latestVersion),
-                style: const TextStyle(
-                  color: Color(0xFF19865C),
+                style: TextStyle(
+                  color: MoveraTokens.of(context).dialogGreen,
                   fontSize: 10,
                   fontWeight: FontWeight.w800,
                 ),
@@ -172,8 +173,8 @@ class _AppUpdateSheetState extends State<AppUpdateSheet> {
                 AppUpdateSheet.installedText(widget.installed),
                 key: const ValueKey<String>('app-update-installed'),
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: Color(0xFF7D898F),
+                style: TextStyle(
+                  color: MoveraTokens.of(context).slateMuted,
                   fontSize: 10,
                   fontWeight: FontWeight.w700,
                 ),
@@ -186,8 +187,8 @@ class _AppUpdateSheetState extends State<AppUpdateSheet> {
                   onPressed: _launching ? null : _openUpdate,
                   style: FilledButton.styleFrom(
                     elevation: 0,
-                    backgroundColor: const Color(0xFF252E3A),
-                    foregroundColor: Colors.white,
+                    backgroundColor: MoveraTokens.of(context).slateInk,
+                    foregroundColor: MoveraTokens.of(context).contentOnInk,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
                     ),
@@ -215,8 +216,8 @@ class _AppUpdateSheetState extends State<AppUpdateSheet> {
                   onPressed: () => popOwned(context),
                   child: Text(
                     update.dismissLabel,
-                    style: const TextStyle(
-                      color: Color(0xFF66737A),
+                    style: TextStyle(
+                      color: MoveraTokens.of(context).updDismiss,
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
                     ),

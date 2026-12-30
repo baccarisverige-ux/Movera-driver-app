@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/movera_page_style.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
@@ -168,8 +169,8 @@ class _RideRollButtonState extends State<RideRollButton>
                         margin: const EdgeInsets.symmetric(horizontal: 2.5),
                         decoration: BoxDecoration(
                           color: i == _face
-                              ? const Color(0xFF5B6470)
-                              : const Color(0xFFCDD2D8),
+                              ? MoveraTokens.of(context).rideMessageIcon
+                              : MoveraTokens.of(context).rollDotOff,
                           shape: BoxShape.circle,
                         ),
                       ),

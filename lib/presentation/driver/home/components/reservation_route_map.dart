@@ -387,7 +387,7 @@ class ReservationRouteMapPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final top = MediaQuery.paddingOf(context).top;
     return Scaffold(
-      backgroundColor: const Color(0xFFE6EAED),
+      backgroundColor: MoveraTokens.of(context).mapWait,
       body: LayoutBuilder(
         builder: (context, constraints) => Column(
           children: [
@@ -461,14 +461,15 @@ class ReservationRouteMapPage extends StatelessWidget {
       tapTargetSize: MaterialTapTargetSize.padded,
       visualDensity: VisualDensity.standard,
     ),
-    icon: DestinationIcon.back.draw(20.1),
+    // On the white map button in both modes.
+    icon: DestinationIcon.back.draw(20.1, color: MoveraPageColors.ink),
   );
 
   Widget _head(BuildContext context) => Padding(
     padding: const EdgeInsets.fromLTRB(17.5, 8.7, 17.5, 14),
     child: Column(
       children: [
-        const RideQuestionGrip(36.7, 3.5, Color(0xFFDDE0E6)),
+        RideQuestionGrip(36.7, 3.5, MoveraTokens.of(context).startGrip),
         const SizedBox(height: 14.9),
         Semantics(
           header: true,
@@ -481,7 +482,7 @@ class ReservationRouteMapPage extends StatelessWidget {
                   : driverDistanceKm(request.tripKm),
             ),
             textAlign: TextAlign.center,
-            style: _title,
+            style: _title(context),
           ),
         ),
         const SizedBox(height: 3.5),
@@ -489,7 +490,7 @@ class ReservationRouteMapPage extends StatelessWidget {
           // The day as seen now, not as booked (driver-u142).
           '${ReservationWhen.dayWord(request.pickupDayAt(ScheduledClock.instance.now()))} · ${categoryNameText(request.category)}',
           textAlign: TextAlign.center,
-          style: _day,
+          style: _day(context),
         ),
       ],
     ),
@@ -517,15 +518,16 @@ class ReservationRouteMapPage extends StatelessWidget {
   ];
 
   // The picture's px x 402 / 920.
-  static final _title = MoveraPageText.style(
+  static TextStyle _title(BuildContext context) => MoveraPageText.style(
+    color: MoveraTokens.of(context).text,
     21,
     weight: FontWeight.w700,
     line: 25.4,
     spacing: -.44,
   );
-  static final _day = MoveraPageText.style(
+  static TextStyle _day(BuildContext context) => MoveraPageText.style(
     13.5,
-    color: const Color(0xFF737984),
+    color: MoveraTokens.of(context).askQuiet,
     line: 16.4,
   );
 }
@@ -541,7 +543,10 @@ class _StopSquare extends StatelessWidget {
     height: 11.4,
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(3.5),
-      border: Border.all(color: const Color(0xFF8E929C), width: 3.1),
+      border: Border.all(
+        color: MoveraTokens.of(context).stopSquare,
+        width: 3.1,
+      ),
     ),
   );
 }

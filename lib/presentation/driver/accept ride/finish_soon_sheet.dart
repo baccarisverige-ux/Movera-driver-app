@@ -45,8 +45,6 @@ class FinishSoonSheet extends StatelessWidget {
   final VoidCallback onBack;
   final VoidCallback onFinish;
 
-  static const Color _noteInk = Color(0xFF33363D);
-
   @override
   Widget build(BuildContext context) {
     final minutes = minutesSincePickup < 1 ? 1 : minutesSincePickup;
@@ -58,15 +56,15 @@ class FinishSoonSheet extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const RideQuestionGrip(54, 4, Color(0xFFD0D2D8)),
+            RideQuestionGrip(54, 4, MoveraTokens.of(context).finishGrip),
             const SizedBox(height: 24),
             Semantics(
               header: true,
               child: KeepWordsText(
                 tr.finishSoSoonQuestion,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: RideSheet.ink,
+                style: TextStyle(
+                  color: MoveraTokens.of(context).rideInk,
                   fontSize: 25,
                   height: 30 / 25,
                   fontWeight: FontWeight.w600,
@@ -89,8 +87,8 @@ class FinishSoonSheet extends StatelessWidget {
               child: RideQuestionPill(
                 key: const ValueKey<String>('finish-soon-back'),
                 label: tr.backToRide,
-                color: RideSheet.grey,
-                ink: RideSheet.ink,
+                color: MoveraTokens.of(context).greyButton,
+                ink: MoveraTokens.of(context).rideInk,
                 fontSize: 16.5,
                 onTap: onBack,
               ),
@@ -123,8 +121,8 @@ class FinishSoonSheet extends StatelessWidget {
       width: circle,
       height: circle,
       alignment: Alignment.center,
-      decoration: const BoxDecoration(
-        color: RideSheet.grey,
+      decoration: BoxDecoration(
+        color: MoveraTokens.of(context).greyButton,
         shape: BoxShape.circle,
       ),
       // wsoon1: Solar's bold clock, in blue.
@@ -137,8 +135,8 @@ class FinishSoonSheet extends StatelessWidget {
     final words = KeepWordsText(
       note,
       textKey: const ValueKey<String>('finish-soon-note'),
-      style: const TextStyle(
-        color: _noteInk,
+      style: TextStyle(
+        color: MoveraTokens.of(context).noteInk,
         fontSize: 16,
         height: 22 / 16,
         fontWeight: FontWeight.w500,
@@ -147,7 +145,7 @@ class FinishSoonSheet extends StatelessWidget {
     return Container(
       padding: EdgeInsets.all(narrow ? 14 : 18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: MoveraTokens.of(context).surfaceRaised,
         borderRadius: BorderRadius.circular(16),
         boxShadow: const [
           BoxShadow(

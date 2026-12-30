@@ -26,6 +26,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:movera/constants/appassets.dart';
 import 'package:movera/widgets/layout_viewport.dart';
 import 'package:movera/widgets/offer_sheet_parts.dart';
+import 'package:movera/widgets/movera_page_style.dart';
 import 'package:movera/widgets/radar_offer_card.dart';
 import 'package:movera/widgets/navigation_transition.dart';
 
@@ -104,12 +105,7 @@ class RideRequests extends StatefulWidget {
 
 class _RideRequestsState extends State<RideRequests> {
   // Owner 24 Dec: the approved Radar list, the look of the offer sheets.
-  static const Color _page = Color(0xFFF1F2F7);
-  static const Color _ink = OfferLook.ink;
-  static const Color _muted = OfferLook.text;
-  static const Color _line = Color(0xFFE3E5EA);
   static const Color _green = Color(0xFF2F8F55);
-  static const Color _newBlue = Color(0xFF0A6BD2);
 
   Timer? _matchNoticeTimer;
 
@@ -690,7 +686,7 @@ class _RideRequestsState extends State<RideRequests> {
       child: LayoutViewport(
         child: RideLetters(
           child: Material(
-            color: _page,
+            color: MoveraTokens.of(context).surface,
             child: Stack(
               fit: StackFit.expand,
               children: [
@@ -749,10 +745,13 @@ class _RideRequestsState extends State<RideRequests> {
         .length;
     return Container(
       padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top),
-      decoration: const BoxDecoration(
-        color: Colors.white,
+      decoration: BoxDecoration(
+        color: MoveraTokens.of(context).surfaceRaised,
         border: Border(
-          bottom: BorderSide(color: _line, width: 4 / 3),
+          bottom: BorderSide(
+            color: MoveraTokens.of(context).headerLine,
+            width: 4 / 3,
+          ),
         ),
       ),
       child: Column(
@@ -772,6 +771,11 @@ class _RideRequestsState extends State<RideRequests> {
                       AppAssets.offerListBack,
                       width: 22,
                       height: 22,
+                      // Dark mode G7: the picture's stroke #1B1C20 in light.
+                      colorFilter: ColorFilter.mode(
+                        MoveraTokens.of(context).text,
+                        BlendMode.srcIn,
+                      ),
                     ),
                   ),
                 ),
@@ -788,8 +792,8 @@ class _RideRequestsState extends State<RideRequests> {
                             fit: BoxFit.scaleDown,
                             child: Text(
                               tr.rrLive,
-                              style: const TextStyle(
-                                color: _ink,
+                              style: TextStyle(
+                                color: MoveraTokens.of(context).text,
                                 fontSize: 58 / 3,
                                 height: 1.24,
                                 fontWeight: FontWeight.w500,
@@ -825,8 +829,8 @@ class _RideRequestsState extends State<RideRequests> {
                         child: Text(
                           tr.radarOffersCount(count),
                           key: const ValueKey<String>('radar-live-count'),
-                          style: const TextStyle(
-                            color: _muted,
+                          style: TextStyle(
+                            color: MoveraTokens.of(context).offerText,
                             fontSize: 46 / 3,
                             height: 1.24,
                             fontWeight: FontWeight.w500,
@@ -866,7 +870,7 @@ class _RideRequestsState extends State<RideRequests> {
               vertical: 3,
             ),
             decoration: BoxDecoration(
-              color: OfferLook.gone,
+              color: MoveraTokens.of(context).offerGone,
               borderRadius: BorderRadius.circular(43 / 3),
             ),
             child: Row(
@@ -877,16 +881,16 @@ class _RideRequestsState extends State<RideRequests> {
                   width: 46 / 3,
                   height: 46 / 3,
                   excludeFromSemantics: true,
-                  colorFilter: const ColorFilter.mode(
-                    _newBlue,
+                  colorFilter: ColorFilter.mode(
+                    MoveraTokens.of(context).radarNew,
                     BlendMode.srcIn,
                   ),
                 ),
                 const SizedBox(width: 14 / 3),
                 Text(
                   fresh > 0 ? tr.rrFreshNew(fresh) : tr.rrNew,
-                  style: const TextStyle(
-                    color: _newBlue,
+                  style: TextStyle(
+                    color: MoveraTokens.of(context).radarNew,
                     fontSize: 15,
                     height: 1.24,
                     fontWeight: FontWeight.w700,
@@ -917,10 +921,13 @@ class _RideRequestsState extends State<RideRequests> {
     return Container(
       key: key,
       padding: const EdgeInsets.fromLTRB(49 / 3, 10, 62 / 3, 10),
-      decoration: const BoxDecoration(
-        color: Colors.white,
+      decoration: BoxDecoration(
+        color: MoveraTokens.of(context).surfaceRaised,
         border: Border(
-          bottom: BorderSide(color: _line, width: 4 / 3),
+          bottom: BorderSide(
+            color: MoveraTokens.of(context).headerLine,
+            width: 4 / 3,
+          ),
         ),
       ),
       child: Row(
@@ -937,6 +944,7 @@ class _RideRequestsState extends State<RideRequests> {
             child: Text(
               tr.onYourWay,
               style: const TextStyle(
+                // White on the dark grey chip, both modes (as the offer tags).
                 color: Colors.white,
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
@@ -949,8 +957,8 @@ class _RideRequestsState extends State<RideRequests> {
               text,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: _ink,
+              style: TextStyle(
+                color: MoveraTokens.of(context).text,
                 fontSize: 13.5,
                 fontWeight: FontWeight.w600,
               ),
@@ -1043,12 +1051,16 @@ class _RideRequestsState extends State<RideRequests> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.radar_rounded, color: _muted, size: 30),
+            Icon(
+              Icons.radar_rounded,
+              color: MoveraTokens.of(context).offerText,
+              size: 30,
+            ),
             SizedBox(height: 12),
             Text(
               tr.rrScanningNearby,
               style: TextStyle(
-                color: _ink,
+                color: MoveraTokens.of(context).text,
                 fontSize: 17,
                 fontWeight: FontWeight.w700,
               ),
@@ -1057,7 +1069,11 @@ class _RideRequestsState extends State<RideRequests> {
             Text(
               tr.rrNewTripsAppear,
               textAlign: TextAlign.center,
-              style: TextStyle(color: _muted, fontSize: 13, height: 1.4),
+              style: TextStyle(
+                color: MoveraTokens.of(context).offerText,
+                fontSize: 13,
+                height: 1.4,
+              ),
             ),
           ],
         ),

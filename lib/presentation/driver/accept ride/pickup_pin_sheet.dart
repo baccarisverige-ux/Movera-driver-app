@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/movera_page_style.dart';
 import 'package:flutter/services.dart';
 import 'package:movera/presentation/driver/content/home_top_edge.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
@@ -88,7 +89,7 @@ class PickupPinSheet extends StatelessWidget {
         },
         child: Material(
           key: const ValueKey('pickup-pin-screen'),
-          color: Colors.white,
+          color: MoveraTokens.of(context).surfaceRaised,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
           child: SizedBox(
             width: double.infinity,
@@ -113,7 +114,7 @@ class PickupPinSheet extends StatelessWidget {
                             height: 4,
                             margin: const EdgeInsets.only(left: 48),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFE6E8EA),
+                              color: MoveraTokens.of(context).waitLine,
                               borderRadius: BorderRadius.circular(2),
                             ),
                           ),
@@ -160,10 +161,6 @@ class PickupPinField extends StatefulWidget {
     this.autofocus = false,
   });
 
-  static const ink = Color(0xFF1C242C);
-  static const muted = Color(0xFF7D898F);
-  static const red = Color(0xFF9E2B33);
-
   final Future<PickupPinOutcome> Function(String pin) submit;
   final VoidCallback onDone;
   final PickupPinOutcome? first;
@@ -175,10 +172,6 @@ class PickupPinField extends StatefulWidget {
 
 class _PickupPinFieldState extends State<PickupPinField>
     with SingleTickerProviderStateMixin {
-  static const _ink = PickupPinField.ink;
-  static const _muted = PickupPinField.muted;
-  static const _red = PickupPinField.red;
-
   final _field = TextEditingController();
   final _focus = FocusNode();
   late final AnimationController _shake = AnimationController(
@@ -265,10 +258,10 @@ class _PickupPinFieldState extends State<PickupPinField>
   static const double _gap = 12;
   static const double _rowWidth = 4 * _boxWidth + 3 * _gap;
 
-  static Widget _dot(String text) => Text(
+  static Widget _dot(BuildContext context, String text) => Text(
     text,
-    style: const TextStyle(
-      color: _ink,
+    style: TextStyle(
+      color: MoveraTokens.of(context).waitInk,
       fontSize: 34,
       fontWeight: FontWeight.w700,
     ),
@@ -285,14 +278,14 @@ class _PickupPinFieldState extends State<PickupPinField>
       height: 76,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: const Color(0xFFF6F7F8),
+        color: MoveraTokens.of(context).waitGround,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
           color: error
-              ? _red
+              ? MoveraTokens.of(context).waitRed
               : current
-              ? _ink
-              : const Color(0xFFE6E8EA),
+              ? MoveraTokens.of(context).waitInk
+              : MoveraTokens.of(context).waitLine,
           width: current || error ? 2 : 1,
         ),
       ),
@@ -300,8 +293,8 @@ class _PickupPinFieldState extends State<PickupPinField>
       // in its box; where it fits (normal text) nothing changes. An empty
       // box keeps its plain empty text.
       child: filled
-          ? FittedBox(fit: BoxFit.scaleDown, child: _dot('•'))
-          : _dot(''),
+          ? FittedBox(fit: BoxFit.scaleDown, child: _dot(context, '•'))
+          : _dot(context, ''),
     );
   }
 
@@ -316,14 +309,20 @@ class _PickupPinFieldState extends State<PickupPinField>
       children: [
         _wholeWordsText(
           tr.g6PinTitle,
-          style: const TextStyle(
-            color: _ink,
+          style: TextStyle(
+            color: MoveraTokens.of(context).waitInk,
             fontSize: 22,
             fontWeight: FontWeight.w700,
           ),
         ),
         const SizedBox(height: 6),
-        Text(tr.g6PinAsk, style: const TextStyle(color: _muted, fontSize: 15)),
+        Text(
+          tr.g6PinAsk,
+          style: TextStyle(
+            color: MoveraTokens.of(context).waitMuted,
+            fontSize: 15,
+          ),
+        ),
         const SizedBox(height: 28),
         AnimatedBuilder(
           animation: _shake,
@@ -406,7 +405,9 @@ class _PickupPinFieldState extends State<PickupPinField>
                   textAlign: TextAlign.center,
                   maxLines: isLargeText(context) ? null : 3,
                   style: TextStyle(
-                    color: hasError ? _red : _muted,
+                    color: hasError
+                        ? MoveraTokens.of(context).waitRed
+                        : MoveraTokens.of(context).waitMuted,
                     fontSize: 15,
                     fontWeight: hasError ? FontWeight.w600 : FontWeight.w400,
                   ),

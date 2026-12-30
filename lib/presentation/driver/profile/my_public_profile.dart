@@ -31,21 +31,26 @@ class MyPublicProfileScreen extends StatefulWidget {
 }
 
 /// The heading of a panel and the quiet words in it (wmyp1).
-final _heading = MoveraPageText.style(
+TextStyle _heading(BuildContext context) => MoveraPageText.style(
   16,
+  color: MoveraTokens.of(context).text,
   weight: FontWeight.w600,
   line: 20.9,
   spacing: -.16,
 );
-final _quiet = MoveraPageText.style(
+TextStyle _quiet(BuildContext context) => MoveraPageText.style(
   13.36,
-  color: MoveraPageColors.second,
+  color: MoveraTokens.of(context).textSecond,
   line: 17.6,
 );
-final _words = MoveraPageText.style(14.66, line: 20.2);
-final _meta = MoveraPageText.style(
+TextStyle _words(BuildContext context) => MoveraPageText.style(
+  14.66,
+  color: MoveraTokens.of(context).text,
+  line: 20.2,
+);
+TextStyle _meta(BuildContext context) => MoveraPageText.style(
   13.03,
-  color: MoveraPageColors.second,
+  color: MoveraTokens.of(context).textSecond,
   line: 18.2,
 );
 
@@ -234,7 +239,7 @@ class _MyPublicProfileScreenState extends State<MyPublicProfileScreen> {
           _panel(
             ptr.mppCompliments,
             child: p.compliments.isEmpty
-                ? KeepWordsText(ptr.mppNoCompliments, style: _quiet)
+                ? KeepWordsText(ptr.mppNoCompliments, style: _quiet(context))
                 : ComplimentGrid(compliments: p.compliments),
           ),
           _panel(
@@ -243,18 +248,18 @@ class _MyPublicProfileScreenState extends State<MyPublicProfileScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (!p.reviewsOn) ...[
-                  KeepWordsText(ptr.mppReviewsOff, style: _quiet),
+                  KeepWordsText(ptr.mppReviewsOff, style: _quiet(context)),
                   const SizedBox(height: 8.5),
                 ],
                 if (p.reviews.isEmpty)
-                  KeepWordsText(ptr.mppNoReviews, style: _quiet),
+                  KeepWordsText(ptr.mppNoReviews, style: _quiet(context)),
                 for (final (i, review) in p.reviews.indexed) ...[
                   if (i > 0)
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.symmetric(vertical: 8.5),
                       child: SizedBox(
                         height: .98,
-                        child: ColoredBox(color: MoveraPageColors.separator),
+                        child: ColoredBox(color: MoveraTokens.of(context).line),
                       ),
                     ),
                   _reviewTile(review),
@@ -301,7 +306,7 @@ class _MyPublicProfileScreenState extends State<MyPublicProfileScreen> {
               children: [
                 Semantics(
                   header: true,
-                  child: KeepWordsText(title, style: _heading),
+                  child: KeepWordsText(title, style: _heading(context)),
                 ),
                 if (count != null)
                   KeepWordsText(
@@ -310,13 +315,14 @@ class _MyPublicProfileScreenState extends State<MyPublicProfileScreen> {
                     style: MoveraPageText.style(
                       13.7,
                       weight: FontWeight.w500,
-                      color: MoveraPageColors.label,
+                      color: MoveraTokens.of(context).label,
                       line: 20.9,
                     ),
                   ),
               ],
             ),
-            if (subtitle != null) KeepWordsText(subtitle, style: _quiet),
+            if (subtitle != null)
+              KeepWordsText(subtitle, style: _quiet(context)),
             SizedBox(height: gap),
             child,
           ],
@@ -327,23 +333,23 @@ class _MyPublicProfileScreenState extends State<MyPublicProfileScreen> {
 
   Widget _reviewTile(ProfileReview r) {
     final (word, color) = switch (r.status) {
-      'approved' => (ptr.mppReviewApproved, MoveraPageColors.green),
-      'hidden' => (ptr.mppReviewHidden, MoveraPageColors.second),
-      _ => (ptr.mppReviewPending, MoveraPageColors.second),
+      'approved' => (ptr.mppReviewApproved, MoveraTokens.of(context).success),
+      'hidden' => (ptr.mppReviewHidden, MoveraTokens.of(context).textSecond),
+      _ => (ptr.mppReviewPending, MoveraTokens.of(context).textSecond),
     };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        KeepWordsText('“${r.text}”', style: _words),
+        KeepWordsText('“${r.text}”', style: _words(context)),
         // The status goes under the name when both do not fit on a line.
         Wrap(
           alignment: WrapAlignment.spaceBetween,
           spacing: 12,
           children: [
-            KeepWordsText(_whoAndWhen(r), style: _meta),
+            KeepWordsText(_whoAndWhen(r), style: _meta(context)),
             KeepWordsText(
               word,
-              style: _meta.copyWith(
+              style: _meta(context).copyWith(
                 color: color,
                 fontWeight: r.status == 'approved' ? FontWeight.w500 : null,
               ),
@@ -398,6 +404,7 @@ class ComplimentGrid extends StatelessWidget {
                     '${c.count}',
                     style: MoveraPageText.style(
                       16.3,
+                      color: MoveraTokens.of(context).text,
                       weight: FontWeight.w600,
                       line: 20.2,
                     ),
@@ -407,7 +414,7 @@ class ComplimentGrid extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: MoveraPageText.style(
                       12.7,
-                      color: MoveraPageColors.notice,
+                      color: MoveraTokens.of(context).notice,
                       line: 16.3,
                     ),
                   ),
@@ -435,11 +442,8 @@ class DriverProfilePreviewSheet extends StatelessWidget {
   /// The sign-up photo Profile already read; null = the first letter.
   final Uint8List? photo;
 
-  static final _grey = MoveraPageText.style(
-    14,
-    color: const Color(0xFF666A73),
-    line: 18.9,
-  );
+  static TextStyle _grey(BuildContext context) =>
+      MoveraPageText.style(14, color: const Color(0xFF666A73), line: 18.9);
 
   @override
   Widget build(BuildContext context) {
@@ -480,18 +484,19 @@ class DriverProfilePreviewSheet extends StatelessWidget {
                       textAlign: TextAlign.center,
                       style: MoveraPageText.style(
                         19.55,
+                        color: MoveraTokens.of(context).text,
                         weight: FontWeight.w600,
                         line: 25.4,
                       ),
                     ),
                   ),
                   if (p.verified)
-                    const Padding(
+                    Padding(
                       padding: EdgeInsetsDirectional.only(start: 5),
                       child: CardSolarIcon(
                         CardSolar.verified,
                         size: 18.2,
-                        color: MoveraPageColors.ink,
+                        color: MoveraTokens.of(context).text,
                       ),
                     ),
                 ],
@@ -500,13 +505,13 @@ class DriverProfilePreviewSheet extends StatelessWidget {
                 KeepWordsText(
                   ptr.mppSince(profileMonthText(p.sinceMonth!)),
                   textAlign: TextAlign.center,
-                  style: _grey,
+                  style: _grey(context),
                 ),
               if (p.city != null)
                 KeepWordsText(
                   p.city!,
                   textAlign: TextAlign.center,
-                  style: _grey,
+                  style: _grey(context),
                 ),
             ],
           ),
@@ -572,11 +577,13 @@ class DriverProfilePreviewSheet extends StatelessWidget {
                       header: true,
                       child: KeepWordsText(
                         ptr.mppLatestReview,
-                        style: _words.copyWith(fontWeight: FontWeight.w600),
+                        style: _words(
+                          context,
+                        ).copyWith(fontWeight: FontWeight.w600),
                       ),
                     ),
-                    KeepWordsText('“${review.text}”', style: _words),
-                    KeepWordsText(_whoAndWhen(review), style: _meta),
+                    KeepWordsText('“${review.text}”', style: _words(context)),
+                    KeepWordsText(_whoAndWhen(review), style: _meta(context)),
                   ],
                 ),
               ),
@@ -611,6 +618,7 @@ class DriverProfilePreviewSheet extends StatelessWidget {
                 value,
                 style: MoveraPageText.style(
                   22.16,
+                  color: MoveraTokens.of(context).text,
                   weight: FontWeight.w600,
                   line: 28,
                   spacing: -.33,
@@ -619,7 +627,9 @@ class DriverProfilePreviewSheet extends StatelessWidget {
               KeepWordsText(
                 label,
                 textAlign: TextAlign.center,
-                style: _grey.copyWith(fontSize: 13.03, height: 17.6 / 13.03),
+                style: _grey(
+                  context,
+                ).copyWith(fontSize: 13.03, height: 17.6 / 13.03),
               ),
             ],
           ),
@@ -638,10 +648,10 @@ class DriverProfilePreviewSheet extends StatelessWidget {
                 children: [
                   for (final (i, cell) in cells.indexed) ...[
                     if (i > 0)
-                      const VerticalDivider(
+                      VerticalDivider(
                         width: .98,
                         thickness: .98,
-                        color: MoveraPageColors.separator,
+                        color: MoveraTokens.of(context).line,
                       ),
                     Expanded(child: cell),
                   ],
@@ -664,6 +674,7 @@ class _KeyValue extends StatelessWidget {
   Widget build(BuildContext context) {
     final style = MoveraPageText.style(
       15,
+      color: MoveraTokens.of(context).text,
       weight: FontWeight.w600,
       line: 19.55,
     );

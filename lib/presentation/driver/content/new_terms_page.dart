@@ -30,22 +30,23 @@ class NewTermsPage extends StatelessWidget {
   /// null: an answer is on its way.
   final VoidCallback? onAccept;
 
-  static final part = MoveraPageText.style(
+  // Dark mode G7: the words follow the mode (light = the picture).
+  static TextStyle part(BuildContext context) => MoveraPageText.style(
     15.3,
     weight: FontWeight.w700,
-    color: RideSheet.ink,
+    color: MoveraTokens.of(context).rideInk,
     line: 19.7,
     spacing: -.13,
   );
-  static final body = MoveraPageText.style(
+  static TextStyle body(BuildContext context) => MoveraPageText.style(
     13.6,
-    color: const Color(0xFF5D626C),
+    color: MoveraTokens.of(context).termsMuted,
     line: 20.1,
   );
-  static final _title = MoveraPageText.style(
+  static TextStyle _title(BuildContext context) => MoveraPageText.style(
     24.5,
     weight: FontWeight.w700,
-    color: RideSheet.ink,
+    color: MoveraTokens.of(context).rideInk,
     line: 29.6,
     spacing: -.6,
   );
@@ -73,7 +74,7 @@ class NewTermsPage extends StatelessWidget {
         isLargeText(context) || MediaQuery.sizeOf(context).height < 640;
     final head = Container(
       width: double.infinity,
-      color: Colors.white,
+      color: MoveraTokens.of(context).contentCard,
       padding: EdgeInsets.fromLTRB(
         _side,
         edges.top + (together ? 12 : 16.7),
@@ -94,7 +95,7 @@ class NewTermsPage extends StatelessWidget {
             child: KeepWordsText(
               title,
               textAlign: TextAlign.center,
-              style: _title,
+              style: _title(context),
             ),
           ),
         ],
@@ -111,7 +112,7 @@ class NewTermsPage extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(_side, 15.7, _side, 0),
       child: Material(
         key: const ValueKey<String>('new-terms-card'),
-        color: Colors.white,
+        color: MoveraTokens.of(context).contentCard,
         clipBehavior: Clip.antiAlias,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(17.5)),
         child: child,
@@ -119,10 +120,10 @@ class NewTermsPage extends StatelessWidget {
     );
     return Positioned.fill(
       child: AnnotatedRegion<SystemUiOverlayStyle>(
-        value: SystemUiOverlayStyle.dark,
+        value: moveraStatusBar(context),
         child: RideLetters(
           child: Material(
-            color: RideSheet.grey,
+            color: MoveraTokens.of(context).destGround,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -140,7 +141,7 @@ class NewTermsPage extends StatelessWidget {
                   Expanded(child: card(SingleChildScrollView(child: words))),
                   const SizedBox(height: 8.7),
                 ],
-                _foot(edges.bottom),
+                _foot(context, edges.bottom),
               ],
             ),
           ),
@@ -149,9 +150,9 @@ class NewTermsPage extends StatelessWidget {
     );
   }
 
-  Widget _foot(double edge) => Container(
-    decoration: const BoxDecoration(
-      color: Colors.white,
+  Widget _foot(BuildContext context, double edge) => Container(
+    decoration: BoxDecoration(
+      color: MoveraTokens.of(context).contentCard,
       boxShadow: [
         BoxShadow(
           color: Color(0x121B1C20),
@@ -173,7 +174,9 @@ class NewTermsPage extends StatelessWidget {
               child: Text(
                 tr.contentTermsFailed,
                 textAlign: TextAlign.center,
-                style: body.copyWith(color: const Color(0xFFCB424B)),
+                style: body(
+                  context,
+                ).copyWith(color: MoveraTokens.of(context).contentRed),
               ),
             ),
           RideQuestionPill(

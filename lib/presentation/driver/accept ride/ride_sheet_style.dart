@@ -6,15 +6,17 @@ import 'package:movera/widgets/movera_page_style.dart';
 /// Owner 2026-12-23 (decision 319): the ride sheet. Sizes and colours as in
 /// the approved pictures (402 wide, the phone's bottom edge 34 high).
 abstract final class RideSheet {
+  // Dark mode G2: ink, text, quiet, the grey of the upper part and the
+  // round buttons, the pale blue pill and its words are MoveraTokens
+  // (rideInk, rideText, rideQuiet, greyButton, ridePale, rideBlueText).
+  // The blue, red, slate, teal and green buttons with white words and the
+  // dots are the same in both modes. These four consts are the light
+  // values, for sheets not yet on the tokens.
   static const ink = Color(0xFF1B1D21);
   static const text = Color(0xFF4A4D53);
   static const quiet = Color(0xFF6A7079);
-
-  /// The upper part under its white head, and every round button.
   static const grey = Color(0xFFEFF0F5);
   static const blue = Color(0xFF058CFF);
-  static const paleBlue = Color(0xFFE6F2FF);
-  static const paleBlueText = Color(0xFF0A78DC);
   static const red = Color(0xFFFF4848);
   static const slate = Color(0xFF465F78);
   static const teal = Color(0xFF0F86A8);

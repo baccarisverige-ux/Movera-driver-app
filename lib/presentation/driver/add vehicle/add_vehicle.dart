@@ -41,7 +41,6 @@ class AddVehicle extends StatefulWidget {
 }
 
 class _AddVehicleState extends State<AddVehicle> {
-
   final _makeId = ValueNotifier<String?>(null);
   final _modelId = ValueNotifier<String?>(null);
   late CarCatalogue? _catalogue =
@@ -226,7 +225,10 @@ class _AddVehicleState extends State<AddVehicle> {
         leading: IconButton(
           tooltip: tr.back,
           onPressed: () => maybePopOwned(context),
-          icon: Icon(Icons.arrow_back_rounded, color: AuthPalette.of(context).carInk),
+          icon: Icon(
+            Icons.arrow_back_rounded,
+            color: AuthPalette.of(context).carInk,
+          ),
         ),
       ),
       body: Column(
@@ -313,7 +315,9 @@ class _AddVehicleState extends State<AddVehicle> {
                                 child: Text(
                                   _year ?? tr.selectEllipsis,
                                   style: TextStyle(
-                                    color: _year == null ? AuthPalette.of(context).carHint : AuthPalette.of(context).carInk,
+                                    color: _year == null
+                                        ? AuthPalette.of(context).carHint
+                                        : AuthPalette.of(context).carInk,
                                     fontSize: 16,
                                     fontWeight: FontWeight.w600,
                                   ),
@@ -363,7 +367,9 @@ class _AddVehicleState extends State<AddVehicle> {
                 style: FilledButton.styleFrom(
                   backgroundColor: AuthPalette.of(context).carInk,
                   disabledBackgroundColor: AuthPalette.of(context).carDisabled,
-                  disabledForegroundColor: AuthPalette.of(context).carDisabledText,
+                  disabledForegroundColor: AuthPalette.of(
+                    context,
+                  ).carDisabledText,
                   foregroundColor: AuthPalette.of(context).onButton,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
@@ -410,7 +416,10 @@ class _AddVehicleState extends State<AddVehicle> {
   InputDecoration _input(String hint) {
     return InputDecoration(
       hintText: hint.isEmpty ? null : hint,
-      hintStyle: TextStyle(color: AuthPalette.of(context).carHint, fontWeight: FontWeight.w500),
+      hintStyle: TextStyle(
+        color: AuthPalette.of(context).carHint,
+        fontWeight: FontWeight.w500,
+      ),
       filled: true,
       fillColor: AuthPalette.of(context).card,
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
@@ -420,7 +429,10 @@ class _AddVehicleState extends State<AddVehicle> {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: AuthPalette.of(context).carInk, width: 1.4),
+        borderSide: BorderSide(
+          color: AuthPalette.of(context).carInk,
+          width: 1.4,
+        ),
       ),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
@@ -457,7 +469,6 @@ class VehicleDocuments extends StatefulWidget {
 }
 
 class _VehicleDocumentsState extends State<VehicleDocuments> {
-
   late final _store = widget.store ?? LocalVehicleStore();
   Map<String, dynamic>? _draft;
   bool _busy = false;
@@ -717,7 +728,10 @@ class _VehicleDocumentsState extends State<VehicleDocuments> {
         leading: IconButton(
           tooltip: tr.back,
           onPressed: () => maybePopOwned(context),
-          icon: Icon(Icons.arrow_back_rounded, color: AuthPalette.of(context).vehInk),
+          icon: Icon(
+            Icons.arrow_back_rounded,
+            color: AuthPalette.of(context).vehInk,
+          ),
         ),
       ),
       body: ListView(
@@ -863,7 +877,10 @@ class _VehicleDocumentsState extends State<VehicleDocuments> {
                 ],
               ),
             ),
-            Icon(Icons.chevron_right_rounded, color: AuthPalette.of(context).vehChevron),
+            Icon(
+              Icons.chevron_right_rounded,
+              color: AuthPalette.of(context).vehChevron,
+            ),
           ],
         ),
       ),
@@ -890,7 +907,6 @@ class _VehiclePhotoPageState extends State<_VehiclePhotoPage> {
   bool _taking = false;
   String? _captureError;
   bool get _ownsRoute => mounted && ModalRoute.of(context)?.isCurrent == true;
-
 
   Future<void> _take() async {
     if (_taking || !_ownsRoute) return;
@@ -942,7 +958,10 @@ class _VehiclePhotoPageState extends State<_VehiclePhotoPage> {
         leading: IconButton(
           tooltip: tr.back,
           onPressed: () => maybePopOwned(context),
-          icon: Icon(Icons.arrow_back_rounded, color: AuthPalette.of(context).vehInk),
+          icon: Icon(
+            Icons.arrow_back_rounded,
+            color: AuthPalette.of(context).vehInk,
+          ),
         ),
       ),
       body: Column(
@@ -992,7 +1011,12 @@ class _VehiclePhotoPageState extends State<_VehiclePhotoPage> {
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('•  ', style: TextStyle(color: AuthPalette.of(context).vehInk)),
+                        Text(
+                          '•  ',
+                          style: TextStyle(
+                            color: AuthPalette.of(context).vehInk,
+                          ),
+                        ),
                         Expanded(
                           child: Text(
                             check,

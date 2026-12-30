@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/movera_page_style.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/widgets/large_text.dart';
@@ -66,7 +67,7 @@ class _BookedRideBadgesState extends State<BookedRideBadges> {
       RideBadge(
         OfferBadge.reservation(widget.time).label,
         key: ValueKey<String>(widget.keyOf('booked')),
-        color: OfferLook.text,
+        color: MoveraTokens.of(context).offerText,
         small: widget.small,
         icon: 'assets/icons/solar/bold/calendar.svg',
       ),
@@ -136,7 +137,7 @@ class RideBadge extends StatelessWidget {
                     fontWeight: FontWeight.w600,
                     letterSpacing: -.17,
                   )
-                : OfferLook.label.copyWith(color: Colors.white),
+                : OfferLook.labelOf(context).copyWith(color: Colors.white),
           ),
         ),
       ],

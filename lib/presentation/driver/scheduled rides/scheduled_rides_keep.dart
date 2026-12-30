@@ -108,7 +108,12 @@ class _KeepCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              KeepWordsText(tr.schedKeepTitle, style: MoveraPageText.heading),
+              KeepWordsText(
+                tr.schedKeepTitle,
+                style: MoveraPageText.heading.copyWith(
+                  color: MoveraTokens.of(context).text,
+                ),
+              ),
               const SizedBox(height: 4),
               _KeepWords(ride: ride),
             ],
@@ -218,22 +223,25 @@ class _LeaveCountdownState extends State<LeaveCountdown> {
   bool get _passed => !widget.pickupAt.isAfter((widget.now ?? DateTime.now)());
 
   Widget _banner(bool go, int minutes, {required bool tap}) {
-    final color = go ? Colors.white : MoveraPageColors.ink;
+    final color = go ? Colors.white : MoveraTokens.of(context).text;
     return Container(
       key: const ValueKey<String>('scheduled-leave-countdown'),
       constraints: const BoxConstraints(minHeight: 56),
       padding: const EdgeInsets.symmetric(horizontal: 15.64, vertical: 9),
       decoration: BoxDecoration(
-        color: go ? _go : Colors.white,
-        border: const Border.symmetric(
-          horizontal: BorderSide(color: MoveraPageColors.bandLine, width: .98),
+        color: go ? _go : MoveraTokens.of(context).surfaceRaised,
+        border: Border.symmetric(
+          horizontal: BorderSide(
+            color: MoveraTokens.of(context).bandLine,
+            width: .98,
+          ),
         ),
       ),
       child: Row(
         children: [
           MoveraPageIcon(
             MoveraIcon.wheel,
-            color: go ? Colors.white : MoveraPageColors.green,
+            color: go ? Colors.white : MoveraTokens.of(context).success,
           ),
           const SizedBox(width: 15),
           Expanded(
@@ -265,7 +273,7 @@ class _LeaveCountdownState extends State<LeaveCountdown> {
           ),
           if (tap)
             MoveraStrokeIcon.chevron(
-              color: go ? Colors.white : MoveraPageColors.chevron,
+              color: go ? Colors.white : MoveraTokens.of(context).chevron,
             ),
         ],
       ),

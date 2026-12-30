@@ -17,8 +17,6 @@ class Accessibility extends StatefulWidget {
 }
 
 class _AccessibilityState extends State<Accessibility> {
-  static const Color _ink = Color(0xFF252E3A);
-
   bool _flash = false;
   // Owner 2026-10-31 (G4): vibration for offers starts on for every
   // driver; he can turn it off.
@@ -114,7 +112,7 @@ class _AccessibilityState extends State<Accessibility> {
       builder: (dialogContext) {
         return MoveraDialogTheme(
           child: AlertDialog(
-            backgroundColor: Colors.white,
+            backgroundColor: MoveraTokens.of(context).dialogBox,
             title: WholeWordsText(tr.hearing),
             content: Text(
               driverDemoFeatures
@@ -128,7 +126,10 @@ class _AccessibilityState extends State<Accessibility> {
               ),
               FilledButton(
                 onPressed: () => popOwned(dialogContext),
-                style: FilledButton.styleFrom(backgroundColor: _ink),
+                style: FilledButton.styleFrom(
+                  backgroundColor: MoveraTokens.of(context).slateInk,
+                  foregroundColor: MoveraTokens.of(context).contentOnInk,
+                ),
                 child: Text(driverDemoFeatures ? tr.closePreview : tr.close),
               ),
             ],

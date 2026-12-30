@@ -18,8 +18,6 @@ import 'package:movera/widgets/route_mark_pins.dart';
 const rideGreen = Color(0xFF2FB45C);
 const rideRed = Color(0xFFE8493F);
 const rideLine = MoveraPageColors.blue;
-const _pillGreen = Color(0xFFDDF1E5);
-const _pillGreenText = Color(0xFF256B41);
 
 /// Where a ride goes to or comes from, when it is an airport ride.
 enum AirportWay { to, from }
@@ -55,6 +53,7 @@ class AirportPill extends StatelessWidget {
     constraints: const BoxConstraints(minHeight: 23.5),
     padding: const EdgeInsets.fromLTRB(7.2, 2, 9.1, 2),
     decoration: BoxDecoration(
+      // On the map: black with white words in both modes.
       color: MoveraPageColors.ink,
       borderRadius: BorderRadius.circular(12),
     ),
@@ -95,8 +94,8 @@ class HouseIcon extends StatelessWidget {
     width: size,
     height: size,
     excludeFromSemantics: true,
-    colorFilter: const ColorFilter.mode(
-      MoveraPageColors.thinIcon,
+    colorFilter: ColorFilter.mode(
+      MoveraTokens.of(context).thinIcon,
       BlendMode.srcIn,
     ),
   );
@@ -114,7 +113,9 @@ class RidePill extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 7.2),
     decoration: BoxDecoration(
-      color: grey ? const Color(0xFFEEF0F4) : _pillGreen,
+      color: grey
+          ? MoveraTokens.of(context).ridePillGrey
+          : MoveraTokens.of(context).ridePillGreen,
       borderRadius: BorderRadius.circular(9.1),
     ),
     child: Row(
@@ -127,7 +128,9 @@ class RidePill extends StatelessWidget {
             style: MoveraPageText.style(
               12.4,
               weight: FontWeight.w600,
-              color: grey ? MoveraPageColors.ink : _pillGreenText,
+              color: grey
+                  ? MoveraTokens.of(context).text
+                  : MoveraTokens.of(context).ridePillGreenText,
               line: 17.6,
             ),
           ),
@@ -160,6 +163,7 @@ class RideRail extends StatelessWidget {
       edge: MediaQuery.textScalerOf(context).scale(edge),
       dot: dot,
       rtl: Directionality.of(context) == TextDirection.rtl,
+      dots: MoveraTokens.of(context).rideRailDots,
     ),
     child: Padding(
       padding: EdgeInsetsDirectional.only(start: 8.5 + gap),
@@ -173,11 +177,13 @@ class _RailPainter extends CustomPainter {
     required this.edge,
     required this.dot,
     required this.rtl,
+    required this.dots,
   });
 
   final double edge;
   final double dot;
   final bool rtl;
+  final Color dots;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -193,7 +199,7 @@ class _RailPainter extends CustomPainter {
         ),
         Paint()..color = rideRed,
       );
-    final dots = Paint()..color = const Color(0xFFC4C8D0);
+    final dots = Paint()..color = this.dots;
     for (var y = top.dy + dot / 2 + 3.3; y < bottom.dy - dot / 2 - 2; y += 4) {
       canvas.drawCircle(Offset(x, y), .85, dots);
     }
@@ -201,7 +207,7 @@ class _RailPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_RailPainter old) =>
-      old.edge != edge || old.dot != dot || old.rtl != rtl;
+      old.edge != edge || old.dot != dot || old.rtl != rtl || old.dots != dots;
 }
 
 /// Our own car beside the ride type: a van for the types that need one, else

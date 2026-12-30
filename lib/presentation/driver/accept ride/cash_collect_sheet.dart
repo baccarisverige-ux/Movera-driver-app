@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/movera_page_style.dart';
 import 'package:movera/core/content/driver_app_texts.dart';
 import 'package:movera/core/earnings/cash_balance.dart';
 import 'package:movera/core/live/live_driver_services.dart';
@@ -237,13 +238,9 @@ class CashCollectSheet extends StatelessWidget {
   static const double heightFactor = 0.76;
 
   // Owner-approved look of 2026-12-24 (wcash1.png), as the cancel pop-ups.
-  static const Color _ink = RideSheet.ink;
-  static const Color _muted = RideSheet.quiet;
-  static const Color _line = Color(0xFFE8EAEE);
-  static const Color _noteInk = Color(0xFF33363D);
-  static const Color _greyInk = Color(0xFF6F737B);
-  static const Color _owe = Color(0xFFB4232C);
-  static const Color _due = Color(0xFF1E7A46);
+  static Color _ink(BuildContext context) => MoveraTokens.of(context).rideInk;
+  static Color _muted(BuildContext context) =>
+      MoveraTokens.of(context).rideQuiet;
 
   /// The label in its currency's exact form: "250,00 kr", "126,75 kr",
   /// "5.000 DT" (owner 2026-11-14: whole amounts keep their decimals);
@@ -291,8 +288,11 @@ class CashCollectSheet extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const RideQuestionGrip(54, 4, Color(0xFFD0D2D8)),
-                if (!beforeTitle) ...[const SizedBox(height: 28), _title()],
+                RideQuestionGrip(54, 4, MoveraTokens.of(context).finishGrip),
+                if (!beforeTitle) ...[
+                  const SizedBox(height: 28),
+                  _title(context),
+                ],
               ],
             ),
           ),
@@ -304,7 +304,7 @@ class CashCollectSheet extends StatelessWidget {
                 if (beforeTitle) ...[
                   cashCase(),
                   const SizedBox(height: 22),
-                  _title(),
+                  _title(context),
                   gap,
                 ] else if (showCase && at == 1) ...[
                   cashCase(),
@@ -323,7 +323,7 @@ class CashCollectSheet extends StatelessWidget {
                   gap,
                 ],
                 if (earlyEndNote != null || recalculated) ...[
-                  _recalculatedNotice(),
+                  _recalculatedNotice(context),
                   gap,
                 ],
                 if (showCase && at == 0) cashCase(),
@@ -334,17 +334,17 @@ class CashCollectSheet extends StatelessWidget {
                   textKey: const ValueKey<String>('cash-collect-subtitle'),
                   even: true,
                   align: TextAlign.center,
-                  style: const TextStyle(
-                    color: _noteInk,
+                  style: TextStyle(
+                    color: MoveraTokens.of(context).noteInk,
                     fontSize: 15.5,
                     height: 21 / 15.5,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
-                if (offline) ...[gap, _offlineChip()],
+                if (offline) ...[gap, _offlineChip(context)],
                 if (moveraCredit != null && !paidByCard) ...[
                   const SizedBox(height: 18),
-                  _creditCard(amount, moveraCredit!),
+                  _creditCard(context, amount, moveraCredit!),
                 ],
                 // Live: the share and the cash always; the line
                 // with Movera only with the server's number.
@@ -352,7 +352,7 @@ class CashCollectSheet extends StatelessWidget {
                     (balance != null ||
                         (_live ?? LiveDriverServices.active))) ...[
                   gap,
-                  _balanceCard(balance),
+                  _balanceCard(context, balance),
                 ],
               ],
             ),
@@ -364,14 +364,14 @@ class CashCollectSheet extends StatelessWidget {
     );
   }
 
-  Widget _title() => _wholeWordsText(
+  Widget _title(BuildContext context) => _wholeWordsText(
     paidByCard
         ? collectNothingText(PaidInApp.of(tripId))
         : driverText(DriverTexts.tripCollectCash),
     key: const ValueKey<String>('cash-collect-title'),
     textAlign: TextAlign.center,
-    style: const TextStyle(
-      color: _ink,
+    style: TextStyle(
+      color: _ink(context),
       fontSize: 25,
       height: 30 / 25,
       fontWeight: FontWeight.w600,
@@ -408,8 +408,8 @@ class CashCollectSheet extends StatelessWidget {
             child: RideQuestionPill(
               key: const ValueKey<String>('cash-not-yet'),
               label: tr.notYet,
-              color: RideSheet.grey,
-              ink: _ink,
+              color: MoveraTokens.of(context).greyButton,
+              ink: _ink(context),
               fontSize: 16.5,
               onTap: () => popOwned(context, false),
             ),
@@ -437,14 +437,14 @@ class CashCollectSheet extends StatelessWidget {
   /// distance driven" line shows as a recalculation icon with "Price
   /// recalculated" (Rule 21: the old text key is kept, only not shown
   /// here).
-  Widget _recalculatedNotice() {
+  Widget _recalculatedNotice(BuildContext context) {
     final lines = (earlyEndNote ?? tr.cashPriceRecalculatedEarlyEnd)
         .split('\n')
         .where((l) => l.trim().isNotEmpty)
         .toList();
     final repriced = lines.remove(tr.g8PricedForDriven);
-    const noteStyle = TextStyle(
-      color: _noteInk,
+    final noteStyle = TextStyle(
+      color: MoveraTokens.of(context).noteInk,
       fontSize: 13,
       height: 1.45,
       fontWeight: FontWeight.w600,
@@ -452,7 +452,7 @@ class CashCollectSheet extends StatelessWidget {
     return Container(
       key: const ValueKey<String>('cash-price-recalculated'),
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-      decoration: _card(line: true),
+      decoration: _card(context, line: true),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -460,13 +460,13 @@ class CashCollectSheet extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Padding(
+                Padding(
                   padding: EdgeInsets.only(top: 2),
                   child: Icon(
                     Icons.info_outline,
                     key: ValueKey<String>('cash-note-info-icon'),
                     size: 15,
-                    color: _muted,
+                    color: _muted(context),
                   ),
                 ),
                 const SizedBox(width: 9),
@@ -479,13 +479,13 @@ class CashCollectSheet extends StatelessWidget {
               key: const ValueKey<String>('cash-price-recalculated-line'),
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Padding(
+                Padding(
                   padding: EdgeInsets.only(top: 2),
                   child: Icon(
                     Icons.autorenew,
                     key: ValueKey<String>('cash-recalc-icon'),
                     size: 15,
-                    color: _muted,
+                    color: _muted(context),
                   ),
                 ),
                 const SizedBox(width: 9),
@@ -493,7 +493,7 @@ class CashCollectSheet extends StatelessWidget {
                   child: Text(
                     tr.cashPriceRecalculated,
                     style: noteStyle.copyWith(
-                      color: _muted,
+                      color: _muted(context),
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -507,10 +507,13 @@ class CashCollectSheet extends StatelessWidget {
   }
 
   /// A white card of the grey middle.
-  static BoxDecoration _card({bool line = false}) => BoxDecoration(
-    color: Colors.white,
+  static BoxDecoration _card(
+    BuildContext context, {
+    bool line = false,
+  }) => BoxDecoration(
+    color: MoveraTokens.of(context).surfaceRaised,
     borderRadius: BorderRadius.circular(16),
-    border: line ? Border.all(color: _line) : null,
+    border: line ? Border.all(color: MoveraTokens.of(context).cashLine) : null,
     boxShadow: const [
       BoxShadow(color: Color(0x0D141E32), blurRadius: 8, offset: Offset(0, 2)),
     ],
@@ -532,8 +535,8 @@ class CashCollectSheet extends StatelessWidget {
       width: circle,
       height: circle,
       alignment: Alignment.center,
-      decoration: const BoxDecoration(
-        color: RideSheet.grey,
+      decoration: BoxDecoration(
+        color: MoveraTokens.of(context).greyButton,
         shape: BoxShape.circle,
       ),
       child: Image.asset(
@@ -550,8 +553,8 @@ class CashCollectSheet extends StatelessWidget {
       children: [
         Text(
           '${tr.collect} ${tr.inCash}',
-          style: const TextStyle(
-            color: _greyInk,
+          style: TextStyle(
+            color: MoveraTokens.of(context).cashGrey,
             fontSize: 16,
             height: 19.5 / 16,
             fontWeight: FontWeight.w500,
@@ -562,8 +565,8 @@ class CashCollectSheet extends StatelessWidget {
           child: Text(
             amount,
             key: const ValueKey<String>('cash-collect-amount'),
-            style: const TextStyle(
-              color: _ink,
+            style: TextStyle(
+              color: _ink(context),
               fontSize: 40,
               height: 47 / 40,
               fontWeight: FontWeight.w700,
@@ -587,7 +590,7 @@ class CashCollectSheet extends StatelessWidget {
             horizontal: narrow ? 14 : 18,
             vertical: under || noIcon ? 14 : 26,
           ),
-          decoration: _card(),
+          decoration: _card(context),
           child: noIcon
               ? words
               : under
@@ -609,25 +612,25 @@ class CashCollectSheet extends StatelessWidget {
   }
 
   /// v0.18.209: "Offline · amount fixed at trip start".
-  Widget _offlineChip() => Align(
+  Widget _offlineChip(BuildContext context) => Align(
     alignment: Alignment.center,
     child: Container(
       key: const ValueKey<String>('cash-collect-offline'),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: MoveraTokens.of(context).surfaceRaised,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.cloud_off_outlined, size: 15, color: _muted),
+          Icon(Icons.cloud_off_outlined, size: 15, color: _muted(context)),
           const SizedBox(width: 7),
           Flexible(
             child: Text(
               tr.creditOfflineFixed,
-              style: const TextStyle(
-                color: _ink,
+              style: TextStyle(
+                color: _ink(context),
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
               ),
@@ -645,7 +648,7 @@ class CashCollectSheet extends StatelessWidget {
   /// server's; nothing is worked out here. The fare and wallet rows show
   /// only when the server's numbers add up as shown
   /// ([moveraCreditAddsUp]).
-  Widget _creditCard(String collected, Money credit) {
+  Widget _creditCard(BuildContext context, String collected, Money credit) {
     final total = fullFare;
     final wallet = walletApplied;
     final paid = Money.parseLabel(cash, currency: credit.currency);
@@ -662,7 +665,7 @@ class CashCollectSheet extends StatelessWidget {
     Widget row(
       String label,
       String value, {
-      Color color = _ink,
+      Color? color,
       bool strong = false,
     }) => Semantics(
       container: true,
@@ -676,7 +679,7 @@ class CashCollectSheet extends StatelessWidget {
               child: Text(
                 label,
                 style: TextStyle(
-                  color: color,
+                  color: color ?? _ink(context),
                   fontSize: 14.5,
                   fontWeight: strong ? FontWeight.w800 : FontWeight.w600,
                 ),
@@ -686,7 +689,7 @@ class CashCollectSheet extends StatelessWidget {
             Text(
               value,
               style: TextStyle(
-                color: color,
+                color: color ?? _ink(context),
                 fontSize: 15,
                 fontWeight: FontWeight.w800,
               ),
@@ -701,16 +704,20 @@ class CashCollectSheet extends StatelessWidget {
       children: [
         if (addsUp) ...[
           row(tr.creditReceiptFare, total.formatted, strong: true),
-          const Divider(height: 1, color: _line),
+          Divider(height: 1, color: MoveraTokens.of(context).cashLine),
         ],
-        row(tr.creditPromotionLine, '−${credit.formatted}', color: _due),
-        const Divider(height: 1, color: _line),
+        row(
+          tr.creditPromotionLine,
+          '−${credit.formatted}',
+          color: MoveraTokens.of(context).cashDue,
+        ),
+        Divider(height: 1, color: MoveraTokens.of(context).cashLine),
         if (addsUp && wallet != null && wallet.minorUnits > 0) ...[
           row(tr.creditWalletPart, '−${wallet.formatted}'),
-          const Divider(height: 1, color: _line),
+          Divider(height: 1, color: MoveraTokens.of(context).cashLine),
         ],
         row(tr.creditReceiptPaidToDriver, collected, strong: true),
-        const Divider(height: 1, color: _line),
+        Divider(height: 1, color: MoveraTokens.of(context).cashLine),
         row(tr.creditYouEarn, _short(fare)),
         const SizedBox(height: 4),
         Text(
@@ -720,8 +727,8 @@ class CashCollectSheet extends StatelessWidget {
             tr.creditPaidInWeeklyPayout(credit.formatted),
           ].join(' '),
           key: const ValueKey<String>('cash-collect-credit-note'),
-          style: const TextStyle(
-            color: _muted,
+          style: TextStyle(
+            color: _muted(context),
             fontSize: 13,
             height: 1.4,
             fontWeight: FontWeight.w500,
@@ -730,7 +737,7 @@ class CashCollectSheet extends StatelessWidget {
       ],
     );
     return DecoratedBox(
-      decoration: _card(),
+      decoration: _card(context),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(18, 7, 18, 16),
         child: lines,
@@ -740,35 +747,39 @@ class CashCollectSheet extends StatelessWidget {
 
   /// The driver's earnings, the cash, and what is owed by or to Movera
   /// (R8-4).
-  Widget _balanceCard(CashBalance? balance) {
+  Widget _balanceCard(BuildContext context, CashBalance? balance) {
     final color = balance == null
-        ? _ink
+        ? _ink(context)
         : balance.driverOwesMovera
-        ? _owe
+        ? MoveraTokens.of(context).cashOwe
         : balance.moveraOwesDriver
-        ? _due
-        : _ink;
+        ? MoveraTokens.of(context).cashDue
+        : _ink(context);
     return Container(
       key: const ValueKey<String>('cash-collect-balance'),
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-      decoration: _card(),
+      decoration: _card(context),
       child: Column(
         children: [
-          _row(tr.g8YourShare, _short(fare), strong: true),
+          _row(context, tr.g8YourShare, _short(fare), strong: true),
           for (final line in breakdown)
             if (breakdown.length > 1 || line.code != 'trip')
               Padding(
                 padding: const EdgeInsets.only(top: 4, left: 10),
-                child: _row(line.label, line.amount.formatted),
+                child: _row(context, line.label, line.amount.formatted),
               ),
           const SizedBox(height: 8),
-          _row(tr.cashFromRider, _short(cash)),
+          _row(context, tr.cashFromRider, _short(cash)),
           if (balance != null) ...[
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(vertical: 10),
-              child: Divider(height: 1, color: _line),
+              child: Divider(
+                height: 1,
+                color: MoveraTokens.of(context).cashLine,
+              ),
             ),
             _row(
+              context,
               balance.directionLabel,
               balance.signedLabel,
               color: color,
@@ -781,8 +792,8 @@ class CashCollectSheet extends StatelessWidget {
               alignment: Alignment.centerLeft,
               child: Text(
                 tr.settledInYourNextPayout,
-                style: const TextStyle(
-                  color: _muted,
+                style: TextStyle(
+                  color: _muted(context),
                   fontSize: 12,
                   height: 1.4,
                   fontWeight: FontWeight.w500,
@@ -795,7 +806,13 @@ class CashCollectSheet extends StatelessWidget {
     );
   }
 
-  Widget _row(String label, String value, {Color? color, bool strong = false}) {
+  Widget _row(
+    BuildContext context,
+    String label,
+    String value, {
+    Color? color,
+    bool strong = false,
+  }) {
     // Live G8 a11y: one line "label value" for a screen reader.
     return Semantics(
       container: true,
@@ -807,7 +824,7 @@ class CashCollectSheet extends StatelessWidget {
             child: Text(
               label,
               style: TextStyle(
-                color: strong ? color ?? _ink : _muted,
+                color: strong ? color ?? _ink(context) : _muted(context),
                 fontSize: 13.5,
                 fontWeight: strong ? FontWeight.w800 : FontWeight.w600,
               ),
@@ -816,7 +833,7 @@ class CashCollectSheet extends StatelessWidget {
           Text(
             value,
             style: TextStyle(
-              color: color ?? _ink,
+              color: color ?? _ink(context),
               fontSize: strong ? 15 : 13.5,
               fontWeight: strong ? FontWeight.w900 : FontWeight.w700,
             ),

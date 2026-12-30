@@ -2,6 +2,7 @@ import 'package:movera/core/session/driver_composition_guard.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/safety/ride_check_l10n.dart';
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/movera_page_style.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:movera/constants/appassets.dart';
 import 'package:movera/core/safety/ride_check.dart';
@@ -29,11 +30,6 @@ class RideCheckHistoryEntry extends StatefulWidget {
 }
 
 class _RideCheckHistoryEntryState extends State<RideCheckHistoryEntry> {
-  static const Color _ink = Color(0xFF1F2933);
-  static const Color _muted = Color(0xFF7C868D);
-  static const Color _tile = Color(0xFFF4F5F6);
-  static const Color _red = Color(0xFFC2453A);
-
   late final Future<List<RideCheckRecord>> _checks =
       (widget.load ?? PrefsRideCheckLog().forTrip)(
         widget.tripId,
@@ -62,7 +58,7 @@ class _RideCheckHistoryEntryState extends State<RideCheckHistoryEntry> {
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: _tile,
+        color: MoveraTokens.of(context).detailTile,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
@@ -74,13 +70,15 @@ class _RideCheckHistoryEntryState extends State<RideCheckHistoryEntry> {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: check.alertSent
-                  ? _red.withValues(alpha: .12)
-                  : Colors.white,
+                  ? MoveraTokens.of(context).detailRed.withValues(alpha: .12)
+                  : MoveraTokens.of(context).surfaceRaised,
               borderRadius: BorderRadius.circular(11),
             ),
             child: _solar(
               AppAssets.solarShieldWarning,
-              check.alertSent ? _red : _ink,
+              check.alertSent
+                  ? MoveraTokens.of(context).detailRed
+                  : MoveraTokens.of(context).detailInk,
               18,
             ),
           ),
@@ -95,7 +93,7 @@ class _RideCheckHistoryEntryState extends State<RideCheckHistoryEntry> {
                       child: Text(
                         tr.rideCheck,
                         style: TextStyle(
-                          color: _ink,
+                          color: MoveraTokens.of(context).detailInk,
                           fontSize: 15,
                           fontWeight: FontWeight.w800,
                         ),
@@ -103,8 +101,8 @@ class _RideCheckHistoryEntryState extends State<RideCheckHistoryEntry> {
                     ),
                     Text(
                       _time(check.openedAt),
-                      style: const TextStyle(
-                        color: _muted,
+                      style: TextStyle(
+                        color: MoveraTokens.of(context).detailMuted,
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
                         fontFeatures: [FontFeature.tabularFigures()],
@@ -115,8 +113,8 @@ class _RideCheckHistoryEntryState extends State<RideCheckHistoryEntry> {
                 const SizedBox(height: 3),
                 Text(
                   '${check.trigger.text} · ${check.reasonText}',
-                  style: const TextStyle(
-                    color: _muted,
+                  style: TextStyle(
+                    color: MoveraTokens.of(context).detailMuted,
                     fontSize: 12.5,
                     height: 1.3,
                   ),
@@ -125,7 +123,10 @@ class _RideCheckHistoryEntryState extends State<RideCheckHistoryEntry> {
                 if (answers.isEmpty)
                   Text(
                     tr.noAnswer,
-                    style: TextStyle(color: _ink, fontSize: 13.5),
+                    style: TextStyle(
+                      color: MoveraTokens.of(context).detailInk,
+                      fontSize: 13.5,
+                    ),
                   ),
                 for (final answer in answers)
                   Padding(
@@ -136,7 +137,7 @@ class _RideCheckHistoryEntryState extends State<RideCheckHistoryEntry> {
                           : '${rideCheckQuestionWords(answer.question)} '
                                 '${rideCheckAnswerWords(answer.answer)}',
                       style: TextStyle(
-                        color: _ink,
+                        color: MoveraTokens.of(context).detailInk,
                         fontSize: 13.5,
                         fontWeight: answer.question == RideCheckAnswer.first
                             ? FontWeight.w700
@@ -149,7 +150,11 @@ class _RideCheckHistoryEntryState extends State<RideCheckHistoryEntry> {
                   const SizedBox(height: 6),
                   Row(
                     children: [
-                      _solar(AppAssets.solarBellBing, _red, 14),
+                      _solar(
+                        AppAssets.solarBellBing,
+                        MoveraTokens.of(context).detailRed,
+                        14,
+                      ),
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text(
@@ -159,7 +164,7 @@ class _RideCheckHistoryEntryState extends State<RideCheckHistoryEntry> {
                               ? tr.safetyAlertKeptOnPhoneDemo
                               : tr.safetyAlertNotSentLive,
                           style: TextStyle(
-                            color: _red,
+                            color: MoveraTokens.of(context).detailRed,
                             fontSize: 12.5,
                             fontWeight: FontWeight.w700,
                           ),
@@ -172,14 +177,21 @@ class _RideCheckHistoryEntryState extends State<RideCheckHistoryEntry> {
                   const SizedBox(height: 6),
                   Row(
                     children: [
-                      _solar(AppAssets.solarMicrophone, _muted, 14),
+                      _solar(
+                        AppAssets.solarMicrophone,
+                        MoveraTokens.of(context).detailMuted,
+                        14,
+                      ),
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text(
                           tr.audioSavedOnlyOnThisPhone(
                             '${check.audioSeconds! ~/ 60}:${(check.audioSeconds! % 60).toString().padLeft(2, '0')}',
                           ),
-                          style: const TextStyle(color: _muted, fontSize: 12.5),
+                          style: TextStyle(
+                            color: MoveraTokens.of(context).detailMuted,
+                            fontSize: 12.5,
+                          ),
                         ),
                       ),
                     ],

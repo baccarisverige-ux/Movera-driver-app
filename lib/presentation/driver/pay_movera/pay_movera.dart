@@ -236,7 +236,7 @@ class _PayMoveraScreenState extends State<PayMoveraScreen> {
                   style: MoveraPageText.style(
                     15,
                     line: 19.6,
-                    color: MoveraPageColors.second,
+                    color: MoveraTokens.of(context).textSecond,
                   ),
                 ),
                 FittedBox(
@@ -250,7 +250,9 @@ class _PayMoveraScreenState extends State<PayMoveraScreen> {
                       weight: FontWeight.w700,
                       line: 40,
                       spacing: -.7,
-                      color: owes ? MoveraPageColors.red : MoveraPageColors.ink,
+                      color: owes
+                          ? MoveraTokens.of(context).danger
+                          : MoveraTokens.of(context).text,
                     ),
                   ),
                 ),
@@ -259,7 +261,9 @@ class _PayMoveraScreenState extends State<PayMoveraScreen> {
                     tr.settledInYourNextPayout2,
                     textKey: const ValueKey<String>('pay-movera-settles'),
                     textAlign: TextAlign.center,
-                    style: MoveraPageText.second,
+                    style: MoveraPageText.second.copyWith(
+                      color: MoveraTokens.of(context).textSecond,
+                    ),
                   ),
               ],
             ),
@@ -301,7 +305,11 @@ class _PayMoveraScreenState extends State<PayMoveraScreen> {
           child: KeepWordsText(
             tr.payMoveraHowTo,
             textKey: const ValueKey<String>('pay-movera-how-to'),
-            style: MoveraPageText.style(13.7, line: 18.2),
+            style: MoveraPageText.style(
+              13.7,
+              color: MoveraTokens.of(context).text,
+              line: 18.2,
+            ),
           ),
         ),
         const SizedBox(height: 12),
@@ -327,11 +335,20 @@ class _PayMoveraScreenState extends State<PayMoveraScreen> {
     final words = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        KeepWordsText(label, style: MoveraPageText.second),
+        KeepWordsText(
+          label,
+          style: MoveraPageText.second.copyWith(
+            color: MoveraTokens.of(context).textSecond,
+          ),
+        ),
         SelectableText(
           value,
           key: ValueKey<String>('pay-movera-$id'),
-          style: MoveraPageText.style(15, line: 19.6),
+          style: MoveraPageText.style(
+            15,
+            color: MoveraTokens.of(context).text,
+            line: 19.6,
+          ),
         ),
       ],
     );

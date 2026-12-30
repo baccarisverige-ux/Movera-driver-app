@@ -94,11 +94,9 @@ class SafetyToolKits extends StatefulWidget {
 }
 
 class _SafetyToolKitsState extends State<SafetyToolKits> {
-  static const Color _ink = Color(0xFF252E3A);
-  static const Color _muted = Color(0xFF7D898F);
-  static const Color _green = Color(0xFF19865C);
-  static const Color _line = Color(0xFFE5E9EB);
-  static const Color _red = Color(0xFFCB424B);
+  // Dark mode G7: the sheet follows the mode (light = today); the SOS red
+  // is fixed (MoveraSafetyColors.sos), the same in both modes.
+  static const Color _red = MoveraSafetyColors.sos;
 
   String? _status;
 
@@ -155,21 +153,25 @@ class _SafetyToolKitsState extends State<SafetyToolKits> {
         context: context,
         builder: (dialogContext) => MoveraDialogTheme(
           child: AlertDialog(
-            backgroundColor: Colors.white,
+            backgroundColor: MoveraTokens.of(dialogContext).dialogBox,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(24),
             ),
             title: WholeWordsText(
               tr.safetySosQ,
-              style: const TextStyle(
-                color: _ink,
+              style: TextStyle(
+                color: MoveraTokens.of(context).slateInk,
                 fontSize: 19,
                 fontWeight: FontWeight.w800,
               ),
             ),
             content: Text(
               tr.safetySosBody,
-              style: const TextStyle(color: _muted, fontSize: 13, height: 1.4),
+              style: TextStyle(
+                color: MoveraTokens.of(context).slateMuted,
+                fontSize: 13,
+                height: 1.4,
+              ),
             ),
             actions: [
               TextButton(
@@ -179,7 +181,10 @@ class _SafetyToolKitsState extends State<SafetyToolKits> {
               FilledButton(
                 key: const ValueKey('safety-sos-send'),
                 onPressed: () => popOwned(dialogContext, true),
-                style: FilledButton.styleFrom(backgroundColor: _red),
+                style: FilledButton.styleFrom(
+                  backgroundColor: _red,
+                  foregroundColor: Colors.white,
+                ),
                 child: Text(tr.safetySosSend),
               ),
             ],
@@ -335,7 +340,9 @@ class _SafetyToolKitsState extends State<SafetyToolKits> {
     width: double.infinity,
     padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
     decoration: BoxDecoration(
-      color: _statusOk ? const Color(0xFFE7F4EE) : const Color(0xFFFCEEEE),
+      color: _statusOk
+          ? MoveraTokens.of(context).safeOkTint
+          : MoveraTokens.of(context).safeBadTint,
       borderRadius: BorderRadius.circular(14),
     ),
     child: Row(
@@ -344,7 +351,9 @@ class _SafetyToolKitsState extends State<SafetyToolKits> {
           _statusOk
               ? Icons.check_circle_outline_rounded
               : Icons.info_outline_rounded,
-          color: _statusOk ? _green : const Color(0xFFB3261E),
+          color: _statusOk
+              ? MoveraTokens.of(context).dialogGreen
+              : MoveraTokens.of(context).safeBadIcon,
           size: 17,
         ),
         const SizedBox(width: 8),
@@ -353,8 +362,8 @@ class _SafetyToolKitsState extends State<SafetyToolKits> {
             _status!,
             style: TextStyle(
               color: _statusOk
-                  ? const Color(0xFF496158)
-                  : const Color(0xFF7A2E2A),
+                  ? MoveraTokens.of(context).safeOkText
+                  : MoveraTokens.of(context).safeBadText,
               fontSize: 12,
               fontWeight: FontWeight.w600,
             ),
@@ -367,25 +376,25 @@ class _SafetyToolKitsState extends State<SafetyToolKits> {
   Widget _onPill() => Container(
     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
     decoration: BoxDecoration(
-      color: const Color(0xFFE7F4EE),
+      color: MoveraTokens.of(context).safeOkTint,
       borderRadius: BorderRadius.circular(99),
     ),
     child: Text(
       tr.safetyOn,
-      style: const TextStyle(
-        color: _green,
+      style: TextStyle(
+        color: MoveraTokens.of(context).dialogGreen,
         fontSize: 11,
         fontWeight: FontWeight.w700,
       ),
     ),
   );
 
-  static Widget _sheetHandle() => Center(
+  static Widget _sheetHandle(BuildContext context) => Center(
     child: Container(
       width: 38,
       height: 4,
       decoration: BoxDecoration(
-        color: const Color(0xFFD6DDE0),
+        color: MoveraTokens.of(context).safeHandle,
         borderRadius: BorderRadius.circular(8),
       ),
     ),
@@ -396,8 +405,8 @@ class _SafetyToolKitsState extends State<SafetyToolKits> {
       Expanded(
         child: Text(
           tr.safetyTools,
-          style: const TextStyle(
-            color: _ink,
+          style: TextStyle(
+            color: MoveraTokens.of(context).slateInk,
             fontSize: 20,
             fontWeight: FontWeight.w700,
             letterSpacing: -0.3,
@@ -407,7 +416,7 @@ class _SafetyToolKitsState extends State<SafetyToolKits> {
       IconButton(
         onPressed: () => popOwned(context),
         icon: const Icon(Icons.close_rounded),
-        color: _muted,
+        color: MoveraTokens.of(context).slateMuted,
         tooltip: tr.close,
       ),
     ],
@@ -532,7 +541,10 @@ class _SafetyToolKitsState extends State<SafetyToolKits> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          RideCheckStyle.icon(icon, color: const Color(0xFF4D5A61)),
+          RideCheckStyle.icon(
+            icon,
+            color: MoveraTokens.of(context).safeRowIcon,
+          ),
           const SizedBox(width: 14),
           Expanded(
             child: Column(
@@ -540,8 +552,8 @@ class _SafetyToolKitsState extends State<SafetyToolKits> {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
-                    color: _ink,
+                  style: TextStyle(
+                    color: MoveraTokens.of(context).slateInk,
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
                   ),
@@ -550,8 +562,8 @@ class _SafetyToolKitsState extends State<SafetyToolKits> {
                   const SizedBox(height: 3),
                   Text(
                     hint,
-                    style: const TextStyle(
-                      color: _muted,
+                    style: TextStyle(
+                      color: MoveraTokens.of(context).slateMuted,
                       fontSize: 12,
                       height: 1.35,
                     ),
@@ -572,7 +584,12 @@ class _SafetyToolKitsState extends State<SafetyToolKits> {
     // yet; it keeps its look.
     if (!widget.duringTrip) return _toolsSheet(context);
     final bottomInset = MediaQuery.paddingOf(context).bottom;
-    const divider = Divider(height: 1, thickness: 1, color: _line, indent: 52);
+    final divider = Divider(
+      height: 1,
+      thickness: 1,
+      color: MoveraTokens.of(context).contentLine,
+      indent: 52,
+    );
 
     return SafeArea(
       top: false,
@@ -581,15 +598,15 @@ class _SafetyToolKitsState extends State<SafetyToolKits> {
       child: SingleChildScrollView(
         child: Container(
           padding: EdgeInsets.fromLTRB(20, 10, 20, 24 + 2 * bottomInset),
-          decoration: const BoxDecoration(
-            color: Colors.white,
+          decoration: BoxDecoration(
+            color: MoveraTokens.of(context).surfaceRaised,
             borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _sheetHandle(),
+              _sheetHandle(context),
               const SizedBox(height: 12),
               _header(context),
               const SizedBox(height: 12),
@@ -601,10 +618,10 @@ class _SafetyToolKitsState extends State<SafetyToolKits> {
               ],
               const SizedBox(height: 20),
               Material(
-                color: Colors.white,
+                color: MoveraTokens.of(context).surfaceRaised,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(19),
-                  side: const BorderSide(color: _line),
+                  side: BorderSide(color: MoveraTokens.of(context).contentLine),
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: Column(
@@ -658,9 +675,9 @@ class _SafetyToolKitsState extends State<SafetyToolKits> {
     );
   }
 
-  static final Widget _chevron = RideCheckStyle.icon(
+  Widget get _chevron => RideCheckStyle.icon(
     AppAssets.solarAltArrowRight,
-    color: const Color(0xFF98A3A8),
+    color: MoveraTokens.of(context).safeChevron,
     size: 18,
   );
 }

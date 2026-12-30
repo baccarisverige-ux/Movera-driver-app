@@ -14,14 +14,55 @@ import 'package:pointer_interceptor/pointer_interceptor.dart';
 
 /// The sizes and colours of the approved picture (owner 2026-12-25, Rules
 /// plan/pictures/driver-home/driver-destination-3.png): its px x 402 / 920.
-abstract final class DestinationLook {
-  static const ink = MoveraPageColors.ink;
-  static const quiet = Color(0xFF737984);
-  static const hint = Color(0xFF8B919C);
-  static const clear = Color(0xFF9298A3);
+final class DestinationLook {
+  DestinationLook._(MoveraTokens k)
+    : ink = k.text,
+      quiet = k.destQuiet,
+      hint = k.destHint,
+      clear = k.destClear,
+      line = k.destLine,
+      chevron = k.destChevron,
+      title = MoveraPageText.style(
+        20.1,
+        color: k.text,
+        weight: FontWeight.w700,
+        line: 24.4,
+        spacing: -.26,
+      ),
+      underTitle = MoveraPageText.style(12.7, color: k.destQuiet, line: 15.4),
+      field = MoveraPageText.style(15.3, color: k.text, line: 20),
+      name = MoveraPageText.style(
+        15.3,
+        color: k.text,
+        weight: FontWeight.w500,
+        line: 18.6,
+        spacing: -.09,
+      ),
+      address = MoveraPageText.style(12.2, color: k.destQuiet, line: 14.8),
+      lead = MoveraPageText.style(
+        13.5,
+        color: k.text,
+        weight: FontWeight.w500,
+        line: 16.4,
+      ),
+      leadText = MoveraPageText.style(11.8, color: k.destQuiet, line: 16.2);
+
+  static final _light = DestinationLook._(MoveraTokens.light);
+  static final _dark = DestinationLook._(MoveraTokens.dark);
+
+  /// Dark mode G7: the look of the mode [context] shows (light = today).
+  static DestinationLook of(BuildContext context) {
+    final k = MoveraTokens.of(context);
+    if (identical(k, MoveraTokens.light)) return _light;
+    if (identical(k, MoveraTokens.dark)) return _dark;
+    return DestinationLook._(k);
+  }
+
+  final Color ink, quiet, hint, clear, line, chevron;
+  final TextStyle title, underTitle, field, name, address, lead, leadText;
+
+  /// The text cursor: the picture's blue in both modes.
   static const cursor = Color(0xFF048BFF);
-  static const line = Color(0xFFECEEF2);
-  static const chevron = Color(0xFFB4B9C2);
 
   /// From the sheet's edge to the field and the card, and inside them.
   static const side = 16.2, inside = 16.6;
@@ -29,32 +70,6 @@ abstract final class DestinationLook {
   static const shadow = [
     BoxShadow(color: Color(0x0D1B1C20), offset: Offset(0, 3.5), blurRadius: 11),
   ];
-
-  static final title = MoveraPageText.style(
-    20.1,
-    weight: FontWeight.w700,
-    line: 24.4,
-    spacing: -.26,
-  );
-  static final underTitle = MoveraPageText.style(
-    12.7,
-    color: quiet,
-    line: 15.4,
-  );
-  static final field = MoveraPageText.style(15.3, line: 20);
-  static final name = MoveraPageText.style(
-    15.3,
-    weight: FontWeight.w500,
-    line: 18.6,
-    spacing: -.09,
-  );
-  static final address = MoveraPageText.style(12.2, color: quiet, line: 14.8);
-  static final lead = MoveraPageText.style(
-    13.5,
-    weight: FontWeight.w500,
-    line: 16.4,
-  );
-  static final leadText = MoveraPageText.style(11.8, color: quiet, line: 16.2);
 }
 
 /// Opens the page Destination as a sheet: the page behind stays, dimmed as
@@ -211,7 +226,7 @@ class _DestinationSheetState extends State<DestinationSheet> {
     final keyboard = MediaQuery.viewInsetsOf(context).bottom;
     return Material(
       key: const ValueKey<String>('destination-sheet'),
-      color: RideSheet.grey,
+      color: MoveraTokens.of(context).destGround,
       clipBehavior: Clip.antiAlias,
       borderRadius: const BorderRadius.vertical(top: Radius.circular(15.7)),
       child: RideLetters(
@@ -272,7 +287,7 @@ class _DestinationSheetState extends State<DestinationSheet> {
           ? null
           : () => sheet._letGo(context, 0),
       child: ColoredBox(
-        color: Colors.white,
+        color: MoveraTokens.of(context).surfaceRaised,
         // The head's words stop growing at 1.3, as on the on trip sheet.
         child: MediaQuery(
           data: MediaQuery.of(
@@ -295,14 +310,14 @@ class _DestinationSheetState extends State<DestinationSheet> {
                         child: Text(
                           widget.title,
                           textAlign: TextAlign.center,
-                          style: DestinationLook.title,
+                          style: DestinationLook.of(context).title,
                         ),
                       ),
                       const SizedBox(height: 1.8),
                       Text(
                         widget.underTitle,
                         textAlign: TextAlign.center,
-                        style: DestinationLook.underTitle,
+                        style: DestinationLook.of(context).underTitle,
                       ),
                     ],
                   ),
@@ -312,12 +327,14 @@ class _DestinationSheetState extends State<DestinationSheet> {
                 left: 0,
                 right: 0,
                 top: 8.7 + MediaQuery.paddingOf(context).top,
-                child: const Center(
+                child: Center(
                   child: DecoratedBox(
-                    key: ValueKey<String>('destination-sheet-handle'),
+                    key: const ValueKey<String>('destination-sheet-handle'),
                     decoration: BoxDecoration(
-                      color: Color(0xFFD3D6DD),
-                      borderRadius: BorderRadius.all(Radius.circular(2.2)),
+                      color: MoveraTokens.of(context).askGrip,
+                      borderRadius: const BorderRadius.all(
+                        Radius.circular(2.2),
+                      ),
                     ),
                     child: SizedBox(width: 40.2, height: 3.5),
                   ),
@@ -332,7 +349,7 @@ class _DestinationSheetState extends State<DestinationSheet> {
                   tooltip: tr.back,
                   onPressed: widget.onBack,
                   style: IconButton.styleFrom(
-                    backgroundColor: RideSheet.grey,
+                    backgroundColor: MoveraTokens.of(context).greyButton,
                     fixedSize: const Size.square(40.2),
                     minimumSize: const Size.square(40.2),
                     padding: EdgeInsets.zero,

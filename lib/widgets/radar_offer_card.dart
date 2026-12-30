@@ -1,5 +1,6 @@
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/movera_page_style.dart';
 import 'package:movera/core/content/driver_app_texts.dart';
 import 'package:movera/core/dispatch/offer_rules.dart';
 import 'package:movera/core/dispatch/pickup_pay.dart';
@@ -241,8 +242,8 @@ class RadarOfferCard extends StatelessWidget {
             ? Text(
                 driverText(DriverTexts.offerYourShare),
                 key: const ValueKey<String>('radar-offer-net-fare'),
-                style: const TextStyle(
-                  color: OfferLook.quiet,
+                style: TextStyle(
+                  color: MoveraTokens.of(context).offerQuiet,
                   fontSize: 13,
                   height: 1.24,
                 ),

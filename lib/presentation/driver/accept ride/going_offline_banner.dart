@@ -18,9 +18,8 @@ class GoingOfflineBanner extends StatelessWidget {
   // Owner design 2026-11-29 (Rules plan/screens-2026-11-28/radar-on-trip/
   // banner-simple-sv-fr-en.png): a thin white box, red power icon (the Log
   // out red), black text, black underlined Undo. No amber, no blue.
-  static const red = Color(0xFFB84F3D);
-  static const border = Color(0xFFE8E8E8);
-  static const ink = Color(0xFF000000);
+  // Dark mode G2: white box, red icon, black words and border are
+  // MoveraTokens (surfaceRaised, offlineRed, textBlack, offlineBorder).
 
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<bool>(
@@ -34,23 +33,23 @@ class GoingOfflineBanner extends StatelessWidget {
           width: double.infinity,
           padding: const EdgeInsets.fromLTRB(14, 0, 4, 0),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: MoveraTokens.of(context).surfaceRaised,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: border),
+            border: Border.all(color: MoveraTokens.of(context).offlineBorder),
           ),
           child: Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.power_settings_new_rounded,
                 size: 18,
-                color: red,
+                color: MoveraTokens.of(context).offlineRed,
               ),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
                   tr.goingOfflineAfterTrip,
-                  style: const TextStyle(
-                    color: ink,
+                  style: TextStyle(
+                    color: MoveraTokens.of(context).textBlack,
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
                   ),
@@ -83,7 +82,9 @@ class UndoButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => TextButton(
     style: TextButton.styleFrom(
-      foregroundColor: plain ? GoingOfflineBanner.ink : AppColor.primary,
+      foregroundColor: plain
+          ? MoveraTokens.of(context).textBlack
+          : AppColor.primary,
       minimumSize: const Size(48, 48),
       padding: const EdgeInsets.symmetric(horizontal: 12),
     ),
@@ -92,12 +93,12 @@ class UndoButton extends StatelessWidget {
     child: Text(
       tr.goingOfflineUndo,
       style: plain
-          ? const TextStyle(
-              color: GoingOfflineBanner.ink,
+          ? TextStyle(
+              color: MoveraTokens.of(context).textBlack,
               fontSize: 14,
               fontWeight: FontWeight.w600,
               decoration: TextDecoration.underline,
-              decorationColor: GoingOfflineBanner.ink,
+              decorationColor: MoveraTokens.of(context).textBlack,
             )
           : const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
     ),

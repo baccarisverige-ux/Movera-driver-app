@@ -172,6 +172,7 @@ Future<List<ContrastIssue>> contrastIssuesOnScreen(
   required ThemeMode mode,
   double minimum = minimumContrast,
   Set<String> skip = const {},
+  bool onTopOnly = false,
 }) async {
   final boundary =
       key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
@@ -185,7 +186,8 @@ Future<List<ContrastIssue>> contrastIssuesOnScreen(
   final issues = <ContrastIssue>[];
   final paragraphs = [
     for (final p in _paragraphs(boundary))
-      if (p.hasSize && !p.size.isEmpty) p,
+      if (p.hasSize && !p.size.isEmpty && (!onTopOnly || _onTop(boundary, p)))
+        p,
   ];
   // Every text's box: a ring pixel inside another text is not background.
   final boxes = [
@@ -218,6 +220,18 @@ Future<List<ContrastIssue>> contrastIssuesOnScreen(
     }
   }
   return issues;
+}
+
+/// G7: [p] is on the top layer: a tap on its middle reaches it (not a
+/// page under a sheet or behind a dialog's scrim).
+bool _onTop(RenderRepaintBoundary boundary, RenderParagraph p) {
+  final middle = MatrixUtils.transformPoint(
+    p.getTransformTo(boundary),
+    p.size.center(Offset.zero),
+  );
+  final result = BoxHitTestResult();
+  boundary.hitTest(result, position: middle);
+  return result.path.any((entry) => identical(entry.target, p));
 }
 
 Iterable<RenderParagraph> _paragraphs(RenderObject root) sync* {
@@ -292,4 +306,28 @@ class _Pixels {
     final best = counts.entries.reduce((a, b) => a.value >= b.value ? a : b);
     return Color(best.key);
   }
+}
+
+/// The share of [key]'s pixels that are light (luminance over .5): a dark
+/// screen keeps it small (G7: no white patches left in dark).
+Future<double> lightShareOnScreen(WidgetTester t, GlobalKey key) async {
+  final boundary =
+      key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+  return (await t.runAsync(() async {
+    final image = await boundary.toImage();
+    final bytes = (await image.toByteData(format: ui.ImageByteFormat.rawRgba))!;
+    var lit = 0;
+    final n = image.width * image.height;
+    for (var i = 0; i < n; i++) {
+      final c = Color.fromARGB(
+        255,
+        bytes.getUint8(i * 4),
+        bytes.getUint8(i * 4 + 1),
+        bytes.getUint8(i * 4 + 2),
+      );
+      if (luminance(c) > .5) lit++;
+    }
+    image.dispose();
+    return lit / n;
+  }))!;
 }

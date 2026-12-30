@@ -55,24 +55,27 @@ class StraightSheet extends StatelessWidget {
 
   static const _side = 15.7;
 
-  static final title = MoveraPageText.style(
+  static TextStyle title(BuildContext context) => MoveraPageText.style(
+    color: MoveraTokens.of(context).text,
     19.7,
     weight: FontWeight.w700,
     line: 22.7,
     spacing: -.44,
   );
-  static final text = MoveraPageText.style(
+  static TextStyle text(BuildContext context) => MoveraPageText.style(
+    color: MoveraTokens.of(context).text,
     15.3,
     weight: FontWeight.w500,
     line: 19.7,
     spacing: -.13,
   );
-  static final label = MoveraPageText.style(
+  static TextStyle label(BuildContext context) => MoveraPageText.style(
     12.2,
-    color: const Color(0xFF737984),
+    color: MoveraTokens.of(context).askQuiet,
     line: 14.8,
   );
-  static final _trailing = MoveraPageText.style(
+  static TextStyle _trailing(BuildContext context) => MoveraPageText.style(
+    color: MoveraTokens.of(context).text,
     15.7,
     weight: FontWeight.w700,
     line: 19.7,
@@ -90,7 +93,7 @@ class StraightSheet extends StatelessWidget {
       child: RideLetters(
         child: Material(
           key: sheetKey,
-          color: RideSheet.grey,
+          color: MoveraTokens.of(context).destGround,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
@@ -101,7 +104,10 @@ class StraightSheet extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      ColoredBox(color: Colors.white, child: head),
+                      ColoredBox(
+                        color: MoveraTokens.of(context).surfaceRaised,
+                        child: head,
+                      ),
                       Padding(
                         padding: EdgeInsets.fromLTRB(
                           16.2,
@@ -111,7 +117,7 @@ class StraightSheet extends StatelessWidget {
                         ),
                         child: DecoratedBox(
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: MoveraTokens.of(context).surfaceRaised,
                             borderRadius: BorderRadius.circular(17.5),
                           ),
                           child: Column(
@@ -123,14 +129,14 @@ class StraightSheet extends StatelessWidget {
                                     padding: EdgeInsetsDirectional.only(
                                       start: _side + iconWidth + gap,
                                     ),
-                                    child: const SizedBox(
+                                    child: SizedBox(
                                       height: .7,
                                       child: ColoredBox(
-                                        color: Color(0xFFECEEF2),
+                                        color: MoveraTokens.of(context).askLine,
                                       ),
                                     ),
                                   ),
-                                _row(row, large),
+                                _row(context, row, large),
                               ],
                             ],
                           ),
@@ -155,9 +161,9 @@ class StraightSheet extends StatelessWidget {
     );
   }
 
-  Widget _row(StraightSheetRow row, bool under) {
+  Widget _row(BuildContext context, StraightSheetRow row, bool under) {
     final time = switch (row.trailing) {
-      final time? => Text(time, style: _trailing),
+      final time? => Text(time, style: _trailing(context)),
       null => null,
     };
     return Padding(
@@ -175,10 +181,10 @@ class StraightSheet extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (row.label case final words?) ...[
-                  KeepWordsText(words, style: label),
+                  KeepWordsText(words, style: label(context)),
                   const SizedBox(height: 1.7),
                 ],
-                KeepWordsText(row.text, style: text),
+                KeepWordsText(row.text, style: text(context)),
                 if (under) ?time,
               ],
             ),

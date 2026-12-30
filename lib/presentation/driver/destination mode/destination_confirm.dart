@@ -234,7 +234,7 @@ class _DestinationConfirmScreenState extends State<DestinationConfirmScreen> {
     final now = (widget.now ?? DateTime.now)();
     final arrive = clockLabel(now.add(Duration(seconds: _seconds.round())));
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: MoveraTokens.of(context).surfaceRaised,
       body: Stack(
         children: [
           Positioned(
@@ -337,8 +337,9 @@ class _DestinationConfirmScreenState extends State<DestinationConfirmScreen> {
     ),
   );
 
-  static final _name = MoveraPageText.style(
+  TextStyle get _name => MoveraPageText.style(
     15.3,
+    color: MoveraTokens.of(context).text,
     weight: FontWeight.w500,
     line: 19.2,
     spacing: -.09,

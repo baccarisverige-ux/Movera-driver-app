@@ -1,11 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/movera_page_style.dart';
 import 'package:movera/core/geo/geo_point.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/live/driver_location_share.dart';
 import 'package:movera/core/live/live_location_share.dart';
-import 'package:movera/presentation/driver/accept%20ride/ride_sheet_style.dart';
 import 'package:movera/widgets/large_text.dart';
 import 'package:movera/widgets/movera_page_controls.dart';
 
@@ -53,15 +53,15 @@ class _DriverLiveLocationCardState extends State<DriverLiveLocationCard> {
     super.dispose();
   }
 
-  static const _title = TextStyle(
-    color: RideSheet.text,
+  static TextStyle _title(BuildContext context) => TextStyle(
+    color: MoveraTokens.of(context).rideText,
     fontSize: 16,
     fontWeight: FontWeight.w500,
     height: 22 / 16,
     letterSpacing: 0,
   );
-  static const _small = TextStyle(
-    color: RideSheet.quiet,
+  static TextStyle _small(BuildContext context) => TextStyle(
+    color: MoveraTokens.of(context).rideQuiet,
     fontSize: 13,
     height: 18 / 13,
     letterSpacing: 0,
@@ -92,7 +92,7 @@ class _DriverLiveLocationCardState extends State<DriverLiveLocationCard> {
           if (mine)
             DecoratedBox(
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: MoveraTokens.of(context).surfaceRaised,
                 borderRadius: BorderRadius.circular(9),
               ),
               child: Padding(
@@ -103,15 +103,18 @@ class _DriverLiveLocationCardState extends State<DriverLiveLocationCard> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          KeepWordsText(tr.liveShareSwitch, style: _title),
+                          KeepWordsText(
+                            tr.liveShareSwitch,
+                            style: _title(context),
+                          ),
                           const SizedBox(height: 2),
                           KeepWordsText(
                             tr.liveDriverShareBody(first),
-                            style: _small,
+                            style: _small(context),
                           ),
                           KeepWordsText(
                             tr.liveDriverPrivacyNote,
-                            style: _small,
+                            style: _small(context),
                           ),
                         ],
                       ),

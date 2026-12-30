@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:movera/constants/appcolors.dart';
+import 'package:movera/widgets/movera_page_style.dart';
 import 'package:movera/constants/appfontweight.dart';
 
 import 'custom_text_widget.dart';
@@ -46,9 +47,14 @@ class CustomButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final disabled = onPressed == null && !isLoading;
-    final fill = !disabled || btncolor.a == 0 ? btncolor : disabledFill;
-    final border = !disabled || borderColor.a == 0 ? borderColor : disabledText;
-    final text = disabled ? disabledText : textColor;
+    // Dark mode G7: the disabled greys follow the mode (light = the two
+    // constants above).
+    final k = MoveraTokens.of(context);
+    final fill = !disabled || btncolor.a == 0 ? btncolor : k.btnDisabledFill;
+    final border = !disabled || borderColor.a == 0
+        ? borderColor
+        : k.btnDisabledText;
+    final text = disabled ? k.btnDisabledText : textColor;
     return MaterialButton(
       clipBehavior: Clip.none,
       padding: EdgeInsets.zero,
