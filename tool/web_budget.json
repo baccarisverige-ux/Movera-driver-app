@@ -16,12 +16,12 @@
     },
     "live": {
       "description": "flutter build web --release --wasm --dart-define=MOVERA_AUTH_REQUIRED=true ... (live-web job and the deploy workflow). About 94 KB raw / 25 KB gzip bigger than the demo: the define keeps the live-only code (session gate, live home, live accept-ride, live services in main.dart) that dart2js tree-shakes out of the demo; --wasm and the other defines do not change main.dart.js.",
-      "measured_on": "2026-11-22",
-      "note": "Raised on purpose 2026-11-22 (same rule: measured + 2 %, rounded up to the next KiB). Reason: launch build: 15 launch sets merged (wallet, Stripe sheet, change ride, live location, income file, min version). Old (measured 2026-11-10): measured_raw 6160823, measured_gzip 1749781, budget_raw 6284288, budget_gzip 1784832. New: measured_raw 6296686, measured_gzip 1792954, budget_raw 6423552, budget_gzip 1828864. The demo variant is not raised (881 bytes of gzip left at its hard limit).",
-      "measured_raw": 6296686,
-      "measured_gzip": 1792954,
+      "measured_on": "2026-12-30",
+      "note": "Raised on purpose 2026-12-30, owner about 19:50 UTC: \"Yes, raise the live limit\" (dark mode for the driver app with driver main 5da613e). Measured in CI run 52824906872 (job Build live web, ac3a9e5d, with the SENTRY_DSN secret): 6,231,800 raw, 1,829,084 gzip. budget_gzip = 1,829,084 + 1,024 = 1,830,108 (was 1,828,864). budget_raw unchanged (6,423,552). Before (2026-11-22): measured_raw 6296686, measured_gzip 1792954. Earlier note: Raised on purpose 2026-11-22 (same rule: measured + 2 %, rounded up to the next KiB). Reason: launch build: 15 launch sets merged (wallet, Stripe sheet, change ride, live location, income file, min version). Old (measured 2026-11-10): measured_raw 6160823, measured_gzip 1749781, budget_raw 6284288, budget_gzip 1784832. New: measured_raw 6296686, measured_gzip 1792954, budget_raw 6423552, budget_gzip 1828864. The demo variant is not raised (881 bytes of gzip left at its hard limit).",
+      "measured_raw": 6231800,
+      "measured_gzip": 1829084,
       "budget_raw": 6423552,
-      "budget_gzip": 1828864
+      "budget_gzip": 1830108
     }
   }
 }
