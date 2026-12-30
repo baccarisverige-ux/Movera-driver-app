@@ -124,3 +124,91 @@ The island setting does not lean on the map being dark: with `darkWithApp = true
 **Trip chat (accept ride folder):** nothing to change. Its unread badge E0474C with white is the same in both modes, and `TripChatCard` is not used anywhere.
 
 **Light texts below 4.5:1 today** (kept, named in the test): "LAST TRIP" 8F9197 on white, 3.15:1.
+
+## G7 (profile, settings, notifications, dialogs, the web start, and every screen no other group owns)
+
+| Picture | What it shows |
+|---|---|
+| `g7-profile-dark.png` / `-light.png` | Profile. |
+| `g7-settings-dark.png` / `-light.png` | App settings. |
+| `g7-notifications-dark.png` / `-light.png` | Notifications, with the Messages badge. |
+| `g7-dialog-dark.png` / `-light.png` | A dialog (the same theme for every dialog in the app). |
+| `g7-contact-sheet-dark.png` / `-light.png` | Emergency contacts with the add sheet open. |
+| `g7-scheduled-rides-dark.png` / `-light.png` | Scheduled rides (approved picture wsch3). |
+| `g7-history-dark.png` / `-light.png` | Earnings & history (whis1). |
+| `g7-campaigns-dark.png` / `-light.png` | Campaigns (wcam7). |
+| `g7-driving-logs-dark.png` / `-light.png` | Driving logs (wlog3). |
+| `g7-destination-dark.png` / `-light.png` | Destination mode, the picker with places. |
+| `g7-airport-queue-dark.png` / `-light.png` | In the airport queue. |
+| `g7-ride-requests-dark.png` / `-light.png` | Ride requests (the Radar list). |
+| `g7-ride-completed-dark.png` / `-light.png` | Ride completed. |
+| `g7-cleaning-fee-dark.png` / `-light.png` | Cleaning fee. |
+| `g7-safety-toolkit-dark.png` / `-light.png` | The safety toolkit sheet. |
+| `g7-terms-dark.png` / `-light.png` | New terms. |
+| `g7-app-update-dark.png` / `-light.png` | Home's app update sheet. |
+| `g7-event-details-dark.png` / `-light.png` | Home's event details sheet. |
+
+The pictures come from `test/dark_mode/g7_screens_dark_test.dart` (the approved design tests run again in both modes) and `test/dark_mode/g7_rest_dark_test.dart` (the other screens, sheets and dialogs); together 50 screens in both modes. Run them with `DARK_SHOTS=<folder>` (`DARK_DUMP=1` prints every contrast issue); CI does not make them. The pictures here are reduced to 64 colours to keep the repo small. Both tests read every text in both modes: dark must reach 4.5:1 (icons 3:1), and a dark screen may keep only small light parts (2 % by default; the larger ones are named below with the reason).
+
+Every dark value is a **PROPOSAL**. Light is today's colour exactly (checked token by token in `movera_tokens_test.dart`). Coloured words take today's hue, lifted just enough to read on the dark ground.
+
+**Named exceptions in dark** (the Fable's list only):
+
+- White on the brand blue kit button 058CFF (3.39:1): Accept, the chosen language chips, the event's Drive there.
+- The Radar's Match bar 0099FF with white (3.00:1, G2's exception).
+- The SOS red CB424B and the Ride Check red E5372A, fixed in both modes (min-version and update-required SOS buttons, the toolkit's SOS row).
+
+**The same in both modes on purpose:**
+
+- Snack bars and the update toast (dark with white words, as today).
+- The waybill: a white paper picture, it stays white at night (its status bar stays dark, as in G1).
+- The terms picture and the reservation pictures (their own light grounds).
+- Cleaning fee: the done circle green 1E8E5A, the slider knob, the photo X on its dark disc, and the error red (`AuthColors.error`).
+- The white map buttons (reservation route, trip details) and the map marks.
+- The car paint colours and the colour swatches.
+- Shadows, the dim behind sheets, and the black loading screen before the mode is known.
+
+**Proposal for the owner: the ink buttons.** Today the main buttons are near-black (252E3A / 111614) with white words. In dark they turn light (F1F2F7) with dark words, so they still stand out on the dark ground. This is the same choice for the dialogs, content screens, cleaning fee, Home's update / trip problem / destination sheets and the min-version Update button. It is why those screens keep a little more light (up to 7.5 %, named in the test).
+
+**The web start.** The app remembers the look it shows (in this browser only) and `web/index.html` paints its loading page in that look before the first frame, so no white page flashes at night. The light boot page is unchanged. **Not changed:** the phone's own start screen (Android `launch_background.xml`, iOS LaunchScreen) stays white. It is drawn before the app runs, so it cannot know the app's mode. Ask the owner whether it should follow the phone's own dark setting.
+
+**Light texts below 4.5:1 today.** They are kept, as the rule says, and each is named in the test with its ratio and reason. Two rules hold for the whole kit: the kit grey 777C86 on white is 4.19:1, and white on the brand blue 058CFF is 3.39:1. The rest:
+
+| Screen | Text | Ratio | Why |
+|---|---|---|---|
+| Scheduled rides | NEW | (badge) | white on the blue badge; the check reads the chip ground |
+| History | All rides | 4.14 | kit link blue 0A73E0 on the grey page |
+| History | Online — • 1 rides | 3.75 | kit grey 777C86 on the grey page |
+| Campaigns | Active, Upcoming | 3.53 | campaigns grey 7A8090 on the grey page |
+| Campaigns | dates, campaign names | 3.95 | the promotions grey |
+| Campaigns | Earned – added to your next payout | 4.05 | kit green 2F8F55 on white |
+| App update | the message, "Installed" | 3.46 | the update grey 7D898F on F9FBFA |
+| App update | Version 2.0.0 | 4.39 | green 19865C on F9FBFA |
+| Event details | Pickup | 4.38 | the label grey 737984 on white |
+| Safety toolkit | SOS, "Calls 112 and alerts Movera" | 4.28 / 3.82 | white on the Ride Check red E5372A |
+| Safety toolkit | On | 4.03 | green 19865C on its pale pill E7F4EE |
+| Safety toolkit, SOS question | the sentences | 3.59 | the slate grey 7D898F on white |
+| Trip status banner | Your Match was won | 3.52 | the banner grey 7D898F on FCFDFC |
+| Cleaning fee | 0, 2 000,00 kr | 2.80 | the slider scale grey 9A9AA0 on white |
+| Cleaning fee | Send (cannot be pressed yet) | 1.41 | white on the grey D9D9DE |
+| Cleaning fee | Today 13:52 · Ride with Anna | 3.43 | the faint grey 8A8A90 on white |
+| Ride completed | Anna · 08:34 | 4.26 | grey 6F737B on the grey page |
+| Airport queue | the old palette's labels | 3.19 | the old subtitle grey 909090 on white |
+| Airport queue | view sample details | 3.52 | the queue link blue 0088FF on white |
+| Airport queue | the disabled button | 2.55 | CustomButton disabled grey 8A9297 on E4E7E9 |
+| Destination mode | Choose one address, postcodes | 4.38 | the picture's grey 737984 on white |
+| Destination mode | Results, 2 found | 3.85 | the picture's grey 737984 on EFF0F5 |
+| Demo trip page | labels | 2.52–3.72 | the old demo page's greys (909090, A3A3A3, 7C868D, 7D898F) |
+| Profile | Active | 3.63 | the card's status green 2F8F55 on F1F2F7 |
+
+**Asked of the Fable:**
+
+1. **G2's seam in the Radar list.** Between listed offers G2's `OfferSheet` draws a thin line in the token `text` (dark ink by day, light by night). In dark it is a light seam: 2.5 % of the Ride requests screen with two offers (allowed at 3 % in the test). Keep it, or move it to a line colour (G2's file)?
+2. **The ink buttons** (above): light with dark words in dark, as the dialogs?
+3. **The tokens' copy.** The class file went over the 1,500-line rule, so the per-token copy moved to `MoveraTokensCopy.copyWithColors({...})` in the values part (`movera_tokens_values.dart`). `copyWith()` with no arguments still works; a copy with colours now calls `copyWithColors`. Only tests used it.
+
+**Not shown in the app, so not changed:** the destination set panel (nothing opens it), the old side menu `DriverSideMenuV1` (never built), `TripChatCard`, `RateRuleNote`, the hearing dialog (behind `NotBuiltOptions.hearing`, off; its colours were still moved to tokens).
+
+**Files not mine that still read the static light styles** (for the sweep): `account_look.dart` (`bandSentence`; these pages set the colour themselves), the session gate, and the legal / delete texts' base styles. The cleaning fee page reads `AuthText` / `AuthColors` (auth's files) for its error text, which stays the same in both modes.
+
+**The hard-coded colours the guard still counts** in the G1, G2, G3 and G7 folders, each with its reason: `hard-coded-colours.md`.
