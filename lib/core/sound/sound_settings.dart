@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:movera/core/settings/settings_repository.dart';
 import 'package:movera/core/sound/offer_alert.dart';
+import 'package:movera/core/sound/offer_sound_sync.dart';
 import 'package:movera/core/sound/offer_sounds.dart';
 
 /// Contract v0.18.346 `CountryRules.driverSound`, served in
@@ -168,6 +171,30 @@ abstract final class SoundSettings {
   static void acceptConfig(Object? raw) {
     _defaults = DriverSoundDefaults.fromJson(raw);
     _apply();
+    // Contract 0.18.346: a server that serves offerSoundStart takes the
+    // driver's offer sound; a kept choice goes now.
+    final knows = raw is Map && raw.containsKey('offerSoundStart');
+    if (knows != OfferSoundSync.serverKnows) {
+      OfferSoundSync.serverKnows = knows;
+      if (knows) unawaited(OfferSoundSync.flush());
+    }
+  }
+
+  /// [saved] (the sound section) with [id] as the driver's own offer
+  /// sound; null = none (the start sound).
+  static Map<String, Object?> ownOfferSound(
+    Map<String, Object?> saved,
+    String? id,
+  ) {
+    final own = _ownOf('sound', saved);
+    final next = Map<String, Object?>.of(saved)..remove('offerSound');
+    if (id == null) {
+      own.remove('offerSound');
+    } else {
+      own.add('offerSound');
+      next['offerSound'] = id;
+    }
+    return next..[ownKey] = (own.toList()..sort());
   }
 
   /// Reads the driver's saved sections (once at start and after sign-in).

@@ -86,6 +86,7 @@ import 'package:movera/core/push/push_platform.dart';
 import 'package:movera/core/push/push_registrar.dart';
 import 'package:movera/core/push/offer_push.dart';
 import 'package:movera/core/sound/offer_alert.dart';
+import 'package:movera/core/sound/offer_sound_sync.dart';
 import 'package:movera/presentation/driver/sound/driver_alert_frame.dart';
 import 'package:movera/core/phone/phone_checks.dart';
 import 'package:movera/presentation/driver/deferred_screens.dart';
@@ -452,7 +453,9 @@ class _MoveraAppState extends State<MoveraApp> {
         unawaited(_session.restore());
         // G4-E6: the driver's Vibrate setting for offers, from the first
         // frame.
-        unawaited(OfferAlertSettings.restore());
+        unawaited(
+          OfferAlertSettings.restore().then((_) => OfferSoundSync.signedIn()),
+        );
         // Offers follow the saved Ride-preferences choice from the first
         // frame.
         unawaited(DriverCategoryChoice.restore());
@@ -775,6 +778,8 @@ class _MoveraAppState extends State<MoveraApp> {
     // The saved Ride preferences (server copy) after every sign-in, not
     // only at app start: logout reset them to all on.
     unawaited(DriverCategoryChoice.restore());
+    // Contract 0.18.346: the driver's offer sound from the server.
+    unawaited(OfferSoundSync.signedIn());
   }
 
   Future<void> _logout() async {

@@ -56,10 +56,13 @@ void main() {
   // (movera-contracts 0d989e9c, branch claude/a2-bank-join) = contracts
   // main 0.18.336 (dc18c570) joined with the whole driver bank (fc2ee2d5),
   // the owner's order of 27 Dec; the release session gives the real number.
-  test('the copy is contract v0.18.339', () {
+  // SOUND-VOICE (the Fable's order ~20:30 UTC 30 Dec): the copy is the
+  // draft v0.18.346 (movera-contracts #301, 60a61e7d, contract.json sha256
+  // 617278da…): driverSound, offerSoundStart, DriverPreferences.offerSoundId.
+  test('the copy is contract v0.18.346', () {
     expect(
       File('contracts/contract.json').readAsStringSync(),
-      contains('"version": "0.18.339"'),
+      contains('"version": "0.18.346"'),
     );
   });
 

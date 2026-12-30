@@ -4,6 +4,7 @@ import 'dart:async';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/settings/settings_repository.dart';
 import 'package:flutter/material.dart';
+import 'package:movera/core/sound/offer_sound_sync.dart';
 import 'package:movera/core/sound/offer_sounds.dart';
 import 'package:movera/core/sound/radar_offer_sound.dart';
 import 'package:movera/core/sound/sound_settings.dart';
@@ -132,6 +133,8 @@ class _SoundAndVoiceState extends State<SoundAndVoice> {
           _saved = SoundSettings.choose('sound', 'offerSound', id);
           if (mounted) setState(_show);
           _persistSettings();
+          // To the server too, when it can take it (never waited for).
+          unawaited(OfferSoundSync.chosen(id));
         },
       ),
     ),

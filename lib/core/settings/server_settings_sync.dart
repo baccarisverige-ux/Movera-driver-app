@@ -89,6 +89,36 @@ class ServerSettingsSync implements RemoteSettings {
     }
   }
 
+  /// Contract 0.18.346: the driver's saved offer sound as the server
+  /// answers it (`DriverPreferences.offerSoundId`): an id, null (none
+  /// saved), or [absent] (an older server). Signed out: [absent], no call.
+  static const Object absent = Object();
+  Future<Object?> readOfferSound() async {
+    if (_signedIn != null && !await _signedIn()) return absent;
+    final answer = await _api.get(_preferences);
+    return answer.containsKey('offerSoundId') ? answer['offerSoundId'] : absent;
+  }
+
+  /// Saves the offer sound ([id]; null = back to the start sound). The PUT
+  /// must carry categoriesOff: the server's own, read first, so the Ride
+  /// preferences never change here; the phone's ([phoneOff]) when the
+  /// server never saved any (the one-time upload). Signed out: false, no
+  /// call.
+  Future<bool> saveOfferSound(String? id, List<String> phoneOff) async {
+    if (_signedIn != null && !await _signedIn()) return false;
+    final answer = await _api.get(_preferences);
+    await _api.put(
+      _preferences,
+      body: {
+        'categoriesOff': answer['updatedAt'] == null
+            ? phoneOff
+            : _strings(answer['categoriesOff']),
+        'offerSoundId': id,
+      },
+    );
+    return true;
+  }
+
   static List<String> _strings(Object? value) => value is List
       ? [
           for (final v in value)

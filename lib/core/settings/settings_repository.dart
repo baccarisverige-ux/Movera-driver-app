@@ -85,6 +85,10 @@ class SettingsRepository {
     }
   }
 
+  /// The phone copy of [section] only (never the server's).
+  Future<Map<String, dynamic>> readOnPhone(String section) =>
+      _readLocal(section);
+
   /// A save of [section] must [read] the server's list first.
   bool mustReadFirst(String section) {
     final server = remote;

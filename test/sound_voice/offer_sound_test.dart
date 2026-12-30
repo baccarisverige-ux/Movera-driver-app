@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:movera/core/content/driver_app_texts.dart';
 import 'package:movera/core/settings/settings_repository.dart';
+import 'package:movera/core/sound/offer_sound_sync.dart';
 import 'package:movera/core/sound/offer_sounds.dart';
 import 'package:movera/core/sound/radar_offer_sound.dart';
 import 'package:movera/core/sound/sound_settings.dart';
@@ -57,6 +58,19 @@ void main() {
   final others = ids.skip(1).toList();
 
   setUpAll(loadDesignFonts);
+
+  /// Frames until the page is still: no loading line, no route moving
+  /// (pumpAndSettle can wait forever on a page that animates).
+  Future<void> settle(WidgetTester t) async {
+    for (var i = 0; i < 40; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+      if (find.byType(MoveraLoadingLine).evaluate().isEmpty &&
+          !t.binding.hasScheduledFrame) {
+        return;
+      }
+    }
+  }
+
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     SoundSettings.debugReset();
@@ -69,6 +83,7 @@ void main() {
     SoundSettings.debugReset();
     TripVoice.debugReset();
     RadarOfferSound.debugSample = null;
+    OfferSoundSync.debugReset();
     DriverAppTexts.language = 'en';
   });
 
@@ -241,7 +256,7 @@ void main() {
           ),
         ),
       );
-      await t.pumpAndSettle();
+      await settle(t);
       // Dark: every word reads. Light: only today's grey second line of
       // the settings rows (textSecond, as sound_screens_test allows).
       final today = moveraLightTheme().extension<MoveraTokens>()!.textSecond;
@@ -262,6 +277,8 @@ void main() {
       addTearDown(t.view.reset);
       final played = <String>[];
       RadarOfferSound.debugSample = played.add;
+      final sent = <String?>[];
+      OfferSoundSync.debugChosen = sent.add;
       final repo = SettingsRepository();
       final key = GlobalKey();
       await t.pumpWidget(
@@ -275,7 +292,7 @@ void main() {
           ),
         ),
       );
-      await t.pumpAndSettle();
+      await settle(t);
       final row = find.byKey(const ValueKey('sound-offer-sound-row'));
       expect(
         find.descendant(of: row, matching: find.text('Son des offres')),
@@ -286,7 +303,7 @@ void main() {
         findsOneWidget,
       );
       await t.tap(row);
-      await t.pumpAndSettle();
+      await settle(t);
       expect(find.byType(OfferSoundList), findsOneWidget);
       for (final id in ids) {
         expect(find.byKey(ValueKey('offer-sound-$id')), findsOneWidget);
@@ -309,7 +326,7 @@ void main() {
       expect(find.bySemanticsLabel(RegExp('Écouter Echo')), findsOneWidget);
       // A tap on the row picks it: the tick moves, in use, saved.
       await t.tap(find.byKey(const ValueKey('offer-sound-sonar')));
-      await t.pumpAndSettle();
+      await settle(t);
       expect(SoundSettings.offerSound.value, 'sonar');
       expect(
         find.descendant(
@@ -323,11 +340,15 @@ void main() {
       expect(saved['offerSound'], 'sonar');
       expect(saved[SoundSettings.ownKey], contains('offerSound'));
       Navigator.of(t.element(find.byType(OfferSoundList))).pop();
-      await t.pumpAndSettle();
+      await settle(t);
       expect(
         find.descendant(of: row, matching: find.text('Sonar')),
         findsOneWidget,
       );
+      // The pick also went to the server sync (no server here): it ends
+      // before the next test starts.
+      // The pick also goes to the server sync (offer_sound_sync_test).
+      expect(sent, ['sonar']);
       semantics.dispose();
     });
   }

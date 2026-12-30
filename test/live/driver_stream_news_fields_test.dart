@@ -33,6 +33,9 @@ const _trip = {
   'paymentStatus': _ownKind,
   'ratingStatus': _ownKind,
   'leg': 'covered: eta.legVersion on the location event',
+  // Contract 0.18.346 copy: only in the answer of admin actions
+  // (adminApproval.partB.bonusInside), never in the driver's trip.
+  'bonusApproval': _notDriver,
   'tripId': _identity,
   'rideId': _identity,
   'kind': _identity,
