@@ -42,6 +42,10 @@ class CustomGoogleMap extends StatefulWidget {
   @visibleForTesting
   static String? Function() webMapIdProbe = () => web.cloudMapId;
 
+  /// Tests only: a Map ID for every map, as a build with one would have.
+  @visibleForTesting
+  static String? debugMapId;
+
   /// Web: asks the page to load Maps JavaScript (owner 2026-11-03, LT-4:
   /// it is no longer loaded with the page). Tests replace it.
   @visibleForTesting
@@ -187,7 +191,7 @@ class _CustomGoogleMapState extends State<CustomGoogleMap> {
 
   /// The Cloud Map ID for a native map, or null (web, or none configured).
   String? get _nativeMapId {
-    final id = widget.cloudMapId.trim();
+    final id = (CustomGoogleMap.debugMapId ?? widget.cloudMapId).trim();
     return kIsWeb || id.isEmpty ? null : id;
   }
 

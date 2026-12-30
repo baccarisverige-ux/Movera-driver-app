@@ -211,6 +211,45 @@ void main() {
     await t.pumpWidget(const SizedBox());
   });
 
+  testWidgets('a running ride with a Map ID, day -> night -> day: a new '
+      'map each change, same marker and line ids, the ride keeps steering '
+      'the NEW map, nothing sent to a map taken down', (t) async {
+    final maps = paintedMaps();
+    CustomGoogleMap.debugMapId = 'movera-test-map';
+    addTearDown(() => CustomGoogleMap.debugMapId = null);
+    final (_, theme) = await pumpRide(t, maps, ThemeMode.light);
+    final day = maps.created.single;
+    expect(maps.mapIdOf[day], 'movera-test-map');
+    final markers = maps.markers[day]!.keys.toSet();
+    final lines = maps.polylines[day]!.keys.toSet();
+
+    theme.value = ThemeMode.dark; // the sun sets
+    await settle(t, maps);
+    expect(maps.created, hasLength(2));
+    final night = maps.created.last;
+    expect(maps.mapIdOf[night], isNull);
+    expect(maps.style[night], moveraNightStyle);
+    expect(maps.markers[night]!.keys.toSet(), markers);
+    expect(maps.polylines[night]!.keys.toSet(), lines);
+    final before = maps.cameraCalls[night] ?? 0;
+    // The ride moves its camera on its own (the follow, the route fit).
+    t.widget<SlidingUpPanel>(find.byType(SlidingUpPanel)).controller!.close();
+    await settle(t, maps);
+    t
+        .widget<SlidingUpPanel>(find.byType(SlidingUpPanel))
+        .controller!
+        .animatePanelToSnapPoint();
+    await settle(t, maps);
+    expect(maps.cameraCalls[night] ?? 0, greaterThan(before));
+
+    theme.value = ThemeMode.light; // and back at sunrise
+    await settle(t, maps);
+    expect(maps.created, hasLength(3));
+    expect(maps.mapIdOf[maps.created.last], 'movera-test-map');
+    expect(maps.callsAfterDispose, isEmpty);
+    await t.pumpWidget(const SizedBox());
+  });
+
   Future<void> pumpMap(
     WidgetTester t,
     ThemeMode mode, {

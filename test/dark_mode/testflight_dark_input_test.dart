@@ -56,10 +56,11 @@ void main() {
     expect(await run(''), 'map=[abc123] define=[]');
   });
 
-  test('on: the dark flag and an empty Map ID for this build', () async {
+  test('on: only the dark flag; the Map ID stays (owner 18:50 UTC: light '
+      '= the usual cloud map, the app drops it by night itself)', () async {
     expect(
       await run('true'),
-      'map=[] define=[--dart-define=MOVERA_DARK_MODE=true]',
+      'map=[abc123] define=[--dart-define=MOVERA_DARK_MODE=true]',
     );
   });
 }
