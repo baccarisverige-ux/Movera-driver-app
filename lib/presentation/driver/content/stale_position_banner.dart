@@ -28,7 +28,9 @@ class StalePositionBanner extends StatelessWidget {
   /// Default: a fresh send from the live reporter.
   final VoidCallback? onTap;
 
+  static const amber = Color(0xFFFFF4D6);
   static const border = Color(0xFFE9C46A);
+  static const ink = Color(0xFF3D2E00);
 
   void _refresh() {
     final reporter = LiveDriverServices.instance?.reporter;
