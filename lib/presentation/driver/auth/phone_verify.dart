@@ -17,6 +17,7 @@ import 'package:movera/presentation/driver/auth/widgets/slow_server_note.dart';
 import 'package:movera/widgets/keep_above_keyboard.dart';
 import 'package:movera/widgets/large_text.dart';
 import 'package:movera/widgets/owned_route_exit.dart';
+import 'package:movera/widgets/movera_auth_colours.dart';
 import 'package:movera/widgets/movera_page.dart';
 import 'package:movera/presentation/driver/auth/code_top_bar.dart';
 import 'package:pinput/pinput.dart';
@@ -470,7 +471,7 @@ class _DriverPhoneVerificationState extends State<DriverPhoneVerification> {
       decoration: BoxDecoration(
         color: focused
             ? MoveraTokens.of(context).surfaceRaised
-            : MoveraTokens.of(context).surface,
+            : AuthPalette.of(context).codeBox,
         borderRadius: BorderRadius.circular(8.5),
         border: Border.all(
           color: error

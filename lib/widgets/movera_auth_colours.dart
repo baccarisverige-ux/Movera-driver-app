@@ -48,6 +48,7 @@ class AuthPalette {
     required this.bioTile,
     required this.bioText,
     required this.bioChevron,
+    required this.codeBox,
   });
 
   /// The cool pale page.
@@ -147,6 +148,9 @@ class AuthPalette {
   /// The chevron of a choice card.
   final Color bioChevron;
 
+  /// An SMS code box that is not being typed in (the page kit's grey).
+  final Color codeBox;
+
   static const light = AuthPalette._(
     ground: Color(0xFFEEF1E8),
     card: Color(0xFFFFFFFF),
@@ -181,6 +185,7 @@ class AuthPalette {
     bioTile: Color(0xFFF4F4F5),
     bioText: Color(0xFF4A524E),
     bioChevron: Color(0xFF9AA19D),
+    codeBox: Color(0xFFF1F2F7),
   );
 
   /// PROPOSAL: see the class comment.
@@ -201,7 +206,7 @@ class AuthPalette {
     noteText: Color(0xFFF1F2F7),
     error: Color(0xFFDC665D),
     disabled: Color(0xFF303A3F),
-    disabledText: Color(0xFF8E939C),
+    disabledText: Color(0xFFB4B8C0),
     buttonTop: Color(0xFFF1F2F7),
     buttonBottom: Color(0xFFF1F2F7),
     onButton: Color(0xFF111518),
@@ -218,6 +223,7 @@ class AuthPalette {
     bioTile: Color(0xFF303A3F),
     bioText: Color(0xFFB4B8C0),
     bioChevron: Color(0xFF8E939C),
+    codeBox: Color(0xFF303A3F),
   );
 
   /// The set of the theme around [context].
