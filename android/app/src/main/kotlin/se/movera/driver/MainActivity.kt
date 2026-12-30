@@ -30,8 +30,30 @@ class MainActivity : FlutterFragmentActivity() {
         // v0.18.157 (owner 2026-11-24 "Add to admin all kind of crash"): before the Flutter engine starts.
         MoveraCrashCatcher.install(applicationContext)
         super.onCreate(savedInstanceState)
+        // TestFlight 124 (owner: "when close and reopen its black but for less than second
+        // its white"): the window behind Flutter's first frame in the look the app showed
+        // last (MoveraBootLook). Nothing saved: the phone's setting, as before.
+        if (MoveraBootLook.isDark(savedBootLook())) {
+            window.setBackgroundDrawableResource(R.color.movera_launch_dark)
+        }
         createOfferChannels()
     }
+
+    // TestFlight 124: Android 13+ shows the NEXT launch's splash in the look the app
+    // showed last (the system remembers it; 0 = the default, the phone's setting).
+    // Set when the app goes to the background, after Flutter saved the look.
+    override fun onStop() {
+        super.onStop()
+        if (Build.VERSION.SDK_INT >= 33) {
+            splashScreen.setSplashScreenTheme(
+                MoveraBootLook.splashTheme(savedBootLook(), R.style.LaunchThemeDark),
+            )
+        }
+    }
+
+    private fun savedBootLook(): String? =
+        getSharedPreferences(MoveraBootLook.FILE, Context.MODE_PRIVATE)
+            .getString(MoveraBootLook.KEY, null)
 
     // BQ-V43 (G4 decision 1 + E6, contract driverOffers.push.native): the
     // server sends Exclusive and hand-sent offers on "movera_offers" (Movera

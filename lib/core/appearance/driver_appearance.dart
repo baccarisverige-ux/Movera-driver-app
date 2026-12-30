@@ -2,7 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:movera/core/appearance/boot_ground_stub.dart'
-    if (dart.library.js_interop) 'package:movera/core/appearance/boot_ground_web.dart';
+    if (dart.library.js_interop) 'package:movera/core/appearance/boot_ground_web.dart'
+    as boot_ground;
 import 'package:movera/core/appearance/sun_times.dart';
 import 'package:movera/core/auth/phone_country_default.dart';
 import 'package:movera/core/geo/geo_point.dart';
@@ -198,7 +199,8 @@ abstract final class DriverAppearance {
       now: now ?? clock(),
       position: position ?? DriverAppearance.position(),
     );
-    // G7: the web loading page starts in this look next time.
+    // G7: the web loading page starts in this look next time; TestFlight
+    // 124: so does the phone's start screen (phones: only with the flag on).
     bootGround(switch (themeMode.value) {
       ThemeMode.dark => 'dark',
       ThemeMode.light => 'light',
@@ -208,12 +210,16 @@ abstract final class DriverAppearance {
 
   /// The dark-mode flag is off: the phone's start screen follows the phone,
   /// as in every build before dark mode (no saved look is left for it).
-  static void bootOff() => forgetBootGround();
+  static void bootOff() => boot_ground.forgetBootGround();
+
+  /// The boot trace (phones): main() starts, and is about to call runApp.
+  static void markBootStart() => boot_ground.markBootStart();
+  static void traceBootDone() => boot_ground.traceBootDone();
 
   /// Where the look is remembered for the web loading page. Tests replace
   /// it.
   @visibleForTesting
-  static void Function(String look) bootGround = rememberBootGround;
+  static void Function(String look) bootGround = boot_ground.rememberBootGround;
 
   static Timer? _ticker;
   static AppLifecycleListener? _lifecycle;
@@ -280,6 +286,6 @@ abstract final class DriverAppearance {
     position = () => null;
     clock = DateTime.now;
     enabledForTest = null;
-    bootGround = rememberBootGround;
+    bootGround = boot_ground.rememberBootGround;
   }
 }

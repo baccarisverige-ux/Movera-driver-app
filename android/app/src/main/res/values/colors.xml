@@ -2,4 +2,7 @@
 <resources>
     <!-- The phone's start screen ground: white by day, as before. -->
     <color name="movera_launch_ground">#FFFFFFFF</color>
+    <!-- TestFlight 124: the start in the app's dark look whatever the phone's setting
+         (MainActivity, MoveraBootLook). The same 111518 as the night start screen. -->
+    <color name="movera_launch_dark">#FF111518</color>
 </resources>

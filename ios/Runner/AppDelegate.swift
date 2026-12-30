@@ -12,6 +12,24 @@ import GoogleMaps
     // v0.18.157 (owner 2026-11-24 "Add to admin all kind of crash"): the
     // native crash catcher first, so a crash during start is caught too.
     MoveraCrashCatcher.install()
+    // TestFlight 124 (owner: "when close and reopen its black but for less
+    // than second its white"): the start screen Flutter shows until its
+    // first frame (the launch storyboard, colour LaunchBackground) is drawn
+    // in the look the app showed last (lib/core/appearance/
+    // boot_ground_stub.dart), not the phone's. Given back right after the
+    // first frame, so dialogs and the keyboard follow the phone as before.
+    // Nothing saved (the dark-mode flag off): the phone's setting, as before.
+    if UserDefaults.standard.string(forKey: "flutter.movera.bootLook") == "dark",
+       let window = self.window {
+      window.overrideUserInterfaceStyle = .dark
+      if let flutter = window.rootViewController as? FlutterViewController {
+        flutter.setFlutterViewDidRenderCallback { [weak window] in
+          window?.overrideUserInterfaceStyle = .unspecified
+        }
+      } else {
+        window.overrideUserInterfaceStyle = .unspecified
+      }
+    }
     if let mapsKey = Bundle.main.object(forInfoDictionaryKey: "GoogleMapsApiKey") as? String,
        !mapsKey.isEmpty,
        mapsKey != "$(GOOGLE_MAPS_API_KEY)" {

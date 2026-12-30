@@ -100,6 +100,8 @@ import 'package:movera/presentation/driver/auth/biometric/biometric_screens.dart
 import 'package:movera/core/scheduled/preferred_areas.dart';
 
 Future<void> main() async {
+  // TestFlight 124: the boot trace measures everything before runApp.
+  DriverAppearance.markBootStart();
   WidgetsFlutterBinding.ensureInitialized();
   PreviewMode.readFromUrl();
   validateDriverComposition(production: driverProductionRequested);
@@ -143,7 +145,12 @@ Future<void> main() async {
     await DriverAppearance.boot(
       live: () => LiveDriverServices.instance?.reporter.lastKnownPoint,
     );
+  } else {
+    // TestFlight 124: no saved look for the phone's start screen (it
+    // follows the phone, as before dark mode).
+    DriverAppearance.bootOff();
   }
+  DriverAppearance.traceBootDone();
   runApp(const MoveraApp());
   // Owner 2026-11-03 (LT-2): index.html shows the Movera loading screen while
   // the app downloads; clear it once Flutter has painted its first frame.

@@ -14,8 +14,8 @@ object MoveraBootLook {
     const val KEY = "flutter.movera.bootLook"
 
     /** Only the word `dark` turns the start dark. */
-    fun isDark(saved: String?): Boolean = false
+    fun isDark(saved: String?): Boolean = saved == "dark"
 
     /** The splash theme for the next launch: [dark], or 0 (the default, Resources.ID_NULL). */
-    fun splashTheme(saved: String?, dark: Int): Int = 0
+    fun splashTheme(saved: String?, dark: Int): Int = if (isDark(saved)) dark else 0
 }

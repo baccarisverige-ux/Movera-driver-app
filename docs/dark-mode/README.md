@@ -571,3 +571,63 @@ of main's was changed.
   `pictures/main/main-*.png`.
 - Colour guard: recounted on the joined tree (radarGreen and onGreen are
   counted as fixed colours in home/components).
+
+## The phone's start screen after a dark app (TestFlight 124)
+
+Owner, TestFlight 124: "when close and reopen its black but for less than
+second its white". Cause: everything white is native, before Flutter's
+first frame (the first frame is dark: `appearance_night_test.dart`). The
+start screen followed the phone (iOS colour `LaunchBackground`, white
+unless the phone is dark; Android `values` / `values-night`), and his
+phone is light.
+
+**Fixed (phones):** the app saves the look it shows, `dark` or `light`
+(`lib/core/appearance/boot_ground_stub.dart`, shared_preferences key
+`movera.bootLook`; native `flutter.movera.bootLook`), at boot and on every
+change, written only when it changes and only with the dark-mode flag on.
+- iOS (`AppDelegate.swift`): before the window shows (after the crash
+  catcher), a saved `dark` sets the window's look to dark, so Flutter's
+  splash view (the launch storyboard until the first frame, which covers
+  the engine start and everything main() waits for) draws 111518. Right
+  after the first frame the look is given back (`.unspecified`), so system
+  dialogs and the keyboard follow the phone as before.
+- Android (`MainActivity.kt`, `MoveraBootLook.kt`): after `super.onCreate`,
+  a saved `dark` sets the window background behind Flutter's first frame to
+  111518 (`movera_launch_dark`). Android 13+: when the app goes to the
+  background, `SplashScreen.setSplashScreenTheme` picks `LaunchThemeDark`
+  for the NEXT launch's splash after a dark app (0, the phone's setting,
+  after a light one); the system remembers it.
+- Web: unchanged (`movera.bootGround`, above); the phone code is behind the
+  same conditional import, so the web builds did not grow (measured with a
+  Sentry DSN of the real shape, as CI does: demo 1,773,731, live 1,829,084
+  gzip, the same as before).
+
+**Still follows the phone:** the system's own start picture, drawn before
+any app code (iOS's launch picture; Android's starting window before
+`onCreate`, and the Android 12 splash; 13+ from the second start after a
+change). A light phone with a dark app shows it white for a short moment
+(and the reverse by day with a dark phone). What to do with it is the
+owner's choice: `pictures/start/start-A.png` (follows the phone, as now),
+`start-B.png` (always dark), `start-C.png` (one neutral middle colour,
+5A6068 PROPOSAL). None is built.
+
+**Flag off:** nothing is written, and main() takes a saved look away
+(`DriverAppearance.bootOff`), so the start screen follows the phone as in
+every build before dark mode. Known limit (accepted, TestFlight testers
+only): a phone that moves from a dark-flag build to a flag-off build shows
+the old saved look in the native splash on its FIRST cold start, before
+Dart has taken it away; from the second start on, the phone's setting. To
+remember for the day dark mode leaves the flag.
+
+**Boot trace:** one trace line before runApp, `app` / `start` with `kind`
+`boot` and `ms` = the milliseconds main() spent before runApp (no position,
+nothing personal; the trace's own allow-list, unchanged).
+
+**Tests:** `test/dark_mode/boot_look_test.dart` (saved at boot and on every
+change, flag off, main()'s wiring, the trace line, both phones read the
+same key); `android/app/src/test/.../MoveraBootLookTest.kt` (JVM, run by
+CI's testDebugUnitTest). **Only a phone can prove:** that the splash view
+draws dark on a light iPhone and that the look is given back after the
+first frame; the Android window and the 13+ splash; how long each part
+lasts (the boot trace gives main()'s share). iOS's RunnerTests are empty
+and not run by CI.
