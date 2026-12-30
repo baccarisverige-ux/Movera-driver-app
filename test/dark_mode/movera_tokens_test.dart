@@ -532,7 +532,7 @@ void main() {
     expect(l.lerp(d, .5), same(d));
     expect(l.lerp(d, 1), same(d));
     expect(l.lerp(null, 1), same(l));
-    expect(l.copyWith(text: d.text).text, d.text);
+    expect(l.copyWithColors(text: d.text).text, d.text);
     expect(l.copyWith().surface, l.surface);
   });
 }
