@@ -69,18 +69,18 @@ class MoveraSwitch extends StatelessWidget {
                           : Alignment.centerLeft,
                       decoration: BoxDecoration(
                         color: value
-                            ? MoveraPageColors.blue
-                            : MoveraPageColors.switchOff,
+                            ? MoveraTokens.of(context).brand
+                            : MoveraTokens.of(context).switchOff,
                         borderRadius: BorderRadius.circular(16),
                         border: Focus.of(context).hasPrimaryFocus
-                            ? Border.all(color: MoveraPageColors.ink)
+                            ? Border.all(color: MoveraTokens.of(context).text)
                             : null,
                       ),
-                      child: const DecoratedBox(
+                      child: DecoratedBox(
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: MoveraTokens.of(context).onBrand,
                           shape: BoxShape.circle,
-                          boxShadow: [
+                          boxShadow: const [
                             BoxShadow(
                               color: Color(0x33000000),
                               offset: Offset(0, 1),
@@ -127,39 +127,42 @@ class MoveraSlider extends StatelessWidget {
   final SemanticFormatterCallback? semanticFormatterCallback;
 
   @override
-  Widget build(BuildContext context) => SliderTheme(
-    data: SliderTheme.of(context).copyWith(
-      // The 2024 look has its own thumb and gaps.
-      // ignore: deprecated_member_use
-      year2023: true,
-      trackHeight: 4.6,
-      activeTrackColor: MoveraPageColors.blue,
-      inactiveTrackColor: MoveraPageColors.track,
-      disabledActiveTrackColor: MoveraPageColors.blue.withValues(alpha: .45),
-      disabledInactiveTrackColor: MoveraPageColors.track,
-      thumbColor: Colors.white,
-      disabledThumbColor: Colors.white,
-      overlayColor: Colors.transparent,
-      trackShape: const _EdgeToEdgeTrack(),
-      thumbShape: const _Knob(),
-      overlayShape: SliderComponentShape.noOverlay,
-      padding: EdgeInsets.zero,
-      showValueIndicator: ShowValueIndicator.never,
-    ),
-    child: SizedBox(
-      height: 44,
-      child: Slider(
-        value: value,
-        min: min,
-        max: max,
-        divisions: divisions,
-        label: label,
-        semanticFormatterCallback: semanticFormatterCallback,
-        onChanged: onChanged,
-        onChangeEnd: onChangeEnd,
+  Widget build(BuildContext context) {
+    final k = MoveraTokens.of(context);
+    return SliderTheme(
+      data: SliderTheme.of(context).copyWith(
+        // The 2024 look has its own thumb and gaps.
+        // ignore: deprecated_member_use
+        year2023: true,
+        trackHeight: 4.6,
+        activeTrackColor: k.brand,
+        inactiveTrackColor: k.track,
+        disabledActiveTrackColor: k.brand.withValues(alpha: .45),
+        disabledInactiveTrackColor: k.track,
+        thumbColor: k.onBrand,
+        disabledThumbColor: k.onBrand,
+        overlayColor: Colors.transparent,
+        trackShape: const _EdgeToEdgeTrack(),
+        thumbShape: const _Knob(),
+        overlayShape: SliderComponentShape.noOverlay,
+        padding: EdgeInsets.zero,
+        showValueIndicator: ShowValueIndicator.never,
       ),
-    ),
-  );
+      child: SizedBox(
+        height: 44,
+        child: Slider(
+          value: value,
+          min: min,
+          max: max,
+          divisions: divisions,
+          label: label,
+          semanticFormatterCallback: semanticFormatterCallback,
+          onChanged: onChanged,
+          onChangeEnd: onChangeEnd,
+        ),
+      ),
+    );
+  }
 }
 
 class _EdgeToEdgeTrack extends RoundedRectSliderTrackShape {
@@ -225,7 +228,7 @@ class _Knob extends SliderComponentShape {
           ..color = const Color(0x47141E32)
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.9),
       )
-      ..drawCircle(center, _radius, Paint()..color = Colors.white);
+      ..drawCircle(center, _radius, Paint()..color = sliderTheme.thumbColor!);
   }
 }
 
@@ -287,15 +290,21 @@ class MoveraButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final k = MoveraTokens.of(context);
     final white = kind == MoveraButtonKind.white;
     final fill = switch (kind) {
-      MoveraButtonKind.blue => MoveraPageColors.blue,
-      MoveraButtonKind.white => Colors.white,
-      MoveraButtonKind.red => MoveraPageColors.redButton,
-      MoveraButtonKind.grey => MoveraPageColors.greyButton,
+      MoveraButtonKind.blue => k.brand,
+      MoveraButtonKind.white => k.surfaceRaised,
+      // The red button is Call 112's: fixed, the same in both modes.
+      MoveraButtonKind.red => MoveraSafetyColors.call112,
+      MoveraButtonKind.grey => k.greyButton,
     };
     final grey = kind == MoveraButtonKind.grey;
-    final ink = white || grey ? MoveraPageColors.ink : Colors.white;
+    final ink = white || grey
+        ? k.text
+        : kind == MoveraButtonKind.red
+        ? MoveraSafetyColors.onCall112
+        : k.onBrand;
     return FilledButton(
       onPressed: busy ? null : onTap,
       style: FilledButton.styleFrom(
@@ -303,10 +312,8 @@ class MoveraButton extends StatelessWidget {
         foregroundColor: ink,
         disabledBackgroundColor: white || grey
             ? fill
-            : Color.alphaBlend(fill.withValues(alpha: .45), Colors.white),
-        disabledForegroundColor: white || grey
-            ? MoveraPageColors.off
-            : Colors.white,
+            : Color.alphaBlend(fill.withValues(alpha: .45), k.surfaceRaised),
+        disabledForegroundColor: white || grey ? k.textMuted : ink,
         elevation: 0,
         minimumSize: Size(double.infinity, height),
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
@@ -314,10 +321,7 @@ class MoveraButton extends StatelessWidget {
         visualDensity: VisualDensity.standard,
         shape: StadiumBorder(
           side: white
-              ? const BorderSide(
-                  color: MoveraPageColors.whiteButtonLine,
-                  width: .98,
-                )
+              ? BorderSide(color: k.whiteButtonLine, width: .98)
               : BorderSide.none,
         ),
         textStyle: MoveraPageText.button.copyWith(
@@ -343,7 +347,7 @@ class MoveraButton extends StatelessWidget {
             MoveraPageIcon(
               icon!,
               size: grey ? 20 : 22.2,
-              color: grey ? MoveraPageColors.greyButtonIcon : ink,
+              color: grey ? k.greyButtonIcon : ink,
             ),
             const SizedBox(width: 8.5),
           ],
@@ -368,29 +372,34 @@ class MoveraPillButton extends StatelessWidget {
   final MoveraButtonKind kind;
 
   @override
-  Widget build(BuildContext context) => FilledButton(
-    onPressed: onTap,
-    style: FilledButton.styleFrom(
-      backgroundColor: switch (kind) {
-        MoveraButtonKind.blue => MoveraPageColors.blue,
-        MoveraButtonKind.white => MoveraPageColors.body,
-        MoveraButtonKind.red => MoveraPageColors.redButton,
-        MoveraButtonKind.grey => MoveraPageColors.greyButton,
-      },
-      foregroundColor:
-          kind == MoveraButtonKind.white || kind == MoveraButtonKind.grey
-          ? MoveraPageColors.ink
-          : Colors.white,
-      elevation: 0,
-      minimumSize: const Size(44, 32.6),
-      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 4),
-      tapTargetSize: MaterialTapTargetSize.padded,
-      visualDensity: VisualDensity.standard,
-      shape: const StadiumBorder(),
-      textStyle: MoveraPageText.style(14, weight: FontWeight.w600),
-    ),
-    child: KeepWordsText(label, textAlign: TextAlign.center),
-  );
+  Widget build(BuildContext context) {
+    final k = MoveraTokens.of(context);
+    return FilledButton(
+      onPressed: onTap,
+      style: FilledButton.styleFrom(
+        backgroundColor: switch (kind) {
+          MoveraButtonKind.blue => k.brand,
+          MoveraButtonKind.white => k.surface,
+          MoveraButtonKind.red => MoveraSafetyColors.call112,
+          MoveraButtonKind.grey => k.greyButton,
+        },
+        foregroundColor:
+            kind == MoveraButtonKind.white || kind == MoveraButtonKind.grey
+            ? k.text
+            : kind == MoveraButtonKind.red
+            ? MoveraSafetyColors.onCall112
+            : k.onBrand,
+        elevation: 0,
+        minimumSize: const Size(44, 32.6),
+        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 4),
+        tapTargetSize: MaterialTapTargetSize.padded,
+        visualDensity: VisualDensity.standard,
+        shape: const StadiumBorder(),
+        textStyle: MoveraPageText.style(14, weight: FontWeight.w600),
+      ),
+      child: KeepWordsText(label, textAlign: TextAlign.center),
+    );
+  }
 }
 
 /// One of a few choices next to each other (Petrol, Diesel, Hybrid).
@@ -413,9 +422,11 @@ class MoveraChoiceChip extends StatelessWidget {
       onPressed: onTap,
       style: FilledButton.styleFrom(
         backgroundColor: selected
-            ? MoveraPageColors.blue
-            : MoveraPageColors.body,
-        foregroundColor: selected ? Colors.white : MoveraPageColors.ink,
+            ? MoveraTokens.of(context).brand
+            : MoveraTokens.of(context).surface,
+        foregroundColor: selected
+            ? MoveraTokens.of(context).onBrand
+            : MoveraTokens.of(context).text,
         elevation: 0,
         minimumSize: const Size(44, 32.6),
         padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 4),
@@ -435,19 +446,21 @@ class MoveraTextButton extends StatelessWidget {
     super.key,
     required this.label,
     required this.onTap,
-    this.color = MoveraPageColors.blueText,
+    this.color,
   });
 
   final String label;
   final VoidCallback? onTap;
-  final Color color;
+
+  /// [MoveraTokens.brandText] when not given.
+  final Color? color;
 
   @override
   Widget build(BuildContext context) => TextButton(
     onPressed: onTap,
     style: TextButton.styleFrom(
-      foregroundColor: color,
-      disabledForegroundColor: MoveraPageColors.off,
+      foregroundColor: color ?? MoveraTokens.of(context).brandText,
+      disabledForegroundColor: MoveraTokens.of(context).textMuted,
       minimumSize: const Size(44, 44),
       textStyle: MoveraPageText.style(14.3, weight: FontWeight.w500),
     ),
@@ -521,6 +534,7 @@ class MoveraField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final k = MoveraTokens.of(context);
     // The label floats at 75 % of its size.
     TextStyle labelStyle(Color color) =>
         MoveraPageText.style(13.03 / .75, color: color, line: 17 / .75);
@@ -546,11 +560,11 @@ class MoveraField extends StatelessWidget {
       onFieldSubmitted: onSubmitted,
       onSaved: onSaved,
       onTap: onTap,
-      cursorColor: MoveraPageColors.blue,
+      cursorColor: k.brand,
       style: MoveraPageText.style(
         17.6,
         weight: FontWeight.w500,
-        color: enabled ? MoveraPageColors.ink : MoveraPageColors.off,
+        color: enabled ? k.text : k.textMuted,
         line: 23.5,
       ),
       decoration: InputDecoration(
@@ -565,15 +579,15 @@ class MoveraField extends StatelessWidget {
         floatingLabelStyle: WidgetStateTextStyle.resolveWith(
           (states) => labelStyle(
             states.contains(WidgetState.error)
-                ? MoveraPageColors.red
+                ? k.danger
                 : states.contains(WidgetState.focused)
-                ? MoveraPageColors.blueText
-                : MoveraPageColors.second,
+                ? k.brandText
+                : k.textSecond,
           ),
         ),
-        hintStyle: MoveraPageText.style(17.6, color: MoveraPageColors.second),
-        errorStyle: MoveraPageText.style(13, color: MoveraPageColors.red),
-        helperStyle: MoveraPageText.second,
+        hintStyle: MoveraPageText.style(17.6, color: k.textSecond),
+        errorStyle: MoveraPageText.style(13, color: k.danger),
+        helperStyle: MoveraPageText.second.copyWith(color: k.textSecond),
         contentPadding: padding,
         filled: false,
         border: InputBorder.none,
@@ -610,6 +624,7 @@ class MoveraFieldRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final k = MoveraTokens.of(context);
     final body = Padding(
       padding: MoveraField.padding,
       child: Row(
@@ -622,7 +637,7 @@ class MoveraFieldRow extends StatelessWidget {
                 KeepWordsText(
                   label,
                   style: MoveraPageText.second.copyWith(
-                    color: errorText == null ? null : MoveraPageColors.red,
+                    color: errorText == null ? k.textSecond : k.danger,
                   ),
                 ),
                 const SizedBox(height: 2.6),
@@ -632,18 +647,13 @@ class MoveraFieldRow extends StatelessWidget {
                     17.6,
                     weight: placeholder ? FontWeight.w400 : FontWeight.w500,
                     line: 23.5,
-                    color: placeholder
-                        ? MoveraPageColors.second
-                        : MoveraPageColors.ink,
+                    color: placeholder ? k.textSecond : k.text,
                   ),
                 ),
                 if (errorText != null)
                   Text(
                     errorText!,
-                    style: MoveraPageText.style(
-                      13,
-                      color: MoveraPageColors.red,
-                    ),
+                    style: MoveraPageText.style(13, color: k.danger),
                   ),
               ],
             ),
