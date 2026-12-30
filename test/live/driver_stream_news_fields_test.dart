@@ -98,6 +98,10 @@ const _trip = {
   'walletFirst': _notDriver,
   'cancelPreview': _notDriver,
   'lostDriverPaid': _notDriver,
+  // Contract 0.18.341 (v0.18.298 text): only in the answer of the four admin
+  // trip actions (assign, radar group, cancel, reassign), when the bonus
+  // waits for a second admin. Never sent to a driver.
+  'bonusApproval': _notDriver,
   'driverAssigned': _notDriver,
   'routePolyline': _notDriver,
   'legRoute': _notDriver,
