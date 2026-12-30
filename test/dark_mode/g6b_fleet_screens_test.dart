@@ -21,6 +21,7 @@ import 'package:movera/presentation/driver/account/fleet_seller_details_screen.d
 import 'package:movera/presentation/driver/account/join_fleet_screen.dart';
 import 'package:movera/presentation/driver/account/my_fleet_screen.dart';
 import 'package:movera/presentation/driver/account/start_company_screen.dart';
+import 'package:movera/widgets/color_picker.dart';
 import 'package:movera/widgets/movera_app_theme.dart';
 import 'package:movera/widgets/movera_auth_colours.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -202,6 +203,33 @@ void main() {
   test('bandSentenceOf: light is bandSentence exactly', () {
     expect(AuthPalette.light.bandSentence, bandSentence.color);
     expect(AuthPalette.dark.bandSentence, const Color(0xFFF1F2F7));
+  });
+
+  testWidgets('The car colour picker: a ring round each dot', (t) async {
+    await readable(
+      t,
+      (t) async => _Screen(
+        Builder(
+          builder: (context) => Scaffold(
+            body: Center(
+              child: TextButton(
+                onPressed: () => ColorPickerDialog.show(context, (_) {}),
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        ),
+        settle: (t) async {
+          await t.tap(find.text('open'), warnIfMissed: false);
+          for (var i = 0; i < 4; i++) {
+            await t.pump(const Duration(milliseconds: 300));
+          }
+        },
+      ),
+      shot: 'g6b-colour-picker',
+      lightToday: fleetToday,
+      bothModes: both,
+    );
   });
 
   testWidgets('The yes/no sheet (log out)', (t) async {

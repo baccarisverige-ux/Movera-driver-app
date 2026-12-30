@@ -106,6 +106,8 @@ class AuthPalette {
     required this.fleetGrey,
     required this.dotOff,
     required this.bandSentence,
+    required this.pickerRing,
+    required this.pickerName,
   });
 
   /// The cool pale page.
@@ -380,6 +382,12 @@ class AuthPalette {
   /// Whole sentences in a white band (bandSentence).
   final Color bandSentence;
 
+  /// The ring round a car-colour dot (1 px).
+  final Color pickerRing;
+
+  /// A car colour's name under its dot.
+  final Color pickerName;
+
   static const light = AuthPalette._(
     ground: Color(0xFFEEF1E8),
     card: Color(0xFFFFFFFF),
@@ -472,6 +480,8 @@ class AuthPalette {
     fleetGrey: Color(0xFF666A73),
     dotOff: Color(0xFFB9BDC6),
     bandSentence: Color(0xFF3A3D44),
+    pickerRing: Color(0x42000000),
+    pickerName: Color(0xFF000000),
   );
 
   /// PROPOSAL: see the class comment.
@@ -567,6 +577,8 @@ class AuthPalette {
     fleetGrey: Color(0xFFB4B8C0),
     dotOff: Color(0xFF8E939C),
     bandSentence: Color(0xFFF1F2F7),
+    pickerRing: Color(0xFFB4B8C0),
+    pickerName: Color(0xFFF1F2F7),
   );
 
   /// The set of the theme around [context].

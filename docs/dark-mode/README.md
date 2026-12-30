@@ -181,6 +181,46 @@ These screens read `AccountStyle.of(context)`, `FleetWords.smallIn(context)` and
 
 **The same in both modes on purpose:** the invitation count badge, white on red #D03A2B.
 
-**Asked:** the small car-colour dot (shared `lib/widgets/color_picker.dart`) is hard to see for a black car on the dark page.
+**Car colour picker:** in dark, each colour dot has a 1 px ring #B4B8C0 (PROPOSAL) and the names follow the mode; light is exactly as today (`g6b-colour-picker`).
+
+**Asked:** the make's logo beside a car's name (`BrandLogo` in shared `lib/widgets/car_picture.dart`) is drawn in #1B1C20 in both modes, so it disappears on the dark page.
 
 **Light texts that read below 4.5:1 today** (named in the test): page grey #777C86 on white, 4.19:1 (labels, "Offline · Active", hints); "Approved" #2F8F55, 4.05:1; "Ask to join" and "Send to Movera" while they cannot be used, white on #8ECBFF, 1.73:1.
+
+## For S9: hard-coded colours still counted in builder 2's folders
+
+These are the colours the guard (`test/dark_mode/hard_coded_colours_test.dart`) still counts in the G4, G5, G6 and G6b folders. Each has its reason. Kinds: **fixed** (the same in both modes on purpose), **picture** (a drawing or a picture ground), **dead** (no screen shows it), **static** (the light-only static copy kept for screens not yet moved, or read by a test), **sweep** (to move in the last sweep).
+
+**G4: `my wallet` (6)**
+- `wallet_old_next_payout_card.dart` (6): **dead**. No screen uses it; only `test/wallet/wallet_old_next_payout_card_test.dart` reads it. Sweep: remove with its test, or move it.
+
+**G5: `support` (13), `common/chat/components` (1)**
+- `support_ai.dart` (11): **picture**, the drawn support robot.
+- `support_chat_card.dart` (2): **fixed**, the light support card at the top of Support (as G1 left it).
+- `chat_look.dart` (1): **fixed**, a soft shadow (rgba 40,44,56 at 22%).
+
+**G6: `auth` (2), `auth/biometric` (3), `auth/widgets` (58)**
+- `reactivated_welcome.dart` (2): **fixed**, a black screen with white words in both modes.
+- `biometric_screens_io.dart` (3): `_ink` and the #252E3A words of the Settings Face ID row are **sweep** (that row is G7). The grey #8E8E93 of `_CrossedPainter` is **dead** (no screen draws it).
+- `auth_scene.dart` (36): **picture**, the drawn sign-in scene with its light ground.
+- `auth_style.dart` (16): **static**, the static `AuthColors`, still read by `cleaning fee/cleaning_fee_page.dart` (**sweep**) and by the pictures (scene, balloon, the wordmark's fixed green).
+- `auth_scaffold.dart` (4) and `auth_controls.dart` (1): **fixed**, black shadows and a shade at low alpha.
+- `balloon_brand_intro.dart` (1): **picture**, the balloon's white shine.
+
+**G6: `signup` (15), `documents` (19), `add vehicle` (1)**
+- `signup_documents_screen.dart` (14): **fixed**, the capture view, dark in both modes (#111A17, white words and button, #FF8A80 error).
+- `signup_profile_screen.dart` (1): **fixed**, the white lock on the grey #8E939C dot (the same token in both modes).
+- `guide_example_drawing.dart` (11): **picture**, the guide's drawn examples with a white ground.
+- `live_documents_screen.dart` (7): **static**, the old `DocumentRow` / `DocumentCard` constants. The screen now reads `AuthPalette`; `DocumentCard.border` is read once outside it. Sweep: remove the unused ones.
+- `virtual_session_sheet.dart` (1): **fixed**, the sheet's scrim #05080B at 68%.
+- `add_vehicle.dart` (1): **fixed**, the remove-vehicle red button #C4473A with white words (5.0:1).
+
+**G6 / G6b: `account` (21)**
+- `account_style.dart` (5): **static**, the static `AccountStyle` (line, field, amber, the hint, the app bar's white). Kept as the Fable asked; sweep once nobody reads it.
+- `car_picker.dart` (6): **static**, the `CarFormStyle` constants (a test reads `border`). The screens read `AuthPalette`.
+- `driver_details_screen.dart` (4): `DetailsStyle.field` / `label_` are **static** and unused (sweep). The "leave sign-up" dialog's white is **sweep** (`MoveraDialogTheme`, G7). The sheet shadow #000000 at 8% is **fixed**.
+- `driver_country_screen.dart` (3): **sweep**, the "discard changes" dialog (white, black Stay, red Leave) inside `MoveraDialogTheme` (G7).
+- `account_look.dart` (1): **static**, the light `bandSentence`. `bandSentenceOf(context)` follows the mode; the profile screens move to it in G7.
+- `fleet_invitations.dart` (2): **fixed**, the invitation badge, white on red #D03A2B.
+
+**`lib/widgets/color_picker.dart`** (G6b, counted under `lib/widgets`): the twelve car colours themselves (red, blue, …) are **fixed**, as data. The dot's ring and the names follow the mode (`AuthPalette.pickerRing` / `pickerName`).

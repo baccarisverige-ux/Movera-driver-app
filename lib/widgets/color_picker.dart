@@ -2,6 +2,7 @@ import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:movera/widgets/owned_route_exit.dart';
 import 'package:movera/widgets/single_route_entry.dart';
+import 'package:movera/widgets/movera_auth_colours.dart';
 
 class ColorPickerDialog {
   static Future<void> show(
@@ -98,17 +99,19 @@ class _ColorPicker extends StatelessWidget {
                             decoration: BoxDecoration(
                               color: color,
                               shape: BoxShape.circle,
-                              border: Border.all(color: Colors.black26),
+                              border: Border.all(
+                                color: AuthPalette.of(context).pickerRing,
+                              ),
                             ),
                           ),
                           const SizedBox(height: 8),
                           Text(
                             name,
                             textAlign: TextAlign.center,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 14,
                               height: 1.2,
-                              color: Colors.black,
+                              color: AuthPalette.of(context).pickerName,
                             ),
                           ),
                         ],
