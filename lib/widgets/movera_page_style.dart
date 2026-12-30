@@ -4,43 +4,10 @@ import 'package:flutter/services.dart';
 part 'movera_page_text.dart';
 part 'movera_tokens_values.dart';
 
-/// The colours of the driver pages (see movera_page.dart).
-abstract final class MoveraPageColors {
-  static const body = Color(0xFFF1F2F7);
-  static const headerLine = Color(0xFFE3E5EA);
-  static const bandLine = Color(0xFFE1E3E8);
-  static const separator = Color(0xFFE4E6EB);
-
-  /// The lines of a white page without bands (My bank).
-  static const thinLine = Color(0xFFE6E8ED);
-
-  static const ink = Color(0xFF1B1C20);
-  static const second = Color(0xFF777C86);
-  static const label = Color(0xFF5B5F68);
-  static const notice = Color(0xFF54575E);
-  static const off = Color(0xFF8A8F99);
-
-  static const icon = Color(0xFF8E939C);
-  static const thinIcon = Color(0xFF35383F);
-  static const chevron = Color(0xFFB4B8C0);
-
-  /// Buttons, switches and the tick.
-  static const blue = Color(0xFF058CFF);
-  static const blueText = Color(0xFF0A73E0);
-  static const green = Color(0xFF2F8F55);
-  static const amber = Color(0xFFB0700B);
-  static const red = Color(0xFFC2352A);
-  static const redButton = Color(0xFFD93A30);
-  static const whiteButtonLine = Color(0xFFDDE0E7);
-  static const greyButton = Color(0xFFEFF0F5);
-  static const greyButtonIcon = Color(0xFF46586F);
-  static const switchOff = Color(0xFFC9CCD3);
-  static const track = Color(0xFFDFE2E8);
-}
-
 /// Dark mode S1 (owner 2026-12-30): the driver app's colours by MEANING,
 /// light and dark, as a ThemeExtension. LIGHT = today's colours exactly
-/// (MoveraPageColors above), so nothing looks different in light.
+/// (MoveraPageColors in movera_page_text.dart), so nothing looks different
+/// in light.
 ///
 /// Every DARK value is a PROPOSAL (Fable 2026-12-30, built from colours the
 /// app already uses on its dark parts; the four coloured texts are today's
@@ -275,6 +242,19 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
     required this.feeOffText,
     required this.feeLink,
     required this.feeLinkChevron,
+    required this.contentInk,
+    required this.contentMuted,
+    required this.contentGround,
+    required this.contentCard,
+    required this.contentLine,
+    required this.contentRed,
+    required this.contentOnInk,
+    required this.termsMuted,
+    required this.staleGround,
+    required this.staleInk,
+    required this.bannerGround,
+    required this.bannerInk,
+    required this.bannerMuted,
     required this.nextBlue,
   });
 
@@ -945,6 +925,45 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
   /// G7: Report a cleaning fee row chevron.
   final Color feeLinkChevron;
 
+  /// G7: content screens words and icons (update, terms, legal, min version, cards).
+  final Color contentInk;
+
+  /// G7: content screens grey words.
+  final Color contentMuted;
+
+  /// G7: content full screens ground.
+  final Color contentGround;
+
+  /// G7: content cards and the new terms paper.
+  final Color contentCard;
+
+  /// G7: content card border.
+  final Color contentLine;
+
+  /// G7: content error words and outlined button (dark: lifted to 4.5:1).
+  final Color contentRed;
+
+  /// G7: words on the content ink button (dark: the button turns light with dark words, as the dialogs).
+  final Color contentOnInk;
+
+  /// G7: new terms page grey words.
+  final Color termsMuted;
+
+  /// G7: stale position banner ground (its amber border stays).
+  final Color staleGround;
+
+  /// G7: stale position banner words (dark: the hue lifted to 4.5:1).
+  final Color staleInk;
+
+  /// G7: trip status banner ground.
+  final Color bannerGround;
+
+  /// G7: trip status banner title.
+  final Color bannerInk;
+
+  /// G7: trip status banner subtitle.
+  final Color bannerMuted;
+
   /// The next-trip card's icon. Dark: PROPOSAL (hue lifted to 4.5:1).
   final Color nextBlue;
 
@@ -1181,6 +1200,19 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
     Color? feeOffText,
     Color? feeLink,
     Color? feeLinkChevron,
+    Color? contentInk,
+    Color? contentMuted,
+    Color? contentGround,
+    Color? contentCard,
+    Color? contentLine,
+    Color? contentRed,
+    Color? contentOnInk,
+    Color? termsMuted,
+    Color? staleGround,
+    Color? staleInk,
+    Color? bannerGround,
+    Color? bannerInk,
+    Color? bannerMuted,
     Color? nextBlue,
   }) {
     return MoveraTokens(
@@ -1406,6 +1438,19 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
       feeOffText: feeOffText ?? this.feeOffText,
       feeLink: feeLink ?? this.feeLink,
       feeLinkChevron: feeLinkChevron ?? this.feeLinkChevron,
+      contentInk: contentInk ?? this.contentInk,
+      contentMuted: contentMuted ?? this.contentMuted,
+      contentGround: contentGround ?? this.contentGround,
+      contentCard: contentCard ?? this.contentCard,
+      contentLine: contentLine ?? this.contentLine,
+      contentRed: contentRed ?? this.contentRed,
+      contentOnInk: contentOnInk ?? this.contentOnInk,
+      termsMuted: termsMuted ?? this.termsMuted,
+      staleGround: staleGround ?? this.staleGround,
+      staleInk: staleInk ?? this.staleInk,
+      bannerGround: bannerGround ?? this.bannerGround,
+      bannerInk: bannerInk ?? this.bannerInk,
+      bannerMuted: bannerMuted ?? this.bannerMuted,
       nextBlue: nextBlue ?? this.nextBlue,
     );
   }
@@ -1417,10 +1462,3 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
   MoveraTokens lerp(ThemeExtension<MoveraTokens>? other, double t) =>
       other is MoveraTokens && t >= .5 ? other : this;
 }
-
-/// Dark mode G1: the status bar follows the mode. Dark icons over a light
-/// page (as before), light icons over a dark page.
-SystemUiOverlayStyle moveraStatusBar(BuildContext context) =>
-    Theme.of(context).brightness == Brightness.dark
-    ? SystemUiOverlayStyle.light
-    : SystemUiOverlayStyle.dark;

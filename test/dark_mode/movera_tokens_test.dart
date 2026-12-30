@@ -270,6 +270,19 @@ void main() {
     expect(l.feeOffText, const Color(0xFFFFFFFF));
     expect(l.feeLink, const Color(0xFF1F2933));
     expect(l.feeLinkChevron, const Color(0xFF7C868D));
+    expect(l.contentInk, const Color(0xFF111614));
+    expect(l.contentMuted, const Color(0xFF5D6A70));
+    expect(l.contentGround, const Color(0xFFF9FBFA));
+    expect(l.contentCard, const Color(0xFFFFFFFF));
+    expect(l.contentLine, const Color(0xFFE5E9EB));
+    expect(l.contentRed, const Color(0xFFCB424B));
+    expect(l.contentOnInk, const Color(0xFFFFFFFF));
+    expect(l.termsMuted, const Color(0xFF5D626C));
+    expect(l.staleGround, const Color(0xFFFFF4D6));
+    expect(l.staleInk, const Color(0xFF3D2E00));
+    expect(l.bannerGround, const Color(0xFFFCFDFC));
+    expect(l.bannerInk, const Color(0xFF252E3A));
+    expect(l.bannerMuted, const Color(0xFF7D898F));
   });
 
   test('the light theme is the old theme plus the light tokens', () {
@@ -327,6 +340,13 @@ void main() {
       'dialogMuted': d.dialogMuted,
       'bioRowInk': d.bioRowInk,
       'mapWords': d.mapWords,
+      'bannerMuted': d.bannerMuted,
+      'bannerInk': d.bannerInk,
+      'staleInk': d.staleInk,
+      'termsMuted': d.termsMuted,
+      'contentRed': d.contentRed,
+      'contentMuted': d.contentMuted,
+      'contentInk': d.contentInk,
       'feeLink': d.feeLink,
       'feeAddPhoto': d.feeAddPhoto,
       'feeMuted': d.feeMuted,

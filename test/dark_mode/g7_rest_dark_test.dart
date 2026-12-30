@@ -9,8 +9,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_maps_flutter_platform_interface/google_maps_flutter_platform_interface.dart';
 import 'package:movera/core/appearance/driver_appearance.dart';
 import 'package:movera/core/cleaning_fee/cleaning_claim.dart';
+import 'package:movera/core/content/driver_content.dart';
 import 'package:movera/core/history/driver_trip_details.dart';
 import 'package:movera/core/history/trip_history.dart';
+import 'package:movera/core/live/fix_freshness.dart';
 import 'package:movera/core/live/live_earnings.dart';
 import 'package:movera/core/safety/ride_check.dart';
 import 'package:movera/core/safety/sos_contacts_sms.dart';
@@ -21,10 +23,15 @@ import 'package:movera/core/waybill/waybill.dart';
 import 'package:movera/presentation/driver/airport_queue/airport_queue_card.dart';
 import 'package:movera/presentation/driver/auth/biometric/biometric_screens_io.dart';
 import 'package:movera/presentation/driver/cleaning%20fee/cleaning_fee_page.dart';
+import 'package:movera/presentation/driver/content/content_card.dart';
+import 'package:movera/presentation/driver/content/driver_content_gate.dart';
+import 'package:movera/presentation/driver/content/min_version_screen.dart';
+import 'package:movera/presentation/driver/content/stale_position_banner.dart';
 import 'package:movera/presentation/driver/destination%20mode/destination_picker.dart';
 import 'package:movera/presentation/driver/my%20queue%20position/components/in_airport_queue.dart';
 import 'package:movera/presentation/driver/my%20queue%20position/my_queue_pos.dart';
 import 'package:movera/presentation/driver/notifications/server_notifications_screen.dart';
+import 'package:movera/presentation/driver/overlays/trip_status_banner.dart';
 import 'package:movera/presentation/driver/pay_movera/pay_movera.dart';
 import 'package:movera/presentation/driver/profile/delete_account.dart';
 import 'package:movera/presentation/driver/profile/legal_document.dart';
@@ -449,6 +456,67 @@ void main() {
     );
   });
 
+  final item = DriverContentItem.tryParse(const {
+    'version': 3,
+    'slot': 'legal',
+    'title': 'Terms 2027',
+    'text': {'en': 'Hello driver. These are the new terms.'},
+  })!;
+  for (final (name, page) in <(String, Widget Function())>[
+    (
+      'g7-trip-status-banner',
+      () => const Align(
+        alignment: Alignment.topCenter,
+        child: TripStatusBanner(
+          title: 'Trip opening',
+          subtitle: 'Your Match was won',
+        ),
+      ),
+    ),
+    (
+      'g7-stale-position',
+      () => StalePositionBanner(
+        warning: StalePositionWarning(notifies: () => false)
+          ..stale.value = true,
+      ),
+    ),
+    (
+      'g7-content-card',
+      () => Padding(
+        padding: const EdgeInsets.all(16),
+        child: DriverContentCard(item: item),
+      ),
+    ),
+    (
+      'g7-min-version',
+      () => Stack(
+        children: [
+          MinVersionScreen(
+            onSos: () {},
+            fallbackStore: 'https://example.com/store',
+            openStore: (_) async => false,
+          ),
+        ],
+      ),
+    ),
+    (
+      'g7-update-required',
+      () => Stack(children: [UpdateRequiredScreen(onSos: () {})]),
+    ),
+    (
+      'g7-terms-accept',
+      () => Stack(
+        children: [
+          TermsAcceptScreen(item: item, version: 3, accept: (_) async => true),
+        ],
+      ),
+    ),
+  ]) {
+    testWidgets('content and overlays: $name', (t) async {
+      await expectBothModes(t, name, () => Scaffold(body: page()));
+    });
+  }
+
   testWidgets('Destination mode: the picker with places', (t) async {
     await expectBothModes(
       t,
@@ -641,6 +709,10 @@ void _webShell() {
 
 /// DARK: how much of a screen may stay light, and why (default 2 %).
 const _lightAllowed = <String, double>{
+  // The ink Update button turns light with dark words in dark (PROPOSAL,
+  // as the dialogs' main button): one wide button, about 6 %.
+  'g7-min-version': .07,
+  'g7-update-required': .07,
   // G2's seam under each listed offer (OfferSheet, token text: dark ink in
   // light, light in dark), 2.5 % with two offers; asked of the Fable.
   'g7-ride-requests': .03,
@@ -659,6 +731,10 @@ const _destQuiet = "Destination's grey #737984 on white (approved picture)";
 const _oldGrey = "the old palette's subtitle grey #909090 on white";
 
 const _lightToday = <String, (double, String)>{
+  'g7-trip-status-banner: Your Match was won': (
+    3.52,
+    "the banner's grey #7D898F on #FCFDFC",
+  ),
   'g7-cleaning-fee: 0': (2.80, "the slider scale's grey #9A9AA0 on white"),
   'g7-cleaning-fee: 2 000,00 kr': (
     2.80,
@@ -798,6 +874,10 @@ const _darkExceptions = <String, String>{
   'g7-my-profile: Svenska': 'white on brand blue',
   'g7-my-profile: English': 'white on brand blue',
   'g7-my-profile: العربية': 'white on brand blue',
+  // Rule: the SOS red is fixed, the same in both modes (CB424B, 3.86:1 on
+  // the dark ground).
+  'g7-min-version: SOS': 'SOS red fixed in both modes',
+  'g7-update-required: SOS': 'SOS red fixed in both modes',
 };
 
 bool _allowed(String name, ContrastIssue i) {

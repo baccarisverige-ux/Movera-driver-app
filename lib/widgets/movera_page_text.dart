@@ -1,5 +1,39 @@
 part of 'movera_page_style.dart';
 
+/// The colours of the driver pages (see movera_page.dart).
+abstract final class MoveraPageColors {
+  static const body = Color(0xFFF1F2F7);
+  static const headerLine = Color(0xFFE3E5EA);
+  static const bandLine = Color(0xFFE1E3E8);
+  static const separator = Color(0xFFE4E6EB);
+
+  /// The lines of a white page without bands (My bank).
+  static const thinLine = Color(0xFFE6E8ED);
+
+  static const ink = Color(0xFF1B1C20);
+  static const second = Color(0xFF777C86);
+  static const label = Color(0xFF5B5F68);
+  static const notice = Color(0xFF54575E);
+  static const off = Color(0xFF8A8F99);
+
+  static const icon = Color(0xFF8E939C);
+  static const thinIcon = Color(0xFF35383F);
+  static const chevron = Color(0xFFB4B8C0);
+
+  /// Buttons, switches and the tick.
+  static const blue = Color(0xFF058CFF);
+  static const blueText = Color(0xFF0A73E0);
+  static const green = Color(0xFF2F8F55);
+  static const amber = Color(0xFFB0700B);
+  static const red = Color(0xFFC2352A);
+  static const redButton = Color(0xFFD93A30);
+  static const whiteButtonLine = Color(0xFFDDE0E7);
+  static const greyButton = Color(0xFFEFF0F5);
+  static const greyButtonIcon = Color(0xFF46586F);
+  static const switchOff = Color(0xFFC9CCD3);
+  static const track = Color(0xFFDFE2E8);
+}
+
 /// The text styles of the driver pages: Inter, sizes from the approved
 /// pictures (px / 3.069).
 abstract final class MoveraPageText {
@@ -78,3 +112,10 @@ abstract final class MoveraSafetyColors {
   /// Ride Check's red (ride_check_card.dart RideCheckStyle.red).
   static const rideCheck = Color(0xFFE5372A);
 }
+
+/// Dark mode G1: the status bar follows the mode. Dark icons over a light
+/// page (as before), light icons over a dark page.
+SystemUiOverlayStyle moveraStatusBar(BuildContext context) =>
+    Theme.of(context).brightness == Brightness.dark
+    ? SystemUiOverlayStyle.light
+    : SystemUiOverlayStyle.dark;
