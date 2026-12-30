@@ -6516,6 +6516,82 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sellerVatRegisteredFrom => 'VAT registered from';
 
   @override
+  String get soundRecommended => 'Recommended';
+
+  @override
+  String get soundAlwaysPlaySubtitle =>
+      'Plays even when the phone is on silent, while the app is open.';
+
+  @override
+  String get soundVoiceRowTitle => 'Trip voice';
+
+  @override
+  String get soundNavigationLower => 'Navigation 30% lower';
+
+  @override
+  String get soundNavigationLowerSubtitle =>
+      'The turn voice is a little quieter.';
+
+  @override
+  String get soundTripEvents => 'Announce trip events';
+
+  @override
+  String get soundTripEventsSubtitle =>
+      'New request, cancel, start, arrival and more.';
+
+  @override
+  String get soundDeviceIssues => 'Announce device issues';
+
+  @override
+  String get soundDeviceIssuesSubtitle =>
+      'No internet, no GPS, sound off, low battery.';
+
+  @override
+  String get soundChooseVoice => 'Choose a voice';
+
+  @override
+  String get soundVoicesNote => 'Made from your phone\'s own voice. Free.';
+
+  @override
+  String soundPlayVoice(String voice) {
+    return 'Play $voice';
+  }
+
+  @override
+  String get soundFlashSubtitle =>
+      'The screen and the phone light flash when a request arrives.';
+
+  @override
+  String get voiceClear => 'Clear';
+
+  @override
+  String get voiceCalm => 'Calm';
+
+  @override
+  String get voiceWarm => 'Warm';
+
+  @override
+  String get voiceFast => 'Fast';
+
+  @override
+  String get voiceSoft => 'Soft';
+
+  @override
+  String get voiceDeep => 'Deep';
+
+  @override
+  String get voiceBright => 'Bright';
+
+  @override
+  String get voiceSlow => 'Slow';
+
+  @override
+  String get voiceLow => 'Low';
+
+  @override
+  String get voiceStrong => 'Strong';
+
+  @override
   String get staleFixBanner => 'Your position is old — open Movera';
 
   @override

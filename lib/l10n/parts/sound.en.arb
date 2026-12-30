@@ -1,0 +1,99 @@
+{
+  "soundRecommended": "Recommended",
+  "@soundRecommended": {
+    "description": "Sound & voice job, step 0 mockup (owner 2026-12-30): the small mark under the volume slider at 70%, the start value. fr/sv: PROPOSAL for the owner's word check."
+  },
+  "soundAlwaysPlaySubtitle": "Plays even when the phone is on silent, while the app is open.",
+  "@soundAlwaysPlaySubtitle": {
+    "description": "Sound & voice job, step 0 mockup (owner 2026-12-30): subtitle of Always play trip requests (owner Q6: app open). fr/sv: PROPOSAL for the owner's word check."
+  },
+  "soundVoiceRowTitle": "Trip voice",
+  "@soundVoiceRowTitle": {
+    "description": "Sound & voice job, step 0 mockup (owner 2026-12-30): the row that shows the chosen voice and opens the list of 10 voices. fr/sv: PROPOSAL for the owner's word check."
+  },
+  "soundNavigationLower": "Navigation 30% lower",
+  "@soundNavigationLower": {
+    "description": "Sound & voice job, step 0 mockup (owner 2026-12-30): switch: the turn voice plays 30% lower than the other voices. fr/sv: PROPOSAL for the owner's word check."
+  },
+  "soundNavigationLowerSubtitle": "The turn voice is a little quieter.",
+  "@soundNavigationLowerSubtitle": {
+    "description": "Sound & voice job, step 0 mockup (owner 2026-12-30): subtitle of Navigation 30% lower. fr/sv: PROPOSAL for the owner's word check."
+  },
+  "soundTripEvents": "Announce trip events",
+  "@soundTripEvents": {
+    "description": "Sound & voice job, step 0 mockup (owner 2026-12-30): switch: the voice says new request, rider cancelled, trip started and more. fr/sv: PROPOSAL for the owner's word check."
+  },
+  "soundTripEventsSubtitle": "New request, cancel, start, arrival and more.",
+  "@soundTripEventsSubtitle": {
+    "description": "Sound & voice job, step 0 mockup (owner 2026-12-30): subtitle of Announce trip events (owner Q4: the 8 events). fr/sv: PROPOSAL for the owner's word check."
+  },
+  "soundDeviceIssues": "Announce device issues",
+  "@soundDeviceIssues": {
+    "description": "Sound & voice job, step 0 mockup (owner 2026-12-30): switch: the voice says no internet, GPS lost, sound off, low battery. fr/sv: PROPOSAL for the owner's word check."
+  },
+  "soundDeviceIssuesSubtitle": "No internet, no GPS, sound off, low battery.",
+  "@soundDeviceIssuesSubtitle": {
+    "description": "Sound & voice job, step 0 mockup (owner 2026-12-30): subtitle of Announce device issues (owner Q5: the 4). fr/sv: PROPOSAL for the owner's word check."
+  },
+  "soundChooseVoice": "Choose a voice",
+  "@soundChooseVoice": {
+    "description": "Sound & voice job, step 0 mockup (owner 2026-12-30): title of the page with the 10 voices. fr/sv: PROPOSAL for the owner's word check."
+  },
+  "soundVoicesNote": "Made from your phone's own voice. Free.",
+  "@soundVoicesNote": {
+    "description": "Sound & voice job, step 0 mockup (owner 2026-12-30): note under the 10 voices (owner Q2). fr/sv: PROPOSAL for the owner's word check."
+  },
+  "soundPlayVoice": "Play {voice}",
+  "@soundPlayVoice": {
+    "description": "Sound & voice job, step 0 mockup (owner 2026-12-30): screen reader name of the play button of one voice. fr/sv: PROPOSAL for the owner's word check.",
+    "placeholders": {
+      "voice": {
+        "type": "String"
+      }
+    }
+  },
+  "soundFlashSubtitle": "The screen and the phone light flash when a request arrives.",
+  "@soundFlashSubtitle": {
+    "description": "Sound & voice job, step 0 mockup (owner 2026-12-30): subtitle of Flash for requests (owner Q8: screen and torch). fr/sv: PROPOSAL for the owner's word check."
+  },
+  "voiceClear": "Clear",
+  "@voiceClear": {
+    "description": "Sound & voice job, step 0 mockup (owner 2026-12-30): voice name (id clear, the start voice). fr/sv: PROPOSAL for the owner's word check."
+  },
+  "voiceCalm": "Calm",
+  "@voiceCalm": {
+    "description": "Sound & voice job, step 0 mockup (owner 2026-12-30): voice name (id calm). fr/sv: PROPOSAL for the owner's word check."
+  },
+  "voiceWarm": "Warm",
+  "@voiceWarm": {
+    "description": "Sound & voice job, step 0 mockup (owner 2026-12-30): voice name (id warm). fr/sv: PROPOSAL for the owner's word check."
+  },
+  "voiceFast": "Fast",
+  "@voiceFast": {
+    "description": "Sound & voice job, step 0 mockup (owner 2026-12-30): voice name (id fast). fr/sv: PROPOSAL for the owner's word check."
+  },
+  "voiceSoft": "Soft",
+  "@voiceSoft": {
+    "description": "Sound & voice job, step 0 mockup (owner 2026-12-30): voice name (id soft). fr/sv: PROPOSAL for the owner's word check."
+  },
+  "voiceDeep": "Deep",
+  "@voiceDeep": {
+    "description": "Sound & voice job, step 0 mockup (owner 2026-12-30): voice name (id deep). fr/sv: PROPOSAL for the owner's word check."
+  },
+  "voiceBright": "Bright",
+  "@voiceBright": {
+    "description": "Sound & voice job, step 0 mockup (owner 2026-12-30): voice name (id bright). fr/sv: PROPOSAL for the owner's word check."
+  },
+  "voiceSlow": "Slow",
+  "@voiceSlow": {
+    "description": "Sound & voice job, step 0 mockup (owner 2026-12-30): voice name (id slow). fr/sv: PROPOSAL for the owner's word check."
+  },
+  "voiceLow": "Low",
+  "@voiceLow": {
+    "description": "Sound & voice job, step 0 mockup (owner 2026-12-30): voice name (id low). fr/sv: PROPOSAL for the owner's word check."
+  },
+  "voiceStrong": "Strong",
+  "@voiceStrong": {
+    "description": "Sound & voice job, step 0 mockup (owner 2026-12-30): voice name (id strong). fr/sv: PROPOSAL for the owner's word check."
+  }
+}

@@ -6630,6 +6630,83 @@ class AppLocalizationsFr extends AppLocalizations {
   String get sellerVatRegisteredFrom => 'Assujetti à la TVA depuis';
 
   @override
+  String get soundRecommended => 'Recommandé';
+
+  @override
+  String get soundAlwaysPlaySubtitle =>
+      'Sonne même en mode silencieux, quand l\'app est ouverte.';
+
+  @override
+  String get soundVoiceRowTitle => 'Voix des trajets';
+
+  @override
+  String get soundNavigationLower => 'Navigation 30 % plus bas';
+
+  @override
+  String get soundNavigationLowerSubtitle =>
+      'La voix du GPS est un peu plus douce.';
+
+  @override
+  String get soundTripEvents => 'Annoncer les étapes du trajet';
+
+  @override
+  String get soundTripEventsSubtitle =>
+      'Nouvelle demande, annulation, départ, arrivée et plus.';
+
+  @override
+  String get soundDeviceIssues => 'Annoncer les problèmes du téléphone';
+
+  @override
+  String get soundDeviceIssuesSubtitle =>
+      'Pas d\'internet, pas de GPS, son coupé, batterie faible.';
+
+  @override
+  String get soundChooseVoice => 'Choisir une voix';
+
+  @override
+  String get soundVoicesNote =>
+      'Faite avec la voix de votre téléphone. Gratuit.';
+
+  @override
+  String soundPlayVoice(String voice) {
+    return 'Écouter $voice';
+  }
+
+  @override
+  String get soundFlashSubtitle =>
+      'L\'écran et la lampe du téléphone clignotent à chaque demande.';
+
+  @override
+  String get voiceClear => 'Claire';
+
+  @override
+  String get voiceCalm => 'Calme';
+
+  @override
+  String get voiceWarm => 'Chaleureuse';
+
+  @override
+  String get voiceFast => 'Rapide';
+
+  @override
+  String get voiceSoft => 'Douce';
+
+  @override
+  String get voiceDeep => 'Grave';
+
+  @override
+  String get voiceBright => 'Vive';
+
+  @override
+  String get voiceSlow => 'Lente';
+
+  @override
+  String get voiceLow => 'Basse';
+
+  @override
+  String get voiceStrong => 'Forte';
+
+  @override
   String get staleFixBanner => 'Votre position est ancienne — ouvrez Movera';
 
   @override

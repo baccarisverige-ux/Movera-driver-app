@@ -11098,6 +11098,144 @@ abstract class AppLocalizations {
   /// **'VAT registered from'**
   String get sellerVatRegisteredFrom;
 
+  /// Sound & voice job, step 0 mockup (owner 2026-12-30): the small mark under the volume slider at 70%, the start value. fr/sv: PROPOSAL for the owner's word check.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended'**
+  String get soundRecommended;
+
+  /// Sound & voice job, step 0 mockup (owner 2026-12-30): subtitle of Always play trip requests (owner Q6: app open). fr/sv: PROPOSAL for the owner's word check.
+  ///
+  /// In en, this message translates to:
+  /// **'Plays even when the phone is on silent, while the app is open.'**
+  String get soundAlwaysPlaySubtitle;
+
+  /// Sound & voice job, step 0 mockup (owner 2026-12-30): the row that shows the chosen voice and opens the list of 10 voices. fr/sv: PROPOSAL for the owner's word check.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip voice'**
+  String get soundVoiceRowTitle;
+
+  /// Sound & voice job, step 0 mockup (owner 2026-12-30): switch: the turn voice plays 30% lower than the other voices. fr/sv: PROPOSAL for the owner's word check.
+  ///
+  /// In en, this message translates to:
+  /// **'Navigation 30% lower'**
+  String get soundNavigationLower;
+
+  /// Sound & voice job, step 0 mockup (owner 2026-12-30): subtitle of Navigation 30% lower. fr/sv: PROPOSAL for the owner's word check.
+  ///
+  /// In en, this message translates to:
+  /// **'The turn voice is a little quieter.'**
+  String get soundNavigationLowerSubtitle;
+
+  /// Sound & voice job, step 0 mockup (owner 2026-12-30): switch: the voice says new request, rider cancelled, trip started and more. fr/sv: PROPOSAL for the owner's word check.
+  ///
+  /// In en, this message translates to:
+  /// **'Announce trip events'**
+  String get soundTripEvents;
+
+  /// Sound & voice job, step 0 mockup (owner 2026-12-30): subtitle of Announce trip events (owner Q4: the 8 events). fr/sv: PROPOSAL for the owner's word check.
+  ///
+  /// In en, this message translates to:
+  /// **'New request, cancel, start, arrival and more.'**
+  String get soundTripEventsSubtitle;
+
+  /// Sound & voice job, step 0 mockup (owner 2026-12-30): switch: the voice says no internet, GPS lost, sound off, low battery. fr/sv: PROPOSAL for the owner's word check.
+  ///
+  /// In en, this message translates to:
+  /// **'Announce device issues'**
+  String get soundDeviceIssues;
+
+  /// Sound & voice job, step 0 mockup (owner 2026-12-30): subtitle of Announce device issues (owner Q5: the 4). fr/sv: PROPOSAL for the owner's word check.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet, no GPS, sound off, low battery.'**
+  String get soundDeviceIssuesSubtitle;
+
+  /// Sound & voice job, step 0 mockup (owner 2026-12-30): title of the page with the 10 voices. fr/sv: PROPOSAL for the owner's word check.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a voice'**
+  String get soundChooseVoice;
+
+  /// Sound & voice job, step 0 mockup (owner 2026-12-30): note under the 10 voices (owner Q2). fr/sv: PROPOSAL for the owner's word check.
+  ///
+  /// In en, this message translates to:
+  /// **'Made from your phone\'s own voice. Free.'**
+  String get soundVoicesNote;
+
+  /// Sound & voice job, step 0 mockup (owner 2026-12-30): screen reader name of the play button of one voice. fr/sv: PROPOSAL for the owner's word check.
+  ///
+  /// In en, this message translates to:
+  /// **'Play {voice}'**
+  String soundPlayVoice(String voice);
+
+  /// Sound & voice job, step 0 mockup (owner 2026-12-30): subtitle of Flash for requests (owner Q8: screen and torch). fr/sv: PROPOSAL for the owner's word check.
+  ///
+  /// In en, this message translates to:
+  /// **'The screen and the phone light flash when a request arrives.'**
+  String get soundFlashSubtitle;
+
+  /// Sound & voice job, step 0 mockup (owner 2026-12-30): voice name (id clear, the start voice). fr/sv: PROPOSAL for the owner's word check.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get voiceClear;
+
+  /// Sound & voice job, step 0 mockup (owner 2026-12-30): voice name (id calm). fr/sv: PROPOSAL for the owner's word check.
+  ///
+  /// In en, this message translates to:
+  /// **'Calm'**
+  String get voiceCalm;
+
+  /// Sound & voice job, step 0 mockup (owner 2026-12-30): voice name (id warm). fr/sv: PROPOSAL for the owner's word check.
+  ///
+  /// In en, this message translates to:
+  /// **'Warm'**
+  String get voiceWarm;
+
+  /// Sound & voice job, step 0 mockup (owner 2026-12-30): voice name (id fast). fr/sv: PROPOSAL for the owner's word check.
+  ///
+  /// In en, this message translates to:
+  /// **'Fast'**
+  String get voiceFast;
+
+  /// Sound & voice job, step 0 mockup (owner 2026-12-30): voice name (id soft). fr/sv: PROPOSAL for the owner's word check.
+  ///
+  /// In en, this message translates to:
+  /// **'Soft'**
+  String get voiceSoft;
+
+  /// Sound & voice job, step 0 mockup (owner 2026-12-30): voice name (id deep). fr/sv: PROPOSAL for the owner's word check.
+  ///
+  /// In en, this message translates to:
+  /// **'Deep'**
+  String get voiceDeep;
+
+  /// Sound & voice job, step 0 mockup (owner 2026-12-30): voice name (id bright). fr/sv: PROPOSAL for the owner's word check.
+  ///
+  /// In en, this message translates to:
+  /// **'Bright'**
+  String get voiceBright;
+
+  /// Sound & voice job, step 0 mockup (owner 2026-12-30): voice name (id slow). fr/sv: PROPOSAL for the owner's word check.
+  ///
+  /// In en, this message translates to:
+  /// **'Slow'**
+  String get voiceSlow;
+
+  /// Sound & voice job, step 0 mockup (owner 2026-12-30): voice name (id low). fr/sv: PROPOSAL for the owner's word check.
+  ///
+  /// In en, this message translates to:
+  /// **'Low'**
+  String get voiceLow;
+
+  /// Sound & voice job, step 0 mockup (owner 2026-12-30): voice name (id strong). fr/sv: PROPOSAL for the owner's word check.
+  ///
+  /// In en, this message translates to:
+  /// **'Strong'**
+  String get voiceStrong;
+
   /// Banner under the online strip when the driver's last sent position nears the server's limit and the driver would soon be dropped from dispatch (stale standing fix, 2026-12-11).
   ///
   /// In en, this message translates to:

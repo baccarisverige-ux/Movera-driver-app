@@ -6520,6 +6520,82 @@ class AppLocalizationsSv extends AppLocalizations {
   String get sellerVatRegisteredFrom => 'Momsregistrerad från';
 
   @override
+  String get soundRecommended => 'Rekommenderas';
+
+  @override
+  String get soundAlwaysPlaySubtitle =>
+      'Spelas även när telefonen är på ljudlös, när appen är öppen.';
+
+  @override
+  String get soundVoiceRowTitle => 'Röst för resor';
+
+  @override
+  String get soundNavigationLower => 'Navigering 30 % lägre';
+
+  @override
+  String get soundNavigationLowerSubtitle =>
+      'Rösten för svängar är lite tystare.';
+
+  @override
+  String get soundTripEvents => 'Läs upp händelser i resan';
+
+  @override
+  String get soundTripEventsSubtitle =>
+      'Ny förfrågan, avbokning, start, framme och mer.';
+
+  @override
+  String get soundDeviceIssues => 'Läs upp problem med telefonen';
+
+  @override
+  String get soundDeviceIssuesSubtitle =>
+      'Inget internet, ingen GPS, ljud av, låg batterinivå.';
+
+  @override
+  String get soundChooseVoice => 'Välj en röst';
+
+  @override
+  String get soundVoicesNote => 'Gjord av telefonens egen röst. Gratis.';
+
+  @override
+  String soundPlayVoice(String voice) {
+    return 'Spela $voice';
+  }
+
+  @override
+  String get soundFlashSubtitle =>
+      'Skärmen och telefonens lampa blinkar vid en förfrågan.';
+
+  @override
+  String get voiceClear => 'Klar';
+
+  @override
+  String get voiceCalm => 'Lugn';
+
+  @override
+  String get voiceWarm => 'Varm';
+
+  @override
+  String get voiceFast => 'Snabb';
+
+  @override
+  String get voiceSoft => 'Mjuk';
+
+  @override
+  String get voiceDeep => 'Djup';
+
+  @override
+  String get voiceBright => 'Ljus';
+
+  @override
+  String get voiceSlow => 'Långsam';
+
+  @override
+  String get voiceLow => 'Låg';
+
+  @override
+  String get voiceStrong => 'Stark';
+
+  @override
   String get staleFixBanner => 'Din position är gammal — öppna Movera';
 
   @override
