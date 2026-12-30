@@ -80,17 +80,30 @@ void main() {
           expect(control.value, isFalse);
           control.onChanged!(true);
           await tester.pumpAndSettle();
-          expect(repo.writes.last, {'flash': true, 'vibration': true});
+          // The saved fields stay; SOUND-VOICE lists the driver's own
+          // choices (an old flash on and vibration off were his).
+          expect(repo.writes.last, {
+            'flash': true,
+            'vibration': true,
+            'own': ['flash', 'vibration'],
+          });
         } else if (entry.key == 'sound') {
           final slider = tester.widget<Slider>(find.byType(Slider));
           expect(slider.value, .8);
           slider.onChanged!(.6);
           await tester.pumpAndSettle();
+          // The saved fields stay; SOUND-VOICE adds the new rows' shown
+          // values and the driver's own choices.
           expect(repo.writes.last, {
             'generalVolume': .6,
             'alwaysPlayRequests': false,
+            'voiceId': 'clear',
             'voiceNavigation': false,
+            'navigationLower': false,
+            'tripEvents': true,
+            'deviceIssues': true,
             'readRiderMessages': true,
+            'own': ['generalVolume', 'readRiderMessages'],
           });
         } else {
           final category = find.ancestor(

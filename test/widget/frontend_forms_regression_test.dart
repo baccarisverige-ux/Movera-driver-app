@@ -107,8 +107,8 @@ void main() {
     try {
       await tester.pumpWidget(app(const SoundAndVoice()));
       await tester.pumpAndSettle();
-      // Hidden until it does something.
-      expect(find.bySemanticsLabel('Voice navigation'), findsNothing);
+      // SOUND-VOICE: it works now, so it is shown, with its own label.
+      expect(find.bySemanticsLabel('Voice navigation'), findsOneWidget);
       expect(find.bySemanticsLabel('Read rider messages'), findsOneWidget);
     } finally {
       semantics.dispose();
