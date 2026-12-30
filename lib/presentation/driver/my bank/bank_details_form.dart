@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/movera_money_colours.dart';
 import 'package:flutter/services.dart';
 import 'package:movera/core/api/api_client.dart';
 import 'package:movera/core/api/api_error.dart';
@@ -188,7 +189,7 @@ class _BankDetailsFormState extends State<BankDetailsForm> {
         floatingLabelStyle: MoveraPageText.style(
           13.7 / .75,
           line: 18 / .75,
-          color: BankDetailsPage.grey,
+          color: MoneyColours.of(context).bankGreyText,
         ),
         errorText: _tried ? problem : null,
         errorMaxLines: 4,

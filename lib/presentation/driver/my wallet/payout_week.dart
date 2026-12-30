@@ -7,6 +7,7 @@ import 'package:movera/core/money/money.dart';
 import 'package:movera/presentation/driver/my%20wallet/payout_movera_parts.dart';
 import 'package:movera/widgets/owned_route_exit.dart';
 import 'package:movera/widgets/large_text.dart';
+import 'package:movera/widgets/movera_money_colours.dart';
 import 'package:movera/widgets/movera_page.dart';
 
 /// DRIVER-WALLET-PAYOUT-DETAILS (owner 2026-12-14, mockups
@@ -14,25 +15,16 @@ import 'package:movera/widgets/movera_page.dart';
 /// of "Senaste utbetalningar" (status chip, Körningar och dricks, Övrigt,
 /// Movera får, Utbetalas/Utbetalt) and its week detail screen. Every
 /// number is the server's (`Payout.breakdown`); the phone adds nothing up.
+/// Dark mode G4: the colours are MoneyColours (payoutText, payoutTile …).
 abstract final class PayoutStyle {
-  static const Color page = Color(0xFFFFFFFF);
-  static const Color tile = Color(0xFFF4F5F6);
-  static const Color text = Color(0xFF1F2933);
-  static const Color subtle = Color(0xFF5F6B72);
-  static const Color muted = Color(0xFF667178);
-  static const Color line = Color(0xFFECEEF0);
-  static const Color owe = Color(0xFFB4232C);
-  static const Color due = Color(0xFF1E7A46);
-  static const Color paidChip = Color(0xFFE7F4EC);
-
-  static TextStyle s(double size, FontWeight w, [Color c = text]) =>
+  static TextStyle s(double size, FontWeight w, Color c) =>
       TextStyle(color: c, fontSize: size, fontWeight: w);
 
-  static Color signColor(Money m) => m.minorUnits < 0
-      ? owe
+  static Color signColor(Money m, MoneyColours c) => m.minorUnits < 0
+      ? c.owe
       : m.minorUnits > 0
-      ? due
-      : text;
+      ? c.due
+      : c.payoutText;
 }
 
 /// "7 dec – 14 dec": the week's first and last day.
@@ -64,10 +56,11 @@ class PayoutStatusChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final paid = payout.paid;
     final label = payoutStatusLabel(payout);
+    final c = MoneyColours.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
       decoration: BoxDecoration(
-        color: paid ? PayoutStyle.paidChip : PayoutStyle.tile,
+        color: paid ? c.paidChip : c.payoutTile,
         borderRadius: BorderRadius.circular(10),
       ),
       child: Text(
@@ -75,7 +68,7 @@ class PayoutStatusChip extends StatelessWidget {
         style: PayoutStyle.s(
           11,
           FontWeight.w700,
-          paid ? PayoutStyle.due : PayoutStyle.subtle,
+          paid ? c.due : c.payoutSubtle,
         ),
       ),
     );
@@ -83,20 +76,23 @@ class PayoutStatusChip extends StatelessWidget {
 }
 
 Widget _row(
+  MoneyColours c,
   String key,
   String label,
   String amount, {
-  Color lc = PayoutStyle.muted,
-  Color ac = PayoutStyle.text,
+  Color? lc,
+  Color? ac,
   double ls = 12,
   double as = 14,
   FontWeight lw = FontWeight.w600,
 }) => Row(
   key: ValueKey<String>(key),
   children: [
-    Expanded(child: Text(label, style: PayoutStyle.s(ls, lw, lc))),
+    Expanded(
+      child: Text(label, style: PayoutStyle.s(ls, lw, lc ?? c.payoutMuted)),
+    ),
     const SizedBox(width: 8),
-    Text(amount, style: PayoutStyle.s(as, FontWeight.w900, ac)),
+    Text(amount, style: PayoutStyle.s(as, FontWeight.w900, ac ?? c.payoutText)),
   ],
 );
 
@@ -112,6 +108,7 @@ class PayoutWeekCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final b = payout.breakdown!;
     final other = b.other;
+    final c = MoneyColours.of(context);
     return InkWell(
       key: ValueKey<String>(
         'wallet-week-${payout.periodStart.toUtc().toIso8601String()}',
@@ -130,7 +127,11 @@ class PayoutWeekCard extends StatelessWidget {
                       Expanded(
                         child: Text(
                           payoutRange(payout),
-                          style: PayoutStyle.s(13.5, FontWeight.w800),
+                          style: PayoutStyle.s(
+                            13.5,
+                            FontWeight.w800,
+                            c.payoutText,
+                          ),
                         ),
                       ),
                       const SizedBox(width: 6),
@@ -141,6 +142,7 @@ class PayoutWeekCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   _row(
+                    c,
                     'wallet-week-rides-tips',
                     tr.payoutRidesAndTips,
                     b.ridesAndTips.formatted,
@@ -149,6 +151,7 @@ class PayoutWeekCard extends StatelessWidget {
                   if (b.cleaningFee case final cleaning?) ...[
                     const SizedBox(height: 2),
                     _row(
+                      c,
                       'wallet-week-cleaning',
                       tr.cleaningFeeSentTitle,
                       cleaning.formatted,
@@ -157,25 +160,28 @@ class PayoutWeekCard extends StatelessWidget {
                   if (other != null) ...[
                     const SizedBox(height: 2),
                     _row(
+                      c,
                       'wallet-week-other',
                       tr.payoutOther,
                       signedMoney(other),
-                      ac: PayoutStyle.signColor(other),
+                      ac: PayoutStyle.signColor(other, c),
                     ),
                   ],
                   const SizedBox(height: 2),
                   _row(
+                    c,
                     'wallet-week-movera',
                     tr.walletPayoutMoveraGets,
                     b.moveraGets.formatted,
                   ),
                   const SizedBox(height: 4),
                   _row(
+                    c,
                     'wallet-week-payout',
                     payout.paid ? tr.payoutPaidOut : tr.payoutToBePaid,
                     // driverPayoutDetails.debt: last week's debt taken off.
                     payout.toBePaid.formatted,
-                    lc: PayoutStyle.text,
+                    lc: c.payoutText,
                     lw: FontWeight.w800,
                     ls: 13,
                     as: 15,
@@ -184,7 +190,7 @@ class PayoutWeekCard extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 4),
-            const Icon(Icons.chevron_right, size: 20, color: PayoutStyle.muted),
+            Icon(Icons.chevron_right, size: 20, color: c.payoutMuted),
           ],
         ),
       ),

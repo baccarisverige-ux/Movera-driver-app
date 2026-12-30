@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/movera_money_colours.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/core/live/live_earnings.dart';
@@ -33,7 +34,6 @@ class BankDetailsPage extends StatefulWidget {
 
   /// From the edge of the screen to the words, on the page and its form.
   static const side = 26.5;
-  static const grey = Color(0xFF5E646F);
 
   @override
   State<BankDetailsPage> createState() => _BankDetailsPageState();
@@ -44,7 +44,8 @@ class BankDetailsPage extends StatefulWidget {
 typedef _Words = ({String? button, String? pill, Color colour, String? week});
 
 _Words _wordsOf(BankState state, DateTime? payout) {
-  const grey = Color(0xFF6B7079);
+  // The pill's ground stays coloured in both modes (white words on it).
+  final grey = MoneyColours.light.bankStatusPillGrey;
   return switch (state) {
     BankState.none => (
       button: tr.bankRowAdd,
@@ -68,7 +69,7 @@ _Words _wordsOf(BankState state, DateTime? payout) {
     BankState.refused => (
       button: tr.bankRowChange,
       pill: tr.swDocumentStatusRejected,
-      colour: MoveraPageColors.red,
+      colour: MoneyColours.light.bankStatusPillRed,
       week: tr.bankWeekNeedsBank,
     ),
     BankState.approved => (
@@ -401,7 +402,7 @@ class _Total extends StatelessWidget {
           style: MoveraPageText.style(
             14.8,
             line: 20,
-            color: BankDetailsPage.grey,
+            color: MoneyColours.of(context).bankGreyText,
           ),
         ),
         const SizedBox(height: 7),
@@ -418,7 +419,7 @@ class _Total extends StatelessWidget {
                     text: unit,
                     style: MoveraPageText.style(
                       19,
-                      color: BankDetailsPage.grey,
+                      color: MoneyColours.of(context).bankGreyText,
                     ),
                   ),
                 ],
@@ -441,7 +442,7 @@ class _Total extends StatelessWidget {
           style: MoveraPageText.style(
             14.5,
             line: 21,
-            color: BankDetailsPage.grey,
+            color: MoneyColours.of(context).bankGreyText,
           ),
         ),
       ],
@@ -472,7 +473,7 @@ class _BankRow extends StatelessWidget {
             16.4,
             weight: FontWeight.w500,
             line: 20,
-            color: const Color(0xFF0A6FD1),
+            color: MoneyColours.of(context).bankButtonText,
           ),
         ),
       if (words.pill case final pill?)
@@ -490,7 +491,7 @@ class _BankRow extends StatelessWidget {
               11.5,
               weight: FontWeight.w500,
               line: 16,
-              color: Colors.white,
+              color: MoneyColours.of(context).onPill,
             ),
           ),
         ),
@@ -501,10 +502,10 @@ class _BankRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 10),
         child: Row(
           children: [
-            const MoveraPageIcon.thin(
+            MoveraPageIcon.thin(
               MoveraIcon.bank,
               size: 24,
-              color: Color(0xFF3A3D45),
+              color: MoneyColours.of(context).bankIcon,
             ),
             const SizedBox(width: 17),
             Expanded(
@@ -527,7 +528,7 @@ class _BankRow extends StatelessWidget {
                       style: MoveraPageText.style(
                         14.3,
                         line: 20,
-                        color: BankDetailsPage.grey,
+                        color: MoneyColours.of(context).bankGreyText,
                       ),
                     ),
                   if (large && end.isNotEmpty)
@@ -620,7 +621,7 @@ class BankWeekRow extends StatelessWidget {
                         style: MoveraPageText.style(
                           13,
                           line: 19,
-                          color: BankDetailsPage.grey,
+                          color: MoneyColours.of(context).bankGreyText,
                         ),
                       ),
                     if (large) FittedBox(fit: BoxFit.scaleDown, child: amount),

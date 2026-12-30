@@ -1,6 +1,7 @@
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/widgets/owned_route_exit.dart';
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/movera_money_colours.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:dotted_line/dotted_line.dart';
 import 'package:movera/constants/appassets.dart';
@@ -27,20 +28,21 @@ class _EarningStatsScreenState extends State<EarningStatsScreen> {
   int selectedTab = 2;
   @override
   Widget build(BuildContext context) {
+    final c = MoneyColours.of(context);
     return Scaffold(
       appBar: AppBar(
         actionsPadding: EdgeInsets.all(0),
         automaticallyImplyLeading: false,
-        backgroundColor: AppColor.white,
+        backgroundColor: c.pageGround,
         clipBehavior: Clip.none,
-        foregroundColor: AppColor.white,
+        foregroundColor: c.pageGround,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
           tooltip: tr.back,
           icon: Icon(
             Icons.arrow_back_ios,
-            color: AppColor.title,
+            color: c.statsText,
             size: ResSize.h * 20,
           ),
           onPressed: () => popOwned(context),
@@ -49,7 +51,7 @@ class _EarningStatsScreenState extends State<EarningStatsScreen> {
           text: tr.earningsPreview,
           fontSize: 16,
           fontWeight: fwSemiBold,
-          color: AppColor.title,
+          color: c.statsText,
         ),
         centerTitle: true,
       ),
@@ -92,9 +94,7 @@ class _EarningStatsScreenState extends State<EarningStatsScreen> {
                           ),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(30),
-                            color: selectedTab == index
-                                ? AppColor.title
-                                : Color(0xffEDEDED),
+                            color: selectedTab == index ? c.tabOn : c.tabOff,
                           ),
                           child: Row(
                             children: [
@@ -103,16 +103,16 @@ class _EarningStatsScreenState extends State<EarningStatsScreen> {
                                 fontSize: 16,
                                 fontWeight: fwMedium,
                                 color: selectedTab == index
-                                    ? AppColor.whiteText
-                                    : AppColor.title,
+                                    ? c.onTabOn
+                                    : c.statsText,
                               ),
                               8.width,
                               Icon(
                                 Icons.keyboard_arrow_down_rounded,
                                 size: ResSize.h * 20,
                                 color: selectedTab == index
-                                    ? AppColor.whiteText
-                                    : AppColor.title,
+                                    ? c.onTabOn
+                                    : c.statsText,
                               ),
                             ],
                           ),
@@ -133,7 +133,7 @@ class _EarningStatsScreenState extends State<EarningStatsScreen> {
                     Container(
                       height: ResSize.h * 6,
                       width: double.infinity,
-                      color: Color(0xffFAFAFA),
+                      color: c.statsStrip,
                     ),
                     10.height,
                     ListView.builder(
@@ -153,7 +153,7 @@ class _EarningStatsScreenState extends State<EarningStatsScreen> {
                                     children: [
                                       16.height,
                                       Divider(
-                                        color: AppColor.border,
+                                        color: c.statsDivider,
                                         thickness: 0.3,
                                         height: 0,
                                       ),
@@ -177,6 +177,7 @@ class _EarningStatsScreenState extends State<EarningStatsScreen> {
   }
 
   Widget _buildRideCard() {
+    final c = MoneyColours.of(context);
     return SizedBox(
       child: Column(
         children: [
@@ -197,7 +198,7 @@ class _EarningStatsScreenState extends State<EarningStatsScreen> {
                       text: tr.demoRider,
                       fontSize: 16,
                       fontWeight: fwSemiBold,
-                      color: AppColor.title,
+                      color: c.statsText,
                     ),
                     4.height,
                     Wrap(
@@ -206,43 +207,43 @@ class _EarningStatsScreenState extends State<EarningStatsScreen> {
                           text: tr.earnMoveraDemo,
                           fontSize: 10,
                           fontWeight: fwSemiBold,
-                          color: AppColor.subtitle,
+                          color: c.statsSubtitle,
                         ),
                         TextWidget(
                           text: "  -  ",
                           fontSize: 10,
                           fontWeight: fwSemiBold,
-                          color: AppColor.subtitle,
+                          color: c.statsSubtitle,
                         ),
                         TextWidget(
                           text: tr.sampleDistance,
                           fontSize: 10,
                           fontWeight: fwSemiBold,
-                          color: AppColor.subtitle,
+                          color: c.statsSubtitle,
                         ),
                         TextWidget(
                           text: "  -  ",
                           fontSize: 10,
                           fontWeight: fwSemiBold,
-                          color: AppColor.subtitle,
+                          color: c.statsSubtitle,
                         ),
                         TextWidget(
                           text: "—",
                           fontSize: 10,
                           fontWeight: fwSemiBold,
-                          color: AppColor.subtitle,
+                          color: c.statsSubtitle,
                         ),
                         TextWidget(
                           text: "  -  ",
                           fontSize: 10,
                           fontWeight: fwSemiBold,
-                          color: AppColor.subtitle,
+                          color: c.statsSubtitle,
                         ),
                         TextWidget(
                           text: tr.sample,
                           fontSize: 10,
                           fontWeight: fwSemiBold,
-                          color: AppColor.subtitle,
+                          color: c.statsSubtitle,
                         ),
                       ],
                     ),
@@ -283,7 +284,7 @@ class _EarningStatsScreenState extends State<EarningStatsScreen> {
                       width: ResSize.w * 32,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: AppColor.liteBlue,
+                        color: c.statsPinGround,
                       ),
                       child: Center(
                         child: Image.asset(
@@ -307,7 +308,7 @@ class _EarningStatsScreenState extends State<EarningStatsScreen> {
                       width: ResSize.w * 32,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: AppColor.liteBlue,
+                        color: c.statsPinGround,
                       ),
                       child: Center(
                         child: Image.asset(
@@ -331,7 +332,7 @@ class _EarningStatsScreenState extends State<EarningStatsScreen> {
                           fontSize: 12,
                           fontWeight: fwSemiBold,
                           text: tr.pickupFrom,
-                          color: Color(0xffA3A3A3),
+                          color: c.statsLabel,
                         ),
                         Row(
                           children: [
@@ -343,7 +344,7 @@ class _EarningStatsScreenState extends State<EarningStatsScreen> {
                                 style: GoogleFonts.poppins(
                                   fontSize: ResSize.setSp(14),
                                   fontWeight: fwBold,
-                                  color: AppColor.title,
+                                  color: c.statsText,
                                 ),
                               ),
                             ),
@@ -359,7 +360,7 @@ class _EarningStatsScreenState extends State<EarningStatsScreen> {
                           fontSize: 12,
                           fontWeight: fwSemiBold,
                           text: tr.dropOffLocation,
-                          color: Color(0xffA3A3A3),
+                          color: c.statsLabel,
                         ),
                         Row(
                           children: [
@@ -371,7 +372,7 @@ class _EarningStatsScreenState extends State<EarningStatsScreen> {
                                 style: GoogleFonts.poppins(
                                   fontSize: ResSize.setSp(14),
                                   fontWeight: fwBold,
-                                  color: AppColor.title,
+                                  color: c.statsText,
                                 ),
                               ),
                             ),

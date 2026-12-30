@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/movera_money_colours.dart';
 import 'package:movera/core/api/api_error.dart';
 import 'package:movera/core/contracts/zone_settings.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
@@ -266,7 +267,7 @@ class _PayoutAccountCardState extends State<PayoutAccountCard> {
                   tr.payoutActiveTitle,
                   MoveraPageIcon(
                     MoveraIcon.checkCircle,
-                    color: MoveraTokens.of(context).moneyPlus,
+                    color: MoneyColours.of(context).activeTick,
                   ),
                 )
               else

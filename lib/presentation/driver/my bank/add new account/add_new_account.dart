@@ -1,6 +1,7 @@
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/widgets/owned_route_exit.dart';
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/movera_money_colours.dart';
 import 'package:movera/core/money/bank_account.dart';
 import 'package:movera/widgets/keep_above_keyboard.dart';
 import 'package:movera/widgets/large_text.dart';
@@ -15,14 +16,16 @@ class AddNewAccount extends StatefulWidget {
 }
 
 class _AddNewAccountState extends State<AddNewAccount> {
-  static const Color _ink = Color(0xFF111614);
-  static const Color _muted = Color(0xFF8A9390);
-  static const Color _line = Color(0xFFE7E9EA);
+  // Dark mode G4: the colours follow the theme (MoneyColours).
+  MoneyColours get _c => MoneyColours.of(context);
+  Color get _ink => _c.formInk;
+  Color get _muted => _c.formMuted;
+  Color get _line => _c.formLine;
 
   /// One focus per field row, so a tap on the row opens its field.
   final Map<String, FocusNode> _focus = {};
-  static const Color _green = Color(0xFF1FA463);
-  static const Color _red = Color(0xFFC2453A);
+  Color get _green => _c.formTick;
+  Color get _red => _c.formError;
 
   final _holder = TextEditingController();
   final _clearing = TextEditingController();
@@ -80,7 +83,7 @@ class _AddNewAccountState extends State<AddNewAccount> {
   Widget _tabs() => Container(
     padding: const EdgeInsets.all(3),
     decoration: BoxDecoration(
-      color: const Color(0xFFF2F3F3),
+      color: _c.segmentTrack,
       borderRadius: BorderRadius.circular(12),
     ),
     child: Row(
@@ -115,7 +118,7 @@ class _AddNewAccountState extends State<AddNewAccount> {
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: _international == intl
-                        ? Colors.white
+                        ? _c.cardGround
                         : Colors.transparent,
                     borderRadius: BorderRadius.circular(9),
                     border: Border.all(
@@ -152,7 +155,7 @@ class _AddNewAccountState extends State<AddNewAccount> {
     TextCapitalization caps = TextCapitalization.none,
     int maxLines = 1,
   }) {
-    const valueStyle = TextStyle(
+    final valueStyle = TextStyle(
       color: _ink,
       fontSize: 15.5,
       fontWeight: FontWeight.w600,
@@ -170,7 +173,7 @@ class _AddNewAccountState extends State<AddNewAccount> {
         constraints: const BoxConstraints(minHeight: 56),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
-          border: last ? null : const Border(bottom: BorderSide(color: _line)),
+          border: last ? null : Border(bottom: BorderSide(color: _line)),
         ),
         child: Row(
           children: [
@@ -178,7 +181,7 @@ class _AddNewAccountState extends State<AddNewAccount> {
               width: 92,
               child: KeepWordsText(
                 label,
-                style: const TextStyle(color: _muted, fontSize: 15),
+                style: TextStyle(color: _muted, fontSize: 15),
               ),
             ),
             Expanded(
@@ -188,7 +191,7 @@ class _AddNewAccountState extends State<AddNewAccount> {
                       key: ValueKey<String>('bank-row-$label'),
                       textAlign: TextAlign.right,
                       style: value == null
-                          ? valueStyle.copyWith(color: const Color(0xFFB4BBB8))
+                          ? valueStyle.copyWith(color: _c.formHint)
                           : valueStyle,
                     )
                   : TextField(
@@ -211,7 +214,7 @@ class _AddNewAccountState extends State<AddNewAccount> {
                         border: InputBorder.none,
                         hintText: hint,
                         hintStyle: valueStyle.copyWith(
-                          color: const Color(0xFFB4BBB8),
+                          color: _c.formHint,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -220,8 +223,8 @@ class _AddNewAccountState extends State<AddNewAccount> {
             AnimatedSize(
               duration: const Duration(milliseconds: 200),
               child: ok
-                  ? const Padding(
-                      padding: EdgeInsets.only(left: 8),
+                  ? Padding(
+                      padding: const EdgeInsets.only(left: 8),
                       child: Icon(Icons.check_rounded, color: _green, size: 18),
                     )
                   : const SizedBox.shrink(),
@@ -240,16 +243,16 @@ class _AddNewAccountState extends State<AddNewAccount> {
         !BankAccountRules.compact(_iban.text).startsWith('SE');
     final problem = _tried ? _problem : null;
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: _c.pageGround,
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        backgroundColor: Colors.white,
+        backgroundColor: _c.pageGround,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
           tooltip: tr.back,
           onPressed: () => maybePopOwned(context),
-          icon: const Icon(Icons.arrow_back_rounded, color: _ink, size: 24),
+          icon: Icon(Icons.arrow_back_rounded, color: _ink, size: 24),
         ),
         centerTitle: true,
         title: Text(
@@ -273,7 +276,7 @@ class _AddNewAccountState extends State<AddNewAccount> {
                 padding: const EdgeInsets.only(left: 4, bottom: 8),
                 child: Text(
                   tr.bankAccountSection,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: _muted,
                     fontSize: 11.5,
                     fontWeight: FontWeight.w600,
@@ -356,8 +359,8 @@ class _AddNewAccountState extends State<AddNewAccount> {
                     key: const ValueKey<String>('bank-save'),
                     onPressed: _save,
                     style: FilledButton.styleFrom(
-                      backgroundColor: _ink,
-                      foregroundColor: Colors.white,
+                      backgroundColor: _c.inkButton,
+                      foregroundColor: _c.onInkButton,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(26),
                       ),

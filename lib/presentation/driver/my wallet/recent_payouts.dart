@@ -9,6 +9,7 @@ import 'package:movera/presentation/driver/my%20bank/bank_details_page.dart';
 import 'package:movera/presentation/driver/my%20wallet/payout_movera_parts.dart';
 import 'package:movera/presentation/driver/my%20wallet/payout_week.dart';
 import 'package:movera/widgets/large_text.dart';
+import 'package:movera/widgets/movera_money_colours.dart';
 import 'package:movera/widgets/movera_page.dart';
 import 'package:movera/widgets/single_route_entry.dart';
 
@@ -25,7 +26,7 @@ class MoveraMoneyRow extends StatelessWidget {
     this.subtitleColor,
     this.amount,
     this.amountKey,
-    this.amountColor = valueColor,
+    this.amountColor,
     this.status,
     this.statusColor,
     this.below,
@@ -39,7 +40,9 @@ class MoveraMoneyRow extends StatelessWidget {
   final Color? subtitleColor;
   final String? amount;
   final Key? amountKey;
-  final Color amountColor;
+
+  /// Null: [MoneyColours.moneyRowValue].
+  final Color? amountColor;
 
   /// A word after the amount ("Paid"), in its own colour (wall2 9).
   final String? status;
@@ -48,8 +51,6 @@ class MoveraMoneyRow extends StatelessWidget {
   /// Lines under the words (an older server's two payout lines).
   final Widget? below;
   final VoidCallback? onTap;
-
-  static const valueColor = Color(0xFF4A4D55);
 
   @override
   Widget build(BuildContext context) {
@@ -65,7 +66,7 @@ class MoveraMoneyRow extends StatelessWidget {
             style: MoveraPageText.style(
               15,
               weight: FontWeight.w500,
-              color: amountColor,
+              color: amountColor ?? MoneyColours.of(context).moneyRowValue,
             ),
           );
     final word = status == null
