@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/movera_support_colours.dart';
 import 'package:movera/core/pull_up_end.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/presentation/driver/support/support_look.dart';
@@ -43,7 +44,12 @@ class SupportBubble extends StatelessWidget {
     );
   }
 
-  static final words = SupportLook.text(15.3, line: 22, spacing: -.2);
+  static TextStyle words(BuildContext context) => SupportLook.text(
+    15.3,
+    line: 22,
+    spacing: -.2,
+    color: SupportColours.of(context).ink,
+  );
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -58,7 +64,9 @@ class SupportBubble extends StatelessWidget {
         children: [
           DecoratedBox(
             decoration: BoxDecoration(
-              color: mine ? SupportLook.mine : SupportLook.grey,
+              color: mine
+                  ? SupportColours.of(context).mine
+                  : SupportColours.of(context).bubble,
               borderRadius: corners(mine: mine),
             ),
             child: Padding(
@@ -77,7 +85,7 @@ class SupportBubble extends StatelessWidget {
                     ),
                   DefaultTextStyle.merge(
                     textWidthBasis: TextWidthBasis.longestLine,
-                    child: KeepWordsText(text, style: words),
+                    child: KeepWordsText(text, style: words(context)),
                   ),
                 ],
               ),
@@ -177,8 +185,8 @@ class SupportComposer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
-    decoration: const BoxDecoration(
-      color: Colors.white,
+    decoration: BoxDecoration(
+      color: SupportColours.of(context).panel,
       boxShadow: SupportLook.footShadow,
     ),
     child: SafeArea(
@@ -197,7 +205,10 @@ class SupportComposer extends StatelessWidget {
                   liveRegion: true,
                   child: Text(
                     error,
-                    style: SupportLook.text(14, color: MoveraPageColors.red),
+                    style: SupportLook.text(
+                      14,
+                      color: MoveraTokens.of(context).danger,
+                    ),
                   ),
                 ),
               ),
@@ -212,9 +223,14 @@ class SupportComposer extends StatelessWidget {
                     minLines: 1,
                     maxLines: 4,
                     textCapitalization: TextCapitalization.sentences,
-                    cursorColor: SupportLook.blue,
-                    style: SupportLook.text(15, spacing: -.13),
+                    cursorColor: SupportColours.of(context).blue,
+                    style: SupportLook.text(
+                      15,
+                      spacing: -.13,
+                      color: SupportColours.of(context).ink,
+                    ),
                     decoration: supportFieldLook(
+                      context,
                       hint ?? tr.supportReplyHint,
                       height: 46.7,
                     ),
@@ -231,27 +247,29 @@ class SupportComposer extends StatelessWidget {
                       onPressed: busy ? null : onSend,
                       style: IconButton.styleFrom(
                         backgroundColor: empty
-                            ? SupportLook.sendOff
-                            : SupportLook.send,
-                        disabledBackgroundColor: SupportLook.sendOff,
+                            ? SupportColours.of(context).sendOff
+                            : SupportColours.of(context).send,
+                        disabledBackgroundColor: SupportColours.of(
+                          context,
+                        ).sendOff,
                         fixedSize: const Size.square(46.7),
                         minimumSize: const Size.square(46.7),
                         padding: EdgeInsets.zero,
                       ),
                       icon: busy
-                          ? const SizedBox.square(
+                          ? SizedBox.square(
                               dimension: 19.6,
                               child: CircularProgressIndicator(
                                 strokeWidth: 2,
-                                color: SupportLook.blue,
+                                color: SupportColours.of(context).blue,
                               ),
                             )
                           : CustomPaint(
                               size: const Size.square(20.7),
                               painter: _ArrowUp(
                                 empty
-                                    ? SupportLook.sendOffInk
-                                    : SupportLook.blue,
+                                    ? SupportColours.of(context).sendOffInk
+                                    : SupportColours.of(context).blue,
                               ),
                             ),
                     );
@@ -267,7 +285,11 @@ class SupportComposer extends StatelessWidget {
 }
 
 /// A light grey pill without a line: the writing field and the comment.
-InputDecoration supportFieldLook(String hint, {required double height}) {
+InputDecoration supportFieldLook(
+  BuildContext context,
+  String hint, {
+  required double height,
+}) {
   final shape = OutlineInputBorder(
     borderRadius: BorderRadius.circular(height / 2),
     borderSide: BorderSide.none,
@@ -276,12 +298,16 @@ InputDecoration supportFieldLook(String hint, {required double height}) {
     // Its longest word stays whole with large text.
     hint: KeepWordsText(
       hint,
-      style: SupportLook.text(15, color: SupportLook.hint, spacing: -.13),
+      style: SupportLook.text(
+        15,
+        color: SupportColours.of(context).hint,
+        spacing: -.13,
+      ),
     ),
     counterText: '',
     isDense: true,
     filled: true,
-    fillColor: SupportLook.field,
+    fillColor: SupportColours.of(context).field,
     contentPadding: EdgeInsets.symmetric(
       horizontal: 18,
       vertical: (height - 18.5) / 2,

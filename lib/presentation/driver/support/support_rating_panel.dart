@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/movera_support_colours.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:movera/constants/appassets.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
@@ -43,8 +44,8 @@ class SupportRatingPanel extends StatelessWidget {
     // Movera black and green, never the default purple.
     return MoveraDialogTheme(
       child: DecoratedBox(
-        decoration: const BoxDecoration(
-          color: Colors.white,
+        decoration: BoxDecoration(
+          color: SupportColours.of(context).panel,
           boxShadow: SupportLook.footShadow,
         ),
         child: SafeArea(
@@ -52,14 +53,14 @@ class SupportRatingPanel extends StatelessWidget {
           minimum: const EdgeInsets.only(bottom: 12),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 17.3, 16, 0),
-            child: _panel(given),
+            child: _panel(context, given),
           ),
         ),
       ),
     );
   }
 
-  Widget _panel(int? given) => Column(
+  Widget _panel(BuildContext context, int? given) => Column(
     key: const ValueKey<String>('live-ticket-closed'),
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
@@ -72,7 +73,11 @@ class SupportRatingPanel extends StatelessWidget {
           child: Text(
             tr.supportTicketClosedWhere(tr.supportWriteToMovera),
             textAlign: TextAlign.center,
-            style: SupportLook.text(13, line: 18, color: SupportLook.meta),
+            style: SupportLook.text(
+              13,
+              line: 18,
+              color: SupportColours.of(context).meta,
+            ),
           ),
         ),
       if (ticket.feedback != null) ...[
@@ -81,13 +86,18 @@ class SupportRatingPanel extends StatelessWidget {
           given == null ? tr.supportCommentThanks : tr.supportRatingThanks,
           key: const ValueKey<String>('live-ticket-comment-done'),
           textAlign: TextAlign.center,
-          style: SupportLook.text(14.5),
+          style: SupportLook.text(14.5, color: SupportColours.of(context).ink),
         ),
       ] else ...[
         Text(
           tr.supportRatingTitle,
           textAlign: TextAlign.center,
-          style: SupportLook.text(17.3, weight: FontWeight.w700, spacing: -.3),
+          style: SupportLook.text(
+            17.3,
+            weight: FontWeight.w700,
+            spacing: -.3,
+            color: SupportColours.of(context).ink,
+          ),
         ),
         const SizedBox(height: 8),
         SupportStars(stars: stars, onChanged: onStars),
@@ -98,13 +108,24 @@ class SupportRatingPanel extends StatelessWidget {
           maxLength: 2000,
           minLines: 1,
           maxLines: 4,
-          style: SupportLook.text(15, spacing: -.13),
-          decoration: supportFieldLook(tr.supportCommentHint, height: 42.7),
+          style: SupportLook.text(
+            15,
+            spacing: -.13,
+            color: SupportColours.of(context).ink,
+          ),
+          decoration: supportFieldLook(
+            context,
+            tr.supportCommentHint,
+            height: 42.7,
+          ),
         ),
         if (error case final error?)
           Padding(
             padding: const EdgeInsets.only(top: 8),
-            child: Text(error, style: const TextStyle(color: Colors.red)),
+            child: Text(
+              error,
+              style: TextStyle(color: SupportColours.of(context).error),
+            ),
           ),
         const SizedBox(height: 12),
         // Job 14: off until there is a star or a text (a send with
@@ -119,11 +140,15 @@ class SupportRatingPanel extends StatelessWidget {
             style: FilledButton.styleFrom(
               minimumSize: const Size(0, 44),
               shape: const StadiumBorder(),
-              backgroundColor: SupportLook.send,
-              foregroundColor: SupportLook.blue,
-              disabledBackgroundColor: const Color(0xFFE4E9F0),
-              disabledForegroundColor: const Color(0xFF98A1AE),
-              textStyle: SupportLook.text(15, weight: FontWeight.w500),
+              backgroundColor: SupportColours.of(context).send,
+              foregroundColor: SupportColours.of(context).blue,
+              disabledBackgroundColor: SupportColours.of(context).rateOffGround,
+              disabledForegroundColor: SupportColours.of(context).rateOffInk,
+              textStyle: SupportLook.text(
+                15,
+                weight: FontWeight.w500,
+                color: SupportColours.of(context).ink,
+              ),
             ),
             child: Text(tr.supportReplySend),
           ),
@@ -151,9 +176,6 @@ class SupportStars extends StatelessWidget {
   final int stars;
   final ValueChanged<int>? onChanged;
 
-  static const Color _on = Color(0xFFF2A12E);
-  static const Color _off = Color(0xFFA9B4C2);
-
   @override
   Widget build(BuildContext context) => Row(
     mainAxisAlignment: MainAxisAlignment.center,
@@ -174,7 +196,9 @@ class SupportStars extends StatelessWidget {
                 width: 32,
                 height: 32,
                 colorFilter: ColorFilter.mode(
-                  n <= stars ? _on : _off,
+                  n <= stars
+                      ? SupportColours.of(context).starOn
+                      : SupportColours.of(context).starOff,
                   BlendMode.srcIn,
                 ),
               ),

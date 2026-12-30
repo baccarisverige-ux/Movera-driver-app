@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/movera_support_colours.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/support/server_support_tickets.dart';
 import 'package:movera/core/support/support_trip.dart';
@@ -45,7 +46,7 @@ class SupportMessageRow extends StatelessWidget {
         MediaQuery.sizeOf(context).width <
         MediaQuery.textScalerOf(context).scale(310);
     final unread = ticket.unread;
-    final meta = SupportLook.text(11.7, color: SupportLook.meta);
+    final meta = SupportLook.text(11.7, color: SupportColours.of(context).meta);
     final at = ticket.lastMessage?.at ?? ticket.lastMessageAt;
     final title = KeepWordsText(
       supportTicketTitle(ticket).title,
@@ -54,6 +55,7 @@ class SupportMessageRow extends StatelessWidget {
         weight: FontWeight.w700,
         line: 20,
         spacing: -.23,
+        color: SupportColours.of(context).ink,
       ),
       from: 0,
     );
@@ -70,7 +72,9 @@ class SupportMessageRow extends StatelessWidget {
               line: 18,
               spacing: -.1,
               weight: unread ? FontWeight.w500 : FontWeight.w400,
-              color: unread ? SupportLook.ink : SupportLook.meta,
+              color: unread
+                  ? SupportColours.of(context).ink
+                  : SupportColours.of(context).meta,
             ),
           );
     final state = Row(
@@ -83,8 +87,8 @@ class SupportMessageRow extends StatelessWidget {
             width: 8.7,
             height: 8.7,
             margin: const EdgeInsets.only(left: 6),
-            decoration: const BoxDecoration(
-              color: SupportLook.dot,
+            decoration: BoxDecoration(
+              color: SupportColours.of(context).dot,
               shape: BoxShape.circle,
             ),
           ),
@@ -104,7 +108,7 @@ class SupportMessageRow extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.only(bottom: 9.3),
         child: DecoratedBox(
-          decoration: SupportLook.card,
+          decoration: SupportLook.cardOf(context),
           child: Material(
             type: MaterialType.transparency,
             child: InkWell(
