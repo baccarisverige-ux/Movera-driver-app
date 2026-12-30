@@ -1,3 +1,4 @@
+import 'package:movera/constants/appassets.dart';
 import 'package:movera/core/money/money.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 
@@ -8,6 +9,8 @@ import 'package:movera/core/history/today_earnings.dart';
 import 'package:movera/presentation/driver/home/components/home_island.dart';
 import 'package:movera/presentation/driver/home/components/island_messages.dart';
 import 'package:movera/widgets/movera_radar_orb.dart';
+
+part 'new_year_island.dart';
 
 /// Black glass shell of the Home island, drawn like a small live screen:
 /// faint scan lines, a glass highlight on top and a slow light sweep.
@@ -1034,3 +1037,5 @@ class DigitalIslandParts {
     IslandTone.alert => (const Color(0xFFFF5A4E), Icons.close_rounded),
   };
 }
+
+// ---------------------------------------------------------------------------

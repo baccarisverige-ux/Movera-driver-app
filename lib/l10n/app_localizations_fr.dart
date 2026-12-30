@@ -5003,7 +5003,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String islandLeaveNow(Object time) {
-    return 'Partez pour la prise en charge de $time';
+    return 'Partez pour $time';
   }
 
   @override
@@ -5016,7 +5016,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String islandLateReassigned(Object minutes) {
-    return 'Confiée à un autre chauffeur : $minutes min de retard';
+    return 'Réattribuée · $minutes min de retard';
   }
 
   @override

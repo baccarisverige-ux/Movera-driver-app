@@ -5,7 +5,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:movera/core/island/island_waiting_signals.dart';
 import 'package:movera/constants/appassets.dart';
-import 'package:movera/presentation/driver/home/components/home_island.dart';
+import 'package:movera/presentation/driver/home/components/digital_island.dart';
 
 /// What the Home island says while the driver is online and waiting for a
 /// trip (R13-1): "Finding trips" with three dots, and every few seconds a
@@ -166,167 +166,93 @@ class DigitalWaitingFace extends StatefulWidget {
   /// The words; "Finding trips" in the driver's language for [finding].
   String get title => _title ?? findingTitle;
 
-  /// Null: the breathing dot.
+  /// Null: the searching radar (design 6).
   final String? picture;
   final bool dots;
 
-  static const double _dot = 4;
-  static const double _dotGap = 4.5;
-  static const double _dotsWidth = 3 * _dot + 3 * _dotGap;
-
-  /// Width the face needs: icon, gap, words and dots.
+  /// New Year design 6: the island's width for these words, before the
+  /// widest it may be ("Finding trips" text-fit and 12 % longer; a tip
+  /// fitted to its words).
   static double widthFor(
     BuildContext context,
     String title, {
     bool dots = false,
-  }) =>
-      HomeIslandLook.icon +
-      HomeIslandLook.gap +
-      HomeIslandLook.widthOf(
-        context,
-        TextSpan(text: title, style: HomeIslandLook.words),
-      ) +
-      (dots ? _dotsWidth : 0);
+  }) => dots
+      ? NoticeLook.searchingWidth(context, title)
+      : NoticeLook.fitted(context, title);
 
   @override
   State<DigitalWaitingFace> createState() => _DigitalWaitingFaceState();
 }
 
 class _DigitalWaitingFaceState extends State<DigitalWaitingFace>
-    with TickerProviderStateMixin {
-  late final AnimationController _breath = AnimationController(
+    with SingleTickerProviderStateMixin {
+  /// Design 6: the three dots jump one after the other, in a loop.
+  late final AnimationController _dots = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 1200),
   );
 
-  /// Owner 2026-11-26 "Make the green dot bit blinking": the "Finding
-  /// trips" lamp fades 1 → 0.35 → 1 in a 1.2 s ease-in-out loop.
-  late final AnimationController _blink = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 600),
-  );
-
-  /// One loop of the three dots: each lights up in turn, then all rest.
-  late final AnimationController _dots = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1500),
-  );
-
-  bool _still = false;
-
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _still = MediaQuery.disableAnimationsOf(context);
-    if (_still) {
-      _breath.stop();
+    if (!widget.dots || MediaQuery.disableAnimationsOf(context)) {
       _dots.stop();
-      _blink
-        ..stop()
-        ..value = 0;
-    } else {
-      if (widget.dots && !_blink.isAnimating) {
-        _blink.repeat(reverse: true);
-      }
-      if (!_breath.isAnimating) {
-        _breath.repeat(reverse: true);
-      }
-      if (widget.dots && !_dots.isAnimating) {
-        _dots.repeat();
-      }
+    } else if (!_dots.isAnimating) {
+      _dots.repeat();
     }
   }
 
   @override
   void dispose() {
-    _breath.dispose();
     _dots.dispose();
-    _blink.dispose();
     super.dispose();
   }
-
-  Widget _lamp() => AnimatedBuilder(
-    animation: Listenable.merge([_breath, _blink]),
-    builder: (context, _) {
-      final t = _still ? 0.5 : _breath.value;
-      const color = HomeIslandLook.green;
-      return Opacity(
-        key: const ValueKey<String>('island-finding-lamp'),
-        opacity: 1 - 0.65 * Curves.easeInOut.transform(_blink.value),
-        child: Container(
-          width: HomeIslandLook.icon,
-          height: HomeIslandLook.icon,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: color.withValues(alpha: 0.12 + 0.08 * t),
-          ),
-          child: const SizedBox(
-            width: 9,
-            height: 9,
-            child: DecoratedBox(
-              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-            ),
-          ),
-        ),
-      );
-    },
-  );
-
-  /// How lit dot [i] is, 0–1: dot 1, then 1 and 2, then all three, then a
-  /// short rest with all dim.
-  double _lit(int i) {
-    if (_still) {
-      return 1;
-    }
-    final step = (_dots.value * 4).floor();
-    return step > i && step < 4 ? 1 : 0.28;
-  }
-
-  Widget _dotsRow() => AnimatedBuilder(
-    animation: _dots,
-    builder: (context, _) => Row(
-      key: const ValueKey<String>('island-finding-dots'),
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        for (var i = 0; i < 3; i++)
-          Padding(
-            padding: const EdgeInsets.only(left: DigitalWaitingFace._dotGap),
-            child: AnimatedOpacity(
-              duration: const Duration(milliseconds: 160),
-              opacity: _lit(i),
-              child: Container(
-                width: DigitalWaitingFace._dot,
-                height: DigitalWaitingFace._dot,
-                decoration: const BoxDecoration(
-                  color: HomeIslandLook.ink,
-                  shape: BoxShape.circle,
-                ),
-              ),
-            ),
-          ),
-      ],
-    ),
-  );
 
   @override
   Widget build(BuildContext context) {
     final picture = widget.picture;
+    // New Year design 6 (owner 29 Dec 2026): the radar in the Go button
+    // blue, the words 13.5 semi-bold, three black dots on their bottom line
+    // that jump one after the other, a little to the left of centre. A tip
+    // (design 18): its icon 19, the island fitted to the words.
+    Widget row = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (picture == null)
+          const IslandRadarIcon()
+        else
+          Image.asset(
+            picture,
+            width: NoticeLook.icon,
+            height: NoticeLook.icon,
+            filterQuality: FilterQuality.medium,
+            excludeFromSemantics: true,
+          ),
+        const SizedBox(width: NoticeLook.gap),
+        Flexible(
+          child: IslandWords(
+            widget.title,
+            key: widget.dots
+                ? const ValueKey<String>('island-finding-dots')
+                : null,
+            style: NoticeLook.words,
+            dots: widget.dots ? _dots : null,
+          ),
+        ),
+      ],
+    );
+    if (widget.dots) {
+      row = Transform.translate(
+        offset: const Offset(-NoticeLook.toTheLeft, 0),
+        child: row,
+      );
+    }
     return Semantics(
       liveRegion: true,
       label: widget.dots ? '${widget.title}…' : widget.title,
       excludeSemantics: true,
-      child: HomeIslandLook.fit(
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (picture == null) _lamp() else HomeIslandPicture(picture),
-            const SizedBox(width: HomeIslandLook.gap),
-            Text(widget.title, maxLines: 1, style: HomeIslandLook.words),
-            if (widget.dots) _dotsRow(),
-          ],
-        ),
-      ),
+      child: Center(child: row),
     );
   }
 }

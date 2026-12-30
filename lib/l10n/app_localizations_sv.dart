@@ -4911,7 +4911,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String islandLeaveNow(Object time) {
-    return 'Åk nu till upphämtningen $time';
+    return 'Åk till $time';
   }
 
   @override
@@ -4924,7 +4924,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String islandLateReassigned(Object minutes) {
-    return 'Gick till annan förare: $minutes min sen';
+    return 'Omtilldelad · $minutes min sen';
   }
 
   @override

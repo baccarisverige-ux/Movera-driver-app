@@ -197,7 +197,7 @@ void main() {
           isNot(
             anyElement(
               anyOf(
-                equals('Leave now for 07:40 pickup'),
+                equals('Leave for 07:40'),
                 startsWith('Time to drive to pickup · '),
               ),
             ),
@@ -215,7 +215,7 @@ void main() {
           _saidTitles,
           anyElement(
             anyOf(
-              equals('Leave now for 07:40 pickup'),
+              equals('Leave for 07:40'),
               startsWith('Time to drive to pickup · '),
             ),
           ),

@@ -46,8 +46,8 @@ void main() {
       findsOneWidget,
     );
     await tester.pump(const Duration(milliseconds: 1550));
-    // The thin ring ends its 1.6 s turn, then "ON".
-    await tester.pump(const Duration(milliseconds: 100));
+    // New Year design 19: the light goes once around, then "ON".
+    await settleGoButton(tester);
     expect(find.text('ON'), findsOneWidget);
     expectNoException(tester);
   });

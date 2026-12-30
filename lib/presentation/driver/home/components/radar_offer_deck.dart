@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:movera/presentation/driver/home/components/home_quick_pages.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 
@@ -86,6 +87,8 @@ class _RadarOfferDeckState extends State<RadarOfferDeck>
     // Walk 2026-12-24, point 8: a toast never lies on the Match bar.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) ScaffoldMessenger.maybeOf(context)?.clearSnackBars();
+      // DESIGN 28: and the quick pages pop-up closes.
+      if (mounted) HomeQuickPages.closeOpen();
     });
     _sync();
     _fly.addListener(() {

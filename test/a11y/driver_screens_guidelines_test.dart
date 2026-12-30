@@ -65,12 +65,102 @@ Widget _app(Widget home) => ScreenUtilInit(
   builder: (_, __) => MaterialApp(home: home),
 );
 
-Future<void> _meetsAll(WidgetTester tester, {bool tapSize = true}) async {
-  await expectLater(tester, meetsGuideline(textContrastGuideline));
+Future<void> _meetsAll(
+  WidgetTester tester, {
+  bool tapSize = true,
+  bool greenOn = false,
+}) async {
+  if (greenOn) {
+    await _contrastBesideGreenOn(tester);
+  } else {
+    await expectLater(tester, meetsGuideline(textContrastGuideline));
+  }
   await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
   if (tapSize) {
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
   }
+}
+
+Finder _key(String key) => find.byKey(ValueKey<String>(key));
+
+double _contrast(Color a, Color b) {
+  final la = a.computeLuminance();
+  final lb = b.computeLuminance();
+  final hi = la > lb ? la : lb;
+  final lo = la > lb ? lb : la;
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+/// New Year design 29 (owner 2026-12-29): the Go button's "ON" is green
+/// #22C55E with a thin white outline. WCAG 1.4.3 (Understanding note): a
+/// narrow border around a letter is measured as the letter, so the pair is
+/// the white outline on the button's blue, which the generic pixel check
+/// cannot see. Only this one word, found by its key, is measured that way;
+/// every other text on the screen still goes through
+/// [textContrastGuideline], and a second failing text turns this red.
+Future<void> _contrastBesideGreenOn(WidgetTester tester) async {
+  final fill = _key('home-go-status');
+  expect(fill, findsOneWidget);
+  expect(tester.widget<Text>(fill).data, 'ON');
+  // The checker finds its texts by their words: "ON" is this one Text.
+  expect(find.text('ON').hitTestable(), findsOneWidget);
+  expect(
+    find.text('ON').hitTestable().evaluate().single.widget.key,
+    const ValueKey<String>('home-go-status'),
+  );
+
+  // The generic check: at most one failing text, and that one is "ON".
+  final result = await textContrastGuideline.evaluate(tester);
+  if (!result.passed) {
+    final reason = result.reason!;
+    final failures = 'Expected contrast ratio of at least'
+        .allMatches(reason)
+        .length;
+    expect(failures, 1, reason: reason);
+    expect(reason, contains('label: "ON"'), reason: reason);
+  }
+
+  // The precise check on the real widgets: a white stroke at least 3 wide
+  // (1.5 outside the letters), under the fill, the same rect; white on the
+  // button's real blue at least 4.5.
+  final outline = _key('home-go-status-outline');
+  expect(outline, findsOneWidget);
+  final span = tester.widget<RichText>(outline).text as TextSpan;
+  expect(span.text, 'ON');
+  final paint = span.style!.foreground!;
+  expect(paint.style, PaintingStyle.stroke);
+  expect(paint.strokeWidth, greaterThanOrEqualTo(3));
+  expect(paint.color, Colors.white);
+  expect(paint.shader, isNull);
+  expect(tester.getRect(outline), tester.getRect(fill));
+  // Drawn under the fill: the outline's child of the Stack comes first.
+  final stack = find
+      .ancestor(of: fill, matching: find.byType(Stack))
+      .evaluate()
+      .first;
+  final layers = <Element>[];
+  stack.visitChildElements(layers.add);
+  int layerOf(Finder target) => layers.indexWhere(
+    (layer) => find
+        .descendant(
+          of: find.byElementPredicate((e) => e == layer),
+          matching: target,
+          matchRoot: true,
+        )
+        .evaluate()
+        .isNotEmpty,
+  );
+  expect(layerOf(outline), greaterThanOrEqualTo(0));
+  expect(layerOf(outline), lessThan(layerOf(fill)));
+  final disc =
+      (tester.widget<DecoratedBox>(_key('home-go-blue')).decoration
+              as BoxDecoration)
+          .color!;
+  expect(
+    _contrast(paint.color, disc),
+    greaterThanOrEqualTo(4.5),
+    reason: 'outline ${paint.color} on the button $disc',
+  );
 }
 
 void main() {
@@ -84,6 +174,7 @@ void main() {
     Widget screen, {
     bool maps = false,
     bool tapSize = true,
+    bool greenOn = false,
   }) async {
     if (maps) {
       final saved = GoogleMapsFlutterPlatform.instance;
@@ -98,7 +189,7 @@ void main() {
     await tester.pumpWidget(_app(screen));
     // Past the island's entrance scale, so targets are measured at rest.
     await _frames(tester, 30);
-    await _meetsAll(tester, tapSize: tapSize);
+    await _meetsAll(tester, tapSize: tapSize, greenOn: greenOn);
     semantics.dispose();
     tester.takeException();
     await tester.pumpWidget(const SizedBox());
@@ -119,6 +210,8 @@ void main() {
         // hit tests in test/widget/d3_home_back_test.dart), which the
         // semantics rect cannot show. Parked for the owner (D6).
         tapSize: false,
+        // Design 29: the green "ON" is measured by its outline.
+        greenOn: online,
       );
     });
   }

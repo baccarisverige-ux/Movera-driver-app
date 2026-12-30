@@ -215,23 +215,55 @@ void main() {
     },
   );
 
-  testWidgets('"Finding trips" pill lamp blinks; still with reduce motion', (
+  testWidgets('"Finding trips" radar icon breathes; still with reduce motion', (
     tester,
   ) async {
-    double lamp() => tester
-        .widget<Opacity>(
-          find.byKey(const ValueKey<String>('island-finding-lamp')),
-        )
-        .opacity;
+    // New Year design 6: the old blinking lamp is now the blue radar icon,
+    // whose soft wave and dot move on a repeating 2.6 s beat.
+    double beat() =>
+        ((tester
+                            .widget<CustomPaint>(
+                              find.byKey(
+                                const ValueKey<String>('island-finding-lamp'),
+                              ),
+                            )
+                            .painter!
+                        as dynamic)
+                    .pulse
+                as Animation<double>)
+            .value;
     await _pump(tester, const DigitalWaitingFace.finding());
-    expect(lamp(), closeTo(1, 0.001));
+    final start = beat();
     await tester.pump(const Duration(milliseconds: 600));
-    expect(lamp(), closeTo(0.35, 0.001));
-    await tester.pump(const Duration(milliseconds: 600));
-    expect(lamp(), closeTo(1, 0.001));
+    expect(beat(), isNot(closeTo(start, 0.001)));
+    expect(tester.binding.transientCallbackCount, greaterThan(0));
     await _pump(tester, const DigitalWaitingFace.finding(), reduceMotion: true);
+    final still = beat();
     await tester.pump(const Duration(milliseconds: 600));
-    expect(lamp(), 1);
+    expect(beat(), still);
+  });
+
+  testWidgets('design 29: the "Finding trips" radar icon is green #22C55E, '
+      'drawn as before', (tester) async {
+    const green = Color(0xFF22C55E);
+    await _pump(tester, const DigitalWaitingFace.finding(), reduceMotion: true);
+    final lamp = find.byKey(const ValueKey<String>('island-finding-lamp'));
+    final r = tester.getSize(lamp).shortestSide / 2;
+    // Still (reduce motion, beat 0): the soft circle at the edge, fully
+    // faded in at 0.32; the disc, the white ring, the dot.
+    expect(
+      tester.renderObject(lamp),
+      paints
+        ..circle(
+          radius: r,
+          style: PaintingStyle.stroke,
+          strokeWidth: 1,
+          color: green.withValues(alpha: 0.32),
+        )
+        ..circle(radius: r, color: green)
+        ..circle(radius: r * 0.645, color: Colors.white)
+        ..circle(radius: r * 0.496, color: green),
+    );
   });
 
   testWidgets('reduce motion: no blink', (tester) async {

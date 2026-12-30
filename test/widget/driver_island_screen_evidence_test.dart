@@ -74,6 +74,9 @@ void main() {
       liveMapTicker: false,
       reservationPopup: false,
       islandHint: false,
+      // The demo next-trip offer now rings (owner 2026-12-29); no native
+      // audio player in a widget test, as in the other screen tests.
+      radarSound: false,
     );
     SharedPreferences.setMockInitialValues({});
     await tester.binding.setSurfaceSize(const Size(390, 844));

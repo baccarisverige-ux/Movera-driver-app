@@ -11,6 +11,15 @@ class AppAssets {
   static const String islandBolt = 'assets/icons/island_bolt.png';
   static const String islandLook = 'assets/icons/island_look.png';
   static const String islandProblem = 'assets/icons/island_problem.png';
+
+  /// New Year design 3 (owner 29 Dec 2026): "Trip matched", the owner's AI
+  /// icon, a green circle with a white check.
+  static const String islandMatched = 'assets/icons/island_matched.png';
+
+  /// New Year design 1: "Rider cancelled", the owner's red icon 1 (a white
+  /// person and a back arrow on a red circle).
+  static const String islandRiderCancelled =
+      'assets/icons/island_rider_cancelled.png';
   // Lucide (ISC) bottom-sheet nav icons — see assets/icons/NAV_ICONS_LICENSE.txt
   static const String navMenuBranch = 'assets/icons/nav_menu_branch.svg';
   static const String navCreditCard = 'assets/icons/nav_credit_card.svg';

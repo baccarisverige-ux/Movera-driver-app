@@ -67,24 +67,25 @@ void main() {
     _tapGo(tester);
     await tester.pump();
     expect(session.isGoingOnline || session.isOnline, isTrue);
-    // The charge is only the look while the go-online call runs.
+    // The going-online look is only the look while the go-online call
+    // runs (New Year design 19: Go out, the loading circle, the light
+    // once around the thin circle).
     session
       ..setOnline(false)
       ..beginGoingOnline();
     await tester.pump(const Duration(milliseconds: 800));
     expect(_key('home-go-charge'), findsOneWidget);
-    expect(_key('home-go-blank'), findsOneWidget);
+    expect(_key('home-go-spinner'), findsOneWidget);
     await shot(tester, 't18-02-charging');
-    // Online before the ring is full: it ends its turn first (no flash,
-    // no glow), then "ON" and the light.
+    // Online before the light's one turn ends: it ends first (no flash,
+    // no glow), then "ON" and today's light.
     session.completeGoingOnline();
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     expect(_key('home-go-charge'), findsOneWidget);
-    expect(_key('home-go-blank'), findsOneWidget);
     expect(_key('home-go-light'), findsNothing);
     expect(_key('home-go-flash'), findsNothing);
-    await frames(tester, 10);
+    await frames(tester, 20);
     expect(_key('home-go-charge'), findsNothing);
     expect(_goText(tester), 'ON');
     expect(_key('home-go-light'), findsOneWidget);
@@ -115,7 +116,7 @@ void main() {
     session
       ..beginGoingOnline()
       ..completeGoingOnline();
-    await frames(tester, 10);
+    await frames(tester, 30);
     await open(tester);
     expect(_goText(tester), 'OFF');
     expect(_key('home-go-hand'), findsOneWidget);
@@ -125,13 +126,13 @@ void main() {
     await tester.pump(const Duration(milliseconds: 600));
     expect(find.text('Go offline?'), findsNothing);
     expect(session.isOnline, isFalse);
-    // The light stops and the thin ring empties back, then "Go".
+    // New Year designs 22 + 25: the light stops, the loading circle turns
+    // on the red button, then it disappears and "Go" comes back.
     expect(_key('home-go-light'), findsNothing);
-    expect(_key('home-go-empty'), findsOneWidget);
-    expect(_key('home-go-blank'), findsOneWidget);
+    expect(_key('home-go-spinner'), findsOneWidget);
     await shot(tester, 't18-04b-going-offline');
-    await frames(tester, 12);
-    expect(_key('home-go-empty'), findsNothing);
+    await frames(tester, 30);
+    expect(_key('home-go-spinner'), findsNothing);
     expect(_goText(tester), 'Go');
     await close(tester);
   });
@@ -178,9 +179,7 @@ void main() {
       await frames(tester, 6);
     }
 
-    testWidgets('four tiles in a glass window just above the keypad', (
-      tester,
-    ) async {
+    testWidgets('four tiles in a glass window above the bar', (tester) async {
       await pumpHome(tester, language: 'en');
       final account = accountSessionOf(
         tester.element(find.byType(DriverHome)),
@@ -205,10 +204,12 @@ void main() {
         ),
         findsOneWidget,
       );
+      // DESIGN 28 (29 Dec): the window now sits in the middle of the
+      // screen (ny_quick_pages_folder_test.dart), above the bar.
       final window = tester.getRect(_key('home-quick-pages'));
       final bar = tester.getRect(_key('home-flat-bar'));
-      expect(bar.top - window.bottom, closeTo(8, 1));
-      expect(bar.right - window.right, closeTo(15, 1));
+      expect(window.bottom, lessThan(bar.top));
+      expect(window.center.dx, closeTo(bar.center.dx, 1));
       await shot(tester, 't18-06-quick-pages');
       await close(tester);
     });

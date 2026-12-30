@@ -45,6 +45,8 @@ void main() {
     await _home(tester);
     expect(await tapGoOnline(tester), isTrue);
     await advanceAnimation(tester, const Duration(milliseconds: 1800));
+    // New Year design 19: the light goes once around, then "ON".
+    await settleGoButton(tester);
     expect(find.text('Go'), findsNothing);
     expect(find.text('ON'), findsOneWidget);
     expect(await goOffline(tester), isTrue);
@@ -57,6 +59,7 @@ void main() {
     await _home(tester);
     expect(await tapGoOnline(tester), isTrue);
     await advanceAnimation(tester, const Duration(milliseconds: 1200));
+    await settleGoButton(tester);
     await openPanel(tester);
     expect(byKey('home-go-hand'), findsOneWidget);
     expect(await goOffline(tester), isTrue);
