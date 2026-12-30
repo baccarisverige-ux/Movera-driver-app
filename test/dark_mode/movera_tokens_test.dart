@@ -212,6 +212,12 @@ void main() {
     expect(l.mapWords, const Color(0xFF3F4A52));
     // Dark: the route's far end is the offer motion's light Movera green.
     expect(d.routeFar, DriverRouteStyle.pickupLight);
+    expect(l.schedTabs, const Color(0xFFE2E5EC));
+    expect(l.ridePillGrey, const Color(0xFFEEF0F4));
+    expect(l.ridePillGreen, const Color(0xFFDDF1E5));
+    expect(l.ridePillGreenText, const Color(0xFF256B41));
+    expect(l.rideRailDots, const Color(0xFFC4C8D0));
+    expect(l.schedNoteBody, const Color(0xFF6B717B));
   });
 
   test('the light theme is the old theme plus the light tokens', () {
@@ -269,6 +275,8 @@ void main() {
       'dialogMuted': d.dialogMuted,
       'bioRowInk': d.bioRowInk,
       'mapWords': d.mapWords,
+      'schedNoteBody': d.schedNoteBody,
+      'ridePillGreenText': d.ridePillGreenText,
       'rideText': d.rideText,
       'rideQuiet': d.rideQuiet,
       'rideBlueText': d.rideBlueText,

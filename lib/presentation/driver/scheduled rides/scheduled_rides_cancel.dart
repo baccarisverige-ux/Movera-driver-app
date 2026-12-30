@@ -71,7 +71,12 @@ class _CancelConfirmationSheet extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       MoveraInset(
-        child: KeepWordsText(reason.title, style: MoveraPageText.row),
+        child: KeepWordsText(
+          reason.title,
+          style: MoveraPageText.row.copyWith(
+            color: MoveraTokens.of(context).text,
+          ),
+        ),
       ),
       if (ScheduledRideStore.isLateCancel(ride)) ...[
         const SizedBox(height: 10),
@@ -114,7 +119,7 @@ class _RealReservationMap extends StatelessWidget {
     route: bookedRoutePoints(request),
     fitPadding: 36,
     // Join (ANSWERS-G 02:17): the details map's route line is blue.
-    lineColor: const Color(0xFF058CFF),
+    lineColor: MoveraTokens.of(context).brand,
     markerIcon: _pin,
     markerAnchor: (_) => RidePins.anchor,
   );

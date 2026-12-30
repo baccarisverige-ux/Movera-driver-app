@@ -97,30 +97,6 @@ void main() {
 
   /// The share of the screen that is light (luminance above .5): a page
   /// left light in dark mode shows up here even when its texts read.
-  Future<double> lightShare(WidgetTester t, GlobalKey key) async {
-    final boundary =
-        key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
-    return (await t.runAsync(() async {
-      final image = await boundary.toImage();
-      final bytes = (await image.toByteData(
-        format: ui.ImageByteFormat.rawRgba,
-      ))!;
-      var lit = 0;
-      final n = image.width * image.height;
-      for (var i = 0; i < n; i++) {
-        final c = Color.fromARGB(
-          255,
-          bytes.getUint8(i * 4),
-          bytes.getUint8(i * 4 + 1),
-          bytes.getUint8(i * 4 + 2),
-        );
-        if (luminance(c) > .5) lit++;
-      }
-      image.dispose();
-      return lit / n;
-    }))!;
-  }
-
   Future<void> shot(WidgetTester t, GlobalKey key, String name) async {
     if (shots == null) return;
     final render =
@@ -152,7 +128,7 @@ void main() {
       await shot(t, key, '$name-${mode.name}');
       issues.addAll(await contrastIssuesOnScreen(t, key, mode: mode));
       if (mode == ThemeMode.dark) {
-        final share = await lightShare(t, key);
+        final share = await lightShareOnScreen(t, key);
         expect(
           share,
           lessThanOrEqualTo(_lightAllowed[name] ?? .02),

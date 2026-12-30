@@ -43,13 +43,13 @@ class _ScheduledRideDetailsScreen extends StatelessWidget {
                   60,
             ),
           _buildRouteMap(context),
-          _buildHero(row),
+          _buildHero(context, row),
           _gap,
-          _buildRouteCard(),
+          _buildRouteCard(context),
           const SizedBox(height: 9.8),
           MoveraSection(ride.accepted ? tr.schedBeforeThisRide : tr.goodToKnow),
           const SizedBox(height: 5),
-          _buildPlanCard(),
+          _buildPlanCard(context),
           if (ride.accepted) ...[_gap, _buildCommitmentCard()],
         ],
       ),
@@ -72,7 +72,12 @@ class _ScheduledRideDetailsScreen extends StatelessWidget {
           if (real)
             _RealReservationMap(request: route)
           else
-            CustomPaint(painter: _BookedRoutePreviewPainter.of(route)),
+            CustomPaint(
+              painter: _BookedRoutePreviewPainter.of(
+                route,
+                night: Theme.of(context).brightness == Brightness.dark,
+              ),
+            ),
           PositionedDirectional(
             start: 11.7,
             end: 11.7,
@@ -113,7 +118,7 @@ class _ScheduledRideDetailsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildHero(ServerReservation? row) => MoveraBand(
+  Widget _buildHero(BuildContext context, ServerReservation? row) => MoveraBand(
     separator: MoveraSeparator.text,
     children: [
       Padding(
@@ -131,6 +136,7 @@ class _ScheduledRideDetailsScreen extends StatelessWidget {
                   ride.price,
                   style: MoveraPageText.style(
                     21.5,
+                    color: MoveraTokens.of(context).text,
                     weight: FontWeight.w700,
                     line: 26,
                     spacing: -.5,
@@ -157,7 +163,7 @@ class _ScheduledRideDetailsScreen extends StatelessWidget {
               ride.when,
               style: MoveraPageText.style(
                 14.3,
-                color: const Color(0xFF4A4D55),
+                color: MoveraTokens.of(context).profileMeta,
                 line: 20,
               ),
             ),
@@ -176,7 +182,7 @@ class _ScheduledRideDetailsScreen extends StatelessWidget {
                 ride.facts,
                 style: MoveraPageText.style(
                   14.3,
-                  color: const Color(0xFF4A4D55),
+                  color: MoveraTokens.of(context).profileMeta,
                   line: 20,
                 ),
               ),
@@ -187,7 +193,7 @@ class _ScheduledRideDetailsScreen extends StatelessWidget {
     ],
   );
 
-  Widget _buildRouteCard() => MoveraBand(
+  Widget _buildRouteCard(BuildContext context) => MoveraBand(
     children: [
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 15.64, vertical: 9.8),
@@ -206,7 +212,7 @@ class _ScheduledRideDetailsScreen extends StatelessWidget {
                   label,
                   style: MoveraPageText.style(
                     12.1,
-                    color: MoveraPageColors.second,
+                    color: MoveraTokens.of(context).textSecond,
                     line: 16,
                   ),
                 ),
@@ -214,6 +220,7 @@ class _ScheduledRideDetailsScreen extends StatelessWidget {
                   address,
                   style: MoveraPageText.style(
                     15.3,
+                    color: MoveraTokens.of(context).text,
                     weight: FontWeight.w500,
                     line: 19.5,
                   ),
@@ -228,16 +235,16 @@ class _ScheduledRideDetailsScreen extends StatelessWidget {
   );
 
   /// From the words of the row (168 px in wsd1).
-  static const _planLine = Padding(
+  static Widget _planLine(BuildContext context) => Padding(
     padding: EdgeInsetsDirectional.only(start: 54.7, end: 15.64),
     child: Divider(
       height: .98,
       thickness: .98,
-      color: MoveraPageColors.separator,
+      color: MoveraTokens.of(context).line,
     ),
   );
 
-  Widget _buildPlanCard() => MoveraBand(
+  Widget _buildPlanCard(BuildContext context) => MoveraBand(
     separator: MoveraSeparator.none,
     children: [
       _PlanRow(
@@ -245,7 +252,7 @@ class _ScheduledRideDetailsScreen extends StatelessWidget {
         title: tr.schedBeReadyEarly,
         body: tr.schedGoOnlineMinBefore('${_onlineBefore()}'),
       ),
-      _planLine,
+      _planLine(context),
       _PlanRow(
         icon: MoveraIcon.routing2,
         title: tr.schedTripsOnTheWay,
@@ -253,7 +260,7 @@ class _ScheduledRideDetailsScreen extends StatelessWidget {
             ? tr.schedOnlyTripsToward
             : tr.schedStillReceiveRides,
       ),
-      _planLine,
+      _planLine(context),
       _PlanRow(
         icon: MoveraIcon.calendar,
         title: tr.schedPlansChanged,
@@ -285,7 +292,7 @@ class _ScheduledRideDetailsScreen extends StatelessWidget {
   );
 
   Widget _buildBottomAction(BuildContext context) => MoveraBottomBar(
-    color: Colors.white,
+    color: MoveraTokens.of(context).surfaceRaised,
     child: ride.accepted
         ? MoveraButton.white(
             label: tr.schedCancelReservation,
@@ -356,6 +363,7 @@ class _PlanRow extends StatelessWidget {
                 title,
                 style: MoveraPageText.style(
                   15,
+                  color: MoveraTokens.of(context).text,
                   weight: FontWeight.w500,
                   line: 19.5,
                 ),
@@ -364,7 +372,7 @@ class _PlanRow extends StatelessWidget {
                 body,
                 style: MoveraPageText.style(
                   12.7,
-                  color: const Color(0xFF6B717B),
+                  color: MoveraTokens.of(context).schedNoteBody,
                   line: 16.3,
                 ),
               ),

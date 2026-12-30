@@ -68,7 +68,7 @@ class _ScheduledNote extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: MoveraTokens.of(context).surfaceRaised,
         borderRadius: BorderRadius.circular(12.4),
       ),
       child: _NoteWords(icon: icon, title: title, body: body, warn: warn),
@@ -96,16 +96,28 @@ class _NoteWords extends StatelessWidget {
     children: [
       MoveraPageIcon(
         icon,
-        color: warn ? MoveraPageColors.amber : MoveraPageColors.icon,
+        color: warn
+            ? MoveraTokens.of(context).warning
+            : MoveraTokens.of(context).icon,
       ),
       const SizedBox(width: 12),
       Expanded(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            KeepWordsText(title, style: MoveraPageText.row),
+            KeepWordsText(
+              title,
+              style: MoveraPageText.row.copyWith(
+                color: MoveraTokens.of(context).text,
+              ),
+            ),
             const SizedBox(height: 1),
-            KeepWordsText(body, style: MoveraPageText.second),
+            KeepWordsText(
+              body,
+              style: MoveraPageText.second.copyWith(
+                color: MoveraTokens.of(context).textSecond,
+              ),
+            ),
           ],
         ),
       ),
@@ -236,7 +248,7 @@ class _LateCancelWarning extends StatelessWidget {
       style: MoveraPageText.style(
         14,
         weight: FontWeight.w500,
-        color: MoveraPageColors.amber,
+        color: MoveraTokens.of(context).warning,
         line: 19.7,
       ),
     );

@@ -283,7 +283,9 @@ class _ScheduledRidesScreenState extends State<ScheduledRidesScreen> {
                         KeepWordsText(
                           tr.schedNoneYet,
                           textAlign: TextAlign.center,
-                          style: MoveraPageText.notice,
+                          style: MoveraPageText.notice.copyWith(
+                            color: MoveraTokens.of(context).notice,
+                          ),
                         ),
                       ],
                     ),
@@ -471,7 +473,7 @@ class _ScheduledRidesScreenState extends State<ScheduledRidesScreen> {
           bottom: 4.4,
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: const Color(0xFFE2E5EC),
+              color: MoveraTokens.of(context).schedTabs,
               borderRadius: BorderRadius.circular(17.6),
             ),
           ),
@@ -504,7 +506,7 @@ class _ScheduledRidesScreenState extends State<ScheduledRidesScreen> {
             constraints: const BoxConstraints(minHeight: 30),
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: selected ? Colors.white : null,
+              color: selected ? MoveraTokens.of(context).surfaceRaised : null,
               borderRadius: BorderRadius.circular(15),
             ),
             child: keepWordsText(
@@ -515,8 +517,8 @@ class _ScheduledRidesScreenState extends State<ScheduledRidesScreen> {
                 14.3,
                 weight: selected ? FontWeight.w600 : FontWeight.w500,
                 color: selected
-                    ? MoveraPageColors.ink
-                    : MoveraPageColors.notice,
+                    ? MoveraTokens.of(context).text
+                    : MoveraTokens.of(context).notice,
               ),
             ),
           ),
