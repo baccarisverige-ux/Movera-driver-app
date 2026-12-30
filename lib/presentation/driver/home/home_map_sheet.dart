@@ -722,7 +722,7 @@ extension _HomeMapSheet on _DriverHomeState {
   Widget _buildRadarMapBackdrop() {
     return SizedBox.expand(
       child: !_HomeStartPosition(this)._mapReady
-          ? _HomeStartPosition(this)._locating()
+          ? _HomeStartPosition(this)._locating(context)
           : CustomGoogleMap(
               key: _homeMapKey,
               initialPosition: _initialPosition,
@@ -805,7 +805,7 @@ extension _HomeMapSheet on _DriverHomeState {
       child: Stack(
         children: [
           if (!_HomeStartPosition(this)._mapReady)
-            _HomeStartPosition(this)._locating()
+            _HomeStartPosition(this)._locating(context)
           else
             ListenableBuilder(
               // G4-F6: the admin's events, and their icon once painted.

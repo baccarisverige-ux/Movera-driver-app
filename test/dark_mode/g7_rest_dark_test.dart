@@ -7,9 +7,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_maps_flutter_platform_interface/google_maps_flutter_platform_interface.dart';
+import 'package:movera/core/admin/driver_home_admin_content.dart';
 import 'package:movera/core/appearance/driver_appearance.dart';
 import 'package:movera/core/cleaning_fee/cleaning_claim.dart';
 import 'package:movera/core/content/driver_content.dart';
+import 'package:movera/core/events/driver_events.dart';
 import 'package:movera/core/history/driver_trip_details.dart';
 import 'package:movera/core/history/trip_history.dart';
 import 'package:movera/core/live/fix_freshness.dart';
@@ -28,6 +30,10 @@ import 'package:movera/presentation/driver/content/driver_content_gate.dart';
 import 'package:movera/presentation/driver/content/min_version_screen.dart';
 import 'package:movera/presentation/driver/content/stale_position_banner.dart';
 import 'package:movera/presentation/driver/destination%20mode/destination_picker.dart';
+import 'package:movera/presentation/driver/home/components/app_update_sheet.dart';
+import 'package:movera/presentation/driver/home/components/destination_island.dart';
+import 'package:movera/presentation/driver/home/components/event_details_sheet.dart';
+import 'package:movera/presentation/driver/home/components/trip_problem_sheet.dart';
 import 'package:movera/presentation/driver/my%20queue%20position/components/in_airport_queue.dart';
 import 'package:movera/presentation/driver/my%20queue%20position/my_queue_pos.dart';
 import 'package:movera/presentation/driver/notifications/server_notifications_screen.dart';
@@ -557,6 +563,101 @@ void main() {
     );
   });
 
+  Widget opener(void Function(BuildContext context) open) => Scaffold(
+    body: Builder(
+      builder: (context) =>
+          TextButton(onPressed: () => open(context), child: const Text('open')),
+    ),
+  );
+  Future<void> tapOpen(WidgetTester t) async {
+    await t.tap(find.text('open'));
+    await t.pump(const Duration(milliseconds: 600));
+  }
+
+  testWidgets('Home: the app update sheet', (t) async {
+    await expectBothModes(
+      t,
+      'g7-app-update',
+      () => Align(
+        alignment: Alignment.bottomCenter,
+        child: AppUpdateSheet(
+          update: AppUpdateAdminConfig(
+            enabled: true,
+            latestVersion: '2.0.0',
+            minimumVersion: '1.0.0',
+            title: 'Update available',
+            message: 'Install the latest version.',
+            actionLabel: 'Update now',
+            dismissLabel: 'Later',
+            mandatory: false,
+            updateUrl: 'https://example.com/app',
+          ),
+        ),
+      ),
+    );
+  });
+
+  testWidgets('Home: the trip problem sheet', (t) async {
+    await expectBothModes(
+      t,
+      'g7-trip-problem',
+      () => opener(
+        (context) => showTripProblemSheet(
+          context,
+          title: 'The trip could not start',
+          message: 'Check your connection and try again.',
+          actionLabel: 'Try again',
+          onAction: () {},
+        ),
+      ),
+      open: tapOpen,
+    );
+  });
+
+  testWidgets('Home: the destination details sheet', (t) async {
+    await expectBothModes(
+      t,
+      'g7-destination-details',
+      () => opener(
+        (context) => showDestinationDetailsSheet(
+          context,
+          place: 'Sergels torg',
+          address: 'Sergels torg 1, Stockholm',
+          summary: '2 trips toward it',
+          until: 'Until 18:00',
+          onShowRoute: () {},
+          onTurnOff: () {},
+        ),
+      ),
+      open: tapOpen,
+    );
+  });
+
+  testWidgets('Home: the event details sheet', (t) async {
+    await expectBothModes(
+      t,
+      'g7-event-details',
+      () => Align(
+        alignment: Alignment.bottomCenter,
+        child: EventDetailsSheet(
+          event: DriverEvent.tryParse({
+            'eventId': 'evt_1',
+            'name': 'Friends Arena',
+            'location': {'lat': 59.3727, 'lng': 18.0003},
+            'startsAt': '2026-11-07T17:00:00.000Z',
+            'endsAt': '2026-11-07T21:00:00.000Z',
+            'running': false,
+            'title': 'Concert at Friends Arena',
+            'description': 'About 50 000 visitors.',
+            'pickupNote': 'Use the north gate, lane 3.',
+            'language': 'en',
+          })!,
+          now: DateTime.utc(2026, 11, 7, 12),
+        ),
+      ),
+    );
+  });
+
   testWidgets('Destination mode: the picker with places', (t) async {
     await expectBothModes(
       t,
@@ -749,6 +850,14 @@ void _webShell() {
 
 /// DARK: how much of a screen may stay light, and why (default 2 %).
 const _lightAllowed = <String, double>{
+  // The ink buttons turn light with dark words in dark (PROPOSAL, as the
+  // dialogs): Update now, Try again, Turn off destination. The update
+  // sheet's heavy words fall back to the test font's blocks.
+  'g7-app-update': .075,
+  'g7-trip-problem': .06,
+  'g7-destination-details': .06,
+  // The event's blue "Drive there" and its picture tile.
+  'g7-event-details': .03,
   // The ink Update button turns light with dark words in dark (PROPOSAL,
   // as the dialogs' main button): one wide button, about 6 %.
   'g7-min-version': .07,
@@ -772,7 +881,13 @@ const _oldGrey = "the old palette's subtitle grey #909090 on white";
 
 const _slateGrey = "the safety sheet's grey #7D898F on white";
 
+const _updateGrey = "the update sheet's grey #7D898F on #F9FBFA";
+
 const _lightToday = <String, (double, String)>{
+  'g7-app-update: Install the latest version.': (3.46, _updateGrey),
+  'g7-app-update: Installed: dev': (3.46, _updateGrey),
+  'g7-app-update: Version 2.0.0': (4.39, 'green #19865C on #F9FBFA'),
+  'g7-event-details: Pickup': (4.38, 'the label grey #737984 on white'),
   'g7-safety-toolkit: SOS': (4.28, 'white on the Ride Check red E5372A'),
   'g7-safety-toolkit: Calls 112 and alerts Movera': (
     3.82,

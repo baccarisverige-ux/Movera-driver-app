@@ -156,7 +156,9 @@ class _EventDetailsSheetState extends State<EventDetailsSheet> {
                 : tr.googleMapsIsUnavailable,
             key: const ValueKey<String>('event-details-drive-failed'),
             textAlign: TextAlign.center,
-            style: StraightSheet.label.copyWith(color: const Color(0xFFCB424B)),
+            style: StraightSheet.label(
+              context,
+            ).copyWith(color: MoveraTokens.of(context).contentRed),
           ),
         ),
       RideQuestionPill(
@@ -174,7 +176,7 @@ class _EventDetailsSheetState extends State<EventDetailsSheet> {
     padding: const EdgeInsets.fromLTRB(17.5, 8.7, 17.5, 15.7),
     child: Column(
       children: [
-        const RideQuestionGrip(36.7, 3.5, Color(0xFFDDE0E6)),
+        RideQuestionGrip(36.7, 3.5, MoveraTokens.of(context).startGrip),
         const SizedBox(height: 17.5),
         Row(
           children: [
@@ -188,14 +190,14 @@ class _EventDetailsSheetState extends State<EventDetailsSheet> {
                     header: true,
                     child: KeepWordsText(
                       widget.event.title,
-                      style: StraightSheet.title,
+                      style: StraightSheet.title(context),
                     ),
                   ),
                   const SizedBox(height: 6.1),
                   DecoratedBox(
                     key: const ValueKey<String>('event-details-status'),
                     decoration: BoxDecoration(
-                      color: RideSheet.grey,
+                      color: MoveraTokens.of(context).greyButton,
                       borderRadius: BorderRadius.circular(13.1),
                     ),
                     child: Padding(
@@ -203,7 +205,7 @@ class _EventDetailsSheetState extends State<EventDetailsSheet> {
                         horizontal: 10.5,
                         vertical: 4.4,
                       ),
-                      child: KeepWordsText(status, style: _status),
+                      child: KeepWordsText(status, style: _status(context)),
                     ),
                   ),
                 ],
@@ -215,10 +217,10 @@ class _EventDetailsSheetState extends State<EventDetailsSheet> {
     ),
   );
 
-  static final _status = MoveraPageText.style(
+  static TextStyle _status(BuildContext context) => MoveraPageText.style(
     13.1,
     weight: FontWeight.w700,
-    color: RideSheet.ink,
+    color: MoveraTokens.of(context).rideInk,
     line: 15.8,
   );
 }

@@ -291,6 +291,20 @@ void main() {
     expect(l.safeRowIcon, const Color(0xFF4D5A61));
     expect(l.safeChevron, const Color(0xFF98A3A8));
     expect(l.safeHandle, const Color(0xFFD6DDE0));
+    expect(l.updHandle, const Color(0xFFD7DEDB));
+    expect(l.updTint, const Color(0xFFE6F5EE));
+    expect(l.updDismiss, const Color(0xFF66737A));
+    expect(l.problemMuted, const Color(0xFF5E6461));
+    expect(l.islandInk, const Color(0xFF111315));
+    expect(l.islandTile, const Color(0xFFF1F3F5));
+    expect(l.islandBorder, const Color(0xFFDADEE1));
+    expect(l.locatingGround, const Color(0xFFEEF0F2));
+    expect(l.locatingDot, const Color(0xFF8A939B));
+    expect(l.locatingText, const Color(0xFF5F6B72));
+    expect(l.todayLine, const Color(0xFFEDEFF0));
+    expect(l.todayBorder, const Color(0xFFE7E9EA));
+    expect(l.mapWait, const Color(0xFFE6EAED));
+    expect(l.stopSquare, const Color(0xFF8E929C));
   });
 
   test('the light theme is the old theme plus the light tokens', () {
@@ -348,6 +362,10 @@ void main() {
       'dialogMuted': d.dialogMuted,
       'bioRowInk': d.bioRowInk,
       'mapWords': d.mapWords,
+      'locatingText': d.locatingText,
+      'islandInk': d.islandInk,
+      'problemMuted': d.problemMuted,
+      'updDismiss': d.updDismiss,
       'safeBadText': d.safeBadText,
       'safeOkText': d.safeOkText,
       'slateMuted': d.slateMuted,

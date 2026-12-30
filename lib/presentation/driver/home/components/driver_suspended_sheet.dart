@@ -229,8 +229,8 @@ class _EmergencyCallState extends State<_EmergencyCall> {
               liveRegion: true,
               child: Text(
                 tr.couldNotOpenDialerDial112,
-                style: const TextStyle(
-                  color: Color(0xFF7A2E2A),
+                style: TextStyle(
+                  color: MoveraTokens.of(context).safeBadText,
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                 ),

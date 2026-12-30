@@ -1,3 +1,4 @@
+import 'package:movera/widgets/movera_page_style.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/widgets/owned_route_exit.dart';
 import 'package:flutter/material.dart';
@@ -12,11 +13,12 @@ Future<void> showTripProblemSheet(
   required String actionLabel,
   required VoidCallback onAction,
 }) {
-  const ink = Color(0xFF111614);
-  const muted = Color(0xFF5E6461);
+  final k = MoveraTokens.of(context);
+  final ink = k.contentInk;
+  final muted = k.problemMuted;
   return showModalBottomSheet<void>(
     context: context,
-    backgroundColor: Colors.white,
+    backgroundColor: k.surfaceRaised,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
     ),
@@ -31,7 +33,7 @@ Future<void> showTripProblemSheet(
           children: [
             Text(
               title,
-              style: const TextStyle(
+              style: TextStyle(
                 color: ink,
                 fontSize: 20,
                 fontWeight: FontWeight.w700,
@@ -40,7 +42,7 @@ Future<void> showTripProblemSheet(
             const SizedBox(height: 6),
             Text(
               message,
-              style: const TextStyle(color: muted, fontSize: 15, height: 1.35),
+              style: TextStyle(color: muted, fontSize: 15, height: 1.35),
             ),
             const SizedBox(height: 20),
             FilledButton(
@@ -51,7 +53,7 @@ Future<void> showTripProblemSheet(
               },
               style: FilledButton.styleFrom(
                 backgroundColor: ink,
-                foregroundColor: Colors.white,
+                foregroundColor: k.contentOnInk,
                 minimumSize: const Size.fromHeight(50),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),

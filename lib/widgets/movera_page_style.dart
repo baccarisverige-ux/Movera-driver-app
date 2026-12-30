@@ -252,6 +252,20 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
     required this.safeRowIcon,
     required this.safeChevron,
     required this.safeHandle,
+    required this.updHandle,
+    required this.updTint,
+    required this.updDismiss,
+    required this.problemMuted,
+    required this.islandInk,
+    required this.islandTile,
+    required this.islandBorder,
+    required this.locatingGround,
+    required this.locatingDot,
+    required this.locatingText,
+    required this.todayLine,
+    required this.todayBorder,
+    required this.mapWait,
+    required this.stopSquare,
     required this.nextBlue,
   });
 
@@ -983,6 +997,48 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
 
   /// G7: safety toolkit sheet handle.
   final Color safeHandle;
+
+  /// G7: app update sheet handle.
+  final Color updHandle;
+
+  /// G7: app update sheet icon tile.
+  final Color updTint;
+
+  /// G7: app update sheet Later words.
+  final Color updDismiss;
+
+  /// G7: trip problem sheet grey words.
+  final Color problemMuted;
+
+  /// G7: destination details sheet words and icons.
+  final Color islandInk;
+
+  /// G7: destination details icon tile.
+  final Color islandTile;
+
+  /// G7: destination details outlined button.
+  final Color islandBorder;
+
+  /// G7: Home map ground while the first position is found (dark: the night land).
+  final Color locatingGround;
+
+  /// G7: the locating dot.
+  final Color locatingDot;
+
+  /// G7: Finding your location words.
+  final Color locatingText;
+
+  /// G7: Home details sheet row lines.
+  final Color todayLine;
+
+  /// G7: Home details sheet card edge.
+  final Color todayBorder;
+
+  /// G7: the reservation route page ground under its map (dark: the night land).
+  final Color mapWait;
+
+  /// G7: the stop square in the reservation and event sheets.
+  final Color stopSquare;
 
   /// The next-trip card's icon. Dark: PROPOSAL (hue lifted to 4.5:1).
   final Color nextBlue;

@@ -77,12 +77,13 @@ extension _HomeMapPanels on _DriverHomeState {
     required MoveraMark mark,
     required String label,
     String? value,
-    Color valueColor = const Color(0xFF111614),
+    Color? valueColor,
     bool dot = false,
     VoidCallback? onTap,
     bool last = false,
   }) {
-    const ink = Color(0xFF111614);
+    final ink = MoveraTokens.of(context).contentInk;
+    final valueInk = valueColor ?? ink;
     // From text 1.6 the row grows and the value stands under its label.
     final large = isLargeText(context);
     final words = value == null
@@ -90,7 +91,7 @@ extension _HomeMapPanels on _DriverHomeState {
         : Text(
             value,
             style: TextStyle(
-              color: valueColor,
+              color: valueInk,
               fontSize: 15,
               fontWeight: FontWeight.w600,
             ),
@@ -104,7 +105,9 @@ extension _HomeMapPanels on _DriverHomeState {
         decoration: BoxDecoration(
           border: last
               ? null
-              : const Border(bottom: BorderSide(color: Color(0xFFEDEFF0))),
+              : Border(
+                  bottom: BorderSide(color: MoveraTokens.of(context).todayLine),
+                ),
         ),
         child: Row(
           children: [
@@ -113,7 +116,7 @@ extension _HomeMapPanels on _DriverHomeState {
             Expanded(
               child: _rowLabel(
                 label,
-                const TextStyle(
+                TextStyle(
                   color: ink,
                   fontSize: 15.5,
                   fontWeight: FontWeight.w500,
@@ -126,7 +129,7 @@ extension _HomeMapPanels on _DriverHomeState {
                 width: 7,
                 height: 7,
                 decoration: BoxDecoration(
-                  color: valueColor,
+                  color: valueInk,
                   shape: BoxShape.circle,
                 ),
               ),
@@ -134,11 +137,11 @@ extension _HomeMapPanels on _DriverHomeState {
             ],
             if (words != null && !large) ...[const SizedBox(width: 6), words],
             if (onTap != null)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.only(left: 6),
                 child: Icon(
                   Icons.chevron_right_rounded,
-                  color: Color(0xFFB4BBB8),
+                  color: MoveraTokens.of(context).cleanChevron,
                   size: 22,
                 ),
               ),
@@ -170,9 +173,9 @@ extension _HomeMapPanels on _DriverHomeState {
   Widget _todayGroup(List<Widget Function(bool last)> rows) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: MoveraTokens.of(context).surfaceRaised,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE7E9EA)),
+        border: Border.all(color: MoveraTokens.of(context).todayBorder),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -397,7 +400,7 @@ extension _HomeMapPanels on _DriverHomeState {
   }) {
     return showModalBottomSheet<void>(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: MoveraTokens.of(context).surfaceRaised,
       showDragHandle: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),

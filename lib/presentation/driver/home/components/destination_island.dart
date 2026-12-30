@@ -1,3 +1,4 @@
+import 'package:movera/widgets/movera_page_style.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 
 import 'dart:async';
@@ -92,11 +93,12 @@ Future<void> showDestinationDetailsSheet(
   required VoidCallback onShowRoute,
   required VoidCallback? onTurnOff,
 }) {
-  const ink = Color(0xFF111315);
-  const muted = Color(0xFF5D646C);
+  final k = MoveraTokens.of(context);
+  final ink = k.islandInk;
+  final muted = k.offerSub;
   return showModalBottomSheet<void>(
     context: context,
-    backgroundColor: Colors.white,
+    backgroundColor: k.surfaceRaised,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
     ),
@@ -119,17 +121,14 @@ Future<void> showDestinationDetailsSheet(
                       height: 42,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF1F3F5),
+                        color: k.islandTile,
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: SvgPicture.asset(
                         AppAssets.solarMapPoint,
                         width: 22,
                         height: 22,
-                        colorFilter: const ColorFilter.mode(
-                          ink,
-                          BlendMode.srcIn,
-                        ),
+                        colorFilter: ColorFilter.mode(ink, BlendMode.srcIn),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -141,7 +140,7 @@ Future<void> showDestinationDetailsSheet(
                             place,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: ink,
                               fontSize: 19,
                               fontWeight: FontWeight.w800,
@@ -152,7 +151,7 @@ Future<void> showDestinationDetailsSheet(
                             address,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(color: muted, fontSize: 13),
+                            style: TextStyle(color: muted, fontSize: 13),
                           ),
                         ],
                       ),
@@ -166,7 +165,7 @@ Future<void> showDestinationDetailsSheet(
                       if (summary != null) summary,
                       if (until != null) tr.destinationModeUntilUntil(until),
                     ].join(' · '),
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: ink,
                       fontSize: 13.5,
                       fontWeight: FontWeight.w600,
@@ -185,7 +184,7 @@ Future<void> showDestinationDetailsSheet(
                     },
                     style: OutlinedButton.styleFrom(
                       foregroundColor: ink,
-                      side: const BorderSide(color: Color(0xFFDADEE1)),
+                      side: BorderSide(color: k.islandBorder),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
                       ),
@@ -214,7 +213,7 @@ Future<void> showDestinationDetailsSheet(
                           },
                     style: FilledButton.styleFrom(
                       backgroundColor: ink,
-                      foregroundColor: Colors.white,
+                      foregroundColor: k.contentOnInk,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
                       ),
