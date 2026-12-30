@@ -31,15 +31,15 @@ void main() {
     expect(at(evening), ThemeMode.dark);
   });
 
-  test('Auto without a position follows the phone (system)', () {
-    expect(
-      DriverAppearance.themeModeFor(
-        AppearanceMode.auto,
-        now: evening,
-        enabled: true,
-      ),
-      ThemeMode.system,
+  test('Auto without any position: the phone clock (PROPOSAL, TestFlight '
+      '123), no longer the phone setting', () {
+    ThemeMode at(DateTime t) => DriverAppearance.themeModeFor(
+      AppearanceMode.auto,
+      now: t,
+      enabled: true,
     );
+    expect(at(evening), ThemeMode.dark);
+    expect(at(noon), ThemeMode.light);
   });
 
   test('Light and Dark win over the sun', () {

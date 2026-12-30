@@ -30,6 +30,16 @@ class DriverStartPosition {
   /// zone of the position).
   static void Function()? onMoved;
 
+  static final List<void Function()> _movedListeners = [];
+
+  /// More listeners told when [cached] is set, besides [onMoved] (which the
+  /// live services hold): dark mode Auto (TestFlight 123).
+  static void addMovedListener(void Function() listener) =>
+      _movedListeners.add(listener);
+
+  static void removeMovedListener(void Function() listener) =>
+      _movedListeners.remove(listener);
+
   /// Saved position first, then the platform's last known fix.
   static Future<GeoPoint?> load({
     Future<SharedPreferences> Function()? prefs,
@@ -85,6 +95,9 @@ class DriverStartPosition {
   static GeoPoint _remember(GeoPoint point) {
     _memory = point;
     onMoved?.call();
+    for (final listener in List.of(_movedListeners)) {
+      listener();
+    }
     return point;
   }
 

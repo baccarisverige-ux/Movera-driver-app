@@ -112,7 +112,12 @@ String _night(String park, [String roads = '']) =>
 const String moveraNightParkFar = '#1E2F22';
 const String moveraNightParkNear = '#223F28';
 
-/// The night styles, band by band.
+/// The one night style, whatever the zoom (TestFlight 123): the near
+/// parks, the normal road weights.
+final String moveraNightStyle = moveraNightStyleNear;
+
+/// The night styles, band by band (kept; by night only the near one is
+/// sent since TestFlight 123).
 final String moveraNightStyleFar = _night(moveraNightParkFar);
 final String moveraNightStyleNear = _night(moveraNightParkNear);
 final String moveraNightStyleClose = _night(
@@ -161,13 +166,13 @@ enum MoveraMapStyleBand {
   }
 
   /// The style of this band, by night (dark mode) or by day.
-  String styleFor({required bool night}) => !night
-      ? style
-      : switch (this) {
-          MoveraMapStyleBand.far => moveraNightStyleFar,
-          MoveraMapStyleBand.near => moveraNightStyleNear,
-          MoveraMapStyleBand.close => moveraNightStyleClose,
-        };
+  ///
+  /// TestFlight 123 (owner, 30 Dec): by night ONE style for every band, so
+  /// the camera never swaps it: on the phone a new style redraws the base
+  /// map, which shows light for a moment while the finger zooms. Night
+  /// keeps the near parks; the close band's bolder roads are not drawn by
+  /// night (PROPOSAL, the simplest). By day the bands are as before.
+  String styleFor({required bool night}) => night ? moveraNightStyle : style;
 
   String get style => switch (this) {
     MoveraMapStyleBand.far => moveraMapStyleFar,

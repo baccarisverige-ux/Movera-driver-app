@@ -103,6 +103,23 @@ void main() {
             ..writeAsBytesSync(png!.buffer.asUint8List());
         });
       }
+      // TestFlight 123: nothing inside the page forces light (a local
+      // Theme, a second app or navigator without the app's theme).
+      expect(find.byType(MaterialApp), findsOneWidget);
+      for (final local in t.widgetList<Theme>(find.byType(Theme))) {
+        expect(
+          local.data.brightness,
+          Brightness.dark,
+          reason: '${entry.key}: a Theme inside the page is light',
+        );
+      }
+      for (final element in find.byType(Material).evaluate()) {
+        expect(
+          Theme.of(element).brightness,
+          Brightness.dark,
+          reason: '${entry.key}: a Material reads a light theme',
+        );
+      }
       final share = await lightShareOnScreen(t, key);
       // ignore: avoid_print
       print('WALK ${entry.key} ${(share * 100).toStringAsFixed(1)} %');
