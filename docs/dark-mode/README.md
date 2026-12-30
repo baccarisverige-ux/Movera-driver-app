@@ -510,7 +510,7 @@ These are the colours the guard (`test/dark_mode/hard_coded_colours_test.dart`) 
   in home/components, and one island literal left with the islands work
   (the hidden money dots now read the island's amount colour), so
   home/components stays 121; home went 16 -> 15 (the location dot's border
-  is the island fill). The patch file is kept (Rule 21) but NOT applied.
+  is the island fill). `join-with-main.patch`: applied in the merge f47bf50 (by its recount on the joined tree, not by `git apply`), kept for the record (Rule 21).
 
 - Apply `join-with-main.patch` (git apply) in the commit that merges main into the dark-mode work, not before. Main's `new_year_island.dart:45` `NoticeLook.radarGreen = Color(0xFF22C55E)` (train D, #855) is a fixed colour (the island stays light in both modes).
 - It raises `lib/presentation/driver/home/components` from 121 to 122 (total 840 → 841) and regenerates hard-coded-colours.md (fixed 502 → 503, all 703 → 704).
