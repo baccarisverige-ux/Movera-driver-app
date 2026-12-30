@@ -78,3 +78,42 @@ The pictures come from `test/dark_mode/g2_offer_dark_test.dart` (`DARK_SHOTS=<fo
 - Cancel reasons "Doesn't count" green #1F8A4C: 4.38:1. Confirm sheet "You get" green #2FB35C: 2.72:1.
 - Rider cancelled grey #6D797F on #F8FAF9: 4.27:1.
 - Ride start grey #737984: 4.38:1.
+
+## G3 (the night map, the route, the marks, the top island)
+
+| Picture | What it shows |
+|---|---|
+| `g3-ride-dark.png` / `-light.png` | **A running ride on the map** (to the pickup): the route, the car and the pickup pin, night style / day style. |
+| `g3-home-dark-island-white.png` | Home by night, the top island and the round buttons **white as today** (the default). |
+| `g3-home-dark-island-dark.png` | Home by night, the top island and the round buttons **dark** (`HomeIslandLook.darkWithApp = true`). |
+| `g3-home-light.png` | Home by day: as today, whatever the setting. |
+
+The pictures come from `test/dark_mode/g3_night_map_test.dart` (`DARK_SHOTS=<folder>`). **The map in the pictures is a stand-in** (`test/dark_mode/painted_map_platform.dart`): a test cannot load Google's tiles, so it paints streets, water, a park and labels **in the colours of the style the app sends**, and the app's own route lines and marker pictures. It shows the colours, not Google's real drawing.
+
+**The night map (PROPOSAL).** `lib/styles/movera_map_style.dart` has a night style for each zoom band, the same rules as by day (the same things hidden and shown, checked by a test), only the colours change: land 1C242C (the app's dark card), roads 303A3F, main roads 54575E, water 1F495C, parks 1E2F22 / 223F28, labels B4B8C0 with a 111518 outline, town names 8AA5B3. By day the style is today's exactly. It is the same map: no new map call, no new map cost. `CustomGoogleMap` sends the night style when the app is dark; the map keeps running (a style change is an option update, not a new map).
+
+**Auto at sunset during a ride** (tested): the style changes on the same map (one map, never rebuilt), the route and every mark stay (nothing taken off), and back again at sunrise.
+
+**The route line by night.** The line runs from the Movera green to the Movera dark 12201C by day. 12201C cannot be seen on the night land, so by night it ends on the lighter Movera green 8ADBA3 (the offer motion's own green). The straight estimate becomes the dark grey 8E939C at 50 %; the offer card's line becomes C9CCD3 on a 111518 edge. Every night route colour is at least 3:1 on the night land (tested). Only the colour on the map changes; the screens keep their day colours.
+
+**Marks that stay as they are (pictures with their own white ground or white edge):**
+
+- the car (blue arrow with a white edge, `driver_car_marker`);
+- pickup / stop / drop-off pins (white drop, `route_mark_pins`);
+- the destination mark (`movera_destination_marker`), the rider's pin (`rider_pin_marker`), the event mark (`movera_event_marker`).
+
+They read on the night map as they are (see `g3-ride-dark.png`).
+
+**Not changed:** the navigation banner (black with white words), the trip's black island, the SOS / Call 112 / Ride Check reds, the "Location updating…" chip (white).
+
+**The top island and Home's round buttons: the owner decides.** One line in code, `HomeIslandLook.darkWithApp` in `lib/presentation/driver/home/components/home_island.dart`:
+
+- `false` (today's look, the default): white island and white round buttons on the night map. "LAST TRIP" keeps its light grey 8F9197 on white, 3.15:1 (as in G1).
+- `true`: by night the island and the buttons are dark (1C242C, edge 303A3F), words F1F2F7 / B4B8C0, menu and search icons C9CCD3, blue 79A2ED, green 1EB958, fee green 26B950. "LAST TRIP" becomes 8E939C on 1C242C (5.0:1).
+- By day it is white either way.
+
+**Asked: the cloud Map ID.** When a build has a Google cloud Map ID (`--dart-define=MOVERA_GOOGLE_MAP_ID` in the app, the `movera-google-map-id` tag on the web page), Google draws the map with the style saved in the Google Cloud console, and the app's style is not used, by day or by night. The map package in the app (google_maps_flutter 2.13) cannot switch a cloud map to dark while it runs. From here I cannot see whether the store builds have a Map ID (the CI variable `DRIVER_MAP_ID` cannot be read). If they do, the night map needs a decision: for example a dark style in the Cloud console with a newer map package, or no Map ID. Not decided here.
+
+**Trip chat (accept ride folder):** nothing to change. Its unread badge E0474C with white is the same in both modes, and `TripChatCard` is not used anywhere.
+
+**Light texts below 4.5:1 today** (kept, named in the test): "LAST TRIP" 8F9197 on white, 3.15:1.

@@ -19,8 +19,10 @@ abstract final class NoticeLook {
   /// Designs 4, 11, 12 and 17: as today, the icon 23.4 and the words 16.6
   /// bold (semi-bold for design 11), smaller when the island is too narrow.
   static const double keptIcon = HomeIslandLook.icon;
-  static TextStyle kept({bool semiBold = false}) => HomeIslandLook.words
-      .copyWith(fontWeight: semiBold ? FontWeight.w600 : FontWeight.w700);
+  static TextStyle kept(BuildContext context, {bool semiBold = false}) =>
+      HomeIslandLook.wordsOf(
+        context,
+      ).copyWith(fontWeight: semiBold ? FontWeight.w600 : FontWeight.w700);
 
   /// The island is 12 % longer than what it holds (designs 2, 6, 18).
   static const double longer = 1.12;
@@ -63,6 +65,16 @@ abstract final class NoticeLook {
     letterSpacing: 0,
   );
   static const Color feeGreen = Color(0xFF22A447);
+
+  /// Dark mode G3: the styles as drawn, white island as today or dark
+  /// with HomeIslandLook.darkWithApp (PROPOSAL; the fee green lifted).
+  static TextStyle wordsIn(BuildContext c) =>
+      words.copyWith(color: HomeIslandLook.inkOf(c));
+  static TextStyle cancelledWordsIn(BuildContext c) =>
+      cancelledWords.copyWith(color: HomeIslandLook.inkOf(c));
+  static TextStyle feeIn(BuildContext c) => fee.copyWith(
+    color: HomeIslandLook.pick(c, feeGreen, MoveraTokens.dark.islandFee),
+  );
   static const TextStyle fee = TextStyle(
     color: feeGreen,
     fontSize: 11.6,
@@ -277,8 +289,8 @@ class _IslandNoticeFaceState extends State<IslandNoticeFace>
     final big = NoticeLook._big(message);
     final reversed = NoticeLook.fillOf(message) != null;
     var style = big
-        ? NoticeLook.kept(semiBold: message.semiBold)
-        : NoticeLook.words;
+        ? NoticeLook.kept(context, semiBold: message.semiBold)
+        : NoticeLook.wordsIn(context);
     if (reversed) style = style.copyWith(color: Colors.white);
     final size = big
         ? NoticeLook.keptIcon
@@ -369,14 +381,16 @@ class _IslandNoticeFaceState extends State<IslandNoticeFace>
                     Text(
                       message.title,
                       maxLines: 1,
-                      style: NoticeLook.cancelledWords,
+                      style: NoticeLook.cancelledWordsIn(context),
                     ),
                     const SizedBox(height: 2),
                     IslandMoney(
                       detail,
                       key: const ValueKey<String>('island-cancel-fee'),
-                      style: NoticeLook.fee,
-                      unitStyle: NoticeLook.fee.copyWith(fontSize: 8),
+                      style: NoticeLook.feeIn(context),
+                      unitStyle: NoticeLook.feeIn(
+                        context,
+                      ).copyWith(fontSize: 8),
                       unitDrop: 3.2,
                     ),
                   ],
@@ -819,6 +833,27 @@ class IslandMoneyFace extends StatelessWidget {
     letterSpacing: -1,
     fontFeatures: [FontFeature.tabularFigures()],
   );
+
+  /// Dark mode G3: as drawn (see HomeIslandLook.darkWithApp). "LAST
+  /// TRIP" is [labelStyle].
+  static TextStyle labelIn(BuildContext c) => labelStyle.copyWith(
+    color: HomeIslandLook.pick(
+      c,
+      labelStyle.color!,
+      MoveraTokens.dark.textMuted,
+    ),
+  );
+  static TextStyle amountIn(BuildContext c) => amountStyle.copyWith(
+    color: HomeIslandLook.pick(c, amountStyle.color!, MoveraTokens.dark.text),
+  );
+  static TextStyle unitIn(BuildContext c) => unitStyle.copyWith(
+    color: HomeIslandLook.pick(
+      c,
+      unitStyle.color!,
+      MoveraTokens.dark.textSecond,
+    ),
+  );
+
   static const TextStyle unitStyle = TextStyle(
     color: Color(0xFF6E7178),
     fontSize: 11.5,
@@ -859,7 +894,12 @@ class IslandMoneyFace extends StatelessWidget {
             ),
           if (unit.isNotEmpty) ...[
             const SizedBox(width: 6.5),
-            IslandUnit(unit, style: unitStyle, underlined: true, lineTop: 1.5),
+            IslandUnit(
+              unit,
+              style: unitIn(context),
+              underlined: true,
+              lineTop: 1.5,
+            ),
           ],
         ],
       );
@@ -870,14 +910,14 @@ class IslandMoneyFace extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(amount, maxLines: 1, softWrap: false, style: amountStyle),
+          Text(amount, maxLines: 1, softWrap: false, style: amountIn(context)),
           if (own.isNotEmpty) ...[
             const SizedBox(width: 4.8),
             Padding(
               padding: const EdgeInsets.only(top: 1),
               child: IslandUnit(
                 own,
-                style: unitStyle,
+                style: unitIn(context),
                 underlined: true,
                 lineTop: 2.4,
               ),
@@ -889,11 +929,11 @@ class IslandMoneyFace extends StatelessWidget {
     return Semantics(
       label: '$label $spoken',
       excludeSemantics: true,
-      child: _laidOut(money),
+      child: _laidOut(context, money),
     );
   }
 
-  Widget _laidOut(Widget money) {
+  Widget _laidOut(BuildContext context, Widget money) {
     return OverflowBox(
       minWidth: islandWidth,
       maxWidth: islandWidth,
@@ -913,7 +953,7 @@ class IslandMoneyFace extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.fade,
                 softWrap: false,
-                style: labelStyle,
+                style: labelIn(context),
               ),
             ),
             Positioned(
@@ -936,8 +976,12 @@ class IslandMoneyFace extends StatelessWidget {
                 key: const ValueKey<String>('island-eye'),
                 width: eye,
                 height: eye,
-                decoration: const BoxDecoration(
-                  color: eyeFill,
+                decoration: BoxDecoration(
+                  color: HomeIslandLook.pick(
+                    context,
+                    eyeFill,
+                    MoveraTokens.dark.greyButton,
+                  ),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
@@ -945,7 +989,11 @@ class IslandMoneyFace extends StatelessWidget {
                       ? Icons.visibility_off_rounded
                       : Icons.visibility_rounded,
                   size: 14.5,
-                  color: eyeInk,
+                  color: HomeIslandLook.pick(
+                    context,
+                    eyeInk,
+                    MoveraTokens.dark.textSoft,
+                  ),
                 ),
               ),
             ),

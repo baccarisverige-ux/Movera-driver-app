@@ -262,6 +262,10 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
     required this.nextInk,
     required this.rollDotOff,
     required this.guestGrey,
+    required this.islandBlue,
+    required this.islandGreen,
+    required this.islandFee,
+    required this.routeFar,
     required this.nextBlue,
   });
 
@@ -721,6 +725,18 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
   /// "Guest of" under the rider's name. Dark: PROPOSAL (textSecond).
   final Color guestGrey;
 
+  /// Top island blue (darkWithApp). Dark: PROPOSAL (hue lifted to 4.5:1).
+  final Color islandBlue;
+
+  /// Top island green (darkWithApp). Dark: PROPOSAL (hue lifted to 4.5:1).
+  final Color islandGreen;
+
+  /// Top island fee green (darkWithApp). Dark: PROPOSAL (hue lifted to 4.5:1).
+  final Color islandFee;
+
+  /// The route line's far end. Dark: PROPOSAL (the offer motion's light Movera green).
+  final Color routeFar;
+
   /// The next-trip card's icon. Dark: PROPOSAL (hue lifted to 4.5:1).
   final Color nextBlue;
 
@@ -877,6 +893,10 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
     nextInk: Color(0xFF303A3F),
     rollDotOff: Color(0xFFCDD2D8),
     guestGrey: Color(0xFF6B7280),
+    islandBlue: Color(0xFF1D5FD6),
+    islandGreen: Color(0xFF15803D),
+    islandFee: Color(0xFF22A447),
+    routeFar: Color(0xFF12201C),
     nextBlue: Color(0xFF3B5BDB),
   );
 
@@ -1034,6 +1054,10 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
     nextInk: Color(0xFFF1F2F7),
     rollDotOff: Color(0xFF5B5F68),
     guestGrey: Color(0xFFB4B8C0),
+    islandBlue: Color(0xFF79A2ED),
+    islandGreen: Color(0xFF1EB958),
+    islandFee: Color(0xFF26B950),
+    routeFar: Color(0xFF8ADBA3),
     nextBlue: Color(0xFF8BA0EA),
   );
 
@@ -1195,6 +1219,10 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
     Color? nextInk,
     Color? rollDotOff,
     Color? guestGrey,
+    Color? islandBlue,
+    Color? islandGreen,
+    Color? islandFee,
+    Color? routeFar,
     Color? nextBlue,
   }) {
     return MoveraTokens(
@@ -1350,6 +1378,10 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
       nextInk: nextInk ?? this.nextInk,
       rollDotOff: rollDotOff ?? this.rollDotOff,
       guestGrey: guestGrey ?? this.guestGrey,
+      islandBlue: islandBlue ?? this.islandBlue,
+      islandGreen: islandGreen ?? this.islandGreen,
+      islandFee: islandFee ?? this.islandFee,
+      routeFar: routeFar ?? this.routeFar,
       nextBlue: nextBlue ?? this.nextBlue,
     );
   }

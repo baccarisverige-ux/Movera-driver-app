@@ -236,7 +236,7 @@ class _DigitalWaitingFaceState extends State<DigitalWaitingFace>
             key: widget.dots
                 ? const ValueKey<String>('island-finding-dots')
                 : null,
-            style: NoticeLook.words,
+            style: NoticeLook.wordsIn(context),
             dots: widget.dots ? _dots : null,
           ),
         ),

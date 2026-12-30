@@ -15,6 +15,7 @@ import '../core/navigation/map_pole_limit.dart';
 import '../core/navigation/map_zoom_limit.dart';
 import '../styles/movera_map_palette.dart';
 import '../styles/movera_map_style.dart';
+import '../styles/movera_night_map.dart';
 import 'movera_vehicle_marker.dart';
 import 'web_map_legal.dart';
 import 'driver_map_web_bridge_stub.dart'
@@ -573,6 +574,8 @@ class _CustomGoogleMapState extends State<CustomGoogleMap> {
 
   @override
   Widget build(BuildContext context) {
+    // Dark mode G3: the night map follows the app's mode (Auto too).
+    final night = Theme.of(context).brightness == Brightness.dark;
     return Listener(
       // Platform map views may expose no Flutter hit-test child (notably
       // headless tests and some web platform-view frames). Still observe
@@ -644,7 +647,7 @@ class _CustomGoogleMapState extends State<CustomGoogleMap> {
         children: [
           if (!_mapsReady)
             ColoredBox(
-              color: MoveraMapPalette.land,
+              color: night ? MoveraMapPalette.nightLand : MoveraMapPalette.land,
               child: !_mapsUnavailable
                   ? null
                   : Center(
@@ -667,7 +670,10 @@ class _CustomGoogleMapState extends State<CustomGoogleMap> {
             GoogleMap(
               initialCameraPosition: widget.initialPosition ?? _defaultPosition,
               markers: _mapMarkersSent,
-              polylines: widget.polylines ?? {},
+              // Dark mode G3: by night the route's dark end turns light.
+              polylines: night
+                  ? MoveraNightMap.lines(widget.polylines ?? const {})
+                  : widget.polylines ?? {},
               circles: widget.circles ?? {},
               polygons: widget.polygons ?? {},
               myLocationEnabled: widget.myLocationEnabled,
@@ -697,7 +703,12 @@ class _CustomGoogleMapState extends State<CustomGoogleMap> {
               webGestureHandling: WebGestureHandling.greedy,
               webCameraControlEnabled: widget.webCameraControlEnabled,
               cloudMapId: _nativeMapId,
-              style: _nativeMapId == null ? _styleBand.style : null,
+              // Dark mode G3: the same map, only its style changes (no
+              // reload, markers and lines stay). A Map ID's cloud style is
+              // not switched here.
+              style: _nativeMapId == null
+                  ? _styleBand.styleFor(night: night)
+                  : null,
               onMapCreated: (GoogleMapController controller) {
                 _mapController = controller;
                 if (mounted) {

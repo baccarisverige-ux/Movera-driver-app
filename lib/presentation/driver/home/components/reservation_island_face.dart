@@ -6,8 +6,8 @@ import 'package:movera/core/admin/driver_home_admin_content.dart';
 import 'package:movera/core/scheduled/reservation_when.dart';
 import 'package:movera/presentation/driver/home/components/home_island.dart';
 
-const TextStyle _whenStyle = HomeIslandLook.words;
-const TextStyle _kindStyle = HomeIslandLook.quiet;
+TextStyle _whenStyle(BuildContext context) => HomeIslandLook.wordsOf(context);
+TextStyle _kindStyle(BuildContext context) => HomeIslandLook.quietOf(context);
 
 /// A reservation request up on Home, on the island: a small calendar,
 /// when it is ("Today 13:45", "In 2 h · 15:45") and a grey
@@ -28,10 +28,10 @@ class DigitalReservationFace extends StatelessWidget {
   static String whenOf(ReservationRequestPreview request, DateTime now) =>
       ReservationWhen.ofRequest(request, now).island;
 
-  static TextSpan _span(String when) => TextSpan(
+  static TextSpan _span(BuildContext context, String when) => TextSpan(
     children: [
-      TextSpan(text: when, style: _whenStyle),
-      TextSpan(text: ' · $kind', style: _kindStyle),
+      TextSpan(text: when, style: _whenStyle(context)),
+      TextSpan(text: ' · $kind', style: _kindStyle(context)),
     ],
   );
 
@@ -39,7 +39,7 @@ class DigitalReservationFace extends StatelessWidget {
   static double widthFor(BuildContext context, String when) {
     return HomeIslandLook.icon +
         HomeIslandLook.gap +
-        HomeIslandLook.widthOf(context, _span(when));
+        HomeIslandLook.widthOf(context, _span(context, when));
   }
 
   @override
@@ -47,7 +47,7 @@ class DigitalReservationFace extends StatelessWidget {
     svg: AppAssets.solarCalendar,
     iconKey: const ValueKey<String>('island-reservation-icon'),
     textKey: const ValueKey<String>('island-reservation'),
-    span: _span(when),
+    span: _span(context, when),
   );
 }
 
@@ -61,9 +61,9 @@ class DigitalExclusiveFace extends StatelessWidget {
   static String get title => tr.exclusive;
 
   /// wexc-final.png: one line in the island's dark words (no grey half).
-  static TextSpan _span(int minutes) => TextSpan(
+  static TextSpan _span(context, int minutes) => TextSpan(
     text: '$title${tr.pickupMinutesMin(minutes)}',
-    style: _whenStyle,
+    style: _whenStyle(context),
   );
 
   /// The filled tick's blue (woffer27.cjs island: #058CFF).
@@ -73,7 +73,7 @@ class DigitalExclusiveFace extends StatelessWidget {
   static double widthFor(BuildContext context, int pickupMinutes) {
     return HomeIslandLook.icon +
         HomeIslandLook.gap +
-        HomeIslandLook.widthOf(context, _span(pickupMinutes));
+        HomeIslandLook.widthOf(context, _span(context, pickupMinutes));
   }
 
   @override
@@ -82,7 +82,7 @@ class DigitalExclusiveFace extends StatelessWidget {
     iconColor: tick,
     iconKey: const ValueKey<String>('island-exclusive-icon'),
     textKey: const ValueKey<String>('island-exclusive'),
-    span: _span(pickupMinutes),
+    span: _span(context, pickupMinutes),
   );
 }
 
@@ -102,8 +102,8 @@ class DigitalRadarOffersFace extends StatelessWidget {
   static String title(int count) => tr.islandRadarOffers(count);
 
   /// wrad12.png: one line in the island's dark words (no grey half).
-  static TextSpan _span(int count) =>
-      TextSpan(text: title(count), style: _whenStyle);
+  static TextSpan _span(context, int count) =>
+      TextSpan(text: title(count), style: _whenStyle(context));
 
   /// The radar sign's grey (wradar12.cjs island: #8E939C).
   static const Color sign = Color(0xFF8E939C);
@@ -112,7 +112,7 @@ class DigitalRadarOffersFace extends StatelessWidget {
   static double widthFor(BuildContext context, int count) {
     return HomeIslandLook.icon +
         HomeIslandLook.gap +
-        HomeIslandLook.widthOf(context, _span(count));
+        HomeIslandLook.widthOf(context, _span(context, count));
   }
 
   @override
@@ -121,7 +121,7 @@ class DigitalRadarOffersFace extends StatelessWidget {
     iconColor: sign,
     iconKey: const ValueKey<String>('island-radar-offers-icon'),
     textKey: const ValueKey<String>('island-radar-offers'),
-    span: _span(count),
+    span: _span(context, count),
   );
 }
 
@@ -129,7 +129,7 @@ class DigitalRadarOffersFace extends StatelessWidget {
 class _IslandOfferFace extends StatelessWidget {
   const _IslandOfferFace({
     required this.svg,
-    this.iconColor = HomeIslandLook.icons,
+    this.iconColor,
     required this.iconKey,
     required this.textKey,
     required this.span,
@@ -138,7 +138,7 @@ class _IslandOfferFace extends StatelessWidget {
   final String svg;
 
   /// The svg's colour; the island's icon grey unless a face says otherwise.
-  final Color iconColor;
+  final Color? iconColor;
   final Key iconKey;
   final Key textKey;
   final TextSpan span;
@@ -154,7 +154,10 @@ class _IslandOfferFace extends StatelessWidget {
             key: iconKey,
             width: DigitalReservationFace._icon,
             height: DigitalReservationFace._icon,
-            colorFilter: ColorFilter.mode(iconColor, BlendMode.srcIn),
+            colorFilter: ColorFilter.mode(
+              iconColor ?? HomeIslandLook.iconsOf(context),
+              BlendMode.srcIn,
+            ),
           ),
           const SizedBox(width: DigitalReservationFace._gap),
           Text.rich(span, key: textKey, maxLines: 1),

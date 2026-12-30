@@ -10,8 +10,8 @@ import 'package:movera/presentation/driver/home/components/home_island.dart';
 import 'package:movera/widgets/large_text.dart';
 import 'package:movera/widgets/button_label.dart';
 
-const TextStyle _placeStyle = HomeIslandLook.words;
-const TextStyle _etaStyle = HomeIslandLook.quiet;
+TextStyle _placeStyle(BuildContext context) => HomeIslandLook.wordsOf(context);
+TextStyle _etaStyle(BuildContext context) => HomeIslandLook.quietOf(context);
 
 /// Destination mode on the island: map pin, "Centralplan 15 · 35 min".
 class DigitalDestinationFace extends StatelessWidget {
@@ -37,8 +37,9 @@ class DigitalDestinationFace extends StatelessWidget {
           context,
           TextSpan(
             children: [
-              TextSpan(text: place, style: _placeStyle),
-              if (eta != null) TextSpan(text: ' · $eta', style: _etaStyle),
+              TextSpan(text: place, style: _placeStyle(context)),
+              if (eta != null)
+                TextSpan(text: ' · $eta', style: _etaStyle(context)),
             ],
           ),
         );
@@ -54,8 +55,8 @@ class DigitalDestinationFace extends StatelessWidget {
             AppAssets.solarMapPoint,
             width: _icon,
             height: _icon,
-            colorFilter: const ColorFilter.mode(
-              HomeIslandLook.icons,
+            colorFilter: ColorFilter.mode(
+              HomeIslandLook.iconsOf(context),
               BlendMode.srcIn,
             ),
           ),
@@ -64,8 +65,9 @@ class DigitalDestinationFace extends StatelessWidget {
             child: Text.rich(
               TextSpan(
                 children: [
-                  TextSpan(text: place, style: _placeStyle),
-                  if (eta != null) TextSpan(text: ' · $eta', style: _etaStyle),
+                  TextSpan(text: place, style: _placeStyle(context)),
+                  if (eta != null)
+                    TextSpan(text: ' · $eta', style: _etaStyle(context)),
                 ],
               ),
               key: const ValueKey<String>('island-destination'),

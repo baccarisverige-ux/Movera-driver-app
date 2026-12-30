@@ -2,6 +2,9 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:movera/widgets/driver_route_style.dart';
+import 'package:movera/presentation/driver/home/components/digital_island.dart';
+import 'package:movera/presentation/driver/home/components/home_island.dart';
 import 'package:movera/constants/appcolors.dart';
 import 'package:movera/widgets/movera_app_theme.dart';
 import 'package:movera/widgets/movera_page_style.dart';
@@ -191,6 +194,15 @@ void main() {
     }
   });
 
+  test('G3: LIGHT is today exactly for the island and the route', () {
+    expect(l.islandBlue, HomeIslandLook.blue);
+    expect(l.islandGreen, HomeIslandLook.green);
+    expect(l.islandFee, NoticeLook.feeGreen);
+    expect(l.routeFar, DriverRouteStyle.destinationColor);
+    // Dark: the route's far end is the offer motion's light Movera green.
+    expect(d.routeFar, DriverRouteStyle.pickupLight);
+  });
+
   test('the light theme is the old theme plus the light tokens', () {
     final theme = moveraLightTheme();
     expect(theme.brightness, Brightness.light);
@@ -235,6 +247,10 @@ void main() {
       'offerSub': d.offerSub,
       'offerLabel': d.offerLabel,
       'rideInk': d.rideInk,
+      // G3 (the dark island, HomeIslandLook.darkWithApp).
+      'islandBlue': d.islandBlue,
+      'islandGreen': d.islandGreen,
+      'islandFee': d.islandFee,
       'rideText': d.rideText,
       'rideQuiet': d.rideQuiet,
       'rideBlueText': d.rideBlueText,
