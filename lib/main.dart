@@ -140,15 +140,9 @@ Future<void> main() async {
   // (nothing new saved, no permission asked). With the build flag off
   // (every release until the owner's yes) this does nothing: always light.
   if (DriverAppearance.isOn) {
-    // TestFlight 123: then Home's own fix, then the known zone or country.
-    DriverAppearance.position = () => DriverAppearance.knownPosition(
-      live: LiveDriverServices.instance?.reporter.lastKnownPoint,
+    await DriverAppearance.boot(
+      live: () => LiveDriverServices.instance?.reporter.lastKnownPoint,
     );
-    try {
-      await DriverAppearance.start().timeout(const Duration(seconds: 2));
-    } catch (_) {
-      // Auto stays.
-    }
   }
   runApp(const MoveraApp());
   // Owner 2026-11-03 (LT-2): index.html shows the Movera loading screen while

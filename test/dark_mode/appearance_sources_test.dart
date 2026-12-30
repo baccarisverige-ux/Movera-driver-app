@@ -11,14 +11,18 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// Auto = light by day, dark after sunset. Auto must find a place to read
 /// the sun at (live fix, saved start position, Home's own GPS fix, the
 /// country or zone the phone already knows), turn at once when one first
-/// arrives and when the app comes back; only with nothing known at all
-/// the phone's clock decides (PROPOSAL: dark 18:00 to 07:00).
+/// arrives and when the app comes back; with nothing known at all, the
+/// sun at a point taken from the phone's time zone (owner: always the real
+/// sunset, never fixed hours, never the phone's setting).
 void main() {
   const stockholm = GeoPoint(59.3293, 18.0686);
   // 18:40 in Stockholm, sunset about 14:50: night.
   final night = DateTime.utc(2026, 12, 30, 17, 40);
   // 13:00 in Stockholm: day.
   final day = DateTime.utc(2026, 12, 30, 12);
+  // After Stockholm's sunset (about 13:50 UTC), before sunset at
+  // longitude 0 (about 15:10 UTC).
+  final betweenSunsets = DateTime.utc(2026, 12, 30, 14, 30);
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
@@ -62,20 +66,45 @@ void main() {
     expect(DriverAppearance.themeMode.value, ThemeMode.light);
   });
 
-  testWidgets('nothing known at all: the phone clock decides, dark from '
-      '18:00 to 07:00 local (PROPOSAL), never the phone setting', (t) async {
+  testWidgets('nothing known at all: the sun at the time-zone point, '
+      'never fixed hours, never the phone setting', (t) async {
     t.platformDispatcher.localeTestValue = const Locale('en', 'US');
     addTearDown(t.platformDispatcher.clearLocaleTestValue);
-    expect(DriverAppearance.knownPosition(), isNull);
-    ThemeMode at(int hour, [int minute = 0]) => DriverAppearance.themeModeFor(
-      AppearanceMode.auto,
-      now: DateTime(2026, 12, 30, hour, minute),
+    // The phone in Stockholm's zone: UTC+1 in winter, +2 in summer.
+    Duration stockholmZone(DateTime local) =>
+        Duration(hours: local.month >= 4 && local.month <= 10 ? 2 : 1);
+    final point = DriverAppearance.timeZonePoint(
+      night,
+      offsetAt: stockholmZone,
     );
-    expect(at(18), ThemeMode.dark);
-    expect(at(23, 59), ThemeMode.dark);
-    expect(at(6, 59), ThemeMode.dark);
-    expect(at(7), ThemeMode.light);
-    expect(at(17, 59), ThemeMode.light);
+    expect(point, isNotNull);
+    expect(point!.longitude, 15, reason: '15 degrees an hour, summer hour off');
+    expect(point.latitude, closeTo(59.33, .01), reason: 'Sweden by default');
+    ThemeMode at(DateTime when) => DriverAppearance.themeModeFor(
+      AppearanceMode.auto,
+      now: when,
+      position: DriverAppearance.timeZonePoint(when, offsetAt: stockholmZone),
+    );
+    expect(at(night), ThemeMode.dark);
+    expect(at(DateTime.utc(2026, 12, 30, 10, 30)), ThemeMode.light);
+    // In summer the same zone (+2) still gives 15 degrees.
+    expect(
+      DriverAppearance.timeZonePoint(
+        DateTime.utc(2026, 7, 1, 12),
+        offsetAt: stockholmZone,
+      )!.longitude,
+      15,
+    );
+    // No position given at all: Auto still never answers "the phone".
+    for (final hour in [0, 6, 10, 14, 18, 22]) {
+      expect(
+        DriverAppearance.themeModeFor(
+          AppearanceMode.auto,
+          now: DateTime.utc(2026, 12, 30, hour),
+        ),
+        isNot(ThemeMode.system),
+      );
+    }
   });
 
   testWidgets('a saved start position that arrives later turns the app at '
@@ -84,14 +113,13 @@ void main() {
     addTearDown(t.platformDispatcher.clearLocaleTestValue);
     var liveTold = 0;
     DriverStartPosition.onMoved = () => liveTold++;
-    // 17:40 by the phone clock: before 18:00, the fallback says light.
-    DriverAppearance.clock = () => DateTime(2026, 12, 30, 17, 40);
+    // 14:30 UTC: night in Stockholm, still day at this test's time-zone
+    // point (UTC: longitude 0).
+    DriverAppearance.clock = () => betweenSunsets;
     wireLikeMain();
     await DriverAppearance.start();
     expect(DriverAppearance.themeMode.value, ThemeMode.light);
 
-    // The clock is in UTC here, so this is 18:40 in Stockholm.
-    DriverAppearance.clock = () => night;
     await DriverStartPosition.save(stockholm);
     expect(DriverAppearance.themeMode.value, ThemeMode.dark, reason: 'at once');
     expect(liveTold, 1, reason: 'not stolen from the live services');
@@ -101,11 +129,10 @@ void main() {
   testWidgets("Home's own GPS fix turns the app at once", (t) async {
     t.platformDispatcher.localeTestValue = const Locale('en', 'US');
     addTearDown(t.platformDispatcher.clearLocaleTestValue);
-    DriverAppearance.clock = () => DateTime(2026, 12, 30, 17, 40);
+    DriverAppearance.clock = () => betweenSunsets;
     wireLikeMain();
     await DriverAppearance.start();
     expect(DriverAppearance.themeMode.value, ThemeMode.light);
-    DriverAppearance.clock = () => night;
     DriverAppearance.noteHomeFix(stockholm);
     expect(DriverAppearance.knownPosition(), stockholm);
     expect(DriverAppearance.themeMode.value, ThemeMode.dark);

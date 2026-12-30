@@ -94,6 +94,22 @@ abstract final class DriverAppearance {
     return null;
   }
 
+  /// A point taken from the phone's time zone (seam: nothing yet).
+  static GeoPoint? timeZonePoint(
+    DateTime now, {
+    Duration Function(DateTime local)? offsetAt,
+  }) => null;
+
+  /// main.dart, before runApp: Auto decided before the first frame.
+  static Future<void> boot({GeoPoint? Function()? live}) async {
+    position = () => knownPosition(live: live?.call());
+    try {
+      await start().timeout(const Duration(seconds: 2));
+    } catch (_) {
+      // Auto stays.
+    }
+  }
+
   static GeoPoint? _homeFix;
 
   /// Home's own GPS fix (memory only, never saved): Auto can read the sun
