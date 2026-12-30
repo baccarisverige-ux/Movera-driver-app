@@ -4,7 +4,7 @@ Made from `test/dark_mode/hard_coded_colours.json` (the guard) for the G1, G2, G
 
 Reasons: **fixed in both modes** (the same colour by day and by night on purpose: a fixed colour with white words, a map mark, a shadow or dim), **picture** (a drawing with its own ground), **dead file** (not shown in the app), **to move in sweep** (an old colour, to move in the sweep). Light is today's colour exactly in every case.
 
-Totals: dead file 59, fixed in both modes 494, picture 132, to move in sweep 32 (all 717).
+Totals: dead file 60, fixed in both modes 502, picture 132 (all 694).
 
 ## G1 (182)
 
@@ -193,7 +193,7 @@ Totals: dead file 59, fixed in both modes 494, picture 132, to move in sweep 32 
 | `widgets/movera_radar_orb.dart` | 686 | `Colors.white.withValues(alpha: 0),` | picture: the Radar orb drawing |
 | `widgets/movera_radar_orb.dart` | 687 | `Colors.white.withValues(alpha: 0.6),` | picture: the Radar orb drawing |
 
-## G2 (219)
+## G2 (217)
 
 | File | Line | Code | Reason |
 |---|---|---|---|
@@ -236,10 +236,8 @@ Totals: dead file 59, fixed in both modes 494, picture 132, to move in sweep 32 
 | `accept ride/cancel_sheets.dart` | 201 | `this.ink = Colors.white,` | fixed in both modes: the red Cancel FF4848 (asked) and white words on coloured buttons |
 | `accept ride/cancel_sheets.dart` | 557 | `color: Color(0x121E283C),` | fixed in both modes: shadow, dim or glass (decoration) |
 | `accept ride/cash_collect_sheet.dart` | 518 | `BoxShadow(color: Color(0x0D141E32), blurRadius: 8, offset: Offset(0, 2)),` | fixed in both modes: shadow, dim or glass (decoration) |
-| `accept ride/driver_live_location_card.dart` | 147 | `color: const Color(0xFFE8F5EC),` | to move in sweep: the live location chip's pale green and dot (not shown on a dark sheet today) |
-| `accept ride/driver_live_location_card.dart` | 152 | `const Icon(Icons.circle, size: 10, color: Color(0xFF1E9E53)),` | to move in sweep: the live location chip's pale green and dot (not shown on a dark sheet today) |
+| `accept ride/driver_live_location_card.dart` | 152 | `const Icon(Icons.circle, size: 10, color: Color(0xFF1E9E53)),` | fixed in both modes: the live dot 1E9E53 (3.4:1 on the dark chip, an icon); the chip ground is the token riderShareTint since S9 |
 | `accept ride/finish_soon_sheet.dart` | 152 | `color: Color(0x0D141E32),` | fixed in both modes: shadow, dim or glass (decoration) |
-| `accept ride/guest_name_block.dart` | 29 | `static const Color grey = Color(0xFF6B7280);` | to move in sweep: the guest name grey 6B7280 |
 | `accept ride/island_morph.dart` | 217 | `const Color(0xFF111316).withValues(alpha: _visibleShell),` | fixed in both modes: shadow, dim or glass (decoration) |
 | `accept ride/island_morph.dart` | 218 | `const Color(0xFF060708).withValues(alpha: _visibleShell),` | fixed in both modes: shadow, dim or glass (decoration) |
 | `accept ride/island_morph.dart` | 238 | `color: Colors.white.withValues(alpha: _visibleShell),` | fixed in both modes: shadow, dim or glass (decoration) |
@@ -359,9 +357,9 @@ Totals: dead file 59, fixed in both modes 494, picture 132, to move in sweep 32 
 | `accept ride/rider_cancelled_sheet.dart` | 284 | `foregroundColor: Colors.white,` | fixed in both modes: Return to requests 202A31 with white words |
 | `accept ride/trip_bottom_bar.dart` | 43 | `static const _ink = Color(0xFF303A3F);` | fixed in both modes: the trip bottom bar on the black island |
 | `accept ride/trip_bottom_bar.dart` | 44 | `static const _muted = Color(0xFF7D898F);` | fixed in both modes: the trip bottom bar on the black island |
-| `accept ride/trip_card.dart` | 65 | `static const Color ink = Color(0xFF15191E);` | to move in sweep: the trip card's ink 15191E and its pickup / stop marks (G2's file, to check in the sweep) |
-| `accept ride/trip_card.dart` | 66 | `static const Color pickupGreen = Color(0xFF5FB87D);` | to move in sweep: the trip card's ink 15191E and its pickup / stop marks (G2's file, to check in the sweep) |
-| `accept ride/trip_card.dart` | 67 | `static const Color stopGrey = Color(0xFFB4BBC1);` | to move in sweep: the trip card's ink 15191E and its pickup / stop marks (G2's file, to check in the sweep) |
+| `accept ride/trip_card.dart` | 65 | `static const Color ink = Color(0xFF15191E);` | fixed in both modes: the ink is a stand-in read as the mode's tripInk; the pickup green and stop grey marks read on both grounds (6.5:1 and 8.1:1 on 1C242C) |
+| `accept ride/trip_card.dart` | 66 | `static const Color pickupGreen = Color(0xFF5FB87D);` | fixed in both modes: the ink is a stand-in read as the mode's tripInk; the pickup green and stop grey marks read on both grounds (6.5:1 and 8.1:1 on 1C242C) |
+| `accept ride/trip_card.dart` | 67 | `static const Color stopGrey = Color(0xFFB4BBC1);` | fixed in both modes: the ink is a stand-in read as the mode's tripInk; the pickup green and stop grey marks read on both grounds (6.5:1 and 8.1:1 on 1C242C) |
 | `accept ride/trip_chat_card.dart` | 102 | `color: const Color(0xFF202A30),` | dead file: TripChatCard is not used anywhere |
 | `accept ride/trip_chat_card.dart` | 127 | `color: Color(0xFFB7C0C6),` | dead file: TripChatCard is not used anywhere |
 | `accept ride/trip_chat_card.dart` | 143 | `color: Colors.white,` | dead file: TripChatCard is not used anywhere |
@@ -397,7 +395,7 @@ Totals: dead file 59, fixed in both modes 494, picture 132, to move in sweep 32 
 | `widgets/offer_badges.dart` | 118 | `static const Color cashBackground = Color(0xFFEEF0F2);` | fixed in both modes: the offer badges |
 | `widgets/offer_badges.dart` | 119 | `static const Color cashBorder = Color(0xFFE1E4E8);` | fixed in both modes: the offer badges |
 | `widgets/offer_badges.dart` | 120 | `static const Color cashGreen = Color(0xFF2E9E5B);` | fixed in both modes: the offer badges |
-| `widgets/offer_sheet.dart` | 135 | `color: Color(0x29141923),` | fixed in both modes: shadow, dim or glass (decoration) |
+| `widgets/offer_sheet.dart` | 137 | `color: Color(0x29141923),` | fixed in both modes: shadow, dim or glass (decoration) |
 | `widgets/offer_sheet_parts.dart` | 16 | `static const ink = Color(0xFF1B1C20);` | fixed in both modes: the offer card's badges, dark tag and answer bar |
 | `widgets/offer_sheet_parts.dart` | 17 | `static const text = Color(0xFF55585F);` | fixed in both modes: the offer card's badges, dark tag and answer bar |
 | `widgets/offer_sheet_parts.dart` | 20 | `static const quiet = Color(0xFF6F737B);` | fixed in both modes: the offer card's badges, dark tag and answer bar |
@@ -417,7 +415,7 @@ Totals: dead file 59, fixed in both modes 494, picture 132, to move in sweep 32 
 | `widgets/offer_sheet_parts.dart` | 640 | `..drawArc(box, 0, 100 / 40, false, line..color = Colors.white);` | fixed in both modes: the offer card's badges, dark tag and answer bar |
 | `widgets/offer_sheet_parts.dart` | 663 | `..color = Colors.white,` | fixed in both modes: the offer card's badges, dark tag and answer bar |
 
-## G3 (126)
+## G3 (125)
 
 | File | Line | Code | Reason |
 |---|---|---|---|
@@ -485,7 +483,6 @@ Totals: dead file 59, fixed in both modes 494, picture 132, to move in sweep 32 
 | `widgets/booked_route_marks.dart` | 212 | `: (const Color(0xFFE5372C), const Color(0xFFF6A9A3));` | picture: map marks (white-edged pictures) |
 | `widgets/booked_route_marks.dart` | 212 | `: (const Color(0xFFE5372C), const Color(0xFFF6A9A3));` | picture: map marks (white-edged pictures) |
 | `widgets/booked_route_marks.dart` | 237 | `..drawCircle(const Offset(12, 10.5), 3.6, Paint()..color = Colors.white)` | picture: map marks (white-edged pictures) |
-| `widgets/car_picture.dart` | 50 | `color ?? const Color(0xFF1B1C20),` | fixed in both modes: the car's paint (builder 2's file) |
 | `widgets/driver_route_style.dart` | 18 | `static const Color pickupColor = Color(0xFF2FBF5B);` | fixed in both modes: the route line colours by day and by night |
 | `widgets/driver_route_style.dart` | 21 | `static const Color destinationColor = Color(0xFF12201C);` | fixed in both modes: the route line colours by day and by night |
 | `widgets/driver_route_style.dart` | 26 | `static const Color approximateColor = Color(0x8012201C);` | fixed in both modes: shadow, dim or glass (decoration) |
@@ -548,27 +545,21 @@ Totals: dead file 59, fixed in both modes 494, picture 132, to move in sweep 32 
 | `widgets/route_mark_pins.dart` | 261 | `: _text(time, dark ? Colors.white : ink, 14, FontWeight.w800);` | picture: pickup / stop / drop-off pins (white drops) |
 | `widgets/route_mark_pins.dart` | 270 | `dark ? Colors.white : ink,` | picture: pickup / stop / drop-off pins (white drops) |
 
-## G7 (190)
+## G7 (170)
 
 | File | Line | Code | Reason |
 |---|---|---|---|
-| `constants/appcolors.dart` | 4 | `static const Color primary = Color(0xFF215277);` | to move in sweep: the old palette (AppColor). Converted screens read its legacy* tokens; files of other groups still read the constants |
-| `constants/appcolors.dart` | 5 | `static const Color btn = Color(0xFF215277);` | to move in sweep: the old palette (AppColor). Converted screens read its legacy* tokens; files of other groups still read the constants |
-| `constants/appcolors.dart` | 6 | `static const Color secondary = Color(0xFFF6F8FA);` | to move in sweep: the old palette (AppColor). Converted screens read its legacy* tokens; files of other groups still read the constants |
-| `constants/appcolors.dart` | 7 | `static const Color white = Color(0xFFFFFFFF);` | to move in sweep: the old palette (AppColor). Converted screens read its legacy* tokens; files of other groups still read the constants |
-| `constants/appcolors.dart` | 8 | `static const Color black = Color(0xFF000000);` | to move in sweep: the old palette (AppColor). Converted screens read its legacy* tokens; files of other groups still read the constants |
-| `constants/appcolors.dart` | 9 | `static const Color bg = Color(0xFFFFFFFF);` | to move in sweep: the old palette (AppColor). Converted screens read its legacy* tokens; files of other groups still read the constants |
-| `constants/appcolors.dart` | 10 | `static const Color title = Color(0xFF333333);` | to move in sweep: the old palette (AppColor). Converted screens read its legacy* tokens; files of other groups still read the constants |
-| `constants/appcolors.dart` | 11 | `static const Color darkTitle = Color(0xFF161616);` | to move in sweep: the old palette (AppColor). Converted screens read its legacy* tokens; files of other groups still read the constants |
-| `constants/appcolors.dart` | 12 | `static const Color hintText = Color(0xFF909090);` | to move in sweep: the old palette (AppColor). Converted screens read its legacy* tokens; files of other groups still read the constants |
-| `constants/appcolors.dart` | 13 | `static const Color subtitle = Color(0xFF909090);` | to move in sweep: the old palette (AppColor). Converted screens read its legacy* tokens; files of other groups still read the constants |
-| `constants/appcolors.dart` | 14 | `static const Color border = Color(0xFF909090);` | to move in sweep: the old palette (AppColor). Converted screens read its legacy* tokens; files of other groups still read the constants |
-| `constants/appcolors.dart` | 15 | `static const Color red = Color(0xFFE31E37);` | to move in sweep: the old palette (AppColor). Converted screens read its legacy* tokens; files of other groups still read the constants |
-| `constants/appcolors.dart` | 16 | `static const Color green = Color(0xFF0FA85B);` | to move in sweep: the old palette (AppColor). Converted screens read its legacy* tokens; files of other groups still read the constants |
-| `constants/appcolors.dart` | 17 | `static const Color textfieldFill = Color(0xFFE8E8E8);` | to move in sweep: the old palette (AppColor). Converted screens read its legacy* tokens; files of other groups still read the constants |
-| `constants/appcolors.dart` | 18 | `static const Color whiteText = Color(0xFFFFFFFF);` | to move in sweep: the old palette (AppColor). Converted screens read its legacy* tokens; files of other groups still read the constants |
-| `constants/appcolors.dart` | 19 | `static const Color liteBlue = Color(0xFFF3F6FB);` | to move in sweep: the old palette (AppColor). Converted screens read its legacy* tokens; files of other groups still read the constants |
-| `constants/appcolors.dart` | 20 | `static const Color liteGrey = Color(0xFFF5F4F1);` | to move in sweep: the old palette (AppColor). Converted screens read its legacy* tokens; files of other groups still read the constants |
+| `constants/appcolors.dart` | 4 | `static const Color primary = Color(0xFF215277);` | fixed in both modes: the old light palette, swept in S9: TextWidget now reads the token legacyTitle and the unused colours are gone. Left readers: the light theme's ground, CustomButton's default (white on 215277, the same in both modes) and widgets not used anywhere (CustomCheckBox, CustomExpansionTile, PhoneNumberPicker, AppDropdownField, ChatAppBar, CustomTextField, UndoButton) |
+| `constants/appcolors.dart` | 5 | `static const Color btn = Color(0xFF215277);` | fixed in both modes: the old light palette, swept in S9: TextWidget now reads the token legacyTitle and the unused colours are gone. Left readers: the light theme's ground, CustomButton's default (white on 215277, the same in both modes) and widgets not used anywhere (CustomCheckBox, CustomExpansionTile, PhoneNumberPicker, AppDropdownField, ChatAppBar, CustomTextField, UndoButton) |
+| `constants/appcolors.dart` | 6 | `static const Color white = Color(0xFFFFFFFF);` | fixed in both modes: the old light palette, swept in S9: TextWidget now reads the token legacyTitle and the unused colours are gone. Left readers: the light theme's ground, CustomButton's default (white on 215277, the same in both modes) and widgets not used anywhere (CustomCheckBox, CustomExpansionTile, PhoneNumberPicker, AppDropdownField, ChatAppBar, CustomTextField, UndoButton) |
+| `constants/appcolors.dart` | 7 | `static const Color black = Color(0xFF000000);` | fixed in both modes: the old light palette, swept in S9: TextWidget now reads the token legacyTitle and the unused colours are gone. Left readers: the light theme's ground, CustomButton's default (white on 215277, the same in both modes) and widgets not used anywhere (CustomCheckBox, CustomExpansionTile, PhoneNumberPicker, AppDropdownField, ChatAppBar, CustomTextField, UndoButton) |
+| `constants/appcolors.dart` | 8 | `static const Color bg = Color(0xFFFFFFFF);` | fixed in both modes: the old light palette, swept in S9: TextWidget now reads the token legacyTitle and the unused colours are gone. Left readers: the light theme's ground, CustomButton's default (white on 215277, the same in both modes) and widgets not used anywhere (CustomCheckBox, CustomExpansionTile, PhoneNumberPicker, AppDropdownField, ChatAppBar, CustomTextField, UndoButton) |
+| `constants/appcolors.dart` | 9 | `static const Color title = Color(0xFF333333);` | fixed in both modes: the old light palette, swept in S9: TextWidget now reads the token legacyTitle and the unused colours are gone. Left readers: the light theme's ground, CustomButton's default (white on 215277, the same in both modes) and widgets not used anywhere (CustomCheckBox, CustomExpansionTile, PhoneNumberPicker, AppDropdownField, ChatAppBar, CustomTextField, UndoButton) |
+| `constants/appcolors.dart` | 10 | `static const Color darkTitle = Color(0xFF161616);` | fixed in both modes: the old light palette, swept in S9: TextWidget now reads the token legacyTitle and the unused colours are gone. Left readers: the light theme's ground, CustomButton's default (white on 215277, the same in both modes) and widgets not used anywhere (CustomCheckBox, CustomExpansionTile, PhoneNumberPicker, AppDropdownField, ChatAppBar, CustomTextField, UndoButton) |
+| `constants/appcolors.dart` | 11 | `static const Color hintText = Color(0xFF909090);` | fixed in both modes: the old light palette, swept in S9: TextWidget now reads the token legacyTitle and the unused colours are gone. Left readers: the light theme's ground, CustomButton's default (white on 215277, the same in both modes) and widgets not used anywhere (CustomCheckBox, CustomExpansionTile, PhoneNumberPicker, AppDropdownField, ChatAppBar, CustomTextField, UndoButton) |
+| `constants/appcolors.dart` | 12 | `static const Color subtitle = Color(0xFF909090);` | fixed in both modes: the old light palette, swept in S9: TextWidget now reads the token legacyTitle and the unused colours are gone. Left readers: the light theme's ground, CustomButton's default (white on 215277, the same in both modes) and widgets not used anywhere (CustomCheckBox, CustomExpansionTile, PhoneNumberPicker, AppDropdownField, ChatAppBar, CustomTextField, UndoButton) |
+| `constants/appcolors.dart` | 13 | `static const Color border = Color(0xFF909090);` | fixed in both modes: the old light palette, swept in S9: TextWidget now reads the token legacyTitle and the unused colours are gone. Left readers: the light theme's ground, CustomButton's default (white on 215277, the same in both modes) and widgets not used anywhere (CustomCheckBox, CustomExpansionTile, PhoneNumberPicker, AppDropdownField, ChatAppBar, CustomTextField, UndoButton) |
+| `constants/appcolors.dart` | 14 | `static const Color whiteText = Color(0xFFFFFFFF);` | fixed in both modes: the old light palette, swept in S9: TextWidget now reads the token legacyTitle and the unused colours are gone. Left readers: the light theme's ground, CustomButton's default (white on 215277, the same in both modes) and widgets not used anywhere (CustomCheckBox, CustomExpansionTile, PhoneNumberPicker, AppDropdownField, ChatAppBar, CustomTextField, UndoButton) |
 | `core/preview/preview_mode.dart` | 166 | `color: _notSent ? const Color(0xFFB54708) : const Color(0xFF175CD3),` | fixed in both modes: the preview banner's orange / blue with white words, a tool for testers |
 | `core/preview/preview_mode.dart` | 166 | `color: _notSent ? const Color(0xFFB54708) : const Color(0xFF175CD3),` | fixed in both modes: the preview banner's orange / blue with white words, a tool for testers |
 | `core/preview/preview_mode.dart` | 176 | `color: Color(0xFFFFFFFF),` | fixed in both modes: the preview banner's orange / blue with white words, a tool for testers |
@@ -639,7 +630,6 @@ Totals: dead file 59, fixed in both modes 494, picture 132, to move in sweep 32 
 | `overlays/trip_status_banner.dart` | 12 | `this.accent = const Color(0xFF19865C),` | fixed in both modes: white words on fixed coloured banner marks |
 | `overlays/trip_status_banner.dart` | 33 | `shadowColor: const Color(0x33172027),` | fixed in both modes: shadow, dim or glass (decoration) |
 | `preferences/preferences.dart` | 171 | `color: Colors.white,` | fixed in both modes: white words on the dark save-failed toast |
-| `profile/app_version_line.dart` | 32 | `color: const Color(0xFFA9AEB8),` | to move in sweep: the version line grey A9AEB8 (dev builds only) |
 | `profile/card_solar_icons.dart` | 45 | `final c = color ?? const Color(0xFF111111);` | fixed in both modes: the icon default when no colour is passed (every caller passes a token) |
 | `profile/my_public_profile.dart` | 446 | `MoveraPageText.style(14, color: const Color(0xFF666A73), line: 18.9);` | fixed in both modes: the photo ground 456079 with white initials, a grey under a picture |
 | `profile/my_public_profile.dart` | 597 | `backgroundColor: const Color(0xFF456079),` | fixed in both modes: the photo ground 456079 with white initials, a grey under a picture |
@@ -684,10 +674,6 @@ Totals: dead file 59, fixed in both modes 494, picture 132, to move in sweep 32 
 | `scheduled rides/scheduled_rides_keep.dart` | 276 | `color: go ? Colors.white : MoveraTokens.of(context).chevron,` | fixed in both modes: the green Keep button 23804A with white words |
 | `scheduled rides/scheduled_rides_keep.dart` | 284 | `static const _go = Color(0xFF23804A);` | fixed in both modes: the green Keep button 23804A with white words |
 | `scheduled rides/scheduled_rides_title.dart` | 70 | `color: Colors.white,` | fixed in both modes: white words on the blue NEW badge |
-| `settings/accessibility/accessibility.dart` | 20 | `static const Color _ink = Color(0xFF252E3A);` | fixed in both modes: none left after G7 (15) |
-| `settings/accessibility/accessibility.dart` | 117 | `backgroundColor: Colors.white,` | fixed in both modes: none left after G7 (15) |
-| `settings/emergency_contacts.dart` | 150 | `backgroundColor: Colors.white,` | fixed in both modes: none left after G7 (15) |
-| `settings/emergency_contacts.dart` | 402 | `backgroundColor: const Color(0xFF19865C),` | fixed in both modes: none left after G7 (15) |
 | `waybill/waybill_sheet.dart` | 75 | `const _ink = Color(0xFF0D1015);` | picture: the waybill is a white paper picture: it stays white in dark |
 | `waybill/waybill_sheet.dart` | 76 | `const _label = Color(0xFF5A6069);` | picture: the waybill is a white paper picture: it stays white in dark |
 | `waybill/waybill_sheet.dart` | 112 | `color: Colors.white,` | picture: the waybill is a white paper picture: it stays white in dark |
@@ -699,39 +685,30 @@ Totals: dead file 59, fixed in both modes 494, picture 132, to move in sweep 32 
 | `waybill/waybill_sheet.dart` | 404 | `color: Color(0xFF6A7079),` | picture: the waybill is a white paper picture: it stays white in dark |
 | `waybill/waybill_sheet.dart` | 487 | `final paint = Paint()..color = const Color(0xFFC3CAD2);` | picture: the waybill is a white paper picture: it stays white in dark |
 | `waybill/waybill_sheet.dart` | 505 | `..color = const Color(0xFF3C4046)` | picture: the waybill is a white paper picture: it stays white in dark |
-| `widgets/color_picker.dart` | 30 | `(tr.colorRed, Colors.red),` | fixed in both modes: the car colour swatches (builder 2's file) |
-| `widgets/color_picker.dart` | 31 | `(tr.colorBlue, Colors.blue),` | fixed in both modes: the car colour swatches (builder 2's file) |
-| `widgets/color_picker.dart` | 32 | `(tr.colorGreen, Colors.green),` | fixed in both modes: the car colour swatches (builder 2's file) |
-| `widgets/color_picker.dart` | 33 | `(tr.colorBlack, Colors.black),` | fixed in both modes: the car colour swatches (builder 2's file) |
-| `widgets/color_picker.dart` | 34 | `(tr.colorWhite, Colors.white),` | fixed in both modes: the car colour swatches (builder 2's file) |
-| `widgets/color_picker.dart` | 35 | `(tr.colorGray, Colors.grey),` | fixed in both modes: the car colour swatches (builder 2's file) |
-| `widgets/color_picker.dart` | 36 | `(tr.colorSilver, Colors.blueGrey),` | fixed in both modes: the car colour swatches (builder 2's file) |
-| `widgets/color_picker.dart` | 37 | `(tr.colorYellow, Colors.yellow),` | fixed in both modes: the car colour swatches (builder 2's file) |
-| `widgets/color_picker.dart` | 38 | `(tr.colorOrange, Colors.orange),` | fixed in both modes: the car colour swatches (builder 2's file) |
-| `widgets/color_picker.dart` | 39 | `(tr.colorBrown, Colors.brown),` | fixed in both modes: the car colour swatches (builder 2's file) |
-| `widgets/color_picker.dart` | 40 | `(tr.colorPurple, Colors.purple),` | fixed in both modes: the car colour swatches (builder 2's file) |
-| `widgets/color_picker.dart` | 41 | `(tr.colorPink, Colors.pink),` | fixed in both modes: the car colour swatches (builder 2's file) |
-| `widgets/color_picker.dart` | 101 | `border: Border.all(color: Colors.black26),` | fixed in both modes: the car colour swatches (builder 2's file) |
-| `widgets/color_picker.dart` | 111 | `color: Colors.black,` | fixed in both modes: the car colour swatches (builder 2's file) |
+| `widgets/color_picker.dart` | 31 | `(tr.colorRed, Colors.red),` | fixed in both modes: the car colour swatches (builder 2's file) |
+| `widgets/color_picker.dart` | 32 | `(tr.colorBlue, Colors.blue),` | fixed in both modes: the car colour swatches (builder 2's file) |
+| `widgets/color_picker.dart` | 33 | `(tr.colorGreen, Colors.green),` | fixed in both modes: the car colour swatches (builder 2's file) |
+| `widgets/color_picker.dart` | 34 | `(tr.colorBlack, Colors.black),` | fixed in both modes: the car colour swatches (builder 2's file) |
+| `widgets/color_picker.dart` | 35 | `(tr.colorWhite, Colors.white),` | fixed in both modes: the car colour swatches (builder 2's file) |
+| `widgets/color_picker.dart` | 36 | `(tr.colorGray, Colors.grey),` | fixed in both modes: the car colour swatches (builder 2's file) |
+| `widgets/color_picker.dart` | 37 | `(tr.colorSilver, Colors.blueGrey),` | fixed in both modes: the car colour swatches (builder 2's file) |
+| `widgets/color_picker.dart` | 38 | `(tr.colorYellow, Colors.yellow),` | fixed in both modes: the car colour swatches (builder 2's file) |
+| `widgets/color_picker.dart` | 39 | `(tr.colorOrange, Colors.orange),` | fixed in both modes: the car colour swatches (builder 2's file) |
+| `widgets/color_picker.dart` | 40 | `(tr.colorBrown, Colors.brown),` | fixed in both modes: the car colour swatches (builder 2's file) |
+| `widgets/color_picker.dart` | 41 | `(tr.colorPurple, Colors.purple),` | fixed in both modes: the car colour swatches (builder 2's file) |
+| `widgets/color_picker.dart` | 42 | `(tr.colorPink, Colors.pink),` | fixed in both modes: the car colour swatches (builder 2's file) |
 | `widgets/custom_btn.dart` | 44 | `static const Color disabledFill = Color(0xFFE4E7E9);` | fixed in both modes: the light values of the disabled grey; the button reads the tokens btnDisabledFill / btnDisabledText |
 | `widgets/custom_btn.dart` | 45 | `static const Color disabledText = Color(0xFF8A9297);` | fixed in both modes: the light values of the disabled grey; the button reads the tokens btnDisabledFill / btnDisabledText |
-| `widgets/custom_textfield.dart` | 101 | `color: Colors.red,` | to move in sweep: the error red of the old text field |
-| `widgets/demo_mode_banner.dart` | 12 | `color: Color(0xFFF4F6F7),` | to move in sweep: the demo build's banner (light grey with ink words) |
-| `widgets/demo_mode_banner.dart` | 18 | `style: TextStyle(fontSize: 12, color: Color(0xFF252E3A)),` | to move in sweep: the demo build's banner (light grey with ink words) |
+| `widgets/custom_textfield.dart` | 101 | `color: Colors.red,` | dead file: CustomTextField is not used anywhere |
 | `widgets/driving_time_gauge.dart` | 13 | `this.color = const Color(0xFF121619),` | fixed in both modes: the gauge's defaults; callers pass tokens |
 | `widgets/driving_time_gauge.dart` | 14 | `this.track = const Color(0xFFE9ECEF),` | fixed in both modes: the gauge's defaults; callers pass tokens |
 | `widgets/dropdown.dart` | 30 | `this.fillColor = const Color(0xffF6F8FA),` | fixed in both modes: shadow, dim or glass (decoration) |
 | `widgets/initials_avatar.dart` | 26 | `this.background = const Color(0xFF1C2421),` | fixed in both modes: the initials circle 1C2421 with white |
 | `widgets/initials_avatar.dart` | 27 | `this.foreground = Colors.white,` | fixed in both modes: the initials circle 1C2421 with white |
-| `widgets/live_soon_notice.dart` | 18 | `color: Colors.white,` | to move in sweep: LiveSoonNotice, shown only in the analytics page (not G7) |
-| `widgets/live_soon_notice.dart` | 20 | `border: Border.all(color: const Color(0xFFE6E8EA)),` | to move in sweep: LiveSoonNotice, shown only in the analytics page (not G7) |
-| `widgets/live_soon_notice.dart` | 28 | `color: Color(0xFF252E3A),` | to move in sweep: LiveSoonNotice, shown only in the analytics page (not G7) |
-| `widgets/live_soon_notice.dart` | 37 | `color: Color(0xFF5F6B72),` | to move in sweep: LiveSoonNotice, shown only in the analytics page (not G7) |
 | `widgets/movera_dialog_theme.dart` | 27 | `static const Color ink = Color(0xFF111614);` | fixed in both modes: the light dialog values; the dark ones come from tokens |
 | `widgets/movera_dialog_theme.dart` | 30 | `static const Color green = Color(0xFF19865C);` | fixed in both modes: the light dialog values; the dark ones come from tokens |
 | `widgets/movera_dialog_theme.dart` | 33 | `static const Color muted = Color(0xFF4F5B57);` | fixed in both modes: the light dialog values; the dark ones come from tokens |
-| `widgets/movera_modal_sheet.dart` | 19 | `Color barrierColor = const Color(0x59000000),` | fixed in both modes: shadow, dim or glass (decoration) |
-| `widgets/movera_modal_sheet.dart` | 96 | `this.color = const Color(0xFFF7F9F9),` | to move in sweep: the old modal sheet's dim and light ground (callers pass tokens) |
+| `widgets/movera_modal_sheet.dart` | 20 | `Color barrierColor = const Color(0x59000000),` | fixed in both modes: shadow, dim or glass (decoration) |
 | `widgets/movera_page.dart` | 286 | `color: Color.fromRGBO(40, 44, 56, shadow ? .3 : 0),` | fixed in both modes: shadow, dim or glass (decoration) |
 | `widgets/movera_page.dart` | 467 | `color: Color.fromRGBO(40, 44, 56, .22),` | fixed in both modes: shadow, dim or glass (decoration) |
 | `widgets/movera_page_controls.dart` | 85 | `color: Color(0x33000000),` | fixed in both modes: shadow, dim or glass (decoration) |

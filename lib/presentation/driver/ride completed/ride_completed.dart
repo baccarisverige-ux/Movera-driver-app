@@ -343,7 +343,7 @@ class _DriverRideCompletedState extends State<DriverRideCompleted> {
                   style: MoveraPageText.style(
                     13,
                     weight: FontWeight.w600,
-                    color: GuestNameBlock.grey,
+                    color: MoveraTokens.of(context).guestGrey,
                   ),
                 ),
               if (record?.endedEarlyBy case final by?) ...[

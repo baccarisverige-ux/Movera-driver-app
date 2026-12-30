@@ -32,6 +32,7 @@ import 'package:movera/presentation/driver/content/stale_position_banner.dart';
 import 'package:movera/presentation/driver/destination%20mode/destination_picker.dart';
 import 'package:movera/presentation/driver/home/components/app_update_sheet.dart';
 import 'package:movera/presentation/driver/home/components/destination_island.dart';
+import 'package:movera/presentation/driver/home/components/driver_suspended_sheet.dart';
 import 'package:movera/presentation/driver/home/components/event_details_sheet.dart';
 import 'package:movera/presentation/driver/home/components/trip_problem_sheet.dart';
 import 'package:movera/presentation/driver/my%20queue%20position/components/in_airport_queue.dart';
@@ -573,6 +574,23 @@ void main() {
     await t.tap(find.text('open'));
     await t.pump(const Duration(milliseconds: 600));
   }
+
+  testWidgets('Home: the driver suspended sheet', (t) async {
+    await expectBothModes(
+      t,
+      'g7-suspended',
+      () => Align(
+        alignment: Alignment.bottomCenter,
+        child: SizedBox(
+          height: 600,
+          child: DriverSuspendedSheet(
+            onContactSupport: () {},
+            onSignOut: () {},
+          ),
+        ),
+      ),
+    );
+  });
 
   testWidgets('Home: the app update sheet', (t) async {
     await expectBothModes(

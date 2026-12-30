@@ -144,7 +144,7 @@ class _DriverLiveLocationCardState extends State<DriverLiveLocationCard> {
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: const Color(0xFFE8F5EC),
+        color: MoveraTokens.of(context).riderShareTint,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(

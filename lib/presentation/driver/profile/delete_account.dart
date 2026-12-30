@@ -87,16 +87,16 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                   children: [
                     KeepWordsText(
                       ptr.acctDeleteBody,
-                      style: bandSentence.copyWith(
-                        color: MoveraTokens.of(context).textSoft,
-                      ),
+                      style: bandSentenceOf(
+                        context,
+                      ).copyWith(color: MoveraTokens.of(context).textSoft),
                     ),
                     const SizedBox(height: 10.8),
                     KeepWordsText(
                       ptr.acctDeleteKept,
-                      style: bandSentence.copyWith(
-                        color: MoveraTokens.of(context).label,
-                      ),
+                      style: bandSentenceOf(
+                        context,
+                      ).copyWith(color: MoveraTokens.of(context).label),
                     ),
                   ],
                 ),

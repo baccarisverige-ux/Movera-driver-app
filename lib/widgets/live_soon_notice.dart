@@ -1,3 +1,4 @@
+import 'package:movera/widgets/movera_page_style.dart';
 import 'package:flutter/material.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 
@@ -15,17 +16,17 @@ class LiveSoonNotice extends StatelessWidget {
       key: const ValueKey<String>('live-soon-notice'),
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: MoveraTokens.of(context).surfaceRaised,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFE6E8EA)),
+        border: Border.all(color: MoveraTokens.of(context).waitLine),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             tr.acctComingSoon,
-            style: const TextStyle(
-              color: Color(0xFF252E3A),
+            style: TextStyle(
+              color: MoveraTokens.of(context).slateInk,
               fontSize: 16,
               fontWeight: FontWeight.w800,
             ),
@@ -33,8 +34,8 @@ class LiveSoonNotice extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             message,
-            style: const TextStyle(
-              color: Color(0xFF5F6B72),
+            style: TextStyle(
+              color: MoveraTokens.of(context).locatingText,
               fontSize: 13,
               height: 1.4,
               fontWeight: FontWeight.w500,

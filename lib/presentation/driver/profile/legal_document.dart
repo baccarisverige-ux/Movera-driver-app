@@ -129,9 +129,9 @@ class _LegalDocumentScreenState extends State<LegalDocumentScreen> {
               padding: EdgeInsets.only(top: i == 0 ? 0 : 10.8),
               child: Text(
                 paragraph,
-                style: bandSentence.copyWith(
-                  color: MoveraTokens.of(context).textSoft,
-                ),
+                style: bandSentenceOf(
+                  context,
+                ).copyWith(color: MoveraTokens.of(context).textSoft),
               ),
             ),
         ]),
@@ -153,9 +153,9 @@ class _LegalDocumentScreenState extends State<LegalDocumentScreen> {
             const SizedBox(height: 4),
             Text(
               tr.legalMapDataSourcesBody,
-              style: bandSentence.copyWith(
-                color: MoveraTokens.of(context).textSoft,
-              ),
+              style: bandSentenceOf(
+                context,
+              ).copyWith(color: MoveraTokens.of(context).textSoft),
             ),
           ]),
         ],

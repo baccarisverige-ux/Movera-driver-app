@@ -397,3 +397,17 @@ These are the colours the guard (`test/dark_mode/hard_coded_colours_test.dart`) 
 - `fleet_invitations.dart` (2): **fixed**, the invitation badge, white on red #D03A2B.
 
 **`lib/widgets/color_picker.dart`** (G6b, counted under `lib/widgets`): the twelve car colours themselves (red, blue, …) are **fixed**, as data. The dot's ring and the names follow the mode (`AuthPalette.pickerRing` / `pickerName`).
+
+## S9 (the sweep, the switch, the TestFlight input, the web limit)
+
+**B1, the sweep** (on the join with builder 2's G4–G6b, merge 6e99685):
+
+- The 32 "to move in sweep" colours are done; `hard-coded-colours.md` now has none left:
+  - `TextWidget` with no colour reads the token `legacyTitle` (light 333333, as before). The unused `AppColor` colours are gone (secondary, red, green, textfieldFill, liteBlue, liteGrey).
+  - New tokens (light = today): `sheetGround` F7F9F9 (the driver suspended sheet was light in dark: fixed, now tested), `versionLine` A9AEB8 (the menu's version line), `riderShareTint` E8F5EC (the rider-sharing chip on the live ride).
+  - Ride completed's "Guest of" reads `guestGrey` (the static `GuestNameBlock.grey` is gone). The demo banner and `LiveSoonNotice` read tokens.
+  - Kept, with the reason in the list: `TripCard`'s marks read on both grounds; `CustomTextField` is not used anywhere; `AppColor`'s last readers are the light theme ground, `CustomButton`'s blue with white words, and unused widgets.
+- Cleaning fee no longer reads the static `AuthText` / `AuthColors`: `AuthText.of(context)`, and the error red is `AuthPalette.of(context).error` (light B3261E as before, dark DC665D).
+- Legal and delete account read `bandSentenceOf(context)`.
+- The Ride requests seam: already done (owner, point 1).
+- **Every page pumped once in dark** (`test/dark_mode/every_page_dark_test.dart`, the 33 pages of the large-text walk lists): SideMenu, Profile, Wallet, RideHistory, EarningStats, Analytics, AcceptanceRate, CancelationRate, MyBank, AddNewAccount, Promotions, DrivingLogs, Preferences, Settings, Accessibility, SoundAndVoice, EmergencyContacts, PinVerification, Notifications, Documents, Vehicles, SupportInbox, ScheduledRides, SignIn, MyFleet, MyFleetNoFleet, JoinFleet, LiveDocuments, AddCar, LiveSupport, PayMovera, PayoutCard, TripDetails. No page has a light ground. Pages above 2 % light, each named in the test with why: Preferences 2.3 % (white switch knobs), SideMenu 8.6 % (the light support card, G1), SignIn 14.8 % (G6's light picture), EarningStats 3.1 % (G4's light selected chip), LiveSupport 9.4 % (support's light chat card, as the menu's), SupportInbox 3.7 % and AddNewAccount 5.4 % (the light main button, owner's point 2). The pages of the Home map, the live ride and the sheets are checked in the G1–G3 and G7 tests.

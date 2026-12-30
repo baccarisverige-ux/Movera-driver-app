@@ -217,6 +217,9 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
     required this.doneStarOff,
     required this.radarNew,
     required this.offerListLine,
+    required this.sheetGround,
+    required this.versionLine,
+    required this.riderShareTint,
     required this.feeInk,
     required this.feeMuted,
     required this.feeFaint,
@@ -893,6 +896,15 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
 
   /// The line between listed offers (Ride requests). Light: today, the text ink. Dark: the line colour 303A3F, not a light seam (owner 30 Dec).
   final Color offerListLine;
+
+  /// S9: the ground of MoveraModalSheet (the driver suspended sheet).
+  final Color sheetGround;
+
+  /// S9: the app version line under the menu (light: below 4.5:1 today, listed).
+  final Color versionLine;
+
+  /// S9: the rider is sharing his position chip on the live ride.
+  final Color riderShareTint;
 
   /// G7: Cleaning fee words.
   final Color feeInk;

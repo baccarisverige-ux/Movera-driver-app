@@ -17,13 +17,13 @@ import 'package:movera/core/money/money.dart';
 import 'package:movera/core/onboarding/document_upload.dart';
 import 'package:movera/presentation/driver/auth/widgets/auth_style.dart';
 import 'package:movera/presentation/driver/documents/document_file_picker.dart';
+import 'package:movera/widgets/movera_auth_colours.dart';
 import 'package:movera/widgets/movera_page_style.dart';
 
-/// The picture's colours (dark mode G7: the tokens fee*; light = the
-/// picture). The error red is AuthColors.error, the same in both modes.
-abstract final class _C {
-  static const error = AuthColors.error;
-}
+/// The picture's colours are the tokens fee* (dark mode G7; light = the
+/// picture). Dark mode S9: the error red reads the auth palette of the
+/// mode (light B3261E as before, dark DC665D), not the static AuthColors.
+Color _errorRed(BuildContext context) => AuthPalette.of(context).error;
 
 TextStyle _t(
   BuildContext context,
@@ -32,7 +32,7 @@ TextStyle _t(
   Color? color,
   double? height,
   double? spacing,
-}) => AuthText.urbanist(
+}) => AuthText.of(context).urbanist(
   size: size,
   weight: weight,
   color: color ?? MoveraTokens.of(context).feeInk,
@@ -374,7 +374,7 @@ class _CleaningFeePageState extends State<CleaningFeePage> {
                             context,
                             14,
                             weight: FontWeight.w500,
-                            color: _C.error,
+                            color: _errorRed(context),
                           ),
                         ),
                       ],
@@ -468,7 +468,7 @@ class _CleaningFeePageState extends State<CleaningFeePage> {
                           context,
                           14,
                           weight: FontWeight.w600,
-                          color: _C.error,
+                          color: _errorRed(context),
                         ),
                       ),
                     ],
@@ -956,7 +956,7 @@ class _StepRow extends StatelessWidget {
       icon = const Icon(Icons.check, size: 14, color: Colors.white);
     } else if (step.refused) {
       kind = 'refused';
-      look = const BoxDecoration(color: _C.error, shape: BoxShape.circle);
+      look = BoxDecoration(color: _errorRed(context), shape: BoxShape.circle);
       icon = const Icon(Icons.close, size: 14, color: Colors.white);
     } else {
       kind = 'open';

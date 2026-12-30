@@ -306,6 +306,9 @@ void main() {
     expect(l.mapWait, const Color(0xFFE6EAED));
     expect(l.stopSquare, const Color(0xFF8E929C));
     expect(l.offerListLine, const Color(0xFF1B1C20));
+    expect(l.sheetGround, const Color(0xFFF7F9F9));
+    expect(l.versionLine, const Color(0xFFA9AEB8));
+    expect(l.riderShareTint, const Color(0xFFE8F5EC));
   });
 
   test('the light theme is the old theme plus the light tokens', () {
@@ -363,6 +366,7 @@ void main() {
       'dialogMuted': d.dialogMuted,
       'bioRowInk': d.bioRowInk,
       'mapWords': d.mapWords,
+      'versionLine': d.versionLine,
       'locatingText': d.locatingText,
       'islandInk': d.islandInk,
       'problemMuted': d.problemMuted,

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:movera/constants/appcolors.dart';
 import 'package:movera/widgets/large_text.dart';
+import 'package:movera/widgets/movera_page_style.dart';
 import 'package:movera/widgets/responsive_size.dart';
 
 // ignore: must_be_immutable
@@ -19,7 +19,7 @@ class TextWidget extends StatelessWidget {
     super.key,
     this.text,
     this.fontSize,
-    this.color = AppColor.title,
+    this.color,
     this.textAlign,
     this.letterSpacing,
     this.foreground,
@@ -38,7 +38,11 @@ class TextWidget extends StatelessWidget {
         letterSpacing: letterSpacing,
         fontSize: ResSize.setSp(fontSize!),
         fontWeight: fontWeight,
-        color: color,
+        // Dark mode S9: no colour given reads the mode's old title colour
+        // (light 333333, as before); a paint in [foreground] keeps none.
+        color:
+            color ??
+            (foreground == null ? MoveraTokens.of(context).legacyTitle : null),
         fontStyle: isItalic ? FontStyle.italic : FontStyle.normal,
       ),
     );
