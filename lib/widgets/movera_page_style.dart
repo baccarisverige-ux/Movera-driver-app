@@ -586,69 +586,12 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
     );
   }
 
+  /// A mode change snaps at the middle of the theme's change instead of
+  /// fading every token (Fable 30 Dec: web size; new code, nothing a driver
+  /// has seen before).
   @override
-  MoveraTokens lerp(ThemeExtension<MoveraTokens>? other, double t) {
-    if (other is! MoveraTokens) return this;
-    return MoveraTokens(
-      surface: Color.lerp(surface, other.surface, t)!,
-      surfaceRaised: Color.lerp(surfaceRaised, other.surfaceRaised, t)!,
-      text: Color.lerp(text, other.text, t)!,
-      textSecond: Color.lerp(textSecond, other.textSecond, t)!,
-      textMuted: Color.lerp(textMuted, other.textMuted, t)!,
-      label: Color.lerp(label, other.label, t)!,
-      notice: Color.lerp(notice, other.notice, t)!,
-      textSoft: Color.lerp(textSoft, other.textSoft, t)!,
-      textStatus: Color.lerp(textStatus, other.textStatus, t)!,
-      textValue: Color.lerp(textValue, other.textValue, t)!,
-      line: Color.lerp(line, other.line, t)!,
-      headerLine: Color.lerp(headerLine, other.headerLine, t)!,
-      bandLine: Color.lerp(bandLine, other.bandLine, t)!,
-      thinLine: Color.lerp(thinLine, other.thinLine, t)!,
-      icon: Color.lerp(icon, other.icon, t)!,
-      thinIcon: Color.lerp(thinIcon, other.thinIcon, t)!,
-      chevron: Color.lerp(chevron, other.chevron, t)!,
-      chevronStrong: Color.lerp(chevronStrong, other.chevronStrong, t)!,
-      brand: Color.lerp(brand, other.brand, t)!,
-      brandText: Color.lerp(brandText, other.brandText, t)!,
-      onBrand: Color.lerp(onBrand, other.onBrand, t)!,
-      avatar: Color.lerp(avatar, other.avatar, t)!,
-      badge: Color.lerp(badge, other.badge, t)!,
-      indicator: Color.lerp(indicator, other.indicator, t)!,
-      strip: Color.lerp(strip, other.strip, t)!,
-      onStrip: Color.lerp(onStrip, other.onStrip, t)!,
-      onlineDot: Color.lerp(onlineDot, other.onlineDot, t)!,
-      dotIdle: Color.lerp(dotIdle, other.dotIdle, t)!,
-      danger: Color.lerp(danger, other.danger, t)!,
-      dangerButton: Color.lerp(dangerButton, other.dangerButton, t)!,
-      onDangerButton: Color.lerp(onDangerButton, other.onDangerButton, t)!,
-      moneyPlus: Color.lerp(moneyPlus, other.moneyPlus, t)!,
-      moneyMinus: Color.lerp(moneyMinus, other.moneyMinus, t)!,
-      warning: Color.lerp(warning, other.warning, t)!,
-      success: Color.lerp(success, other.success, t)!,
-      whiteButtonLine: Color.lerp(whiteButtonLine, other.whiteButtonLine, t)!,
-      greyButton: Color.lerp(greyButton, other.greyButton, t)!,
-      greyButtonIcon: Color.lerp(greyButtonIcon, other.greyButtonIcon, t)!,
-      switchOff: Color.lerp(switchOff, other.switchOff, t)!,
-      track: Color.lerp(track, other.track, t)!,
-      sheetHandle: Color.lerp(sheetHandle, other.sheetHandle, t)!,
-      handleStrong: Color.lerp(handleStrong, other.handleStrong, t)!,
-      barIcon: Color.lerp(barIcon, other.barIcon, t)!,
-      iconStrong: Color.lerp(iconStrong, other.iconStrong, t)!,
-      alertIcon: Color.lerp(alertIcon, other.alertIcon, t)!,
-      pill: Color.lerp(pill, other.pill, t)!,
-      alertPill: Color.lerp(alertPill, other.alertPill, t)!,
-      tile: Color.lerp(tile, other.tile, t)!,
-      textBlack: Color.lerp(textBlack, other.textBlack, t)!,
-      textCard: Color.lerp(textCard, other.textCard, t)!,
-      textInk: Color.lerp(textInk, other.textInk, t)!,
-      textSub: Color.lerp(textSub, other.textSub, t)!,
-      closeIcon: Color.lerp(closeIcon, other.closeIcon, t)!,
-      reasonProblem: Color.lerp(reasonProblem, other.reasonProblem, t)!,
-      reasonWarning: Color.lerp(reasonWarning, other.reasonWarning, t)!,
-      reasonInfo: Color.lerp(reasonInfo, other.reasonInfo, t)!,
-      sheetEdge: Color.lerp(sheetEdge, other.sheetEdge, t)!,
-    );
-  }
+  MoveraTokens lerp(ThemeExtension<MoveraTokens>? other, double t) =>
+      other is MoveraTokens && t >= .5 ? other : this;
 }
 
 /// Dark mode S1: the safety colours, FIXED. The dark theme never changes
