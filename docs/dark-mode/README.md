@@ -581,35 +581,59 @@ start screen followed the phone (iOS colour `LaunchBackground`, white
 unless the phone is dark; Android `values` / `values-night`), and his
 phone is light.
 
+**Owner's answer (about 21:35 UTC): "Start With the color of the mode in
+that moment".** So the start shows the app's own look BOTH ways: dark at
+night and light by day, whatever the phone's setting.
+
 **Fixed (phones):** the app saves the look it shows, `dark` or `light`
 (`lib/core/appearance/boot_ground_stub.dart`, shared_preferences key
 `movera.bootLook`; native `flutter.movera.bootLook`), at boot and on every
 change, written only when it changes and only with the dark-mode flag on.
 - iOS (`AppDelegate.swift`): before the window shows (after the crash
-  catcher), a saved `dark` sets the window's look to dark, so Flutter's
-  splash view (the launch storyboard until the first frame, which covers
-  the engine start and everything main() waits for) draws 111518. Right
+  catcher), a saved `dark` sets the window's look to dark and a saved
+  `light` to light, so Flutter's splash view (the launch storyboard until
+  the first frame, which covers the engine start and everything main()
+  waits for) draws 111518 or white whatever the phone's setting. Right
   after the first frame the look is given back (`.unspecified`), so system
   dialogs and the keyboard follow the phone as before.
 - Android (`MainActivity.kt`, `MoveraBootLook.kt`): after `super.onCreate`,
-  a saved `dark` sets the window background behind Flutter's first frame to
-  111518 (`movera_launch_dark`). Android 13+: when the app goes to the
-  background, `SplashScreen.setSplashScreenTheme` picks `LaunchThemeDark`
-  for the NEXT launch's splash after a dark app (0, the phone's setting,
-  after a light one); the system remembers it.
+  the window background behind Flutter's first frame is 111518
+  (`movera_launch_dark`) after a dark app and white (`movera_launch_light`,
+  fixed, never taken from `values-night`) after a light one. Android 13+:
+  when the app goes to the background, `SplashScreen.setSplashScreenTheme`
+  picks `LaunchThemeDark` or `LaunchThemeLight` for the NEXT launch's
+  splash; the system remembers it. Nothing saved: 0, the phone's setting.
 - Web: unchanged (`movera.bootGround`, above); the phone code is behind the
   same conditional import, so the web builds did not grow (measured with a
   Sentry DSN of the real shape, as CI does: demo 1,773,731, live 1,829,084
   gzip, the same as before).
 
-**Still follows the phone:** the system's own start picture, drawn before
-any app code (iOS's launch picture; Android's starting window before
-`onCreate`, and the Android 12 splash; 13+ from the second start after a
-change). A light phone with a dark app shows it white for a short moment
-(and the reverse by day with a dark phone). What to do with it is the
-owner's choice: `pictures/start/start-A.png` (follows the phone, as now),
-`start-B.png` (always dark), `start-C.png` (one neutral middle colour,
-5A6068 PROPOSAL). None is built.
+**The limit (still follows the phone):** the system's own start picture,
+drawn before any app code runs.
+- iOS: the launch screen is a storyboard the system renders itself
+  (Info.plist `UILaunchStoryboardName`); Apple offers no run-time API to
+  change it, and the system keeps its own snapshot of it per light / dark
+  appearance. The only supported choice is fixed in the build (follow the
+  phone, or one fixed colour).
+- Android below 13: the starting window is drawn from the theme in the
+  manifest before the app's code (`values` / `values-night`); Android 12
+  (API 31, 32): the system splash reads the same theme. Android 13+: the app
+  picks the next splash itself (above), so only the first start after the
+  look changed still shows the old one.
+- For the owner, one sentence: "When the phone's own setting and the app's
+  look differ (a light phone at night, or a dark phone by day), the very
+  first picture can still show the phone's colour for a short moment, then
+  the app's colour until the app appears; how long that moment lasts only a
+  phone can measure."
+- The saved look is the look the app showed LAST: after a sunset or
+  sunrise while the app was closed, the first start shows the old look in
+  the part we control, then turns at the first frame.
+
+**The question pictures** (kept as the record, Rule 21): `pictures/start/
+start-A.png` (follows the phone), `start-B.png` (always dark),
+`start-C.png` (one neutral middle colour). The owner answered otherwise
+("Start With the color of the mode in that moment"); none of A/B/C was
+built.
 
 **Flag off:** nothing is written, and main() takes a saved look away
 (`DriverAppearance.bootOff`), so the start screen follows the phone as in

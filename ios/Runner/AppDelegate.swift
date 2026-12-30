@@ -13,15 +13,16 @@ import GoogleMaps
     // native crash catcher first, so a crash during start is caught too.
     MoveraCrashCatcher.install()
     // TestFlight 124 (owner: "when close and reopen its black but for less
-    // than second its white"): the start screen Flutter shows until its
-    // first frame (the launch storyboard, colour LaunchBackground) is drawn
-    // in the look the app showed last (lib/core/appearance/
+    // than second its white", then "Start With the color of the mode in that
+    // moment"): the start screen Flutter shows until its first frame (the
+    // launch storyboard, colour LaunchBackground) is drawn in the look the
+    // app showed last, dark or light (lib/core/appearance/
     // boot_ground_stub.dart), not the phone's. Given back right after the
     // first frame, so dialogs and the keyboard follow the phone as before.
     // Nothing saved (the dark-mode flag off): the phone's setting, as before.
-    if UserDefaults.standard.string(forKey: "flutter.movera.bootLook") == "dark",
-       let window = self.window {
-      window.overrideUserInterfaceStyle = .dark
+    let saved = UserDefaults.standard.string(forKey: "flutter.movera.bootLook")
+    if saved == "dark" || saved == "light", let window = self.window {
+      window.overrideUserInterfaceStyle = saved == "dark" ? .dark : .light
       if let flutter = window.rootViewController as? FlutterViewController {
         flutter.setFlutterViewDidRenderCallback { [weak window] in
           window?.overrideUserInterfaceStyle = .unspecified

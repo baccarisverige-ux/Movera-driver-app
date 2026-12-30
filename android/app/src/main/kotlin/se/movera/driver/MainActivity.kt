@@ -30,23 +30,30 @@ class MainActivity : FlutterFragmentActivity() {
         // v0.18.157 (owner 2026-11-24 "Add to admin all kind of crash"): before the Flutter engine starts.
         MoveraCrashCatcher.install(applicationContext)
         super.onCreate(savedInstanceState)
-        // TestFlight 124 (owner: "when close and reopen its black but for less than second
-        // its white"): the window behind Flutter's first frame in the look the app showed
-        // last (MoveraBootLook). Nothing saved: the phone's setting, as before.
-        if (MoveraBootLook.isDark(savedBootLook())) {
-            window.setBackgroundDrawableResource(R.color.movera_launch_dark)
-        }
+        // TestFlight 124 (owner: "Start With the color of the mode in that moment"): the
+        // window behind Flutter's first frame in the look the app showed last, dark or light,
+        // whatever the phone's setting (MoveraBootLook). Nothing saved: the phone's, as before.
+        MoveraBootLook.windowGround(
+            savedBootLook(),
+            R.color.movera_launch_dark,
+            R.color.movera_launch_light,
+        )?.let { window.setBackgroundDrawableResource(it) }
         createOfferChannels()
     }
 
     // TestFlight 124: Android 13+ shows the NEXT launch's splash in the look the app
-    // showed last (the system remembers it; 0 = the default, the phone's setting).
+    // showed last, dark or light (the system remembers it; 0 = nothing saved: the default,
+    // the phone's setting).
     // Set when the app goes to the background, after Flutter saved the look.
     override fun onStop() {
         super.onStop()
         if (Build.VERSION.SDK_INT >= 33) {
             splashScreen.setSplashScreenTheme(
-                MoveraBootLook.splashTheme(savedBootLook(), R.style.LaunchThemeDark, 0),
+                MoveraBootLook.splashTheme(
+                    savedBootLook(),
+                    R.style.LaunchThemeDark,
+                    R.style.LaunchThemeLight,
+                ),
             )
         }
     }
