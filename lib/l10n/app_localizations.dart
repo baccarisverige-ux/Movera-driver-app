@@ -12177,10 +12177,10 @@ abstract class AppLocalizations {
   /// **'No'**
   String get supportNo;
 
-  /// PROPOSAL, waits for the owner (support AI, contract 0.18.323): the AI's name before its first message; contract words.name, the same in every language.
+  /// Orbit: the owner's choice a, 2026-12-29 (support AI, contract 0.18.345): the AI's name before its first message; contract words.name, the same in every language.
   ///
   /// In en, this message translates to:
-  /// **'Movera AI assistant'**
+  /// **'Orbit'**
   String get supportAiName;
 
   /// PROPOSAL, waits for the owner (support AI, contract 0.18.323): under the AI's name in the top bar.

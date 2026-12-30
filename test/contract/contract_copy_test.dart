@@ -60,10 +60,15 @@ void main() {
   // 34584209); copy only, the claim is unchanged.
   // Job 13 (2026): the copy is v0.18.342 (movera-contracts b4a553b2, on top
   // of 0.18.341); copy only, the driver reads nothing new from it.
-  test('the copy is contract v0.18.343', () {
+  // Money check 2026-12-29: v0.18.343 (movera-contracts 03cf8771).
+  // Train C, Orbit: the copy is v0.18.345 (movera-contracts 4b608833, branch
+  // claude/orbit-repair-2026-12-29) = contracts main 0.18.343 (1e90e4f5) +
+  // the Support page (0.18.344) + the AI that answers first, called Orbit
+  // (0.18.345).
+  test('the copy is contract v0.18.345', () {
     expect(
       File('contracts/contract.json').readAsStringSync(),
-      contains('"version": "0.18.343"'),
+      contains('"version": "0.18.345"'),
     );
   });
 
