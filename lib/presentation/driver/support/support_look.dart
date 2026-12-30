@@ -2,58 +2,72 @@ import 'package:flutter/material.dart';
 import 'package:movera/presentation/driver/support/support_chat_card.dart';
 import 'package:movera/widgets/large_text.dart';
 import 'package:movera/widgets/movera_page_style.dart';
+import 'package:movera/widgets/movera_support_colours.dart';
 
 /// The light look of every support chat screen (owner 2026-12-25, approved
 /// pictures chat-normal-1). Sizes are the pictures' px / 3.
 abstract final class SupportLook {
-  static const ink = Color(0xFF161A22);
+  // Dark mode G5: the colours are SupportColours, light and dark. These
+  // names give the LIGHT values, as before (tests read them); a screen
+  // reads `SupportColours.of(context)`.
+  static Color get ink => SupportColours.light.ink;
 
   /// His own bubble; the round letter of a person.
-  static const mine = Color(0xFFE6F3FF);
+  static Color get mine => SupportColours.light.mine;
 
   /// Movera's bubble; the pill of a system line.
-  static const grey = Color(0xFFF4F5F8);
-  static const meta = Color(0xFF6E7683);
-  static const tick = Color(0xFF7DB9F0);
-  static const ring = Color(0xFFEDF0F4);
-  static const choiceLine = Color(0xFFE1E5EB);
-  static const cardText = Color(0xFF3E4550);
-  static const blue = Color(0xFF0573E0);
-  static const dot = Color(0xFF048BFF);
+  static Color get grey => SupportColours.light.bubble;
+  static Color get meta => SupportColours.light.meta;
+  static Color get tick => SupportColours.light.tick;
+  static Color get ring => SupportColours.light.ring;
+  static Color get choiceLine => SupportColours.light.choiceLine;
+  static Color get cardText => SupportColours.light.cardText;
+  static Color get blue => SupportColours.light.blue;
+  static Color get dot => SupportColours.light.dot;
 
   /// The writing field and its button.
-  static const field = Color(0xFFF1F4F8);
-  static const hint = Color(0xFF8A93A0);
-  static const send = Color(0xFFD9EDFF);
-  static const sendOff = Color(0xFFF1F3F6);
-  static const sendOffInk = Color(0xFFA3ABB7);
+  static Color get field => SupportColours.light.field;
+  static Color get hint => SupportColours.light.hint;
+  static Color get send => SupportColours.light.send;
+  static Color get sendOff => SupportColours.light.sendOff;
+  static Color get sendOffInk => SupportColours.light.sendOffInk;
 
-  static const _shadow = Color(0x141C355E);
   static const barShadow = [
-    BoxShadow(color: _shadow, offset: Offset(0, .7), blurRadius: 7.3),
+    BoxShadow(
+      color: SupportColours.shadow,
+      offset: Offset(0, .7),
+      blurRadius: 7.3,
+    ),
   ];
   static const footShadow = [
-    BoxShadow(color: _shadow, offset: Offset(0, -.7), blurRadius: 7.3),
+    BoxShadow(
+      color: SupportColours.shadow,
+      offset: Offset(0, -.7),
+      blurRadius: 7.3,
+    ),
   ];
 
   /// The trip card and the rows of the list.
-  static const card = BoxDecoration(
-    color: Colors.white,
-    borderRadius: BorderRadius.all(Radius.circular(15.3)),
-    boxShadow: [
-      BoxShadow(
-        color: Color(0x0A1C355E),
-        offset: Offset(0, 2.7),
-        blurRadius: 7,
-      ),
-      BoxShadow(color: ring, spreadRadius: .67),
-    ],
-  );
+  static BoxDecoration cardOf(BuildContext context) {
+    final c = SupportColours.of(context);
+    return BoxDecoration(
+      color: c.panel,
+      borderRadius: const BorderRadius.all(Radius.circular(15.3)),
+      boxShadow: [
+        const BoxShadow(
+          color: SupportColours.cardShadow,
+          offset: Offset(0, 2.7),
+          blurRadius: 7,
+        ),
+        BoxShadow(color: c.ring, spreadRadius: .67),
+      ],
+    );
+  }
 
   static TextStyle text(
     double size, {
     FontWeight weight = FontWeight.w400,
-    Color color = ink,
+    required Color color,
     double? line,
     double spacing = 0,
   }) => MoveraPageText.style(
@@ -89,7 +103,9 @@ class SupportFace extends StatelessWidget {
         alignment: Alignment.center,
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
-          color: name == null ? const Color(0xFFF0F1F5) : SupportLook.mine,
+          color: name == null
+              ? SupportColours.of(context).robotGround
+              : SupportColours.of(context).mine,
           shape: BoxShape.circle,
         ),
         // T17 (owner approved, boss choice A): the AI robot of the support
@@ -108,7 +124,7 @@ class SupportFace extends StatelessWidget {
                 style: SupportLook.text(
                   size * .42,
                   weight: FontWeight.w700,
-                  color: SupportLook.blue,
+                  color: SupportColours.of(context).faceLetter,
                 ),
               ),
       ),
@@ -130,13 +146,16 @@ class SupportTimeLine extends StatelessWidget {
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(time, style: SupportLook.text(11, color: SupportLook.meta)),
+        Text(
+          time,
+          style: SupportLook.text(11, color: SupportColours.of(context).meta),
+        ),
         if (sent) ...[
           const SizedBox(width: 3.3),
-          const CustomPaint(
-            key: ValueKey<String>('support-sent-ticks'),
-            size: Size.square(14.7),
-            painter: _Ticks(),
+          CustomPaint(
+            key: const ValueKey<String>('support-sent-ticks'),
+            size: const Size.square(14.7),
+            painter: _Ticks(SupportColours.of(context).tick),
           ),
         ],
       ],
@@ -145,7 +164,9 @@ class SupportTimeLine extends StatelessWidget {
 }
 
 class _Ticks extends CustomPainter {
-  const _Ticks();
+  const _Ticks(this.colour);
+
+  final Color colour;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -159,7 +180,7 @@ class _Ticks extends CustomPainter {
         ..lineTo(12, 17)
         ..lineTo(21, 8),
       Paint()
-        ..color = SupportLook.tick
+        ..color = colour
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2
         ..strokeCap = StrokeCap.round
@@ -168,7 +189,7 @@ class _Ticks extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_Ticks old) => false;
+  bool shouldRepaint(_Ticks old) => old.colour != colour;
 }
 
 /// "Friday 25 December", in the middle over the messages of that day.
@@ -183,7 +204,7 @@ class SupportDateLine extends StatelessWidget {
     child: Text(
       day,
       textAlign: TextAlign.center,
-      style: SupportLook.text(12, color: SupportLook.meta),
+      style: SupportLook.text(12, color: SupportColours.of(context).meta),
     ),
   );
 }
@@ -201,7 +222,7 @@ class SupportSystemLine extends StatelessWidget {
     child: Center(
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: SupportLook.grey,
+          color: SupportColours.of(context).bubble,
           borderRadius: BorderRadius.circular(13.3),
         ),
         child: Padding(
@@ -210,7 +231,7 @@ class SupportSystemLine extends StatelessWidget {
             text,
             textKey: textKey,
             textAlign: TextAlign.center,
-            style: SupportLook.text(12, color: SupportLook.meta),
+            style: SupportLook.text(12, color: SupportColours.of(context).meta),
           ),
         ),
       ),

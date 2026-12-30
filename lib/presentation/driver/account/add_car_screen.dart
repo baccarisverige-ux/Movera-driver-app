@@ -267,10 +267,10 @@ class _AddCarScreenState extends State<AddCarScreen> {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           Expanded(child: year),
-                          const VerticalDivider(
+                          VerticalDivider(
                             width: .98,
                             thickness: .98,
-                            color: MoveraPageColors.bandLine,
+                            color: MoveraTokens.of(context).bandLine,
                           ),
                           Expanded(child: seats),
                         ],
@@ -326,7 +326,12 @@ class _AddCarScreenState extends State<AddCarScreen> {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        KeepWordsText(tr.carFuel, style: MoveraPageText.second),
+        KeepWordsText(
+          tr.carFuel,
+          style: MoveraPageText.second.copyWith(
+            color: MoveraTokens.of(context).textSecond,
+          ),
+        ),
         CloseChips([
           for (final fuel in OnboardingSettings.fuels)
             MoveraChoiceChip(

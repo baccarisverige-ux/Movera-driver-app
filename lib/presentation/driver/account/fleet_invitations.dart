@@ -83,7 +83,7 @@ class FleetInvitationCard extends StatelessWidget {
           : RowWord(
               key: ValueKey('invitation-cancel-${invitation.invitationId}'),
               label: busy ? tr.fleetCancelling : tr.cancel,
-              color: MoveraPageColors.red,
+              color: MoveraTokens.of(context).danger,
               onTap: busy ? null : onCancel,
             ),
       under: incoming
@@ -269,6 +269,7 @@ class _InviteDriverFormState extends State<_InviteDriverForm> {
             style: MoveraPageText.notice.copyWith(
               fontSize: 14.7,
               height: 21 / 14.7,
+              color: MoveraTokens.of(context).notice,
             ),
           ),
         ),
@@ -303,7 +304,7 @@ class _InviteDriverFormState extends State<_InviteDriverForm> {
             tr.fleetInviteDriverHint,
             style: MoveraPageText.style(
               13.7,
-              color: MoveraPageColors.second,
+              color: MoveraTokens.of(context).textSecond,
               line: 18.2,
             ),
           ),

@@ -5,6 +5,7 @@ import 'package:movera/core/content/driver_app_texts.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/presentation/driver/auth/widgets/auth_style.dart';
 import 'package:movera/widgets/movera_modal_sheet.dart';
+import 'package:movera/widgets/movera_auth_colours.dart';
 
 /// The phone field's country sheet. Every country, its flag and dial code,
 /// searchable by name (English or the app language), ISO code or dial
@@ -17,7 +18,7 @@ Future<PhoneCountry?> showPhoneCountryPicker(
     context: context,
     heightFactor: 0.86,
     builder: (sheet) => Material(
-      color: Colors.white,
+      color: AuthPalette.of(context).card,
       clipBehavior: Clip.antiAlias,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
@@ -76,7 +77,7 @@ class _PhoneCountrySheetState extends State<PhoneCountrySheet> {
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: AuthColors.stepIdle,
+                color: AuthPalette.of(context).stepIdle,
                 borderRadius: BorderRadius.circular(4),
               ),
             ),
@@ -85,7 +86,10 @@ class _PhoneCountrySheetState extends State<PhoneCountrySheet> {
             padding: const EdgeInsets.fromLTRB(24, 16, 24, 12),
             child: Semantics(
               header: true,
-              child: Text(tr.authChooseCountry, style: AuthText.cardTitle()),
+              child: Text(
+                tr.authChooseCountry,
+                style: AuthText.of(context).cardTitle(),
+              ),
             ),
           ),
           Padding(
@@ -94,15 +98,15 @@ class _PhoneCountrySheetState extends State<PhoneCountrySheet> {
               height: 48,
               padding: const EdgeInsets.symmetric(horizontal: 14),
               decoration: BoxDecoration(
-                color: AuthColors.field,
+                color: AuthPalette.of(context).field,
                 borderRadius: BorderRadius.circular(16),
               ),
               child: Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.search_rounded,
                     size: 20,
-                    color: AuthColors.muted,
+                    color: AuthPalette.of(context).muted,
                   ),
                   const SizedBox(width: 10),
                   Expanded(
@@ -111,15 +115,17 @@ class _PhoneCountrySheetState extends State<PhoneCountrySheet> {
                       controller: _query,
                       focusNode: _focus,
                       textInputAction: TextInputAction.search,
-                      style: AuthText.input().copyWith(fontSize: 15),
-                      cursorColor: AuthColors.ink,
+                      style: AuthText.of(
+                        context,
+                      ).input().copyWith(fontSize: 15),
+                      cursorColor: AuthPalette.of(context).ink,
                       decoration: InputDecoration(
                         isCollapsed: true,
                         border: InputBorder.none,
                         hintText: tr.authSearchCountry,
-                        hintStyle: AuthText.input().copyWith(
+                        hintStyle: AuthText.of(context).input().copyWith(
                           fontSize: 15,
-                          color: const Color(0xFF9AA79F),
+                          color: AuthPalette.of(context).hint,
                           fontWeight: FontWeight.w400,
                         ),
                       ),
@@ -137,7 +143,7 @@ class _PhoneCountrySheetState extends State<PhoneCountrySheet> {
                     child: Text(
                       tr.authNoCountryFound,
                       textAlign: TextAlign.center,
-                      style: AuthText.cardSub(),
+                      style: AuthText.of(context).cardSub(),
                     ),
                   )
                 : ListView.builder(
@@ -187,7 +193,7 @@ class _CountryRow extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16),
           decoration: selected
               ? BoxDecoration(
-                  color: AuthColors.noteGround,
+                  color: AuthPalette.of(context).noteGround,
                   borderRadius: BorderRadius.circular(14),
                 )
               : null,
@@ -200,7 +206,7 @@ class _CountryRow extends StatelessWidget {
                   name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AuthText.urbanist(
+                  style: AuthText.of(context).urbanist(
                     size: 15,
                     weight: selected ? FontWeight.w600 : FontWeight.w500,
                   ),
@@ -209,18 +215,18 @@ class _CountryRow extends StatelessWidget {
               const SizedBox(width: 12),
               Text(
                 country.dialLabel,
-                style: AuthText.urbanist(
+                style: AuthText.of(context).urbanist(
                   size: 14,
-                  color: AuthColors.muted,
+                  color: AuthPalette.of(context).muted,
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
               if (selected) ...[
                 const SizedBox(width: 10),
-                const Icon(
+                Icon(
                   Icons.check_rounded,
                   size: 18,
-                  color: AuthColors.green,
+                  color: AuthPalette.of(context).green,
                 ),
               ],
             ],

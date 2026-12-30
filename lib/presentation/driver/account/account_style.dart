@@ -1,10 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:movera/presentation/driver/auth/widgets/auth_style.dart';
 import 'package:movera/widgets/large_text.dart';
+import 'package:movera/widgets/movera_auth_colours.dart';
 
 /// The plain, professional look of the account screens (details, fleet,
 /// live documents): white ground, Urbanist, ink buttons, boxed fields.
 abstract final class AccountStyle {
+  /// The same look in the colours of the theme around [context] (dark mode
+  /// G6); the static members below stay light as today.
+  static AccountStyleIn of(BuildContext context) =>
+      AccountStyleIn(AuthPalette.of(context));
+
   static const ink = AuthColors.ink;
   static const muted = AuthColors.muted;
   static const line = Color(0xFFE1E7E3);
@@ -114,13 +120,14 @@ class AccountButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = AuthPalette.of(context);
     final child = busy
         ? SizedBox(
             width: 20,
             height: 20,
             child: CircularProgressIndicator(
               strokeWidth: 2.2,
-              color: outlined ? AccountStyle.ink : Colors.white,
+              color: outlined ? p.ink : p.onButton,
             ),
           )
         : KeepWordsText(
@@ -129,7 +136,7 @@ class AccountButton extends StatelessWidget {
             style: AuthText.urbanist(
               size: 15,
               weight: FontWeight.w700,
-              color: outlined ? AccountStyle.ink : Colors.white,
+              color: outlined ? p.ink : p.onButton,
             ),
           );
     final shape = RoundedRectangleBorder(
@@ -145,8 +152,8 @@ class AccountButton extends StatelessWidget {
               onPressed: busy ? null : onPressed,
               style: OutlinedButton.styleFrom(
                 shape: shape,
-                side: const BorderSide(color: AccountStyle.ink, width: 1.2),
-                foregroundColor: AccountStyle.ink,
+                side: BorderSide(color: p.ink, width: 1.2),
+                foregroundColor: p.ink,
               ),
               child: child,
             )
@@ -154,9 +161,9 @@ class AccountButton extends StatelessWidget {
               onPressed: busy ? null : onPressed,
               style: FilledButton.styleFrom(
                 shape: shape,
-                backgroundColor: AccountStyle.ink,
-                disabledBackgroundColor: AuthColors.disabled,
-                foregroundColor: Colors.white,
+                backgroundColor: p.ink,
+                disabledBackgroundColor: p.disabled,
+                foregroundColor: p.onButton,
               ),
               child: child,
             ),
@@ -209,10 +216,80 @@ class AccountErrorLine extends StatelessWidget {
           style: AuthText.urbanist(
             size: 13,
             height: 1.4,
-            color: AccountStyle.error,
+            color: AuthPalette.of(context).error,
           ),
         ),
       ),
     );
   }
+}
+
+/// [AccountStyle] in [p]'s colours (see [AccountStyle.of]).
+class AccountStyleIn {
+  const AccountStyleIn(this.p);
+
+  final AuthPalette p;
+
+  Color get ink => p.ink;
+  Color get muted => p.muted;
+  Color get line => p.line;
+  Color get field => p.boxField;
+  Color get green => p.green;
+  Color get error => p.error;
+  Color get amber => p.amber;
+
+  TextStyle title() => AccountStyle.title().copyWith(color: ink);
+
+  TextStyle section() => AccountStyle.section().copyWith(color: muted);
+
+  TextStyle body() => AccountStyle.body().copyWith(color: ink);
+
+  TextStyle hint() => AccountStyle.hint().copyWith(color: muted);
+
+  TextStyle label() => AccountStyle.label().copyWith(color: ink);
+
+  TextStyle rowTitle() => AccountStyle.rowTitle().copyWith(color: ink);
+
+  InputDecoration decoration({String? hint, String? error}) =>
+      AccountStyle.decoration(hint: hint, error: error).copyWith(
+        hintStyle: AuthText.urbanist(size: 15, color: p.hint),
+        errorStyle: AuthText.urbanist(size: 12.5, color: this.error),
+        fillColor: field,
+        border: _box(line),
+        enabledBorder: _box(line),
+        focusedBorder: _box(ink, 1.4),
+        errorBorder: _box(this.error),
+        focusedErrorBorder: _box(this.error, 1.4),
+      );
+
+  static OutlineInputBorder _box(Color colour, [double width = 1]) =>
+      OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide(color: colour, width: width),
+      );
+
+  AppBar appBar(
+    BuildContext context,
+    String title, {
+    VoidCallback? onBack,
+    List<Widget>? actions,
+  }) => AppBar(
+    automaticallyImplyLeading: false,
+    backgroundColor: p.card,
+    surfaceTintColor: Colors.transparent,
+    elevation: 0,
+    leading: onBack == null
+        ? null
+        : IconButton(
+            tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+            onPressed: onBack,
+            icon: Icon(Icons.arrow_back_rounded, color: ink),
+          ),
+    titleSpacing: onBack == null ? 20 : 0,
+    title: Text(
+      title,
+      style: AuthText.urbanist(size: 18, weight: FontWeight.w700, color: ink),
+    ),
+    actions: actions,
+  );
 }

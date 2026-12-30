@@ -7,6 +7,7 @@ import 'package:movera/core/content/driver_app_texts.dart';
 import 'package:movera/core/l10n/driver_language.dart';
 import 'package:movera/presentation/driver/auth/widgets/auth_style.dart';
 import 'package:movera/widgets/movera_modal_sheet.dart';
+import 'package:movera/widgets/movera_auth_colours.dart';
 
 /// Round 4b: the details step's three pickers, each a white sheet from
 /// the bottom with a title, a line under it and tall rows. Country rows
@@ -135,7 +136,7 @@ Future<T?> showDetailsPicker<T>(
     context: context,
     fitContent: true,
     builder: (sheet) => Material(
-      color: Colors.white,
+      color: AuthPalette.of(sheet).card,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
@@ -152,7 +153,7 @@ Future<T?> showDetailsPicker<T>(
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFDDE3DE),
+                    color: AuthPalette.of(sheet).gripSoft,
                     borderRadius: BorderRadius.circular(4),
                   ),
                 ),
@@ -162,12 +163,14 @@ Future<T?> showDetailsPicker<T>(
                 header: true,
                 child: Text(
                   title,
-                  style: AuthText.urbanist(size: 20, weight: FontWeight.w800),
+                  style: AuthText.of(
+                    context,
+                  ).urbanist(size: 20, weight: FontWeight.w800),
                 ),
               ),
               if (subtitle != null) ...[
                 const SizedBox(height: 4),
-                Text(subtitle, style: AuthText.cardSub()),
+                Text(subtitle, style: AuthText.of(context).cardSub()),
               ],
               const SizedBox(height: 6),
               for (final row in rows)
@@ -219,8 +222,10 @@ class _PickerTile<T> extends StatelessWidget {
           child: Container(
             constraints: const BoxConstraints(minHeight: 64),
             padding: const EdgeInsets.symmetric(vertical: 10),
-            decoration: const BoxDecoration(
-              border: Border(bottom: BorderSide(color: Color(0xFFEEF1EC))),
+            decoration: BoxDecoration(
+              border: Border(
+                bottom: BorderSide(color: AuthPalette.of(context).rowLine),
+              ),
             ),
             child: Row(
               children: [
@@ -235,17 +240,16 @@ class _PickerTile<T> extends StatelessWidget {
                     children: [
                       Text(
                         row.title,
-                        style: AuthText.urbanist(
-                          size: 17,
-                          weight: FontWeight.w600,
-                        ),
+                        style: AuthText.of(
+                          context,
+                        ).urbanist(size: 17, weight: FontWeight.w600),
                       ),
                       if (row.subtitle != null)
                         Text(
                           row.subtitle!,
-                          style: AuthText.urbanist(
+                          style: AuthText.of(context).urbanist(
                             size: 12.5,
-                            color: AuthColors.muted,
+                            color: AuthPalette.of(context).muted,
                           ),
                         ),
                     ],
@@ -258,15 +262,15 @@ class _PickerTile<T> extends StatelessWidget {
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFBF1DD),
+                      color: AuthPalette.of(context).soonGround,
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
                       row.tag!.toUpperCase(),
-                      style: AuthText.urbanist(
+                      style: AuthText.of(context).urbanist(
                         size: 11,
                         weight: FontWeight.w800,
-                        color: const Color(0xFFB07A1A),
+                        color: AuthPalette.of(context).soon,
                       ),
                     ),
                   )
@@ -274,14 +278,14 @@ class _PickerTile<T> extends StatelessWidget {
                   Container(
                     width: 24,
                     height: 24,
-                    decoration: const BoxDecoration(
-                      color: AuthColors.green,
+                    decoration: BoxDecoration(
+                      color: AuthPalette.of(context).green,
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.check_rounded,
                       size: 16,
-                      color: Colors.white,
+                      color: AuthPalette.of(context).onButton,
                     ),
                   ),
               ],

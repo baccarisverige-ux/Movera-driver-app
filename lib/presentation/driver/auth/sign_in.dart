@@ -25,6 +25,7 @@ import 'package:movera/widgets/keep_above_keyboard.dart';
 import 'package:movera/widgets/large_text.dart';
 import 'package:movera/widgets/navigation_transition.dart';
 import 'package:movera/widgets/single_route_entry.dart';
+import 'package:movera/widgets/movera_auth_colours.dart';
 
 /// Step 1 of the driver sign-in: one phone field for new and returning
 /// drivers, the consent tick and Continue, then Apple and Google (round
@@ -130,11 +131,12 @@ class _DriverSignInState extends State<DriverSignIn>
   /// look like links, underlined in the sign-in black, and each opens the
   /// server's text (GET /legal/{country}) on its own page; a tap on them
   /// never ticks the box.
-  static TextStyle get _linkStyle =>
-      AuthText.urbanist(weight: FontWeight.w800).copyWith(
-        color: AuthColors.ink,
+  TextStyle get _linkStyle => AuthText.of(context)
+      .urbanist(weight: FontWeight.w800)
+      .copyWith(
+        color: AuthPalette.of(context).ink,
         decoration: TextDecoration.underline,
-        decorationColor: AuthColors.ink,
+        decorationColor: AuthPalette.of(context).ink,
         decorationThickness: 1.5,
       );
 
@@ -291,7 +293,10 @@ class _DriverSignInState extends State<DriverSignIn>
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const SignedOutLine(),
-                KeepWordsText(tr.authEnterPhone, style: AuthText.cardTitle()),
+                KeepWordsText(
+                  tr.authEnterPhone,
+                  style: AuthText.of(context).cardTitle(),
+                ),
                 const SizedBox(height: 2),
                 Text(
                   // After Apple / Google: the phone is confirmed once.
@@ -301,7 +306,7 @@ class _DriverSignInState extends State<DriverSignIn>
                   key: ValueKey(
                     link == null ? 'auth-sub-phone' : 'auth-sub-link',
                   ),
-                  style: AuthText.cardSub(),
+                  style: AuthText.of(context).cardSub(),
                 ),
                 const SizedBox(height: 14),
                 AuthPhoneField(
@@ -338,20 +343,22 @@ class _DriverSignInState extends State<DriverSignIn>
                           width: 24,
                           height: 24,
                           decoration: BoxDecoration(
-                            color: _agreed ? AuthColors.ink : Colors.white,
+                            color: _agreed
+                                ? AuthPalette.of(context).ink
+                                : AuthPalette.of(context).card,
                             borderRadius: BorderRadius.circular(6),
                             border: Border.all(
                               color: _agreed
-                                  ? AuthColors.ink
-                                  : const Color(0xFFB8C4BC),
+                                  ? AuthPalette.of(context).ink
+                                  : AuthPalette.of(context).checkLine,
                               width: 1.5,
                             ),
                           ),
                           child: _agreed
-                              ? const Icon(
+                              ? Icon(
                                   Icons.check_rounded,
                                   size: 17,
-                                  color: Colors.white,
+                                  color: AuthPalette.of(context).onButton,
                                 )
                               : null,
                         ),
@@ -381,10 +388,9 @@ class _DriverSignInState extends State<DriverSignIn>
                               ),
                             ],
                           ),
-                          style: AuthText.small().copyWith(
-                            fontSize: 13,
-                            height: 1.4,
-                          ),
+                          style: AuthText.of(
+                            context,
+                          ).small().copyWith(fontSize: 13, height: 1.4),
                           widestStyle: const TextStyle(
                             fontWeight: FontWeight.w800,
                           ),
@@ -400,8 +406,8 @@ class _DriverSignInState extends State<DriverSignIn>
                       liveRegion: true,
                       child: Text(
                         tr.authConsentTickFirst,
-                        style: AuthText.small().copyWith(
-                          color: AuthColors.error,
+                        style: AuthText.of(context).small().copyWith(
+                          color: AuthPalette.of(context).error,
                         ),
                       ),
                     ),
@@ -437,9 +443,9 @@ class _DriverSignInState extends State<DriverSignIn>
                           child: AuthProviderButton(
                             key: const ValueKey('auth-apple'),
                             label: 'Apple',
-                            leading: const Icon(
+                            leading: Icon(
                               Icons.apple,
-                              color: AuthColors.ink,
+                              color: AuthPalette.of(context).ink,
                               size: 20,
                             ),
                             busy: _providerBusy == 'apple',
@@ -474,15 +480,15 @@ class _DriverSignInState extends State<DriverSignIn>
                         key: const ValueKey('auth-forget-provider'),
                         onPressed: () => setState(_auth!.forgetProvider),
                         style: TextButton.styleFrom(
-                          foregroundColor: AuthColors.muted,
+                          foregroundColor: AuthPalette.of(context).muted,
                           minimumSize: const Size(0, 36),
                         ),
                         child: Text(
                           tr.authUsePhoneInstead,
-                          style: AuthText.urbanist(
+                          style: AuthText.of(context).urbanist(
                             size: 13,
                             weight: FontWeight.w600,
-                            color: AuthColors.muted,
+                            color: AuthPalette.of(context).muted,
                           ),
                         ),
                       ),
@@ -510,7 +516,9 @@ class _DriverSignInState extends State<DriverSignIn>
           child: Text(
             tr.authWaitlistSaved,
             key: const ValueKey('auth-waitlist-saved'),
-            style: AuthText.small().copyWith(color: AuthColors.green),
+            style: AuthText.of(
+              context,
+            ).small().copyWith(color: AuthPalette.of(context).green),
           ),
         ),
       );
@@ -523,8 +531,8 @@ class _DriverSignInState extends State<DriverSignIn>
           key: const ValueKey('auth-join-waitlist'),
           onPressed: _waitlistBusy ? null : _joinWaitlist,
           style: OutlinedButton.styleFrom(
-            foregroundColor: AuthColors.ink,
-            side: const BorderSide(color: AuthColors.ink),
+            foregroundColor: AuthPalette.of(context).ink,
+            side: BorderSide(color: AuthPalette.of(context).ink),
             minimumSize: const Size(0, 40),
           ),
           child: _waitlistBusy
@@ -568,16 +576,16 @@ class SignedOutLine extends StatelessWidget {
               key: const ValueKey('auth-signed-out'),
               padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
               decoration: BoxDecoration(
-                color: const Color(0xFFFFF4E5),
+                color: AuthPalette.of(context).amberGround,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.info_outline_rounded,
                     size: 18,
-                    color: AuthColors.ink,
+                    color: AuthPalette.of(context).ink,
                   ),
                   const SizedBox(width: 8),
                   Expanded(
@@ -588,13 +596,13 @@ class SignedOutLine extends StatelessWidget {
                           kind == SignedOutNotice.expired
                               ? tr.authSignedOutExpired
                               : tr.authSignedOutRevoked,
-                          style: AuthText.small().copyWith(
-                            color: AuthColors.ink,
+                          style: AuthText.of(context).small().copyWith(
+                            color: AuthPalette.of(context).ink,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
                         if (detail != null)
-                          Text(detail, style: AuthText.small()),
+                          Text(detail, style: AuthText.of(context).small()),
                       ],
                     ),
                   ),

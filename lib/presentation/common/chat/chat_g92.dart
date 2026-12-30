@@ -5,6 +5,7 @@ import 'package:movera/core/live/trip_chat_options.dart';
 import 'package:movera/presentation/common/chat/components/chat_look.dart';
 import 'package:movera/widgets/large_text.dart';
 import 'package:movera/widgets/movera_page.dart';
+import 'package:movera/widgets/movera_support_colours.dart';
 
 /// Contract v0.18.56 §78 (G9 part 2, owner Q79–Q85): the chat's extra
 /// pieces, kept out of chat.dart (Rule 25).
@@ -24,14 +25,14 @@ class ChatHeaderLine extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     key: const ValueKey<String>('chat-header-line'),
     width: double.infinity,
-    color: MoveraPageColors.body,
+    color: SupportColours.of(context).chatTile,
     padding: const EdgeInsets.fromLTRB(15.6, 9.6, 15.6, 8),
     child: Row(
       children: [
-        const Icon(
+        Icon(
           Icons.shield_outlined,
           size: 16,
-          color: MoveraPageColors.label,
+          color: MoveraTokens.of(context).label,
         ),
         const SizedBox(width: 6),
         Expanded(
@@ -40,7 +41,7 @@ class ChatHeaderLine extends StatelessWidget {
             style: MoveraPageText.style(
               12.7,
               weight: FontWeight.w500,
-              color: MoveraPageColors.label,
+              color: MoveraTokens.of(context).label,
             ),
           ),
         ),
@@ -78,7 +79,9 @@ class QuickReplyChips extends StatelessWidget {
             for (final reply in replies)
               Padding(
                 padding: EdgeInsets.only(right: dark ? 8 : 6.5),
-                child: dark ? _onDark(reply) : _onWhite(reply),
+                child: dark
+                    ? _onDark(context, reply)
+                    : _onWhite(context, reply),
               ),
           ],
         ),
@@ -87,30 +90,30 @@ class QuickReplyChips extends StatelessWidget {
   }
 
   /// wmsg1: white with a thin line, 31.3 high in a touch area of 48.
-  Widget _onWhite(QuickReply reply) => OutlinedButton(
+  Widget _onWhite(BuildContext context, QuickReply reply) => OutlinedButton(
     key: ValueKey<String>('chat-quick-reply-${reply.id}'),
     onPressed: () => onTap(reply),
     style: OutlinedButton.styleFrom(
-      backgroundColor: Colors.white,
-      foregroundColor: MoveraPageColors.ink,
+      backgroundColor: SupportColours.of(context).chipGround,
+      foregroundColor: MoveraTokens.of(context).text,
       minimumSize: const Size(44, 31.3),
       padding: const EdgeInsets.symmetric(horizontal: 13.4, vertical: 4),
       tapTargetSize: MaterialTapTargetSize.padded,
       visualDensity: VisualDensity.standard,
-      side: const BorderSide(color: Color(0xFFDADDE4)),
+      side: BorderSide(color: SupportColours.of(context).chipLine),
       shape: const StadiumBorder(),
       textStyle: MoveraPageText.style(13.7, weight: FontWeight.w500),
     ),
     child: Text(reply.textIn(DriverAppTexts.language)),
   );
 
-  Widget _onDark(QuickReply reply) => ActionChip(
+  Widget _onDark(BuildContext context, QuickReply reply) => ActionChip(
     key: ValueKey<String>('chat-quick-reply-${reply.id}'),
     label: Text(reply.textIn(DriverAppTexts.language)),
     onPressed: () => onTap(reply),
-    backgroundColor: const Color(0xFF2E3942),
-    labelStyle: const TextStyle(
-      color: Colors.white,
+    backgroundColor: SupportColours.of(context).chipOnDark,
+    labelStyle: TextStyle(
+      color: SupportColours.of(context).onChatToast,
       fontSize: 13,
       fontWeight: FontWeight.w500,
     ),
@@ -148,7 +151,9 @@ class ChatTranslateLink extends StatelessWidget {
         style: MoveraPageText.style(
           12.05,
           weight: FontWeight.w500,
-          color: busy ? MoveraPageColors.off : MoveraPageColors.blueText,
+          color: busy
+              ? MoveraTokens.of(context).textMuted
+              : MoveraTokens.of(context).brandText,
           line: 14.6,
         ),
       ),
@@ -192,8 +197,8 @@ class ChatLengthCounter extends StatelessWidget {
             style: MoveraPageText.style(
               12.05,
               color: length >= maxLength
-                  ? MoveraPageColors.red
-                  : MoveraPageColors.label,
+                  ? MoveraTokens.of(context).danger
+                  : MoveraTokens.of(context).label,
             ),
           ),
         ),

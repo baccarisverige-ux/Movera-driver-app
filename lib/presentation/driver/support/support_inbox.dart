@@ -13,6 +13,7 @@ import 'package:movera/presentation/driver/support/support_look.dart';
 import 'package:movera/presentation/driver/support/support_top_bar.dart';
 import 'package:movera/widgets/movera_page.dart';
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/movera_support_colours.dart';
 import 'package:movera/widgets/large_text.dart';
 
 class SupportInboxScreen extends StatefulWidget {
@@ -240,8 +241,8 @@ class _SupportInboxScreenState extends State<SupportInboxScreen> {
               child: SingleChildScrollView(
                 child: Container(
                   padding: const EdgeInsets.fromLTRB(22, 12, 22, 24),
-                  decoration: const BoxDecoration(
-                    color: Color(0xFFF8F9FA),
+                  decoration: BoxDecoration(
+                    color: SupportColours.of(context).localSheet,
                     borderRadius: BorderRadius.vertical(
                       top: Radius.circular(30),
                     ),
@@ -257,7 +258,7 @@ class _SupportInboxScreenState extends State<SupportInboxScreen> {
                             width: 40,
                             height: 4,
                             decoration: BoxDecoration(
-                              color: const Color(0xFFD2D8DC),
+                              color: SupportColours.of(context).localHandle,
                               borderRadius: BorderRadius.circular(8),
                             ),
                           ),
@@ -268,7 +269,7 @@ class _SupportInboxScreenState extends State<SupportInboxScreen> {
                           style: TextStyle(
                             fontSize: 24,
                             fontWeight: FontWeight.w800,
-                            color: Color(0xFF20282E),
+                            color: SupportColours.of(context).localInk,
                           ),
                         ),
                         const SizedBox(height: 18),
@@ -341,7 +342,9 @@ class _SupportInboxScreenState extends State<SupportInboxScreen> {
                             liveRegion: true,
                             child: Text(
                               saveError!,
-                              style: const TextStyle(color: Colors.red),
+                              style: TextStyle(
+                                color: SupportColours.of(context).error,
+                              ),
                             ),
                           ),
                         ],
@@ -355,7 +358,9 @@ class _SupportInboxScreenState extends State<SupportInboxScreen> {
                                 horizontal: 16,
                                 vertical: 16,
                               ),
-                              backgroundColor: const Color(0xFF202A30),
+                              backgroundColor: SupportColours.of(
+                                context,
+                              ).localButton,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(18),
                               ),
@@ -456,14 +461,17 @@ class _SupportInboxScreenState extends State<SupportInboxScreen> {
   InputDecoration _decoration(String label) => InputDecoration(
     labelText: label,
     filled: true,
-    fillColor: Colors.white,
+    fillColor: SupportColours.of(context).localField,
     enabledBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(16),
-      borderSide: const BorderSide(color: Color(0xFFE1E5E7)),
+      borderSide: BorderSide(color: SupportColours.of(context).localFieldLine),
     ),
     focusedBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(16),
-      borderSide: const BorderSide(color: Color(0xFF2FBE7B), width: 1.4),
+      borderSide: BorderSide(
+        color: SupportColours.of(context).localGreen,
+        width: 1.4,
+      ),
     ),
   );
 
@@ -488,8 +496,8 @@ class _SupportInboxScreenState extends State<SupportInboxScreen> {
     child: FilledButton.icon(
       onPressed: _loading || _restoreFailed || _opening ? null : _newTicket,
       style: FilledButton.styleFrom(
-        backgroundColor: const Color(0xFF202A30),
-        foregroundColor: Colors.white,
+        backgroundColor: SupportColours.of(context).localButton,
+        foregroundColor: SupportColours.of(context).onLocalButton,
         minimumSize: const Size(0, 56),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -505,15 +513,15 @@ class _SupportInboxScreenState extends State<SupportInboxScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    backgroundColor: Colors.white,
+    backgroundColor: SupportColours.of(context).localPage,
     floatingActionButton: isLargeText(context)
         ? _largeTextNewTicket(context)
         : FloatingActionButton.extended(
             onPressed: _loading || _restoreFailed || _opening
                 ? null
                 : _newTicket,
-            backgroundColor: const Color(0xFF202A30),
-            foregroundColor: Colors.white,
+            backgroundColor: SupportColours.of(context).localButton,
+            foregroundColor: SupportColours.of(context).onLocalButton,
             icon: const Icon(Icons.add_rounded),
             label: Text(
               tr.supportDraftLocalTicket,
@@ -545,7 +553,7 @@ class _SupportInboxScreenState extends State<SupportInboxScreen> {
                 Container(
                   padding: const EdgeInsets.all(18),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF202A30),
+                    color: SupportColours.of(context).localHero,
                     borderRadius: BorderRadius.circular(24),
                   ),
                   child: Row(
@@ -559,7 +567,7 @@ class _SupportInboxScreenState extends State<SupportInboxScreen> {
                             KeepWordsText(
                               tr.supportLocalPreview,
                               style: TextStyle(
-                                color: Colors.white,
+                                color: SupportColours.of(context).onLocalHero,
                                 fontSize: 17,
                                 fontWeight: FontWeight.w800,
                               ),
@@ -568,7 +576,9 @@ class _SupportInboxScreenState extends State<SupportInboxScreen> {
                             KeepWordsText(
                               tr.supportLocalDraftsNoService,
                               style: TextStyle(
-                                color: Color(0xFFBFC8CD),
+                                color: SupportColours.of(
+                                  context,
+                                ).localHeroSecond,
                                 fontSize: 12,
                               ),
                             ),
@@ -577,7 +587,7 @@ class _SupportInboxScreenState extends State<SupportInboxScreen> {
                       ),
                       CircleAvatar(
                         radius: 5,
-                        backgroundColor: Color(0xFF2FBE7B),
+                        backgroundColor: SupportColours.of(context).localGreen,
                       ),
                     ],
                   ),
@@ -599,7 +609,7 @@ class _SupportInboxScreenState extends State<SupportInboxScreen> {
                   style: TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.w800,
-                    color: Color(0xFF20282E),
+                    color: SupportColours.of(context).localInk,
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -637,7 +647,7 @@ class _TicketCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final open = ticket.status == 'OPEN';
     return DecoratedBox(
-      decoration: SupportLook.card,
+      decoration: SupportLook.cardOf(context),
       child: Material(
         type: MaterialType.transparency,
         child: InkWell(
@@ -653,15 +663,15 @@ class _TicketCard extends StatelessWidget {
                   width: 44,
                   decoration: BoxDecoration(
                     color: open
-                        ? const Color(0xFFE7F6EF)
-                        : const Color(0xFFF0F2F3),
+                        ? SupportColours.of(context).chipOpen
+                        : SupportColours.of(context).chipClosed,
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: Icon(
                     open ? Icons.support_agent_rounded : Icons.task_alt_rounded,
                     color: open
-                        ? const Color(0xFF16895B)
-                        : const Color(0xFF758087),
+                        ? SupportColours.of(context).chipOpenText
+                        : SupportColours.of(context).chipClosedText,
                   ),
                 ),
                 const SizedBox(width: 13),
@@ -683,9 +693,11 @@ class _TicketCard extends StatelessWidget {
                             ),
                           ),
                           if (ticket.unread)
-                            const CircleAvatar(
+                            CircleAvatar(
                               radius: 4,
-                              backgroundColor: Color(0xFF2FBE7B),
+                              backgroundColor: SupportColours.of(
+                                context,
+                              ).localGreen,
                             ),
                         ],
                       ),
@@ -694,8 +706,8 @@ class _TicketCard extends StatelessWidget {
                         ticket.preview,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Color(0xFF6F7B82),
+                        style: TextStyle(
+                          color: SupportColours.of(context).localGrey,
                           fontSize: 12,
                           height: 1.35,
                         ),
@@ -712,8 +724,8 @@ class _TicketCard extends StatelessWidget {
                             ),
                             decoration: BoxDecoration(
                               color: open
-                                  ? const Color(0xFFE7F6EF)
-                                  : const Color(0xFFF0F2F3),
+                                  ? SupportColours.of(context).chipOpen
+                                  : SupportColours.of(context).chipClosed,
                               borderRadius: BorderRadius.circular(20),
                             ),
                             child: Text(
@@ -722,8 +734,8 @@ class _TicketCard extends StatelessWidget {
                                   : ticket.status,
                               style: TextStyle(
                                 color: open
-                                    ? const Color(0xFF16895B)
-                                    : const Color(0xFF758087),
+                                    ? SupportColours.of(context).chipOpenText
+                                    : SupportColours.of(context).chipClosedText,
                                 fontSize: 9,
                                 fontWeight: FontWeight.w800,
                               ),
@@ -732,8 +744,8 @@ class _TicketCard extends StatelessWidget {
                           if (ticket.category case final category?)
                             Text(
                               _supportCategoryLabel(category),
-                              style: const TextStyle(
-                                color: Color(0xFF6F7B82),
+                              style: TextStyle(
+                                color: SupportColours.of(context).localGrey,
                                 fontSize: 11,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -743,9 +755,9 @@ class _TicketCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                const Icon(
+                Icon(
                   Icons.chevron_right_rounded,
-                  color: Color(0xFFABB3B8),
+                  color: SupportColours.of(context).localChevron,
                 ),
               ],
             ),
@@ -863,10 +875,13 @@ class _SupportIcon extends StatelessWidget {
     height: 46,
     width: 46,
     decoration: BoxDecoration(
-      color: const Color(0xFF2FBE7B),
+      color: SupportColours.of(context).localGreen,
       borderRadius: BorderRadius.circular(15),
     ),
-    child: const Icon(Icons.support_agent_rounded, color: Colors.white),
+    child: Icon(
+      Icons.support_agent_rounded,
+      color: SupportColours.of(context).onLocalGreen,
+    ),
   );
 }
 

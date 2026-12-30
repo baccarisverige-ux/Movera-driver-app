@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/movera_support_colours.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:movera/core/history/short_trip_id.dart';
 import 'package:movera/core/support/support_trip.dart';
@@ -23,10 +24,10 @@ class SupportTripCard extends StatelessWidget {
   final SupportTrip? trip;
   final String topic;
 
-  static final _text = SupportLook.text(
+  static TextStyle _textOf(BuildContext context) => SupportLook.text(
     13.3,
     line: 18,
-    color: SupportLook.cardText,
+    color: SupportColours.of(context).cardText,
     spacing: -.1,
   );
 
@@ -39,7 +40,7 @@ class SupportTripCard extends StatelessWidget {
         key: const ValueKey<String>('support-trip-card'),
         margin: const EdgeInsets.symmetric(horizontal: 20),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-        decoration: SupportLook.card,
+        decoration: SupportLook.cardOf(context),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -50,7 +51,11 @@ class SupportTripCard extends StatelessWidget {
                 wholeTrip ? _whole(context, trip) : _line(_address(trip)),
               ),
             if (trip != null && topic.isNotEmpty)
-              const Divider(height: 1, thickness: .67, color: SupportLook.ring),
+              Divider(
+                height: 1,
+                thickness: .67,
+                color: SupportColours.of(context).ring,
+              ),
             if (topic.isNotEmpty)
               _row(context, SupportLook.tagSign, _line(topic)),
           ],
@@ -65,7 +70,9 @@ class SupportTripCard extends StatelessWidget {
     shortTripId(trip.tripId),
   ].firstWhere((text) => text.isNotEmpty);
 
-  static Widget _line(String text) => KeepWordsText(text, style: _text);
+  static Widget _line(String text) => Builder(
+    builder: (context) => KeepWordsText(text, style: _textOf(context)),
+  );
 
   Widget _row(BuildContext context, String sign, Widget child) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 9),
@@ -106,7 +113,10 @@ class SupportTripCard extends StatelessWidget {
                 height: 6.8,
                 margin: EdgeInsets.only(top: _middle(context, 6.8), right: 8.5),
                 decoration: BoxDecoration(
-                  border: Border.all(color: SupportLook.cardText, width: 1.6),
+                  border: Border.all(
+                    color: SupportColours.of(context).cardText,
+                    width: 1.6,
+                  ),
                   borderRadius: BorderRadius.circular(from ? 3.4 : 1.3),
                 ),
               ),

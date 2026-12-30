@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:movera/core/vehicle/car_look.dart';
+import 'package:movera/widgets/movera_page_style.dart';
 
 /// P3: our car of the car's kind in its own colour (wveh3.png). Decorative:
 /// the car's name and colour are in the text beside it.
@@ -47,7 +48,9 @@ class BrandLogo extends StatelessWidget {
         width: size,
         height: size,
         colorFilter: ColorFilter.mode(
-          color ?? const Color(0xFF1B1C20),
+          // The page's ink unless [color]: #1B1C20 in light as before, it
+          // follows the mode in dark (G6b).
+          color ?? MoveraTokens.of(context).text,
           BlendMode.srcIn,
         ),
       ),

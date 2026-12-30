@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/movera_support_colours.dart';
 import 'package:movera/core/contracts/trip_status.dart';
 import 'package:movera/core/geo/street_without_number.dart';
 import 'package:movera/core/history/short_trip_id.dart';
@@ -260,7 +261,7 @@ class _TripPickerPageState extends State<TripPickerPage> {
                       tr.couldNotLoadRideHistory,
                       style: MoveraPageText.style(
                         14.3,
-                        color: MoveraPageColors.label,
+                        color: MoveraTokens.of(context).label,
                       ),
                     ),
                     MoveraTextButton(
@@ -280,7 +281,7 @@ class _TripPickerPageState extends State<TripPickerPage> {
                   textAlign: TextAlign.center,
                   style: MoveraPageText.style(
                     14.3,
-                    color: MoveraPageColors.label,
+                    color: MoveraTokens.of(context).label,
                   ),
                 ),
               ),
@@ -305,7 +306,11 @@ class _TripPickerPageState extends State<TripPickerPage> {
       : Column(
           children: [
             Expanded(child: list),
-            const Divider(height: 1, thickness: 1, color: Color(0xFFE9EBEF)),
+            Divider(
+              height: 1,
+              thickness: 1,
+              color: SupportColours.of(context).pickerLine,
+            ),
             SafeArea(
               top: false,
               child: Padding(
@@ -342,7 +347,9 @@ class _FilterChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ink = selected ? Colors.white : MoveraPageColors.ink;
+    final ink = selected
+        ? SupportColours.of(context).onPickerChosen
+        : MoveraTokens.of(context).text;
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 44),
       child: Stack(
@@ -352,7 +359,9 @@ class _FilterChip extends StatelessWidget {
             bottom: 5.5,
             child: DecoratedBox(
               decoration: ShapeDecoration(
-                color: selected ? MoveraPageColors.ink : MoveraPageColors.body,
+                color: selected
+                    ? MoveraTokens.of(context).text
+                    : MoveraTokens.of(context).surface,
                 shape: const StadiumBorder(),
               ),
             ),
@@ -467,7 +476,7 @@ class TripPickerRow extends StatelessWidget {
     final sub = MoveraPageText.style(
       13.36,
       line: 20.2,
-      color: MoveraPageColors.label,
+      color: MoveraTokens.of(context).label,
     );
     final words = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -477,6 +486,7 @@ class TripPickerRow extends StatelessWidget {
           style: MoveraPageText.style(
             15.64,
             weight: FontWeight.w500,
+            color: MoveraTokens.of(context).text,
             line: 20.2,
             spacing: -.23,
           ),
@@ -489,8 +499,8 @@ class TripPickerRow extends StatelessWidget {
       key: ValueKey('trip-picker-choose-${trip.tripId}'),
       onPressed: onChoose,
       style: FilledButton.styleFrom(
-        backgroundColor: MoveraPageColors.body,
-        foregroundColor: MoveraPageColors.ink,
+        backgroundColor: MoveraTokens.of(context).surface,
+        foregroundColor: MoveraTokens.of(context).text,
         elevation: 0,
         minimumSize: const Size(44, 35.2),
         padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 4),
@@ -499,14 +509,18 @@ class TripPickerRow extends StatelessWidget {
       ),
       child: KeepWordsText(
         tr.tripPickerChoose,
-        style: MoveraPageText.style(14.3, weight: FontWeight.w600),
+        style: MoveraPageText.style(
+          14.3,
+          weight: FontWeight.w600,
+          color: MoveraTokens.of(context).text,
+        ),
       ),
     );
     final car = Container(
       width: 62.56,
       height: 62.56,
-      decoration: const BoxDecoration(
-        color: Color(0xFFEEF0F4),
+      decoration: BoxDecoration(
+        color: SupportColours.of(context).pickerTile,
         borderRadius: BorderRadius.all(Radius.circular(9.1)),
       ),
       alignment: Alignment.center,
@@ -524,8 +538,11 @@ class TripPickerRow extends StatelessWidget {
         decoration: BoxDecoration(
           border: last
               ? null
-              : const Border(
-                  bottom: BorderSide(color: Color(0xFFE9EBEF), width: .98),
+              : Border(
+                  bottom: BorderSide(
+                    color: SupportColours.of(context).pickerLine,
+                    width: .98,
+                  ),
                 ),
         ),
         // Job 35: from text 1.6 "Choose" goes under the words.
@@ -726,17 +743,21 @@ class _TripPickerCalendarState extends State<TripPickerCalendar> {
                 onPressed: () => setState(
                   () => _month = DateTime(_month.year, _month.month - 1),
                 ),
-                icon: const MoveraStrokeIcon(
+                icon: MoveraStrokeIcon(
                   MoveraStroke.back,
                   size: 20.5,
-                  color: MoveraPageColors.ink,
+                  color: MoveraTokens.of(context).text,
                 ),
               ),
               Expanded(
                 child: KeepWordsText(
                   DriverDates.monthNameYear(_month),
                   textAlign: TextAlign.center,
-                  style: MoveraPageText.style(16.3, weight: FontWeight.w600),
+                  style: MoveraPageText.style(
+                    16.3,
+                    weight: FontWeight.w600,
+                    color: MoveraTokens.of(context).text,
+                  ),
                 ),
               ),
               IconButton(
@@ -749,7 +770,9 @@ class _TripPickerCalendarState extends State<TripPickerCalendar> {
                     : null,
                 icon: MoveraStrokeIcon.chevron(
                   size: 20.5,
-                  color: canNext ? MoveraPageColors.ink : MoveraPageColors.off,
+                  color: canNext
+                      ? MoveraTokens.of(context).text
+                      : MoveraTokens.of(context).textMuted,
                 ),
               ),
             ],
@@ -767,7 +790,7 @@ class _TripPickerCalendarState extends State<TripPickerCalendar> {
                           l,
                           style: MoveraPageText.style(
                             12,
-                            color: MoveraPageColors.second,
+                            color: MoveraTokens.of(context).textSecond,
                           ),
                         ),
                       ),
@@ -800,7 +823,10 @@ class _TripPickerCalendarState extends State<TripPickerCalendar> {
                   ? pickedDaysText(picked)
                   : tr.tripPickerRange(pickedDaysText(picked), count),
               textAlign: TextAlign.center,
-              style: MoveraPageText.style(14.3, color: MoveraPageColors.label),
+              style: MoveraPageText.style(
+                14.3,
+                color: MoveraTokens.of(context).label,
+              ),
             ),
           const SizedBox(height: 18),
           MoveraButton(
@@ -830,12 +856,12 @@ class _TripPickerCalendarState extends State<TripPickerCalendar> {
         !day.isBefore(from) &&
         !day.isAfter(to) &&
         from != to;
-    const band = Color(0xFFE1F0FF);
+    final band = SupportColours.of(context).pickerBand;
     final ink = future
-        ? const Color(0xFFB9BEC7)
+        ? SupportColours.of(context).pickerDayOff
         : (isFrom || isTo)
-        ? Colors.white
-        : MoveraPageColors.ink;
+        ? SupportColours.of(context).onBrand
+        : MoveraTokens.of(context).text;
     return Semantics(
       button: !future,
       selected: isFrom || isTo || inside,
@@ -875,8 +901,8 @@ class _TripPickerCalendarState extends State<TripPickerCalendar> {
                 Container(
                   width: 37.8,
                   height: 37.8,
-                  decoration: const BoxDecoration(
-                    color: MoveraPageColors.blue,
+                  decoration: BoxDecoration(
+                    color: MoveraTokens.of(context).brand,
                     shape: BoxShape.circle,
                   ),
                 ),
@@ -911,15 +937,17 @@ class _ModeChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ink = selected ? Colors.white : MoveraPageColors.ink;
+    final ink = selected
+        ? SupportColours.of(context).onPickerChosen
+        : MoveraTokens.of(context).text;
     return Semantics(
       selected: selected,
       child: FilledButton(
         onPressed: onTap,
         style: FilledButton.styleFrom(
           backgroundColor: selected
-              ? MoveraPageColors.ink
-              : MoveraPageColors.body,
+              ? MoveraTokens.of(context).text
+              : MoveraTokens.of(context).surface,
           foregroundColor: ink,
           elevation: 0,
           minimumSize: const Size(44, 30),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:movera/widgets/movera_auth_colours.dart';
 
 /// Owner 2026-11-26 "Make solar icons" (sign-up v2 screens only): Solar
 /// icon set, Linear style, by 480 Design
@@ -42,10 +43,13 @@ class SolarIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Movera ink unless [color]: the dark mode reads its own (G6).
     final c = color;
     final hex = c == null
-        ? _movInk
-        : '#${(c.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
+        ? (Theme.of(context).brightness == Brightness.dark
+              ? _hex(AuthPalette.of(context).solarInk)
+              : _movInk)
+        : _hex(c);
     // Keeps its own size inside a fixed box (a tight parent would stretch it).
     return Center(
       widthFactor: 1,
@@ -59,6 +63,9 @@ class SolarIcon extends StatelessWidget {
     );
   }
 }
+
+String _hex(Color c) =>
+    '#${(c.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
 
 const Map<Solar, String> _solarSvg = {
   Solar.back:

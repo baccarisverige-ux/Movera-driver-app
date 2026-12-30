@@ -12,15 +12,13 @@ import 'package:movera/presentation/driver/auth/auth_navigation.dart';
 import 'package:movera/presentation/driver/auth/widgets/auth_style.dart';
 import 'package:movera/widgets/whole_words_text.dart';
 import 'package:movera/widgets/button_label.dart';
+import 'package:movera/widgets/movera_auth_colours.dart';
 
 /// Contract v0.18.189 (`contract.json#biometricSignIn.apps`; owner
 /// 2026-11-29 "Build now", mockups v5 + flow video "Yes, build"): the opt-in
 /// sheet after an SMS sign-in, the unlock screen behind the phone's own scan,
 /// the fallback, and the settings switch. Black and white, Apple-simple:
 /// a thin Face ID glyph, a title, one short line, one black button, a link.
-
-const _ink = Color(0xFF000000);
-const _grey = Color(0xFF8E8E93);
 
 /// The phone's method in the driver's language (`methodNames`).
 String biometricMethodName(BiometricMethod? method) => switch (method) {
@@ -31,15 +29,15 @@ String biometricMethodName(BiometricMethod? method) => switch (method) {
   _ => tr.bioMethodBiometrics,
 };
 
-TextStyle _title() => const TextStyle(
-  color: _ink,
+TextStyle _title(BuildContext context) => TextStyle(
+  color: AuthPalette.of(context).bioInk,
   fontSize: 22,
   fontWeight: FontWeight.w500,
   letterSpacing: -0.2,
   height: 1.25,
 );
-TextStyle _body() => const TextStyle(
-  color: _grey,
+TextStyle _body(BuildContext context) => TextStyle(
+  color: AuthPalette.of(context).bioGrey,
   fontSize: 15,
   fontWeight: FontWeight.w400,
   height: 1.4,
@@ -48,19 +46,17 @@ TextStyle _body() => const TextStyle(
 /// The Face ID glyph (four thin corner brackets, eyes, nose, smile); a
 /// fingerprint for a phone that signs in with a finger.
 class BiometricGlyph extends StatelessWidget {
-  const BiometricGlyph({
-    super.key,
-    this.method,
-    this.size = 110,
-    this.color = _ink,
-  });
+  const BiometricGlyph({super.key, this.method, this.size = 110, this.color});
 
   final BiometricMethod? method;
   final double size;
-  final Color color;
+
+  /// The theme's black ([AuthPalette.bioInk]) when none is given.
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
+    final color = this.color ?? AuthPalette.of(context).bioInk;
     if (method == BiometricMethod.touchId ||
         method == BiometricMethod.fingerprint) {
       return Icon(Icons.fingerprint, size: size, color: color, weight: 200);
@@ -152,8 +148,8 @@ class _BlackButton extends StatelessWidget {
     child: FilledButton(
       onPressed: onPressed,
       style: FilledButton.styleFrom(
-        backgroundColor: _ink,
-        foregroundColor: Colors.white,
+        backgroundColor: AuthPalette.of(context).bioInk,
+        foregroundColor: AuthPalette.of(context).onBioInk,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         // The app's own face (labelLarge), smaller and lighter (v5).
         textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
@@ -182,7 +178,7 @@ class _BiometricPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    backgroundColor: Colors.white,
+    backgroundColor: AuthPalette.of(context).bioPage,
     body: SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(24, 0, 24, 28),
@@ -191,9 +187,9 @@ class _BiometricPage extends StatelessWidget {
             const Spacer(flex: 3),
             BiometricGlyph(method: method),
             const SizedBox(height: 36),
-            Text(title, textAlign: TextAlign.center, style: _title()),
+            Text(title, textAlign: TextAlign.center, style: _title(context)),
             const SizedBox(height: 8),
-            Text(body, textAlign: TextAlign.center, style: _body()),
+            Text(body, textAlign: TextAlign.center, style: _body(context)),
             const Spacer(flex: 5),
             // The same place for the glyph on every screen, with or without
             // the buttons (behind the system prompt there are none).
@@ -340,7 +336,7 @@ class _BiometricChoiceScreenState extends State<BiometricChoiceScreen> {
               Text(
                 tr.bioDoneTitle,
                 textAlign: TextAlign.center,
-                style: _heading,
+                style: _heading(context),
               ),
               const SizedBox(height: 6),
               Text(
@@ -349,7 +345,7 @@ class _BiometricChoiceScreenState extends State<BiometricChoiceScreen> {
                 style: MoveraPageText.style(
                   15.64,
                   weight: FontWeight.w500,
-                  color: MoveraPageColors.green,
+                  color: MoveraTokens.of(context).success,
                 ),
               ),
             ],
@@ -365,18 +361,18 @@ class _BiometricChoiceScreenState extends State<BiometricChoiceScreen> {
                 height: 84,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: MoveraPageColors.blue.withValues(alpha: .1),
+                  color: MoveraTokens.of(context).brand.withValues(alpha: .1),
                 ),
                 alignment: Alignment.center,
                 child: face
-                    ? const MoveraPageIcon(
+                    ? MoveraPageIcon(
                         MoveraIcon.faceScanSquare,
                         size: 42,
-                        color: MoveraPageColors.blue,
+                        color: MoveraTokens.of(context).brand,
                       )
                     : BiometricGlyph(
                         method: method,
-                        color: MoveraPageColors.blue,
+                        color: MoveraTokens.of(context).brand,
                         size: 42,
                       ),
               ),
@@ -387,10 +383,10 @@ class _BiometricChoiceScreenState extends State<BiometricChoiceScreen> {
   void _privacy(BuildContext context) => showDialog<void>(
     context: context,
     builder: (context) => AlertDialog(
-      backgroundColor: Colors.white,
+      backgroundColor: AuthPalette.of(context).card,
       title: WholeWordsText(
         tr.bioChoicePrivacyLink(biometricMethodName(method)),
-        style: _choiceFont(17, FontWeight.w600, AuthColors.ink),
+        style: _choiceFont(17, FontWeight.w600, AuthPalette.of(context).ink),
       ),
       content: Text(
         tr.bioPrivacyText,
@@ -398,7 +394,7 @@ class _BiometricChoiceScreenState extends State<BiometricChoiceScreen> {
         style: _choiceFont(
           15,
           FontWeight.w400,
-          const Color(0xFF4A524E),
+          AuthPalette.of(context).bioText,
           height: 1.45,
         ),
       ),
@@ -407,7 +403,11 @@ class _BiometricChoiceScreenState extends State<BiometricChoiceScreen> {
           onPressed: () => Navigator.of(context).pop(),
           child: Text(
             tr.bioChoiceBack,
-            style: _choiceFont(15, FontWeight.w600, AuthColors.green),
+            style: _choiceFont(
+              15,
+              FontWeight.w600,
+              AuthPalette.of(context).green,
+            ),
           ),
         ),
       ],
@@ -416,9 +416,10 @@ class _BiometricChoiceScreenState extends State<BiometricChoiceScreen> {
     ),
   );
 
-  static final _heading = MoveraPageText.style(
+  static TextStyle _heading(BuildContext context) => MoveraPageText.style(
     22.8,
     weight: FontWeight.w600,
+    color: MoveraTokens.of(context).text,
     line: 28.7,
     spacing: -.3,
   );
@@ -429,7 +430,7 @@ class _BiometricChoiceScreenState extends State<BiometricChoiceScreen> {
     final face = method == null || method!.isFace;
     final grey = MoveraPageText.style(
       14.3,
-      color: MoveraPageColors.second,
+      color: MoveraTokens.of(context).textSecond,
       line: 19.5,
     );
     // Picture 26 (wall5, approved 24 Dec): white, back over a grey line;
@@ -439,15 +440,15 @@ class _BiometricChoiceScreenState extends State<BiometricChoiceScreen> {
     // at the bottom (the picture has none, its answer is Back's).
     return Scaffold(
       key: const ValueKey('bio-choice'),
-      backgroundColor: Colors.white,
+      backgroundColor: MoveraTokens.of(context).surfaceRaised,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           DecoratedBox(
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               border: Border(
                 bottom: BorderSide(
-                  color: MoveraPageColors.headerLine,
+                  color: MoveraTokens.of(context).headerLine,
                   width: 1.6,
                 ),
               ),
@@ -463,10 +464,10 @@ class _BiometricChoiceScreenState extends State<BiometricChoiceScreen> {
                     tooltip: tr.bioChoiceBack,
                     onPressed: () =>
                         Navigator.of(context).pop(BiometricChoice.later),
-                    icon: const MoveraStrokeIcon(
+                    icon: MoveraStrokeIcon(
                       MoveraStroke.back,
                       size: 21.5,
-                      color: MoveraPageColors.ink,
+                      color: MoveraTokens.of(context).text,
                     ),
                   ),
                 ),
@@ -484,7 +485,7 @@ class _BiometricChoiceScreenState extends State<BiometricChoiceScreen> {
                   KeepWordsText(
                     tr.bioQuickButton(name),
                     textAlign: TextAlign.center,
-                    style: _heading,
+                    style: _heading(context),
                   ),
                   const SizedBox(height: 8),
                   KeepWordsText(
@@ -492,7 +493,7 @@ class _BiometricChoiceScreenState extends State<BiometricChoiceScreen> {
                     textAlign: TextAlign.center,
                     style: MoveraPageText.style(
                       15.64,
-                      color: MoveraPageColors.second,
+                      color: MoveraTokens.of(context).textSecond,
                       line: 21.5,
                     ),
                   ),
@@ -542,7 +543,7 @@ class _BiometricChoiceScreenState extends State<BiometricChoiceScreen> {
                   onPressed: () =>
                       Navigator.of(context).pop(BiometricChoice.later),
                   style: TextButton.styleFrom(
-                    foregroundColor: MoveraPageColors.second,
+                    foregroundColor: MoveraTokens.of(context).textSecond,
                     minimumSize: const Size(44, 44),
                   ),
                   child: KeepWordsText(
@@ -550,7 +551,7 @@ class _BiometricChoiceScreenState extends State<BiometricChoiceScreen> {
                     textAlign: TextAlign.center,
                     style: MoveraPageText.style(
                       15.64,
-                      color: MoveraPageColors.second,
+                      color: MoveraTokens.of(context).textSecond,
                     ),
                   ),
                 ),
@@ -583,7 +584,7 @@ class _ChoiceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
     // Owner 2026-12-02: very light grey cards, no shadow.
-    color: const Color(0xFFF4F4F5),
+    color: AuthPalette.of(context).bioTile,
     borderRadius: BorderRadius.circular(18),
     child: InkWell(
       borderRadius: BorderRadius.circular(18),
@@ -600,7 +601,11 @@ class _ChoiceCard extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    style: _choiceFont(16, FontWeight.w600, AuthColors.ink),
+                    style: _choiceFont(
+                      16,
+                      FontWeight.w600,
+                      AuthPalette.of(context).ink,
+                    ),
                   ),
                   const SizedBox(height: 2),
                   Text(
@@ -608,14 +613,17 @@ class _ChoiceCard extends StatelessWidget {
                     style: _choiceFont(
                       14,
                       FontWeight.w400,
-                      const Color(0xFF4A524E),
+                      AuthPalette.of(context).bioText,
                       height: 1.35,
                     ),
                   ),
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right, color: Color(0xFF9AA19D)),
+            Icon(
+              Icons.chevron_right,
+              color: AuthPalette.of(context).bioChevron,
+            ),
           ],
         ),
       ),
@@ -905,7 +913,9 @@ class _BiometricUnlockGateState extends State<BiometricUnlockGate> {
             key: const ValueKey('bio-scan-blur'),
             child: BackdropFilter(
               filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-              child: ColoredBox(color: Colors.white.withValues(alpha: 0.45)),
+              child: ColoredBox(
+                color: AuthPalette.of(context).bioPage.withValues(alpha: 0.45),
+              ),
             ),
           ),
         ),
@@ -1000,14 +1010,14 @@ class BiometricQuickBlock extends StatelessWidget {
     children: [
       KeepWordsText(
         tr.bioWelcomeBack,
-        style: _font(22, FontWeight.w600, AuthColors.ink),
+        style: _font(22, FontWeight.w600, AuthPalette.of(context).ink),
       ),
       if (maskedPhone != null) ...[
         const SizedBox(height: 2),
         Text(
           maskedPhone!,
           key: const ValueKey('bio-quick-phone'),
-          style: _font(15, FontWeight.w400, const Color(0xFF65716B)),
+          style: _font(15, FontWeight.w400, AuthPalette.of(context).muted),
         ),
       ],
       const SizedBox(height: 22),
@@ -1015,7 +1025,7 @@ class BiometricQuickBlock extends StatelessWidget {
         Text(
           error!,
           key: const ValueKey('bio-quick-error'),
-          style: _font(14, FontWeight.w500, const Color(0xFFB3261E)),
+          style: _font(14, FontWeight.w500, AuthPalette.of(context).error),
         ),
         const SizedBox(height: 10),
       ],
@@ -1027,7 +1037,7 @@ class BiometricQuickBlock extends StatelessWidget {
         child: HeightOrMore(
           height: 56,
           child: Material(
-            color: AuthColors.ink,
+            color: AuthPalette.of(context).ink,
             borderRadius: BorderRadius.circular(16),
             child: InkWell(
               key: const ValueKey('bio-quick-unlock'),
@@ -1036,18 +1046,30 @@ class BiometricQuickBlock extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  BiometricGlyph(method: method, color: Colors.white, size: 24),
+                  BiometricGlyph(
+                    method: method,
+                    color: AuthPalette.of(context).onButton,
+                    size: 24,
+                  ),
                   const SizedBox(width: 12),
                   Flexible(
                     child: isLargeText(context)
                         ? ButtonLabel(
                             tr.bioQuickButton(biometricMethodName(method)),
-                            style: _font(16, FontWeight.w600, Colors.white),
+                            style: _font(
+                              16,
+                              FontWeight.w600,
+                              AuthPalette.of(context).onButton,
+                            ),
                           )
                         : Text(
                             tr.bioQuickButton(biometricMethodName(method)),
                             overflow: TextOverflow.ellipsis,
-                            style: _font(16, FontWeight.w600, Colors.white),
+                            style: _font(
+                              16,
+                              FontWeight.w600,
+                              AuthPalette.of(context).onButton,
+                            ),
                           ),
                   ),
                 ],
@@ -1063,16 +1085,16 @@ class BiometricQuickBlock extends StatelessWidget {
           key: const ValueKey('bio-quick-other'),
           onPressed: onOtherMethod,
           style: OutlinedButton.styleFrom(
-            foregroundColor: AuthColors.ink,
-            backgroundColor: Colors.white,
-            side: const BorderSide(color: AuthColors.line, width: 1.2),
+            foregroundColor: AuthPalette.of(context).ink,
+            backgroundColor: AuthPalette.of(context).card,
+            side: BorderSide(color: AuthPalette.of(context).line, width: 1.2),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16),
             ),
           ),
           child: ButtonLabel(
             tr.bioOtherMethod,
-            style: _font(16, FontWeight.w600, AuthColors.ink),
+            style: _font(16, FontWeight.w600, AuthPalette.of(context).ink),
           ),
         ),
       ),
@@ -1093,13 +1115,13 @@ class BiometricSigningInBlock extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       const SizedBox(height: 8),
-      const Center(
+      Center(
         child: SizedBox(
           width: 34,
           height: 34,
           child: CircularProgressIndicator(
             strokeWidth: 3,
-            color: AuthColors.green,
+            color: AuthPalette.of(context).green,
           ),
         ),
       ),
@@ -1107,7 +1129,7 @@ class BiometricSigningInBlock extends StatelessWidget {
       Text(
         tr.bioSigningIn,
         textAlign: TextAlign.center,
-        style: _font(17, FontWeight.w600, AuthColors.ink),
+        style: _font(17, FontWeight.w600, AuthPalette.of(context).ink),
       ),
       const SizedBox(height: 22),
       HeightOrMore(
@@ -1116,16 +1138,16 @@ class BiometricSigningInBlock extends StatelessWidget {
           key: const ValueKey('bio-signing-in-cancel'),
           onPressed: onCancel,
           style: OutlinedButton.styleFrom(
-            foregroundColor: AuthColors.ink,
-            backgroundColor: Colors.white,
-            side: const BorderSide(color: AuthColors.line, width: 1.2),
+            foregroundColor: AuthPalette.of(context).ink,
+            backgroundColor: AuthPalette.of(context).card,
+            side: BorderSide(color: AuthPalette.of(context).line, width: 1.2),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16),
             ),
           ),
           child: ButtonLabel(
             tr.bioSigningInCancel,
-            style: _font(16, FontWeight.w600, AuthColors.ink),
+            style: _font(16, FontWeight.w600, AuthPalette.of(context).ink),
           ),
         ),
       ),
@@ -1148,7 +1170,7 @@ class BiometricBackLink extends StatelessWidget {
     child: TextButton(
       key: const ValueKey('bio-back-to-quick'),
       onPressed: onTap,
-      style: TextButton.styleFrom(foregroundColor: AuthColors.ink),
+      style: TextButton.styleFrom(foregroundColor: AuthPalette.of(context).ink),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -1156,7 +1178,7 @@ class BiometricBackLink extends StatelessWidget {
           const SizedBox(width: 8),
           Text(
             tr.bioQuickButton(biometricMethodName(method)),
-            style: _font(14, FontWeight.w600, AuthColors.ink),
+            style: _font(14, FontWeight.w600, AuthPalette.of(context).ink),
           ),
         ],
       ),

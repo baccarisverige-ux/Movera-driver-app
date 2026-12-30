@@ -23,6 +23,10 @@ import 'package:flutter_test/flutter_test.dart';
 const paletteHomes = <String>{
   // Dark mode S1: the tokens, light and dark (MoveraTokens).
   'lib/widgets/movera_page_style.dart',
+  // Dark mode G4: the money screens' own colours, light and dark.
+  'lib/widgets/movera_money_colours.dart',
+  'lib/widgets/movera_support_colours.dart',
+  'lib/widgets/movera_auth_colours.dart',
   // G7: the same token file's values (a part, for the file size rule).
   'lib/widgets/movera_tokens_values.dart',
   // G7: its page colours, page text and safety reds (a part, same rule).

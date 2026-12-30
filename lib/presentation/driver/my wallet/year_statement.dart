@@ -193,6 +193,7 @@ class _YearStatementScreenState extends State<YearStatementScreen> {
                     15.6,
                     weight: FontWeight.w600,
                     line: 20.2,
+                    color: MoveraTokens.of(context).text,
                   ),
                 ),
               ),
@@ -224,7 +225,9 @@ class _YearStatementScreenState extends State<YearStatementScreen> {
           child: MoveraStrokeIcon(
             stroke,
             size: 15,
-            color: on ? MoveraPageColors.label : MoveraPageColors.chevron,
+            color: on
+                ? MoveraTokens.of(context).label
+                : MoveraTokens.of(context).chevron,
           ),
         ),
       ),
@@ -288,7 +291,14 @@ class _YearStatementScreenState extends State<YearStatementScreen> {
         row.ownPartOnly ? tr.yearStatementOwnPart(row.name) : row.name,
       ),
       if (row.orgNumber case final org?)
-        MoveraInset(child: KeepWordsText(org, style: MoveraPageText.second)),
+        MoveraInset(
+          child: KeepWordsText(
+            org,
+            style: MoveraPageText.second.copyWith(
+              color: MoveraTokens.of(context).textSecond,
+            ),
+          ),
+        ),
       const SizedBox(height: 6.5),
       MoveraBand(
         // Two payees can have the same currency: a key is used once.
@@ -338,6 +348,7 @@ class _YearStatementScreenState extends State<YearStatementScreen> {
                     15.6,
                     line: 20.2,
                     weight: FontWeight.w500,
+                    color: MoveraTokens.of(context).text,
                   ),
                 ),
               ),
@@ -360,10 +371,22 @@ class _YearStatementScreenState extends State<YearStatementScreen> {
     child: ExpansionTile(
       key: key,
       tilePadding: EdgeInsets.fromLTRB(15.64 + indent, 0, 12, 0),
-      iconColor: MoveraPageColors.chevron,
-      collapsedIconColor: MoveraPageColors.chevron,
-      title: KeepWordsText(title, style: MoveraPageText.style(15, line: 19.6)),
-      subtitle: KeepWordsText(subtitle, style: MoveraPageText.second),
+      iconColor: MoveraTokens.of(context).chevron,
+      collapsedIconColor: MoveraTokens.of(context).chevron,
+      title: KeepWordsText(
+        title,
+        style: MoveraPageText.style(
+          15,
+          line: 19.6,
+          color: MoveraTokens.of(context).text,
+        ),
+      ),
+      subtitle: KeepWordsText(
+        subtitle,
+        style: MoveraPageText.second.copyWith(
+          color: MoveraTokens.of(context).textSecond,
+        ),
+      ),
       onExpansionChanged: onChanged,
       children: children,
     ),
@@ -445,7 +468,12 @@ class _YearStatementScreenState extends State<YearStatementScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         for (final line in _totalLines(t))
-          KeepWordsText(line, style: MoveraPageText.second),
+          KeepWordsText(
+            line,
+            style: MoveraPageText.second.copyWith(
+              color: MoveraTokens.of(context).textSecond,
+            ),
+          ),
       ],
     ),
   );

@@ -71,7 +71,8 @@ Color over(Color ink, Color under) => Color.alphaBlend(ink, under);
 
 /// Pumps [builder] once with ThemeMode.light and once with ThemeMode.dark
 /// and returns every text that reads below [minimum]. [skip] names texts
-/// that are left out on purpose (say why in the test).
+/// that are left out on purpose (say why in the test). [settle] runs after
+/// the first frame, before the picture (a screen that loads first).
 Future<List<ContrastIssue>> contrastIssuesInBothModes(
   WidgetTester t,
   WidgetBuilder builder, {
@@ -80,6 +81,7 @@ Future<List<ContrastIssue>> contrastIssuesInBothModes(
   Size size = const Size(393, 852),
   double minimum = minimumContrast,
   Set<String> skip = const {},
+  Future<void> Function(WidgetTester t)? settle,
 }) async {
   final issues = <ContrastIssue>[];
   for (final mode in const [ThemeMode.light, ThemeMode.dark]) {
@@ -93,6 +95,7 @@ Future<List<ContrastIssue>> contrastIssuesInBothModes(
         size: size,
         minimum: minimum,
         skip: skip,
+        settle: settle,
       ),
     );
   }
@@ -107,6 +110,7 @@ Future<void> expectReadableInBothModes(
   ThemeData? dark,
   Size size = const Size(393, 852),
   Set<String> skip = const {},
+  Future<void> Function(WidgetTester t)? settle,
 }) async {
   final issues = await contrastIssuesInBothModes(
     t,
@@ -115,6 +119,7 @@ Future<void> expectReadableInBothModes(
     dark: dark,
     size: size,
     skip: skip,
+    settle: settle,
   );
   expect(issues, isEmpty, reason: issues.join('\n'));
 }
@@ -129,6 +134,7 @@ Future<List<ContrastIssue>> contrastIssuesIn(
   Size size = const Size(393, 852),
   double minimum = minimumContrast,
   Set<String> skip = const {},
+  Future<void> Function(WidgetTester t)? settle,
 }) async {
   t.view.physicalSize = size;
   t.view.devicePixelRatio = 1;
@@ -147,6 +153,8 @@ Future<List<ContrastIssue>> contrastIssuesIn(
     ),
   );
   await t.pump();
+  // A screen that reads the server first: let it load (G4).
+  if (settle != null) await settle(t);
   return contrastIssuesOnScreen(
     t,
     key,

@@ -20,6 +20,7 @@ import 'package:movera/presentation/driver/account/fleet_seller_details_screen.d
 import 'package:movera/widgets/movera_page.dart';
 import 'package:movera/widgets/single_route_entry.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:movera/widgets/movera_auth_colours.dart';
 
 /// Profile › My fleet (live, contract v0.5.3 §14). A driver account
 /// without a fleet answers the owners' invites here, sees his own open
@@ -333,7 +334,12 @@ class _MyFleetScreenState extends State<MyFleetScreen>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              KeepWordsText(tr.startCompanyIntro, style: MoveraPageText.notice),
+              KeepWordsText(
+                tr.startCompanyIntro,
+                style: MoveraPageText.notice.copyWith(
+                  color: MoveraTokens.of(context).notice,
+                ),
+              ),
               const SizedBox(height: 12),
               MoveraButton.white(
                 key: const ValueKey('fleet-start-company-open'),
@@ -367,7 +373,7 @@ class _MyFleetScreenState extends State<MyFleetScreen>
       MoveraPage(title: tr.myFleet, body: _body());
 
   Widget _list(List<Widget> children) => RefreshIndicator(
-    color: MoveraPageColors.ink,
+    color: MoveraTokens.of(context).text,
     onRefresh: _refreshAll,
     child: ListView(
       physics: const AlwaysScrollableScrollPhysics(),
@@ -567,7 +573,7 @@ class _MyFleetScreenState extends State<MyFleetScreen>
   /// A band's only words when it is empty, or a quiet line in it.
   Widget _quiet(String text) => Padding(
     padding: const EdgeInsets.symmetric(horizontal: 15.64, vertical: 12.4),
-    child: KeepWordsText(text, style: FleetWords.small),
+    child: KeepWordsText(text, style: FleetWords.smallIn(context)),
   );
 
   /// Round 4b: a driver account without a fleet. The owners' invites
@@ -686,7 +692,7 @@ class _CodeRow extends StatelessWidget {
         words: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            KeepWordsText(tr.fleetCode, style: FleetWords.small),
+            KeepWordsText(tr.fleetCode, style: FleetWords.smallIn(context)),
             MoveraStatusText(
               tr.fleetCodeWaiting,
               MoveraStatus.waiting,
@@ -723,7 +729,7 @@ class _CodeRow extends StatelessWidget {
       under: KeepWordsText(
         // "e-mail" stays on one line (wfle1).
         tr.fleetCodeHint.replaceAll('-', '\u2011'),
-        style: FleetWords.small,
+        style: FleetWords.smallIn(context),
       ),
     );
   }
@@ -745,7 +751,7 @@ class _NoApprovedCar extends StatelessWidget {
           owner
               ? tr.fleetNoApprovedCarOwnerHere
               : tr.remFleetNoApprovedCarMember,
-          style: FleetWords.small,
+          style: FleetWords.smallIn(context),
         ),
       ],
     ),
@@ -772,7 +778,9 @@ class _DriverRow extends StatelessWidget {
         dimension: 6.5,
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: online ? MoveraPageColors.green : const Color(0xFFB9BDC6),
+            color: online
+                ? MoveraTokens.of(context).success
+                : AuthPalette.of(context).dotOff,
             shape: BoxShape.circle,
           ),
         ),
@@ -789,7 +797,7 @@ class _DriverRow extends StatelessWidget {
           : RowWord(
               key: ValueKey('fleet-remove-${driver.driverId}'),
               label: tr.fleetRemove,
-              color: MoveraPageColors.red,
+              color: MoveraTokens.of(context).danger,
               onTap: busy ? null : onRemove,
             ),
     );

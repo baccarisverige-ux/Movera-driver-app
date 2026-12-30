@@ -18,6 +18,7 @@ import 'package:movera/presentation/driver/signup/signup_texts.dart';
 import 'package:movera/presentation/driver/signup/solar_icons.dart';
 import 'package:movera/widgets/large_text.dart';
 import 'package:movera/widgets/button_label.dart';
+import 'package:movera/widgets/movera_auth_colours.dart';
 
 /// Contract v0.18.166 (`contract.json#signupV2`): what the driver typed on
 /// "Vos informations" and chose on "Votre profil", kept on the phone (the
@@ -307,7 +308,7 @@ class SignupScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AuthPalette.of(context).page,
       body: SafeArea(
         child: Column(
           children: [
@@ -336,10 +337,11 @@ class SignupScaffold extends StatelessWidget {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
                 children: [
-                  if (title != null) Text(title!, style: AccountStyle.title()),
+                  if (title != null)
+                    Text(title!, style: AccountStyle.of(context).title()),
                   if (body != null) ...[
                     const SizedBox(height: 6),
-                    Text(body!, style: AccountStyle.hint()),
+                    Text(body!, style: AccountStyle.of(context).hint()),
                   ],
                   const SizedBox(height: 18),
                   ...children,
@@ -357,10 +359,9 @@ class SignupScaffold extends StatelessWidget {
                               ),
                         child: Text(
                           tr.contactSupport,
-                          style: AuthText.urbanist(
-                            size: 14.5,
-                            weight: FontWeight.w600,
-                          ),
+                          style: AuthText.of(
+                            context,
+                          ).urbanist(size: 14.5, weight: FontWeight.w600),
                         ),
                       ),
                     ),
@@ -400,29 +401,31 @@ class SignupButton extends StatelessWidget {
       width: double.infinity,
       child: FilledButton(
         style: FilledButton.styleFrom(
-          backgroundColor: AccountStyle.ink,
-          disabledBackgroundColor: AccountStyle.ink.withValues(alpha: 0.35),
-          foregroundColor: Colors.white,
+          backgroundColor: AccountStyle.of(context).ink,
+          disabledBackgroundColor: AccountStyle.of(
+            context,
+          ).ink.withValues(alpha: 0.35),
+          foregroundColor: AuthPalette.of(context).onButton,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
           ),
         ),
         onPressed: busy ? null : onPressed,
         child: busy
-            ? const SizedBox(
+            ? SizedBox(
                 width: 20,
                 height: 20,
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
-                  color: Colors.white,
+                  color: AuthPalette.of(context).onButton,
                 ),
               )
             : ButtonLabel(
                 label,
-                style: AuthText.urbanist(
+                style: AuthText.of(context).urbanist(
                   size: 16,
                   weight: FontWeight.w700,
-                  color: Colors.white,
+                  color: AuthPalette.of(context).onButton,
                 ),
               ),
       ),
@@ -438,7 +441,7 @@ class SignupLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: 6, top: 12),
-    child: Text(text, style: AccountStyle.label()),
+    child: Text(text, style: AccountStyle.of(context).label()),
   );
 }
 
@@ -463,11 +466,13 @@ class SignupSelectBox extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Material(
-          color: AccountStyle.field,
+          color: AccountStyle.of(context).field,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
             side: BorderSide(
-              color: error != null ? AccountStyle.error : AccountStyle.line,
+              color: error != null
+                  ? AccountStyle.of(context).error
+                  : AccountStyle.of(context).line,
             ),
           ),
           child: InkWell(
@@ -480,11 +485,11 @@ class SignupSelectBox extends StatelessWidget {
                   Expanded(
                     child: Text(
                       value ?? placeholder,
-                      style: AuthText.urbanist(
+                      style: AuthText.of(context).urbanist(
                         size: 15,
                         color: value == null
-                            ? const Color(0xFF9AA79F)
-                            : AccountStyle.ink,
+                            ? AuthPalette.of(context).hint
+                            : AccountStyle.of(context).ink,
                       ),
                     ),
                   ),
@@ -499,7 +504,9 @@ class SignupSelectBox extends StatelessWidget {
             padding: const EdgeInsets.only(top: 6, left: 4),
             child: Text(
               error!,
-              style: AuthText.urbanist(size: 12.5, color: AccountStyle.error),
+              style: AuthText.of(
+                context,
+              ).urbanist(size: 12.5, color: AccountStyle.of(context).error),
             ),
           ),
       ],
@@ -521,9 +528,9 @@ class SignupCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 14),
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 6),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AuthPalette.of(context).card,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AccountStyle.line),
+        border: Border.all(color: AccountStyle.of(context).line),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -536,10 +543,9 @@ class SignupCard extends StatelessWidget {
                   Expanded(
                     child: Text(
                       title!,
-                      style: AuthText.urbanist(
-                        size: 15,
-                        weight: FontWeight.w700,
-                      ),
+                      style: AuthText.of(
+                        context,
+                      ).urbanist(size: 15, weight: FontWeight.w700),
                     ),
                   ),
                   if (tag != null) SignupTag(tag!),
@@ -562,15 +568,19 @@ class SignupTag extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
     decoration: BoxDecoration(
-      color: green ? const Color(0xFFE6F4EA) : AccountStyle.field,
+      color: green
+          ? AuthPalette.of(context).tagGreen
+          : AccountStyle.of(context).field,
       borderRadius: BorderRadius.circular(20),
     ),
     child: Text(
       text,
-      style: AuthText.urbanist(
+      style: AuthText.of(context).urbanist(
         size: 11.5,
         weight: FontWeight.w600,
-        color: green ? const Color(0xFF1E7B3A) : AccountStyle.muted,
+        color: green
+            ? AuthPalette.of(context).tagGreenText
+            : AccountStyle.of(context).muted,
       ),
     ),
   );
@@ -585,7 +595,7 @@ Future<String?> showAccountTypeSheet(
   final se = country == 'SE';
   return showModalBottomSheet<String>(
     context: context,
-    backgroundColor: Colors.white,
+    backgroundColor: AuthPalette.of(context).card,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
     ),
@@ -601,7 +611,7 @@ Future<String?> showAccountTypeSheet(
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: AccountStyle.line,
+                  color: AccountStyle.of(context).line,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -609,20 +619,22 @@ Future<String?> showAccountTypeSheet(
             const SizedBox(height: 16),
             Text(
               st('youAre'),
-              style: AuthText.urbanist(size: 18, weight: FontWeight.w700),
+              style: AuthText.of(
+                context,
+              ).urbanist(size: 18, weight: FontWeight.w700),
             ),
             const SizedBox(height: 14),
             for (final type in const ['fleet', 'driver'])
               Padding(
                 padding: const EdgeInsets.only(bottom: 10),
                 child: Material(
-                  color: AccountStyle.field,
+                  color: AccountStyle.of(context).field,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
                     side: BorderSide(
                       color: selected == type
-                          ? AccountStyle.ink
-                          : AccountStyle.line,
+                          ? AccountStyle.of(context).ink
+                          : AccountStyle.of(context).line,
                     ),
                   ),
                   child: InkWell(
@@ -639,22 +651,23 @@ Future<String?> showAccountTypeSheet(
                               children: [
                                 Text(
                                   accountTypeLabel(type, country),
-                                  style: AuthText.urbanist(
-                                    size: 15,
-                                    weight: FontWeight.w700,
-                                  ),
+                                  style: AuthText.of(
+                                    context,
+                                  ).urbanist(size: 15, weight: FontWeight.w700),
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
                                   st('$type${se ? 'SE' : 'FR'}Hint'),
-                                  style: AccountStyle.hint(),
+                                  style: AccountStyle.of(context).hint(),
                                 ),
                               ],
                             ),
                           ),
                           SolarIcon(
                             selected == type ? Solar.check : Solar.circle,
-                            color: selected == type ? null : AccountStyle.muted,
+                            color: selected == type
+                                ? null
+                                : AccountStyle.of(context).muted,
                           ),
                         ],
                       ),
@@ -684,7 +697,7 @@ Future<T?> showSignupList<T>(
 }) {
   return showModalBottomSheet<T>(
     context: context,
-    backgroundColor: Colors.white,
+    backgroundColor: AuthPalette.of(context).card,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
     ),
@@ -697,15 +710,17 @@ Future<T?> showSignupList<T>(
           children: [
             Text(
               title,
-              style: AuthText.urbanist(size: 18, weight: FontWeight.w700),
+              style: AuthText.of(
+                context,
+              ).urbanist(size: 18, weight: FontWeight.w700),
             ),
             const SizedBox(height: 8),
-            const Divider(color: AccountStyle.line),
+            Divider(color: AccountStyle.of(context).line),
             for (final (value, label) in rows)
               ListTile(
                 key: ValueKey('$keyPrefix-$value'),
                 contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-                title: Text(label, style: AccountStyle.rowTitle()),
+                title: Text(label, style: AccountStyle.of(context).rowTitle()),
                 trailing: value == selected
                     ? const SolarIcon(Solar.checkPlain)
                     : null,
