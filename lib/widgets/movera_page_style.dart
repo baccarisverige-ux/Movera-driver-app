@@ -304,6 +304,7 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
     required this.promoChipBlueText,
     required this.promoChipGrey,
     required this.promoTrack,
+    required this.logsTrack,
     required this.nextBlue,
   });
 
@@ -883,6 +884,9 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
   /// G7: the empty part of a campaign progress bar.
   final Color promoTrack;
 
+  /// G7: the empty part of the Driving logs bar.
+  final Color logsTrack;
+
   /// The next-trip card's icon. Dark: PROPOSAL (hue lifted to 4.5:1).
   final Color nextBlue;
 
@@ -1089,6 +1093,7 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
     Color? promoChipBlueText,
     Color? promoChipGrey,
     Color? promoTrack,
+    Color? logsTrack,
     Color? nextBlue,
   }) {
     return MoveraTokens(
@@ -1284,6 +1289,7 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
       promoChipBlueText: promoChipBlueText ?? this.promoChipBlueText,
       promoChipGrey: promoChipGrey ?? this.promoChipGrey,
       promoTrack: promoTrack ?? this.promoTrack,
+      logsTrack: logsTrack ?? this.logsTrack,
       nextBlue: nextBlue ?? this.nextBlue,
     );
   }

@@ -240,6 +240,7 @@ void main() {
     expect(l.promoChipBlueText, const Color(0xFF0A66D6));
     expect(l.promoChipGrey, const Color(0xFFEEF0F4));
     expect(l.promoTrack, const Color(0xFFE8EAF0));
+    expect(l.logsTrack, const Color(0xFFE6E8EE));
   });
 
   test('the light theme is the old theme plus the light tokens', () {

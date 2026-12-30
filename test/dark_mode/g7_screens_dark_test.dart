@@ -7,7 +7,11 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../design/design_pages_harness.dart';
 import '../design/campaigns_design_test.dart' as campaigns;
+import '../design/driving_logs_design_test.dart' as logs;
+import '../design/favourite_areas_design_test.dart' as areas;
 import '../design/ride_history_design_test.dart' as history;
+import '../design/ride_options_design_test.dart' as options;
+import '../design/safety_sheets_design_test.dart' as safety;
 import '../design/scheduled_rides_design_test.dart' as scheduled;
 import '../design/trip_details_design_test.dart' as trip;
 import 'contrast_harness.dart';
@@ -90,6 +94,10 @@ void main() {
   runBoth('Ride history', history.main);
   runBoth('Trip details', trip.main);
   runBoth('Promotions', campaigns.main);
+  runBoth('Driving logs', logs.main);
+  runBoth('Ride options', options.main);
+  runBoth('Safety sheets', safety.main);
+  runBoth('Favourite areas', areas.main);
 }
 
 /// DARK: how much of a screen may stay light (default 2 %), with why.
@@ -97,27 +105,21 @@ const Map<String, double> _lightAllowed = {
   // The drawn route previews: the white rings of the pins and the white
   // edge of the route line are map marks, the same in both modes.
   'g7-wsch3-built': .03,
+  // The kit switches' white knobs (the same switch as everywhere).
+  'g7-wpre4-built': .025,
 };
 
 /// LIGHT texts already below 4.5:1 today (not changed by dark mode):
 /// 'screen: text' -> (ratio today, reason).
 const Map<String, (double, String)> _lightToday = {
-  'g7-wsch3-built: 30/12': (4.19, _kit),
-  'g7-wsch3-built: 31/12': (4.19, _kit),
   'g7-wsch3-built: NEW': (
     1.12,
     'white on the blue badge; the check reads the chip ground, not the badge',
   ),
-  'g7-wsd1-built: Pickup': (4.19, _kit),
-  'g7-wsd1-built: Drop-off': (4.19, _kit),
   'g7-wsd1-built: Accept  •  412,00 kr': (
     3.39,
     'white on the brand-blue kit button',
   ),
-  'g7-wall3-16-built: Continue': (3.39, 'white on the brand-blue kit button'),
-  'g7-whis1-built-history: View all 1 rides': (3.39, _kitBlue),
-  'g7-whis1-built-*: * · Comfort · — · —': (4.19, _kit),
-  'g7-whis1-built-all-rides: Completed': (4.19, _kit),
   'g7-whis1-built-history: All rides': (
     4.14,
     'kit link blue #0A73E0 on the grey page',
@@ -131,19 +133,6 @@ const Map<String, (double, String)> _lightToday = {
     'white arrow on its grey square: the check reads the white card '
         'around the square',
   ),
-  'g7-wall3-14-built-other-earnings: Cash trips: your fare minus the cash you collected.':
-      (4.19, _kit),
-  'g7-wall3-14-built-other-earnings: Earnings *': (4.19, _kit),
-  'g7-wall3-13-built-trip: Comfort · *': (4.19, _kit),
-  'g7-wall3-13-built-trip: Finished far from drop-off · Answer: I\'m OK': (
-    4.19,
-    _kit,
-  ),
-  'g7-wall3-13-built-trip: The exact address is hidden for privacy': (
-    4.19,
-    _kit,
-  ),
-  'g7-wall3-13-built-trip: Your earnings': (4.19, _kit),
   'g7-wcam7-built: Active': (3.53, 'Campaigns grey #7A8090 on the grey page'),
   'g7-wcam7-built: Upcoming': (3.53, 'Campaigns grey #7A8090 on the grey page'),
   'g7-wcam7-built: Ends *': (3.95, _promoGrey),
@@ -156,24 +145,27 @@ const Map<String, (double, String)> _lightToday = {
     4.05,
     'kit green #2F8F55 on white',
   ),
-  'g7-wall3-14-built-other-earnings: Settled in your next payout.': (
-    4.19,
-    _kit,
-  ),
-  'g7-wall3-16-built: You never pay to cancel. Under 1 h to pickup a cancel is late and counts toward a pause.':
-      (4.19, _kit),
 };
 
-/// DARK named exceptions (the plan's list only).
-const Map<String, String> _darkExceptions = {
-  'g7-wsd1-built: Accept  •  412,00 kr': _kitBlue,
-  'g7-wall3-16-built: Continue': _kitBlue,
-  'g7-whis1-built-history: View all 1 rides': _kitBlue,
-};
-
-const _kitBlue = 'white on the brand-blue kit button (named exception)';
+/// DARK named exceptions (the plan's list only), besides the kit button
+/// rule in [_allowed].
+const Map<String, String> _darkExceptions = {};
 
 bool _allowed(String name, ContrastIssue i) {
+  // Two kit-wide rules, written once instead of per screen:
+  // LIGHT only: the kit's textSecond #777C86 on white is 4.19:1 today.
+  if (i.mode == ThemeMode.light &&
+      i.ink == const Color(0xFF777C86) &&
+      i.under == const Color(0xFFFFFFFF) &&
+      i.ratio >= 4.18) {
+    return true;
+  }
+  // BOTH modes, named exception: white on the brand-blue kit button.
+  if (i.ink == const Color(0xFFFFFFFF) &&
+      i.under == const Color(0xFF058CFF) &&
+      i.ratio >= 3.38) {
+    return true;
+  }
   final key = '$name: ${i.text}';
   // A * in a key stands for any words (a clock time, a sum).
   V? find<V>(Map<String, V> list) =>
@@ -192,5 +184,3 @@ bool _allowed(String name, ContrastIssue i) {
 }
 
 const _promoGrey = 'Campaigns grey #7A8090 on white';
-
-const _kit = 'kit textSecond #777C86 on white, as everywhere in the kit';

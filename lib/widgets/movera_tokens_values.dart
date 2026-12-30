@@ -198,6 +198,7 @@ const _moveraLight = MoveraTokens(
   promoChipBlueText: Color(0xFF0A66D6),
   promoChipGrey: Color(0xFFEEF0F4),
   promoTrack: Color(0xFFE8EAF0),
+  logsTrack: Color(0xFFE6E8EE),
   nextBlue: Color(0xFF3B5BDB),
 );
 
@@ -395,5 +396,6 @@ const _moveraDark = MoveraTokens(
   promoChipBlueText: Color(0xFF60A5F8),
   promoChipGrey: Color(0xFF303A3F),
   promoTrack: Color(0xFF303A3F),
+  logsTrack: Color(0xFF303A3F),
   nextBlue: Color(0xFF8BA0EA),
 );
