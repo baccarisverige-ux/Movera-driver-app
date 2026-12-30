@@ -257,7 +257,11 @@ class _BankDetailsPageState extends State<BankDetailsPage> {
     KeepWordsText(
       tr.payoutLoadFailed,
       textKey: const ValueKey<String>('payout-load-failed'),
-      style: MoveraPageText.style(15, line: 21),
+      style: MoveraPageText.style(
+        15,
+        line: 21,
+        color: MoveraTokens.of(context).text,
+      ),
     ),
     Align(
       alignment: AlignmentDirectional.centerStart,
@@ -320,6 +324,7 @@ class _BankDetailsPageState extends State<BankDetailsPage> {
               16.9,
               weight: FontWeight.w700,
               line: 22,
+              color: MoveraTokens.of(context).text,
             ),
           ),
         ),
@@ -350,7 +355,11 @@ class BankNote extends StatelessWidget {
     child: KeepWordsText(
       text,
       textKey: const ValueKey<String>('bank-note'),
-      style: MoveraPageText.style(14.5, line: 21, color: MoveraPageColors.red),
+      style: MoveraPageText.style(
+        14.5,
+        line: 21,
+        color: MoveraTokens.of(context).danger,
+      ),
     ),
   );
 }
@@ -359,9 +368,9 @@ class _Line extends StatelessWidget {
   const _Line();
 
   @override
-  Widget build(BuildContext context) => const SizedBox(
+  Widget build(BuildContext context) => SizedBox(
     height: 1,
-    child: ColoredBox(color: MoveraPageColors.thinLine),
+    child: ColoredBox(color: MoveraTokens.of(context).thinLine),
   );
 }
 
@@ -417,7 +426,12 @@ class _Total extends StatelessWidget {
             ),
             key: const ValueKey<String>('bank-total'),
             maxLines: 1,
-            style: MoveraPageText.style(52, line: 62, spacing: -2.6),
+            style: MoveraPageText.style(
+              52,
+              line: 62,
+              spacing: -2.6,
+              color: MoveraTokens.of(context).text,
+            ),
           ),
         ),
         const SizedBox(height: 19),
@@ -504,6 +518,7 @@ class _BankRow extends StatelessWidget {
                       16.9,
                       weight: FontWeight.w500,
                       line: 22,
+                      color: MoveraTokens.of(context).text,
                     ),
                   ),
                   if (account.isNotEmpty && bank.state != BankState.none)
@@ -571,7 +586,12 @@ class BankWeekRow extends StatelessWidget {
       payoutRowAmount(week) ?? week.amount.formatted,
       maxLines: 1,
       softWrap: false,
-      style: MoveraPageText.style(16.4, weight: FontWeight.w500, line: 21),
+      style: MoveraPageText.style(
+        16.4,
+        weight: FontWeight.w500,
+        line: 21,
+        color: MoveraTokens.of(context).text,
+      ),
     );
     return MergeSemantics(
       child: ConstrainedBox(
@@ -587,7 +607,11 @@ class BankWeekRow extends StatelessWidget {
                   children: [
                     KeepWordsText(
                       payoutRowRange(week),
-                      style: MoveraPageText.style(16.3, line: 21),
+                      style: MoveraPageText.style(
+                        16.3,
+                        line: 21,
+                        color: MoveraTokens.of(context).text,
+                      ),
                     ),
                     if (line != null)
                       KeepWordsText(

@@ -87,22 +87,23 @@ class _PayoutAccountCardState extends State<PayoutAccountCard> {
   );
 
   /// A sentence inside the band (wban1).
-  static Widget _sentence(String text, {Key? key, bool grey = false}) =>
-      Padding(
-        padding: const EdgeInsets.fromLTRB(15.64, 11.7, 15.64, 11.7),
-        child: KeepWordsText(
-          text,
-          textKey: key,
-          style: MoveraPageText.style(
-            grey ? 14.3 : 15.6,
-            line: grey ? 20.5 : 20.2,
-            color: grey ? MoveraPageColors.second : MoveraPageColors.ink,
-          ),
-        ),
-      );
+  Widget _sentence(String text, {Key? key, bool grey = false}) => Padding(
+    padding: const EdgeInsets.fromLTRB(15.64, 11.7, 15.64, 11.7),
+    child: KeepWordsText(
+      text,
+      textKey: key,
+      style: MoveraPageText.style(
+        grey ? 14.3 : 15.6,
+        line: grey ? 20.5 : 20.2,
+        color: grey
+            ? MoveraTokens.of(context).textSecond
+            : MoveraTokens.of(context).text,
+      ),
+    ),
+  );
 
   /// The band's first row: its icon and the bold title (wban1).
-  static Widget _titleRow(String text, Widget icon, {Key? key}) => Padding(
+  Widget _titleRow(String text, Widget icon, {Key? key}) => Padding(
     key: key,
     padding: const EdgeInsets.fromLTRB(15.64, 15.6, 15.64, 15.6),
     child: Row(
@@ -119,6 +120,7 @@ class _PayoutAccountCardState extends State<PayoutAccountCard> {
                 weight: FontWeight.w600,
                 line: 22.8,
                 spacing: -.2,
+                color: MoveraTokens.of(context).text,
               ),
             ),
           ),
@@ -262,9 +264,9 @@ class _PayoutAccountCardState extends State<PayoutAccountCard> {
               if (fleetLines.isEmpty)
                 _titleRow(
                   tr.payoutActiveTitle,
-                  const MoveraPageIcon(
+                  MoveraPageIcon(
                     MoveraIcon.checkCircle,
-                    color: MoveraPageColors.green,
+                    color: MoveraTokens.of(context).moneyPlus,
                   ),
                 )
               else
@@ -331,7 +333,7 @@ class _PayoutAccountCardState extends State<PayoutAccountCard> {
                           style: MoveraPageText.style(
                             14.3,
                             line: 20.5,
-                            color: MoveraPageColors.second,
+                            color: MoveraTokens.of(context).textSecond,
                           ),
                         ),
                       ),

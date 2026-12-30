@@ -299,6 +299,7 @@ class _PayoutWeekScreenState extends State<PayoutWeekScreen> {
                   15.6,
                   weight: FontWeight.w600,
                   line: 20.2,
+                  color: MoveraTokens.of(context).text,
                 ),
               ),
             ),
@@ -336,7 +337,9 @@ class _PayoutWeekScreenState extends State<PayoutWeekScreen> {
           child: MoveraStrokeIcon(
             stroke,
             size: 15,
-            color: on ? MoveraPageColors.label : MoveraPageColors.chevron,
+            color: on
+                ? MoveraTokens.of(context).label
+                : MoveraTokens.of(context).chevron,
           ),
         ),
       ),
@@ -358,7 +361,7 @@ class _PayoutWeekScreenState extends State<PayoutWeekScreen> {
                 style: MoveraPageText.style(
                   15,
                   line: 19.6,
-                  color: MoveraPageColors.second,
+                  color: MoveraTokens.of(context).textSecond,
                 ),
               ),
               KeepWordsText(
@@ -369,6 +372,7 @@ class _PayoutWeekScreenState extends State<PayoutWeekScreen> {
                   weight: FontWeight.w700,
                   line: 40,
                   spacing: -.7,
+                  color: MoveraTokens.of(context).text,
                 ),
               ),
               if (note.isNotEmpty)
@@ -379,7 +383,7 @@ class _PayoutWeekScreenState extends State<PayoutWeekScreen> {
                   style: MoveraPageText.style(
                     13.7,
                     line: 18.2,
-                    color: MoveraPageColors.second,
+                    color: MoveraTokens.of(context).textSecond,
                   ),
                 ),
               // An older payout without the server's lines: its trips here.
@@ -388,7 +392,9 @@ class _PayoutWeekScreenState extends State<PayoutWeekScreen> {
                   tr.payoutTripCount(w.tripCount),
                   textKey: const ValueKey<String>('wallet-week-trips'),
                   textAlign: TextAlign.center,
-                  style: MoveraPageText.second,
+                  style: MoveraPageText.second.copyWith(
+                    color: MoveraTokens.of(context).textSecond,
+                  ),
                 ),
             ],
           ),
@@ -410,23 +416,26 @@ class _PayoutWeekScreenState extends State<PayoutWeekScreen> {
           );
   }
 
-  static Color _sign(Money m) => m.minorUnits < 0
-      ? MoveraPageColors.red
-      : m.minorUnits > 0
-      ? MoveraPageColors.green
-      : MoveraPageColors.ink;
+  Color _sign(Money m) {
+    final c = MoveraTokens.of(context);
+    return m.minorUnits < 0
+        ? c.moneyMinus
+        : m.minorUnits > 0
+        ? c.moneyPlus
+        : c.text;
+  }
 
   Widget _line(
     String key,
     String label,
     String amount, {
-    Color color = MoveraPageColors.ink,
+    Color? color,
     String? second,
   }) => MoveraValueRow(
     key: ValueKey<String>(key),
     label: label,
     value: amount,
-    valueColor: color,
+    valueColor: color ?? MoveraTokens.of(context).text,
     second: second,
   );
 
@@ -506,7 +515,7 @@ class _PayoutWeekScreenState extends State<PayoutWeekScreen> {
                               ? Icons.keyboard_arrow_up
                               : Icons.keyboard_arrow_down,
                           size: 20,
-                          color: MoveraPageColors.chevron,
+                          color: MoveraTokens.of(context).chevron,
                         ),
                       ),
                   ],
@@ -571,7 +580,9 @@ class _PayoutWeekScreenState extends State<PayoutWeekScreen> {
                   ),
                 },
                 textKey: const ValueKey<String>('wallet-week-held'),
-                style: MoveraPageText.second,
+                style: MoveraPageText.second.copyWith(
+                  color: MoveraTokens.of(context).textSecond,
+                ),
               ),
             ),
         ],

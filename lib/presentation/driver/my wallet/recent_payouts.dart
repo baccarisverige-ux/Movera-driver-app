@@ -53,6 +53,7 @@ class MoveraMoneyRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = MoveraTokens.of(context);
     final large = isLargeText(context);
     final money = amount == null
         ? null
@@ -76,7 +77,7 @@ class MoveraMoneyRow extends StatelessWidget {
             style: MoveraPageText.style(
               14.3,
               weight: FontWeight.w500,
-              color: statusColor ?? MoveraPageColors.second,
+              color: statusColor ?? c.textSecond,
             ),
           );
     final end = [
@@ -89,7 +90,9 @@ class MoveraMoneyRow extends StatelessWidget {
         KeepWordsText(
           subtitle!,
           textKey: subtitleKey,
-          style: MoveraPageText.second.copyWith(color: subtitleColor),
+          style: MoveraPageText.second.copyWith(
+            color: subtitleColor ?? c.textSecond,
+          ),
         ),
       ?below,
       if (large && end.isNotEmpty)
@@ -144,9 +147,13 @@ String payoutRowRange(DriverPayout p) {
 }
 
 /// "Paid" in green, "Waiting" in amber (today's words).
-(String, Color) payoutRowStatus(DriverPayout p) => p.paid
-    ? (tr.walletPayoutPaid, MoveraPageColors.green)
-    : (tr.walletPayoutPending, MoveraPageColors.amber);
+/// [c]: the theme's tokens (light when not given).
+(String, Color) payoutRowStatus(
+  DriverPayout p, [
+  MoveraTokens c = MoveraTokens.light,
+]) => p.paid
+    ? (tr.walletPayoutPaid, c.moneyPlus)
+    : (tr.walletPayoutPending, c.warning);
 
 /// The day of the week's payout under its dates: paid on, or due on.
 String? payoutRowDay(DriverPayout p) {
@@ -342,9 +349,9 @@ class _RecentPayoutsScreenState extends State<RecentPayoutsScreen> {
                   ),
                   if (payout.moveraParts.isNotEmpty)
                     PayoutMoveraParts(parts: payout.moveraParts),
-                  const SizedBox(
+                  SizedBox(
                     height: 1,
-                    child: ColoredBox(color: MoveraPageColors.thinLine),
+                    child: ColoredBox(color: MoveraTokens.of(context).thinLine),
                   ),
                 ],
               ),
@@ -365,7 +372,7 @@ class _RecentPayoutsScreenState extends State<RecentPayoutsScreen> {
   }
 
   Widget _week(BuildContext context, int index, DriverPayout payout) {
-    final (word, color) = payoutRowStatus(payout);
+    final (word, color) = payoutRowStatus(payout, MoveraTokens.of(context));
     final summary = payout.summary;
     return Column(
       key: ValueKey<String>(
@@ -379,7 +386,7 @@ class _RecentPayoutsScreenState extends State<RecentPayoutsScreen> {
           subtitle: payoutRowDay(payout),
           amount: payoutRowAmount(payout),
           amountKey: const ValueKey<String>('wallet-week-payout'),
-          amountColor: MoveraPageColors.ink,
+          amountColor: MoveraTokens.of(context).text,
           status: word,
           statusColor: color,
           below: payout.breakdown == null && summary != null
@@ -414,17 +421,29 @@ class PayoutSummaryLines extends StatelessWidget {
 
   final PayoutSummary summary;
 
-  Widget _line(String key, String label, Money amount) => Row(
-    key: ValueKey<String>(key),
-    children: [
-      Expanded(child: Text(label, style: MoveraPageText.second)),
-      const SizedBox(width: 8),
-      Text(
-        amount.formatted,
-        style: MoveraPageText.style(13, weight: FontWeight.w500),
-      ),
-    ],
-  );
+  Widget _line(BuildContext context, String key, String label, Money amount) {
+    final c = MoveraTokens.of(context);
+    return Row(
+      key: ValueKey<String>(key),
+      children: [
+        Expanded(
+          child: Text(
+            label,
+            style: MoveraPageText.second.copyWith(color: c.textSecond),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Text(
+          amount.formatted,
+          style: MoveraPageText.style(
+            13,
+            weight: FontWeight.w500,
+            color: c.text,
+          ),
+        ),
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) => Column(
@@ -432,12 +451,14 @@ class PayoutSummaryLines extends StatelessWidget {
     mainAxisSize: MainAxisSize.min,
     children: [
       _line(
+        context,
         'wallet-payout-driver-gets',
         tr.walletPayoutDriverGets,
         summary.driverGets,
       ),
       const SizedBox(height: 2),
       _line(
+        context,
         'wallet-payout-movera-gets',
         tr.walletPayoutMoveraGets,
         summary.moveraGets,
