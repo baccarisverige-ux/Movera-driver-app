@@ -5,6 +5,7 @@ import 'package:movera/core/appearance/boot_ground_stub.dart'
     if (dart.library.js_interop) 'package:movera/core/appearance/boot_ground_web.dart';
 import 'package:movera/core/appearance/sun_times.dart';
 import 'package:movera/core/geo/geo_point.dart';
+import 'package:movera/core/location/driver_start_position.dart';
 import 'package:movera/core/settings/settings_repository.dart';
 
 /// The driver's pick in the menu (owner 2026-12-30): Auto is the default.
@@ -54,6 +55,18 @@ abstract final class DriverAppearance {
   /// and no permission is asked for this.
   static GeoPoint? Function() position = () => null;
 
+  /// The clock Auto reads. Tests replace it.
+  @visibleForTesting
+  static DateTime Function() clock = DateTime.now;
+
+  /// The position Auto reads the sun at, from the sources the app has.
+  /// main.dart passes the live reporter's fix as [live].
+  static GeoPoint? knownPosition({GeoPoint? live}) =>
+      live ?? DriverStartPosition.cached;
+
+  /// Home's own GPS fix (memory only).
+  static void noteHomeFix(GeoPoint point) {}
+
   /// The ThemeMode for [pick] at [now]. Auto: dark from sunset to sunrise at
   /// [position]; without a position the phone's own setting
   /// ([ThemeMode.system]).
@@ -81,7 +94,7 @@ abstract final class DriverAppearance {
   static void refresh({DateTime? now, GeoPoint? position}) {
     themeMode.value = themeModeFor(
       mode.value,
-      now: now ?? DateTime.now(),
+      now: now ?? clock(),
       position: position ?? DriverAppearance.position(),
     );
     // G7: the web loading page starts in this look next time.
@@ -144,6 +157,7 @@ abstract final class DriverAppearance {
     mode.value = AppearanceMode.auto;
     themeMode.value = ThemeMode.light;
     position = () => null;
+    clock = DateTime.now;
     enabledForTest = null;
     bootGround = rememberBootGround;
   }
