@@ -6,14 +6,16 @@ import 'package:flutter_test/flutter_test.dart';
 /// Dark mode, step 0 (owner order 2026-12-30): the hard-coded colours of
 /// the driver app, counted per folder under lib/. A count may only go DOWN.
 ///
-/// Counted: `Color(0x`, `Color.fromARGB(`, `Color.fromRGBO(` and
-/// `Colors.white…` / `Colors.black…` (white70, black26 too). A screen that
+/// Counted: `Color(0x`, `Color.fromARGB(`, `Color.fromRGBO(` and every
+/// `Colors.<name>` (white70, black26, grey, red …) except
+/// `Colors.transparent`, which looks the same in both modes. A screen that
 /// moves to the theme's tokens takes its colours out; a new hard-coded
 /// colour makes this test red.
 ///
-/// The baseline is hard_coded_colours.json next to this file. When a folder
-/// went down, run once with UPDATE_COLOUR_BASELINE=1 and commit the new
-/// baseline in the same PR, so it can never climb back:
+/// The baseline is hard_coded_colours.json next to this file and always
+/// equals the tree: a folder above it is red, and a folder BELOW it is red
+/// too until the baseline is lowered in the same commit (so it can never
+/// climb back unseen). Run once with UPDATE_COLOUR_BASELINE=1:
 ///   UPDATE_COLOUR_BASELINE=1 flutter test test/dark_mode/hard_coded_colours_test.dart
 ///
 /// [paletteHomes] lists the files where colours are meant to live (the
@@ -23,7 +25,8 @@ const paletteHomes = <String>{};
 const baselinePath = 'test/dark_mode/hard_coded_colours.json';
 
 final colourPattern = RegExp(
-  r'Color\(0x|Color\.fromARGB\(|Color\.fromRGBO\(|Colors\.(white|black)\w*',
+  r'\bColor\(0x|\bColor\.fromARGB\(|\bColor\.fromRGBO\(|'
+  r'\bColors\.(?!transparent\b)\w+',
 );
 
 /// Lines that only talk about colours (comments) are not counted.
@@ -79,9 +82,11 @@ final b = Colors.white; final c = Colors.black26;
 final d = Color.fromARGB(255, 1, 2, 3) ?? Color.fromRGBO(1, 2, 3, 1);
 // Color(0xFFFFFFFF) in a comment
 final e = Colors.white70;
-final f = Colors.blue; // not counted: only white and black
+final f = Colors.grey.shade300 ?? Colors.red ?? Colors.green;
+final g = Colors.transparent; // not counted: the same in both modes
+final h = MoveraPageColors.ink; // not counted: a token, not Colors.
 '''),
-      6,
+      9,
     );
   });
 
@@ -115,12 +120,12 @@ final f = Colors.blue; // not counted: only white and black
     final up = grown(baseline, now);
     expect(up, isEmpty, reason: up.join('\n'));
     final down = shrunk(baseline, now);
-    if (down.isNotEmpty) {
-      // ignore: avoid_print
-      print(
-        'Fewer hard-coded colours, lower the baseline in this PR '
-        '(UPDATE_COLOUR_BASELINE=1):\n${down.join('\n')}',
-      );
-    }
+    expect(
+      down,
+      isEmpty,
+      reason:
+          'Fewer hard-coded colours: lower the baseline in this commit, run '
+          'with UPDATE_COLOUR_BASELINE=1:\n${down.join('\n')}',
+    );
   });
 }
