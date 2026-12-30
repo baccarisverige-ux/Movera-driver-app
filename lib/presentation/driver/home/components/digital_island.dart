@@ -130,7 +130,10 @@ class _DigitalIslandShellState extends State<DigitalIslandShell>
               ? null
               : Border.all(
                   color: ring.withValues(alpha: strength),
-                  width: DigitalIslandShell.offersRingWidth,
+                  // TestFlight 123 (option B): thin by night.
+                  width: HomeIslandLook.nightOf(context)
+                      ? HomeIslandLook.ringNight / 0.8
+                      : DigitalIslandShell.offersRingWidth,
                 ),
         ),
         position: DecorationPosition.foreground,
@@ -140,6 +143,12 @@ class _DigitalIslandShellState extends State<DigitalIslandShell>
   }
 
   Widget _shell(BorderRadius radius) {
+    // TestFlight 123 (owner: every island the same fill by night): the
+    // black screen becomes MoveraTokens.islandFill, its white contour the
+    // dark line colour (the same kind of edge, in its dark token colour).
+    // By day exactly as before.
+    final night = HomeIslandLook.nightOf(context);
+    final fill = MoveraTokens.dark.islandFill;
     return AnimatedContainer(
       width: widget.width,
       height: widget.height,
@@ -147,10 +156,12 @@ class _DigitalIslandShellState extends State<DigitalIslandShell>
       curve: widget.curve,
       decoration: BoxDecoration(
         borderRadius: radius,
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color(0xFF111316), DigitalIslandShell.screen],
+          colors: night
+              ? [fill, fill]
+              : const [Color(0xFF111316), DigitalIslandShell.screen],
         ),
         boxShadow: const [
           BoxShadow(
@@ -164,7 +175,7 @@ class _DigitalIslandShellState extends State<DigitalIslandShell>
       foregroundDecoration: BoxDecoration(
         borderRadius: radius,
         border: Border.all(
-          color: Colors.white,
+          color: night ? MoveraTokens.dark.line : Colors.white,
           width: DigitalIslandShell.contourWidth,
         ),
       ),

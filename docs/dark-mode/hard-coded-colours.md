@@ -4,7 +4,7 @@ Made from `test/dark_mode/hard_coded_colours.json` (the guard) for the G1, G2, G
 
 Reasons: **fixed in both modes** (the same colour by day and by night on purpose: a fixed colour with white words, a map mark, a shadow or dim), **picture** (a drawing with its own ground), **dead file** (not shown in the app), **to move in sweep** (an old colour, to move in the sweep). Light is today's colour exactly in every case.
 
-Totals: dead file 69, fixed in both modes 502, picture 132 (all 703).
+Totals: dead file 69, fixed in both modes 501, picture 132 (all 702).
 
 ## G1 (182)
 
@@ -12,39 +12,39 @@ Totals: dead file 69, fixed in both modes 502, picture 132 (all 703).
 |---|---|---|---|
 | `home/components/digital_island.dart` | 50 | `static const Color screen = Color(0xFF060708);` | fixed in both modes: the black digital island and its glow |
 | `home/components/digital_island.dart` | 58 | `Shadow(color: Color(0x59FFFFFF), blurRadius: 8),` | fixed in both modes: shadow, dim or glass (decoration) |
-| `home/components/digital_island.dart` | 153 | `colors: [Color(0xFF111316), DigitalIslandShell.screen],` | fixed in both modes: the black digital island and its glow |
-| `home/components/digital_island.dart` | 157 | `color: Color(0x47000000),` | fixed in both modes: shadow, dim or glass (decoration) |
-| `home/components/digital_island.dart` | 167 | `color: Colors.white,` | fixed in both modes: the black digital island and its glow |
-| `home/components/digital_island.dart` | 207 | `colors: [Color(0x17FFFFFF), Color(0x00FFFFFF)],` | fixed in both modes: shadow, dim or glass (decoration) |
-| `home/components/digital_island.dart` | 207 | `colors: [Color(0x17FFFFFF), Color(0x00FFFFFF)],` | fixed in both modes: shadow, dim or glass (decoration) |
-| `home/components/digital_island.dart` | 318 | `color: Colors.white.withValues(alpha: 0.85 * line),` | fixed in both modes: shadow, dim or glass (decoration) |
-| `home/components/digital_island.dart` | 321 | `color: Colors.white.withValues(alpha: 0.5 * line),` | fixed in both modes: shadow, dim or glass (decoration) |
-| `home/components/digital_island.dart` | 341 | `..color = Colors.white.withValues(alpha: 0.035)` | fixed in both modes: shadow, dim or glass (decoration) |
-| `home/components/digital_island.dart` | 370 | `Colors.white.withValues(alpha: 0),` | fixed in both modes: shadow, dim or glass (decoration) |
-| `home/components/digital_island.dart` | 371 | `Colors.white.withValues(alpha: 0.075),` | fixed in both modes: shadow, dim or glass (decoration) |
-| `home/components/digital_island.dart` | 372 | `Colors.white.withValues(alpha: 0),` | fixed in both modes: shadow, dim or glass (decoration) |
-| `home/components/digital_island.dart` | 448 | `color: Colors.white,` | fixed in both modes: the black digital island and its glow |
-| `home/components/digital_island.dart` | 481 | `const Color(0xFF7F8A90),` | fixed in both modes: the black digital island and its glow |
-| `home/components/digital_island.dart` | 482 | `const Color(0xFF7FB6FF),` | fixed in both modes: the black digital island and its glow |
-| `home/components/digital_island.dart` | 503 | `color: Colors.white,` | fixed in both modes: the black digital island and its glow |
-| `home/components/digital_island.dart` | 622 | `colors: const [Colors.white, Colors.white, Color(0x00FFFFFF)],` | fixed in both modes: shadow, dim or glass (decoration) |
-| `home/components/digital_island.dart` | 622 | `colors: const [Colors.white, Colors.white, Color(0x00FFFFFF)],` | fixed in both modes: shadow, dim or glass (decoration) |
-| `home/components/digital_island.dart` | 622 | `colors: const [Colors.white, Colors.white, Color(0x00FFFFFF)],` | fixed in both modes: shadow, dim or glass (decoration) |
-| `home/components/digital_island.dart` | 698 | `color: Color(0xFF9AA4AA),` | fixed in both modes: the black digital island and its glow |
-| `home/components/digital_island.dart` | 829 | `color: Colors.white,` | fixed in both modes: the black digital island and its glow |
-| `home/components/digital_island.dart` | 841 | `color: Color(0xFF3B8BFF),` | fixed in both modes: the black digital island and its glow |
-| `home/components/digital_island.dart` | 842 | `shadows: [Shadow(color: Color(0x803B8BFF), blurRadius: 10)],` | fixed in both modes: shadow, dim or glass (decoration) |
-| `home/components/digital_island.dart` | 849 | `color: Colors.white,` | fixed in both modes: the black digital island and its glow |
-| `home/components/digital_island.dart` | 855 | `child: Icon(Icons.search_rounded, size: 11, color: Colors.black),` | fixed in both modes: the black digital island and its glow |
-| `home/components/digital_island.dart` | 867 | `color: Color(0xFF9AA4AA),` | fixed in both modes: the black digital island and its glow |
-| `home/components/digital_island.dart` | 914 | `color: Colors.white,` | fixed in both modes: the black digital island and its glow |
-| `home/components/digital_island.dart` | 966 | `color: Colors.white,` | fixed in both modes: the black digital island and its glow |
-| `home/components/digital_island.dart` | 994 | `color: Colors.white,` | fixed in both modes: the black digital island and its glow |
-| `home/components/digital_island.dart` | 1006 | `: const Color(0xFF3B8BFF),` | fixed in both modes: the black digital island and its glow |
-| `home/components/digital_island.dart` | 1046 | `IslandTone.success => (const Color(0xFF2BD47D), Icons.check_rounded),` | fixed in both modes: the black digital island and its glow |
-| `home/components/digital_island.dart` | 1047 | `IslandTone.info => (const Color(0xFF4C97FF), Icons.info_outline_rounded),` | fixed in both modes: the black digital island and its glow |
-| `home/components/digital_island.dart` | 1049 | `const Color(0xFFFFB020),` | fixed in both modes: the black digital island and its glow |
-| `home/components/digital_island.dart` | 1052 | `IslandTone.alert => (const Color(0xFFFF5A4E), Icons.close_rounded),` | fixed in both modes: the black digital island and its glow |
+| `home/components/digital_island.dart` | 164 | `: const [Color(0xFF111316), DigitalIslandShell.screen],` | fixed in both modes: the black digital island and its glow |
+| `home/components/digital_island.dart` | 168 | `color: Color(0x47000000),` | fixed in both modes: shadow, dim or glass (decoration) |
+| `home/components/digital_island.dart` | 178 | `color: night ? MoveraTokens.dark.line : Colors.white,` | fixed in both modes: the black digital island and its glow |
+| `home/components/digital_island.dart` | 218 | `colors: [Color(0x17FFFFFF), Color(0x00FFFFFF)],` | fixed in both modes: shadow, dim or glass (decoration) |
+| `home/components/digital_island.dart` | 218 | `colors: [Color(0x17FFFFFF), Color(0x00FFFFFF)],` | fixed in both modes: shadow, dim or glass (decoration) |
+| `home/components/digital_island.dart` | 329 | `color: Colors.white.withValues(alpha: 0.85 * line),` | fixed in both modes: shadow, dim or glass (decoration) |
+| `home/components/digital_island.dart` | 332 | `color: Colors.white.withValues(alpha: 0.5 * line),` | fixed in both modes: shadow, dim or glass (decoration) |
+| `home/components/digital_island.dart` | 352 | `..color = Colors.white.withValues(alpha: 0.035)` | fixed in both modes: shadow, dim or glass (decoration) |
+| `home/components/digital_island.dart` | 381 | `Colors.white.withValues(alpha: 0),` | fixed in both modes: shadow, dim or glass (decoration) |
+| `home/components/digital_island.dart` | 382 | `Colors.white.withValues(alpha: 0.075),` | fixed in both modes: shadow, dim or glass (decoration) |
+| `home/components/digital_island.dart` | 383 | `Colors.white.withValues(alpha: 0),` | fixed in both modes: shadow, dim or glass (decoration) |
+| `home/components/digital_island.dart` | 459 | `color: Colors.white,` | fixed in both modes: the black digital island and its glow |
+| `home/components/digital_island.dart` | 492 | `const Color(0xFF7F8A90),` | fixed in both modes: the black digital island and its glow |
+| `home/components/digital_island.dart` | 493 | `const Color(0xFF7FB6FF),` | fixed in both modes: the black digital island and its glow |
+| `home/components/digital_island.dart` | 514 | `color: Colors.white,` | fixed in both modes: the black digital island and its glow |
+| `home/components/digital_island.dart` | 633 | `colors: const [Colors.white, Colors.white, Color(0x00FFFFFF)],` | fixed in both modes: shadow, dim or glass (decoration) |
+| `home/components/digital_island.dart` | 633 | `colors: const [Colors.white, Colors.white, Color(0x00FFFFFF)],` | fixed in both modes: shadow, dim or glass (decoration) |
+| `home/components/digital_island.dart` | 633 | `colors: const [Colors.white, Colors.white, Color(0x00FFFFFF)],` | fixed in both modes: shadow, dim or glass (decoration) |
+| `home/components/digital_island.dart` | 709 | `color: Color(0xFF9AA4AA),` | fixed in both modes: the black digital island and its glow |
+| `home/components/digital_island.dart` | 840 | `color: Colors.white,` | fixed in both modes: the black digital island and its glow |
+| `home/components/digital_island.dart` | 852 | `color: Color(0xFF3B8BFF),` | fixed in both modes: the black digital island and its glow |
+| `home/components/digital_island.dart` | 853 | `shadows: [Shadow(color: Color(0x803B8BFF), blurRadius: 10)],` | fixed in both modes: shadow, dim or glass (decoration) |
+| `home/components/digital_island.dart` | 860 | `color: Colors.white,` | fixed in both modes: the black digital island and its glow |
+| `home/components/digital_island.dart` | 866 | `child: Icon(Icons.search_rounded, size: 11, color: Colors.black),` | fixed in both modes: the black digital island and its glow |
+| `home/components/digital_island.dart` | 878 | `color: Color(0xFF9AA4AA),` | fixed in both modes: the black digital island and its glow |
+| `home/components/digital_island.dart` | 925 | `color: Colors.white,` | fixed in both modes: the black digital island and its glow |
+| `home/components/digital_island.dart` | 977 | `color: Colors.white,` | fixed in both modes: the black digital island and its glow |
+| `home/components/digital_island.dart` | 1005 | `color: Colors.white,` | fixed in both modes: the black digital island and its glow |
+| `home/components/digital_island.dart` | 1017 | `: const Color(0xFF3B8BFF),` | fixed in both modes: the black digital island and its glow |
+| `home/components/digital_island.dart` | 1057 | `IslandTone.success => (const Color(0xFF2BD47D), Icons.check_rounded),` | fixed in both modes: the black digital island and its glow |
+| `home/components/digital_island.dart` | 1058 | `IslandTone.info => (const Color(0xFF4C97FF), Icons.info_outline_rounded),` | fixed in both modes: the black digital island and its glow |
+| `home/components/digital_island.dart` | 1060 | `const Color(0xFFFFB020),` | fixed in both modes: the black digital island and its glow |
+| `home/components/digital_island.dart` | 1063 | `IslandTone.alert => (const Color(0xFFFF5A4E), Icons.close_rounded),` | fixed in both modes: the black digital island and its glow |
 | `home/components/driver_sheet_nav.dart` | 90 | `const Color(0x00283750),` | fixed in both modes: shadow, dim or glass (decoration) |
 | `home/components/driver_sheet_nav.dart` | 91 | `const Color(0xFF283750).withValues(alpha: 0.13 * open),` | fixed in both modes: shadow, dim or glass (decoration) |
 | `home/components/driver_sheet_nav.dart` | 262 | `splashColor: const Color(0xFF2FBE7B).withValues(alpha: 0.12),` | fixed in both modes: shadow, dim or glass (decoration) |
@@ -52,19 +52,19 @@ Totals: dead file 69, fixed in both modes 502, picture 132 (all 703).
 | `home/components/driver_sheet_nav.dart` | 345 | `color: const Color(0xFF04D361),` | fixed in both modes: the sheet nav's green and its shadow |
 | `home/components/home_go_button.dart` | 19 | `static const Color blue = Color(0xFF3573D5);` | fixed in both modes: the Go button (blue ring, stop red), the same in both modes |
 | `home/components/home_go_button.dart` | 22 | `static const Color ring = Color(0xFFDEE2E8);` | fixed in both modes: the Go button (blue ring, stop red), the same in both modes |
-| `home/components/home_go_button.dart` | 68 | `static const Color stopRed = Color(0xFFD42020);` | fixed in both modes: the Go button (blue ring, stop red), the same in both modes |
-| `home/components/home_go_button.dart` | 340 | `color: Colors.white,` | fixed in both modes: the Go button (blue ring, stop red), the same in both modes |
-| `home/components/home_go_button.dart` | 348 | `color: Colors.white,` | fixed in both modes: the Go button (blue ring, stop red), the same in both modes |
-| `home/components/home_go_button.dart` | 356 | `color: Colors.white,` | fixed in both modes: the Go button (blue ring, stop red), the same in both modes |
-| `home/components/home_go_button.dart` | 514 | `color: Color(0x38142033),` | fixed in both modes: shadow, dim or glass (decoration) |
-| `home/components/home_go_button.dart` | 532 | `color: Colors.white,` | fixed in both modes: the Go button (blue ring, stop red), the same in both modes |
-| `home/components/home_go_button.dart` | 589 | `color: Colors.white,` | fixed in both modes: the Go button (blue ring, stop red), the same in both modes |
-| `home/components/home_go_button.dart` | 590 | `backgroundColor: Colors.white.withValues(alpha: 0.22),` | fixed in both modes: shadow, dim or glass (decoration) |
-| `home/components/home_go_button.dart` | 641 | `color: Colors.white,` | fixed in both modes: the Go button (blue ring, stop red), the same in both modes |
-| `home/components/home_go_button.dart` | 693 | `const Color(0xFF8DB2F2).withValues(alpha: 0),` | fixed in both modes: shadow, dim or glass (decoration) |
-| `home/components/home_go_button.dart` | 694 | `const Color(0xFF8DB2F2).withValues(alpha: 0.85),` | fixed in both modes: shadow, dim or glass (decoration) |
-| `home/components/home_go_button.dart` | 738 | `Colors.white.withValues(alpha: 0),` | fixed in both modes: shadow, dim or glass (decoration) |
-| `home/components/home_go_button.dart` | 739 | `Colors.white.withValues(alpha: 0.9 * strength),` | fixed in both modes: shadow, dim or glass (decoration) |
+| `home/components/home_go_button.dart` | 66 | `static const Color onGreen = Color(0xFF22C55E);` | fixed in both modes: the Go button (blue ring, stop red), the same in both modes |
+| `home/components/home_go_button.dart` | 73 | `static const Color stopRed = Color(0xFFD42020);` | fixed in both modes: the Go button (blue ring, stop red), the same in both modes |
+| `home/components/home_go_button.dart` | 349 | `color: Colors.white,` | fixed in both modes: the Go button (blue ring, stop red), the same in both modes |
+| `home/components/home_go_button.dart` | 357 | `color: Colors.white,` | fixed in both modes: the Go button (blue ring, stop red), the same in both modes |
+| `home/components/home_go_button.dart` | 365 | `color: Colors.white,` | fixed in both modes: the Go button (blue ring, stop red), the same in both modes |
+| `home/components/home_go_button.dart` | 392 | `..color = Colors.white,` | fixed in both modes: the Go button (blue ring, stop red), the same in both modes |
+| `home/components/home_go_button.dart` | 560 | `color: Color(0x38142033),` | fixed in both modes: shadow, dim or glass (decoration) |
+| `home/components/home_go_button.dart` | 578 | `color: Colors.white,` | fixed in both modes: the Go button (blue ring, stop red), the same in both modes |
+| `home/components/home_go_button.dart` | 639 | `color: Colors.white,` | fixed in both modes: the Go button (blue ring, stop red), the same in both modes |
+| `home/components/home_go_button.dart` | 640 | `backgroundColor: Colors.white.withValues(alpha: 0.22),` | fixed in both modes: shadow, dim or glass (decoration) |
+| `home/components/home_go_button.dart` | 691 | `color: Colors.white,` | fixed in both modes: the Go button (blue ring, stop red), the same in both modes |
+| `home/components/home_go_button.dart` | 794 | `Colors.white.withValues(alpha: 0),` | fixed in both modes: shadow, dim or glass (decoration) |
+| `home/components/home_go_button.dart` | 795 | `Colors.white.withValues(alpha: 0.9 * strength),` | fixed in both modes: shadow, dim or glass (decoration) |
 | `home/components/home_island.dart` | 43 | `static const Color ink = Color(0xFF0D1118);` | fixed in both modes: the top island's white look (HomeIslandLook, dark only with darkWithApp, G3) |
 | `home/components/home_island.dart` | 44 | `static const Color icons = Color(0xFF14181F);` | fixed in both modes: the top island's white look (HomeIslandLook, dark only with darkWithApp, G3) |
 | `home/components/home_island.dart` | 45 | `static const Color grey = Color(0xFF5D646C);` | fixed in both modes: the top island's white look (HomeIslandLook, dark only with darkWithApp, G3) |
@@ -72,12 +72,12 @@ Totals: dead file 69, fixed in both modes 502, picture 132 (all 703).
 | `home/components/home_island.dart` | 47 | `static const Color blue = Color(0xFF1D5FD6);` | fixed in both modes: the top island's white look (HomeIslandLook, dark only with darkWithApp, G3) |
 | `home/components/home_island.dart` | 51 | `static const Color edge = Color(0xFFE4E6EB);` | fixed in both modes: the top island's white look (HomeIslandLook, dark only with darkWithApp, G3) |
 | `home/components/home_island.dart` | 52 | `static const Color topIcons = Color(0xFF35383F);` | fixed in both modes: the top island's white look (HomeIslandLook, dark only with darkWithApp, G3) |
-| `home/components/home_island.dart` | 220 | `color: Color(0x1F1E1E1E),` | fixed in both modes: shadow, dim or glass (decoration) |
-| `home/components/home_island.dart` | 225 | `color: Color(0x211E1E1E),` | fixed in both modes: shadow, dim or glass (decoration) |
-| `home/components/home_island.dart` | 287 | `static const Color offerRing = Color(0xFF058CFF);` | fixed in both modes: the top island's white look (HomeIslandLook, dark only with darkWithApp, G3) |
-| `home/components/home_island.dart` | 526 | `colors: const [Colors.white, Colors.white, Color(0x00FFFFFF)],` | fixed in both modes: shadow, dim or glass (decoration) |
-| `home/components/home_island.dart` | 526 | `colors: const [Colors.white, Colors.white, Color(0x00FFFFFF)],` | fixed in both modes: shadow, dim or glass (decoration) |
-| `home/components/home_island.dart` | 526 | `colors: const [Colors.white, Colors.white, Color(0x00FFFFFF)],` | fixed in both modes: shadow, dim or glass (decoration) |
+| `home/components/home_island.dart` | 232 | `color: Color(0x1F1E1E1E),` | fixed in both modes: shadow, dim or glass (decoration) |
+| `home/components/home_island.dart` | 237 | `color: Color(0x211E1E1E),` | fixed in both modes: shadow, dim or glass (decoration) |
+| `home/components/home_island.dart` | 303 | `static const Color offerRing = Color(0xFF058CFF);` | fixed in both modes: the top island's white look (HomeIslandLook, dark only with darkWithApp, G3) |
+| `home/components/home_island.dart` | 542 | `colors: const [Colors.white, Colors.white, Color(0x00FFFFFF)],` | fixed in both modes: shadow, dim or glass (decoration) |
+| `home/components/home_island.dart` | 542 | `colors: const [Colors.white, Colors.white, Color(0x00FFFFFF)],` | fixed in both modes: shadow, dim or glass (decoration) |
+| `home/components/home_island.dart` | 542 | `colors: const [Colors.white, Colors.white, Color(0x00FFFFFF)],` | fixed in both modes: shadow, dim or glass (decoration) |
 | `home/components/home_offer_sheet.dart` | 351 | `color: Color(0x1A000000),` | fixed in both modes: shadow, dim or glass (decoration) |
 | `home/components/home_offer_sheet.dart` | 772 | `color: Colors.white,` | fixed in both modes: white words on the brand blue |
 | `home/components/home_offline_card.dart` | 403 | `Color get color => const Color(0xFF25A862);` | fixed in both modes: white words on a fixed coloured button |
@@ -95,17 +95,17 @@ Totals: dead file 69, fixed in both modes 502, picture 132 (all 703).
 | `home/components/important_reminders.dart` | 90 | `static const grey = Color(0xFF7D898F);` | fixed in both modes: white words on a fixed coloured button |
 | `home/components/new_year_island.dart` | 39 | `static const Color red = Color(0xFFFF5A4E);` | fixed in both modes: the New Year island (black with its own colours) |
 | `home/components/new_year_island.dart` | 40 | `static const Color green = Color(0xFF17A25B);` | fixed in both modes: the New Year island (black with its own colours) |
-| `home/components/new_year_island.dart` | 43 | `static const Color goBlue = Color(0xFF3470DB);` | fixed in both modes: the New Year island (black with its own colours) |
-| `home/components/new_year_island.dart` | 67 | `static const Color feeGreen = Color(0xFF22A447);` | fixed in both modes: the New Year island (black with its own colours) |
-| `home/components/new_year_island.dart` | 294 | `if (reversed) style = style.copyWith(color: Colors.white);` | fixed in both modes: the New Year island (black with its own colours) |
-| `home/components/new_year_island.dart` | 675 | `canvas.drawCircle(c, r * 0.645, Paint()..color = Colors.white);` | fixed in both modes: the New Year island (black with its own colours) |
-| `home/components/new_year_island.dart` | 706 | `static const Color line = Color(0xFF22A447);` | fixed in both modes: the New Year island (black with its own colours) |
-| `home/components/new_year_island.dart` | 817 | `static const Color eyeFill = Color(0xFFF3F4F6);` | fixed in both modes: the New Year island (black with its own colours) |
-| `home/components/new_year_island.dart` | 818 | `static const Color eyeInk = Color(0xFF5A5C64);` | fixed in both modes: the New Year island (black with its own colours) |
-| `home/components/new_year_island.dart` | 822 | `color: Color(0xFF8F9197),` | fixed in both modes: the New Year island (black with its own colours) |
-| `home/components/new_year_island.dart` | 829 | `color: Color(0xFF111111),` | fixed in both modes: the New Year island (black with its own colours) |
-| `home/components/new_year_island.dart` | 858 | `color: Color(0xFF6E7178),` | fixed in both modes: the New Year island (black with its own colours) |
-| `home/components/new_year_island.dart` | 890 | `color: Color(0xFF111111),` | fixed in both modes: the New Year island (black with its own colours) |
+| `home/components/new_year_island.dart` | 44 | `static const Color goBlue = Color(0xFF3470DB);` | fixed in both modes: the New Year island (black with its own colours) |
+| `home/components/new_year_island.dart` | 47 | `static const Color radarGreen = Color(0xFF22C55E);` | fixed in both modes: the New Year island (black with its own colours) |
+| `home/components/new_year_island.dart` | 71 | `static const Color feeGreen = Color(0xFF22A447);` | fixed in both modes: the New Year island (black with its own colours) |
+| `home/components/new_year_island.dart` | 298 | `if (reversed) style = style.copyWith(color: Colors.white);` | fixed in both modes: the New Year island (black with its own colours) |
+| `home/components/new_year_island.dart` | 680 | `canvas.drawCircle(c, r * 0.645, Paint()..color = Colors.white);` | fixed in both modes: the New Year island (black with its own colours) |
+| `home/components/new_year_island.dart` | 711 | `static const Color line = Color(0xFF22A447);` | fixed in both modes: the New Year island (black with its own colours) |
+| `home/components/new_year_island.dart` | 827 | `static const Color eyeFill = Color(0xFFF3F4F6);` | fixed in both modes: the New Year island (black with its own colours) |
+| `home/components/new_year_island.dart` | 828 | `static const Color eyeInk = Color(0xFF5A5C64);` | fixed in both modes: the New Year island (black with its own colours) |
+| `home/components/new_year_island.dart` | 836 | `color: Color(0xFF8F9197),` | fixed in both modes: the New Year island (black with its own colours) |
+| `home/components/new_year_island.dart` | 843 | `color: Color(0xFF111111),` | fixed in both modes: the New Year island (black with its own colours) |
+| `home/components/new_year_island.dart` | 872 | `color: Color(0xFF6E7178),` | fixed in both modes: the New Year island (black with its own colours) |
 | `home/components/radar_edge_dash.dart` | 119 | `..color = const Color(0x1A1E2636)` | fixed in both modes: shadow, dim or glass (decoration) |
 | `home/components/radar_edge_dash.dart` | 243 | `final light = Color.lerp(color, Colors.white, 0.75)!;` | fixed in both modes: the radar's edge dash on the map |
 | `home/components/reservation_island_face.dart` | 70 | `static const Color tick = Color(0xFF058CFF);` | fixed in both modes: the reservation island on the black island |
@@ -118,7 +118,7 @@ Totals: dead file 69, fixed in both modes 502, picture 132 (all 703).
 | `home/home_offer_sound.dart` | 191 | `color: Color(0xFFB9C3C9),` | fixed in both modes: the sound notice, a dark pill with white words in both modes |
 | `home/home_online_gate.dart` | 592 | `boxShadow: const [BoxShadow(color: Color(0x22000000), blurRadius: 8)],` | fixed in both modes: shadow, dim or glass (decoration) |
 | `home/home_reservation.dart` | 254 | `color: Color(0x99000000),` | fixed in both modes: shadow, dim or glass (decoration) |
-| `home/home_start_position.dart` | 192 | `color: Color(0x1F2B3036),` | fixed in both modes: shadow, dim or glass (decoration) |
+| `home/home_start_position.dart` | 195 | `color: Color(0x1F2B3036),` | fixed in both modes: shadow, dim or glass (decoration) |
 | `home/notifications_bell.dart` | 70 | `color: Color(0xFF172027),` | fixed in both modes: the bell on the white map button and its red badge with white |
 | `home/notifications_bell.dart` | 87 | `color: const Color(0xFFD03A2B),` | fixed in both modes: the bell on the white map button and its red badge with white |
 | `home/notifications_bell.dart` | 89 | `border: Border.all(color: Colors.white, width: 2),` | fixed in both modes: the bell on the white map button and its red badge with white |
@@ -197,7 +197,7 @@ Totals: dead file 69, fixed in both modes 502, picture 132 (all 703).
 
 | File | Line | Code | Reason |
 |---|---|---|---|
-| `accept ride/accept_ride.dart` | 467 | `static const Color _ink = Color(0xFF252E3A);` | fixed in both modes: the dark buttons' ground 252E3A with white words |
+| `accept ride/accept_ride.dart` | 469 | `static const Color _ink = Color(0xFF252E3A);` | fixed in both modes: the dark buttons' ground 252E3A with white words |
 | `accept ride/accept_ride_new_sheet.dart` | 116 | `color: Color(0x1A000000),` | fixed in both modes: shadow, dim or glass (decoration) |
 | `accept ride/accept_ride_new_sheet.dart` | 855 | `Color.fromRGBO(18, 22, 34, .165),` | fixed in both modes: shadow, dim or glass (decoration) |
 | `accept ride/accept_ride_new_sheet.dart` | 856 | `Color.fromRGBO(18, 22, 34, .125),` | fixed in both modes: shadow, dim or glass (decoration) |
@@ -416,7 +416,7 @@ Totals: dead file 69, fixed in both modes 502, picture 132 (all 703).
 | `widgets/offer_sheet_parts.dart` | 640 | `..drawArc(box, 0, 100 / 40, false, line..color = Colors.white);` | fixed in both modes: the offer card's badges, dark tag and answer bar |
 | `widgets/offer_sheet_parts.dart` | 663 | `..color = Colors.white,` | fixed in both modes: the offer card's badges, dark tag and answer bar |
 
-## G3 (125)
+## G3 (124)
 
 | File | Line | Code | Reason |
 |---|---|---|---|
@@ -458,7 +458,6 @@ Totals: dead file 69, fixed in both modes 502, picture 132 (all 703).
 | `home/components/home_map_layers.dart` | 65 | `SurgeLevel.high: Color(0xFFE5482B),` | fixed in both modes: map marks |
 | `home/home_map_top_island.dart` | 375 | `? const Color(0xFF2F8F55)` | fixed in both modes: the online dot on the white island (island decided in G3) |
 | `home/home_map_top_island.dart` | 376 | `: const Color(0xFFAAB2B6),` | fixed in both modes: the online dot on the white island (island decided in G3) |
-| `home/home_map_top_island.dart` | 378 | `border: Border.all(color: Colors.white, width: 1.3),` | fixed in both modes: the online dot on the white island (island decided in G3) |
 | `styles/movera_map_palette.dart` | 10 | `static const Color land = Color(0xFFF8FAF8);` | fixed in both modes: the map palette itself (day and night values) |
 | `styles/movera_map_palette.dart` | 15 | `static const Color building = Color(0xFFDDDEE0);` | fixed in both modes: the map palette itself (day and night values) |
 | `styles/movera_map_palette.dart` | 16 | `static const Color park = Color(0xFFB6EFC2);` | fixed in both modes: the map palette itself (day and night values) |

@@ -309,6 +309,7 @@ void main() {
     expect(l.sheetGround, const Color(0xFFF7F9F9));
     expect(l.versionLine, const Color(0xFFA9AEB8));
     expect(l.riderShareTint, const Color(0xFFE8F5EC));
+    expect(l.islandFill, const Color(0xFFFFFFFF));
   });
 
   test('the light theme is the old theme plus the light tokens', () {

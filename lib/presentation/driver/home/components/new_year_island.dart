@@ -900,8 +900,8 @@ class IslandMoneyFace extends StatelessWidget {
               child: Container(
                 width: hiddenDot,
                 height: hiddenDot,
-                decoration: const BoxDecoration(
-                  color: Color(0xFF111111),
+                decoration: BoxDecoration(
+                  color: amountIn(context).color,
                   shape: BoxShape.circle,
                 ),
               ),

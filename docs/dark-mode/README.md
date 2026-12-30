@@ -502,6 +502,42 @@ These are the colours the guard (`test/dark_mode/hard_coded_colours_test.dart`) 
 
 ## When this branch meets main (colour guard)
 
+- DONE in the real join (merge of main 5da613e, 30 Dec): the recount on the
+  joined tree, not the patch below, sets the guard. Main's radarGreen counts
+  in home/components, and one island literal left with the islands work
+  (the hidden money dots now read the island's amount colour), so
+  home/components stays 121; home went 16 -> 15 (the location dot's border
+  is the island fill). The patch file is kept (Rule 21) but NOT applied.
+
 - Apply `join-with-main.patch` (git apply) in the commit that merges main into the dark-mode work, not before. Main's `new_year_island.dart:45` `NoticeLook.radarGreen = Color(0xFF22C55E)` (train D, #855) is a fixed colour (the island stays light in both modes).
 - It raises `lib/presentation/driver/home/components` from 121 to 122 (total 840 → 841) and regenerates hard-coded-colours.md (fixed 502 → 503, all 703 → 704).
 - Proven on a local trial merge with origin/main of 30 Dec: the guard is green with the patch. If main changes before the join, recount instead of applying blindly.
+
+## Islands and Home's round buttons by night (TestFlight 123, owner option B)
+
+- Owner, 30 Dec: "All island must same color and also icons in home page",
+  "All same as B but don't add edge only to those who already have".
+- `HomeIslandLook.darkWithApp` is now `true` (kept as a setting, Rule 21):
+  by night every island face (the home island and its faces: money / LAST
+  TRIP, reservation, Exclusive, radar offers, destination, New Year
+  faces), the trip island and Home's round buttons take ONE fill, the new
+  token `MoveraTokens.islandFill` (light FFFFFF as today, dark 1C242C, the
+  dark sheet colour).
+- Edges: the offer ring (radar offers, an Exclusive; the only blue edge
+  today) is 1.5 px by night, 2 px by day as today, brand blue 058CFF (4.6:1
+  on the fill). No edge is added anywhere else. Edges of another kind keep
+  their kind in a dark token colour: the 0.5 px grey edge of the island and
+  the round buttons, and the trip island's white contour, become
+  `MoveraTokens.line` (303A3F); the location dot's white border becomes the
+  island fill.
+- Words: the island's dark text (white-ish); pill icons light blue
+  `islandBlue` 79A2ED (6.1:1). "LAST TRIP" reads `textMuted` 8E939C (5.1:1
+  on the fill) and is no longer an exception.
+- Shared code: every face draws on `HomeTopSurface` / `HomeIslandShell`
+  (one place for fill, edge and ring); the trip island has its own shell
+  (`DigitalIslandShell`), set to the same token.
+- Unchanged: light mode everywhere; the black navigation banner; safety
+  reds; main's green radar (22C55E, fixed, 6.9:1 on the fill).
+- Tests: `island_fill_test.dart` (each kind and the round buttons, day and
+  night: fill token, edge kind and width, ring 2 / 1.5, words and icon
+  colours). Pictures, day | night: `pictures/islands/island-*.png`.

@@ -59,7 +59,7 @@ void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
   tearDown(() {
     DriverAppearance.resetForTest();
-    HomeIslandLook.darkWithApp = false;
+    HomeIslandLook.darkWithApp = true; // the default (TestFlight 123)
   });
 
   Future<void> shot(WidgetTester t, GlobalKey key, String name) async {

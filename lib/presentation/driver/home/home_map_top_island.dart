@@ -375,7 +375,12 @@ extension _HomeMapTopIsland on _DriverHomeState {
                       ? const Color(0xFF2F8F55)
                       : const Color(0xFFAAB2B6),
                   shape: BoxShape.circle,
-                  border: Border.all(color: Colors.white, width: 1.3),
+                  // The button's own face around the dot (white by day; by
+                  // night the island fill, TestFlight 123).
+                  border: Border.all(
+                    color: HomeIslandLook.faceOf(context),
+                    width: 1.3,
+                  ),
                 ),
               ),
             ),
