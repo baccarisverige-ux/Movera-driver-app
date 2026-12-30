@@ -22,8 +22,20 @@ ThemeData moveraLightTheme() {
 /// to the tokens group by group (plan G1 to G7), dialogs in G7.
 ThemeData moveraDarkTheme() {
   final base = ThemeData.dark(useMaterial3: true);
+  // G7: snack bars look as today (Material's light-theme snack bar) in both
+  // modes; no new colour.
+  final today = ThemeData.light(useMaterial3: true).colorScheme;
   return base.copyWith(
+    snackBarTheme: SnackBarThemeData(
+      backgroundColor: today.inverseSurface,
+      contentTextStyle: base.textTheme.bodyMedium?.copyWith(
+        color: today.onInverseSurface,
+      ),
+      actionTextColor: today.inversePrimary,
+    ),
     scaffoldBackgroundColor: MoveraTokens.dark.surface,
+    // G7: every dialog in the dark Movera look (PROPOSAL).
+    dialogTheme: moveraDialogThemeData(base).dialogTheme,
     extensions: const <ThemeExtension<dynamic>>[MoveraTokens.dark],
   );
 }

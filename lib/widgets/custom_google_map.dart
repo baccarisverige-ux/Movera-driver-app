@@ -16,6 +16,7 @@ import '../core/navigation/map_zoom_limit.dart';
 import '../styles/movera_map_palette.dart';
 import '../styles/movera_map_style.dart';
 import '../styles/movera_night_map.dart';
+import 'movera_page_style.dart';
 import 'movera_vehicle_marker.dart';
 import 'web_map_legal.dart';
 import 'driver_map_web_bridge_stub.dart'
@@ -671,8 +672,11 @@ class _CustomGoogleMapState extends State<CustomGoogleMap> {
                           tr.mapUnavailable,
                           key: const ValueKey<String>('map-unavailable'),
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            color: Color(0xFF3F4A52),
+                          // G7: readable on the night ground too.
+                          style: TextStyle(
+                            color: night
+                                ? MoveraTokens.dark.mapWords
+                                : MoveraTokens.light.mapWords,
                             fontSize: 15,
                             fontWeight: FontWeight.w700,
                           ),

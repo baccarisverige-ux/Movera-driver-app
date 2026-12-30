@@ -267,6 +267,13 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
     required this.islandFee,
     required this.routeFar,
     required this.profileMeta,
+    required this.dialogBox,
+    required this.dialogInk,
+    required this.dialogOnInk,
+    required this.dialogGreen,
+    required this.dialogMuted,
+    required this.bioRowInk,
+    required this.mapWords,
     required this.nextBlue,
   });
 
@@ -741,6 +748,27 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
   /// Profile card rating and status. Dark: PROPOSAL (textSecond).
   final Color profileMeta;
 
+  /// Every dialog's box. Dark: PROPOSAL (surfaceRaised).
+  final Color dialogBox;
+
+  /// Dialog title and main button. Dark: PROPOSAL (text; the main button turns light with dark words).
+  final Color dialogInk;
+
+  /// Words on the dialog's main button. Dark: PROPOSAL (surface).
+  final Color dialogOnInk;
+
+  /// Dialog text buttons, switches, radios. Dark: PROPOSAL (the hue lifted to 4.5:1).
+  final Color dialogGreen;
+
+  /// Dialog body text. Dark: PROPOSAL (textSecond).
+  final Color dialogMuted;
+
+  /// The biometric switch row on App settings. Dark: PROPOSAL (text).
+  final Color bioRowInk;
+
+  /// Words on the map's loading ground (map unavailable). Dark (night ground only): PROPOSAL (textSecond).
+  final Color mapWords;
+
   /// The next-trip card's icon. Dark: PROPOSAL (hue lifted to 4.5:1).
   final Color nextBlue;
 
@@ -902,6 +930,13 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
     islandFee: Color(0xFF22A447),
     routeFar: Color(0xFF12201C),
     profileMeta: Color(0xFF4A4D55),
+    dialogBox: Color(0xFFFFFFFF),
+    dialogInk: Color(0xFF111614),
+    dialogOnInk: Color(0xFFFFFFFF),
+    dialogGreen: Color(0xFF19865C),
+    dialogMuted: Color(0xFF4F5B57),
+    bioRowInk: Color(0xFF252E3A),
+    mapWords: Color(0xFF3F4A52),
     nextBlue: Color(0xFF3B5BDB),
   );
 
@@ -1064,6 +1099,13 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
     islandFee: Color(0xFF26B950),
     routeFar: Color(0xFF8ADBA3),
     profileMeta: Color(0xFFB4B8C0),
+    dialogBox: Color(0xFF1C242C),
+    dialogInk: Color(0xFFF1F2F7),
+    dialogOnInk: Color(0xFF111518),
+    dialogGreen: Color(0xFF22B77E),
+    dialogMuted: Color(0xFFB4B8C0),
+    bioRowInk: Color(0xFFF1F2F7),
+    mapWords: Color(0xFFB4B8C0),
     nextBlue: Color(0xFF8BA0EA),
   );
 
@@ -1230,6 +1272,13 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
     Color? islandFee,
     Color? routeFar,
     Color? profileMeta,
+    Color? dialogBox,
+    Color? dialogInk,
+    Color? dialogOnInk,
+    Color? dialogGreen,
+    Color? dialogMuted,
+    Color? bioRowInk,
+    Color? mapWords,
     Color? nextBlue,
   }) {
     return MoveraTokens(
@@ -1390,6 +1439,13 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
       islandFee: islandFee ?? this.islandFee,
       routeFar: routeFar ?? this.routeFar,
       profileMeta: profileMeta ?? this.profileMeta,
+      dialogBox: dialogBox ?? this.dialogBox,
+      dialogInk: dialogInk ?? this.dialogInk,
+      dialogOnInk: dialogOnInk ?? this.dialogOnInk,
+      dialogGreen: dialogGreen ?? this.dialogGreen,
+      dialogMuted: dialogMuted ?? this.dialogMuted,
+      bioRowInk: bioRowInk ?? this.bioRowInk,
+      mapWords: mapWords ?? this.mapWords,
       nextBlue: nextBlue ?? this.nextBlue,
     );
   }

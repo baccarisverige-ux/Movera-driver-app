@@ -1301,6 +1301,8 @@ class _BiometricSettingRowState extends State<BiometricSettingRow> {
     if (_bio == null || !_ready || _method == null || !_countryOn) {
       return const SizedBox.shrink();
     }
+    // Dark mode G7: the row follows the mode (light = today).
+    final k = MoveraTokens.of(context);
     return Padding(
       key: const ValueKey('settings-biometric'),
       padding: const EdgeInsets.fromLTRB(14, 8, 8, 8),
@@ -1309,14 +1311,20 @@ class _BiometricSettingRowState extends State<BiometricSettingRow> {
           SizedBox(
             width: 34,
             height: 34,
-            child: Center(child: BiometricGlyph(method: _method, size: 22)),
+            child: Center(
+              child: BiometricGlyph(
+                method: _method,
+                size: 22,
+                color: k.textBlack,
+              ),
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
             child: Text(
               tr.bioSettingRow(biometricMethodName(_method)),
-              style: const TextStyle(
-                color: Color(0xFF252E3A),
+              style: TextStyle(
+                color: k.bioRowInk,
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
               ),
@@ -1336,7 +1344,11 @@ class _BiometricSettingRowState extends State<BiometricSettingRow> {
           Switch(
             key: const ValueKey('settings-biometric-switch'),
             value: _on,
-            activeTrackColor: _ink,
+            activeTrackColor: k.textBlack,
+            // Light: Material's own thumb, as today; dark: the dark ground.
+            activeThumbColor: Theme.of(context).brightness == Brightness.dark
+                ? k.surface
+                : null,
             onChanged: _busy ? null : _set,
           ),
         ],

@@ -5,7 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:movera/core/appearance/driver_appearance.dart';
 import 'package:movera/core/safety/sos_contacts_sms.dart';
+import 'package:movera/presentation/driver/auth/biometric/biometric_screens_io.dart';
 import 'package:movera/core/session/driver_runtime_config.dart';
 import 'package:movera/core/session/driver_runtime_scope.dart';
 import 'package:movera/core/session/driver_session_controller.dart';
@@ -19,9 +21,12 @@ import 'package:movera/presentation/driver/settings/emergency_contacts.dart';
 import 'package:movera/presentation/driver/settings/settings.dart';
 import 'package:movera/presentation/driver/settings/sound%20&%20voice/sound_voice.dart';
 import 'package:movera/presentation/driver/settings/trip_settings.dart';
+import 'package:movera/widgets/custom_google_map.dart';
 import 'package:movera/widgets/movera_app_theme.dart';
+import 'package:movera/widgets/movera_dialog_theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../auth/biometric_sign_in_v0_18_189_test.dart' show World;
 import '../design/design_pages_harness.dart';
 import 'contrast_harness.dart';
 import 'g7_pages.dart';
@@ -54,6 +59,7 @@ void main() {
     }
   });
   setUp(() => SharedPreferences.setMockInitialValues({}));
+  _webShell();
 
   Future<void> settle(WidgetTester t) async {
     for (var i = 0; i < 6; i++) {
@@ -245,6 +251,94 @@ void main() {
     await expectBothModes(t, 'g7-accessibility', () => const Accessibility());
   });
 
+  testWidgets('App settings: the biometric switch row', (t) async {
+    final w = World();
+    w.prefs.values['movera_bio_country_on'] = '1';
+    await expectBothModes(
+      t,
+      'g7-biometric-row',
+      () => Scaffold(body: BiometricSettingRow(service: w.bio)),
+    );
+  });
+
+  testWidgets('the map that cannot load says so, readable in both modes', (
+    t,
+  ) async {
+    final probe = CustomGoogleMap.mapsReadyProbe;
+    final request = CustomGoogleMap.requestMaps;
+    CustomGoogleMap.mapsReadyProbe = () => false;
+    CustomGoogleMap.requestMaps = () {};
+    addTearDown(() {
+      CustomGoogleMap.mapsReadyProbe = probe;
+      CustomGoogleMap.requestMaps = request;
+    });
+    await expectBothModes(
+      t,
+      'g7-map-unavailable',
+      () => const Scaffold(body: CustomGoogleMap(cloudMapId: '')),
+      open: (t) async {
+        await t.pump(
+          CustomGoogleMap.mapsUnavailableAfter + const Duration(seconds: 1),
+        );
+        expect(find.byKey(const ValueKey('map-unavailable')), findsOneWidget);
+      },
+    );
+  });
+
+  testWidgets('a snack bar: the same as today in both modes', (t) async {
+    Widget page() => Scaffold(
+      body: Builder(
+        builder: (context) => Center(
+          child: TextButton(
+            onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Saved on this phone')),
+            ),
+            child: const Text('open'),
+          ),
+        ),
+      ),
+    );
+    await expectBothModes(
+      t,
+      'g7-snack-bar',
+      page,
+      open: (t) => t.tap(find.text('open')),
+    );
+    // Light: Material's own snack bar, as today. Dark: the same colours.
+    final today = light.colorScheme;
+    expect(light.snackBarTheme.backgroundColor, isNull);
+    expect(dark.snackBarTheme.backgroundColor, today.inverseSurface);
+    expect(dark.snackBarTheme.contentTextStyle?.color, today.onInverseSurface);
+    expect(dark.snackBarTheme.actionTextColor, today.inversePrimary);
+  });
+
+  testWidgets('a Movera dialog (showMoveraConfirm)', (t) async {
+    Widget opener() => Scaffold(
+      body: Builder(
+        builder: (context) => Center(
+          child: TextButton(
+            onPressed: () {
+              showMoveraConfirm(
+                context,
+                title: 'Go offline?',
+                body: 'You stop getting ride requests until you go online.',
+                cancel: 'Stay online',
+                confirm: 'Go offline',
+              );
+            },
+            child: const Text('open'),
+          ),
+        ),
+      ),
+    );
+    await expectBothModes(
+      t,
+      'g7-dialog',
+      opener,
+      open: (t) => t.tap(find.text('open')),
+    );
+  });
+
   testWidgets('Emergency contacts', (t) async {
     SosContactsSmsConfig.current = const SosContactsSmsConfig(
       on: true,
@@ -259,11 +353,54 @@ void main() {
   });
 }
 
+void _webShell() {
+  group('the web start (no white flash at night)', () {
+    tearDown(DriverAppearance.resetForTest);
+
+    test('the app remembers the look it shows for the next start', () {
+      final looks = <String>[];
+      DriverAppearance.enabledForTest = true;
+      DriverAppearance.bootGround = looks.add;
+      DriverAppearance.mode.value = AppearanceMode.dark;
+      DriverAppearance.refresh();
+      DriverAppearance.mode.value = AppearanceMode.light;
+      DriverAppearance.refresh();
+      DriverAppearance.mode.value = AppearanceMode.auto;
+      DriverAppearance.refresh(); // no position: the phone's own setting
+      expect(looks, ['dark', 'light', 'system']);
+    });
+
+    test('flag off: always light, also for the loading page', () {
+      final looks = <String>[];
+      DriverAppearance.enabledForTest = false;
+      DriverAppearance.bootGround = looks.add;
+      DriverAppearance.mode.value = AppearanceMode.dark;
+      DriverAppearance.refresh();
+      expect(looks, ['light']);
+    });
+
+    test('index.html reads it before the loading page paints', () {
+      final page = File('web/index.html').readAsStringSync();
+      final read = page.indexOf("localStorage.getItem('movera.bootGround')");
+      final boot = page.indexOf('<div id="movera-boot"');
+      expect(read, isNonNegative);
+      expect(read, lessThan(boot));
+      expect(page, contains('html.movera-dark #movera-boot'));
+      expect(page, contains("prefers-color-scheme: dark"));
+      // Light as today: the beige page and boot screen are unchanged.
+      expect(page, contains('background: #eef1e8;'));
+    });
+  });
+}
+
 /// DARK: how much of a screen may stay light, and why (default 2 %).
 const _lightAllowed = <String, double>{
   // The kit's switches keep their white knob in both modes (as on every
   // kit page since G1): two switches, 2.1 % of the screen.
   'g7-my-profile': .025,
+  // Dark dialogs: the main button turns light with dark words (PROPOSAL),
+  // so it still stands out on the dark box: 2.9 % of the screen.
+  'g7-dialog': .035,
 };
 
 /// LIGHT, below 4.5:1 today (icons 3:1). Kept: light as it is today; owner

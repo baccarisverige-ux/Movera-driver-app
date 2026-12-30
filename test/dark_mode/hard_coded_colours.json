@@ -10,7 +10,7 @@
   "lib/presentation/driver/add vehicle": 25,
   "lib/presentation/driver/airport_queue": 1,
   "lib/presentation/driver/auth": 10,
-  "lib/presentation/driver/auth/biometric": 20,
+  "lib/presentation/driver/auth/biometric": 19,
   "lib/presentation/driver/auth/widgets": 75,
   "lib/presentation/driver/cleaning fee": 27,
   "lib/presentation/driver/content": 33,
@@ -43,5 +43,5 @@
   "lib/presentation/driver/support": 86,
   "lib/presentation/driver/waybill": 11,
   "lib/styles": 13,
-  "lib/widgets": 207
+  "lib/widgets": 199
 }

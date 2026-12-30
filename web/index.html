@@ -130,6 +130,31 @@
       #movera-boot { transition: none; }
     }
   </style>
+  <style>
+    /* Dark mode G7: the loading page in the look the app last showed
+       (lib/core/appearance/boot_ground_web.dart), so no light page flashes
+       at night. Light stays as above. Dark colours: the app's dark tokens
+       (surface #111518, text #F1F2F7), a PROPOSAL like every dark value. */
+    html.movera-dark, html.movera-dark body,
+    html.movera-dark #movera-boot { background: #111518; }
+    html.movera-dark #movera-boot .movera-boot-mark { color: #f1f2f7; }
+    html.movera-dark #movera-boot .movera-boot-track {
+      background: rgba(241, 242, 247, 0.12);
+    }
+    html.movera-dark #movera-boot .movera-boot-fill { background: #f1f2f7; }
+  </style>
+  <script>
+    // Before the first paint: the look saved by the app (dark, light, or
+    // system = Auto without a position: the phone's own setting).
+    (function () {
+      try {
+        var look = localStorage.getItem('movera.bootGround');
+        var dark = look === 'dark' || (look === 'system' &&
+          window.matchMedia('(prefers-color-scheme: dark)').matches);
+        if (dark) document.documentElement.classList.add('movera-dark');
+      } catch (_) { /* no storage: light */ }
+    })();
+  </script>
   <link rel="manifest" href="manifest.json">
 
   <!-- B9 "Fast app start" (2026-11-04): open the connections and start the

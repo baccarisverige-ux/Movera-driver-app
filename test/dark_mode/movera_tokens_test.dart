@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:movera/widgets/movera_dialog_theme.dart';
 import 'package:movera/widgets/driver_route_style.dart';
 import 'package:movera/presentation/driver/home/components/digital_island.dart';
 import 'package:movera/presentation/driver/home/components/home_island.dart';
@@ -201,6 +202,14 @@ void main() {
     expect(l.routeFar, DriverRouteStyle.destinationColor);
     // G7: the Profile card's rating and status (today's #4A4D55).
     expect(l.profileMeta, const Color(0xFF4A4D55));
+    // G7: the dialogs (MoveraDialogTheme) and the biometric row, as today.
+    expect(l.dialogInk, MoveraDialogTheme.ink);
+    expect(l.dialogGreen, MoveraDialogTheme.green);
+    expect(l.dialogMuted, MoveraDialogTheme.muted);
+    expect(l.dialogBox, const Color(0xFFFFFFFF));
+    expect(l.dialogOnInk, const Color(0xFFFFFFFF));
+    expect(l.bioRowInk, const Color(0xFF252E3A));
+    expect(l.mapWords, const Color(0xFF3F4A52));
     // Dark: the route's far end is the offer motion's light Movera green.
     expect(d.routeFar, DriverRouteStyle.pickupLight);
   });
@@ -255,6 +264,11 @@ void main() {
       'islandFee': d.islandFee,
       // G7.
       'profileMeta': d.profileMeta,
+      'dialogInk': d.dialogInk,
+      'dialogGreen': d.dialogGreen,
+      'dialogMuted': d.dialogMuted,
+      'bioRowInk': d.bioRowInk,
+      'mapWords': d.mapWords,
       'rideText': d.rideText,
       'rideQuiet': d.rideQuiet,
       'rideBlueText': d.rideBlueText,
