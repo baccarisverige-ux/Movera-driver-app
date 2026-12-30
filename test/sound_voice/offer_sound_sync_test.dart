@@ -187,8 +187,68 @@ void main() {
     onServer = {...onServer, 'offerSoundId': 'chord'};
     await OfferSoundSync.signedIn();
     expect(SoundSettings.offerSound.value, 'wave');
-    expect(puts, isEmpty, reason: 'reading sends nothing');
+    // F1: the first read-back is echoed once (the server's own choice),
+    // so the server knows this app has the picker; never again after.
+    expect(puts, [
+      {
+        'categoriesOff': ['premium'],
+        'offerSoundId': 'glide',
+      },
+    ]);
   });
+
+  test('F1: sent once with null when there is no own choice', () async {
+    SoundSettings.acceptConfig({'offerSoundStart': 'sonar'});
+    onServer = {...onServer, 'offerSoundId': null};
+    await OfferSoundSync.signedIn();
+    expect(puts, [
+      {
+        'categoriesOff': ['premium'],
+        'offerSoundId': null,
+      },
+    ]);
+    expect(puts.single.containsKey('offerSoundId'), isTrue);
+    // Not sent again: later sign-ins and configs.
+    await OfferSoundSync.signedIn();
+    SoundSettings.acceptConfig({'offerSoundStart': 'sonar'});
+    await OfferSoundSync.flush();
+    expect(puts, hasLength(1));
+  });
+
+  test('F1: not sent again after a successful pick', () async {
+    SoundSettings.acceptConfig({'offerSoundStart': 'movera'});
+    await OfferSoundSync.chosen('sonar');
+    expect(puts.single['offerSoundId'], 'sonar');
+    await OfferSoundSync.signedIn();
+    await OfferSoundSync.flush();
+    expect(puts, hasLength(1), reason: 'the pick already told the server');
+  });
+
+  test(
+    'F1: the once-send waits for the read-back, is kept and resent',
+    () async {
+      onServer = {...onServer, 'offerSoundId': null};
+      // Config first, before any read-back: nothing (it would hide another
+      // phone's choice).
+      SoundSettings.acceptConfig({'offerSoundStart': 'movera'});
+      await OfferSoundSync.flush();
+      expect(puts, isEmpty);
+      OfferSoundSync.debugReset();
+      await OfferSoundSync.signedIn(); // read back, before the config came
+      fail = true;
+      SoundSettings.acceptConfig({'offerSoundStart': 'movera'});
+      await OfferSoundSync.flush();
+      expect(puts, isEmpty);
+      fail = false;
+      await OfferSoundSync.flush();
+      expect(puts.single, {
+        'categoriesOff': ['premium'],
+        'offerSoundId': null,
+      });
+      await OfferSoundSync.flush();
+      expect(puts, hasLength(1));
+    },
+  );
 
   test(
     'an older server (no offerSoundId key): the phone keeps its pick',

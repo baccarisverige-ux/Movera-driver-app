@@ -21,6 +21,12 @@ abstract final class OfferSoundSync {
   /// Not a kept device setting: a sign-out forgets it.
   static const String section = 'offerSoundUnsent';
 
+  /// Fable check F1: `{readBack, sent}`. The server marks "this app has
+  /// the picker" when a PUT carries offerSoundId, so the phone sends its
+  /// own choice once (null = none) after it read the server's back.
+  /// Not a kept device setting: a sign-out forgets it.
+  static const String onceSection = 'offerSoundSent';
+
   /// GET /driver/config has `driverSound.offerSoundStart`.
   static bool serverKnows = false;
 
@@ -67,16 +73,38 @@ abstract final class OfferSoundSync {
     if (server == null || !serverKnows) return;
     final repo = repository ?? SettingsRepository();
     final kept = await repo.readOnPhone(section);
-    if (!kept.containsKey('id')) return;
+    final once = await repo.readOnPhone(onceSection);
+    final String? id;
+    if (kept.containsKey('id')) {
+      id = kept['id'] as String?;
+    } else if (once['readBack'] == true && once['sent'] != true) {
+      // Never sent yet: the own choice once, so the server knows this app
+      // has the picker (never before the read-back: it would hide another
+      // phone's choice).
+      id = _own(await repo.readOnPhone('sound'));
+    } else {
+      return;
+    }
     final categories = await repo.readOnPhone(
       ServerSettingsSync.categoriesSection,
     );
     if (await server.saveOfferSound(
-      kept['id'] as String?,
+      id,
       ServerSettingsSync.offFromSelected(categories['selected']),
     )) {
-      await repo.save(section, const <String, dynamic>{});
+      if (kept.isNotEmpty) await repo.save(section, const <String, dynamic>{});
+      await repo.save(onceSection, {...once, 'sent': true});
     }
+  }
+
+  /// The driver's own offer sound in [sound] (the sound section); null =
+  /// none (the start sound).
+  static String? _own(Map<String, dynamic> sound) {
+    final own = sound[SoundSettings.ownKey];
+    final id = sound['offerSound'];
+    return own is List && own.contains('offerSound') && OfferSounds.isKnown(id)
+        ? id as String
+        : null;
   }
 
   /// After a sign-in (and at start): a kept choice is sent; else the
@@ -100,6 +128,11 @@ abstract final class OfferSoundSync {
           ),
         );
         await SoundSettings.restore(repository: repo);
+        final once = await repo.readOnPhone(onceSection);
+        if (once['readBack'] != true) {
+          await repo.save(onceSection, {...once, 'readBack': true});
+        }
+        await send(repository);
       });
 
   /// Tests: a fresh start.
