@@ -14,6 +14,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// changes, and only with the dark-mode flag on.
 const String bootLookKey = 'movera.bootLook';
 
+/// The next two moments Auto turns the look (epoch ms, as text), so the
+/// phone can show "the color of the mode in that moment" at the next start
+/// (owner, TestFlight 124). Only for Auto; none for a Light or Dark pick.
+const String bootSwitchKeys = 'movera.bootLookSwitch';
+const String bootSwitch1Key = '${bootSwitchKeys}1';
+const String bootSwitch2Key = '${bootSwitchKeys}2';
+
 void rememberBootGround(String look) {
   // The dark-mode flag off: nothing is written (main() takes the saved
   // look away), the start screen follows the phone.

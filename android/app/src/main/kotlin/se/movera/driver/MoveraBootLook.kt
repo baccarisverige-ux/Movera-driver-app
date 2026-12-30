@@ -14,6 +14,13 @@ object MoveraBootLook {
     const val FILE = "FlutterSharedPreferences"
     const val KEY = "flutter.movera.bootLook"
 
+    /** The next two moments Auto turns the look (epoch ms, as text; none for a pick). */
+    const val SWITCH1 = "flutter.movera.bootLookSwitch1"
+    const val SWITCH2 = "flutter.movera.bootLookSwitch2"
+
+    /** The look at [nowMs] by the phone's clock (red: not yet, the saved one). */
+    fun lookAt(saved: String?, first: String?, second: String?, nowMs: Long): String? = saved
+
     /** Only the word `dark` turns the start dark. */
     fun isDark(saved: String?): Boolean = saved == "dark"
 

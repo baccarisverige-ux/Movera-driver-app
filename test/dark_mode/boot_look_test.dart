@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:movera/core/appearance/boot_ground_stub.dart' as phone;
 import 'package:movera/core/appearance/driver_appearance.dart';
@@ -89,6 +90,93 @@ void main() {
     });
   });
 
+  group('the next two switch moments (owner: "the color of the mode in that '
+      'moment")', () {
+    const one = 'movera.bootLookSwitch1';
+    const two = 'movera.bootLookSwitch2';
+
+    Future<(int?, int?)> switches() async {
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      final store = await SharedPreferences.getInstance();
+      int? read(String k) => int.tryParse(store.getString(k) ?? '');
+      return (read(one), read(two));
+    }
+
+    ThemeMode at(int ms) => DriverAppearance.themeModeFor(
+      AppearanceMode.auto,
+      now: DateTime.fromMillisecondsSinceEpoch(ms, isUtc: true),
+      position: stockholm,
+    );
+
+    testWidgets('Auto by day: the next sunset and sunrise, the very moments '
+        'the app turns', (t) async {
+      DriverAppearance.clock = () => noon;
+      await t.runAsync(() async {
+        await DriverAppearance.boot(live: () => stockholm);
+        final (s1, s2) = await switches();
+        expect(s1, isNotNull);
+        expect(s2, isNotNull);
+        expect(s1!, greaterThan(noon.millisecondsSinceEpoch));
+        expect(s2!, greaterThan(s1));
+        // The app's own rule turns at these moments (to the second).
+        expect(at(s1 - 1000), ThemeMode.light);
+        expect(at(s1), ThemeMode.dark);
+        expect(at(s2 - 1000), ThemeMode.dark);
+        expect(at(s2), ThemeMode.light);
+        // Stockholm, 30 Dec: sunset about 14:50 local, sunrise about 08:45.
+        expect(DateTime.fromMillisecondsSinceEpoch(s1, isUtc: true).hour, 13);
+      });
+      DriverAppearance.resetForTest();
+    });
+
+    testWidgets('Auto at night: the next sunrise first', (t) async {
+      DriverAppearance.clock = () => night;
+      await t.runAsync(() async {
+        await DriverAppearance.boot(live: () => stockholm);
+        final (s1, s2) = await switches();
+        expect(at(s1! - 1000), ThemeMode.dark);
+        expect(at(s1), ThemeMode.light);
+        expect(at(s2! - 1000), ThemeMode.light);
+        expect(at(s2), ThemeMode.dark);
+      });
+      DriverAppearance.resetForTest();
+    });
+
+    testWidgets('a Light or Dark pick saves none and takes old ones away; '
+        'back to Auto saves them; a resume re-saves', (t) async {
+      var now = noon;
+      DriverAppearance.clock = () => now;
+      await t.runAsync(() async {
+        await DriverAppearance.boot(live: () => stockholm);
+        final (first, _) = await switches();
+        expect(first, isNotNull);
+        await DriverAppearance.choose(AppearanceMode.dark);
+        expect(await switches(), (null, null));
+        await DriverAppearance.choose(AppearanceMode.light);
+        expect(await switches(), (null, null));
+        await DriverAppearance.choose(AppearanceMode.auto);
+        expect((await switches()).$1, first);
+        // The app comes back after the sunset: the next ones.
+        now = night;
+        t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+        final (s1, _) = await switches();
+        expect(s1, greaterThan(night.millisecondsSinceEpoch));
+        expect(at(s1!), ThemeMode.light, reason: 'the next sunrise');
+      });
+      DriverAppearance.resetForTest();
+    });
+
+    testWidgets('flag off: the moments go with the look', (t) async {
+      SharedPreferences.setMockInitialValues({key: 'dark', one: '1', two: '2'});
+      DriverAppearance.enabledForTest = false;
+      await t.runAsync(() async {
+        DriverAppearance.bootOff();
+        expect(await saved(), isNull);
+        expect(await switches(), (null, null));
+      });
+    });
+  });
+
   test('main(): flag on boots the look, flag off takes the saved look away; '
       'the boot trace wraps everything before runApp', () {
     final main = File('lib/main.dart').readAsStringSync();
@@ -144,6 +232,12 @@ void main() {
       'android/app/src/main/kotlin/se/movera/driver/MoveraBootLook.kt',
     ).readAsStringSync();
     expect(look, contains('"flutter.$key"'));
+    expect(look, contains('"flutter.movera.bootLookSwitch1"'));
+    expect(look, contains('"flutter.movera.bootLookSwitch2"'));
+    // iOS: the same decision by the phone's clock.
+    expect(ios, contains('"flutter.movera.bootLookSwitch1"'));
+    expect(ios, contains('"flutter.movera.bootLookSwitch2"'));
+    expect(ios, contains('36 * 3600 * 1000'));
     expect(look, contains('"FlutterSharedPreferences"'));
     // Android both ways: fixed light and dark grounds and splash themes
     // (never the values-night colour).
