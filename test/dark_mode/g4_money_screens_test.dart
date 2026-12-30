@@ -352,6 +352,52 @@ void main() {
     });
   }
 
+  // The pause box, both forms: a bank change (PayoutBankHoldLine) and
+  // Movera's pause (PayoutPauseLine).
+  for (final (name, more) in [
+    (
+      'bank-hold',
+      <String, Object?>{
+        'bankHold': {'until': '2027-01-19T10:00:00.000Z', 'newLast4': '2222'},
+      },
+    ),
+    (
+      'paused',
+      <String, Object?>{
+        'payoutPause': {'reason': 'left_company'},
+      },
+    ),
+  ]) {
+    testWidgets('My bank, payouts paused ($name)', (t) async {
+      account = {
+        'status': 'active',
+        'heldBalance': money(0),
+        'nextPayoutAt': '2027-01-25T08:00:00Z',
+        ...more,
+      };
+      await readable(t, const MyBank(), shot: 'g4-bank-$name');
+      final key = name == 'paused' ? 'payout-paused' : 'payout-bank-hold';
+      expect(find.byKey(ValueKey<String>(key)), findsOneWidget);
+    });
+  }
+
+  test('the payout chips: their words read on their ground, both modes', () {
+    for (final c in [MoneyColours.light, MoneyColours.dark]) {
+      expect(
+        contrastRatio(c.paidChipText, c.paidChip),
+        greaterThanOrEqualTo(minimumContrast),
+      );
+      expect(
+        contrastRatio(c.payoutSubtle, c.payoutTile),
+        greaterThanOrEqualTo(minimumContrast),
+      );
+      expect(
+        contrastRatio(c.pauseText, c.pauseGround),
+        greaterThanOrEqualTo(minimumContrast),
+      );
+    }
+  });
+
   for (final state in ['none', 'in_review', 'refused', 'approved']) {
     testWidgets('My bank, typed zone ($state)', (t) async {
       bankZone(typedZone);

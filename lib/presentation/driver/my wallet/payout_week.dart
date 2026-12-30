@@ -68,7 +68,7 @@ class PayoutStatusChip extends StatelessWidget {
         style: PayoutStyle.s(
           11,
           FontWeight.w700,
-          paid ? c.due : c.payoutSubtle,
+          paid ? c.paidChipText : c.payoutSubtle,
         ),
       ),
     );

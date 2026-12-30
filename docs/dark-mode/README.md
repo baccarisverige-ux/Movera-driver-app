@@ -57,6 +57,7 @@ Each picture has a `-light.png` and a `-dark.png`. They come from `test/dark_mod
 | `g4-year-statement` | Year statement for the tax office |
 | `g4-bank-stripe-none`, `g4-bank-stripe-active` | My bank in a Stripe zone: no bank yet, and bank added |
 | `g4-bank-typed-none`, `-in_review`, `-refused`, `-approved` | My bank where he types his bank: the four pill states |
+| `g4-bank-bank-hold`, `g4-bank-paused` | My bank with payouts paused: after a bank change, and paused by Movera (the amber box) |
 | `g4-bank-form` | The bank details form |
 | `g4-add-bank` | Add bank account (the older Sweden / International form) |
 | `g4-earning-stats` | Earnings preview (Analytics). It shows sample rides only; that sample data is not part of G4 |

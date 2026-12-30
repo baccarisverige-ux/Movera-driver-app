@@ -34,6 +34,7 @@ class MoneyColours {
     required this.tabOff,
     required this.statsStrip,
     required this.paidChip,
+    required this.paidChipText,
     required this.pauseGround,
     required this.statsPinGround,
     required this.payoutText,
@@ -101,6 +102,9 @@ class MoneyColours {
 
   /// The paid payout chip (green tint).
   final Color paidChip;
+
+  /// The words on [paidChip] ([due] did not reach 4.5:1 on it in dark).
+  final Color paidChipText;
 
   /// The payout pause box (amber tint).
   final Color pauseGround;
@@ -206,6 +210,7 @@ class MoneyColours {
     tabOff: Color(0xFFEDEDED),
     statsStrip: Color(0xFFFAFAFA),
     paidChip: Color(0xFFE7F4EC),
+    paidChipText: Color(0xFF1E7A46),
     pauseGround: Color(0xFFFFF4E5),
     statsPinGround: Color(0xFFF3F6FB),
     payoutText: Color(0xFF1F2933),
@@ -252,6 +257,8 @@ class MoneyColours {
     tabOff: Color(0xFF303A3F),
     statsStrip: Color(0xFF303A3F),
     paidChip: Color(0xFF203734),
+    // 339C5D read 3.65:1 on 203734: the same hue, lighter to 4.5:1.
+    paidChipText: Color(0xFF39AF68),
     pauseGround: Color(0xFF363227),
     statsPinGround: Color(0xFF18354E),
     payoutText: Color(0xFFF1F2F7),
@@ -280,7 +287,8 @@ class MoneyColours {
     formError: Color(0xFFDC665D),
     due: Color(0xFF339C5D),
     bankButtonText: Color(0xFF058CFF),
-    pauseText: Color(0xFFC17B0C),
+    // C17B0C read 3.72:1 on 363227: the same hue, lighter to 4.5:1.
+    pauseText: Color(0xFFD7890D),
     formTick: Color(0xFF1FA463),
     activeTick: Color(0xFF339C5D),
   );
