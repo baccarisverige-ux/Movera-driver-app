@@ -22,6 +22,7 @@ import 'package:movera/presentation/driver/account/join_fleet_screen.dart';
 import 'package:movera/presentation/driver/account/my_fleet_screen.dart';
 import 'package:movera/presentation/driver/account/start_company_screen.dart';
 import 'package:movera/widgets/movera_app_theme.dart';
+import 'package:movera/widgets/movera_auth_colours.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../design/design_pages_harness.dart';
@@ -196,6 +197,11 @@ void main() {
       lightToday: fleetToday,
       bothModes: both,
     );
+  });
+
+  test('bandSentenceOf: light is bandSentence exactly', () {
+    expect(AuthPalette.light.bandSentence, bandSentence.color);
+    expect(AuthPalette.dark.bandSentence, const Color(0xFFF1F2F7));
   });
 
   testWidgets('The yes/no sheet (log out)', (t) async {

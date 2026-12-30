@@ -177,7 +177,7 @@ Each picture has a `-light.png` and a `-dark.png`. They come from `test/dark_mod
 | `g6b-start-company`, `g6b-join-fleet` | Start my own company; join a fleet |
 | `g6b-yes-no-sheet` | The yes/no sheet (here: Log out) |
 
-These screens read `AccountStyle.of(context)`, `FleetWords.smallIn(context)` and `MoveraTokens`. `PlusIcon` and `RowWord` take the page's ink and blue when given no colour. Light is today exactly; dark is a **PROPOSAL**.
+These screens read `AccountStyle.of(context)`, `FleetWords.smallIn(context)` and `MoveraTokens`. `PlusIcon` and `RowWord` take the page's ink and blue when given no colour. `askInSheet` (the Log out sheet) follows the mode; `bandSentenceOf(context)` is the mode-following `bandSentence` for the profile screens to switch to (G7). Light is today exactly; dark is a **PROPOSAL**.
 
 **The same in both modes on purpose:** the invitation count badge, white on red #D03A2B.
 

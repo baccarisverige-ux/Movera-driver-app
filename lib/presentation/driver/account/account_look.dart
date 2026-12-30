@@ -3,6 +3,7 @@ import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/widgets/large_text.dart';
 import 'package:movera/widgets/movera_page.dart';
 import 'package:movera/widgets/owned_route_exit.dart';
+import 'package:movera/widgets/movera_auth_colours.dart';
 
 /// Small parts of the fleet and account pages in the new design
 /// (approved pictures wfle1 and wall1), built on the shared parts of
@@ -425,6 +426,11 @@ final bandSentence = MoveraPageText.style(
   color: const Color(0xFF3A3D44),
   line: 21.8,
 );
+
+/// [bandSentence] in the colours of the theme around [context] (dark mode
+/// G6b); light is the same as [bandSentence].
+TextStyle bandSentenceOf(BuildContext context) =>
+    bandSentence.copyWith(color: AuthPalette.of(context).bandSentence);
 
 /// A yes/no question as a sheet (wall1 no. 3, Log out). The words scroll
 /// when they are longer than the screen; the buttons always stay on it.

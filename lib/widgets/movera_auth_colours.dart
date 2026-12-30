@@ -105,6 +105,7 @@ class AuthPalette {
     required this.sheetPill,
     required this.fleetGrey,
     required this.dotOff,
+    required this.bandSentence,
   });
 
   /// The cool pale page.
@@ -376,6 +377,9 @@ class AuthPalette {
   /// A driver offline (My fleet's dot).
   final Color dotOff;
 
+  /// Whole sentences in a white band (bandSentence).
+  final Color bandSentence;
+
   static const light = AuthPalette._(
     ground: Color(0xFFEEF1E8),
     card: Color(0xFFFFFFFF),
@@ -467,6 +471,7 @@ class AuthPalette {
     sheetPill: Color(0xFFEFF0F5),
     fleetGrey: Color(0xFF666A73),
     dotOff: Color(0xFFB9BDC6),
+    bandSentence: Color(0xFF3A3D44),
   );
 
   /// PROPOSAL: see the class comment.
@@ -561,6 +566,7 @@ class AuthPalette {
     sheetPill: Color(0xFF303A3F),
     fleetGrey: Color(0xFFB4B8C0),
     dotOff: Color(0xFF8E939C),
+    bandSentence: Color(0xFFF1F2F7),
   );
 
   /// The set of the theme around [context].
