@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 /// The colours of the driver pages (see movera_page.dart).
 abstract final class MoveraPageColors {
@@ -116,6 +117,9 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
     required this.textMuted,
     required this.label,
     required this.notice,
+    required this.textSoft,
+    required this.textStatus,
+    required this.textValue,
     required this.line,
     required this.headerLine,
     required this.bandLine,
@@ -123,19 +127,46 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
     required this.icon,
     required this.thinIcon,
     required this.chevron,
+    required this.chevronStrong,
     required this.brand,
     required this.brandText,
+    required this.onBrand,
+    required this.avatar,
+    required this.badge,
+    required this.indicator,
+    required this.strip,
+    required this.onStrip,
+    required this.onlineDot,
+    required this.dotIdle,
     required this.danger,
     required this.dangerButton,
     required this.onDangerButton,
     required this.moneyPlus,
     required this.moneyMinus,
     required this.warning,
+    required this.success,
     required this.whiteButtonLine,
     required this.greyButton,
     required this.greyButtonIcon,
     required this.switchOff,
     required this.track,
+    required this.sheetHandle,
+    required this.handleStrong,
+    required this.barIcon,
+    required this.iconStrong,
+    required this.alertIcon,
+    required this.pill,
+    required this.alertPill,
+    required this.tile,
+    required this.textBlack,
+    required this.textCard,
+    required this.textInk,
+    required this.textSub,
+    required this.closeIcon,
+    required this.reasonProblem,
+    required this.reasonWarning,
+    required this.reasonInfo,
+    required this.sheetEdge,
   });
 
   /// The page ground (behind bands and cards).
@@ -159,6 +190,15 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
   /// Notice sentences.
   final Color notice;
 
+  /// Strong grey text (the label of a value row).
+  final Color textSoft;
+
+  /// The menu profile row status line (4.63:1 on white).
+  final Color textStatus;
+
+  /// Values at the end of a Home sheet row.
+  final Color textValue;
+
   /// Separators.
   final Color line;
 
@@ -180,11 +220,38 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
   /// Row chevrons (decoration).
   final Color chevron;
 
+  /// The darker chevron of the Home sheet rows.
+  final Color chevronStrong;
+
   /// Buttons, switches and the tick (058CFF in both).
   final Color brand;
 
   /// Blue text (0A73E0 does not reach 4.5:1 on dark).
   final Color brandText;
+
+  /// White text and thumbs on [brand] (the same in both modes).
+  final Color onBrand;
+
+  /// The initials circle (white initials on it); the same in both modes.
+  final Color avatar;
+
+  /// The unread count badge (white words); the same in both modes.
+  final Color badge;
+
+  /// The chosen page dot.
+  final Color indicator;
+
+  /// The black online strip and the black top of a ride: the same in both modes (owner 2026-11-27).
+  final Color strip;
+
+  /// White words on [strip]: the same in both modes.
+  final Color onStrip;
+
+  /// The green online dot on [strip]: the same in both modes.
+  final Color onlineDot;
+
+  /// A grey status dot (paused, idle).
+  final Color dotIdle;
 
   /// Danger and error text.
   final Color danger;
@@ -204,6 +271,9 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
   /// Warning text.
   final Color warning;
 
+  /// Good status words ("Approved"); not money.
+  final Color success;
+
   /// The line of a white button.
   final Color whiteButtonLine;
 
@@ -219,6 +289,57 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
   /// Progress and slider tracks.
   final Color track;
 
+  /// The handle at the top of a bottom sheet.
+  final Color sheetHandle;
+
+  /// The Home sheet handle.
+  final Color handleStrong;
+
+  /// The Home bar's two thin icons. Dark: PROPOSAL (text).
+  final Color barIcon;
+
+  /// The sheet's quick-action icons. Dark: PROPOSAL (textSoft).
+  final Color iconStrong;
+
+  /// A quick-action icon with news. Dark: PROPOSAL (success).
+  final Color alertIcon;
+
+  /// The quick-action pill. Dark: PROPOSAL (greyButton).
+  final Color pill;
+
+  /// The quick-action pill with news. Dark: PROPOSAL (greyButton).
+  final Color alertPill;
+
+  /// The quick pages' tiles. Dark: PROPOSAL (greyButton).
+  final Color tile;
+
+  /// The quick pages' black icons and names. Dark: PROPOSAL (text).
+  final Color textBlack;
+
+  /// The reason card's sentence. Dark: PROPOSAL (text).
+  final Color textCard;
+
+  /// The Home sheet's detail titles. Dark: PROPOSAL (text).
+  final Color textInk;
+
+  /// The Home sheet's detail lines. Dark: PROPOSAL (textMuted).
+  final Color textSub;
+
+  /// A card's close cross. Dark: PROPOSAL (textMuted).
+  final Color closeIcon;
+
+  /// Reason card, problem. Dark: PROPOSAL (danger).
+  final Color reasonProblem;
+
+  /// Reason card, warning. Dark: same, 5.8:1.
+  final Color reasonWarning;
+
+  /// Reason card, info. Dark: PROPOSAL (hue lifted to 4.5:1).
+  final Color reasonInfo;
+
+  /// The Home sheet's thin edge over the map. Dark: PROPOSAL (line).
+  final Color sheetEdge;
+
   static const light = MoveraTokens(
     surface: MoveraPageColors.body,
     surfaceRaised: Color(0xFFFFFFFF),
@@ -227,6 +348,9 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
     textMuted: MoveraPageColors.off,
     label: MoveraPageColors.label,
     notice: MoveraPageColors.notice,
+    textSoft: Color(0xFF3A3D44),
+    textStatus: Color(0xFF70757F),
+    textValue: Color(0xFF7A818C),
     line: MoveraPageColors.separator,
     headerLine: MoveraPageColors.headerLine,
     bandLine: MoveraPageColors.bandLine,
@@ -234,19 +358,46 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
     icon: MoveraPageColors.icon,
     thinIcon: MoveraPageColors.thinIcon,
     chevron: MoveraPageColors.chevron,
+    chevronStrong: Color(0xFF8A919C),
     brand: MoveraPageColors.blue,
     brandText: MoveraPageColors.blueText,
+    onBrand: Color(0xFFFFFFFF),
+    avatar: Color(0xFF3E5A7E),
+    badge: Color(0xFFE5453A),
+    indicator: Color(0xFF3E5A7E),
+    strip: Color(0xFF000000),
+    onStrip: Color(0xFFFFFFFF),
+    onlineDot: Color(0xFF2FBF5B),
+    dotIdle: Color(0xFFA9AFB9),
     danger: MoveraPageColors.red,
     dangerButton: MoveraPageColors.redButton,
     onDangerButton: Color(0xFFFFFFFF),
     moneyPlus: MoveraPageColors.green,
     moneyMinus: MoveraPageColors.red,
     warning: MoveraPageColors.amber,
+    success: MoveraPageColors.green,
     whiteButtonLine: MoveraPageColors.whiteButtonLine,
     greyButton: MoveraPageColors.greyButton,
     greyButtonIcon: MoveraPageColors.greyButtonIcon,
     switchOff: MoveraPageColors.switchOff,
     track: MoveraPageColors.track,
+    sheetHandle: Color(0xFFD9DCE3),
+    handleStrong: Color(0xFFC9CDD5),
+    barIcon: Color(0xFF16171A),
+    iconStrong: Color(0xFF354047),
+    alertIcon: Color(0xFF16895B),
+    pill: Color(0xFFF1F3F4),
+    alertPill: Color(0xFFE9F7F1),
+    tile: Color(0xFFF1F2F6),
+    textBlack: Color(0xFF000000),
+    textCard: Color(0xFF1D2427),
+    textInk: Color(0xFF121619),
+    textSub: Color(0xFF80888E),
+    closeIcon: Color(0xFF7D898F),
+    reasonProblem: Color(0xFFD03A2B),
+    reasonWarning: Color(0xFFE08A00),
+    reasonInfo: Color(0xFF237F9B),
+    sheetEdge: Color(0xFFC8CED7),
   );
 
   /// PROPOSAL: see the class comment.
@@ -258,6 +409,9 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
     textMuted: Color(0xFF8E939C),
     label: Color(0xFFB4B8C0),
     notice: Color(0xFFB4B8C0),
+    textSoft: Color(0xFFC9CCD3),
+    textStatus: Color(0xFFB4B8C0),
+    textValue: Color(0xFF8E939C),
     line: Color(0xFF303A3F),
     headerLine: Color(0xFF303A3F),
     bandLine: Color(0xFF303A3F),
@@ -265,19 +419,46 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
     icon: Color(0xFF8E939C),
     thinIcon: Color(0xFFB4B8C0),
     chevron: Color(0xFF5B5F68),
+    chevronStrong: Color(0xFF8E939C),
     brand: MoveraPageColors.blue,
     brandText: Color(0xFF058CFF),
+    onBrand: Color(0xFFFFFFFF),
+    avatar: Color(0xFF3E5A7E),
+    badge: Color(0xFFE5453A),
+    indicator: Color(0xFFC9CCD3),
+    strip: Color(0xFF000000),
+    onStrip: Color(0xFFFFFFFF),
+    onlineDot: Color(0xFF2FBF5B),
+    dotIdle: Color(0xFF5B5F68),
     danger: Color(0xFFDC665D),
     dangerButton: MoveraPageColors.redButton,
     onDangerButton: Color(0xFFFFFFFF),
     moneyPlus: Color(0xFF339C5D),
     moneyMinus: Color(0xFFDC665D),
     warning: Color(0xFFC17B0C),
+    success: Color(0xFF339C5D),
     whiteButtonLine: Color(0xFF303A3F),
     greyButton: Color(0xFF303A3F),
     greyButtonIcon: Color(0xFFB4B8C0),
     switchOff: Color(0xFF54575E),
     track: Color(0xFF303A3F),
+    sheetHandle: Color(0xFF54575E),
+    handleStrong: Color(0xFF54575E),
+    barIcon: Color(0xFFF1F2F7),
+    iconStrong: Color(0xFFC9CCD3),
+    alertIcon: Color(0xFF339C5D),
+    pill: Color(0xFF303A3F),
+    alertPill: Color(0xFF303A3F),
+    tile: Color(0xFF303A3F),
+    textBlack: Color(0xFFF1F2F7),
+    textCard: Color(0xFFF1F2F7),
+    textInk: Color(0xFFF1F2F7),
+    textSub: Color(0xFF8E939C),
+    closeIcon: Color(0xFF8E939C),
+    reasonProblem: Color(0xFFDC665D),
+    reasonWarning: Color(0xFFE08A00),
+    reasonInfo: Color(0xFF2995B6),
+    sheetEdge: Color(0xFF303A3F),
   );
 
   /// The tokens of the theme around [context] (light when none is set).
@@ -293,6 +474,9 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
     Color? textMuted,
     Color? label,
     Color? notice,
+    Color? textSoft,
+    Color? textStatus,
+    Color? textValue,
     Color? line,
     Color? headerLine,
     Color? bandLine,
@@ -300,48 +484,107 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
     Color? icon,
     Color? thinIcon,
     Color? chevron,
+    Color? chevronStrong,
     Color? brand,
     Color? brandText,
+    Color? onBrand,
+    Color? avatar,
+    Color? badge,
+    Color? indicator,
+    Color? strip,
+    Color? onStrip,
+    Color? onlineDot,
+    Color? dotIdle,
     Color? danger,
     Color? dangerButton,
     Color? onDangerButton,
     Color? moneyPlus,
     Color? moneyMinus,
     Color? warning,
+    Color? success,
     Color? whiteButtonLine,
     Color? greyButton,
     Color? greyButtonIcon,
     Color? switchOff,
     Color? track,
-  }) => MoveraTokens(
-    surface: surface ?? this.surface,
-    surfaceRaised: surfaceRaised ?? this.surfaceRaised,
-    text: text ?? this.text,
-    textSecond: textSecond ?? this.textSecond,
-    textMuted: textMuted ?? this.textMuted,
-    label: label ?? this.label,
-    notice: notice ?? this.notice,
-    line: line ?? this.line,
-    headerLine: headerLine ?? this.headerLine,
-    bandLine: bandLine ?? this.bandLine,
-    thinLine: thinLine ?? this.thinLine,
-    icon: icon ?? this.icon,
-    thinIcon: thinIcon ?? this.thinIcon,
-    chevron: chevron ?? this.chevron,
-    brand: brand ?? this.brand,
-    brandText: brandText ?? this.brandText,
-    danger: danger ?? this.danger,
-    dangerButton: dangerButton ?? this.dangerButton,
-    onDangerButton: onDangerButton ?? this.onDangerButton,
-    moneyPlus: moneyPlus ?? this.moneyPlus,
-    moneyMinus: moneyMinus ?? this.moneyMinus,
-    warning: warning ?? this.warning,
-    whiteButtonLine: whiteButtonLine ?? this.whiteButtonLine,
-    greyButton: greyButton ?? this.greyButton,
-    greyButtonIcon: greyButtonIcon ?? this.greyButtonIcon,
-    switchOff: switchOff ?? this.switchOff,
-    track: track ?? this.track,
-  );
+    Color? sheetHandle,
+    Color? handleStrong,
+    Color? barIcon,
+    Color? iconStrong,
+    Color? alertIcon,
+    Color? pill,
+    Color? alertPill,
+    Color? tile,
+    Color? textBlack,
+    Color? textCard,
+    Color? textInk,
+    Color? textSub,
+    Color? closeIcon,
+    Color? reasonProblem,
+    Color? reasonWarning,
+    Color? reasonInfo,
+    Color? sheetEdge,
+  }) {
+    return MoveraTokens(
+      surface: surface ?? this.surface,
+      surfaceRaised: surfaceRaised ?? this.surfaceRaised,
+      text: text ?? this.text,
+      textSecond: textSecond ?? this.textSecond,
+      textMuted: textMuted ?? this.textMuted,
+      label: label ?? this.label,
+      notice: notice ?? this.notice,
+      textSoft: textSoft ?? this.textSoft,
+      textStatus: textStatus ?? this.textStatus,
+      textValue: textValue ?? this.textValue,
+      line: line ?? this.line,
+      headerLine: headerLine ?? this.headerLine,
+      bandLine: bandLine ?? this.bandLine,
+      thinLine: thinLine ?? this.thinLine,
+      icon: icon ?? this.icon,
+      thinIcon: thinIcon ?? this.thinIcon,
+      chevron: chevron ?? this.chevron,
+      chevronStrong: chevronStrong ?? this.chevronStrong,
+      brand: brand ?? this.brand,
+      brandText: brandText ?? this.brandText,
+      onBrand: onBrand ?? this.onBrand,
+      avatar: avatar ?? this.avatar,
+      badge: badge ?? this.badge,
+      indicator: indicator ?? this.indicator,
+      strip: strip ?? this.strip,
+      onStrip: onStrip ?? this.onStrip,
+      onlineDot: onlineDot ?? this.onlineDot,
+      dotIdle: dotIdle ?? this.dotIdle,
+      danger: danger ?? this.danger,
+      dangerButton: dangerButton ?? this.dangerButton,
+      onDangerButton: onDangerButton ?? this.onDangerButton,
+      moneyPlus: moneyPlus ?? this.moneyPlus,
+      moneyMinus: moneyMinus ?? this.moneyMinus,
+      warning: warning ?? this.warning,
+      success: success ?? this.success,
+      whiteButtonLine: whiteButtonLine ?? this.whiteButtonLine,
+      greyButton: greyButton ?? this.greyButton,
+      greyButtonIcon: greyButtonIcon ?? this.greyButtonIcon,
+      switchOff: switchOff ?? this.switchOff,
+      track: track ?? this.track,
+      sheetHandle: sheetHandle ?? this.sheetHandle,
+      handleStrong: handleStrong ?? this.handleStrong,
+      barIcon: barIcon ?? this.barIcon,
+      iconStrong: iconStrong ?? this.iconStrong,
+      alertIcon: alertIcon ?? this.alertIcon,
+      pill: pill ?? this.pill,
+      alertPill: alertPill ?? this.alertPill,
+      tile: tile ?? this.tile,
+      textBlack: textBlack ?? this.textBlack,
+      textCard: textCard ?? this.textCard,
+      textInk: textInk ?? this.textInk,
+      textSub: textSub ?? this.textSub,
+      closeIcon: closeIcon ?? this.closeIcon,
+      reasonProblem: reasonProblem ?? this.reasonProblem,
+      reasonWarning: reasonWarning ?? this.reasonWarning,
+      reasonInfo: reasonInfo ?? this.reasonInfo,
+      sheetEdge: sheetEdge ?? this.sheetEdge,
+    );
+  }
 
   @override
   MoveraTokens lerp(ThemeExtension<MoveraTokens>? other, double t) {
@@ -354,6 +597,9 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
       textMuted: Color.lerp(textMuted, other.textMuted, t)!,
       label: Color.lerp(label, other.label, t)!,
       notice: Color.lerp(notice, other.notice, t)!,
+      textSoft: Color.lerp(textSoft, other.textSoft, t)!,
+      textStatus: Color.lerp(textStatus, other.textStatus, t)!,
+      textValue: Color.lerp(textValue, other.textValue, t)!,
       line: Color.lerp(line, other.line, t)!,
       headerLine: Color.lerp(headerLine, other.headerLine, t)!,
       bandLine: Color.lerp(bandLine, other.bandLine, t)!,
@@ -361,19 +607,46 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
       icon: Color.lerp(icon, other.icon, t)!,
       thinIcon: Color.lerp(thinIcon, other.thinIcon, t)!,
       chevron: Color.lerp(chevron, other.chevron, t)!,
+      chevronStrong: Color.lerp(chevronStrong, other.chevronStrong, t)!,
       brand: Color.lerp(brand, other.brand, t)!,
       brandText: Color.lerp(brandText, other.brandText, t)!,
+      onBrand: Color.lerp(onBrand, other.onBrand, t)!,
+      avatar: Color.lerp(avatar, other.avatar, t)!,
+      badge: Color.lerp(badge, other.badge, t)!,
+      indicator: Color.lerp(indicator, other.indicator, t)!,
+      strip: Color.lerp(strip, other.strip, t)!,
+      onStrip: Color.lerp(onStrip, other.onStrip, t)!,
+      onlineDot: Color.lerp(onlineDot, other.onlineDot, t)!,
+      dotIdle: Color.lerp(dotIdle, other.dotIdle, t)!,
       danger: Color.lerp(danger, other.danger, t)!,
       dangerButton: Color.lerp(dangerButton, other.dangerButton, t)!,
       onDangerButton: Color.lerp(onDangerButton, other.onDangerButton, t)!,
       moneyPlus: Color.lerp(moneyPlus, other.moneyPlus, t)!,
       moneyMinus: Color.lerp(moneyMinus, other.moneyMinus, t)!,
       warning: Color.lerp(warning, other.warning, t)!,
+      success: Color.lerp(success, other.success, t)!,
       whiteButtonLine: Color.lerp(whiteButtonLine, other.whiteButtonLine, t)!,
       greyButton: Color.lerp(greyButton, other.greyButton, t)!,
       greyButtonIcon: Color.lerp(greyButtonIcon, other.greyButtonIcon, t)!,
       switchOff: Color.lerp(switchOff, other.switchOff, t)!,
       track: Color.lerp(track, other.track, t)!,
+      sheetHandle: Color.lerp(sheetHandle, other.sheetHandle, t)!,
+      handleStrong: Color.lerp(handleStrong, other.handleStrong, t)!,
+      barIcon: Color.lerp(barIcon, other.barIcon, t)!,
+      iconStrong: Color.lerp(iconStrong, other.iconStrong, t)!,
+      alertIcon: Color.lerp(alertIcon, other.alertIcon, t)!,
+      pill: Color.lerp(pill, other.pill, t)!,
+      alertPill: Color.lerp(alertPill, other.alertPill, t)!,
+      tile: Color.lerp(tile, other.tile, t)!,
+      textBlack: Color.lerp(textBlack, other.textBlack, t)!,
+      textCard: Color.lerp(textCard, other.textCard, t)!,
+      textInk: Color.lerp(textInk, other.textInk, t)!,
+      textSub: Color.lerp(textSub, other.textSub, t)!,
+      closeIcon: Color.lerp(closeIcon, other.closeIcon, t)!,
+      reasonProblem: Color.lerp(reasonProblem, other.reasonProblem, t)!,
+      reasonWarning: Color.lerp(reasonWarning, other.reasonWarning, t)!,
+      reasonInfo: Color.lerp(reasonInfo, other.reasonInfo, t)!,
+      sheetEdge: Color.lerp(sheetEdge, other.sheetEdge, t)!,
     );
   }
 }
@@ -396,3 +669,10 @@ abstract final class MoveraSafetyColors {
   /// Ride Check's red (ride_check_card.dart RideCheckStyle.red).
   static const rideCheck = Color(0xFFE5372A);
 }
+
+/// Dark mode G1: the status bar follows the mode. Dark icons over a light
+/// page (as before), light icons over a dark page.
+SystemUiOverlayStyle moveraStatusBar(BuildContext context) =>
+    Theme.of(context).brightness == Brightness.dark
+    ? SystemUiOverlayStyle.light
+    : SystemUiOverlayStyle.dark;

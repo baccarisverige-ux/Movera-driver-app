@@ -293,7 +293,7 @@ extension _HomeMapPanels on _DriverHomeState {
               Expanded(
                 child: _rowLabel(
                   label,
-                  HomeSheetLook.rowStyle,
+                  HomeSheetLook.rowStyle(context),
                   under: trailing,
                 ),
               ),
@@ -371,7 +371,7 @@ extension _HomeMapPanels on _DriverHomeState {
                           overflow: isLargeText(context)
                               ? null
                               : TextOverflow.ellipsis,
-                          style: HomeSheetLook.valueStyle,
+                          style: HomeSheetLook.valueStyle(context),
                         )
                       : null,
                   onTap: lastWaybill == null
@@ -417,8 +417,8 @@ extension _HomeMapPanels on _DriverHomeState {
                 child: KeepWordsText(
                   title,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: _HomeMapSheet._sheetInk,
+                  style: TextStyle(
+                    color: MoveraTokens.of(context).textInk,
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
                   ),
@@ -431,8 +431,8 @@ extension _HomeMapPanels on _DriverHomeState {
                   child: Text(
                     note,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: _HomeMapSheet._sheetSub,
+                    style: TextStyle(
+                      color: MoveraTokens.of(context).textSub,
                       fontSize: 12.5,
                       fontWeight: FontWeight.w500,
                       height: 1.4,

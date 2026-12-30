@@ -58,67 +58,74 @@ class MoveraSheet extends StatelessWidget {
   final double bottomSpace;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-    child: Material(
-      color: Colors.white,
-      clipBehavior: Clip.antiAlias,
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(20.9)),
-      child: DefaultTextStyle.merge(
-        style: MoveraPageText.style(15),
-        child: SafeArea(
-          top: false,
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const SizedBox(height: 8.5),
-                const Center(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: Color(0xFFD9DCE3),
-                      borderRadius: BorderRadius.all(Radius.circular(2)),
+  Widget build(BuildContext context) {
+    final k = MoveraTokens.of(context);
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: Material(
+        color: k.surfaceRaised,
+        clipBehavior: Clip.antiAlias,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(20.9)),
+        child: DefaultTextStyle.merge(
+          style: MoveraPageText.style(15, color: k.text),
+          child: SafeArea(
+            top: false,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const SizedBox(height: 8.5),
+                  Center(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: k.sheetHandle,
+                        borderRadius: const BorderRadius.all(
+                          Radius.circular(2),
+                        ),
+                      ),
+                      child: const SizedBox(width: 35.8, height: 3.9),
                     ),
-                    child: SizedBox(width: 35.8, height: 3.9),
                   ),
-                ),
-                ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 55.4),
-                  child: Padding(
-                    padding: const EdgeInsets.only(left: 15.64, right: 4),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Semantics(
-                            header: true,
-                            child: KeepWordsText(
-                              title,
-                              style: MoveraPageText.title,
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 55.4),
+                    child: Padding(
+                      padding: const EdgeInsets.only(left: 15.64, right: 4),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Semantics(
+                              header: true,
+                              child: KeepWordsText(
+                                title,
+                                style: MoveraPageText.title.copyWith(
+                                  color: k.text,
+                                ),
+                              ),
                             ),
                           ),
-                        ),
-                        IconButton(
-                          key: closeKey,
-                          tooltip: tr.close,
-                          onPressed: onClose ?? () => maybePopOwned(context),
-                          icon: const MoveraStrokeIcon(
-                            MoveraStroke.close,
-                            size: 20.9,
-                            color: MoveraPageColors.ink,
+                          IconButton(
+                            key: closeKey,
+                            tooltip: tr.close,
+                            onPressed: onClose ?? () => maybePopOwned(context),
+                            icon: MoveraStrokeIcon(
+                              MoveraStroke.close,
+                              size: 20.9,
+                              color: k.text,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
-                ),
-                child,
-                SizedBox(height: bottomSpace),
-              ],
+                  child,
+                  SizedBox(height: bottomSpace),
+                ],
+              ),
             ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }

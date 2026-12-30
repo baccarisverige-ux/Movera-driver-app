@@ -1,6 +1,7 @@
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/movera_page_style.dart';
 import 'package:movera/widgets/movera_page_icons.dart';
 
 /// One tile of [HomeQuickPages]: the Menu's row with its icon, words, page
@@ -144,7 +145,7 @@ class HomeQuickPagesWindow extends StatelessWidget {
     final radius = BorderRadius.all(
       Radius.circular(w * HomeQuickPages.radiusShare),
     );
-    final style = _Label.styleFor(w);
+    final style = _Label.styleFor(w, MoveraTokens.of(context).textBlack);
     final room = w * HomeQuickPages.labelShare;
     // One name size for all tiles: a word wider than its room makes every
     // name a little smaller.
@@ -293,11 +294,9 @@ class _Tile extends StatelessWidget {
   final double size;
   final double iconSize;
 
-  /// The sheet's light grey.
-  static const grey = Color(0xFFF1F2F6);
-
   @override
   Widget build(BuildContext context) {
+    final k = MoveraTokens.of(context);
     final badge = page.badge;
     Widget tile(String? count) => Stack(
       clipBehavior: Clip.none,
@@ -305,7 +304,7 @@ class _Tile extends StatelessWidget {
         DecoratedBox(
           key: ValueKey<String>('${page.key}-tile'),
           decoration: BoxDecoration(
-            color: grey,
+            color: k.tile,
             borderRadius: BorderRadius.all(Radius.circular(size * .22)),
           ),
           child: SizedBox.square(
@@ -314,7 +313,7 @@ class _Tile extends StatelessWidget {
               child: MoveraPageIcon.thin(
                 page.icon,
                 size: iconSize,
-                color: Colors.black,
+                color: k.textBlack,
               ),
             ),
           ),
@@ -327,15 +326,15 @@ class _Tile extends StatelessWidget {
               key: ValueKey<String>('${page.key}-badge'),
               padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
               decoration: BoxDecoration(
-                color: const Color(0xFFE5453A),
+                color: k.badge,
                 borderRadius: BorderRadius.circular(99),
-                border: Border.all(color: Colors.white, width: 1),
+                border: Border.all(color: k.surfaceRaised, width: 1),
               ),
               child: Text(
                 count,
                 textScaler: TextScaler.noScaling,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: k.onBrand,
                   fontSize: 9.5,
                   fontWeight: FontWeight.w600,
                   height: 1.2,
@@ -379,8 +378,8 @@ class _Label extends StatelessWidget {
   final double room;
   final double shrink;
 
-  static TextStyle styleFor(double width) => TextStyle(
-    color: Colors.black,
+  static TextStyle styleFor(double width, Color colour) => TextStyle(
+    color: colour,
     fontSize: width * HomeQuickPages.fontShare,
     fontWeight: FontWeight.w500,
     height: 1.2,

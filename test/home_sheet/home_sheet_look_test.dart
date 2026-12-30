@@ -6,6 +6,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:movera/widgets/movera_page_style.dart';
 import 'package:movera/constants/appassets.dart';
 import 'package:movera/core/content/driver_app_texts.dart';
 import 'package:movera/core/content/driver_content.dart';
@@ -240,7 +241,7 @@ void main() {
               child: child!,
             ),
             home: Scaffold(
-              backgroundColor: HomeSheetLook.body,
+              backgroundColor: MoveraTokens.light.surface,
               body: SingleChildScrollView(
                 child: ImportantRemindersBox(
                   store: store,
@@ -277,10 +278,11 @@ void main() {
         expect(row.button != null, item.fix != null && words.action != null);
         expect(row.buttons, hasLength(item.actions.length));
         expect(row.statusColor, switch (item.level) {
-          _ when item.kind == 'account_not_active' => HomeSheetLook.status,
+          _ when item.kind == 'account_not_active' =>
+            MoveraTokens.light.textSecond,
           ReminderLevel.blocksOnline => ImportantRemindersBox.red,
           ReminderLevel.dueSoon => ImportantRemindersBox.orange,
-          ReminderLevel.waiting => HomeSheetLook.status,
+          ReminderLevel.waiting => MoveraTokens.light.textSecond,
         }, reason: item.kind);
         // A screen reader still hears the whole sentence.
         if (item.documentType == null) {

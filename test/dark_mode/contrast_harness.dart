@@ -21,6 +21,19 @@ import 'package:flutter_test/flutter_test.dart';
 ///   await expectReadableInBothModes(t, builder, light: a, dark: b);
 const minimumContrast = 4.5;
 
+/// An icon (a font glyph, as Material's Icon draws it) is a graphic: WCAG
+/// 1.4.11 asks 3:1 of it, not the 4.5:1 of words.
+const minimumIconContrast = 3.0;
+
+/// True when every letter of [text] is a private-use glyph (an icon).
+bool isIconGlyph(String text) =>
+    text.isNotEmpty &&
+    text.runes.every((r) => (r >= 0xE000 && r <= 0xF8FF) || r >= 0xF0000);
+
+String _label(String text) => isIconGlyph(text)
+    ? 'icon ${text.runes.map((r) => 'U+${r.toRadixString(16).toUpperCase()}').join(' ')}'
+    : text;
+
 /// One text that does not read.
 class ContrastIssue {
   const ContrastIssue(this.mode, this.text, this.ratio, this.ink, this.under);
@@ -134,6 +147,24 @@ Future<List<ContrastIssue>> contrastIssuesIn(
     ),
   );
   await t.pump();
+  return contrastIssuesOnScreen(
+    t,
+    key,
+    mode: mode,
+    minimum: minimum,
+    skip: skip,
+  );
+}
+
+/// The check on what is already pumped under the RepaintBoundary [key]
+/// (a whole app, say); [mode] only labels the issues.
+Future<List<ContrastIssue>> contrastIssuesOnScreen(
+  WidgetTester t,
+  GlobalKey key, {
+  required ThemeMode mode,
+  double minimum = minimumContrast,
+  Set<String> skip = const {},
+}) async {
   final boundary =
       key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
   final picture = await t.runAsync(() async {
@@ -170,8 +201,12 @@ Future<List<ContrastIssue>> contrastIssuesIn(
     final under = picture!.ringColour(box, others);
     if (under == null) continue;
     final ratio = contrastRatio(over(ink, under), under);
-    if (ratio < minimum) {
-      issues.add(ContrastIssue(mode, text, ratio, ink, under));
+    final icon = isIconGlyph(text);
+    final floor = icon && minimum > minimumIconContrast
+        ? minimumIconContrast
+        : minimum;
+    if (ratio < floor) {
+      issues.add(ContrastIssue(mode, _label(text), ratio, ink, under));
     }
   }
   return issues;
