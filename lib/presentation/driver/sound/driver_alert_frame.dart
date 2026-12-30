@@ -63,7 +63,11 @@ class _DriverAlertFrameState extends State<DriverAlertFrame> {
             return Column(
               children: [
                 if (percent != null)
-                  LowBatteryBanner(percent: percent, onClose: watch.close),
+                  LowBatteryBanner(
+                    percent: percent,
+                    critical: watch.critical,
+                    onClose: watch.close,
+                  ),
                 Expanded(
                   key: const ValueKey('pages'),
                   child: MediaQuery.removePadding(
@@ -111,11 +115,19 @@ class FlashOverlay extends StatelessWidget {
 /// Ground [MoveraTokens.batteryBanner], words and icon
 /// [MoveraTokens.batteryBannerInk] (white: owner 30 Dec chose white).
 /// Icon: [MoveraIcon.batteryLow]. The X ([onClose]) closes it until the
-/// next level.
+/// next level. At the last level ([critical], 5 %) the band is RED,
+/// [MoveraTokens.batteryBannerCritical] (owner addition 30 Dec, mockup
+/// 5-battery-red), the same layout and white words.
 class LowBatteryBanner extends StatelessWidget {
-  const LowBatteryBanner({super.key, required this.percent, this.onClose});
+  const LowBatteryBanner({
+    super.key,
+    required this.percent,
+    this.critical = false,
+    this.onClose,
+  });
 
   final int percent;
+  final bool critical;
   final VoidCallback? onClose;
 
   @override
@@ -128,7 +140,7 @@ class LowBatteryBanner extends StatelessWidget {
       container: true,
       child: Material(
         key: const ValueKey('battery-strip'),
-        color: k.batteryBanner,
+        color: critical ? k.batteryBannerCritical : k.batteryBanner,
         child: Padding(
           padding: EdgeInsets.fromLTRB(16, top + 8, 4, 8),
           child: Row(

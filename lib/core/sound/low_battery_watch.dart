@@ -32,7 +32,9 @@ class PhoneBatteryReader implements BatteryReader {
 
 /// SOUND-VOICE plan 4a (owner Q5+, ~16:05 UTC 30 Dec): the low battery
 /// banner and its spoken warning, first at `batteryWarnFirst` (25 %),
-/// again at `batteryWarnSecond` (15 %).
+/// again at `batteryWarnSecond` (15 %), and a last time, RED, at
+/// `batteryWarnCritical` (5 %; owner addition 30 Dec, Rules decisions
+/// line 32).
 /// - The banner shows even with the voice off; the voice follows Announce
 ///   device issues.
 /// - X closes it until the next level.
@@ -68,11 +70,16 @@ class LowBatteryWatch extends ChangeNotifier {
     return _level;
   }
 
-  /// The level band the battery is in: the second, the first, or none.
+  /// The banner is the red last warning (at or below the critical level).
+  bool get critical =>
+      banner != null && _stage == SoundSettings.defaults.batteryWarnCritical;
+
+  /// The level band the battery is in: critical, second, first, or none.
   int? get _stage {
     final level = _level;
     if (level == null) return null;
     final d = SoundSettings.defaults;
+    if (level <= d.batteryWarnCritical) return d.batteryWarnCritical;
     if (level <= d.batteryWarnSecond) return d.batteryWarnSecond;
     if (level <= d.batteryWarnFirst) return d.batteryWarnFirst;
     return null;
@@ -103,7 +110,7 @@ class LowBatteryWatch extends ChangeNotifier {
       return; // No battery here (a desktop browser): no banner.
     }
     if (level < 0 || level > 100) return;
-    final before = banner;
+    final before = (banner, critical);
     _level = level;
     _charging = charging;
     final stage = _stage;
@@ -115,7 +122,7 @@ class LowBatteryWatch extends ChangeNotifier {
       _spoken = stage;
       TripAnnouncer.device(DeviceIssue.battery, percent: level);
     }
-    if (banner != before) notifyListeners();
+    if ((banner, critical) != before) notifyListeners();
   }
 
   /// The X: gone until the next level.

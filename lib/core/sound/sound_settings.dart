@@ -38,6 +38,7 @@ class DriverSoundDefaults {
     this.volume = 0.7,
     this.batteryWarnFirst = 25,
     this.batteryWarnSecond = 15,
+    this.batteryWarnCritical = 5,
   });
 
   /// `configDefaults.driverSound` (plan 4a; owner Q7: navigation off).
@@ -60,6 +61,11 @@ class DriverSoundDefaults {
   final int batteryWarnFirst;
   final int batteryWarnSecond;
 
+  /// Owner addition 30 Dec (Rules decisions line 32): the RED last
+  /// warning, at 5 % and below (`driverSound.batteryWarnCritical`; read
+  /// when served, 1-50 and below the second, else 5).
+  final int batteryWarnCritical;
+
   /// Defensive: anything not a map is [standard]; each key on its own.
   factory DriverSoundDefaults.fromJson(Object? raw) {
     if (raw is! Map) return standard;
@@ -73,13 +79,18 @@ class DriverSoundDefaults {
     final volume = raw['volume'];
     var first = raw['batteryWarnFirst'];
     var second = raw['batteryWarnSecond'];
-    int? level(Object? v) =>
-        v is num && v.isFinite && v >= 5 && v <= 50 ? v.round() : null;
+    var critical = raw['batteryWarnCritical'];
+    int? level(Object? v, [int lowest = 5]) =>
+        v is num && v.isFinite && v >= lowest && v <= 50 ? v.round() : null;
     first = level(first) ?? s.batteryWarnFirst;
     second = level(second) ?? s.batteryWarnSecond;
-    if ((second as int) >= (first as int)) {
+    critical = level(critical, 1) ?? s.batteryWarnCritical;
+    // The three must go down (first > second > critical), else all three
+    // start values.
+    if ((second as int) >= (first as int) || (critical as int) >= second) {
       first = s.batteryWarnFirst;
       second = s.batteryWarnSecond;
+      critical = s.batteryWarnCritical;
     }
     return DriverSoundDefaults(
       voiceId: id is String && tripVoiceIds.contains(id) ? id : s.voiceId,
@@ -96,6 +107,7 @@ class DriverSoundDefaults {
           : s.volume,
       batteryWarnFirst: first,
       batteryWarnSecond: second,
+      batteryWarnCritical: critical,
     );
   }
 }

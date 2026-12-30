@@ -255,6 +255,31 @@ void main() {
         expect(strip, findsNothing);
         expect(t.getTopLeft(find.text('page')).dy, 59, reason: 'back up');
 
+        // 5 % and below: the same banner, RED (owner addition 30 Dec), the
+        // same red in both modes, white words that read 4.5:1 there.
+        battery.percent = 4;
+        await watch.check();
+        await t.pump();
+        expect(strip, findsOneWidget);
+        expect(t.widget<Material>(strip).color, k.batteryBannerCritical);
+        expect(k.batteryBannerCritical, const Color(0xFFD22A0A));
+        final last = tr.soundBatteryBanner(4);
+        expect(
+          t.widget<Text>(find.text(last)).style!.color,
+          k.batteryBannerInk,
+        );
+        expect([
+          for (final i in await contrastIssuesOnScreen(t, key, mode: mode))
+            i.text,
+        ], isEmpty);
+        expect(
+          t.getTopLeft(find.text('page')).dy,
+          closeTo(t.getRect(strip).bottom, .5),
+        );
+        await t.tap(find.byKey(const ValueKey('battery-strip-close')));
+        await t.pump();
+        expect(strip, findsNothing);
+
         SoundSettings.choose('accessibility', 'flash', true);
         FlashAlert.torch = _NoTorch();
         FlashAlert.blink();

@@ -81,6 +81,7 @@ void main() {
       expect(d.volume, .7);
       expect(d.batteryWarnFirst, 25);
       expect(d.batteryWarnSecond, 15);
+      expect(d.batteryWarnCritical, 5);
       expect(SoundSettings.volume.value, .7);
       expect(SoundSettings.navigationVoice.value, isFalse);
     });
@@ -118,6 +119,34 @@ void main() {
       expect(SoundSettings.defaults.batteryWarnSecond, 15);
       SoundSettings.acceptConfig({'voiceId': 'nobody'});
       expect(SoundSettings.voiceId.value, 'clear');
+    });
+
+    test('the red last level: served when it is below the second, else '
+        'all three start values', () {
+      SoundSettings.acceptConfig({
+        'batteryWarnFirst': 30,
+        'batteryWarnSecond': 20,
+        'batteryWarnCritical': 3,
+      });
+      expect(SoundSettings.defaults.batteryWarnFirst, 30);
+      expect(SoundSettings.defaults.batteryWarnSecond, 20);
+      expect(SoundSettings.defaults.batteryWarnCritical, 3);
+      for (final bad in <Object?>[20, 25, 0, -1, 51, 'five', null]) {
+        SoundSettings.acceptConfig({
+          'batteryWarnFirst': 30,
+          'batteryWarnSecond': 20,
+          'batteryWarnCritical': bad,
+        });
+        final d = SoundSettings.defaults;
+        if (bad is int && bad >= 20 && bad <= 50) {
+          // Not below the second: all three start values. (Out of
+          // range is just its own start value, 5.)
+          expect([d.batteryWarnFirst, d.batteryWarnSecond], [25, 15]);
+        } else {
+          expect([d.batteryWarnFirst, d.batteryWarnSecond], [30, 20]);
+        }
+        expect(d.batteryWarnCritical, 5, reason: '$bad');
+      }
     });
 
     test('the driver\'s own choice always wins over the start value', () async {
@@ -469,6 +498,37 @@ void main() {
       battery.percent = 12;
       await watch.check();
       expect(watch.banner, 12);
+      expect(said, hasLength(2));
+    });
+
+    test('5 %: the RED last warning, said once, X until it charges', () async {
+      battery.percent = 15;
+      await watch.check();
+      expect(watch.banner, 15);
+      expect(watch.critical, isFalse);
+      watch.close();
+      battery.percent = 6;
+      await watch.check();
+      expect(watch.banner, isNull, reason: 'closed until the next level');
+      battery.percent = 5;
+      await watch.check();
+      expect(watch.banner, 5);
+      expect(watch.critical, isTrue);
+      expect(said, ['device:battery', 'device:battery']);
+      battery.percent = 3;
+      await watch.check();
+      expect(watch.banner, 3);
+      expect(said, hasLength(2), reason: 'once per level');
+      watch.close();
+      expect(watch.banner, isNull);
+      expect(watch.critical, isFalse);
+      battery.percent = 2;
+      await watch.check();
+      expect(watch.banner, isNull, reason: 'no level after the last');
+      battery.plugged = true;
+      battery.percent = 4;
+      await watch.check();
+      expect(watch.banner, isNull, reason: 'nothing while charging');
       expect(said, hasLength(2));
     });
 
