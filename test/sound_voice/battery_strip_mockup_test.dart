@@ -60,6 +60,7 @@ void main() {
     ThemeMode mode,
     int percent, {
     bool whiteWords = false,
+    bool critical = false,
   }) async {
     IslandMessages.reset();
     ScheduledRideStore.reset();
@@ -99,6 +100,7 @@ void main() {
                   child: LowBatteryStrip(
                     percent: percent,
                     whiteWords: whiteWords,
+                    critical: critical,
                   ),
                 ),
                 Expanded(
@@ -216,6 +218,49 @@ void main() {
         }
       });
     }
+  }
+
+  // Owner addition 30 Dec (Rules decisions line 32): a THIRD warning at
+  // 5 % and below, RED (batteryBannerCritical, his picture's red), the
+  // same in both modes, same layout, white words (5.2:1 there).
+  for (final lang in const ['fr', 'sv', 'en']) {
+    testWidgets('5 the red battery banner at 5 % over Home, light and dark '
+        '($lang)', (t) async {
+      DriverAppTexts.language = lang;
+      final pictures = <ui.Image>[];
+      for (final mode in const [ThemeMode.light, ThemeMode.dark]) {
+        final key = await pumpHomeWithStrip(t, mode, 5, critical: true);
+        final strip = find.byKey(const ValueKey('battery-strip'));
+        final box = t.getRect(strip);
+        expect(box.left, 0);
+        expect(box.top, 0);
+        expect(box.width, phone.width);
+        expect(
+          t.getTopLeft(find.byType(MoveraApp)).dy,
+          closeTo(box.bottom, .01),
+        );
+        final k =
+            (mode == ThemeMode.dark ? moveraDarkTheme() : moveraLightTheme())
+                .extension<MoveraTokens>()!;
+        expect(t.widget<Material>(strip).color, k.batteryBannerCritical);
+        expect(k.batteryBannerCritical, const Color(0xFFD22A0A));
+        final text = tr.soundBatteryBanner(5);
+        expect(find.text(text), findsOneWidget);
+        expect(t.widget<Text>(find.text(text)).style!.color, Colors.white);
+        // White on this red reads at least 4.5:1: no contrast issue.
+        final issues = await contrastIssuesOnScreen(t, key, mode: mode);
+        expect([
+          for (final i in issues)
+            if (i.text == text) i,
+        ], isEmpty);
+        if (shots != null) pictures.add(await grab(t, key));
+        await t.pumpWidget(const SizedBox());
+        await t.pump(const Duration(seconds: 1));
+      }
+      if (shots != null) {
+        await sideBySide(t, '5-battery-red-$lang', pictures[0], pictures[1]);
+      }
+    });
   }
 
   test('the 15 % words', () {

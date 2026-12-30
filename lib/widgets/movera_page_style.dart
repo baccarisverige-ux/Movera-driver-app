@@ -274,6 +274,7 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
     required this.flashBlink,
     required this.batteryBanner,
     required this.batteryBannerInk,
+    required this.batteryBannerCritical,
   });
 
   /// The page ground (behind bands and cards).
@@ -1077,6 +1078,12 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
   /// rule: the owner's own exception (black, 7.4:1, was shown and not
   /// chosen).
   final Color batteryBannerInk;
+
+  /// SOUND-VOICE: the RED low battery banner at the last level (owner 30
+  /// Dec, Rules decisions line 32: 5 % and below), the same red in both
+  /// modes, the colour of his picture battery-red-example.png. The words
+  /// stay [batteryBannerInk] white: 5.2:1 on it.
+  final Color batteryBannerCritical;
 
   static const light = _moveraLight;
 

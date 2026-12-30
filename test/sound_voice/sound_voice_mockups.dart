@@ -333,23 +333,27 @@ class LowBatteryStrip extends StatelessWidget {
     required this.percent,
     this.onClose,
     this.whiteWords = false,
+    this.critical = false,
   });
 
   final int percent;
   final VoidCallback? onClose;
   final bool whiteWords;
 
+  /// The red last warning (owner 30 Dec: 5 % and below), white words.
+  final bool critical;
+
   @override
   Widget build(BuildContext context) {
     final k = MoveraTokens.of(context);
     final top = MediaQuery.paddingOf(context).top;
-    final ink = whiteWords ? k.batteryBannerInk : Colors.black;
+    final ink = whiteWords || critical ? k.batteryBannerInk : Colors.black;
     return Semantics(
       liveRegion: true,
       container: true,
       child: Material(
         key: const ValueKey('battery-strip'),
-        color: k.batteryBanner,
+        color: critical ? k.batteryBannerCritical : k.batteryBanner,
         child: Padding(
           padding: EdgeInsets.fromLTRB(16, top + 8, 4, 8),
           child: Row(
