@@ -344,7 +344,7 @@ void main() {
       }
     });
 
-    test('navigation: each turn once, at 100 m, only with Voice '
+    test('navigation: each turn at 600 m and again at 100 m, only with Voice '
         'navigation on; 1 minute left; arrived', () {
       const at = GeoPoint(59.33, 18.06);
       const turn = RouteInstruction(
@@ -396,18 +396,38 @@ void main() {
       SoundSettings.choose('sound', 'voiceNavigation', true);
       go(p(1, turn, 900, 5000));
       expect(said, isEmpty, reason: 'still far');
-      // Owner ~18:10 UTC 30 Dec: "Only 100 m before the turn".
+      // Owner ~18:26 UTC 30 Dec: "before like 600 meters. And repeat
+      // before 100 meters."
+      go(p(1, turn, 601, 4700));
+      expect(said, isEmpty, reason: 'not before 600 m');
+      go(p(1, turn, 600, 4600));
+      expect(said, ['nav:In 300 m, turn right'], reason: 'the 600 m call');
       go(p(1, turn, 450, 4500));
       go(p(1, turn, 101, 4300));
-      expect(said, isEmpty, reason: 'not before 100 m');
+      expect(said, hasLength(1), reason: 'nothing between the two calls');
       go(p(1, turn, 100, 4300));
-      expect(said, ['nav:In 300 m, turn right']);
+      expect(said, hasLength(2), reason: 'the 100 m call');
       go(p(1, turn, 60, 4260));
       go(p(1, turn, 5, 4205));
-      expect(said, hasLength(1), reason: 'once per turn');
-      // A turn first seen already closer than 100 m is said at once.
-      go(p(3, turn, 40, 4100));
-      expect(said, hasLength(2));
+      expect(said, hasLength(2), reason: 'each call once per turn');
+      // A short street: the next turn is already closer than 600 m, so
+      // only the 100 m call.
+      go(p(3, turn, 350, 3900));
+      go(p(3, turn, 200, 3750));
+      expect(said, hasLength(2), reason: 'no 600 m call on a short street');
+      go(p(3, turn, 90, 3640));
+      expect(said, hasLength(3));
+      go(p(3, turn, 30, 3580));
+      expect(said, hasLength(3));
+      // Far, then straight to under 100 m (a GPS gap): one near call.
+      go(p(4, turn, 900, 3500));
+      go(p(4, turn, 80, 2680));
+      expect(said, hasLength(4));
+      go(p(4, turn, 20, 2620));
+      expect(said, hasLength(4));
+      // A turn first seen under 100 m is said at once.
+      go(p(5, turn, 40, 2500));
+      expect(said, hasLength(5));
       go(p(2, arrive, 400, 400));
       expect(said.last, 'event:oneMinute');
       go(p(2, arrive, 300, 300));
