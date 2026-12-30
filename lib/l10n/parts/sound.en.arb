@@ -161,5 +161,9 @@
         "type": "int"
       }
     }
+  },
+  "soundNoManVoiceHint": "This phone has no man's voice for this language. To add one: Settings › Accessibility › Spoken Content › Voices (iPhone), or Settings › Text-to-speech (Android).",
+  "@soundNoManVoiceHint": {
+    "description": "Sound & voice job (owner V1 ~19:00 UTC 2026-12-30): under the Trip voice switch when the phone has no man's voice for the app language; the voice is then the phone's own, deeper. fr/sv: PROPOSAL for the owner's word check."
   }
 }

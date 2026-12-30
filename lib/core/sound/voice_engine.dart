@@ -4,10 +4,23 @@ import 'package:flutter/foundation.dart';
 /// the browser's `speechSynthesis.getVoices()`).
 @immutable
 class PhoneVoice {
-  const PhoneVoice({required this.name, required this.locale});
+  const PhoneVoice({
+    required this.name,
+    required this.locale,
+    this.gender,
+    this.quality,
+  });
 
   final String name;
   final String locale;
+
+  /// "male" / "female" / other, where the phone says it (iOS 13+
+  /// AVSpeechSynthesisVoice.gender through flutter_tts); else null.
+  final String? gender;
+
+  /// iOS "default" / "enhanced" / "premium", Android "normal" / "high" /
+  /// "very high" (flutter_tts), where the phone says it; else null.
+  final String? quality;
 
   @override
   bool operator ==(Object other) =>
@@ -47,7 +60,7 @@ class VoiceLine {
 /// The phone's (or browser's) voice, behind the trip voice. Tests put a
 /// fake in `TripVoice.debugEngine`.
 abstract class VoiceEngine {
-  /// The phone's voices for [locale]'s language (may be empty).
+  /// The phone's voices (all languages, or [locale]'s; may be empty).
   Future<List<PhoneVoice>> voices(String locale);
 
   /// Says [line] and completes when it was said (or could not be).

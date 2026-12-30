@@ -28,7 +28,8 @@ void main() {
     await pumpDesignPage(t, SoundAndVoice(repository: repo));
     await t.pump(const Duration(milliseconds: 400));
     final switches = find.byType(MoveraSwitch);
-    expect(switches, findsNWidgets(6));
+    // Trip voice is a switch too (owner ~19:05 UTC 30 Dec: on / off only).
+    expect(switches, findsNWidgets(7));
     final rider = find.ancestor(
       of: find.text('Read rider messages'),
       matching: find.byType(MoveraSwitchRow),

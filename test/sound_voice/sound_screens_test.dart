@@ -7,9 +7,9 @@ import 'package:movera/core/sound/low_battery_watch.dart';
 import 'package:movera/core/sound/radar_offer_sound.dart';
 import 'package:movera/core/sound/sound_settings.dart';
 import 'package:movera/core/sound/trip_voice.dart';
+import 'package:movera/core/sound/voice_engine.dart';
 import 'package:movera/presentation/driver/settings/accessibility/accessibility.dart';
 import 'package:movera/presentation/driver/settings/sound%20&%20voice/sound_voice.dart';
-import 'package:movera/presentation/driver/settings/sound%20&%20voice/voice_list.dart';
 import 'package:movera/presentation/driver/sound/driver_alert_frame.dart';
 import 'package:movera/widgets/movera_app_theme.dart';
 import 'package:movera/widgets/movera_page.dart';
@@ -21,7 +21,8 @@ import 'sound_fakes.dart';
 
 /// SOUND-VOICE logic, the screens (owner-approved mockups 1-5): every row
 /// of Sound & voice works and is saved as the driver's own choice, the
-/// test buttons play, the voice list plays and picks, Accessibility's
+/// test buttons play, Trip voice is one switch (owner ~19:05 UTC 30
+/// Dec: one man voice, on / off only), Accessibility's
 /// flash works, and the battery banner and the flash sit over the pages.
 /// Light and dark.
 void main() {
@@ -36,7 +37,10 @@ void main() {
     TripAnnouncer.debugReset();
     CallPresence.debugReset();
     FlashAlert.debugReset();
-    engine = FakeVoiceEngine();
+    // A phone with a man voice (no hint), unless a test says otherwise.
+    engine = FakeVoiceEngine(const [
+      PhoneVoice(name: 'Daniel', locale: 'en-GB'),
+    ]);
     TripVoice.debugEngine = engine;
   });
   tearDown(() {
@@ -85,7 +89,7 @@ void main() {
     group(mode.name, () {
       testWidgets('Sound & voice: every row with the start values', (t) async {
         final key = await pump(t, const SoundAndVoice(), mode);
-        expect(find.byType(MoveraSwitch), findsNWidgets(6));
+        expect(find.byType(MoveraSwitch), findsNWidgets(7));
         expect(t.widget<Slider>(find.byType(Slider)).value, .7);
         expect(find.text(tr.soundRecommended), findsOneWidget);
         for (final title in [
@@ -101,14 +105,14 @@ void main() {
         ]) {
           expect(find.text(title), findsOneWidget, reason: title);
         }
-        expect(find.text(tr.voiceClear), findsOneWidget);
+        expect(find.byKey(const ValueKey('sound-no-man-voice')), findsNothing);
         final values = [
           for (final s in t.widgetList<MoveraSwitch>(find.byType(MoveraSwitch)))
             s.value,
         ];
-        // Always play on, navigation off, 30 % lower off, rider messages
-        // off, trip events on, device issues on (plan 4a).
-        expect(values, [true, false, false, false, true, true]);
+        // Always play on, Trip voice on, navigation off, 30 % lower off,
+        // rider messages off, trip events on, device issues on (plan 4a).
+        expect(values, [true, true, false, false, false, true, true]);
         await reads(t, key, mode);
       });
 
@@ -117,13 +121,13 @@ void main() {
       ) async {
         final repo = SettingsRepository();
         await pump(t, SoundAndVoice(repository: repo), mode);
-        await t.tap(find.byType(MoveraSwitch).at(4));
+        await t.tap(find.byType(MoveraSwitch).at(5));
         await t.pump(const Duration(milliseconds: 400));
         expect(SoundSettings.tripEvents.value, isFalse);
         final saved = await t.runAsync(() => repo.read('sound'));
         expect(saved!['tripEvents'], isFalse);
         expect(saved[SoundSettings.ownKey], ['tripEvents']);
-        await t.tap(find.byType(MoveraSwitch).at(1));
+        await t.tap(find.byType(MoveraSwitch).at(2));
         await t.pump(const Duration(milliseconds: 400));
         expect(SoundSettings.navigationVoice.value, isTrue);
         await t.drag(find.byType(Slider), const Offset(-120, 0));
@@ -139,10 +143,14 @@ void main() {
       });
 
       testWidgets('Test alerts plays the offer sound once; Test voice says '
-          'a sample in the chosen voice', (t) async {
+          'a sample in the man voice', (t) async {
         var played = 0;
         RadarOfferSound.debugTest = () => played++;
-        SoundSettings.acceptConfig({'voiceId': 'bright'});
+        engine = FakeVoiceEngine(const [
+          PhoneVoice(name: 'Serena', locale: 'en-GB', gender: 'female'),
+          PhoneVoice(name: 'Daniel', locale: 'en-GB'),
+        ]);
+        TripVoice.debugEngine = engine;
         await pump(t, const SoundAndVoice(), mode);
         await t.tap(find.byKey(const ValueKey('sound-test-alerts')));
         await t.pump();
@@ -151,38 +159,79 @@ void main() {
         await t.pump();
         await t.pump();
         expect(engine.said.single.text, tr.soundSaySample);
-        expect(engine.said.single.pitch, TripVoicePreset.byId('bright').pitch);
+        expect(engine.said.single.voice?.name, 'Daniel');
+        expect(engine.said.single.pitch, 1);
       });
 
-      testWidgets('the voice list plays each voice and picks one', (t) async {
+      testWidgets('Trip voice off: saved, the other voice switches and Test '
+          'voice go grey, nothing is said; on again: they work', (t) async {
         final repo = SettingsRepository();
         await pump(t, SoundAndVoice(repository: repo), mode);
-        await t.tap(find.byKey(const ValueKey('sound-voice-row')));
-        await t.pumpAndSettle();
-        expect(find.byType(VoiceList), findsOneWidget);
-        for (final id in tripVoiceIds) {
-          expect(find.text(tripVoiceName(id)), findsOneWidget);
-        }
-        await t.tap(find.byKey(const ValueKey('voice-play-deep')));
-        await t.pump();
-        await t.pump();
-        expect(engine.said.last.pitch, TripVoicePreset.byId('deep').pitch);
-        expect(SoundSettings.voiceId.value, 'clear', reason: 'only played');
-        await t.tap(find.byKey(const ValueKey('voice-warm')));
+        final row = find.byKey(const ValueKey('sound-voice-row'));
+        final voiceSwitch = find.descendant(
+          of: row,
+          matching: find.byType(MoveraSwitch),
+        );
+        await t.tap(voiceSwitch);
         await t.pump(const Duration(milliseconds: 400));
-        expect(SoundSettings.voiceId.value, 'warm');
+        expect(SoundSettings.tripVoice.value, isFalse);
         final saved = await t.runAsync(() => repo.read('sound'));
-        expect(saved!['voiceId'], 'warm');
-        await t.pageBack();
-        await t.pumpAndSettle();
-        expect(find.text(tr.voiceWarm), findsOneWidget);
+        expect(saved!['tripVoice'], isFalse);
+        expect(saved[SoundSettings.ownKey], ['tripVoice']);
+        final switches = t
+            .widgetList<MoveraSwitch>(find.byType(MoveraSwitch))
+            .toList();
+        expect(switches[0].onChanged, isNotNull, reason: 'Always play');
+        expect(switches[1].onChanged, isNotNull, reason: 'Trip voice');
+        for (var i = 2; i < 7; i++) {
+          expect(switches[i].onChanged, isNull, reason: 'grey: $i');
+        }
+        expect(
+          t
+              .widget<MoveraButton>(
+                find.byKey(const ValueKey('sound-test-voice')),
+              )
+              .onTap,
+          isNull,
+        );
+        expect(
+          t
+              .widget<MoveraButton>(
+                find.byKey(const ValueKey('sound-test-alerts')),
+              )
+              .onTap,
+          isNotNull,
+          reason: 'the sounds stay',
+        );
+        expect(TripVoice.speak('x', kind: VoiceKind.event), isFalse);
+        await t.tap(voiceSwitch);
+        await t.pump(const Duration(milliseconds: 400));
+        expect(SoundSettings.tripVoice.value, isTrue);
+        expect(
+          t.widget<MoveraSwitch>(find.byType(MoveraSwitch).at(2)).onChanged,
+          isNotNull,
+        );
       });
 
-      testWidgets('the voice list reads', (t) async {
-        final key = await pump(
-          t,
-          VoiceList(selected: 'clear', onChoose: (_) {}),
-          mode,
+      testWidgets('no man voice on the phone: the hint under Trip voice '
+          '(owner V1)', (t) async {
+        engine = FakeVoiceEngine(const [
+          PhoneVoice(name: 'Serena', locale: 'en-GB', gender: 'female'),
+        ]);
+        TripVoice.debugEngine = engine;
+        final key = await pump(t, const SoundAndVoice(), mode);
+        final hint = find.byKey(const ValueKey('sound-no-man-voice'));
+        expect(hint, findsOneWidget);
+        expect(find.text(tr.soundNoManVoiceHint), findsOneWidget);
+        expect(t.widget<MoveraNotice>(hint).text, tr.soundNoManVoiceHint);
+        // Right under the Trip voice row.
+        final row = t.getRect(find.byKey(const ValueKey('sound-voice-row')));
+        final under = t.getRect(hint);
+        expect(under.top, greaterThanOrEqualTo(row.bottom - .5));
+        expect(under.top - row.bottom, lessThan(40));
+        expect(
+          t.getRect(find.text(tr.voiceNavigation)).top,
+          greaterThan(under.bottom),
         );
         await reads(t, key, mode);
       });

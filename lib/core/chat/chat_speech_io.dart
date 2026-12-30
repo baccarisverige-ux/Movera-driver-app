@@ -65,7 +65,12 @@ class FlutterTtsEngine implements SpeechEngine, VoiceEngine {
     return [
       for (final v in raw)
         if (v is Map && v['name'] is String && v['locale'] is String)
-          PhoneVoice(name: v['name'] as String, locale: v['locale'] as String),
+          PhoneVoice(
+            name: v['name'] as String,
+            locale: v['locale'] as String,
+            gender: v['gender'] is String ? v['gender'] as String : null,
+            quality: v['quality'] is String ? v['quality'] as String : null,
+          ),
     ];
   }
 

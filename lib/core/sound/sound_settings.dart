@@ -2,22 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:movera/core/settings/settings_repository.dart';
 import 'package:movera/core/sound/offer_alert.dart';
 
-/// The 10 trip voices (owner Q3, 2026-12-30; contract v0.18.346
-/// `driverSound.settings.voiceIds`), in this order; `clear` is the start
-/// voice.
-const List<String> tripVoiceIds = <String>[
-  'clear',
-  'calm',
-  'warm',
-  'fast',
-  'soft',
-  'deep',
-  'bright',
-  'slow',
-  'low',
-  'strong',
-];
-
 /// Contract v0.18.346 `CountryRules.driverSound`, served in
 /// `GET /driver/config` (`DriverAppConfig.driverSound`): the start values
 /// of Sound & voice and Accessibility for the driver's country. An older
@@ -26,7 +10,7 @@ const List<String> tripVoiceIds = <String>[
 @immutable
 class DriverSoundDefaults {
   const DriverSoundDefaults({
-    this.voiceId = 'clear',
+    this.tripVoice = true,
     this.tripEvents = true,
     this.deviceIssues = true,
     this.navigationVoice = false,
@@ -44,7 +28,10 @@ class DriverSoundDefaults {
   /// `configDefaults.driverSound` (plan 4a; owner Q7: navigation off).
   static const DriverSoundDefaults standard = DriverSoundDefaults();
 
-  final String voiceId;
+  /// Owner ~19:05 UTC 30 Dec (Rules decisions line 47): ONE man voice,
+  /// on / off only (`driverSound.tripVoice`, start on). Off: the app
+  /// says nothing.
+  final bool tripVoice;
   final bool tripEvents;
   final bool deviceIssues;
   final bool navigationVoice;
@@ -75,7 +62,6 @@ class DriverSoundDefaults {
       return value is bool ? value : start;
     }
 
-    final id = raw['voiceId'];
     final volume = raw['volume'];
     var first = raw['batteryWarnFirst'];
     var second = raw['batteryWarnSecond'];
@@ -95,7 +81,7 @@ class DriverSoundDefaults {
       critical = s.batteryWarnCritical;
     }
     return DriverSoundDefaults(
-      voiceId: id is String && tripVoiceIds.contains(id) ? id : s.voiceId,
+      tripVoice: flag('tripVoice', s.tripVoice),
       tripEvents: flag('tripEvents', s.tripEvents),
       deviceIssues: flag('deviceIssues', s.deviceIssues),
       navigationVoice: flag('navigationVoice', s.navigationVoice),
@@ -143,7 +129,7 @@ abstract final class SoundSettings {
   static final ValueNotifier<bool> alwaysPlayRequests = ValueNotifier<bool>(
     true,
   );
-  static final ValueNotifier<String> voiceId = ValueNotifier<String>('clear');
+  static final ValueNotifier<bool> tripVoice = ValueNotifier<bool>(true);
   static final ValueNotifier<bool> navigationVoice = ValueNotifier<bool>(false);
   static final ValueNotifier<bool> navigationLower = ValueNotifier<bool>(false);
   static final ValueNotifier<bool> tripEvents = ValueNotifier<bool>(true);
@@ -188,7 +174,7 @@ abstract final class SoundSettings {
       ? {
           'generalVolume': volume.value,
           'alwaysPlayRequests': alwaysPlayRequests.value,
-          'voiceId': voiceId.value,
+          'tripVoice': tripVoice.value,
           'voiceNavigation': navigationVoice.value,
           'navigationLower': navigationLower.value,
           'tripEvents': tripEvents.value,
@@ -274,8 +260,7 @@ abstract final class SoundSettings {
       'alwaysPlayRequests',
       d.alwaysPlayRequests,
     );
-    final id = pick(_sound, sound, 'voiceId', d.voiceId);
-    voiceId.value = tripVoiceIds.contains(id) ? id : d.voiceId;
+    tripVoice.value = pick(_sound, sound, 'tripVoice', d.tripVoice);
     navigationVoice.value = pick(
       _sound,
       sound,

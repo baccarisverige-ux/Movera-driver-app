@@ -6643,6 +6643,10 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String get soundNoManVoiceHint =>
+      'Telefonen har ingen mansröst för det här språket. Lägg till en: Inställningar › Hjälpmedel › Uppläst innehåll › Röster (iPhone), eller Inställningar › Text till tal (Android).';
+
+  @override
   String get staleFixBanner => 'Din position är gammal — öppna Movera';
 
   @override

@@ -187,7 +187,9 @@ void main() {
           ),
           findsOneWidget,
         );
-        await picture(t, '2-voices-$lang', VoiceListMockup.new, phone);
+        // Rejected (owner ~19:05 UTC 30 Dec: one man voice, on/off only):
+        // the picture is kept in rejected/ (Rule 21).
+        await picture(t, 'rejected/2-voices-$lang', VoiceListMockup.new, phone);
       });
 
       testWidgets('3 Accessibility: flash and vibration, no Hearing', (

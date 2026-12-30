@@ -61,6 +61,9 @@ const _dataFiles = {
 };
 
 const _allowed = <String, Set<String>>{
+  // SOUND-VOICE (owner 30 Dec: one man voice): a part of a browser voice's
+  // name ("Google UK English Male") the trip voice looks for, never shown.
+  'browser man voice name (man_voices.dart)': {'english male'},
   // Contract v0.18.202 fixtures/notice_groups.json#labels: the notice tab
   // labels in sv / fr / en, copied from the contract table (job 4 step 5c).
   // Contract v0.18.202 X-Movera-Client: a request header, never shown.

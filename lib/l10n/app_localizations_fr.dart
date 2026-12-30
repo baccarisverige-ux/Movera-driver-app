@@ -6755,6 +6755,10 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get soundNoManVoiceHint =>
+      'Ce téléphone n’a pas de voix d’homme pour cette langue. Pour en ajouter une : Réglages › Accessibilité › Contenu énoncé › Voix (iPhone), ou Réglages › Synthèse vocale (Android).';
+
+  @override
   String get staleFixBanner => 'Votre position est ancienne — ouvrez Movera';
 
   @override

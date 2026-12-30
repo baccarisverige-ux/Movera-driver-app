@@ -16,6 +16,7 @@ import 'package:movera/core/routing/route_repository.dart';
 import 'package:movera/core/settings/settings_repository.dart';
 import 'package:movera/core/sound/app_tones.dart';
 import 'package:movera/core/sound/low_battery_watch.dart';
+import 'package:movera/core/sound/man_voices.dart';
 import 'package:movera/core/sound/radar_offer_sound.dart';
 import 'package:movera/core/sound/sound_settings.dart';
 import 'package:movera/core/sound/trip_voice.dart';
@@ -69,7 +70,7 @@ void main() {
     test('an older server (no driverSound) gives the plan 4a values', () {
       SoundSettings.acceptConfig(null);
       final d = SoundSettings.defaults;
-      expect(d.voiceId, 'clear');
+      expect(d.tripVoice, isTrue);
       expect(d.tripEvents, isTrue);
       expect(d.deviceIssues, isTrue);
       expect(d.navigationVoice, isFalse);
@@ -94,14 +95,14 @@ void main() {
       // The copy on main has none until 0.18.346 is merged: the same
       // values then (an older server).
       final d = DriverSoundDefaults.fromJson(served);
-      expect(d.voiceId, DriverSoundDefaults.standard.voiceId);
+      expect(d.tripVoice, DriverSoundDefaults.standard.tripVoice);
       expect(d.volume, DriverSoundDefaults.standard.volume);
       expect(d.navigationVoice, DriverSoundDefaults.standard.navigationVoice);
     });
 
     test('a served value is used; a bad key is its start value', () {
       SoundSettings.acceptConfig({
-        'voiceId': 'deep',
+        'tripVoice': false,
         'tripEvents': false,
         'navigationVoice': true,
         'flash': 'yes',
@@ -109,7 +110,7 @@ void main() {
         'batteryWarnFirst': 30,
         'batteryWarnSecond': 40,
       });
-      expect(SoundSettings.voiceId.value, 'deep');
+      expect(SoundSettings.tripVoice.value, isFalse);
       expect(SoundSettings.tripEvents.value, isFalse);
       expect(SoundSettings.navigationVoice.value, isTrue);
       expect(SoundSettings.flash.value, isFalse);
@@ -117,8 +118,8 @@ void main() {
       // The second level must be below the first: both start values.
       expect(SoundSettings.defaults.batteryWarnFirst, 25);
       expect(SoundSettings.defaults.batteryWarnSecond, 15);
-      SoundSettings.acceptConfig({'voiceId': 'nobody'});
-      expect(SoundSettings.voiceId.value, 'clear');
+      SoundSettings.acceptConfig({'tripVoice': 'off'});
+      expect(SoundSettings.tripVoice.value, isTrue);
     });
 
     test('the red last level: served when it is below the second, else '
@@ -190,46 +191,111 @@ void main() {
   });
 
   group('the trip voice', () {
-    test('10 Movera voices, each a different voice, pitch and speed', () {
-      expect(TripVoicePreset.all.map((p) => p.id), tripVoiceIds);
-      final phone = [
-        for (var i = 0; i < 6; i++)
-          PhoneVoice(name: 'sv voice $i', locale: 'sv-SE'),
-        const PhoneVoice(name: 'en voice', locale: 'en-GB'),
+    test('ONE man voice: the gender the phone gives first', () {
+      const phone = [
+        PhoneVoice(name: 'Alva', locale: 'sv-SE', gender: 'female'),
+        PhoneVoice(name: 'Klara', locale: 'sv-SE', gender: 'male'),
+        PhoneVoice(name: 'Oskar', locale: 'sv-SE', gender: 'female'),
+        PhoneVoice(name: 'Daniel', locale: 'en-GB', gender: 'male'),
       ];
-      final made = {
-        for (final p in TripVoicePreset.all)
-          (p.pick(phone, 'sv-SE'), p.pitch, p.rate),
-      };
-      expect(made, hasLength(10));
-      for (final (voice, _, _) in made) {
-        expect(voice!.locale, 'sv-SE', reason: 'the app language only');
-      }
-      // A phone without a voice for the language: its default voice.
-      expect(TripVoicePreset.byId('calm').pick(phone, 'fr-FR'), isNull);
-      // A short list wraps round.
-      expect(
-        TripVoicePreset.byId('strong').pick(phone.take(2).toList(), 'sv-SE'),
-        phone[1],
-      );
+      // The gender field wins over the name list.
+      expect(bestManVoice(phone, 'sv-SE')?.name, 'Klara');
+      expect(isManVoice(phone[2], 'sv'), isFalse);
     });
 
-    test('the chosen voice at the volume; navigation 30 % lower only with '
-        'the switch on', () async {
-      SoundSettings.acceptConfig({'volume': .8, 'voiceId': 'slow'});
+    test('no gender: the name list (iOS, Google, Edge names)', () {
+      const phone = [
+        PhoneVoice(name: 'sv-se-x-cfs-local', locale: 'sv-SE'),
+        PhoneVoice(name: 'sv-se-x-dmc-local', locale: 'sv-SE'),
+        PhoneVoice(name: 'Amélie', locale: 'fr-CA'),
+        PhoneVoice(name: 'Microsoft Henri Online', locale: 'fr-FR'),
+        PhoneVoice(name: 'Google UK English Female', locale: 'en-GB'),
+        PhoneVoice(name: 'Google UK English Male', locale: 'en-GB'),
+      ];
+      expect(bestManVoice(phone, 'sv-SE')?.name, 'sv-se-x-dmc-local');
+      expect(bestManVoice(phone, 'fr-FR')?.name, 'Microsoft Henri Online');
+      expect(bestManVoice(phone, 'en-GB')?.name, 'Google UK English Male');
+      expect(isManVoice(phone[4], 'en'), isFalse, reason: 'Female');
+    });
+
+    test('the best man voice: exact locale, premium / enhanced first, on '
+        'the phone before the network', () {
+      const phone = [
+        PhoneVoice(name: 'Thomas', locale: 'fr-CA', quality: 'premium'),
+        PhoneVoice(name: 'Thomas', locale: 'fr-FR', quality: 'default'),
+        PhoneVoice(name: 'Nicolas', locale: 'fr-FR', quality: 'enhanced'),
+        PhoneVoice(name: 'fr-fr-x-frb-network', locale: 'fr-FR'),
+        PhoneVoice(name: 'fr-fr-x-frd-local', locale: 'fr-FR'),
+      ];
+      expect(bestManVoice(phone, 'fr-FR')?.name, 'Nicolas');
+      expect(
+        bestManVoice(phone.skip(3).toList(), 'fr-FR')?.name,
+        'fr-fr-x-frd-local',
+      );
+      expect(bestManVoice(phone.take(1).toList(), 'fr-FR')?.name, 'Thomas');
+    });
+
+    test('no female voice is chosen when a man voice exists; normal pitch '
+        'and speed, at the volume; navigation 30 % lower', () async {
+      engine = FakeVoiceEngine(const [
+        PhoneVoice(name: 'Alva', locale: 'sv-SE', gender: 'female'),
+        PhoneVoice(name: 'Oskar', locale: 'sv-SE'),
+      ]);
+      TripVoice.debugEngine = engine;
+      SoundSettings.acceptConfig({'volume': .8});
       TripVoice.speak('Hej', kind: VoiceKind.message, language: 'sv');
       TripVoice.speak('Sväng', kind: VoiceKind.navigation, language: 'sv');
       await pumpEventQueue();
       expect(engine.said.map((l) => l.text), ['Hej', 'Sväng']);
-      final slow = TripVoicePreset.byId('slow');
-      expect(engine.said.first.locale, 'sv-SE');
-      expect(engine.said.first.rate, slow.rate);
-      expect(engine.said.first.pitch, slow.pitch);
-      expect(engine.said.first.volume, .8);
-      expect(engine.said.last.volume, .8);
+      for (final line in engine.said) {
+        expect(line.voice?.name, 'Oskar');
+        expect(line.locale, 'sv-SE');
+        expect(line.pitch, 1);
+        expect(line.rate, .5);
+        expect(line.volume, .8);
+      }
+      expect(TripVoice.noManVoice.value, isFalse);
       SoundSettings.acceptConfig({'volume': .8, 'navigationLower': true});
       expect(TripVoice.volumeFor(VoiceKind.navigation), closeTo(.56, 1e-9));
       expect(TripVoice.volumeFor(VoiceKind.event), .8);
+    });
+
+    test('no man voice: the phone\'s voice made deeper, and the hint '
+        '(owner V1)', () async {
+      engine = FakeVoiceEngine(const [
+        PhoneVoice(name: 'Alva', locale: 'sv-SE', gender: 'female'),
+        PhoneVoice(name: 'Daniel', locale: 'en-GB'),
+      ]);
+      TripVoice.debugEngine = engine;
+      TripVoice.speak('Hej', kind: VoiceKind.event, language: 'sv');
+      await pumpEventQueue();
+      expect(engine.said.single.voice, isNull, reason: "the phone's own");
+      expect(engine.said.single.pitch, TripVoice.deeperPitch);
+      expect(TripVoice.deeperPitch, .85);
+      expect(TripVoice.noManVoice.value, isTrue);
+      // In English this phone has one: the hint goes.
+      await TripVoice.manVoice('en');
+      expect(TripVoice.noManVoice.value, isFalse);
+    });
+
+    test('Trip voice OFF: nothing is said by any path', () async {
+      SoundSettings.choose('sound', 'tripVoice', false);
+      for (final kind in VoiceKind.values) {
+        expect(TripVoice.speak('x', kind: kind), isFalse, reason: '$kind');
+      }
+      expect(deviceSpeak('Bonjour', 'fr'), isFalse);
+      SoundSettings.choose('sound', 'tripEvents', true);
+      SoundSettings.choose('sound', 'deviceIssues', true);
+      SoundSettings.choose('sound', 'voiceNavigation', true);
+      TripAnnouncer.event(TripEvent.newRequest);
+      TripAnnouncer.device(DeviceIssue.noInternet);
+      TripAnnouncer.navigation('Turn right');
+      await pumpEventQueue();
+      expect(engine.said, isEmpty);
+      SoundSettings.choose('sound', 'tripVoice', true);
+      TripAnnouncer.event(TripEvent.tripStarted);
+      await pumpEventQueue();
+      expect(engine.said, hasLength(1));
     });
 
     test('one at a time; a new turn replaces one not yet said; a sample '
@@ -247,11 +313,10 @@ void main() {
       await pumpEventQueue();
       expect(engine.said.map((l) => l.text), ['first', 'event', 'turn 2']);
       final stops = engine.stops;
-      TripVoice.speak('sample', kind: VoiceKind.test, voiceId: 'deep');
+      TripVoice.speak('sample', kind: VoiceKind.test);
       await pumpEventQueue();
       expect(engine.stops, stops + 1);
       expect(engine.said.last.text, 'sample');
-      expect(engine.said.last.pitch, TripVoicePreset.byId('deep').pitch);
     });
 
     test('never during a call', () async {
@@ -282,13 +347,12 @@ void main() {
     test(
       'rider messages go through it (Read rider messages keeps working)',
       () async {
-        SoundSettings.acceptConfig({'volume': .5, 'voiceId': 'warm'});
+        SoundSettings.acceptConfig({'volume': .5});
         expect(deviceSpeak('Bonjour', 'fr'), isTrue);
         await pumpEventQueue();
         expect(engine.said.single.text, 'Bonjour');
         expect(engine.said.single.locale, 'fr-FR');
         expect(engine.said.single.volume, .5);
-        expect(engine.said.single.pitch, TripVoicePreset.byId('warm').pitch);
       },
     );
   });

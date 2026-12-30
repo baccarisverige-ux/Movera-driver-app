@@ -7,7 +7,6 @@ import 'package:flutter/material.dart';
 import 'package:movera/core/sound/radar_offer_sound.dart';
 import 'package:movera/core/sound/sound_settings.dart';
 import 'package:movera/core/sound/trip_voice.dart';
-import 'package:movera/presentation/driver/settings/sound%20&%20voice/voice_list.dart';
 import 'package:movera/widgets/movera_page.dart';
 
 /// Sound & voice (owner-approved mockup 1, 30 Dec 2026; plan section 5.8):
@@ -24,7 +23,7 @@ class SoundAndVoice extends StatefulWidget {
 class _SoundAndVoiceState extends State<SoundAndVoice> {
   double generalVolume = SoundSettings.volume.value;
   bool alwaysPlayRequests = SoundSettings.alwaysPlayRequests.value;
-  String voiceId = SoundSettings.voiceId.value;
+  bool tripVoice = SoundSettings.tripVoice.value;
   bool voiceNavigation = SoundSettings.navigationVoice.value;
   bool navigationLower = SoundSettings.navigationLower.value;
   bool readRiderMessages = false;
@@ -51,7 +50,7 @@ class _SoundAndVoiceState extends State<SoundAndVoice> {
   void _show() {
     generalVolume = SoundSettings.volume.value;
     alwaysPlayRequests = SoundSettings.alwaysPlayRequests.value;
-    voiceId = SoundSettings.voiceId.value;
+    tripVoice = SoundSettings.tripVoice.value;
     voiceNavigation = SoundSettings.navigationVoice.value;
     navigationLower = SoundSettings.navigationLower.value;
     tripEvents = SoundSettings.tripEvents.value;
@@ -107,11 +106,12 @@ class _SoundAndVoiceState extends State<SoundAndVoice> {
     return saved;
   }
 
-  /// The driver changed [key]: in use at once, shown, saved. [onTop]
-  /// false: from the voice list, opened above this page.
-  void _choose(String key, Object value, {bool onTop = true}) {
-    if (onTop ? !_canEdit : !mounted || _loading || _restoreFailed) return;
+  /// The driver changed [key]: in use at once, shown, saved.
+  void _choose(String key, Object value) {
+    if (!_canEdit) return;
     _saved = SoundSettings.choose('sound', key, value);
+    // Trip voice off: what is being said stops now.
+    if (key == 'tripVoice' && value == false) TripVoice.quiet();
     setState(_show);
     _persistSettings();
   }
@@ -130,12 +130,18 @@ class _SoundAndVoiceState extends State<SoundAndVoice> {
   void initState() {
     super.initState();
     _restoreSettings();
+    // Is there a man voice for the app language? (the hint, owner V1)
+    unawaited(TripVoice.manVoice());
   }
 
   @override
   Widget build(BuildContext context) {
     ValueChanged<bool>? change(String key) =>
         !_canEdit ? null : (value) => _choose(key, value);
+    // The other voice switches work only while Trip voice is on (owner
+    // ~19:05 UTC 30 Dec): grey while it is off.
+    ValueChanged<bool>? voiceChange(String key) =>
+        tripVoice ? change(key) : null;
     return MoveraPage(
       title: tr.soundVoice,
       children: [
@@ -192,49 +198,66 @@ class _SoundAndVoiceState extends State<SoundAndVoice> {
           ),
         ]),
         MoveraSection(tr.voice),
+        // Owner ~19:05 UTC 30 Dec (Rules decisions line 47): one man voice,
+        // on / off only. Off: the app says nothing (sounds, banner and
+        // flash stay).
         MoveraBand(
           children: [
-            MoveraRow(
+            MoveraSwitchRow(
               key: const ValueKey('sound-voice-row'),
               icon: MoveraIcon.userSpeak,
               title: tr.soundVoiceRowTitle,
-              value: tripVoiceName(voiceId),
-              onTap: _canEdit ? _openVoices : null,
+              value: tripVoice,
+              onChanged: change('tripVoice'),
             ),
+          ],
+        ),
+        // No man voice on this phone for the app language (owner V1).
+        ValueListenableBuilder<bool>(
+          valueListenable: TripVoice.noManVoice,
+          builder: (context, none, _) => none
+              ? MoveraNotice(
+                  tr.soundNoManVoiceHint,
+                  key: const ValueKey('sound-no-man-voice'),
+                )
+              : const SizedBox.shrink(),
+        ),
+        MoveraBand(
+          children: [
             MoveraSwitchRow(
               icon: MoveraIcon.routing2,
               title: tr.voiceNavigation,
               subtitle: tr.spokenTurnsWhileYouDrive,
               value: voiceNavigation,
-              onChanged: change('voiceNavigation'),
+              onChanged: voiceChange('voiceNavigation'),
             ),
             MoveraSwitchRow(
               icon: MoveraIcon.volumeLoud,
               title: tr.soundNavigationLower,
               subtitle: tr.soundNavigationLowerSubtitle,
               value: navigationLower,
-              onChanged: change('navigationLower'),
+              onChanged: voiceChange('navigationLower'),
             ),
             MoveraSwitchRow(
               icon: MoveraIcon.chatRoundDots,
               title: tr.readRiderMessages,
               subtitle: tr.readsNewChatMessagesAloud,
               value: readRiderMessages,
-              onChanged: change('readRiderMessages'),
+              onChanged: voiceChange('readRiderMessages'),
             ),
             MoveraSwitchRow(
               icon: MoveraIcon.taxi,
               title: tr.soundTripEvents,
               subtitle: tr.soundTripEventsSubtitle,
               value: tripEvents,
-              onChanged: change('tripEvents'),
+              onChanged: voiceChange('tripEvents'),
             ),
             MoveraSwitchRow(
               icon: MoveraIcon.smartphone,
               title: tr.soundDeviceIssues,
               subtitle: tr.soundDeviceIssuesSubtitle,
               value: deviceIssues,
-              onChanged: change('deviceIssues'),
+              onChanged: voiceChange('deviceIssues'),
             ),
           ],
         ),
@@ -242,7 +265,7 @@ class _SoundAndVoiceState extends State<SoundAndVoice> {
           MoveraButton.white(
             key: const ValueKey('sound-test-voice'),
             label: tr.testVoice,
-            onTap: _onTestVoice,
+            onTap: tripVoice && _canEdit ? _onTestVoice : null,
           ),
         ]),
       ],
@@ -252,21 +275,9 @@ class _SoundAndVoiceState extends State<SoundAndVoice> {
   /// The offer sound once, as an offer plays it.
   void _onTestAlerts() => unawaited(RadarOfferSound.playTest());
 
-  /// A sample in the chosen voice.
+  /// A sample in the trip voice.
   void _onTestVoice() =>
       TripVoice.speak(tr.soundSaySample, kind: VoiceKind.test);
-
-  Future<void> _openVoices() async {
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => VoiceList(
-          selected: voiceId,
-          onChoose: (id) => _choose('voiceId', id, onTop: false),
-        ),
-      ),
-    );
-    if (mounted) setState(_show);
-  }
 }
 
 /// The volume slider with a small "Recommended" mark under the start

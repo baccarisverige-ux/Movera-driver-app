@@ -12,7 +12,8 @@ Each picture: light | dark side by side, phone width. `-fr` for the owner; `-sv`
 
 1. `1-sound-voice-*`: Sound & voice, every row with its start value (volume 70 % with the Recommended mark,
    voice navigation off, 30 % lower off, trip events and device issues on). Taller than a phone to show all rows.
-2. `2-voices-*`: the 10 voices, Clear chosen, a play button on each row.
+2. `rejected/2-voices-*`: the 10 voices, Clear chosen, a play button on each row. REJECTED: owner
+   ~19:05 UTC 30 Dec (Rules decisions line 47) "Yes, one man voice, on/off only"; kept here (Rule 21).
 3. `3-accessibility-*`: flash (start off) and vibration (start on). Hearing stays hidden (owner: 2027).
 4. `4-flash-*`: a new request with the blink at its brightest: the owner's approved soft white,
    token `MoveraTokens.flashBlink` (white at 35 %, the same in light and dark; 3 blinks of

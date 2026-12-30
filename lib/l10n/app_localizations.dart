@@ -11320,6 +11320,12 @@ abstract class AppLocalizations {
   /// **'Battery {percent} percent. Charge your phone.'**
   String soundSayBattery(int percent);
 
+  /// Sound & voice job (owner V1 ~19:00 UTC 2026-12-30): under the Trip voice switch when the phone has no man's voice for the app language; the voice is then the phone's own, deeper. fr/sv: PROPOSAL for the owner's word check.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone has no man\'s voice for this language. To add one: Settings › Accessibility › Spoken Content › Voices (iPhone), or Settings › Text-to-speech (Android).'**
+  String get soundNoManVoiceHint;
+
   /// Banner under the online strip when the driver's last sent position nears the server's limit and the driver would soon be dropped from dispatch (stale standing fix, 2026-12-11).
   ///
   /// In en, this message translates to:
