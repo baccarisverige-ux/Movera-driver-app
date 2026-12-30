@@ -1231,6 +1231,13 @@ class _AcceptRideState extends State<AcceptRide>
                                 }
                                 _navigation.pauseFollow();
                               },
+                              // TestFlight 123: the map built again (day /
+                              // night with a Map ID): nothing goes to the
+                              // old one; onMapCreated attaches the new one.
+                              onMapGone: () {
+                                _camera.detach();
+                                _cameraPort = null;
+                              },
                               onMapCreated: (controller) {
                                 _cameraPort = GoogleDriverCameraPort(
                                   controller,

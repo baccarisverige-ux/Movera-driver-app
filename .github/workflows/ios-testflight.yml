@@ -14,7 +14,7 @@ on:
         type: boolean
         default: true
       dark_mode:
-        description: 'Dark mode test build (adds MOVERA_DARK_MODE=true, built without a Map ID; off = as before)'
+        description: 'Dark mode test build (adds MOVERA_DARK_MODE=true; the Map ID is passed as always; off = as before)'
         type: boolean
         default: false
 
@@ -147,12 +147,12 @@ jobs:
           if [ -n "${MAP_ID:-}" ] && ! printf '%s' "$MAP_ID" | grep -Eq '^[A-Za-z0-9]+$'; then
             echo "::error::Invalid map id (letters and digits only)."; exit 1
           fi
-          # Dark mode (owner 2026-12-30, "Build without Map ID"): only when the
-          # dark_mode input is on, this build gets the dark mode flag and no Map
-          # ID (a cloud Map ID keeps the map light). Off: exactly as before.
+          # Dark mode: only when the dark_mode input is on, this build gets the
+          # dark mode flag. The Map ID is passed as in every build (owner
+          # 2026-12-30 18:50 UTC: light = the usual cloud map; the app itself
+          # drops the Map ID by night). Off: exactly as before.
           DARK_DEFINE=""
           if [ "${DARK_MODE:-false}" = "true" ]; then
-            MAP_ID=""
             DARK_DEFINE="--dart-define=MOVERA_DARK_MODE=true"
           fi
           MAPS_KEY="$(printf '%s' "${MAPS_KEY:-}" | tr -d '[:space:]')"

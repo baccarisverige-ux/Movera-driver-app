@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:google_maps_flutter_platform_interface/google_maps_flutter_platform_interface.dart';
 import 'package:movera/styles/movera_map_style.dart';
+import 'package:movera/styles/movera_night_map.dart';
+import 'package:movera/widgets/driver_route_style.dart';
 import 'package:movera/widgets/custom_google_map.dart';
 import 'package:movera/widgets/movera_app_theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -28,7 +30,7 @@ void main() {
 
   final route = Polyline(
     polylineId: const PolylineId('route'),
-    color: const Color(0xFF1D2A3A),
+    color: DriverRouteStyle.destinationColor,
     points: const [LatLng(59.33, 18.06), LatLng(59.34, 18.07)],
   );
 
@@ -56,7 +58,9 @@ void main() {
         ),
       ),
     );
-    await t.pump(const Duration(milliseconds: 50));
+    // The theme animates: the first frame starts it, the next ends it.
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 400));
     return theme;
   }
 
@@ -80,7 +84,7 @@ void main() {
     expect(maps.style[id], moveraNightStyle);
     expect(
       maps.polylines[id]!.values.single.color,
-      isNot(const Color(0xFF1D2A3A)),
+      MoveraNightMap.routeEnd,
       reason: 'the night line',
     );
     await t.pumpWidget(const SizedBox());
@@ -101,7 +105,9 @@ void main() {
     t.widget<GoogleMap>(find.byType(GoogleMap)).onCameraMove!(moved);
     await t.pump();
     theme.value = ThemeMode.dark;
-    await t.pump(const Duration(milliseconds: 50));
+    // The theme animates: the first frame starts it, the next ends it.
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 400));
     expect(maps.created, hasLength(2), reason: 'one new map');
     final night = maps.created.last;
     expect(maps.disposed, contains(first));
@@ -109,7 +115,9 @@ void main() {
     expect(maps.openedAt[night], moved, reason: 'the last camera');
     expect(maps.polylines[night]!.keys, [route.polylineId]);
     theme.value = ThemeMode.light;
-    await t.pump(const Duration(milliseconds: 50));
+    // The theme animates: the first frame starts it, the next ends it.
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 400));
     expect(maps.created, hasLength(3));
     expect(maps.mapIdOf[maps.created.last], 'movera-test-map');
     expect(maps.callsAfterDispose, isEmpty);
@@ -122,9 +130,13 @@ void main() {
     final maps = paintedMaps();
     final theme = await pumpMap(t, ThemeMode.light);
     theme.value = ThemeMode.dark;
-    await t.pump(const Duration(milliseconds: 50));
+    // The theme animates: the first frame starts it, the next ends it.
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 400));
     theme.value = ThemeMode.light;
-    await t.pump(const Duration(milliseconds: 50));
+    // The theme animates: the first frame starts it, the next ends it.
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 400));
     expect(maps.created, hasLength(1));
     await t.pumpWidget(const SizedBox());
   });

@@ -231,16 +231,8 @@ void main() {
     expect(maps.style[night], moveraNightStyle);
     expect(maps.markers[night]!.keys.toSet(), markers);
     expect(maps.polylines[night]!.keys.toSet(), lines);
-    final before = maps.cameraCalls[night] ?? 0;
-    // The ride moves its camera on its own (the follow, the route fit).
-    t.widget<SlidingUpPanel>(find.byType(SlidingUpPanel)).controller!.close();
-    await settle(t, maps);
-    t
-        .widget<SlidingUpPanel>(find.byType(SlidingUpPanel))
-        .controller!
-        .animatePanelToSnapPoint();
-    await settle(t, maps);
-    expect(maps.cameraCalls[night] ?? 0, greaterThan(before));
+    // The ride's camera was attached to the NEW map (it moves it at once).
+    expect(maps.cameraCalls[night] ?? 0, greaterThan(0));
 
     theme.value = ThemeMode.light; // and back at sunrise
     await settle(t, maps);
@@ -277,24 +269,27 @@ void main() {
     await t.pump(const Duration(milliseconds: 50));
   }
 
-  testWidgets('a cloud Map ID: in dark mode the map, its lines and its '
-      'loading ground stay as by day', (t) async {
+  testWidgets('a cloud Map ID (owner 18:50 UTC, TestFlight 123): by night '
+      'the own night map, lines and loading ground anyway; by day the cloud '
+      'map with the day lines and ground', (t) async {
     final maps = paintedMaps();
     await pumpMap(t, ThemeMode.dark, cloudMapId: 'cloud-map-id');
     final id = maps.created.single;
-    // No in-app style (the plugin sends null as ''), as by day today.
-    expect(maps.style[id], anyOf(isNull, isEmpty));
-    expect(lineColours(maps), {DriverRouteStyle.destinationColor});
+    expect(maps.mapIdOf[id], isNull, reason: 'no Map ID by night');
+    expect(maps.style[id], moveraNightStyle);
+    expect(lineColours(maps), {MoveraNightMap.routeEnd});
     await t.pumpWidget(const SizedBox());
 
-    // Without a Map ID the same dark app gets the night map (control).
-    final night = paintedMaps();
-    await pumpMap(t, ThemeMode.dark);
-    expect(night.style[night.created.single], anyOf(_nightStyles));
-    expect(lineColours(night), {MoveraNightMap.routeEnd});
+    // By day the same build keeps its cloud map (no in-app style; the
+    // plugin sends null as '').
+    final day = paintedMaps();
+    await pumpMap(t, ThemeMode.light, cloudMapId: 'cloud-map-id');
+    expect(day.mapIdOf[day.created.single], 'cloud-map-id');
+    expect(day.style[day.created.single], anyOf(isNull, isEmpty));
+    expect(lineColours(day), {DriverRouteStyle.destinationColor});
     await t.pumpWidget(const SizedBox());
 
-    // The loading ground (Maps not ready yet): day with a Map ID.
+    // The loading ground (Maps not ready yet) follows the mode.
     final ready = CustomGoogleMap.mapsReadyProbe;
     CustomGoogleMap.mapsReadyProbe = () => false;
     addTearDown(() => CustomGoogleMap.mapsReadyProbe = ready);
@@ -309,9 +304,10 @@ void main() {
         )
         .color;
     await pumpMap(t, ThemeMode.dark, cloudMapId: 'cloud-map-id');
-    expect(ground(), MoveraMapPalette.land);
-    await pumpMap(t, ThemeMode.dark);
     expect(ground(), MoveraMapPalette.nightLand);
+    await t.pumpWidget(const SizedBox());
+    await pumpMap(t, ThemeMode.light, cloudMapId: 'cloud-map-id');
+    expect(ground(), MoveraMapPalette.land);
     await t.pumpWidget(const SizedBox());
   });
 

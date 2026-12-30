@@ -595,6 +595,16 @@ class DriverCameraController {
     _request(immediate: true);
   }
 
+  /// TestFlight 123: the map was taken down (built again for a light /
+  /// dark change with a Map ID). The old port stops and nothing is sent to
+  /// the old map; [attach] gives the new one.
+  void detach() {
+    _invalidate();
+    _port?.dispose();
+    _port = null;
+    _busy = false;
+  }
+
   void update({
     required DriverLocation location,
     RoadRoute? route,

@@ -356,6 +356,8 @@ class _TripDetailsMapState extends State<_TripDetailsMap> {
       rotateGesturesEnabled: false,
       tiltGesturesEnabled: false,
       webCameraControlEnabled: false,
+      // TestFlight 123: the map built again (day / night with a Map ID).
+      onMapGone: () => _controller = null,
       onMapCreated: (controller) {
         _controller = controller;
         _fit();
