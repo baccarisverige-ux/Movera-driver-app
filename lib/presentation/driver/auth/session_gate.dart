@@ -10,9 +10,9 @@ import 'package:movera/core/auth/auth_controller.dart';
 import 'package:movera/core/auth/auth_repository.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/privacy/start_clean_up.dart';
-import 'package:movera/presentation/driver/auth/widgets/auth_style.dart';
 import 'package:movera/widgets/large_text.dart';
 import 'package:movera/widgets/movera_page.dart';
+import 'package:movera/widgets/movera_auth_colours.dart';
 
 /// The app's first route when a session is required
 /// (`MOVERA_AUTH_REQUIRED=true`): Sign in without tokens; with them the
@@ -166,11 +166,13 @@ class _DriverSessionGateState extends State<DriverSessionGate> {
           // meanwhile, so nothing flashes. A slow profile read (a sleeping
           // server) gets a spinner after 2 s.
           return ColoredBox(
-            color: AuthColors.ground,
+            color: AuthPalette.of(context).ground,
             child: _slow
-                ? const Center(
+                ? Center(
                     key: ValueKey('gate-spinner'),
-                    child: CircularProgressIndicator(color: AuthColors.ink),
+                    child: CircularProgressIndicator(
+                      color: AuthPalette.of(context).ink,
+                    ),
                   )
                 : null,
           );
@@ -246,11 +248,11 @@ class _GateErrorState extends State<_GateError> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Center(
+              Center(
                 child: MoveraPageIcon(
                   MoveraIcon.cloudOff,
                   size: 60,
-                  color: MoveraPageColors.icon,
+                  color: MoveraTokens.of(context).icon,
                 ),
               ),
               const SizedBox(height: 14),
@@ -262,6 +264,7 @@ class _GateErrorState extends State<_GateError> {
                   style: MoveraPageText.style(
                     22.8,
                     weight: FontWeight.w600,
+                    color: MoveraTokens.of(context).text,
                     line: 28.7,
                     spacing: -.3,
                   ),
@@ -273,7 +276,7 @@ class _GateErrorState extends State<_GateError> {
                 textAlign: TextAlign.center,
                 style: MoveraPageText.style(
                   14.3,
-                  color: MoveraPageColors.second,
+                  color: MoveraTokens.of(context).textSecond,
                   line: 21.5,
                 ),
               ),

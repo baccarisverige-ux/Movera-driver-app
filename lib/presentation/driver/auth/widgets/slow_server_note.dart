@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/presentation/driver/auth/widgets/auth_style.dart';
+import 'package:movera/widgets/movera_auth_colours.dart';
 
 /// Owner 2026-10-29, decision 1 (contract v0.15.0 `auth.slowStart`): a
 /// sleeping server answers its first sign-in call after about 50 s. While
@@ -70,12 +71,12 @@ class _SlowServerNoteState extends State<SlowServerNote> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const SizedBox(
+            SizedBox(
               width: 14,
               height: 14,
               child: CircularProgressIndicator(
                 strokeWidth: 2,
-                color: AuthColors.muted,
+                color: AuthPalette.of(context).muted,
               ),
             ),
             const SizedBox(width: 8),
@@ -83,7 +84,7 @@ class _SlowServerNoteState extends State<SlowServerNote> {
               child: Text(
                 tr.authStartingServer,
                 textAlign: TextAlign.center,
-                style: AuthText.cardSub(),
+                style: AuthText.of(context).cardSub(),
               ),
             ),
           ],

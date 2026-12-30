@@ -3,6 +3,7 @@ import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/l10n/driver_language.dart';
 import 'package:movera/presentation/driver/auth/widgets/auth_style.dart';
 import 'package:movera/widgets/movera_modal_sheet.dart';
+import 'package:movera/widgets/movera_auth_colours.dart';
 
 /// The globe in the sign-in screens' top corner: an ink outline globe with
 /// the current language as two letters beside it and a small chevron
@@ -46,14 +47,14 @@ class AuthLanguageButton extends StatelessWidget {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const CustomPaint(
-                            size: Size(20, 20),
-                            painter: _GlobePainter(),
+                          CustomPaint(
+                            size: const Size(20, 20),
+                            painter: _GlobePainter(AuthPalette.of(context).ink),
                           ),
                           const SizedBox(width: 5),
                           Text(
                             code.toUpperCase(),
-                            style: AuthText.body(
+                            style: AuthText.of(context).body(
                               size: 12,
                               weight: FontWeight.w700,
                               height: 1,
@@ -63,10 +64,10 @@ class AuthLanguageButton extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 1),
-                    const Icon(
+                    Icon(
                       Icons.expand_more_rounded,
                       size: 13,
-                      color: AuthColors.ink,
+                      color: AuthPalette.of(context).ink,
                     ),
                   ],
                 ),
@@ -81,14 +82,16 @@ class AuthLanguageButton extends StatelessWidget {
 
 /// A plain ink globe: circle, equator, meridian and one ellipse.
 class _GlobePainter extends CustomPainter {
-  const _GlobePainter();
+  const _GlobePainter(this.colour);
+
+  final Color colour;
 
   @override
   void paint(Canvas canvas, Size size) {
     final r = size.width / 2;
     final c = Offset(r, r);
     final ink = Paint()
-      ..color = AuthColors.ink
+      ..color = colour
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.5
       ..strokeCap = StrokeCap.round;
@@ -102,7 +105,7 @@ class _GlobePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_GlobePainter oldDelegate) => false;
+  bool shouldRepaint(_GlobePainter oldDelegate) => oldDelegate.colour != colour;
 }
 
 /// The language sheet: [DriverLanguage.available], the current one ticked.
@@ -112,7 +115,7 @@ Future<void> showAuthLanguageSheet(BuildContext context) async {
     context: context,
     fitContent: true,
     builder: (sheet) => Material(
-      color: Colors.white,
+      color: AuthPalette.of(context).card,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
       ),
@@ -129,7 +132,7 @@ Future<void> showAuthLanguageSheet(BuildContext context) async {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: AuthColors.stepIdle,
+                    color: AuthPalette.of(context).stepIdle,
                     borderRadius: BorderRadius.circular(4),
                   ),
                 ),
@@ -138,7 +141,10 @@ Future<void> showAuthLanguageSheet(BuildContext context) async {
                 padding: const EdgeInsets.fromLTRB(12, 16, 12, 8),
                 child: Semantics(
                   header: true,
-                  child: Text(tr.language, style: AuthText.cardTitle()),
+                  child: Text(
+                    tr.language,
+                    style: AuthText.of(context).cardTitle(),
+                  ),
                 ),
               ),
               for (final code in DriverLanguage.available)
@@ -186,7 +192,7 @@ class _LanguageRow extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12),
           decoration: selected
               ? BoxDecoration(
-                  color: AuthColors.noteGround,
+                  color: AuthPalette.of(context).noteGround,
                   borderRadius: BorderRadius.circular(14),
                 )
               : null,
@@ -197,15 +203,15 @@ class _LanguageRow extends StatelessWidget {
                 height: 24,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  border: Border.all(color: AuthColors.line),
+                  border: Border.all(color: AuthPalette.of(context).line),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
                   code.toUpperCase(),
-                  style: AuthText.body(
+                  style: AuthText.of(context).body(
                     size: 11,
                     weight: FontWeight.w600,
-                    color: AuthColors.muted,
+                    color: AuthPalette.of(context).muted,
                   ),
                 ),
               ),
@@ -213,17 +219,17 @@ class _LanguageRow extends StatelessWidget {
               Expanded(
                 child: Text(
                   name,
-                  style: AuthText.body(
+                  style: AuthText.of(context).body(
                     size: 15,
                     weight: selected ? FontWeight.w600 : FontWeight.w500,
                   ),
                 ),
               ),
               if (selected)
-                const Icon(
+                Icon(
                   Icons.check_rounded,
                   size: 20,
-                  color: AuthColors.green,
+                  color: AuthPalette.of(context).green,
                 ),
             ],
           ),

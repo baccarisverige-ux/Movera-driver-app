@@ -26,6 +26,7 @@ const paletteHomes = <String>{
   // Dark mode G4: the money screens' own colours, light and dark.
   'lib/widgets/movera_money_colours.dart',
   'lib/widgets/movera_support_colours.dart',
+  'lib/widgets/movera_auth_colours.dart',
 };
 
 const baselinePath = 'test/dark_mode/hard_coded_colours.json';

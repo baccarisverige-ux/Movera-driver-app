@@ -247,22 +247,25 @@ class _DriverPhoneVerificationState extends State<DriverPhoneVerification> {
 
   Widget _content(BuildContext context, String? phone, bool complete) {
     final six = _codeLength == OtpChallenge.smsCodeLength;
-    final grey = MoveraPageText.style(15.64, color: MoveraPageColors.second);
+    final grey = MoveraPageText.style(
+      15.64,
+      color: MoveraTokens.of(context).textSecond,
+    );
     // Picture 18 (wall4, approved 24 Dec): a white page, back, the step
     // dots in blue and the language at the top over a line; the heading,
     // the two grey lines, the code boxes filled grey (the one being typed
     // in blue), the boxes' name under them, Verify, the resend line and the
     // note, all centred. The first sign-in screen (17) keeps AuthScaffold.
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: MoveraTokens.of(context).surfaceRaised,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           DecoratedBox(
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               border: Border(
                 bottom: BorderSide(
-                  color: MoveraPageColors.headerLine,
+                  color: MoveraTokens.of(context).headerLine,
                   width: 1.6,
                 ),
               ),
@@ -297,6 +300,7 @@ class _DriverPhoneVerificationState extends State<DriverPhoneVerification> {
                       style: MoveraPageText.style(
                         22.8,
                         weight: FontWeight.w600,
+                        color: MoveraTokens.of(context).text,
                         line: 28.7,
                         spacing: -.3,
                       ),
@@ -323,7 +327,7 @@ class _DriverPhoneVerificationState extends State<DriverPhoneVerification> {
                       six ? tr.authCodeFieldLabelSix : tr.authCodeFieldLabel,
                       style: MoveraPageText.style(
                         14.3,
-                        color: MoveraPageColors.second,
+                        color: MoveraTokens.of(context).textSecond,
                       ),
                     ),
                   ),
@@ -338,7 +342,7 @@ class _DriverPhoneVerificationState extends State<DriverPhoneVerification> {
                           textAlign: TextAlign.center,
                           style: MoveraPageText.style(
                             14.3,
-                            color: MoveraPageColors.green,
+                            color: MoveraTokens.of(context).success,
                           ),
                         ),
                       ),
@@ -365,7 +369,7 @@ class _DriverPhoneVerificationState extends State<DriverPhoneVerification> {
                     textAlign: TextAlign.center,
                     style: MoveraPageText.style(
                       13.4,
-                      color: MoveraPageColors.second,
+                      color: MoveraTokens.of(context).textSecond,
                       line: 19.5,
                     ),
                   ),
@@ -458,15 +462,21 @@ class _DriverPhoneVerificationState extends State<DriverPhoneVerification> {
     return PinTheme(
       width: width,
       height: height,
-      textStyle: MoveraPageText.style(_digitSize, weight: FontWeight.w500),
+      textStyle: MoveraPageText.style(
+        _digitSize,
+        weight: FontWeight.w500,
+        color: MoveraTokens.of(context).text,
+      ),
       decoration: BoxDecoration(
-        color: focused ? Colors.white : MoveraPageColors.body,
+        color: focused
+            ? MoveraTokens.of(context).surfaceRaised
+            : MoveraTokens.of(context).surface,
         borderRadius: BorderRadius.circular(8.5),
         border: Border.all(
           color: error
-              ? MoveraPageColors.red
+              ? MoveraTokens.of(context).danger
               : focused
-              ? MoveraPageColors.blue
+              ? MoveraTokens.of(context).brand
               : Colors.transparent,
           width: 1.8,
         ),
@@ -476,21 +486,24 @@ class _DriverPhoneVerificationState extends State<DriverPhoneVerification> {
 
   Widget _resendRow() {
     final wait = _secondsUntilResend;
-    final style = MoveraPageText.style(15.64, color: MoveraPageColors.second);
+    final style = MoveraPageText.style(
+      15.64,
+      color: MoveraTokens.of(context).textSecond,
+    );
     if (_resending) {
-      return const SizedBox(
+      return SizedBox(
         height: 20,
         width: 20,
         child: CircularProgressIndicator(
           strokeWidth: 2,
-          color: MoveraPageColors.blue,
+          color: MoveraTokens.of(context).brand,
         ),
       );
     }
     if (wait > 0 && _tooManyWrong) {
       return DecoratedBox(
         decoration: BoxDecoration(
-          color: MoveraPageColors.blue.withValues(alpha: 0.10),
+          color: MoveraTokens.of(context).brand.withValues(alpha: 0.10),
           borderRadius: BorderRadius.circular(18),
         ),
         child: Padding(
@@ -538,9 +551,9 @@ class _DriverPhoneVerificationState extends State<DriverPhoneVerification> {
       onPressed: _resend,
       style: TextButton.styleFrom(
         foregroundColor: _tooManyWrong
-            ? Colors.white
-            : MoveraPageColors.blueText,
-        backgroundColor: _tooManyWrong ? MoveraPageColors.blue : null,
+            ? MoveraTokens.of(context).onBrand
+            : MoveraTokens.of(context).brandText,
+        backgroundColor: _tooManyWrong ? MoveraTokens.of(context).brand : null,
         shape: const StadiumBorder(),
         padding: EdgeInsets.symmetric(horizontal: _tooManyWrong ? 18 : 8),
         minimumSize: const Size(0, 36),
@@ -550,7 +563,9 @@ class _DriverPhoneVerificationState extends State<DriverPhoneVerification> {
         style: MoveraPageText.style(
           15.64,
           weight: FontWeight.w500,
-          color: _tooManyWrong ? Colors.white : MoveraPageColors.blueText,
+          color: _tooManyWrong
+              ? MoveraTokens.of(context).onBrand
+              : MoveraTokens.of(context).brandText,
         ),
       ),
     );

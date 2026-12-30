@@ -35,10 +35,10 @@ class CodeTopBar extends StatelessWidget {
                     key: const ValueKey('auth-back'),
                     tooltip: tr.back,
                     padding: EdgeInsets.zero,
-                    icon: const MoveraStrokeIcon(
+                    icon: MoveraStrokeIcon(
                       MoveraStroke.back,
                       size: 21.5,
-                      color: MoveraPageColors.ink,
+                      color: MoveraTokens.of(context).text,
                     ),
                     onPressed: onBack,
                   ),
@@ -61,8 +61,8 @@ class CodeTopBar extends StatelessWidget {
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(2),
                         color: i == step
-                            ? MoveraPageColors.blue
-                            : MoveraPageColors.track,
+                            ? MoveraTokens.of(context).brand
+                            : MoveraTokens.of(context).track,
                       ),
                     ),
                   ],
@@ -83,7 +83,7 @@ class CodeTopBar extends StatelessWidget {
                   style:
                       MoveraPageText.style(
                         13,
-                        color: MoveraPageColors.second,
+                        color: MoveraTokens.of(context).textSecond,
                       ).copyWith(
                         fontFeatures: const [FontFeature.tabularFigures()],
                       ),
