@@ -183,7 +183,7 @@ These screens read `AccountStyle.of(context)`, `FleetWords.smallIn(context)` and
 
 **Car colour picker:** in dark, each colour dot has a 1 px ring #B4B8C0 (PROPOSAL) and the names follow the mode; light is exactly as today (`g6b-colour-picker`).
 
-**Asked:** the make's logo beside a car's name (`BrandLogo` in shared `lib/widgets/car_picture.dart`) is drawn in #1B1C20 in both modes, so it disappears on the dark page.
+**Make logo:** `BrandLogo` (`lib/widgets/car_picture.dart`) is tinted with the page's ink when no tint is given: #1B1C20 in light as before, #F1F2F7 in dark (PROPOSAL). A caller's own tint is kept. Seen in `g6b-my-fleet` and `g6-vehicles`.
 
 **Light texts that read below 4.5:1 today** (named in the test): page grey #777C86 on white, 4.19:1 (labels, "Offline · Active", hints); "Approved" #2F8F55, 4.05:1; "Ask to join" and "Send to Movera" while they cannot be used, white on #8ECBFF, 1.73:1.
 

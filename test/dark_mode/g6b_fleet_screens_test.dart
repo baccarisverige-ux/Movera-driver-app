@@ -5,6 +5,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -21,6 +22,7 @@ import 'package:movera/presentation/driver/account/fleet_seller_details_screen.d
 import 'package:movera/presentation/driver/account/join_fleet_screen.dart';
 import 'package:movera/presentation/driver/account/my_fleet_screen.dart';
 import 'package:movera/presentation/driver/account/start_company_screen.dart';
+import 'package:movera/widgets/car_picture.dart';
 import 'package:movera/widgets/color_picker.dart';
 import 'package:movera/widgets/movera_app_theme.dart';
 import 'package:movera/widgets/movera_auth_colours.dart';
@@ -203,6 +205,42 @@ void main() {
   test('bandSentenceOf: light is bandSentence exactly', () {
     expect(AuthPalette.light.bandSentence, bandSentence.color);
     expect(AuthPalette.dark.bandSentence, const Color(0xFFF1F2F7));
+  });
+
+  testWidgets('The make logo follows the mode; a given tint is kept', (
+    t,
+  ) async {
+    for (final (mode, ink) in const [
+      (ThemeMode.light, Color(0xFF1B1C20)),
+      (ThemeMode.dark, Color(0xFFF1F2F7)),
+    ]) {
+      await t.pumpWidget(
+        MaterialApp(
+          theme: moveraLightTheme(),
+          darkTheme: moveraDarkTheme(),
+          themeMode: mode,
+          home: const Scaffold(body: BrandLogo(make: 'Volvo')),
+        ),
+      );
+      // The theme changes with an animation.
+      await t.pump(const Duration(seconds: 1));
+      final svg = t.widget<SvgPicture>(find.byType(SvgPicture));
+      expect(svg.colorFilter, ColorFilter.mode(ink, BlendMode.srcIn));
+      await t.pumpWidget(
+        MaterialApp(
+          theme: moveraLightTheme(),
+          darkTheme: moveraDarkTheme(),
+          themeMode: mode,
+          home: const Scaffold(
+            body: BrandLogo(make: 'Volvo', color: Color(0xFF058CFF)),
+          ),
+        ),
+      );
+      expect(
+        t.widget<SvgPicture>(find.byType(SvgPicture)).colorFilter,
+        const ColorFilter.mode(Color(0xFF058CFF), BlendMode.srcIn),
+      );
+    }
   });
 
   testWidgets('The car colour picker: a ring round each dot', (t) async {
